@@ -7,7 +7,10 @@
    section) and, while open and landscape, everything else moves into a side column and the stage gets the whole height
    (.mes-pside; the page reads stage.clientHeight in onChange to size itself). "Hide panel" leaves only the stage plus a small
    floating strip (.mes-pmini), "⇄" moves the panel to the other side. Shared choice: localStorage mes-panel:side = {r, m}.
-   Pages with their own Fill window can use the same layout: MESPanel.side(section, {stage, open: fn, onChange, close}). */
+   Pages with their own Fill window can use the same layout: MESPanel.side(section, {stage, open: fn, onChange, close}).
+   Stepping (2026-11-28): while a card is open and the page has 2+ cards on show, its bar also has "‹ Prev", a "3 / 9 · title" list
+   and "Next ›" to go to the page's other cards without leaving Fill window / full screen (Alt+← / Alt+→; PageUp / PageDown once the
+   card is scrolled to its top / bottom). Titles = opts.title, else the card's first heading. opts.step: false leaves a card out. */
 (function () {
   'use strict';
   if (window.MESPanel) return;
@@ -58,6 +61,12 @@
     '.mes-pgrip:hover::after,.mes-pgrip:focus-visible::after,.mes-pdrag>.mes-pgrip::after{background:#1d6fd1;height:84px;margin-top:-42px}' +
     'body.dark-mode .mes-pgrip:hover::after,body.dark-mode .mes-pgrip:focus-visible::after,body.dark-mode .mes-pdrag>.mes-pgrip::after{background:#6ea8fe}' +
     '.mes-pgrip:focus{outline:none}.mes-pdrag,.mes-pdrag *{cursor:col-resize!important;user-select:none!important}.mes-pdrag iframe,.mes-pdrag video{pointer-events:none!important}';
+  /* 2026-11-28: stepper shown while a card is in Fill window / full screen and the page has 2+ cards: ‹ Prev, "3 / 9" list, Next › */
+  css += '.mes-pstep{display:inline-flex;align-items:center;gap:.3em;flex-wrap:nowrap}.mes-pstep[hidden]{display:none!important}' +
+    '.mes-pstep .mes-ptb{font-weight:700}' +
+    '.mes-pstep select{font:inherit;font-size:.82em;line-height:1.2;padding:.28em .5em;border-radius:999px;border:1px solid #b9c2cc;background:#fff;color:#1f2933;max-width:15em;cursor:pointer}' +
+    'body.dark-mode .mes-pstep select{background:#26292e;color:#e3e7ec;border-color:#555}' +
+    '@media (max-width:600px){.mes-pstep .mes-pw{display:none}.mes-pstep select{max-width:9em}}';
   var st = document.createElement('style'); st.id = 'mes-panel-css'; st.textContent = css; document.head.appendChild(st);
   var open = null; // the card in Fill window / full screen
   var fsEl = function () { return document.fullscreenElement || document.webkitFullscreenElement || null; };
@@ -201,8 +210,60 @@
     p.fill.setAttribute('aria-pressed', on && !fs ? 'true' : 'false');
     p.fill.textContent = L(p, on && !fs ? '✕ Close' : '⤢ Fill window');
     p.fill.title = p.opts.noEsc ? L(p, on && !fs ? 'Back to the page' : 'Cover the browser window with this card') : L(p, on && !fs ? 'Back to the page (Esc)' : 'Cover the browser window with this card (Esc closes)');
+    if (p.step) paintStep(p, on);
     if (p.fs && p.ios) { p.fs.hidden = on; return; }
     if (p.fs) { p.fs.setAttribute('aria-pressed', fs ? 'true' : 'false'); p.fs.textContent = L(p, fs ? '✕ Exit full screen' : resumeP === p ? '⛶ Back to full screen' : '⛶ Full screen'); p.fs.classList.toggle('mes-presume', resumeP === p && !fs); }
+  }
+  /* ---- step through the page's other cards without leaving Fill window / full screen ---- */
+  var all = [];
+  function shown(q) { return q === open || (q.sec.isConnected && q.sec.getClientRects().length > 0); }
+  function list() {
+    return all.filter(function (q) { return q.opts.step !== false && shown(q); })
+      .sort(function (a, b) { return a.sec.compareDocumentPosition(b.sec) & 4 ? -1 : 1; });
+  }
+  function titleOf(q, i) {
+    if (q.opts.title) return q.opts.title;
+    var h = q.sec.querySelector('h1,h2,h3,h4,legend,summary');
+    var t = '';
+    if (h) { var c = h.cloneNode(true); c.querySelectorAll('.mes-pbtns,button,select,input').forEach(function (x) { x.remove(); }); t = c.textContent; }
+    if (!t.trim()) { // no heading: the picked tab of a tab row ("Table: Queries"), else the card's own label
+      var tb = q.sec.querySelector('[role="tablist"] [aria-pressed="true"],[role="tablist"] [aria-selected="true"]');
+      if (tb) { var tl = tb.closest('[role="tablist"]').getAttribute('aria-label'); t = (tl ? tl + ': ' : '') + tb.textContent; }
+    }
+    t = (t || q.sec.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+    return t.length > 60 ? t.slice(0, 58) + '…' : t || L(q, 'Card') + ' ' + (i + 1);
+  }
+  function paintStep(p, on) {
+    var ls = on ? list() : [], i = ls.indexOf(p);
+    p.step.hidden = !(on && ls.length > 1 && i >= 0);
+    if (p.step.hidden) return;
+    var sel = p.stepSel, key = ls.map(function (q, j) { return titleOf(q, j); }).join('\n');
+    if (sel.__key !== key) {
+      sel.innerHTML = ''; sel.__key = key;
+      ls.forEach(function (q, j) { var o = document.createElement('option'); o.value = j; o.textContent = (j + 1) + ' / ' + ls.length + ' · ' + titleOf(q, j); sel.appendChild(o); });
+    }
+    sel.value = String(i);
+    p.stepPrev.title = L(p, 'Previous card') + ': ' + titleOf(ls[(i - 1 + ls.length) % ls.length], 0) + ' (PageUp, Alt+←)';
+    p.stepNext.title = L(p, 'Next card') + ': ' + titleOf(ls[(i + 1) % ls.length], 0) + ' (PageDown, Alt+→)';
+  }
+  function goTo(p, q) {
+    if (!q || q === p) return;
+    var fs = fsEl() === p.sec;
+    q.stepped = true; p.stepped = false;
+    if (fs && q.fs && !q.ios) {
+      // leave full screen on this card, then ask for it on the next one (the click / key still counts as the user's gesture)
+      fsP = null;
+      var go = function () {
+        try { var r = (q.sec.requestFullscreen || q.sec.webkitRequestFullscreen).call(q.sec); if (r && r.catch) r.catch(function () { setFill(q, true); }); }
+        catch (e) { setFill(q, true); }
+      };
+      try { var x = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (x && x.then) x.then(go, go); else setTimeout(go, 80); } catch (e) { setFill(q, true); }
+    } else setFill(q, true);
+  }
+  function step(p, d) {
+    var ls = list(), i = ls.indexOf(p);
+    if (ls.length < 2 || i < 0) return;
+    goTo(p, ls[(i + d + ls.length) % ls.length]);
   }
   function setFill(p, on) {
     if (!on && resumeP === p) { resumeP = null; fsP = null; }
@@ -213,8 +274,21 @@
     open = on ? p : null;
     paint(p); changed(p);
     if (on) { try { p.sec.focus({ preventScroll: true }); } catch (e) {} }
+    // closed a card that was reached with Prev / Next: show it on the page, not the card the visitor started from
+    else if (p.stepped) { p.stepped = false; try { p.sec.scrollIntoView({ block: 'start' }); } catch (e) {} }
   }
   document.addEventListener('keydown', function (e) {
+    if (open && open.step && !open.step.hidden && !e.ctrlKey && !e.metaKey) {
+      var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      var d = 0, k = e.key;
+      if (e.altKey && !e.shiftKey && (k === 'ArrowLeft' || k === 'ArrowRight')) d = k === 'ArrowLeft' ? -1 : 1;
+      else if (!e.altKey && !e.shiftKey && !typing && (k === 'PageUp' || k === 'PageDown')) {
+        // PageUp / PageDown scroll a long card first; at its top / bottom they go to the previous / next card
+        var c = open.sec, up = k === 'PageUp';
+        if (up ? c.scrollTop <= 1 : c.scrollTop + c.clientHeight >= c.scrollHeight - 2) d = up ? -1 : 1;
+      }
+      if (d && !(typing && e.altKey && t.tagName !== 'SELECT')) { e.preventDefault(); step(open, d); return; }
+    }
     if (e.key === 'Escape' && open && !fsEl() && !open.opts.noEsc) { e.preventDefault(); var p = open; setFill(p, false); try { p.fill.focus({ preventScroll: true }); } catch (x) {} }
   });
   /* phones: locking the screen (or switching apps) ends full screen, and a page may only ask for it again after a tap. So the card
@@ -280,8 +354,18 @@
       p.fs.addEventListener('click', function () { setFill(p, true); iosTip(p); });
       g.appendChild(p.fs);
     }
+    if (opts.step !== false) {
+      var sp = document.createElement('span'); sp.className = 'mes-pstep'; sp.hidden = true;
+      var mkb = function (html, d) { var b = document.createElement('button'); b.type = 'button'; b.className = 'mes-ptb'; b.innerHTML = html; b.addEventListener('click', function () { step(p, d); }); sp.appendChild(b); return b; };
+      p.stepPrev = mkb('‹<span class="mes-pw"> ' + L(p, 'Prev') + '</span>', -1);
+      p.stepSel = document.createElement('select'); p.stepSel.setAttribute('aria-label', L(p, 'Go to another card'));
+      p.stepSel.addEventListener('change', function () { var ls = list(); goTo(p, ls[+p.stepSel.value]); });
+      sp.appendChild(p.stepSel);
+      p.stepNext = mkb('<span class="mes-pw">' + L(p, 'Next') + ' </span>›', 1);
+      p.step = sp; g.insertBefore(sp, g.firstChild);
+    }
     if (!sec.hasAttribute('tabindex')) sec.setAttribute('tabindex', '-1');
-    sec.__mesPanel = p;
+    sec.__mesPanel = p; all.push(p);
     bar.appendChild(g);
     paint(p);
     if (opts.stage) side(sec, { stage: opts.stage, open: function () { return sec.classList.contains('mes-pfill'); },
