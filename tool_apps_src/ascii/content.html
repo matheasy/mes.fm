@@ -1,0 +1,103 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu as" id="as">
+		<div class="tu-card as-src">
+			<span class="tu-label" id="as-sl">Picture from</span>
+			<div class="tu-seg as-seg" id="as-srcseg" role="group" aria-labelledby="as-sl">
+				<button type="button" data-v="cam" aria-pressed="false">📷 Camera</button><button type="button" data-v="photo" aria-pressed="false">🖼 Photo</button><button type="button" data-v="video" aria-pressed="false">🎞 Video file</button><button type="button" data-v="sample" aria-pressed="true">✨ Sample</button>
+			</div>
+			<div class="as-camrow" id="as-camrow" hidden>
+				<label class="as-lbl" for="as-camsel">Camera</label>
+				<select class="tu-input as-camsel" id="as-camsel" aria-label="Which camera"></select>
+				<label class="as-chk"><input type="checkbox" id="as-mirror" checked> Mirror</label>
+				<button type="button" class="tu-btn tu-btn--ghost" id="as-freeze">⏸ Freeze</button>
+			</div>
+			<p class="tu-note" id="as-srcnote">Drop a picture or video anywhere on this card, or paste a picture (Ctrl+V). Nothing is uploaded.</p>
+			<input type="file" id="as-file" accept="image/*" hidden>
+			<input type="file" id="as-vfile" accept="video/*" hidden>
+		</div>
+
+		<div class="tu-card as-view" id="as-view">
+			<div class="as-top">
+				<span class="as-stat" id="as-stat">Sample picture</span>
+				<span class="as-vbtns" id="as-vbtns"></span>
+			</div>
+			<div class="as-stage" id="as-stage"><canvas id="as-cv" role="img" aria-label="ASCII art picture"></canvas>
+				<div class="as-msg" id="as-msg" hidden></div>
+			</div>
+			<div class="as-out">
+				<button type="button" class="tu-btn tu-btn--primary" id="as-copy">📋 Copy as text</button>
+				<button type="button" class="tu-btn" id="as-png">⬇ PNG</button>
+				<button type="button" class="tu-btn" id="as-txt">⬇ .txt</button>
+				<button type="button" class="tu-btn" id="as-html">Copy HTML</button>
+				<button type="button" class="tu-btn" id="as-rec">⏺ Record video</button>
+				<span class="as-rect" id="as-rect" hidden></span>
+			</div>
+		</div>
+
+		<div class="tu-card as-ctl">
+			<div class="as-grid">
+				<div class="tu-field"><label class="tu-label" for="as-cols">Characters across <output id="as-cols-o"></output></label>
+					<input type="range" id="as-cols" min="20" max="300" step="1"></div>
+				<div class="tu-field"><label class="tu-label" for="as-set">Characters</label>
+					<select class="tu-input" id="as-set">
+						<option value="standard">Standard  .:-=+*#%@</option>
+						<option value="detailed">Detailed (70 characters)</option>
+						<option value="blocks">Blocks ░▒▓█</option>
+						<option value="simple">Simple .oO@</option>
+						<option value="dots">Dots ·•●</option>
+						<option value="binary">Binary 01</option>
+						<option value="custom">My own characters</option>
+					</select>
+					<input type="text" class="tu-input as-custom" id="as-custom" maxlength="80" placeholder="Dark to light, e.g.  .:mes@" aria-label="Your own characters, dark to light" hidden></div>
+				<div class="tu-field"><label class="tu-label" for="as-con">Contrast <output id="as-con-o"></output></label>
+					<input type="range" id="as-con" min="0.5" max="3" step="0.05"></div>
+				<div class="tu-field"><label class="tu-label" for="as-gam">Brightness (gamma) <output id="as-gam-o"></output></label>
+					<input type="range" id="as-gam" min="0.3" max="3" step="0.05"></div>
+				<div class="tu-field as-wide"><span class="tu-label" id="as-cl">Colours</span>
+					<div class="tu-seg as-seg" id="as-color" role="group" aria-labelledby="as-cl">
+						<button type="button" data-v="mono" aria-pressed="true">White on black</button><button type="button" data-v="color" aria-pressed="false">Full colour</button><button type="button" data-v="green" aria-pressed="false">Green terminal</button><button type="button" data-v="amber" aria-pressed="false">Amber</button><button type="button" data-v="paper" aria-pressed="false">Black on white</button>
+					</div></div>
+				<div class="tu-field"><span class="tu-label">Look</span>
+					<label class="as-chk"><input type="checkbox" id="as-inv"> Invert</label>
+					<label class="as-chk"><input type="checkbox" id="as-scan"> CRT scanlines</label></div>
+				<div class="tu-field"><label class="tu-label" for="as-glow">Glow <output id="as-glow-o"></output></label>
+					<input type="range" id="as-glow" min="0" max="1" step="0.05"></div>
+				<div class="tu-field"><label class="tu-label" for="as-font">Font</label>
+					<select class="tu-input" id="as-font">
+						<option value="ui-monospace, Menlo, Consolas, monospace">Monospace (system)</option>
+						<option value="'Courier New', Courier, monospace">Courier</option>
+						<option value="Consolas, 'Lucida Console', monospace">Consolas</option>
+						<option value="Monaco, 'Andale Mono', monospace">Monaco</option>
+						<option value="'Lucida Console', monospace">Lucida Console</option>
+					</select></div>
+				<div class="tu-field"><span class="tu-label">&nbsp;</span>
+					<button type="button" class="tu-btn tu-btn--ghost" id="as-reset">Reset settings</button></div>
+			</div>
+		</div>
+
+		<details class="tu-card as-txtbox">
+			<summary>See the text</summary>
+			<pre id="as-pre" class="as-pre"></pre>
+		</details>
+
+		<div class="tu-seo">
+			<h2>Turn your camera or a picture into ASCII art</h2>
+			<p>MES ASCII Camera draws any picture with letters and symbols. Use your webcam for live ASCII video, or open a photo or a video file. Change how many characters wide it is, which characters it uses and the colours, then copy the text or download a PNG. Everything happens in your browser. Nothing is uploaded.</p>
+			<h3>How to use it</h3>
+			<ol>
+				<li>Pick <b>Camera</b> and allow the camera, or pick <b>Photo</b> or <b>Video file</b>. You can also drop or paste a picture.</li>
+				<li>Move <b>Characters across</b> for more or less detail. More characters show more detail but the letters get smaller.</li>
+				<li>Try the character sets and colours. <b>Green terminal</b> with <b>CRT scanlines</b> and some <b>Glow</b> looks like an old computer screen.</li>
+				<li>Press <b>Copy as text</b> to paste it into a chat or a post, <b>PNG</b> for a picture, or <b>Record video</b> for a short WebM clip.</li>
+			</ol>
+			<h3>Questions</h3>
+			<dl>
+				<dt>How does it work?</dt><dd>The picture is shrunk to a grid, one cell per character. The brightness of each cell picks a character: dark cells get a space or a dot, bright cells get a dense character like @. Each cell is about twice as tall as it is wide, like a letter.</dd>
+				<dt>Why does the text look stretched when I paste it?</dt><dd>Paste it somewhere that uses a monospace font (every character the same width), such as a code block. In a normal font the letters have different widths.</dd>
+				<dt>Is my camera picture sent anywhere?</dt><dd>No. The camera picture stays in your browser. Recordings and downloads are made on your device.</dd>
+				<dt>Which browsers can record video?</dt><dd>Chrome, Edge, Brave, Opera and Firefox save a WebM file. Safari may save MP4 instead.</dd>
+				<dt>What does Copy HTML give me?</dt><dd>A small piece of HTML with the ASCII art in a pre block, in colour when Full colour is on, ready to paste into a web page.</dd>
+			</dl>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

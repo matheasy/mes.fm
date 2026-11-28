@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-25",
+ "generated": "2026-11-28",
  "calculators": [
   {
    "href": "/expense-splitter",
@@ -100,6 +100,22 @@
  ],
  "tools": [
   {
+   "href": "/ascii",
+   "title": "ASCII Art Camera",
+   "icon": "/img/ascii-logo.png",
+   "desc": "Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.",
+   "added": "2026-11-28",
+   "kind": "tool"
+  },
+  {
+   "href": "/sfx",
+   "title": "Sound Effect Maker",
+   "icon": "/img/sfx-logo.png",
+   "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
+   "added": "2026-11-28",
+   "kind": "tool"
+  },
+  {
    "href": "/solitaire",
    "title": "Solitaire",
    "icon": "/img/solitaire-logo.png",
@@ -178,25 +194,25 @@
    "desc": "Fly the Shuttle around a 3D Earth: plan burns, raise and tilt the orbit, catch the ISS or Hubble, then de-orbit and glide down to the runway. Plus why it could never reach the Moon.",
    "added": "2026-11-19",
    "kind": "tool"
-  },
-  {
-   "href": "/ai",
-   "title": "MES AI",
-   "icon": "/img/ai-logo.png",
-   "desc": "Chat with top AI models (Claude Sonnet and Opus) for coding, research and writing, and make pictures. See the price first, pay per message in HBD. No plan.",
-   "added": "2026-11-18",
-   "kind": "tool"
-  },
-  {
-   "href": "/click-test",
-   "title": "Click Speed Test",
-   "icon": "/img/click-test-logo.png",
-   "desc": "Clicks per second for mouse, taps (every finger counts) or Space bar; 1 to 100 s, chart, best scores, world record.",
-   "added": "2026-11-18",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/ascii",
+   "title": "ASCII Art Camera",
+   "icon": "/img/ascii-logo.png",
+   "desc": "Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.",
+   "added": "2026-11-28",
+   "kind": "tool"
+  },
+  {
+   "href": "/sfx",
+   "title": "Sound Effect Maker",
+   "icon": "/img/sfx-logo.png",
+   "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
+   "added": "2026-11-28",
+   "kind": "tool"
+  },
   {
    "href": "/solitaire",
    "title": "Solitaire",
@@ -243,22 +259,6 @@
    "icon": "/img/feeds-logo.png",
    "desc": "Follow everything new on MES in any feed reader: tools, posts, livestreams and videos. No account, no algorithm; updates announced on Hive with Podping.",
    "added": "2026-11-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/blocks",
-   "title": "Falling Blocks",
-   "icon": "/img/blocks-logo.png",
-   "desc": "Marathon, Sprint 40, Ultra and Zen with T-spins, hold and ghost, in 2D or 3D; daily race, live races and a Hive leaderboard.",
-   "added": "2026-11-20",
-   "kind": "tool"
-  },
-  {
-   "href": "/screen-recorder",
-   "title": "Screen Recorder",
-   "icon": "/img/screen-recorder-logo.png",
-   "desc": "Record your screen, a window or a tab with your camera and microphone, take screenshots, mix the sound and save MP4. No install, nothing uploaded.",
-   "added": "2026-11-20",
    "kind": "tool"
   }
  ]

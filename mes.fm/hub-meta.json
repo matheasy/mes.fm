@@ -46,6 +46,11 @@
 "updated":"2026-11-08",
 "type":"Tool"
 },
+"/ascii":{
+"added":"2026-11-28",
+"updated":"2026-11-28",
+"type":"Tool"
+},
 "/atomic-clock-simulator":{
 "added":"2026-10-09",
 "updated":"2026-10-14",
@@ -883,7 +888,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-11-27",
+"updated":"2026-11-28",
 "type":"Tool"
 },
 "/search-engines":{
@@ -894,6 +899,11 @@
 "/seo":{
 "added":"2026-10-23",
 "updated":"2026-11-21",
+"type":"Tool"
+},
+"/sfx":{
+"added":"2026-11-28",
+"updated":"2026-11-28",
 "type":"Tool"
 },
 "/shapes-calculator":{

@@ -1,0 +1,96 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu sx" id="sx">
+		<div class="tu-card sx-presets">
+			<span class="tu-label">Start from a sound</span>
+			<div class="sx-pre" id="sx-pre">
+				<button type="button" data-p="pickup"><span aria-hidden="true">🪙</span> Pick up / coin</button>
+				<button type="button" data-p="laser"><span aria-hidden="true">🔫</span> Laser / shoot</button>
+				<button type="button" data-p="explosion"><span aria-hidden="true">💥</span> Explosion</button>
+				<button type="button" data-p="powerup"><span aria-hidden="true">⭐</span> Power up</button>
+				<button type="button" data-p="hit"><span aria-hidden="true">🤕</span> Hit / hurt</button>
+				<button type="button" data-p="jump"><span aria-hidden="true">🦘</span> Jump</button>
+				<button type="button" data-p="blip"><span aria-hidden="true">🔘</span> Blip / select</button>
+				<button type="button" data-p="random"><span aria-hidden="true">🎲</span> Random</button>
+				<button type="button" data-p="mutate" class="sx-mut"><span aria-hidden="true">🧬</span> Mutate</button>
+			</div>
+			<span class="tu-note">Each click makes a new variation. Mutate changes the current sound a little.</span>
+		</div>
+
+		<div class="tu-card sx-view" id="sx-view">
+			<div class="sx-top">
+				<button type="button" class="sx-play" id="sx-play" aria-label="Play (Space)" title="Play (Space)"><span aria-hidden="true">▶</span></button>
+				<div class="sx-info">
+					<b id="sx-name">Pick up / coin</b>
+					<span id="sx-meta" class="sx-meta"></span>
+				</div>
+				<label class="sx-auto"><input type="checkbox" id="sx-auto" checked> Play on every change</label>
+				<span class="sx-vbtns" id="sx-vbtns"></span>
+			</div>
+			<div class="sx-wave"><canvas id="sx-cv" aria-label="Waveform of the sound" role="img"></canvas></div>
+			<div class="sx-key"><span class="sx-k1">Waveform</span><span class="sx-k2">Pitch</span><span class="sx-hint">Click the picture to play · Space plays · Z undo</span></div>
+			<div class="sx-wavesel">
+				<span class="tu-label" id="sx-wl">Wave</span>
+				<div class="tu-seg" id="sx-wave" role="group" aria-labelledby="sx-wl">
+					<button type="button" data-v="0" aria-pressed="true">Square</button><button type="button" data-v="1" aria-pressed="false">Saw</button><button type="button" data-v="2" aria-pressed="false">Sine</button><button type="button" data-v="4" aria-pressed="false">Triangle</button><button type="button" data-v="3" aria-pressed="false">Noise</button>
+				</div>
+				<button type="button" class="tu-btn tu-btn--ghost" id="sx-undo" disabled>↶ Undo</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="sx-reset">Reset all</button>
+			</div>
+		</div>
+
+		<div class="sx-groups" id="sx-groups"></div>
+
+		<div class="tu-card sx-out">
+			<div class="sx-orow">
+				<div class="tu-field"><span class="tu-label" id="sx-bl">WAV bits</span>
+					<div class="tu-seg" id="sx-bits" role="group" aria-labelledby="sx-bl"><button type="button" data-v="8" aria-pressed="false">8-bit</button><button type="button" data-v="16" aria-pressed="true">16-bit</button></div></div>
+				<div class="tu-field"><span class="tu-label" id="sx-rl">Sample rate</span>
+					<div class="tu-seg" id="sx-rate" role="group" aria-labelledby="sx-rl"><button type="button" data-v="22050" aria-pressed="false">22 kHz</button><button type="button" data-v="44100" aria-pressed="true">44 kHz</button></div></div>
+			</div>
+			<div class="sx-act">
+				<button type="button" class="tu-btn tu-btn--primary" id="sx-dl">⬇ Download WAV</button>
+				<button type="button" class="tu-btn" id="sx-audio">🎚 Open in Audio Editor</button>
+				<button type="button" class="tu-btn" id="sx-link">🔗 Copy share link</button>
+			</div>
+			<div class="sx-save">
+				<input type="text" class="tu-input" id="sx-sname" maxlength="40" placeholder="Name this sound, e.g. Coin 1" aria-label="Name for the sound">
+				<button type="button" class="tu-btn" id="sx-savebtn">💾 Save to my sounds</button>
+			</div>
+			<div class="sx-mine-h"><b>My sounds</b> <span class="tu-note" id="sx-mcount"></span></div>
+			<ul class="sx-mine" id="sx-mine"></ul>
+			<p class="tu-note">Saved sounds stay in this browser only. The share link holds every setting, so anyone can open the same sound.</p>
+		</div>
+
+		<div class="tu-seo">
+			<h2>Make retro game sound effects</h2>
+			<p>MES Sound Effect Maker makes 8-bit style sounds for games, videos and apps. Pick a starting sound, change the sliders until it sounds right, then download a WAV file. Everything is made in your browser. Nothing is uploaded.</p>
+			<h3>How to use it</h3>
+			<ol>
+				<li>Click a button such as <b>Pick up / coin</b> or <b>Laser / shoot</b>. Each click makes a new variation.</li>
+				<li>Move the sliders. With <b>Play on every change</b> ticked you hear the result right away.</li>
+				<li>Press <b>Download WAV</b>, or <b>Open in Audio Editor</b> to trim it, add fades or mix it with other sounds.</li>
+				<li>Save the ones you like to <b>My sounds</b>, or copy the share link.</li>
+			</ol>
+			<h3>What the sliders do</h3>
+			<dl>
+				<dt>Wave</dt><dd>The basic tone. Square is the classic chiptune sound, saw is buzzy, sine is soft, triangle sits between sine and square, and noise is for explosions and hits.</dd>
+				<dt>Envelope</dt><dd>How loud the sound is over time. Attack is the fade in, sustain is how long it stays loud, punch adds a burst at the start, and decay is the fade out.</dd>
+				<dt>Frequency</dt><dd>The pitch. Slide moves the pitch up or down during the sound, delta slide changes how fast it slides, and the lowest frequency stops a falling sound early.</dd>
+				<dt>Vibrato</dt><dd>A wobble in the pitch: depth is how far, speed is how fast.</dd>
+				<dt>Arpeggio</dt><dd>One jump in pitch part way through, like the two notes of a coin sound.</dd>
+				<dt>Duty</dt><dd>For the square wave only. A thinner pulse sounds thinner and more nasal. The sweep changes it during the sound.</dd>
+				<dt>Retrigger</dt><dd>Restarts the pitch and arpeggio over and over, for alarms and power ups.</dd>
+				<dt>Flanger</dt><dd>Mixes the sound with a slightly delayed copy for a swooshing, metallic effect.</dd>
+				<dt>Filters</dt><dd>Low-pass removes high tones (muffled), high-pass removes low tones (thin). Resonance makes the low-pass ring at its cutoff. The sweeps move the cutoff during the sound.</dd>
+			</dl>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Can I use the sounds in my game or video?</dt><dd>Yes. The sounds you make are yours to use, also in commercial games and videos.</dd>
+				<dt>Which file format do I get?</dt><dd>A mono WAV file, 8-bit or 16-bit, at 22,050 or 44,100 samples a second. 16-bit at 44 kHz is the best quality. 8-bit at 22 kHz is the smallest and sounds more like an old console.</dd>
+				<dt>Where does the synth come from?</dt><dd>It is a port of sfxr, made by Tomas Pettersson in 2007 for game jams, through jsfxr by Chris McCormick (released into the public domain under the Unlicense). We added a triangle wave, seeded variations so a share link always gives the same sound, and the waveform and pitch picture.</dd>
+				<dt>Why does a sound play quietly or not at all?</dt><dd>A high-pass cutoff near the top, a very low low-pass cutoff, or a short sustain and decay can make a sound very quiet. Press Reset all or pick a preset to start again.</dd>
+				<dt>Does it work on phones?</dt><dd>Yes. Tap Play once first: phones only allow sound after a tap.</dd>
+			</dl>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

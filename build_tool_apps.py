@@ -904,6 +904,18 @@ APPS = {
                     js_v="1", lib_from=["image-converter"], pre_js=["/main_js/tab-progress.js?v=1"], share_img="upscale/img/share.jpg",
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("photo", "Photo Editor"), ("compress", "Compressor"), ("image-converter", "Image Converter")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("photo", "Photo Editor"), ("compress", "Compressor"), ("image-converter", "Image Converter")])),
+    # MES Sound Effect Maker (2026-11-28): retro game sounds, a port of sfxr / jsfxr (Unlicense). lib.js = MESSfx (synth, presets, mutate, share code, WAV; node: tool_apps_src/sfx-tests.js).
+    "sfx": dict(title="MES Sound Effect Maker", page_title="Sound Effect Maker: Retro 8-Bit Game Sounds",
+                tag="Make retro game sound effects and download them as WAV.", accent="#7c3aed", dark="#5b21b6", tint="#efe9fb",
+                desc="Free sound effect maker for games and videos: make 8-bit coin, laser, explosion, jump, power up and hit sounds, change every setting with sliders, see the waveform and pitch, and download a WAV file. Runs in your browser, nothing is uploaded.",
+                meta_desc="Free 8-bit sound effect maker: coin, laser, explosion, jump and power up sounds, every setting on a slider, download WAV. Runs in your browser.",
+                js_v="1", lib_from=["image-converter"]),
+    # MES ASCII Camera (2026-11-28): webcam / photo / video / pasted picture -> live ASCII art with /main_js/ascii-art.js (MESAscii). Copy text / HTML, PNG, .txt, WebM recording.
+    "ascii": dict(title="MES ASCII Camera", page_title="ASCII Art Camera: Turn Your Webcam or a Photo into Text Art",
+                  tag="Live ASCII art from your camera, a photo or a video.", accent="#15803d", dark="#166534", tint="#e3f4e8",
+                  desc="Free ASCII art camera and generator: turn your webcam, a photo or a video into live ASCII art. Choose the detail, characters and colours (green terminal, amber, full colour, CRT scanlines), then copy the text, download a PNG or record a video. Nothing is uploaded.",
+                  meta_desc="Free ASCII art camera: turn your webcam, a photo or a video into live text art. Copy the text, download PNG or record a video. Nothing uploaded.",
+                  js_v="1", pre_js=["/main_js/ascii-art.js?v=1"]),
     # MES Screen Recorder (2026-11-20): screens / windows / tabs + camera + microphones on one picture (canvas, drag / resize boxes), sound mixing, screenshots,
     # MP4 / WebM, save into a folder, hand-offs to the Video / Audio / Photo editors. lib.js = MESRec (node tests tool_apps_src/screen-recorder-tests.js).
     "screen-recorder": dict(title="MES Screen Recorder", page_title="Free Screen Recorder: Record Your Screen, Camera and Voice Online",
