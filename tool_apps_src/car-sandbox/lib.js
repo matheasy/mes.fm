@@ -221,11 +221,16 @@
 		var bankT = turn * 40 * D;
 		out.ail = cl(2.2 * (bankT - s.bank) - 0.4 * s.p, -1, 1);
 		out.rud = cl(-3 * (s.beta || 0), -1, 1);
+		/* low down and not climbing = landing: hold only a safe margin over the stall instead of the cruise speed, so a slow
+		   approach is not met with a burst of power (players read that as "the gas came on by itself") */
+		var landing = s.agl < 30 && climb <= 0.05 && !P.toff;
+		if (landing) vc = Math.min(vc, vMin * 1.08);
 		out.thr = P.toff ? 1 : cl(0.45 + 0.1 * (vc - V) + 2.5 * Math.sin(gT), 0, 1);
+		if (landing && V > vMin) out.thr = Math.min(out.thr, cl(0.25 + 0.1 * (vMin * 1.08 - V), 0, 0.6));
 		/* landing flaps low down on the way in (more drag = slower touchdown), take-off flaps when slow, else up */
 		out.flap = s.agl < 40 && s.vs < -0.5 && !P.toff ? 2 : V < s.vs0 * 1.45 ? 1 : 0;
 		if (out.flap === 2) out.thr = V > s.vs0 * 1.35 ? 0 : Math.min(out.thr, 0.3);
-		if (P.rise) out.thr = 1;
+		if (P.rise) out.thr = s.agl > 10 ? 1 : Math.max(out.thr, 0.55); /* rising ground ahead: full power, but not in the last few metres of a landing */
 		out.toff = !!P.toff;
 		return out;
 	};

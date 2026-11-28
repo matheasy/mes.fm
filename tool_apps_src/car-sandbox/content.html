@@ -35,6 +35,7 @@
 					</div>
 					<div class="cs-fstall" id="cs-fstall" hidden>STALL</div>
 					<div class="cs-flesson" id="cs-flesson"></div>
+					<div class="cs-fkeys" id="cs-fkeys"></div>
 				</div>
 				<div class="cs-sbtns">
 					<button type="button" id="cs-mapbtn" title="Show or hide the map" aria-label="Map" aria-pressed="true">🗺</button>
@@ -109,6 +110,7 @@
 					<div class="cs-cpaint" id="cs-cpaint" role="group" aria-label="Paint"></div>
 					<b>World</b>
 					<select id="cs-cvworld" aria-label="World"></select>
+					<label class="cs-prow cs-keepcar"><input type="checkbox" data-keepcar> Keep my vehicle when I change world</label>
 					<b>Computer cars: <span id="cs-ctnum">3</span></b>
 					<div class="cs-prow"><button type="button" class="cs-cstep" data-cstep="-1" aria-label="One car fewer">−</button><input type="range" id="cs-ctraffic" min="0" max="12" step="1" aria-label="Number of computer cars"><button type="button" class="cs-cstep" data-cstep="1" aria-label="One more car">＋</button></div>
 					<b>What they do</b>
@@ -281,6 +283,7 @@
 				<div class="cs-card cs-card--wide">
 					<div class="cs-ch">Your records <button type="button" class="cs-mini" id="cs-recclear">clear</button></div>
 					<p class="cs-rec" id="cs-rec"></p>
+					<label class="cs-prow cs-keepcar"><input type="checkbox" data-keepcar> Keep my vehicle when I change world (off = the best vehicle for each world)</label>
 					<p class="tu-note" id="cs-wdesc"></p>
 				</div>
 			</div>

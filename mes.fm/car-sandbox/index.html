@@ -698,6 +698,12 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.cs-stage .cs-hud.cs-low, .cs-stage .cs-fhud.cs-low {top:var(--cs-spt, 0.5em);}
 	.cs-short.cs-has-touch .cs-mm {width:84px;height:84px;} .cs-short.cs-has-touch .cs-mm.big {width:120px;height:120px;}
 	.cs-narrow.cs-has-touch .cs-mm {top:calc(var(--cs-spt, 3.4em) + 3.1em);}
+	/* flying: the keys on one line inside the flight box (keyboard only) */
+	.cs-fkeys {flex-basis:100%;font-size:0.95em;color:var(--cs-dim);line-height:1.5;pointer-events:auto;text-align:center;}
+	.cs-fkeys b {color:var(--cs-ink);font-weight:700;}
+	.cs-fkx {cursor:pointer;margin-left:0.4em;padding:0 0.3em;border-radius:0.3em;color:var(--cs-ink);}
+	.cs-fkx:hover {background:rgba(255,255,255,0.15);}
+	html body.dark-mode #cs .cs-fkeys {color:#b7c0cf;} html body.dark-mode #cs .cs-fkeys b, html body.dark-mode #cs .cs-fkx {color:#f2f5fa;}
 
 
 	@media print {
@@ -884,6 +890,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .cs-hx:hover,body.dark-mode .cs-hx:focus-visible{background:rgba(26,26,26,0.28)}
 	body.dark-mode .cs-cpaint button{border:2px solid rgba(51,51,51,0.35)}
 	body.dark-mode .cs-cpaint button[aria-pressed="true"]{border-color:#333333}
+	body.dark-mode .cs-fkx:hover{background:rgba(26,26,26,0.15)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1133,6 +1140,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					</div>
 					<div class="cs-fstall" id="cs-fstall" hidden>STALL</div>
 					<div class="cs-flesson" id="cs-flesson"></div>
+					<div class="cs-fkeys" id="cs-fkeys"></div>
 				</div>
 				<div class="cs-sbtns">
 					<button type="button" id="cs-mapbtn" title="Show or hide the map" aria-label="Map" aria-pressed="true">🗺</button>
@@ -1207,6 +1215,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="cs-cpaint" id="cs-cpaint" role="group" aria-label="Paint"></div>
 					<b>World</b>
 					<select id="cs-cvworld" aria-label="World"></select>
+					<label class="cs-prow cs-keepcar"><input type="checkbox" data-keepcar> Keep my vehicle when I change world</label>
 					<b>Computer cars: <span id="cs-ctnum">3</span></b>
 					<div class="cs-prow"><button type="button" class="cs-cstep" data-cstep="-1" aria-label="One car fewer">−</button><input type="range" id="cs-ctraffic" min="0" max="12" step="1" aria-label="Number of computer cars"><button type="button" class="cs-cstep" data-cstep="1" aria-label="One more car">＋</button></div>
 					<b>What they do</b>
@@ -1379,6 +1388,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="cs-card cs-card--wide">
 					<div class="cs-ch">Your records <button type="button" class="cs-mini" id="cs-recclear">clear</button></div>
 					<p class="cs-rec" id="cs-rec"></p>
+					<label class="cs-prow cs-keepcar"><input type="checkbox" data-keepcar> Keep my vehicle when I change world (off = the best vehicle for each world)</label>
 					<p class="tu-note" id="cs-wdesc"></p>
 				</div>
 			</div>
@@ -1495,7 +1505,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/car-sandbox/js/car-sandbox.js?v=22" defer></script>
+	<script src="/car-sandbox/js/car-sandbox.js?v=23" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

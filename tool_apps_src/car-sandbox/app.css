@@ -391,3 +391,9 @@
 	.cs-stage .cs-hud.cs-low, .cs-stage .cs-fhud.cs-low {top:var(--cs-spt, 0.5em);}
 	.cs-short.cs-has-touch .cs-mm {width:84px;height:84px;} .cs-short.cs-has-touch .cs-mm.big {width:120px;height:120px;}
 	.cs-narrow.cs-has-touch .cs-mm {top:calc(var(--cs-spt, 3.4em) + 3.1em);}
+	/* flying: the keys on one line inside the flight box (keyboard only) */
+	.cs-fkeys {flex-basis:100%;font-size:0.95em;color:var(--cs-dim);line-height:1.5;pointer-events:auto;text-align:center;}
+	.cs-fkeys b {color:var(--cs-ink);font-weight:700;}
+	.cs-fkx {cursor:pointer;margin-left:0.4em;padding:0 0.3em;border-radius:0.3em;color:var(--cs-ink);}
+	.cs-fkx:hover {background:rgba(255,255,255,0.15);}
+	html body.dark-mode #cs .cs-fkeys {color:#b7c0cf;} html body.dark-mode #cs .cs-fkeys b, html body.dark-mode #cs .cs-fkx {color:#f2f5fa;}

@@ -1,5 +1,5 @@
 {
-"generated":"2026-11-27",
+"generated":"2026-11-28",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -163,7 +163,7 @@
 },
 "/car-sandbox":{
 "added":"2026-11-12",
-"updated":"2026-11-27",
+"updated":"2026-11-28",
 "type":"Simulation"
 },
 "/cas-calculator":{
