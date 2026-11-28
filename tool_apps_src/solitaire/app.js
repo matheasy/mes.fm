@@ -836,7 +836,7 @@
 		var note = $("sl-offline");
 		if (!("serviceWorker" in navigator) || MOCK) { note.textContent = ""; return; }
 		(/^\/spider-solitaire/.test(location.pathname) ? navigator.serviceWorker.register("/offline-sw.js?p=/spider-solitaire", { scope: "/spider-solitaire" }) : navigator.serviceWorker.register("/solitaire-sw.js", { scope: "/solitaire" })).then(function (reg) {
-			var done = function () { note.textContent = "✓ Works offline: this page is saved in your browser, so you can open mes.fm/solitaire with no connection."; };
+			var done = function () { note.textContent = "✓ Works offline: this page is saved in your browser, so you can open mes.fm" + (/^\/spider-solitaire/.test(location.pathname) ? "/spider-solitaire" : "/solitaire") + " with no connection. Your game and every undo step are kept when you close the tab."; };
 			if (reg.active) done(); else { note.textContent = "Saving the page for offline play…"; navigator.serviceWorker.ready.then(done); }
 		}, function () { note.textContent = ""; });
 		window.addEventListener("offline", function () { status("You are offline: the game keeps working. The leaderboard and Save to Hive need a connection."); });

@@ -127,7 +127,7 @@ SOL_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__
 SOL_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s Solitaire</a></li>' % (sl, nm) for sl, nm in SOL_PAGES[1:])
 def _sol(slug, start, title, page_title, desc, tab, meta_desc):
     d = dict(title=title, page_title=page_title, tag=SOL_BRAND["tag"], accent="#15803d", dark="#14532d", tint="#e3f4e8", desc=desc, meta_desc=meta_desc,
-             js_v="3", src="solitaire", pre_js=["/main_js/hive.js?v=2"], nav_extra=SOL_NAV_INFO, menu_extra=SOL_NAV_MENU,
+             js_v="4", src="solitaire", pre_js=["/main_js/hive.js?v=2"], nav_extra=SOL_NAV_INFO, menu_extra=SOL_NAV_MENU,
              vars={"START": start, "SEO": "@seo/%s.html" % slug})
     if slug != "solitaire":
         d.update(js_path="solitaire/js/solitaire.js", brand=SOL_BRAND, tab=tab)
