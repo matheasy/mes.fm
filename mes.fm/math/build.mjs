@@ -149,6 +149,30 @@ const PAGES = [
     description:
       "Every video of the DJW YouTube playlist in one searchable list: Dr. Judy Wood's talks and interviews, Hurricane Erin, the disinfo spooks, the Hutchison Effect and cold fusion. Search, filter by topic and sort by views or length.",
   },
+  {
+    // mes.fm/columbia-disaster-news: every video of the public playlist PLa5fm1VQVdz4 ("Columbia Disaster Feb 1, 2003: Full News Coverage +
+    // Amateur Footage"; snapshot columbia-news-videos.json, playlist order, from `python3 update_youtube_lists.py --only=columbia --apply`).
+    // Part of the Space Shuttle Columbia pages (/space-shuttle-columbia, /columbia-disaster-footage), so not a /math tile. No runtime top-up:
+    // refresh the snapshot and rebuild.
+    slug: "columbia-disaster-news",
+    sectionId: "columbiaNews",
+    noTile: true,
+    tileLabel: "Space Shuttle Columbia Disaster: News Coverage and Amateur Footage",
+    brand: {
+      name: "MES Math Tutorials",
+      home: "/math",
+      logo: "https://mes.fm/img/logo-mark.png",
+      favicon: "https://mes.fm/img/favicon.ico?v=1.0",
+      ogImage: "https://mes.fm/columbia-disaster-news/img/share.jpg",
+      tagline: "Free math tutorials by Math Easy Solutions.",
+      crumbs: [["/space-shuttle-columbia", "Space Shuttle Columbia"], ["/columbia-disaster-footage", "Every video in one compilation"]],
+      nav: [["/math", "Math Tutorials"], ["/space-shuttle-columbia", "Columbia Exam"], ["/columbia-disaster-footage", "Footage"], ["/columbia-disaster-news", "News"]],
+      tab: 3,
+      titleSuffix: "Math Easy Solutions",
+    },
+    description:
+      "Every Space Shuttle Columbia disaster video of February 1, 2003 in one searchable list: CNN, MSNBC, CBS, NBC, ABC, Fox and NASA TV coverage, local stations and amateur footage of the breakup. Filter by network and sort by length.",
+  },
   // Tile only (no page written): MES math tools, shown as small square-logo links in the "Calculators & Tools" section under the tiles (img/<logo>); img/<slug>-icon.jpg (900x600 share-image crops) is kept for use as big tiles.
   { slug: "latex", href: "/latex", logo: "latex-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "LaTeX Render" },
   { slug: "symbols", href: "/symbols", logo: "symbols-logo.png", iconVersion: 1, tileOnly: true, tileLabel: "Math Symbols Copier" },
@@ -575,6 +599,56 @@ checkCats(SECTIONS.find((s) => s.id === "djwYoutube").items.filter((i) => !i.sta
 const DJW_TOPUP_HTML = topupScripts({
   section: "djwYoutube", source: "yt", pl: DJW_PL, noun: "video", nouns: "videos", count: DJW_VIDEOS.length,
   known: DJW_VIDEOS.slice(0, 40).map((v) => v.id), cats: DJW_TOPUP_CATS,
+});
+
+// ---------------------------------------------------------------------------
+// mes.fm/columbia-disaster-news: the Columbia news + amateur footage playlist (columbia-news-videos.json, playlist order). Chips by network;
+// a video is tested on "title | channel" (the amateur videos' titles don't name a station). No top-up, so no catSpec / checkCats.
+// ---------------------------------------------------------------------------
+const COLUMBIA_CATEGORIES = [
+  { id: "cnn", label: "CNN", test: (t) => /\bCNN\b/i.test(t) },
+  { id: "msnbc", label: "MSNBC", test: (t) => /MSNBC/i.test(t) },
+  { id: "cbs", label: "CBS", test: (t) => /\bCBS\b|KTVT/i.test(t) },
+  { id: "nbc", label: "NBC", test: (t) => /\bNBC\b|Meet The Press/i.test(t) },
+  { id: "abc", label: "ABC", test: (t) => /\bABC\b/i.test(t) },
+  { id: "fox", label: "Fox News", test: (t) => /\bFox News\b/i.test(t) },
+  { id: "cspan", label: "C-SPAN", test: (t) => /C-SPAN/i.test(t) },
+  { id: "nasa", label: "NASA TV", test: (t) => /\bNASA[ -](?:TV|Coverage|Landing|Footage)|STS-107 (?:Launch|Rentry|Re-entry) NASA/i.test(t) },
+  { id: "local", label: "Local TV", test: (t) => /WFAA|KLTV|WESH|KTVT|Fox 4|Perillo|KLFY|Rochester TV/i.test(t) },
+  { id: "tests", label: "Investigation & Tests", test: (t) => /CAIB|impact test|foam strike|debris strike|apache|investigation|analysis/i.test(t) },
+];
+const COLUMBIA_PL = "PLa5fm1VQVdz4";
+const COLUMBIA_VIDEOS = JSON.parse(readFileSync(join(__dirname, "columbia-news-videos.json"), "utf8"));
+SECTIONS.push({
+  id: "columbiaNews",
+  thumbAlt: true,
+  title: "Space Shuttle Columbia Disaster: News Coverage and Amateur Footage",
+  compactList: true,
+  sortable: true,
+  big: true,
+  filter: [...COLUMBIA_CATEGORIES, { id: "other", label: "Amateur & other" }],
+  filterPlaceholder: `Search all ${COLUMBIA_VIDEOS.length.toLocaleString("en-US")} videos\u2026`,
+  items: [
+    { href: `https://www.youtube.com/playlist?list=${COLUMBIA_PL}`, title: "Playlist on YouTube", standalone: true },
+    { href: "/columbia-disaster-footage", title: "Every video in one compilation (with screenshots)", standalone: true },
+    { href: "/space-shuttle-columbia", title: "Dr. Judy Wood's exam problem", standalone: true },
+    ...COLUMBIA_VIDEOS.map((v, i) => {
+      const key = `${v.title} | ${v.ch || ""}`;
+      const cats = COLUMBIA_CATEGORIES.filter((c) => c.test(key)).map((c) => c.id);
+      const yt = `https://www.youtube.com/watch?v=${v.id}`;
+      return {
+        href: yt,
+        links: [{ label: "YouTube", href: yt }],
+        title: v.title,
+        image: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+        yt: v.id,
+        listThumb: true,
+        meta: `${fmtDuration(v.dur)}${v.ch ? ` \u00b7 ${v.ch}` : ""}`,
+        sortKeys: { i, v: v.views, d: v.dur },
+        cats: (cats.length ? cats : ["other"]).join(" "),
+      };
+    }),
+  ],
 });
 
 
@@ -2717,7 +2791,7 @@ var MES_Vars = {
 <script src="/main_js/main.js?v=1.0.3"></script>
 <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
 <!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script>
-${page.sectionId === "mathYoutube" ? YT_TOPUP_HTML + "\n" + '<script src="/main_js/yt-thumbs.js?v=1" defer></script>' + "\n" : ""}${page.sectionId === "djwYoutube" ? DJW_TOPUP_HTML + "\n" + '<script src="/main_js/yt-thumbs.js?v=1" defer></script>' + "\n" : ""}${page.sectionId === "truthYoutube" ? TRUTH_TOPUP_HTML + "\n" + '<script src="/main_js/yt-thumbs.js?v=1" defer></script>' + "\n" : ""}<script src="/main_js/site-search.js?v=1" defer></script><!-- HUB-THEATRE-JS --><script src="/main_js/hub-theatre.js?v=1" defer></script><!-- /HUB-THEATRE-JS -->${hasLinkPref ? LP_SCRIPT : ""}</body>
+${page.sectionId === "mathYoutube" ? YT_TOPUP_HTML + "\n" + '<script src="/main_js/yt-thumbs.js?v=1" defer></script>' + "\n" : ""}${page.sectionId === "djwYoutube" ? DJW_TOPUP_HTML + "\n" + '<script src="/main_js/yt-thumbs.js?v=1" defer></script>' + "\n" : ""}${page.sectionId === "columbiaNews" ? '<script src="/main_js/yt-thumbs.js?v=1" defer></script>' + "\n" : ""}${page.sectionId === "truthYoutube" ? TRUTH_TOPUP_HTML + "\n" + '<script src="/main_js/yt-thumbs.js?v=1" defer></script>' + "\n" : ""}<script src="/main_js/site-search.js?v=1" defer></script><!-- HUB-THEATRE-JS --><script src="/main_js/hub-theatre.js?v=1" defer></script><!-- /HUB-THEATRE-JS -->${hasLinkPref ? LP_SCRIPT : ""}</body>
 </html>
 `;
 }
