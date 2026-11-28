@@ -1,0 +1,269 @@
+# MES.fm (Math Easy Solutions)
+
+> Free math video tutorials, online calculators, browser tools, physics simulators and games by Math Easy Solutions (MES). Everything runs in the browser: no sign-up, no account, and files people open in the tools (photos, PDFs, videos, audio) stay on their own device unless a page clearly says otherwise.
+
+Notes for AI tools:
+- Link to pages without the .html ending (https://mes.fm/percentagecalculator, not /percentagecalculator.html).
+- Most calculators accept share links with their inputs in the query string; open the page to see the format.
+- /api/* are private serverless functions for these pages, not a public API.
+- Full page list: https://mes.fm/sitemap.xml
+
+## Hubs
+
+- [Math](https://mes.fm/math): Math tutorials hub: video lessons, Problems Plus, Math Q/A livestream replays
+- [Calculators](https://mes.fm/calculators): All calculators, by category, with search
+- [Tools](https://mes.fm/tools): All tools (text, time, media, photos, simulations, games), with search
+- [All](https://mes.fm/all): Every MES calculator, tool, game, simulator, mobile app and browser extension
+- [Games](https://mes.fm/games): Free browser games (chess, billiards, solitaire, blocks, minesweeper ...)
+- [Simulators](https://mes.fm/simulators): Physics and science simulators
+- [Mobile Apps](https://mes.fm/mobile-apps): MES mobile apps for iPhone and Android
+- [Browser](https://mes.fm/browser): MES browser extensions
+- [Memes](https://mes.fm/memes): Math memes
+- [Puzzles](https://mes.fm/puzzles): Math puzzles with solutions
+- [Livestreams](https://mes.fm/livestreams): MES livestream replays
+- [Science](https://mes.fm/science): MES Science hub
+- [Crypto](https://mes.fm/crypto): MES Crypto hub (Bitcoin, Hive)
+- [911](https://mes.fm/911): 9/11 Truth hub
+- [Hutchison](https://mes.fm/hutchison): Hutchison Effect hub
+- [Conspiracy](https://mes.fm/conspiracy): Conspiracy hub
+- [Search](https://mes.fm/search): Site search
+- [Feeds](https://mes.fm/feeds): RSS feeds
+
+## Calculators
+
+- [BMI Calculator for Kids and Teens](https://mes.fm/bmi-calculator-kids): Free BMI calculator for kids and teens (ages 2-19): BMI-for-age percentile and CDC category on an interactive growth chart, in kg/cm or lb/ft/in.
+- [Body Fat Calculator](https://mes.fm/body-fat-calculator): Free body fat calculator: estimate your body fat percentage with the U.S. Navy tape-measure method (neck, waist, hips) or the BMI method.
+- [Calculadora Nota Final](https://mes.fm/gradecalculator/br): Utilize este Calculadora Nota Final para calcular o que você precisa em seu exame para obter um grau desejado no curso! Free Grade Calculator and study tips on MES.fm.
+- [Calories Burned Calculator](https://mes.fm/calories-burned-calculator): Free calories burned calculator: pick from 80+ activities (walking, running, cycling, swimming, gym, sports, housework) and see calories burned for your weight using MET...
+- [Grade Calculator](https://mes.fm/gradecalculator): Free final grade calculator: see what you need on your final exam to get the course grade you want, from your current grade or your assignments.
+- [Heart Rate Zone Calculator](https://mes.fm/heart-rate-zone-calculator): Free heart rate zone calculator: find your maximum heart rate (Tanaka, Fox, Gellish, HUNT or your own tested max) and your five training zones, with the Karvonen method...
+- [Lüders Band Simulator](https://mes.fm/luders-bands): Free interactive Lüders band simulator: pull a mild steel bar and watch the yield band form at the shoulder and run along the bar at 55° while the force stays flat.
+- [Macro Calculator](https://mes.fm/macro-calculator): Free macro calculator: get your daily calories and grams of protein, carbs and fat for losing, maintaining or gaining weight.
+- [MES 2D Graphing Calculator](https://mes.fm/2d-graphing-calculator): Free online 2D graphing calculator: plot functions, equations, inequalities, parametric and polar curves, use sliders, and find zeros, maximums, minimums and...
+- [MES Age Calculator](https://mes.fm/age-calculator): Free age calculator: exact age in years, months and days from a date of birth, total months, weeks, days, hours and seconds lived, next birthday countdown, the weekday...
+- [MES Baby Growth Percentile Calculator](https://mes.fm/baby-growth-percentile-calculator): Free baby growth percentile calculator using the WHO Child Growth Standards: enter age, weight, length and head circumference to see the percentile and z-score on the...
+- [MES Calculator](https://mes.fm/calculator): Free online calculator: type any expression or use the keypad for multiplication, division, squares, square roots, powers, percentages, fractions, factorials, logarithms...
+- [MES Compound Interest Calculator](https://mes.fm/compound-interest-calculator): Free compound interest calculator: starting amount, monthly or yearly deposits, any interest rate and compounding, inflation and tax, with a year-by-year table and...
+- [MES Contraction Timer](https://mes.fm/contraction-timer): Free contraction timer: tap once when a contraction starts and again when it ends.
+- [MES Derivative Calculator](https://mes.fm/derivative-calculator): Free derivative calculator with steps: differentiate any function using the power, product, quotient and chain rules, get higher-order, partial and implicit derivatives,...
+- [MES Earth Curvature Calculator](https://mes.fm/earth-curvature-calculator): Free Earth curvature calculator: enter a distance to see the curvature drop, your horizon distance and how much of a far-away object is hidden behind the curve, with...
+- [MES Fuel Cost Calculator](https://mes.fm/fuel-cost-calculator): Free fuel cost calculator: the gas cost of a trip from distance, fuel economy (L/100 km, mpg US or UK, km/L) and price per litre or gallon, round trips and cost per...
+- [MES Gematria Calculator](https://mes.fm/gematria): Free gematria calculator: type a word or phrase and get its Ordinal, Reverse, Reduction, Standard and Sumerian gematria values with a letter-by-letter breakdown.
+- [MES How Many Weeks Pregnant Am I? Week-by-Week Calculator](https://mes.fm/weeks-pregnant-calculator): Free weeks pregnant calculator: see how many weeks and days pregnant you are today, your trimester, due date and days to go, plus a week-by-week table with start dates...
+- [MES Impermanent Loss Calculator](https://mes.fm/impermanent-loss-calculator): Free impermanent loss calculator for constant-product liquidity pools: see your loss versus holding, the pool token amounts, break-even fees and an impermanent loss...
+- [MES Loan Calculator](https://mes.fm/loan-calculator): Free loan calculator for car loans, personal loans and student loans: monthly payment, total interest, payoff date and full amortization schedule, extra payments, how...
+- [MES Matrix Calculator](https://mes.fm/matrix-calculator): Free matrix calculator with steps: type or paste matrices into a grid (from Excel, MATLAB, NumPy or LaTeX), then multiply, invert, find the determinant, rank, RREF,...
+- [MES Ovulation Calculator](https://mes.fm/ovulation-calculator): Free ovulation calculator: enter your last period and cycle length to find your fertile window, ovulation day, next period and the best days to conceive.
+- [MES Period Calculator](https://mes.fm/period-calculator): Free period calculator and cycle tracker: see when your next period is due, the next 12 months, your fertile days, and log your cycles to get your own average and how...
+- [MES Pregnancy Due Date Calculator](https://mes.fm/due-date-calculator): Free pregnancy due date calculator: from your last period, conception date, IVF transfer or ultrasound.
+- [MES Reynolds Number Calculator](https://mes.fm/reynolds-number-calculator): Free Reynolds number calculator: enter the fluid, speed and size in any units to get Re, whether the flow is laminar or turbulent, pipe friction and pressure drop, drag...
+- [MES Statistics Calculator](https://mes.fm/statistics-calculator): Free statistics calculator: paste a list of numbers to get the mean, median, mode, standard deviation, variance, quartiles, box plot, histogram and z-scores, with the...
+- [MES Tip Calculator](https://mes.fm/tip-calculator): Free tip calculator and bill splitter: tip by percent or amount, before or after tax, split evenly or by what each person ordered, round up to whole amounts, and tipping...
+- [MES Unit Conversion Calculator](https://mes.fm/unit-conversion): Free unit converter with search: type “10 miles to km” or pick a category to convert length, mass, temperature, area, volume, speed, time, pressure, energy, power, data...
+- [Protein Intake Calculator](https://mes.fm/protein-intake-calculator): Free protein intake calculator: how many grams of protein per day for your weight and goal (muscle, fat loss, endurance, over 65, pregnancy).
+- [Running Pace Calculator](https://mes.fm/pace-calculator): Free running pace calculator: enter any two of distance, time and pace to get the third.
+- [TDEE Calculator](https://mes.fm/tdee-calculator): Free TDEE calculator: find your total daily energy expenditure (maintenance calories) from your age, sex, weight, height and activity, then see the calories to lose,...
+- [Tensile Test Simulator](https://mes.fm/tensile-test-simulator): Free tensile test simulator: pull steel, aluminium, cast iron, glass, plastics, rubber and more until they break and watch the stress-strain curve being drawn: yield,...
+- [VAT Calculator](https://mes.fm/vatcalculator): Free VAT calculator for 60+ countries: add or remove VAT, find the VAT amount or rate, and total itemised invoices with up-to-date rates.
+- [Voids & Ductile Fracture Simulator](https://mes.fm/ductile-fracture-simulator): Free interactive ductile fracture simulator: pull a copper or steel bar and watch the microscopic voids inside it grow and link into a crack that starts in the middle of...
+- [Waist-to-Hip Ratio Calculator](https://mes.fm/waist-to-hip-ratio-calculator): Free waist-to-hip ratio calculator with WHO risk levels, plus waist-to-height ratio and waist size, apple or pear shape, gauges, and a what-if slider showing how a...
+- [Weighted Average Calculator](https://mes.fm/weighted-average-calculator): Free weighted average calculator: enter grades with weights, credits or percentages to get the weighted average, plain average and steps.
+
+## Tools
+
+- [Alarm Clock](https://mes.fm/alarm-clock): Free online alarm clock: set up to six labelled alarms, repeat daily, snooze and choose your sound. Rings in your browser. No sign-up.
+- [Countdown Timer](https://mes.fm/countdown-timer): Free online countdown timer: type a time or tap a preset, run several labelled timers at once, go full screen and pick your alarm sound.
+- [Event Reminder](https://mes.fm/reminder): Free event reminder link: make one link for a livestream, class or meeting and share it.
+- [MES 3D Fluid Simulator](https://mes.fm/3d-fluid-simulator): A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir.
+- [MES 3D Studio](https://mes.fm/3d-studio): Free online 3D modeler for beginners: build models from shapes, holes and 3D text, check them for 3D printing and export STL or 3MF.
+- [MES AI](https://mes.fm/ai): Free AI chat that runs privately in your browser, 10 free messages a day with Hive, or Claude, ChatGPT and Grok paid per message in HBD. No plan, no sign-up.
+- [MES AI Detector](https://mes.fm/ai-detector): Free AI detector for pictures, videos and text, plus a was-it-copied check. Reads C2PA Content Credentials and AI labels, checks text patterns. Evidence, not guesses.
+- [MES Atomic Clock Simulator](https://mes.fm/atomic-clock-simulator): Free atomic clock simulator: see how a caesium clock locks a quartz oscillator to atoms, tune Ramsey fringes in a fountain clock, race quartz against rubidium, caesium...
+- [MES Audio Editor](https://mes.fm/audio): Free online audio editor with AI noise removal. Cut, fade, clean up voice, set LUFS loudness and export WAV, MP3 or M4A. Runs in your browser, nothing uploaded.
+- [MES Backgammon](https://mes.fm/backgammon): Play backgammon free in your browser against the computer at three levels, with legal-move hints, the doubling cube, undo, a pip count, the odds of every roll and your...
+- [MES Black Hole Simulator](https://mes.fm/black-hole-simulator): A free black hole simulator: watch light bend around a Schwarzschild black hole and find the shadow and photon sphere, follow orbits that precess, plunge or sit at the...
+- [MES Bridge Builder](https://mes.fm/bridge-builder): Free bridge simulator: build truss, arch and cable bridges, check every member, auto-size for the lowest cost, then test with traffic, wind and earthquakes.
+- [MES Browser Extensions](https://mes.fm/browser): Recommended free browser extensions for Chrome, Brave and Edge: the MES Video Speed Controller, a volume booster, text to speech (read aloud) and a web page archiver,...
+- [MES Caesium Fountain Clock](https://mes.fm/fountain-clock): Watch a caesium fountain atomic clock in 3D: six lasers cool a ball of atoms, it is launched up through the microwave cavity and falls back.
+- [MES Calendar](https://mes.fm/calendar): Free online calendar for any year: month and year views with today highlighted, new and full moon times, Canada, USA, UK, Australia and Vietnam holidays, Christian,...
+- [MES Chess](https://mes.fm/chess): Free chess: play the computer at four levels, a friend, or online as a guest or on Hive. 2D or 3D boards, Chess960, clocks, hints, PGN and FEN.
+- [MES Compressor](https://mes.fm/compress): Free online compressor for pictures, PDFs and audio: shrink JPG, PNG and WebP to a quality or file size you choose, make PDFs smaller while keeping text selectable, and...
+- [MES Connect Four](https://mes.fm/connect-four): Play Connect Four free against the computer at several levels, a friend on the same device or someone online (as a guest or on the Hive blockchain), with variants:...
+- [MES Copy Text](https://mes.fm/copy-text): Free copy and paste notepad: save texts you reuse on boards, copy any with one click. Private, in your browser, with encrypted Hive backups.
+- [MES Crash Physics](https://mes.fm/crash-physics): Free impact and crash physics simulator: pick what flies (material, shape, size, speed, angle) and what it hits (material, thickness) to see whether it bounces, sticks,...
+- [MES Debt Clock](https://mes.fm/debt-clock): Live US national debt clock from Treasury data, plus world and Canada debt: per person, debt-to-GDP, interest per second and charts since 1790.
+- [MES Dictionary](https://mes.fm/define): Free English dictionary: meanings, examples, synonyms, etymology and translations of any word. Hear it, save it, and learn it with flashcards.
+- [MES Domain Lookup](https://mes.fm/domain-lookup): Free domain lookup (whois / RDAP): see when a domain was registered and how old the website is, the registrar, expiry date, name servers, who hosts it, DNS and email...
+- [MES Draw](https://mes.fm/draw): Free drawing pad: brushes, shapes, text, emoji, templates and colouring pages. Export PNG, JPEG or SVG. No sign-up, saved in your browser.
+- [MES Electromagnetic Fields Simulator](https://mes.fm/electromagnetic-fields-simulator): A free electromagnetism simulator: place charges and see field lines, equipotentials and Gauss's law, add current-carrying wires and check Ampere's law, turn bar magnets...
+- [MES Enigma Machine](https://mes.fm/enigma): Free online Enigma machine simulator: Enigma I, M3 and M4 with every rotor, ring setting, reflector and plugboard.
+- [MES Falling Blocks](https://mes.fm/blocks): Free falling-block puzzle game: Marathon, Sprint 40, Ultra and Zen, T-spins, hold and ghost, 2D or 3D, live races and a Hive-verified daily leaderboard.
+- [MES Famous Birthdays](https://mes.fm/birthday): Free famous birthdays finder: see which celebrities, scientists, athletes, musicians and leaders were born today or on your birthday, who shares your exact birth date...
+- [MES Feeds](https://mes.fm/feeds): RSS feeds for everything new on MES: tools, posts, livestreams and videos. Paste a link into any feed reader; updates are announced on Hive with Podping.
+- [MES Flight Tracker](https://mes.fm/flights): Free live flight tracker map: planes near you by altitude, with flight number, aircraft type, route, speed and trail. Search by callsign. No sign-up.
+- [MES Fluid Simulator](https://mes.fm/fluid-simulator): A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes,...
+- [MES Font Preview and Finder](https://mes.fm/fonts): Free online font previewer: type your text and see it in every font on your computer at once, with size, colour, shadow, outline, gradient and glow.
+- [MES Gallery](https://mes.fm/gallery): Free photo and video viewer for your own folders: fast thumbnails, rows / masonry / list, slideshow, zoom, video speed 0.25x-4x and A-B loops. Nothing is uploaded.
+- [MES Grounding Rod Simulator](https://mes.fm/grounding-rod-simulator): Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and...
+- [MES GTA 6 Hub](https://mes.fm/gta): GTA 6 is out: a players' map of Leonida, launch times around the world, download time and storage check, a real-physics stunt jump simulator and GTA news.
+- [MES Heart Simulator](https://mes.fm/heart-simulator): A free heart and circulation simulator for students and health professionals: an animated heart synced to a Wiggers diagram, pressure-volume loops with preload,...
+- [MES Hutchison Effect Simulator](https://mes.fm/hutchison-effect-simulator): A free Hutchison Effect simulator: lay out John Hutchison's apparatus (Tesla coils, Van de Graaff, RF transmitters, spark gaps, tank circuits, inductors, field shaper),...
+- [MES Investment Tracker](https://mes.fm/investment-tracker): Free private portfolio tracker for stocks, ETFs and crypto: live prices, gains, dividends, tax-year realized gains, wallet balances, CSV import. No sign-up.
+- [MES Jump-Start a Car](https://mes.fm/jump-start): Jump-start a car step by step: drag the clamps in order on a simulator, decode your battery's date code, and check its voltage and cold cranking power.
+- [MES Kids](https://mes.fm/kids): Free talking flashcards for toddlers and young kids: animals with real animal sounds, ABC, shapes and colours, numbers and counting, with a gentle What's this? game.
+- [MES Letter and Digit Recognition](https://mes.fm/letter-recognition): Train a small neural network in your browser to recognise printed digits and letters, draw a character and see what it thinks with its confidence, look at what its...
+- [MES Light in a Medium Simulator](https://mes.fm/light-in-a-medium): A free simulator of light moving through a medium: paint glass, water or any refractive index and watch a live wave slow down, bend (Snell's law), focus in a lens,...
+- [MES Mail](https://mes.fm/email): Free quantum-safe encrypted email for Hive accounts: end-to-end encrypted messages on the blockchain, threads, replies and a classic memo reader.
+- [MES Mandelbrot Explorer](https://mes.fm/mandelbrot): A free Mandelbrot set explorer: drag and zoom through the famous fractal in your browser, see the Julia set of any point live, trace the orbit under the pointer, try the...
+- [MES March Madness](https://mes.fm/march-madness): Free March Madness bracket maker: the odds of every pick, a perfect-bracket chance, live scores and win probability, saving, sharing and a leaderboard.
+- [MES Metric Tensor Explorer](https://mes.fm/metric-tensor): Free metric tensor calculator for general relativity: pick Schwarzschild, de Sitter, FLRW, a wormhole or type your own metric and get the Christoffel symbols, geodesic...
+- [MES Mic Test](https://mes.fm/mic-test): Free online mic test: see your microphone's real input level in dBFS on an OBS-style meter, find out if you are too quiet or clipping, measure room noise, record and...
+- [MES Michelson-Morley Experiment Simulator](https://mes.fm/michelson-morley-experiment): Free Michelson-Morley experiment simulator: turn an interferometer through an aether wind and watch the fringes shift, see why the two light paths take different times,...
+- [MES MLB Picks](https://mes.fm/mlb-picks): Track your MLB standings and World Series predictions against the live table: AL, NL, divisions, whole league and postseason bracket. Compare with friends.
+- [MES Moon, Sun, Planets & Astronomy](https://mes.fm/moon): A live sky dashboard for any location (default Richmond, BC): current and 9 AM temperature, sunrise/sunset/moonrise/moonset, current conditions and air…
+- [MES Neural Network Playground](https://mes.fm/neural-network-playground): Free neural network playground: choose a dataset, inputs, layers, neurons and activation, then train a real network in your browser and watch the decision boundary, the...
+- [MES NFL Picks](https://mes.fm/nfl-picks): Track your NFL standings, playoff seeds and Super Bowl picks against the live table: AFC, NFC, divisions, whole league and bracket. Compare with friends.
+- [MES Orbit Simulator](https://mes.fm/orbit-simulator): A free orbit and gravity simulator: launch planets and comets by dragging, watch the inner planets, Halley's comet, Jupiter's Trojans, the Moon, a gravity assist and the...
+- [MES Party](https://mes.fm/party): Free party invitation maker with RSVP: themes, one short link, Going / Maybe / Can't go replies, plus-ones, waitlist, what to bring. No sign-up for anyone.
+- [MES PDF Editor](https://mes.fm/pdf): Free online PDF editor and signer: add a typed, drawn or uploaded signature, fill in forms, draw and highlight, add comments, edit text, black out private details, and...
+- [MES Photo Editor](https://mes.fm/photo): Free online photo editor with layers, selections, magic wand, clone stamp, levels and curves.
+- [MES Poker](https://mes.fm/poker): Play Texas Hold'em poker free against computer players with play money, plus a poker odds calculator: your chance to win against random hands, outs, pot odds and hand...
+- [MES Polls](https://mes.fm/polls): Free poll maker: make a poll in seconds, share one short link and watch live results. Single or multiple choice, closing time, no sign-up.
+- [MES Pronounce](https://mes.fm/pronounce): Hear how to pronounce any word in US, UK, Australian and other accents, with syllables, stress, IPA, an easy respelling and slow playback.
+- [MES Quantum Computer Simulator](https://mes.fm/quantum-computing): A free quantum computer simulator in your browser: drag gates (H, X, Y, Z, S, T, Rx, Ry, Rz, CNOT, CZ, swap, Toffoli, measure) onto up to 10 qubits, watch the state...
+- [MES Quantum Lab](https://mes.fm/quantum): Free quantum mechanics simulator: tunnelling, energy levels, the double slit, a Bell test on entangled pairs, Stern-Gerlach, hydrogen orbitals and calculators.
+- [MES Random Number Generator](https://mes.fm/random-number-generator): Free random number generator: pick numbers in any range with or without repeats, roll any dice (2d6, 4d6 drop lowest, d20 with advantage), flip coins, draw cards,...
+- [MES Read Aloud](https://mes.fm/read-aloud): Free MES Read Aloud browser extension for Chrome, Brave and Edge: reads any web page or selected text aloud and highlights the word and sentence being read, right on the...
+- [MES Redshift & Blueshift Simulator](https://mes.fm/redshift-simulator): Free redshift and blueshift simulator: watch light shift near and far from a heavy mass (gravitational redshift, clocks and refractive-index view), moving sources with...
+- [MES SEO Checker](https://mes.fm/seo): Free SEO checker: enter any web page and get a clear on-page SEO audit: title and meta description length, headings, canonical, robots, Open Graph and social cards,...
+- [MES Short Links](https://mes.fm/go): Every MES short link in one searchable list: mes.fm/pomodoro, mes.fm/physics-playlist and more.
+- [MES Site Search](https://mes.fm/search): Search all of mes.fm in one place: calculators, tools, math tutorials and Math Q/A livestreams, memes, quotes, puzzles, and the 9/11, Hutchison Effect, science and...
+- [MES Spin & Angular Momentum Simulator](https://mes.fm/spin-simulator): A free spin simulator: a neutron interferometer where the spin must turn 720 degrees, not 360, to come back (Rauch and Werner, 1975), with live counts and a field scan;...
+- [MES Spin-½ Lab](https://mes.fm/spin-half): A free interactive spin-1/2 lab: Dirac's belt trick in 3D, where a ball tied to a wall by ribbons is tangled after 360 degrees but can be untangled after 720; five...
+- [MES Spreadsheet Viewer](https://mes.fm/excel): Free spreadsheet viewer and editor: open Excel .xlsx / .xls, .ods and CSV files, edit cells and formulas, sort, filter, save as .xlsx or CSV. No upload.
+- [MES Storage Analyzer](https://mes.fm/storage): Free disk usage analyzer in your browser, like WinDirStat or DaisyDisk: pick a folder and see what takes up the space as a sunburst or treemap, with a folder table,...
+- [MES Text Size](https://mes.fm/text-size): Free MES Text Size browser extension for Chrome, Brave and Edge: A- and A+ for any website, changing only the text (not pictures or layout), remembered per site, from...
+- [MES Tic-Tac-Toe](https://mes.fm/tic-tac-toe): Play tic-tac-toe free against the computer at three levels, a friend on the same device or someone online (as a guest or on the Hive blockchain), with 15 variants:...
+- [MES Time Dilation Simulator](https://mes.fm/time-dilation): A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock...
+- [MES Timezone Converter](https://mes.fm/timezone): Free online time zone converter. Convert a time between Vancouver / Richmond, BC (Pacific Time, PCT) and any city in the world, with daylight saving handled...
+- [MES Translate](https://mes.fm/translate): Free translator for text, photos and PDFs in 85 languages. Chrome and Edge translate on your device; pictures are read in your browser, never uploaded.
+- [MES Typing Test](https://mes.fm/typing-test): Free typing speed test: measure your words per minute (WPM), accuracy and consistency.
+- [MES Video Compressor](https://mes.fm/compress-video): Free online video compressor: shrink MP4 and MOV videos to a file size you choose (say 25 MB for email or chat) or a quality, lower the resolution and frame rate, and...
+- [MES Video Database](https://mes.fm/database): Search every Math Easy Solutions video since 2011, with links to YouTube, Hive, 3Speak, Rumble, Odysee, BitChute and Telegram. Filter by series, topic or site.
+- [MES Video Editor](https://mes.fm/video): Free online video editor in your browser: put videos, sound and pictures on a multi-track timeline, trim and split clips, join many videos in order, add titles and...
+- [MES Volume Booster](https://mes.fm/volume-booster): Free MES Volume Booster browser extension for Chrome, Brave and Edge: make quiet videos (YouTube and more) louder than the site allows, up to 600%, with a soft limiter,...
+- [MES Workout Planner](https://mes.fm/workout-planner): Free workout routine planner: plan your week, rotate workouts with a Currently-at marker, drag and drop, track your streak, and import or export Excel.
+- [MES YouTube Audio Analyzer](https://mes.fm/youtube-audio): Measure a YouTube video's loudness (LUFS, true peak, LRA) and see its waveform, spectrogram, silences and clipping. Also 3Speak, Rumble, Odysee and your own files.
+- [MES Zodiac & Birth Chart](https://mes.fm/zodiac): Free birth chart calculator: find your Sun sign, Moon sign and rising sign, where the planets were when you were born, the Moon phase and your Chinese zodiac animal,...
+- [Quantum Calculators](https://mes.fm/quantum-calculator): Free quantum physics calculators: de Broglie wavelength, photon energy, uncertainty principle, tunneling probability, particle in a box and the Bohr model.
+- [Stopwatch](https://mes.fm/stopwatch): Free online stopwatch with lap times to the hundredth of a second, fastest and slowest laps marked, full screen, and it keeps going on reload.
+
+## Math tutorials
+
+- [Cubic Formula Proof](https://mes.fm/cubic-formula): A complete video derivation of the cubic formula, with written notes for every step: the PQ substitution, Vieta's substitution, the cube root of unity and the final...
+- [Cubic Formula Proof Step 1: Removing x^2 term via PQ Substitution](https://mes.fm/cubic-formula-step-1-pq-substitution): Cubic Formula Proof Step 1: Removing x^2 term via PQ Substitution.
+- [Cubic Formula Proof Step 2: Applying Vieta's Substitution to Obtain a Quadratic Equation](https://mes.fm/cubic-formula-step-2-vieta-substitution): Cubic Formula Proof Step 2: Applying Vieta's Substitution to Obtain a Quadratic Equation.
+- [Cubic Formula Proof Step 3: First Solution of y](https://mes.fm/cubic-formula-step-3-first-solution-y): Cubic Formula Proof Step 3: First Solution of y. In this video I go over the third step of the Cubic Formula proof which involves plugging our z value back into Vieta's...
+- [Cubic Formula Proof Step 4: Other Solutions of y using the Cube Root of Unity](https://mes.fm/cubic-formula-step-4-solutions-y-cube-root-unity): Cubic Formula Proof Step 4: Other Solutions of y using the Cube Root of Unity.
+- [Cubic Formula Proof Step 5: Putting it All Together to Solve for x](https://mes.fm/cubic-formula-step-5-solve-x): Cubic Formula Proof Step 5: Putting it All Together to Solve for x.
+- [Infinite Sequences and Series](https://mes.fm/sequences-series): Video and written tutorials on infinite sequences and series: limits, convergence tests, power series, Taylor and Maclaurin series, and more.
+- [Math Tutorials](https://mes.fm/math): Free math video/article tutorials on infinite sequences and series, vectors and the geometry of space, vector functions, spherical harmonics, and more.
+- [Mathiew Personal Content](https://mes.fm/mathiew): Mathiew Personal Content: personal posts and videos by Mathiew Estepho (MES), from haircuts and full moons to voting stickers, collected in one place on Math Easy...
+- [MES Math Q/A 10: What is Gravity?](https://mes.fm/math-qa-10-gravity): MES Math Q/A 10 livestream: What is Gravity? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 11: How does a Tesla Coil work?](https://mes.fm/math-qa-11-tesla-coil): MES Math Q/A 11 livestream: How does a Tesla Coil work? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 12: What types of Building Demolitions are there?](https://mes.fm/math-qa-12-building-demolition-types): MES Math Q/A 12 livestream: What types of Building Demolitions are there? Math and physics questions answered live. Mirrored from YouTube.
+- [MES Math Q/A 13: What is Inertial Propulsion?](https://mes.fm/math-qa-13-inertial-propulsion): MES Math Q/A 13 livestream: What is Inertial Propulsion? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 14: Are NASA Apollo photos composites?](https://mes.fm/math-qa-14-nasa-apollo-photos-composites): MES Math Q/A 14 livestream: Are NASA Apollo photos composites? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 15: What is Cold Fusion?](https://mes.fm/math-qa-15-cold-fusion): MES Math Q/A 15 livestream: What is Cold Fusion? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 16: What are the Van Allen Radiations Belts?](https://mes.fm/math-qa-16-van-allen-radiation-belts): MES Math Q/A 16 livestream: What are the Van Allen Radiations Belts? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 17: What is Lunar Regolith (Moon Dust)?](https://mes.fm/math-qa-17-lunar-regolith-moon-dust): MES Math Q/A 17 livestream: What is Lunar Regolith (Moon Dust)? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 18: What is the Atwood Machine?](https://mes.fm/math-qa-18-atwood-machine): MES Math Q/A 18 livestream: What is the Atwood Machine? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 19: What is a Magnetic Mirror?](https://mes.fm/math-qa-19-magnetic-mirror): MES Math Q/A 19 livestream: What is a Magnetic Mirror? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 1: Special Birthday Stream](https://mes.fm/math-qa-1-special-birthday-stream): MES Math Q/A 1 livestream: Special Birthday Stream. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 20: What is the Aether?](https://mes.fm/math-qa-20-aether): MES Math Q/A 20 livestream: What is the Aether? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 21: What Shape is the Earth?](https://mes.fm/math-qa-21-shape-of-the-earth): MES Math Q/A 21 livestream: What Shape is the Earth? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 22: What is Focus Fusion?](https://mes.fm/math-qa-22-focus-fusion): MES Math Q/A 22 livestream: What is Focus Fusion? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 23: What is a Grand Unified Theory?](https://mes.fm/math-qa-23-grand-unified-theory): MES Math Q/A 23 livestream: What is a Grand Unified Theory? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 24: Can Plane Tires Survive a Plane Crash Explosion?](https://mes.fm/math-qa-24-plane-tires-crash-explosion): MES Math Q/A 24 livestream: Can Plane Tires Survive a Plane Crash Explosion? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 25: What is the Stern-Gerlach Experiment](https://mes.fm/math-qa-25-stern-gerlach-experiment): MES Math Q/A 25 livestream: What is the Stern-Gerlach Experiment. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 26: What is Consciousness?](https://mes.fm/math-qa-26-consciousness): MES Math Q/A 26 livestream: What is Consciousness? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 27: What is Ball Lightning?](https://mes.fm/math-qa-27-ball-lightning): MES Math Q/A 27 livestream: What is Ball Lightning? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 28: What is a Plasmoid?](https://mes.fm/math-qa-28-plasmoid): MES Math Q/A 28 livestream: What is a Plasmoid? Math and physics questions answered live. Watch the full livestream here. Mirrored from YouTube.
+- [MES Math Q/A 29: Why do Magnets Attract or Repel?](https://mes.fm/math-qa-29-magnets-attract-repel): MES Math Q/A 29 livestream: Why do Magnets Attract or Repel? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 2: How are Hurricanes Formed?](https://mes.fm/math-qa-2-hurricanes): MES Math Q/A 2 livestream: How are Hurricanes Formed? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 30: What is the Bedini Motor?](https://mes.fm/math-qa-30-bedini-motor): MES Math Q/A 30 livestream: What is the Bedini Motor? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 31: What is a Potentiometer? (and Moon Landing Evidence)](https://mes.fm/math-qa-31-potentiometer-moon-landing-evidence): MES Math Q/A 31 livestream: What is a Potentiometer? (and Moon Landing Evidence). Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 32: How Does a Joule Thief Work?](https://mes.fm/math-qa-32-joule-thief): MES Math Q/A 32 livestream: How Does a Joule Thief Work? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 33: What is Antimatter?](https://mes.fm/math-qa-33-antimatter): MES Math Q/A 33 livestream: What is Antimatter? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 34: Can a Plane going 590 mph Slice Through Steel Columns?](https://mes.fm/math-qa-34-plane-590-mph-steel-columns): MES Math Q/A 34 livestream: Can a Plane going 590 mph Slice Through Steel Columns? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 35: What is Thermite?](https://mes.fm/math-qa-35-thermite): MES Math Q/A 35 livestream: What is Thermite? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 36: What is an Atomic Bomb?](https://mes.fm/math-qa-36-atomic-bomb): MES Math Q/A 36 livestream: What is an Atomic Bomb? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 37: What is Vortex Math?](https://mes.fm/math-qa-37-vortex-math): MES Math Q/A 37 livestream: What is Vortex Math? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 38: What is a Faraday Cage?](https://mes.fm/math-qa-38-faraday-cage): MES Math Q/A 38 livestream: What is a Faraday Cage? Math and physics questions answered live. Watch the full livestream here. Mirrored from YouTube.
+- [MES Math Q/A 39: What are Magnetic Poles?](https://mes.fm/math-qa-39-magnetic-poles): MES Math Q/A 39 livestream: What are Magnetic Poles? Math and physics questions answered live. Watch the full livestream here. Mirrored from YouTube.
+- [MES Math Q/A 3: How does AI work?](https://mes.fm/math-qa-3-how-ai-works): MES Math Q/A 3 livestream: How does AI work? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 40: How was Coral Castle Built?](https://mes.fm/math-qa-40-coral-castle): MES Math Q/A 40 livestream: How was Coral Castle Built? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 41: What is Back EMF?](https://mes.fm/math-qa-41-back-emf): MES Math Q/A 41 livestream: What is Back EMF? Math and physics questions answered live. Watch the full livestream here. Mirrored from YouTube.
+- [MES Math Q/A 42: What is LiDAR?](https://mes.fm/math-qa-42-lidar): MES Math Q/A 42 livestream: What is LiDAR? Math and physics questions answered live. Watch the full livestream here. Mirrored from YouTube.
+- [MES Math Q/A 43: What are Radio Waves?](https://mes.fm/math-qa-43-radio-waves): MES Math Q/A 43 livestream: What are Radio Waves? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 44: What is the Planck Length?](https://mes.fm/math-qa-44-planck-length): MES Math Q/A 44 livestream: What is the Planck Length? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 45: What is a Vacuum Tube?](https://mes.fm/math-qa-45-vacuum-tube): MES Math Q/A 45 livestream: What is a Vacuum Tube? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 46: What is a Moray Device?](https://mes.fm/math-qa-46-moray-device): MES Math Q/A 46 livestream: What is a Moray Device? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 47: What Happened to FractalWoman's Channel?!](https://mes.fm/math-qa-47-fractalwoman-channel): MES Math Q/A 47 livestream: What Happened to FractalWoman's Channel?!. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 48: What is a Photon?](https://mes.fm/math-qa-48-photon): MES Math Q/A 48 livestream: What is a Photon? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 49: Ionel Dinu's Theory of Aether](https://mes.fm/math-qa-49-ionel-dinu-theory-of-aether): MES Math Q/A 49 livestream: Ionel Dinu's Theory of Aether. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 4: Analyzing Free Energy Device Claims](https://mes.fm/math-qa-4-free-energy-device-claims): MES Math Q/A 4 livestream: Analyzing Free Energy Device Claims. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 50: Ionel Dinu's Theory of Aether](https://mes.fm/math-qa-50-ionel-dinu-theory-of-aether): MES Math Q/A 50 livestream: Ionel Dinu's Theory of Aether. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 51: Ionel Dinu's Theory of Aether](https://mes.fm/math-qa-51-ionel-dinu-theory-of-aether): MES Math Q/A 51 livestream: Ionel Dinu's Theory of Aether. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 52: Ionel Dinu's Theory of Aether](https://mes.fm/math-qa-52-ionel-dinu-theory-of-aether): MES Math Q/A 52 livestream: Ionel Dinu's Theory of Aether. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 53: Ionel Dinu's Theory of Aether](https://mes.fm/math-qa-53-ionel-dinu-theory-of-aether): MES Math Q/A 53 livestream: Ionel Dinu's Theory of Aether. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 54: Ionel Dinu's Theory of Aether](https://mes.fm/math-qa-54-ionel-dinu-theory-of-aether): MES Math Q/A 54 livestream: Ionel Dinu's Theory of Aether. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 55: Ionel Dinu's Theory of Aether](https://mes.fm/math-qa-55-ionel-dinu-theory-of-aether): MES Math Q/A 55 livestream: Ionel Dinu's Theory of Aether. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 56: Ionel Dinu's Theory of Aether](https://mes.fm/math-qa-56-ionel-dinu-theory-of-aether): MES Math Q/A 56 livestream: Ionel Dinu's Theory of Aether. Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 57: What is the Michelson–Morley Experiment?](https://mes.fm/math-qa-57-michelson-morley-experiment): MES Math Q/A 57 livestream: What is the Michelson–Morley Experiment? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 58: What is Stellar Aberration?](https://mes.fm/math-qa-58-stellar-aberration): MES Math Q/A 58 livestream: What is Stellar Aberration? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 59: What is Polarization of Waves?](https://mes.fm/math-qa-59-polarization-of-waves): MES Math Q/A 59 livestream: What is Polarization of Waves? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 5: How does the Hutchison Effect work?](https://mes.fm/math-qa-5-hutchison-effect): MES Math Q/A 5 livestream: How does the Hutchison Effect work? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 60: What is the Brewster's (Polarization) Angle?](https://mes.fm/math-qa-60-brewster-polarization-angle): MES Math Q/A 60 livestream: What is the Brewster's (Polarization) Angle? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 61: What is a Hologram?](https://mes.fm/math-qa-61-hologram): MES Math Q/A 61 livestream: What is a Hologram? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 62: What is Electrolysis?](https://mes.fm/math-qa-62-electrolysis): MES Math Q/A 62 livestream: What is Electrolysis? Electrolysis is the use of a direct electric current to drive a nonspontaneous chemical reaction in an electrolyte,...
+- [MES Math Q/A 63: What is the Aharonov-Bohm Effect?](https://mes.fm/math-qa-63-aharonov-bohm-effect): MES Math Q/A 63 livestream: What is the Aharonov-Bohm Effect? The Aharonov–Bohm effect is a quantum phenomenon in which a charged particle’s wavefunction acquires a...
+- [MES Math Q/A 64: What are Electromagnetic Potentials?](https://mes.fm/math-qa-64-electromagnetic-potentials): MES Math Q/A 64 livestream: What are Electromagnetic Potentials?
+- [MES Math Q/A 65: What are Maxwell's Equations?](https://mes.fm/math-qa-65-maxwell-equations): MES Math Q/A 65 livestream: What are Maxwell's Equations? Maxwell’s equations, together with the Lorentz force law, form the foundation of classical electromagnetism.
+- [MES Math Q/A 66: What are Gauss's Laws for Electricity and Magnetism?](https://mes.fm/math-qa-66-gauss-laws-electricity-magnetism): MES Math Q/A 66 livestream: What are Gauss's Laws for Electricity and Magnetism?
+- [MES Math Q/A 67: What is Faraday's Law?](https://mes.fm/math-qa-67-faraday-law): MES Math Q/A 67 livestream: What is Faraday's Law? Faraday's law of induction states that a time-varying magnetic field is always accompanied by a circulating electric...
+- [MES Math Q/A 68: What is Faraday's Flux Rule?](https://mes.fm/math-qa-68-faraday-flux-rule): MES Math Q/A 68 livestream: What is Faraday's Flux Rule? Faraday’s flux rule states that a changing magnetic flux through a closed circuit induces an electromotive force...
+- [MES Math Q/A 69: What is Electromotive Force (emf)?](https://mes.fm/math-qa-69-electromotive-force-emf): MES Math Q/A 69 livestream: What is Electromotive Force (emf)?
+- [MES Math Q/A 6: What Lab Equipment is Needed for the Hutchison Effect?](https://mes.fm/math-qa-6-hutchison-effect-lab-equipment): MES Math Q/A 6 livestream: What Lab Equipment is Needed for the Hutchison Effect? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 70: What is the Lorentz Force?](https://mes.fm/math-qa-70-lorentz-force): MES Math Q/A 70 livestream: what is the Lorentz force? F = q(E + v x B) -- the force on a charged particle from electric and magnetic fields.
+- [MES Math Q/A 71 Stats](https://mes.fm/math-qa-71-stats): MES Math Q/A 71 livestream stats: views, watch time and audience numbers for the livestream. Mirrored from Hive and Telegram.
+- [MES Math Q/A 71: What is the Conservation of Angular Momentum?](https://mes.fm/math-qa-71-conservation-angular-momentum): MES Math Q/A 71 livestream: what is the conservation of angular momentum?
+- [MES Math Q/A 72 Stats](https://mes.fm/math-qa-72-stats): MES Math Q/A 72 livestream stats: views, watch time and audience numbers for the livestream. Mirrored from Hive and Telegram.
+- [MES Math Q/A 72: What is a Ground Rod and how to find it in your house?](https://mes.fm/math-qa-72-ground-rod): MES Math Q/A 72 livestream: what is a ground rod, and how do you find the one in your house?
+- [MES Math Q/A 73 Stats](https://mes.fm/math-qa-73-stats): MES Math Q/A 73 livestream stats: views, watch time and audience numbers for the livestream. Mirrored from Hive and Telegram.
+- [MES Math Q/A 73: What is Thermal Expansion?](https://mes.fm/math-qa-73-thermal-expansion): MES Math Q/A 73: what is thermal expansion? Why materials grow when heated (ΔL = α L ΔT) and why atoms are easier to pull apart than to push together.
+- [MES Math Q/A 74 Stats](https://mes.fm/math-qa-74-stats): MES Math Q/A 74 livestream stats: views, watch time and audience numbers for the livestream. Mirrored from Hive and Telegram.
+- [MES Math Q/A 74: What are Lüders bands?](https://mes.fm/math-qa-74-luders-bands): MES Math Q/A 74: what are Lüders bands? Why stretched mild steel yields in one slanted band that creeps along the bar at about 55° while the force stays flat.
+- [MES Math Q/A 7: How are Crop Circles Formed?](https://mes.fm/math-qa-7-crop-circles): MES Math Q/A 7 livestream: How are Crop Circles Formed? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 8: What are High Frequency Radio Waves?](https://mes.fm/math-qa-8-high-frequency-radio-waves): MES Math Q/A 8 livestream: What are High Frequency Radio Waves? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A 9: Do opposing magnets fall SLOWER than gravity?](https://mes.fm/math-qa-9-opposing-magnets-fall-slower-than-gravity): MES Math Q/A 9 livestream: Do opposing magnets fall SLOWER than gravity? Math and physics questions answered live. Mirrored from the Hive blockchain.
+- [MES Math Q/A Livestreams](https://mes.fm/math-qa): Replays, notes and stats from the MES Math Q/A livestreams: math and physics questions answered live, from the Lorentz force to the conservation of angular momentum.
+- [Problems Plus 1: Projectile Fired from the Origin](https://mes.fm/problems-plus-1-projectile-origin): Problems Plus 1: a projectile fired from the origin always lies within a bounding parabola, and aiming straight at a target that is dropped at the instant of firing...
+- [Problems Plus 2: Firing a Projectile Up and Down an Inclined Plane](https://mes.fm/problems-plus-2-projectile-inclined-plane): Problems Plus 2: the launch angle that maximizes range firing a projectile up or down an inclined plane -- and that minimizes the energy needed to hit a target -- is...
+- [Problems Plus 3: Physics of a Ball Rolling Off a Table](https://mes.fm/problems-plus-3-ball-rolls-table): Problems Plus 3: the physics of a ball rolling off a table, using vector functions to find where it hits the floor, the angle and speed of impact, and how far it travels...
+- [Problems Plus 4: Curvature from Parametric Equations that involve Integrals](https://mes.fm/problems-plus-4-curvature-parametric-integrals): Problems Plus 4: the curvature of a parametric curve whose position vector comes from integrals, using the Fundamental Theorem of Calculus to find the derivative of the...
+- [Problems Plus 5: Launch Angle of 56° maximizes TOTAL distance a projectile travels](https://mes.fm/problems-plus-5-projectile-total-distance): Problems Plus 5: the launch angle that maximizes the total distance a projectile travels in the air is about 56°, found from the arc length integral of the velocity...
+- [Problems Plus 6: Cable wound around a spool](https://mes.fm/problems-plus-6-cable-wound-spool): Problems Plus 6: the height covered by a cable of known length wound around a spool, found from similar triangles, the arc length of the helix and the floor function.
+- [Projectile Aimed at a Target Downrange Will Always Hit When Dropped and Fired at the Same Time!](https://mes.fm/projectile-hits-target): The math checks out: aiming at a distant target and then firing a projectile at the same time as dropping the target will always hit! Mirrored from the Hive blockchain.
+- [Quadratic Formula by Completing the Square](https://mes.fm/quadratic-formula-complete-square): Quadratic Formula by Completing the Square. In this video I solve the quadratic equation by completing the square to obtain the famous quadratic formula.
+- [Quadratic Formula by the PQ Substitution Method](https://mes.fm/quadratic-formula-pq-substitution): Quadratic Formula by the PQ Substitution Method. In this video I solve the quadratic formula again, but this time using the PQ method instead of the complete the squares...
+- [Spherical Harmonics](https://mes.fm/spherical-harmonics): A video tutorial on spherical harmonics, with written notes: atomic orbitals and the Laplacian in polar and spherical coordinates.
+- [Square Root of Unity, Cube Root of Unity, and Complex Rotations](https://mes.fm/cube-root-unity): Square Root of Unity, Cube Root of Unity, and Complex Rotations.
+- [Vector Functions](https://mes.fm/vector-functions): Video and written tutorials on vector functions: space curves, derivatives and integrals, arc length and curvature, motion in space, and Kepler's laws.
+- [Vector Functions: Problems Plus](https://mes.fm/vector-functions-problems-plus): Five hour deep-dive into 7 advanced math problems on vector functions. Buckle up! Full video solutions and written notes, mirrored from the Hive blockchain.
+- [Vectors and the Geometry of Space](https://mes.fm/vectors): Video and written tutorials on vectors and the geometry of space: 3D coordinates, dot and cross products, lines and planes, quadric surfaces, and more.
+
+## Optional
+
+- [Privacy policy](https://mes.fm/privacy-policy)
+- [Contact](https://mes.fm/contact)
