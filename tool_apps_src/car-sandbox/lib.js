@@ -214,11 +214,11 @@
 		/* a banked wing needs more lift (1 / cos bank) to hold its height: pull a little more in turns */
 		/* the elevator bites harder the faster it flies (force ~ V^2), so the gains shrink with speed: no porpoising when fast */
 		var kv = cl(Math.pow(s.vs0 * 1.5 / Math.max(V, 1), 2), 0.12, 1.4);
-		var cb = Math.max(0.3, Math.cos(s.bank)), elev = (2.4 * err + P.i) * kv - 1.1 * s.q * Math.sqrt(kv) + 0.5 * (1 / cb - 1) * kv;
+		var cb = Math.max(0.3, Math.cos(s.bank)), elev = (2.4 * err + P.i) * kv - 1.1 * s.q * Math.sqrt(kv) + (inp.bankMax > 40 ? 1.3 : 0.5) * (1 / cb - 1) * kv; /* steep dogfight banks pull harder */
 		/* stall protection: the stick can't pull the wing past ~80% of its stall angle */
 		var aCap = (s.aLim || 0.25) * 0.75; if (s.alpha > aCap) elev -= 9 * (s.alpha - aCap);
 		out.elev = cl(elev, -1, 1);
-		var bankT = turn * 40 * D;
+		var bankT = turn * (inp.bankMax || 40) * D;
 		out.ail = cl(2.2 * (bankT - s.bank) - 0.4 * s.p, -1, 1);
 		out.rud = cl(-3 * (s.beta || 0), -1, 1);
 		/* low down and not climbing = landing: hold only a safe margin over the stall instead of the cruise speed, so a slow
@@ -781,7 +781,7 @@
 	C.netEncode = function (o) {
 		var b = new ArrayBuffer(C.NET.LEN), d = new DataView(b), ti = C.NET.TYPES.indexOf(o.type);
 		d.setUint8(0, 0x43); d.setUint8(1, o.slot & 255); d.setUint16(2, o.seq & 65535); d.setUint32(4, Math.max(0, Math.round(o.t)) >>> 0);
-		d.setUint8(8, ti < 0 ? 0 : ti); d.setUint8(9, (o.brake ? 1 : 0) | (o.boost ? 2 : 0) | (o.air ? 4 : 0));
+		d.setUint8(8, ti < 0 ? 0 : ti); d.setUint8(9, (o.brake ? 1 : 0) | (o.boost ? 2 : 0) | (o.air ? 4 : 0) | (o.fire ? 8 : 0) | (o.down ? 16 : 0));
 		d.setUint8(10, Math.max(0, Math.min(255, Math.round((o.thr || 0) * 255)))); d.setUint8(11, Math.max(0, Math.min(2, o.flap | 0)));
 		for (var i = 0; i < 3; i++) d.setFloat32(12 + i * 4, o.p[i]);
 		var q = o.q, qn = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
@@ -794,7 +794,7 @@
 		if (!b || b.byteLength !== C.NET.LEN) return null;
 		var d = new DataView(b); if (d.getUint8(0) !== 0x43) return null;
 		var ti = d.getUint8(8); if (ti >= C.NET.TYPES.length) return null;
-		var f = d.getUint8(9), o = { slot: d.getUint8(1), seq: d.getUint16(2), t: d.getUint32(4), type: C.NET.TYPES[ti], brake: !!(f & 1), boost: !!(f & 2), air: !!(f & 4), thr: d.getUint8(10) / 255, flap: Math.min(2, d.getUint8(11)), p: [], q: [], v: [], w: [] };
+		var f = d.getUint8(9), o = { slot: d.getUint8(1), seq: d.getUint16(2), t: d.getUint32(4), type: C.NET.TYPES[ti], brake: !!(f & 1), boost: !!(f & 2), air: !!(f & 4), fire: !!(f & 8), down: !!(f & 16), thr: d.getUint8(10) / 255, flap: Math.min(2, d.getUint8(11)), p: [], q: [], v: [], w: [] };
 		for (var i = 0; i < 3; i++) { o.p.push(d.getFloat32(12 + i * 4)); o.v.push(d.getFloat32(32 + i * 4)); }
 		for (i = 0; i < 4; i++) o.q.push(d.getInt16(24 + i * 2) / 32767);
 		var qn = Math.hypot(o.q[0], o.q[1], o.q[2], o.q[3]); if (!(qn > 0.5)) return null; o.q = o.q.map(function (x) { return x / qn; });
@@ -834,7 +834,7 @@
 			if (Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]) > 30) k = 1; /* a reset: jump, don't slide across the map */
 			r = { p: a.p.map(function (x, j) { return x + (b.p[j] - x) * k; }), q: nlerpQ(a.q, b.q, k), w: a.w.map(function (wa, j) { var wb = b.w[j]; return [wa[0] + (wb[0] - wa[0]) * k, wa[1] + (wb[1] - wa[1]) * k, lerpA(wa[2], wb[2], k)]; }), src: k < 0.5 ? a : b, k: "lerp" };
 		}
-		r.v = r.src.v; r.type = r.src.type; r.brake = r.src.brake; r.boost = r.src.boost; r.air = r.src.air; r.thr = r.src.thr; r.flap = r.src.flap;
+		r.v = r.src.v; r.type = r.src.type; r.brake = r.src.brake; r.boost = r.src.boost; r.air = r.src.air; r.thr = r.src.thr; r.flap = r.src.flap; r.fire = r.src.fire; r.down = r.src.down;
 		return r;
 	};
 	/* JSON events on the reliable channel: only these kinds and fields get through */
@@ -851,6 +851,11 @@
 			case "race": e.laps = Math.max(1, Math.min(10, o.laps | 0)); e.cd = Math.max(3, Math.min(10, o.cd | 0)); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); break;
 			case "stop": break;
 			case "lap": e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); e.n = Math.max(0, Math.min(99, o.n | 0)); e.time = +o.time; e.total = +o.total; if (!(e.time > 0 && e.time < 36000 && e.total > 0 && e.total < 36000)) return null; e.fin = !!o.fin; break;
+			case "df": e.on = !!o.on; e.sec = Math.max(30, Math.min(1800, o.sec | 0 || 300)); e.left = Math.max(0, Math.min(1800, +o.left || 0)); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); e.fin = !!o.fin; break;
+			case "hit": if (!(+o.n > 0)) return null; e.v = Math.max(0, Math.min(15, o.v | 0)); e.n = Math.min(C.DF.GUN.dmg * 2, +o.n); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); if (!(e.n > 0)) return null; break;
+			case "down": e.k = o.k == null ? -1 : Math.max(-1, Math.min(15, o.k | 0)); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); break;
+			case "dfb": e.rows = (Array.isArray(o.rows) ? o.rows : []).slice(0, 16).map(function (r) { return { s: Math.max(0, Math.min(15, r.s | 0)), k: Math.max(0, Math.min(9999, r.k | 0)), d: Math.max(0, Math.min(9999, r.d | 0)) }; }); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10);
+				if (o.kf) e.kf = { k: o.kf.k == null ? -1 : Math.max(-1, Math.min(15, o.kf.k | 0)), v: Math.max(0, Math.min(15, o.kf.v | 0)) }; break;
 			case "bye": case "full": break;
 			default: return null;
 		}
@@ -874,6 +879,207 @@
 			if ((b.n || 0) !== (a.n || 0)) return (b.n || 0) - (a.n || 0);
 			return (a.total || 1e9) - (b.total || 1e9);
 		});
+	};
+
+
+	/* ===================== dogfight ===================== */
+	/* Guns, hits and computer pilots for the planes. Free for all: everyone shoots everyone. Each shooter judges its own bullets
+	   (online: it sends a "hit" event, the victim keeps its own damage, the host keeps the scores). Pure maths, so the tests can check it.
+	   Bullets: straight lines under gravity (no drag: a gun's range here is ~1 km), fired from the nose with the plane's own velocity
+	   added. Hits: the bullet's path in one step (a segment) against the target's boxes in its own axes (C.dfBoxes). */
+	C.DF = {
+		V: 1, ROUND: 300, RESPAWN: 4, SAFE: 2.5, HP: 100,
+		GUN: { mv: 880, rate: 12, spread: 0.004, life: 1.25, dmg: 9, margin: 0.3, heat: 2.6, cool: 1.6 },
+		LEVELS: {
+			easy: { name: "Easy", bank: 55, cone: 3, aimErr: 0.03, react: 0.55, floor: 140, spd: 0.12, lead: 0.6, fire: 0.5 },
+			normal: { name: "Normal", bank: 68, cone: 1.8, aimErr: 0.012, react: 0.25, floor: 90, spd: 0.17, lead: 0.96, fire: 0.8 },
+			ace: { name: "Ace", bank: 76, cone: 1.2, aimErr: 0.004, react: 0.1, floor: 60, spd: 0.22, lead: 1, fire: 1 }
+		},
+		LEVEL_ORDER: ["easy", "normal", "ace"],
+		ROUNDS: [[120, "2 minutes"], [300, "5 minutes"], [600, "10 minutes"], [900, "15 minutes"]]
+	};
+	/* rotate vector v by quaternion q = [x, y, z, w] (and the inverse) */
+	C.qRot = function (q, v) {
+		var x = q[0], y = q[1], z = q[2], w = q[3], vx = v[0], vy = v[1], vz = v[2];
+		var tx = 2 * (y * vz - z * vy), ty = 2 * (z * vx - x * vz), tz = 2 * (x * vy - y * vx);
+		return [vx + w * tx + (y * tz - z * ty), vy + w * ty + (z * tx - x * tz), vz + w * tz + (x * ty - y * tx)];
+	};
+	C.qInv = function (q) { return [-q[0], -q[1], -q[2], q[3]]; };
+	/* a plane's hit boxes in its own axes: [half x, half y, half z, centre x, centre y, centre z, part] (fuselage, wing, tail), a little
+	   bigger than the real shapes (GUN.margin) so a near-miss through a propeller disc still counts */
+	C.dfBoxes = function (d) {
+		var A = d.fly, m = C.DF.GUN.margin, out = [];
+		if (!A) return [[d.w / 2 + m, d.h / 2 + m, d.l / 2 + m, 0, 0, 0, "body"]];
+		A.cols.forEach(function (b, i) { out.push([b[0] + m, b[1] + m, b[2] + m, 0, b[3], b[4], i ? "tail" : "body"]); });
+		out.push([A.b / 2 + m * 0.5, 0.1 + m * 0.5, A.c / 2 + m * 0.5, 0, A.wingY, A.wingZ, "wing"]);
+		out.push([A.tail[0] + m * 0.5, 0.1 + m * 0.5, 0.45 + m * 0.5, 0, A.tail[1], A.tail[2], "tail"]);
+		return out;
+	};
+	/* where a bullet leaves the gun and how fast: pose {p, q, v}; rnd = seeded random (spread). Returns {p, v, age} */
+	C.dfMuzzle = function (d, pose, rnd) {
+		var G = C.DF.GUN, nose = d.l / 2 + 0.6, sp = G.spread, a = (rnd() - 0.5) * 2 * sp, b = (rnd() - 0.5) * 2 * sp;
+		var dir = C.qRot(pose.q, [a, b, 1]), n = Math.hypot(dir[0], dir[1], dir[2]), off = C.qRot(pose.q, [0, 0, nose]);
+		return { p: [pose.p[0] + off[0], pose.p[1] + off[1], pose.p[2] + off[2]], v: [pose.v[0] + dir[0] / n * G.mv, pose.v[1] + dir[1] / n * G.mv, pose.v[2] + dir[2] / n * G.mv], age: 0 };
+	};
+	/* move a bullet dt seconds (gravity g pulls it down); returns the segment it flew [p0, p1] */
+	C.dfFly = function (b, dt, g) {
+		var p0 = b.p.slice();
+		b.p[0] += b.v[0] * dt; b.p[1] += b.v[1] * dt - 0.5 * g * dt * dt; b.p[2] += b.v[2] * dt; b.v[1] -= g * dt; b.age += dt;
+		return [p0, b.p.slice()];
+	};
+	/* segment p0 -> p1 (world) against one box in the target's axes: returns the share of the segment (0..1) where it enters, or -1 */
+	function slab(o, dv, bx) {
+		var t0 = 0, t1 = 1, c = [bx[3], bx[4], bx[5]];
+		for (var i = 0; i < 3; i++) {
+			var lo = c[i] - bx[i] - o[i], hi = c[i] + bx[i] - o[i];
+			if (Math.abs(dv[i]) < 1e-9) { if (lo > 0 || hi < 0) return -1; continue; }
+			var a = lo / dv[i], b = hi / dv[i]; if (a > b) { var t = a; a = b; b = t; }
+			if (a > t0) t0 = a; if (b < t1) t1 = b; if (t0 > t1) return -1;
+		}
+		return t0;
+	}
+	/* target = {p, q, boxes}: returns {t (0..1 along the segment), part} of the first box hit, or null */
+	C.dfHit = function (p0, p1, target) {
+		var qi = C.qInv(target.q), r0 = C.qRot(qi, [p0[0] - target.p[0], p0[1] - target.p[1], p0[2] - target.p[2]]), r1 = C.qRot(qi, [p1[0] - target.p[0], p1[1] - target.p[1], p1[2] - target.p[2]]);
+		var dv = [r1[0] - r0[0], r1[1] - r0[1], r1[2] - r0[2]], best = null;
+		/* quick reject: the segment's closest approach to the plane's centre further away than its biggest box reach */
+		var L2 = dv[0] * dv[0] + dv[1] * dv[1] + dv[2] * dv[2], k = L2 > 0 ? Math.max(0, Math.min(1, -(r0[0] * dv[0] + r0[1] * dv[1] + r0[2] * dv[2]) / L2)) : 0;
+		var cx = r0[0] + dv[0] * k, cy = r0[1] + dv[1] * k, cz = r0[2] + dv[2] * k, reach = 0;
+		target.boxes.forEach(function (b) { reach = Math.max(reach, Math.hypot(Math.abs(b[3]) + b[0], Math.abs(b[4]) + b[1], Math.abs(b[5]) + b[2])); });
+		if (cx * cx + cy * cy + cz * cz > reach * reach) return null;
+		target.boxes.forEach(function (b) { var t = slab(r0, dv, b); if (t >= 0 && (!best || t < best.t)) best = { t: t, part: b[6] }; });
+		return best;
+	};
+	/* damage of one bullet by the part it hit (wings and tail are thinner than the cockpit and engine) */
+	C.dfDamage = function (part) { var g = C.DF.GUN.dmg; return part === "body" ? g * 1.2 : part === "wing" ? g * 0.8 : g; };
+	/* where to aim so a bullet (muzzle speed s, carrying the shooter's velocity) meets a target flying straight on: the time t and the aim
+	   point (world) = target + (target velocity - shooter velocity) t + the drop. Returns null when it can never catch it. */
+	C.dfLead = function (sp, sv, tp, tv, s, g) {
+		var r = [tp[0] - sp[0], tp[1] - sp[1], tp[2] - sp[2]], u = [tv[0] - sv[0], tv[1] - sv[1], tv[2] - sv[2]];
+		var a = u[0] * u[0] + u[1] * u[1] + u[2] * u[2] - s * s, b = 2 * (r[0] * u[0] + r[1] * u[1] + r[2] * u[2]), c = r[0] * r[0] + r[1] * r[1] + r[2] * r[2], t;
+		if (Math.abs(a) < 1e-9) t = b < 0 ? -c / b : -1;
+		else { var disc = b * b - 4 * a * c; if (disc < 0) return null; var q = Math.sqrt(disc), t1 = (-b - q) / (2 * a), t2 = (-b + q) / (2 * a); t = Math.min(t1, t2) > 0 ? Math.min(t1, t2) : Math.max(t1, t2); }
+		if (!(t > 0)) return null;
+		var drop = 0.5 * (g || 0) * t * t;
+		return { t: t, aim: [tp[0] + u[0] * t, tp[1] + u[1] * t + drop, tp[2] + u[2] * t] };
+	};
+	/* angle (rad) between the plane's nose f and the direction to point w seen from p */
+	C.dfOffAngle = function (p, f, w) { var d = [w[0] - p[0], w[1] - p[1], w[2] - p[2]], n = Math.hypot(d[0], d[1], d[2]) || 1; return Math.acos(Math.max(-1, Math.min(1, (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / n))); };
+	/* a computer pilot: what to ask the easy-flying autopilot for. me = {p, v, f (nose, world), agl, aglA (clearance ahead)},
+	   tgt = {p, v} or null, lvl = a C.DF.LEVELS key, rnd = seeded random. Returns {climb, turn, spd, bankMax, fire, mode, aim}.
+	   Easy flying turns "turn" into a bank angle and "climb" into a climb angle (+1 = 14 degrees up, -1 = 20 down), so the steering
+	   here is in those terms: bearing error -> turn, elevation of the aim point -> climb. */
+	C.dfAi = function (me, tgt, lvl, rnd) {
+		var L = C.DF.LEVELS[lvl] || C.DF.LEVELS.normal, D = Math.PI / 180, cl = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+		var out = { climb: 0, turn: 0, spd: L.spd, bankMax: L.bank, fire: false, mode: "patrol", aim: null };
+		var clear = me.aglA == null ? me.agl : Math.min(me.agl, me.aglA);
+		var V = Math.hypot(me.v[0], me.v[1], me.v[2]);
+		/* break off: too low (or diving at the ground) = pull up, wings level */
+		if (clear < L.floor * 0.6 || (clear < L.floor && me.v[1] < -V * 0.25)) { out.climb = 1; out.turn = 0; out.spd = 0.5; out.mode = "pullup"; return out; }
+		if (!tgt) { out.climb = me.agl < L.floor * 1.6 ? 0.6 : 0; out.turn = 0.3; out.mode = "patrol"; return out; }
+		var dx = tgt.p[0] - me.p[0], dy = tgt.p[1] - me.p[1], dz = tgt.p[2] - me.p[2], dist = Math.hypot(dx, dy, dz);
+		var ld = C.dfLead(me.p, me.v, tgt.p, tgt.v, C.DF.GUN.mv, 9.81), aim;
+		if (ld && L.lead > 0) aim = [tgt.p[0] + (ld.aim[0] - tgt.p[0]) * L.lead, tgt.p[1] + (ld.aim[1] - tgt.p[1]) * L.lead, tgt.p[2] + (ld.aim[2] - tgt.p[2]) * L.lead];
+		else aim = tgt.p.slice();
+		/* far away: fly to where it will be in a few seconds (cutting the corner closes the gap; chasing its tail never does) */
+		if (dist > 500) { var tl = Math.min(5, dist / 220); aim = [tgt.p[0] + tgt.v[0] * tl, tgt.p[1] + tgt.v[1] * tl, tgt.p[2] + tgt.v[2] * tl]; }
+		/* a pilot's hands aren't perfect: a small random offset, bigger for weaker pilots */
+		var e = L.aimErr * Math.max(60, dist);
+		aim[0] += (rnd() - 0.5) * 2 * e; aim[1] += (rnd() - 0.5) * 2 * e; aim[2] += (rnd() - 0.5) * 2 * e;
+		out.aim = aim;
+		/* head-on and very close: swerve (to its left, so two computer planes go opposite ways) instead of colliding */
+		var closing = (me.v[0] - tgt.v[0]) * dx + (me.v[1] - tgt.v[1]) * dy + (me.v[2] - tgt.v[2]) * dz;
+		if (dist < 70 && closing > 0) { out.turn = -1; out.climb = me.agl > L.floor * 1.5 ? -0.3 : 0.6; out.mode = "break"; return out; }
+		var ax = aim[0] - me.p[0], ay = aim[1] - me.p[1], az = aim[2] - me.p[2], ah = Math.hypot(ax, az);
+		var hv = Math.hypot(me.v[0], me.v[2]) > 1 ? [me.v[0], me.v[2]] : [me.f[0], me.f[2]];
+		var bErr = C.wrap(Math.atan2(ax, az) - Math.atan2(hv[0], hv[1]));
+		/* + = right; heading angle grows to the left (towards +X). Plus the turn the target's crossing needs (how fast its bearing moves):
+		   without it the pilot always trails a turning target by the angle the error has to build up to bank the plane */
+		var ux = tgt.v[0] - me.v[0], uz = tgt.v[2] - me.v[2], r2 = dx * dx + dz * dz, wLos = r2 > 1 ? (dz * ux - dx * uz) / r2 : 0;
+		var ff = Math.atan(wLos * Math.max(V, 30) / 9.81) / (L.bank * D);
+		out.turn = cl(-bErr * 4 - ff, -1, 1);
+		var elev = Math.atan2(ay, ah);
+		/* behind it = full turn: easy flying would hold height in a steep bank, so stop climbing until the nose comes round */
+		if (Math.abs(bErr) > 100 * D) elev = Math.min(elev, 0.05);
+		out.climb = elev >= 0 ? cl(elev / (14 * D), 0, 1) : cl(elev / (20 * D), -1, 0);
+		if (me.agl < L.floor * 1.3) out.climb = Math.max(out.climb, 0.2);
+		/* a steep bank costs height (the wing has to lift more): slow, or sinking fast low down = bank less and climb */
+		if ((me.vs0 && V < me.vs0 * 1.4) || (me.v[1] < -12 && clear < L.floor * 2.5)) { out.turn *= 0.5; out.climb = Math.max(out.climb, 0.4); }
+		/* turning fights are won slow (a tight turn needs a low speed: radius = v^2 / (g tan bank)); far away = speed up to close in */
+		out.spd = dist > 900 ? 0.45 : dist < 150 ? L.spd * 0.7 : L.spd;
+		out.mode = "attack";
+		var off = C.dfOffAngle(me.p, me.f, aim);
+		out.fire = dist < C.DF.GUN.mv * C.DF.GUN.life * 0.75 && off < L.cone * D && rnd() < L.fire;
+		return out;
+	};
+	/* the computer pilot's hands: real control positions from where the aim point is in the plane's own axes, the way fighter pilots
+	   fly: roll until the aim point is "above your head" (in the plane of the lift), then pull towards it; small errors with the rudder.
+	   s = {q (attitude, [x,y,z,w]), p (position), V, vs (climb m/s), agl, aglA (clearance ahead), p_r (roll-right rate), q_r (nose-up
+	   rate), alpha, aLim (stall angle), vs0 (stall speed)}, aim = world point, lvl = C.DF.LEVELS key.
+	   Returns {elev (+ = nose up), ail (+ = roll right), rud (+ = nose right), thr, mode}. */
+	C.dfPilot = function (s, aim, lvl) {
+		var L = C.DF.LEVELS[lvl] || C.DF.LEVELS.normal, cl = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, D = Math.PI / 180;
+		var b = C.qRot(C.qInv(s.q), [aim[0] - s.p[0], aim[1] - s.p[1], aim[2] - s.p[2]]), n = Math.hypot(b[0], b[1], b[2]) || 1;
+		var dx = b[0] / n, dy = b[1] / n, dz = b[2] / n; /* +x = left wing, +y = up (canopy), +z = nose */
+		var up = C.qRot(s.q, [0, 1, 0]), bank = Math.atan2(C.qRot(s.q, [1, 0, 0])[1], up[1]); /* + = right wing down */
+		var out = { elev: 0, ail: 0, rud: 0, thr: 1, mode: "attack" };
+		var clear = s.aglA == null ? s.agl : Math.min(s.agl, s.aglA), tImpact = s.vs < -1 ? clear / -s.vs : 99;
+		var vC = (s.vs0 || 40) * (L.spd > 0.2 ? 1.9 : L.spd > 0.15 ? 2.1 : 2.3); /* "corner speed": slow enough to turn tight, fast enough to pull hard */
+		if (clear < L.floor || tImpact < 7) {
+			/* ground: wings level first, then pull up */
+			out.mode = "pullup"; out.ail = cl(-bank * 2.5 - (s.p_r || 0) * 0.4, -1, 1);
+			out.elev = Math.abs(bank) < 70 * D ? 1 : 0.1; out.thr = 1;
+		} else {
+			var rollTo = Math.atan2(-dx, dy); /* how far to roll right so the aim point is overhead; + = right */
+			var off = Math.acos(cl(dz, -1, 1));
+			if (off < 12 * D && dz > 0) { /* nearly lined up: fine aim, little roll (keep the wings where they are) */
+				out.mode = "aim"; out.elev = cl(Math.atan2(dy, dz) * 9 - (s.q_r || 0) * 0.5, -1, 1); out.rud = cl(-Math.atan2(dx, dz) * 6, -1, 1); out.ail = cl(-Math.atan2(dx, dz) * 3 - (s.p_r || 0) * 0.35, -1, 1);
+			} else {
+				/* rolling past 100 degrees means pulling down at the ground: only with plenty of height */
+				if (Math.abs(bank + rollTo) > 110 * D && clear < L.floor * 3) rollTo = cl(rollTo, -60 * D - bank, 60 * D - bank);
+				out.ail = cl(rollTo * 2.2 - (s.p_r || 0) * 0.35, -1, 1);
+				out.elev = Math.abs(rollTo) < 50 * D ? cl(off * 2.5, 0, 1) : 0.15;
+				out.rud = cl(-dx * 0.6, -1, 1);
+			}
+			/* far away and roughly ahead: full power to catch up (it runs away at the same speed otherwise); close or turning: corner speed */
+			if (n > 450 && off < 60 * D) vC = Math.max(vC, (s.vs0 || 40) * 4);
+			out.thr = cl(0.55 + 0.04 * (vC - s.V), 0, 1); if (off > 90 * D) out.thr = Math.min(out.thr, 0.6);
+		}
+		/* never past ~85% of the stall angle (a stalled wing can't turn), and keep a little speed */
+		var aCap = (s.aLim || 0.25) * 0.85; if (s.alpha > aCap) out.elev = Math.min(out.elev, out.elev - 8 * (s.alpha - aCap));
+		if (s.vs0 && s.V < s.vs0 * 1.2) { out.elev = Math.min(out.elev, 0.2); out.thr = 1; }
+		out.elev = cl(out.elev, -1, 1);
+		return out;
+	};
+	/* pick a target: the nearest other plane that is alive, with the human player counted a little nearer (they are the point) */
+	C.dfPick = function (me, list, keep) {
+		var best = null, bd = Infinity;
+		/* the one it is already chasing counts 40% nearer, so it doesn't swap targets every second */
+		list.forEach(function (o) { if (o.id === me.id || o.down) return; var d = Math.hypot(o.p[0] - me.p[0], o.p[1] - me.p[1], o.p[2] - me.p[2]) * (o.human ? 0.55 : 1) * (keep != null && o.id === keep ? 0.6 : 1); if (d < bd) { bd = d; best = o; } });
+		return best;
+	};
+	/* a fresh spot in the air: inside the middle 60% of the world, 250-450 m above the ground (ground(x, z) = height there) */
+	C.dfSpawn = function (rnd, size, ground) {
+		var h = size * 0.3, x = (rnd() * 2 - 1) * h, z = (rnd() * 2 - 1) * h, yaw = (rnd() * 2 - 1) * Math.PI;
+		return { x: x, z: z, y: (ground ? ground(x, z) : 0) + 250 + rnd() * 200, yaw: yaw };
+	};
+	/* scores: rows by id {k (kills), d (deaths)}. killer -1 / the victim itself = crashed or flew into the ground (a death, no kill) */
+	C.dfBoard = function () { return { rows: {}, feed: [] }; };
+	C.dfRow = function (B, id) { return B.rows[id] || (B.rows[id] = { k: 0, d: 0 }); };
+	C.dfKill = function (B, killer, victim, t) {
+		C.dfRow(B, victim).d++;
+		if (killer != null && killer !== -1 && killer !== victim) C.dfRow(B, killer).k++;
+		B.feed.unshift({ k: killer == null ? -1 : killer, v: victim, t: t || 0 }); if (B.feed.length > 8) B.feed.length = 8;
+		return B;
+	};
+	/* most kills first, then fewest deaths */
+	C.dfOrder = function (B) { return Object.keys(B.rows).map(function (id) { return { id: id, k: B.rows[id].k, d: B.rows[id].d }; }).sort(function (a, b) { return b.k - a.k || a.d - b.d; }); };
+	C.dfClock = function (sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); };
+	/* gun heat: firing heats it (rate per s), it cools when you let go; at 1 it jams until it is back under 0.4 */
+	C.dfHeat = function (h, firing, dt, jam) {
+		var G = C.DF.GUN; h = firing && !jam ? h + dt / G.heat : h - dt / G.cool; h = Math.max(0, Math.min(1, h));
+		if (h >= 1) jam = true; else if (jam && h < 0.4) jam = false;
+		return { h: h, jam: jam };
 	};
 
 	if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MESCar = C;

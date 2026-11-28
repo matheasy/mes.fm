@@ -270,4 +270,87 @@ ok(C.netClean({ t: "race", laps: 50, cd: 1 }).laps === 10 && C.netClean({ t: "ra
 var g0 = C.netGrid(0), g1 = C.netGrid(1), g2 = C.netGrid(2); ok(g0.s === g1.s && g0.lane === -g1.lane && g2.s < g0.s && g0.s < 0, "grid: two lanes behind the line");
 var ro = C.raceOrder([{ name: "a", n: 2, total: 90 }, { name: "b", fin: true, n: 3, total: 130 }, { name: "c", fin: true, n: 3, total: 120 }, { name: "d", n: 2, total: 85 }, { name: "e" }]);
 ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " + ro.map(function (x) { return x.name; }).join(""));
+// ---------- dogfight ----------
+(function () {
+	var q0 = [0, 0, 0, 1], qy = [0, Math.sin(Math.PI / 4), 0, Math.cos(Math.PI / 4)]; /* 90 degrees about Y: +Z -> +X */
+	var r = C.qRot(qy, [0, 0, 1]); near(r[0], 1, 1e-9, "qRot turns +Z to +X"); near(r[2], 0, 1e-9, "qRot z");
+	var back = C.qRot(C.qInv(qy), r); near(back[2], 1, 1e-9, "qInv undoes it");
+	var D = C.CARS.jet, boxes = C.dfBoxes(D); ok(boxes.length === D.fly.cols.length + 2, "jet boxes: fuselage parts + wing + tail");
+	var T = { p: [0, 100, 0], q: q0, boxes: boxes };
+	/* a bullet flying along the plane's length from behind hits the body; one passing 10 m above misses; a wing tip shot hits the wing */
+	var h = C.dfHit([0, 100.05, -30], [0, 100.05, 30], T); ok(h && (h.part === "body" || h.part === "tail"), "shot down the length hits the fuselage");
+	ok(h && h.t > 0.3 && h.t < 0.6, "enters near the tail end " + (h && h.t));
+	ok(C.dfHit([0, 110, -30], [0, 110, 30], T) === null, "10 m above misses");
+	ok(C.dfHit([-30, 100, 0], [-20, 100, 0], T) === null, "a segment that stops short misses");
+	var hw = C.dfHit([4.2, 90, -0.8], [4.2, 110, -0.8], T); ok(hw && hw.part === "wing", "vertical shot through the wing tip hits the wing");
+	ok(C.dfHit([6, 90, -0.8], [6, 110, -0.8], T) === null, "past the wing tip misses");
+	/* turned target: the same world segment hits only when the plane is turned along it */
+	var Tx = { p: [0, 100, 0], q: qy, boxes: boxes }; ok(C.dfHit([-30, 100.05, 0], [30, 100.05, 0], Tx) && !C.dfHit([-30, 100.05, 5], [30, 100.05, 5], Tx), "turned target hit along X, miss 5 m off");
+	/* bullets: muzzle velocity on top of the plane's, gravity drop */
+	var rnd = C.rng(3), b = C.dfMuzzle(D, { p: [0, 0, 0], q: q0, v: [0, 0, 100] }, rnd);
+	near(b.v[2], 100 + C.DF.GUN.mv, 5, "bullet speed = plane + muzzle"); near(b.p[2], D.l / 2 + 0.6, 1e-6, "fired from the nose");
+	var seg = C.dfFly(b, 1, 9.81); near(b.v[1] - seg[0][1] * 0, b.v[1], 0, ""); near(seg[1][1] - seg[0][1], 1 * (b.v[1] + 9.81) - 4.905, 0.5, "falls 4.9 m in the first second");
+	/* lead: a target crossing at right angles is met where the bullet path crosses it */
+	var ld = C.dfLead([0, 0, 0], [0, 0, 0], [0, 0, 500], [100, 0, 0], 880, 0);
+	ok(ld && ld.t > 0.5 && ld.t < 0.6, "lead time ~0.57 s " + (ld && ld.t));
+	near(Math.hypot(ld.aim[0], ld.aim[1], ld.aim[2]), 880 * ld.t, 1e-6, "aim point is exactly a bullet's flight away");
+	near(ld.aim[0], 100 * ld.t, 1e-6, "aim point = where the target will be");
+	ok(C.dfLead([0, 0, 0], [0, 0, 0], [0, 0, 500], [0, 0, 1000], 880, 0) === null, "can't catch a target running away faster than the bullets");
+	var ldg = C.dfLead([0, 0, 0], [0, 0, 0], [0, 0, 500], [0, 0, 0], 880, 9.81); ok(ldg.aim[1] > 0.5 && ldg.aim[1] < 2, "aims a little high for the drop " + ldg.aim[1]);
+	/* damage: about 10 hits down a plane */
+	ok(C.DF.HP / C.dfDamage("body") > 7 && C.DF.HP / C.dfDamage("wing") < 16, "about 8-14 hits to down a plane");
+	/* the computer pilot: target on the right = turn right; above = climb; low = pull up; close behind = fires */
+	var me = { p: [0, 300, 0], v: [0, 0, 120], f: [0, 0, 1], agl: 300 }, tr = C.rng(5);
+	ok(C.dfAi(me, { p: [-600, 300, 400], v: [0, 0, 100] }, "normal", tr).turn > 0.5, "target on the right (-X) = turn right");
+	ok(C.dfAi(me, { p: [600, 300, 400], v: [0, 0, 100] }, "normal", tr).turn < -0.5, "target on the left = turn left");
+	ok(C.dfAi(me, { p: [0, 500, 600], v: [0, 0, 100] }, "normal", tr).climb > 0.5, "target above = climb");
+	ok(C.dfAi(me, { p: [0, 150, 600], v: [0, 0, 100] }, "normal", tr).climb < 0, "target below = dive");
+	var low = C.dfAi({ p: [0, 30, 0], v: [0, -20, 100], f: [0, -0.2, 1], agl: 30 }, { p: [0, 0, 300], v: [0, 0, 0] }, "ace", tr); ok(low.mode === "pullup" && low.climb === 1, "too low = pull up");
+	var fires = 0; for (var i = 0; i < 50; i++) if (C.dfAi(me, { p: [0, 300, 300], v: [0, 0, 120] }, "ace", tr).fire) fires++; ok(fires > 40, "ace fires at a target dead ahead " + fires);
+	var easyF = 0; for (i = 0; i < 50; i++) if (C.dfAi(me, { p: [400, 300, 300], v: [0, 0, 120] }, "easy", tr).fire) easyF++; ok(easyF === 0, "nobody fires at a target 50 degrees off the nose");
+	ok(C.dfAi(me, { p: [0, 300, 50], v: [0, 0, -100] }, "normal", tr).mode === "break", "head-on and close = break off");
+	/* a toy chase: a pursuer (turn rate from 'turn', climb from 'climb') closes on a target flying a slow circle and gets it in its sights */
+	["easy", "normal", "ace"].forEach(function (lv) {
+		var P = { p: [0, 400, -800], v: [0, 0, 120], hd: 0, gm: 0 }, Tg = { p: [200, 420, 200], hd: 1.0 }, rr = C.rng(11), inCone = 0, shots = 0;
+		for (var k = 0; k < 60 * 40; k++) {
+			var dt = 1 / 60; Tg.hd += 0.05 * dt; Tg.v = [Math.sin(Tg.hd) * 90, 0, Math.cos(Tg.hd) * 90]; Tg.p = Tg.p.map(function (x, j) { return x + Tg.v[j] * dt; });
+			var f = [Math.sin(P.hd) * Math.cos(P.gm), Math.sin(P.gm), Math.cos(P.hd) * Math.cos(P.gm)];
+			var o = C.dfAi({ p: P.p, v: f.map(function (x) { return x * 120; }), f: f, agl: P.p[1] }, { p: Tg.p, v: Tg.v }, lv, rr);
+			var bank = o.turn * o.bankMax * Math.PI / 180, wr = 9.81 * Math.tan(bank) / 120; P.hd -= wr * dt; /* right turn = heading down */
+			var gT = o.climb > 0 ? o.climb * 14 * Math.PI / 180 : o.climb * 20 * Math.PI / 180; P.gm += Math.max(-0.3, Math.min(0.3, (gT - P.gm) * 2)) * dt;
+			P.p = P.p.map(function (x, j) { return x + f[j] * 120 * dt; });
+			if (k > 60 * 15) { if (C.dfOffAngle(P.p, f, Tg.p) < 10 * Math.PI / 180) inCone++; if (o.fire) shots++; }
+		}
+		ok(inCone > 60 * (lv === "easy" ? 0.5 : 4), lv + " pilot gets the target in its sights (" + (inCone / 60).toFixed(1) + " s)"); ok(shots > 0, lv + " pilot shoots (" + shots + ")");
+	});
+	/* the computer pilot's hands */
+	var q00 = [0, 0, 0, 1], ps = { q: q00, p: [0, 300, 0], V: 120, vs: 0, agl: 300, p_r: 0, q_r: 0, alpha: 0.05, aLim: 0.3, vs0: 50 };
+	ok(C.dfPilot(ps, [-300, 300, 300], "normal").ail > 0.5, "aim point to the right = roll right");
+	ok(C.dfPilot(ps, [300, 300, 300], "normal").ail < -0.5, "aim point to the left = roll left");
+	var pu = C.dfPilot(ps, [0, 500, 300], "normal"); ok(pu.elev > 0.5 && Math.abs(pu.ail) < 0.1, "aim point above = pull, wings stay");
+	var pa = C.dfPilot(ps, [-3, 302, 400], "normal"); ok(pa.mode === "aim" && pa.rud > 0 && pa.elev > 0, "nearly lined up: rudder right, nose up a touch");
+	var rb = { q: [0, 0, Math.sin(-Math.PI / 6), Math.cos(-Math.PI / 6)], p: [0, 40, 0], V: 120, vs: -10, agl: 40, p_r: 0, q_r: 0, alpha: 0.05, aLim: 0.3, vs0: 50 };
+	var pg = C.dfPilot(rb, [0, 0, 300], "ace"); ok(pg.mode === "pullup", "low and sinking = pull up"); ok(Math.abs(pg.ail) > 0.3, "levels the wings first");
+	ok(C.dfPilot(Object.assign({}, ps, { alpha: 0.35 }), [0, 500, 300], "normal").elev < 0.5, "won't pull into a stall");
+	/* scores */
+	var B = C.dfBoard(); C.dfKill(B, "a", "b"); C.dfKill(B, "a", "c"); C.dfKill(B, "c", "a"); C.dfKill(B, -1, "b");
+	ok(B.rows.a.k === 2 && B.rows.a.d === 1 && B.rows.b.d === 2 && B.rows.b.k === 0 && B.rows.c.k === 1, "kills and deaths counted");
+	ok(C.dfOrder(B).map(function (x) { return x.id; }).join("") === "acb", "board: most kills first, then fewest deaths");
+	C.dfKill(B, "b", "b"); ok(B.rows.b.k === 0 && B.rows.b.d === 3, "crashing into yourself is a death, not a kill"); ok(B.feed.length === 5 && B.feed[0].v === "b", "kill feed newest first");
+	ok(C.dfClock(299.2) === "5:00" && C.dfClock(61) === "1:01" && C.dfClock(-3) === "0:00", "round clock");
+	/* spawn spots: inside the world, high enough */
+	var sr = C.rng(9); for (i = 0; i < 50; i++) { var sp = C.dfSpawn(sr, 2400, function () { return 40; }); ok(Math.abs(sp.x) <= 720 && Math.abs(sp.z) <= 720 && sp.y >= 290 && sp.y <= 490, "spawn " + i); }
+	/* gun heat */
+	var hs = { h: 0, jam: false }; for (i = 0; i < 60 * 3; i++) hs = C.dfHeat(hs.h, true, 1 / 60, hs.jam); ok(hs.jam, "holding the trigger 3 s jams the gun");
+	for (i = 0; i < 30; i++) hs = C.dfHeat(hs.h, true, 1 / 60, hs.jam); ok(hs.jam, "still jammed while it cools");
+	for (i = 0; i < 60 * 2; i++) hs = C.dfHeat(hs.h, false, 1 / 60, hs.jam); ok(!hs.jam, "cools down and works again");
+	/* online: fire / down flags ride in spare bits of the same 68-byte packet; events cleaned */
+	var pk2 = C.netDecode(C.netEncode({ slot: 2, seq: 1, t: 5, type: "jet", fire: true, down: false, thr: 1, flap: 0, p: [1, 2, 3], q: [0, 0, 0, 1], v: [0, 0, 0], w: [] }));
+	ok(pk2.fire && !pk2.down && pk2.type === "jet", "fire flag in the packet"); ok(C.netEncode({ slot: 0, seq: 0, t: 0, type: "jet", p: [0, 0, 0], q: [0, 0, 0, 1], v: [0, 0, 0] }).byteLength === 68, "packet still 68 bytes");
+	var old = C.netDecode(C.netEncode({ slot: 0, seq: 0, t: 0, type: "sports", brake: true, p: [0, 0, 0], q: [0, 0, 0, 1], v: [0, 0, 0] })); ok(old.brake && !old.fire && !old.down, "old packets read as not firing");
+	ok(C.netClean({ t: "hit", v: 3, n: 500 }).n === C.DF.GUN.dmg * 2, "hit damage capped"); ok(C.netClean({ t: "hit", v: 3, n: 0 }) === null, "zero hit dropped");
+	var dfe = C.netClean({ t: "df", on: 1, sec: 99999, left: 120, id: "a b!c" }); ok(dfe.on && dfe.sec === 1800 && dfe.id === "abc", "round event cleaned");
+	var bb = C.netClean({ t: "dfb", rows: [{ s: 99, k: -4, d: 2 }], kf: { k: 1, v: 2 } }); ok(bb.rows[0].s === 15 && bb.rows[0].k === 0 && bb.kf.v === 2, "board event cleaned");
+	ok(C.netClean({ t: "down", k: null }).k === -1, "down with no killer = crash");
+})();
 console.log(bad ? bad + " of " + n + " checks failed" : "all " + n + " checks passed"); process.exit(bad ? 1 : 0);

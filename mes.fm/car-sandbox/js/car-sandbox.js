@@ -214,11 +214,11 @@
 		/* a banked wing needs more lift (1 / cos bank) to hold its height: pull a little more in turns */
 		/* the elevator bites harder the faster it flies (force ~ V^2), so the gains shrink with speed: no porpoising when fast */
 		var kv = cl(Math.pow(s.vs0 * 1.5 / Math.max(V, 1), 2), 0.12, 1.4);
-		var cb = Math.max(0.3, Math.cos(s.bank)), elev = (2.4 * err + P.i) * kv - 1.1 * s.q * Math.sqrt(kv) + 0.5 * (1 / cb - 1) * kv;
+		var cb = Math.max(0.3, Math.cos(s.bank)), elev = (2.4 * err + P.i) * kv - 1.1 * s.q * Math.sqrt(kv) + (inp.bankMax > 40 ? 1.3 : 0.5) * (1 / cb - 1) * kv; /* steep dogfight banks pull harder */
 		/* stall protection: the stick can't pull the wing past ~80% of its stall angle */
 		var aCap = (s.aLim || 0.25) * 0.75; if (s.alpha > aCap) elev -= 9 * (s.alpha - aCap);
 		out.elev = cl(elev, -1, 1);
-		var bankT = turn * 40 * D;
+		var bankT = turn * (inp.bankMax || 40) * D;
 		out.ail = cl(2.2 * (bankT - s.bank) - 0.4 * s.p, -1, 1);
 		out.rud = cl(-3 * (s.beta || 0), -1, 1);
 		/* low down and not climbing = landing: hold only a safe margin over the stall instead of the cruise speed, so a slow
@@ -781,7 +781,7 @@
 	C.netEncode = function (o) {
 		var b = new ArrayBuffer(C.NET.LEN), d = new DataView(b), ti = C.NET.TYPES.indexOf(o.type);
 		d.setUint8(0, 0x43); d.setUint8(1, o.slot & 255); d.setUint16(2, o.seq & 65535); d.setUint32(4, Math.max(0, Math.round(o.t)) >>> 0);
-		d.setUint8(8, ti < 0 ? 0 : ti); d.setUint8(9, (o.brake ? 1 : 0) | (o.boost ? 2 : 0) | (o.air ? 4 : 0));
+		d.setUint8(8, ti < 0 ? 0 : ti); d.setUint8(9, (o.brake ? 1 : 0) | (o.boost ? 2 : 0) | (o.air ? 4 : 0) | (o.fire ? 8 : 0) | (o.down ? 16 : 0));
 		d.setUint8(10, Math.max(0, Math.min(255, Math.round((o.thr || 0) * 255)))); d.setUint8(11, Math.max(0, Math.min(2, o.flap | 0)));
 		for (var i = 0; i < 3; i++) d.setFloat32(12 + i * 4, o.p[i]);
 		var q = o.q, qn = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
@@ -794,7 +794,7 @@
 		if (!b || b.byteLength !== C.NET.LEN) return null;
 		var d = new DataView(b); if (d.getUint8(0) !== 0x43) return null;
 		var ti = d.getUint8(8); if (ti >= C.NET.TYPES.length) return null;
-		var f = d.getUint8(9), o = { slot: d.getUint8(1), seq: d.getUint16(2), t: d.getUint32(4), type: C.NET.TYPES[ti], brake: !!(f & 1), boost: !!(f & 2), air: !!(f & 4), thr: d.getUint8(10) / 255, flap: Math.min(2, d.getUint8(11)), p: [], q: [], v: [], w: [] };
+		var f = d.getUint8(9), o = { slot: d.getUint8(1), seq: d.getUint16(2), t: d.getUint32(4), type: C.NET.TYPES[ti], brake: !!(f & 1), boost: !!(f & 2), air: !!(f & 4), fire: !!(f & 8), down: !!(f & 16), thr: d.getUint8(10) / 255, flap: Math.min(2, d.getUint8(11)), p: [], q: [], v: [], w: [] };
 		for (var i = 0; i < 3; i++) { o.p.push(d.getFloat32(12 + i * 4)); o.v.push(d.getFloat32(32 + i * 4)); }
 		for (i = 0; i < 4; i++) o.q.push(d.getInt16(24 + i * 2) / 32767);
 		var qn = Math.hypot(o.q[0], o.q[1], o.q[2], o.q[3]); if (!(qn > 0.5)) return null; o.q = o.q.map(function (x) { return x / qn; });
@@ -834,7 +834,7 @@
 			if (Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]) > 30) k = 1; /* a reset: jump, don't slide across the map */
 			r = { p: a.p.map(function (x, j) { return x + (b.p[j] - x) * k; }), q: nlerpQ(a.q, b.q, k), w: a.w.map(function (wa, j) { var wb = b.w[j]; return [wa[0] + (wb[0] - wa[0]) * k, wa[1] + (wb[1] - wa[1]) * k, lerpA(wa[2], wb[2], k)]; }), src: k < 0.5 ? a : b, k: "lerp" };
 		}
-		r.v = r.src.v; r.type = r.src.type; r.brake = r.src.brake; r.boost = r.src.boost; r.air = r.src.air; r.thr = r.src.thr; r.flap = r.src.flap;
+		r.v = r.src.v; r.type = r.src.type; r.brake = r.src.brake; r.boost = r.src.boost; r.air = r.src.air; r.thr = r.src.thr; r.flap = r.src.flap; r.fire = r.src.fire; r.down = r.src.down;
 		return r;
 	};
 	/* JSON events on the reliable channel: only these kinds and fields get through */
@@ -851,6 +851,11 @@
 			case "race": e.laps = Math.max(1, Math.min(10, o.laps | 0)); e.cd = Math.max(3, Math.min(10, o.cd | 0)); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); break;
 			case "stop": break;
 			case "lap": e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); e.n = Math.max(0, Math.min(99, o.n | 0)); e.time = +o.time; e.total = +o.total; if (!(e.time > 0 && e.time < 36000 && e.total > 0 && e.total < 36000)) return null; e.fin = !!o.fin; break;
+			case "df": e.on = !!o.on; e.sec = Math.max(30, Math.min(1800, o.sec | 0 || 300)); e.left = Math.max(0, Math.min(1800, +o.left || 0)); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); e.fin = !!o.fin; break;
+			case "hit": if (!(+o.n > 0)) return null; e.v = Math.max(0, Math.min(15, o.v | 0)); e.n = Math.min(C.DF.GUN.dmg * 2, +o.n); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); if (!(e.n > 0)) return null; break;
+			case "down": e.k = o.k == null ? -1 : Math.max(-1, Math.min(15, o.k | 0)); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); break;
+			case "dfb": e.rows = (Array.isArray(o.rows) ? o.rows : []).slice(0, 16).map(function (r) { return { s: Math.max(0, Math.min(15, r.s | 0)), k: Math.max(0, Math.min(9999, r.k | 0)), d: Math.max(0, Math.min(9999, r.d | 0)) }; }); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10);
+				if (o.kf) e.kf = { k: o.kf.k == null ? -1 : Math.max(-1, Math.min(15, o.kf.k | 0)), v: Math.max(0, Math.min(15, o.kf.v | 0)) }; break;
 			case "bye": case "full": break;
 			default: return null;
 		}
@@ -874,6 +879,207 @@
 			if ((b.n || 0) !== (a.n || 0)) return (b.n || 0) - (a.n || 0);
 			return (a.total || 1e9) - (b.total || 1e9);
 		});
+	};
+
+
+	/* ===================== dogfight ===================== */
+	/* Guns, hits and computer pilots for the planes. Free for all: everyone shoots everyone. Each shooter judges its own bullets
+	   (online: it sends a "hit" event, the victim keeps its own damage, the host keeps the scores). Pure maths, so the tests can check it.
+	   Bullets: straight lines under gravity (no drag: a gun's range here is ~1 km), fired from the nose with the plane's own velocity
+	   added. Hits: the bullet's path in one step (a segment) against the target's boxes in its own axes (C.dfBoxes). */
+	C.DF = {
+		V: 1, ROUND: 300, RESPAWN: 4, SAFE: 2.5, HP: 100,
+		GUN: { mv: 880, rate: 12, spread: 0.004, life: 1.25, dmg: 9, margin: 0.3, heat: 2.6, cool: 1.6 },
+		LEVELS: {
+			easy: { name: "Easy", bank: 55, cone: 3, aimErr: 0.03, react: 0.55, floor: 140, spd: 0.12, lead: 0.6, fire: 0.5 },
+			normal: { name: "Normal", bank: 68, cone: 1.8, aimErr: 0.012, react: 0.25, floor: 90, spd: 0.17, lead: 0.96, fire: 0.8 },
+			ace: { name: "Ace", bank: 76, cone: 1.2, aimErr: 0.004, react: 0.1, floor: 60, spd: 0.22, lead: 1, fire: 1 }
+		},
+		LEVEL_ORDER: ["easy", "normal", "ace"],
+		ROUNDS: [[120, "2 minutes"], [300, "5 minutes"], [600, "10 minutes"], [900, "15 minutes"]]
+	};
+	/* rotate vector v by quaternion q = [x, y, z, w] (and the inverse) */
+	C.qRot = function (q, v) {
+		var x = q[0], y = q[1], z = q[2], w = q[3], vx = v[0], vy = v[1], vz = v[2];
+		var tx = 2 * (y * vz - z * vy), ty = 2 * (z * vx - x * vz), tz = 2 * (x * vy - y * vx);
+		return [vx + w * tx + (y * tz - z * ty), vy + w * ty + (z * tx - x * tz), vz + w * tz + (x * ty - y * tx)];
+	};
+	C.qInv = function (q) { return [-q[0], -q[1], -q[2], q[3]]; };
+	/* a plane's hit boxes in its own axes: [half x, half y, half z, centre x, centre y, centre z, part] (fuselage, wing, tail), a little
+	   bigger than the real shapes (GUN.margin) so a near-miss through a propeller disc still counts */
+	C.dfBoxes = function (d) {
+		var A = d.fly, m = C.DF.GUN.margin, out = [];
+		if (!A) return [[d.w / 2 + m, d.h / 2 + m, d.l / 2 + m, 0, 0, 0, "body"]];
+		A.cols.forEach(function (b, i) { out.push([b[0] + m, b[1] + m, b[2] + m, 0, b[3], b[4], i ? "tail" : "body"]); });
+		out.push([A.b / 2 + m * 0.5, 0.1 + m * 0.5, A.c / 2 + m * 0.5, 0, A.wingY, A.wingZ, "wing"]);
+		out.push([A.tail[0] + m * 0.5, 0.1 + m * 0.5, 0.45 + m * 0.5, 0, A.tail[1], A.tail[2], "tail"]);
+		return out;
+	};
+	/* where a bullet leaves the gun and how fast: pose {p, q, v}; rnd = seeded random (spread). Returns {p, v, age} */
+	C.dfMuzzle = function (d, pose, rnd) {
+		var G = C.DF.GUN, nose = d.l / 2 + 0.6, sp = G.spread, a = (rnd() - 0.5) * 2 * sp, b = (rnd() - 0.5) * 2 * sp;
+		var dir = C.qRot(pose.q, [a, b, 1]), n = Math.hypot(dir[0], dir[1], dir[2]), off = C.qRot(pose.q, [0, 0, nose]);
+		return { p: [pose.p[0] + off[0], pose.p[1] + off[1], pose.p[2] + off[2]], v: [pose.v[0] + dir[0] / n * G.mv, pose.v[1] + dir[1] / n * G.mv, pose.v[2] + dir[2] / n * G.mv], age: 0 };
+	};
+	/* move a bullet dt seconds (gravity g pulls it down); returns the segment it flew [p0, p1] */
+	C.dfFly = function (b, dt, g) {
+		var p0 = b.p.slice();
+		b.p[0] += b.v[0] * dt; b.p[1] += b.v[1] * dt - 0.5 * g * dt * dt; b.p[2] += b.v[2] * dt; b.v[1] -= g * dt; b.age += dt;
+		return [p0, b.p.slice()];
+	};
+	/* segment p0 -> p1 (world) against one box in the target's axes: returns the share of the segment (0..1) where it enters, or -1 */
+	function slab(o, dv, bx) {
+		var t0 = 0, t1 = 1, c = [bx[3], bx[4], bx[5]];
+		for (var i = 0; i < 3; i++) {
+			var lo = c[i] - bx[i] - o[i], hi = c[i] + bx[i] - o[i];
+			if (Math.abs(dv[i]) < 1e-9) { if (lo > 0 || hi < 0) return -1; continue; }
+			var a = lo / dv[i], b = hi / dv[i]; if (a > b) { var t = a; a = b; b = t; }
+			if (a > t0) t0 = a; if (b < t1) t1 = b; if (t0 > t1) return -1;
+		}
+		return t0;
+	}
+	/* target = {p, q, boxes}: returns {t (0..1 along the segment), part} of the first box hit, or null */
+	C.dfHit = function (p0, p1, target) {
+		var qi = C.qInv(target.q), r0 = C.qRot(qi, [p0[0] - target.p[0], p0[1] - target.p[1], p0[2] - target.p[2]]), r1 = C.qRot(qi, [p1[0] - target.p[0], p1[1] - target.p[1], p1[2] - target.p[2]]);
+		var dv = [r1[0] - r0[0], r1[1] - r0[1], r1[2] - r0[2]], best = null;
+		/* quick reject: the segment's closest approach to the plane's centre further away than its biggest box reach */
+		var L2 = dv[0] * dv[0] + dv[1] * dv[1] + dv[2] * dv[2], k = L2 > 0 ? Math.max(0, Math.min(1, -(r0[0] * dv[0] + r0[1] * dv[1] + r0[2] * dv[2]) / L2)) : 0;
+		var cx = r0[0] + dv[0] * k, cy = r0[1] + dv[1] * k, cz = r0[2] + dv[2] * k, reach = 0;
+		target.boxes.forEach(function (b) { reach = Math.max(reach, Math.hypot(Math.abs(b[3]) + b[0], Math.abs(b[4]) + b[1], Math.abs(b[5]) + b[2])); });
+		if (cx * cx + cy * cy + cz * cz > reach * reach) return null;
+		target.boxes.forEach(function (b) { var t = slab(r0, dv, b); if (t >= 0 && (!best || t < best.t)) best = { t: t, part: b[6] }; });
+		return best;
+	};
+	/* damage of one bullet by the part it hit (wings and tail are thinner than the cockpit and engine) */
+	C.dfDamage = function (part) { var g = C.DF.GUN.dmg; return part === "body" ? g * 1.2 : part === "wing" ? g * 0.8 : g; };
+	/* where to aim so a bullet (muzzle speed s, carrying the shooter's velocity) meets a target flying straight on: the time t and the aim
+	   point (world) = target + (target velocity - shooter velocity) t + the drop. Returns null when it can never catch it. */
+	C.dfLead = function (sp, sv, tp, tv, s, g) {
+		var r = [tp[0] - sp[0], tp[1] - sp[1], tp[2] - sp[2]], u = [tv[0] - sv[0], tv[1] - sv[1], tv[2] - sv[2]];
+		var a = u[0] * u[0] + u[1] * u[1] + u[2] * u[2] - s * s, b = 2 * (r[0] * u[0] + r[1] * u[1] + r[2] * u[2]), c = r[0] * r[0] + r[1] * r[1] + r[2] * r[2], t;
+		if (Math.abs(a) < 1e-9) t = b < 0 ? -c / b : -1;
+		else { var disc = b * b - 4 * a * c; if (disc < 0) return null; var q = Math.sqrt(disc), t1 = (-b - q) / (2 * a), t2 = (-b + q) / (2 * a); t = Math.min(t1, t2) > 0 ? Math.min(t1, t2) : Math.max(t1, t2); }
+		if (!(t > 0)) return null;
+		var drop = 0.5 * (g || 0) * t * t;
+		return { t: t, aim: [tp[0] + u[0] * t, tp[1] + u[1] * t + drop, tp[2] + u[2] * t] };
+	};
+	/* angle (rad) between the plane's nose f and the direction to point w seen from p */
+	C.dfOffAngle = function (p, f, w) { var d = [w[0] - p[0], w[1] - p[1], w[2] - p[2]], n = Math.hypot(d[0], d[1], d[2]) || 1; return Math.acos(Math.max(-1, Math.min(1, (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / n))); };
+	/* a computer pilot: what to ask the easy-flying autopilot for. me = {p, v, f (nose, world), agl, aglA (clearance ahead)},
+	   tgt = {p, v} or null, lvl = a C.DF.LEVELS key, rnd = seeded random. Returns {climb, turn, spd, bankMax, fire, mode, aim}.
+	   Easy flying turns "turn" into a bank angle and "climb" into a climb angle (+1 = 14 degrees up, -1 = 20 down), so the steering
+	   here is in those terms: bearing error -> turn, elevation of the aim point -> climb. */
+	C.dfAi = function (me, tgt, lvl, rnd) {
+		var L = C.DF.LEVELS[lvl] || C.DF.LEVELS.normal, D = Math.PI / 180, cl = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+		var out = { climb: 0, turn: 0, spd: L.spd, bankMax: L.bank, fire: false, mode: "patrol", aim: null };
+		var clear = me.aglA == null ? me.agl : Math.min(me.agl, me.aglA);
+		var V = Math.hypot(me.v[0], me.v[1], me.v[2]);
+		/* break off: too low (or diving at the ground) = pull up, wings level */
+		if (clear < L.floor * 0.6 || (clear < L.floor && me.v[1] < -V * 0.25)) { out.climb = 1; out.turn = 0; out.spd = 0.5; out.mode = "pullup"; return out; }
+		if (!tgt) { out.climb = me.agl < L.floor * 1.6 ? 0.6 : 0; out.turn = 0.3; out.mode = "patrol"; return out; }
+		var dx = tgt.p[0] - me.p[0], dy = tgt.p[1] - me.p[1], dz = tgt.p[2] - me.p[2], dist = Math.hypot(dx, dy, dz);
+		var ld = C.dfLead(me.p, me.v, tgt.p, tgt.v, C.DF.GUN.mv, 9.81), aim;
+		if (ld && L.lead > 0) aim = [tgt.p[0] + (ld.aim[0] - tgt.p[0]) * L.lead, tgt.p[1] + (ld.aim[1] - tgt.p[1]) * L.lead, tgt.p[2] + (ld.aim[2] - tgt.p[2]) * L.lead];
+		else aim = tgt.p.slice();
+		/* far away: fly to where it will be in a few seconds (cutting the corner closes the gap; chasing its tail never does) */
+		if (dist > 500) { var tl = Math.min(5, dist / 220); aim = [tgt.p[0] + tgt.v[0] * tl, tgt.p[1] + tgt.v[1] * tl, tgt.p[2] + tgt.v[2] * tl]; }
+		/* a pilot's hands aren't perfect: a small random offset, bigger for weaker pilots */
+		var e = L.aimErr * Math.max(60, dist);
+		aim[0] += (rnd() - 0.5) * 2 * e; aim[1] += (rnd() - 0.5) * 2 * e; aim[2] += (rnd() - 0.5) * 2 * e;
+		out.aim = aim;
+		/* head-on and very close: swerve (to its left, so two computer planes go opposite ways) instead of colliding */
+		var closing = (me.v[0] - tgt.v[0]) * dx + (me.v[1] - tgt.v[1]) * dy + (me.v[2] - tgt.v[2]) * dz;
+		if (dist < 70 && closing > 0) { out.turn = -1; out.climb = me.agl > L.floor * 1.5 ? -0.3 : 0.6; out.mode = "break"; return out; }
+		var ax = aim[0] - me.p[0], ay = aim[1] - me.p[1], az = aim[2] - me.p[2], ah = Math.hypot(ax, az);
+		var hv = Math.hypot(me.v[0], me.v[2]) > 1 ? [me.v[0], me.v[2]] : [me.f[0], me.f[2]];
+		var bErr = C.wrap(Math.atan2(ax, az) - Math.atan2(hv[0], hv[1]));
+		/* + = right; heading angle grows to the left (towards +X). Plus the turn the target's crossing needs (how fast its bearing moves):
+		   without it the pilot always trails a turning target by the angle the error has to build up to bank the plane */
+		var ux = tgt.v[0] - me.v[0], uz = tgt.v[2] - me.v[2], r2 = dx * dx + dz * dz, wLos = r2 > 1 ? (dz * ux - dx * uz) / r2 : 0;
+		var ff = Math.atan(wLos * Math.max(V, 30) / 9.81) / (L.bank * D);
+		out.turn = cl(-bErr * 4 - ff, -1, 1);
+		var elev = Math.atan2(ay, ah);
+		/* behind it = full turn: easy flying would hold height in a steep bank, so stop climbing until the nose comes round */
+		if (Math.abs(bErr) > 100 * D) elev = Math.min(elev, 0.05);
+		out.climb = elev >= 0 ? cl(elev / (14 * D), 0, 1) : cl(elev / (20 * D), -1, 0);
+		if (me.agl < L.floor * 1.3) out.climb = Math.max(out.climb, 0.2);
+		/* a steep bank costs height (the wing has to lift more): slow, or sinking fast low down = bank less and climb */
+		if ((me.vs0 && V < me.vs0 * 1.4) || (me.v[1] < -12 && clear < L.floor * 2.5)) { out.turn *= 0.5; out.climb = Math.max(out.climb, 0.4); }
+		/* turning fights are won slow (a tight turn needs a low speed: radius = v^2 / (g tan bank)); far away = speed up to close in */
+		out.spd = dist > 900 ? 0.45 : dist < 150 ? L.spd * 0.7 : L.spd;
+		out.mode = "attack";
+		var off = C.dfOffAngle(me.p, me.f, aim);
+		out.fire = dist < C.DF.GUN.mv * C.DF.GUN.life * 0.75 && off < L.cone * D && rnd() < L.fire;
+		return out;
+	};
+	/* the computer pilot's hands: real control positions from where the aim point is in the plane's own axes, the way fighter pilots
+	   fly: roll until the aim point is "above your head" (in the plane of the lift), then pull towards it; small errors with the rudder.
+	   s = {q (attitude, [x,y,z,w]), p (position), V, vs (climb m/s), agl, aglA (clearance ahead), p_r (roll-right rate), q_r (nose-up
+	   rate), alpha, aLim (stall angle), vs0 (stall speed)}, aim = world point, lvl = C.DF.LEVELS key.
+	   Returns {elev (+ = nose up), ail (+ = roll right), rud (+ = nose right), thr, mode}. */
+	C.dfPilot = function (s, aim, lvl) {
+		var L = C.DF.LEVELS[lvl] || C.DF.LEVELS.normal, cl = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, D = Math.PI / 180;
+		var b = C.qRot(C.qInv(s.q), [aim[0] - s.p[0], aim[1] - s.p[1], aim[2] - s.p[2]]), n = Math.hypot(b[0], b[1], b[2]) || 1;
+		var dx = b[0] / n, dy = b[1] / n, dz = b[2] / n; /* +x = left wing, +y = up (canopy), +z = nose */
+		var up = C.qRot(s.q, [0, 1, 0]), bank = Math.atan2(C.qRot(s.q, [1, 0, 0])[1], up[1]); /* + = right wing down */
+		var out = { elev: 0, ail: 0, rud: 0, thr: 1, mode: "attack" };
+		var clear = s.aglA == null ? s.agl : Math.min(s.agl, s.aglA), tImpact = s.vs < -1 ? clear / -s.vs : 99;
+		var vC = (s.vs0 || 40) * (L.spd > 0.2 ? 1.9 : L.spd > 0.15 ? 2.1 : 2.3); /* "corner speed": slow enough to turn tight, fast enough to pull hard */
+		if (clear < L.floor || tImpact < 7) {
+			/* ground: wings level first, then pull up */
+			out.mode = "pullup"; out.ail = cl(-bank * 2.5 - (s.p_r || 0) * 0.4, -1, 1);
+			out.elev = Math.abs(bank) < 70 * D ? 1 : 0.1; out.thr = 1;
+		} else {
+			var rollTo = Math.atan2(-dx, dy); /* how far to roll right so the aim point is overhead; + = right */
+			var off = Math.acos(cl(dz, -1, 1));
+			if (off < 12 * D && dz > 0) { /* nearly lined up: fine aim, little roll (keep the wings where they are) */
+				out.mode = "aim"; out.elev = cl(Math.atan2(dy, dz) * 9 - (s.q_r || 0) * 0.5, -1, 1); out.rud = cl(-Math.atan2(dx, dz) * 6, -1, 1); out.ail = cl(-Math.atan2(dx, dz) * 3 - (s.p_r || 0) * 0.35, -1, 1);
+			} else {
+				/* rolling past 100 degrees means pulling down at the ground: only with plenty of height */
+				if (Math.abs(bank + rollTo) > 110 * D && clear < L.floor * 3) rollTo = cl(rollTo, -60 * D - bank, 60 * D - bank);
+				out.ail = cl(rollTo * 2.2 - (s.p_r || 0) * 0.35, -1, 1);
+				out.elev = Math.abs(rollTo) < 50 * D ? cl(off * 2.5, 0, 1) : 0.15;
+				out.rud = cl(-dx * 0.6, -1, 1);
+			}
+			/* far away and roughly ahead: full power to catch up (it runs away at the same speed otherwise); close or turning: corner speed */
+			if (n > 450 && off < 60 * D) vC = Math.max(vC, (s.vs0 || 40) * 4);
+			out.thr = cl(0.55 + 0.04 * (vC - s.V), 0, 1); if (off > 90 * D) out.thr = Math.min(out.thr, 0.6);
+		}
+		/* never past ~85% of the stall angle (a stalled wing can't turn), and keep a little speed */
+		var aCap = (s.aLim || 0.25) * 0.85; if (s.alpha > aCap) out.elev = Math.min(out.elev, out.elev - 8 * (s.alpha - aCap));
+		if (s.vs0 && s.V < s.vs0 * 1.2) { out.elev = Math.min(out.elev, 0.2); out.thr = 1; }
+		out.elev = cl(out.elev, -1, 1);
+		return out;
+	};
+	/* pick a target: the nearest other plane that is alive, with the human player counted a little nearer (they are the point) */
+	C.dfPick = function (me, list, keep) {
+		var best = null, bd = Infinity;
+		/* the one it is already chasing counts 40% nearer, so it doesn't swap targets every second */
+		list.forEach(function (o) { if (o.id === me.id || o.down) return; var d = Math.hypot(o.p[0] - me.p[0], o.p[1] - me.p[1], o.p[2] - me.p[2]) * (o.human ? 0.55 : 1) * (keep != null && o.id === keep ? 0.6 : 1); if (d < bd) { bd = d; best = o; } });
+		return best;
+	};
+	/* a fresh spot in the air: inside the middle 60% of the world, 250-450 m above the ground (ground(x, z) = height there) */
+	C.dfSpawn = function (rnd, size, ground) {
+		var h = size * 0.3, x = (rnd() * 2 - 1) * h, z = (rnd() * 2 - 1) * h, yaw = (rnd() * 2 - 1) * Math.PI;
+		return { x: x, z: z, y: (ground ? ground(x, z) : 0) + 250 + rnd() * 200, yaw: yaw };
+	};
+	/* scores: rows by id {k (kills), d (deaths)}. killer -1 / the victim itself = crashed or flew into the ground (a death, no kill) */
+	C.dfBoard = function () { return { rows: {}, feed: [] }; };
+	C.dfRow = function (B, id) { return B.rows[id] || (B.rows[id] = { k: 0, d: 0 }); };
+	C.dfKill = function (B, killer, victim, t) {
+		C.dfRow(B, victim).d++;
+		if (killer != null && killer !== -1 && killer !== victim) C.dfRow(B, killer).k++;
+		B.feed.unshift({ k: killer == null ? -1 : killer, v: victim, t: t || 0 }); if (B.feed.length > 8) B.feed.length = 8;
+		return B;
+	};
+	/* most kills first, then fewest deaths */
+	C.dfOrder = function (B) { return Object.keys(B.rows).map(function (id) { return { id: id, k: B.rows[id].k, d: B.rows[id].d }; }).sort(function (a, b) { return b.k - a.k || a.d - b.d; }); };
+	C.dfClock = function (sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); };
+	/* gun heat: firing heats it (rate per s), it cools when you let go; at 1 it jams until it is back under 0.4 */
+	C.dfHeat = function (h, firing, dt, jam) {
+		var G = C.DF.GUN; h = firing && !jam ? h + dt / G.heat : h - dt / G.cool; h = Math.max(0, Math.min(1, h));
+		if (h >= 1) jam = true; else if (jam && h < 0.4) jam = false;
+		return { h: h, jam: jam };
 	};
 
 	if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MESCar = C;
@@ -945,6 +1151,7 @@
 		renderer.shadowMap.enabled = true; renderer.shadowMap.type = TOUCH_DEV ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 		var cv = renderer.domElement; cv.className = "cs-canvas"; cv.tabIndex = 0; cv.setAttribute("aria-label", "3D driving view. Click it, then drive with W A S D or the arrow keys.");
 		stage.insertBefore(cv, stage.firstChild);
+		dfCv = document.createElement("canvas"); dfCv.className = "cs-dfc"; dfCv.setAttribute("aria-hidden", "true"); cv.after(dfCv); dfCtx = dfCv.getContext("2d");
 		scene = new THREE.Scene();
 		camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 7000);
 		sunLight = new THREE.DirectionalLight(0xffffff, 2.4); sunLight.castShadow = true;
@@ -998,6 +1205,7 @@
 
 	/* ===================== the world ===================== */
 	function clearWorld() {
+		dfAbort();
 		if (worldGroup) { scene.remove(worldGroup); worldGroup.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); }); } }); }
 		if (skyGroup) scene.remove(skyGroup); skyGroup = null; skyRef = null;
 		cars.forEach(function (c) { scene.remove(c.group); }); objs.forEach(function (o) { scene.remove(o.mesh); }); netWorldCleared();
@@ -2061,6 +2269,7 @@
 	function removeCar(c) { phys.removeVehicleController(c.veh); phys.removeRigidBody(c.body); scene.remove(c.group); c.group.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
 
 	function setTraffic(n) {
+		if (DF && DF.solo) dfStop(false, true);
 		n = Math.max(0, Math.min(12, n | 0));
 		var ai = cars.filter(function (c, i) { return i !== player; });
 		while (ai.length > n) { var c = ai.pop(); removeCar(c); cars.splice(cars.indexOf(c), 1); }
@@ -2218,14 +2427,14 @@
 	};
 
 	/* ===================== input ===================== */
-	var keys = {}, touch = { th: 0, br: 0, l: 0, r: 0, hb: 0, boost: 0, pit: 0, rol: 0, rudl: 0, rudr: 0, fbrk: 0 }, kbActive = false;
+	var keys = {}, touch = { th: 0, br: 0, l: 0, r: 0, hb: 0, boost: 0, pit: 0, rol: 0, rudl: 0, rudr: 0, fbrk: 0, fire: 0 }, kbActive = false;
 	function inField(e) { var t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable); }
 	function driving() { return kbActive || view.classList.contains("mes-pfill") || !!document.fullscreenElement; }
 	document.addEventListener("keydown", function (e) {
 		if (edOpen && phys) { edKey(e); return; }
 		if (inField(e) || !phys) return;
 		if (e.key === "Enter" && NET && NET.live && !e.repeat) { e.preventDefault(); netChatOpen(); return; }
-		var k = e.key.toLowerCase(), flying = !!(cars[player] && cars[player].d.fly), drive = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "shift"].indexOf(k) >= 0 || (flying && ["q", "e", "z", "control", "+", "=", "-", "pageup", "pagedown"].indexOf(k) >= 0);
+		var k = e.key.toLowerCase(), flying = !!(cars[player] && cars[player].d.fly), drive = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "shift"].indexOf(k) >= 0 || (flying && ["q", "e", "z", "i", "control", "+", "=", "-", "pageup", "pagedown"].indexOf(k) >= 0);
 		if (!driving()) { if (drive && stageVisible() && !e.ctrlKey && !e.metaKey && document.activeElement === document.body && k !== " ") { /* allow driving without clicking first if the picture is mostly on screen */ kbActive = true; } else return; }
 		if (drive) e.preventDefault();
 		if (e.repeat && !drive) return;
@@ -2234,7 +2443,9 @@
 			return;
 		}
 		keys[k] = true;
-		if (k === "y") { replayStart(); return; }
+		if (k === "y") { if (dfOn()) { toast("No instant replay during a dogfight"); return; } replayStart(); return; }
+		if (k === "u") { setLook(lookAscii() ? "normal" : "ascii"); return; }
+		if (k === "i") return;
 		if (k === "b") { edOpenNow(); return; }
 		if (k === "l") { launchKey = true; return; }
 		if (k === "j") { togglePlane(); return; }
@@ -2269,6 +2480,7 @@
 	}
 	/* Restart: every car back to its start spot, fully repaired, gravity flip and pause ended (T). Repair: the car you drive, where it is (X). */
 	function restartAll() {
+		if (DF) { if (DF.solo) dfStop(false); else { toast("Restart is off during an online dogfight"); return; } }
 		if (replay) replayStop(true);
 		if (paused) { paused = false; $("cs-pause").textContent = "❚❚ Pause"; }
 		if (gFlip > 0) { gFlip = 0; setGravity(gravity); }
@@ -2328,6 +2540,7 @@
 		var fr = $("cs-t-freset"); if (fr) fr.addEventListener("click", playerReset);
 		var to = $("cs-t-toff"); if (to) { to.addEventListener("pointerdown", function (e) { e.preventDefault(); toffPress = true; initAudio(); }); to.addEventListener("contextmenu", function (e) { e.preventDefault(); }); }
 		var pm = $("cs-t-pmode"); if (pm) pm.addEventListener("click", function () { setPEasy(!easyOn()); });
+		var tf = $("cs-t-fire"); if (tf) { var fOn = function (e) { e.preventDefault(); touch.fire = 1; tf.classList.add("on"); try { tf.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } initAudio(); }, fOff = function () { touch.fire = 0; tf.classList.remove("on"); }; tf.addEventListener("pointerdown", fOn); tf.addEventListener("pointerup", fOff); tf.addEventListener("pointercancel", fOff); tf.addEventListener("lostpointercapture", fOff); tf.addEventListener("contextmenu", function (e) { e.preventDefault(); }); }
 		var rs = $("cs-t-reset"); if (rs) { rs.addEventListener("click", playerReset); rs.addEventListener("contextmenu", function (e) { e.preventDefault(); }); }
 		showTouch();
 	}
@@ -2354,7 +2567,8 @@
 			if (rt > 0.05 || lt > 0.05) thrD = rt - lt; if (gp.buttons[0] && gp.buttons[0].pressed) brk = 1;
 			var xb = gp.buttons[2] && gp.buttons[2].pressed; if (xb && !gpFlap) flapPress = true; gpFlap = xb;
 		}
-		return { th: th, br: br, st: st, hb: hb, boost: boost, pit: Math.max(-1, Math.min(1, pit)), rol: Math.max(-1, Math.min(1, rol)), yaw: yaw, thrD: thrD, brk: brk };
+		var fire = !!(keys.i || keys[" "] || touch.fire || (gp && ((gp.buttons[1] && gp.buttons[1].pressed) || (dfOn() && gp.buttons[0] && gp.buttons[0].pressed))));
+		return { fire: fire, th: th, br: br, st: st, hb: hb, boost: boost, pit: Math.max(-1, Math.min(1, pit)), rol: Math.max(-1, Math.min(1, rol)), yaw: yaw, thrD: thrD, brk: brk };
 	}
 	var gpFlap = false;
 
@@ -2362,6 +2576,7 @@
 	function fwdOf(c) { var r = c.body.rotation(); tmpQ.set(r.x, r.y, r.z, r.w); return new THREE.Vector3(0, 0, 1).applyQuaternion(tmpQ); }
 	function upOf(c) { var r = c.body.rotation(); tmpQ.set(r.x, r.y, r.z, r.w); return new THREE.Vector3(0, 1, 0).applyQuaternion(tmpQ); }
 	function aiInput(c, dt) {
+		if (c.d.fly && c.dfAi && DF) return dfAiInput(c);
 		if (c.d.fly) return { th: 0, br: 1, st: 0, hb: 1, boost: 0, pit: 0, rol: 0, yaw: 0, thrD: -1, brk: 1 }; /* a plane nobody flies: engine off, brakes on */
 		var t = c.body.translation(), f = fwdOf(c), yaw = Math.atan2(f.x, f.z), v = c.veh.currentVehicleSpeed(), d = c.d;
 		var me = cars[player], target, mode = S.ai;
@@ -2401,20 +2616,27 @@
 		var vb = planeV3.a.set(lv.x - wd.x, lv.y - wd.y, lv.z - wd.z).applyQuaternion(qi), wb = planeV3.b.set(av.x, av.y, av.z).applyQuaternion(qi);
 		/* Easy flying (the default): the stick asks for a turn and a climb and C.easyPilot works the real controls */
 		var ap = null;
-		if (me && S.pEasy !== false && W.rho > 0 && Math.abs(gravity) > 0.05) {
+		var dc = c.dfCmd && c.dfAi ? c.dfCmd : null;
+		if (me && S.pEasy !== false && !c.dfDown && W.rho > 0 && Math.abs(gravity) > 0.05) {
 			if (F.spd == null) F.spd = 0.15;
 			if (inp.thrD) F.spd = Math.max(0, Math.min(1, F.spd + inp.thrD * 0.4 * dt));
 			var fv = new THREE.Vector3(0, 0, 1).applyQuaternion(q), uv = new THREE.Vector3(0, 1, 0).applyQuaternion(q), at = C.attitude(fv, uv), Vb = vb.length();
 			var cIn = -(inp.pit || 0) * (S.pinv ? -1 : 1);
 			ap = C.easyPilot(F.ap || (F.ap = {}), { pitch: at.pitch, bank: at.bank, V: Vb, vs: lv.y, alpha: Math.atan2(-vb.y, Math.max(0.5, vb.z)), q: -wb.x, p: wb.z, beta: Vb > 1 ? Math.asin(Math.max(-1, Math.min(1, vb.x / Vb))) : 0,
 				agl: planeAgl(c, t), aglA: aheadClear(c, t, lv), y: t.y, ground: !!c.anyContact, vs0: C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0), vRot: A.vRot * Math.sqrt(C.AIR_EARTH / W.rho) * Math.sqrt(Math.abs(gravity) / 9.81), top: C.topSpeed(A, d.mass, Math.abs(gravity), W.rho), aLim: A.aS + A.flap[F.flap][2] },
-				{ climb: cIn, turn: inp.rol || 0, spd: F.spd, go: toffPress, brk: inp.brk }, dt);
-			toffPress = false;
+				{ climb: cIn, turn: inp.rol || 0, spd: F.spd, go: toffPress, brk: inp.brk, bankMax: c.dfId ? 70 : 40 }, dt);
+			if (me) toffPress = false;
 			F.elev = C.ease(F.elev, ap.elev, 8, dt); F.ail = C.ease(F.ail, ap.ail, 8, dt); F.rud = C.ease(F.rud, ap.rud, 6, dt);
 			F.thr = C.ease(F.thr, ap.thr, 0.8, dt);
 			if (F.flap !== ap.flap) { F.flap = ap.flap; syncPlaneTouch(); }
 			F.brk = ap.brk || inp.brk ? 1 : 0; F.toff = ap.toff;
 			if (flapPress) flapPress = false;
+		} else if (dc && !c.dfDown && dc.aim) {
+			/* a computer pilot in a dogfight: real stick and throttle from C.dfPilot (the aim point moves on with its target between decisions) */
+			var ka = simT - (dc.t0 || simT), aimP = [dc.aim[0] + dc.tv[0] * ka, dc.aim[1] + dc.tv[1] * ka, dc.aim[2] + dc.tv[2] * ka];
+			var pc = C.dfPilot({ q: [q.x, q.y, q.z, q.w], p: [t.x, t.y, t.z], V: vb.length(), vs: lv.y, agl: planeAgl(c, t), aglA: aheadClear(c, t, lv), p_r: wb.z, q_r: -wb.x, alpha: Math.atan2(-vb.y, Math.max(0.5, vb.z)), aLim: A.aS, vs0: C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0) }, aimP, c.dfAi.lvl);
+			F.elev = C.ease(F.elev, pc.elev, 5, dt); F.ail = C.ease(F.ail, pc.ail, 6, dt); F.rud = C.ease(F.rud, pc.rud, 4, dt); F.thr = C.ease(F.thr, pc.thr, 1, dt);
+			F.flap = 0; F.brk = 0; F.ap = null; dc.pm = pc.mode;
 		} else {
 			if (F.ap) { F.ap = null; F.toff = false; }
 			/* controls move at a real speed, never jump */
@@ -2427,8 +2649,9 @@
 			F.brk = inp.brk ? 1 : 0;
 			if (me) toffPress = false;
 		}
+		if (c.dfDown) { F.ap = null; F.elev = 0.45; F.ail = c.dfSpin || 1; F.rud = 0.4; F.thr = 0; F.brk = 0; }
 		if (c.damage < 100) F.dead = false;
-		if (c.damage >= 100 && !F.dead) { F.dead = true; if (me) toast("💥 The engine is wrecked: glide down and land (🔧 Repair = X)"); }
+		if (c.damage >= 100 && !F.dead) { F.dead = true; if (me && !c.dfId) toast("💥 The engine is wrecked: glide down and land (🔧 Repair = X)"); }
 		var thrEff = F.dead ? 0 : F.thr * (1 - dmg * 0.5);
 		/* wheels: nose-wheel steering (rudder, and the aileron keys too while on the ground), brakes on the main wheels */
 		var v = c.veh.currentVehicleSpeed(), grip = gripOf(d) * wx().grip;
@@ -2680,6 +2903,7 @@
 		netHold(); netDrive(dt); lampTick();
 		cars.forEach(function (c, i) { driveCar(c, i === player && !autoPilot ? pin : aiInput(c, dt), dt); c.veh.updateVehicle(dt); c.preE = carEnergy(c); });
 		phys.step(eventQ);
+		if (DF) dfStep(dt, pin);
 		cars.forEach(energyGuard);
 		nanGuard();
 		padTick(dt);
@@ -2703,9 +2927,9 @@
 			/* flipped / lost: computer cars put themselves back */
 			var up = upOf(c);
 			if (up.y < 0.25 && Math.hypot(lv.x, lv.z) < 2) c.upsideT += dt; else c.upsideT = 0;
-			if (c.ai && c.upsideT > 3) resetCar(c, true);
+			if (c.ai && c.upsideT > 3 && !c.dfId) resetCar(c, true);
 			if (ci === player) unflipTick(c);
-			if (t.y < -60 || t.y > 4000 && gravity > 0.5) resetCar(c, false);
+			if (t.y < -60 || t.y > 4000 && gravity > 0.5) { if (c.dfId && DF) dfRespawn(c); else resetCar(c, false); }
 			if (ci === player && !c.d.fly) { trackAir(c, t, lv); lapTick(c, t); }
 			/* dust behind wheels on dusty worlds, smoke from wrecks */
 			var XW = wx();
@@ -2732,7 +2956,7 @@
 		var r = c.body.rotation(), q = new THREE.Quaternion(r.x, r.y, r.z, r.w), qi = q.clone().invert();
 		var push = new THREE.Vector3(ix, iy, iz).normalize().applyQuaternion(qi), d = c.d;
 		var landing = push.y > 0.85 && dv < 9; /* a hard landing mostly squashes the springs */
-		if (!landing && S.damage) {
+		if (!landing && (S.damage || c.dfId)) {
 			var p = new THREE.Vector3(-push.x * d.w / 2, -push.y * d.h / 2, -push.z * d.l / 2);
 			var m = Math.max(Math.abs(push.x) / (d.w / 2), Math.abs(push.y) / (d.h / 2), Math.abs(push.z) / (d.l / 2)); p.set(-push.x / m, -push.y / m, -push.z / m);
 			dent(c, p, push, dv);
@@ -2915,6 +3139,17 @@
 			sg.gain.setValueAtTime(0.0001, s0); sg.gain.exponentialRampToValueAtTime(0.09 * amt, s0 + 0.01); sg.gain.setValueAtTime(0.09 * amt, s0 + 0.18); sg.gain.exponentialRampToValueAtTime(0.0001, s0 + 0.24);
 			so.connect(sg); sg.connect(eng.master); so.start(s0); so.stop(s0 + 0.26); return;
 		}
+		if (kind === "gun") { /* one round from the guns: a short hard crack */
+			var gs = ac.createBufferSource(), gf = ac.createBiquadFilter(), gg = ac.createGain(), g0 = ac.currentTime; gs.buffer = noiseBuf; gs.playbackRate.value = 0.7 + Math.random() * 0.3;
+			gf.type = "bandpass"; gf.frequency.value = W.rho ? 1100 : 400; gf.Q.value = 0.7;
+			gg.gain.setValueAtTime(0.0001, g0); gg.gain.exponentialRampToValueAtTime(0.35 * amt, g0 + 0.004); gg.gain.exponentialRampToValueAtTime(0.0001, g0 + 0.075);
+			gs.connect(gf); gf.connect(gg); gg.connect(eng.master); gs.start(g0, Math.random() * 0.5); gs.stop(g0 + 0.09); return;
+		}
+		if (kind === "hit") { /* my bullet hit: a metal tick */
+			var ho = ac.createOscillator(), hg = ac.createGain(), h0 = ac.currentTime; ho.type = "square"; ho.frequency.setValueAtTime(1500, h0); ho.frequency.exponentialRampToValueAtTime(700, h0 + 0.05);
+			hg.gain.setValueAtTime(0.0001, h0); hg.gain.exponentialRampToValueAtTime(0.08 * amt, h0 + 0.004); hg.gain.exponentialRampToValueAtTime(0.0001, h0 + 0.06);
+			ho.connect(hg); hg.connect(eng.master); ho.start(h0); ho.stop(h0 + 0.07); return;
+		}
 		if (kind === "boing" || kind === "boost") { /* a pitch sweep: a spring's boing / a whoosh up */
 			var o = ac.createOscillator(), og = ac.createGain(), t0 = ac.currentTime, up = kind === "boost";
 			o.type = up ? "sawtooth" : "sine"; o.frequency.setValueAtTime(up ? 180 : 120, t0); o.frequency.exponentialRampToValueAtTime(up ? 900 : 520, t0 + (up ? 0.35 : 0.12)); if (!up) o.frequency.exponentialRampToValueAtTime(180, t0 + 0.45);
@@ -2967,6 +3202,7 @@
 	function saveRec() { try { localStorage.setItem(RKEY, JSON.stringify(REC)); } catch (e) { /* ignore */ } }
 	/* ---------- switching to / from a plane ---------- */
 	function togglePlane(kind) {
+		if (DF && DF.solo && !kind) dfStop(false);
 		var c = cars[player], isP = !!(c && c.d.fly);
 		if (kind) { if (isP && c.type === kind) return; if (!isP) S.lastCar = S.car || null; S.car = kind; }
 		else if (isP) S.car = S.lastCar && !C.isPlane(S.lastCar) ? S.lastCar : null;
@@ -2992,7 +3228,7 @@
 		var off = root.classList.contains("cs-has-touch") || S.fkeysOff; el.hidden = !!off; if (off) return;
 		var inv = !!S.pinv, up = easyOn() ? (inv ? "dive" : "climb") : (inv ? "nose up" : "nose down"), dn = easyOn() ? (inv ? "climb" : "dive") : (inv ? "nose down" : "nose up");
 		el.innerHTML = (easyOn() ? "<b>↑</b>/<b>W</b> on the ground = take off · " : "") + "<b>↑</b>/<b>W</b> " + up + " · <b>↓</b>/<b>S</b> " + dn + " · <b>←→</b>/<b>A D</b> turn · " + (easyOn() ? "" : "<b>Q E</b> rudder · <b>V</b> flaps · ") +
-			"<b>Shift</b> or <b>+</b> more " + (easyOn() ? "speed" : "power") + " · <b>Z</b> or <b>−</b> less · <b>Space</b> brakes · <b>J</b> back to a car <span class=\"cs-fkx\" title=\"Hide this line (? shows all the keys)\">×</span>";
+			"<b>Shift</b> or <b>+</b> more " + (easyOn() ? "speed" : "power") + " · <b>Z</b> or <b>−</b> less · " + (dfOn() ? "<b>Space</b> or <b>I</b> fire" : "<b>Space</b> brakes") + " · <b>J</b> back to a car <span class=\"cs-fkx\" title=\"Hide this line (? shows all the keys)\">×</span>";
 	}
 	function fhelpFill() {
 		var tch = root.classList.contains("cs-has-touch"), e = easyOn(), li;
@@ -3091,6 +3327,375 @@
 		$("cs-rec").textContent = (hasLap() ? "Best lap here (" + C.CARS[c.type].name + ", " + gravity.toFixed(2) + " m/s²): " + C.fmtLap(bl && bl.time) + " · " : "") + "Top " + C.fmtSpeed(REC.top, S.units) + " · longest jump " + C.fmtDist(REC.jump, S.units) + " · most air " + REC.air.toFixed(1) + " s · biggest crash " + REC.crash.toFixed(0) + " g" + (REC.stunt ? " · best stunt: " + REC.stunt : "") + (REC.flight ? " · longest flight " + C.fmtLap(REC.flight) + ", highest " + C.fmtDist(REC.alt || 0, S.units) + (REC.landing != null ? ", softest landing " + REC.landing.toFixed(1) + " m/s" : "") : "");
 	}
 
+	/* ===================== dogfight ===================== */
+	/* Guns for the planes. Solo: you against computer planes (C.dfAi steers them through the same easy-flying autopilot you use).
+	   Online: everyone in the room flies; each browser judges its own bullets and sends "hit" events, the victim keeps its damage
+	   and reports "down" to the host, the host keeps the scoreboard (C.dfKill) and sends it round. Bullets are drawn as tracer lines. */
+	var DF = null, dfLine = null, dfCv = null, dfCtx = null, dfGunT = 0, DF_MAXB = 600, DF_V3 = null;
+	var DF_CALL = ["Viper", "Ghost", "Falcon", "Raven", "Blaze", "Shadow", "Comet"];
+	function dfOn() { return !!(DF && DF.on); }
+	function dfLvl() { return C.DF.LEVELS[S.dfLvl] ? S.dfLvl : "normal"; }
+	function dfType() { return C.isPlane(S.dfPlane) ? S.dfPlane : "jet"; }
+	function dfMyId() { return DF && !DF.solo && NET ? String(NET.slot) : "me"; }
+	function dfName(id) {
+		if (id == null || id === -1 || id === "-1") return "";
+		if (DF && String(id) === dfMyId()) return "You";
+		if (DF && DF.names[id]) return DF.names[id];
+		if (NET && NET.roster[+id]) return NET.roster[+id].name;
+		return "Player";
+	}
+	/* can planes fly here? (air, gravity, and the plane can hold itself up) */
+	function dfCanFly(type) { var d = C.CARS[type]; return W && W.rho > 0 && Math.abs(gravity) > 0.05 && C.topSpeed(d.fly, d.mass, Math.abs(gravity), W.rho) > 0; }
+	function dfNoAir() { toast("Dogfights need air the planes can fly in and some gravity: use the Earth track at normal gravity (Mars air is too thin, the Moon has none)"); }
+	function dfSpawnPose(rnd, type, awayFrom) {
+		var d = C.CARS[type], A = d.fly, p = null;
+		for (var k = 0; k < 8; k++) { p = C.dfSpawn(rnd, ter.size, hAt); if (!awayFrom || Math.hypot(p.x - awayFrom.x, p.z - awayFrom.z) > 450) break; }
+		var v = Math.max(A.vRot * 1.6, C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0) * 1.5);
+		return { x: p.x, z: p.z, y: p.y, yaw: p.yaw, v: v, thr: 0.85 };
+	}
+	function dfReady(c, id, name) {
+		c.dfId = id; c.dfName = name; c.dfDown = 0; c.dfSafe = simT + C.DF.SAFE; c.dfLast = null; c.gun = { h: 0, jam: false, cd: 0 }; c.dfBoxes = C.dfBoxes(c.d);
+		if (c.fly) { c.fly.spd = 0.22; c.fly.air = true; }
+	}
+	/* back into the air somewhere else: repaired, flying level */
+	function dfPlace(c, pose) {
+		c.body.setTranslation({ x: pose.x, y: pose.y, z: pose.z }, true); c.body.setRotation(qYaw(pose.yaw), true);
+		c.body.setLinvel({ x: Math.sin(pose.yaw) * pose.v, y: 0, z: Math.cos(pose.yaw) * pose.v }, true); c.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+		c.body.resetForces(true); c.body.resetTorques(true);
+		repair(c); c.lastV = null; c.ring = null; c.born = simT; c.upsideT = 0; if (c.pv) c.pv.ok = false;
+		var F = c.fly; if (F) { F.ap = null; F.toff = false; F.dead = false; F.thr = pose.thr; F.spd = 0.22; F.elev = F.ail = F.rud = 0; F.flap = 0; F.air = true; F.t0 = simT; F.x0 = pose.x; F.z0 = pose.z; F.maxAgl = 0; }
+		c.dfDown = 0; c.dfSafe = simT + C.DF.SAFE; c.dfLast = null; if (c.gun) { c.gun.h = 0; c.gun.jam = false; }
+		if (c === cars[player]) { camSnap = true; shake = 0; }
+	}
+	/* put the player in a dogfight plane, in the air */
+	function dfPlayerPlane(rnd) {
+		var type = dfType(), old = cars[player], pose = dfSpawnPose(rnd, type);
+		var nc = makeCar(type, S.color || null, pose, true); removeCar(old); cars[player] = nc; nc.id = player;
+		camSnap = true; lapReset(); ghostKey = ""; $("cs-car").value = type;
+		return nc;
+	}
+	function dfDropCars() { for (var i = cars.length - 1; i >= 0; i--) if (i !== player) { removeCar(cars[i]); cars.splice(i, 1); } player = 0; cars[0].id = 0; }
+	function dfBegin(o) {
+		if (replay) replayStop(true);
+		if (paused) { paused = false; $("cs-pause").textContent = "❚❚ Pause"; }
+		if (gFlip > 0) { gFlip = 0; setGravity(gravity); }
+		DF = { on: true, solo: o.solo, lvl: o.lvl, sec: o.sec, end: simT + o.left, id: o.id, board: C.dfBoard(), names: {}, bullets: [], rnd: C.rng((Math.random() * 1e9) | 0), feed: [], hitT: -9, hurtT: -9 };
+		root.classList.add("cs-dfon"); $("cs-dfres").hidden = true; $("cs-df").hidden = false;
+		dfDropCars(); var me = dfPlayerPlane(DF.rnd); dfReady(me, dfMyId(), "You"); C.dfRow(DF.board, dfMyId());
+		fkeysFill(); setPEasy(S.pEasy !== false, true);
+	}
+	function dfStartSolo() {
+		if (NET && NET.live) { if (NET.host) dfOnlineStart(); else toast("In an online room the host starts the dogfight"); return; }
+		if (!dfCanFly(dfType())) { dfNoAir(); return; }
+		if (DF) dfStop(false, true);
+		var lvl = dfLvl(), n = Math.max(1, Math.min(7, S.dfN || 3)), sec = S.dfSec || C.DF.ROUND;
+		dfBegin({ solo: true, lvl: lvl, sec: sec, left: sec, id: Math.random().toString(36).slice(2, 10) });
+		var mt = cars[player].body.translation();
+		for (var i = 0; i < n; i++) {
+			var pose = dfSpawnPose(DF.rnd, dfType(), mt), c = makeCar(dfType(), C.PAINT[(i * 3 + 1) % C.PAINT.length], pose, false);
+			cars.push(c); c.id = cars.length - 1;
+			var id = "ai" + i; dfReady(c, id, DF_CALL[i % DF_CALL.length]); DF.names[id] = c.dfName; C.dfRow(DF.board, id);
+			c.dfAi = { lvl: lvl, cmd: null, next: 0, rnd: C.rng(1000 + i * 77 + ((Math.random() * 1e6) | 0)) };
+		}
+		DF.names.me = "You";
+		toast("⚔️ Dogfight: " + n + " computer plane" + (n > 1 ? "s" : "") + " (" + C.DF.LEVELS[lvl].name + "), " + C.dfClock(sec) + " on the clock · " + (root.classList.contains("cs-has-touch") ? "🔥 fires" : "Space or I fires"));
+		initAudio(); dfUi(); updateHud(true); $("cs-dfgo").textContent = "■ End the dogfight";
+	}
+	/* end the round: computer planes go, the usual computer cars come back; show = the results box */
+	function dfStop(show, quiet) {
+		if (!DF) return; var was = DF; DF = null;
+		root.classList.remove("cs-dfon"); $("cs-df").hidden = true;
+		for (var i = cars.length - 1; i >= 0; i--) if (cars[i].dfAi) { removeCar(cars[i]); cars.splice(i, 1); }
+		player = cars.findIndex(function (c) { return !c.ai; }); if (player < 0) player = 0; cars.forEach(function (c, j) { c.id = j; });
+		var me = cars[player];
+		if (me && me.dfDown && me.fly && phys) dfPlace(me, dfSpawnPose(was.rnd, me.type));
+		cars.forEach(function (c) { c.dfId = null; c.dfDown = 0; c.dfAi = null; c.dfCmd = null; c.gunFiring = false; });
+		if (phys) setTraffic(S.traffic);
+		dfDraw();
+		if (show) dfResults(was); else $("cs-dfres").hidden = true;
+		fkeysFill(); netUi(); updateHud(true);
+		$("cs-dfgo").textContent = "⚔️ Start a dogfight";
+		if (!quiet && !show) toast("Dogfight over");
+	}
+	/* the world was rebuilt under it (world / map change): forget the round, the cars are new anyway */
+	function dfAbort() { if (!DF) return; DF = null; root.classList.remove("cs-dfon"); $("cs-df").hidden = true; dfDraw(); }
+	function dfResults(was) {
+		var rows = C.dfOrder(was.board), el = $("cs-dfres");
+		if (!rows.length) { el.hidden = true; return; }
+		var top = rows[0], tie = rows.length > 1 && rows[1].k === top.k && rows[1].d === top.d;
+		var me = dfMyIdOf(was), mine = was.board.rows[me] || { k: 0, d: 0 };
+		$("cs-dfrest").textContent = tie ? "🤝 A draw at the top" : (top.id === me ? "🏆 You won!" : "🏆 " + dfNameOf(was, top.id) + " won");
+		$("cs-dfresl").innerHTML = rows.map(function (r, i) { return "<tr" + (r.id === me ? ' class="cs-dfmine"' : "") + "><td>" + (i + 1) + "</td><td>" + esc(dfNameOf(was, r.id)) + "</td><td>" + r.k + "</td><td>" + r.d + "</td></tr>"; }).join("");
+		$("cs-dfresme").textContent = "You: " + mine.k + " kill" + (mine.k === 1 ? "" : "s") + ", shot down " + mine.d + " time" + (mine.d === 1 ? "" : "s");
+		$("cs-dfagain").hidden = !(was.solo || (NET && NET.host));
+		el.hidden = false;
+		if (was.solo) { var bk = "df|" + was.lvl; REC.df = REC.df || {}; var bb = REC.df[bk]; if (!bb || mine.k > bb.k || (mine.k === bb.k && mine.d < bb.d)) { REC.df[bk] = { k: mine.k, d: mine.d }; saveRec(); } }
+	}
+	function dfMyIdOf(was) { return was.solo || !NET ? "me" : String(NET.slot); }
+	function dfNameOf(was, id) { if (String(id) === dfMyIdOf(was)) return "You"; if (was.names[id]) return was.names[id]; if (NET && NET.roster[+id]) return NET.roster[+id].name; return "Player " + id; }
+
+	/* ---------- online ---------- */
+	function dfOnlineStart() {
+		if (!NET || !NET.host) return;
+		if (NET.race) { toast("End the race first"); return; }
+		if (!dfCanFly(dfType())) { dfNoAir(); return; }
+		var sec = S.dfSec || C.DF.ROUND, e = { t: "df", on: true, sec: sec, left: sec, id: Math.random().toString(36).slice(2, 10) };
+		bcastR(e); dfOnlineBegin(e);
+	}
+	function dfOnlineBegin(e) {
+		if (DF) dfStop(false, true);
+		if (!dfCanFly(dfType())) { dfNoAir(); }
+		dfBegin({ solo: false, lvl: "normal", sec: e.sec, left: e.left || e.sec, id: e.id });
+		Object.keys(NET.roster).forEach(function (s) { C.dfRow(DF.board, String(s)); });
+		toast("⚔️ Online dogfight, " + C.dfClock(e.left || e.sec) + " on the clock · everyone against everyone · " + (root.classList.contains("cs-has-touch") ? "🔥 fires" : "Space or I fires"));
+		initAudio(); dfUi(); netUi(); updateHud(true);
+	}
+	function dfOnlineStop() { if (!NET || !NET.host || !DF || DF.solo) return; bcastR({ t: "df", on: false, fin: true, sec: DF.sec, id: DF.id }); dfStop(true); }
+	/* host only: a "down" (from a joiner, or the host's own plane) -> the board, sent to everyone */
+	function dfHostKill(k, v) {
+		if (!DF || DF.solo) return;
+		var ki = k == null || +k === -1 ? -1 : String(k), vi = String(v);
+		C.dfKill(DF.board, ki, vi, simT);
+		var rows = Object.keys(DF.board.rows).map(function (id) { var r = DF.board.rows[id]; return { s: +id, k: r.k, d: r.d }; });
+		bcastR({ t: "dfb", id: DF.id, rows: rows, kf: { k: ki === -1 ? -1 : +ki, v: +vi } });
+		dfFeed(ki, vi); dfUi();
+	}
+	/* host: pass a hit on to the plane it hit (or take it, if it hit the host) */
+	function dfRelayHit(e) { if (!NET || !NET.host) return; if (e.v === NET.slot) { netEvent(e); return; } links().forEach(function (L) { if (L.slot === e.v && L.hello && L.open) sendR(L, e); }); }
+	function dfNetEvent(e) {
+		if (e.t === "df") { if (e.on) { if (!DF || DF.id !== e.id) dfOnlineBegin(e); else DF.end = simT + e.left; } else if (DF && !DF.solo) dfStop(!!e.fin); return; }
+		if (!DF || DF.solo || e.id !== DF.id) return;
+		if (e.t === "hit") { var me = cars[player]; if (me && me.dfId) dfDamage(me, e.n, String(e.s)); }
+		else if (e.t === "dfb") { DF.board.rows = {}; e.rows.forEach(function (r) { DF.board.rows[String(r.s)] = { k: r.k, d: r.d }; }); if (e.kf) dfFeed(e.kf.k === -1 ? -1 : String(e.kf.k), String(e.kf.v)); dfUi(); }
+	}
+
+	/* ---------- the computer pilots ---------- */
+	function dfSelf(c) {
+		var t = c.body.translation(), lv = c.body.linvel(), f = fwdOf(c);
+		return { id: c.dfId, p: [t.x, t.y, t.z], v: [lv.x, lv.y, lv.z], f: [f.x, f.y, f.z], agl: planeAgl(c, t), aglA: aheadClear(c, t, lv), vs0: C.stallSpeed(c.d.fly, c.d.mass, Math.abs(gravity), W.rho, 0) };
+	}
+	function dfAiInput(c) {
+		var A = c.dfAi;
+		if (simT >= A.next && !c.dfDown) {
+			A.next = simT + C.DF.LEVELS[A.lvl].react * (0.7 + A.rnd() * 0.6);
+			/* planes fly round the edge of the map to the other side, so a target is chased the short way round (its nearest copy) */
+			var me = dfSelf(c), per = ter.size - 58, list = dfTargets().map(function (T) { var p = T.p.slice(), w = false; [0, 2].forEach(function (j) { var dd = p[j] - me.p[j]; if (dd > per / 2) { p[j] -= per; w = true; } else if (dd < -per / 2) { p[j] += per; w = true; } }); return { id: T.id, p: p, v: T.v, down: T.down, human: T.human, w: w }; });
+			var tg = C.dfPick(me, list, A.tgt); A.tgt = tg ? tg.id : null;
+			A.cmd = C.dfAi(me, tg ? { p: tg.p, v: tg.v } : null, A.lvl, A.rnd); A.cmd.t0 = simT; A.cmd.tv = tg ? tg.v : [0, 0, 0];
+			if (!A.cmd.aim) { var fw = fwdOf(c); A.cmd.aim = A.cmd.mode === "pullup" ? [me.p[0] + fw.x * 400, me.p[1] + 300, me.p[2] + fw.z * 400] : [me.p[0] + fw.x * 400 + fw.z * 150, me.p[1] + (me.agl < 250 ? 60 : 0), me.p[2] + fw.z * 400 - fw.x * 150]; A.cmd.tv = [0, 0, 0]; }
+			/* a wrapped target is seen through the map edge, but bullets don't wrap: no shooting then */
+			if (tg && tg.w) A.cmd.fire = false;
+		}
+		c.dfCmd = A.cmd;
+		return { th: 0, br: 0, st: 0, hb: 0, boost: 0, pit: 0, rol: 0, yaw: 0, thrD: 0, brk: 0, fire: !!(A.cmd && A.cmd.fire) };
+	}
+	/* every plane in the round (mine, the computer's, and online the others' as I see them): pose, velocity, hit boxes */
+	function dfTargets() {
+		var L = [];
+		cars.forEach(function (c) { if (!c.dfId || !c.fly) return; var t = c.body.translation(), r = c.body.rotation(), v = c.body.linvel(); L.push({ id: c.dfId, car: c, human: !c.ai, p: [t.x, t.y, t.z], q: [r.x, r.y, r.z, r.w], v: [v.x, v.y, v.z], down: !!c.dfDown, safe: simT < (c.dfSafe || 0), boxes: c.dfBoxes || (c.dfBoxes = C.dfBoxes(c.d)) }); });
+		if (NET && DF && !DF.solo) {
+			var now = performance.now();
+			for (var k in remotes) {
+				var R = remotes[k]; if (!R.d || !R.d.fly || !R.vis) continue;
+				var s = remoteSample(R, now); if (!s) continue; R.dfS = s;
+				if (R.dfBT !== R.type) { R.dfBT = R.type; R.dfB = C.dfBoxes(R.d); }
+				L.push({ id: String(R.slot), R: R, human: true, p: s.p, q: s.q, v: s.v, down: !!s.down, safe: false, boxes: R.dfB });
+			}
+		}
+		return L;
+	}
+
+	/* ---------- guns, bullets, damage ---------- */
+	function dfShoot(owner, d, pose, judge) {
+		var b = C.dfMuzzle(d, pose, DF.rnd); b.owner = owner; b.judge = judge;
+		if (DF.bullets.length >= DF_MAXB) DF.bullets.shift(); DF.bullets.push(b);
+		var me = cars[player], mt = me ? me.body.translation() : null;
+		if (owner === dfMyId()) sfx("gun", 0.55);
+		else if (mt && simT - dfGunT > 0.07) { var dd = Math.hypot(pose.p[0] - mt.x, pose.p[1] - mt.y, pose.p[2] - mt.z); if (dd < 500) { dfGunT = simT; sfx("gun", 0.4 * (1 - dd / 500)); } }
+	}
+	function dfPose(c) { var t = c.body.translation(), r = c.body.rotation(), v = c.body.linvel(); return { p: [t.x, t.y, t.z], q: [r.x, r.y, r.z, r.w], v: [v.x, v.y, v.z] }; }
+	function dfDamage(c, n, by) {
+		if (!c.dfId || c.dfDown || simT < (c.dfSafe || 0)) return;
+		c.damage = Math.min(100, c.damage + n); c.dfLast = { by: by, t: simT };
+		var t = c.body.translation(); parts.burst(t.x, t.y, t.z, 6, { speed: 6, life: 0.35, size: 0.12, glow: true, cols: ["#ffd166", "#ff9f1c", "#fff1b8"], grav: 0.3, bounce: 0 });
+		if (c.damage >= 100) c.paint.color.set(c.color).lerp(new THREE.Color("#2a2420"), 0.65);
+		if (c === cars[player]) { shake = Math.min(1, shake + 0.12); DF.hurtT = simT; sfx("thud", 0.35); }
+	}
+	function dfDown(c, killer) {
+		c.dfDown = simT; c.dfSpin = DF.rnd() < 0.5 ? -1 : 1; c.damage = 100; c.gunFiring = false;
+		var t = c.body.translation(), me = cars[player], mt = me.body.translation();
+		parts.burst(t.x, t.y, t.z, 34, { speed: 14, life: 0.9, size: 0.5, glow: true, cols: ["#ff6b00", "#ffd166", "#ff3d00"], grav: 0.2, drag: 1.5, bounce: 0 });
+		parts.burst(t.x, t.y, t.z, 16, { speed: 4, life: 3, size: 1.1, cols: ["#222", "#3a3a3a", "#555"], grav: -0.05, drag: 1, grow: 1.4, bounce: 0 });
+		if (c === me || dist2(t, mt) < 640000) sfx("crash", c === me ? 0.9 : 0.5);
+		if (DF.solo) { C.dfKill(DF.board, killer, c.dfId, simT); dfFeed(killer, c.dfId); dfUi(); }
+		else if (c === me && NET) { if (NET.host) dfHostKill(killer, NET.slot); else sendR(NET.hostLink, { t: "down", k: killer === -1 ? -1 : +killer, id: DF.id }); }
+		if (c === me) toast(killer === -1 || killer == null ? "💥 You crashed · back in the air in " + C.DF.RESPAWN + " s" : "💥 Shot down by " + dfName(killer) + " · back in the air in " + C.DF.RESPAWN + " s");
+		else if (killer === dfMyId()) { toast("🎯 You shot down " + dfName(c.dfId) + "!"); sfx("boost", 0.4); }
+	}
+	function dfRespawn(c) {
+		var me = cars[player], mt = me && me !== c ? me.body.translation() : null;
+		dfPlace(c, dfSpawnPose(DF.rnd, c.type, mt));
+		if (c.dfAi) c.dfAi.next = 0;
+	}
+	/* called every physics step while a round runs */
+	function dfStep(dt, pin) {
+		var g = Math.abs(gravity), G = C.DF.GUN, targets = dfTargets(), myId = dfMyId();
+		cars.forEach(function (c, i) {
+			if (!c.dfId || !c.fly) return;
+			var want = !c.dfDown && simT - (c.born || 0) > 0.4 && (i === player && !autoPilot ? !!pin.fire : !!(c.dfCmd && c.dfCmd.fire));
+			var gn = c.gun || (c.gun = { h: 0, jam: false, cd: 0 }), hs = C.dfHeat(gn.h, want, dt, gn.jam); gn.h = hs.h;
+			if (hs.jam && !gn.jam && i === player) toast("🔥 The guns are too hot: let go for a moment");
+			gn.jam = hs.jam; c.gunFiring = want && !gn.jam; gn.cd -= dt;
+			if (c.gunFiring) { var ps = null; while (gn.cd <= 0) { gn.cd += 1 / G.rate; ps = ps || dfPose(c); dfShoot(c.dfId, c.d, ps, !NET || DF.solo || c === cars[player]); } } else if (gn.cd < 0) gn.cd = 0;
+		});
+		/* the others' guns online: tracers only (their own browser judges their hits) */
+		targets.forEach(function (T) { if (!T.R) return; var R = T.R; if (T.down || !R.dfS || !R.dfS.fire) { R.gcd = 0; return; } R.gcd = (R.gcd || 0) - dt; while (R.gcd <= 0) { R.gcd += 1 / G.rate; dfShoot(T.id, R.d, { p: T.p, q: T.q, v: T.v }, false); } });
+		for (var bi = DF.bullets.length - 1; bi >= 0; bi--) {
+			var b = DF.bullets[bi], seg = C.dfFly(b, dt, g), p1 = seg[1];
+			if (b.age > G.life) { DF.bullets.splice(bi, 1); continue; }
+			var gh = hAt(p1[0], p1[2]);
+			if (p1[1] < gh) { if (b.owner === myId || Math.random() < 0.3) parts.burst(p1[0], gh + 0.1, p1[2], 2, { speed: 2, vy: 2, life: 0.6, size: 0.18, cols: [W.ground[1], W.ground[0]], drag: 2, grow: 1, bounce: 0 }); DF.bullets.splice(bi, 1); continue; }
+			if (!b.judge) continue;
+			var best = null, bt = null;
+			for (var ti = 0; ti < targets.length; ti++) { var T = targets[ti]; if (T.id === b.owner || T.down || T.safe) continue; var h = C.dfHit(seg[0], p1, T); if (h && (!best || h.t < best.t)) { best = h; bt = T; } }
+			if (!best) continue;
+			DF.bullets.splice(bi, 1);
+			var n = C.dfDamage(best.part), hx = seg[0][0] + (p1[0] - seg[0][0]) * best.t, hy = seg[0][1] + (p1[1] - seg[0][1]) * best.t, hz = seg[0][2] + (p1[2] - seg[0][2]) * best.t;
+			parts.burst(hx, hy, hz, 4, { speed: 5, life: 0.3, size: 0.1, glow: true, cols: ["#fff1b8", "#ffd166"], grav: 0.3, bounce: 0 });
+			if (b.owner === myId) { DF.hitT = simT; sfx("hit", 0.5); }
+			if (bt.car) dfDamage(bt.car, n, b.owner);
+			else if (bt.R && NET) { var ev = { t: "hit", v: bt.R.slot, n: n, id: DF.id }; if (NET.host) { ev.s = NET.slot; dfRelayHit(ev); } else sendR(NET.hostLink, ev); }
+		}
+		cars.forEach(function (c) {
+			if (!c.dfId) return;
+			if (!c.dfDown && c.damage >= 100) dfDown(c, c.dfLast && simT - c.dfLast.t < 8 ? c.dfLast.by : -1);
+			if (c.dfAi && !c.dfDown) { var wt = c.body.translation(), wh = ter.size / 2 - 28; if (Math.abs(wt.x) > wh || Math.abs(wt.z) > wh) { var nx = Math.abs(wt.x) > wh ? -Math.sign(wt.x) * (wh - 2) : wt.x, nz = Math.abs(wt.z) > wh ? -Math.sign(wt.z) * (wh - 2) : wt.z; c.body.setTranslation({ x: nx, y: Math.max(wt.y, hAt(nx, nz) + 120), z: nz }, true); if (c.pv) c.pv.ok = false; c.lastV = null; } }
+			if (c.dfDown) {
+				c.smokeT -= dt; if (c.smokeT < 0) { c.smokeT = 0.05; var t = c.body.translation(); parts.burst(t.x, t.y, t.z, 1, { speed: 0.6, vy: 1, life: 2.6, size: 0.9, cols: ["#1c1c1c", "#333", "#ff6b00"], grav: -0.03, drag: 0.8, grow: 1.5, bounce: 0 }); }
+				if (simT - c.dfDown > C.DF.RESPAWN) dfRespawn(c);
+			}
+		});
+		/* the others' downed planes online smoke too */
+		targets.forEach(function (T) { if (T.R && T.down && Math.random() < dt * 20) parts.burst(T.p[0], T.p[1], T.p[2], 1, { speed: 0.6, vy: 1, life: 2.6, size: 0.9, cols: ["#1c1c1c", "#333", "#ff6b00"], grav: -0.03, drag: 0.8, grow: 1.5, bounce: 0 }); });
+		if (DF.solo) { if (simT >= DF.end) dfStop(true); }
+		else if (NET && NET.host) { if (simT >= DF.end) dfOnlineStop(); }
+		else if (simT >= DF.end + 8) dfStop(true); /* the host never said it ended (it left): end it here */
+	}
+	/* tracer lines: each bullet is a short bright streak behind its tip */
+	function dfDraw() {
+		if (!dfLine) {
+			if (!DF) return;
+			var geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(DF_MAXB * 6), 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(DF_MAXB * 6), 3).setUsage(THREE.DynamicDrawUsage));
+			dfLine = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+			dfLine.frustumCulled = false; dfLine.renderOrder = 5; scene.add(dfLine);
+		}
+		var B = DF ? DF.bullets : [], pa = dfLine.geometry.attributes.position, ca = dfLine.geometry.attributes.color, my = dfMyId();
+		for (var i = 0; i < B.length; i++) {
+			var b = B[i], o = i * 6, mine = b.owner === my;
+			pa.array[o] = b.p[0]; pa.array[o + 1] = b.p[1]; pa.array[o + 2] = b.p[2];
+			pa.array[o + 3] = b.p[0] - b.v[0] * 0.022; pa.array[o + 4] = b.p[1] - b.v[1] * 0.022; pa.array[o + 5] = b.p[2] - b.v[2] * 0.022;
+			ca.array[o] = 1; ca.array[o + 1] = mine ? 0.95 : 0.55; ca.array[o + 2] = mine ? 0.6 : 0.35; ca.array[o + 3] = 0.5; ca.array[o + 4] = 0.2; ca.array[o + 5] = 0.05;
+		}
+		dfLine.geometry.setDrawRange(0, B.length * 2); pa.needsUpdate = true; ca.needsUpdate = true;
+	}
+	function dfFeed(k, v) {
+		if (!DF) return;
+		var kn = dfName(k), vn = dfName(v);
+		DF.feed.unshift({ html: k === -1 || k == null ? "💥 <b>" + esc(vn) + "</b> crashed" : "<b>" + esc(kn) + "</b> ✈︎→ <b>" + esc(vn) + "</b>", t: performance.now() });
+		if (DF.feed.length > 5) DF.feed.length = 5;
+		$("cs-dffeed").innerHTML = DF.feed.map(function (f) { return "<div>" + f.html + "</div>"; }).join("");
+	}
+	/* scoreboard box (every HUD tick) */
+	function dfUi() {
+		if (!DF) return;
+		var left = Math.max(0, DF.end - simT), my = dfMyId(), rows = C.dfOrder(DF.board), mine = DF.board.rows[my] || { k: 0, d: 0 };
+		$("cs-dfclock").textContent = "⏱ " + C.dfClock(left); $("cs-dfclock").classList.toggle("cs-dflow", left < 30);
+		$("cs-dfme").textContent = "You " + mine.k + " / " + mine.d;
+		$("cs-dfrows").innerHTML = rows.slice(0, 6).map(function (r) { return "<li" + (r.id === my ? ' class="cs-dfmine"' : "") + "><span>" + esc(dfName(r.id)) + "</span><b>" + r.k + "</b><i>" + r.d + "</i></li>"; }).join("");
+		var me = cars[player], gn = me && me.gun; $("cs-dfheat").style.width = (gn ? gn.h * 100 : 0) + "%"; $("cs-dfheat").classList.toggle("cs-jam", !!(gn && gn.jam));
+		var now = performance.now(); if (DF.feed.length && now - DF.feed[DF.feed.length - 1].t > 7000) { DF.feed.pop(); $("cs-dffeed").innerHTML = DF.feed.map(function (f) { return "<div>" + f.html + "</div>"; }).join(""); }
+	}
+	/* aim reticle, lead pips, target boxes and arrows to planes off screen (a 2D canvas over the picture) */
+	function dfHud() {
+		if (!dfCv) return;
+		var on = dfOn() && cars[player] && cars[player].fly, cw = stage.clientWidth, ch = stage.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+		if (!on) { if (dfCv.dataset.on) { dfCtx.clearRect(0, 0, dfCv.width, dfCv.height); delete dfCv.dataset.on; } return; }
+		dfCv.dataset.on = "1";
+		if (dfCv.width !== Math.round(cw * dpr) || dfCv.height !== Math.round(ch * dpr)) { dfCv.width = Math.round(cw * dpr); dfCv.height = Math.round(ch * dpr); }
+		var g = dfCtx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cw, ch);
+		if (!DF_V3) DF_V3 = new THREE.Vector3();
+		var me = cars[player], mp = dfPose(me), f = fwdOf(me), V = DF_V3, acol = S.look === "ascii" ? "#9dffb0" : "#ffffff";
+		function proj(x, y, z) { V.set(x, y, z).project(camera); return { x: (V.x + 1) / 2 * cw, y: (1 - V.y) / 2 * ch, behind: V.z > 1 }; }
+		g.lineWidth = 1.6; g.font = "600 11px system-ui, sans-serif"; g.textAlign = "center";
+		if (simT - DF.hurtT < 0.3) { var gr = g.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.max(cw, ch) * 0.7); gr.addColorStop(0, "rgba(255,0,0,0)"); gr.addColorStop(1, "rgba(255,0,0," + (0.45 * (1 - (simT - DF.hurtT) / 0.3)) + ")"); g.fillStyle = gr; g.fillRect(0, 0, cw, ch); }
+		if (me.dfDown) return;
+		/* the gun cross: where the guns point, 450 m ahead */
+		var gc = proj(mp.p[0] + f.x * 450, mp.p[1] + f.y * 450, mp.p[2] + f.z * 450);
+		if (!gc.behind) {
+			g.strokeStyle = acol; g.globalAlpha = 0.9; g.beginPath(); g.arc(gc.x, gc.y, 14, 0, 6.283); g.moveTo(gc.x - 24, gc.y); g.lineTo(gc.x - 8, gc.y); g.moveTo(gc.x + 8, gc.y); g.lineTo(gc.x + 24, gc.y); g.moveTo(gc.x, gc.y - 24); g.lineTo(gc.x, gc.y - 8); g.moveTo(gc.x, gc.y + 8); g.lineTo(gc.x, gc.y + 24); g.stroke();
+			if (simT - DF.hitT < 0.18) { g.strokeStyle = "#ff4d4d"; g.lineWidth = 2.6; g.beginPath(); g.moveTo(gc.x - 10, gc.y - 10); g.lineTo(gc.x - 4, gc.y - 4); g.moveTo(gc.x + 10, gc.y - 10); g.lineTo(gc.x + 4, gc.y - 4); g.moveTo(gc.x - 10, gc.y + 10); g.lineTo(gc.x - 4, gc.y + 4); g.moveTo(gc.x + 10, gc.y + 10); g.lineTo(gc.x + 4, gc.y + 4); g.stroke(); g.lineWidth = 1.6; }
+			g.globalAlpha = 1;
+		}
+		var my = dfMyId(), list = dfTargets().filter(function (T) { return T.id !== my; });
+		list.forEach(function (T) {
+			var dx = T.p[0] - mp.p[0], dy = T.p[1] - mp.p[1], dz = T.p[2] - mp.p[2], dist = Math.hypot(dx, dy, dz), s = proj(T.p[0], T.p[1], T.p[2]);
+			var col = T.down ? "rgba(160,160,160,0.7)" : T.R ? "#ffb44d" : "#ff5a5a";
+			var onScr = !s.behind && s.x > 0 && s.x < cw && s.y > 0 && s.y < ch;
+			if (!onScr) {
+				if (T.down) return;
+				/* an arrow on the edge pointing at it */
+				var ax = s.x - cw / 2, ay = s.y - ch / 2; if (s.behind) { ax = -ax; ay = -ay; } var m = Math.max(Math.abs(ax) / (cw / 2 - 26), Math.abs(ay) / (ch / 2 - 26)) || 1, ex = cw / 2 + ax / m, ey = ch / 2 + ay / m, an = Math.atan2(ay, ax);
+				g.save(); g.translate(ex, ey); g.rotate(an); g.fillStyle = col; g.globalAlpha = dist < 900 ? 0.95 : 0.55; g.beginPath(); g.moveTo(12, 0); g.lineTo(-7, -8); g.lineTo(-7, 8); g.closePath(); g.fill(); g.restore();
+				g.fillStyle = col; g.globalAlpha = 0.85; g.fillText(Math.round(dist) + " m", ex - Math.cos(an) * 20, ey - Math.sin(an) * 20 + 4); g.globalAlpha = 1;
+				return;
+			}
+			var r = Math.max(9, Math.min(40, 2600 / Math.max(dist, 1)));
+			g.strokeStyle = col; g.beginPath(); g.moveTo(s.x, s.y - r); g.lineTo(s.x + r, s.y); g.lineTo(s.x, s.y + r); g.lineTo(s.x - r, s.y); g.closePath(); g.stroke();
+			g.fillStyle = col; g.fillText(dfName(T.id) + " · " + Math.round(dist) + " m", s.x, s.y - r - 5);
+			if (T.car && !T.down) { g.fillStyle = "rgba(0,0,0,0.5)"; g.fillRect(s.x - 16, s.y + r + 4, 32, 4); g.fillStyle = col; g.fillRect(s.x - 16, s.y + r + 4, 32 * (1 - T.car.damage / 100), 4); }
+			/* the lead pip: put the gun cross on it and the bullets meet the plane */
+			if (T.down || dist > G_RANGE()) return;
+			var ld = C.dfLead(mp.p, mp.v, T.p, T.v, C.DF.GUN.mv, Math.abs(gravity)); if (!ld) return;
+			var lp = proj(ld.aim[0], ld.aim[1], ld.aim[2]); if (lp.behind) return;
+			g.setLineDash([3, 4]); g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(lp.x, lp.y); g.stroke(); g.setLineDash([]);
+			var onPip = !gc.behind && Math.hypot(lp.x - gc.x, lp.y - gc.y) < 14;
+			g.fillStyle = onPip ? "#5dff7a" : col; g.beginPath(); g.arc(lp.x, lp.y, onPip ? 7 : 5, 0, 6.283); g.fill();
+		});
+	}
+	function G_RANGE() { return C.DF.GUN.mv * C.DF.GUN.life; }
+
+	/* ===================== ASCII look ===================== */
+	/* the 3D picture redrawn as text characters every frame by the shared MESAscii module (/main_js/ascii-art.js), on a canvas over
+	   the WebGL one. The number of columns follows how long it takes: about 3-6 ms a frame (fewer on phones). */
+	var ASC = { cv: null, ctx: null, cols: TOUCH_DEV ? 90 : 150, avg: 4, loading: false };
+	function lookAscii() { return S.look === "ascii"; }
+	function setLook(v, quiet) {
+		S.look = v === "ascii" ? "ascii" : "normal"; save(); syncLookUI();
+		if (S.look === "ascii") asciiLoad(); else if (ASC.cv) ASC.cv.hidden = true;
+		if (!quiet) toast(S.look === "ascii" ? "ASCII look: the 3D view drawn in text characters (U switches back)" : "Normal look");
+	}
+	function syncLookUI() { root.querySelectorAll("[data-look]").forEach(function (s) { s.value = S.look === "ascii" ? "ascii" : "normal"; }); root.querySelectorAll("[data-acol]").forEach(function (s) { s.value = S.acol || "green"; s.disabled = S.look !== "ascii"; }); root.classList.toggle("cs-ascii-on", S.look === "ascii"); }
+	function asciiLoad() {
+		if (window.MESAscii || ASC.loading) return; ASC.loading = true;
+		var sc = document.createElement("script"); sc.src = "/main_js/ascii-art.js"; sc.async = true;
+		sc.onload = function () { ASC.loading = false; if (!paused) return; render(); asciiFrame(); };
+		sc.onerror = function () { ASC.loading = false; toast("The ASCII look could not load. Check your connection."); setLook("normal", true); };
+		document.head.appendChild(sc);
+	}
+	function asciiFrame() {
+		if (!lookAscii() || !window.MESAscii || !renderer) { if (ASC.cv && !ASC.cv.hidden) ASC.cv.hidden = true; return; }
+		if (!ASC.cv) { ASC.cv = document.createElement("canvas"); ASC.cv.className = "cs-ascii"; ASC.cv.setAttribute("aria-hidden", "true"); renderer.domElement.after(ASC.cv); ASC.ctx = ASC.cv.getContext("2d", { alpha: false }); }
+		var cv = ASC.cv; cv.hidden = false;
+		var dpr = Math.min(devicePixelRatio || 1, TOUCH_DEV ? 1.25 : 1.5), w = Math.max(64, Math.round(stage.clientWidth * dpr)), h = Math.max(36, Math.round(stage.clientHeight * dpr));
+		if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+		var t0 = performance.now();
+		/* aspect 1.63 = a monospace letter's own height / width, so each letter is drawn without squeezing (much faster) */
+		MESAscii.render(renderer.domElement, ASC.ctx, { cols: Math.round(ASC.cols), aspect: 1.63, color: S.acol || "green", set: S.aset || "standard", contrast: 1.15, glow: 0 });
+		var ms = performance.now() - t0; ASC.avg += (ms - ASC.avg) * 0.08; ASC.ms = ms;
+		var cap = TOUCH_DEV || w < 900 ? 120 : 230;
+		if (ASC.avg > 6 && ASC.cols > 48) ASC.cols *= 0.97; else if (ASC.avg < 3 && ASC.cols < cap) ASC.cols = Math.min(cap, ASC.cols * 1.01);
+	}
+
 	/* ===================== main loop ===================== */
 	var todSave = 3, acc = 0, lastFrame = 0, frames = 0, mmT = 0, frameDt = 1 / 60;
 	function frame(now) {
@@ -3101,7 +3706,7 @@
 		if (!vis) return;
 		advance(dt);
 		if (edOpen) return;
-		render();
+		render(); asciiFrame(); dfHud();
 		mmT -= dt; if (mmT <= 0) { mmT = 1 / 30; drawMini(); }
 	}
 	function advance(dt) {
@@ -3121,7 +3726,7 @@
 		parts.step(paused ? 0 : dt * S.speed);
 		syncMeshes(); updateCamera(dt);
 		if (cars[player] && cars[player].fly && S.show.info !== false) drawHorizon(cars[player]);
-		hudT -= dt; if (hudT < 0) { hudT = 0.1; updateHud(); }
+		hudT -= dt; if (hudT < 0) { hudT = 0.1; updateHud(); if (DF) dfUi(); }
 		if (cars[player]) engineSound(cars[player]);
 	}
 	/* Physics runs in fixed 1/60 s ticks but frames come at the screen's rate (120 Hz on ProMotion screens, and rAF timing wobbles),
@@ -3164,7 +3769,7 @@
 		if (c && sunLight.userData.dir) { var t2 = c.body.translation(); sunLight.target.position.set(t2.x, t2.y, t2.z); sunLight.position.set(t2.x, t2.y, t2.z).addScaledVector(sunLight.userData.dir, 150); }
 		if (skyGroup) skyGroup.position.copy(camera.position);
 		fogLift();
-		netSync(); lampSync(false); treeSync(false); debrisSync();
+		netSync(); lampSync(false); treeSync(false); debrisSync(); if (DF || dfLine) dfDraw();
 		headlights();
 	}
 	function render() { fogLift(); terrainLOD(); renderer.render(scene, camera); }
@@ -3232,6 +3837,21 @@
 		$("cs-fkeys").addEventListener("click", function (e) { if (e.target.classList.contains("cs-fkx")) { S.fkeysOff = true; save(); fkeysFill(); } });
 		$("cs-runway").addEventListener("click", function () { var c = cars[player]; if (!c.d.fly) return; if (!W.track) { toast("Only the test-track worlds have a runway: any long flat road works too"); return; } resetCar(c, false); camSnap = true; toast(easyActive() ? "🛫 On the runway: " + (root.classList.contains("cs-has-touch") ? "tap Take off" : "hold W to take off") : "🛫 On the runway: flaps T/O, full throttle (Shift), pull back (S) at lift-off speed"); });
 		$("cs-airstart").addEventListener("click", function () { airStart(); fhelpShow(); });
+		/* dogfight */
+		opt($("cs-dflvl"), C.DF.LEVEL_ORDER.map(function (k) { return [k, C.DF.LEVELS[k].name]; }), dfLvl());
+		opt($("cs-dfn"), [1, 2, 3, 4, 5, 6, 7].map(function (n) { return [String(n), n + " computer plane" + (n > 1 ? "s" : "")]; }), String(S.dfN || 3));
+		root.querySelectorAll("[data-dfsec]").forEach(function (sel) { opt(sel, C.DF.ROUNDS.map(function (r) { return [String(r[0]), r[1]]; }), String(S.dfSec || C.DF.ROUND)); sel.addEventListener("change", function () { S.dfSec = +this.value; save(); root.querySelectorAll("[data-dfsec]").forEach(function (o) { o.value = String(S.dfSec); }); }); });
+		root.querySelectorAll("[data-dfplane]").forEach(function (sel) { opt(sel, C.PLANE_ORDER.map(function (k) { return [k, C.CARS[k].name]; }), dfType()); sel.addEventListener("change", function () { S.dfPlane = this.value; save(); root.querySelectorAll("[data-dfplane]").forEach(function (o) { o.value = S.dfPlane; }); }); });
+		$("cs-dflvl").addEventListener("change", function () { S.dfLvl = this.value; save(); });
+		$("cs-dfn").addEventListener("change", function () { S.dfN = +this.value; save(); });
+		$("cs-dfgo").addEventListener("click", function () { if (dfOn() && DF.solo) dfStop(true); else dfStartSolo(); });
+		$("cs-dfx").addEventListener("click", function () { if (!DF) return; if (DF.solo) dfStop(true); else if (NET && NET.host) dfOnlineStop(); else toast("The host ends the online dogfight (or leave the room)"); });
+		$("cs-dfagain").addEventListener("click", function () { $("cs-dfres").hidden = true; if (NET && NET.live) dfOnlineStart(); else dfStartSolo(); });
+		$("cs-dfresx").addEventListener("click", function () { $("cs-dfres").hidden = true; });
+		/* look: normal or ASCII */
+		root.querySelectorAll("[data-look]").forEach(function (sel) { sel.addEventListener("change", function () { setLook(this.value); }); });
+		root.querySelectorAll("[data-acol]").forEach(function (sel) { sel.addEventListener("change", function () { S.acol = this.value; save(); syncLookUI(); }); });
+		syncLookUI(); if (lookAscii()) asciiLoad();
 		$("cs-peasy").addEventListener("click", function () { setPEasy(true); }); $("cs-preal").addEventListener("click", function () { setPEasy(false); });
 		$("cs-phow").addEventListener("click", function () { fhelpShow(true); });
 		$("cs-fhok").addEventListener("click", function () { $("cs-fhelp").hidden = true; S.fhelpSeen = true; save(); });
@@ -3889,12 +4509,15 @@
 				NET.roster[L.slot] = { name: e.name, car: e.car, color: e.color };
 				sendR(L, { t: "welcome", slot: L.slot, room: netRoomObj() });
 				if (NET.race) sendR(L, { t: "race", laps: NET.race.laps, cd: 3, id: NET.race.id, late: 1 });
+				if (DF && !DF.solo) { sendR(L, { t: "df", on: true, sec: DF.sec, left: Math.max(5, DF.end - simT), id: DF.id }); C.dfRow(DF.board, String(L.slot)); }
 				netPeers(); toast(e.name + " joined"); netSay(null, e.name + " joined the room"); netStatus(""); netUi(); return;
 			}
 			if (!L.hello) return;
 			if (e.t === "me") { L.name = e.name; L.car = e.car; L.color = e.color; NET.roster[L.slot] = { name: e.name, car: e.car, color: e.color }; netPeers(); return; }
 			if (e.t === "chat" || e.t === "lap") bcastR(e, L);
 			if (e.t === "bye") { netLinkGone(L); return; }
+			if (e.t === "hit") { dfRelayHit(e); return; }
+			if (e.t === "down") { if (DF && !DF.solo && e.id === DF.id) dfHostKill(e.k, e.s); return; }
 			if (["chat", "lap"].indexOf(e.t) < 0) return; /* joiners may not send room / race / peers events */
 		}
 		netEvent(e);
@@ -3924,6 +4547,7 @@
 			netUi();
 		} else if (e.t === "chat") { var ro = NET.roster[e.s]; netSay(ro ? ro.name : "Player", e.txt); sfx("pop", 0.4); }
 		else if (e.t === "race") raceStart(e);
+		else if (e.t === "df" || e.t === "hit" || e.t === "dfb") dfNetEvent(e);
 		else if (e.t === "stop") { NET.race = null; $("cs-ncount").hidden = true; netBoard(); netUi(); toast("Race ended"); }
 		else if (e.t === "lap" && NET.race && e.id === NET.race.id) { var rr = NET.race.rows[e.s] || (NET.race.rows[e.s] = {}); rr.n = e.n; rr.total = e.total; rr.fin = e.fin; rr.time = e.time; netBoard(); if (e.fin) { var rn = NET.roster[e.s]; toast((rn ? rn.name : "Someone") + " finished: " + C.fmtLap(e.total)); } }
 	}
@@ -4047,7 +4671,7 @@
 		var c = cars[player]; if (!c) return;
 		var t = c.body.translation(), r = c.body.rotation(), lv = c.body.linvel(), w = [];
 		for (var i = 0; i < 4; i++) { var sl = c.veh.wheelSuspensionLength(i), cp = c.veh.wheelChassisConnectionPointCs(i); w.push([cp && sl != null ? cp.y - sl : c.d.ry - c.d.rest, c.veh.wheelSteering(i) || 0, c.veh.wheelRotation(i) || 0]); }
-		var b = C.netEncode({ slot: NET.slot, seq: NET.seq++, t: performance.now() - NET.t0, type: c.type, brake: !!(c.in && (c.in.br > 0 || c.in.hb)), boost: !!(c.in && c.in.boost && c.in.th > 0), air: !!(c.fly && c.fly.air), thr: c.fly ? c.fly.thr : (c.in ? c.in.th : 0), flap: c.fly ? c.fly.flap : 0, p: [t.x, t.y, t.z], q: [r.x, r.y, r.z, r.w], v: [lv.x, lv.y, lv.z], w: w });
+		var b = C.netEncode({ slot: NET.slot, seq: NET.seq++, t: performance.now() - NET.t0, type: c.type, brake: !!(c.in && (c.in.br > 0 || c.in.hb)), boost: !!(c.in && c.in.boost && c.in.th > 0), air: !!(c.fly && c.fly.air), fire: !!c.gunFiring, down: !!c.dfDown, thr: c.fly ? c.fly.thr : (c.in ? c.in.th : 0), flap: c.fly ? c.fly.flap : 0, p: [t.x, t.y, t.z], q: [r.x, r.y, r.z, r.w], v: [lv.x, lv.y, lv.z], w: w });
 		links().forEach(function (L) { if (L.open && (!NET.host || L.hello)) sendS(L, b); });
 		/* tell the others when my car or paint changes */
 		if (c.type !== NET.myCar || c.color !== NET.myColor) {
@@ -4069,6 +4693,7 @@
 	function netRaceStop() { if (!NET || !NET.host) return; bcastR({ t: "stop" }); netEvent({ t: "stop" }); }
 	function raceStart(e) {
 		if (!hasLap()) { toast("The host started a race, but there is no lap circuit on your map"); return; }
+		if (DF) dfStop(false, true);
 		if (cars[player] && cars[player].d.fly) togglePlane();
 		var rows = {}; Object.keys(NET.roster).forEach(function (s) { rows[s] = { n: 0, total: null, fin: false }; });
 		NET.race = { id: e.id, laps: e.laps, goAt: performance.now() + e.cd * 1000, go: false, t0: null, rows: rows };
@@ -4143,6 +4768,7 @@
 	/* ---------- leaving ---------- */
 	function netLeave(quiet) {
 		if (!NET) return;
+		if (DF && !DF.solo) dfStop(false, true);
 		var N = NET;
 		links().forEach(function (L) { sendR(L, { t: "bye" }); });
 		setTimeout(function () { (N.host ? Object.keys(N.links).map(function (k) { return N.links[k]; }) : [N.hostLink]).forEach(function (L) { L.gone = true; try { L.pc.close(); } catch (e) { /* ignore */ } }); }, 80);
@@ -4176,6 +4802,7 @@
 		$("cs-nlist").innerHTML = list || "<li><small>Waiting for players…</small></li>";
 		$("cs-nhostrow").hidden = !NET.host; $("cs-njoinrow").hidden = NET.host;
 		$("cs-nstart").hidden = !!NET.race; $("cs-nstop").hidden = !NET.race;
+		$("cs-ndfrow").hidden = !NET.host; $("cs-ndf").hidden = dfOn(); $("cs-ndfstop").hidden = !dfOn();
 		$("cs-nwait").textContent = NET.host ? "" : "The host picks the world, gravity and map, and starts races.";
 	}
 	function netPop(open) { var p = $("cs-npop"); p.hidden = open == null ? !p.hidden : !open; $("cs-netbtn").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-pop").hidden = true; $("cs-cpop").hidden = true; $("cs-nname").value = NETP.name || ""; netUi(); } }
@@ -4191,6 +4818,8 @@
 		$("cs-nleave").addEventListener("click", function () { netLeave(false); netStatus(""); });
 		$("cs-nstart").addEventListener("click", netRaceStart);
 		$("cs-nstop").addEventListener("click", netRaceStop);
+		$("cs-ndf").addEventListener("click", dfOnlineStart);
+		$("cs-ndfstop").addEventListener("click", dfOnlineStop);
 		$("cs-nchatbtn").addEventListener("click", function () { if (S.show.chat === false) { quickHide("chat", true); return; } if ($("cs-net").classList.contains("cs-chatting")) netChatClose(); else netChatOpen(); });
 		$("cs-nform").addEventListener("submit", function (e) { e.preventDefault(); var i = $("cs-nmsg"); netChatSend(i.value); i.value = ""; netChatClose(); });
 		$("cs-nmsg").addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); netChatClose(); } e.stopPropagation(); });
@@ -4228,6 +4857,9 @@
 		net: function () { return NET ? { code: NET.code, host: NET.host, slot: NET.slot, live: NET.live, roster: NET.roster, race: NET.race, remotes: Object.keys(remotes).map(function (k) { var R = remotes[k], s = remoteSample(R, performance.now()); return { slot: R.slot, name: R.name, type: R.type, n: R.buf.length, p: s && s.p.map(function (x) { return +x.toFixed(2); }), body: !!R.body }; }), log: $("cs-nlog").textContent, board: $("cs-nboard").textContent } : null; }, netMake: netMake, netJoin: netJoin, netLeave: netLeave, netChat: netChatSend, netRace: function (n) { $("cs-nlaps").value = String(n || 1); netRaceStart(); }, netSend: netSend,
 		scene: function () { return scene; }, cars: function () { return cars; },
 		info: function () { var i = renderer.info; return { calls: i.render.calls, tris: i.render.triangles, pts: i.render.points, geo: i.memory.geometries, tex: i.memory.textures, pr: renderer.getPixelRatio(), w: renderer.domElement.width, h: renderer.domElement.height, shadow: renderer.shadowMap.enabled }; },
-		render: function () { render(); drawMini(); }, editor: function () { edOpenNow(); return ed; }, editorDraw: function () { drawEditor(); }, advance: function (dt) { advance(dt); }, camera: function () { return camera; }, spawn: spawnKind, layout: spawnLayout, gravity: setGravity, cam: function (m) { S.cam = m; camSnap = true; }
+		render: function () { render(); asciiFrame(); dfHud(); drawMini(); },
+		df: function () { return DF ? { on: DF.on, solo: DF.solo, left: +(DF.end - simT).toFixed(1), bullets: DF.bullets.length, board: C.dfOrder(DF.board), feed: DF.feed.map(function (f) { return f.html.replace(/<[^>]+>/g, ""); }), planes: cars.filter(function (c) { return c.dfId; }).map(function (c) { var t = c.body.translation(); return { id: c.dfId, y: Math.round(t.y), dmg: Math.round(c.damage), down: !!c.dfDown, fire: !!c.gunFiring, mode: c.dfCmd ? c.dfCmd.mode + (c.dfCmd.pm ? "/" + c.dfCmd.pm : "") : null }; }) } : null; },
+		dfStart: function (o) { if (o) { if (o.lvl) S.dfLvl = o.lvl; if (o.n) S.dfN = o.n; if (o.sec) S.dfSec = o.sec; if (o.plane) S.dfPlane = o.plane; } dfStartSolo(); return this.df(); }, dfStop: function (show) { dfStop(!!show); }, dfOnline: dfOnlineStart, dfFire: function (on) { touch.fire = on ? 1 : 0; },
+		look: function (v, col) { if (col) S.acol = col; setLook(v, true); return { look: S.look, cols: Math.round(ASC.cols), avg: +ASC.avg.toFixed(2), ms: ASC.ms }; }, asciiCost: function (n) { var a = []; for (var i = 0; i < (n || 30); i++) { render(); asciiFrame(); a.push(ASC.ms); } a.sort(function (x, y) { return x - y; }); return { median: a[a.length >> 1], cols: Math.round(ASC.cols) }; }, editor: function () { edOpenNow(); return ed; }, editorDraw: function () { drawEditor(); }, advance: function (dt) { advance(dt); }, camera: function () { return camera; }, spawn: spawnKind, layout: spawnLayout, gravity: setGravity, cam: function (m) { S.cam = m; camSnap = true; }
 	};
 })();

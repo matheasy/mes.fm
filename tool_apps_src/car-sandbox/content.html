@@ -80,6 +80,7 @@
 						<small class="cs-nstat" id="cs-nstat" aria-live="polite"></small>
 						<ul class="cs-nlist" id="cs-nlist"></ul>
 						<div class="cs-prow" id="cs-nhostrow"><select id="cs-nlaps" aria-label="Laps"><option value="1">1 lap</option><option value="3" selected>3 laps</option><option value="5">5 laps</option><option value="10">10 laps</option></select><button type="button" class="cs-nbtn" id="cs-nstart">🏁 Start a race</button><button type="button" class="cs-mini" id="cs-nstop" hidden>End the race</button></div>
+						<div class="cs-prow" id="cs-ndfrow"><select data-dfsec aria-label="Dogfight length"></select><button type="button" class="cs-nbtn" id="cs-ndf">⚔️ Start a dogfight</button><button type="button" class="cs-mini" id="cs-ndfstop" hidden>End the dogfight</button></div>
 						<small id="cs-njoinrow"><span id="cs-nwait"></span></small>
 						<div class="cs-prow"><button type="button" class="cs-mini" id="cs-nleave">Leave the room</button></div>
 					</div>
@@ -93,6 +94,19 @@
 					<button type="button" class="cs-nchatbtn" id="cs-nchatbtn" title="Chat with the room (Enter)" aria-label="Chat">💬<b id="cs-nunread" hidden></b></button>
 				</div>
 				<div class="cs-ncount" id="cs-ncount" hidden></div>
+				<div class="cs-df" id="cs-df" hidden aria-live="off">
+					<button type="button" class="cs-hx" id="cs-dfx" title="End the dogfight" aria-label="End the dogfight">✕</button>
+					<div class="cs-dfhead"><b id="cs-dfclock">⏱ 5:00</b><span id="cs-dfme"></span></div>
+					<ol class="cs-dfrows" id="cs-dfrows"></ol>
+					<div class="cs-dfgun" title="Gun heat: let go of fire before it reaches the end"><span>Guns</span><i class="cs-dfbar"><i id="cs-dfheat"></i></i></div>
+				</div>
+				<div class="cs-dffeed" id="cs-dffeed" aria-live="polite"></div>
+				<div class="cs-dfres" id="cs-dfres" hidden>
+					<b id="cs-dfrest">🏆</b>
+					<table><thead><tr><th>#</th><th>Pilot</th><th>Kills</th><th>Shot down</th></tr></thead><tbody id="cs-dfresl"></tbody></table>
+					<small id="cs-dfresme"></small>
+					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-dfagain">⚔️ Fight again</button><button type="button" class="cs-mini" id="cs-dfresx">Close</button></div>
+				</div>
 				<div class="cs-toast" id="cs-toast" role="status"></div>
 				<button type="button" class="cs-unflip" id="cs-unflip" hidden>↺ Flip back over <small id="cs-unflipn"></small></button>
 				<div class="cs-replay" id="cs-replay" hidden>
@@ -131,6 +145,8 @@
 					<b>Game</b>
 					<label class="cs-prow">Speed <select data-speed aria-label="Game speed"></select></label>
 					<label class="cs-prow">Cars <select data-drive aria-label="How lively the cars are"></select></label>
+					<b>Look (U)</b>
+					<div class="cs-prow"><select data-look aria-label="Look"><option value="normal">Normal</option><option value="ascii">ASCII (text characters)</option></select><select data-acol aria-label="ASCII colours"><option value="green">Green terminal</option><option value="amber">Amber terminal</option><option value="color">Full colour</option><option value="mono">White</option></select></div>
 					<b>Show on screen</b>
 					<label class="cs-prow"><input type="checkbox" data-show="map"> Map</label>
 					<label class="cs-prow"><input type="checkbox" data-show="info"> Car, gravity, g-force, damage</label>
@@ -189,6 +205,7 @@
 						<button type="button" id="cs-t-toff" class="cs-t-toff" aria-label="Take off">🛫<small>Take off</small></button>
 						<div class="cs-tfr">
 							<div class="cs-tcol"><button type="button" id="cs-t-pmode" class="cs-t-sm cs-t-pmode" aria-label="Easy or realistic flying">Easy<small>flying</small></button><button type="button" id="cs-t-flap" class="cs-t-sm" aria-label="Flaps">Flaps<small id="cs-t-flapn">T/O</small></button><button type="button" id="cs-t-fbrk" class="cs-t-sm" aria-label="Wheel brakes">Brake<small>wheels</small></button><button type="button" id="cs-t-freset" class="cs-t-sm cs-t-reset" aria-label="Level the wings or reset">↺<small>Reset</small></button></div>
+							<button type="button" id="cs-t-fire" class="cs-t-fire" aria-label="Fire the guns">🔥<small>Fire</small></button>
 							<div class="cs-tcol"><button type="button" id="cs-t-rudl" class="cs-t-sm" aria-label="Rudder left">◀<small>Rudder</small></button><button type="button" id="cs-t-rudr" class="cs-t-sm" aria-label="Rudder right">▶<small>Rudder</small></button></div>
 							<div class="cs-thr" id="cs-thr" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="cs-thrfill"></i><b id="cs-thrlab">THR</b><small id="cs-thrn">0%</small></div>
 						</div>
@@ -218,6 +235,9 @@
 					<div class="cs-row cs-wrapb" id="cs-prow" hidden><button type="button" class="tu-btn tu-btn--ghost" id="cs-runway">🛫 To the runway</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-airstart">☁ Start in the air</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-backcar">🚗 Back to a car</button></div>
 					<div class="cs-row cs-wrapb" role="group" aria-label="How hard flying is"><button type="button" class="tu-btn tu-btn--ghost" id="cs-peasy" aria-pressed="true">Easy flying</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-preal" aria-pressed="false">Realistic</button><button type="button" class="cs-mini" id="cs-phow">How to fly?</button></div>
 					<label class="cs-lab"><input type="checkbox" id="cs-pinv"> Invert up / down</label>
+					<div class="cs-ch cs-dfch">⚔️ Dogfight</div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" id="cs-dfgo">⚔️ Start a dogfight</button><select class="tu-select" id="cs-dflvl" aria-label="Computer pilots"></select><select class="tu-select" id="cs-dfn" aria-label="How many computer planes"></select><select class="tu-select" data-dfsec aria-label="Round length"></select><select class="tu-select" data-dfplane aria-label="Plane"></select></div>
+					<p class="tu-note">Everyone against everyone in the air. Fire with <b>Space</b> or <b>I</b> (gamepad: B, touch: 🔥 Fire). Fly behind a plane and put the gun cross on the green dot in front of it: that is where your bullets meet it. About ten hits bring a plane down; it spirals in and comes back in the air a few seconds later. Holding the trigger too long overheats the guns. Online, the host starts a dogfight from the 🌐 Online box and everyone in the room flies.</p>
 					<p class="tu-note" id="cs-pfacts"></p>
 					<p class="tu-note"><b>Easy flying</b> (the default): press Take off or hold W / ↑, then steer with A / D (or the stick left / right) and climb or dive with W / S (stick up / down). Let go and the plane levels its wings and holds its height; it won't stall and it flares by itself before touching down, so to land just dive gently at the runway. Shift / Z = faster / slower. <b>Realistic</b>: you work the elevator, ailerons, rudder, throttle and flaps yourself. How to take off then: flaps at T/O (V), full throttle (hold Shift), and at lift-off speed pull back gently (S). Lift grows with the square of the air speed, with the air's density and with the wing's angle; push the angle past about 15° and the airflow breaks away from the wing: a stall. Land at a slow sink rate, under 2.5 m/s, for a good landing.</p>
 				</div>
