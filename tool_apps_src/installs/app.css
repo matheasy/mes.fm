@@ -110,3 +110,21 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 	/* the colour reset above (needed: the shell paints section / td #333) also beats class colours, so restate the muted ones */
 	#in .in-legend, #in .tu-note, #in .in-t small, #in .tu-stat__label {color:var(--in-muted);}
 	#in .tu-stat__value {color:var(--in-ink);}
+	/* Browser extensions section */
+	.in-xgrid {display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:0.8em;margin:0 0 0.6em;}
+	#in .in-xc {border:1px solid var(--in-line);border-left:4px solid var(--xc);border-radius:0.5em;padding:0.7em 0.9em;background:var(--in-card);line-height:1.45;}
+	#in .in-xc-n {font-weight:700;margin-bottom:0.15em;}
+	#in .in-xc-n a {color:var(--in-ink);text-decoration:none;}
+	#in .in-xc-n a:hover {text-decoration:underline;}
+	#in .in-xc-u {font-size:1.05em;}
+	#in .in-xc-u b {font-size:1.6em;margin-right:0.1em;}
+	#in .in-xc-d {font-size:0.88em;font-weight:700;}
+	#in .in-xc-d.in-up {color:var(--in-good);}
+	#in .in-xc-d.in-dn {color:var(--in-bad);}
+	#in .in-xc-d.in-dim {font-weight:400;}
+	#in .in-xc-r {margin-top:0.3em;}
+	#in .in-star {color:#e8a400;}
+	body.dark-mode #in .in-star {color:#ffc94d;}
+	#in .in-xc-v, #in .in-xc-l {font-size:0.86em;}
+	#in .in-xc-e {font-size:0.85em;color:var(--in-bad);margin-top:0.3em;}
+	.in-xchart {height:220px;}

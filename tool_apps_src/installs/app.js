@@ -365,3 +365,80 @@
 
   wire(); load(); panels();
 })();
+
+// Browser extensions (2026-11-28): Chrome Web Store users / rating / version per MES extension from /api/ext-stats
+// (one snapshot per day kept on the server, so the chart starts the day the numbers were first saved).
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('in-ext')) return;
+  var esc = function (s) { var d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; };
+  var int = function (v) { return v == null ? '–' : Math.round(v).toLocaleString(); };
+  var MOCK = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
+  var COLS = ['#7048e8', '#e8590c', '#0c8599', '#c2255c', '#2f9e44', '#1971c2', '#f08c00', '#5f3dc4'];
+  var DATA = null, HIDE = [];
+  var css = function (n) { return getComputedStyle($('in')).getPropertyValue(n).trim(); };
+  var nice = function (d) { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return d; } };
+  function card(x, i) {
+    var h = '<div class="in-xc" style="--xc:' + COLS[i % COLS.length] + '">';
+    h += '<div class="in-xc-n"><a href="/' + esc(x.slug) + '">' + esc(x.name) + '</a></div>';
+    h += '<div class="in-xc-u"><b>' + (x.users == null ? '–' : int(x.users) + (x.usersPlus ? '+' : '')) + '</b> user' + (x.users === 1 ? '' : 's') + '</div>';
+    if (x.d7 && x.d7.n) h += '<div class="in-xc-d ' + (x.d7.n > 0 ? 'in-up' : 'in-dn') + '">' + (x.d7.n > 0 ? '+' : '') + int(x.d7.n) + (x.d7.full ? ' in 7 days' : ' since ' + esc(nice(x.d7.since))) + '</div>';
+    else if (x.d7) h += '<div class="in-xc-d in-dim">No change in 7 days</div>';
+    h += '<div class="in-xc-r">' + (x.ratings ? '<span class="in-star">★</span> ' + Number(x.rating).toFixed(1) + ' <span class="in-dim">(' + int(x.ratings) + ' rating' + (x.ratings === 1 ? '' : 's') + ')</span>' : '<span class="in-dim">No ratings yet</span>') + '</div>';
+    h += '<div class="in-xc-v in-dim">' + (x.version ? 'v' + esc(x.version) : '') + (x.updated ? ' · updated ' + esc(nice(x.updated)) : '') + '</div>';
+    h += '<div class="in-xc-l"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">Store page ↗</a></div>';
+    if (!x.ok) h += '<div class="in-xc-e">' + (x.stale ? 'Could not read the store just now: showing the last saved numbers.' : 'Could not read the store page just now.') + '</div>';
+    return h + '</div>';
+  }
+  function render() {
+    var ex = DATA.exts || [];
+    if (!ex.length) { $('in-ext').innerHTML = '<p class="tu-note">No MES extension is listed in the Chrome Web Store yet.</p>'; return; }
+    $('in-ext').innerHTML = (DATA.sample ? '<p class="tu-note"><span class="in-sample">Made-up sample numbers (local preview)</span></p>' : '') + '<div class="in-xgrid">' + ex.map(card).join('') + '</div>' +
+      '<p class="tu-note in-dim">Checked ' + esc(new Date(DATA.generated).toLocaleString()) + '.</p>';
+    draw();
+  }
+  function draw() {
+    var ex = (DATA.exts || []).map(function (x, i) { return { x: x, col: COLS[i % COLS.length], h: (x.h || []).filter(function (r) { return r[1] != null; }) }; }).filter(function (s) { return s.h.length; });
+    var dates = {}; ex.forEach(function (s) { s.h.forEach(function (r) { dates[r[0]] = 1; }); });
+    var D = Object.keys(dates).sort();
+    var box = $('in-xchart'); box.hidden = D.length < 2;
+    var lg = $('in-xlegend');
+    if (D.length < 2) { lg.innerHTML = D.length ? '<span>The day-by-day chart appears once there are two days of numbers.</span>' : ''; return; }
+    lg.innerHTML = ex.map(function (s) { return '<button type="button" class="in-lg" data-k="' + esc(s.x.slug) + '" aria-pressed="' + (HIDE.indexOf(s.x.slug) < 0) + '"' + (HIDE.indexOf(s.x.slug) >= 0 ? ' style="opacity:.45"' : '') + '><i class="in-key" style="background:' + s.col + '"></i>' + esc(s.x.name.replace(/^MES /, '')) + '</button>'; }).join('');
+    lg.onclick = function (e) { var b = e.target.closest('button[data-k]'); if (!b) return; var k = b.dataset.k; HIDE = HIDE.indexOf(k) >= 0 ? HIDE.filter(function (y) { return y !== k; }) : HIDE.concat([k]); draw(); };
+    var S = ex.filter(function (s) { return HIDE.indexOf(s.x.slug) < 0; });
+    var svg = $('in-xsvg'), W = Math.max(280, box.clientWidth), H = box.clientHeight || 240;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var padL = 40, padR = 12, padT = 12, padB = 24, iw = W - padL - padR, ih = H - padT - padB;
+    var max = 1; S.forEach(function (s) { s.h.forEach(function (r) { max = Math.max(max, r[1]); }); });
+    var raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), mm = raw / mag;
+    var step = Math.max(1, (mm <= 1 ? 1 : mm <= 2 ? 2 : mm <= 5 ? 5 : 10) * mag), top = step * Math.max(1, Math.ceil(max / step));
+    var xi = function (d) { return padL + (D.length < 2 ? 0 : D.indexOf(d) / (D.length - 1) * iw); };
+    var y = function (v) { return padT + ih - v / top * ih; };
+    var cLine = css('--in-line'), cMuted = css('--in-muted'), h = '';
+    for (var v = 0; v <= top + 1e-9; v += step) { h += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + cLine + '"/><text x="' + (padL - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="' + cMuted + '">' + int(v) + '</text>'; }
+    var every = Math.max(1, Math.ceil(D.length / Math.max(2, Math.floor(iw / 60))));
+    D.forEach(function (d, i) { if (i % every === 0 || i === D.length - 1) h += '<text x="' + xi(d) + '" y="' + (H - 6) + '" text-anchor="' + (i === D.length - 1 ? 'end' : i === 0 ? 'start' : 'middle') + '" font-size="11" fill="' + cMuted + '">' + d.slice(5) + '</text>'; });
+    S.forEach(function (s) {
+      h += '<polyline fill="none" stroke="' + s.col + '" stroke-width="2.5" stroke-linejoin="round" points="' + s.h.map(function (r) { return xi(r[0]).toFixed(1) + ',' + y(r[1]).toFixed(1); }).join(' ') + '"/>';
+      if (s.h.length < 40) s.h.forEach(function (r) { h += '<circle cx="' + xi(r[0]).toFixed(1) + '" cy="' + y(r[1]).toFixed(1) + '" r="2.8" fill="' + s.col + '"/>'; });
+    });
+    h += '<line id="in-xcross" y1="' + padT + '" y2="' + (padT + ih) + '" stroke="' + cMuted + '" stroke-dasharray="3 3" visibility="hidden"/>';
+    svg.innerHTML = h;
+    var tip = $('in-xtip');
+    box.onmousemove = box.onclick = function (e) {
+      var r = box.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
+      var i = Math.max(0, Math.min(D.length - 1, Math.round((px - padL) / iw * (D.length - 1)))), d = D[i];
+      var lines = S.map(function (s) { var row = s.h.filter(function (q) { return q[0] === d; })[0]; return row ? '<br><i class="in-key" style="background:' + s.col + '"></i>' + esc(s.x.name.replace(/^MES /, '')) + ': ' + int(row[1]) + (row[2] ? ' · ★ ' + Number(row[3]).toFixed(1) + ' (' + row[2] + ')' : '') : ''; }).join('');
+      tip.innerHTML = '<b>' + esc(nice(d)) + '</b>' + lines; tip.style.display = 'block';
+      var x = xi(d) / W * r.width; tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, x + 12 > r.width - tip.offsetWidth ? x - tip.offsetWidth - 12 : x + 12)) + 'px';
+      var cr = $('in-xcross'); cr.setAttribute('x1', xi(d)); cr.setAttribute('x2', xi(d)); cr.setAttribute('visibility', 'visible');
+    };
+    box.onmouseleave = function () { tip.style.display = 'none'; var cr = $('in-xcross'); if (cr) cr.setAttribute('visibility', 'hidden'); };
+  }
+  fetch(MOCK ? '/installs/data/ext-sample.json' : '/api/ext-stats', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    DATA = d; render();
+    if (window.ResizeObserver) { var t; new ResizeObserver(function () { clearTimeout(t); t = setTimeout(function () { if (DATA && !$('in-xchart').hidden) draw(); }, 120); }).observe($('in-extsec')); }
+  }).catch(function () { $('in-ext').innerHTML = '<p class="tu-note">Could not load the extension numbers just now.</p>'; });
+})();
