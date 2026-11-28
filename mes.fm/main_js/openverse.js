@@ -108,7 +108,7 @@
   var CSS = ".mov{display:flex;flex-direction:column;gap:8px;min-width:0}.mov *{box-sizing:border-box}" +
     ".mov-kinds,.mov-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.mov-form{display:flex;gap:6px}.mov-form input{flex:1;min-width:0}" +
     ".mov input,.mov select{font:inherit;color:inherit;background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.4);border-radius:6px;padding:6px 8px}" +
-    ".mov select option{color:#111;background:#fff}" +
+    ".mov select option{color:#111;background:#fff}.mov .mov-lic-s{flex:1 1 12em;min-width:0;max-width:100%;text-overflow:ellipsis}" +
     ".mov-b{font:inherit;font-size:.92em;color:inherit;background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.4);border-radius:6px;padding:5px 10px;cursor:pointer;line-height:1.2}" +
     ".mov-b:hover{background:rgba(127,127,127,.28)}.mov-b[aria-pressed=true],.mov-b.is-p{background:var(--mov-acc,#2563eb);border-color:var(--mov-acc,#2563eb);color:#fff}" +
     ".mov-b:disabled{opacity:.6;cursor:default}.mov-sub{font-size:.85em;opacity:.8;margin:0}.mov-sub a{color:inherit}" +

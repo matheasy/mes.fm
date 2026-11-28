@@ -1303,6 +1303,30 @@
 		next();
 	}
 
+	/* ---------------- free sounds from Openverse (/main_js/openverse.js = MESOpenverse, loaded the first time) ---------------- */
+	var ovLoad = null;
+	function loadOv() {
+		if (window.MESOpenverse) return Promise.resolve(window.MESOpenverse);
+		if (!ovLoad) ovLoad = new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "/main_js/openverse.js?v=1"; sc.onload = function () { ok(window.MESOpenverse); }; sc.onerror = function () { ovLoad = null; no(new Error("load")); }; document.head.appendChild(sc); });
+		return ovLoad;
+	}
+	function openSounds() {
+		var box = el("div", { class: "au-ov" }); openPanel(T("Free sounds (Openverse)"), box); panel = "sounds";
+		loadOv().then(function (O) {
+			var p = O.panel(box, { kinds: ["sound", "music"], T: T, key: "mes-audio:openverse", toast: toast, accent: "#0369a1", addLabel: T("Add as a track"),
+				onAdd: function (file, it) {
+					return file.arrayBuffer().then(decode).then(abToCh).then(function (ch) {
+						if (!ch || !ch[0] || !ch[0].length) throw new Error("empty");
+						stopAll(); var first = !S.tracks.length; addTrackFrom(ch, it.title, first ? 0 : S.cursor || 0);
+						if (first) { S.name = it.title; zoomFit(); }
+						commit(T("Add {name}", { name: it.title })); tick();
+						toast(it.needsCredit ? T("Added as a new track. Copy its credit from the list below the results.") : T("Added as a new track. No credit needed."));
+					});
+				} });
+			p.start();
+		}).catch(function () { box.innerHTML = '<p class="au-note">' + esc(T("Openverse did not answer. Try again in a moment.")) + "</p>"; });
+	}
+
 	/* ---------------- view ---------------- */
 	var cv = $("au-cv"), over = $("au-over"), ruler = $("au-ruler"), lanes = $("au-lanes"), heads = $("au-heads"), scrollBox = $("au-scroll"), W = 800, dpr = 1;
 	function laneW() { /* the ruler is always shown; the lanes are hidden (display:none) while the editor is empty */ return Math.max(100, lanes.clientWidth || ruler.clientWidth); }
@@ -2146,6 +2170,7 @@
 		{ m: "File", name: T("Record from microphone"), kb: "R", fn: toggleRec },
 		{ m: "File", name: T("Export…"), kb: MOD + "E", fn: openExport },
 		{ m: "File", name: T("Export markers as labels (.txt)"), fn: exportLabels },
+		{ m: "File", name: T("Find free sounds and music (Openverse)…"), keys: "openverse sound effects music free library", fn: openSounds },
 		{ m: "File", name: T("Load the noisy test clip"), fn: testClip },
 		{ m: "File", name: T("Screen Recorder (record screen, camera, voice)…"), fn: function () { window.open("/screen-recorder", "_blank", "noopener"); } },
 		{ m: "File", name: T("New project (clear everything)"), fn: function () { if (S.tracks.length && !confirm(T("Clear the whole project? (Undo can bring it back)"))) return; stopAll(); S.tracks = []; S.markers = []; S.sel = null; S.selT = []; S.cursor = 0; commit(T("New project")); } },
@@ -2239,7 +2264,7 @@
 	root.addEventListener("dragleave", function () { if (--dragDepth <= 0 && dropEl) { dropEl.remove(); dropEl = null; dragDepth = 0; } });
 	root.addEventListener("drop", function (e) { if (!dropEl) return; e.preventDefault(); dropEl.remove(); dropEl = null; dragDepth = 0; openFiles(e.dataTransfer.files); });
 	$("au-file").addEventListener("change", function () { openFiles(this.files); this.value = ""; });
-	$("au-e-open").onclick = function () { $("au-file").click(); }; $("au-e-rec").onclick = toggleRec; $("au-e-tone").onclick = testClip;
+	$("au-e-open").onclick = function () { $("au-file").click(); }; $("au-e-rec").onclick = toggleRec; $("au-e-tone").onclick = testClip; $("au-e-free").onclick = openSounds;
 	$("au-undo").onclick = undo; $("au-redo").onclick = redo; $("au-winbtn").onclick = toggleWin; $("au-fsbtn").onclick = toggleFs;
 	$("au-noisebtn").onclick = function () { if (!S.tracks.length) { toast(T("Open, record or load the test clip first")); return; } openFx("noise"); };
 	$("au-export").onclick = openExport;

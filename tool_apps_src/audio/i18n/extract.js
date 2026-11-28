@@ -2,7 +2,7 @@
  *   node tool_apps_src/audio/i18n/extract.js           -> writes i18n/en.json (every key + notes for translators)
  *   node tool_apps_src/audio/i18n/extract.js --check   -> checks every i18n/<code>.json: all keys, same {placeholders}, same HTML tags, no ASCII ", seo/<code>.html exists
  * Keys = the English text. Sources: T("...") literals in app.js, {{tr:...}} in content.html, lib.js labels the page passes through T()
- * (EQ preset names) and the progress messages of /main_js/denoise.js and the Video Converter engine (busy().set passes them through T()). */
+ * (EQ preset names), the words of the shared Openverse panel (/main_js/openverse.js STRINGS) and the progress messages of /main_js/denoise.js and the Video Converter engine (busy().set passes them through T()). */
 'use strict';
 const fs = require('fs'), path = require('path'), DIR = __dirname, SRC = path.join(DIR, '..');
 const A = require(path.join(SRC, 'lib.js'));
@@ -23,6 +23,7 @@ function collect() {
 	(html.match(/\{\{tr:([\s\S]*?)\}\}/g) || []).forEach((x) => keys.add(x.slice(5, -2)));
 	Object.keys(A.EQ_PRESETS).forEach((k) => keys.add(A.EQ_PRESETS[k].name));
 	PROGRESS.forEach((k) => keys.add(k)); MENUS.forEach((k) => keys.add(k));
+	require(path.join(SRC, '..', '..', 'mes.fm', 'main_js', 'openverse.js')).STRINGS.forEach((k) => keys.add(k));   // the shared Openverse panel shows its words through T()
 	return [...keys].filter((k) => k && /[A-Za-z]/.test(k.replace(/\{\w+\}/g, ''))).sort();
 }
 function phs(s) { return (String(s).match(/\{\w+\}/g) || []).sort().join(','); }

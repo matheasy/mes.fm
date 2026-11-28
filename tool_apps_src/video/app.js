@@ -1228,6 +1228,17 @@
 		rmin = rmin == null ? min : rmin; rmax = rmax == null ? max : rmax; var v = val === "" ? rmin : Math.min(rmax, Math.max(rmin, +val || 0));
 		return '<div class="vd-f vd-sl" title="' + esc(title || "") + '"><span>' + label + '</span><div class="vd-slrow"><input type="range" class="vd-rng" data-for="' + id + '" aria-label="' + esc(label) + '" min="' + rmin + '" max="' + rmax + '" step="' + step + '" value="' + v + '"><span class="vd-slnum"><input type="number" id="' + id + '" value="' + val + '" step="' + step + '"' + (min != null ? ' min="' + min + '"' : "") + (max != null ? ' max="' + max + '"' : "") + ' aria-label="' + esc(label) + '">' + (unit ? "<em>" + unit + "</em>" : "") + "</span></div></div>";
 	}
+	// ASCII art look of a video / picture / group clip (drawn by MESAscii in the compositor)
+	function asciiSection(c) {
+		var a = V.asciiOf(c) || { on: false, cols: (c.ascii && c.ascii.cols) || 100, set: (c.ascii && c.ascii.set) || "standard", color: (c.ascii && c.ascii.color) || "mono", invert: false, scan: false };
+		var h = '<div class="vd-sec"><b>ASCII art look</b><label class="vd-chk"><input type="checkbox" id="vd-a-on"' + (a.on ? " checked" : "") + '> Turn the picture into letters</label>';
+		if (!a.on) return h + '<p class="vd-sub">Like an old text screen. It shows in the preview and the exported video.</p></div>';
+		h += sld("vd-a-cols", "Letters across", a.cols, 1, 20, 300, "", "More letters = more detail", 20, 300);
+		h += '<label class="vd-f"><span>Letters</span><select id="vd-a-set">' + V.ASCII_SETS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === a.set ? " selected" : "") + ">" + esc(q[1]) + "</option>"; }).join("") + "</select></label>";
+		h += '<div class="vd-f"><span>Colours</span>' + seg("vd-a-color", V.ASCII_COLORS, a.color, "Letter colours") + "</div>";
+		h += '<div class="vd-row">' + tog("vd-a-inv", "Swap light and dark", a.invert, "Dark letters for light parts") + tog("vd-a-scan", "Scan lines", a.scan, "Thin dark lines like an old screen") + "</div>";
+		return h + (window.MESAscii ? "" : '<p class="vd-sub">Loading the letters…</p>') + "</div>";
+	}
 	function seg(id, items, cur, label) { return '<div class="vd-seg" role="group" aria-label="' + esc(label) + '" id="' + id + '">' + items.map(function (q) { return '<button type="button" data-v="' + q[0] + '" aria-pressed="' + (q[0] === cur) + '" title="' + esc(q[2] || q[1]) + '">' + q[1] + "</button>"; }).join("") + "</div>"; }
 	// the timer part of a title's properties (opens the text section; the font / size / colour controls follow in it)
 	function timerSec(c, tm) {
@@ -1326,6 +1337,7 @@
 			h += "</fieldset>";
 			h += '<div class="vd-row"><button type="button" class="vd-btn vd-sm" data-pos="center">Centre</button><button type="button" class="vd-btn vd-sm" data-pos="fit">Fit the frame</button>' + (!V.isGfx(c) ? '<button type="button" class="vd-btn vd-sm" data-pos="fill">Fill the frame</button><button type="button" class="vd-btn vd-sm" data-pos="pip">Corner (picture in picture)</button>' : "") + "</div></div>";
 		}
+		if (c.type !== "audio" && c.type !== "text" && c.type !== "shape") h += asciiSection(c);
 		if (c.type !== "audio") h += animSection(c);
 		if (V.isGroup(c)) { h += groupSound(c); var gsnd = soundsIn([c]); if (gsnd.length) h += soundSection(gsnd, c); }
 		h += linkSection(c);
@@ -1408,6 +1420,25 @@
 	}
 	var INSP_LIVE = {};
 	// every slider drives its number box: live while dragging (preview redrawn, no undo step), one undo step on release
+	function bindAscii(c) {
+		var A = function () { c.ascii = Object.assign({ on: true, cols: 100, set: "standard", color: "mono" }, c.ascii || {}); return c.ascii; };
+		var ck = insp.querySelector("#vd-a-on"); if (!ck) return;
+		ck.onchange = function () { A().on = ck.checked; if (ck.checked) loadAscii(); VE.commit(ck.checked ? "ASCII art look" : "No ASCII look"); renderInsp(); };
+		var cols = insp.querySelector("#vd-a-cols");
+		if (cols) { INSP_LIVE["vd-a-cols"] = [function (v) { A().cols = V.clamp(Math.round(v), 20, 300); }, "Letters across"]; cols.onchange = function () { var v = parseFloat(cols.value); if (!isFinite(v)) return renderInsp(); A().cols = V.clamp(Math.round(v), 20, 300); VE.commit("Letters across"); }; }
+		var st = insp.querySelector("#vd-a-set"); if (st) st.onchange = function () { A().set = st.value; VE.commit("ASCII letters"); };
+		insp.querySelectorAll("#vd-a-color [data-v]").forEach(function (b) { b.onclick = function () { A().color = b.getAttribute("data-v"); VE.commit("ASCII colours"); renderInsp(); }; });
+		[["vd-a-inv", "invert"], ["vd-a-scan", "scan"]].forEach(function (q) { var b = insp.querySelector("#" + q[0]); if (b) b.onclick = function () { A()[q[1]] = !A()[q[1]]; VE.commit("ASCII look"); renderInsp(); }; });
+	}
+	// /main_js/ascii-art.js (window.MESAscii) loads after the page; the preview redraws once it is there
+	var asciiLoading = null;
+	function loadAscii() {
+		if (window.MESAscii) return Promise.resolve();
+		if (!asciiLoading) asciiLoading = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/main_js/ascii-art.js?v=1"; sc.onload = function () { ok(); try { VE.preview.draw(); } catch (e) { /* not ready */ } if (VE.selected().length) renderInsp(); }; sc.onerror = function () { asciiLoading = null; ok(); }; document.head.appendChild(sc); });
+		return asciiLoading;
+	}
+	VE.loadAscii = loadAscii;
+	setTimeout(loadAscii, 1200);
 	function wireRanges() {
 		insp.querySelectorAll(".vd-rng[data-for]").forEach(function (r) {
 			var id = r.getAttribute("data-for"), n = $(id); if (!n) return;
@@ -1454,6 +1485,7 @@
 		setNum("vd-i-x", function (v) { setP("x", v / 100); }, "Position"); setNum("vd-i-y", function (v) { setP("y", v / 100); }, "Position"); setNum("vd-i-scale", function (v) { setP("scale", V.clamp(v / 100, 0.01, 40)); }, "Size"); setNum("vd-i-op", function (v) { setP("op", V.clamp(v / 100, 0, 1)); }, "Opacity");
 		setNum("vd-i-rot", function (v) { setP("rot", V.clamp(v, -3600, 3600)); }, "Turn");
 		["l", "r", "t", "b"].forEach(function (k) { setNum("vd-i-c" + k, function (v) { setP("c" + k, V.clamp(v / 100, 0, 0.95)); }, "Crop"); });
+		bindAscii(c);
 		insp.querySelectorAll("[data-pos]").forEach(function (b) { b.onclick = function () { var a = b.getAttribute("data-pos"), m = VE.media(c.media); c.x = 0.5; c.y = 0.5; if (a === "fit") c.scale = 1; if (a === "fill" && m && m.w) c.scale = Math.max(VE.P.w / m.w, VE.P.h / m.h) / Math.min(VE.P.w / m.w, VE.P.h / m.h); if (a === "pip") { c.scale = 0.3; c.x = 0.82; c.y = 0.8; } if (a === "center" && c.type === "text") c.y = 0.5; VE.commit("Position"); }; });
 		if (c.type === "shape") {
 			var S = c.shape, sl = function () { VE.preview.draw(); };
@@ -2568,6 +2600,16 @@
 	try { Object.assign(MS, JSON.parse(localStorage.getItem(MKEY) || "{}")); } catch (x) { /* ignore */ }
 	function mKeep() { try { localStorage.setItem(MKEY, JSON.stringify(MS)); } catch (x) { /* ignore */ } }
 	$("vd-mu-len").innerHTML = V.MUSIC_LENS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === MS.len ? " selected" : "") + ">" + esc(q[1]) + "</option>"; }).join("");
+	// pictures come from the shared Openverse client (/main_js/openverse.js = MESOpenverse), loaded the first time
+	var ovLoad = null;
+	function loadOv() {
+		if (window.MESOpenverse) return Promise.resolve(window.MESOpenverse);
+		if (!ovLoad) ovLoad = new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "/main_js/openverse.js?v=1"; sc.onload = function () { ok(window.MESOpenverse); }; sc.onerror = function () { ovLoad = null; no(new Error("Could not load the picture search. Check the connection.")); }; document.head.appendChild(sc); });
+		return ovLoad;
+	}
+	function picRow(it) {
+		return '<div class="vd-mupic" data-mu="' + esc(it.id) + '"><img loading="lazy" alt="' + esc(it.title) + '" src="' + esc(it.thumb || it.url) + '"><b title="' + esc(it.title) + '">' + esc(it.title) + '</b><small title="' + esc(it.creator) + '">' + esc([it.creator, it.source].filter(Boolean).join(" · ")) + '</small><span class="vd-murow"><span class="vd-mulic' + (it.needsCredit ? " is-by" : "") + '" title="' + (it.needsCredit ? "Free to use; give credit (added to the credits below)" : "Free to use, no credit needed") + '">' + esc(it.licName) + '</span><button type="button" class="vd-btn vd-sm vd-mubin" title="Add it to your media only">Bin</button><button type="button" class="vd-btn vd-sm vd-primary vd-muadd" title="Put it on the timeline at the playhead">+ Add</button></span></div>';
+	}
 	function muChips() {
 		$("vd-mu-chips").innerHTML = V.MUSIC_CATS[MS.kind].map(function (q) { return '<button type="button" data-q="' + esc(q[0]) + '" aria-pressed="' + (q[0] === MS.q) + '">' + esc(q[1]) + "</button>"; }).join("");
 		app.querySelectorAll("#vd-mu-kind [data-v]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === MS.kind)); });
@@ -2580,7 +2622,17 @@
 	async function muSearch(more) {
 		var list = $("vd-mu-list"), tok = ++muTok; muPage = more ? muPage + 1 : 1;
 		if (!more) { muStop(); muItems = {}; list.innerHTML = '<p class="vd-sub">Searching…</p>'; }
-		$("vd-mu-more").hidden = true;
+		$("vd-mu-more").hidden = true; $("vd-mu-lenf").hidden = MS.kind === "image"; list.classList.toggle("is-pics", MS.kind === "image");
+		if (MS.kind === "image") {
+			try {
+				var O = await loadOv(), res = await O.search("image", MS.q, { page: muPage }); if (tok !== muTok) return;
+				res.items.forEach(function (it) { muItems[it.id] = it; });
+				if (!more) list.innerHTML = res.items.length ? "" : '<p class="vd-sub">Nothing found. Try another word or a category.</p>';
+				list.insertAdjacentHTML("beforeend", res.items.map(picRow).join(""));
+				$("vd-mu-more").hidden = !(res.pages > muPage);
+			} catch (e) { if (tok !== muTok) return; if (!more) list.innerHTML = ""; list.insertAdjacentHTML("beforeend", '<p class="vd-sub">' + esc(e && e.code === 429 ? "Too many searches for now (Openverse allows about 100 a minute). Try again in a minute." : e && e.code ? "The picture library did not answer (" + e.code + "). Try again in a moment." : (e.message || String(e))) + "</p>"); }
+			return;
+		}
 		try {
 			var r = await fetch(V.musicUrl({ q: MS.q, kind: MS.kind, len: MS.len, page: muPage }));
 			if (r.status === 429) throw new Error("Too many searches for now (the free music library allows about 100 a minute). Try again in a minute.");
@@ -2595,26 +2647,32 @@
 	}
 	function muCredits() {
 		var c = VE.P.credits || [], t = V.creditsText(VE.P);
-		$("vd-mu-ctext").value = t || "No tracks that need a credit yet."; $("vd-mu-ccount").textContent = c.length ? "(" + c.length + ")" : "";
+		$("vd-mu-ctext").value = t || "Nothing that needs a credit yet."; $("vd-mu-ccount").textContent = c.length ? "(" + c.length + ")" : "";
 	}
-	async function muAdd(it, btn) {
-		btn.disabled = true; btn.textContent = "Adding…";
+	async function muAdd(it, btn, binOnly) {
+		var label = btn.textContent; btn.disabled = true; btn.textContent = "Adding…";
 		try {
-			var r = await fetch(it.url); if (!r.ok) throw new Error("Could not download it (" + r.status + ").");
-			var blob = await r.blob(), ext = /ogg/.test(blob.type) ? "ogg" : /wav/.test(blob.type) ? "wav" : /flac/.test(blob.type) ? "flac" : "mp3";
-			var name = (it.title + (it.by ? " - " + it.by : "")).replace(/[\\/:*?"<>|]+/g, "-").slice(0, 90) + "." + ext;
-			var m = (await VE.addFiles([new File([blob], name, { type: blob.type || "audio/mpeg" })]))[0];
+			var file;
+			if (it.kind === "image") { var O = await loadOv(); try { file = await O.fetchFile(it); } catch (x) { throw new Error("Could not download this picture. Open its source page instead."); } }
+			else {
+				var r = await fetch(it.url); if (!r.ok) throw new Error("Could not download it (" + r.status + ").");
+				var blob = await r.blob(), ext = /ogg/.test(blob.type) ? "ogg" : /wav/.test(blob.type) ? "wav" : /flac/.test(blob.type) ? "flac" : "mp3";
+				var name = (it.title + (it.by ? " - " + it.by : "")).replace(/[\\/:*?"<>|]+/g, "-").slice(0, 90) + "." + ext;
+				file = new File([blob], name, { type: blob.type || "audio/mpeg" });
+			}
+			var m = (await VE.addFiles([file]))[0];
 			for (var i = 0; i < 120 && m && m.state !== "ready" && m.state !== "error"; i++) await new Promise(function (res) { setTimeout(res, 250); });
 			if (!m || m.state !== "ready") throw new Error("That file could not be opened.");
 			VE.P.credits = VE.P.credits || [];
-			if (it.needsCredit && !VE.P.credits.some(function (c) { return c.id === it.id; })) VE.P.credits.push({ id: it.id, text: it.credit, lic: it.lic });
-			VE.tl.placeMedia(m, null, null, VE.t);
+			if (it.needsCredit && !VE.P.credits.some(function (c) { return c.id === it.id; })) VE.P.credits.push({ id: it.id, text: it.credit, lic: it.lic || it.license, k: it.kind === "image" ? "image" : "audio" });
+			m.attribution = it.credit;
+			if (!binOnly) VE.tl.placeMedia(m, null, null, VE.t); else VE.commit("Add a picture");
 			muCredits(); btn.textContent = "✓ Added";
-			toast("“" + it.title + "” added at the playhead" + (it.needsCredit ? ". Its credit is in “Credits for your video description”." : " (no credit needed)."), 4500);
-		} catch (e) { btn.disabled = false; btn.textContent = "+ Add"; toast(e.message || String(e), 5000); }
+			toast("“" + it.title + "” " + (binOnly ? "added to your media" : "added at the playhead") + (it.needsCredit ? ". Its credit is in “Credits for your video description”." : " (no credit needed)."), 4500);
+		} catch (e) { btn.disabled = false; btn.textContent = label; toast(e.message || String(e), 5000); }
 	}
 	$("vd-mu-list").addEventListener("click", function (e) {
-		var row = e.target.closest(".vd-mur"); if (!row) return; var it = muItems[row.getAttribute("data-mu")]; if (!it) return;
+		var row = e.target.closest(".vd-mur,.vd-mupic"); if (!row) return; var it = muItems[row.getAttribute("data-mu")]; if (!it) return;
 		var pb = e.target.closest(".vd-muplay");
 		if (pb) {
 			if (muAudio && muAudio.__id === it.id) { muStop(); return; }
@@ -2623,13 +2681,14 @@
 			muAudio.onended = muStop; pb.innerHTML = "&#10074;&#10074;"; pb.setAttribute("aria-label", "Stop"); return;
 		}
 		var ab = e.target.closest(".vd-muadd"); if (ab && !ab.disabled) muAdd(it, ab);
+		var bb = e.target.closest(".vd-mubin"); if (bb && !bb.disabled) muAdd(it, bb, true);
 	});
 	$("vd-mu-chips").addEventListener("click", function (e) { var b = e.target.closest("[data-q]"); if (!b) return; MS.q = b.getAttribute("data-q"); $("vd-mu-q").value = ""; mKeep(); muChips(); muSearch(); });
 	$("vd-mu-kind").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (!b || b.getAttribute("data-v") === MS.kind) return; MS.kind = b.getAttribute("data-v"); MS.q = V.MUSIC_CATS[MS.kind][0][0]; $("vd-mu-q").value = ""; mKeep(); muChips(); muSearch(); });
 	$("vd-mu-form").addEventListener("submit", function (e) { e.preventDefault(); var q = $("vd-mu-q").value.trim(); if (!q) return; MS.q = q; mKeep(); muChips(); muSearch(); });
 	$("vd-mu-len").onchange = function () { MS.len = this.value; mKeep(); muSearch(); };
 	$("vd-mu-more").onclick = function () { muSearch(true); };
-	$("vd-mu-ccopy").onclick = function () { var t = V.creditsText(VE.P); if (!t) { toast("No tracks that need a credit yet."); return; } navigator.clipboard.writeText(t).then(function () { toast("Credits copied: paste them into your video description."); }, function () { $("vd-mu-ctext").select(); }); };
+	$("vd-mu-ccopy").onclick = function () { var t = V.creditsText(VE.P); if (!t) { toast("Nothing that needs a credit yet."); return; } navigator.clipboard.writeText(t).then(function () { toast("Credits copied: paste them into your video description."); }, function () { $("vd-mu-ctext").select(); }); };
 	muChips(); muCredits();
 	var muStarted = false;
 	app.querySelector("#vd-rail").addEventListener("click", function (e) { var b = e.target.closest('[data-cat="music"]'); if (b && !muStarted) { muStarted = true; muSearch(); } });
@@ -2856,7 +2915,8 @@
 			{ id: "fit", ico: "&#9634;", name: "Fit the frame", desc: "Whole picture, bars if needed" }, { id: "fill", ico: "&#9635;", name: "Fill the frame", desc: "No bars, edges cut" },
 			{ id: "pip", ico: "&#9703;", name: "Picture in picture", desc: "Small, bottom right" }, { id: "pipl", ico: "&#9702;", name: "Picture in picture", desc: "Small, bottom left" },
 			{ id: "centre", ico: "&#10753;", name: "Centre", desc: "Back to the middle" }, { id: "half", ico: "&#9681;", name: "Half see-through", desc: "Opacity 50%" },
-			{ id: "solid", ico: "&#9679;", name: "Solid", desc: "Opacity 100%" }, { id: "nocrop", ico: "&#8862;", name: "Reset crop", desc: "Show it all again" }
+			{ id: "solid", ico: "&#9679;", name: "Solid", desc: "Opacity 100%" }, { id: "nocrop", ico: "&#8862;", name: "Reset crop", desc: "Show it all again" },
+			{ id: "ascii", ico: "&#9618;", name: "ASCII art", desc: "The picture made of letters" }, { id: "noascii", ico: "&#9634;", name: "No ASCII look", desc: "Back to the normal picture" }
 		],
 		anim: V.ANIM_PRESETS.map(function (q) { return { id: q.id, name: q.name, desc: q.desc, ico: ANIM_ICO[q.id] || "&#10148;" }; })
 	};
@@ -2908,6 +2968,8 @@
 				case "centre": c.x = 0.5; c.y = 0.5; break;
 				case "half": c.op = 0.5; break; case "solid": c.op = 1; break;
 				case "nocrop": c.crop = { l: 0, t: 0, r: 0, b: 0 }; break;
+				case "ascii": if (c.type !== "text" && c.type !== "shape") { c.ascii = Object.assign({ cols: 100, set: "standard", color: "mono" }, c.ascii || {}, { on: true }); loadAscii(); } break;
+				case "noascii": if (c.ascii) c.ascii.on = false; break;
 			}
 		});
 		if (cd.id === "xfade" && !list.some(function (c) { return c.xin > 0; })) toast("A cross-fade needs the clip to start right where another clip on its track ends.");

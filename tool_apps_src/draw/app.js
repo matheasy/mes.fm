@@ -660,8 +660,24 @@
 	function setTab(t) {
 		S.tab = t; saveS();
 		Array.prototype.forEach.call(document.querySelectorAll("#dr-tabs [role=tab]"), function (b) { var on = b.getAttribute("data-t") === t; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
-		["shapes", "emoji", "symbols", "tpl", "mine"].forEach(function (x) { $("dr-p-" + x).hidden = x !== t; });
-		({ shapes: paneShapes, emoji: function () { paneChars("emoji"); }, symbols: function () { paneChars("symbols"); }, tpl: paneTpl, mine: paneMine })[t]();
+		["shapes", "emoji", "symbols", "tpl", "mine", "pics"].forEach(function (x) { $("dr-p-" + x).hidden = x !== t; });
+		({ shapes: paneShapes, emoji: function () { paneChars("emoji"); }, symbols: function () { paneChars("symbols"); }, tpl: paneTpl, mine: paneMine, pics: panePics })[t]();
+	}
+	/* free pictures from Openverse (/main_js/openverse.js = MESOpenverse, loaded the first time the tab opens) */
+	var ovLoad = null, ovPanel = null;
+	function loadOv() {
+		if (window.MESOpenverse) return Promise.resolve(window.MESOpenverse);
+		if (!ovLoad) ovLoad = new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "/main_js/openverse.js?v=1"; sc.onload = function () { ok(window.MESOpenverse); }; sc.onerror = function () { ovLoad = null; no(new Error("load")); }; document.head.appendChild(sc); });
+		return ovLoad;
+	}
+	function panePics() {
+		var el = $("dr-p-pics"); if (ovPanel) return;
+		el.innerHTML = '<p class="dr-empty">Loading…</p>';
+		loadOv().then(function (O) {
+			el.innerHTML = ""; ovPanel = O.panel(el, { kinds: ["image"], key: "mes-draw:openverse", toast: toast, accent: "#7048e8", addLabel: "Add",
+				onAdd: function (file, it) { addImageFile(file); toast(it.needsCredit ? "Picture added. Its credit is in the list below the results." : "Picture added. No credit needed."); } });
+			ovPanel.start();
+		}).catch(function () { el.innerHTML = '<p class="dr-empty">Could not load the picture search. Check the connection.</p>'; });
 	}
 	function paneShapes(onlyMark) {
 		var el = $("dr-p-shapes");
@@ -785,6 +801,8 @@
 	stage.addEventListener("drop", function (e) {
 		e.preventDefault(); active = true; var at = toBoard(e.clientX, e.clientY);
 		if (e.dataTransfer.files && e.dataTransfer.files.length) { openFiles(e.dataTransfer.files, at); return; }
+		var ovj = e.dataTransfer.getData("application/x-mes-openverse");
+		if (ovj && window.MESOpenverse) { try { var it = JSON.parse(ovj); window.MESOpenverse.fetchFile(it).then(function (f) { addImageFile(f, at); }, function () { toast("Could not download it. Open the source page instead."); }); } catch (x) { /* ignore */ } return; }
 		var ch = e.dataTransfer.getData("text/plain"), kind = e.dataTransfer.getData("application/x-mes-draw-kind");
 		if (ch && ch.length <= 16) insertChar(ch, kind !== "symbols", at);
 	});

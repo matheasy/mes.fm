@@ -3310,8 +3310,8 @@ var MESPixel = (function () {
 		if (!pv) return;
 		var st = {}, go = function () { PE.savedParams[def.id] = f.get(); pv.apply(def.title); };
 		PE.modal({ title: def.title, body: wrap, noFocus: true, clear: true, onClose: keepOnClose(pv, st, go), buttons: [
-			{ label: "Reset", act: function () { def.params.forEach(function (p) { f.set(p.k, p.def != null ? p.def : p.val); }); pv.update(); } }, cancelBtn(st),
-			{ label: "Apply", primary: true, act: function (m) { st.done = true; go(); m.close(); } }] });
+			{ label: "Reset", act: function () { def.params.forEach(function (p) { f.set(p.k, p.def != null ? p.def : p.val); }); pv.update(); } }].concat((def.buttons || []).map(function (b) { return { label: b.label, title: b.title, act: function () { b.act(f.get()); } }; }), [cancelBtn(st),
+			{ label: "Apply", primary: true, act: function (m) { st.done = true; go(); m.close(); } }]) });
 	}
 	PE.savedParams = {};
 	/* Camtasia-style "Remove a colour": the colour comes from the last magic-wand click when there is one */
@@ -3333,6 +3333,41 @@ var MESPixel = (function () {
 		{ id: "sepia", title: "Sepia", params: [], fn: function (d) { P.sepia(d); } },
 		{ id: "keycolor", title: "Remove a colour (make it see-through)", params: [{ k: "c", label: "Colour to remove", type: "color", val: "#ffffff", help: "Click the swatch and use its eyedropper to pick the colour from the picture (the white background of a scan, a green screen ...)." }, P2("tol", "Tolerance", 0, 255, 30), P2("soft", "Soft edge", 0, 128, 20), { k: "defringe", label: "Defringe (clean edges)", type: "check", val: true, def: true, help: "Takes the removed colour out of the half see-through edge pixels too, so dark lines on white keep no white halo when you put them on another background." }], fn: function (d, w, h, p) { var c = P.hexToRgb(p.c); for (var i = 0; i < d.length; i += 4) { var df = Math.max(Math.abs(d[i] - c[0]), Math.abs(d[i + 1] - c[1]), Math.abs(d[i + 2] - c[2])); var a = Math.min(1, Math.max(0, (df - p.tol) / (p.soft + 1))); if (a < 1 && p.defringe) { if (a <= 0.004) a = 0; else for (var j = 0; j < 3; j++) d[i + j] = Math.max(0, Math.min(255, (d[i + j] - (1 - a) * c[j]) / a)); } d[i + 3] *= a; } } }
 	];
+	/* ASCII art (shared /main_js/ascii-art.js = window.MESAscii, loaded once when the page starts) */
+	var ASCII_SRC = "/main_js/ascii-art.js?v=1", asciiLoad = null;
+	PE.loadAscii = function () {
+		if (window.MESAscii) return Promise.resolve(window.MESAscii);
+		if (!asciiLoad) asciiLoad = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = ASCII_SRC; s.onload = function () { ok(window.MESAscii); }; s.onerror = function () { asciiLoad = null; no(new Error("load")); }; document.head.appendChild(s); });
+		return asciiLoad;
+	};
+	setTimeout(function () { PE.loadAscii().catch(function () {}); }, 1500);
+	var ASCII_PARAMS = [P2("cols", "Letters across", 20, 300, 100, 1), { k: "set", label: "Letters", type: "select", val: "standard", options: [["standard", "Standard  .:-=+*#%@"], ["detailed", "Detailed (70 letters)"], ["blocks", "Blocks ░▒▓█"], ["simple", "Simple .oO@"], ["dots", "Dots ·•●"], ["binary", "Binary 01"]] },
+		{ k: "color", label: "Colours", type: "seg", val: "mono", options: [["mono", "One colour"], ["color", "Picture colours"], ["green", "Green screen"], ["amber", "Amber"]] },
+		P2("contrast", "Contrast", 0.5, 3, 1, 0.05), { k: "invert", label: "Swap light and dark", type: "check", val: false },
+		{ k: "fg", label: "Letter colour (one colour)", type: "color", val: "#ffffff" }, { k: "bg", label: "Background", type: "color", val: "#000000" },
+		{ k: "clear", label: "See-through background", type: "check", val: false }, { k: "scan", label: "Scan lines (old screen)", type: "check", val: false }];
+	function asciiOpt(p) { return { cols: p.cols, set: p.set, color: p.color, contrast: p.contrast, invert: !!p.invert, fg: p.color === "mono" ? p.fg : null, bg: p.clear ? "rgba(0,0,0,0)" : p.bg, scanlines: !!p.scan }; }
+	function asciiFill(d, w, h, p) {
+		var A = window.MESAscii; if (!A) return;
+		var src = document.createElement("canvas"); src.width = w; src.height = h; src.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d), w, h), 0, 0);
+		var out = document.createElement("canvas"); out.width = w; out.height = h; var x = out.getContext("2d");
+		A.render(src, x, asciiOpt(p)); d.set(x.getImageData(0, 0, w, h).data);
+	}
+	PE.copyAsciiText = function (p) {
+		var L = PE.active(); if (!PE.doc || !L || !L.canvas) { PE.toast("Open an image first"); return; }
+		p = p || PE.savedParams.ascii || {}; ASCII_PARAMS.forEach(function (q) { if (p[q.k] == null) p[q.k] = q.def != null ? q.def : q.val; });
+		PE.loadAscii().then(function (A) {
+			var txt = A.text(A.grid(L.canvas, asciiOpt(p)));
+			var show = function () {   // the browser refused the clipboard: show the text to copy by hand
+				var ta = el("textarea", "pe-asciitxt"); ta.readOnly = true; ta.value = txt; ta.rows = 14; ta.spellcheck = false;
+				ta.style.cssText = "width:min(80vw,46em);font:9px/1 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;background:#000;color:#e5e7eb;border-radius:6px;padding:6px";
+				var w = el("div"); w.appendChild(ta); w.appendChild(el("p", "pe-hint2", "Select all (Ctrl+A) and copy (Ctrl+C). Paste it where the font is monospaced."));
+				PE.modal({ title: "ASCII text", body: w, buttons: [{ label: "Close", primary: true, act: function (m) { m.close(); } }] }); setTimeout(function () { ta.focus(); ta.select(); }, 40);
+			};
+			if (!navigator.clipboard || !navigator.clipboard.writeText) return show();
+			return navigator.clipboard.writeText(txt).then(function () { PE.toast("Copied as text: " + p.cols + " letters across. Paste it where the font is monospaced."); }, show);
+		}).catch(function () { PE.toast("Could not load the ASCII art part. Check the connection."); });
+	};
 	PE.FILTERS = [
 		{ id: "blur", title: "Gaussian Blur", params: [P2("r", "Radius", 0.5, 100, 6, 0.5, "px")], scaleKeys: ["r"], fn: function (d, w, h, p) { P.gaussianBlur(d, w, h, p.r); } },
 		{ id: "unsharp", title: "Sharpen (Unsharp Mask)", params: [P2("a", "Amount", 0, 500, 120, 1, "%"), P2("r", "Radius", 0.3, 20, 1.5, 0.1, "px"), P2("t", "Threshold", 0, 50, 0)], scaleKeys: ["r"], fn: function (d, w, h, p) { P.unsharp(d, w, h, p.a, p.r, p.t); } },
@@ -3340,7 +3375,9 @@ var MESPixel = (function () {
 		{ id: "pixelate", title: "Pixelate", params: [P2("s", "Block size", 2, 120, 12, 1, "px")], scaleKeys: ["s"], fn: function (d, w, h, p) { P.pixelate(d, w, h, p.s); } },
 		{ id: "vignette", title: "Vignette", params: [P2("a", "Amount", -100, 100, 60), P2("s", "Size", 0, 100, 35), P2("f", "Softness", 1, 100, 60)], fn: function (d, w, h, p) { P.vignette(d, w, h, p.a, p.s, p.f); } },
 		{ id: "emboss", title: "Emboss", params: [], fn: function (d, w, h) { P.convolve(d, w, h, [-2, -1, 0, -1, 1, 1, 0, 1, 2], 1, 128); } },
-		{ id: "edges", title: "Find Edges", params: [], fn: function (d, w, h) { P.convolve(d, w, h, [-1, -1, -1, -1, 8, -1, -1, -1, -1], 1, 0); } }
+		{ id: "edges", title: "Find Edges", params: [], fn: function (d, w, h) { P.convolve(d, w, h, [-1, -1, -1, -1, 8, -1, -1, -1, -1], 1, 0); } },
+		{ id: "ascii", title: "ASCII art", params: ASCII_PARAMS, fn: function (d, w, h, p) { asciiFill(d, w, h, p); },
+			buttons: [{ label: "Copy as text", title: "Copies the letters as plain text, to paste into a chat, a post or code", act: function (p) { PE.copyAsciiText(p); } }] }
 	];
 
 	/* ---------- Levels ---------- */
@@ -3382,6 +3419,7 @@ var MESPixel = (function () {
 	}
 	PE.runAdjust = function (id) {
 		var a = PE.ADJUST.concat(PE.FILTERS).filter(function (x) { return x.id === id; })[0]; if (!a) return;
+		if (a.id === "ascii" && !window.MESAscii) { PE.loadAscii().then(function () { adjustDialog(a); }, function () { PE.toast("Could not load the ASCII art part. Check the connection."); }); return; }
 		if (a.custom === "levels") levelsDialog(); else if (a.custom === "curves") curvesDialog(); else adjustDialog(a);
 	};
 
@@ -7183,7 +7221,7 @@ $("pe-share").addEventListener("click", function () { if (needDoc()) PE.dlgShare
 			{ label: "Align: left", act: function () { align("left"); } }, { label: "Align: centre horizontally", act: function () { align("hcenter"); } }, { label: "Align: right", act: function () { align("right"); } }, { label: "Align: top", act: function () { align("top"); } }, { label: "Align: centre vertically", act: function () { align("vcenter"); } }, { label: "Align: bottom", act: function () { align("bottom"); } }, "-",
 			{ label: "Copy layer style", key: PE.styleKey("C"), title: "Layer style + colour adjustments + opacity + blend mode. Stays copied when you switch tabs or reload", act: function () { if (needDoc()) PE.copyLayerStyle(); } }, { label: "Paste layer style", key: PE.styleKey("V"), title: "On the selected layer(s); on a group: on every layer in it", act: function () { if (needDoc()) PE.pasteLayerStyle(); } }, { label: "Move layers to another tab…", act: function () { if (needDoc()) PE.dlgMoveLayers(true); } }, { label: "Copy layers to another tab…", act: function () { if (needDoc()) PE.dlgMoveLayers(false); } }, "-",
 			{ label: "Layer style…", act: function () { PE.dlgLayerStyle(); }, title: "Bevel and emboss, stroke, inner / drop shadow, inner / outer glow, satin, colour and gradient overlay: live, change or remove them any time" }, { label: "Layer style: bevel and emboss…", act: function () { PE.dlgLayerStyle(null, "bevel"); } }, { label: "Layer style: stroke (outline)…", act: function () { PE.dlgLayerStyle(null, "outline"); } }, { label: "Layer style: drop shadow…", act: function () { PE.dlgLayerStyle(null, "shadow"); } }, { label: "Layer style: glow…", act: function () { PE.dlgLayerStyle(null, "glow"); } }, { label: "Outline / shadow as a new layer (pixels)…", act: function () { PE.dlgEffect("outline"); } }, { label: "Crop layer (hide its edges)", key: "Y", act: function () { var L = PE.active(); if (needDoc() && L && !PE.isGroup(L)) PE.setTool("layercrop"); } }, { label: "Show the whole layer (uncrop)", act: function () { if (needDoc()) PE.clearLayerCrop(); } }, { label: "Round corners…", act: function () { PE.dlgRoundCorners(); } }, "-", { label: "Fit layer inside canvas", act: function () { fitLayer(false); } }, { label: "Fill canvas with layer", act: function () { fitLayer(true); } }, { label: "Reset layer scale / rotation", act: resetTransform }, { label: "Flip layer horizontally", act: function () { if (needDoc()) PE.flipLayer(true); } }, { label: "Flip layer vertically", act: function () { if (needDoc()) PE.flipLayer(false); } }, "-", { label: "Move layer up", act: function () { var L = PE.active(); if (L) PE.stepLayer(L, 1); } }, { label: "Move layer down", act: function () { var L = PE.active(); if (L) PE.stepLayer(L, -1); } }, { label: "Bring to front", act: function () { var L = PE.active(); if (L) PE.stepLayer(L, 999); } }, { label: "Send to back", act: function () { var L = PE.active(); if (L) PE.stepLayer(L, -999); } }] },
-		{ label: "Adjust", items: adj(PE.ADJUST) }, { label: "Filter", items: adj(PE.FILTERS) },
+		{ label: "Adjust", items: adj(PE.ADJUST) }, { label: "Filter", items: adj(PE.FILTERS).concat(["-", { label: "Copy layer as ASCII text", title: "The active layer as letters, with the settings last used in Filter > ASCII art", act: function () { if (needDoc()) PE.copyAsciiText(); } }]) },
 		{ label: "View", items: [{ label: "Zoom in", key: MOD + "+", act: function () { PE.setZoom(PE.view.zoom * 1.25); } }, { label: "Zoom out", key: MOD + "−", act: function () { PE.setZoom(PE.view.zoom / 1.25); } }, { label: "Fit on screen", key: MOD + "0", act: function () { PE.fit(); } }, { label: "Actual pixels (100%)", key: MOD + "1", act: function () { PE.setZoom(1); } }, "-", { label: "Pixel grid (when zoomed in)", act: function () { PE.showGrid = !PE.showGrid; PE.invalidate(); } }, { label: "Full window mode", key: "F", act: function () { toggleWin(); } }] },
 		{ label: "Help", items: [{ label: "Keyboard shortcuts", act: shortcuts }, { label: "Tips for labels, arrows and callouts", act: tips }] }
 	];

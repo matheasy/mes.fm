@@ -480,6 +480,7 @@
 				s = { img: gc.canvas, w: W, h: H };
 			} else s = src(pre ? Object.assign({}, c, { id: pre + c.id }) : c, L[j].src);
 			if (!s || !s.img) continue;
+			if (c.ascii && c.ascii.on) s = asciiSrc(c, s, pre + c.id);
 			var r = V.place(s.w, s.h, pos, W, H), turned = !!pos.rot;
 			if (turned) { ctx.save(); ctx.translate(r.dx + r.dw / 2, r.dy + r.dh / 2); ctx.rotate(pos.rot * Math.PI / 180); ctx.translate(-(r.dx + r.dw / 2), -(r.dy + r.dh / 2)); }
 			try {
@@ -491,6 +492,17 @@
 			if (turned) ctx.restore();
 		}
 		return L;
+	}
+	// a clip with the ASCII look: its frame turned into letters on a canvas of the same size (window.MESAscii, loaded by the page)
+	function asciiSrc(c, s, key) {
+		var A = window.MESAscii, a = V.asciiOf(c); if (!A || !a) return s;
+		var w = Math.max(2, Math.round(s.w)), h = Math.max(2, Math.round(s.h)), img = s.img;
+		try {
+			if (s.rot) { var tr = VE.tmpCanvas("arot", w, h); tr.ctx.setTransform(1, 0, 0, 1, 0, 0); tr.ctx.clearRect(0, 0, w, h); drawFrame(tr.ctx, s.img, s.rot, 0, 0, w, h); img = tr.canvas; }
+			var t = VE.tmpCanvas("ascii:" + key, w, h); t.ctx.setTransform(1, 0, 0, 1, 0, 0); t.ctx.globalAlpha = 1;
+			A.render(img, t.ctx, V.asciiOpt(a, w, h));
+			return { img: t.canvas, w: s.w, h: s.h };
+		} catch (e) { return s; }
 	}
 	var tmps = {};
 	VE.tmpCanvas = function (k, w, h) {

@@ -902,13 +902,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 				<div class="dr-side" id="dr-side">
 					<div class="dr-tabs" id="dr-tabs" role="tablist" aria-label="Side panel">
-						<button type="button" role="tab" data-t="shapes" aria-selected="true">Shapes</button><button type="button" role="tab" data-t="emoji" aria-selected="false" tabindex="-1">Emoji</button><button type="button" role="tab" data-t="symbols" aria-selected="false" tabindex="-1">Symbols</button><button type="button" role="tab" data-t="tpl" aria-selected="false" tabindex="-1">Templates</button><button type="button" role="tab" data-t="mine" aria-selected="false" tabindex="-1">My drawings</button>
+						<button type="button" role="tab" data-t="shapes" aria-selected="true">Shapes</button><button type="button" role="tab" data-t="emoji" aria-selected="false" tabindex="-1">Emoji</button><button type="button" role="tab" data-t="symbols" aria-selected="false" tabindex="-1">Symbols</button><button type="button" role="tab" data-t="tpl" aria-selected="false" tabindex="-1">Templates</button><button type="button" role="tab" data-t="mine" aria-selected="false" tabindex="-1">My drawings</button><button type="button" role="tab" data-t="pics" aria-selected="false" tabindex="-1" title="Free pictures from Openverse">Free pictures</button>
 					</div>
 					<div class="dr-pane" id="dr-p-shapes" role="tabpanel"></div>
 					<div class="dr-pane" id="dr-p-emoji" role="tabpanel" hidden></div>
 					<div class="dr-pane" id="dr-p-symbols" role="tabpanel" hidden></div>
 					<div class="dr-pane" id="dr-p-tpl" role="tabpanel" hidden></div>
 					<div class="dr-pane" id="dr-p-mine" role="tabpanel" hidden></div>
+					<div class="dr-pane" id="dr-p-pics" role="tabpanel" hidden></div>
 				</div>
 			</div>
 			<p class="dr-status" id="dr-status"></p>
@@ -1006,7 +1007,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/draw/js/draw.js?v=2" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/draw/js/draw.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -785,6 +785,11 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-mur {display:flex;align-items:center;gap:0.5em;padding:0.4em 0.5em;border:1px solid var(--vd-line);border-radius:0.45em;}
 	#vd .vd-mur .vd-murt {flex:1;min-width:0;} #vd .vd-mur .vd-murt b {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #vd .vd-mur .vd-murt small {display:block;color:var(--vd-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 	#vd .vd-mulic {font-size:0.72em;padding:0.05em 0.4em;border-radius:3px;background:#14532d;color:#dcfce7;white-space:nowrap;} #vd .vd-mulic.is-by {background:#1e3a8a;color:#dbeafe;}
+	#vd .vd-mulist.is-pics {display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:0.45em;}
+	#vd .vd-mupic {display:flex;flex-direction:column;gap:0.2em;padding:0.35em;border:1px solid var(--vd-line);border-radius:0.45em;min-width:0;}
+	#vd .vd-mupic img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0.3em;background:rgba(148,163,184,0.18);display:block;}
+	#vd .vd-mupic b {font-size:0.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #vd .vd-mupic small {font-size:0.75em;color:var(--vd-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	#vd .vd-murow {display:flex;align-items:center;gap:0.25em;flex-wrap:wrap;} #vd .vd-murow .vd-mulic {margin-right:auto;}
 	#vd .vd-mucred textarea {width:100%;box-sizing:border-box;margin:0.4em 0;font-size:0.85em;}
 	#vd .vd-capfind {margin-top:0.9em;padding-top:0.7em;border-top:1px solid var(--vd-line);display:flex;flex-direction:column;gap:0.35em;} #vd .vd-capfind input {width:100%;box-sizing:border-box;}
 	#vd .vd-capres {max-height:22em;overflow:auto;display:flex;flex-direction:column;gap:2px;}
@@ -1000,6 +1005,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #vd .vd-lvk-c::before{border-color:#bf0909 !important}
 	body.dark-mode #vd .vd-cvtm{background:#525252}
 	body.dark-mode #vd .vd-muchips button[aria-pressed="true"]{border-color:#e9164a}
+	body.dark-mode #vd .vd-mupic img{background:rgba(33,39,49,0.18)}
 	body.dark-mode #vd .vd-capres button:hover,body.dark-mode #vd .vd-capres button:focus-visible{background:rgba(33,39,49,0.16)}
 	body.dark-mode #vd .vd-capres mark{color:#eeeeee}
 	/* TOOL-DARK:END */
@@ -1345,15 +1351,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						</div>
 					</section>
 					<section class="vd-pane" data-pane="shapes" role="tabpanel" aria-label="Shapes" hidden><div class="vd-panehead"><b>Shapes &amp; annotations</b></div><p class="vd-hint">Arrows, boxes, bars, highlights and more. Click to put one at the playhead, or drag it onto the timeline; then drag its handles in the preview to size it.</p><div class="vd-cards" data-cards="shapes"></div></section>
-					<section class="vd-pane vd-music" data-pane="music" role="tabpanel" aria-label="Music and sounds" hidden><div class="vd-panehead"><b>Music &amp; sounds</b></div>
-						<div class="vd-seg vd-mukind" id="vd-mu-kind" role="group" aria-label="Music or sound effects"><button type="button" data-v="music" aria-pressed="true">&#127925; Music</button><button type="button" data-v="sound_effect" aria-pressed="false">&#128264; Sound effects</button></div>
-						<form class="vd-musearch" id="vd-mu-form"><input type="search" id="vd-mu-q" placeholder="Search: piano, happy, whoosh…" aria-label="Search free music and sounds" autocomplete="off"><button type="submit" class="vd-btn vd-primary">Search</button></form>
+					<section class="vd-pane vd-music" data-pane="music" role="tabpanel" aria-label="Music and sounds" hidden><div class="vd-panehead"><b>Music, sounds &amp; pictures</b></div>
+						<div class="vd-seg vd-mukind" id="vd-mu-kind" role="group" aria-label="Music or sound effects"><button type="button" data-v="music" aria-pressed="true">&#127925; Music</button><button type="button" data-v="sound_effect" aria-pressed="false">&#128264; Sound effects</button><button type="button" data-v="image" aria-pressed="false">&#128444;&#65038; Pictures</button></div>
+						<form class="vd-musearch" id="vd-mu-form"><input type="search" id="vd-mu-q" placeholder="Search: piano, happy, whoosh…" aria-label="Search free music, sounds and pictures" autocomplete="off"><button type="submit" class="vd-btn vd-primary">Search</button></form>
 						<div class="vd-muchips" id="vd-mu-chips" role="group" aria-label="Categories"></div>
-						<label class="vd-f"><span>Length</span><select id="vd-mu-len"></select></label>
+						<label class="vd-f" id="vd-mu-lenf"><span>Length</span><select id="vd-mu-len"></select></label>
 						<div class="vd-mulist" id="vd-mu-list" aria-live="polite"></div>
 						<button type="button" class="vd-btn vd-sm" id="vd-mu-more" hidden>Show more</button>
 						<details class="vd-mucred" id="vd-mu-cred"><summary>Credits for your video description <span id="vd-mu-ccount"></span></summary><textarea id="vd-mu-ctext" rows="5" readonly aria-label="Credits"></textarea><button type="button" class="vd-btn vd-sm" id="vd-mu-ccopy">Copy credits</button></details>
-						<p class="vd-sub">Free music (Jamendo) and sound effects (Freesound), found through <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>. Only licences that let you use them in any video, also one with ads, are shown: CC0 and public domain (no credit needed) and CC BY / BY-SA (give credit: the credits are collected above as you add tracks). Click &#9654; to listen, + Add to put it at the playhead.</p>
+						<p class="vd-sub">Free music (Jamendo), sound effects (Freesound) and pictures (Flickr, Wikimedia and more), found through <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>. Pictures: + Add puts one at the playhead, Bin only adds it to your media. Only licences that let you use them in any video, also one with ads, are shown: CC0 and public domain (no credit needed) and CC BY / BY-SA (give credit: the credits are collected above as you add them). Click &#9654; to listen, + Add to put it at the playhead.</p>
 					</section>
 					<section class="vd-pane" data-pane="trans" role="tabpanel" aria-label="Transitions" hidden><div class="vd-panehead"><b>Transitions</b><span class="vd-sp"></span><label class="vd-chk">Length <select id="vd-trdur" aria-label="Transition length"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option><option value="3">3 s</option></select></label></div><p class="vd-hint">Click to use it on the selected clips, or drag it onto a clip.</p><div class="vd-cards" data-cards="trans"></div></section>
 					<section class="vd-pane" data-pane="afx" role="tabpanel" aria-label="Audio effects" hidden><div class="vd-panehead"><b>Audio effects</b></div><p class="vd-hint">Click to use it on the selected clips, or drag it onto a clip. Nothing is changed in your files: the effects are worked out as you play and export, and you can change or remove them in the properties.</p><div class="vd-cards" data-cards="afx"></div></section>
@@ -1545,7 +1551,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/video/js/video.js?v=91" defer></script>
+	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/video/js/video.js?v=92" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

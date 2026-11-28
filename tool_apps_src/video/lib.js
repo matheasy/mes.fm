@@ -153,6 +153,7 @@
 		music: [["background", "Background"], ["calm ambient", "Calm"], ["happy upbeat", "Happy"], ["cinematic epic", "Cinematic"], ["piano", "Piano"], ["acoustic guitar", "Acoustic"], ["lofi chill", "Lo-fi"], ["electronic", "Electronic"], ["hip hop beat", "Hip hop"], ["rock", "Rock"], ["jazz", "Jazz"], ["classical", "Classical"], ["corporate", "Corporate"], ["sad emotional", "Sad"], ["suspense dark", "Suspense"], ["funny comedy", "Funny"], ["kids children", "Kids"], ["christmas", "Christmas"]],
 		sound_effect: [["whoosh", "Whoosh"], ["click", "Click"], ["pop", "Pop"], ["ding notification", "Ding"], ["applause", "Applause"], ["laugh", "Laugh"], ["typing keyboard", "Typing"], ["camera shutter", "Camera"], ["swoosh transition", "Transition"], ["drum roll", "Drum roll"], ["explosion", "Boom"], ["footsteps", "Footsteps"], ["door", "Door"], ["rain", "Rain"], ["birds nature", "Nature"], ["crowd", "Crowd"], ["bell", "Bell"], ["error buzzer", "Buzzer"]]
 	};
+	V.MUSIC_CATS.image = [["background", "Backgrounds"], ["nature landscape", "Nature"], ["city", "City"], ["sky clouds", "Sky"], ["space stars", "Space"], ["ocean sea", "Sea"], ["mountain", "Mountains"], ["forest", "Forest"], ["animal", "Animals"], ["food", "Food"], ["computer technology", "Tech"], ["science", "Science"], ["book", "Books"], ["texture", "Textures"], ["vintage", "Vintage"], ["map", "Maps"]];
 	V.MUSIC_LENS = [["", "Any length"], ["shortest", "Under 30 s"], ["short", "30 s to 2 min"], ["medium", "2 to 10 min"], ["long", "Over 10 min"]];
 	V.musicUrl = function (o) {
 		var q = ["q=" + encodeURIComponent(String(o.q || "").trim().slice(0, 200) || "background"), "license=" + V.MUSIC_LIC, o.kind === "sound_effect" ? "source=freesound" : "category=music", "page_size=" + (o.size || 20), "page=" + (o.page || 1)];
@@ -167,7 +168,21 @@
 		return { id: String(r.id), title: title, by: by, dur: r.duration ? r.duration / 1000 : 0, url: r.url, page: r.foreign_landing_url || "", src: r.source || r.provider || "", lic: lic, licName: name, needsCredit: lic === "by" || lic === "by-sa", genres: (r.genres || []).slice(0, 3),
 			credit: "\u201C" + title + "\u201D" + (by ? " by " + by : "") + " (" + name + (r.license_url ? ", " + r.license_url : "") + ")" + (r.foreign_landing_url ? " " + r.foreign_landing_url : "") };
 	};
-	V.creditsText = function (p) { var c = (p.credits || []); if (!c.length) return ""; return "Music and sounds:\n" + c.map(function (x) { return x.text; }).join("\n"); };
+	V.creditsText = function (p) {
+		var c = (p.credits || []); if (!c.length) return "";
+		var pics = c.filter(function (x) { return x.k === "image"; }).length, head = !pics ? "Music and sounds:" : pics === c.length ? "Pictures:" : "Music, sounds and pictures:";
+		return head + "\n" + c.map(function (x) { return x.text; }).join("\n");
+	};
+	/* ---------- ASCII art look (drawn by /main_js/ascii-art.js = MESAscii in the compositor, so preview = export) ---------- */
+	V.ASCII_SETS = [["standard", "Standard"], ["detailed", "Detailed"], ["blocks", "Blocks"], ["simple", "Simple"], ["dots", "Dots"], ["binary", "Binary 0 1"]];
+	V.ASCII_COLORS = [["mono", "White"], ["color", "Colour"], ["green", "Green"], ["amber", "Amber"]];
+	V.asciiOf = function (c) {
+		var a = c && c.ascii; if (!a || !a.on) return null;
+		var set = V.ASCII_SETS.some(function (q) { return q[0] === a.set; }) ? a.set : "standard", col = V.ASCII_COLORS.some(function (q) { return q[0] === a.color; }) ? a.color : "mono";
+		return { on: true, cols: V.clamp(Math.round(+a.cols || 100), 20, 300), set: set, color: col, invert: !!a.invert, scan: !!a.scan };
+	};
+	// the options MESAscii.render takes for a w x h picture (rows from the picture's shape: letters are about twice as tall as wide)
+	V.asciiOpt = function (a, w, h) { return { cols: a.cols, rows: Math.max(2, Math.round(a.cols * (h / Math.max(1, w)) / 2)), set: a.set, color: a.color, invert: a.invert, scanlines: a.scan }; };
 	// search the captions' words (case and accents ignored); empty = every caption. -> [{id, t (jump here), s, hl: [[from, to], ...] in s}]
 	function fold(s) { var out = "", map = []; for (var i = 0; i < s.length; i++) { var f = s[i].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); for (var k = 0; k < f.length; k++) { out += f[k]; map.push(i); } } return { s: out, map: map }; }
 	V.capSearch = function (p, q) {
@@ -264,7 +279,7 @@
 		q.tracks = normTracks(p.tracks, q.tracks);
 		q.clips = normClips(p.clips, q.tracks, 0);
 		q.marks = { in: p.marks && isFinite(p.marks.in) ? p.marks.in : null, out: p.marks && isFinite(p.marks.out) ? p.marks.out : null };
-		q.credits = (Array.isArray(p.credits) ? p.credits : []).filter(function (c) { return c && c.id && c.text; }).slice(0, 500).map(function (c) { return { id: String(c.id).slice(0, 80), text: String(c.text).slice(0, 600), lic: String(c.lic || "").slice(0, 20) }; });
+		q.credits = (Array.isArray(p.credits) ? p.credits : []).filter(function (c) { return c && c.id && c.text; }).slice(0, 500).map(function (c) { return { id: String(c.id).slice(0, 80), text: String(c.text).slice(0, 600), lic: String(c.lic || "").slice(0, 20), k: c.k === "image" ? "image" : "audio" }; });
 		// groups of the older kind (clips tagged c.grp that stayed on their own layers) become real groups: one clip on one layer
 		var old = {}; q.clips.forEach(function (c) { if (c.grp) (old[c.grp] = old[c.grp] || []).push(c.id); });
 		Object.keys(old).forEach(function (k) { if (old[k].length > 1) V.makeGroup(q, old[k], V.uid("g"), V.groupName(q)); });

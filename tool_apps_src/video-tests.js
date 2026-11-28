@@ -465,6 +465,15 @@ ok(V.customSlot(3, 12, 1, 10) === null && V.customSlot(3, -1, 1, 10) === null, "
 	ok(V.musicItem({ id: "x2", title: "A", license: "by-nd", url: "https://x/a.mp3" }) === null && V.musicItem({ id: "x3", title: "A", license: "by-nc", url: "https://x/a.mp3" }) === null, "ND / NC licences never offered");
 	ok(V.musicItem({ id: "x4", title: "A", license: "cc0", url: "https://x/a.mp3" }).needsCredit === false, "CC0 needs no credit");
 	const p2 = V.normalize ? null : null; ok(V.creditsText({ credits: [{ id: "x1", text: "T1" }] }) === "Music and sounds:\nT1" && V.creditsText({ credits: [] }) === "", "credits text");
+	ok(V.creditsText({ credits: [{ id: "a", text: "A" }, { id: "b", text: "B", k: "image" }] }) === "Music, sounds and pictures:\nA\nB" && V.creditsText({ credits: [{ id: "b", text: "B", k: "image" }] }) === "Pictures:\nB", "credits heading names pictures");
+	// ASCII look settings
+	ok(V.asciiOf({}) === null && V.asciiOf({ ascii: { on: false } }) === null, "no ASCII look unless on");
+	const aa = V.asciiOf({ ascii: { on: true, cols: 9999, set: "evil", color: "x" } });
+	ok(aa.cols === 300 && aa.set === "standard" && aa.color === "mono", "ASCII settings clamped / checked");
+	const ao = V.asciiOpt({ cols: 100, set: "blocks", color: "green", invert: true, scan: false }, 1920, 1080);
+	ok(ao.rows === 28 && ao.cols === 100 && ao.set === "blocks" && ao.invert === true, "ASCII rows follow the picture shape");
+	const np = V.normalize({ tracks: [{ id: "v1", kind: "v" }], clips: [{ id: "c1", track: "v1", type: "video", start: 0, in: 0, out: 2, ascii: { on: true, cols: 80 } }], credits: [{ id: "i", text: "I", k: "image" }] });
+	ok(np.clips[0].ascii && np.clips[0].ascii.cols === 80 && np.credits[0].k === "image", "ASCII look and picture credits survive a save");
 }
 {
 	// search the captions
