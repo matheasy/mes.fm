@@ -6,7 +6,7 @@
 	Object.keys(def).forEach(function (k) { P[k] = Object.assign({}, def[k], P[k] || {}); });
 	var COLORS = ["#111111", "#e53935", "#1a56db", "#1b8a3a", "#f59e0b", "#8e24aa"], HL = ["#ffeb3b", "#76ff03", "#ff80ab", "#40c4ff", "#ffab40"];
 	var TOOLS = [
-		{ id: "select", name: "Select", icon: "↖", key: "v", hint: "Click an item to select it. Drag to move, drag a corner to resize, press Delete to remove." },
+		{ id: "select", name: "Select", icon: "↖", key: "v", hint: "Click an item to select it. Drag to move, drag a corner to resize, press Delete to remove. Drag over the page's own text (or double-click a word) to copy or highlight it." },
 		{ id: "text", name: "Text", icon: "T", key: "t", hint: "Click the page where the text should start, then type." },
 		{ id: "edittext", name: "Edit text", icon: "✎", key: "e", hint: "Click a line of existing text to change it." },
 		{ id: "draw", name: "Draw", icon: "✏", key: "p", hint: "Draw freehand with a mouse, finger or pen." },

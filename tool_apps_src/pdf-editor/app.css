@@ -117,3 +117,11 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 #pd .pd-page .pd-tl span::highlight(mes-find-cur) {color:transparent !important;-webkit-text-fill-color:transparent !important;background-color:rgba(249,115,22,0.6);}
 #pd.pd-compact .pd-pagebox .mf-pl {display:none;}
 #pd .pd-findwrap .mes-find {--mf-max:min(28vh,240px);}
+/* select the PDF's own text with the Select tool (textsel.js): the text layer takes the mouse, a blue selection shows through */
+#pd.pd-tsel .pd-page .pd-tl {pointer-events:auto;-webkit-user-select:text;user-select:text;}
+#pd.pd-tsel .pd-page .pd-tl span {cursor:text;-webkit-user-select:text;user-select:text;}
+#pd .pd-page .pd-tl span::selection {color:transparent;-webkit-text-fill-color:transparent;background:rgba(37,120,255,0.32);}
+#pd .pd-selbar {position:absolute;z-index:45;display:flex;gap:2px;background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:0.5em;padding:3px;box-shadow:0 6px 20px rgba(0,0,0,0.5);}
+#pd .pd-selbar[hidden] {display:none;}
+#pd .pd-selbar button {background:transparent;color:var(--pd-text);border:0;border-radius:0.35em;padding:0.35em 0.7em;font:inherit;font-size:0.92em;cursor:pointer;}
+#pd .pd-selbar button:hover, #pd .pd-selbar button:focus-visible {background:var(--pd-on);color:var(--pd-onfg, #fff);}
