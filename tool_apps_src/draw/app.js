@@ -576,7 +576,7 @@
 	/* ---------- top bar, page, export ---------- */
 	function pop(id, btn, open) {
 		var p = $(id), on = open === undefined ? p.hidden : open; ["dr-pagepop", "dr-exppop"].forEach(function (x) { $(x).hidden = true; }); ["dr-pagebtn", "dr-expbtn"].forEach(function (x) { $(x).setAttribute("aria-expanded", "false"); });
-		p.hidden = !on; $(btn).setAttribute("aria-expanded", String(on)); if (on && id === "dr-exppop") xinfo(); setTimeout(resize, 0);
+		p.hidden = !on; $(btn).setAttribute("aria-expanded", String(on)); if (on && id === "dr-exppop") { xinfo(); ascPreview(); } setTimeout(resize, 0);
 	}
 	function uiPage() {
 		if (!doc) return; $("dr-w").value = doc.w; $("dr-h").value = doc.h; $("dr-paper").value = doc.bg.p || "none"; $("dr-bgt").checked = !doc.bg.c; if (doc.bg.c) $("dr-bgc").value = doc.bg.c;
@@ -608,6 +608,48 @@
 		$("dr-xsave").addEventListener("click", function () { blobDl(new Blob([D.serialize(doc)], { type: "application/json" }), fileBase() + ".mesdraw"); toast("Saved " + fileBase() + ".mesdraw"); });
 		$("dr-xopen").addEventListener("click", function () { $("dr-file").click(); });
 		$("dr-file").addEventListener("change", function () { openFiles(this.files); this.value = ""; });
+		wireAscii();
+	}
+	/* ---------- ASCII art export (/main_js/ascii-art.js = MESAscii, loaded when the section opens) ---------- */
+	var ascLoad = null, ascTimer = 0;
+	function loadAscii() {
+		if (window.MESAscii) return Promise.resolve(window.MESAscii);
+		if (!ascLoad) ascLoad = new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "/main_js/ascii-art.js?v=1"; sc.onload = function () { ok(window.MESAscii); }; sc.onerror = function () { ascLoad = null; no(new Error("load")); }; document.head.appendChild(sc); });
+		return ascLoad;
+	}
+	var ASC_COL = { bw: { color: "mono", fg: "#111111", bg: "#ffffff" }, wb: { color: "mono", fg: "#ffffff", bg: "#000000" }, color: { color: "color", bg: "#ffffff" }, green: { color: "green", bg: "#000000" }, amber: { color: "amber", bg: "#000000" } };
+	function ascOpt() { var a = S.asc, c = ASC_COL[a.col] || ASC_COL.bw; return { cols: a.cols, set: a.set, invert: !!a.inv, color: c.color, fg: c.fg, bg: c.bg }; }
+	// the drawing (same crop / size / background as the export) turned into a grid of letters
+	function ascGrid() {
+		var src = renderTo(doc, Math.min(S.scale, 2), cropBox(), { bg: S.xbg, white: true, onlySel: S.what === "sel" && sel.length > 0 });
+		return { g: window.MESAscii.grid(src, ascOpt()), w: src.width, h: src.height };
+	}
+	function ascCanvas(r, maxW) {   // letters drawn on a canvas the shape of the drawing, about 9 px per letter
+		var cw = Math.max(4, Math.min(12, (maxW || 1800) / r.g.cols)), c = document.createElement("canvas"); c.width = Math.round(r.g.cols * cw); c.height = Math.round(r.g.rows * cw * 2);
+		window.MESAscii.draw(c.getContext("2d"), r.g, ascOpt()); return c;
+	}
+	function ascPreview() {
+		clearTimeout(ascTimer); ascTimer = setTimeout(function () {
+			if (!window.MESAscii || !$("dr-asc").open) return;
+			var r = ascGrid(), pc = ascCanvas(r, 960), pv = $("dr-ascpv"); pv.width = pc.width; pv.height = pc.height; pv.getContext("2d").drawImage(pc, 0, 0);
+		}, 60);
+	}
+	function ascNeed(fn) { loadAscii().then(function () { fn(ascGrid()); }, function () { toast("Could not load the ASCII art part. Check the connection."); }); }
+	function wireAscii() {
+		S.asc = Object.assign({ cols: 80, set: "standard", col: "bw", inv: true }, S.asc || {});
+		$("dr-asccols").value = S.asc.cols; $("dr-ascn").textContent = S.asc.cols; $("dr-ascset").value = S.asc.set; $("dr-asccol").value = S.asc.col; $("dr-ascinv").checked = S.asc.inv;
+		$("dr-asc").addEventListener("toggle", function () { if (this.open) loadAscii().then(ascPreview, function () { toast("Could not load the ASCII art part. Check the connection."); }); });
+		$("dr-asccols").addEventListener("input", function () { S.asc.cols = +this.value; $("dr-ascn").textContent = this.value; saveS(); ascPreview(); });
+		$("dr-ascset").addEventListener("change", function () { S.asc.set = this.value; saveS(); ascPreview(); });
+		$("dr-asccol").addEventListener("change", function () { S.asc.col = this.value; saveS(); ascPreview(); });
+		$("dr-ascinv").addEventListener("change", function () { S.asc.inv = this.checked; saveS(); ascPreview(); });
+		["dr-fmt", "dr-scale", "dr-what"].forEach(function (id) { $(id).addEventListener("click", ascPreview); }); $("dr-xbg").addEventListener("change", ascPreview);
+		$("dr-asccopy").addEventListener("click", function () {
+			ascNeed(function (r) { var t = window.MESAscii.text(r.g); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Copied as text: " + r.g.cols + " letters across"); }, function () { blobDl(new Blob([t], { type: "text/plain" }), fileBase() + "-ascii.txt"); toast("This browser would not copy, so it was downloaded as a .txt file"); }); });
+		});
+		$("dr-asctxt").addEventListener("click", function () { ascNeed(function (r) { blobDl(new Blob([window.MESAscii.text(r.g)], { type: "text/plain" }), fileBase() + "-ascii.txt"); toast("Downloaded " + fileBase() + "-ascii.txt"); }); });
+		$("dr-ascpng").addEventListener("click", function () { ascNeed(function (r) { ascCanvas(r).toBlob(function (b) { if (!b) return; blobDl(b, fileBase() + "-ascii.png"); toast("Downloaded " + fileBase() + "-ascii.png"); }, "image/png"); }); });
+		$("dr-ascadd").addEventListener("click", function () { ascNeed(function (r) { ascCanvas(r).toBlob(function (b) { if (b) addImageFile(new File([b], "ascii.png", { type: "image/png" })); }, "image/png"); }); });
 	}
 	function setSize(w, h) { doc.w = w; doc.h = h; commit(); uiPage(); fit(); }
 	function uiSide() { root.classList.toggle("dr-noside", !S.side); $("dr-sidebtn").setAttribute("aria-pressed", String(S.side)); setTimeout(resize, 0); }

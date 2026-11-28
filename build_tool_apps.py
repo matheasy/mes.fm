@@ -867,7 +867,7 @@ APPS = {
                  tag="Sketch, doodle, diagram and colour in, right in your browser.", accent="#7048e8", dark="#5235b8", tint="#ede8fd",
                  desc="Free online drawing pad: sketch with a pen, marker, pencil, highlighter, calligraphy, neon or spray brush, add 30 shapes, arrows, text, emoji and symbols, start from templates (grid and lined paper, comic strips, mind maps, flowcharts, thumbnails, icons) or colouring pages, then download a PNG, JPEG or SVG. No sign-up; drawings stay in your browser.",
                  meta_desc="Free drawing pad: brushes, shapes, text, emoji, templates and colouring pages. Export PNG, JPEG or SVG. No sign-up, saved in your browser.",
-                 js_v="3", lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"], **_photo_nav("draw")),
+                 js_v="4", lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"], **_photo_nav("draw")),
     # MES Darkroom (2026-11-14, mes.fm/darkroom; /lightroom etc. 308 here): a free Lightroom-Classic-style photo library + RAW developer. lib.js = MESDR (settings, curves,
     # white balance, auto tone, presets, copy groups, export names, RAW embedded-preview finder, Lightroom XMP import, catalogue filter / sort; node tests
     # tool_apps_src/darkroom-tests.js), engine.js = DREngine (WebGL2: the whole develop pipeline in one fragment shader, same code for preview and export),

@@ -448,6 +448,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#dr .dr-view.mes-pfill .dr-stage {height:auto;}
 	}
 	#dr .dr-toast.tu-toast--show {pointer-events:auto;z-index:2147483600;}
+	#dr .dr-asc {margin-top:0.5em;border-top:1px solid var(--dr-line);padding-top:0.45em;} #dr .dr-asc summary {cursor:pointer;font-weight:600;}
+	#dr .dr-asc .dr-poprow {margin-top:0.45em;} #dr .dr-asc input[type=range] {width:10em;vertical-align:middle;}
+	#dr .dr-ascpv {display:block;max-width:100%;height:auto;max-height:22em;margin:0.5em 0;border:1px solid var(--dr-line);border-radius:6px;background:#fff;}
 
 
 	@media print {
@@ -574,6 +577,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #dr .dr-pal button{border:1px solid rgba(76,76,76,0.22)}
 	body.dark-mode #dr .dr-ted{background:rgba(26,26,26,0.04)}
 	body.dark-mode #dr .dr-tc img,body.dark-mode #dr .dr-tc .dr-tph{background:repeating-conic-gradient(#202225 0 25%, #1a1a1a 0 50%) 0 0/14px 14px}
+	body.dark-mode #dr .dr-ascpv{background:#1a1a1a}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -840,6 +844,23 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" class="dr-b" id="dr-xopen" title="Open a .mesdraw file, or add a picture">📂 Open file…</button>
 					<input type="file" id="dr-file" accept=".mesdraw,.json,image/*" hidden multiple>
 				</div>
+				<details class="dr-asc" id="dr-asc">
+					<summary>&#9618; ASCII art: your drawing made of letters</summary>
+					<div class="dr-poprow">
+						<label class="dr-f"><span>Letters across <b id="dr-ascn">80</b></span><input type="range" id="dr-asccols" min="20" max="240" step="1" value="80"></label>
+						<label class="dr-f"><span>Letters</span><select id="dr-ascset" class="tu-select"><option value="standard">Standard</option><option value="detailed">Detailed</option><option value="blocks">Blocks</option><option value="simple">Simple</option><option value="dots">Dots</option><option value="binary">Binary 0 1</option></select></label>
+						<label class="dr-f"><span>Colours</span><select id="dr-asccol" class="tu-select"><option value="bw">Black on white</option><option value="wb">White on black</option><option value="color">Drawing colours</option><option value="green">Green screen</option><option value="amber">Amber</option></select></label>
+						<label class="dr-chk"><input type="checkbox" id="dr-ascinv" checked> Lines as dense letters</label>
+					</div>
+					<canvas id="dr-ascpv" class="dr-ascpv" width="480" height="300" aria-label="ASCII art preview"></canvas>
+					<div class="dr-poprow dr-xbtns">
+						<button type="button" class="dr-b dr-b--pri" id="dr-asccopy">&#128203; Copy as text</button>
+						<button type="button" class="dr-b" id="dr-asctxt">&#11015; Download .txt</button>
+						<button type="button" class="dr-b" id="dr-ascpng">&#11015; Download PNG</button>
+						<button type="button" class="dr-b" id="dr-ascadd" title="Puts the ASCII picture on the page as a new picture you can move and resize">&#10133; Add to the page</button>
+					</div>
+					<p class="dr-pnote">Uses the Size, What and Background colour choices above. Paste the text where the font is monospaced (code blocks, Notepad).</p>
+				</details>
 			</div>
 
 			<div class="dr-opts" id="dr-opts">
@@ -1007,7 +1028,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/draw/js/draw.js?v=3" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/draw/js/draw.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

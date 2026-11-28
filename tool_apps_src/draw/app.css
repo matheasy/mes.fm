@@ -141,3 +141,6 @@
 		#dr .dr-view.mes-pfill .dr-stage {height:auto;}
 	}
 	#dr .dr-toast.tu-toast--show {pointer-events:auto;z-index:2147483600;}
+	#dr .dr-asc {margin-top:0.5em;border-top:1px solid var(--dr-line);padding-top:0.45em;} #dr .dr-asc summary {cursor:pointer;font-weight:600;}
+	#dr .dr-asc .dr-poprow {margin-top:0.45em;} #dr .dr-asc input[type=range] {width:10em;vertical-align:middle;}
+	#dr .dr-ascpv {display:block;max-width:100%;height:auto;max-height:22em;margin:0.5em 0;border:1px solid var(--dr-line);border-radius:6px;background:#fff;}
