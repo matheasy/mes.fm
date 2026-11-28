@@ -414,6 +414,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.gy-cmp li {display:list-item;}
 	.gy-cmp li {margin:0.25em 0;}
 	.gy-cmp .gy-col p {margin:0 0 0.3em;}
+	.gy-review {margin:0 0 0.9em;padding:0.7em 0.9em;border:1px solid #d97706;border-left-width:5px;border-radius:6px;background:#fff7e6;color:#5a3500;line-height:1.45;}
+	.gy-review a {color:#9a4a00;text-decoration:underline;}
+	html body.dark-mode #gy .gy-review {background:#2a1f0c;color:#fde8c4;border-color:#f59e0b;}
+	html body.dark-mode #gy .gy-review a {color:#fcd34d;}
 
 
 	@media print {
@@ -554,6 +558,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .gy-gsel button[aria-pressed="true"]{border-color:#17bbe8}
 	body.dark-mode .gy-clock{background:#3d4239;color:#e0e4de;border:2px solid #373e28}
 	body.dark-mode .gy-cmp__lead{background:#28210f;border:1px solid #9e7b26}
+	body.dark-mode .gy-review{border:1px solid #f88807;background:#28200f;color:#ffbc5c}
+	body.dark-mode .gy-review a{color:#ffaa5c}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -768,6 +774,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                     <h1 class="page-title">Gyroscope & Spinning Top Simulator: Precession, Nutation, Rising Tops and the Gyrotop</h1>                                        <p class="page-description">A free 3D gyroscope and spinning top simulator: precession, nutation, a sleeping top, spin and precession friction, a top that rises on a table and a tippe top that flips, MES's gyroscope on an ice cube and hanging on a string over minutes of slowing spin, and MES and Owen Liang's Gyrotop experiments set side by side with the textbook predictions.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu gy" id="gy">
+		<div class="gy-review" role="note"><b>Note from MES: this simulator still needs a thorough review.</b> It was built with Claude (AI) and uses the mainstream textbook model of gyroscopes and angular momentum. MES considers the mainstream / Claude "explanation" of gyroscopic motion highly questionable, so treat what the simulator shows as the standard model's prediction, not as settled fact. See <a href="/gyrotop-angular-momentum">MES's Gyrotop article</a> and the <b>MES &amp; Owen Liang experiments</b> tab.</div>
 		<div class="gy-tabs" role="tablist" aria-label="Gyroscope simulator parts">
 			<button type="button" role="tab" data-tab="pivot" aria-selected="true">Gyroscope on a pivot</button>
 			<button type="button" role="tab" data-tab="floor" aria-selected="false">Top on a table</button>
@@ -907,7 +914,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>What makes a spinning top stand up?</dt><dd>In the textbook account, friction at the tip. The round tip slides on the table as the top spins; the friction force pushes the precession along, and a gyroscope whose precession is hurried rises. A top with no friction at its tip never rises. MES's experiments (see the MES tab) point out that a gyroscope set on its foot rises too, and that less precession friction and more tip friction help.</dd>
 				<dt>Why does the precession speed go down when the spin goes up?</dt><dd>The precession rate is about m g l / L, gravity's torque divided by the angular momentum. Twice the spin means half the precession.</dd>
 				<dt>What is a sleeping top?</dt><dd>A top spinning upright so fast that it hardly moves at all. Above the sleeping speed (shown in the readouts) an upright top is stable; as friction slows it below that speed it "wakes up", wobbles and falls.</dd>
-				<dt>Is the simulator a proof that the textbook is right?</dt><dd>No. A simulator can only show what a model predicts. This one uses the standard model on purpose, so you can compare its predictions with experiments such as MES's and Owen Liang's. Real measurements (spin speed, precession rate, the ice's friction, the block's movement) are what decide.</dd>
+				<dt>Is the simulator a proof that the textbook is right?</dt><dd>No. A simulator can only show what a model predicts. This one uses the standard model on purpose, so you can compare its predictions with experiments such as MES's and Owen Liang's. Real measurements (spin speed, precession rate, the ice's friction, the block's movement) are what decide. MES has not yet done a thorough review of this simulator and considers the mainstream explanation it is built on highly questionable.</dd>
 			</dl>
 			<div class="gy-further"><h3>Further</h3>
 				<ul>

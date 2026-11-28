@@ -473,7 +473,7 @@
 },
 "/gyroscope-simulator":{
 "added":"2026-11-24",
-"updated":"2026-11-24",
+"updated":"2026-11-28",
 "type":"Simulation"
 },
 "/heart-rate-zone-calculator":{

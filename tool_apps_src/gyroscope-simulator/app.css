@@ -107,3 +107,7 @@
 	.gy-cmp li {display:list-item;}
 	.gy-cmp li {margin:0.25em 0;}
 	.gy-cmp .gy-col p {margin:0 0 0.3em;}
+	.gy-review {margin:0 0 0.9em;padding:0.7em 0.9em;border:1px solid #d97706;border-left-width:5px;border-radius:6px;background:#fff7e6;color:#5a3500;line-height:1.45;}
+	.gy-review a {color:#9a4a00;text-decoration:underline;}
+	html body.dark-mode #gy .gy-review {background:#2a1f0c;color:#fde8c4;border-color:#f59e0b;}
+	html body.dark-mode #gy .gy-review a {color:#fcd34d;}
