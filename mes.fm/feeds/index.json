@@ -9,9 +9,24 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-11-25T22:19:34-07:00",
-   "newest": "Solitaire",
+   "updated": "2026-11-28T14:52:26-07:00",
+   "newest": "Sound Effect Maker",
    "latest": [
+    {
+     "t": "Sound Effect Maker",
+     "l": "https://mes.fm/sfx",
+     "d": "2026-11-28"
+    },
+    {
+     "t": "ASCII Art Camera",
+     "l": "https://mes.fm/ascii",
+     "d": "2026-11-28"
+    },
+    {
+     "t": "MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More",
+     "l": "https://mes.fm/ai-free-features",
+     "d": "2026-11-27"
+    },
     {
      "t": "Solitaire",
      "l": "https://mes.fm/solitaire",
@@ -21,21 +36,6 @@
      "t": "Telegram Founder Rockin' the Illuminati Hand Sign 👐👀",
      "l": "https://mes.fm/telegram-founder-hands",
      "d": "2026-11-25"
-    },
-    {
-     "t": "Flight Tracker: Live Air Traffic",
-     "l": "https://mes.fm/flights",
-     "d": "2026-11-24"
-    },
-    {
-     "t": "Scam Alert: Fake \"Community Reward\" Comments Are Stealing Hive Keys",
-     "l": "https://mes.fm/hive-rewards-scam",
-     "d": "2026-11-24"
-    },
-    {
-     "t": "Gyroscope & Spinning Top Simulator",
-     "l": "https://mes.fm/gyroscope-simulator",
-     "d": "2026-11-24"
     }
    ]
   },
@@ -48,9 +48,19 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-11-25T22:19:34-07:00",
-   "newest": "Solitaire",
+   "updated": "2026-11-28T14:52:26-07:00",
+   "newest": "Sound Effect Maker",
    "latest": [
+    {
+     "t": "Sound Effect Maker",
+     "l": "https://mes.fm/sfx",
+     "d": "2026-11-28"
+    },
+    {
+     "t": "ASCII Art Camera",
+     "l": "https://mes.fm/ascii",
+     "d": "2026-11-28"
+    },
     {
      "t": "Solitaire",
      "l": "https://mes.fm/solitaire",
@@ -65,16 +75,6 @@
      "t": "Gyroscope & Spinning Top Simulator",
      "l": "https://mes.fm/gyroscope-simulator",
      "d": "2026-11-24"
-    },
-    {
-     "t": "Free Kicks & Penalties",
-     "l": "https://mes.fm/free-kick",
-     "d": "2026-11-23"
-    },
-    {
-     "t": "Investment Tracker",
-     "l": "https://mes.fm/investment-tracker",
-     "d": "2026-11-23"
     }
    ]
   },
@@ -87,9 +87,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-11-25T21:59:53-07:00",
-   "newest": "Telegram Founder Rockin' the Illuminati Hand Sign 👐👀",
+   "updated": "2026-11-27T14:44:56-07:00",
+   "newest": "MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More",
    "latest": [
+    {
+     "t": "MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More",
+     "l": "https://mes.fm/ai-free-features",
+     "d": "2026-11-27"
+    },
     {
      "t": "Telegram Founder Rockin' the Illuminati Hand Sign 👐👀",
      "l": "https://mes.fm/telegram-founder-hands",
@@ -108,11 +113,6 @@
     {
      "t": "MES AI: Use Claude, ChatGPT & Grok With Just Your Hive Account (No KYC, No Subscription)",
      "l": "https://mes.fm/ai-claude-grok-chatgpt",
-     "d": "2026-11-19"
-    },
-    {
-     "t": "James Corbett dodging questions about Dr. Judy Wood 🤡😤",
-     "l": "https://mes.fm/james-corbett-judy-wood-questions",
      "d": "2026-11-19"
     }
    ]
@@ -437,10 +437,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/crypto.xml",
-   "count": 11,
-   "updated": "2026-11-24T14:36:16-07:00",
-   "newest": "Scam Alert: Fake \"Community Reward\" Comments Are Stealing Hive Keys",
+   "count": 12,
+   "updated": "2026-11-27T14:44:56-07:00",
+   "newest": "MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More",
    "latest": [
+    {
+     "t": "MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More",
+     "l": "https://mes.fm/ai-free-features",
+     "d": "2026-11-27"
+    },
     {
      "t": "Scam Alert: Fake \"Community Reward\" Comments Are Stealing Hive Keys",
      "l": "https://mes.fm/hive-rewards-scam",
@@ -460,11 +465,6 @@
      "t": "MES Premium: Remove All Ads on mes.fm for 1 HBD a Month (Plus the Other Hive Features on mes.fm)",
      "l": "https://mes.fm/hbd-no-ads",
      "d": "2026-11-02"
-    },
-    {
-     "t": "I Used Claude AI to Get My Flagged Funds Out of Hyperliquid",
-     "l": "https://mes.fm/claude-hyperliquid-flagged-crypto",
-     "d": "2026-10-11"
     }
    ]
   },
