@@ -696,10 +696,10 @@
       <p>#newcalendar #time #calendar #seasons #astronomy</p>
 
       <div class="video-embed" id="videoEmbed" google-side-rail-overlap="false">
-        <iframe id="ytFrame" src="https://www.youtube-nocookie.com/embed/Q_Lu-dHR_-A" title="MES Livestream 144: Tom Sherman discusses the New Calendar" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <video id="mainVideo" controls playsinline preload="metadata" poster="/livestream-144-tom-sherman-new-calendar/img/livestream-144-tom-sherman-new-calendar-thumbnail.jpg"></video>
         <button class="theater-toggle-btn" id="wideToggle" type="button" aria-pressed="false" style="top:46px;">Wide View</button>
         <button class="theater-toggle-btn" id="theaterToggle" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button>
-        <a class="video-badge" href="https://youtube.com/live/Q_Lu-dHR_-A" target="_blank" rel="noopener">View on YouTube &nearr;</a>
+        <a class="video-badge" href="https://3speak.tv/@mes/mes-livestream-144-tom-sher-13" target="_blank" rel="noopener">View on 3Speak &nearr;</a>
       </div>
 
 
@@ -751,17 +751,55 @@
         <li><a href="#videoEmbed" class="ts" data-t="5974">1:39:34</a> The local news clip</li>
         <li><a href="#videoEmbed" class="ts" data-t="6086">1:41:26</a> Wrap-up</li>
       </ul>
+      <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
       <script>
-      document.getElementById("timestamps").addEventListener("click", function (e) {
-        var a = e.target.closest("a.ts"); if (!a) return; e.preventDefault();
-        var f = document.getElementById("ytFrame"); if (!f) return;
-        var t = +a.getAttribute("data-t");
-        f.src = "https://www.youtube-nocookie.com/embed/Q_Lu-dHR_-A?start=" + t + "&autoplay=1";
-        document.getElementById("videoEmbed").scrollIntoView({behavior: "smooth", block: "center"});
-      });
+      // 3Speak via hls.js (native HLS only without MediaSource), manifest from 3Speak's embed API
+      // at runtime; while 3Speak is still encoding (placeholder) or if playback fails, the
+      // player becomes the YouTube embed. Both uploads start at the same moment.
+      (function () {
+        var main = document.getElementById("mainVideo");
+        var SLUG = "mes/r5jyge8h", YT = "Q_Lu-dHR_-A", yt = null;
+        function toYouTube(start) {
+          if (!yt) {
+            yt = document.createElement("iframe");
+            yt.id = "ytFrame";
+            yt.title = "MES Livestream 144: Tom Sherman discusses the New Calendar";
+            yt.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+            yt.allowFullscreen = true;
+            main.parentNode.replaceChild(yt, main);
+            var b = document.querySelector("#videoEmbed .video-badge");
+            if (b) { b.href = "https://youtube.com/live/" + YT; b.innerHTML = "View on YouTube &nearr;"; }
+          }
+          yt.src = "https://www.youtube-nocookie.com/embed/" + YT + "?start=" + (start || 0) + (start ? "&autoplay=1" : "");
+        }
+        function play(src) {
+          if (window.Hls && window.MediaSource && Hls.isSupported()) {
+            var hls = new Hls();
+            hls.loadSource(src);
+            hls.attachMedia(main);
+            hls.on(Hls.Events.ERROR, function (e, d) { if (d.fatal) toYouTube(0); });
+          } else if (main.canPlayType("application/vnd.apple.mpegurl")) {
+            main.src = src;
+            main.addEventListener("error", function () { toYouTube(0); });
+          } else { toYouTube(0); }
+        }
+        fetch("https://play.3speak.tv/api/embed?v=" + SLUG)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { if (!d || d.isPlaceholder || !d.videoUrl) toYouTube(0); else play(d.videoUrl); })
+          .catch(function () { toYouTube(0); });
+
+        document.getElementById("timestamps").addEventListener("click", function (e) {
+          var a = e.target.closest("a.ts"); if (!a) return; e.preventDefault();
+          var t = +a.getAttribute("data-t");
+          document.getElementById("videoEmbed").scrollIntoView({behavior: "smooth", block: "center"});
+          if (yt) { toYouTube(t); return; }
+          function go() { main.currentTime = t; var p = main.play(); if (p && p.catch) p.catch(function () {}); }
+          if (main.readyState >= 1) go(); else main.addEventListener("loadedmetadata", go, {once: true});
+        });
+      })();
       </script>
 
-      <h3>Streams Links: <a href="https://3speak.tv/user/mes" target="_blank" rel="noopener">3Speak</a> &ndash; <a href="https://youtube.com/live/Q_Lu-dHR_-A" target="_blank" rel="noopener">YouTube</a> &ndash; <a href="https://rumble.com/c/MathEasySolutions" target="_blank" rel="noopener">Rumble</a> &ndash; <a href="https://odysee.com/@mes:8/livestream-144-tom-sherman-new-calendar:4" target="_blank" rel="noopener">Odysee</a> &ndash; <a href="https://www.bitchute.com/video/Bn6wFTsUutQY/" target="_blank" rel="noopener">BitChute</a> &ndash; <a href="https://x.com/i/broadcasts/2WXPXQAMAgPydj" target="_blank" rel="noopener">X</a> &ndash; <a href="https://www.twitch.tv/matheasysolutions" target="_blank" rel="noopener">Twitch</a> &ndash; <a href="https://www.youtube.com/watch?v=0T6r6B0tfvo" target="_blank" rel="noopener">Trailer</a> &ndash; <a href="/livestreams">mes.fm/livestreams</a></h3>
+      <h3>Streams Links: <a href="https://3speak.tv/@mes/mes-livestream-144-tom-sher-13" target="_blank" rel="noopener">3Speak</a> &ndash; <a href="https://youtube.com/live/Q_Lu-dHR_-A" target="_blank" rel="noopener">YouTube</a> &ndash; <a href="https://rumble.com/c/MathEasySolutions" target="_blank" rel="noopener">Rumble</a> &ndash; <a href="https://odysee.com/@mes:8/livestream-144-tom-sherman-new-calendar:4" target="_blank" rel="noopener">Odysee</a> &ndash; <a href="https://www.bitchute.com/video/Bn6wFTsUutQY/" target="_blank" rel="noopener">BitChute</a> &ndash; <a href="https://x.com/i/broadcasts/2WXPXQAMAgPydj" target="_blank" rel="noopener">X</a> &ndash; <a href="https://www.twitch.tv/matheasysolutions" target="_blank" rel="noopener">Twitch</a> &ndash; <a href="https://www.youtube.com/watch?v=0T6r6B0tfvo" target="_blank" rel="noopener">Trailer</a> &ndash; <a href="/livestreams">mes.fm/livestreams</a></h3>
 
       <h3>Trailer</h3>
 
