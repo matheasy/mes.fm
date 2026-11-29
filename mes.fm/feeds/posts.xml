@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Fri, 27 Nov 2026 21:44:56 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 29 Nov 2026 05:32:22 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Stew Peters Troubled Past, including Domestic Abuse</title>
+    <link>https://mes.fm/stew-peters-domestic-abuse</link>
+    <guid isPermaLink="true">https://mes.fm/stew-peters-domestic-abuse</guid>
+    <pubDate>Sun, 29 Nov 2026 05:32:22 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>Stew Peters used to be a bounty hunter and rapper; a police report says he threw household items at his wife in a drunken rage, plus a theft conviction and a 2006 arrest.</description>
+    <media:thumbnail url="https://mes.fm/stew-peters-domestic-abuse/img/police-report-drunken-rage.jpg"/>
+  </item>
   <item>
     <title>MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More</title>
     <link>https://mes.fm/ai-free-features</link>
@@ -452,15 +461,6 @@
     <category>Science</category>
     <description>Fungi decomposin&#x27; dog poop: a white, fuzzy mold colony breaking down a pile of dog poop on the ground. Mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://mes.fm/fungi-poop/img/fungi-poop-1.jpg"/>
-  </item>
-  <item>
-    <title>Amaterasu Solar Bought a Dr. Judy Wood Quote Coffee Mug</title>
-    <link>https://mes.fm/amaterasu-solar-judy-wood-quote</link>
-    <guid isPermaLink="true">https://mes.fm/amaterasu-solar-judy-wood-quote</guid>
-    <pubDate>Mon, 05 Oct 2026 06:11:54 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>Amaterasu Solar bought a Dr. Judy Wood quote coffee mug (&quot;Know what you know&quot;) from the MES store. Mirrored from the Hive blockchain and Telegram.</description>
-    <media:thumbnail url="https://mes.fm/amaterasu-solar-judy-wood-quote/img/amaterasu-solar-judy-wood-quote-1.png"/>
   </item>
 </channel>
 </rss>

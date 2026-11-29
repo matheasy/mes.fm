@@ -5,13 +5,31 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 28 Nov 2026 21:52:26 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 29 Nov 2026 05:32:22 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Stew Peters Troubled Past, including Domestic Abuse</title>
+    <link>https://mes.fm/stew-peters-domestic-abuse</link>
+    <guid isPermaLink="true">https://mes.fm/stew-peters-domestic-abuse</guid>
+    <pubDate>Sun, 29 Nov 2026 05:32:22 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>Stew Peters used to be a bounty hunter and rapper; a police report says he threw household items at his wife in a drunken rage, plus a theft conviction and a 2006 arrest.</description>
+    <media:thumbnail url="https://mes.fm/stew-peters-domestic-abuse/img/police-report-drunken-rage.jpg"/>
+  </item>
+  <item>
+    <title>Space Shuttle Columbia Disaster: Every Video in One Compilation (NASA, Amateur, News, Infrared)</title>
+    <link>https://www.youtube.com/watch?v=du0INHy5Zn8</link>
+    <guid isPermaLink="false">yt:du0INHy5Zn8</guid>
+    <pubDate>Sat, 28 Nov 2026 22:11:37 GMT</pubDate>
+    <category>YouTube</category>
+    <description>Space Shuttle Columbia Disaster: Every Video in One Compilation (NASA, Amateur, News, Infrared)</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/du0INHy5Zn8/hqdefault.jpg"/>
+  </item>
   <item>
     <title>Sound Effect Maker</title>
     <link>https://mes.fm/sfx</link>
@@ -121,6 +139,15 @@
     <media:thumbnail url="https://mes.fm/33-countries-supplies/img/33-countries-stockpile-supplies.jpg"/>
   </item>
   <item>
+    <title>MES Livestream 144: Tom Sherman discusses the New Calendar</title>
+    <link>https://mes.fm/livestream-144-tom-sherman-new-calendar</link>
+    <guid isPermaLink="false">yt:Q_Lu-dHR_-A</guid>
+    <pubDate>Sun, 22 Nov 2026 10:06:21 GMT</pubDate>
+    <category>Livestreams</category>
+    <description>MES Livestream 144: Tom Sherman discusses the New Calendar</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/Q_Lu-dHR_-A/hqdefault.jpg"/>
+  </item>
+  <item>
     <title>Falling Blocks</title>
     <link>https://mes.fm/blocks</link>
     <guid isPermaLink="true">https://mes.fm/blocks</guid>
@@ -146,6 +173,15 @@
     <category>Tools</category>
     <description>Was a picture, video or text made with AI? Reads Content Credentials and AI labels, runs an on-device model and checks text patterns. Evidence, not guesses.</description>
     <media:thumbnail url="https://mes.fm/img/ai-detector-logo.png"/>
+  </item>
+  <item>
+    <title>James Corbett dodging questions about Dr. Judy Wood</title>
+    <link>https://www.youtube.com/watch?v=437v-4d0EnE</link>
+    <guid isPermaLink="false">yt:437v-4d0EnE</guid>
+    <pubDate>Thu, 19 Nov 2026 21:24:14 GMT</pubDate>
+    <category>MES Truth</category>
+    <description>James Corbett dodging questions about Dr. Judy Wood</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/437v-4d0EnE/hqdefault.jpg"/>
   </item>
   <item>
     <title>MES AI: Use Claude, ChatGPT &amp; Grok With Just Your Hive Account (No KYC, No Subscription)</title>
@@ -182,6 +218,15 @@
     <category>Calculators</category>
     <description>Split a group trip fairly: by nights stayed, shares or exact amounts, non-drinkers left out, fewest payments to settle up.</description>
     <media:thumbnail url="https://mes.fm/img/expense-splitter-logo.png"/>
+  </item>
+  <item>
+    <title>Hutchison Effect: Was Tom Sky&#x27;s Experience a Mini Philadelphia Experiment?!</title>
+    <link>https://www.youtube.com/watch?v=rUshNciqucs</link>
+    <guid isPermaLink="false">yt:rUshNciqucs</guid>
+    <pubDate>Thu, 19 Nov 2026 03:22:33 GMT</pubDate>
+    <category>YouTube</category>
+    <description>Hutchison Effect: Was Tom Sky&#x27;s Experience a Mini Philadelphia Experiment?!</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/rUshNciqucs/hqdefault.jpg"/>
   </item>
   <item>
     <title>Hutchison Effect: Was Tom Sky&#x27;s Experience a Mini Philadelphia Experiment?!</title>
@@ -272,6 +317,15 @@
     <category>Tools</category>
     <description>Make photos, anime and drawings 2x, 4x or 8x bigger, or 4K wide, with sharp AI detail. Runs in your browser: nothing is uploaded.</description>
     <media:thumbnail url="https://mes.fm/img/upscale-logo.png"/>
+  </item>
+  <item>
+    <title>Dr. Judy Wood solved the Space Shuttle Columbia disaster 5 months before NASA did!</title>
+    <link>https://www.youtube.com/watch?v=R-_hxF-LV7M</link>
+    <guid isPermaLink="false">yt:R-_hxF-LV7M</guid>
+    <pubDate>Sun, 15 Nov 2026 05:23:47 GMT</pubDate>
+    <category>YouTube</category>
+    <description>Dr. Judy Wood solved the Space Shuttle Columbia disaster 5 months before NASA did!</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/R-_hxF-LV7M/hqdefault.jpg"/>
   </item>
   <item>
     <title>Graduated from Clown College! 🙌🧑‍🎓🎪</title>
@@ -409,6 +463,15 @@
     <media:thumbnail url="https://mes.fm/img/bridge-builder-logo.png"/>
   </item>
   <item>
+    <title>EM 304 Exam Problem: Failure Temperature of the Space Shuttle Columbia</title>
+    <link>https://www.youtube.com/watch?v=bHyGhXQw2zM</link>
+    <guid isPermaLink="false">yt:bHyGhXQw2zM</guid>
+    <pubDate>Wed, 11 Nov 2026 04:49:27 GMT</pubDate>
+    <category>YouTube</category>
+    <description>EM 304 Exam Problem: Failure Temperature of the Space Shuttle Columbia</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/bHyGhXQw2zM/hqdefault.jpg"/>
+  </item>
+  <item>
     <title>Brick Builder (3D building bricks)</title>
     <link>https://mes.fm/brick-builder</link>
     <guid isPermaLink="true">https://mes.fm/brick-builder</guid>
@@ -470,6 +533,15 @@
     <category>9/11 Truth</category>
     <description>Spooky 9/11 news: Ashton Forbes suspended from X, Norman spamming Curt Weldon dust baggie nonsense, Dallas (Fully Charged Zone) plagiarizing 9/11 Alchemy, OffGuardian&#x27;s hit-piece and David Hughes.</description>
     <media:thumbnail url="https://mes.fm/spooks-news-nov-2026/img/spooks-news-og.jpg"/>
+  </item>
+  <item>
+    <title>9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes</title>
+    <link>https://www.youtube.com/watch?v=e_L09-nZq6g</link>
+    <guid isPermaLink="false">yt:e_L09-nZq6g</guid>
+    <pubDate>Sun, 08 Nov 2026 06:07:57 GMT</pubDate>
+    <category>MES Truth</category>
+    <description>9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/e_L09-nZq6g/hqdefault.jpg"/>
   </item>
   <item>
     <title>9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes</title>
@@ -571,6 +643,15 @@
     <media:thumbnail url="https://mes.fm/img/maps-logo.png"/>
   </item>
   <item>
+    <title>Review of Mechanics of Materials: Strain, Stress, Shear, Thermal Expansion</title>
+    <link>https://www.youtube.com/watch?v=IgncLmqQRQc</link>
+    <guid isPermaLink="false">yt:IgncLmqQRQc</guid>
+    <pubDate>Sat, 07 Nov 2026 03:29:21 GMT</pubDate>
+    <category>YouTube</category>
+    <description>Review of Mechanics of Materials: Strain, Stress, Shear, Thermal Expansion</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/IgncLmqQRQc/hqdefault.jpg"/>
+  </item>
+  <item>
     <title>Tic-Tac-Toe</title>
     <link>https://mes.fm/tic-tac-toe</link>
     <guid isPermaLink="true">https://mes.fm/tic-tac-toe</guid>
@@ -634,6 +715,15 @@
     <media:thumbnail url="https://cdn.steemitimages.com/DQmeREUDRftakgE5BGUyzyNnb8DBqAWnCbFk3Jo8GHJhsrs/#911Truth%20Part%2013%20Chopper%20WTC%201%20and%202%20Fast%20Forward.jpeg"/>
   </item>
   <item>
+    <title>Introduction and Space Shuttle Columbia Disaster News Footage</title>
+    <link>https://www.youtube.com/watch?v=Gto7JxSO0rg</link>
+    <guid isPermaLink="false">yt:Gto7JxSO0rg</guid>
+    <pubDate>Wed, 04 Nov 2026 05:31:32 GMT</pubDate>
+    <category>YouTube</category>
+    <description>Introduction and Space Shuttle Columbia Disaster News Footage</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/Gto7JxSO0rg/hqdefault.jpg"/>
+  </item>
+  <item>
     <title>Maxwell&#x27;s Vortices</title>
     <link>https://mes.fm/maxwell-vortices</link>
     <guid isPermaLink="true">https://mes.fm/maxwell-vortices</guid>
@@ -641,96 +731,6 @@
     <category>Tools</category>
     <description>A wire bent into a loop becomes a magnet, the electron&#x27;s magnetic moment, Maxwell&#x27;s 1861 spinning cells and idle wheels carrying currents and waves, and two magnets attracting or repelling.</description>
     <media:thumbnail url="https://mes.fm/img/maxwell-vortices-logo.png"/>
-  </item>
-  <item>
-    <title>Quaternion Lab</title>
-    <link>https://mes.fm/quaternions</link>
-    <guid isPermaLink="true">https://mes.fm/quaternions</guid>
-    <pubDate>Wed, 04 Nov 2026 03:04:45 GMT</pubDate>
-    <category>Tools</category>
-    <description>Multiply i, j, k and watch a 3D hand half-turn, see why i² = −1, compare SLERP with Euler angles on a robot arm, convert rotations and see the 720° spinor turn.</description>
-    <media:thumbnail url="https://mes.fm/img/quaternions-logo.png"/>
-  </item>
-  <item>
-    <title>Spin Wave Field</title>
-    <link>https://mes.fm/spin-wave-field</link>
-    <guid isPermaLink="true">https://mes.fm/spin-wave-field</guid>
-    <pubDate>Wed, 04 Nov 2026 03:04:45 GMT</pubDate>
-    <category>Tools</category>
-    <description>A double-slit pattern forms in a crowd that waves with the wave, a 360° spin flipper swaps bright and dark stripes (720° brings them back), and a 3D wave field with tracer particles.</description>
-    <media:thumbnail url="https://mes.fm/img/spin-wave-field-logo.png"/>
-  </item>
-  <item>
-    <title>Spin-½ Lab</title>
-    <link>https://mes.fm/spin-half</link>
-    <guid isPermaLink="true">https://mes.fm/spin-half</guid>
-    <pubDate>Wed, 04 Nov 2026 03:04:45 GMT</pubDate>
-    <category>Tools</category>
-    <description>Dirac&#x27;s belt trick in 3D: one turn tangles the ribbons, two turns untangle them, plus five pictures of why spin ½ needs 720°, a phase-coloured torus and an elastic sheet that lies flat only after 720°.</description>
-    <media:thumbnail url="https://mes.fm/img/spin-half-logo.png"/>
-  </item>
-  <item>
-    <title>Compilation of the 2nd &quot;Plane&quot; Impact and Giant Column of Fumes Thousands of Feet in the Air</title>
-    <link>https://mes.fm/911-plane-compilation-fumes</link>
-    <guid isPermaLink="true">https://mes.fm/911-plane-compilation-fumes</guid>
-    <pubDate>Tue, 03 Nov 2026 19:14:45 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>A compilation of 6 videos of the second &quot;plane&quot; impact, the delayed explosion, and the giant column of fumes that rises thousands of feet into the air on 9/11.</description>
-    <media:thumbnail url="https://mes.fm/911-plane-compilation-fumes/img/poster.jpg"/>
-  </item>
-  <item>
-    <title>Part 9: North &amp; South Towers Literally Turning to Dust (Fast Forward 45X Speed)</title>
-    <link>https://mes.fm/911truth-9-north-south-towers-dustification</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-9-north-south-towers-dustification</guid>
-    <pubDate>Tue, 03 Nov 2026 17:50:53 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>MES&#x27;s fast-forwarded (45X) video of the WTC North and South Towers pouring out thick dust before our eyes, from 8:46 AM to 10:23 AM on 9/11. Mirrored from the Hive blockchain.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/242NuzfdM7niLudiLjTZbMavzDth8UmnMtNbR27358JsjN7hU8AK7Y6DhCato461frgui.jpeg"/>
-  </item>
-  <item>
-    <title>Practice Tests (FSA Style)</title>
-    <link>https://mes.fm/practice-tests</link>
-    <guid isPermaLink="true">https://mes.fm/practice-tests</guid>
-    <pubDate>Tue, 03 Nov 2026 03:42:01 GMT</pubDate>
-    <category>Calculators</category>
-    <description>Grade 4 and 7 numeracy and reading practice with new questions every time and every answer explained.</description>
-    <media:thumbnail url="https://mes.fm/img/practice-tests-logo.png"/>
-  </item>
-  <item>
-    <title>Hologram Simulator</title>
-    <link>https://mes.fm/hologram</link>
-    <guid isPermaLink="true">https://mes.fm/hologram</guid>
-    <pubDate>Tue, 03 Nov 2026 03:38:19 GMT</pubDate>
-    <category>Tools</category>
-    <description>Record interference fringes live, play the hologram back with real wave optics, see parallax and the twin image, compare hologram types and compute a phase hologram of your drawing.</description>
-    <media:thumbnail url="https://mes.fm/img/hologram-logo.png"/>
-  </item>
-  <item>
-    <title>Gallery</title>
-    <link>https://mes.fm/gallery</link>
-    <guid isPermaLink="true">https://mes.fm/gallery</guid>
-    <pubDate>Tue, 03 Nov 2026 03:36:36 GMT</pubDate>
-    <category>Tools</category>
-    <description>View the photos and videos in your folders: fast thumbnails, rows, masonry or list, slideshow, zoom, favourites, and video speed 0.25x to 4x with A-B loops. Nothing is uploaded.</description>
-    <media:thumbnail url="https://mes.fm/img/gallery-logo.png"/>
-  </item>
-  <item>
-    <title>MES Premium: Remove All Ads on mes.fm for 1 HBD a Month (Plus the Other Hive Features on mes.fm)</title>
-    <link>https://mes.fm/hbd-no-ads</link>
-    <guid isPermaLink="true">https://mes.fm/hbd-no-ads</guid>
-    <pubDate>Tue, 03 Nov 2026 03:17:54 GMT</pubDate>
-    <category>Crypto</category>
-    <description>MES Premium switches off every ad on mes.fm for 1 HBD a month, paid with Hive Keychain, plus Hive comments, Hive polls, Copy Text Hive backups and the Share Launcher -- mirrored from the Hive blockchain.</description>
-    <media:thumbnail url="https://mes.fm/premium/img/logo-big.png"/>
-  </item>
-  <item>
-    <title>Richard Gage: &quot;We Are Necessarily Gatekeepers&quot; of 9/11 Truth 🤡</title>
-    <link>https://mes.fm/richard-gage-gatekeeper</link>
-    <guid isPermaLink="true">https://mes.fm/richard-gage-gatekeeper</guid>
-    <pubDate>Mon, 02 Nov 2026 22:41:17 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>On the 9/11 War Room, AE911Truth&#x27;s Richard Gage says the five people writing the 9/11 Truth and Accountability Report are &quot;necessarily gatekeepers&quot;.</description>
-    <media:thumbnail url="https://mes.fm/richard-gage-gatekeeper/img/poster.jpg"/>
   </item>
 </channel>
 </rss>
