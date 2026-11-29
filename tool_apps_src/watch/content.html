@@ -33,6 +33,7 @@
 					<button type="button" class="wt-b" id="wt-addl" title="Add to one of my playlists" aria-haspopup="true">+ List</button>
 					<button type="button" class="wt-b" id="wt-zoom" title="Zoom in on the picture: pinch or drag, + / − (key Z)" aria-pressed="false">🔍&#xFE0E; Zoom</button>
  					<button type="button" class="wt-b wt-ccb" id="wt-cc" aria-pressed="false" title="Show or hide captions (Shift+C)">CC</button>
+					<button type="button" class="wt-b" id="wt-pip" title="Picture-in-picture: keep the video playing in a small window" hidden>⧉&#xFE0E; PiP</button>
 					<button type="button" class="wt-b" id="wt-copy" title="Copy a link to this spot in the video">🔗&#xFE0E; Link</button>
 					<button type="button" class="wt-b" id="wt-cmbtn" aria-pressed="false" aria-controls="wt-cm" title="Show or hide the video's comments (C)">💬&#xFE0E; Comments</button>
 					<a class="wt-b" id="wt-open" href="#" target="_blank" rel="noopener" title="Open it on its own site">↗&#xFE0E; Site</a>
@@ -59,6 +60,7 @@
 							<span class="wt-capseg" role="group" aria-label="Caption size"><button type="button" class="wt-chip" data-csz="s" aria-pressed="false">Small</button><button type="button" class="wt-chip" data-csz="m" aria-pressed="true">Normal</button><button type="button" class="wt-chip" data-csz="l" aria-pressed="false">Large</button><button type="button" class="wt-chip" data-csz="xl" aria-pressed="false">Huge</button></span>
 							<label class="wt-caplrow" id="wt-caplrow" hidden>Language <select id="wt-caplang"></select></label>
 							<p class="wt-capnote" id="wt-capnote"></p>
+							<div class="wt-capmake" id="wt-capmake" hidden><span>No captions? Make them here with speech recognition (nothing is uploaded; the model downloads once):</span> <select id="wt-capmodel" aria-label="Speech model"><option value="tiny">Fast (40 MB)</option><option value="base">Better (80 MB)</option><option value="small">Best, slow (250 MB)</option></select> <button type="button" class="wt-chip" id="wt-capgo">Make captions</button> <button type="button" class="wt-chip" id="wt-capsrt" hidden>Save as .srt</button> <span class="wt-capprog" id="wt-capprog"></span></div>
 						</div>
 						<label class="wt-check"><input type="checkbox" id="wt-priv" checked> Private: keep these videos out of my YouTube / Rumble / BitChute watch history</label>
 					</div>

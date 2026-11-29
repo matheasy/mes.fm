@@ -1447,7 +1447,7 @@
 	function histRec(it) { var i = W.indexOf(S.hist, it.key); return i < 0 ? null : S.hist[i]; }
 	function teardown() {
 		clearInterval(saveT); saveT = 0;
-		capSrc = null;
+		capSrc = null; if (aiJob) aiJob.cancel = true; aiCapHide();
 		if (yt) { try { yt.destroy(); } catch (e) {} yt = null; } ytBr = null; ytSped = false;
 		if (vm) { try { vm.p.destroy(); } catch (e) {} vm = null; }
 		if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
@@ -1514,7 +1514,7 @@
 			src.then(function (info) {
 				if (g !== gen) return;
 				if (info.title || info.thumb) setMeta(cur.key, info.title, info.thumb);
-				var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.autoplay = true; v.preload = 'auto';
+				var v = document.createElement('video'); v.controls = true; v.setAttribute('controlslist', 'nodownload noplaybackrate noremoteplayback'); v.disablePictureInPicture = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.autoplay = true; v.preload = 'auto';
 				if (info.thumb) v.poster = info.thumb;
 				if (info.gif) v.loop = true;
 				setStage(''); stage.appendChild(v); vid = v;
@@ -1655,10 +1655,11 @@
 	/* ---------- captions: our own CC button (YouTube's is out of reach while the picture is zoomed, or under the touch layer) ---------- */
 	function ccAble() { var m = cur && W.mode(cur); return m === 'yt' || ((m === 'hls' || m === 'odysee' || m === 'file' || m === 'local' || m === 'bitchute' || m === 'xvid') && !!(vid && vid.textTracks && vid.textTracks.length)); }
 	function paintCC() {
-		var on = !!S.cc, ok = ccAble();
+		var pip = $('wt-pip'); if (pip) pip.hidden = !(vid && document.pictureInPictureEnabled && vid.requestPictureInPicture);
+		var on = !!S.cc, ok = ccAble() || canMakeCaps();
 		[$('wt-cc')].concat([].slice.call(document.querySelectorAll('#wt-stage [data-c="cc"]'))).forEach(function (b) {
 			if (!b) return; b.setAttribute('aria-pressed', String(on)); b.disabled = !ok;
-			b.title = ok ? (on ? 'Hide captions (Shift+C)' : 'Show captions / subtitles (Shift+C)') : 'This player has no captions the page can switch';
+			b.title = ok && !ccAble() ? 'No captions: make them with speech recognition in your browser' : ok ? (on ? 'Hide captions (Shift+C)' : 'Show captions / subtitles (Shift+C)') : 'This player has no captions the page can switch';
 		});
 	}
 	function ccPick(say) {
@@ -1696,6 +1697,135 @@
 	var CAP_FILE = ['https://ipfs-audio.3speak.tv/ipfs/', 'https://checker.3speak.tv/subtitle-proxy/', 'https://hotipfs-3speak-1.b-cdn.net/ipfs/'];
 	var LANGS = { en: 'English', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', ru: 'Russian', ja: 'Japanese', ko: 'Korean', zh: 'Chinese', ar: 'Arabic', hi: 'Hindi', nl: 'Dutch', pl: 'Polish', tr: 'Turkish', sv: 'Swedish', vi: 'Vietnamese', id: 'Indonesian', uk: 'Ukrainian', fa: 'Persian', th: 'Thai', tl: 'Filipino', ro: 'Romanian', cs: 'Czech', el: 'Greek', he: 'Hebrew', hu: 'Hungarian' };
 	var capSrc = null;   // {g, list: [{lang, cid}], tracks: {lang: TextTrack}} for the 3Speak video playing now
+
+	/* ---------- captions made here (speech recognition in the browser) ----------
+	   For our own <video> players with no captions (X, BitChute, Odysee, plain files, files on this computer): the file is read
+	   once (X's video.twimg.com and Odysee allow mes.fm to read it; the smallest X version is used), its sound decoded at 16 kHz
+	   and turned into timed text by Whisper (transformers.js 3.7.6, same models and browser cache as mes.fm/transcript). Cues
+	   are added to a TextTrack block by block, so they show while the rest is still being worked out. Nothing is uploaded. */
+	var aiJob = null, aiAsr = null, aiAsrKey = '';
+	var AI_TF = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/transformers.min.js';
+	var AI_MODELS = { tiny: ['onnx-community/whisper-tiny', 'Fast', 40], base: ['onnx-community/whisper-base', 'Better', 80], small: ['onnx-community/whisper-small', 'Best (slow)', 250] };
+	function canMakeCaps() {
+		var m = cur && W.mode(cur);
+		return !!(vid && /^(xvid|bitchute|odysee|file|local)$/.test(m || '') && !(vid.textTracks && vid.textTracks.length) && !aiJob);
+	}
+	function offerMakeCaps() {
+		var o = $('wt-opts'); if (o && !o.open) o.open = true;
+		paintCapOpt();
+		var box = $('wt-capmake'); if (box) { box.hidden = false; box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); var b = $('wt-capgo'); if (b) b.focus({ preventScroll: true }); }
+		toast('This video has no captions: press "Make captions" to make them here');
+	}
+	function aiCapShow(t, f) {
+		var st = $('wt-stage'); if (!st) return;
+		var c = st.querySelector('.wt-capjob');
+		if (!c) { c = document.createElement('div'); c.className = 'wt-capjob'; c.innerHTML = '<span></span><i><b></b></i><button type="button" title="Stop making captions">✕&#xFE0E;</button>'; c.querySelector('button').onclick = function () { if (aiJob) aiJob.cancel = true; }; ['pointerdown', 'dblclick', 'touchstart'].forEach(function (ev) { c.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); }); st.appendChild(c); }
+		c.querySelector('span').textContent = t; c.querySelector('b').style.width = Math.round(Math.max(0, Math.min(1, f || 0)) * 100) + '%';
+		var p = $('wt-capprog'); if (p) p.textContent = t;
+	}
+	function aiCapHide() { var c = document.querySelector('#wt-stage .wt-capjob'); if (c) c.remove(); }
+	function aiBytes(it, mode, j) {
+		var urlP;
+		if (mode === 'local') return fileOf(it, true).then(function (f) { if (!f) throw new Error('The file is not open in this tab any more: drop it again.'); return f.arrayBuffer(); });
+		if (mode === 'xvid') urlP = xGet(it).then(function (i) { var v = (i.variants || []).slice().sort(function (a, b) { return (a.br || 0) - (b.br || 0); })[0]; return (v && v.url) || i.url; });
+		else urlP = Promise.resolve(vid && /^https?:/.test(vid.currentSrc || '') ? vid.currentSrc : '');
+		return urlP.then(function (u) {
+			if (!u) throw new Error('This video\'s file can\'t be read by the page.');
+			return fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+		}).then(function (r) {
+			if (!r.ok) throw new Error('The video file answered ' + r.status + '.');
+			var total = +r.headers.get('content-length') || 0;
+			if (total > 700e6) throw new Error('The video file is too big (' + Math.round(total / 1e6) + ' MB) to read in the browser.');
+			if (!r.body || !r.body.getReader) return r.arrayBuffer();
+			var rd = r.body.getReader(), parts = [], got = 0;
+			return (function pump() {
+				return rd.read().then(function (x) {
+					if (j.cancel) { try { rd.cancel(); } catch (e) {} throw new Error('Cancelled'); }
+					if (x.done) { var out = new Uint8Array(got), o = 0; parts.forEach(function (p) { out.set(p, o); o += p.length; }); return out.buffer; }
+					parts.push(x.value); got += x.value.length;
+					aiCapShow('Reading the video… ' + (got / 1e6).toFixed(0) + (total ? ' of ' + (total / 1e6).toFixed(0) : '') + ' MB', total ? 0.3 * got / total : 0.1);
+					return pump();
+				});
+			})();
+		});
+	}
+	function aiDecode(buf) {
+		var C = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!C) return Promise.reject(new Error('This browser can\'t decode sound.'));
+		var ctx = new C(1, 16000, 16000);
+		return new Promise(function (res, rej) { var p = ctx.decodeAudioData(buf, res, function () { rej(new Error('No sound could be read from this video.')); }); if (p && p.then) p.then(res, function () { rej(new Error('No sound could be read from this video.')); }); }).then(function (ab) {
+			var n = ab.length, out = new Float32Array(n), ch = ab.numberOfChannels;
+			for (var c = 0; c < ch; c++) { var d = ab.getChannelData(c); for (var i = 0; i < n; i++) out[i] += d[i] / ch; }
+			return out;
+		});
+	}
+	function aiLoad(model, j) {
+		var M = AI_MODELS[model] || AI_MODELS.base, dyn = new Function('u', 'return import(u)');
+		var gpuP = navigator.gpu ? navigator.gpu.requestAdapter().then(function (a) { return !!a; }, function () { return false; }) : Promise.resolve(false);
+		return gpuP.then(function (gpu) {
+			var key = M[0] + (gpu ? '|gpu' : '|cpu'); if (aiAsr && aiAsrKey === key) return aiAsr;
+			aiCapShow('Loading speech recognition…', 0.3);
+			return dyn(AI_TF).catch(function () { return dyn('https://unpkg.com/@huggingface/transformers@3.7.6/dist/transformers.min.js'); }).then(function (T) {
+				var files = {}, cb = function (p) { if (j.cancel || p.status !== 'progress' || !p.file) return; files[p.file] = [p.loaded || 0, p.total || 0]; var a = 0, b = 0; for (var k in files) { a += files[k][0]; b += files[k][1]; } aiCapShow('Downloading the speech model (once; your browser keeps it)… ' + (a / 1e6).toFixed(0) + (b ? ' of ' + (b / 1e6).toFixed(0) : '') + ' MB', 0.3 + (b ? 0.1 * a / b : 0)); };
+				var cpu = { device: 'wasm', dtype: 'q8', progress_callback: cb };
+				var opts = gpu ? { device: 'webgpu', dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' }, progress_callback: cb } : cpu;
+				return T.pipeline('automatic-speech-recognition', M[0], opts).catch(function (e) { if (!gpu) throw e; key = M[0] + '|cpu'; return T.pipeline('automatic-speech-recognition', M[0], cpu); });
+			}).then(function (p) { aiAsr = p; aiAsrKey = key; p.__gpu = /gpu/.test(key); return p; });
+		});
+	}
+	function aiFmt(s) { s = Math.max(0, Math.round(s)); var m = Math.floor(s / 60), x = s % 60; return m + ':' + (x < 10 ? '0' : '') + x; }
+	function makeCaps() {
+		if (aiJob || !canMakeCaps()) return;
+		var it = cur, g = gen, mode = W.mode(it), j = aiJob = { cancel: false, cues: [] }, model = S.capModel || 'base';
+		paintCC(); paintCapOpt(); $('wt-capgo').disabled = true;
+		var stop = function () { if (j.cancel || g !== gen) throw new Error('Cancelled'); };
+		aiCapShow('Reading the video…', 0);
+		aiBytes(it, mode, j).then(function (buf) { stop(); aiCapShow('Getting the sound out of the video…', 0.3); return aiDecode(buf); }).then(function (audio) {
+			stop(); var total = audio.length / 16000;
+			if (total < 1) throw new Error('There is almost no sound in this video.');
+			return aiLoad(model, j).then(function (p) {
+				stop();
+				var tr = vid.addTextTrack('subtitles', 'Made here (speech recognition)', ''); tr.mode = 'disabled'; tr.__mes = 1; tr.addEventListener('cuechange', paintCap); j.track = tr;
+				var size = 60, ov = 5, s0 = 0, i = 0, t0 = Date.now(), blocks = [];
+				while (s0 < total) { var e = Math.min(total, s0 + size); blocks.push({ s: Math.max(0, s0 - (blocks.length ? ov : 0)), e: e, from: blocks.length ? s0 - ov / 2 : 0, to: e >= total ? Infinity : e - ov / 2 }); s0 = e; }
+				return (function next() {
+					stop(); if (i >= blocks.length) return;
+					var b = blocks[i++], done = b.s / total, el = (Date.now() - t0) / 1000, left = done > 0 ? el / done * (1 - done) : 0;
+					aiCapShow('Listening (' + (p.__gpu ? 'graphics card' : 'processor') + ')… ' + aiFmt(b.s) + ' of ' + aiFmt(total) + (left ? ' · about ' + aiFmt(left) + ' left' : ''), 0.4 + 0.6 * done);
+					return new Promise(function (r) { setTimeout(r, 30); }).then(function () {
+						return p(audio.subarray(Math.floor(b.s * 16000), Math.floor(b.e * 16000)), { return_timestamps: true, chunk_length_s: 30, stride_length_s: 5 });
+					}).then(function (r) {
+						stop();
+						(r.chunks || []).forEach(function (c) {
+							var ts = c.timestamp || [0, null], st = (ts[0] || 0) + b.s, en = ts[1] != null ? ts[1] + b.s : st + 3, tx = String(c.text || '').trim();
+							if (!tx || /^\[?\(?(music|blank_audio|silence|applause)\)?\]?$/i.test(tx) || st < b.from || st >= b.to || en <= st) return;
+							j.cues.push({ s: st, e: en, t: tx });
+							try { tr.addCue(new (window.VTTCue || window.TextTrackCue)(st, en, tx)); } catch (x) {}
+						});
+						if (j.cues.length && !j.shown) { j.shown = true; S.cc = true; save(); applyCC(true); paintCC(); paintCapOpt(); }
+						return next();
+					});
+				})();
+			});
+		}).then(function () {
+			if (!j.cues.length) throw new Error('No speech was found in this video.');
+			toast('Captions ready'); aiCapHide();
+		}).catch(function (e) {
+			aiCapHide();
+			if (!/Cancelled/.test(e && e.message)) toast((e && e.message) || 'Captions could not be made');
+			else if (g === gen && j.cues.length) toast('Stopped: the captions made so far stay');
+		}).then(function () {
+			if (aiJob === j) aiJob = null;
+			if (g === gen) { $('wt-capgo').disabled = false; var pp = $('wt-capprog'); if (pp) pp.textContent = j.cues.length ? j.cues.length + ' captions made' : ''; $('wt-capsrt').hidden = !j.cues.length; aiLast = j; paintCC(); paintCapOpt(); }
+		});
+	}
+	var aiLast = null;
+	function aiSrt() {
+		if (!aiLast || !aiLast.cues.length) return;
+		var t = function (s) { var ms = Math.round(s * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, x = Math.floor(ms / 1000) % 60, r = ms % 1000; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x + ',' + ('00' + r).slice(-3); };
+		var txt = aiLast.cues.map(function (c, i) { return (i + 1) + '\n' + t(c.s) + ' --> ' + t(c.e) + '\n' + c.t + '\n'; }).join('\n');
+		var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = String((cur && cur.t) || 'captions').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80).trim() + '.srt';
+		document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+	}
 	function langName(l) { l = String(l || ''); return LANGS[l.slice(0, 2).toLowerCase()] || l || 'Captions'; }
 	function firstOk(urls, kind) {
 		var i = 0;
@@ -1800,6 +1930,7 @@
 		else if (own && vid && vid.textTracks) for (var i = 0; i < vid.textTracks.length; i++) { var t = vid.textTracks[i]; if (!t.__mes && /subtitles|captions/.test(t.kind)) opts.push([t.language || String(i), t.label || langName(t.language)]); }
 		sel.innerHTML = opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
 		$('wt-caplrow').hidden = opts.length < 2;
+		$('wt-capmake').hidden = !canMakeCaps() && !aiJob;
 		var curL = capSrc && capSrc.g === gen ? capSrc.cur : (capTrack() || {}).language; if (curL) sel.value = curL;
 		$('wt-capnote').textContent = m === 'yt' ? 'YouTube draws its own captions inside its player, where this page can\'t move them. On a computer you can drag them with the mouse inside the picture (zoom at 100%); size and colour are in YouTube\'s ⚙ → Subtitles → Options.'
 			: (m === 'embed' || m === 'vimeo') ? W.siteName(cur) + '\'s own player draws its captions; this page can\'t move them.'
@@ -1820,8 +1951,11 @@
 			paintCC();
 		};
 	})();
-	function toggleCC() { if (!ccAble()) { toast('This player has no captions the page can switch'); return; } S.cc = !S.cc; save(); applyCC(false); paintCC(); if (!S.cc) toast('Captions off'); }
+	function toggleCC() { if (!ccAble() && canMakeCaps()) { offerMakeCaps(); return; } if (!ccAble()) { toast('This player has no captions the page can switch'); return; } S.cc = !S.cc; save(); applyCC(false); paintCC(); if (!S.cc) toast('Captions off'); }
 	$('wt-cc').onclick = toggleCC;
+	$('wt-pip').onclick = function () { if (!vid) return; (document.pictureInPictureElement ? document.exitPictureInPicture() : (function (v) { v.disablePictureInPicture = false; v.addEventListener('leavepictureinpicture', function () { v.disablePictureInPicture = true; }, { once: true }); return v.requestPictureInPicture(); })(vid)).catch(function () { toast('Picture-in-picture is not available for this video'); }); };
+	$('wt-capgo').onclick = makeCaps; $('wt-capsrt').onclick = aiSrt;
+	$('wt-capmodel').value = S.capModel || 'base'; $('wt-capmodel').onchange = function () { S.capModel = this.value; save(); };
 	$('wt-slower').onclick = function () { step(-1); };
 	$('wt-faster').onclick = function () { step(1); };
 	holdRepeat($('wt-speed'), function (e) { return e.target.closest && e.target.closest('#wt-slower, #wt-faster'); }, function (b) { step(b.id === 'wt-faster' ? 1 : -1); });
@@ -2349,6 +2483,9 @@
 			try { ov.setPointerCapture(e.pointerId); } catch (x) {} zPtr[e.pointerId] = rel(e);
 			var ids = Object.keys(zPtr), z = S.zoom || { k: 1, x: 0, y: 0 };
 			if (ids.length === 1) {
+				// the layer takes the taps, so a menu the player opened itself (its ⋮ button) would never see a tap outside it and stay
+				// open: switching the controls off and on closes it
+				if (vid && vid.controls && e.pointerType !== 'mouse') { vid.controls = false; vid.controls = true; }
 				g = { t: Date.now(), x: e.clientX, y: e.clientY, moved: false, multi: false, held: false };
 				zStart = { p: zPtr[ids[0]], z: z };
 				var gg = g; clearTimeout(g.ht);
