@@ -5,22 +5,13 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Fri, 27 Nov 2026 21:44:56 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 26 Nov 2026 04:59:53 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
-  <item>
-    <title>MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More</title>
-    <link>https://mes.fm/ai-free-features</link>
-    <guid isPermaLink="true">https://mes.fm/ai-free-features</guid>
-    <pubDate>Fri, 27 Nov 2026 21:44:56 GMT</pubDate>
-    <category>Crypto</category>
-    <description>MES AI is now free: private AI that runs on your own device, 10 free messages and 3 free pictures a day for Hive users, cheap DeepSeek / Qwen / Llama models and browser tasks.</description>
-    <media:thumbnail url="https://mes.fm/ai-free-features/img/share.jpg"/>
-  </item>
   <item>
     <title>Telegram Founder Rockin&#x27; the Illuminati Hand Sign 👐👀</title>
     <link>https://mes.fm/telegram-founder-hands</link>
@@ -461,6 +452,15 @@
     <category>9/11 Truth</category>
     <description>Amaterasu Solar bought a Dr. Judy Wood quote coffee mug (&quot;Know what you know&quot;) from the MES store. Mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://mes.fm/amaterasu-solar-judy-wood-quote/img/amaterasu-solar-judy-wood-quote-1.png"/>
+  </item>
+  <item>
+    <title>YouTube Reinstated My Curt Weldon Video After Muting the &quot;Hate Speech&quot; Part 🤐▶️</title>
+    <link>https://mes.fm/curt-weldon-911-dew-muted</link>
+    <guid isPermaLink="true">https://mes.fm/curt-weldon-911-dew-muted</guid>
+    <pubDate>Thu, 01 Oct 2026 22:10:38 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>YouTube reinstated my edited Curt Weldon 9/11 directed energy video after I muted the &quot;hate speech&quot; part. Mirrored from the Hive blockchain.</description>
+    <media:thumbnail url="https://mes.fm/curt-weldon-911-dew-muted/img/youtube-reinstated-email.jpg"/>
   </item>
 </channel>
 </rss>

@@ -100,18 +100,18 @@
  ],
  "tools": [
   {
-   "href": "/sfx",
-   "title": "Sound Effect Maker",
-   "icon": "/img/sfx-logo.png",
-   "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
-   "added": "2026-11-28",
-   "kind": "tool"
-  },
-  {
    "href": "/ascii",
    "title": "ASCII Art Camera",
    "icon": "/img/ascii-logo.png",
    "desc": "Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.",
+   "added": "2026-11-28",
+   "kind": "tool"
+  },
+  {
+   "href": "/sfx",
+   "title": "Sound Effect Maker",
+   "icon": "/img/sfx-logo.png",
+   "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
    "added": "2026-11-28",
    "kind": "tool"
   },
@@ -198,18 +198,18 @@
  ],
  "latest": [
   {
-   "href": "/sfx",
-   "title": "Sound Effect Maker",
-   "icon": "/img/sfx-logo.png",
-   "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
-   "added": "2026-11-28",
-   "kind": "tool"
-  },
-  {
    "href": "/ascii",
    "title": "ASCII Art Camera",
    "icon": "/img/ascii-logo.png",
    "desc": "Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.",
+   "added": "2026-11-28",
+   "kind": "tool"
+  },
+  {
+   "href": "/sfx",
+   "title": "Sound Effect Maker",
+   "icon": "/img/sfx-logo.png",
+   "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
    "added": "2026-11-28",
    "kind": "tool"
   },

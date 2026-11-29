@@ -414,7 +414,7 @@
     el.onclick = function (e) { var b = e.target.closest('button[data-' + attr + ']'); if (!b) return; set(b.dataset[attr]); onPick(b.dataset[attr]); };
     return set;
   }
-  chips('gs-src', 's', CSRC, function (v) { CSRC = v; SAVE('csrc', v); if (DATA) drawChart(); });
+  var setCsrc = chips('gs-src', 's', CSRC, function (v) { CSRC = v; SAVE('csrc', v); if (DATA) drawChart(); });
   chips('gs-stack', 'k', STACK, function (v) { STACK = v; SAVE('stack', v); if (DATA) drawChart(); });
   chips('gs-ttab', 't', TAB, function (v) { TAB = v; SAVE('tab', v); if (DATA) renderTable(true); });
   var setSrc = chips('gs-tsrc', 's', TSRC, function (v) { TSRC = v; SAVE('tsrc', v); if (DATA) renderTable(true); });
@@ -557,7 +557,7 @@
   }
   var gOk = function () { var g = DATA && DATA.google; return !!(g && g.setup && !g.error); };
   var bOk = function () { var b = DATA && DATA.bing; return !!(b && b.setup && !b.error); };
-  var bingFiltered = function () { return bOk() && FILTERS.length > 0; };
+  var bingFiltered = function () { return bOk() && FILTERS.length > 0 && !(DATA && DATA.bing && DATA.bing.weekSpread); };
 
   // ---- setup / not set up yet
   function setupHtml() {
@@ -608,7 +608,8 @@
     var n = [];
     if (b.lag) n.push('Bing has no numbers for ' + fmtD(b.cur && b.cur.end) + ' yet: its newest day is ' + fmtD(b.newest) + ' (Bing lags 2–3 days).');
     else if (b.empty) n.push('Bing has no data yet.');
-    if (FILTERS.length) n.push('Bing’s day totals cannot be split by query, page, country or device, so its tiles and line are hidden while filters are on; its query and page tables are filtered where Bing has that dimension.');
+    if (FILTERS.length && b.weekSpread) n.push('Bing counts searches per query and page in weekly buckets, so with this filter its line is each week spread evenly over its days (Bing’s average per day) and its tiles are the filtered weekly totals.');
+    else if (FILTERS.length) n.push('Bing’s day totals cannot be split by country or device (or by a query and a page together), so its tiles and line are hidden while these filters are on; its query and page tables are filtered where Bing has that dimension.');
     if (!isDay() && CMP && b.prevPartial && !b.empty) n.push('Bing keeps a limited history' + (b.since && b.since.tables ? ' (queries and pages from ' + fmtD(b.since.tables) + ')' : '') + ', so the ' + rangeName(DATA.rangeUsed || RANGE) + ' before this range are not complete: no changes are shown for Bing.');
     if (!isDay() && b.curPartial) n.push('Bing’s data starts ' + fmtD((b.since && (b.since.tables || b.since.traffic)) || '') + ', so this range is only partly covered.');
     return n.join(' ');
@@ -677,7 +678,7 @@
     SAVE('metrics', METRICS.join(',')); drawChart();
   };
   var mval = function (x, m) { if (!x) return null; if (m === 'c') return x.c; if (m === 'i') return x.i; if (m === 'ctr') return x.i ? x.c / x.i * 100 : null; return x.p || null; };
-  var mtxt = function (v, m) { return v == null ? '–' : m === 'ctr' ? (+v.toFixed(2)) + '%' : m === 'p' ? (+v.toFixed(1)) : short(v); };
+  var mtxt = function (v, m) { return v == null ? '–' : m === 'ctr' ? (+v.toFixed(2)) + '%' : m === 'p' ? (+v.toFixed(1)) : v < 10 && v % 1 ? (+v.toFixed(1)) : short(v); };
 
   // the x axis and the series of each visible source
   function chartModel() {
@@ -1083,6 +1084,7 @@
     if (!st.cols.some(function (c) { return c.k === st.key; })) { st.key = 'c'; st.dir = 'desc'; }
     var dim = TAB2DIM[TAB];
     draw(id, 'gs-more', st, function (r) {
+      if (TSRC === 'bing' && CSRC === 'google') { CSRC = 'both'; SAVE('csrc', CSRC); setCsrc('both'); } // a Bing row: show Bing's line too
       addFilter({ dim: dim, op: 'exact', v: dim === 'page' ? (r.u || r.k) : r.k });
       if (TAB === 'pages') { TAB = 'queries'; SAVE('tab', TAB); document.querySelectorAll('#gs-ttab button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === TAB ? 'true' : 'false'); }); }
     }, all ? 'No rows match the search.' : 'No data for this range yet.');

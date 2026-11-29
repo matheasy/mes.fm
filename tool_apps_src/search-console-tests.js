@@ -189,7 +189,11 @@ const sum = (start, end, extra) => Object.assign({ start, end,
     const bt = sc.bingPart(tr, q, [], 'today', '2026-10-24');
     ok(bt.empty && bt.lag && bt.newest === '2026-10-20', 'today: Bing lags, says so with its newest day');
     const bf = sc.bingPart(tr, q, [], '90', '2026-10-24', [{ dim: 'query', op: 'contains', v: '25%' }]);
-    ok(bf.filtered && bf.queries.length === 1 && bf.daily.length === 0, 'Bing query filter: query table filtered, day line dropped');
+    ok(bf.filtered && bf.queries.length === 1 && bf.weekSpread && bf.daily.length > 0 && bf.daily.every((x) => x.w), 'Bing query filter: query table filtered, line from its weekly buckets');
+    eq(Math.round(bf.daily.reduce((a, x) => a + x.i, 0)), bf.totals.i, 'Bing query filter: the spread line adds up to the filtered total');
+    eq(bf.totals.i, bf.queries[0].i, 'Bing query filter: tiles = the filtered table row');
+    const bcy = sc.bingPart(tr, q, [], '90', '2026-10-24', [{ dim: 'country', op: 'exact', v: 'us' }]);
+    ok(bcy.filtered && !bcy.weekSpread && bcy.daily.length === 0, 'Bing country filter: no line (Bing has no country split)');
     ok(bf.blocked.pages, 'Bing page table cannot apply a query filter');
     const bc = sc.bingPart(tr, q, [], '90', '2026-10-24', [{ dim: 'country', op: 'exact', v: 'usa' }]);
     ok(bc.blocked.queries && !bc.queries.length, 'Bing has no country split');

@@ -5,31 +5,13 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 28 Nov 2026 21:52:26 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 26 Nov 2026 05:19:34 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
-  <item>
-    <title>Sound Effect Maker</title>
-    <link>https://mes.fm/sfx</link>
-    <guid isPermaLink="true">https://mes.fm/sfx</guid>
-    <pubDate>Sat, 28 Nov 2026 21:52:26 GMT</pubDate>
-    <category>Tools</category>
-    <description>Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.</description>
-    <media:thumbnail url="https://mes.fm/img/sfx-logo.png"/>
-  </item>
-  <item>
-    <title>ASCII Art Camera</title>
-    <link>https://mes.fm/ascii</link>
-    <guid isPermaLink="true">https://mes.fm/ascii</guid>
-    <pubDate>Sat, 28 Nov 2026 21:52:26 GMT</pubDate>
-    <category>Tools</category>
-    <description>Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.</description>
-    <media:thumbnail url="https://mes.fm/img/ascii-logo.png"/>
-  </item>
   <item>
     <title>Solitaire</title>
     <link>https://mes.fm/solitaire</link>
@@ -461,6 +443,24 @@
     <category>Tools</category>
     <description>A wire bent into a loop becomes a magnet, the electron&#x27;s magnetic moment, Maxwell&#x27;s 1861 spinning cells and idle wheels carrying currents and waves, and two magnets attracting or repelling.</description>
     <media:thumbnail url="https://mes.fm/img/maxwell-vortices-logo.png"/>
+  </item>
+  <item>
+    <title>Quaternion Lab</title>
+    <link>https://mes.fm/quaternions</link>
+    <guid isPermaLink="true">https://mes.fm/quaternions</guid>
+    <pubDate>Wed, 04 Nov 2026 03:04:45 GMT</pubDate>
+    <category>Tools</category>
+    <description>Multiply i, j, k and watch a 3D hand half-turn, see why i² = −1, compare SLERP with Euler angles on a robot arm, convert rotations and see the 720° spinor turn.</description>
+    <media:thumbnail url="https://mes.fm/img/quaternions-logo.png"/>
+  </item>
+  <item>
+    <title>Spin Wave Field</title>
+    <link>https://mes.fm/spin-wave-field</link>
+    <guid isPermaLink="true">https://mes.fm/spin-wave-field</guid>
+    <pubDate>Wed, 04 Nov 2026 03:04:45 GMT</pubDate>
+    <category>Tools</category>
+    <description>A double-slit pattern forms in a crowd that waves with the wave, a 360° spin flipper swaps bright and dark stripes (720° brings them back), and a 3D wave field with tracer particles.</description>
+    <media:thumbnail url="https://mes.fm/img/spin-wave-field-logo.png"/>
   </item>
 </channel>
 </rss>

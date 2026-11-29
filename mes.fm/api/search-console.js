@@ -383,6 +383,40 @@ function bingFilter(rows, kind, filters) {
   return { rows: rows.filter((r) => passes(kind === 'queries' ? { query: r.k } : { page: r.u || r.k }, filters)), blocked: false };
 }
 
+// Pure: a filtered Bing series from its weekly query / page buckets (only when every filter is on one of those two
+// dimensions, all the same one). A bucket dated D covers D-6..D; each day gets a seventh of it (w: 1 = spread from a week),
+// clipped to the range, so the line is Bing's average per day and the totals match the filtered table.
+function bingWeekSeries(queries, pages, filters, start, end, pStart, pEnd) {
+  if (!filters.length) return null;
+  const dim = filters[0].dim;
+  if ((dim !== 'query' && dim !== 'page') || filters.some((f) => f.dim !== dim)) return null;
+  const rows = dim === 'query' ? queries : pages;
+  const byB = new Map();
+  for (const [d, k, c, i, p] of rows || []) {
+    if (!passes(dim === 'query' ? { query: k } : { page: k }, filters)) continue;
+    const b = byB.get(d) || { c: 0, i: 0, pw: 0 };
+    b.c += c; b.i += i; b.pw += p * i; byB.set(d, b);
+  }
+  const build = (s, e) => {
+    const days = new Map(), tot = { c: 0, i: 0, pw: 0 };
+    for (const [d, b] of byB) {
+      if (d < s || d > e) continue; // the same buckets the table counts
+      tot.c += b.c; tot.i += b.i; tot.pw += b.pw;
+      const span = [];
+      for (let k = 0; k < 7; k++) { const day = addDays(d, -k); if (day >= s) span.push(day); }
+      for (const day of span) { // a week that started before the range is shared over its days inside it
+        const o = days.get(day) || { d: day, c: 0, i: 0, pw: 0, w: 1 };
+        o.c += b.c / span.length; o.i += b.i / span.length; o.pw += b.pw / span.length; days.set(day, o);
+      }
+    }
+    const daily = [...days.values()].sort((a, b) => (a.d < b.d ? -1 : 1)).map((o) => ({ d: o.d, c: Math.round(o.c * 100) / 100, i: Math.round(o.i * 100) / 100, w: 1 }));
+    return { daily, totals: { c: tot.c, i: tot.i, p: tot.i ? Math.round(tot.pw / tot.i * 100) / 100 : 0, days: daily.length } };
+  };
+  const cur = build(start, end), prev = build(pStart, pEnd);
+  if (!cur.daily.length) return null;
+  return { daily: cur.daily, prevDaily: prev.daily, totals: cur.totals, prevTotals: prev.totals };
+}
+
 // Pure: the Bing part from slim rows. range = days ('7'...) or 'today' / 'yesterday' (today = Pacific date).
 // Coverage guard: Bing keeps a limited history (query / page buckets ~6 months), so the previous period (and, for long
 // ranges, the current one) can lie partly outside it. prevPartial then means "show no changes", since a change against a
@@ -428,6 +462,12 @@ function bingPart(traffic, queries, pages, range, today, filters) {
     qs = fq.rows; ps = fp.rows;
     out.filtered = true; out.blocked = { queries: fq.blocked, pages: fp.blocked };
     out.daily = []; out.prevDaily = []; // Bing's day totals cannot be split by query / page / country / device
+    // ...but with only query (or only page) filters its weekly buckets can be: spread each week over its 7 days
+    const ws = bingWeekSeries(queries, pages, filters, start, end, pStart, pEnd);
+    if (ws) {
+      out.daily = ws.daily; out.prevDaily = tablesPrevOk ? ws.prevDaily : [];
+      out.totals = ws.totals; out.prevTotals = ws.prevTotals; out.weekSpread = true;
+    }
   }
   out.queries = qs.slice(0, 1000); out.pages = ps.slice(0, 500);
   return out;
@@ -583,4 +623,4 @@ async function handler(req, res) {
 }
 
 module.exports = handler;
-Object.assign(module.exports, { parseLines, linesPart, dropEmptyFresh, normPage, gscRows, googlePart, filteredPart, parseFilters, passes, decodeSet, basisOf, pageQueries, bingDate, slimBing, bingAgg, bingPart, bingFilter, joinPrev, scrub, respond, ptDate, _mem: MEM });
+Object.assign(module.exports, { parseLines, linesPart, dropEmptyFresh, normPage, gscRows, googlePart, filteredPart, parseFilters, passes, decodeSet, basisOf, pageQueries, bingDate, slimBing, bingAgg, bingPart, bingFilter, bingWeekSeries, joinPrev, scrub, respond, ptDate, _mem: MEM });
