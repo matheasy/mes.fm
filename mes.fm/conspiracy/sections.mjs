@@ -15,6 +15,7 @@ export const SECTIONS = [
     id: "conspiracy-posts",
     title: "Posts",
     items: [
+  { href: "https://mes.fm/stew-peters-domestic-abuse", title: "Stew Peters Troubled Past, including Domestic Abuse" },
   { href: "https://mes.fm/telegram-founder-hands", title: "Telegram Founder Rockin' the Illuminati Hand Sign 👐👀" },
   { href: "https://mes.fm/33-countries-supplies", title: "33 Countries Tell Citizens to Stockpile Emergency Supplies 🌚" },
   { href: "https://mes.fm/trump-stephen-a-smith-obama", title: "Trump Tells Future President Stephen A. Smith He Can Beat Obama" },
