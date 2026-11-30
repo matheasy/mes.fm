@@ -2277,7 +2277,15 @@
 		return new Promise(function (resolve, reject) {
 			var mp4 = MP4Box.createFile(), off = 0, CH = 4194304, done = false;
 			mp4.onError = function (e) { if (!done) { done = true; resolve({ ok: false, why: "not an MP4" }); } };
-			mp4.onReady = async function (i) {
+			var frag = null, readAll = false;
+			mp4.onReady = function (i) {
+				if (done || frag) return;
+				// fragmented MP4 (MediaRecorder, the screen recorder, OBS fragmented output): the header has no length and the
+				// samples live in moof boxes after it, so read the whole file before building the tables
+				if (i.isFragmented || !((i.videoTracks[0] || {}).nb_samples > 0)) { frag = i; mp4.discardMdatData = true; if (readAll) build(i); return; }
+				build(i);
+			};
+			async function build(i) {
 				if (done) return; done = true;
 				try {
 					var vt = i.videoTracks[0], at = i.audioTracks[0]; if (!vt) return resolve({ ok: false, why: "no picture" });
@@ -2285,7 +2293,9 @@
 					try { sup = await VideoDecoder.isConfigSupported({ codec: vt.codec, codedWidth: vt.video.width, codedHeight: vt.video.height, description: desc }); } catch (e) { /* ignore */ }
 					if (!sup || !sup.supported) return resolve({ ok: false, why: "the picture format cannot be decoded here" });
 					var dur = (i.duration || vt.movie_duration) / (i.timescale || vt.movie_timescale || 1);
-					var V1 = tableOf(vtr.samples || []); V1.codec = vt.codec; V1.desc = desc; V1.cw = vt.video.width; V1.ch = vt.video.height;
+					var V1 = tableOf(vtr.samples || []);
+					var send = 0; for (var q = 0; q < V1.n; q++) send = Math.max(send, V1.cts[q] + V1.dur[q]);
+					if (frag || !(dur > 0) || send > dur + 0.5) dur = send || dur;   // the samples are the truth when the header has no (or a wrong) length V1.codec = vt.codec; V1.desc = desc; V1.cw = vt.video.width; V1.ch = vt.video.height;
 					var ds = Array.prototype.slice.call(V1.dur, 0, Math.min(V1.n, 600)).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; }), md = ds.length ? ds[ds.length >> 1] : 1 / 30;
 					var fps = Math.round(1000 / md) / 1000; if (Math.abs(fps - Math.round(fps)) < 0.02) fps = Math.round(fps);
 					var A = null;
@@ -2305,13 +2315,15 @@
 					if (rot === 90 || rot === 270) { var tmp = w; w = h; h = tmp; }
 					resolve({ ok: true, dur: dur, w: Math.round(w), h: Math.round(h), fps: Math.min(120, Math.max(1, fps)), rot: rot, vt: V1, at: A });
 				} catch (e) { resolve({ ok: false, why: e.message }); }
-			};
+			}
 			(async function () {
 				try {
 					while (!done && off < file.size) {
 						var end = Math.min(file.size, off + CH), buf = await file.slice(off, end).arrayBuffer(); buf.fileStart = off;
 						var next = mp4.appendBuffer(buf, end >= file.size); off = typeof next === "number" && next > off ? next : end;
 					}
+					readAll = true;
+					if (frag && !done) { mp4.flush(); return build(frag); }
 					if (!done) { mp4.flush(); setTimeout(function () { if (!done) { done = true; resolve({ ok: false, why: "not an MP4" }); } }, 600); }
 				} catch (e) { if (!done) { done = true; reject(e); } }
 			})();
