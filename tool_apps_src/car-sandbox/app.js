@@ -933,8 +933,9 @@
 		}
 		var siren = P ? carDetails(d, P, paint, g) : null;
 		/* driver (helmet) for open cars */
-		if (d.f1) { var hm = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), mat("#f2c200", { metalness: 0.3, roughness: 0.25 })); hm.position.set(0, hh + 0.2, -0.35); g.add(hm); }
-		else if (!d.cab && !d.windows) { var helm = new THREE.Mesh(new THREE.SphereGeometry(d.kart ? 0.17 : 0.2, 16, 12), mat(d.rover ? "#f5f5f5" : "#1f4fbf", { metalness: 0.3, roughness: 0.3 })); helm.position.set(d.rover ? 0.45 : 0, hh + (d.kart ? 0.55 : 0.75), d.kart ? -0.2 : -0.25); g.add(helm); var tor = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.25), mat(d.rover ? "#eeeeee" : "#222")); tor.position.set(helm.position.x, hh + (d.kart ? 0.25 : 0.4), helm.position.z); g.add(tor); }
+		var driverParts = [];
+		if (d.f1) { var hm = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), mat("#f2c200", { metalness: 0.3, roughness: 0.25 })); hm.position.set(0, hh + 0.2, -0.35); g.add(hm); driverParts.push(hm); }
+		else if (!d.cab && !d.windows) { var helm = new THREE.Mesh(new THREE.SphereGeometry(d.kart ? 0.17 : 0.2, 16, 12), mat(d.rover ? "#f5f5f5" : "#1f4fbf", { metalness: 0.3, roughness: 0.3 })); helm.position.set(d.rover ? 0.45 : 0, hh + (d.kart ? 0.55 : 0.75), d.kart ? -0.2 : -0.25); g.add(helm); var tor = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.25), mat(d.rover ? "#eeeeee" : "#222")); tor.position.set(helm.position.x, hh + (d.kart ? 0.25 : 0.4), helm.position.z); g.add(tor); driverParts.push(helm, tor); }
 		/* lights */
 		var lightF = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3c4, emissiveIntensity: 1.2 }), lightR = new THREE.MeshStandardMaterial({ color: 0x550000, emissive: 0xff2222, emissiveIntensity: 0.6 });
 		[-1, 1].forEach(function (s) {
@@ -959,8 +960,9 @@
 		flame.rotation.x = -Math.PI / 2; flame.position.set(0, -hh * 0.3, -hl - 0.45); flame.visible = false; g.add(flame);
 		dents.forEach(function (m) { m.userData.orig = m.geometry.attributes.position.array.slice(); });
 		wheels.forEach(function (w) { mergeStatic(w.spin); });
-		mergeStatic(g, dents.concat([flame]));
-		return { group: g, wheels: wheels, dents: dents, flame: flame, paint: paint, lightF: lightF, lightR: lightR, siren: siren };
+		mergeStatic(g, dents.concat([flame], driverParts));
+		var ck = buildCockpit(d, P, glass, g, driverParts);
+		return { group: g, wheels: wheels, dents: dents, flame: flame, paint: paint, lightF: lightF, lightR: lightR, siren: siren, ck: ck };
 	}
 	/* shiny car paint with a clear coat that reflects the sky (envMats get the sky picture whenever it changes) */
 	var envMats = [], carEnv = null, envKey = "", pmrem = null, envScene = null;
@@ -1035,6 +1037,127 @@
 		}));
 	}
 	/* an open-wheel race car: narrow tub, nose, wings, side pods */
+	/* ---------- driver's seat ----------
+	   The car body is a solid extrusion whose faces all point out, so from inside it the doors / roof are culled and only the bonnet and
+	   rear deck show: exactly what a driver sees. What is missing is the inside of the car, built here and only shown while the player
+	   sits in it (setCockpit): dashboard with a live speedometer, steering wheel, A-pillars, windscreen header, roof lining, door panels,
+	   mirror and passenger seat. The dark double-sided window glass (and an open car's helmet) is hidden meanwhile, so it never blocks
+	   the view. Returns {grp, hide, eye (car-local head position), down (rad, how far the head looks down), fov, gauge}. */
+	function ckMats() {
+		/* a little emissive so faces turned away from the sun are dim, not pitch black (an interior gets light bounced in through the glass) */
+		return { dash: mat("#2b2d31", { roughness: 0.85, emissive: 0x15161a }), trim: mat("#1d1e22", { roughness: 0.6, metalness: 0.2, emissive: 0x101114 }), roof: mat("#8a8884", { roughness: 0.95, emissive: 0x3a3936 }),
+			door: mat("#383b40", { roughness: 0.8, emissive: 0x17181b }), seat: mat("#34363b", { roughness: 0.9, emissive: 0x16171a }), wheel: mat("#18191b", { roughness: 0.5, emissive: 0x0e0e10 }), metal: mat("#9aa0a8", { metalness: 0.8, roughness: 0.3 }) };
+	}
+	function ckGauge(w, h) {
+		var cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; var tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+		var m = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+		return { mesh: mesh, cv: cv, tex: tex, last: "" };
+	}
+	/* paint the gauges: speed dial (left) and rev dial or throttle (right) */
+	function ckDraw(G, kmh, rev, mph, extra) {
+		var key = Math.round(kmh) + "|" + Math.round(rev * 40) + "|" + mph + "|" + (extra || ""); if (key === G.last) return; G.last = key;
+		var x = G.cv.getContext("2d"), W = 512, H = 256; x.fillStyle = "#08090b"; x.fillRect(0, 0, W, H);
+		function dial(cx, v, max, lab, unit, warn) {
+			var r = 104, a0 = Math.PI * 0.75, a1 = Math.PI * 2.25; x.lineWidth = 6; x.strokeStyle = "#2a2d33"; x.beginPath(); x.arc(cx, 128, r, a0, a1); x.stroke();
+			if (warn) { x.strokeStyle = "#c0392b"; x.beginPath(); x.arc(cx, 128, r, a0 + (a1 - a0) * warn, a1); x.stroke(); }
+			x.fillStyle = "#cfd6df"; x.font = "bold 20px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+			for (var i = 0; i <= 6; i++) { var a = a0 + (a1 - a0) * i / 6; x.fillText(String(Math.round(max * i / 6)), cx + Math.cos(a) * (r - 26), 128 + Math.sin(a) * (r - 26)); x.strokeStyle = "#cfd6df"; x.lineWidth = 3; x.beginPath(); x.moveTo(cx + Math.cos(a) * (r - 8), 128 + Math.sin(a) * (r - 8)); x.lineTo(cx + Math.cos(a) * r, 128 + Math.sin(a) * r); x.stroke(); }
+			var av = a0 + (a1 - a0) * Math.max(0, Math.min(1.04, v / max)); x.strokeStyle = "#ff5a1f"; x.lineWidth = 5; x.beginPath(); x.moveTo(cx, 128); x.lineTo(cx + Math.cos(av) * (r - 12), 128 + Math.sin(av) * (r - 12)); x.stroke();
+			x.fillStyle = "#ff5a1f"; x.beginPath(); x.arc(cx, 128, 9, 0, 7); x.fill();
+			x.fillStyle = "#ffffff"; x.font = "bold 34px sans-serif"; x.fillText(lab, cx, 128 + 58); x.fillStyle = "#8f98a3"; x.font = "15px sans-serif"; x.fillText(unit, cx, 128 + 84);
+		}
+		var sp = mph ? kmh / 1.609 : kmh, top = mph ? 160 : 260;
+		if (sp > top * 0.95) top = Math.ceil(sp * 1.3 / 40) * 40;
+		dial(132, sp, top, String(Math.round(sp)), mph ? "mph" : "km/h", 0);
+		dial(380, rev * 8, 8, extra || "", extra ? "" : "x1000 rpm", 0.78);
+	}
+	/* top of a profile polygon (max y) at length share z */
+	function profTop(pts, z) {
+		var best = -1e9; for (var i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[0] - z) * (b[0] - z) > 0 || a[0] === b[0]) { if (a[0] === z) best = Math.max(best, a[1]); continue; } var k = (z - a[0]) / (b[0] - a[0]); best = Math.max(best, a[1] + (b[1] - a[1]) * k); }
+		return best;
+	}
+	function buildCockpit(d, P, glass, g, driver) {
+		var grp = new THREE.Group(), M = ckMats(), hw = d.w / 2, hide = [];
+		grp.visible = false; g.add(grp);
+		function box(w, h, l, m, x, y, z) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), m); b.position.set(x, y, z); grp.add(b); return b; }
+		function bar(a, b, r, m) { var v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = v.length(), o = new THREE.Mesh(new THREE.BoxGeometry(r, L, r * 1.3), m); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); grp.add(o); return o; }
+		function wheel(x, y, z, r, tilt) {
+			var wg = new THREE.Group(); wg.position.set(x, y, z); wg.rotation.x = tilt; grp.add(wg);
+			var rim = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.13, 10, 32), M.wheel); wg.add(rim);
+			var hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.28, r * 0.28, 0.05, 16), M.trim); hub.rotation.x = Math.PI / 2; wg.add(hub);
+			[0, 2.2, -2.2].forEach(function (a) { var s = new THREE.Mesh(new THREE.BoxGeometry(r * 0.9, r * 0.12, 0.025), M.wheel); s.position.set(Math.cos(a - Math.PI / 2) * r * 0.5, Math.sin(a - Math.PI / 2) * r * 0.5, 0); s.rotation.z = a - Math.PI / 2; wg.add(s); });
+			var col = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.4, 8), M.trim); col.rotation.x = Math.PI / 2; col.position.z = 0.2; wg.add(col);
+			return wg;
+		}
+		var out = { grp: grp, hide: hide, eye: [0, d.h / 2 + 0.8, 0], down: 0.09, fov: 72, gauge: null, wheel: null };
+		if (glass) g.traverse(function (m) { if (m.isMesh && m.material === glass) hide.push(m); });
+		(driver || []).forEach(function (m) { hide.push(m); });
+		if (P && P.ws) {
+			var L = d.l, H = d.h + (d.cab ? d.cab[0] : 0), y0 = -d.h / 2, Y = function (v) { return y0 + v * H; };
+			var zb = P.ws[0][0] * L, yb = Y(P.ws[0][1]), zt = P.ws[1][0] * L, yt = Y(P.ws[1][1]);
+			var winB = P.win ? Y(Math.min.apply(null, P.win.map(function (q) { return q[1]; }))) : yb, winZ = P.win ? Math.min.apply(null, P.win.map(function (q) { return q[0]; })) * L : zb - 1.6;
+			var big = d.key === "bus" || d.key === "fire" || d.h > 1.5, xs = Math.min(hw * 0.42, hw - 0.5);
+			var ze = Math.max(winZ + 0.25, zt - (big ? 0.85 : 0.42)), roofE = Y(profTop(P.body, ze / L));
+			var ye = Math.max(yb + 0.2, roofE - (big ? 0.2 : 0.085)); /* low cabins: the head sits right under the roof, like in a real coupe */
+			out.eye = [xs, ye, ze]; out.down = Math.atan2(ye - yb, Math.max(0.5, zb - ze)) * 0.42 + 0.08;
+			/* dashboard: from the bottom of the windscreen back towards the driver, with a hood over the gauges */
+			var dz0 = zb + 0.02, dz1 = Math.max(ze + 0.5, zb - (big ? 0.8 : 0.62)), dl = dz0 - dz1, iw = d.w - 0.18;
+			/* the top sits a little under the bottom of the windscreen so the back of the bonnet shows over it */
+			var dy = Math.max(yb - 0.06, ye - (big ? 0.7 : 0.62)), dh = Math.max(0.36, dy - yb + 0.5); box(iw, dh, dl, M.dash, 0, dy - dh / 2, (dz0 + dz1) / 2); /* tall cabs (bus, van): the dash stands higher than the glass bottom */
+			var hood = box(0.58, 0.05, 0.2, M.dash, xs, dy + 0.025, dz1 - 0.02); hood.rotation.x = -0.1; /* cowl over the gauges */
+			var G = ckGauge(0.44, 0.22); G.mesh.position.set(xs, dy - 0.09, dz1 - 0.035); G.mesh.rotation.set(0.35, Math.PI, 0); grp.add(G.mesh); out.gauge = G;
+			/* centre console screen */
+			var scr = box(0.2, 0.12, 0.02, mat("#0a1620", { emissive: 0x0e2738, emissiveIntensity: 0.6, roughness: 0.3 }), 0, dy - 0.13, dz1 - 0.005); scr.rotation.x = -0.3;
+			/* steering wheel */
+			var wr = big ? 0.24 : 0.185, wz = Math.min(dz1 - 0.05, ze + (big ? 0.5 : 0.42));
+			out.wheel = wheel(xs, Math.min(ye - (big ? 0.45 : 0.36), dy - 0.26), wz, wr, big ? 0.9 : 0.42); /* rim below the gauges, so the speedo shows over it */
+			/* A-pillars, windscreen header, roof lining, door panels */
+			var px = hw - 0.11;
+			[-1, 1].forEach(function (s) {
+				bar([s * px, yb, zb], [s * px, yt, zt], 0.065, M.trim);
+				var dz = Math.max(winZ, ze - 1.0), dl2 = zb - dz;
+				box(0.05, Math.max(0.2, winB - (yb - 0.45)), dl2, M.door, s * (hw - 0.08), (winB + yb - 0.45) / 2, (zb + dz) / 2);
+				box(0.07, 0.05, dl2, M.trim, s * (hw - 0.1), winB, (zb + dz) / 2); /* window sill */
+			});
+			box(d.w - 0.16, 0.03, 0.03, M.trim, 0, yt, zt); /* windscreen header (thin: the head is close under it) */
+			/* roof lining only over and behind the head: you see it when you look up or back, it never covers the windscreen */
+			var rz0 = ze + 0.15, rz1 = Math.max(winZ - 0.2, ze - 1.4); box(d.w - 0.14, 0.02, rz0 - rz1, M.roof, 0, Math.max(ye + 0.04, Math.min(roofE, Y(profTop(P.body, rz0 / L))) - 0.025), (rz0 + rz1) / 2);
+			/* mirror and the passenger seat */
+			var mir = box(0.22, 0.065, 0.03, M.trim, 0, yt - 0.09, zt - 0.12); var mf = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.05), envMat(new THREE.MeshStandardMaterial({ color: 0x9fb4c8, metalness: 1, roughness: 0.05 }))); mf.position.z = -0.017; mf.rotation.y = Math.PI; mir.add(mf);
+			if (!big || d.key === "fire") { box(0.5, 0.62, 0.14, M.seat, -xs, ye - 0.42, ze - 0.2); box(0.26, 0.2, 0.12, M.seat, -xs, ye - 0.0, ze - 0.24); box(0.5, 0.12, 0.5, M.seat, -xs, ye - 0.72, ze + 0.05); }
+		} else if (d.f1 || d.kart || d.cage || d.rover) {
+			/* open cars: sit where the helmet is, a small wheel in front */
+			var hh = d.h / 2, hp = d.f1 ? [0, hh + 0.22, -0.32] : d.kart ? [0, hh + 0.58, -0.16] : [d.rover ? 0.45 : 0, hh + 0.78, -0.2];
+			out.eye = hp; out.down = d.f1 ? 0.1 : 0.16; out.fov = 74;
+			var w0 = d.f1 ? 0.14 : 0.17; out.wheel = wheel(hp[0], hp[1] - (d.f1 ? 0.2 : 0.36), hp[2] + (d.f1 ? 0.48 : 0.42), w0, d.f1 ? 0.15 : 0.55);
+			if (d.f1) { var G2 = ckGauge(0.12, 0.06); G2.mesh.position.set(0, 0.05, -0.002); G2.mesh.rotation.y = Math.PI; out.wheel.add(G2.mesh); out.gauge = G2; }
+			else if (!d.kart) { box(d.w * 0.55, 0.12, 0.25, M.dash, hp[0] * 0.5, hp[1] - 0.46, hp[2] + 0.75); var G3 = ckGauge(0.3, 0.15); G3.mesh.position.set(hp[0], hp[1] - 0.36, hp[2] + 0.63); G3.mesh.rotation.set(0.5, Math.PI, 0); grp.add(G3.mesh); out.gauge = G3; }
+		}
+		return out;
+	}
+	/* planes: glare shield + panel with live gauges, control yoke / stick */
+	function buildPlaneCockpit(d, g, hideList) {
+		var A = d.fly, jet = !!A.jet, grp = new THREE.Group(), M = ckMats(); grp.visible = false; g.add(grp);
+		function box(w, h, l, m, x, y, z) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), m); b.position.set(x, y, z); grp.add(b); return b; }
+		/* the jet's head sits up in the bubble canopy (A.eye is inside the fuselage line), the light plane's in the left seat */
+		var e = jet ? [0, 0.94, 2.12] : [A.eye[0], 0.66, 0.26], out = { grp: grp, hide: hideList || [], eye: e, down: jet ? 0.1 : 0.1, fov: jet ? 74 : 72, gauge: null, wheel: null };
+		var pw = jet ? 0.66 : 1.0, pd = 0.24, pz = e[2] + (jet ? 0.5 : 0.64), py = e[1] - (jet ? 0.02 : 0.25), ph = jet ? 0.3 : 0.42; /* the jet's panel stands up out of the nose skin, under the canopy */
+		box(pw, ph, pd, M.dash, 0, py - ph / 2, pz); /* instrument panel */
+		box(pw + 0.04, 0.035, 0.2, M.trim, 0, py + 0.015, pz - 0.05); /* glare shield */
+		var G = ckGauge(jet ? 0.4 : 0.52, jet ? 0.2 : 0.26); G.mesh.position.set(jet ? 0 : e[0] * 0.6, py - (jet ? 0.12 : 0.15), pz - pd / 2 - 0.004); G.mesh.rotation.y = Math.PI; grp.add(G.mesh); out.gauge = G;
+		/* cockpit sides (sills) and floor, so the fuselage isn't see-through from inside */
+		var sx = jet ? 0.5 : 0.53, st = e[1] - (jet ? 0.2 : 0.33), sl = jet ? 2.2 : 1.9;
+		[-1, 1].forEach(function (k) { box(0.06, 0.55, sl, M.door, k * sx, st - 0.275, e[2] + 0.1); box(0.08, 0.04, sl, M.trim, k * (sx - 0.01), st, e[2] + 0.1); });
+		box(sx * 2, 0.03, sl, M.seat, 0, e[1] - 0.9, e[2] + 0.1);
+		if (jet) { var stk = new THREE.Group(); stk.position.set(e[0], e[1] - 0.72, e[2] + 0.34); grp.add(stk); var sh = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.32, 8), M.wheel); sh.position.y = 0.16; stk.add(sh); var gp = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.11, 8), M.trim); gp.position.y = 0.36; stk.add(gp); out.wheel = stk; }
+		else {
+			var yk = new THREE.Group(); yk.position.set(e[0], py - 0.3, pz - pd / 2 - 0.2); grp.add(yk);
+			yk.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.03, 0.035), M.wheel));
+			[-1, 1].forEach(function (k) { var h = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.11, 0.04), M.wheel); h.position.set(k * 0.14, 0.04, 0); yk.add(h); });
+			var sf = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.2, 8), M.metal); sf.rotation.x = Math.PI / 2; sf.position.z = 0.1; yk.add(sf); out.wheel = yk;
+		}
+		return out;
+	}
 	function raceBody(d, paint, g) {
 		var hh = d.h / 2, hl = d.l / 2, dark = mat("#1c1c1e", { roughness: 0.5, metalness: 0.3 });
 		var tub = new THREE.Mesh(shapeBox(new THREE.BoxGeometry(0.78, d.h, d.l * 0.62, 4, 3, 10), function (v) { var k = (v.z + d.l * 0.31) / (d.l * 0.62); v.x *= 0.75 + 0.25 * Math.sin(k * Math.PI); if (v.y > 0) v.y *= 0.6 + 0.6 * Math.sin(Math.min(1, k * 1.4) * Math.PI); }), paint);
@@ -1135,7 +1258,8 @@
 		dents.forEach(function (m) { m.userData.orig = m.geometry.attributes.position.array.slice(); });
 		var keepP = dents.concat([flame]); Object.keys(surf).forEach(function (k) { [].concat(surf[k]).forEach(function (o) { if (o && o.isObject3D) keepP.push(o); }); });
 		wheels.forEach(function (w) { if (w.spin) mergeStatic(w.spin); }); mergeStatic(g, keepP);
-		return { group: g, wheels: wheels, dents: dents, flame: flame, paint: paint, lightF: lightF, lightR: lightR, surf: surf };
+		var ck = buildPlaneCockpit(d, g, jet ? [fus] : null); /* from the jet's seat the fuselage skin would bulge up in front of the panel */
+		return { group: g, wheels: wheels, dents: dents, flame: flame, paint: paint, lightF: lightF, lightR: lightR, surf: surf, ck: ck };
 	}
 
 	function makeCar(type, color, pose, isPlayer) {
@@ -1163,7 +1287,7 @@
 			veh.setWheelMaxSuspensionTravel(i, d.rest * 1.2); veh.setWheelFrictionSlip(i, gripOf(d)); veh.setWheelSideFrictionStiffness(i, 1.0);
 		});
 		d.key = type; var vis = makeCarMesh(d, color); scene.add(vis.group);
-		var car = { type: type, d: d, body: body, veh: veh, group: vis.group, wheels: vis.wheels, dents: vis.dents, flame: vis.flame, paint: vis.paint, lightF: vis.lightF, lightR: vis.lightR, color: color, surf: vis.surf || null, siren: vis.siren || null,
+		var car = { type: type, d: d, body: body, veh: veh, group: vis.group, wheels: vis.wheels, dents: vis.dents, flame: vis.flame, paint: vis.paint, lightF: vis.lightF, lightR: vis.lightR, color: color, surf: vis.surf || null, siren: vis.siren || null, ck: vis.ck || null,
 			fly: A ? { thr: pose.thr || 0, flap: pose.y != null ? 0 : 1, elev: 0, ail: 0, rud: 0, brk: 0, o: null, air: pose.y != null, airT: 0, t0: simT, x0: pose.x, z0: pose.z, lastVy: 0, maxAgl: 0, dead: false } : null,
 			ai: !isPlayer, lane: (cars.length % 3) - 1, steer: 0, in: { th: 0, br: 0, st: 0, hb: 0, boost: 0 }, damage: 0, lastV: null, gS: 1, gPeak: 0, air: null, upsideT: 0, stuckT: 0, revT: 0, smokeT: 0, id: cars.length, born: simT };
 		setSuspForce(car);
@@ -1936,15 +2060,13 @@
 		camEase(dt, sp);
 		var hd = camHead + free.yaw, size = Math.max(c.d.l, 3), want = new THREE.Vector3(), look = pos.clone();
 		var mode = S.cam;
+		if (mode !== "hood") setCockpit(null);
 		if (c.d.fly && (mode === "chase" || mode === "far" || mode === "hood")) { planeCamera(c, t, cq, mode, dt); return; }
 		if (c.d.fly) size = Math.max(size, c.d.fly.b * 0.8);
 		if (mode === "chase" || mode === "far") {
 			var dist = (mode === "far" ? 2.6 : 1.45) * size * free.zoom + 2, hgt = (mode === "far" ? 1.0 : 0.55) * size + 1 + free.pitch * dist;
 			want.set(t.x - Math.sin(hd) * dist, t.y + hgt, t.z - Math.cos(hd) * dist); look.y += c.d.h + 0.6;
-		} else if (mode === "hood") {
-			var eye = new THREE.Vector3(c.d.cab ? -0.35 : 0, c.d.h / 2 + (c.d.cab ? c.d.cab[0] * 0.55 : (c.d.kart ? 0.6 : 0.9)), c.d.cab ? c.d.l * c.d.cab[2] : -0.2).applyQuaternion(cq).add(pos);
-			camera.position.copy(eye); var lk = new THREE.Vector3(Math.sin(free.yaw) * 10, -1 + free.pitch * 10, Math.cos(free.yaw) * 10).applyQuaternion(cq).add(eye);
-			camera.up.set(0, 1, 0).applyQuaternion(cq); camera.lookAt(lk); camera.fov = 70 * free.zoom; camera.updateProjectionMatrix(); camSnap = false; return;
+		} else if (mode === "hood") { cockpitCamera(c, pos, cq, dt); return;
 		} else if (mode === "side") { want.set(t.x + Math.cos(hd) * size * 2.2 * free.zoom, t.y + 1.5 + free.pitch * 8, t.z - Math.sin(hd) * size * 2.2 * free.zoom); }
 		else if (mode === "top") { want.set(t.x - Math.sin(hd) * 0.5, t.y + 45 * free.zoom, t.z - Math.cos(hd) * 0.5); }
 		else if (mode === "orbit") { var od = orbit.dist * free.zoom; want.set(t.x + Math.sin(orbit.yaw) * Math.cos(orbit.pitch) * od, t.y + 1 + Math.sin(orbit.pitch) * od, t.z + Math.cos(orbit.yaw) * Math.cos(orbit.pitch) * od); }
@@ -1962,17 +2084,45 @@
 		if (shake > 0) { camera.position.x += (Math.random() - 0.5) * shake * 0.6; camera.position.y += (Math.random() - 0.5) * shake * 0.6; shake = Math.max(0, shake - dt * 2.5); }
 		camera.lookAt(look); camSnap = false;
 	}
+	/* driver's seat / cockpit: the eye sits where the driver's head is (c.ck.eye, worked out from the car's outline in buildCockpit),
+	   the car's interior is shown and its window glass hidden (setCockpit). The head follows the body's turns through a very short
+	   smoothing (~45 ms), like a real neck, so suspension buzz and physics-tick steps don't shake the picture; the eye itself stays
+	   locked to the seat so it can never drift into the roof or a pillar. Drag = look around, wheel / pinch = field of view. */
+	var ckOn = null, ckQ = null, ckL = null, ckE = null, ckV = null, ckT = 0;
+	function setCockpit(c) {
+		if (ckOn === c) return;
+		if (ckOn && ckOn.ck) { ckOn.ck.grp.visible = false; ckOn.ck.hide.forEach(function (m) { m.visible = true; }); }
+		ckOn = c;
+		if (c && c.ck) { c.ck.grp.visible = true; c.ck.hide.forEach(function (m) { m.visible = false; }); }
+		if (camera) { camera.near = c ? 0.04 : 0.1; camera.updateProjectionMatrix(); }
+	}
+	function cockpitCamera(c, t, cq, dt) {
+		var K = c.ck, e = K ? K.eye : [0, c.d.h / 2 + 0.9, 0];
+		if (!ckQ) { ckQ = new THREE.Quaternion(); ckL = new THREE.Quaternion(); ckE = new THREE.Euler(0, 0, 0, "YXZ"); ckV = new THREE.Vector3(); }
+		if (ckOn !== c) camSnap = true;
+		setCockpit(c);
+		if (camSnap) ckQ.copy(cq); else ckQ.slerp(cq, 1 - Math.exp(-dt * 22));
+		camera.position.copy(ckV.set(e[0], e[1], e[2]).applyQuaternion(cq).add(t));
+		ckE.set(-(K ? K.down : 0.09) + free.pitch, Math.PI + free.yaw, 0); ckL.setFromEuler(ckE);
+		camera.quaternion.copy(ckQ).multiply(ckL);
+		camera.fov = Math.max(28, Math.min(110, (K ? K.fov : 72) * free.zoom)); camera.updateProjectionMatrix(); camSnap = false;
+		if (!K) return;
+		/* steering wheel / yoke follows the input, gauges follow the car */
+		if (K.wheel) { if (c.fly) { K.wheel.rotation.z = (c.fly.ail || 0) * -0.9; } else K.wheel.rotation.z = -(c.steer || 0) / Math.max(0.2, c.d.steer || 0.5) * 1.6; }
+		ckT -= dt; if (K.gauge && ckT <= 0) {
+			ckT = 0.05; var mph = S.units === "mph", kmh, rev, ex;
+			if (c.fly) { var lv = c.body.linvel(); kmh = Math.hypot(lv.x, lv.y, lv.z) * 3.6; rev = c.fly.dead ? 0 : c.fly.thr; ex = Math.round(rev * 100) + "%"; }
+			else { var v = Math.abs(c.veh.currentVehicleSpeed()), span = c.d.vmax / 5, ratio = (v % span) / span, gear = Math.min(5, Math.floor(v / span)); kmh = v * 3.6; rev = Math.min(1, 0.12 + ratio * 0.72 * (gear ? 1 : 1.1) + (c.in.th && !c.anyContact ? 0.25 : 0)); }
+			ckDraw(K.gauge, kmh, rev, mph, ex); K.gauge.tex.needsUpdate = true;
+		}
+	}
 	/* plane cameras: the chase camera sits behind the plane along its (smoothed) nose direction, so it follows climbs, dives and
 	   loops; the horizon stays level until the nose points nearly straight up or down, then the camera rolls with the plane so it
 	   never flips. Cockpit = the pilot's seat, rolling with the plane. */
 	var pcF = null, pcOff = null;
 	function planeCamera(c, t, cq, mode, dt) {
 		var A = c.d.fly, f = new THREE.Vector3(0, 0, 1).applyQuaternion(cq), u = new THREE.Vector3(0, 1, 0).applyQuaternion(cq);
-		if (mode === "hood") {
-			var eye = new THREE.Vector3(A.eye[0], A.eye[1], A.eye[2]).applyQuaternion(cq).add(t);
-			var lk = new THREE.Vector3(Math.sin(free.yaw) * 10, -0.6 + free.pitch * 10, Math.cos(free.yaw) * 10).applyQuaternion(cq).add(eye);
-			camera.position.copy(eye); camera.up.copy(u); camera.lookAt(lk); camera.fov = 72 * free.zoom; camera.updateProjectionMatrix(); camSnap = false; return;
-		}
+		if (mode === "hood") { cockpitCamera(c, t, cq, dt); return; }
 		if (!pcF || camSnap) pcF = f.clone(); else pcF.lerp(f, 1 - Math.exp(-dt * 3.5)).normalize();
 		var dir = pcF.clone(); if (free.yaw) dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), free.yaw);
 		var size = Math.max(c.d.l, A.b * 0.85), far = mode === "far", dist = (far ? 2.4 : 1.3) * size * free.zoom + 3, hgt = (far ? 0.55 : 0.3) * size + 1.2 + free.pitch * dist;
@@ -1993,7 +2143,8 @@
 			if (ids.length === 2) { var a = ptr[ids[0]], b = ptr[ids[1]], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); ptr[e.pointerId] = [e.clientX, e.clientY]; a = ptr[ids[0]]; b = ptr[ids[1]]; var d1 = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0 && d1) zoom(d0 / d1); return; }
 			var dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr[e.pointerId] = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy); if (moved < 4) return;
 			if (S.cam === "orbit" || (replay && replay.cam === "orbit")) { orbit.yaw -= dx * 0.008; orbit.pitch = Math.max(-0.05, Math.min(1.4, orbit.pitch + dy * 0.006)); }
-			else { free.yaw = C.wrap(free.yaw - dx * 0.006 * (S.cam === "hood" ? -0.8 : 1)); free.pitch = Math.max(-0.6, Math.min(1.2, free.pitch + dy * 0.004 * (S.cam === "hood" ? -1 : 1))); }
+			else if (S.cam === "hood") { free.yaw = C.wrap(free.yaw - dx * 0.005); free.pitch = Math.max(-0.9, Math.min(0.75, free.pitch - dy * 0.004)); } /* look where you drag */
+			else { free.yaw = C.wrap(free.yaw - dx * 0.006); free.pitch = Math.max(-0.6, Math.min(1.2, free.pitch + dy * 0.004)); }
 			camIdle = 0;
 		});
 		function up(e) { delete ptr[e.pointerId]; camHeld = Object.keys(ptr).length > 0; camIdle = 0; }
@@ -2626,7 +2777,7 @@
 		if (S.cycle && !paused && !replay) { S.tod = (S.tod + dt * S.speed * 24 / (S.cycleMin * 60)) % 24; applyTime(); todSave -= dt; if (todSave < 0) { todSave = 3; save(); } }
 		stepWeather(paused && !replay ? 0 : dt * S.speed * (replay ? replay.speed * (replay.playing ? 1 : 0) : 1)); rainSound();
 		if (edOpen) { drawEditor(); return; }
-		if (replay) { replayAdvance(dt); if (skyGroup) skyGroup.position.copy(camera.position); headlights(); return; }
+		if (replay) { setCockpit(null); replayAdvance(dt); if (skyGroup) skyGroup.position.copy(camera.position); headlights(); return; }
 		if (!paused) {
 			acc += dt * S.speed;
 			/* heavy gravity makes the (gravity-scaled) springs stiff: take smaller physics steps so they stay stable (Sun: 6 a tick) */

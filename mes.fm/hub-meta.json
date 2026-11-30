@@ -168,7 +168,7 @@
 },
 "/car-sandbox":{
 "added":"2026-11-12",
-"updated":"2026-11-28",
+"updated":"2026-11-30",
 "type":"Simulation"
 },
 "/cas-calculator":{
@@ -378,7 +378,7 @@
 },
 "/feeds":{
 "added":"2026-11-23",
-"updated":"2026-11-29",
+"updated":"2026-11-30",
 "type":"Tool"
 },
 "/file-check":{
