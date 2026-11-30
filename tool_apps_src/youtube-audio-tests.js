@@ -151,7 +151,7 @@ for (const sr of [48000, 44100]) {
 // 3Speak links / addresses (Nov 2026 site + relay)
 ok(Y.parseLink('https://3speak.tv/@cahlen/wizards-log---november-8th-310').id === 'cahlen/wizards-log---november-8th-310', '3speak @user/permlink');
 ok(!Y.parseLink('https://3speak.tv/@cahlen').ok, '3speak profile link is not a video');
-ok(Y.speakUrl('https://play.3speak.tv/hls?u=https%3A%2F%2Fhotipfs-3speak-1.b-cdn.net%2Fipfs%2FQm1%2Fmanifest.m3u8') === 'https://hotipfs-3speak-1.b-cdn.net/ipfs/Qm1/manifest.m3u8', 'relay unwrapped');
+ok(Y.speakUrl('https://play.3speak.tv/hls?u=https%3A%2F%2Fs3.3speak.tv%2Fa%2FQm1%2Fmanifest.m3u8&s3=1').indexOf('play.3speak.tv/hls') > 0, 'relay kept (the address inside answers 403 now)');
 ok(Y.speakUrl('https://play.3speak.tv/hls?u=javascript%3Aalert(1)').indexOf('play.3speak.tv') > 0, 'odd relay target kept as is');
 ok(!Y.hlsNative({ canPlayType: () => 'maybe' }, { MediaSource: 1 }) && Y.hlsNative({ canPlayType: () => 'maybe' }, {}), 'hls.js when Media Source exists');
 console.log(pass + ' passed, ' + fail + ' failed');

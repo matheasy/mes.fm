@@ -508,13 +508,10 @@
 		return out;
 	};
 	/* the rendition with the smallest bandwidth (the sound is the same in every one) */
-	/* 3Speak's embed API (Nov 2026) answers with its relay play.3speak.tv/hls?u=<real manifest>; newer Chrome tries to play HLS itself and
-	   fails on that relay, so use the real (CORS-open) address inside it; anything else is returned as it is */
-	Y.speakUrl = function (u) {
-		var m = /^https:\/\/play\.3speak\.tv\/hls\?u=([^&#]+)/.exec(String(u || ""));
-		if (!m) return u;
-		try { var d = decodeURIComponent(m[1]); return /^https:\/\/[a-z0-9.-]+\/[^\s"'<>]+\.m3u8(\?[^\s"'<>]*)?$/i.test(d) ? d : u; } catch (e) { return u; }
-	};
+	/* 3Speak's embed API (Nov 2026) answers with its relay play.3speak.tv/hls?u=<manifest>. Late Nov 2026 the manifests behind it moved to
+	   s3.3speak.tv and the old IPFS address answers 403, so the relay (CORS-open; its playlists and parts point at the relay too) is kept
+	   as it is. Earlier this unwrapped it. */
+	Y.speakUrl = function (u) { return u; };
 	/* play HLS with hls.js wherever Media Source exists (native HLS only where it doesn't: iPhone Safari); Chrome now says "maybe" to HLS
 	   but fails on some streams */
 	Y.hlsNative = function (v, w) { w = w || (typeof window !== "undefined" ? window : {}); return !(w.MediaSource || w.ManagedMediaSource) && !!(v && v.canPlayType && v.canPlayType("application/vnd.apple.mpegurl")); };
