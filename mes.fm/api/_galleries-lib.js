@@ -115,6 +115,8 @@
 	};
 
 	var PUBLIC = {
+		// the studio's name + logo, so a page on the studio's own domain can wear it before anyone signs in
+		brandinfo: async function (b, ctx) { var br = (await ctx.db.get("gal:brand")) || {}; return ok({ brand: { name: br.name || "", site: br.site || "", logo: br.logo || "" } }); },
 		/** what the email box needs to know */
 		info: async function (b, ctx, now) {
 			var g = await getGal(ctx, b.gid);

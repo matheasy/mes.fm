@@ -115,6 +115,8 @@
 	};
 
 	var PUBLIC = {
+		// the studio's name + logo, so a page on the studio's own domain can wear it before anyone signs in
+		brandinfo: async function (b, ctx) { var br = (await ctx.db.get("gal:brand")) || {}; return ok({ brand: { name: br.name || "", site: br.site || "", logo: br.logo || "" } }); },
 		/** what the email box needs to know */
 		info: async function (b, ctx, now) {
 			var g = await getGal(ctx, b.gid);
@@ -878,6 +880,20 @@
 	if (MOCK) root.insertAdjacentHTML("afterbegin", '<p class="tu-note gl-mocknote">Test mode: everything is kept in this browser, emails are shown at the bottom of the page instead of being sent.' + (MODE === "client" ? ' <a href="galleries-studio">Owner page</a>' : ' <a href="galleries">Client page</a>') + "</p>");
 	showOutbox();
 	window.MESGalleriesDebug = { api: api, ST: ST, CL: CL };
+	if (!OWN_HOST) {
+		// wear the studio's brand at once: the last one seen (kept in this browser), then the fresh one; the MES logo stays hidden meanwhile
+		var hideSt = document.createElement("style"); hideSt.textContent = "#logo,.logo-text-container,#compact-nav img,.compact-nav-title{visibility:hidden}"; document.head.appendChild(hideSt);
+		var showHdr = function () { if (hideSt.parentNode) hideSt.parentNode.removeChild(hideSt); };
+		try { var cb = JSON.parse(localStorage.getItem("mes-galleries:brand") || "null"); if (cb && cb.name) { applyBrand(cb); showHdr(); } } catch (e) { }
+		api({ op: "brandinfo" }).then(function (r) {
+			if (r && r.ok && r.brand && r.brand.name) {
+				try { localStorage.setItem("mes-galleries:brand", JSON.stringify(r.brand)); } catch (e) { }
+				if (!document.documentElement.dataset.glBrand) applyBrand(r.brand);
+			}
+			showHdr();
+		}, showHdr);
+		setTimeout(showHdr, 2500);
+	}
 	if (MODE === "studio") studio();
 	else if (Q.get("c")) clientContract();
 	else clientGallery();
