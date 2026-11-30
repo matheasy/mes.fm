@@ -2,7 +2,7 @@
 //
 // The 32 parts were converted (2026-10-08) from https://peakd.com/pg/@mes/videos, newest first: Part 32 is the first card. Add a new part at the TOP of
 // the list. Item shape: { title, image, links: [[label, href], ...] }; the card goes to its first mes.fm link, else the Hive notes (peakd), else the
-// first link. (Part 14's YouTube / DTube links are identical to Part 13's in the Hive post; copied as they are.)
+// first link. Posts (mes.fm/pg-posts, 2026-11-29): MES posts on PizzaGate, newest first. (Part 14's YouTube / DTube links are identical to Part 13's in the Hive post; copied as they are.)
 
 export const SECTIONS = [
   {
@@ -46,6 +46,13 @@ export const SECTIONS = [
   { title: "#PizzaGate Part 3: Barack Obama's Close Ties to ACORN", image: "https://images.hive.blog/640x0/https://files.peakd.com/file/peakd-hive/mes/DHMIRcUI-PizzaGate20Part203.jpeg", links: [["Notes", "https://peakd.com/pizzagate/@mes/video-notes-pizzagate-part-3-obama-s-close-ties-to-acorn"], ["BitChute", "https://www.bitchute.com/video/iYt5wd6idDyY/"], ["DTube", "https://d.tube/#!/v/mes/c8ez1kd4"], ["YouTube (deleted)", "https://youtu.be/pyYJ4OTVMgo"]] },
   { title: "#PizzaGate Part 2: ACORN Controversy", image: "https://images.hive.blog/640x0/https://files.peakd.com/file/peakd-hive/mes/R41S5zZm-PizzaGate20Part202.jpeg", links: [["Notes", "https://peakd.com/pizzagate/@mes/video-notes-pizzagate-part-2-acorn-controversy"], ["BitChute", "https://www.bitchute.com/video/M2UnwOkUIckk"], ["DTube", "https://d.tube/#!/v/mes/1yn2oz65"], ["YouTube (deleted)", "https://youtu.be/PXO64aActSg"]] },
   { title: "#PizzaGate Part 1: Madeleine McCann Disappearance", image: "https://images.hive.blog/640x0/https://files.peakd.com/file/peakd-hive/mes/3wsZnMBB-PizzaGate20Part201.jpeg", links: [["Notes", "https://peakd.com/pizzagate/@mes/video-notes-pizzagate-part-1-madeleine-mccann-disappearance"], ["BitChute", "https://www.bitchute.com/video/aYZB4RhUBIpR/"], ["DTube", "https://d.tube/#!/v/mes/vxdt0ze8"], ["YouTube (deleted)", "https://youtu.be/mdluzbv4MYA"]] },
+    ],
+  },
+  {
+    id: "pg-posts",
+    title: "Posts",
+    items: [
+  { title: "Dennis Hastert: Child Molester and 2nd in Line to the Presidency", image: "https://mes.fm/dennis-hastert-pedo-speaker-house/img/indicted-hush-money-14-year-olds.jpg", links: [["mes.fm", "https://mes.fm/dennis-hastert-pedo-speaker-house"], ["Hive", "https://inleo.io/@mestruth/dennis-hastert-child-molester-and-2nd-in-line-to-the-presidency-cjo"], ["Telegram", "https://t.me/meslinks/35738"]] },
     ],
   },
 ];

@@ -5,7 +5,7 @@
 // from the Hive post by the one-off conversion noted there). **No AdSense on any PizzaGate page** (decided 2026-10-08): this generator
 // emits no AdSense loader at all, and the "More like this" sidebar the hub shell injects at runtime carries recommendations only.
 //
-// Pages written (see PAGES): the hub mes.fm/pg/index.html plus mes.fm/pg-series/index.html. Never hand-edit those generated files.
+// Pages written (see PAGES): the hub mes.fm/pg/index.html plus mes.fm/pg-series/index.html and mes.fm/pg-posts/index.html (added 2026-11-29). Never hand-edit those generated files.
 //
 // Tile artwork: mes.fm/img/<slug>-icon.jpg (900x600). pg-series' tile = a crop of the newest part's thumbnail (Part 32);
 // the MES Livestreams tile = img/pg-livestreams-icon.jpg. Replace the files (same names) with custom art whenever, no rebuild needed.
@@ -43,6 +43,15 @@ const PAGES = [
     title: "🍕 #PizzaGate Video Tutorial Series",
     description:
       "Every part of the MES PizzaGate video tutorial series (YouTube-deleted) in one place: Madeleine McCann, ACORN, Podesta, Spirit Cooking, Hollywood victims, with video notes and BitChute, Odysee and 3Speak links.",
+  },
+  {
+    slug: "pg-posts",
+    sectionId: "pg-posts",
+    tileLabel: "Posts",
+    iconVersion: 2, // icon = the newest post's first image (img/pg-posts-icon.jpg, set_posts_tile.py --hubs pg); bump when refreshed
+    title: "🍕 PizzaGate Posts",
+    description:
+      "MES posts on PizzaGate and PedoGate: Dennis Hastert, the former Speaker of the House who molested boys, and his ties to Tony Podesta, with screenshots and sources.",
   },
   {
     // Tile only: no page is written. Links to the PizzaGate chip of mes.fm/livestreams; icon = img/pg-livestreams-icon.jpg, bump iconVersion if replaced.
@@ -1783,6 +1792,7 @@ ${hasFilter ? FILTER_CSS : ""}${hasLinkPref ? LP_CSS : ""}</style>
       <ul id="info-bar" class="info-bar shadow">
         <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href='/pg'>PizzaGate</a></li>
         <li class="info-bar__item"><a class="info-bar__item__text" href='/pg-series'>Video Series</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/pg-posts'>Posts</a></li>
         <li class="info-bar__item"><a class="info-bar__item__text" href='/conspiracy'>Conspiracy</a></li>
         <li class="info-bar__item"><a class="info-bar__item__text" href='/911'>9/11 Truth</a></li>
         <li class="info-bar__item"><a class="info-bar__item__text" href='/calculators'>Calculators</a></li>
@@ -1833,7 +1843,7 @@ ${sectionsHtml}
             <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
           </ul></div></li>
           <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
-          <li class="navbar__item"><a target="_self" class="navbar__link" href="/pg">🍕 #PizzaGate Video Tutorial Series</a></li><li class="navbar__item"><a class="navbar__link" href="/pg-series">Video Series</a></li>
+          <li class="navbar__item"><a target="_self" class="navbar__link" href="/pg">🍕 #PizzaGate Video Tutorial Series</a></li><li class="navbar__item"><a class="navbar__link" href="/pg-series">Video Series</a></li><li class="navbar__item"><a class="navbar__link" href="/pg-posts">Posts</a></li>
           <li class="navbar__item"><a target="_self" class="navbar__link" href="/conspiracy">Conspiracy</a></li>
           <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
           <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
@@ -2162,7 +2172,7 @@ ${viewToggleWiring}${hasFilter ? `\n${FILTER_JS}${filterWiring}` : ""}
 var MES_Vars = {
     mobile:false,
     hide_search:false,
-    current_tab:${isHub ? 0 : 1},
+    current_tab:${isHub ? 0 : page.slug === "pg-posts" ? 2 : 1},
     info_bar_tab:0
 }
 </script>

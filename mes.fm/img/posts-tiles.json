@@ -10,9 +10,9 @@
     "v": 9
   },
   "conspiracy-posts": {
-    "key": "https://mes.fm/stew-peters-domestic-abuse",
-    "src": "/stew-peters-domestic-abuse/img/police-report-drunken-rage.jpg",
-    "v": 16
+    "key": "https://mes.fm/dennis-hastert-pedo-speaker-house",
+    "src": "/dennis-hastert-pedo-speaker-house/img/wikipedia-speaker-sentenced.jpg",
+    "v": 17
   },
   "hutchison-interviews": {
     "key": "https://mes.fm/hutchison-tom-sky",
@@ -38,6 +38,11 @@
     "key": "https://mes.fm/telegram-founder-hands",
     "src": "/telegram-founder-hands/img/telegram-founder-hands.jpg",
     "v": 4
+  },
+  "pg-posts": {
+    "key": "https://mes.fm/dennis-hastert-pedo-speaker-house",
+    "src": "/dennis-hastert-pedo-speaker-house/img/wikipedia-speaker-sentenced.jpg",
+    "v": 2
   },
   "science-posts": {
     "key": "https://mes.fm/telegram-database",

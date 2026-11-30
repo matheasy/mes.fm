@@ -463,6 +463,8 @@
     { "source": "/nano", "destination": "https://shop.ledger.com/pages/ledger-nano-x?r=7d5787f5fd32", "permanent": true },
     { "source": "/somewhere", "destination": "https://gofund.me/a3dae599", "permanent": true },
     { "source": "/pg-bitchute", "destination": "https://www.bitchute.com/playlist/yAGW0yVvL43h/", "permanent": true },
+    { "source": "/dennist-hastert-pedo-speaker-house", "destination": "/dennis-hastert-pedo-speaker-house", "permanent": true },
+    { "source": "/hastert", "destination": "/dennis-hastert-pedo-speaker-house", "permanent": true },
     { "source": "/experiments-bitchute", "destination": "https://www.bitchute.com/playlist/7h7fyXU7M2eB/", "permanent": true },
     { "source": "/bg-wildin", "destination": "https://www.youtube.com/playlist?list=PLdwkvCI5-tzw", "permanent": true },
     { "source": "/911truth-bitchute", "destination": "https://www.bitchute.com/playlist/MSsLsRJrMPJt/", "permanent": true },
