@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MES PDF</title>
+<style></style>
+<style>
+html,body{margin:0;padding:0;overscroll-behavior-y:none;}
+html,body,button,a,input,label,summary,select{touch-action:manipulation;}
+body{background:#f6f3f3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+body.dark-mode{background:#16141a;color:#e9e6ec;}
+/* the site's CSS reset paints these #333; on the dark app background they must follow the page colour instead */
+body.dark-mode :where(div,span,p,h1,h2,h3,h4,h5,h6,b,strong,em,small,label,li,dt,dd,td,th,i,u,legend,figcaption){color:inherit;}
+#app-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.6em;background:#d9363e;color:#fff;
+  padding:calc(env(safe-area-inset-top) + .5em) .8em .55em .8em;box-shadow:0 1px 6px rgba(0,0,0,.3);}
+#app-bar img{width:34px;height:34px;border-radius:8px;flex:none;}
+#app-bar .name{flex:1;min-width:0;font-size:1.15em;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hb{all:unset;cursor:pointer;color:#fff;box-sizing:border-box;}
+#back-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex:none;margin-left:-.3em;}
+#back-btn svg{width:26px;height:26px;stroke:#fff;}
+#menu-btn{width:42px;height:42px;border:1.5px solid rgba(255,255,255,.7);border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;}
+#menu-btn svg{width:22px;height:22px;stroke:#fff;}
+#menu{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:2147483001;width:min(19em,calc(100vw - 20px));background:#fff;color:#222;border-radius:14px;
+  box-shadow:0 8px 28px rgba(0,0,0,.3);padding:.4em 0;display:none;max-height:calc(100vh - env(safe-area-inset-top) - 80px);overflow:auto;border:1px solid #eedcdd;}
+body.dark-mode #menu{background:#221e26;color:#e9e6ec;border-color:#3d343f;}
+#menu.open{display:block;}
+#menu a{display:block;width:100%;text-align:left;box-sizing:border-box;padding:.72em 1em;color:#b4232b;font-weight:600;text-decoration:none;border-top:1px solid #f1e6e7;font-size:.97em;}
+#menu a.cur{background:#fbeeee;}
+body.dark-mode #menu a{color:#ffb4b8;border-top-color:#352d37;}
+body.dark-mode #menu a.cur{background:#33262a;}
+#menu .sec{padding:.55em 1em .2em;font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:#777;border-top:1px solid #f1e6e7;}
+#menu .sec:first-child{border-top:0;}
+body.dark-mode #menu .sec{color:#aaa1ad;border-top-color:#352d37;}
+#menu-scrim{position:fixed;inset:0;z-index:2147483000;display:none;}
+#menu-scrim.open{display:block;}
+#app-main{padding:.8em .6em 0 .6em;max-width:70em;margin:0 auto;}
+body.app-edit #app-main{padding:0;max-width:none;}
+body.app-edit #app-foot{display:none;}
+body.app-edit #pd:not(.pd-win){height:calc(100dvh - var(--abh,60px)) !important;margin:0;border-radius:0;}
+body.app-edit #pd-grip{display:none !important;}
+#app-foot{padding:1.2em 1em calc(env(safe-area-inset-bottom) + 2em) 1em;font-size:.85em;line-height:1.5;color:#555;max-width:46em;margin:0 auto;}
+body.dark-mode #app-foot{color:#aaa1ad;}
+#app-foot p{margin:0 0 .8em 0;color:inherit;}
+#app-foot a{color:#b4232b;font-weight:600;margin-right:1.1em;}
+body.dark-mode #app-foot a{color:#ffb4b8;}
+#app-foot strong{color:inherit;}
+.tu-toast,.app-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
+.app-toast{position:fixed;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:.7em 1.1em;border-radius:10px;max-width:90vw;font-size:.92em;box-shadow:0 4px 16px rgba(0,0,0,.35);}
+/* home */
+.hm-h{font-size:1.25em;font-weight:800;margin:.4em .2em .2em;color:#222;}
+body.dark-mode .hm-h{color:#f2eef4;}
+.hm-s{margin:0 .2em 1em;color:#666;font-size:.93em;line-height:1.45;}
+body.dark-mode .hm-s{color:#aaa1ad;}
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5em,1fr));gap:.7em;}
+.hm-t{display:flex;align-items:center;gap:.8em;padding:.9em 1em;background:#fff;border:1px solid #eedcdd;border-radius:14px;text-decoration:none;color:#222;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.hm-t:active{transform:scale(.99);}
+.hm-t.big{grid-column:1/-1;background:#d9363e;border-color:#d9363e;color:#fff;}
+body.dark-mode .hm-t{background:#221e26;border-color:#3d343f;color:#e9e6ec;}
+body.dark-mode .hm-t.big{background:#b4232b;border-color:#b4232b;color:#fff;}
+.hm-i{font-size:1.8em;width:1.6em;text-align:center;flex:none;}
+.hm-t b{display:block;font-size:1.05em;margin-bottom:.15em;color:inherit;}
+.hm-t span{display:block;font-size:.85em;line-height:1.35;opacity:.8;color:inherit;}
+.hm-open{display:block;width:100%;margin:1em 0 .2em;padding:.9em;border-radius:12px;border:2px dashed #d9363e;background:transparent;color:#b4232b;font:inherit;font-weight:700;font-size:1.02em;}
+body.dark-mode .hm-open{color:#ffb4b8;border-color:#b4232b;}
+/* save sheet (native.js) */
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#as-box{background:#fff;color:#222;width:min(30em,100%);border-radius:16px 16px 0 0;padding:.6em .7em calc(env(safe-area-inset-bottom) + .8em) .7em;box-sizing:border-box;}
+body.dark-mode #as-box{background:#221e26;color:#e9e6ec;}
+#as-box .t{font-size:.85em;color:#777;text-align:center;padding:.4em .5em .7em;word-break:break-all;}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.85em;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:1.02em;background:#fbecec;color:#b4232b;}
+#as-box button.p{background:#d9363e;color:#fff;}
+body.dark-mode #as-box button{background:#3a2b30;color:#ffd3d5;}
+body.dark-mode #as-box button.p{background:#d9363e;color:#fff;}
+</style>
+</head>
+<body class="app-index">
+<header id="app-bar" role="banner">
+  <img src="img/logo.png" alt="" width="34" height="34">
+  <div class="name">MES PDF</div>
+  <button id="menu-btn" class="hb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="Menu">
+  <div class="sec">PDF tools</div>
+  <a href="index.html" class="cur">Home</a>
+  <a href="edit.html">✍️&nbsp; Edit & sign PDF</a>
+  <a href="merge.html">🔗&nbsp; Merge PDFs</a>
+  <a href="split.html">✂️&nbsp; Split PDF</a>
+  <a href="organize.html">🗂️&nbsp; Organize pages</a>
+  <a href="jpg-to-pdf.html">🖼️&nbsp; Photos to PDF</a>
+  <a href="pdf-to-jpg.html">📷&nbsp; PDF to pictures</a>
+  <a href="compress.html">🗜️&nbsp; Compress PDF</a>
+  <div class="sec">More from MES</div>
+  <a href="https://mes.fm/docx" target="_blank" rel="noopener">Word Viewer</a>
+  <a href="https://mes.fm/text" target="_blank" rel="noopener">Text Viewer</a>
+  <a href="https://mes.fm/photo" target="_blank" rel="noopener">Photo Editor</a>
+  <div class="sec">About</div>
+  <a href="https://mes.fm/pdf-tools" target="_blank" rel="noopener">MES PDF website</a>
+  <a href="https://mes.fm/privacy-policy#pdf-app" target="_blank" rel="noopener">Privacy Policy</a>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+</nav>
+<main id="app-main">
+<div class="hm-h">Your PDF tools</div>
+<p class="hm-s">Edit, sign, merge, split and shrink PDFs right on your phone. Free, private, works offline. Open a PDF from another app with <b>Share</b> or <b>Open in</b> &rarr; MES PDF.</p>
+<div class="hm-grid">
+<a class="hm-t big" href="edit.html"><span class="hm-i">✍️</span><div><b>Edit & sign PDF</b><span>Add text, sign, fill forms, highlight, draw, cover, rotate and reorder pages</span></div></a>
+<a class="hm-t" href="merge.html"><span class="hm-i">🔗</span><div><b>Merge PDFs</b><span>Join several PDFs into one, in the order you choose</span></div></a>
+<a class="hm-t" href="split.html"><span class="hm-i">✂️</span><div><b>Split PDF</b><span>Cut a PDF into parts or take out the pages you need</span></div></a>
+<a class="hm-t" href="organize.html"><span class="hm-i">🗂️</span><div><b>Organize pages</b><span>Move, rotate, delete and add pages</span></div></a>
+<a class="hm-t" href="jpg-to-pdf.html"><span class="hm-i">🖼️</span><div><b>Photos to PDF</b><span>Turn photos and scans into one PDF</span></div></a>
+<a class="hm-t" href="pdf-to-jpg.html"><span class="hm-i">📷</span><div><b>PDF to pictures</b><span>Save PDF pages as JPG or PNG pictures</span></div></a>
+<a class="hm-t" href="compress.html"><span class="hm-i">🗜️</span><div><b>Compress PDF</b><span>Make a PDF smaller to email or upload</span></div></a>
+</div>
+<button type="button" class="hm-open" id="hm-open">📂 Open a PDF</button>
+<input type="file" id="hm-file" accept="application/pdf,.pdf" hidden>
+
+</main>
+<div id="app-foot">
+  <p><strong>Your files stay on this phone.</strong> Every PDF is opened, changed and saved on the phone itself. Nothing is uploaded. No accounts, no ads, no tracking.</p>
+  <p><a href="https://mes.fm/privacy-policy#pdf-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/pdf-tools" target="_blank" rel="noopener">Website</a></p>
+  <p>Version 1.0 &middot; Math Easy Solutions &middot; mes.fm</p>
+</div>
+<script src="js/native.js"></script>
+<script src="js/link-open.js"></script>
+<script>
+(function(){
+  var b=document.getElementById("hm-open"), inp=document.getElementById("hm-file");
+  b.addEventListener("click",function(){ inp.click(); });
+  inp.addEventListener("change",function(){ var f=inp.files&&inp.files[0]; if(f&&window.MESLinkOpen) window.MESLinkOpen.sendTo("pdf",f,{}); });
+})();
+</script>
+<script>
+(function(){
+  var menu=document.getElementById("menu"), scrim=document.getElementById("menu-scrim");
+  function toggle(open){ menu.classList.toggle("open",open); scrim.classList.toggle("open",open); }
+  document.getElementById("menu-btn").addEventListener("click",function(e){ e.stopPropagation(); toggle(!menu.classList.contains("open")); });
+  scrim.addEventListener("click",function(){ toggle(false); });
+  menu.addEventListener("click",function(e){ if(e.target.tagName==="A") toggle(false); });
+  var bar=document.getElementById("app-bar");
+  function abh(){ document.documentElement.style.setProperty("--abh",bar.offsetHeight+"px"); }
+  abh(); addEventListener("resize",abh); if(window.ResizeObserver) new ResizeObserver(abh).observe(bar);
+  var back=document.getElementById("back-btn");
+  if(back) back.addEventListener("click",function(e){ if(window.PD&&window.PD.dirty&&!confirm("Leave without saving your changes?")){ e.preventDefault(); } });
+  var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
+  function th(){ document.body.classList.toggle("dark-mode",!!(mq&&mq.matches)); }
+  th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
+  if(window.MESLinkOpen){ var P=window.MESLinkOpen.PAGE; P.pdf="edit.html"; delete P.docx; delete P.text; }
+})();
+</script>
+<script src="js/app-update.js" data-app="pdf" data-ios="" data-android="fm.mes.pdf" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+</body>
+</html>

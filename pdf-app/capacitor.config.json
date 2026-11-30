@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.pdf",
+  "appName": "MES PDF",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#d9363e"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}
