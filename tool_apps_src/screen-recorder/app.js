@@ -408,8 +408,24 @@
 		var out = { kind: info.video ? "video" : "audio", name: info.name, type: info.type, dur: dur, w: info.w, h: info.h, dir: null };
 		var p = info.writer ? info.wq.then(function () { return info.writer.close(); }).then(function () { out.dir = info.dir; out.fh = info.fh; return info.fh.getFile(); })
 			: Promise.resolve(new File(info.chunks, info.name, { type: info.type.split(";")[0] }));
+		p = p.then(function (file) { return /mp4/.test(info.type) ? fixMp4(file, info, out) : file; });
 		p.then(function (file) { out.file = file; out.size = file.size; addResult(out); toast(out.dir ? "Saved “" + info.name + "” in " + out.dir + "." : "Recording ready below: " + fmtB(file.size) + "."); })
 			.catch(function (e) { toast("Could not finish the file: " + (e.message || e.name)); if (info.chunks.length) { out.file = new File(info.chunks, info.name, { type: info.type.split(";")[0] }); out.size = out.file.size; addResult(out); } });
+	}
+	// Chrome's MediaRecorder writes fragmented MP4 (no length in the header, frames in small pieces): many players and
+	// editors then show the wrong length or can't seek. Rewrite it as a normal MP4 (same frames, no re-encoding).
+	function loadFix() { return window.MESMp4Fix ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/main_js/mp4-fix.js?v=1"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+	function fixMp4(file, info, out) {
+		var last = 0;
+		return loadFix().then(function () { return MESMp4Fix.isFragmented(file); }).then(function (frag) {
+			if (!frag) return file;
+			toast("Finishing the MP4 so every player sees its length...");
+			var prog = function (f) { var pc = Math.round(f * 100); if (pc >= last + 20) { last = pc; toast("Finishing the MP4... " + pc + "%"); } };
+			if (info.fh) return info.fh.createWritable().then(function (w) {
+				return MESMp4Fix.fix(file, { writable: w, onProgress: prog }).then(function () { return w.close(); }, function (e) { return w.abort().then(function () { throw e; }); });
+			}).then(function () { return info.fh.getFile(); });
+			return MESMp4Fix.fix(file, { onProgress: prog }).then(function (b) { return new File([b], info.name, { type: info.type.split(";")[0] }); });
+		}).catch(function (e) { if (window.console) console.warn("[screen recorder] MP4 fix", e); toast("Kept the file as recorded (" + (e.message || e) + ")."); return file; });
 	}
 	window.addEventListener("beforeunload", function (e) { if (rec || results.some(function (x) { return !x.dir && !x.saved; })) { e.preventDefault(); e.returnValue = ""; } });
 
