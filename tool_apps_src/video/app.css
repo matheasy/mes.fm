@@ -229,13 +229,13 @@
 	html body.dark-mode #vd .vd-ctx, html body.dark-mode #vd .vd-ctx button {color:#e6e9ef;} html body.dark-mode #vd .vd-ctx {background:#151b24;border-color:#2b3442;} html body.dark-mode #vd .vd-ctx button[disabled] {color:#6b7380;}
 	@media (max-width:560px) { #vd .vd-vz #vd-vzdim, #vd .vd-vz #vd-vz100 {display:none;} }
 	/* animations: arrows on the timeline clips */
-	#vd .vd-an-mk {position:absolute;height:12px;z-index:3;cursor:grab;display:block;touch-action:none;}
-	#vd .vd-an-mk s {position:absolute;left:5px;right:6px;top:5px;height:2px;background:#fde047;box-shadow:0 0 0 1px rgba(0,0,0,0.55);}
-	#vd .vd-an-mk u {position:absolute;left:0;top:2px;width:8px;height:8px;border-radius:50%;background:#fde047;box-shadow:0 0 0 1px rgba(0,0,0,0.6);cursor:ew-resize;}
-	#vd .vd-an-mk b {position:absolute;right:0;top:0;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid #fde047;cursor:ew-resize;}
+	#vd .vd-an-mk {position:absolute;height:22px;z-index:3;cursor:grab;display:block;touch-action:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.7));}
+	#vd .vd-an-mk s {position:absolute;left:8px;right:10px;top:9px;height:4px;border-radius:2px;background:#fde047;box-shadow:0 0 0 1px rgba(0,0,0,0.55);}
+	#vd .vd-an-mk u {position:absolute;left:0;top:4px;width:14px;height:14px;border-radius:50%;background:#fde047;box-shadow:0 0 0 1.5px rgba(0,0,0,0.6);cursor:ew-resize;}
+	#vd .vd-an-mk b {position:absolute;right:0;top:0;width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:15px solid #fde047;cursor:ew-resize;}
 	#vd .vd-an-mk.is-sel s, #vd .vd-an-mk.is-sel u {background:#38bdf8;} #vd .vd-an-mk.is-sel b {border-left-color:#38bdf8;}
-	#vd .vd-an-mk:hover s {height:3px;top:4px;}
-	html body.dark-mode #vd .vd-an-mk s, html body.dark-mode #vd .vd-an-mk u {background:#fde047;} html body.dark-mode #vd .vd-an-mk b {border-left:9px solid #fde047;border-top:6px solid transparent;border-bottom:6px solid transparent;}
+	#vd .vd-an-mk:hover s {height:6px;top:8px;} #vd .vd-an-mk:hover u {transform:scale(1.12);}
+	html body.dark-mode #vd .vd-an-mk s, html body.dark-mode #vd .vd-an-mk u {background:#fde047;} html body.dark-mode #vd .vd-an-mk b {border-left:15px solid #fde047;border-top:11px solid transparent;border-bottom:11px solid transparent;}
 	html body.dark-mode #vd .vd-an-mk.is-sel s, html body.dark-mode #vd .vd-an-mk.is-sel u {background:#38bdf8;} html body.dark-mode #vd .vd-an-mk.is-sel b {border-left-color:#38bdf8;}
 	/* animations: the list in the properties */
 	#vd .vd-fs {border:0;margin:0;padding:0;min-width:0;} #vd .vd-fs:disabled {opacity:0.55;}

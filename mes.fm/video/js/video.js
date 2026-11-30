@@ -3458,12 +3458,12 @@
 		else markEl.hidden = true;
 		drawRuler(); T.playhead();
 	};
-	// each animation is an arrow along the top of its clip: a dot at its start, an arrowhead at its end
+	// each animation is an arrow across the middle of its clip: a dot at its start, an arrowhead at its end
 	function animMarks(c, w) {
 		if (!c.anims || c.type === "audio") return "";
 		return c.anims.map(function (a, i) {
-			var x = a.t * VE.pps, aw = Math.max(10, a.d * VE.pps); if (x + aw < 0 || x > w) return "";
-			return '<i class="vd-an-mk' + (VE.animSel === a.id ? " is-sel" : "") + '" data-aid="' + VE.esc(a.id) + '" style="left:' + x + "px;width:" + aw + "px;top:" + (2 + (i % 2) * 13) + 'px" title="' + VE.esc(V.animName(a)) + " · " + (Math.round(a.d * 100) / 100) + ' s. Drag to move, drag an end to change its length, click to jump to its end (and select it: Delete removes just this animation)."><u></u><s></s><b></b></i>';
+			var x = a.t * VE.pps, aw = Math.max(22, a.d * VE.pps), n = c.anims.length > 1 ? 2 : 1, dy = n > 1 ? (i % 2 ? 13 : -13) : 0; if (x + aw < 0 || x > w) return "";
+			return '<i class="vd-an-mk' + (VE.animSel === a.id ? " is-sel" : "") + '" data-aid="' + VE.esc(a.id) + '" style="left:' + x + "px;width:" + aw + "px;top:calc(50% - 11px + " + dy + 'px)" title="' + VE.esc(V.animName(a)) + " · " + (Math.round(a.d * 100) / 100) + ' s. Drag to move, drag an end to change its length, click to jump to its end (and select it: Delete removes just this animation)."><u></u><s></s><b></b></i>';
 		}).join("");
 	}
 	// the canvas only covers the part of the clip that is on screen (plus a screen on each side), drawn at real size: a long clip zoomed
@@ -3618,7 +3618,7 @@
 			var mc = V.clip(VE.P, mk.closest(".vd-clip").getAttribute("data-id")), ma = mc && (mc.anims || []).filter(function (x) { return x.id === mk.getAttribute("data-aid"); })[0];
 			if (ma) {
 				VE.sel = [mc.id]; VE.animSel = ma.id; VE.emit("select");
-				var mr = mk.getBoundingClientRect(), medge = mr.width >= 18 && e.clientX - mr.left < 6 ? "l" : mr.width >= 18 && mr.right - e.clientX < 7 ? "r" : null, mtr = V.track(VE.P, mc.track);
+				var mr = mk.getBoundingClientRect(), medge = mr.width >= 34 && e.clientX - mr.left < 12 ? "l" : mr.width >= 34 && mr.right - e.clientX < 13 ? "r" : null, mtr = V.track(VE.P, mc.track);
 				drag = { mode: "anim", c: mc, a: ma, edge: medge, x0: e.clientX, t0: ma.t, d0: ma.d, moved: false, locked: !!(mtr && mtr.lock) };
 				inner.setPointerCapture(e.pointerId); e.preventDefault(); return;
 			}
