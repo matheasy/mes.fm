@@ -306,7 +306,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq__n"] {vertical-align:middle;}
 
 	/* MES Screen Recorder */
-	.tu [hidden], .sr-modal[hidden] {display:none !important;}
+	.tu [hidden], .sr-modal[hidden], .sr-modal [hidden] {display:none !important;}
 	.sr-addrow {display:flex;flex-wrap:wrap;gap:0.5em;}
 	.sr-addrow .tu-btn {font-size:1.02em;padding:0.65em 1em;}
 	.sr-addopts {display:flex;flex-wrap:wrap;gap:0.4em 1.4em;margin-top:0.7em;font-size:0.92em;}
@@ -385,7 +385,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.sr-ra {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.2em;}
 	.sr-ra .tu-btn {font-size:0.88em;}
 	html.sr-modal-on, html.sr-modal-on body {overflow:hidden;}
-	.sr-modal {position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:12px;}
+	.sr-modal {--accent:#b91c1c;--accent-dark:#991b1b;--tint:#fde8e8;position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:12px;}
 	.sr-mbox {background:#fff;color:#222;border-radius:0.7em;max-width:min(1400px,100%);max-height:100%;width:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1em 3em rgba(0,0,0,0.4);}
 	.sr-mhead {display:flex;flex-wrap:wrap;align-items:center;gap:0.4em 0.8em;padding:0.65em 0.9em;border-bottom:1px solid #e3e6ea;}
 	.sr-mhint {font-size:0.85em;color:#6b7280;}
@@ -406,6 +406,47 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		.sr-vbtns {margin-left:0;}
 		.sr-name {max-width:12em;}
 	}
+
+	/* part of the screen */
+	.sr-partbtn.is-on {border-color:var(--accent);color:var(--accent);font-weight:700;}
+	.sr-rgbar {display:flex;flex-wrap:wrap;align-items:center;gap:0.5em 1em;padding:0.55em 0.9em;border-bottom:1px solid #e3e6ea;}
+	.sr-rgbar .tu-seg {flex-wrap:wrap;}
+	.sr-rgbar .tu-seg button:disabled {opacity:0.45;cursor:default;}
+	.sr-rgwh {display:inline-flex;align-items:center;gap:0.35em;font-size:0.9em;font-variant-numeric:tabular-nums;}
+	.sr-rgwh input {font:inherit;width:5.5em;padding:0.25em 0.35em;border:1px solid #c3c9d2;border-radius:0.4em;background:#fff;color:#222;}
+	.sr-rgbox {border-color:#ef4444;border-width:3px;box-shadow:0 0 0 9999px rgba(0,0,0,0.55);}
+	.sr-rgbox i {border-color:#ef4444;width:18px;height:18px;}
+	.sr-rgbox i[data-h=nw] {left:-10px;top:-10px;} .sr-rgbox i[data-h=ne] {right:-10px;top:-10px;} .sr-rgbox i[data-h=sw] {left:-10px;bottom:-10px;} .sr-rgbox i[data-h=se] {right:-10px;bottom:-10px;}
+	.sr-rgbox i[data-h=n] {left:50%;top:-10px;margin-left:-9px;cursor:ns-resize;} .sr-rgbox i[data-h=s] {left:50%;bottom:-10px;margin-left:-9px;cursor:ns-resize;}
+	.sr-rgbox i[data-h=e] {top:50%;right:-10px;margin-top:-9px;cursor:ew-resize;} .sr-rgbox i[data-h=w] {top:50%;left:-10px;margin-top:-9px;cursor:ew-resize;}
+	.sr-rglab {position:absolute;left:6px;top:6px;line-height:1.2;font-size:13px;font-weight:700;background:#ef4444;color:#fff;padding:3px 7px;border-radius:4px;pointer-events:none;font-variant-numeric:tabular-nums;}
+	.sr-rgnote {margin:0;padding:0.5em 0.9em;font-size:0.88em;color:#4b5563;border-top:1px solid #e3e6ea;}
+	.sr-rgat {flex-wrap:wrap;}
+	#sr-cropwrap {cursor:crosshair;}
+	/* Fill window: a big Record bar floating on the picture */
+	.sr-stage {position:relative;}
+	.sr-fbar {display:none;}
+	.mes-pfill .sr-fbar {display:flex;position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:14px;z-index:20;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:rgba(17,20,26,0.88);box-shadow:0 6px 24px rgba(0,0,0,0.45);max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center;line-height:1.1;font-size:clamp(15px,1.05vw,24px);}
+	.sr-frec {font:inherit;font-size:1.25em;font-weight:800;padding:0.55em 1.4em;border:0;border-radius:999px;background:#dc2626;color:#fff;cursor:pointer;box-shadow:0 0 0 3px rgba(220,38,38,0.35);min-height:48px;}
+	.sr-frec:not(:disabled):not(.is-on) {animation:srGlow 2s ease-in-out infinite;}
+	@keyframes srGlow {50% {box-shadow:0 0 0 8px rgba(220,38,38,0.25);}}
+	.sr-frec.is-on {background:#f3f4f6;color:#111;box-shadow:0 0 0 3px rgba(220,38,38,0.8);}
+	.sr-frec:disabled {background:#7f1d1d;color:#fca5a5;cursor:default;animation:none;}
+	.sr-fb {font:inherit;font-size:0.95em;font-weight:700;padding:0.5em 0.9em;border:1px solid #4b5563;border-radius:999px;background:#2a2f37;color:#f1f3f5;cursor:pointer;min-height:40px;white-space:nowrap;}
+	.sr-fb:hover:not(:disabled) {background:#3a414c;}
+	.sr-fb:disabled {opacity:0.45;cursor:default;}
+	.sr-fpanel {background:#f3f4f6;color:#111;border-color:#f3f4f6;}
+	.sr-fpanel:hover {background:#fff !important;}
+	.sr-ftime {font-size:1.2em;font-weight:800;color:#f1f3f5;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center;}
+	.is-rec .sr-ftime {color:#f87171;}
+	.mes-pfill .sr-ctl .sr-big, .mes-pfill .sr-ctl .sr-time, .mes-pfill .sr-ctl .sr-kbd {display:none;}
+	#sr-view.mes-pmini > .mes-ptools {display:none !important;}
+	.mes-pfill .sr-cvwrap {margin-bottom:calc(2em + 60px);}
+	@media (max-width:640px) {
+		.mes-pfill .sr-fbar {bottom:8px;gap:6px;padding:6px 8px;}
+		.sr-frec {font-size:1.1em;padding:0.5em 1.1em;}
+		.sr-fb {padding:0.45em 0.7em;}
+	}
 	/* dark */
 	html body.dark-mode #sr.sr .sr-caps, html body.dark-mode #sr.sr .sr-dim, html body.dark-mode #sr.sr .sr-none, html body.dark-mode #sr.sr .sr-kbd {color:#aab3bf;}
 	html body.dark-mode #sr.sr .sr-it, html body.dark-mode #sr.sr .sr-r {background:#22262c;border-color:#3a4049;color:#e6e9ee;}
@@ -422,6 +463,18 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #sr.sr .sr-big.sr-rec.is-on {background:#f3f4f6;border-color:#f3f4f6;color:#111;}
 	html body.dark-mode #sr.sr .sr-mini[aria-pressed=true] {border-color:#fb923c;}
 	html body.dark-mode #sr.sr .sr-mini:hover {border-color:#fb923c;color:#fb923c;}
+	html body.dark-mode .sr-rgbar, html body.dark-mode .sr-rgnote {border-color:#3a4049;}
+	html body.dark-mode .sr-rgnote {color:#aab3bf;}
+	html body.dark-mode .sr-rgwh input {background:#2a2f37;border-color:#4a515c;color:#e6e9ee;}
+	html body.dark-mode .sr-mbox .tu-seg button {background:#2a2f37;border-color:#4a515c;color:#e6e9ee;}
+	html body.dark-mode .sr-mbox .tu-seg button[aria-pressed=true] {background:#f97316;border-color:#f97316;color:#111;}
+	html body.dark-mode #sr.sr .sr-partbtn.is-on {border-color:#fb923c;color:#fb923c;}
+	html body.dark-mode #sr.sr .sr-fb {background:#2a2f37;border-color:#4b5563;color:#f1f3f5;}
+	html body.dark-mode #sr.sr .sr-fpanel {background:#f3f4f6;border-color:#f3f4f6;color:#111;}
+	html body.dark-mode #sr.sr .sr-frec {background:#dc2626;color:#fff;}
+	html body.dark-mode #sr.sr .sr-frec.is-on {background:#f3f4f6;color:#111;}
+	html body.dark-mode #sr.sr .sr-ftime {color:#f1f3f5;}
+	html body.dark-mode #sr.sr .is-rec .sr-ftime {color:#f87171;}
 
 
 	@media print {
@@ -572,7 +625,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .sr-dev select{border:1px solid #3a424d;background:#1a1a1a;color:#dddddd}
 	body.dark-mode .sr-r{border:1px solid #2b323b;background:#1a1a1a}
 	body.dark-mode .sr-rm video,body.dark-mode .sr-rm img{background:#525252}
-	body.dark-mode .sr-modal{background:rgba(82,82,82,0.60)}
+	body.dark-mode .sr-modal{--accent:#df2a2a;--accent-dark:#da2f2f;background:rgba(82,82,82,0.60)}
 	body.dark-mode .sr-mbox{background:#1a1a1a;color:#dddddd}
 	body.dark-mode .sr-mhead{border-bottom:1px solid #2c323a}
 	body.dark-mode .sr-mhint{color:#9a9da2}
@@ -583,6 +636,17 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .sr-cropbox i{background:#1a1a1a;border:2px solid #c75505}
 	body.dark-mode .sr-mbar{border-top:1px solid #2c323a}
 	body.dark-mode .sr-msize{color:#a2a7ae}
+	body.dark-mode .sr-rgbar{border-bottom:1px solid #2c323a}
+	body.dark-mode .sr-rgwh input{border:1px solid #3a424d;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .sr-rgbox{border-color:#bc1010}
+	body.dark-mode .sr-rgbox i{border-color:#bc1010}
+	body.dark-mode .sr-rgnote{color:#a2a7ae;border-top:1px solid #2c323a}
+	body.dark-mode .mes-pfill .sr-fbar{background:rgba(65,76,99,0.88)}
+	body.dark-mode .sr-frec.is-on{background:#18191b;color:#eeeeee}
+	body.dark-mode .sr-fb{background:#474f5d}
+	body.dark-mode .sr-fb:hover:not(:disabled){background:#474f5d}
+	body.dark-mode .sr-fpanel{background:#18191b;color:#eeeeee;border-color:#2c313a}
+	body.dark-mode .sr-fpanel:hover{background:#1a1a1a !important}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -806,6 +870,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="sr-addopts">
 				<label><input type="checkbox" id="sr-o-sys" checked> Record the sound of the tab / screen too</label>
 				<label><input type="checkbox" id="sr-o-clean" checked> Clean up my voice (noise and echo)</label>
+				<label><input type="checkbox" id="sr-o-part"> Record only part of the screen (choose a box after sharing: 1080p, 720p, square...)</label>
 			</div>
 			<p class="sr-caps" id="sr-caps" aria-live="polite"></p>
 		</div>
@@ -816,6 +881,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<label class="sr-sel">Layout <select id="sr-layout"></select></label>
 				<label class="sr-sel">Size <select id="sr-size"></select></label>
 				<label class="sr-sel">Background <input type="color" id="sr-bg" value="#111111" aria-label="Background colour"></label>
+				<button type="button" class="tu-btn tu-btn--ghost sr-partbtn" id="sr-partbtn" hidden title="Record only a box of the screen: 1080p, 720p, square, vertical or any size">▭ Part of the screen</button>
 				<span class="sr-vbtns"></span>
 			</div>
 			<div class="sr-stage" id="sr-stage" data-mes-stage>
@@ -828,6 +894,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<span>Add a screen, window or tab, the camera or a microphone above. Add several: drag the boxes here to place them, pull a corner to resize.</span>
 					</div>
 					<div class="sr-recdot" id="sr-recdot" hidden>● REC</div>
+				</div>
+				<div class="sr-fbar" id="sr-fbar" role="toolbar" aria-label="Recording controls">
+					<button type="button" class="sr-frec" id="sr-frec" disabled>● Record</button>
+					<button type="button" class="sr-fb" id="sr-fpause" disabled title="Pause / resume (P)">❚❚</button>
+					<span class="sr-ftime" id="sr-ftime">0:00</span>
+					<button type="button" class="sr-fb" id="sr-fpart" hidden title="Choose the part of the screen to record">▭ Part</button>
+					<button type="button" class="sr-fb sr-fpanel" id="sr-fpanel" title="Show or hide the layout, size and capture controls">☰ Show controls</button>
+					<button type="button" class="sr-fb" id="sr-fclose" title="Back to the page (Esc)">✕</button>
 				</div>
 			</div>
 			<div class="sr-ctl" id="sr-ctl">
@@ -881,7 +955,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<li><b>Several captures on one picture.</b> Add two screens, a window and the camera: each is a box you can drag and resize on the picture, like picture-in-picture. Layouts put them side by side or in a grid in one click.</li>
 				<li><b>Camera bubble.</b> The camera shows as a round, rounded or square box, mirrored if you like.</li>
 				<li><b>Mix the sound.</b> Your microphone, a second microphone and the sound of a tab or the whole computer are mixed together, each with its own volume slider and level meter.</li>
-				<li><b>Record only part of the screen.</b> Browsers can only share a whole screen, window or tab, so use ✂ Crop on a capture to keep just a region of it.</li>
+				<li><b>Record only part of the screen.</b> Great on a big monitor: tick "Record only part of the screen" (or press ▭ Part of the screen), then drag a box on the live preview or pick a size: 1080p, 720p, 1440p, 4K, square or vertical 9:16. Move your windows into the box; you can even move the box while recording.</li>
 				<li><b>Screenshots.</b> Take a still of the whole picture or of one capture at full size, crop it, copy it, save it as PNG or open it in the MES Photo Editor.</li>
 				<li><b>Pause, countdown and a pop-out timer</b> you can keep on top while you work in other windows (Chrome and Edge).</li>
 				<li><b>Voice recorder and webcam recorder.</b> With only a microphone you get a sound file; with only the camera, a webcam video. Both work on phones too.</li>
@@ -893,7 +967,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<li><b>Sound of the computer:</b> Chrome, Edge, Brave and Opera on Windows can record the whole computer's sound when you share a screen (tick "Also share system audio"). On a Mac or Linux they can record the sound of a <b>tab</b> (share a tab and tick "Also share tab audio"), not of other apps. Firefox and Safari record no tab or system sound.</li>
 				<li><b>MP4 or WebM:</b> recent Chrome, Edge and Safari can record MP4 directly; otherwise the file is WebM, which plays in browsers, VLC and the MES Video Editor (and the MES Video Converter turns it into MP4). WebM files from browsers have no length written in them, so some players can't jump around in them until converted.</li>
 				<li><b>Background tabs:</b> with several captures the picture is drawn by this tab. It keeps recording when you switch to other windows, but leave this tab open, and don't minimise the whole browser window on a Mac.</li>
-				<li><b>Region only:</b> no browser offers "share a rectangle of my screen". Share the screen or window and crop it here.</li>
+				<li><b>Part of the screen:</b> no browser lets a web page draw an outline on your real desktop or share just a rectangle of it. So the whole screen is shared and the box you choose is cut out here: the box shows on the live preview, not on your screen. Keep the preview where you can see it while you move your windows into the box.</li>
 			</ul>
 			<h3>Questions</h3>
 			<dl>
@@ -923,11 +997,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 	<div class="sr-modal" id="sr-cropm" hidden role="dialog" aria-modal="true" aria-labelledby="sr-cropm-t">
 		<div class="sr-mbox">
-			<div class="sr-mhead"><b id="sr-cropm-t">Record only part of this capture</b> <span class="sr-mhint">Drag a box over the part to keep; drag the box or its corners to adjust.</span> <button type="button" class="sr-x" data-close aria-label="Close">✕</button></div>
-			<div class="sr-mstage"><div class="sr-mwrap" id="sr-cropwrap"><canvas id="sr-cropcv"></canvas><div class="sr-cropbox" id="sr-cropbox" hidden><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+			<div class="sr-mhead"><b id="sr-cropm-t">Record only part of the screen</b> <span class="sr-mhint">Drag the box to move it, pull its corners or sides to resize, or drag anywhere else for a new box.</span> <button type="button" class="sr-x" data-close aria-label="Close">✕</button></div>
+			<div class="sr-rgbar">
+				<div class="tu-seg sr-rgp" id="sr-rgp" role="group" aria-label="Box size"></div>
+				<span class="sr-rgwh"><label>W <input type="number" id="sr-rgw" min="32" step="2" inputmode="numeric"></label> × <label>H <input type="number" id="sr-rgh" min="32" step="2" inputmode="numeric"></label></span>
+			</div>
+			<div class="sr-mstage"><div class="sr-mwrap" id="sr-cropwrap"><canvas id="sr-cropcv"></canvas><div class="sr-cropbox sr-rgbox" id="sr-cropbox" hidden><i data-h="nw"></i><i data-h="n"></i><i data-h="ne"></i><i data-h="e"></i><i data-h="se"></i><i data-h="s"></i><i data-h="sw"></i><i data-h="w"></i><span class="sr-rglab" id="sr-rglab"></span></div></div></div>
+			<p class="sr-rgnote" id="sr-rgnote">This preview is live. Your browser can't draw the box on your real screen, so keep this window where you can see it and move your other windows into the box.</p>
 			<div class="sr-mbar">
 				<span class="sr-msize" id="sr-cropsize"></span>
-				<button type="button" class="tu-btn tu-btn--ghost" id="sr-cropnone">Whole capture</button>
+				<span class="tu-seg sr-rgat" id="sr-rgat" role="group" aria-label="Video size" hidden><button type="button" data-v="own" aria-pressed="true">Video = box size</button><button type="button" data-v="preset" aria-pressed="false">Video = preset size</button></span>
 				<button type="button" class="tu-btn tu-btn--primary" id="sr-cropok">Use this part</button>
 			</div>
 		</div>
@@ -1000,7 +1079,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/screen-recorder/js/screen-recorder.js?v=2" defer></script>
+	<script src="/screen-recorder/js/screen-recorder.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -130,6 +130,77 @@ var MESRec = (function () {
 		return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 	};
 
+	/* ---------- part of the screen (region) ----------
+	 * Regions are {x, y, w, h} in the capture's own pixels (sw x sh). Presets lock the shape; "custom" is free; "full" = the whole capture. */
+	R.REGIONS = [
+		{ id: "full", label: "Whole screen" }, { id: "1080", label: "1080p", w: 1920, h: 1080 }, { id: "720", label: "720p", w: 1280, h: 720 },
+		{ id: "1440", label: "1440p", w: 2560, h: 1440 }, { id: "4k", label: "4K", w: 3840, h: 2160 }, { id: "sq", label: "Square", w: 1080, h: 1080 },
+		{ id: "vert", label: "Vertical 9:16", w: 1080, h: 1920 }, { id: "custom", label: "Custom" }
+	];
+	R.region = function (id) { for (var i = 0; i < R.REGIONS.length; i++) if (R.REGIONS[i].id === id) return R.REGIONS[i]; return null; };
+	/* width / height of a preset (0 = free shape) */
+	R.regionRatio = function (id) { var p = R.region(id); return p && p.w ? p.w / p.h : 0; };
+	/* a box of the preset's size (pw x ph) inside the capture, shrunk (same shape) when the capture is smaller, centred on (cx, cy) (default: middle) */
+	R.presetRect = function (sw, sh, pw, ph, cx, cy) {
+		var k = Math.min(1, sw / pw, sh / ph), w = Math.max(2, Math.floor(pw * k / 2) * 2), h = Math.max(2, Math.floor(ph * k / 2) * 2);
+		if (k < 1) { if (pw / ph >= sw / sh) h = Math.max(2, Math.min(sh, Math.round(w * ph / pw / 2) * 2)); else w = Math.max(2, Math.min(sw, Math.round(h * pw / ph / 2) * 2)); }
+		cx = cx == null ? sw / 2 : cx; cy = cy == null ? sh / 2 : cy;
+		return { x: Math.round(clamp(cx - w / 2, 0, sw - w)), y: Math.round(clamp(cy - h / 2, 0, sh - h)), w: w, h: h };
+	};
+	/* the region after dragging handle `mode` ("move", "n" "s" "e" "w", "nw" "ne" "sw" "se") by (dx, dy) capture pixels. ratio > 0 keeps the shape
+	 * (edge handles grow about the middle of the other side). Always stays inside the capture, at least `min` px on each side where it fits. */
+	R.regionEdit = function (r, mode, dx, dy, sw, sh, ratio, min) {
+		min = min || 32;
+		if (mode === "move") return { x: clamp(r.x + dx, 0, Math.max(0, sw - r.w)), y: clamp(r.y + dy, 0, Math.max(0, sh - r.h)), w: r.w, h: r.h };
+		var x0 = r.x, y0 = r.y, x1 = r.x + r.w, y1 = r.y + r.h;
+		var W_ = mode.indexOf("w") >= 0, E_ = mode.indexOf("e") >= 0, N_ = mode.indexOf("n") >= 0, S_ = mode.indexOf("s") >= 0;
+		if (!(ratio > 0)) {
+			if (W_) x0 = clamp(x0 + dx, 0, Math.max(0, x1 - min)); if (E_) x1 = clamp(x1 + dx, Math.min(sw, x0 + min), sw);
+			if (N_) y0 = clamp(y0 + dy, 0, Math.max(0, y1 - min)); if (S_) y1 = clamp(y1 + dy, Math.min(sh, y0 + min), sh);
+			return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+		}
+		var hz = W_ || E_, vt = N_ || S_, ax = W_ ? x1 : x0, ay = N_ ? y1 : y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+		var maxW = hz ? (W_ ? ax : sw - ax) : 2 * Math.min(cx, sw - cx), maxH = vt ? (N_ ? ay : sh - ay) : 2 * Math.min(cy, sh - cy);
+		var cw = hz ? (W_ ? x1 - (x0 + dx) : x1 + dx - x0) : 0, ch = vt ? (N_ ? y1 - (y0 + dy) : y1 + dy - y0) : 0, w;
+		w = hz && vt ? Math.max(cw, ch * ratio) : hz ? cw : ch * ratio;
+		var top = Math.min(maxW, maxH * ratio);
+		w = Math.max(Math.min(w, top), Math.min(Math.max(min, min * ratio), top));
+		var h = w / ratio;
+		return { x: hz ? (W_ ? ax - w : ax) : cx - w / 2, y: vt ? (N_ ? ay - h : ay) : cy - h / 2, w: w, h: h };
+	};
+	/* a new region drawn by dragging from (ax, ay) to (bx, by) */
+	R.regionFromDrag = function (ax, ay, bx, by, sw, sh, ratio, min) {
+		var m = (by < ay ? "n" : "s") + (bx < ax ? "w" : "e");
+		return R.regionEdit({ x: ax, y: ay, w: 0, h: 0 }, m, bx - ax, by - ay, sw, sh, ratio, min);
+	};
+	/* whole pixels, even sizes, inside the capture */
+	R.regionRound = function (r, sw, sh) {
+		var w = clamp(Math.round(r.w / 2) * 2, 2, sw - sw % 2 || sw), h = clamp(Math.round(r.h / 2) * 2, 2, sh - sh % 2 || sh);
+		return { x: clamp(Math.round(r.x), 0, sw - w), y: clamp(Math.round(r.y), 0, sh - h), w: w, h: h };
+	};
+	/* region <-> crop fractions (what the drawing code uses) */
+	R.regionToCrop = function (r, sw, sh) { if (!r || (r.x <= 0 && r.y <= 0 && r.w >= sw && r.h >= sh)) return null; return { x: r.x / sw, y: r.y / sh, w: r.w / sw, h: r.h / sh }; };
+	R.cropToRegion = function (c, sw, sh) { return c ? R.cropPx(c, sw, sh) : { x: 0, y: 0, w: sw, h: sh }; };
+	/* a point on the preview (client px) -> capture px; box = the preview's bounding rect */
+	R.toSrc = function (cx, cy, box, sw, sh) { return { x: clamp((cx - box.left) * sw / box.width, 0, sw), y: clamp((cy - box.top) * sh / box.height, 0, sh) }; };
+	/* the remembered region {p, r, sw, sh} for a capture of sw x sh: same size = same box; a preset = that preset at the same relative place;
+	 * custom = scaled; "full" or nothing = null (whole capture) */
+	R.regionFor = function (saved, sw, sh) {
+		if (!saved || !saved.r || saved.p === "full" || !(sw > 0 && sh > 0)) return null;
+		var r = saved.r, same = saved.sw === sw && saved.sh === sh;
+		if (same && r.x >= 0 && r.y >= 0 && r.x + r.w <= sw && r.y + r.h <= sh) return R.regionRound(r, sw, sh);
+		var fx = (r.x + r.w / 2) / (saved.sw || sw), fy = (r.y + r.h / 2) / (saved.sh || sh), p = R.region(saved.p);
+		if (p && p.w) return R.presetRect(sw, sh, p.w, p.h, fx * sw, fy * sh);
+		var kx = sw / (saved.sw || sw), ky = sh / (saved.sh || sh);
+		return R.regionRound({ x: r.x * kx, y: r.y * ky, w: r.w * kx, h: r.h * ky }, sw, sh);
+	};
+	/* which preset a region matches exactly (for the buttons), else "custom"; whole capture = "full" */
+	R.regionMatch = function (r, sw, sh) {
+		if (!r || (r.w >= sw && r.h >= sh)) return "full";
+		for (var i = 0; i < R.REGIONS.length; i++) { var p = R.REGIONS[i]; if (p.w && Math.abs(r.w - p.w) <= 2 && Math.abs(r.h - p.h) <= 2) return p.id; }
+		return "custom";
+	};
+
 	/* ---------- timer that knows about pauses ---------- */
 	R.Timer = function () { this.acc = 0; this.t0 = 0; this.state = "idle"; };
 	R.Timer.prototype.start = function (now) { this.acc = 0; this.t0 = now; this.state = "rec"; };

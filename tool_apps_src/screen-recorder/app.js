@@ -8,7 +8,7 @@
 	var R = window.MESRec, I = window.MESImg, $ = function (id) { return document.getElementById(id); };
 	if (!R || !$("sr")) return;
 	var KEY = "mes-screen-recorder:v1";
-	var S = { size: "auto", layout: "pip", bg: "#111111", fmt: "mp4", q: "1", fps: "30", cd: "3", to: "mem", sys: true, clean: true, direct: true };
+	var S = { size: "auto", layout: "pip", bg: "#111111", fmt: "mp4", q: "1", fps: "30", cd: "3", to: "mem", sys: true, clean: true, direct: true, part: false, reg: null };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -51,6 +51,7 @@
 	}
 	seg("sr-fmt", "fmt", fmtNote); seg("sr-q", "q"); seg("sr-fps", "fps", restartTick); seg("sr-cd", "cd");
 	seg("sr-to", "to", showDir); fmtNote();
+	$("sr-o-part").checked = !!S.part; $("sr-o-part").onchange = function () { S.part = this.checked; save(); };
 	$("sr-o-sys").checked = !!S.sys; $("sr-o-clean").checked = !!S.clean; $("sr-o-direct").checked = !!S.direct;
 	$("sr-o-sys").onchange = function () { S.sys = this.checked; save(); };
 	$("sr-o-clean").onchange = function () { S.clean = this.checked; save(); };
@@ -115,6 +116,7 @@
 			var surf = set.displaySurface, label = surf === "browser" ? "Tab" : surf === "window" ? "Window" : "Screen";
 			if (vt && "contentHint" in vt) vt.contentHint = "detail";
 			var s = addSrc({ kind: "screen", label: label + (vt && vt.label && !/^(screen|window):/.test(vt.label) ? ": " + vt.label : ""), stream: st, vtrack: vt });
+			if (S.part) whenPicture(s, function () { applySaved(s); openCrop(s); });
 			if (at) hookAudio(s, at); else if (S.sys && caps.tabAudio) toast(surf === "browser" ? "No sound: tick \"Also share tab audio\" in the share box next time." : caps.systemAudio ? "No sound: tick \"Also share system audio\" in the share box next time." : "Only tabs can share their sound on this computer.", 5200);
 			renderList();
 		}).catch(function (e) { if (e && e.name !== "NotAllowedError" && e.name !== "AbortError") toast("Could not share the screen: " + (e.message || e.name)); });
@@ -158,6 +160,7 @@
 		if (recInfo && recInfo.direct && recInfo.direct === s.vtrack) stopRec();
 		else if (rec && !srcs.length) stopRec();
 		renderList(); state(); paintOv(); ensureTick();
+		if (rg && rg.s === s) closeModals();
 	}
 
 	/* ---------- layout ---------- */
@@ -175,7 +178,7 @@
 
 	/* ---------- drawing (worker ticks keep going in a hidden tab) ---------- */
 	var tickW = null, tickOn = 0;
-	function tick() { draw(); if (rec) tickRec(); }
+	function tick() { draw(); if (rec) tickRec(); if (rg) drawRg(); }
 	function restartTick() { tickOn = 0; ensureTick(); }
 	function ensureTick() {
 		var want = vids().length || rec ? Math.round(1000 / (+S.fps || 30)) : 0;
@@ -281,7 +284,7 @@
 				(v ? '<button type="button" class="sr-mini" data-a="hide" aria-pressed="' + !(s.r && s.r.hide) + '" title="Show or hide on the picture">' + (s.r && s.r.hide ? "Hidden" : "Shown") + "</button>" : "") +
 				(v ? '<button type="button" class="sr-mini" data-a="front" title="Bring to the front">Front</button><button type="button" class="sr-mini" data-a="back" title="Send to the back">Back</button>' : "") +
 				(v ? '<button type="button" class="sr-mini" data-a="shot" title="Screenshot of this capture at full size">📸</button>' : "") +
-				(s.kind === "screen" ? '<button type="button" class="sr-mini" data-a="crop" title="Record only part of it">✂ Crop' + (s.crop ? " ✓" : "") + "</button>" : "") +
+				(s.kind === "screen" ? '<button type="button" class="sr-mini" data-a="crop" title="Record only a box of it">▭ ' + (s.crop && s.video && s.video.videoWidth ? R.cropPx(s.crop, s.video.videoWidth, s.video.videoHeight).w + " × " + R.cropPx(s.crop, s.video.videoWidth, s.video.videoHeight).h : "Part of it") + "</button>" : "") +
 				'<button type="button" class="sr-mini sr-del" data-a="del" title="Stop and remove">✕</button></div>' +
 				'<div class="sr-itb">' +
 				(s.kind === "camera" ? '<label class="sr-dev">Shape <select data-a="shape"><option value="circle"' + (s.shape === "circle" ? " selected" : "") + '>Round</option><option value="round"' + (s.shape === "round" ? " selected" : "") + '>Rounded box</option><option value="rect"' + (s.shape === "rect" ? " selected" : "") + '>Box</option></select></label><label class="sr-chk"><input type="checkbox" data-a="mirror"' + (s.mirror ? " checked" : "") + "> Mirror</label>" : "") +
@@ -338,12 +341,16 @@
 		$("sr-stop").disabled = !r; $("sr-shot").disabled = !vids().length;
 		$("sr-recdot").hidden = !r; $("sr-recdot").classList.toggle("is-paused", !!(rec && rec.state === "paused"));
 		$("sr-view").classList.toggle("is-rec", r);
+		var fr = $("sr-frec"); fr.disabled = $("sr-rec").disabled; fr.textContent = r ? "■ Stop" : "● Record"; fr.classList.toggle("is-on", r);
+		$("sr-fpause").disabled = !r; $("sr-fpause").textContent = rec && rec.state === "paused" ? "▶" : "❚❚";
+		if (!r) $("sr-ftime").textContent = "0:00";
+		paintPart(); paintF();
 		if (pip) paintPip();
 	}
 	var baseTitle = document.title;
 	function tickRec() {
 		var t = R.fmtTime(timer.elapsed(performance.now()));
-		if ($("sr-time").textContent !== t) { $("sr-time").textContent = t; document.title = (rec.state === "paused" ? "❚❚ " : "● ") + t + " · " + baseTitle; }
+		if ($("sr-time").textContent !== t) { $("sr-time").textContent = $("sr-ftime").textContent = t; document.title = (rec.state === "paused" ? "❚❚ " : "● ") + t + " · " + baseTitle; }
 	}
 	setInterval(function () { if (rec) tickRec(); }, 500);
 	$("sr-rec").onclick = function () { if (rec) stopRec(); else startRec(); };
@@ -429,6 +436,8 @@
 	}
 	window.addEventListener("beforeunload", function (e) { if (rec || results.some(function (x) { return !x.dir && !x.saved; })) { e.preventDefault(); e.returnValue = ""; } });
 
+	/* Esc closes a dialog first (and not the Fill window behind it) */
+	window.addEventListener("keydown", function (e) { if (e.key === "Escape" && (!$("sr-shotm").hidden || !$("sr-cropm").hidden)) { e.preventDefault(); e.stopPropagation(); closeModals(); } }, true);
 	/* keys */
 	document.addEventListener("keydown", function (e) {
 		var t = e.target; if (e.ctrlKey || e.metaKey || e.altKey || (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable))) return;
@@ -543,21 +552,130 @@
 	$("sr-shotsave").onclick = function () { if (!shot || !shot.res) return; download(shot.res.file, shot.res.name); shot.res.saved = true; renderResults(); };
 	$("sr-shotedit").onclick = function () { if (shot && shot.res) handTo("/photo", shot.res); };
 
-	/* ---------- crop a capture ---------- */
-	var cropS = null, cropBox = null;
+	/* ---------- part of the screen (region editor) ----------
+	 * A live picture of the capture with a box on it (8 handles, drag inside = move, drag outside = new box). Presets keep their shape. The box is
+	 * stored as the capture's crop (fractions), so drawing / layout / screenshots all use it. While recording it can still be moved / resized
+	 * (same shape: the video size can't change), and every change shows in the recording at once. */
+	var rg = null;
+	function screens() { return srcs.filter(function (x) { return x.kind === "screen" && x.vtrack; }); }
+	function partTarget() { var c = sel >= 0 ? srcs[sel] : null; return c && c.kind === "screen" && c.vtrack ? c : screens()[0]; }
+	function whenPicture(s, fn) { var n = 0; (function w() { if (s.video && s.video.videoWidth > 0) return fn(); if (++n < 100 && srcs.indexOf(s) >= 0) setTimeout(w, 100); })(); }
+	/* the last box chosen, used again on the next screen */
+	function applySaved(s) {
+		var v = s.video, r = R.regionFor(S.reg, v.videoWidth, v.videoHeight); if (!r) return;
+		s.crop = R.regionToCrop(r, v.videoWidth, v.videoHeight); s.rgp = S.reg.p; reshape(s); relayout(!manual); renderList();
+	}
+	function paintPart() {
+		var t = partTarget(), b = $("sr-partbtn"), f = $("sr-fpart");
+		b.hidden = f.hidden = !t;
+		if (!t) return;
+		var c = t.crop && t.video && t.video.videoWidth ? R.cropPx(t.crop, t.video.videoWidth, t.video.videoHeight) : null;
+		b.textContent = c ? "▭ Part: " + c.w + " × " + c.h : "▭ Part of the screen"; b.classList.toggle("is-on", !!c);
+		f.textContent = c ? "▭ " + c.w + " × " + c.h : "▭ Part";
+	}
+	$("sr-partbtn").onclick = function () { var t = partTarget(); if (t) openCrop(t); };
+	$("sr-fpart").onclick = $("sr-partbtn").onclick;
+	(function presets() {
+		$("sr-rgp").innerHTML = R.REGIONS.map(function (p) { return '<button type="button" data-v="' + p.id + '" aria-pressed="false" title="' + (p.w ? p.w + " × " + p.h + " screen pixels" : p.id === "full" ? "Record the whole capture" : "Any size: drag the box") + '">' + esc(p.label) + "</button>"; }).join("");
+	})();
 	function openCrop(s) {
 		var v = s.video; if (!v || !v.videoWidth) { toast("Wait until the capture shows a picture."); return; }
-		cropS = s; cropBox = s.crop ? { x: s.crop.x, y: s.crop.y, w: s.crop.w, h: s.crop.h } : null;
-		var c = $("sr-cropcv"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
-		$("sr-cropm").hidden = false; document.documentElement.classList.add("sr-modal-on"); paintCrop();
+		var sw = v.videoWidth, sh = v.videoHeight, r, p;
+		if (s.crop) { r = R.cropToRegion(s.crop, sw, sh); p = s.rgp || R.regionMatch(r, sw, sh); }
+		else {
+			p = S.reg && S.reg.p && S.reg.p !== "full" ? S.reg.p : "1080";
+			r = R.regionFor(S.reg, sw, sh); var pp = R.region(p);
+			if (!r) r = pp && pp.w ? R.presetRect(sw, sh, pp.w, pp.h) : R.presetRect(sw, sh, Math.round(sw * 0.6), Math.round(sh * 0.6));
+		}
+		rg = { s: s, sw: sw, sh: sh, r: r, p: p, at: (S.reg && S.reg.at) || "own", old: s.crop };
+		sizeRgCanvas(); drawRg();
+		var m = $("sr-cropm"), fe = document.fullscreenElement || document.webkitFullscreenElement;
+		if (fe && !fe.contains(m)) { m.__home = m.parentNode; fe.appendChild(m); }   // a dialog outside the full-screen element would not show
+		m.hidden = false; document.documentElement.classList.add("sr-modal-on");
+		$("sr-rgp").classList.toggle("is-rec", !!rec);
+		$("sr-rgnote").textContent = rec ? "Recording: moves and resizes show in the video at once. The shape stays the same while recording (the video size can't change)." :
+			"This preview is live. Your browser can't draw the box on your real screen, so keep this window where you can see it and move your other windows into the box.";
+		$("sr-cropok").textContent = rec ? "Done" : "Use this part";
+		paintRg();
 	}
-	var paintCrop = boxDrag("sr-cropwrap", "sr-cropbox", function () { return cropBox; }, function (c) { cropBox = c; }, function () {
-		var v = cropS && cropS.video; if (!v) return; var px = R.cropPx(cropBox, v.videoWidth, v.videoHeight);
-		$("sr-cropsize").textContent = cropBox ? px.w + " × " + px.h + " px of " + v.videoWidth + " × " + v.videoHeight : "Whole capture: " + v.videoWidth + " × " + v.videoHeight + " px";
+	function sizeRgCanvas() { var c = $("sr-cropcv"), k = Math.min(1, 1600 / rg.sw, 1000 / rg.sh); c.width = Math.max(2, Math.round(rg.sw * k)); c.height = Math.max(2, Math.round(rg.sh * k)); }
+	function drawRg() {
+		if (!rg) return; var v = rg.s.video; if (!v || !(v.videoWidth > 0)) return;
+		if (v.videoWidth !== rg.sw || v.videoHeight !== rg.sh) {   // the shared window changed size: keep the box inside
+			var kx = v.videoWidth / rg.sw, ky = v.videoHeight / rg.sh; rg.sw = v.videoWidth; rg.sh = v.videoHeight;
+			rg.r = R.regionEdit({ x: rg.r.x * kx, y: rg.r.y * ky, w: Math.min(rg.r.w, rg.sw), h: Math.min(rg.r.h, rg.sh) }, "move", 0, 0, rg.sw, rg.sh);
+			sizeRgCanvas(); paintRg();
+		}
+		var c = $("sr-cropcv"); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+	}
+	function rgRatio() { return rec ? rg.r.w / rg.r.h : R.regionRatio(rg.p); }
+	function paintRg() {
+		if (!rg) return; var r = rg.r, box = $("sr-cropbox"), rr = R.regionRound(r, rg.sw, rg.sh), full = rg.p === "full", pp = R.region(rg.p);
+		box.hidden = full;
+		box.style.left = r.x / rg.sw * 100 + "%"; box.style.top = r.y / rg.sh * 100 + "%"; box.style.width = r.w / rg.sw * 100 + "%"; box.style.height = r.h / rg.sh * 100 + "%";
+		$("sr-rglab").textContent = rr.w + " × " + rr.h;
+		[].forEach.call($("sr-rgp").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === rg.p)); b.disabled = !!rec; });
+		var wi = $("sr-rgw"), hi = $("sr-rgh"); if (document.activeElement !== wi) wi.value = full ? rg.sw : rr.w; if (document.activeElement !== hi) hi.value = full ? rg.sh : rr.h; wi.disabled = hi.disabled = full || !!rec;
+		var showAt = !rec && pp && pp.w && (rr.w !== pp.w || rr.h !== pp.h);
+		$("sr-rgat").hidden = !showAt;
+		[].forEach.call($("sr-rgat").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === rg.at)); if (b.dataset.v === "preset" && pp && pp.w) b.textContent = "Video = " + pp.w + " × " + pp.h; if (b.dataset.v === "own") b.textContent = "Video = " + rr.w + " × " + rr.h + " (sharpest)"; });
+		$("sr-cropsize").textContent = full ? "Whole capture: " + rg.sw + " × " + rg.sh + " px" : "Box: " + rr.w + " × " + rr.h + " of " + rg.sw + " × " + rg.sh + " screen pixels";
+		if (rec) { rg.s.crop = R.regionToCrop(rr, rg.sw, rg.sh); paintPart(); }   // live while recording
+	}
+	$("sr-rgp").addEventListener("click", function (e) {
+		var b = e.target.closest("button"); if (!b || !rg || rec) return;
+		var p = R.region(b.dataset.v); rg.p = p.id;
+		if (p.id === "full") rg.r = { x: 0, y: 0, w: rg.sw, h: rg.sh };
+		else if (p.w) rg.r = R.presetRect(rg.sw, rg.sh, p.w, p.h, rg.r.x + rg.r.w / 2, rg.r.y + rg.r.h / 2);
+		else if (rg.r.w >= rg.sw && rg.r.h >= rg.sh) rg.r = R.presetRect(rg.sw, rg.sh, Math.round(rg.sw * 0.6), Math.round(rg.sh * 0.6));
+		paintRg();
 	});
-	$("sr-cropok").onclick = function () { if (cropS) { cropS.crop = cropBox; reshape(cropS); if (!manual) relayout(true); paintOv(); renderList(); } closeModals(); };
-	$("sr-cropnone").onclick = function () { cropBox = null; paintCrop(); };
-	function closeModals() { $("sr-shotm").hidden = $("sr-cropm").hidden = true; document.documentElement.classList.remove("sr-modal-on"); shot = null; cropS = null; }
+	$("sr-rgat").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || !rg) return; rg.at = b.dataset.v; paintRg(); });
+	function typed(which) {
+		if (!rg || rec) return; var v = Math.round(+$(which === "w" ? "sr-rgw" : "sr-rgh").value); if (!(v >= 32)) return;
+		var ratio = R.regionRatio(rg.p), r = rg.r, cx = r.x + r.w / 2, cy = r.y + r.h / 2, w = r.w, h = r.h;
+		if (which === "w") { w = Math.min(v, rg.sw); if (ratio) h = w / ratio; } else { h = Math.min(v, rg.sh); if (ratio) w = h * ratio; }
+		if (w > rg.sw) { w = rg.sw; if (ratio) h = w / ratio; } if (h > rg.sh) { h = rg.sh; if (ratio) w = h * ratio; }
+		if (!ratio) rg.p = "custom";
+		rg.r = R.regionEdit({ x: cx - w / 2, y: cy - h / 2, w: w, h: h }, "move", 0, 0, rg.sw, rg.sh); paintRg();
+	}
+	$("sr-rgw").addEventListener("change", function () { typed("w"); }); $("sr-rgh").addEventListener("change", function () { typed("h"); });
+	(function () {
+		var wrap = $("sr-cropwrap"), d = null;
+		function pt(e) { return R.toSrc(e.clientX, e.clientY, $("sr-cropcv").getBoundingClientRect(), rg.sw, rg.sh); }
+		wrap.addEventListener("pointerdown", function (e) {
+			if (e.button > 0 || !rg) return; e.preventDefault();
+			var h = e.target.dataset && e.target.dataset.h, inBox = e.target.closest && e.target.closest(".sr-rgbox");
+			d = { m: h || (inBox && rg.p !== "full" ? "move" : "new"), p: pt(e), r: rg.r, cx: e.clientX, cy: e.clientY, id: e.pointerId };
+			try { wrap.setPointerCapture(e.pointerId); } catch (er) {}
+		});
+		wrap.addEventListener("pointermove", function (e) {
+			if (!d || e.pointerId !== d.id) return; var p = pt(e), ratio = rgRatio(), min = Math.max(32, Math.round(Math.min(rg.sw, rg.sh) * 0.02));
+			if (d.m === "new") {
+				if (Math.abs(e.clientX - d.cx) < 6 && Math.abs(e.clientY - d.cy) < 6) return;
+				if (rg.p === "full") rg.p = "custom";
+				rg.r = R.regionFromDrag(d.p.x, d.p.y, p.x, p.y, rg.sw, rg.sh, ratio, min);
+			} else rg.r = R.regionEdit(d.r, d.m, p.x - d.p.x, p.y - d.p.y, rg.sw, rg.sh, ratio, min);
+			paintRg();
+		});
+		function up() { d = null; }
+		wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", up);
+	})();
+	$("sr-cropok").onclick = function () {
+		if (!rg) return closeModals();
+		var s = rg.s, rr = rg.p === "full" ? { x: 0, y: 0, w: rg.sw, h: rg.sh } : R.regionRound(rg.r, rg.sw, rg.sh), pp = R.region(rg.p);
+		s.crop = R.regionToCrop(rr, rg.sw, rg.sh); s.rgp = rg.p;
+		S.reg = { p: rg.p, r: rr, sw: rg.sw, sh: rg.sh, at: rg.at };
+		if (!rec) {
+			if (s.crop) { S.size = pp && pp.w && rg.at === "preset" ? pp.w + "x" + pp.h : "auto"; $("sr-size").value = S.size; }
+			reshape(s); relayout(!manual);
+		}
+		save(); rg.old = s.crop; paintOv(); renderList(); paintPart(); closeModals();
+	};
+	function closeModals() {
+		$("sr-shotm").hidden = $("sr-cropm").hidden = true; document.documentElement.classList.remove("sr-modal-on"); shot = null; rg = null;
+		var m = $("sr-cropm"); if (m.__home) { m.__home.appendChild(m); m.__home = null; }
+	}
 	[].forEach.call(document.querySelectorAll(".sr-modal [data-close]"), function (b) { b.addEventListener("click", closeModals); });
 	[].forEach.call(document.querySelectorAll(".sr-modal"), function (m) { m.addEventListener("click", function (e) { if (e.target === m) closeModals(); }); });
 
@@ -584,16 +702,31 @@
 	}
 	setInterval(function () { if (pip) paintPip(); }, 500);
 
-	/* Fill window / Full screen of the picture card */
+	/* Fill window / Full screen of the picture card. There a big Record bar floats on the picture (always on screen, even with the controls
+	 * hidden), with a labelled "Show controls" button instead of the small edge tab. */
 	(function panel() {
 		if (!window.MESPanel) return setTimeout(panel, 300);
-		window.MESPanel.add($("sr-view"), { bar: $("sr-vbar").querySelector(".sr-vbtns"), stage: $("sr-stage"), onChange: function () { setTimeout(fitStage, 40); } });
+		window.MESPanel.add($("sr-view"), { bar: $("sr-vbar").querySelector(".sr-vbtns"), stage: $("sr-stage"), onChange: function () { setTimeout(fitStage, 40); paintF(); } });
+		if (window.MutationObserver) new MutationObserver(paintF).observe($("sr-view"), { attributes: true, attributeFilter: ["class"] });
+		paintF();
 	})();
+	function paintF() {
+		var v = $("sr-view"), side = v.classList.contains("mes-pside"), mini = v.classList.contains("mes-pmini"), b = $("sr-fpanel");
+		b.hidden = !side; b.textContent = mini ? "☰ Show controls" : "Hide controls";
+		b.setAttribute("aria-pressed", String(!mini));
+	}
+	$("sr-frec").onclick = function () { $("sr-rec").click(); };
+	$("sr-fpause").onclick = pauseRec;
+	$("sr-fpanel").onclick = function () { var h = $("sr-view").querySelector(".mes-phide"); if (h) h.click(); setTimeout(paintF, 30); };
+	$("sr-fclose").onclick = function () {
+		var bs = $("sr-vbar").querySelectorAll(".sr-vbtns .mes-pbtn"), fs = document.fullscreenElement || document.webkitFullscreenElement;
+		if (fs && bs[1]) bs[1].click(); else if (bs[0]) bs[0].click();
+	};
 
 	relayout(true); renderList(); state(); draw();
 	/* testing: MESRecDebug.addStream(stream, "screen"|"camera"|"mic") adds a capture without the browser's picker */
 	window.MESRecDebug = {
 		addStream: function (st, kind) { var vt = st.getVideoTracks()[0], at = st.getAudioTracks()[0]; var s = addSrc({ kind: kind || "screen", label: kind === "camera" ? "Camera" : kind === "mic" ? "Microphone" : "Screen: test", stream: st, vtrack: vt, shape: "circle", mirror: true }); if (at) hookAudio(s, at); renderList(); return s; },
-		srcs: srcs, results: results, start: function () { S.cd = "0"; go(null); }, stop: stopRec, state: function () { return { W: W, H: H, rec: rec && rec.state, sel: sel }; }
+		srcs: srcs, results: results, region: function (s) { openCrop(s || partTarget()); return rg; }, rg: function () { return rg; }, start: function () { S.cd = "0"; go(null); }, stop: stopRec, state: function () { return { W: W, H: H, rec: rec && rec.state, sel: sel }; }
 	};
 })();

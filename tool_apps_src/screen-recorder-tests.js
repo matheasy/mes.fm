@@ -76,4 +76,39 @@ ok(cp.screen && !cp.tabAudio && !cp.systemAudio && !cp.folder && cp.firefox, "fi
 cp = R.caps({ userAgent: "Mozilla/5.0 (iPhone) Safari/605", mediaDevices: { getUserMedia: 1 } }, { MediaRecorder: 1 });
 ok(!cp.screen && cp.cam && cp.mobile, "phone: camera only");
 
+// regions (part of the screen)
+var SW = 5120, SH = 2880;
+var pr = R.presetRect(SW, SH, 1920, 1080); ok(pr.w === 1920 && pr.h === 1080 && pr.x === 1600 && pr.y === 900, "1080p centred on 5K " + JSON.stringify(pr));
+pr = R.presetRect(1440, 900, 1920, 1080); ok(pr.w === 1440 && pr.h === 810 && pr.y === 45, "1080p shrinks on a small screen " + JSON.stringify(pr));
+pr = R.presetRect(1920, 1080, 1080, 1920); ok(pr.h === 1080 && near(pr.w / pr.h, 9 / 16, 0.01) && pr.w % 2 === 0, "vertical fits by height " + JSON.stringify(pr));
+pr = R.presetRect(SW, SH, 1920, 1080, 0, 0); ok(pr.x === 0 && pr.y === 0, "preset near a corner stays inside");
+ok(R.regionRatio("1080") === 16 / 9 && R.regionRatio("custom") === 0 && R.regionRatio("full") === 0, "ratios");
+var rg = { x: 1000, y: 1000, w: 1920, h: 1080 };
+var e = R.regionEdit(rg, "move", -5000, 99999, SW, SH, 16 / 9); ok(e.x === 0 && e.y === SH - 1080 && e.w === 1920, "move clamps inside");
+e = R.regionEdit(rg, "se", 320, 0, SW, SH, 16 / 9); ok(near(e.w, 2240) && near(e.h, 1260) && e.x === 1000 && e.y === 1000, "se keeps shape " + JSON.stringify(e));
+e = R.regionEdit(rg, "nw", -320, 0, SW, SH, 16 / 9); ok(near(e.x + e.w, 2920) && near(e.y + e.h, 2080) && near(e.w / e.h, 16 / 9), "nw keeps the opposite corner");
+e = R.regionEdit(rg, "se", 99999, 99999, SW, SH, 16 / 9); ok(e.x + e.w <= SW + 1e-6 && e.y + e.h <= SH + 1e-6 && near(e.w / e.h, 16 / 9), "se capped at the edge, same shape " + JSON.stringify(e));
+e = R.regionEdit(rg, "e", 400, 0, SW, SH, 16 / 9); ok(near(e.w, 2320) && near(e.y + e.h / 2, 1540) && near(e.w / e.h, 16 / 9), "edge grows about the middle");
+e = R.regionEdit(rg, "n", 0, -100, SW, SH, 0); ok(e.y === 900 && e.h === 1180 && e.w === 1920, "free edge");
+e = R.regionEdit(rg, "w", 99999, 0, SW, SH, 0, 32); ok(e.w === 32, "free min size");
+e = R.regionEdit(rg, "se", -99999, -99999, SW, SH, 16 / 9, 32); ok(e.h >= 32 - 1e-6 && near(e.w / e.h, 16 / 9), "locked min size keeps shape");
+e = R.regionFromDrag(500, 500, 100, 100, SW, SH, 0); ok(e.x === 100 && e.y === 100 && e.w === 400 && e.h === 400, "drag up-left");
+e = R.regionFromDrag(100, 100, 600, 150, SW, SH, 16 / 9); ok(near(e.w / e.h, 16 / 9) && near(e.w, 500) && e.x === 100, "drag with locked shape");
+var rr2 = R.regionRound({ x: 10.4, y: -3, w: 1919.6, h: 1081 }, SW, SH); ok(rr2.w === 1920 && rr2.h % 2 === 0 && rr2.y === 0 && rr2.x === 10, "round " + JSON.stringify(rr2));
+var cr = R.regionToCrop(pr = { x: 1600, y: 900, w: 1920, h: 1080 }, SW, SH), back = R.cropToRegion(cr, SW, SH);
+ok(back.x === 1600 && back.y === 900 && back.w === 1920 && back.h === 1080, "region <-> crop exact " + JSON.stringify(back));
+ok(R.regionToCrop({ x: 0, y: 0, w: SW, h: SH }, SW, SH) === null, "whole = no crop");
+[[3456, 2234], [2560, 1440], [3840, 2160], [1512, 982]].forEach(function (s) {
+	var p = R.presetRect(s[0], s[1], 1280, 720), b = R.cropToRegion(R.regionToCrop(p, s[0], s[1]), s[0], s[1]);
+	ok(b.w === p.w && b.h === p.h, "crop round trip keeps the size on " + s.join("x"));
+});
+var pt0 = R.toSrc(150, 75, { left: 100, top: 50, width: 512, height: 288 }, SW, SH); ok(near(pt0.x, 500) && near(pt0.y, 250), "preview -> capture px");
+ok(R.toSrc(-50, 9999, { left: 100, top: 50, width: 512, height: 288 }, SW, SH).y === SH, "toSrc clamps");
+var sv = { p: "1080", r: { x: 1600, y: 900, w: 1920, h: 1080 }, sw: SW, sh: SH };
+var rf = R.regionFor(sv, SW, SH); ok(rf.x === 1600 && rf.w === 1920, "same screen = same box");
+rf = R.regionFor(sv, 2560, 1440); ok(rf.w === 1920 && rf.h === 1080 && near(rf.x + rf.w / 2, 1280, 2), "other screen: preset kept, same place " + JSON.stringify(rf));
+rf = R.regionFor({ p: "custom", r: { x: 0, y: 0, w: 2560, h: 1440 }, sw: SW, sh: SH }, 2560, 1440); ok(rf.w === 1280 && rf.h === 720, "custom scales");
+ok(R.regionFor({ p: "full", r: {}, sw: 1, sh: 1 }, SW, SH) === null && R.regionFor(null, SW, SH) === null, "full / nothing = whole");
+ok(R.regionMatch({ x: 0, y: 0, w: 1280, h: 720 }, SW, SH) === "720" && R.regionMatch({ x: 0, y: 0, w: 1000, h: 720 }, SW, SH) === "custom" && R.regionMatch(null, SW, SH) === "full", "match preset");
+
 console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);

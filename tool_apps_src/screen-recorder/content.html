@@ -9,6 +9,7 @@
 			<div class="sr-addopts">
 				<label><input type="checkbox" id="sr-o-sys" checked> Record the sound of the tab / screen too</label>
 				<label><input type="checkbox" id="sr-o-clean" checked> Clean up my voice (noise and echo)</label>
+				<label><input type="checkbox" id="sr-o-part"> Record only part of the screen (choose a box after sharing: 1080p, 720p, square...)</label>
 			</div>
 			<p class="sr-caps" id="sr-caps" aria-live="polite"></p>
 		</div>
@@ -19,6 +20,7 @@
 				<label class="sr-sel">Layout <select id="sr-layout"></select></label>
 				<label class="sr-sel">Size <select id="sr-size"></select></label>
 				<label class="sr-sel">Background <input type="color" id="sr-bg" value="#111111" aria-label="Background colour"></label>
+				<button type="button" class="tu-btn tu-btn--ghost sr-partbtn" id="sr-partbtn" hidden title="Record only a box of the screen: 1080p, 720p, square, vertical or any size">▭ Part of the screen</button>
 				<span class="sr-vbtns"></span>
 			</div>
 			<div class="sr-stage" id="sr-stage" data-mes-stage>
@@ -31,6 +33,14 @@
 						<span>Add a screen, window or tab, the camera or a microphone above. Add several: drag the boxes here to place them, pull a corner to resize.</span>
 					</div>
 					<div class="sr-recdot" id="sr-recdot" hidden>● REC</div>
+				</div>
+				<div class="sr-fbar" id="sr-fbar" role="toolbar" aria-label="Recording controls">
+					<button type="button" class="sr-frec" id="sr-frec" disabled>● Record</button>
+					<button type="button" class="sr-fb" id="sr-fpause" disabled title="Pause / resume (P)">❚❚</button>
+					<span class="sr-ftime" id="sr-ftime">0:00</span>
+					<button type="button" class="sr-fb" id="sr-fpart" hidden title="Choose the part of the screen to record">▭ Part</button>
+					<button type="button" class="sr-fb sr-fpanel" id="sr-fpanel" title="Show or hide the layout, size and capture controls">☰ Show controls</button>
+					<button type="button" class="sr-fb" id="sr-fclose" title="Back to the page (Esc)">✕</button>
 				</div>
 			</div>
 			<div class="sr-ctl" id="sr-ctl">
@@ -84,7 +94,7 @@
 				<li><b>Several captures on one picture.</b> Add two screens, a window and the camera: each is a box you can drag and resize on the picture, like picture-in-picture. Layouts put them side by side or in a grid in one click.</li>
 				<li><b>Camera bubble.</b> The camera shows as a round, rounded or square box, mirrored if you like.</li>
 				<li><b>Mix the sound.</b> Your microphone, a second microphone and the sound of a tab or the whole computer are mixed together, each with its own volume slider and level meter.</li>
-				<li><b>Record only part of the screen.</b> Browsers can only share a whole screen, window or tab, so use ✂ Crop on a capture to keep just a region of it.</li>
+				<li><b>Record only part of the screen.</b> Great on a big monitor: tick "Record only part of the screen" (or press ▭ Part of the screen), then drag a box on the live preview or pick a size: 1080p, 720p, 1440p, 4K, square or vertical 9:16. Move your windows into the box; you can even move the box while recording.</li>
 				<li><b>Screenshots.</b> Take a still of the whole picture or of one capture at full size, crop it, copy it, save it as PNG or open it in the MES Photo Editor.</li>
 				<li><b>Pause, countdown and a pop-out timer</b> you can keep on top while you work in other windows (Chrome and Edge).</li>
 				<li><b>Voice recorder and webcam recorder.</b> With only a microphone you get a sound file; with only the camera, a webcam video. Both work on phones too.</li>
@@ -96,7 +106,7 @@
 				<li><b>Sound of the computer:</b> Chrome, Edge, Brave and Opera on Windows can record the whole computer's sound when you share a screen (tick "Also share system audio"). On a Mac or Linux they can record the sound of a <b>tab</b> (share a tab and tick "Also share tab audio"), not of other apps. Firefox and Safari record no tab or system sound.</li>
 				<li><b>MP4 or WebM:</b> recent Chrome, Edge and Safari can record MP4 directly; otherwise the file is WebM, which plays in browsers, VLC and the MES Video Editor (and the MES Video Converter turns it into MP4). WebM files from browsers have no length written in them, so some players can't jump around in them until converted.</li>
 				<li><b>Background tabs:</b> with several captures the picture is drawn by this tab. It keeps recording when you switch to other windows, but leave this tab open, and don't minimise the whole browser window on a Mac.</li>
-				<li><b>Region only:</b> no browser offers "share a rectangle of my screen". Share the screen or window and crop it here.</li>
+				<li><b>Part of the screen:</b> no browser lets a web page draw an outline on your real desktop or share just a rectangle of it. So the whole screen is shared and the box you choose is cut out here: the box shows on the live preview, not on your screen. Keep the preview where you can see it while you move your windows into the box.</li>
 			</ul>
 			<h3>Questions</h3>
 			<dl>
@@ -126,11 +136,16 @@
 
 	<div class="sr-modal" id="sr-cropm" hidden role="dialog" aria-modal="true" aria-labelledby="sr-cropm-t">
 		<div class="sr-mbox">
-			<div class="sr-mhead"><b id="sr-cropm-t">Record only part of this capture</b> <span class="sr-mhint">Drag a box over the part to keep; drag the box or its corners to adjust.</span> <button type="button" class="sr-x" data-close aria-label="Close">✕</button></div>
-			<div class="sr-mstage"><div class="sr-mwrap" id="sr-cropwrap"><canvas id="sr-cropcv"></canvas><div class="sr-cropbox" id="sr-cropbox" hidden><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+			<div class="sr-mhead"><b id="sr-cropm-t">Record only part of the screen</b> <span class="sr-mhint">Drag the box to move it, pull its corners or sides to resize, or drag anywhere else for a new box.</span> <button type="button" class="sr-x" data-close aria-label="Close">✕</button></div>
+			<div class="sr-rgbar">
+				<div class="tu-seg sr-rgp" id="sr-rgp" role="group" aria-label="Box size"></div>
+				<span class="sr-rgwh"><label>W <input type="number" id="sr-rgw" min="32" step="2" inputmode="numeric"></label> × <label>H <input type="number" id="sr-rgh" min="32" step="2" inputmode="numeric"></label></span>
+			</div>
+			<div class="sr-mstage"><div class="sr-mwrap" id="sr-cropwrap"><canvas id="sr-cropcv"></canvas><div class="sr-cropbox sr-rgbox" id="sr-cropbox" hidden><i data-h="nw"></i><i data-h="n"></i><i data-h="ne"></i><i data-h="e"></i><i data-h="se"></i><i data-h="s"></i><i data-h="sw"></i><i data-h="w"></i><span class="sr-rglab" id="sr-rglab"></span></div></div></div>
+			<p class="sr-rgnote" id="sr-rgnote">This preview is live. Your browser can't draw the box on your real screen, so keep this window where you can see it and move your other windows into the box.</p>
 			<div class="sr-mbar">
 				<span class="sr-msize" id="sr-cropsize"></span>
-				<button type="button" class="tu-btn tu-btn--ghost" id="sr-cropnone">Whole capture</button>
+				<span class="tu-seg sr-rgat" id="sr-rgat" role="group" aria-label="Video size" hidden><button type="button" data-v="own" aria-pressed="true">Video = box size</button><button type="button" data-v="preset" aria-pressed="false">Video = preset size</button></span>
 				<button type="button" class="tu-btn tu-btn--primary" id="sr-cropok">Use this part</button>
 			</div>
 		</div>
