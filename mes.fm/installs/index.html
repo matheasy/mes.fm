@@ -341,7 +341,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.in-hbtns {display:inline-flex;gap:0.4em;flex-wrap:wrap;margin-left:auto;}
 	.in-split {margin:0 0 0.4em;font-size:0.9em;}
 	#in .in-lab {color:var(--in-muted);font-size:0.9em;}
-	.in-chart {position:relative;width:100%;height:240px;touch-action:pan-y;}
+	.in-chart {position:relative;width:100%;height:var(--mes-gh, 240px);touch-action:pan-y;}
 	.in-chart svg {display:block;width:100%;height:100%;}
 	.in-legend {display:flex;gap:0.35em 0.5em;flex-wrap:wrap;font-size:0.85em;color:var(--in-muted);margin-top:0.4em;}
 	#in .in-lg {font:inherit;color:var(--in-ink);background:transparent;border:1px solid var(--in-line);border-radius:999px;padding:0.2em 0.65em;cursor:pointer;line-height:1.4;}
@@ -411,8 +411,12 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 		.in-bar {width:2.5em;}
 		.in-bar--wide {width:3.5em;}
 		.in-ib {min-width:2.6em;height:3px;}
-		.in-chart {height:190px;}
+		.in-chart {height:var(--mes-gh, 190px);}
 		.in-links {width:100%;}
+	}
+	/* phone held sideways: the window is wide but short, so give the chart most of the screen height */
+	@media (orientation: landscape) and (max-height: 540px) {
+		.in-chart:not(.in-xchart) {height:var(--mes-gh, max(220px, calc(100svh - 96px)));}
 	}
 	/* the colour reset above (needed: the shell paints section / td #333) also beats class colours, so restate the muted ones */
 	#in .in-legend, #in .tu-note, #in .in-t small, #in .tu-stat__label {color:var(--in-muted);}
@@ -657,7 +661,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="tu-chip" data-s="plat" aria-pressed="true">Platform</button>
 				<button type="button" class="tu-chip" data-s="app" aria-pressed="false">App</button>
 			</div>
-			<div class="in-chart" id="in-chart"><svg id="in-svg" preserveAspectRatio="none" role="img" aria-label="Installs per day"></svg><div class="in-tip" id="in-tip"></div></div>
+			<div class="in-chart" id="in-chart" data-mes-grip="mes-installs:h" data-mes-grip-min="160"><svg id="in-svg" preserveAspectRatio="none" role="img" aria-label="Installs per day"></svg><div class="in-tip" id="in-tip"></div></div>
 			<div class="in-legend" id="in-legend"></div>
 			<p class="tu-note">Hover or tap a day for its numbers. Click a name under the chart to hide or show it (double-click: only that one). Installs = first downloads + re-downloads on iPhone and iPad, and device installs on Android. Updates are not installs, so they are counted on their own.</p>
 		</section>
@@ -771,7 +775,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/installs/js/installs.js?v=6" defer></script>
+	<script src="/installs/js/installs.js?v=7" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

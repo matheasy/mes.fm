@@ -34,7 +34,7 @@
 	.in-hbtns {display:inline-flex;gap:0.4em;flex-wrap:wrap;margin-left:auto;}
 	.in-split {margin:0 0 0.4em;font-size:0.9em;}
 	#in .in-lab {color:var(--in-muted);font-size:0.9em;}
-	.in-chart {position:relative;width:100%;height:240px;touch-action:pan-y;}
+	.in-chart {position:relative;width:100%;height:var(--mes-gh, 240px);touch-action:pan-y;}
 	.in-chart svg {display:block;width:100%;height:100%;}
 	.in-legend {display:flex;gap:0.35em 0.5em;flex-wrap:wrap;font-size:0.85em;color:var(--in-muted);margin-top:0.4em;}
 	#in .in-lg {font:inherit;color:var(--in-ink);background:transparent;border:1px solid var(--in-line);border-radius:999px;padding:0.2em 0.65em;cursor:pointer;line-height:1.4;}
@@ -104,8 +104,12 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 		.in-bar {width:2.5em;}
 		.in-bar--wide {width:3.5em;}
 		.in-ib {min-width:2.6em;height:3px;}
-		.in-chart {height:190px;}
+		.in-chart {height:var(--mes-gh, 190px);}
 		.in-links {width:100%;}
+	}
+	/* phone held sideways: the window is wide but short, so give the chart most of the screen height */
+	@media (orientation: landscape) and (max-height: 540px) {
+		.in-chart:not(.in-xchart) {height:var(--mes-gh, max(220px, calc(100svh - 96px)));}
 	}
 	/* the colour reset above (needed: the shell paints section / td #333) also beats class colours, so restate the muted ones */
 	#in .in-legend, #in .tu-note, #in .in-t small, #in .tu-stat__label {color:var(--in-muted);}
