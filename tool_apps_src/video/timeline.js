@@ -190,6 +190,12 @@
 
 	/* ---------- pointer: playhead, select, move, trim, track height ---------- */
 	var drag = null;
+	// growing a layer from its top edge scrolls the timeline down by the same amount; when there is nothing below to scroll into,
+	// a little extra room is added under the layers, and it is taken away again as soon as it is no longer on screen
+	T.pad = 0;   // extra min-height of the inner box, in px (0 = none)
+	function setPad(px) { T.pad = Math.max(0, Math.round(px)); inner.style.minHeight = T.pad ? T.pad + "px" : ""; }
+	function trimPad() { if (!T.pad || (drag && drag.mode === "rowh")) return; var real = rows.offsetTop + rows.offsetHeight, want = sc.scrollTop + sc.clientHeight; setPad(want > real + 1 ? want : 0); }
+	sc.addEventListener("scroll", trimPad, { passive: true });
 	function snapPts(ignore) { return V.snapPoints(VE.P, ignore, [VE.t]); }
 	function unlocked(c) { var q = V.track(VE.P, c.track); return !(q && q.lock); }
 	inner.addEventListener("pointerdown", function (e) {
@@ -312,7 +318,13 @@
 			drag.all.forEach(function (r, k) { if (k === f) return; var sh = (to < f && k >= to && k < f) ? me.h : (to > f && k > f && k <= to) ? -me.h : 0; r.style.transform = sh ? "translateY(" + sh + "px)" : ""; });
 			return;
 		}
-		if (drag.mode === "rowh") { drag.moved = true; drag.tr.h = V.clamp(Math.round(drag.h0 - (e.clientY - drag.y0)), V.ROW_MIN, V.ROW_MAX); T.render(); return; }
+		if (drag.mode === "rowh") {   // the grip is the layer's top edge: it follows the pointer and the layer's bottom (and the layers below) stay put
+			drag.moved = true; var oldH = V.rowH(drag.tr, VE.P);
+			drag.tr.h = V.clamp(Math.round(drag.h0 - (e.clientY - drag.y0)), V.ROW_MIN, V.ROW_MAX);
+			var dh = V.rowH(drag.tr, VE.P) - oldH; T.render();
+			if (dh) { var need = sc.scrollTop + dh - (sc.scrollHeight - sc.clientHeight); if (need > 0) setPad(sc.scrollHeight + need); sc.scrollTop += dh; }
+			return;
+		}
 		if (drag.mode === "hold") {
 			var hx = (e.clientX - drag.x0) * (drag.edge === "r" ? 1 : -1), fr = 1 / VE.P.fps; drag.moved = drag.moved || Math.abs(hx) > 3;
 			drag.secs = Math.max(0, Math.round(hx / VE.pps / fr) * fr); holdDraw(); return;
@@ -398,7 +410,7 @@
 			if (!d.moved) { if (!d.add && (VE.sel.length || VE.animSel)) { VE.sel = []; VE.animSel = null; VE.emit("select"); markSel(); } VE.preview.seek(d.t); }
 			return;
 		}
-		if (d.mode === "rowh") { if (d.moved) VE.commit("Layer height"); return; }
+		if (d.mode === "rowh") { trimPad(); if (d.moved) VE.commit("Layer height"); return; }
 		if (d.mode === "hold") { d.gh.remove(); if (d.secs > 0) VE.holdFrame(d.c, d.secs, d.edge === "r" ? "end" : "start"); else VE.emit("notice", "Alt + drag a video clip's end (or start) outwards to hold that frame."); return; }
 		if (d.mode === "track") {
 			rows.classList.remove("is-tdragging"); d.all.forEach(function (r) { r.style.transform = ""; });
