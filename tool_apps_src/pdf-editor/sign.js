@@ -6,9 +6,19 @@
 	function load() { try { var a = JSON.parse(localStorage.getItem(SKEY) || "[]"); return Array.isArray(a) ? a.filter(function (s) { return s && /^data:image\/png;base64,/.test(s.data || ""); }).slice(0, 8) : []; } catch (e) { return []; } }
 	function save(list) { try { localStorage.setItem(SKEY, JSON.stringify(list.slice(0, 8))); return true; } catch (e) { PD.toast("Could not save the signature in this browser (storage is full or blocked)"); return false; } }
 	var fontsLinked = false; function linkFonts() { if (fontsLinked) return; fontsLinked = true; var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Homemade+Apple&family=Mrs+Saint+Delafield&family=Sacramento&display=swap"; document.head.appendChild(l); }
-	function arm(s) { if (!s.imgId || !PD.images[s.imgId]) s.imgId = PD.addImageData(s.data, s.w, s.h); PD.armed = { kind: "sig", id: s.imgId, w: s.w, h: s.h }; }
+	function arm(s) { if (!s.imgId || !PD.images[s.imgId]) s.imgId = PD.addImageData(s.data, s.w, s.h); PD.armed = { kind: "sig", id: s.imgId, w: s.w, h: s.h, sig: s }; }
+	PD.savedSigs = load;
+	PD.sigImage = function (s) { if (!s.imgId || !PD.images[s.imgId]) s.imgId = PD.addImageData(s.data, s.w, s.h); return s.imgId; };
+	var sigCb = null;
+	// pick one of the saved signatures (or make a new one) for a signature box; cb(sig)
+	PD.chooseSig = function (cb) {
+		var list = load(); if (!list.length) { sigCb = cb; PD.signDialog(); return; }
+		PD.dialog('<h3>Choose a signature</h3><div class="pd-sigs" id="pd-cs"></div><div class="pd-end"><button type="button" class="pd-btn" id="pd-cs-new">Create a new one...</button><button type="button" class="pd-btn" id="pd-cs-no">Cancel</button></div>');
+		var g = $("pd-cs"); list.forEach(function (s, i) { var b = document.createElement("button"); b.type = "button"; b.className = "pd-sigc"; b.style.cursor = "pointer"; b.innerHTML = '<img alt="Saved signature ' + (i + 1) + '" src="' + s.data + '">'; b.onclick = function () { PD.closeDialog(); cb(s); }; g.appendChild(b); });
+		$("pd-cs-new").onclick = function () { PD.closeDialog(); sigCb = cb; PD.signDialog(); }; $("pd-cs-no").onclick = PD.closeDialog;
+	};
 	PD.signOptions = function (o, add, button) {
-		var list = load(); add(button("Create signature...", function () { PD.signDialog(); }, true));
+		var list = load(); add(button("Create signature...", function () { sigCb = null; PD.signDialog(); }, true));
 		var wrap = document.createElement("span"); wrap.className = "pd-sigs-bar"; wrap.style.cssText = "display:inline-flex;gap:0.4em;align-items:center;flex-wrap:wrap";
 		list.forEach(function (s, i) { var b = document.createElement("button"); b.type = "button"; b.className = "pd-btn"; b.style.cssText = "background:#fff;padding:0.15em 0.4em;border-radius:0.4em;height:2.4em;" + (PD.armed && PD.armed.sigIndex === i ? "outline:2px solid var(--pd-on);" : ""); b.title = "Use this signature"; b.innerHTML = '<img alt="Saved signature ' + (i + 1) + '" style="height:1.9em;display:block" src="' + s.data + '">'; b.onclick = function () { arm(s); PD.armed.sigIndex = i; PD.toast("Click on the page where the signature should go"); PD.buildOpts(); }; wrap.appendChild(b); });
 		add(wrap); if (list.length) add(button("Manage...", function () { PD.manageSigs(); })); else { var n = document.createElement("span"); n.className = "pd-note"; n.textContent = "No saved signatures yet."; add(n); }
@@ -57,8 +67,8 @@
 		}
 		function render() { if (tab === "type") typeUI(); else if (tab === "draw") drawUI(); else uploadUI(); }
 		[].forEach.call(PD.$("pd-dlg").querySelectorAll(".pd-tabs button"), function (b) { b.onclick = function () { tab = b.dataset.tab; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute("aria-selected", String(x === b)); }); setResult(null); render(); }; });
-		$("pd-sg-save").onchange = function () { saveIt = this.checked; }; $("pd-sg-cancel").onclick = PD.closeDialog;
-		useBtn.onclick = function () { if (!result) return; var s = { id: M.newId("s"), data: result.data, w: result.w, h: result.h }; if (saveIt) { var list = load(); list.unshift({ id: s.id, data: s.data, w: s.w, h: s.h }); save(list); } PD.closeDialog(); arm(s); PD.armed.sigIndex = saveIt ? 0 : -1; PD.setTool("sign"); arm(s); PD.buildOpts(); PD.toast("Click on the page where the signature should go", 3500); };
+		$("pd-sg-save").onchange = function () { saveIt = this.checked; }; $("pd-sg-cancel").onclick = function () { sigCb = null; PD.closeDialog(); };
+		useBtn.onclick = function () { if (!result) return; var s = { id: M.newId("s"), data: result.data, w: result.w, h: result.h }; if (saveIt) { var list = load(); list.unshift({ id: s.id, data: s.data, w: s.w, h: s.h }); save(list); } PD.closeDialog(); if (sigCb) { var cb = sigCb; sigCb = null; cb(s); return; } arm(s); PD.armed.sigIndex = saveIt ? 0 : -1; PD.setTool("sign"); arm(s); PD.buildOpts(); PD.toast("Click on the page where the signature should go", 3500); };
 		drawInk(); render();
 	};
 })();

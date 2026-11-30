@@ -126,6 +126,13 @@
 	History.prototype.undo = function () { return this.canUndo() ? this.stack[--this.i] : null; }; History.prototype.redo = function () { return this.canRedo() ? this.stack[++this.i] : null; };
 	// default stamps / sizes
 	var SIZES = { sigW: 150, stampW: 28, noteW: 18 };
+	// boxes for other people to fill: [kind, button label, caption, width pt, height pt]
+	var FIELD_KINDS = [["sig", "✍ Signature", "Signature", 190, 44], ["initials", "Initials", "Initials", 64, 36], ["name", "Name", "Full name", 180, 22], ["date", "Date", "Date", 110, 22], ["text", "Text", "Text", 180, 22]];
+	function fieldKind(k) { for (var i = 0; i < FIELD_KINDS.length; i++) if (FIELD_KINDS[i][0] === k) return FIELD_KINDS[i]; return FIELD_KINDS[0]; }
+	function fieldSize(k) { var f = fieldKind(k); return [f[3], f[4]]; }
+	function fieldLabel(a) { var who = String(a.who || "").trim(); return (who ? who + ": " : "") + fieldKind(a.kind)[2]; }
+	// a unique PDF field name ("." means a hierarchy level in AcroForm names, so it is replaced)
+	function fieldName(a, used) { var base = fieldLabel(a).replace(/[.:]+/g, " ").replace(/\s+/g, " ").trim() || "Field", n = 1, name = base; while (used[name]) { n++; name = base + " " + n; } used[name] = 1; return name; }
 
 	/* ---------- bookmarks: find a table of contents or headings in the text of the pages (also used on OCR'd lines) ----------
 	   a page = { lines: gap-aware lines [{text, x, y, size}], rows: y-grouped rows (a wide gap becomes a tab), H }; y grows upwards like PDF space */
@@ -232,6 +239,6 @@
 		for (var i = 0; i < starts.length; i++) { var s0 = starts[i], s1 = s0 + lens[i]; if (s1 <= a) continue; if (s0 >= b) break; var x = Math.max(a, s0) - s0, y = Math.min(b, s1) - s0; if (y > x) out.push({ li: i, a: x, b: y }); }
 		return out;
 	}
-	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES };
+	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);

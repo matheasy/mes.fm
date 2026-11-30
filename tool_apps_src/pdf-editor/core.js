@@ -108,10 +108,18 @@
 				if (a.kind === "check") { var pts = [[0.1, 0.55], [0.38, 0.85], [0.92, 0.15]].map(function (p) { return P(p[0], p[1]); }); ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.lineTo(pts[2][0], pts[2][1]); ctx.stroke(); }
 				else if (a.kind === "cross") { var A = P(0.15, 0.15), B = P(0.85, 0.85), C = P(0.85, 0.15), D = P(0.15, 0.85); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.moveTo(C[0], C[1]); ctx.lineTo(D[0], D[1]); ctx.stroke(); }
 				else { var Cc = P(0.5, 0.5); ctx.beginPath(); ctx.arc(Cc[0], Cc[1], a.w * s * 0.36, 0, Math.PI * 2); ctx.fill(); } break; }
+			case "field": paintField(ctx, vp, a); break;
 			case "note": { var n0 = vp.toView(a.x, a.y), r = vp.len(9); ctx.fillStyle = a.color || "#ffd54f"; ctx.strokeStyle = "#8a6d00"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(n0[0] + r, n0[1] - r, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#5d4a00"; ctx.fillRect(n0[0] + r * 0.5, n0[1] - r * 1.3, r, r * 0.16); ctx.fillRect(n0[0] + r * 0.5, n0[1] - r * 0.95, r, r * 0.16); ctx.fillRect(n0[0] + r * 0.5, n0[1] - r * 0.6, r * 0.65, r * 0.16); break; }
 		}
 		ctx.restore();
 	};
+	// a box for someone else to sign / fill: light blue fill, dashed border, caption above it
+	function paintField(ctx, vp, a) {
+		var c = corners(a).map(function (q) { return vp.toView(q[0], q[1]); }), xs = c.map(function (q) { return q[0]; }), ys = c.map(function (q) { return q[1]; }), x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), w = Math.max.apply(null, xs) - x0, h = Math.max.apply(null, ys) - y0, s = vp.scale;
+		ctx.fillStyle = "rgba(26,115,232,0.10)"; ctx.fillRect(x0, y0, w, h); ctx.strokeStyle = "#1a73e8"; ctx.lineWidth = Math.max(1, 1 * s); ctx.setLineDash([4 * s, 3 * s]); ctx.strokeRect(x0, y0, w, h); ctx.setLineDash([]);
+		var fs = Math.max(6, 7.5 * s); ctx.font = "600 " + fs + "px Helvetica, Arial, sans-serif"; ctx.fillStyle = "#1a73e8"; ctx.textBaseline = "bottom"; ctx.fillText(M.fieldLabel(a) + (a.req !== false ? " *" : ""), x0, y0 - 2 * s);
+		if (a.kind === "sig" || a.kind === "initials") { var ly = y0 + h * 0.74; ctx.beginPath(); ctx.moveTo(x0 + h * 0.45, ly); ctx.lineTo(x0 + w - 6 * s, ly); ctx.lineWidth = Math.max(0.8, 0.8 * s); ctx.stroke(); if (a.kind === "sig") { ctx.font = Math.max(7, h * 0.32) + "px Helvetica, Arial, sans-serif"; ctx.textBaseline = "alphabetic"; ctx.fillText("✕", x0 + h * 0.12, ly - 2 * s); } }
+	}
 	function paintText(ctx, vp, a, state) {
 		var s = vp.scale, origin = vp.toView(a.x, a.y + a.h);
 		if (a.bg) { ctx.save(); poly(ctx, vp, corners(a)); ctx.fillStyle = a.bg; ctx.fill(); ctx.restore(); }
@@ -125,7 +133,7 @@
 		var cv = document.createElement("canvas"); cv.width = Math.ceil(a.w * k); cv.height = Math.ceil(a.h * k); var c = cv.getContext("2d"); c.fillStyle = a.color; c.font = PD.cssFont(a, a.size * k).replace(CSSF[a.font || "sans"], CSSF[a.font || "sans"] + ', "Noto Sans", "Segoe UI", sans-serif'); c.textBaseline = "alphabetic";
 		a.lines.forEach(function (line, i) { var w = c.measureText(line).width / k, dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; c.fillText(line, dx * k, (M.PAD + M.ASCENT * a.size + i * a.size * M.LINE_H) * k); }); return cv;
 	};
-	PD.paintAll = function (ctx, vp, annots, state) { annots.forEach(function (a) { if (a.formKey && state && state.skipForm) return; PD.paintAnnot(ctx, vp, a, state); }); };
+	PD.paintAll = function (ctx, vp, annots, state) { annots.forEach(function (a) { if (a.formKey && a.t !== "img" && state && state.skipForm) return; PD.paintAnnot(ctx, vp, a, state); }); };
 
 	/* ---------- the pages on screen ---------- */
 	var pagesEl, io, renderTasks = {};

@@ -5,7 +5,7 @@
 	var PD = window.PD, M = PD.M, $ = PD.$;
 	PD.fields = async function (p) {
 		if (p._ff) return p._ff; if (p.blank || !p.proxy) return (p._ff = []);
-		try { var an = await p.proxy.getAnnotations({ intent: "display" }); p._ff = an.filter(function (a) { return a.subtype === "Widget" && a.rect && !a.readOnly && !a.pushButton && (a.fieldType === "Tx" || a.fieldType === "Btn" || a.fieldType === "Ch") && !a.hidden; }); } catch (e) { p._ff = []; }
+		try { var an = await p.proxy.getAnnotations({ intent: "display" }); p._ff = an.filter(function (a) { return a.subtype === "Widget" && a.rect && !a.readOnly && !a.pushButton && (a.fieldType === "Tx" || a.fieldType === "Btn" || a.fieldType === "Ch" || a.fieldType === "Sig") && !a.hidden; }); } catch (e) { p._ff = []; }
 		return p._ff;
 	};
 	function rectOf(f) { var r = f.rect, x0 = Math.min(r[0], r[2]), x1 = Math.max(r[0], r[2]), y0 = Math.min(r[1], r[3]), y1 = Math.max(r[1], r[3]); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
@@ -31,7 +31,11 @@
 			var r = rectOf(f), a = vp.toView(r.x, r.y + r.h), k = key(f), cur = annotFor(p, k), inp;
 			var st = "position:absolute;pointer-events:auto;box-sizing:border-box;left:" + a[0] + "px;top:" + a[1] + "px;width:" + (r.w * s) + "px;height:" + (r.h * s) + "px;margin:0;";
 			var fs = Math.max(7, Math.min(16, r.h * 0.62)) * s, look = "background:rgba(222,234,255,0.9);border:1px solid rgba(26,115,232,0.6);color:#000;font:" + fs + "px Helvetica,Arial,sans-serif;padding:0 2px;outline:none;";
-			if (f.fieldType === "Tx") {
+			if (f.fieldType === "Sig") {   // signature box: click to put a signature in it
+				inp = document.createElement("button"); inp.type = "button"; inp.className = "pd-ffsig" + (cur ? " is-signed" : ""); inp.style.cssText = st + "cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font:600 " + Math.max(9, Math.min(15, r.h * 0.34)) * s + "px Helvetica,Arial,sans-serif;" + (cur ? "background:transparent;border:1px dashed rgba(26,115,232,0.5);color:transparent;" : "background:rgba(255,236,150,0.92);border:1px solid #e0a800;color:#5d4a00;");
+				inp.textContent = cur ? "" : "✍ Click to sign"; inp.title = cur ? "Click to sign again" : "Put your signature here"; inp.setAttribute("aria-label", (cur ? "Change the signature in " : "Sign ") + (f.alternativeText || f.fieldName || "the signature box"));
+				inp.addEventListener("click", function () { PD.signInto(p, r, k); });
+			} else if (f.fieldType === "Tx") {
 				inp = document.createElement(f.multiLine ? "textarea" : "input"); if (!f.multiLine) inp.type = f.password ? "password" : "text"; if (f.maxLen) inp.maxLength = f.maxLen; inp.value = cur ? cur.text : (f.fieldValue || ""); inp.style.cssText = st + look + (f.multiLine ? "resize:none;padding:2px;line-height:1.15;font-size:" + (11 * s) + "px;" : "");
 				inp.setAttribute("aria-label", f.alternativeText || f.fieldName || "Form field"); inp.addEventListener("input", function () { if (setText(p, f, inp.value)) { PD.repaint(p); commitSoon(); } });
 			} else if (f.fieldType === "Ch") {
@@ -46,6 +50,13 @@
 		});
 		el.appendChild(box);
 	}
+	// place a signature image fitted into a signature box (the newest saved signature, or the one just made)
+	PD.signInto = function (p, r, k) {
+		var put = function (sig) { if (!sig) return; var img = PD.sigImage(sig), sc = Math.min(r.w * 0.94 / sig.w, r.h * 0.9 / sig.h), w = sig.w * sc, h = sig.h * sc; drop(p, k); p.annots.push({ id: M.newId("a"), t: "img", img: img, kind: "sig", x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w: w, h: h, formKey: k }); PD.repaint(p); PD.commit(); build(p); PD.toast("Signed. Click the box again to use another signature.", 3000); };
+		var list = PD.savedSigs(); if (PD.armed && PD.armed.kind === "sig" && PD.armed.sig) return put(PD.armed.sig);
+		if (list.length === 1) return put(list[0]);
+		PD.chooseSig(put);
+	};
 	PD.formRefresh = function () { if (!PD.doc) return; PD.doc.pages.forEach(function (p) { build(p); PD.repaint(p); }); };
 	PD.on("layout", function () { if (PD.tool === "form") PD.formRefresh(); }); PD.on("history", function () { if (PD.tool === "form") PD.formRefresh(); });
 	PD.on("rendered", function (p) { if (PD.tool === "form") build(p); });
