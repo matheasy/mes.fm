@@ -821,7 +821,7 @@
 		if (brand.logo) document.querySelectorAll("#logo, .compact-nav-logo, #compact-nav img").forEach(function (i) { i.src = brand.logo; i.removeAttribute("srcset"); i.alt = nm + " logo"; });
 		// MES site menus (Calculators, Tools, Donate...) don't belong on her site: keep one Home link to it
 		document.querySelectorAll("#info-bar .info-bar__item, .compact-nav-links a, #navbar-button, #navbar, .compact-nav-burger, #compact-nav .hamburger").forEach(function (e, i) { e.style.display = "none"; });
-		var ib = document.querySelector("#info-bar"); if (ib) { var a = document.createElement("a"); a.className = "info-bar__item active"; a.href = home; a.textContent = "← " + nm; ib.insertBefore(a, ib.firstChild); }
+		var ib = document.querySelector("#info-bar"); if (ib) { var a = document.createElement("a"); a.className = "info-bar__item"; a.href = home; a.innerHTML = '<span class="info-bar__item__text">← ' + esc(nm) + "</span>"; ib.insertBefore(a, ib.firstChild); }
 		var fav = document.querySelector("link[rel~='icon']"); if (brand.logo && fav) fav.href = brand.logo;
 		var foot = document.createElement("p"); foot.className = "gl-powered";
 		foot.innerHTML = 'Galleries by <a href="https://mes.fm/galleries" target="_blank" rel="noopener">MES Galleries</a>';
