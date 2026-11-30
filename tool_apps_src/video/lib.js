@@ -913,8 +913,9 @@
 		var sub = { tracks: used.map(function (t) { var o = { id: t.id, kind: "v", name: t.name, mute: !!t.mute, hide: !!t.hide, lock: false, mag: !!t.mag }; if (t.h) o.h = t.h; return o; }),
 			clips: cs.map(function (c) { var d = JSON.parse(JSON.stringify(c)); d.start = Math.round((d.start - t0) * 1e6) / 1e6; d.grp = null; return d; }), marks: { in: null, out: null } };
 		p.clips = p.clips.filter(function (c) { return !set[c.id]; });
-		var trk = null; for (var j = 0; j < used.length; j++) if (V.canPlace(p, used[j].id, t0, t1 - t0)) { trk = used[j]; break; }
-		if (!trk) { trk = { id: newTrackId || V.uid("t"), kind: "v", name: "Layer " + (p.tracks.length + 1) }; p.tracks.splice(p.tracks.indexOf(used[0]), 0, trk); }
+		// the group goes on the bottommost layer the clips used (else a new layer right below them)
+		var trk = null; for (var j = used.length - 1; j >= 0; j--) if (V.canPlace(p, used[j].id, t0, t1 - t0)) { trk = used[j]; break; }
+		if (!trk) { trk = { id: newTrackId || V.uid("t"), kind: "v", name: "Layer " + (p.tracks.length + 1) }; p.tracks.splice(p.tracks.indexOf(used[used.length - 1]) + 1, 0, trk); }
 		var g = V.clipDefaults({ id: gid, type: "group", track: trk.id, start: t0, in: 0, out: Math.max(1e-3, t1 - t0), name: name || "Group", sub: sub, cl: t1 - t0 });
 		p.clips.push(g);
 		used.forEach(function (t) { if (t !== trk && p.tracks.length > 1 && !p.clips.some(function (c) { return c.track === t.id; })) p.tracks.splice(p.tracks.indexOf(t), 1); });
@@ -992,8 +993,8 @@
 	// "Separate video and audio": the video's sound becomes its own clip on an audio track (one where it fits, else makeTrack()), linked to it
 	V.separateAudio = function (p, id, newId, linkId, makeTrack) {
 		var c = V.clip(p, id); if (!c || c.type !== "video" || c.noAudio) return null;
-		// the sound goes on the first free layer below the video (else makeTrack(c) makes one)
-		var d = V.dur(c), tr = null, at = p.tracks.indexOf(V.track(p, c.track)), as = p.tracks.slice(at + 1).filter(function (t) { return !t.lock; });
+		// the sound goes on the first free layer above the video, nearest first (else makeTrack(c) makes one above it)
+		var d = V.dur(c), tr = null, at = p.tracks.indexOf(V.track(p, c.track)), as = p.tracks.slice(0, Math.max(0, at)).reverse().filter(function (t) { return !t.lock; });
 		for (var j = 0; j < as.length; j++) if (as[j].mag ? !V.onTrack(p, as[j].id).length : V.canPlace(p, as[j].id, c.start, d)) { tr = as[j]; break; }
 		if (!tr) tr = makeTrack ? makeTrack(c) : null; if (!tr) return null;
 		var a = V.clipDefaults({ id: newId, type: "audio", media: c.media, track: tr.id, start: c.start, in: c.in, out: c.out, speed: c.speed, vol: c.vol, mute: c.mute, fin: c.fin, fout: c.fout, xin: c.xin,

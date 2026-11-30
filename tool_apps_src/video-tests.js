@@ -158,10 +158,10 @@ function proj(clips) { const p = V.newProject(); p.clips = clips; return p; }
 }
 /* separated audio + links */
 {
-	const v = clip({ id: "v", start: 2, in: 1, out: 9, vol: 0.5, afx: { level: { on: true } } }), p = proj([v]);
+	const v = clip({ id: "v", track: "v2", start: 2, in: 1, out: 9, vol: 0.5, afx: { level: { on: true } } }), p = proj([v]);
 	let made = 0;
 	const a = V.separateAudio(p, "v", "a", "L1", () => { made++; const t = { id: "a9", kind: "a", name: "Audio 9" }; p.tracks.push(t); return t; });
-	ok(a && a.type === "audio" && a.track === "v2" && made === 0, "the sound goes to the first free layer below the video");
+	ok(a && a.type === "audio" && a.track === "v1" && made === 0, "the sound goes to the first free layer above the video");
 	eq([a.start, a.in, a.out, a.vol, a.link, v.link, v.noAudio, !!a.afx, v.afx], [2, 1, 9, 0.5, "L1", "L1", true, true, null], "audio clip copies timing, volume and effects; video goes silent");
 	near(V.gainAt(p, v, 3), 0, 0, "the video clip itself makes no sound now"); near(V.gainAt(p, a, 3), 0.5, 1e-9, "the audio clip does");
 	eq(V.withLinks(p, ["v"]).sort(), ["a", "v"], "selecting one selects its partner");
@@ -174,12 +174,12 @@ function proj(clips) { const p = V.newProject(); p.clips = clips; return p; }
 	const q = proj([clip({ id: "v", start: 0, out: 4 }), clip({ id: "o", type: "audio", track: "a1", start: 1, out: 2 })]);
 	q.clips.push(clip({ id: "o2", track: "v2", start: 0, out: 3 }));
 	const a2 = V.separateAudio(q, "v", "a", "L", () => { const t = { id: "a2", kind: "v" }; q.tracks.push(t); return t; });
-	eq(a2.track, "a2", "every layer below busy there: a new one is made");
+	eq(a2.track, "a2", "no layer above it: a new one is made");
 	const lg = V.normalize({ tracks: [{ id: "v1", kind: "v", name: "Video 2" }, { id: "x", kind: "v", name: "B-roll" }, { id: "a1", kind: "a", name: "Audio 1" }], clips: [{ id: "s", type: "audio", track: "a1", start: 0, in: 0, out: 2 }] });
 	eq(lg.tracks.map(t => t.kind + ":" + t.name), ["v:Layer 3", "v:B-roll", "v:Layer 1"], "old tracks become layers (own names kept)");
 	ok(V.soundOnly(lg, lg.tracks[2]) && V.rowH(lg.tracks[2], lg) === V.ROW_DEFAULT.a && V.rowH(lg.tracks[0], lg) === V.ROW_DEFAULT.v, "a sound-only layer is taller");
 	ok(V.layersAt({ tracks: lg.tracks, clips: [V.clipDefaults({ id: "s", type: "audio", track: "a1", start: 0, in: 0, out: 2 })] }, 1).length === 0, "sound clips are never drawn");
-	const m = proj([clip({ id: "v", start: 3, out: 4 }), clip({ id: "w", start: 0, out: 2 })]); m.tracks[0].mag = true;
+	const m = proj([clip({ id: "v", track: "v2", start: 3, out: 4 }), clip({ id: "w", track: "v2", start: 0, out: 2 })]); m.tracks[1].mag = true;
 	V.separateAudio(m, "v", "va", "LL"); V.applyMagnets(m); eq([V.clip(m, "v").start, V.clip(m, "va").start], [2, 2], "partner follows a packed video");
 }
 /* audio effects */
@@ -359,7 +359,7 @@ function proj(clips) { const p = V.newProject(); p.clips = clips; return p; }
 	ok(V.TEXT_DEFAULT.wrap > 0 && V.TEXT_DEFAULT.lh > 1, "titles wrap by default");
 }
 {
-	const p = { tracks: [{ id: "t1", kind: "v" }, { id: "t2", kind: "a" }], clips: [] };
+	const p = { tracks: [{ id: "t2", kind: "a" }, { id: "t1", kind: "v" }], clips: [] };
 	const v = V.clipDefaults({ id: "v1", type: "video", media: "m1", track: "t1", start: 10, in: 5, out: 30 });
 	p.clips.push(v);
 	const a2 = V.separateAudio(p, "v1", "a1", "L1", null);
@@ -518,8 +518,8 @@ ok(V.customSlot(3, 12, 1, 10) === null && V.customSlot(3, -1, 1, 10) === null, "
 	const vid = clip({ id: "gv", track: "v1", start: 10, out: 20, noAudio: true, x: 0.3 }), mus = clip({ id: "gm", type: "audio", track: "v2", start: 12, out: 8, vol: 0.5 }), other = clip({ id: "go", track: "a1", start: 0, out: 5 });
 	const p = proj([vid, mus, other]);
 	const g = V.makeGroup(p, ["gv", "gm"], "G1", "Group 1");
-	ok(g && g.type === "group", "makeGroup returns the group clip"); eq([g.track, g.start, g.in, g.out], ["v1", 10, 0, 20], "group sits on the topmost layer, spans its clips");
-	eq(p.tracks.map(function (t) { return t.id; }), ["v1", "a1"], "the layer only the music used closes up");
+	ok(g && g.type === "group", "makeGroup returns the group clip"); eq([g.track, g.start, g.in, g.out], ["v2", 10, 0, 20], "group sits on the bottommost layer, spans its clips");
+	eq(p.tracks.map(function (t) { return t.id; }), ["v2", "a1"], "the layer only the video used closes up");
 	eq(p.clips.map(function (c) { return c.id; }).sort(), ["G1", "go"], "the grouped clips left the main timeline");
 	eq(g.sub.clips.map(function (c) { return [c.id, c.track, c.start]; }), [["gv", "v1", 0], ["gm", "v2", 2]], "inside: own layers, times from the group's start");
 	ok(V.duration(p) === 30, "project length counts the group");
