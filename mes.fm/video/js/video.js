@@ -2295,7 +2295,8 @@
 					var dur = (i.duration || vt.movie_duration) / (i.timescale || vt.movie_timescale || 1);
 					var V1 = tableOf(vtr.samples || []);
 					var send = 0; for (var q = 0; q < V1.n; q++) send = Math.max(send, V1.cts[q] + V1.dur[q]);
-					if (frag || !(dur > 0) || send > dur + 0.5) dur = send || dur;   // the samples are the truth when the header has no (or a wrong) length V1.codec = vt.codec; V1.desc = desc; V1.cw = vt.video.width; V1.ch = vt.video.height;
+					if (frag || !(dur > 0) || send > dur + 0.5) dur = send || dur;   // the samples are the truth when the header has no (or a wrong) length
+					V1.codec = vt.codec; V1.desc = desc; V1.cw = vt.video.width; V1.ch = vt.video.height;
 					var ds = Array.prototype.slice.call(V1.dur, 0, Math.min(V1.n, 600)).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; }), md = ds.length ? ds[ds.length >> 1] : 1 / 30;
 					var fps = Math.round(1000 / md) / 1000; if (Math.abs(fps - Math.round(fps)) < 0.02) fps = Math.round(fps);
 					var A = null;
