@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MES Loudness</string>
+    <string name="title_activity_main">MES Loudness</string>
+    <string name="package_name">fm.mes.loudness</string>
+    <string name="custom_url_scheme">fm.mes.loudness</string>
+</resources>

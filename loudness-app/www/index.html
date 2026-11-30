@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MES Loudness</title>
+<style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#c2410c;color:white;}
+        .button {color:#c2410c;border:0.125em solid#c2410c;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#c2410c; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#c2410c; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#c2410c;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#c2410c;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#c2410c;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#9a3412;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#c2410c;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#c2410c;border:0.125em solid#c2410c;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#9a3412;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#c2410c;}
+        .dropdown-symbol--dark {color:#c2410c;}
+        .button--active {background-color:#c2410c;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+
+
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#c2410c;--accent-dark:#9a3412;--tint:#fdeee4;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #fdeee4;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#fdeee4;border-color:#fdeee4;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #fdeee4;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#fdeee4;border-color:#fdeee4;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#fdeee4;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#fdeee4;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#f37541 !important;--accent-dark:#f37541 !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+	.ya {--ya-cbg:#f4f6f9;--ya-grid:rgba(15,23,42,.08);--ya-ctext:#4b5563;--ya-wave:#2563eb;--ya-fill:rgba(37,99,235,.22);--ya-m:#7b8794;--ya-s:#0f766e;--ya-i:#b91c1c;--ya-t:rgba(22,163,74,.16);--ya-q:rgba(100,116,139,.16);--ya-c:#dc2626;--ya-line:#d6dce4;--ya-muted:#5b6573;--ya-panel:#ffffff;}
+	:where(#ya) :is(div, span, p, label, dd, dt, li, td, th, b, i, h2, h3, section, ol) {color:inherit;}
+	#ya {color:#1f2933;}
+	.ya-priv {margin:0 0 0.8em;color:var(--ya-muted);}
+	.ya-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+	.ya-h {margin:0;font-size:1.25em;} .ya-h3 {margin:0.8em 0 0.3em;font-size:1.05em;}
+	.ya-chead {display:flex;flex-wrap:wrap;gap:0.5em 1em;align-items:center;justify-content:space-between;margin-bottom:0.6em;}
+	.ya-tabs {display:flex;flex-wrap:wrap;gap:0.4em;margin-bottom:0.9em;border-bottom:1px solid var(--ya-line);}
+	.ya-tabs button {font:inherit;cursor:pointer;background:transparent;border:0;border-bottom:3px solid transparent;padding:0.55em 0.9em;color:var(--ya-muted);font-weight:600;min-height:44px;}
+	.ya-tabs button[aria-selected="true"] {border-bottom-color:var(--accent);color:var(--accent);}
+	.ya-tabs button:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}
+	.ya-linkrow {display:flex;gap:0.5em;flex-wrap:wrap;}
+	.ya-linkrow .tu-input {flex:1 1 20em;min-width:0;}
+	.ya-go {min-width:6em;}
+	.ya-sites {display:flex;flex-wrap:wrap;gap:0.35em;margin:0.6em 0 0;}
+	.ya-sites span {font-size:0.8em;padding:0.2em 0.6em;border-radius:1em;background:var(--ya-cbg);color:var(--ya-muted);}
+	.ya-msg:empty {display:none;} .ya-msg {margin:0.7em 0 0;line-height:1.5;font-weight:600;}
+	#ya-capmsg {color:#b91c1c;}
+	.ya-drop {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.4em;text-align:center;min-height:9em;border:2px dashed var(--ya-line);border-radius:0.7em;padding:1.2em;cursor:pointer;background:var(--ya-cbg);}
+	.ya-drop:hover, .ya-drop.ya-over {border-color:var(--accent);}
+	.ya-drop:focus-within {outline:2px solid var(--accent);outline-offset:2px;}
+	.ya-drop input {position:absolute;opacity:0;width:1px;height:1px;}
+	.ya-dropbig {font-size:1.2em;font-weight:700;} .ya-dropsub {color:var(--ya-muted);font-size:0.92em;}
+	.ya-frame {position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:0.5em;overflow:hidden;}
+	.ya-frame iframe {position:absolute;inset:0;width:100%;height:100%;border:0;}
+	.ya-frame--tall {aspect-ratio:auto;height:min(80vh, 46em);background:transparent;}
+	.ya-frame--none {aspect-ratio:auto;background:var(--ya-cbg);padding:1em;}
+	.ya-frame--none p {margin:0;line-height:1.5;}
+	.ya-player.mes-pfill .ya-frame {flex:1 1 auto;aspect-ratio:auto;min-height:12em;}
+	.ya-steps ol {margin:0.8em 0 0.4em;padding-left:1.6em;line-height:1.55;list-style:decimal;} .ya-steps li {display:list-item;}
+	.ya-caprow {margin-top:0.6em;}
+	.ya-big {font-size:1.12em;min-height:48px;padding:0.55em 1.3em;}
+	.ya-live .ya-h {display:flex;align-items:center;gap:0.45em;}
+	.ya-dot {width:0.7em;height:0.7em;border-radius:50%;background:#dc2626;box-shadow:0 0 0.6em rgba(220,38,38,.7);animation:ya-blink 1.2s infinite;}
+	@keyframes ya-blink {50% {opacity:0.35;}}
+	@media (prefers-reduced-motion: reduce) {.ya-dot {animation:none;}}
+	.ya-elapsed {font-variant-numeric:tabular-nums;color:var(--ya-muted);font-weight:600;}
+	.ya-stop {background:#b91c1c;border-color:#b91c1c;color:#fff;min-height:44px;}
+	.ya-player .ya-live {border:0;padding:0;margin-top:1em;box-shadow:none;}
+	.ya-livenums {display:grid;grid-template-columns:repeat(auto-fit, minmax(9em, 1fr));gap:0.6em;margin:0.4em 0 0.7em;}
+	.ya-ln {display:flex;flex-direction:column;background:var(--ya-cbg);border-radius:0.5em;padding:0.55em 0.8em;}
+	.ya-lnl {font-size:0.82em;color:var(--ya-muted);} .ya-lnv {font-size:1.8em;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;} .ya-lnu {font-size:0.8em;color:var(--ya-muted);}
+	.ya-ln--main {outline:2px solid var(--accent);}
+	.ya-livespec {display:block;width:100%;height:9em;border-radius:0.4em;}
+	.ya-prog {display:flex;flex-wrap:wrap;align-items:center;gap:0.6em 1em;margin:0 0 1em;padding:0.8em 1em;border-radius:0.6em;background:var(--ya-cbg);}
+	.ya-progtext {flex:1 1 100%;font-weight:600;}
+	.ya-bar {flex:1 1 12em;height:0.6em;border-radius:1em;background:var(--ya-line);overflow:hidden;} .ya-bar i {display:block;height:100%;width:0;background:var(--accent);transition:width .2s;}
+	.ya-verdict {border-radius:0.6em;padding:0.8em 1.1em;border:2px solid #c9d1da;background:#f6f8fa;margin:0 0 0.4em;}
+	.ya-vh {font-size:1.6em;font-weight:800;line-height:1.2;} .ya-vt {line-height:1.5;margin-top:0.2em;} .ya-vsrc {font-size:0.85em;color:var(--ya-muted);margin-top:0.35em;word-break:break-word;}
+	.ya-v--good {border-color:#16a34a;background:#ecfdf3;} .ya-v--good .ya-vh {color:#15803d;}
+	.ya-v--ok, .ya-v--quiet {border-color:#ca8a04;background:#fefbe8;} .ya-v--ok .ya-vh, .ya-v--quiet .ya-vh {color:#8a5a00;}
+	.ya-v--loud, .ya-v--clip, .ya-v--none {border-color:#dc2626;background:#fef2f2;} .ya-v--loud .ya-vh, .ya-v--clip .ya-vh, .ya-v--none .ya-vh {color:#b91c1c;}
+	.ya-stats {grid-template-columns:repeat(auto-fit, minmax(12em, 1fr));}
+	.ya-unit {font-size:0.55em;font-weight:600;color:var(--ya-muted);}
+	.ya-bad {color:#b91c1c;}
+	.ya-seek {font:inherit;font-size:0.95em;background:none;border:0;padding:0.1em 0;color:var(--accent);text-decoration:underline;cursor:pointer;font-variant-numeric:tabular-nums;}
+	.ya-num {width:5em;}
+	.ya-clout {font-weight:600;}
+	.ya-tlbar {display:flex;flex-wrap:wrap;gap:0.5em 0.9em;align-items:center;margin-bottom:0.5em;}
+	.ya-check {display:inline-flex;align-items:center;gap:0.4em;cursor:pointer;min-height:36px;}
+	.ya-zoom {display:inline-flex;gap:0.3em;margin-left:auto;} .ya-zoom .tu-btn {min-width:2.6em;min-height:36px;padding:0.3em 0.7em;}
+	.ya-read {font-size:0.88em;min-height:1.5em;color:var(--ya-muted);font-variant-numeric:tabular-nums;}
+	.ya-read b {color:inherit;}
+	.ya-lanesbox {position:relative;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab;}
+	.ya-lane {position:relative;margin-bottom:4px;}
+	.ya-lane canvas {display:block;width:100%;height:9.5em;border-radius:0.35em;}
+	.ya-lane[data-l="loud"] canvas {height:10em;} .ya-lane[data-l="spec"] canvas {height:11em;}
+	.ya-split .ya-lane[data-l="wave"] canvas {height:13em;}
+	.ya-lname {position:absolute;right:6px;top:4px;font-size:0.72em;font-weight:700;letter-spacing:0.03em;color:var(--ya-muted);pointer-events:none;z-index:1;}
+	.ya-lane[data-l="spec"] .ya-lname {color:#e5e7eb;}
+	.ya-axis {display:block;width:100%;height:22px;}
+	.ya-ph, .ya-cross {position:absolute;top:0;bottom:22px;width:2px;margin-left:-1px;pointer-events:none;z-index:2;}
+	.ya-ph {background:#f59e0b;} .ya-cross {background:rgba(127,127,127,.55);width:1px;}
+	.ya-tl.mes-pfill .ya-lanesbox {flex:1 1 auto;display:flex;flex-direction:column;}
+	.ya-tl.mes-pfill .ya-lane {flex:1 1 0;min-height:4em;} .ya-tl.mes-pfill .ya-lane canvas {height:100%;}
+	.ya-legend {display:flex;flex-wrap:wrap;gap:0.4em 1em;font-size:0.82em;color:var(--ya-muted);margin-top:0.4em;}
+	.ya-k {display:inline-block;width:1.2em;height:0.35em;border-radius:0.2em;margin-right:0.35em;vertical-align:middle;}
+	.ya-k--m {background:var(--ya-m);} .ya-k--s {background:var(--ya-s);height:0.45em;} .ya-k--i {background:repeating-linear-gradient(90deg,var(--ya-i) 0 5px,transparent 5px 8px);} .ya-k--t {background:var(--ya-t);height:0.8em;outline:1px solid var(--ya-t);} .ya-k--q {background:var(--ya-q);height:0.8em;outline:1px solid var(--ya-q);} .ya-k--c {background:var(--ya-c);width:0.3em;height:0.8em;}
+	#ya-audio {width:100%;margin-top:0.6em;}
+	.ya-grid2 {display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 24em), 1fr));gap:0 1em;}
+	.ya-grid2 > .tu-card {min-width:0;}
+	.ya-tt td {vertical-align:top;} #ya .ya-tt td, #ya .ya-tt th {white-space:normal;} #ya .ya-tt td:not(:first-child) {white-space:nowrap;} .ya-tnote {font-size:0.82em;color:var(--ya-muted);margin-top:0.15em;line-height:1.35;}
+	.ya-down {color:#b45309;font-weight:700;white-space:nowrap;} .ya-up {color:#15803d;font-weight:700;white-space:nowrap;}
+	.ya-ltas {display:block;width:100%;height:14em;border-radius:0.35em;}
+	#ya-sp.mes-pfill .ya-ltas {flex:1 1 auto;height:auto;min-height:12em;}
+	.ya-silset {display:grid;grid-template-columns:repeat(auto-fit, minmax(12em, 1fr));gap:0 1em;}
+	.ya-silset input[type=range] {width:100%;}
+	.ya-silsum {font-weight:600;}
+	.ya-list {list-style:decimal;max-height:16em;overflow:auto;margin:0.4em 0 0.6em;padding-left:1.6em;line-height:1.7;}
+	.ya-list:empty {display:none;} .ya-list li {display:list-item;}
+	.ya-nocap {font-weight:600;color:#9a3412;} body.dark-mode #ya .ya-nocap {color:#fdba74;}
+	.ya-dim {color:var(--ya-muted);font-size:0.9em;}
+	[hidden] {display:none !important;}
+	@media (max-width: 600px) {
+		.ya-tabs button {flex:1 1 auto;padding:0.5em 0.5em;font-size:0.92em;}
+		.ya-zoom {margin-left:0;}
+		.ya-lane canvas {height:8em;} .ya-lane[data-l="spec"] canvas {height:9em;}
+		.ya-lnv {font-size:1.5em;}
+	}
+
+	body.dark-mode #ya.ya {--ya-cbg:#23272e;--ya-grid:rgba(255,255,255,.08);--ya-ctext:#aab3bf;--ya-wave:#6ea8fe;--ya-fill:rgba(110,168,254,.25);--ya-m:#b4bfcc;--ya-s:#2dd4bf;--ya-i:#f87171;--ya-t:rgba(74,222,128,.14);--ya-q:rgba(148,163,184,.14);--ya-c:#f87171;--ya-line:#3a414b;--ya-muted:#a9b2bd;--ya-panel:#1f2329;color:#e3e7ec;}
+	body.dark-mode #ya .ya-verdict {background:#23272e;border-color:#4b5563;}
+	body.dark-mode #ya .ya-v--good {background:#0f2a1c;border-color:#22c55e;} body.dark-mode #ya .ya-v--good .ya-vh {color:#4ade80;}
+	body.dark-mode #ya .ya-v--ok, body.dark-mode #ya .ya-v--quiet {background:#2b2410;border-color:#eab308;} body.dark-mode #ya .ya-v--ok .ya-vh, body.dark-mode #ya .ya-v--quiet .ya-vh {color:#facc15;}
+	body.dark-mode #ya .ya-v--loud, body.dark-mode #ya .ya-v--clip, body.dark-mode #ya .ya-v--none {background:#2d1414;border-color:#ef4444;} body.dark-mode #ya .ya-v--loud .ya-vh, body.dark-mode #ya .ya-v--clip .ya-vh, body.dark-mode #ya .ya-v--none .ya-vh {color:#f87171;}
+	body.dark-mode #ya .ya-bad, body.dark-mode #ya #ya-capmsg {color:#f87171;}
+	body.dark-mode #ya .ya-down {color:#fbbf24;} body.dark-mode #ya .ya-up {color:#4ade80;}
+	body.dark-mode #ya .ya-tabs button[aria-selected="true"], body.dark-mode #ya .ya-seek {color:var(--accent);}
+
+	.ya-full {margin-top:0.9em;}
+	.ya-full .tu-note {margin:0.45em 0 0;}
+	.ya-or {margin:1em 0 0;font-weight:600;}
+	.ya-quiet {display:flex;flex-wrap:wrap;align-items:center;gap:0.4em;margin:0.7em 0 0;cursor:pointer;line-height:1.4;}
+	.ya-quiet input {width:1.15em;height:1.15em;margin:0;accent-color:var(--ya-acc, #c2410c);}
+	.ya-frame video {position:absolute;inset:0;width:100%;height:100%;background:#000;}
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #c2410c;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #c2410c; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(194,65,12,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#f15718;--accent-dark:#e55424}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #4a2106}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#291b12;border-color:#4a2106}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#291b12;border-color:#4a2106}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#291b12}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode .ya{--ya-grid:rgba(75,109,191,0.08);--ya-fill:rgba(37,99,235,0.22);--ya-s:#26e3d5;--ya-i:#df2a2a;--ya-t:rgba(39,226,108,0.16);--ya-c:#dd2c2c}
+	body.dark-mode #ya{color:#d1d6db}
+	body.dark-mode #ya-capmsg{color:#ea7171}
+	body.dark-mode .ya-frame{background:#525252}
+	body.dark-mode .ya-stop{border-color:#dd2222}
+	body.dark-mode .ya-verdict{border:2px solid #313c48;background:#16191d}
+	body.dark-mode .ya-v--good{border-color:#1ee166;background:#102318}
+	body.dark-mode .ya-v--good .ya-vh{color:#73e89f}
+	body.dark-mode .ya-v--ok,body.dark-mode .ya-v--quiet{border-color:#faab05;background:#272310}
+	body.dark-mode .ya-v--ok .ya-vh,body.dark-mode .ya-v--quiet .ya-vh{color:#ffc65c}
+	body.dark-mode .ya-v--loud,body.dark-mode .ya-v--clip,body.dark-mode .ya-v--none{border-color:#b01c1c;background:#231010}
+	body.dark-mode .ya-v--loud .ya-vh,body.dark-mode .ya-v--clip .ya-vh,body.dark-mode .ya-v--none .ya-vh{color:#ea7171}
+	body.dark-mode .ya-bad{color:#ea7171}
+	body.dark-mode .ya-cross{background:rgba(82,82,82,0.55)}
+	body.dark-mode .ya-down{color:#f7a364}
+	body.dark-mode .ya-up{color:#73e89f}
+	body.dark-mode .ya-nocap{color:#ee8d6d}
+	body.dark-mode .ya-frame video{background:#525252}
+	/* TOOL-DARK:END */
+</style>
+<style>
+html,body{margin:0;padding:0;overscroll-behavior-y:none;}
+html,body,button,a,input,label,summary,select{touch-action:manipulation;}
+body{background:#fbf6f3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+body.dark-mode{background:#14121c;color:#e7e5ef;}
+#app-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.7em;background:#c2410c;color:#fff;
+  padding:calc(env(safe-area-inset-top) + .5em) .8em .55em .8em;box-shadow:0 1px 6px rgba(0,0,0,.3);}
+#app-bar img{width:36px;height:36px;border-radius:9px;flex:none;}
+#app-bar .name{flex:1;min-width:0;font-size:1.2em;font-weight:700;color:#fff;}
+.hb{all:unset;cursor:pointer;color:#fff;box-sizing:border-box;}
+#menu-btn{width:42px;height:42px;border:1.5px solid rgba(255,255,255,.7);border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;}
+#menu-btn svg{width:22px;height:22px;stroke:#fff;}
+#menu{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:2147483001;width:min(19em,calc(100vw - 20px));background:#fff;color:#222;border-radius:14px;
+  box-shadow:0 8px 28px rgba(0,0,0,.3);padding:.4em 0;display:none;max-height:calc(100vh - env(safe-area-inset-top) - 80px);overflow:auto;border:1px solid #ead7cc;}
+body.dark-mode #menu{background:#201d2b;color:#e7e5ef;border-color:#3a3550;}
+#menu.open{display:block;}
+#menu a,#menu button.mi{display:block;width:100%;text-align:left;box-sizing:border-box;padding:.75em 1em;color:#9a3412;font-weight:600;text-decoration:none;border:0;border-top:1px solid #f1e6df;background:none;font-size:.97em;font-family:inherit;}
+body.dark-mode #menu a,body.dark-mode #menu button.mi{color:#fdba74;border-top-color:#322d45;}
+#menu .sec{padding:.55em 1em .2em;font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:#777;border-top:1px solid #f1e6df;}
+body.dark-mode #menu .sec{color:#a5a0b8;border-top-color:#322d45;}
+#menu-scrim{position:fixed;inset:0;z-index:2147483000;display:none;}
+#menu-scrim.open{display:block;}
+#app-main{padding:.8em .7em 0 .7em;max-width:60em;margin:0 auto;}
+#app-foot{padding:1.2em 1em calc(env(safe-area-inset-bottom) + 2em) 1em;font-size:.85em;line-height:1.5;color:#555;max-width:46em;margin:0 auto;}
+body.dark-mode #app-foot{color:#a5a0b8;}
+#app-foot p{margin:0 0 .8em 0;color:inherit;}
+#app-foot a{color:#c2410c;font-weight:600;margin-right:1.1em;}
+body.dark-mode #app-foot a{color:#fdba74;}
+#app-foot strong{color:inherit;}
+.up-drop-s .pc-only{display:none;}
+.up-cmp{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+.tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
+/* save sheet (native.js) */
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#as-box{background:#fff;color:#222;width:min(30em,100%);border-radius:16px 16px 0 0;padding:.6em .7em calc(env(safe-area-inset-bottom) + .8em) .7em;box-sizing:border-box;}
+body.dark-mode #as-box{background:#201d2b;color:#e7e5ef;}
+#as-box .t{font-size:.85em;color:#777;text-align:center;padding:.4em .5em .7em;word-break:break-all;}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.85em;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:1.02em;background:#fbeee6;color:#9a3412;}
+#as-box button.p{background:#c2410c;color:#fff;}
+body.dark-mode #as-box button{background:#2e2842;color:#ffd7c0;}
+body.dark-mode #as-box button.p{background:#c2410c;color:#fff;}
+
+*,*:before,*:after{box-sizing:border-box;}
+#ya-t-tab,#ya-p-tab,#ya-steps,#ya-or,#ya-open,.ya-quiet{display:none !important;}
+html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important;padding-bottom:calc(env(safe-area-inset-bottom) + 6px) !important;}
+</style>
+</head>
+<body>
+<header id="app-bar" role="banner">
+  <img src="img/logo.png" alt="" width="36" height="36">
+  <div class="name">MES Loudness</div>
+  <button id="menu-btn" class="hb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="Menu">
+  <div class="sec" style="border-top:0">More from MES</div>
+  <a href="https://mes.fm/audio" target="_blank" rel="noopener">Audio Editor (set the loudness)</a>
+  <a href="https://mes.fm/mic-test" target="_blank" rel="noopener">Mic Test</a>
+  <a href="https://mes.fm/compress-video" target="_blank" rel="noopener">Video Compressor</a>
+  <div class="sec">About</div>
+  <a href="https://mes.fm/youtube-audio" target="_blank" rel="noopener">Website version (also listens to a browser tab)</a>
+  <a href="https://mes.fm/privacy-policy#loudness-app" target="_blank" rel="noopener">Privacy Policy</a>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+</nav>
+<main id="app-main">
+<div class="tu ya" id="ya">
+		<p class="ya-priv">Everything is measured on this phone. Nothing you pick is uploaded.</p>
+
+		<div class="tu-card ya-src">
+			<div class="ya-tabs" role="tablist" aria-label="Where the audio comes from">
+				<button type="button" role="tab" id="ya-t-link" aria-selected="true" aria-controls="ya-p-link" data-tab="link">🔗 A link</button>
+				<button type="button" role="tab" id="ya-t-file" aria-selected="false" aria-controls="ya-p-file" data-tab="file" tabindex="-1">📁 A file</button>
+				<button type="button" role="tab" id="ya-t-tab" aria-selected="false" aria-controls="ya-p-tab" data-tab="tab" tabindex="-1">🔊 Listen to another tab</button>
+			</div>
+			<div class="ya-pane" role="tabpanel" id="ya-p-link" aria-labelledby="ya-t-link">
+				<form class="ya-linkrow" id="ya-form">
+					<label class="ya-sr" for="ya-url">Video or audio link</label>
+					<input class="tu-input tu-input--big" id="ya-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://3speak.tv/watch?v=…  (or Odysee, or a .mp3 / .mp4 link)">
+					<button type="submit" class="tu-btn tu-btn--primary ya-go">Open</button>
+				</form>
+				<div class="ya-sites" aria-hidden="true"><span>3Speak</span><span>Odysee</span><span>.mp3 / .mp4 / .wav links</span></div>
+				<p class="ya-msg" id="ya-linkmsg" role="status" aria-live="polite"></p>
+			</div>
+			<div class="ya-pane" role="tabpanel" id="ya-p-file" aria-labelledby="ya-t-file" hidden>
+				<label class="ya-drop" id="ya-drop" for="ya-file">
+					<span class="ya-dropbig">Choose an audio or video file</span>
+					<span class="ya-dropsub">MP3, WAV, M4A, FLAC, OGG, MP4, MOV, WebM, MKV, AVI … Nothing is uploaded.</span>
+					<input type="file" id="ya-file" accept="audio/*,video/*,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg,.opus,.flac">
+				</label>
+				<p class="tu-note">Want the exact numbers for a YouTube video? Save it to your phone first (your own videos: YouTube Studio → Content → ⋮ → Download), then choose it here.</p>
+			</div>
+			<div class="ya-pane" role="tabpanel" id="ya-p-tab" aria-labelledby="ya-t-tab" hidden>
+				<p>Open the video in another tab, then press the button, pick that tab and keep <b>Also share tab audio</b> on. Play the video: the page measures what the tab plays.</p>
+				<div class="tu-row"><button type="button" class="tu-btn tu-btn--primary" data-cap="other">🔊 Choose a tab to listen to</button></div>
+				<label class="ya-quiet"><input type="checkbox" class="ya-quietbox"> Keep my speakers silent while measuring <span class="ya-dim">(the video still plays, just not out loud)</span></label>
+				<label class="ya-quiet"><input type="checkbox" class="ya-keepbox"> Keep the sound so I can play it back <span class="ya-dim">(stays in this browser, about 1 MB a minute)</span></label>
+				<p class="tu-note">Works in Chrome, Edge, Brave and Opera on a computer. Firefox, Safari and phones can't share a tab's sound with a web page.</p>
+			</div>
+		</div>
+
+		<section class="tu-card ya-player" id="ya-player" hidden>
+			<div class="ya-chead"><h2 class="ya-h" id="ya-ptitle">Play the video here</h2><span id="ya-pbtns"></span></div>
+			<div class="ya-frame" id="ya-frame"></div>
+			<div class="ya-full" id="ya-full" hidden>
+				<button type="button" class="tu-btn tu-btn--primary ya-big" id="ya-fullbtn">⚡ Measure the whole video now</button>
+				<p class="tu-note" id="ya-fullnote">No playing needed: the page reads the video's sound track straight from the site and measures all of it.</p>
+				<p class="ya-or" id="ya-or">Or measure while it plays:</p>
+			</div>
+			<div class="ya-steps" id="ya-steps">
+				<ol>
+					<li>Press <b>● Start listening</b>. Your browser asks what to share: pick <b>This tab</b> and keep <b>Also share tab audio</b> switched on.</li>
+					<li>Play the video, with the player's own volume at <b>100%</b> (not muted: to keep your room quiet, tick <b>Keep my speakers silent</b> below instead). Measure the whole video, or the part you care about.</li>
+					<li>Press <b>■ Stop</b> to see every number and chart below.</li>
+				</ol>
+			</div>
+			<div class="tu-row ya-caprow">
+				<button type="button" class="tu-btn tu-btn--primary ya-big" id="ya-cap" data-cap="self">● Start listening</button>
+				<a class="tu-btn tu-btn--ghost" id="ya-open" href="#" target="_blank" rel="noopener">Open on the site ↗</a>
+			</div>
+			<label class="ya-quiet"><input type="checkbox" class="ya-quietbox"> Keep my speakers silent while measuring <span class="ya-dim">(the video still plays, just not out loud)</span></label>
+				<label class="ya-quiet"><input type="checkbox" class="ya-keepbox"> Keep the sound so I can play it back <span class="ya-dim">(stays in this browser, about 1 MB a minute)</span></label>
+			<p class="ya-msg" id="ya-capmsg" role="alert"></p>
+		</section>
+
+		<section class="tu-card ya-live" id="ya-live" hidden>
+			<div class="ya-chead"><h2 class="ya-h"><span class="ya-dot"></span> Listening <span class="ya-elapsed" id="ya-el">0:00</span></h2><button type="button" class="tu-btn ya-stop" id="ya-stop">■ Stop and show results</button></div>
+			<div class="ya-livenums">
+				<div class="ya-ln"><span class="ya-lnl">Momentary (0.4 s)</span><span class="ya-lnv" id="ya-lm">−∞</span><span class="ya-lnu">LUFS</span></div>
+				<div class="ya-ln"><span class="ya-lnl">Short-term (3 s)</span><span class="ya-lnv" id="ya-ls">−∞</span><span class="ya-lnu">LUFS</span></div>
+				<div class="ya-ln ya-ln--main"><span class="ya-lnl">Integrated so far</span><span class="ya-lnv" id="ya-li">−∞</span><span class="ya-lnu">LUFS</span></div>
+				<div class="ya-ln"><span class="ya-lnl">True peak</span><span class="ya-lnv" id="ya-lt">−∞</span><span class="ya-lnu">dBTP</span></div>
+			</div>
+			<canvas class="ya-livespec" id="ya-livespec" role="img" aria-label="Live spectrum"></canvas>
+			<p class="tu-note" id="ya-livenote">Silence while nothing plays is fine: quiet parts below −70 LUFS are left out of the loudness, as the standard says.</p>
+		</section>
+
+		<div class="ya-prog" id="ya-prog" hidden><div class="ya-progtext" id="ya-progtext">Reading…</div><div class="ya-bar"><i id="ya-progbar"></i></div><button type="button" class="tu-btn tu-btn--ghost" id="ya-cancel">Cancel</button></div>
+
+		<div id="ya-res" hidden>
+			<div class="ya-verdict" id="ya-verdict"><div class="ya-vh" id="ya-vh"></div><div class="ya-vt" id="ya-vt"></div><div class="ya-vsrc" id="ya-vsrc"></div></div>
+			<div class="tu-stats ya-stats" id="ya-stats"></div>
+			<div class="tu-card ya-yt" id="ya-ytfix" hidden>
+				<h3 class="ya-h3">Measured through YouTube's player?</h3>
+				<p>YouTube plays loud videos quieter than they were uploaded. Right-click the video → <b>Stats for nerds</b> and look at <b>Volume / Normalized</b>: for example <i>100% / 61% (content loudness 4.3dB)</i>. Type the content loudness number to get the loudness of the upload itself.</p>
+				<div class="tu-row"><label class="tu-label" for="ya-cl">Content loudness</label><input class="tu-input ya-num" id="ya-cl" type="text" inputmode="decimal" placeholder="4.3"><span>dB</span><span class="ya-clout" id="ya-clout" aria-live="polite"></span></div>
+			</div>
+
+			<section class="tu-card ya-tl" id="ya-tl">
+				<div class="ya-chead"><h2 class="ya-h">Over time</h2><span id="ya-tlbtns"></span></div>
+				<div class="ya-tlbar">
+					<div class="tu-seg" id="ya-lanes" role="group" aria-label="Charts to show">
+						<button type="button" data-lane="wave" aria-pressed="true">Waveform</button><button type="button" data-lane="loud" aria-pressed="true">Loudness</button><button type="button" data-lane="spec" aria-pressed="true">Spectrogram</button>
+					</div>
+					<div class="tu-seg" id="ya-wscale" role="group" aria-label="Waveform scale"><button type="button" data-ws="lin" aria-pressed="true">Linear</button><button type="button" data-ws="db" aria-pressed="false">dB</button></div>
+					<label class="ya-check"><input type="checkbox" id="ya-split"> Left / right apart</label>
+					<span class="ya-zoom"><button type="button" class="tu-btn tu-btn--ghost" id="ya-zout" aria-label="Zoom out">−</button><button type="button" class="tu-btn tu-btn--ghost" id="ya-zall">All</button><button type="button" class="tu-btn tu-btn--ghost" id="ya-zin" aria-label="Zoom in">+</button></span>
+				</div>
+				<div class="ya-read" id="ya-read" aria-live="off">&nbsp;</div>
+				<div class="ya-lanesbox" id="ya-lanesbox">
+					<div class="ya-lane" data-l="wave"><span class="ya-lname">Waveform</span><canvas id="ya-wave" role="img" aria-label="Waveform"></canvas></div>
+					<div class="ya-lane" data-l="loud"><span class="ya-lname">Loudness (LUFS)</span><canvas id="ya-loud" role="img" aria-label="Loudness over time"></canvas></div>
+					<div class="ya-lane" data-l="spec"><span class="ya-lname">Spectrogram</span><canvas id="ya-spec" role="img" aria-label="Spectrogram"></canvas></div>
+					<canvas class="ya-axis" id="ya-axis" aria-hidden="true"></canvas>
+				</div>
+				<div class="ya-legend"><span><i class="ya-k ya-k--m"></i>Momentary</span><span><i class="ya-k ya-k--s"></i>Short-term</span><span><i class="ya-k ya-k--i"></i>Integrated</span><span><i class="ya-k ya-k--t"></i>YouTube −14</span><span><i class="ya-k ya-k--q"></i>Quiet parts</span><span><i class="ya-k ya-k--c"></i>Clipping</span></div>
+				<p class="tu-note">Drag to move along, Ctrl + scroll (or pinch) to zoom, double-click to see it all. <span id="ya-seekhint">Click to play from there.</span></p>
+				<audio id="ya-audio" controls preload="metadata" hidden></audio>
+			</section>
+
+			<div class="ya-grid2">
+				<section class="tu-card" id="ya-tg">
+					<h2 class="ya-h">What each site would do</h2>
+					<div class="tu-table-wrap"><table class="tu-table ya-tt" id="ya-targets"><thead><tr><th>Where</th><th>Aims for</th><th>Change</th></tr></thead><tbody></tbody></table></div>
+					<p class="tu-note">Loudness normalization turns whole videos up or down; it never fixes a mix. Values are the sites' published targets and can change.</p>
+				</section>
+				<section class="tu-card" id="ya-sp">
+					<div class="ya-chead"><h2 class="ya-h">Average spectrum</h2><span id="ya-spbtns"></span></div>
+					<canvas class="ya-ltas" id="ya-ltas" role="img" aria-label="Average spectrum"></canvas>
+					<p class="tu-note" id="ya-spnote">How much of the sound sits at each pitch, averaged over the whole recording.</p>
+				</section>
+			</div>
+
+			<div class="ya-grid2">
+				<section class="tu-card" id="ya-sil">
+					<h2 class="ya-h">Silences and pauses</h2>
+					<div class="ya-silset">
+						<div class="tu-field tu-field--sm"><label class="tu-label" for="ya-thr">Quieter than <b id="ya-thrv">−45</b> dBFS</label><input type="range" id="ya-thr" min="-80" max="-20" step="1" value="-45"></div>
+						<div class="tu-field tu-field--sm"><label class="tu-label" for="ya-min">For at least <b id="ya-minv">0.5</b> s</label><input type="range" id="ya-min" min="0.2" max="10" step="0.1" value="0.5"></div>
+					</div>
+					<p class="ya-silsum" id="ya-silsum"></p>
+					<ol class="ya-list" id="ya-sillist"></ol>
+					<div class="tu-row"><button type="button" class="tu-btn tu-btn--ghost" id="ya-silcopy">Copy the list</button></div>
+				</section>
+				<section class="tu-card" id="ya-mom">
+					<h2 class="ya-h">Loudest moments</h2>
+					<ol class="ya-list" id="ya-loudlist"></ol>
+					<h3 class="ya-h3" id="ya-cliph">Clipping</h3>
+					<p id="ya-clipsum"></p>
+					<ol class="ya-list" id="ya-cliplist"></ol>
+				</section>
+			</div>
+
+			<div class="tu-card">
+				<h2 class="ya-h">Save the results</h2>
+				<div class="tu-row">
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-copy">Copy the summary</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-csv">Loudness every 0.1 s (CSV)</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-png">Charts as a picture (PNG)</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ya-dlrec" hidden>Download the recording</button>
+				</div>
+			</div>
+		</div>
+		<div class="tu-toast" id="ya-toast" role="status" aria-live="polite"></div>
+
+		</div>
+</main>
+<div id="app-foot">
+  <p><strong>Everything is measured on this phone.</strong> Files you pick are never uploaded; for a 3Speak or Odysee link the app reads the video's sound straight from that site. No accounts, no ads, no tracking.</p>
+  <p><a href="https://mes.fm/privacy-policy#loudness-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/youtube-audio" target="_blank" rel="noopener">Website</a></p>
+  <p>Version 1.0 &middot; Math Easy Solutions &middot; mes.fm</p>
+</div>
+<script src="js/native.js"></script>
+<script>
+window.MESAppLink = function (L) {
+  if (L.kind === "direct" || L.kind === "3speak" || L.kind === "odysee") return false;
+  var m = document.getElementById("ya-linkmsg");
+  m.innerHTML = "The app measures <b>3Speak</b> and <b>Odysee</b> links and direct <b>.mp3 / .mp4 / .wav</b> links straight from the site. "
+    + (L.name && L.kind !== "other" ? L.name + " doesn't let apps read its sound. " : "")
+    + "Save the video or sound to your phone (your own YouTube videos: YouTube Studio, Content, Download), then pick it on the <b>A file</b> tab.";
+  document.getElementById("ya-player").hidden = true;
+  return true;
+};
+</script>
+<script src="js/panel-view.js"></script>
+<script src="js/youtube-audio.js"></script>
+<script>
+(function(){
+  var menu=document.getElementById("menu"), scrim=document.getElementById("menu-scrim");
+  function toggle(open){ menu.classList.toggle("open",open); scrim.classList.toggle("open",open); }
+  document.getElementById("menu-btn").addEventListener("click",function(e){ e.stopPropagation(); toggle(!menu.classList.contains("open")); });
+  scrim.addEventListener("click",function(){ toggle(false); });
+  menu.addEventListener("click",function(e){ if(e.target.tagName==="A"||e.target.classList.contains("mi")) toggle(false); });
+  var t=document.getElementById("ya-t-file"); if(t&&!location.search) t.click();
+  var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
+  function th(){ document.body.classList.toggle("dark-mode",!!(mq&&mq.matches)); }
+  th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
+})();
+</script>
+<script src="js/app-update.js" data-app="loudness" data-ios="" data-android="fm.mes.loudness" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+</body>
+</html>

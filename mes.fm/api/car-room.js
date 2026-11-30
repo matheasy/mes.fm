@@ -26,7 +26,7 @@ const WORLD_RE = /^(earth|moon|mars|ceres|jupiter)$/;
 const MAP_RE = /^[A-Za-z0-9_-]{1,12000}$/;
 const WX_RE = /^[a-z]{2,12}$/;
 const ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
-const ORIGINS = /^https:\/\/(www\.)?mes\.fm$/;
+const ORIGINS = /^(https:\/\/(www\.)?mes\.fm|capacitor:\/\/localhost|https:\/\/localhost)$/;   // the site + the MES Car Sandbox app (iOS / Android WebView)
 
 async function redis(commands) {
   const res = await fetch(`${process.env.UPSTASH_REDIS_REST_URL}/pipeline`, {

@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.carsandbox",
+  "appName": "MES Car Sandbox",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#d9480f"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

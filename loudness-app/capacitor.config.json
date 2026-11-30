@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.loudness",
+  "appName": "MES Loudness",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#c2410c"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

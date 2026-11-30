@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.kids",
+  "appName": "MES Kids",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#c2410c"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}
