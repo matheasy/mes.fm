@@ -2,7 +2,7 @@
 (function () {
 	"use strict";
 	var PD = window.PD, M = PD.M, $ = PD.$, P = PD.S.prefs;
-	var def = { text: { font: "sans", size: 14, bold: false, italic: false, color: "#111111", align: "left", bg: "" }, draw: { color: "#1a56db", width: 2 }, hl: { color: "#ffeb3b", mode: "box" }, shape: { kind: "rect", stroke: "#e53935", sw: 2, fill: "" }, cover: { mode: "paper" }, stamp: { kind: "check", color: "#1b8a3a", size: 24, fmt: "us" }, note: { color: "#ffd54f" }, field: { mode: "mine", kind: "sig", who: "", req: true } };
+	var def = { text: { font: "sans", size: 14, bold: false, italic: false, color: "#111111", align: "left", bg: "" }, draw: { color: "#1a56db", width: 2 }, hl: { color: "#ffeb3b", mode: "box" }, shape: { kind: "rect", stroke: "#e53935", sw: 2, fill: "" }, cover: { mode: "paper" }, stamp: { kind: "check", color: "#1b8a3a", size: 24, fmt: "us" }, note: { color: "#ffd54f" }, field: { mode: "mine", kind: "sig", who: "", req: true, fmt: "us" } };
 	Object.keys(def).forEach(function (k) { P[k] = Object.assign({}, def[k], P[k] || {}); });
 	var COLORS = ["#111111", "#e53935", "#1a56db", "#1b8a3a", "#f59e0b", "#8e24aa"], HL = ["#ffeb3b", "#76ff03", "#ff80ab", "#40c4ff", "#ffab40"];
 	var TOOLS = [
@@ -71,14 +71,15 @@
 	// boxes for other people to sign / fill (become real PDF form fields on download)
 	function fieldControls(f, annot) {
 		var out = [], b = function (k) { return binder(f, k, annot); };
-		out.push(seg("", M.FIELD_KINDS.map(function (k) { return [k[0], k[1]]; }), function () { return f.kind; }, function (v, fin) { f.kind = v; if (annot) { var d = M.fieldSize(v); if (annot.h < d[1] * 0.6 || annot.h > d[1] * 1.8) { var top = annot.y + annot.h; annot.w = d[0]; annot.h = d[1]; annot.y = top - d[1]; } } b("kind")(v, fin); }));
+		out.push(seg("", M.FIELD_KINDS.map(function (k) { return [k[0], k[1]]; }), function () { return f.kind; }, function (v, fin) { f.kind = v; if (annot) { var d = M.fieldSize(v); if (annot.h < d[1] * 0.6 || annot.h > d[1] * 1.8) { var top = annot.y + annot.h; annot.w = d[0]; annot.h = d[1]; annot.y = top - d[1]; } } b("kind")(v, fin); buildOpts(); }));
 		var w = el('<label>Signer <input type="text" maxlength="30" placeholder="e.g. Tenant" style="width:8em" value="' + M.esc(f.who || "") + '"></label>'), inp = w.querySelector("input");
 		inp.addEventListener("input", function () { b("who")(inp.value.slice(0, 30), false); }); inp.addEventListener("change", function () { b("who")(inp.value.slice(0, 30), true); }); out.push(w);
+		if (f.kind === "date") out.push(select("Format", M.DATE_FMTS.map(function (d) { return [d[0], d[1]]; }), function () { return f.fmt || "us"; }, b("fmt")));
 		out.push(toggle("Required", function () { return f.req !== false; }, function (v) { b("req")(v, true); }));
 		return out;
 	}
 	function fieldDown(c) {
-		c.e.preventDefault(); var f = P.field, d = M.fieldSize(f.kind), W = Math.min(d[0], c.p.W * 0.9), a = { t: "field", kind: f.kind, who: f.who || "", req: f.req !== false, x: c.x - W / 2, y: c.y - d[1] / 2, w: W, h: d[1] };
+		c.e.preventDefault(); var f = P.field, d = M.fieldSize(f.kind), W = Math.min(d[0], c.p.W * 0.9), a = { t: "field", kind: f.kind, who: f.who || "", req: f.req !== false, fmt: f.fmt || "us", x: c.x - W / 2, y: c.y - d[1] / 2, w: W, h: d[1] };
 		a.x = Math.max(c.p.x0, Math.min(c.p.x0 + c.p.W - W, a.x)); a.y = Math.max(c.p.y0, Math.min(c.p.y0 + c.p.H - d[1] - 10, a.y)); PD.addAnnot(c.p, a, true); PD.commit();
 		PD.toast(M.fieldLabel(a) + " box added. Click again for another, or use Select to move or resize it.", 3000);
 	}

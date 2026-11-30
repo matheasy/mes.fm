@@ -130,6 +130,10 @@
 	var FIELD_KINDS = [["sig", "✍ Signature", "Signature", 190, 44], ["initials", "Initials", "Initials", 64, 36], ["name", "Name", "Full name", 180, 22], ["date", "Date", "Date", 110, 22], ["text", "Text", "Text", 180, 22]];
 	function fieldKind(k) { for (var i = 0; i < FIELD_KINDS.length; i++) if (FIELD_KINDS[i][0] === k) return FIELD_KINDS[i]; return FIELD_KINDS[0]; }
 	function fieldSize(k) { var f = fieldKind(k); return [f[3], f[4]]; }
+	// date formats for Date boxes: [key, shown to people, Acrobat's AFDate format]
+	var DATE_FMTS = [["us", "MM/DD/YYYY", "mm/dd/yyyy"], ["eu", "DD/MM/YYYY", "dd/mm/yyyy"], ["iso", "YYYY-MM-DD", "yyyy-mm-dd"], ["long", "Month D, YYYY", "mmmm d, yyyy"]];
+	function dateFmt(k) { for (var i = 0; i < DATE_FMTS.length; i++) if (DATE_FMTS[i][0] === k) return DATE_FMTS[i]; return DATE_FMTS[0]; }
+	function fieldCaption(a) { return fieldLabel(a) + (a.kind === "date" ? " (" + dateFmt(a.fmt)[1] + ")" : ""); }
 	function fieldLabel(a) { var who = String(a.who || "").trim(); return (who ? who + ": " : "") + fieldKind(a.kind)[2]; }
 	// a unique PDF field name ("." means a hierarchy level in AcroForm names, so it is replaced)
 	function fieldName(a, used) { var base = fieldLabel(a).replace(/[.:]+/g, " ").replace(/\s+/g, " ").trim() || "Field", n = 1, name = base; while (used[name]) { n++; name = base + " " + n; } used[name] = 1; return name; }
@@ -239,7 +243,7 @@
 		for (var i = 0; i < starts.length; i++) { var s0 = starts[i], s1 = s0 + lens[i]; if (s1 <= a) continue; if (s0 >= b) break; var x = Math.max(a, s0) - s0, y = Math.min(b, s1) - s0; if (y > x) out.push({ li: i, a: x, b: y }); }
 		return out;
 	}
-	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName };
+	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);
 
@@ -362,7 +366,7 @@
 	function paintField(ctx, vp, a) {
 		var c = corners(a).map(function (q) { return vp.toView(q[0], q[1]); }), xs = c.map(function (q) { return q[0]; }), ys = c.map(function (q) { return q[1]; }), x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), w = Math.max.apply(null, xs) - x0, h = Math.max.apply(null, ys) - y0, s = vp.scale;
 		ctx.fillStyle = "rgba(26,115,232,0.10)"; ctx.fillRect(x0, y0, w, h); ctx.strokeStyle = "#1a73e8"; ctx.lineWidth = Math.max(1, 1 * s); ctx.setLineDash([4 * s, 3 * s]); ctx.strokeRect(x0, y0, w, h); ctx.setLineDash([]);
-		var fs = Math.max(6, 7.5 * s); ctx.font = "600 " + fs + "px Helvetica, Arial, sans-serif"; ctx.fillStyle = "#1a73e8"; ctx.textBaseline = "bottom"; ctx.fillText(M.fieldLabel(a) + (a.req !== false ? " *" : ""), x0, y0 - 2 * s);
+		var fs = Math.max(6, 7.5 * s); ctx.font = "600 " + fs + "px Helvetica, Arial, sans-serif"; ctx.fillStyle = "#1a73e8"; ctx.textBaseline = "bottom"; ctx.fillText(M.fieldCaption(a) + (a.req !== false ? " *" : ""), x0, y0 - 2 * s);
 		if (a.kind === "sig" || a.kind === "initials") { var ly = y0 + h * 0.74; ctx.beginPath(); ctx.moveTo(x0 + h * 0.45, ly); ctx.lineTo(x0 + w - 6 * s, ly); ctx.lineWidth = Math.max(0.8, 0.8 * s); ctx.stroke(); if (a.kind === "sig") { ctx.font = Math.max(7, h * 0.32) + "px Helvetica, Arial, sans-serif"; ctx.textBaseline = "alphabetic"; ctx.fillText("✕", x0 + h * 0.12, ly - 2 * s); } }
 	}
 	function paintText(ctx, vp, a, state) {
@@ -466,7 +470,7 @@
 (function () {
 	"use strict";
 	var PD = window.PD, M = PD.M, $ = PD.$, P = PD.S.prefs;
-	var def = { text: { font: "sans", size: 14, bold: false, italic: false, color: "#111111", align: "left", bg: "" }, draw: { color: "#1a56db", width: 2 }, hl: { color: "#ffeb3b", mode: "box" }, shape: { kind: "rect", stroke: "#e53935", sw: 2, fill: "" }, cover: { mode: "paper" }, stamp: { kind: "check", color: "#1b8a3a", size: 24, fmt: "us" }, note: { color: "#ffd54f" }, field: { mode: "mine", kind: "sig", who: "", req: true } };
+	var def = { text: { font: "sans", size: 14, bold: false, italic: false, color: "#111111", align: "left", bg: "" }, draw: { color: "#1a56db", width: 2 }, hl: { color: "#ffeb3b", mode: "box" }, shape: { kind: "rect", stroke: "#e53935", sw: 2, fill: "" }, cover: { mode: "paper" }, stamp: { kind: "check", color: "#1b8a3a", size: 24, fmt: "us" }, note: { color: "#ffd54f" }, field: { mode: "mine", kind: "sig", who: "", req: true, fmt: "us" } };
 	Object.keys(def).forEach(function (k) { P[k] = Object.assign({}, def[k], P[k] || {}); });
 	var COLORS = ["#111111", "#e53935", "#1a56db", "#1b8a3a", "#f59e0b", "#8e24aa"], HL = ["#ffeb3b", "#76ff03", "#ff80ab", "#40c4ff", "#ffab40"];
 	var TOOLS = [
@@ -535,14 +539,15 @@
 	// boxes for other people to sign / fill (become real PDF form fields on download)
 	function fieldControls(f, annot) {
 		var out = [], b = function (k) { return binder(f, k, annot); };
-		out.push(seg("", M.FIELD_KINDS.map(function (k) { return [k[0], k[1]]; }), function () { return f.kind; }, function (v, fin) { f.kind = v; if (annot) { var d = M.fieldSize(v); if (annot.h < d[1] * 0.6 || annot.h > d[1] * 1.8) { var top = annot.y + annot.h; annot.w = d[0]; annot.h = d[1]; annot.y = top - d[1]; } } b("kind")(v, fin); }));
+		out.push(seg("", M.FIELD_KINDS.map(function (k) { return [k[0], k[1]]; }), function () { return f.kind; }, function (v, fin) { f.kind = v; if (annot) { var d = M.fieldSize(v); if (annot.h < d[1] * 0.6 || annot.h > d[1] * 1.8) { var top = annot.y + annot.h; annot.w = d[0]; annot.h = d[1]; annot.y = top - d[1]; } } b("kind")(v, fin); buildOpts(); }));
 		var w = el('<label>Signer <input type="text" maxlength="30" placeholder="e.g. Tenant" style="width:8em" value="' + M.esc(f.who || "") + '"></label>'), inp = w.querySelector("input");
 		inp.addEventListener("input", function () { b("who")(inp.value.slice(0, 30), false); }); inp.addEventListener("change", function () { b("who")(inp.value.slice(0, 30), true); }); out.push(w);
+		if (f.kind === "date") out.push(select("Format", M.DATE_FMTS.map(function (d) { return [d[0], d[1]]; }), function () { return f.fmt || "us"; }, b("fmt")));
 		out.push(toggle("Required", function () { return f.req !== false; }, function (v) { b("req")(v, true); }));
 		return out;
 	}
 	function fieldDown(c) {
-		c.e.preventDefault(); var f = P.field, d = M.fieldSize(f.kind), W = Math.min(d[0], c.p.W * 0.9), a = { t: "field", kind: f.kind, who: f.who || "", req: f.req !== false, x: c.x - W / 2, y: c.y - d[1] / 2, w: W, h: d[1] };
+		c.e.preventDefault(); var f = P.field, d = M.fieldSize(f.kind), W = Math.min(d[0], c.p.W * 0.9), a = { t: "field", kind: f.kind, who: f.who || "", req: f.req !== false, fmt: f.fmt || "us", x: c.x - W / 2, y: c.y - d[1] / 2, w: W, h: d[1] };
 		a.x = Math.max(c.p.x0, Math.min(c.p.x0 + c.p.W - W, a.x)); a.y = Math.max(c.p.y0, Math.min(c.p.y0 + c.p.H - d[1] - 10, a.y)); PD.addAnnot(c.p, a, true); PD.commit();
 		PD.toast(M.fieldLabel(a) + " box added. Click again for another, or use Select to move or resize it.", 3000);
 	}
@@ -773,7 +778,7 @@
 				inp.textContent = cur ? "" : "✍ Click to sign"; inp.title = cur ? "Click to sign again" : "Put your signature here"; inp.setAttribute("aria-label", (cur ? "Change the signature in " : "Sign ") + (f.alternativeText || f.fieldName || "the signature box"));
 				inp.addEventListener("click", function () { PD.signInto(p, r, k); });
 			} else if (f.fieldType === "Tx") {
-				inp = document.createElement(f.multiLine ? "textarea" : "input"); if (!f.multiLine) inp.type = f.password ? "password" : "text"; if (f.maxLen) inp.maxLength = f.maxLen; inp.value = cur ? cur.text : (f.fieldValue || ""); inp.style.cssText = st + look + (f.multiLine ? "resize:none;padding:2px;line-height:1.15;font-size:" + (11 * s) + "px;" : "");
+				inp = document.createElement(f.multiLine ? "textarea" : "input"); if (!f.multiLine) inp.type = f.password ? "password" : "text"; if (f.maxLen) inp.maxLength = f.maxLen; inp.value = cur ? cur.text : (f.fieldValue || ""); var fm = /AFDate_(?:Keystroke|Format)Ex\(\s*["']([^"']+)["']/.exec(Object.keys(f.actions || {}).map(function (n) { return [].concat(f.actions[n]).join(" "); }).join(" ")); if (fm) { inp.placeholder = fm[1].toUpperCase().replace("MMMM", "Month").replace(/^MONTH D,/, "Month D,"); inp.title = "Date, written as " + inp.placeholder; } inp.style.cssText = st + look + (f.multiLine ? "resize:none;padding:2px;line-height:1.15;font-size:" + (11 * s) + "px;" : "");
 				inp.setAttribute("aria-label", f.alternativeText || f.fieldName || "Form field"); inp.addEventListener("input", function () { if (setText(p, f, inp.value)) { PD.repaint(p); commitSoon(); } });
 			} else if (f.fieldType === "Ch") {
 				inp = document.createElement("select"); inp.style.cssText = st + look; var opts = f.options || []; inp.innerHTML = '<option value=""></option>' + opts.map(function (o) { return '<option value="' + M.esc(o.exportValue) + '">' + M.esc(o.displayValue || o.exportValue) + "</option>"; }).join(""); var sv = cur ? cur.text : Array.isArray(f.fieldValue) ? f.fieldValue[0] : f.fieldValue; opts.forEach(function (o) { if (sv === o.displayValue || sv === o.exportValue) inp.value = o.exportValue; });
@@ -1100,7 +1105,7 @@
 			case "field": {   // a box for someone else: drawn on the page (so every viewer shows it) plus a real AcroForm field on top
 				var blue = L.rgb(0.102, 0.451, 0.91), hf = await font({ font: "sans", bold: true });
 				page.drawRectangle({ x: a.x, y: a.y, width: a.w, height: a.h, color: blue, opacity: 0.1, borderColor: blue, borderWidth: 0.8, borderOpacity: 1, borderDashArray: [4, 3] });
-				var cap = M.fieldLabel(a) + (a.req !== false ? " *" : ""); if (M.winAnsiOk(cap)) page.drawText(cap, { x: a.x, y: a.y + a.h + 2.5, size: 7, font: hf, color: blue });
+				var cap = M.fieldCaption(a) + (a.req !== false ? " *" : ""); if (M.winAnsiOk(cap)) page.drawText(cap, { x: a.x, y: a.y + a.h + 2.5, size: 7, font: hf, color: blue });
 				if (a.kind === "sig" || a.kind === "initials") { var ly = a.y + a.h * 0.26; page.drawLine({ start: { x: a.x + a.h * 0.45, y: ly }, end: { x: a.x + a.w - 6, y: ly }, thickness: 0.8, color: blue }); if (a.kind === "sig") page.drawText("X", { x: a.x + a.h * 0.14, y: ly + 2, size: Math.max(7, a.h * 0.28), font: hf, color: blue }); }
 				var form = out.getForm(), used = out.__mesNames || (out.__mesNames = {}), name = M.fieldName(a, used);
 				if (a.kind === "sig") {
@@ -1109,7 +1114,8 @@
 				} else {
 					var tf = form.createTextField(name); if (a.req !== false) tf.enableRequired();
 					tf.addToPage(page, { x: a.x, y: a.y, width: a.w, height: a.h, borderWidth: 0, borderColor: undefined, backgroundColor: undefined, textColor: L.rgb(0, 0, 0) }); tf.setFontSize(Math.max(6, Math.min(12, a.h * 0.55)));
-					try { tf.acroField.dict.set(L.PDFName.of("TU"), L.PDFHexString.fromText(M.fieldLabel(a) + (a.kind === "date" ? " (date)" : ""))); } catch (e) {}
+					try { tf.acroField.dict.set(L.PDFName.of("TU"), L.PDFHexString.fromText(M.fieldCaption(a))); } catch (e) {}
+					if (a.kind === "date") try { var af = M.dateFmt(a.fmt)[2], js = function (f) { return out.context.obj({ S: "JavaScript", JS: L.PDFString.of(f + '("' + af + '");') }); }; tf.acroField.dict.set(L.PDFName.of("AA"), out.context.obj({ K: js("AFDate_KeystrokeEx"), F: js("AFDate_FormatEx") })); } catch (e) { console.error("date format", e); }
 				}
 				break; }
 			case "note": {

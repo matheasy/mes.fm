@@ -48,7 +48,7 @@
 			case "field": {   // a box for someone else: drawn on the page (so every viewer shows it) plus a real AcroForm field on top
 				var blue = L.rgb(0.102, 0.451, 0.91), hf = await font({ font: "sans", bold: true });
 				page.drawRectangle({ x: a.x, y: a.y, width: a.w, height: a.h, color: blue, opacity: 0.1, borderColor: blue, borderWidth: 0.8, borderOpacity: 1, borderDashArray: [4, 3] });
-				var cap = M.fieldLabel(a) + (a.req !== false ? " *" : ""); if (M.winAnsiOk(cap)) page.drawText(cap, { x: a.x, y: a.y + a.h + 2.5, size: 7, font: hf, color: blue });
+				var cap = M.fieldCaption(a) + (a.req !== false ? " *" : ""); if (M.winAnsiOk(cap)) page.drawText(cap, { x: a.x, y: a.y + a.h + 2.5, size: 7, font: hf, color: blue });
 				if (a.kind === "sig" || a.kind === "initials") { var ly = a.y + a.h * 0.26; page.drawLine({ start: { x: a.x + a.h * 0.45, y: ly }, end: { x: a.x + a.w - 6, y: ly }, thickness: 0.8, color: blue }); if (a.kind === "sig") page.drawText("X", { x: a.x + a.h * 0.14, y: ly + 2, size: Math.max(7, a.h * 0.28), font: hf, color: blue }); }
 				var form = out.getForm(), used = out.__mesNames || (out.__mesNames = {}), name = M.fieldName(a, used);
 				if (a.kind === "sig") {
@@ -57,7 +57,8 @@
 				} else {
 					var tf = form.createTextField(name); if (a.req !== false) tf.enableRequired();
 					tf.addToPage(page, { x: a.x, y: a.y, width: a.w, height: a.h, borderWidth: 0, borderColor: undefined, backgroundColor: undefined, textColor: L.rgb(0, 0, 0) }); tf.setFontSize(Math.max(6, Math.min(12, a.h * 0.55)));
-					try { tf.acroField.dict.set(L.PDFName.of("TU"), L.PDFHexString.fromText(M.fieldLabel(a) + (a.kind === "date" ? " (date)" : ""))); } catch (e) {}
+					try { tf.acroField.dict.set(L.PDFName.of("TU"), L.PDFHexString.fromText(M.fieldCaption(a))); } catch (e) {}
+					if (a.kind === "date") try { var af = M.dateFmt(a.fmt)[2], js = function (f) { return out.context.obj({ S: "JavaScript", JS: L.PDFString.of(f + '("' + af + '");') }); }; tf.acroField.dict.set(L.PDFName.of("AA"), out.context.obj({ K: js("AFDate_KeystrokeEx"), F: js("AFDate_FormatEx") })); } catch (e) { console.error("date format", e); }
 				}
 				break; }
 			case "note": {
