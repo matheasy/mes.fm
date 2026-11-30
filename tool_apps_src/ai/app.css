@@ -484,4 +484,22 @@ html body.dark-mode #ai.ai .ai-bway { background: #1f2430; color: #e6e8ee; borde
 html body.dark-mode #ai.ai .ai-bway:hover { border-color: #8b8cf6; }
 html body.dark-mode #ai.ai .ai-bhow { color: #8fb0ff; }
 @media (max-width: 600px) { #ai .ai-bhow { margin-left: 0; } }
+/* recipes: a row of ready-made jobs above the message box; one opens a small form that writes the message (2026-11-30) */
+#ai .ai-recipes { margin: .2em 0 .55em; }
+#ai .ai-rrow { display: flex; flex-wrap: wrap; gap: .35em; align-items: center; }
+#ai .ai-rlbl { font-weight: 600; white-space: nowrap; font-size: .9em; color: var(--ai-sub); margin-right: .15em; }
+#ai .ai-rchip { white-space: nowrap; flex: 0 0 auto; }
+#ai .ai-rchip[aria-pressed="true"] { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+#ai .ai-rform { display: grid; gap: .45em; margin-top: .5em; padding: .7em; border: 1px solid var(--ai-line); border-radius: .6em; background: var(--ai-bot); }
+#ai .ai-rform .tu-input { width: 100%; box-sizing: border-box; font: inherit; }
+#ai .ai-rseg { display: flex; flex-wrap: wrap; gap: .3em; }
+#ai .ai-rseg label { display: inline-flex; align-items: center; gap: .25em; padding: .25em .65em; border: 1px solid var(--ai-line); border-radius: 999px; cursor: pointer; font-size: .92em; }
+#ai .ai-rseg label:has(input:checked) { border-color: #4f46e5; background: #eef0ff; }
+#ai .ai-rseg input { margin: 0; accent-color: #4f46e5; }
+#ai .ai-ract { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; }
+html body.dark-mode #ai.ai .ai-rform { background: #1b1f29; border-color: #3a4152; }
+html body.dark-mode #ai.ai .ai-rseg label { border-color: #3a4152; color: #e6e8ee; }
+html body.dark-mode #ai.ai .ai-rseg label:has(input:checked) { background: #2b2d5c; border-color: #8b8cf6; }
+html body.dark-mode #ai.ai .ai-rchip[aria-pressed="true"] { background: #6366f1; color: #fff; }
+html body.dark-mode #ai.ai .ai-rlbl { color: #b8bdc9; }
 

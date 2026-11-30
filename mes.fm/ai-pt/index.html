@@ -791,6 +791,24 @@ html body.dark-mode #ai.ai .ai-bway { background: #1f2430; color: #e6e8ee; borde
 html body.dark-mode #ai.ai .ai-bway:hover { border-color: #8b8cf6; }
 html body.dark-mode #ai.ai .ai-bhow { color: #8fb0ff; }
 @media (max-width: 600px) { #ai .ai-bhow { margin-left: 0; } }
+/* recipes: a row of ready-made jobs above the message box; one opens a small form that writes the message (2026-11-30) */
+#ai .ai-recipes { margin: .2em 0 .55em; }
+#ai .ai-rrow { display: flex; flex-wrap: wrap; gap: .35em; align-items: center; }
+#ai .ai-rlbl { font-weight: 600; white-space: nowrap; font-size: .9em; color: var(--ai-sub); margin-right: .15em; }
+#ai .ai-rchip { white-space: nowrap; flex: 0 0 auto; }
+#ai .ai-rchip[aria-pressed="true"] { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+#ai .ai-rform { display: grid; gap: .45em; margin-top: .5em; padding: .7em; border: 1px solid var(--ai-line); border-radius: .6em; background: var(--ai-bot); }
+#ai .ai-rform .tu-input { width: 100%; box-sizing: border-box; font: inherit; }
+#ai .ai-rseg { display: flex; flex-wrap: wrap; gap: .3em; }
+#ai .ai-rseg label { display: inline-flex; align-items: center; gap: .25em; padding: .25em .65em; border: 1px solid var(--ai-line); border-radius: 999px; cursor: pointer; font-size: .92em; }
+#ai .ai-rseg label:has(input:checked) { border-color: #4f46e5; background: #eef0ff; }
+#ai .ai-rseg input { margin: 0; accent-color: #4f46e5; }
+#ai .ai-ract { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; }
+html body.dark-mode #ai.ai .ai-rform { background: #1b1f29; border-color: #3a4152; }
+html body.dark-mode #ai.ai .ai-rseg label { border-color: #3a4152; color: #e6e8ee; }
+html body.dark-mode #ai.ai .ai-rseg label:has(input:checked) { background: #2b2d5c; border-color: #8b8cf6; }
+html body.dark-mode #ai.ai .ai-rchip[aria-pressed="true"] { background: #6366f1; color: #fff; }
+html body.dark-mode #ai.ai .ai-rlbl { color: #b8bdc9; }
 
 
 
@@ -938,6 +956,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ai .ai-bway{border:1px solid var(--ai-line, #293242);background:var(--ai-bot, #1a1a1a);color:var(--ai-ink, #ced3da)}
 	body.dark-mode #ai .ai-bway:hover,body.dark-mode #ai .ai-bway:focus-visible{border-color:#2219b3}
 	body.dark-mode #ai .ai-bhow{color:#7a99e1}
+	body.dark-mode #ai .ai-rchip[aria-pressed="true"]{border-color:#2219b3}
+	body.dark-mode #ai .ai-rseg label:has(input:checked){border-color:#2219b3;background:#0e1125}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1221,6 +1241,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</aside>
 			<div class="ai-main">
 			<div class="ai-log" id="ai-log" aria-live="polite" data-mes-tsize="mes-ai:fz" data-mes-tsize-label="Text" data-mes-grip="mes-ai:h" data-mes-grip-mode="max" data-mes-grip-min="220"></div>
+			<div class="ai-recipes" id="ai-recipes" aria-label="📋 Receitas"></div>
 			<div class="ai-compose">
 				<div class="ai-files" id="ai-files" hidden aria-live="polite"></div>
 				<label class="ai-sr" for="ai-in">Sua mensagem</label>
@@ -1495,7 +1516,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-pt-BR.js?v=266c18b9" defer></script><script src="/ai/js/ai.js?v=24" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-pt-BR.js?v=6603743a" defer></script><script src="/ai/js/ai.js?v=25" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

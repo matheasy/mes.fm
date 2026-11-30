@@ -536,6 +536,70 @@
 	});
 	paintSide();
 	$("ai-new").addEventListener("click", function () { if (busy) return; var c = cur(); if (c.msgs.length) newChat(); if (cq) { cq = $("ai-csearch").value = ""; } renderLog(); paintPrice(); $("ai-in").focus(); });
+	/* ---------- recipes (2026-11-30): pick a ready-made job, fill in a few boxes, and the page writes the message (or the picture prompt).
+	   The prompt text stays English on purpose: systemFor() already tells the model to answer in the page's language, and what the
+	   person types goes in as they wrote it. Option values are English too (they go into the prompt); only their labels are translated. ---------- */
+	var RECIPES = [
+		{ id: "email", ic: "✉️", name: T("Email"), f: [["to", T("To whom? (e.g. my landlord, a teacher)")], ["about", T("What is it about?"), "area"], ["tone", "", [["friendly", T("friendly")], ["formal", T("formal")], ["firm", T("firm")]]]],
+			p: "Write a {tone} email to {to} about the following. Give it a subject line, keep it clear and short.\n\n{about}" },
+		{ id: "reply", ic: "↩️", name: T("Reply to a message"), f: [["msg", T("Paste the message you got"), "area"], ["want", T("What do you want to say back?"), "area"]],
+			p: "Write a reply to the message below. What I want to say: {want}\nKeep it natural and polite, in the same tone as the message.\n\nThe message:\n{msg}" },
+		{ id: "cover", ic: "💼", name: T("Cover letter"), f: [["job", T("Job title")], ["company", T("Company")], ["me", T("Your experience and skills"), "area"]],
+			p: "Write a one-page cover letter for the job \"{job}\" at {company}. Use only what is true from my background below, sound confident but not boastful, and end with a short call to action.\n\nMy background:\n{me}" },
+		{ id: "summary", ic: "📝", name: T("Summarize"), f: [["text", T("Paste the text"), "area"], ["len", "", [["3 bullet points", T("3 bullet points")], ["one short paragraph", T("one short paragraph")], ["a detailed summary with headings", T("a detailed summary")]]]],
+			p: "Summarize the text below as {len}. Keep the key facts and numbers.\n\n{text}" },
+		{ id: "explain", ic: "💡", name: T("Explain simply"), f: [["topic", T("What should be explained?")], ["level", "", [["a 10-year-old", T("a 10-year-old")], ["a teenager", T("a teenager")], ["an adult beginner", T("an adult beginner")], ["an expert", T("an expert")]]]],
+			p: "Explain {topic} to {level}. Use a short everyday example, then sum it up in one sentence." },
+		{ id: "social", ic: "📣", name: T("Social media post"), f: [["topic", T("What is the post about?"), "area"], ["plat", "", [["X", "X"], ["Hive", "Hive"], ["Instagram", "Instagram"], ["LinkedIn", "LinkedIn"], ["Facebook", "Facebook"]]]],
+			p: "Write a {plat} post about the following, in the style that works on {plat}, with a few fitting hashtags. Give 3 versions.\n\n{topic}" },
+		{ id: "quiz", ic: "🎓", name: T("Quiz me"), f: [["topic", T("Topic to study")]],
+			p: "Make 5 multiple-choice quiz questions about {topic}, from easy to hard. List the answers with a one-line explanation at the end, under a heading \"Answers\"." },
+		{ id: "color", ic: "🖍️", name: T("Coloring page"), pic: true, f: [["subject", T("What should be on the page?")]],
+			p: "A black and white coloring book page of {subject}, thick clean outlines, no shading, no grey, plain white background, simple shapes that are easy to color" },
+		{ id: "thumb", ic: "🖼️", name: T("Video thumbnail"), pic: true, f: [["title", T("Video title")], ["subject", T("What should the picture show?")]],
+			p: "A bold, eye-catching YouTube video thumbnail, 16:9: {subject}. Big readable title text: \"{title}\". High contrast, bright colors, clean background" }
+	];
+	var recOpen = null;
+	function paintRecipes() {
+		var box = $("ai-recipes"); if (!box) return;
+		var r = RECIPES.filter(function (x) { return x.id === recOpen; })[0];
+		var h = '<div class="ai-rrow"><span class="ai-rlbl" title="' + esc(T("Pick a recipe: fill in a few boxes and MES AI writes the message for you.")) + '">' + T("📋 Recipes") + "</span>" +
+			RECIPES.map(function (x) { return '<button type="button" class="ai-mini ai-rchip" data-rec="' + x.id + '" aria-pressed="' + (x.id === recOpen) + '"><span aria-hidden="true">' + x.ic + "</span> " + esc(x.name) + "</button>"; }).join("") + "</div>";
+		if (r) {
+			h += '<form class="ai-rform" data-rform="' + r.id + '">' + r.f.map(function (f) {
+				if (Array.isArray(f[2])) return '<div class="ai-rseg" role="group">' + f[2].map(function (o, i) { return '<label><input type="radio" name="rec-' + f[0] + '" value="' + esc(o[0]) + '"' + (i ? "" : " checked") + "> <span>" + esc(o[1]) + "</span></label>"; }).join("") + "</div>";
+				return f[2] === "area" ? '<textarea class="tu-input" name="' + f[0] + '" rows="3" placeholder="' + esc(f[1]) + '" aria-label="' + esc(f[1]) + '"></textarea>'
+					: '<input class="tu-input" type="text" name="' + f[0] + '" placeholder="' + esc(f[1]) + '" aria-label="' + esc(f[1]) + '">';
+			}).join("") + '<div class="ai-ract"><button type="submit" class="tu-btn tu-btn--primary">' + (r.pic ? T("Use it in Picture") : T("Fill in the message")) + '</button> <button type="button" class="tu-btn tu-btn--ghost" data-rclose>' + T("✕ Close") + "</button>" +
+				'<span class="ai-sub">' + (r.pic ? T("You can change the picture description before you make it.") : T("You can change the message before you send it.")) + "</span></div></form>";
+		}
+		box.innerHTML = h;
+		var first = box.querySelector(".ai-rform input[type=text], .ai-rform textarea"); if (first && r) first.focus();
+	}
+	$("ai-recipes").addEventListener("click", function (e) {
+		var b = e.target.closest("[data-rec]");
+		if (b) { recOpen = recOpen === b.dataset.rec ? null : b.dataset.rec; paintRecipes(); return; }
+		if (e.target.closest("[data-rclose]")) { recOpen = null; paintRecipes(); }
+	});
+	$("ai-recipes").addEventListener("submit", function (e) {
+		e.preventDefault();
+		var form = e.target, r = RECIPES.filter(function (x) { return x.id === form.dataset.rform; })[0]; if (!r) return;
+		var v = {}, empty = null;
+		r.f.forEach(function (f) {
+			if (Array.isArray(f[2])) { var c = form.querySelector('input[name="rec-' + f[0] + '"]:checked'); v[f[0]] = c ? c.value : f[2][0][0]; }
+			else { var el = form.querySelector('[name="' + f[0] + '"]'); v[f[0]] = el.value.trim(); if (!v[f[0]] && !empty) empty = el; }
+		});
+		if (empty) { empty.focus(); msg(T("Fill in every box first."), "err"); return; }
+		var text = r.p.replace(/\{(\w+)\}/g, function (x, k) { return v[k] != null ? v[k] : x; });
+		recOpen = null; paintRecipes();
+		if (r.pic) {
+			if ($("ai-tab-img")) $("ai-tab-img").click();
+			var pr = $("ai-prompt"); pr.value = text; paintPrice(); pr.focus(); pr.scrollIntoView({ block: "center", behavior: "smooth" });
+		} else {
+			var ta = $("ai-in"); ta.value = text; ta.dispatchEvent(new Event("input")); paintPrice(); ta.focus(); ta.setSelectionRange(0, 0); ta.scrollIntoView({ block: "center", behavior: "smooth" });
+		}
+	});
+	paintRecipes();
 	$("ai-log").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.ex) { var ta = $("ai-in"); ta.value = b.dataset.exend ? b.dataset.ex.trim() + "\n\n" : b.dataset.ex; paintPrice(); ta.focus(); if (b.dataset.exend) ta.setSelectionRange(ta.value.length, ta.value.length); }
