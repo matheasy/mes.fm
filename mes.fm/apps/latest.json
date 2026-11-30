@@ -9,5 +9,7 @@
   "timer":   { "android": 9,  "name": "1.0.7" },
   "copytext": { "android": 1, "name": "1.0" },
   "audio":   { "android": 1,  "name": "1.0" },
-  "pdf":     { "android": 1,  "name": "1.0" }
+  "pdf":     { "android": 1,  "name": "1.0" },
+  "loudness": { "android": 2, "name": "1.0" },
+  "car":     { "android": 1,  "name": "1.0" }
 }

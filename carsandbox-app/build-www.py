@@ -27,7 +27,7 @@ NAME = "MES Car Sandbox"
 ACCENT = "#d9480f"
 THREE = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
 RAPIER = "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"
-IOS_ID = ""   # App Store Connect app id, filled in once the record exists
+IOS_ID = "6841189194"   # App Store Connect app id (MES Car Sandbox: 3D Driving)
 
 
 def balanced(fragment: str) -> str:

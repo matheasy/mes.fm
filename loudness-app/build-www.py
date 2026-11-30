@@ -34,7 +34,7 @@ VERSION = "1.0"
 NAME = "MES Loudness"
 ACCENT = "#c2410c"
 HLS = "https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"
-IOS_ID = ""   # App Store Connect app id, filled in once the record exists
+IOS_ID = "6841188103"   # App Store Connect app id (MES Loudness: LUFS Meter)
 
 
 def balanced(fragment: str) -> str:

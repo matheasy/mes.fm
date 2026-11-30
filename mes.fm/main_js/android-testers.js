@@ -42,7 +42,13 @@
     upscale: { name: "MES Upscale", pkg: "fm.mes.upscale", key: "upscaleAppBannerHidden",
       ios: "", extra: " (make small or blurry pictures bigger and sharper with AI, right on your phone)" },
     ai: { name: "MES AI", pkg: "fm.mes.ai", key: "aiAppBannerHidden",
-      ios: "", extra: " (free AI chat and pictures)" }
+      ios: "", extra: " (free AI chat and pictures)" },
+    loudness: { name: "MES Loudness", pkg: "fm.mes.loudness", key: "loudnessAppBannerHidden",
+      ios: "", extra: " (LUFS loudness, true peak and spectrum of any audio or video file)" },
+    kids: { name: "MES Kids", pkg: "fm.mes.kids", key: "kidsAppBannerHidden",
+      ios: "", extra: " (talking flashcards, animal sounds, ABC, numbers and math for toddlers)" },
+    car: { name: "MES Car Sandbox", pkg: "fm.mes.carsandbox", key: "carsandboxAppBannerHidden",
+      ios: "", extra: " (free-roam 3D driving and flying with real physics)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }
   function ext(href, text) { return '<a href="' + href + '" target="_blank" rel="noopener">' + text + "</a>"; }

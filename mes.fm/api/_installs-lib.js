@@ -19,7 +19,10 @@
     { k: 'copytext', name: 'Copy Text', bundle: 'fm.mes.copytext', ios: '6836608312', android: 'fm.mes.copytext', title: /copy text/i, web: '/copy-text' },
     { k: 'audio', name: 'Audio Editor', bundle: 'fm.mes.audio', ios: '6837411404', android: 'fm.mes.audio', title: /audio/i, web: '/audio' },
     { k: 'dimvolume', name: 'Dim & Volume', bundle: 'fm.mes.dimvolume', ios: '6836920574', android: 'fm.mes.dimvolume', title: /dim/i, web: '/mobile-apps#dim-volume' },
-    { k: 'openlimits', name: 'Open Limits', bundle: 'fm.mes.openlimits', ios: null, android: 'fm.mes.openlimits', title: /open limits/i, web: '/mobile-apps#open-limits' }
+    { k: 'openlimits', name: 'Open Limits', bundle: 'fm.mes.openlimits', ios: null, android: 'fm.mes.openlimits', title: /open limits/i, web: '/mobile-apps#open-limits' },
+    { k: 'loudness', name: 'Loudness', bundle: 'fm.mes.loudness', ios: '6841188103', android: 'fm.mes.loudness', title: /loudness/i, web: '/youtube-audio' },
+    { k: 'kids', name: 'Kids', bundle: 'fm.mes.kids', ios: '6841188586', android: 'fm.mes.kids', title: /mes kids/i, web: '/kids' },
+    { k: 'car', name: 'Car Sandbox', bundle: 'fm.mes.carsandbox', ios: '6841189194', android: 'fm.mes.carsandbox', title: /car sandbox/i, web: '/car-sandbox' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 

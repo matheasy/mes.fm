@@ -1,4 +1,4 @@
-/* MES Loudness app: connects the page (mes.fm/upscale's upscaler) to the AppSave plugin.
+/* MES Loudness app: connects the page (mes.fm/youtube-audio's results: chart PNG, CSV) to the AppSave plugin.
  * window.MESAppSave(blob, name)   = a small sheet: Save to Photos (iPhone) / Save to gallery (Android), Share..., Cancel
  * window.MESAppSaveAll([{blob, name}]) = every result straight into Photos / the gallery, one after another */
 (function () {
@@ -44,14 +44,16 @@
 	}
 	function run(blob, name, mode) { return send(blob, name, mode).then(function (r) { if (r && r.msg) toast(r.msg); }).catch(function (e) { toast("Could not save: " + ((e && e.message) || e)); }); }
 	window.MESAppSave = function (blob, name) {
-		sheet(name, [[android ? "Save to gallery" : "Save to Photos", function () { run(blob, name, "save"); }],
-			["Share…", function () { run(blob, name, "share"); }],
-			[android ? "Save to Downloads" : "Save to Files", function () { run(blob, name, android ? "download" : "files"); }]]);
+		var files = [android ? "Save to Downloads" : "Save to Files", function () { run(blob, name, android ? "download" : "files"); }],
+			share = ["Share…", function () { run(blob, name, "share"); }];
+		/* pictures can go into Photos / the gallery; a CSV or text file only to Files / Downloads or the share sheet */
+		if (/^image\//.test(blob.type || "")) sheet(name, [[android ? "Save to gallery" : "Save to Photos", function () { run(blob, name, "save"); }], share, files]);
+		else sheet(name, [files, share]);
 	};
 	window.MESAppSaveAll = function (list) {
 		var ok = 0, p = Promise.resolve();
 		list.forEach(function (o) { p = p.then(function () { return send(o.blob, o.name, "save").then(function (r) { if (!r || r.saved !== false) ok++; }); }); });
-		p.then(function () { toast("Saved " + ok + " of " + list.length + " pictures to " + (android ? "your gallery (Pictures / MES Loudness)" : "Photos")); })
+		p.then(function () { toast("Saved " + ok + " of " + list.length + " files"); })
 			.catch(function (e) { toast("Could not save: " + ((e && e.message) || e)); });
 	};
 })();
