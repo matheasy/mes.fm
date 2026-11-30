@@ -126,5 +126,23 @@
         "href": "https://mes.fm/conspiracy"
       }
     ]
+  },
+  "https://mes.fm/fem-vader-jacket": {
+    "image": "https://mes.fm/fem-vader-jacket/img/fem-vader-jacket.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://inleo.io/threads/view/mathiew/re-leothreads-h6fybjm"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35748"
+      },
+      {
+        "label": "More personal posts",
+        "href": "https://mes.fm/mathiew"
+      }
+    ]
   }
 }

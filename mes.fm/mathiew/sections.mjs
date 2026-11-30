@@ -15,6 +15,7 @@ export const SECTIONS = [
     id: "mathiew-posts",
     title: "Posts",
     items: [
+      { href: "https://mes.fm/fem-vader-jacket", title: "MES Starring in the New Star Wars Movie: Return of Fem Vader 👩‍🚀🪐🌠🥷🌈" },
       { href: "https://mes.fm/ar-glasses-reflection", title: "New Augmented Reality Glasses 🥽✨" },
       { href: "https://mes.fm/graduated-clown-college", title: "Graduated from Clown College! 🙌🧑‍🎓🎪" },
       { href: "https://mes.fm/richmond-elections-sticker-2026", title: "Local Elections Requiring a Mandatory Mark of the BC, Canada Voting Sticker" },

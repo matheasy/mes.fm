@@ -299,7 +299,7 @@ function buildLinksForItem(item, meta) {
   const primaryLabel = /^https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//.test(item.href) ? "YouTube" : "Notes";
   // then the post's own copies elsewhere ("Hive:" / "Hive article:" / "Telegram:" lines of the mirror page): the same post, so
   // they belong in the row and in the "Open in:" switch. Other links in the article (sources, accounts quoted) are left out.
-  const own = (m.namedLinks || []).filter((l) => /^(hive|hive article|hive post|telegram)$/i.test(l.label) && !sorted.some((x) => x.href === l.href))
+  const own = (m.namedLinks || []).filter((l) => /^(hive|hive article|hive post|telegram)(\s*\([^)]*\))?$/i.test(l.label) && !sorted.some((x) => x.href === l.href))
     .map((l) => ({ label: /^hive/i.test(l.label) ? "Hive" : "Telegram", href: l.href }));
   return [{ label: primaryLabel, href: item.href }, ...sorted, ...own];
 }
