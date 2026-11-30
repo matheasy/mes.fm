@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "<span data-freeday>10</span> رسائل مجانية يوميًا",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Claude وChatGPT وGPT Image وGrok للأعمال الصعبة والصور والفيديوهات. تدفع بضعة سنتات من HBD لكل رسالة، لا أكثر.",
   "Free on this device": "مجاني على هذا الجهاز",
-  "Hide this box (the Free &amp; paid link brings it back)": "إخفاء هذا المربع (رابط مجاني ومدفوع يعيده)",
   "How paying works": "كيف يتم الدفع",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "سجّل الدخول بحساب Hive لتستخدم النماذج الرخيصة (DeepSeek وQwen وLlama) مجانًا كل يوم، بإجابات قصيرة.",
   "Pick one": "اختر واحدًا",
@@ -546,6 +545,13 @@
   "Switching tab": "يبدّل علامة التبويب",
   "Taking a screenshot": "يلتقط لقطة شاشة",
   "Typing": "يكتب",
-  "Waiting {n} s": "انتظار {n} ث"
+  "Waiting {n} s": "انتظار {n} ث",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>اسأل أي شيء.</b> هذا النموذج مجاني. النماذج الأكبر موجودة في قائمة النموذج تحت المربع، ويظهر سعر كل منها قبل الإرسال.",
+  "Fix my writing": "صحّح كتابتي",
+  "Fix the spelling and grammar of this text and make it clearer:": "صحّح الإملاء والقواعد في هذا النص واجعله أوضح:",
+  "How it works": "كيف يعمل",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "سجّل الدخول بحساب Hive (في الأعلى) لرسائلك المجانية، أو اختر 🖥️ مجاني على هذا الجهاز: بدون حساب.",
+  "Make a picture": "اصنع صورة",
+  "Make a picture of a cozy cabin in the snow at night.": "اصنع صورة لكوخ دافئ في الثلج ليلاً."
  }
 }

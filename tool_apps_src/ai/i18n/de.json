@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "<span data-freeday>10</span> Gratisnachrichten am Tag",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Claude, ChatGPT, GPT Image und Grok für schwere Aufgaben, Bilder und Videos. Ein paar Cent in HBD pro Nachricht, mehr nicht.",
   "Free on this device": "Kostenlos auf diesem Gerät",
-  "Hide this box (the Free &amp; paid link brings it back)": "Diesen Kasten ausblenden (der Link Kostenlos und bezahlt zeigt ihn wieder)",
   "How paying works": "So funktioniert das Bezahlen",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "Melde dich mit deinem Hive-Konto an, um die günstigen Modelle (DeepSeek, Qwen, Llama) jeden Tag kostenlos zu nutzen, mit kurzen Antworten.",
   "Pick one": "Eins wählen",
@@ -546,6 +545,13 @@
   "Switching tab": "Wechselt den Tab",
   "Taking a screenshot": "Macht ein Bildschirmfoto",
   "Typing": "Tippt",
-  "Waiting {n} s": "Wartet {n} s"
+  "Waiting {n} s": "Wartet {n} s",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>Frag einfach.</b> Dieses Modell ist kostenlos. Größere Modelle findest du in der Modellliste unter dem Feld, jedes mit seinem Preis, bevor du sendest.",
+  "Fix my writing": "Text verbessern",
+  "Fix the spelling and grammar of this text and make it clearer:": "Korrigiere Rechtschreibung und Grammatik dieses Textes und mach ihn klarer:",
+  "How it works": "So funktioniert es",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "Melde dich mit deinem Hive-Konto an (oben) für deine kostenlosen Nachrichten, oder wähle 🖥️ Kostenlos auf diesem Gerät: kein Konto nötig.",
+  "Make a picture": "Bild erstellen",
+  "Make a picture of a cozy cabin in the snow at night.": "Erstelle ein Bild einer gemütlichen Hütte im Schnee bei Nacht."
  }
 }

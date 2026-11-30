@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "Günde <span data-freeday>10</span> ücretsiz mesaj",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Zor işler, resimler ve videolar için Claude, ChatGPT, GPT Image ve Grok. Mesaj başına birkaç sentlik HBD, o kadar.",
   "Free on this device": "Bu cihazda ücretsiz",
-  "Hide this box (the Free &amp; paid link brings it back)": "Bu kutuyu gizle (Ücretsiz ve ücretli bağlantısı geri getirir)",
   "How paying works": "Ödeme nasıl çalışır",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "Ucuz modelleri (DeepSeek, Qwen, Llama) her gün kısa yanıtlarla ücretsiz kullanmak için Hive hesabınla giriş yap.",
   "Pick one": "Birini seç",
@@ -546,6 +545,13 @@
   "Switching tab": "Sekme değiştiriyor",
   "Taking a screenshot": "Ekran görüntüsü alıyor",
   "Typing": "Yazıyor",
-  "Waiting {n} s": "{n} sn bekliyor"
+  "Waiting {n} s": "{n} sn bekliyor",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>Ne istersen sor.</b> Bu model ücretsiz. Daha büyük modeller kutunun altındaki Model listesinde, her birinin fiyatı göndermeden önce gösterilir.",
+  "Fix my writing": "Yazımı düzelt",
+  "Fix the spelling and grammar of this text and make it clearer:": "Bu metnin yazım ve dil bilgisini düzelt ve daha anlaşılır yap:",
+  "How it works": "Nasıl çalışır",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "Ücretsiz mesajların için Hive hesabınla giriş yap (yukarıda) ya da 🖥️ Bu cihazda ücretsiz seçeneğini seç: hesap gerekmez.",
+  "Make a picture": "Resim yap",
+  "Make a picture of a cozy cabin in the snow at night.": "Gece karlar içinde sıcacık bir kulübenin resmini yap."
  }
 }

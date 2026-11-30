@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "<span data-freeday>10</span> tin nhắn miễn phí mỗi ngày",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Claude, ChatGPT, GPT Image và Grok cho việc khó, hình ảnh và video. Trả vài xu HBD cho mỗi tin nhắn, chỉ vậy thôi.",
   "Free on this device": "Miễn phí trên thiết bị này",
-  "Hide this box (the Free &amp; paid link brings it back)": "Ẩn khung này (liên kết Miễn phí & trả phí sẽ hiện lại)",
   "How paying works": "Cách trả tiền",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "Đăng nhập bằng tài khoản Hive để dùng miễn phí các mô hình rẻ (DeepSeek, Qwen, Llama) mỗi ngày, với câu trả lời ngắn.",
   "Pick one": "Chọn một",
@@ -546,6 +545,13 @@
   "Switching tab": "Đang chuyển thẻ",
   "Taking a screenshot": "Đang chụp màn hình",
   "Typing": "Đang gõ",
-  "Waiting {n} s": "Đang chờ {n} giây"
+  "Waiting {n} s": "Đang chờ {n} giây",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>Hỏi bất cứ điều gì.</b> Mô hình này miễn phí. Các mô hình lớn hơn nằm trong danh sách Mô hình bên dưới ô, mỗi mô hình đều hiện giá trước khi gửi.",
+  "Fix my writing": "Sửa bài viết của tôi",
+  "Fix the spelling and grammar of this text and make it clearer:": "Sửa chính tả và ngữ pháp của đoạn văn này và viết cho rõ ràng hơn:",
+  "How it works": "Cách hoạt động",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "Đăng nhập bằng tài khoản Hive (ở trên) để dùng tin nhắn miễn phí, hoặc chọn 🖥️ Miễn phí trên thiết bị này: không cần tài khoản.",
+  "Make a picture": "Tạo hình ảnh",
+  "Make a picture of a cozy cabin in the snow at night.": "Tạo hình ảnh một căn nhà gỗ ấm cúng trong tuyết vào ban đêm."
  }
 }

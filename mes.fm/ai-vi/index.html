@@ -782,6 +782,16 @@ html body.dark-mode #ai .ag-n.err, html body.dark-mode #ai .ag-s.ag-err .ag-ic {
 html body.dark-mode #ai .ag-stop { background: #dc2626; color: #fff; }
 #ai .ag-bar[hidden] { display: none; }
 #ai .ag-ext a.tu-btn--primary, html body.dark-mode #ai .ag-ext a.tu-btn--primary { color: #fff; text-decoration: none; display: inline-block; margin: .1em 0; }
+/* one-line strip of the three ways (replaces the open explainer box on the first screen, 2026-11-30) */
+#ai .ai-brief { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .5em; margin: 0 0 .8em; font-size: .92em; }
+#ai .ai-bway { font: inherit; display: inline-flex; align-items: center; gap: .35em; padding: .35em .8em; border: 1px solid var(--ai-line, #d0d7e2); border-radius: 999px; background: var(--ai-bot, #fff); color: var(--ai-ink, #1f2937); cursor: pointer; line-height: 1.3; }
+#ai .ai-bway:hover, #ai .ai-bway:focus-visible { border-color: #4f46e5; }
+#ai .ai-bhow { font: inherit; margin-left: auto; border: 0; background: none; color: #2f5fd0; text-decoration: underline; cursor: pointer; padding: .35em .2em; }
+html body.dark-mode #ai.ai .ai-bway { background: #1f2430; color: #e6e8ee; border-color: #3a4152; }
+html body.dark-mode #ai.ai .ai-bway:hover { border-color: #8b8cf6; }
+html body.dark-mode #ai.ai .ai-bhow { color: #8fb0ff; }
+@media (max-width: 600px) { #ai .ai-bhow { margin-left: 0; } }
+
 
 
 	@media print {
@@ -925,6 +935,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ai .ag-n.err{color:#e87272}
 	body.dark-mode #ai .ag-ask{border:2px solid #c47e08}
 	body.dark-mode #ai .ag-stop{border-color:#b01c1c}
+	body.dark-mode #ai .ai-bway{border:1px solid var(--ai-line, #293242);background:var(--ai-bot, #1a1a1a);color:var(--ai-ink, #ced3da)}
+	body.dark-mode #ai .ai-bway:hover,body.dark-mode #ai .ai-bway:focus-visible{border-color:#2219b3}
+	body.dark-mode #ai .ai-bhow{color:#7a99e1}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1142,8 +1155,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<nav class="ai-lang" aria-label="Ngôn ngữ"><details><summary>&#127760; Tiếng Việt</summary><ul><li><a href="/ai" hreflang="en" lang="en">English</a></li><li><a href="/ai-es" hreflang="es" lang="es">Español</a></li><li><a href="/ai-pt" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ai-fr" hreflang="fr" lang="fr">Français</a></li><li><a href="/ai-de" hreflang="de" lang="de">Deutsch</a></li><li><a href="/ai-tr" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="/ai-ru" hreflang="ru" lang="ru">Русский</a></li><li><a href="/ai-zh" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/ai-hi" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/ai-id" hreflang="id" lang="id">Bahasa Indonesia</a></li><li><a href="/ai-vi" hreflang="vi" lang="vi" aria-current="page">Tiếng Việt</a></li><li><a href="/ai-ar" hreflang="ar" lang="ar">العربية</a></li><li><a href="/ai-fa" hreflang="fa" lang="fa">فارسی</a></li></ul></details></nav>
 		<div class="tu-card ai-off" id="ai-off" hidden></div>
 
-		<div class="tu-card ai-pay" id="ai-pay">
-			<button type="button" class="ai-payhide" id="ai-payhide" title="Ẩn khung này (liên kết Miễn phí & trả phí sẽ hiện lại)">Ẩn <span aria-hidden="true">✕</span></button>
+		<div class="ai-brief" id="ai-brief" role="group" aria-label="Ba cách dùng MES AI: hai cách miễn phí">
+			<button type="button" class="ai-bway" data-way="local"><span aria-hidden="true">🖥️</span> Miễn phí trên thiết bị này</button>
+			<button type="button" class="ai-bway" data-way="free"><span aria-hidden="true">🎁</span> <span data-freeday>10</span> tin nhắn miễn phí mỗi ngày</button>
+			<button type="button" class="ai-bway" data-way="paid"><span aria-hidden="true">💳</span> Mô hình tốt nhất, trả theo tin nhắn</button>
+			<button type="button" class="ai-bhow" id="ai-howbtn" aria-expanded="false" aria-controls="ai-pay">Cách hoạt động <span aria-hidden="true">▾</span></button>
+		</div>
+		<div class="tu-card ai-pay" id="ai-pay" hidden>
+			<button type="button" class="ai-payhide" id="ai-payhide" title="Đóng">Ẩn <span aria-hidden="true">✕</span></button>
 			<h2 class="ai-h2">Ba cách dùng MES AI: hai cách miễn phí</h2>
 			<ul class="ai-ways">
 				<li><span class="ai-wayic" aria-hidden="true">🖥️</span><div><b>Miễn phí trên thiết bị này</b> Các mô hình AI nhỏ chạy ngay trong trình duyệt, trên chính máy tính của bạn. Không cần tài khoản, không trả tiền, và không gì bạn gõ rời khỏi thiết bị. Yếu hơn các mô hình lớn, nhưng ổn cho câu hỏi nhanh.</div><button type="button" class="ai-mini ai-wayb" data-way="local">Thử ngay</button></li>
@@ -1476,7 +1495,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-vi.js?v=3c8d2f9e" defer></script><script src="/ai/js/ai.js?v=23" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-vi.js?v=c8234a29" defer></script><script src="/ai/js/ai.js?v=24" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

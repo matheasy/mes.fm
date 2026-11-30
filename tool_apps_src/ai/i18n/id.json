@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "<span data-freeday>10</span> pesan gratis sehari",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Claude, ChatGPT, GPT Image, dan Grok untuk pekerjaan sulit, gambar, dan video. Bayar beberapa sen HBD per pesan, itu saja.",
   "Free on this device": "Gratis di perangkat ini",
-  "Hide this box (the Free &amp; paid link brings it back)": "Sembunyikan kotak ini (tautan Gratis & berbayar memunculkannya lagi)",
   "How paying works": "Cara membayar",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "Masuk dengan akun Hive-mu untuk memakai model murah (DeepSeek, Qwen, Llama) gratis setiap hari, dengan jawaban singkat.",
   "Pick one": "Pilih satu",
@@ -546,6 +545,13 @@
   "Switching tab": "Berpindah tab",
   "Taking a screenshot": "Mengambil tangkapan layar",
   "Typing": "Mengetik",
-  "Waiting {n} s": "Menunggu {n} dtk"
+  "Waiting {n} s": "Menunggu {n} dtk",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>Tanya apa saja.</b> Model ini gratis. Model yang lebih besar ada di daftar Model di bawah kotak, masing-masing dengan harga yang ditampilkan sebelum dikirim.",
+  "Fix my writing": "Perbaiki tulisanku",
+  "Fix the spelling and grammar of this text and make it clearer:": "Perbaiki ejaan dan tata bahasa teks ini dan buat lebih jelas:",
+  "How it works": "Cara kerjanya",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "Masuk dengan akun Hive kamu (di atas) untuk pesan gratis, atau pilih 🖥️ Gratis di perangkat ini: tanpa akun.",
+  "Make a picture": "Buat gambar",
+  "Make a picture of a cozy cabin in the snow at night.": "Buat gambar pondok yang nyaman di tengah salju pada malam hari."
  }
 }

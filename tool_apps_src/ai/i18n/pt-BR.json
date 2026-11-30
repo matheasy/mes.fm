@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "<span data-freeday>10</span> mensagens grátis por dia",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Claude, ChatGPT, GPT Image e Grok para trabalhos difíceis, imagens e vídeos. Você paga alguns centavos de HBD por mensagem, nada mais.",
   "Free on this device": "Grátis neste dispositivo",
-  "Hide this box (the Free &amp; paid link brings it back)": "Ocultar este quadro (o link Grátis e pago o mostra de novo)",
   "How paying works": "Como funciona o pagamento",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "Entre com sua conta Hive para usar os modelos baratos (DeepSeek, Qwen, Llama) de graça todos os dias, com respostas curtas.",
   "Pick one": "Escolher um",
@@ -546,6 +545,13 @@
   "Switching tab": "Trocando de aba",
   "Taking a screenshot": "Fazendo uma captura de tela",
   "Typing": "Digitando",
-  "Waiting {n} s": "Aguardando {n} s"
+  "Waiting {n} s": "Aguardando {n} s",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>Pergunte o que quiser.</b> Este modelo é grátis. Modelos maiores estão na lista Modelo abaixo da caixa, cada um com o preço mostrado antes de enviar.",
+  "Fix my writing": "Corrigir meu texto",
+  "Fix the spelling and grammar of this text and make it clearer:": "Corrija a ortografia e a gramática deste texto e deixe-o mais claro:",
+  "How it works": "Como funciona",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "Entre com sua conta Hive (acima) para suas mensagens grátis, ou escolha 🖥️ Grátis neste dispositivo: sem conta.",
+  "Make a picture": "Criar uma imagem",
+  "Make a picture of a cozy cabin in the snow at night.": "Crie uma imagem de uma cabana aconchegante na neve à noite."
  }
 }

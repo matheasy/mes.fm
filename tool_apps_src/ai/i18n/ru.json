@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "<span data-freeday>10</span> бесплатных сообщений в день",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Claude, ChatGPT, GPT Image и Grok для сложных задач, картинок и видео. Несколько центов в HBD за сообщение, и всё.",
   "Free on this device": "Бесплатно на этом устройстве",
-  "Hide this box (the Free &amp; paid link brings it back)": "Скрыть этот блок (ссылка «Бесплатно и платно» вернёт его)",
   "How paying works": "Как работает оплата",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "Войдите через аккаунт Hive, чтобы каждый день бесплатно пользоваться дешёвыми моделями (DeepSeek, Qwen, Llama) с короткими ответами.",
   "Pick one": "Выбрать",
@@ -546,6 +545,13 @@
   "Switching tab": "Переключает вкладку",
   "Taking a screenshot": "Делает снимок экрана",
   "Typing": "Печатает",
-  "Waiting {n} s": "Ждёт {n} с"
+  "Waiting {n} s": "Ждёт {n} с",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>Спрашивайте что угодно.</b> Эта модель бесплатная. Модели мощнее есть в списке «Модель» под полем, цена каждой видна до отправки.",
+  "Fix my writing": "Исправить мой текст",
+  "Fix the spelling and grammar of this text and make it clearer:": "Исправь орфографию и грамматику этого текста и сделай его понятнее:",
+  "How it works": "Как это работает",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "Войдите с аккаунтом Hive (выше) для бесплатных сообщений или выберите 🖥️ Бесплатно на этом устройстве: без аккаунта.",
+  "Make a picture": "Создать картинку",
+  "Make a picture of a cozy cabin in the snow at night.": "Создай картинку уютного домика в снегу ночью."
  }
 }

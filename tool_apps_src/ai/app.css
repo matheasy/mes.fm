@@ -475,3 +475,13 @@ html body.dark-mode #ai .ag-n.err, html body.dark-mode #ai .ag-s.ag-err .ag-ic {
 html body.dark-mode #ai .ag-stop { background: #dc2626; color: #fff; }
 #ai .ag-bar[hidden] { display: none; }
 #ai .ag-ext a.tu-btn--primary, html body.dark-mode #ai .ag-ext a.tu-btn--primary { color: #fff; text-decoration: none; display: inline-block; margin: .1em 0; }
+/* one-line strip of the three ways (replaces the open explainer box on the first screen, 2026-11-30) */
+#ai .ai-brief { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .5em; margin: 0 0 .8em; font-size: .92em; }
+#ai .ai-bway { font: inherit; display: inline-flex; align-items: center; gap: .35em; padding: .35em .8em; border: 1px solid var(--ai-line, #d0d7e2); border-radius: 999px; background: var(--ai-bot, #fff); color: var(--ai-ink, #1f2937); cursor: pointer; line-height: 1.3; }
+#ai .ai-bway:hover, #ai .ai-bway:focus-visible { border-color: #4f46e5; }
+#ai .ai-bhow { font: inherit; margin-left: auto; border: 0; background: none; color: #2f5fd0; text-decoration: underline; cursor: pointer; padding: .35em .2em; }
+html body.dark-mode #ai.ai .ai-bway { background: #1f2430; color: #e6e8ee; border-color: #3a4152; }
+html body.dark-mode #ai.ai .ai-bway:hover { border-color: #8b8cf6; }
+html body.dark-mode #ai.ai .ai-bhow { color: #8fb0ff; }
+@media (max-width: 600px) { #ai .ai-bhow { margin-left: 0; } }
+

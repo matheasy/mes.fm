@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "<span data-freeday>10</span> messages gratuits par jour",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Claude, ChatGPT, GPT Image et Grok pour le travail difficile, les images et les vidéos. Quelques centimes de HBD par message, rien de plus.",
   "Free on this device": "Gratuit sur cet appareil",
-  "Hide this box (the Free &amp; paid link brings it back)": "Masquer ce cadre (le lien Gratuit et payant le réaffiche)",
   "How paying works": "Comment payer",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "Connectez-vous avec votre compte Hive pour utiliser gratuitement chaque jour les modèles bon marché (DeepSeek, Qwen, Llama), avec des réponses courtes.",
   "Pick one": "En choisir un",
@@ -546,6 +545,13 @@
   "Switching tab": "Changement d'onglet",
   "Taking a screenshot": "Capture d'écran",
   "Typing": "Saisie",
-  "Waiting {n} s": "Attente de {n} s"
+  "Waiting {n} s": "Attente de {n} s",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>Demandez ce que vous voulez.</b> Ce modèle est gratuit. Les modèles plus puissants sont dans la liste Modèle sous la zone, chacun avec son prix affiché avant l’envoi.",
+  "Fix my writing": "Corriger mon texte",
+  "Fix the spelling and grammar of this text and make it clearer:": "Corrige l’orthographe et la grammaire de ce texte et rends-le plus clair :",
+  "How it works": "Comment ça marche",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "Connectez-vous avec votre compte Hive (ci-dessus) pour vos messages gratuits, ou choisissez 🖥️ Gratuit sur cet appareil : sans compte.",
+  "Make a picture": "Créer une image",
+  "Make a picture of a cozy cabin in the snow at night.": "Crée l’image d’un chalet douillet dans la neige, la nuit."
  }
 }

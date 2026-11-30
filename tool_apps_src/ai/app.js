@@ -34,7 +34,8 @@
 	function load() { try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { return null; } }
 	var S = load() || {};
 	if (!Array.isArray(S.chats)) S.chats = [];
-	if (!A.MODELS[S.model]) S.model = A.DEFAULT_MODEL;
+	var FIRST = !A.MODELS[S.model];   // first visit (or an old model gone): start on a free model, chosen once the account is known (below)
+	if (FIRST) S.model = "qwen";
 	if (!A.LENGTHS[S.len]) S.len = "medium";
 	if (!A.IMAGES[S.imod]) S.imod = "gpt";
 	if (!S.iq || typeof S.iq !== "object") S.iq = {};
@@ -48,17 +49,20 @@
 	var msgT = 0;
 	function msg(t, kind) { var m = $("ai-msg"); clearTimeout(msgT); m.hidden = !t; m.textContent = t || ""; m.className = "tu-card ai-msg" + (kind ? " " + kind : ""); if (t && kind === "ok") msgT = setTimeout(function () { if (m.textContent === t) m.hidden = true; }, 5000); }   // "done" notes go away by themselves
 
-	/* ---------- the "You pay per message" box can be hidden (mes-ai:payhide = "1"); "About paying" by the tabs brings it back ---------- */
+	/* ---------- the explainer box ("Three ways" + how paying works) is closed by default (2026-11-30: simpler first screen);
+	   the one-line strip #ai-brief offers the three ways and "How it works" opens / closes the box ---------- */
 	(function () {
-		var K = "mes-ai:payhide2";  // new key 2026-11-22: the box now shows the free ways too, so it comes back once for people who hid the old one
-		function paint(h) { $("ai-pay").hidden = h; $("ai-payshow").hidden = !h; }
-		paint((function () { try { return localStorage.getItem(K) === "1"; } catch (e) { return false; } })());
-		$("ai-payhide").addEventListener("click", function () { try { localStorage.setItem(K, "1"); } catch (e) {} paint(true); $("ai-payshow").focus(); });
-		$("ai-payshow").addEventListener("click", function () { try { localStorage.removeItem(K); } catch (e) {} paint(false); $("ai-pay").scrollIntoView({ block: "nearest", behavior: "smooth" }); $("ai-payhide").focus(); });
+		function paint(open) { $("ai-pay").hidden = !open; $("ai-howbtn").setAttribute("aria-expanded", open ? "true" : "false"); }
+		paint(false);
+		$("ai-howbtn").addEventListener("click", function () { var o = $("ai-pay").hidden; paint(o); if (o) $("ai-pay").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+		$("ai-payhide").addEventListener("click", function () { paint(false); $("ai-howbtn").focus(); });
+		$("ai-payshow").hidden = true;
 	})();
 
 	/* ---------- account ---------- */
 	var MOCK_USER = { name: "demo" };
+	// first visit with no Hive account: the free model on this device (no account, nothing sent); with an account: the free daily messages
+	if (FIRST && !who()) S.model = "local1b";
 	function who() { return mock ? MOCK_USER : (H && H.user()); }
 	function paintAcct() {
 		var u = who(), a = $("ai-acct");
@@ -312,10 +316,13 @@
 		var c = cur(), log = $("ai-log");
 		var nearEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
 		if (!c.msgs.length) {
-			log.innerHTML = '<div class="ai-empty"><p>' + T("<b>Ask anything.</b> Each message is paid on its own; the price is next to the Send button.") + '</p><p class="ai-try">' + T("Try:") +
+			var freeM = A.isLocal(S.model) || A.MODELS[S.model].free;
+			log.innerHTML = '<div class="ai-empty"><p>' + (freeM ? T("<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.") : T("<b>Ask anything.</b> Each message is paid on its own; the price is next to the Send button.")) + '</p><p class="ai-try">' + T("Try:") +
 				' <button type="button" class="ai-mini" data-ex="' + esc(T("Explain recursion with a short JavaScript example.")) + '">' + T("Explain recursion") + '</button>' +
 				' <button type="button" class="ai-mini" data-ex="' + esc(T("Write a polite email asking my landlord to fix the heating.")) + '">' + T("Write an email") + '</button>' +
-				' <button type="button" class="ai-mini" data-ex="' + esc(T("What is the derivative of x^2 sin x? Show the steps.")) + '">' + T("Derivative steps") + '</button></p></div>';
+				' <button type="button" class="ai-mini" data-ex="' + esc(T("What is the derivative of x^2 sin x? Show the steps.")) + '">' + T("Derivative steps") + '</button>' +
+				' <button type="button" class="ai-mini" data-ex="' + esc(T("Fix the spelling and grammar of this text and make it clearer:")) + ' " data-exend="1">' + T("Fix my writing") + '</button>' +
+				' <button type="button" class="ai-mini" data-ex="' + esc(T("Make a picture of a cozy cabin in the snow at night.")) + '">' + T("Make a picture") + '</button></p></div>';
 		} else {
 			// each message is built once and kept (typeset math, sorted tables and charts survive the next repaint); only a changed one is rebuilt
 			var els = c.msgs.map(msgEl);
@@ -531,7 +538,7 @@
 	$("ai-new").addEventListener("click", function () { if (busy) return; var c = cur(); if (c.msgs.length) newChat(); if (cq) { cq = $("ai-csearch").value = ""; } renderLog(); paintPrice(); $("ai-in").focus(); });
 	$("ai-log").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
-		if (b.dataset.ex) { $("ai-in").value = b.dataset.ex; paintPrice(); $("ai-in").focus(); }
+		if (b.dataset.ex) { var ta = $("ai-in"); ta.value = b.dataset.exend ? b.dataset.ex.trim() + "\n\n" : b.dataset.ex; paintPrice(); ta.focus(); if (b.dataset.exend) ta.setSelectionRange(ta.value.length, ta.value.length); }
 		if (b.dataset.copy) copy(cur().msgs[+b.dataset.copy].content, b);
 		if (b.dataset.open && R) {
 			var mm = cur().msgs[+b.dataset.oi], box = b.closest(".ai-m"), md0 = box && box.querySelector(".ai-md");
@@ -575,7 +582,7 @@
 	$("ai-imod").addEventListener("change", function () { S.imod = this.value; save(); fillQuality(); paintRefs("img"); paintPrice(); });
 	$("ai-q").addEventListener("change", function () { S.iq[A.IMAGES[S.imod].prov] = this.value; save(); paintPrice(); });
 	$("ai-len").innerHTML = Object.keys(A.LENGTHS).map(function (k) { return '<button type="button" data-len="' + k + '" aria-pressed="' + (k === S.len) + '">' + esc(T(A.LENGTHS[k])) + "</button>"; }).join("");
-	$("ai-model").addEventListener("change", function () { S.model = this.value; save(); paintPrice(); if (A.isLocal(S.model)) localPick(); });
+	$("ai-model").addEventListener("change", function () { S.model = this.value; save(); paintPrice(); if (A.isLocal(S.model)) localPick(); if (!cur().msgs.length) renderLog(); });
 	$("ai-len").addEventListener("click", function (e) { var b = e.target.closest("[data-len]"); if (!b) return; S.len = b.dataset.len; save(); [].forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", x === b); }); paintPrice(); });
 	function draftMessages() {
 		var text = $("ai-in").value.trim();
@@ -965,7 +972,7 @@
 	});
 	$("ai-stop").addEventListener("click", function () { if (window.AILocal) window.AILocal.stop(); });
 	// the three ways at the top: pick that kind of model and go to the chat box
-	$("ai-pay").addEventListener("click", function (e) {
+	function onWay(e) {
 		var b = e.target.closest("[data-way]"); if (!b) return;
 		var w = b.dataset.way, want = w === "local" ? "local1b" : w === "free" ? "qwen" : (A.isLocal(S.model) || A.MODELS[S.model].free ? A.DEFAULT_MODEL : S.model);
 		if (w === "local" && A.isLocal(S.model)) want = S.model;
@@ -973,7 +980,9 @@
 		var sel = $("ai-model"); sel.value = want; sel.dispatchEvent(new Event("change"));
 		if (w === "free" && !who()) { $("ai-acct-card").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
 		$("ai-in").scrollIntoView({ block: "center", behavior: "smooth" }); $("ai-in").focus({ preventScroll: true });
-	});
+	}
+	$("ai-pay").addEventListener("click", onWay);
+	$("ai-brief").addEventListener("click", onWay);
 	function sendLocal() {
 		if (busy) return;
 		if (!window.AILocal) { msg(T("Not available on this device."), "err"); return; }
@@ -1023,7 +1032,7 @@
 		if (wm && (wm.kind === "image" ? status.image : status.video)) { offerMedia(wm, text); return; }
 		if (A.isLocal(S.model)) return sendLocal();
 		if (!status.chat) { msg(T("MES AI chat is coming soon."), "err"); return; }
-		if (!u) { msg(T("Log in with your Hive account first (above)."), "err"); $("ai-acct-card").scrollIntoView({ block: "center" }); return; }
+		if (!u) { msg(A.MODELS[S.model].free ? T("Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.") : T("Log in with your Hive account first (above)."), "err"); $("ai-acct-card").scrollIntoView({ block: "center" }); return; }
 		if (A.MODELS[S.model].text && PEND.length) { msg(T("This model reads text only. Pick Claude or ChatGPT for pictures and PDFs, or remove the files."), "err"); return; }
 		var draft = draftMessages(), sentFiles = PEND.slice();
 		var c = cur();

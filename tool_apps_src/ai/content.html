@@ -3,8 +3,14 @@
 {{LANGSW}}
 		<div class="tu-card ai-off" id="ai-off" hidden></div>
 
-		<div class="tu-card ai-pay" id="ai-pay">
-			<button type="button" class="ai-payhide" id="ai-payhide" title="{{tr:Hide this box (the Free &amp; paid link brings it back)}}">{{tr:Hide}} <span aria-hidden="true">✕</span></button>
+		<div class="ai-brief" id="ai-brief" role="group" aria-label="{{tr:Three ways to use MES AI: two are free}}">
+			<button type="button" class="ai-bway" data-way="local"><span aria-hidden="true">🖥️</span> {{tr:Free on this device}}</button>
+			<button type="button" class="ai-bway" data-way="free"><span aria-hidden="true">🎁</span> {{tr:<span data-freeday>10</span> free messages a day}}</button>
+			<button type="button" class="ai-bway" data-way="paid"><span aria-hidden="true">💳</span> {{tr:Top models, pay per message}}</button>
+			<button type="button" class="ai-bhow" id="ai-howbtn" aria-expanded="false" aria-controls="ai-pay">{{tr:How it works}} <span aria-hidden="true">▾</span></button>
+		</div>
+		<div class="tu-card ai-pay" id="ai-pay" hidden>
+			<button type="button" class="ai-payhide" id="ai-payhide" title="{{tr:Close}}">{{tr:Hide}} <span aria-hidden="true">✕</span></button>
 			<h2 class="ai-h2">{{tr:Three ways to use MES AI: two are free}}</h2>
 			<ul class="ai-ways">
 				<li><span class="ai-wayic" aria-hidden="true">🖥️</span><div><b>{{tr:Free on this device}}</b> {{tr:Small AI models run inside your browser on your own computer. No account, no payment, and nothing you type leaves your device. Weaker than the big models, but fine for quick questions.}}</div><button type="button" class="ai-mini ai-wayb" data-way="local">{{tr:Try it}}</button></li>

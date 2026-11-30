@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "每天 <span data-freeday>10</span> 条免费消息",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Claude、ChatGPT、GPT Image 和 Grok，适合难题、图片和视频。每条消息只需几美分的 HBD，仅此而已。",
   "Free on this device": "在此设备上免费",
-  "Hide this box (the Free &amp; paid link brings it back)": "隐藏此框（点“免费与付费”链接可再显示）",
   "How paying works": "如何付费",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "用你的 Hive 账户登录，每天免费使用便宜的模型（DeepSeek、Qwen、Llama），回答较短。",
   "Pick one": "选一个",
@@ -546,6 +545,13 @@
   "Switching tab": "正在切换标签页",
   "Taking a screenshot": "正在截图",
   "Typing": "正在输入",
-  "Waiting {n} s": "等待 {n} 秒"
+  "Waiting {n} s": "等待 {n} 秒",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>随便问。</b>这个模型免费。更强的模型在输入框下方的“模型”列表里，发送前都会显示价格。",
+  "Fix my writing": "修改我的文字",
+  "Fix the spelling and grammar of this text and make it clearer:": "请改正这段文字的拼写和语法，并让它更清楚：",
+  "How it works": "怎么用",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "用你的 Hive 账号登录（上方）即可使用免费消息，或选择 🖥️ 在本设备上免费：无需账号。",
+  "Make a picture": "生成图片",
+  "Make a picture of a cozy cabin in the snow at night.": "生成一张夜晚雪中温馨小木屋的图片。"
  }
 }

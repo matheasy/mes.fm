@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "<span data-freeday>10</span> mensajes gratis al día",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "Claude, ChatGPT, GPT Image y Grok para trabajos difíciles, imágenes y videos. Pagas unos centavos de HBD por mensaje, nada más.",
   "Free on this device": "Gratis en este dispositivo",
-  "Hide this box (the Free &amp; paid link brings it back)": "Ocultar este recuadro (el enlace Gratis y de pago lo vuelve a mostrar)",
   "How paying works": "Cómo se paga",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "Inicia sesión con tu cuenta de Hive para usar gratis cada día los modelos baratos (DeepSeek, Qwen, Llama), con respuestas cortas.",
   "Pick one": "Elige uno",
@@ -546,6 +545,13 @@
   "Switching tab": "Cambiando de pestaña",
   "Taking a screenshot": "Haciendo una captura de pantalla",
   "Typing": "Escribiendo",
-  "Waiting {n} s": "Esperando {n} s"
+  "Waiting {n} s": "Esperando {n} s",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>Pregunta lo que quieras.</b> Este modelo es gratis. Los modelos más potentes están en la lista Modelo bajo el cuadro, cada uno con su precio antes de enviar.",
+  "Fix my writing": "Corregir mi texto",
+  "Fix the spelling and grammar of this text and make it clearer:": "Corrige la ortografía y la gramática de este texto y hazlo más claro:",
+  "How it works": "Cómo funciona",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "Inicia sesión con tu cuenta de Hive (arriba) para tus mensajes gratis, o elige 🖥️ Gratis en este dispositivo: sin cuenta.",
+  "Make a picture": "Crear una imagen",
+  "Make a picture of a cozy cabin in the snow at night.": "Crea una imagen de una cabaña acogedora en la nieve de noche."
  }
 }

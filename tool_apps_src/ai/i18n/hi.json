@@ -443,7 +443,6 @@
   "<span data-freeday>10</span> free messages a day": "रोज़ <span data-freeday>10</span> मुफ़्त संदेश",
   "Claude, ChatGPT, GPT Image and Grok for hard work, pictures and videos. Pay a few cents of HBD per message, nothing more.": "कठिन काम, तस्वीरों और वीडियो के लिए Claude, ChatGPT, GPT Image और Grok। हर संदेश के कुछ सेंट HBD में, बस इतना।",
   "Free on this device": "इस डिवाइस पर मुफ़्त",
-  "Hide this box (the Free &amp; paid link brings it back)": "यह बॉक्स छिपाएँ (मुफ़्त और पेड लिंक इसे वापस लाता है)",
   "How paying works": "भुगतान कैसे होता है",
   "Log in with your Hive account to use the cheap models (DeepSeek, Qwen, Llama) for free every day, with short answers.": "सस्ते मॉडल (DeepSeek, Qwen, Llama) रोज़ मुफ़्त में, छोटे जवाबों के साथ, इस्तेमाल करने के लिए अपने Hive खाते से लॉग इन करें।",
   "Pick one": "एक चुनें",
@@ -546,6 +545,13 @@
   "Switching tab": "टैब बदल रहा है",
   "Taking a screenshot": "स्क्रीनशॉट ले रहा है",
   "Typing": "टाइप कर रहा है",
-  "Waiting {n} s": "{n} सेकंड इंतज़ार"
+  "Waiting {n} s": "{n} सेकंड इंतज़ार",
+  "<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.": "<b>कुछ भी पूछें।</b> यह मॉडल मुफ़्त है। बड़े मॉडल बॉक्स के नीचे मॉडल सूची में हैं, हर एक की कीमत भेजने से पहले दिखती है।",
+  "Fix my writing": "मेरा लेखन सुधारें",
+  "Fix the spelling and grammar of this text and make it clearer:": "इस पाठ की वर्तनी और व्याकरण ठीक करें और इसे ज़्यादा साफ़ बनाएँ:",
+  "How it works": "यह कैसे काम करता है",
+  "Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.": "अपने मुफ़्त संदेशों के लिए अपने Hive खाते से लॉग इन करें (ऊपर), या 🖥️ इस डिवाइस पर मुफ़्त चुनें: कोई खाता नहीं चाहिए।",
+  "Make a picture": "तस्वीर बनाएँ",
+  "Make a picture of a cozy cabin in the snow at night.": "रात में बर्फ़ में एक आरामदायक केबिन की तस्वीर बनाएँ।"
  }
 }
