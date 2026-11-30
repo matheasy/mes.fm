@@ -840,6 +840,7 @@
 		document.title = document.title.replace(/MES Galleries/g, nm).replace(/\s*\|\s*MES.*$/, "");
 		if (!/Galler/.test(document.title)) document.title = nm + " | Galleries";
 		document.querySelectorAll(".calculator-title, .compact-nav-title").forEach(function (e) { e.textContent = nm; });
+		document.querySelectorAll("h1.page-title, .tu-seo h2").forEach(function (e) { e.innerHTML = e.innerHTML.replace(/MES Galleries/g, "Galleries"); });
 		document.querySelectorAll(".calculator-title-link, .compact-nav-title, #logo-link, a.logo-link").forEach(function (a) { if (a.tagName === "A") a.href = home; });
 		if (brand.logo) document.querySelectorAll("#logo, .compact-nav-logo, #compact-nav img").forEach(function (i) {
 			var h0 = i.getBoundingClientRect().height || 0, big = i.id === "logo";

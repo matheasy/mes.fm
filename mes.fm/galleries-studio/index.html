@@ -596,8 +596,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h2>How MES Galleries works</h2>
 			<p>Photos and videos are encrypted in your browser (AES-256, one key per gallery) before they upload to Cloudflare R2, so the storage company only holds scrambled files. A client opens a gallery with its link plus an email address you added, confirmed by a one-time code. Inactive or expired galleries can't be opened. Contracts: pick a template, fill the fields, send; the client signs on the page and you both get an email with a link to the signed PDF (with an audit trail).</p>
 			<h3 id="setup">Setup</h3>
-			<p>Switched on (2026-11-24): files are stored in the Cloudflare R2 bucket <code>mes-galleries</code> and emails are sent by Resend from <code>galleries@mes.fm</code>. Signed contracts go to the email in <em>Settings</em>.</p>
-			<p><strong>Later, to send from alpinewestcreative.com:</strong> in Resend add the domain <code>alpinewestcreative.com</code>, add the DNS records it shows wherever her domain's DNS is managed, wait for "Verified", then in Vercel change <code>GALLERY_FROM</code> to <code>Alpine West Creative &lt;galleries@alpinewestcreative.com&gt;</code> and redeploy.</p>
+			<p>Files are stored encrypted in the Cloudflare R2 bucket <code>mes-galleries</code>. Emails to clients come from <code>galleries@alpinewestcreative.com</code>. Signed contracts go to the email in <em>Settings</em>; the business name and logo there are what clients see on www.alpinewestcreative.com/galleries.</p>
 			<h3>Questions</h3>
 			<dl>
 				<dt>Are e-signatures valid for photography contracts?</dt><dd>Yes in B.C. (Electronic Transactions Act), the rest of Canada (provincial acts on the same model) and the US (federal E-SIGN Act and UETA in 49 states; New York has its own similar law). A photography service agreement is not one of the excluded kinds (wills, land transfers and similar). What makes it stand up is proof of intent and of who signed: the client confirms by the emailed link, ticks consent to sign electronically, types a name and draws a signature, and the PDF records the time, email, browser and a hashed network address plus a fingerprint of the exact text. Have a lawyer look at the contract wording once; that matters more than the signing method.</dd>
@@ -664,7 +663,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/galleries/js/galleries.js?v=10" defer></script>
+	<script src="/galleries/js/galleries.js?v=11" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
