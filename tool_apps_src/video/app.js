@@ -317,16 +317,27 @@
 		// row offset per kind: the right-clicked track takes the top copied row of its kind
 		var off = { v: 0, a: 0 };
 		if (onTrack) { var k0 = onTrack.kind, rows0 = items.filter(function (q) { return V.kindFor(q.c.type) === k0; }).map(function (q) { return Math.max(0, q.row); }); if (rows0.length) off[k0] = kinds[k0].indexOf(onTrack) - Math.min.apply(null, rows0); }
+		// Ctrl+V at the playhead: the copied clips go as LOW as they fit (keeping their rows relative to each other when possible)
+		var low = !onTrack;
+		if (low) ["v", "a"].forEach(function (k) {
+			var mine = items.filter(function (q) { return V.kindFor(q.c.type) === k; }), list = kinds[k]; if (!mine.length || !list.length) return;
+			var rws = mine.map(function (q) { return Math.max(0, q.row); }), lo = Math.min.apply(null, rws), hi = Math.max.apply(null, rws);
+			for (var o = list.length - 1 - hi; o >= -lo; o--) {
+				if (mine.every(function (q) { var x = list[Math.max(0, q.row) + o], st = Math.max(0, t + (q.c.start - cb.t0)); return x && !x.lock && (x.mag || V.canPlace(VE.P, x.id, st, V.dur(q.c))); })) { off[k] = o; return; }
+			}
+			off[k] = null;   // no shift fits them all: each clip finds its own lowest free layer
+		});
 		var placed = [];
 		items.forEach(function (q) {
 			var d = JSON.parse(JSON.stringify(q.c)), kind = V.kindFor(d.type), list = kinds[kind];
 			d.id = V.uid("c"); d.start = Math.max(0, t + (q.c.start - cb.t0));
 			if (d.link) d.link = links[d.link] || (links[d.link] = V.uid("L"));
 			if (d.grp) d.grp = links["g" + d.grp] || (links["g" + d.grp] = V.uid("G"));
-			var want = list[V.clamp((q.row < 0 ? 0 : q.row) + off[kind], 0, list.length - 1)], dur = V.dur(d), tr = null;
+			var want = list[V.clamp((q.row < 0 ? 0 : q.row) + (off[kind] || 0), 0, list.length - 1)], dur = V.dur(d), tr = null;
 			function free(x) { return x && !x.lock && (x.mag || (V.canPlace(VE.P, x.id, d.start, dur) && !placed.some(function (o) { return o.track === x.id && o.start < d.start + dur - 1e-6 && d.start < o.start + V.dur(o) - 1e-6; }))); }
-			if (free(want)) tr = want; else for (var j = 0; j < list.length && !tr; j++) if (free(list[j])) tr = list[j];
-			if (!tr) { tr = VE.addTrack(kind, want); list.splice(list.indexOf(want) + (kind === "v" ? 0 : 1), 0, tr); added++; }
+			if (low && off[kind] == null) { for (var b = list.length - 1; b >= 0 && !tr; b--) if (free(list[b])) tr = list[b]; }
+			else if (free(want)) tr = want; else for (var j = list.length - 1; j >= 0 && !tr; j--) if (free(list[j])) tr = list[j];
+			if (!tr) { var bot = list[list.length - 1]; tr = low ? VE.addTrack(kind, bot, "below") : VE.addTrack(kind, want); if (low) list.push(tr); else list.splice(list.indexOf(want) + (kind === "v" ? 0 : 1), 0, tr); added++; }
 			d.track = tr.id; placed.push(d);
 		});
 		placed.forEach(function (d) { VE.P.clips.push(d); made.push(d.id); var tr = V.track(VE.P, d.track); if (tr.mag) V.magnetInsert(VE.P, tr.id, d.id, d.start); });
