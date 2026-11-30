@@ -240,6 +240,9 @@
 		},
 		brand: async function (b, ctx) {
 			var br = { name: G.text(b.name, 80), email: G.validEmail(b.email) ? G.normEmail(b.email) : "", site: G.text(b.site, 120), color: /^#[0-9a-f]{6}$/i.test(b.color || "") ? b.color : "" };
+			var old = (await ctx.db.get("gal:brand")) || {};
+			// logo = small data URL made in the owner's browser (PNG / JPEG / WebP, <= 90 KB); "" removes it, missing keeps the old one
+			if (b.logo === "") br.logo = ""; else if (typeof b.logo === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(b.logo) && b.logo.length < 120000) br.logo = b.logo; else br.logo = old.logo || "";
 			await ctx.db.set("gal:brand", br); return ok({ brand: br });
 		},
 		save: async function (b, ctx, now) {

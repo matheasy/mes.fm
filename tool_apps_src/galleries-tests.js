@@ -93,6 +93,10 @@ function fakeCtx(owner) {
   r = await G.handle({ op: 'open', token: ntok }, c); t(!r.ok, 'codes back on: no-code sign-ins end');
   g.access = 'weird'; r = await G.handle({ op: 'save', gallery: g }, o); t(r.gallery.access === 'code', 'unknown access -> code');
 
+  r = await G.handle({ op: 'brand', name: 'AWC', logo: 'data:image/png;base64,AAAA' }, o); t(r.brand.logo === 'data:image/png;base64,AAAA', 'logo saved');
+  r = await G.handle({ op: 'brand', name: 'AWC' }, o); t(r.brand.logo === 'data:image/png;base64,AAAA', 'logo kept');
+  r = await G.handle({ op: 'brand', name: 'AWC', logo: 'javascript:x' }, o); t(r.brand.logo === 'data:image/png;base64,AAAA', 'bad logo ignored');
+  r = await G.handle({ op: 'brand', name: 'AWC', logo: '' }, o); t(r.brand.logo === '', 'logo removed');
   // contracts
   await G.handle({ op: 'brand', name: 'AWC', email: 'karo@example.com' }, o);
   r = await G.handle({ op: 'csend', email: 'ann@example.com', title: 'Agreement', body: 'Has {{field}}' }, o); t(!r.ok, 'unfilled field refused');

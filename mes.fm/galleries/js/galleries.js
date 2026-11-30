@@ -240,6 +240,9 @@
 		},
 		brand: async function (b, ctx) {
 			var br = { name: G.text(b.name, 80), email: G.validEmail(b.email) ? G.normEmail(b.email) : "", site: G.text(b.site, 120), color: /^#[0-9a-f]{6}$/i.test(b.color || "") ? b.color : "" };
+			var old = (await ctx.db.get("gal:brand")) || {};
+			// logo = small data URL made in the owner's browser (PNG / JPEG / WebP, <= 90 KB); "" removes it, missing keeps the old one
+			if (b.logo === "") br.logo = ""; else if (typeof b.logo === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(b.logo) && b.logo.length < 120000) br.logo = b.logo; else br.logo = old.logo || "";
 			await ctx.db.set("gal:brand", br); return ok({ brand: br });
 		},
 		save: async function (b, ctx, now) {
@@ -464,7 +467,7 @@
 		var box = $("#gl-main"); box.innerHTML = '<p class="tu-note">Loading the agreement…</p>';
 		var r = await api({ op: "contract", cid: Q.get("c"), t: Q.get("t") });
 		if (!r.ok) { box.innerHTML = '<div class="tu-card"><p>' + esc(r.error) + "</p></div>"; return; }
-		var c = r.contract, brand = r.brand || {};
+		var c = r.contract, brand = r.brand || {}; applyBrand(brand);
 		function render() {
 			box.innerHTML = "";
 			var card = h('<section class="tu-card gl-contract"><p class="gl-from">' + esc(brand.name || "") + '</p><h2>' + esc(c.title) + "</h2>" + contractHtml(c) + "</section>");
@@ -503,7 +506,7 @@
 		if (CL.tok) { var r = await api({ op: "open", token: CL.tok }); if (r.ok) return showGallery(r); try { localStorage.removeItem(tokKey()); } catch (e) { } }
 		var info = await api({ op: "info", gid: gid });
 		if (!info.ok) { box.innerHTML = '<div class="tu-card"><p>' + esc(info.error) + "</p></div>"; return; }
-		var g = info.gallery, brand = info.brand || {};
+		var g = info.gallery, brand = info.brand || {}; applyBrand(brand);
 		box.innerHTML = "";
 		var card = h('<section class="tu-card gl-gate"><p class="gl-from">' + esc(brand.name || "") + "</p><h2>" + esc(g.title) + "</h2>" + (g.date ? '<p class="tu-note">' + esc(g.date) + "</p>" : "") + "</section>");
 		box.appendChild(card);
@@ -537,7 +540,7 @@
 	}
 	function showGallery(d) {
 		CL.d = d; CL.favs = d.favs || [];
-		var box = $("#gl-main"), g = d.gallery, brand = d.brand || {};
+		var box = $("#gl-main"), g = d.gallery, brand = d.brand || {}; applyBrand(brand);
 		box.innerHTML = "";
 		box.appendChild(h('<section class="gl-head"><p class="gl-from">' + esc(brand.name || "") + "</p><h2>" + esc(g.title) + '</h2><div class="gl-bar"><span class="tu-note">' + d.items.length + " items · signed in as " + esc(d.email) +
 			'</span><span class="gl-chips"><button type="button" class="tu-btn tu-btn--ghost" id="gl-all">All</button><button type="button" class="tu-btn tu-btn--ghost" id="gl-only">♥ Favourites (<span id="gl-fn">' + CL.favs.length + '</span>)</button>' +
@@ -796,9 +799,42 @@
 	}
 	function settings(pane) {
 		var b = ST.d.brand || {}; pane.innerHTML = "";
-		var f = h('<section class="tu-card"><h3>Your business</h3><label class="tu-label">Business name (shown to clients)<input class="tu-input" id="gl-bn"></label><label class="tu-label">Your email (signed contracts are sent here)<input class="tu-input" type="email" id="gl-be"></label><label class="tu-label">Website<input class="tu-input" id="gl-bs"></label><p><button type="button" class="tu-btn tu-btn--primary" id="gl-bsave">Save</button></p></section>');
+		var f = h('<section class="tu-card"><h3>Your business</h3><label class="tu-label">Business name (shown to clients)<input class="tu-input" id="gl-bn"></label><label class="tu-label">Your email (signed contracts are sent here)<input class="tu-input" type="email" id="gl-be"></label><label class="tu-label">Website<input class="tu-input" id="gl-bs"></label><div class="gl-logo"><img id="gl-blogo" alt=""><div><b>Logo</b><p class="tu-note">Shown to clients instead of the MES Galleries logo when they open galleries on your own website.</p><input type="file" accept="image/*" id="gl-blf"> <button type="button" class="tu-btn" id="gl-blx">Remove logo</button></div></div><p><button type="button" class="tu-btn tu-btn--primary" id="gl-bsave">Save</button></p></section>');
 		pane.appendChild(f); $("#gl-bn").value = b.name || ""; $("#gl-be").value = b.email || ""; $("#gl-bs").value = b.site || "";
-		$("#gl-bsave").onclick = async function () { var r = await api({ op: "brand", name: $("#gl-bn").value, email: $("#gl-be").value, site: $("#gl-bs").value }, true); if (!r.ok) return toast(r.error); ST.d.brand = r.brand; toast("Saved."); };
+		var logo = b.logo || ""; function showLogo() { var i = $("#gl-blogo"); i.src = logo || "/galleries/img/logo.png"; $("#gl-blx").hidden = !logo; }
+		showLogo();
+		$("#gl-blf").onchange = async function () { var f = this.files[0]; if (!f) return; try { logo = await logoData(f); showLogo(); toast("Press Save to keep the new logo."); } catch (e) { toast(e.message); } };
+		$("#gl-blx").onclick = function () { logo = ""; showLogo(); };
+		$("#gl-bsave").onclick = async function () { var r = await api({ op: "brand", name: $("#gl-bn").value, email: $("#gl-be").value, site: $("#gl-bs").value, logo: logo }, true); if (!r.ok) return toast(r.error); ST.d.brand = r.brand; toast("Saved."); };
+	}
+
+	/* ---------- white label: on a photographer's own domain the page wears their brand ---------- */
+	var OWN_HOST = /(^|\.)mes\.fm$|^127\.0\.0\.1$|^localhost$/.test(location.hostname);
+	function applyBrand(brand) {
+		if (OWN_HOST || !brand || !brand.name || document.documentElement.dataset.glBrand) return;
+		document.documentElement.dataset.glBrand = "1";
+		var nm = brand.name, home = brand.site || "/";
+		document.title = document.title.replace(/MES Galleries/g, nm).replace(/\s*\|\s*MES.*$/, "");
+		if (!/Galler/.test(document.title)) document.title = nm + " | Galleries";
+		document.querySelectorAll(".calculator-title, .compact-nav-title").forEach(function (e) { e.textContent = nm; });
+		document.querySelectorAll(".calculator-title-link, .compact-nav-title, #logo-link, a.logo-link").forEach(function (a) { if (a.tagName === "A") a.href = home; });
+		if (brand.logo) document.querySelectorAll("#logo, .compact-nav-logo, #compact-nav img").forEach(function (i) { i.src = brand.logo; i.removeAttribute("srcset"); i.alt = nm + " logo"; });
+		var fav = document.querySelector("link[rel~='icon']"); if (brand.logo && fav) fav.href = brand.logo;
+		var foot = document.createElement("p"); foot.className = "gl-powered";
+		foot.innerHTML = 'Galleries by <a href="https://mes.fm/galleries" target="_blank" rel="noopener">MES Galleries</a>';
+		var root = $("#gl"); if (root) root.appendChild(foot);
+	}
+	function logoData(file) {
+		return new Promise(function (res, rej) {
+			var img = new Image(), u = URL.createObjectURL(file);
+			img.onload = function () {
+				var s = Math.min(1, 256 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+				c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+				c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+				var d = c.toDataURL("image/png"); if (d.length > 110000) d = c.toDataURL("image/webp", 0.85); res(d);
+			};
+			img.onerror = function () { rej(new Error("That file is not a picture this browser can read.")); }; img.src = u;
+		});
 	}
 
 	/* ---------- start ---------- */

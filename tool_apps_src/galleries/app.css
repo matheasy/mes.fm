@@ -70,3 +70,6 @@ html body.dark-mode #gl .gl-drop.over { background: #2e261d; } html body.dark-mo
 #gl .gl-f-full .gl-tile img { height: auto !important; object-fit: contain; }
 @media (max-width: 600px) { #gl .gl-t-xl, #gl .gl-t-l { grid-template-columns: 1fr; } }
 html body.dark-mode #gl .gl-vsize button.on { background: #8a6a48; border-color: #8a6a48; }
+#gl .gl-powered { text-align: center; font-size: .85em; opacity: .7; margin: 2em 0 .5em; }
+#gl .gl-logo { display: flex; gap: 1em; align-items: center; margin: .8em 0; }
+#gl .gl-logo img { width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--gl-line); border-radius: 8px; background: #fff; }

@@ -377,6 +377,9 @@ html body.dark-mode #gl .gl-drop.over { background: #2e261d; } html body.dark-mo
 #gl .gl-f-full .gl-tile img { height: auto !important; object-fit: contain; }
 @media (max-width: 600px) { #gl .gl-t-xl, #gl .gl-t-l { grid-template-columns: 1fr; } }
 html body.dark-mode #gl .gl-vsize button.on { background: #8a6a48; border-color: #8a6a48; }
+#gl .gl-powered { text-align: center; font-size: .85em; opacity: .7; margin: 2em 0 .5em; }
+#gl .gl-logo { display: flex; gap: 1em; align-items: center; margin: .8em 0; }
+#gl .gl-logo img { width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--gl-line); border-radius: 8px; background: #fff; }
 
 
 	@media print {
@@ -517,6 +520,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #gl .gl-pad{background:#1a1a1a;border:1px solid #535353}
 	body.dark-mode #gl .gl-sigimg{background:#1a1a1a}
 	body.dark-mode #gl .gl-toast{background:#525252}
+	body.dark-mode #gl .gl-logo img{background:#1a1a1a}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -657,7 +661,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/galleries/js/galleries.js?v=3" defer></script>
+	<script src="/galleries/js/galleries.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
