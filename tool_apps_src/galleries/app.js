@@ -190,7 +190,18 @@
 		box.appendChild(h('<section class="gl-head"><p class="gl-from">' + esc(brand.name || "") + "</p><h2>" + esc(g.title) + '</h2><div class="gl-bar"><span class="tu-note">' + d.items.length + " items · signed in as " + esc(d.email) +
 			'</span><span class="gl-chips"><button type="button" class="tu-btn tu-btn--ghost" id="gl-all">All</button><button type="button" class="tu-btn tu-btn--ghost" id="gl-only">♥ Favourites (<span id="gl-fn">' + CL.favs.length + '</span>)</button>' +
 			(d.dl !== "none" ? '<button type="button" class="tu-btn" id="gl-dlall">⬇ Download ' + (d.dl === "full" ? "all (full size)" : "all (web size)") + "</button>" : "") + '<button type="button" class="tu-btn tu-btn--ghost" id="gl-out">Sign out</button></span></div></section>'));
+		var pref = {}; try { pref = JSON.parse(localStorage.getItem("mes-galleries:view") || "{}"); } catch (e) { }
+		var view = { tsz: pref.tsz || d.tsz || "m", fit: pref.fit || d.fit || "crop" };
+		var vbar = h('<div class="gl-vsize" role="group" aria-label="Picture size"><span class="tu-note">Size</span>' + [["s", "S"], ["m", "M"], ["l", "L"], ["xl", "XL"]].map(function (x) { return '<button type="button" data-tsz="' + x[0] + '">' + x[1] + "</button>"; }).join("") +
+			'<span class="tu-note">Shape</span><button type="button" data-fit="crop">Squares</button><button type="button" data-fit="full">Whole pictures</button></div>');
+		box.appendChild(vbar);
 		var grid = h('<div class="gl-grid" id="gl-grid"></div>'); box.appendChild(grid);
+		function applyView() {
+			grid.className = "gl-grid gl-t-" + view.tsz + " gl-f-" + view.fit + " gl-g-" + (d.gap || "s");
+			vbar.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tsz") === view.tsz || b.getAttribute("data-fit") === view.fit); });
+		}
+		vbar.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.tsz) view.tsz = b.dataset.tsz; if (b.dataset.fit) view.fit = b.dataset.fit; try { localStorage.setItem("mes-galleries:view", JSON.stringify(view)); } catch (x) { } applyView(); };
+		applyView();
 		d.items.forEach(function (it, i) {
 			var t = h('<figure class="gl-tile" data-id="' + it.id + '"><button type="button" class="gl-open" aria-label="Open ' + esc(it.name) + '"><img alt="" loading="lazy"></button>' + (it.kind === "vid" ? '<span class="gl-vbadge">▶ Video</span>' : "") + '<button type="button" class="gl-fav" aria-label="Favourite">♥</button></figure>');
 			t.querySelector(".gl-fav").classList.toggle("on", CL.favs.indexOf(it.id) >= 0);
@@ -283,12 +294,15 @@
 			'<label class="tu-label" id="gl-eeml">Client emails (one per line or comma)<textarea class="tu-input" id="gl-eem" rows="3"></textarea></label>' +
 			'<div class="gl-erow"><label class="tu-label">Clients may download<select class="tu-input" id="gl-edl"><option value="none">Nothing (view only)</option><option value="web">Web size (2048 px)</option><option value="full">Full size originals</option></select></label>' +
 			'<label class="gl-agree"><input type="checkbox" id="gl-ewm"> Watermark on view</label><label class="tu-label">Watermark text<input class="tu-input" id="gl-ewmt"></label></div>' +
+			'<div class="gl-erow"><label class="tu-label">Picture size in the gallery<select class="tu-input" id="gl-etsz"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Huge</option></select></label>' +
+			'<label class="tu-label">Shape<select class="tu-input" id="gl-efit"><option value="crop">Squares (cropped)</option><option value="full">Whole pictures (own shape)</option></select></label>' +
+			'<label class="tu-label">Space between pictures<select class="tu-input" id="gl-egap"><option value="n">None</option><option value="s">Small</option><option value="l">Large</option></select></label></div><p class="tu-note">Clients can still change the size and shape for themselves.</p>' +
 			'<p><button type="button" class="tu-btn tu-btn--primary" id="gl-esave">Save</button> <button type="button" class="tu-btn" id="gl-einv"' + (g.id ? "" : " disabled") + '>✉ Email the link to the clients</button> <button type="button" class="tu-btn tu-btn--ghost" id="gl-ecopy"' + (g.id ? "" : " disabled") + '>🔗 Copy link</button> <button type="button" class="tu-btn tu-btn--ghost gl-danger" id="gl-edel"' + (g.id ? "" : " hidden") + ">Delete gallery</button></p>" +
 			'<div class="gl-drop" id="gl-drop" tabindex="0"><strong>Drop photos and videos here</strong> or <button type="button" class="tu-btn" id="gl-pick">choose files</button><input type="file" id="gl-file" multiple accept="image/*,video/*" hidden><p class="tu-note">Each file is encrypted in this browser before it is uploaded. Previews are made here too.</p></div>' +
 			'<div id="gl-up"></div><div class="gl-grid gl-ogrid" id="gl-ogrid"></div><div id="gl-estats"></div></section>');
 		pane.appendChild(f);
 		$("#gl-etitle").value = g.title || ""; $("#gl-edate").value = g.date || ""; $("#gl-eact").checked = !!g.active; $("#gl-eexp").value = g.expires ? new Date(g.expires).toISOString().slice(0, 10) : "";
-		$("#gl-eem").value = (g.emails || []).join("\n"); $("#gl-edl").value = g.dl || "web"; $("#gl-ewm").checked = !!g.wm; $("#gl-ewmt").value = g.wmText || "";
+		$("#gl-eem").value = (g.emails || []).join("\n"); $("#gl-edl").value = g.dl || "web"; $("#gl-ewm").checked = !!g.wm; $("#gl-ewmt").value = g.wmText || ""; $("#gl-etsz").value = g.tsz || "m"; $("#gl-efit").value = g.fit || "crop"; $("#gl-egap").value = g.gap || "s";
 		$("#gl-eacc").value = G.access(g);
 		var ACCN = { code: "They type their email, get a 6-digit code by email, and type it. Proves the email is really theirs.", email: "They type their email and are in straight away if it is on the list below. Quicker, but anyone who knows a client's email could open it.", any: "Anyone with the link who types an email gets in; the list below is only used for \u201cEmail the link\u201d. Emails are not checked, so treat it like a guest book." };
 		function accNote() { $("#gl-eaccn").textContent = ACCN[$("#gl-eacc").value]; $("#gl-eeml").firstChild.textContent = $("#gl-eacc").value === "any" ? "Emails to send the link to (optional)" : "Client emails (one per line or comma)"; }
@@ -296,7 +310,7 @@
 		function read() {
 			g.title = $("#gl-etitle").value; g.date = $("#gl-edate").value; g.active = $("#gl-eact").checked; g.access = $("#gl-eacc").value;
 			var ex = $("#gl-eexp").value; g.expires = ex ? new Date(ex + "T23:59:59").getTime() : 0;
-			g.emails = $("#gl-eem").value.split(/[\s,;]+/).filter(Boolean); g.dl = $("#gl-edl").value; g.wm = $("#gl-ewm").checked; g.wmText = $("#gl-ewmt").value;
+			g.emails = $("#gl-eem").value.split(/[\s,;]+/).filter(Boolean); g.dl = $("#gl-edl").value; g.wm = $("#gl-ewm").checked; g.wmText = $("#gl-ewmt").value; g.tsz = $("#gl-etsz").value; g.fit = $("#gl-efit").value; g.gap = $("#gl-egap").value;
 		}
 		async function save(quiet) {
 			read(); var bad = g.emails.filter(function (e) { return !G.validEmail(e); }); if (bad.length) toast("Left out (not an email): " + bad.join(", "));

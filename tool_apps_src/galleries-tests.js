@@ -74,6 +74,8 @@ function fakeCtx(owner) {
   // removing an item deletes its files
   g.items = []; await G.handle({ op: 'save', gallery: g }, o); t(o.blob.deleted.length === 5, 'files deleted (thumb, web, 3 pieces)');
 
+  g.tsz='xl'; g.fit='full'; g.gap='zz'; r = await G.handle({ op: 'save', gallery: g }, o); t(r.gallery.tsz==='xl'&&r.gallery.fit==='full'&&r.gallery.gap==='s','tile size saved');
+  g.tsz='huge'; r = await G.handle({ op: 'save', gallery: g }, o); t(r.gallery.tsz==='m','bad size -> m');
   // no-code galleries
   g.access = 'email'; g.emails = ['bob@example.com']; g.items = []; await G.handle({ op: 'save', gallery: g }, o);
   let m0 = o.mails.length;

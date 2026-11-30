@@ -149,6 +149,15 @@
           "value": "private, no-store"
         }
       ]
+    },
+    {
+      "source": "/(galleries|galleries-studio)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -175,6 +184,34 @@
     {
       "source": "/api/awc/:path*",
       "destination": "https://mes.fm/api/awc/:path*"
+    },
+    {
+      "source": "/galleries",
+      "destination": "https://mes.fm/galleries"
+    },
+    {
+      "source": "/galleries-studio",
+      "destination": "https://mes.fm/galleries-studio"
+    },
+    {
+      "source": "/galleries/:path*",
+      "destination": "https://mes.fm/galleries/:path*"
+    },
+    {
+      "source": "/galleries-studio/:path*",
+      "destination": "https://mes.fm/galleries-studio/:path*"
+    },
+    {
+      "source": "/api/galleries",
+      "destination": "https://mes.fm/api/galleries"
+    },
+    {
+      "source": "/api/galleries-admin",
+      "destination": "https://mes.fm/api/galleries-admin"
+    },
+    {
+      "source": "/main_js/:path*",
+      "destination": "https://mes.fm/main_js/:path*"
     }
   ]
 }

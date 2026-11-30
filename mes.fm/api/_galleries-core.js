@@ -76,7 +76,9 @@ function makeHandler(owner) {
     let b = req.body;
     if (typeof b === 'string') { if (b.length > 300000) return res.status(413).json({ error: 'too big' }); try { b = JSON.parse(b); } catch (e) { return res.status(400).json({ error: 'bad JSON' }); } }
     const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0] || 'x').trim();
-    const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'mes.fm');
+    // the browser's Origin first: on alpinewestcreative.com the call is proxied to mes.fm, so the host header says mes.fm
+    let host = ''; try { host = new URL(String(req.headers.origin || '')).host; } catch (e) { /* no origin */ }
+    if (!/^(www\.)?(mes\.fm|alpinewestcreative\.com)$/.test(host)) host = String(req.headers['x-forwarded-host'] || req.headers.host || 'mes.fm');
     const base = /^(www\.)?(mes\.fm|alpinewestcreative\.com)$/.test(host) ? `https://${host}` : 'https://mes.fm';
     try {
       const out = await G.handle(b || {}, {

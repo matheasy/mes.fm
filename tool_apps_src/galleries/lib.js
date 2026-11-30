@@ -13,7 +13,9 @@
 	G.V = 1;
 	G.CHUNK = 8 * 1024 * 1024;           // video pieces (plain bytes per piece)
 	G.WEB = 2048;                        // web-size long side
-	G.THUMB = 480;
+	G.THUMB = 720;                       // thumbnails (720 px so the big / huge tile sizes stay sharp)
+	G.TSZ = ["s", "m", "l", "xl"];       // tile sizes: small / medium / large / huge
+	G.FIT = ["crop", "full"];            // square tiles, or each picture whole (its own shape)
 	G.CODE_TTL = 15 * 60;                // seconds
 	G.TOKEN_TTL = 30 * 86400;
 	G.MAX_ITEMS = 2000;
@@ -171,7 +173,7 @@
 				var it = g.items[i], p = G.paths(g.id, it);
 				items.push({ id: it.id, kind: it.kind, name: it.name, w: it.w, h: it.h, type: it.type, size: it.size, dur: it.dur || 0, chunks: it.chunks || 1, thumb: await ctx.blob.getUrl(p.thumb) });
 			}
-			return ok({ gallery: pubGallery(g), key: g.key, dl: g.dl, wm: !!g.wm, wmText: g.wmText || "", items: items, favs: (await ctx.db.get("gal:fav:" + g.id + ":" + eh)) || [], email: email, brand: (await ctx.db.get("gal:brand")) || {} });
+			return ok({ gallery: pubGallery(g), key: g.key, dl: g.dl, wm: !!g.wm, wmText: g.wmText || "", tsz: g.tsz || "m", fit: g.fit || "crop", gap: g.gap || "s", items: items, favs: (await ctx.db.get("gal:fav:" + g.id + ":" + eh)) || [], email: email, brand: (await ctx.db.get("gal:brand")) || {} });
 		},
 		urls: async function (b, ctx) {
 			var se = await session(ctx, b.token); if (!se || se.closed) return err(401, "Please sign in again.");
@@ -251,7 +253,7 @@
 			});
 			var rec = {
 				id: id, title: G.text(g.title, 120) || "Untitled gallery", date: G.text(g.date, 20), active: !!g.active, access: G.access(g),
-				expires: +g.expires || 0, emails: emails, dl: G.DL.indexOf(g.dl) >= 0 ? g.dl : "web", wm: !!g.wm, wmText: G.text(g.wmText, 60),
+				expires: +g.expires || 0, emails: emails, dl: G.DL.indexOf(g.dl) >= 0 ? g.dl : "web", wm: !!g.wm, wmText: G.text(g.wmText, 60), tsz: G.TSZ.indexOf(g.tsz) >= 0 ? g.tsz : "m", fit: G.FIT.indexOf(g.fit) >= 0 ? g.fit : "crop", gap: ["n", "s", "l"].indexOf(g.gap) >= 0 ? g.gap : "s",
 				key: old ? old.key : g.key, items: items, cover: G.ITEM_RE.test(g.cover || "") ? g.cover : "", notes: G.text(g.notes, 2000, true),
 				by: G.text(g.by, 80), created: old ? old.created : now, updated: now
 			};

@@ -57,3 +57,16 @@ html body.dark-mode #gl .gl-mocknote { background: #3a3110; color: #f3dc8f; }
 html body.dark-mode #gl .gl-tile { background: #2b2622; }
 html body.dark-mode #gl .gl-pill { background: #3a3530; color: #ddd; } html body.dark-mode #gl .gl-pill.on { background: #1f4a2c; color: #bdf0cb; }
 html body.dark-mode #gl .gl-drop.over { background: #2e261d; } html body.dark-mode #gl .gl-danger { color: #ff8a80; }
+#gl .gl-vsize { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; margin: .6em 0 0; }
+#gl .gl-vsize .tu-note { margin: 0 .2em 0 .6em; }
+#gl .gl-vsize button { border: 1px solid var(--gl-line); background: none; color: var(--gl-ink); border-radius: 6px; padding: .25em .6em; cursor: pointer; font: inherit; }
+#gl .gl-vsize button.on { background: var(--gl-acc); border-color: var(--gl-acc); color: #fff; }
+#gl .gl-t-s { grid-template-columns: repeat(auto-fill, minmax(7.5em, 1fr)); }
+#gl .gl-t-m { grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); }
+#gl .gl-t-l { grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); }
+#gl .gl-t-xl { grid-template-columns: repeat(auto-fill, minmax(26em, 1fr)); }
+#gl .gl-g-n { gap: 0; } #gl .gl-g-l { gap: 18px; }
+#gl .gl-f-full .gl-tile { aspect-ratio: auto; background: none; }
+#gl .gl-f-full .gl-tile img { height: auto !important; object-fit: contain; }
+@media (max-width: 600px) { #gl .gl-t-xl, #gl .gl-t-l { grid-template-columns: 1fr; } }
+html body.dark-mode #gl .gl-vsize button.on { background: #8a6a48; border-color: #8a6a48; }
