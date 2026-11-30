@@ -49,4 +49,33 @@ ts = TC.timesheet(rows, { dayOT: 8, weekOT: 40, rate: 10, otMult: 2 }); eq(ts.ot
 ts = TC.timesheet([{ in: C("22:00"), out: C("6:30"), brk: 1800 }, { in: null, out: null }, { in: C("9:00"), out: null }], {});
 eq(ts.total, 8 * 3600, "overnight row"); eq(ts.rows[0].overnight, true, "overnight row flag"); eq(ts.rows[1].empty, true, "empty row"); eq(ts.errors, 1, "half row error"); eq(ts.days, 1, "days counted");
 ts = TC.timesheet([{ in: C("8:02"), out: C("16:09"), brk: 0 }], { round: 15 }); eq(ts.total, 8 * 3600, "rounded day");
+// type it in words (every example chip on the page + a few more)
+function A(x, o) { return TC.ask(x, Object.assign({ now: 36000 }, o || {})); }
+var r = A("3:34 - 1:23"); eq([r.kind, r.answer, r.mode, r.colon], ["dur", "2:11", "hm", true], "3:34 - 1:23"); eq(r.fill, { tab: "add", d1: "3:34:00", op: "-", d2: "1:23:00" }, "fill 3:34 - 1:23");
+eq(A("3:34 - 1:23", { mode: "ms" }).fill.d1, "0:03:34", "switch to m:ss"); eq(A("3:34 - 1:23", { pref: "ms" }).mode, "ms", "remembered m:ss");
+r = A("50:22 - 40:22"); eq([r.answer, r.mode, r.sec], ["10:00", "ms", 600], "50:22 - 40:22 is m:ss");
+eq(A("50:22 - 40:22", { mode: "hm" }).sec, 36000, "50:22 forced h:mm");
+r = A("subtract 40:22 from 50:22"); eq([r.kind, r.sec, r.fill.d1, r.fill.d2, r.fill.op], ["dur", 600, "0:50:22", "0:40:22", "-"], "subtract from");
+r = A("add 1:15 to 2:50"); eq([r.answer, r.fill.d1, r.fill.op, r.fill.d2], ["4:05", "2:50:00", "+", "1:15:00"], "add to");
+r = A("1h 20m + 45m"); eq([r.answer, r.colon], ["2:05", false], "1h 20m + 45m");
+r = A("2:30:15 + 0:45:50"); eq(r.answer, "3:16:05", "h:mm:ss sum");
+r = A("how long from 9:15 am to 5:40 pm"); eq([r.kind, r.answer, r.fill], ["between", "8:25", { tab: "between", s: "09:15", e: "17:40", brk: "" }], "how long from");
+r = A("time between 8:30 and 17:05"); eq([r.kind, r.answer, r.fill.s, r.fill.e], ["between", "8:35", "08:30", "17:05"], "time between");
+r = A("9 to 5 with a 30 min break"); eq([r.kind, r.sec, r.fill.e, r.fill.brk], ["between", 27000, "17:00", "30 min"], "9 to 5 with break");
+r = A("22:00 to 6:30"); eq([r.sec, r.fill.e], [30600, "06:30"], "night shift not read as pm");
+r = A("9am-5pm"); eq([r.kind, r.sec], ["between", 28800], "9am-5pm range");
+r = A("3:45 x 4"); eq([r.kind, r.sec, r.fill.op, r.fill.d2], ["dur", 54000, "*", "4"], "3:45 x 4"); eq(A("3:45 x 4", { mode: "ms" }).answer, "15:00", "3:45 x 4 m:ss");
+eq(A("10:00 / 1:30").answer, "6.6667 times", "how many times it fits"); eq(A("2:00 divided by 4").sec, 1800, "divided by");
+r = A("90 minutes in hours"); eq([r.kind, r.answer, r.fill], ["convert", "1.5 hours", { tab: "convert", cv: "90 minutes", cvu: "h" }], "90 min in hours");
+eq(A("how many minutes in 2.5 hours").answer, "150 minutes", "how many minutes"); eq(A("7.75 hours to h:mm").answer, "7:45", "to h:mm");
+r = A("1:30 pm + 2 hours 15 min"); eq([r.kind, r.answer, r.fill], ["clock", "3:45 PM", { tab: "add", t: "13:30", op: "+", d: "2:15:00" }], "clock + duration");
+eq(A("1:30 pm + 2 hours 15 min", { h24: true }).answer, "15:45", "clock 24h");
+r = A("3 hours after 9:15"); eq([r.kind, r.answer], ["clock", "12:15 PM"], "after"); eq(A("2 hours before 8am").answer, "6:00 AM", "before");
+eq(A("11:30 pm + 1h").sub.indexOf("next day") >= 0, true, "wraps to next day");
+eq(A("in 45 minutes").answer, "10:45 AM", "in 45 minutes from now");
+r = A("1:15 + 45 + 2:10"); eq([r.kind, r.sec, r.fill.list, r.read[0]], ["list", 15000, "1:15:00\n0:45:00\n2:10:00", "45 read as minutes"], "list + bare minutes");
+eq(A("difference between 40:22 and 50:22").sec, 600, "difference is positive");
+eq(A("what is 1:30 + 0:45?").answer, "2:15", "question form");
+eq(A("hello").ok, false, "junk"); eq(A("").ok, false, "empty"); eq(A("3:75 + 1:00").ok, false, "bad minutes");
+eq(A("3:45 x 1:00").ok, false, "multiply by duration refused");
 console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);

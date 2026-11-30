@@ -922,7 +922,7 @@ APPS = {
                     tag="Record your screen, camera and voice. No install, no upload.", accent="#b91c1c", dark="#991b1b", tint="#fde8e8",
                     desc="Free online screen recorder: record your screen, a window or a browser tab together with your camera and microphone, several at once on one picture you arrange yourself. Mix the sound, take screenshots, pause, and save MP4 or WebM into a folder. No install, no account, no watermark, nothing uploaded.",
                     meta_desc="Free online screen recorder: record screen, window or tab with camera and mic, mix sound, take screenshots, save MP4. No install, no watermark, nothing uploaded.",
-                    js_v="2", lib_from=["image-converter"],
+                    js_v="3", lib_from=["image-converter"],
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("video", "Video Editor"), ("audio", "Audio Editor"), ("photo", "Photo Editor")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("video", "Video Editor"), ("audio", "Audio Editor"), ("photo", "Photo Editor")])),
     # Atomic Clock Simulator: caesium clock loop (quartz locked to atoms), Ramsey fringes / fountain, clock race, Allan-deviation chart, drift calculator.
@@ -1812,7 +1812,7 @@ APPS = {
     "time-calculator": dict(title="MES Time Calculator", page_title="Time Calculator: Hours Between Times, Add and Subtract Time",
                 tag="Hours and minutes, added up.", accent="#4338ca", dark="#3730a3", tint="#e6e6fb",
                 desc="Free time calculator: the hours and minutes between two times (overnight shifts included), add and subtract hours, minutes and seconds, total a list of times like a timesheet with breaks, and convert to decimal hours for payroll.",
-                js_v="1"),
+                js_v="2"),
     "fuel-cost-calculator": dict(title="MES Fuel Cost Calculator", page_title="Fuel Cost Calculator: Trip Gas Cost and Fuel Economy",
                 tag="What will the trip cost?", accent="#b91c1c", dark="#991b1b", tint="#fde2e2",
                 desc="Free fuel cost calculator: the gas cost of a trip from distance, fuel economy (L/100 km, mpg US or UK, km/L) and price per litre or gallon, round trips and cost per person, fuel economy from a fill-up, and an electric car comparison.",

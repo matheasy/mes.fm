@@ -171,5 +171,178 @@
 		return out;
 	};
 
+	/* ---------- "Type it in words" (no AI service): TC.ask(text, {mode, pref, now, h24}) ----------
+	 * Understands "3:34 - 1:23", "subtract 40:22 from 50:22", "add 1:15 to 2:50", "1h 20m + 45m", "2:30:15 + 0:45:50",
+	 * "how long from 9:15 am to 5:40 pm", "time between 8:30 and 17:05", "3:45 x 4", "90 minutes in hours", "1:30 pm + 2 hours 15 min".
+	 * A two-part a:bb duration is h:mm or m:ss: opt.mode forces one ("hm" | "ms"); otherwise m:ss when a part before the colon is 24+ or a
+	 * three-part time sits beside it, else opt.pref (the visitor's last choice), else h:mm. res.colon = there was such a token (show the switch).
+	 * Returns {ok, kind: between|clock|dur|list|convert, fill: {tab, ...}, answer, sub, read: [notes], mode, colon} or {ok:false, error}. */
+	var CONV_U = { hours: "h", hour: "h", hrs: "h", hr: "h", h: "h", "decimal hours": "h", decimal: "h", minutes: "m", minute: "m", mins: "m", min: "m", m: "m",
+		seconds: "s", second: "s", secs: "s", sec: "s", s: "s", days: "d", day: "d", weeks: "w", week: "w", "h:mm": "hm", "hh:mm": "hm", "hours and minutes": "hm",
+		"h:mm:ss": "hms", "hh:mm:ss": "hms", "hours minutes and seconds": "hms", "m:ss": "ms", "mm:ss": "ms", "minutes and seconds": "ms" };
+	var CONV_RE = Object.keys(CONV_U).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|");
+	var UNIT_RANK = { s: 1, m: 2, h: 3 };
+	function isClockText(s) { return /\b(am|pm|a\.m\.|p\.m\.|noon|midday|midnight|now)\b|\d\s*[ap]m?$|\d[ap]\b/.test(s); }
+	function clockOf(s, now) { s = s.trim(); if (s === "now") return now; return TC.parseClock(s.replace(/\./g, "").replace(/\s+/g, " ")); }
+	// smallest unit a duration term is written in (for reading a bare number), or "" for a bare number
+	function termUnit(s, mode) {
+		if (/^\d+:\d{1,2}:\d{1,2}/.test(s)) return "s";
+		if (/^\d+:\d{1,2}$/.test(s)) return mode === "ms" ? "s" : "m";
+		var u = "", re = /(\d)\s*([a-z]+)/g, x;
+		while ((x = re.exec(s))) { var v = UNIT[x[2]]; var k = v >= 3600 ? "h" : v >= 60 ? "m" : "s"; if (!u || UNIT_RANK[k] < UNIT_RANK[u]) u = k; }
+		return u;
+	}
+	function termDur(s, mode, bare) {
+		s = s.trim(); var sign = 1;
+		if (/^[-−]/.test(s)) { sign = -1; s = s.replace(/^[-−]\s*/, ""); }
+		var m = /^(\d+):(\d{1,2})$/.exec(s);
+		if (m) { if (+m[2] > 59) return null; return sign * (mode === "ms" ? +m[1] * 60 + +m[2] : +m[1] * 3600 + +m[2] * 60); }
+		m = /^(\d+):(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/.exec(s);
+		if (m) { if (+m[2] > 59 || +m[3] >= 60) return null; return sign * (+m[1] * 3600 + +m[2] * 60 + +m[3]); }
+		var n = num(s); if (!isNaN(n)) return sign * n * (UNIT[bare] || 3600);
+		var d = TC.parseDuration(s, "h"); return d == null ? null : sign * d;
+	}
+	var UNAME = { h: "hours", m: "minutes", s: "seconds" };
+	// a duration as the answer: m:ss mode -> "10:00" (minutes:seconds) below an hour, else h:mm(:ss)
+	TC.askDur = function (sec, mode) {
+		var neg = sec < 0, a = Math.round(Math.abs(sec)), str;
+		if (mode === "ms" && a < 3600) str = Math.floor(a / 60) + ":" + pad(a % 60);
+		else str = TC.hms(a, a % 60 !== 0);
+		return (neg && a ? "-" : "") + str;
+	};
+	function full(sec) { return TC.hms(sec, true); }
+	function trimN(x) { var p = String(TC.round(x, 4)).split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); return p.join("."); }
+	TC.ask = function (text, opt) {
+		opt = opt || {};
+		var raw = String(text == null ? "" : text), t = raw.toLowerCase().replace(/[−–—]/g, "-").replace(/[×✕]/g, "x").replace(/÷/g, "/").replace(/\s+/g, " ").trim();
+		t = t.replace(/^(?:what(?:'s| is)|how much is|calculate|compute|work out|find|please)\s+/, "").replace(/\s*(?:\?|=|\.)+$/, "").trim();
+		if (!t) return { ok: false, error: "" };
+		var now = opt.now != null ? opt.now : (function () { var d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60; })();
+		var read = [], hint = /\b(m:ss|mm:ss|minutes?\s*:\s*seconds?|timestamps?)\b/.test(t) ? "ms" : /\b(h:mm|hh:mm|hours?\s*:\s*minutes?)\b/.test(t) ? "hm" : "";
+		function pickMode(tokens) {
+			var c2 = tokens.filter(function (s) { return /^-?\d+:\d{1,2}$/.test(s.trim()); });
+			var colon = c2.length > 0, mode;
+			if (opt.mode === "ms" || opt.mode === "hm") mode = opt.mode;
+			else if (hint) mode = hint;
+			else if (tokens.some(function (s) { return /^-?\d+:\d{1,2}:\d/.test(s.trim()); }) || c2.some(function (s) { return +/\d+/.exec(s)[0] >= 24; })) mode = "ms";
+			else mode = opt.pref === "ms" ? "ms" : "hm";
+			return { mode: mode, colon: colon };
+		}
+		function result(o, pm) { o.ok = true; o.read = read; o.mode = pm.mode; o.colon = pm.colon; return o; }
+		function clockStr(c) { return TC.clock(c, !!opt.h24, c % 60 !== 0); }
+		function hhmm(c) { return TC.hhmm(c) + (c % 60 ? ":" + pad(c % 60) : ""); }
+		function between(a, b, brkTxt) {
+			var s = clockOf(a, now), e = clockOf(b, now);
+			if (s == null || e == null) return null;
+			// "9 to 5": no am / pm anywhere and the end would wrap: read the end as PM
+			if (!/[ap]\.?m?\b|noon|midnight|now/.test(a + " " + b) && e < s && e < 13 * 3600 && e + 43200 > s && e + 43200 < 86400) { e += 43200; read.push(b.trim() + " read as " + TC.clock(e, false) + " (" + TC.clock(e, true) + ")"); }
+			var brk = 0;
+			if (brkTxt) { brk = TC.parseDuration(brkTxt, "m"); if (brk == null) return null; }
+			var r = TC.between(s, e, { breakSec: brk });
+			if (r.error) return { ok: false, error: "The break is longer than the time between them." };
+			return result({ kind: "between", fill: { tab: "between", s: hhmm(s), e: hhmm(e), brk: brkTxt ? brkTxt.trim() : "" }, sec: r.sec,
+				answer: TC.hms(r.sec, r.sec % 60 !== 0), sub: TC.words(r.sec) + " · " + TC.fixed(r.sec / 3600, 2) + " decimal hours" + (r.overnight ? " · ends the next day" : "") + (brk ? " · after a " + TC.words(brk) + " break" : ""),
+				label: "From " + clockStr(s) + " to " + clockStr(e) }, { mode: "hm", colon: false });
+		}
+		// unpaid break: "..., with a 30 min break" / "minus 1 hour lunch"
+		var brkTxt = "", bm = /[,;]?\s+(?:with|minus|less|and|-)\s+(?:an?\s+)?(.+?)\s+(?:unpaid\s+)?(?:break|lunch)$/.exec(t);
+		if (bm && /^(?:.*\b)?(?:from|between)\b|\bto\b|\buntil\b/.test(t.slice(0, bm.index))) { brkTxt = bm[1]; t = t.slice(0, bm.index).trim(); }
+		// convert: "90 minutes in hours", "convert 7.75 h to h:mm", "how many minutes in 2.5 hours"
+		var cv = new RegExp("^(?:convert\\s+)?(.+?)\\s+(?:in|to|into|as)\\s+(?:decimal\\s+)?(" + CONV_RE + ")$").exec(t), src = "", tu = "";
+		if (cv) { src = cv[1]; tu = CONV_U[cv[2]]; var cvWord = cv[2]; }
+		else { cv = new RegExp("^how many (" + CONV_RE + ")\\s+(?:are |is )?(?:in|is|are|make)\\s+(.+)$").exec(t); if (cv) { src = cv[2]; tu = CONV_U[cv[1]]; cvWord = cv[1]; } }
+		if (cv && !isClockText(src)) {
+			var pmC = pickMode([src]), v = termDur(src, pmC.mode, "h");
+			if (v != null) {
+				var ans = tu === "h" ? trimN(v / 3600) + " hours" : tu === "m" ? trimN(v / 60) + " minutes" : tu === "s" ? trimN(v) + " seconds" : tu === "d" ? trimN(v / 86400) + " days" : tu === "w" ? trimN(v / 604800) + " weeks" :
+					tu === "hm" ? TC.hms(v, false) : tu === "ms" ? TC.askDur(v, "ms") : full(v);
+				var cvText = /^\d+:\d/.test(src.trim()) ? full(v) : src.trim();
+				if (/^\d+(\.\d+)?$/.test(src.trim())) { cvText = src.trim() + " h"; read.push(src.trim() + " read as hours"); }
+				return result({ kind: "convert", fill: { tab: "convert", cv: cvText, cvu: "h" }, sec: v, answer: ans, sub: TC.words(v) + " = " + full(v), label: src.trim() + " in " + cvWord }, pmC);
+			}
+		}
+		t = t.replace(/\s*\((?:m:ss|mm:ss|h:mm|hh:mm|minutes:seconds|hours:minutes)\)$/, "").trim() || t;
+		var clockFirst = false, m;
+		// word forms -> an expression
+		if ((m = /^(?:subtract|take|take away|minus|remove|deduct)\s+(.+?)\s+(?:away\s+)?(?:from|off(?: of)?)\s+(.+)$/.exec(t))) t = m[2] + " - " + m[1];
+		else if ((m = /^(?:add|plus)\s+(.+?)\s+(?:to|onto)\s+(.+)$/.exec(t))) t = m[2] + " + " + m[1];
+		else if ((m = /^(?:add|sum(?: of)?|total(?: of)?)\s+(.+?)\s+and\s+(.+)$/.exec(t))) t = m[1] + " + " + m[2];
+		else if ((m = /^(?:multiply\s+)?(.+?)\s+(?:times|multiplied by)\s+(.+)$/.exec(t))) t = m[1] + " * " + m[2];
+		else if ((m = /^(?:divide\s+)?(.+?)\s+(?:divided by|split into|over)\s+(.+)$/.exec(t))) t = m[1] + " / " + m[2];
+		else if ((m = /^(.+?)\s+(after|before|later than|earlier than)\s+(.+)$/.exec(t)) && TC.parseDuration(m[1], "h") != null) { t = m[3] + (/after|later/.test(m[2]) ? " + " : " - ") + m[1]; clockFirst = true; }
+		else if ((m = /^in\s+(.+)$/.exec(t)) && TC.parseDuration(m[1], "h") != null) t = "now + " + m[1];
+		else if ((m = /^(.+?)\s+from now$/.exec(t))) t = "now + " + m[1];
+		else if ((m = /^(.+?)\s+ago$/.exec(t))) t = "now - " + m[1];
+		// between two times
+		var diff = /^(?:the\s+)?difference\s+between\s+(.+?)\s+and\s+(.+)$/.exec(t);
+		if (diff) {
+			var bothClock = isClockText(diff[1]) || isClockText(diff[2]);
+			if (!bothClock) { t = diff[1] + " - " + diff[2]; var abs = true; }
+			else { var bd = between(diff[1], diff[2], brkTxt); if (bd) return bd; }
+		}
+		m = /^(?:.*?\b)?(?:from|between)\s+(.+?)\s+(?:to|and|until|till|through|-)\s+(.+)$/.exec(t) || /^(.+?)\s+(?:to|until|till)\s+(.+)$/.exec(t);
+		if (m && !abs) {
+			var pmB = pickMode([m[1], m[2]]);
+			if (isClockText(m[1] + " " + m[2]) || pmB.mode === "hm" || /\b(from|between)\b/.test(t)) {
+				var bt = between(m[1], m[2], brkTxt); if (bt) return bt;
+			}
+		}
+		// an expression
+		var e = t.replace(/\bplus\b/g, "+").replace(/\b(?:minus|less)\b/g, "-").replace(/\b(?:times|multiplied by)\b/g, "*").replace(/\b(?:divided by|over)\b/g, "/")
+			.replace(/\s+x\s+/g, " * ").replace(/(\d)\s*x\s*(\d)/g, "$1 * $2");
+		e = e.replace(/\s*([+*/])\s*/g, " $1 ").replace(/([^\s+*/-])\s*-\s*/g, "$1 - ").trim();
+		var parts = e.split(/ ([+*/-]) /), terms = [], ops = [];
+		for (var i = 0; i < parts.length; i++) { if (i % 2) ops.push(parts[i]); else terms.push(parts[i].trim()); }
+		if (terms.some(function (x) { return !x; })) return { ok: false, error: "Something is missing around + − × ÷." };
+		if (terms.length < 2) return { ok: false, error: "Try something like 3:34 - 1:23, 1h 20m + 45m, 9:15 am to 5:40 pm or 90 minutes in hours." };
+		var isClk = terms.map(function (x, k) { return isClockText(x) || (k === 0 && clockFirst); });
+		var nClk = isClk.filter(Boolean).length;
+		// two times of day: a range ("9am - 5pm")
+		if (nClk === 2 && terms.length === 2 && ops[0] === "-") { var rg = between(terms[0], terms[1], brkTxt); if (rg) return rg; }
+		var durTerms = terms.filter(function (x, k) { return !isClk[k] && !(k > 0 && (ops[k - 1] === "*" || ops[k - 1] === "/") && !isNaN(num(x))); });
+		var pm = pickMode(durTerms);
+		// unit of a bare number: hours next to a time of day, else the smallest unit written in the other terms
+		var small = "";
+		durTerms.forEach(function (x) { var u = termUnit(x, pm.mode); if (u && (!small || UNIT_RANK[u] < UNIT_RANK[small])) small = u; });
+		var bare = nClk ? "h" : small || (pm.mode === "ms" ? "m" : "h");
+		durTerms.forEach(function (x) { if (/^-?\d+(\.\d+)?$/.test(x)) read.push(x + " read as " + UNAME[bare]); });
+		if (nClk) {
+			if (nClk > 1 || !isClk[0] || ops.some(function (o) { return o === "*" || o === "/"; })) return { ok: false, error: "Use one time of day plus or minus durations, e.g. 1:30 pm + 2 h 15 min." };
+			var c0 = clockOf(terms[0], now);
+			if (c0 == null) return { ok: false, error: "Could not read the time " + terms[0] + "." };
+			var tot = 0;
+			for (var j = 1; j < terms.length; j++) { var dv = termDur(terms[j], pm.mode, bare); if (dv == null) return { ok: false, error: "Could not read " + terms[j] + "." }; tot += ops[j - 1] === "-" ? -dv : dv; }
+			if (terms[0].trim() === "now") read.push("now = " + clockStr(c0));
+			var ac = TC.addClock(c0, tot), dayTxt = ac.days === 0 ? "the same day" : ac.days === 1 ? "the next day" : ac.days === -1 ? "the day before" : ac.days > 0 ? ac.days + " days later" : -ac.days + " days earlier";
+			return result({ kind: "clock", fill: { tab: "add", t: hhmm(c0), op: tot < 0 ? "-" : "+", d: full(Math.abs(tot)) }, sec: ac.clock, answer: clockStr(ac.clock), sub: dayTxt + " · 24-hour " + TC.clock(ac.clock, true, ac.clock % 60 !== 0),
+				label: clockStr(c0) + (tot < 0 ? " − " : " + ") + TC.words(Math.abs(tot)) }, pm);
+		}
+		var vals = [];
+		for (var k = 0; k < terms.length; k++) {
+			var numOk = k > 0 && (ops[k - 1] === "*" || ops[k - 1] === "/") && !isNaN(num(terms[k]));
+			var vv = numOk ? num(terms[k]) : termDur(terms[k], pm.mode, bare);
+			if (vv == null || isNaN(vv)) return { ok: false, error: "Could not read " + terms[k] + "." };
+			vals.push({ v: vv, n: numOk });
+		}
+		var mul = ops.some(function (o) { return o === "*" || o === "/"; });
+		if (mul) {
+			if (terms.length !== 2) return { ok: false, error: "Use one × or ÷ at a time, e.g. 3:45 x 4." };
+			var a = vals[0].v, b = vals[1], o = ops[0];
+			if (o === "*" && !b.n) return { ok: false, error: "Multiply a duration by a plain number, e.g. 3:45 x 4." };
+			if (o === "/" && b.v === 0) return { ok: false, error: "Cannot divide by zero." };
+			if (o === "/" && !b.n) { var fits = a / b.v; return result({ kind: "dur", fill: { tab: "add", d1: full(a), op: "/", d2: full(b.v) }, sec: null, answer: trimN(fits) + " times", sub: TC.words(a) + " ÷ " + TC.words(b.v), label: "How many times it fits" }, pm); }
+			var r2 = o === "*" ? a * b.v : a / b.v;
+			return result({ kind: "dur", fill: { tab: "add", d1: full(a), op: o, d2: String(b.v) }, sec: r2, answer: TC.askDur(r2, pm.mode), sub: TC.words(r2) + " · " + TC.fixed(r2 / 3600, 2) + " decimal hours", label: TC.askDur(a, pm.mode) + (o === "*" ? " × " : " ÷ ") + trimN(b.v) }, pm);
+		}
+		var sum = vals[0].v;
+		for (var q = 1; q < vals.length; q++) sum += ops[q - 1] === "-" ? -vals[q].v : vals[q].v;
+		if (abs) sum = Math.abs(sum);
+		var fill = vals.length === 2 ? { tab: "add", d1: full(vals[0].v), op: abs && vals[0].v < vals[1].v ? "-" : ops[0], d2: full(vals[1].v) } :
+			{ tab: "add", list: vals.map(function (x, z) { return (z && ops[z - 1] === "-" ? "-" : "") + full(x.v); }).join("\n") };
+		if (abs && vals[0].v < vals[1].v) { fill.d1 = full(vals[1].v); fill.d2 = full(vals[0].v); }
+		return result({ kind: vals.length === 2 ? "dur" : "list", fill: fill, sec: sum, answer: TC.askDur(sum, pm.mode), sub: TC.words(sum) + " · " + TC.fixed(sum / 3600, 4).replace(/\.?0+$/, "") + " h · " + trimN(sum / 60) + " min",
+			label: terms.map(function (x, z) { return (z ? (ops[z - 1] === "-" ? " − " : " + ") : "") + TC.askDur(vals[z].v, pm.mode); }).join("") }, pm);
+	};
+
 	if (typeof module !== "undefined" && module.exports) module.exports = TC; else root.TC = TC;
 })(typeof window !== "undefined" ? window : globalThis);

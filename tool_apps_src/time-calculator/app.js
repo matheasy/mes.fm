@@ -293,6 +293,61 @@
 	for (var m = 5; m <= 60; m += 5) mt += '<div class="tc-gi"><b>' + m + " min</b><span>" + TC.fixed(m / 60, 2) + " h</span></div>";
 	$("tc-mintab").innerHTML = mt;
 
+	/* ---------- type it in words (TC.ask in lib.js) ---------- */
+	(function () {
+		var inp = $("tc-ask-in"), out = $("tc-ask-out"); if (!inp || !TC.ask) return;
+		var PK = "mes-time-calculator:askmode", forced = "", last = null;
+		function pref() { try { return localStorage.getItem(PK) || ""; } catch (e) { return ""; } }
+		var EX = ["3:34 - 1:23", "subtract 40:22 from 50:22", "add 1:15 to 2:50", "1h 20m + 45m", "2:30:15 + 0:45:50", "how long from 9:15 am to 5:40 pm", "time between 8:30 and 17:05", "9 to 5 with a 30 min break", "3:45 x 4", "90 minutes in hours", "1:30 pm + 2 hours 15 min", "3 hours after 9:15"];
+		$("tc-ask-ex").innerHTML = EX.map(function (x) { return '<button type="button" class="tu-chip">' + esc(x) + "</button>"; }).join("");
+		var KIND = { between: "Between two times", clock: "Add / subtract: a time of day", dur: "Add / subtract: duration with duration", list: "Add / subtract: list of times", convert: "Convert" };
+		function ask() { return TC.ask(inp.value, { mode: forced, pref: pref(), h24: h24() }); }
+		function preview() {
+			var t = inp.value.trim(); last = null;
+			if (!t) { out.innerHTML = ""; return; }
+			var r = ask();
+			if (!r.ok) { out.innerHTML = r.error ? '<span class="tc-ask__err">' + esc(r.error) + "</span>" : ""; return; }
+			last = r;
+			var h = '<span class="tc-ask__ans">' + esc(r.answer) + '</span><span class="tc-ask__lab">' + esc(r.label || "") + "</span>" +
+				'<span class="tc-ask__sub">' + esc(r.sub) + "</span>";
+			if (r.read.length) h += '<span class="tc-ask__read">' + esc(r.read.join(" · ")) + "</span>";
+			if (r.colon) h += '<span class="tc-ask__mode">Read a:bb as <b>' + (r.mode === "ms" ? "minutes:seconds" : "hours:minutes") + '</b><button type="button" class="tc-ask__sw" id="tc-ask-sw">Switch to ' + (r.mode === "ms" ? "hours:minutes" : "minutes:seconds") + "</button></span>";
+			h += '<span class="tc-ask__hint">Press Enter to put it in the ' + esc(KIND[r.kind]) + " calculator.</span>";
+			out.innerHTML = h;
+		}
+		function setVal(id, v, ev) { var el = $(id); el.value = v; el.dispatchEvent(new Event(ev || "input", { bubbles: true })); }
+		function apply() {
+			var r = ask(); if (!r.ok) { preview(); return; }
+			var f = r.fill, target;
+			if (f.tab === "between") {
+				setVal("tc-bsd", ""); setVal("tc-bed", ""); setVal("tc-bs", f.s); setVal("tc-be", f.e); setVal("tc-bb", f.brk); target = $("tc-bout");
+			} else if (f.tab === "convert") {
+				setVal("tc-cvu", f.cvu, "change"); setVal("tc-cv", f.cv); target = $("tc-cout");
+			} else if (f.t != null) {
+				S.a.op = f.op; syncOp(); setVal("tc-at", f.t); setVal("tc-ad", f.d); target = $("tc-aout");
+			} else if (f.list != null) {
+				setVal("tc-list", f.list); target = $("tc-lout");
+			} else {
+				setVal("tc-d1", f.d1); setVal("tc-dop", f.op, "change"); setVal("tc-d2", f.d2); target = $("tc-dout");
+			}
+			save(); render(); showTab(f.tab);
+			var card = target.closest(".tu-card") || target;
+			card.classList.remove("tc-flash"); void card.offsetWidth; card.classList.add("tc-flash");
+			var rc = card.getBoundingClientRect();
+			if (rc.top < 60 || rc.bottom > innerHeight) card.scrollIntoView({ block: "center", behavior: "smooth" });
+		}
+		inp.addEventListener("input", function () { forced = ""; preview(); });
+		inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); apply(); } });
+		$("tc-ask-go").addEventListener("click", apply);
+		out.addEventListener("click", function (e) {
+			if (!e.target.closest("#tc-ask-sw") || !last) return;
+			forced = last.mode === "ms" ? "hm" : "ms";
+			try { localStorage.setItem(PK, forced); } catch (e2) {}
+			preview(); var sw = $("tc-ask-sw"); if (sw) sw.focus();
+		});
+		$("tc-ask-ex").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; inp.value = b.textContent; forced = ""; preview(); apply(); });
+	})();
+
 	function render() { renderBetween(); renderAdd(); }
 	window.addEventListener("storage", function (e) { if (e.key === "mes-time24") { render(); renderSheet(); } });
 	root.addEventListener("click", function (e) { if (e.target.closest(".mes-time__sw")) setTimeout(function () { render(); renderSheet(); }, 0); });

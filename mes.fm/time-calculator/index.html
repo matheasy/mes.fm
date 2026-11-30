@@ -307,6 +307,23 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 	/* MES Time Calculator */
 	#tc [hidden] {display:none !important;}
+	#tc .tc-ask {margin:0 0 1.1em;padding:0.8em 0.9em;border:2px solid var(--accent);border-radius:0.7em;background:#f4f4fd;}
+	#tc .tc-ask__l {display:block;font-weight:700;margin-bottom:0.4em;color:#312e81;}
+	#tc .tc-ask__row {display:flex;gap:0.5em;}
+	#tc .tc-ask__in {flex:1 1 auto;min-width:0;font-size:1.1em;}
+	#tc .tc-ask__go {flex:0 0 auto;min-height:44px;padding:0.4em 1.2em;}
+	#tc .tc-ask__out {margin-top:0.55em;min-height:1.3em;line-height:1.45;color:#3a4250;}
+	#tc .tc-ask__ans {font-size:1.6em;font-weight:700;color:#1e1b4b;font-variant-numeric:tabular-nums;margin-right:0.35em;}
+	#tc .tc-ask__lab {font-weight:600;color:#1e2733;}
+	#tc .tc-ask__sub, #tc .tc-ask__read {display:block;font-size:0.92em;}
+	#tc .tc-ask__mode {display:inline-flex;align-items:center;gap:0.4em;flex-wrap:wrap;margin-top:0.35em;font-size:0.92em;}
+	#tc .tc-ask__sw {cursor:pointer;border:1px solid var(--accent);background:#fff;color:#3730a3;border-radius:1em;padding:0.2em 0.8em;font:inherit;font-weight:600;min-height:32px;}
+	#tc .tc-ask__hint {display:block;margin-top:0.2em;font-size:0.88em;color:#5b6370;}
+	#tc .tc-ask__err {color:#b3261e;}
+	#tc .tc-ask__ex {margin-top:0.5em;}
+	#tc .tc-flash {animation:tcflash 1.6s ease-out;}
+	@keyframes tcflash {0%,40% {box-shadow:0 0 0 3px var(--accent);} 100% {box-shadow:0 0 0 3px transparent;}}
+	@media (prefers-reduced-motion: reduce) {#tc .tc-flash {animation:none;}}
 	#tc .tc-tabs {display:flex;flex-wrap:wrap;width:100%;margin:0 0 1em;}
 	#tc .tc-tabs button {flex:1 1 auto;min-height:44px;font-weight:600;padding:0.6em 0.9em;}
 	#tc .tc-pane > h2:first-child {margin-top:0.4em;}
@@ -357,6 +374,14 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.dark-mode #tc .tc-bad, body.dark-mode #tc .tc-bad + .mes-time__pick {border-color:#ff8a80 !important;}
 	body.dark-mode #tc .tc-sheet tr {border-bottom-color:#3a3f45;}
 	body.dark-mode #tc .tc-more summary {color:var(--accent);}
+	body.dark-mode #tc .tc-ask {background:#1c1b33;border-color:#6d6ae0;}
+	body.dark-mode #tc .tc-ask__l {color:#c7c5ff;}
+	body.dark-mode #tc .tc-ask__out {color:#c9d0d9;}
+	body.dark-mode #tc .tc-ask__ans {color:#f1f0ff;}
+	body.dark-mode #tc .tc-ask__lab {color:#eef0f3;}
+	body.dark-mode #tc .tc-ask__hint {color:#a0a8b3;}
+	body.dark-mode #tc .tc-ask__err {color:#ff8a80;}
+	body.dark-mode #tc .tc-ask__sw {background:#262640;color:#c7c5ff;border-color:#8b88ee;}
 
 
 	@media print {
@@ -479,6 +504,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode #tc .tc-ask{background:#121221}
+	body.dark-mode #tc .tc-ask__l{color:#8987d4}
+	body.dark-mode #tc .tc-ask__out{color:#b4b9c0}
+	body.dark-mode #tc .tc-ask__ans{color:#8c87d4}
+	body.dark-mode #tc .tc-ask__lab{color:#d1d6dc}
+	body.dark-mode #tc .tc-ask__sw{background:#1a1a1a;color:#8681da}
+	body.dark-mode #tc .tc-ask__hint{color:#999da3}
+	body.dark-mode #tc .tc-ask__err{color:#e87973}
 	body.dark-mode #tc .tc-bad,body.dark-mode #tc .tc-bad + .mes-time__pick{border-color:#d52a32 !important}
 	body.dark-mode #tc .tc-del{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
 	body.dark-mode #tc .tc-del:hover{border-color:#d52a32;color:#e4777c}
@@ -702,6 +735,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Time Calculator: Hours Between Times, Add and Subtract Time</h1>                                        <p class="page-description">Free time calculator: the hours and minutes between two times (overnight shifts included), add and subtract hours, minutes and seconds, total a list of times like a timesheet with breaks, and convert to decimal hours for payroll.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu" id="tc">
+		<div class="tc-ask" id="tc-ask">
+			<label for="tc-ask-in" class="tc-ask__l">Type it in words</label>
+			<div class="tc-ask__row"><input id="tc-ask-in" class="tu-input tc-ask__in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="e.g. 3:34 - 1:23, subtract 40:22 from 50:22, 9:15 am to 5:40 pm, 90 minutes in hours" aria-describedby="tc-ask-out"><button type="button" class="tu-btn tu-btn--primary tc-ask__go" id="tc-ask-go">Go</button></div>
+			<div class="tc-ask__out" id="tc-ask-out" aria-live="polite"></div>
+			<div class="tu-chips tc-ask__ex" id="tc-ask-ex" aria-label="Examples"></div>
+		</div>
 		<div class="tc-tabs tu-seg" id="tc-tabs" role="tablist" aria-label="What to work out">
 			<button type="button" role="tab" data-tab="between" aria-pressed="true" aria-selected="true">Between two times</button><button type="button" role="tab" data-tab="add" aria-pressed="false" aria-selected="false">Add / subtract</button><button type="button" role="tab" data-tab="sheet" aria-pressed="false" aria-selected="false">Timesheet</button><button type="button" role="tab" data-tab="convert" aria-pressed="false" aria-selected="false">Convert</button>
 		</div>
@@ -897,7 +936,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/time-calculator/js/time-calculator.js?v=1" defer></script>
+	<script src="/time-calculator/js/time-calculator.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

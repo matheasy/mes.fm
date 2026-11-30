@@ -1,4 +1,10 @@
 	<div class="tu" id="tc">
+		<div class="tc-ask" id="tc-ask">
+			<label for="tc-ask-in" class="tc-ask__l">Type it in words</label>
+			<div class="tc-ask__row"><input id="tc-ask-in" class="tu-input tc-ask__in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="e.g. 3:34 - 1:23, subtract 40:22 from 50:22, 9:15 am to 5:40 pm, 90 minutes in hours" aria-describedby="tc-ask-out"><button type="button" class="tu-btn tu-btn--primary tc-ask__go" id="tc-ask-go">Go</button></div>
+			<div class="tc-ask__out" id="tc-ask-out" aria-live="polite"></div>
+			<div class="tu-chips tc-ask__ex" id="tc-ask-ex" aria-label="Examples"></div>
+		</div>
 		<div class="tc-tabs tu-seg" id="tc-tabs" role="tablist" aria-label="What to work out">
 			<button type="button" role="tab" data-tab="between" aria-pressed="true" aria-selected="true">Between two times</button><button type="button" role="tab" data-tab="add" aria-pressed="false" aria-selected="false">Add / subtract</button><button type="button" role="tab" data-tab="sheet" aria-pressed="false" aria-selected="false">Timesheet</button><button type="button" role="tab" data-tab="convert" aria-pressed="false" aria-selected="false">Convert</button>
 		</div>
