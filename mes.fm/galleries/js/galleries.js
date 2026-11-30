@@ -96,6 +96,7 @@
 		if (!/^[a-f0-9]{40}$/.test(tok || "")) return null;
 		var s = await ctx.db.get("gal:tok:" + tok); if (!s) return null;
 		var g = await getGal(ctx, s.gid); if (!g) return null;
+		if (s.pv) return { g: g, s: s }; // the owner's "View as client" preview: works even while the gallery is closed
 		if (!G.isOpen(g, ctx.now())) return { g: g, closed: true, s: s };
 		if (!G.allowed(g, s.email)) return null;
 		if (s.nc && G.access(g) === "code") return null; // she turned codes back on: no-code sign-ins end
@@ -164,10 +165,12 @@
 			if (se.closed) return err(403, "This gallery is not open right now.");
 			var g = se.g, email = se.s.email, eh = ctx.sha(email).slice(0, 24);
 			var day = new Date(now).toISOString().slice(0, 10);
+			if (!se.s.pv) {
 			await ctx.db.incr("gal:v:" + g.id + ":" + eh + ":" + day, 400 * 86400);
 			var log = (await ctx.db.get("gal:vl:" + g.id)) || {};
 			log[email] = { n: ((log[email] || {}).n || 0) + 1, last: now, nc: !!se.s.nc };
 			await ctx.db.set("gal:vl:" + g.id, log);
+			}
 			var items = [];
 			for (var i = 0; i < (g.items || []).length; i++) {
 				var it = g.items[i], p = G.paths(g.id, it);
@@ -191,6 +194,7 @@
 		},
 		fav: async function (b, ctx) {
 			var se = await session(ctx, b.token); if (!se || se.closed) return err(401, "Please sign in again.");
+			if (se.s.pv) return ok({ n: 0, preview: true });
 			var ids = (Array.isArray(b.favs) ? b.favs : []).filter(function (x) { return G.ITEM_RE.test(x); }).slice(0, G.MAX_ITEMS);
 			await ctx.db.set("gal:fav:" + se.g.id + ":" + ctx.sha(se.s.email).slice(0, 24), ids);
 			var all = (await ctx.db.get("gal:fl:" + se.g.id)) || {}; all[se.s.email] = ids.length; await ctx.db.set("gal:fl:" + se.g.id, all);
@@ -229,6 +233,13 @@
 	function clientContract(c) { return { id: c.id, title: c.title, body: c.body, hash: c.hash, status: c.status, email: c.email, client: c.client, created: c.created, sent: c.sent, signed: c.signed || null, log: c.log || [], by: c.by || "" }; }
 
 	var OWNER = {
+		// "View as client": a short-lived token that opens the gallery like a client, never counted in views / favourites
+		preview: async function (b, ctx, now) {
+			var g = await getGal(ctx, b.gid); if (!g) return err(404, "No such gallery.");
+			var tok = ctx.rand(20);
+			await ctx.db.set("gal:tok:" + tok, { gid: g.id, email: "preview", at: now, pv: 1 }, 3600);
+			return ok({ token: tok });
+		},
 		list: async function (b, ctx) {
 			var ids = await ctx.db.smembers("gal:all"), out = [];
 			for (var i = 0; i < ids.length; i++) { var g = await ctx.db.get("gal:g:" + ids[i]); if (g) out.push(g); }
@@ -502,6 +513,8 @@
 	async function clientGallery() {
 		var box = $("#gl-main"), gid = Q.get("g");
 		if (!gid) { box.innerHTML = '<div class="tu-card"><p>Open the gallery with the link your photographer sent you.</p></div>'; return; }
+		var pv = (location.hash.match(/(?:^#|&)pv=([a-f0-9]{40})/) || [])[1];
+		if (pv) { CL.tok = pv; CL.pv = true; var rp = await api({ op: "open", token: pv }); if (rp.ok) return showGallery(rp); box.innerHTML = '<div class="tu-card"><p>This preview has expired. Press "View as client" in the Studio again.</p></div>'; return; }
 		try { CL.tok = localStorage.getItem(tokKey()); } catch (e) { }
 		if (CL.tok) { var r = await api({ op: "open", token: CL.tok }); if (r.ok) return showGallery(r); try { localStorage.removeItem(tokKey()); } catch (e) { } }
 		var info = await api({ op: "info", gid: gid });
@@ -542,6 +555,7 @@
 		CL.d = d; CL.favs = d.favs || [];
 		var box = $("#gl-main"), g = d.gallery, brand = d.brand || {}; applyBrand(brand);
 		box.innerHTML = "";
+		if (CL.pv) { box.appendChild(h('<div class="gl-pvbar">👁 Preview: this is what your clients see. Nothing you do here is counted. <button type="button" class="tu-btn tu-btn--ghost" onclick="window.close()">Close preview</button></div>')); }
 		box.appendChild(h('<section class="gl-head"><p class="gl-from">' + esc(brand.name || "") + "</p><h2>" + esc(g.title) + '</h2><div class="gl-bar"><span class="tu-note">' + d.items.length + " items · signed in as " + esc(d.email) +
 			'</span><span class="gl-chips"><button type="button" class="tu-btn tu-btn--ghost" id="gl-all">All</button><button type="button" class="tu-btn tu-btn--ghost" id="gl-only">♥ Favourites (<span id="gl-fn">' + CL.favs.length + '</span>)</button>' +
 			(d.dl !== "none" ? '<button type="button" class="tu-btn" id="gl-dlall">⬇ Download ' + (d.dl === "full" ? "all (full size)" : "all (web size)") + "</button>" : "") + '<button type="button" class="tu-btn tu-btn--ghost" id="gl-out">Sign out</button></span></div></section>'));
@@ -616,7 +630,7 @@
 		if (!MOCK) { var s = await fetch("/api/galleries-admin").then(function (r) { return r.json(); }).catch(function () { return {}; }); if (s && s.setup === false) $("#gl-setup").hidden = false, $("#gl-miss").textContent = (s.missing || []).join(", "); }
 		var r = await api({ op: "list" }, true);
 		if (!r.ok) { box.innerHTML = '<div class="tu-card"><p>' + esc(r.error || "Could not load.") + "</p></div>"; return; }
-		ST.d = r; renderStudio();
+		ST.d = r; applyBrand(r.brand); renderStudio();
 	}
 	function renderStudio() {
 		var box = $("#gl-main"), d = ST.d; box.innerHTML = "";
@@ -652,7 +666,7 @@
 			'<div class="gl-erow"><label class="tu-label">Picture size in the gallery<select class="tu-input" id="gl-etsz"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option><option value="xl">Huge</option></select></label>' +
 			'<label class="tu-label">Shape<select class="tu-input" id="gl-efit"><option value="crop">Squares (cropped)</option><option value="full">Whole pictures (own shape)</option></select></label>' +
 			'<label class="tu-label">Space between pictures<select class="tu-input" id="gl-egap"><option value="n">None</option><option value="s">Small</option><option value="l">Large</option></select></label></div><p class="tu-note">Clients can still change the size and shape for themselves.</p>' +
-			'<p><button type="button" class="tu-btn tu-btn--primary" id="gl-esave">Save</button> <button type="button" class="tu-btn" id="gl-einv"' + (g.id ? "" : " disabled") + '>✉ Email the link to the clients</button> <button type="button" class="tu-btn tu-btn--ghost" id="gl-ecopy"' + (g.id ? "" : " disabled") + '>🔗 Copy link</button> <button type="button" class="tu-btn tu-btn--ghost gl-danger" id="gl-edel"' + (g.id ? "" : " hidden") + ">Delete gallery</button></p>" +
+			'<p><button type="button" class="tu-btn tu-btn--primary" id="gl-esave">Save</button> <button type="button" class="tu-btn" id="gl-einv"' + (g.id ? "" : " disabled") + '>✉ Email the link to the clients</button> <button type="button" class="tu-btn" id="gl-eview"' + (g.id ? "" : " disabled") + '>👁 View as client</button> <button type="button" class="tu-btn tu-btn--ghost" id="gl-ecopy"' + (g.id ? "" : " disabled") + '>🔗 Copy link</button> <button type="button" class="tu-btn tu-btn--ghost gl-danger" id="gl-edel"' + (g.id ? "" : " hidden") + ">Delete gallery</button></p>" +
 			'<div class="gl-drop" id="gl-drop" tabindex="0"><strong>Drop photos and videos here</strong> or <button type="button" class="tu-btn" id="gl-pick">choose files</button><input type="file" id="gl-file" multiple accept="image/*,video/*" hidden><p class="tu-note">Each file is encrypted in this browser before it is uploaded. Previews are made here too.</p></div>' +
 			'<div id="gl-up"></div><div class="gl-grid gl-ogrid" id="gl-ogrid"></div><div id="gl-estats"></div></section>');
 		pane.appendChild(f);
@@ -674,6 +688,13 @@
 		}
 		$("#gl-eback").onclick = function () { galList(pane); };
 		$("#gl-esave").onclick = function () { save(); };
+		$("#gl-eview").onclick = async function () {
+			var w = window.open("about:blank", "_blank"); // opened inside the click so pop-up blockers allow it
+			var r = await api({ op: "preview", gid: g.id }, true);
+			if (!r.ok) { if (w) w.close(); return toast(r.error); }
+			var u = location.origin + "/galleries?g=" + g.id + "#pv=" + r.token;
+			if (w) w.location = u; else location.href = u;
+		};
 		$("#gl-ecopy").onclick = function () { navigator.clipboard.writeText(location.origin + "/galleries?g=" + g.id).then(function () { toast("Link copied. Clients also need their email to get in."); }); };
 		$("#gl-einv").onclick = async function () { if (!(await save(true))) return; var msg = prompt("A short note for the email (optional):", "") ; if (msg === null) return; var r = await api({ op: "invite", gid: g.id, message: msg }, true); toast(r.ok ? "Sent to " + r.sent + " client(s)." : r.error); };
 		$("#gl-edel").onclick = async function () { if (!confirm("Delete \"" + g.title + "\" and every photo and video in it? This cannot be undone.")) return; var r = await api({ op: "del", gid: g.id }, true); if (!r.ok) return toast(r.error); ST.d.galleries = ST.d.galleries.filter(function (x) { return x.id !== g.id; }); galList(pane); };

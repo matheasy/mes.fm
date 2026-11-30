@@ -96,6 +96,7 @@
 		if (!/^[a-f0-9]{40}$/.test(tok || "")) return null;
 		var s = await ctx.db.get("gal:tok:" + tok); if (!s) return null;
 		var g = await getGal(ctx, s.gid); if (!g) return null;
+		if (s.pv) return { g: g, s: s }; // the owner's "View as client" preview: works even while the gallery is closed
 		if (!G.isOpen(g, ctx.now())) return { g: g, closed: true, s: s };
 		if (!G.allowed(g, s.email)) return null;
 		if (s.nc && G.access(g) === "code") return null; // she turned codes back on: no-code sign-ins end
@@ -164,10 +165,12 @@
 			if (se.closed) return err(403, "This gallery is not open right now.");
 			var g = se.g, email = se.s.email, eh = ctx.sha(email).slice(0, 24);
 			var day = new Date(now).toISOString().slice(0, 10);
+			if (!se.s.pv) {
 			await ctx.db.incr("gal:v:" + g.id + ":" + eh + ":" + day, 400 * 86400);
 			var log = (await ctx.db.get("gal:vl:" + g.id)) || {};
 			log[email] = { n: ((log[email] || {}).n || 0) + 1, last: now, nc: !!se.s.nc };
 			await ctx.db.set("gal:vl:" + g.id, log);
+			}
 			var items = [];
 			for (var i = 0; i < (g.items || []).length; i++) {
 				var it = g.items[i], p = G.paths(g.id, it);
@@ -191,6 +194,7 @@
 		},
 		fav: async function (b, ctx) {
 			var se = await session(ctx, b.token); if (!se || se.closed) return err(401, "Please sign in again.");
+			if (se.s.pv) return ok({ n: 0, preview: true });
 			var ids = (Array.isArray(b.favs) ? b.favs : []).filter(function (x) { return G.ITEM_RE.test(x); }).slice(0, G.MAX_ITEMS);
 			await ctx.db.set("gal:fav:" + se.g.id + ":" + ctx.sha(se.s.email).slice(0, 24), ids);
 			var all = (await ctx.db.get("gal:fl:" + se.g.id)) || {}; all[se.s.email] = ids.length; await ctx.db.set("gal:fl:" + se.g.id, all);
@@ -229,6 +233,13 @@
 	function clientContract(c) { return { id: c.id, title: c.title, body: c.body, hash: c.hash, status: c.status, email: c.email, client: c.client, created: c.created, sent: c.sent, signed: c.signed || null, log: c.log || [], by: c.by || "" }; }
 
 	var OWNER = {
+		// "View as client": a short-lived token that opens the gallery like a client, never counted in views / favourites
+		preview: async function (b, ctx, now) {
+			var g = await getGal(ctx, b.gid); if (!g) return err(404, "No such gallery.");
+			var tok = ctx.rand(20);
+			await ctx.db.set("gal:tok:" + tok, { gid: g.id, email: "preview", at: now, pv: 1 }, 3600);
+			return ok({ token: tok });
+		},
 		list: async function (b, ctx) {
 			var ids = await ctx.db.smembers("gal:all"), out = [];
 			for (var i = 0; i < ids.length; i++) { var g = await ctx.db.get("gal:g:" + ids[i]); if (g) out.push(g); }

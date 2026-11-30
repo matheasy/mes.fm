@@ -73,3 +73,5 @@ html body.dark-mode #gl .gl-vsize button.on { background: #8a6a48; border-color:
 #gl .gl-powered { text-align: center; font-size: .85em; opacity: .7; margin: 2em 0 .5em; }
 #gl .gl-logo { display: flex; gap: 1em; align-items: center; margin: .8em 0; }
 #gl .gl-logo img { width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--gl-line); border-radius: 8px; background: #fff; }
+#gl .gl-pvbar { background: #fff4d6; color: #5b442d; border: 1px solid #e6c97a; border-radius: 8px; padding: .5em .8em; margin: 0 0 .8em; display: flex; flex-wrap: wrap; gap: .6em; align-items: center; }
+html body.dark-mode #gl .gl-pvbar { background: #3a3020; color: #f3e3c0; border-color: #6b5a33; }

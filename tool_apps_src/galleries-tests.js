@@ -64,6 +64,11 @@ function fakeCtx(owner) {
   r = await G.handle({ op: 'fav', token: tok, favs: ['abcdefghij', 'BAD!'] }, c); t(r.n === 1, 'fav');
   r = await G.handle({ op: 'stats', gid }, o); t(r.views['ann@example.com'].n === 1 && r.favs['ann@example.com'].length === 1, 'stats');
 
+  r = await G.handle({ op: 'preview', gid }, c); t(!r.ok, 'public cannot preview');
+  r = await G.handle({ op: 'preview', gid }, o); const pt = r.token; t(r.ok && pt, 'preview token');
+  const vb = JSON.stringify((await G.handle({ op: 'stats', gid }, o)).views);
+  r = await G.handle({ op: 'open', token: pt }, c); t(r.ok && r.email === 'preview', 'preview opens');
+  t(JSON.stringify((await G.handle({ op: 'stats', gid }, o)).views) === vb, 'preview not counted');
   // inactive / expired / removed email close it
   g.active = false; await G.handle({ op: 'save', gallery: g }, o);
   r = await G.handle({ op: 'open', token: tok }, c); t(!r.ok && r.status === 403, 'inactive');
