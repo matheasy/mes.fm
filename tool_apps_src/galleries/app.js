@@ -473,10 +473,23 @@
 		if (!/Galler/.test(document.title)) document.title = nm + " | Galleries";
 		document.querySelectorAll(".calculator-title, .compact-nav-title").forEach(function (e) { e.textContent = nm; });
 		document.querySelectorAll(".calculator-title-link, .compact-nav-title, #logo-link, a.logo-link").forEach(function (a) { if (a.tagName === "A") a.href = home; });
-		if (brand.logo) document.querySelectorAll("#logo, .compact-nav-logo, #compact-nav img").forEach(function (i) { i.src = brand.logo; i.removeAttribute("srcset"); i.alt = nm + " logo"; });
+		if (brand.logo) document.querySelectorAll("#logo, .compact-nav-logo, #compact-nav img").forEach(function (i) {
+			var h0 = i.getBoundingClientRect().height || 0, big = i.id === "logo";
+			i.onload = function () {
+				// a wide word-mark logo (like "alpine west CREATIVE") replaces the name text instead of sitting in a square
+				if (i.naturalWidth / i.naturalHeight < 1.8) return;
+				i.style.setProperty("width", "auto", "important"); i.style.setProperty("max-width", big ? "min(300px, 70vw)" : "160px", "important");
+				i.style.setProperty("height", (h0 || (big ? 80 : 32)) * (big ? 0.9 : 1) + "px", "important"); i.style.setProperty("object-fit", "contain", "important");
+				if (big) document.querySelectorAll(".logo-text-container").forEach(function (e) { e.style.display = "none"; });
+				else document.querySelectorAll(".compact-nav-title").forEach(function (e) { e.style.display = "none"; });
+			};
+			i.src = brand.logo; i.removeAttribute("srcset"); i.alt = nm + " logo";
+		});
 		// MES site menus (Calculators, Tools, Donate...) don't belong on her site: keep one Home link to it
 		document.querySelectorAll("#info-bar .info-bar__item, .compact-nav-links a, #navbar-button, #navbar, .compact-nav-burger, #compact-nav .hamburger").forEach(function (e, i) { e.style.display = "none"; });
 		var ib = document.querySelector("#info-bar"); if (ib) { var a = document.createElement("a"); a.className = "info-bar__item"; a.href = home; a.innerHTML = '<span class="info-bar__item__text">← ' + esc(nm) + "</span>"; ib.insertBefore(a, ib.firstChild); }
+		// MES site search and MES favourites don't search / save her site: hide them (they are added at runtime, so by CSS)
+		var st = document.createElement("style"); st.textContent = "#siteSearchBtn,#siteFavBtn{display:none!important}"; document.head.appendChild(st);
 		var fav = document.querySelector("link[rel~='icon']"); if (brand.logo && fav) fav.href = brand.logo;
 		var foot = document.createElement("p"); foot.className = "gl-powered";
 		foot.innerHTML = 'Galleries by <a href="https://mes.fm/galleries" target="_blank" rel="noopener">MES Galleries</a>';
