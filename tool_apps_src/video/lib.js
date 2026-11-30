@@ -850,6 +850,27 @@
 		var t = 0; V.onTrack(p, trackId).forEach(function (c) { c.start = t; t = V.end(c); });
 		return p;
 	};
+	// pack a magnetic track, but a clip linked to clips on non-magnetic layers (a video and its separated sound) moves together with them:
+	// it slides left only as far as its partners can too (they move by the same amount and never land on another clip of their layer)
+	V.packLinked = function (p, trackId) {
+		var t = 0;
+		V.onTrack(p, trackId).forEach(function (c) {
+			var ps = V.partners(p, c).filter(function (x) { var q = V.track(p, x.track); return x.track !== trackId && !(q && q.mag); });
+			var s = t;
+			for (var k = 0; k < 60 && ps.length; k++) {
+				var s0 = s;
+				ps.forEach(function (x) {
+					var off = x.start - c.start, a = s + off, d = V.dur(x), ign = {}; ign[x.id] = 1;
+					if (a < 0) s = Math.max(s, -off);
+					V.onTrack(p, x.track, ign).forEach(function (o) { if (a < V.end(o) - 1e-4 && a + d > o.start + 1e-4) s = Math.max(s, V.end(o) - off); });
+				});
+				if (Math.abs(s - s0) < 1e-9) break;
+			}
+			var dl = s - c.start; c.start = s; t = V.end(c);
+			if (Math.abs(dl) > 1e-9) ps.forEach(function (x) { x.start = Math.max(0, x.start + dl); });
+		});
+		return p;
+	};
 	// put clip id on a magnetic track at the place nearest "want": the others are packed as if it were not there, it goes before the first
 	// clip whose middle is after its own middle, then the track is packed again
 	V.magnetInsert = function (p, trackId, id, want) {
@@ -866,7 +887,7 @@
 	// pack every magnetic track, then let linked partners follow (called on every edit)
 	V.applyMagnets = function (p) {
 		var was = {}; p.clips.forEach(function (c) { was[c.id] = c.start; });
-		p.tracks.forEach(function (tr) { if (tr.mag) V.pack(p, tr.id); });
+		p.tracks.forEach(function (tr) { if (tr.mag) V.packLinked(p, tr.id); });
 		// a group moves together: when packing shifts a grouped clip, its group members on non-magnetic tracks shift by the same amount
 		// (the leftmost member on a magnetic track sets the amount)
 		var lead = {};

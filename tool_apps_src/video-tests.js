@@ -181,6 +181,10 @@ function proj(clips) { const p = V.newProject(); p.clips = clips; return p; }
 	ok(V.layersAt({ tracks: lg.tracks, clips: [V.clipDefaults({ id: "s", type: "audio", track: "a1", start: 0, in: 0, out: 2 })] }, 1).length === 0, "sound clips are never drawn");
 	const m = proj([clip({ id: "v", track: "v2", start: 3, out: 4 }), clip({ id: "w", track: "v2", start: 0, out: 2 })]); m.tracks[1].mag = true;
 	V.separateAudio(m, "v", "va", "LL"); V.applyMagnets(m); eq([V.clip(m, "v").start, V.clip(m, "va").start], [2, 2], "partner follows a packed video");
+	// magnet on the SOUND's layer: the video moves with it, only as far as its own layer allows
+	const n2 = proj([clip({ id: "v", track: "v2", start: 5, out: 4 }), clip({ id: "blk", track: "v2", start: 0, out: 2 }), clip({ id: "s0", type: "audio", track: "a1", start: 0, out: 1 })]);
+	V.separateAudio(n2, "v", "va", "L9"); const va = V.clip(n2, "va"); va.track = "a1"; n2.tracks[2].mag = true; V.applyMagnets(n2);
+	eq([V.clip(n2, "s0").start, va.start, V.clip(n2, "v").start], [0, 2, 2], "linked video moves with its packed sound, stopping at the clip before it");
 }
 /* audio effects */
 {
