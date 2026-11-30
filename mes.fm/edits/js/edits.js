@@ -527,6 +527,22 @@
             .map(function (u) { return '<span class="ed-picw"><a class="ed-pic" href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Screenshot" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.parentNode.hidden=true"></a>'
                 + (editable ? '<button type="button" class="ed-picedit" data-a="picedit" data-u="' + esc(u) + '" title="Crop, turn or mark up this picture">✂ Edit</button>' : "") + "</span>"; }).join("");
     }
+    /* live preview under a text box while typing / editing: the pictures and link cards of what is typed (pref.live, default on) */
+    function liveHtml(t) {
+        var p = pics(t, false), ps = pref.pv !== false ? E.previewLinks(t, 3) : [];
+        ps.forEach(function (q) { if (!pvc[q.u] && !pvBusy[q.u]) { pvBusy[q.u] = 1; pvQueue.push(q); } });
+        return (p ? '<div class="ed-pics">' + p + "</div>" : "") + (ps.length ? '<div class="ed-pvs">' + ps.map(pvCard).join("") + "</div>" : "");
+    }
+    function livePaint(ta) {
+        if (!ta || !ta.classList || !ta.classList.contains("ed-ta")) return;
+        var box = ta.nextElementSibling && ta.nextElementSibling.classList.contains("ed-live") ? ta.nextElementSibling : null;
+        var html = pref.live === false ? "" : liveHtml(ta.value);
+        if (!html) { if (box) box.remove(); return; }
+        if (!box) { box = document.createElement("div"); box.className = "ed-live"; box.setAttribute("aria-label", "Preview of the pictures and links in this text"); ta.parentNode.insertBefore(box, ta.nextSibling); }
+        if (box.__h !== html) { box.innerHTML = html; box.__h = html; pvNext(); }
+    }
+    var liveT = new WeakMap();
+    function liveSoon(ta) { clearTimeout(liveT.get(ta)); liveT.set(ta, setTimeout(function () { livePaint(ta); }, 350)); }
     function moveSelect(it) {
         return '<select class="ed-mv" data-a="mv" aria-label="Move to another list"><option value="">⇄ Move to…</option>' + E.kindsOf(items, userKinds()).filter(function (k) { return k !== it.k; }).sort(byName)
             .map(function (k) { return '<option value="' + esc(k) + '">' + esc(KN(k)) + "</option>"; }).join("") + "</select>";
@@ -599,13 +615,14 @@
         $("ed-addlbl").textContent = pref.k === "app" ? "New app idea" : pref.k === "fix" ? "New fix" : pref.k === "mirror" ? "New mirror to make" : pref.k === "all" || pref.k === "queue" ? "New item" : "New item in " + KN(pref.k);
         $("ed-listact").hidden = !isUserList(pref.k);
         $("ed-fstar").checked = !!pref.star; $("ed-sort").value = pref.sort; $("ed-sort").disabled = pref.k === "queue";
-        $("ed-cols").value = String(pref.cols || 1); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false;
+        $("ed-cols").value = String(pref.cols || 1); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false; $("ed-liveon").checked = pref.live !== false;
         paintTools();
         var f = { k: pref.k, st: pref.st, sort: pref.sort, star: pref.star, tool: pref.tool, q: $("ed-q").value };
         var list = E.filter(items, f);
         var L = $("ed-list");
         L.innerHTML = list.map(itemHtml).join("");
         L.className = "ed-list cols-" + (pref.cols || 1);
+        L.querySelectorAll("textarea.ed-ta").forEach(livePaint);
         pvNext();
         paintMore();
         var em = $("ed-empty");
@@ -627,7 +644,7 @@
             if (pref.k === "queue" && r.item) { var ql = queueList().filter(function (x) { return x.id !== r.item.id; }); change({ op: "update", id: r.item.id, qo: (ql.length ? ql[ql.length - 1].qo : 0) + 1 }); }
             toast("Added to " + KN(k) + (pref.k === "queue" ? " and the queue" : ""));
         });
-        ta.value = ""; $("ed-star").checked = false; lsSet("mes-edits:draft", null); grow(ta);
+        ta.value = ""; $("ed-star").checked = false; lsSet("mes-edits:draft", null); grow(ta); livePaint(ta);
         if (pref.st !== "open" && pref.st !== "all" && pref.st !== "todo") { pref.st = "open"; savePref(); render(); }
     }
     $("ed-addbtn").onclick = add;
@@ -726,8 +743,8 @@
     root.addEventListener("drop", function (e) { var ta = e.target.closest && e.target.closest("textarea"); if (ta && e.dataTransfer && addPictures(e.dataTransfer.files, ta)) e.preventDefault(); });
 
     $("ed-t").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); add(); } });
-    $("ed-t").addEventListener("input", function () { grow(this); lsSet("mes-edits:draft", this.value || null); });
-    $("ed-t").value = lsGet("mes-edits:draft", ""); grow($("ed-t"));
+    $("ed-t").addEventListener("input", function () { grow(this); lsSet("mes-edits:draft", this.value || null); liveSoon(this); });
+    $("ed-t").value = lsGet("mes-edits:draft", ""); grow($("ed-t")); livePaint($("ed-t"));
 
     /* ---------- filters ---------- */
     /* Tab order: drag a tab (mouse, finger or pen) to move it, or Alt+Left / Alt+Right on a focused tab. Saved in this browser. */
@@ -875,6 +892,7 @@
     });
     $("ed-cols").onchange = function () { pref.cols = +this.value || 1; savePref(); render(); };
     $("ed-picedit-on").onchange = function () { pref.picEdit = this.checked; savePref(); };
+    $("ed-liveon").onchange = function () { pref.live = this.checked; savePref(); livePaint($("ed-t")); render(); };
     $("ed-pvon").onchange = function () { pref.pv = this.checked; pref.pvHide = {}; pref.pvShow = {}; savePref(); render(); };
     root.querySelector(".ed-chips").addEventListener("click", function (e) { var b = e.target.closest(".ed-chip"); if (!b) return; pref.st = b.dataset.st; savePref(); render(); });
     $("ed-fstar").onchange = function () { pref.star = this.checked; savePref(); render(); };
@@ -943,7 +961,7 @@
             change({ op: "delete", id: id }).then(function (r) { if (r) toast("Deleted", function () { change({ op: "import", items: [copy] }); }); });
         }
     });
-    $("ed-list").addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA") grow(e.target); });
+    $("ed-list").addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA") { grow(e.target); liveSoon(e.target); } });
     $("ed-list").addEventListener("keydown", function (e) {
         if (e.target.tagName !== "TEXTAREA") return;
         var li = e.target.closest(".ed-it");

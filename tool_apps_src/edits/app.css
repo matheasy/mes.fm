@@ -166,3 +166,5 @@ html body.dark-mode #ed .ed-tctl[aria-pressed="true"] {color:#ff8fb1; border-col
 	html body #ed a.ed-pv, html body #ed a.ed-pv span {text-decoration:none;color:var(--ed-fg);}
 	html body #ed a.ed-pv .ed-pvsite, html body #ed a.ed-pv .ed-pvd {color:var(--ed-mute);}
 	html body #ed a.ed-pv .ed-pvplay {color:#fff;}
+#ed .ed-live {margin:0.35em 0 0.5em; padding:0.4em 0.5em; border:1px dashed var(--ed-line, rgba(128,128,128,0.4)); border-radius:0.45em;}
+#ed .ed-live .ed-pics, #ed .ed-live .ed-pvs {margin:0.1em 0;}
