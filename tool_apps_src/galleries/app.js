@@ -487,9 +487,9 @@
 		});
 		// MES site menus (Calculators, Tools, Donate...) don't belong on her site: keep one Home link to it
 		document.querySelectorAll("#info-bar .info-bar__item, .compact-nav-links a, #navbar-button, #navbar, .compact-nav-burger, #compact-nav .hamburger").forEach(function (e, i) { e.style.display = "none"; });
-		var ib = document.querySelector("#info-bar"); if (ib) { var a = document.createElement("a"); a.className = "info-bar__item"; a.href = home; a.innerHTML = '<span class="info-bar__item__text">← ' + esc(nm) + "</span>"; ib.insertBefore(a, ib.firstChild); }
+		var ib = document.querySelector("#info-bar"); if (ib) { var a = document.createElement("a"); a.className = "info-bar__item gl-home"; a.href = home; a.innerHTML = '<span class="info-bar__item__text">← ' + esc(nm) + "</span>"; ib.insertBefore(a, ib.firstChild); }
 		// MES site search and MES favourites don't search / save her site: hide them (they are added at runtime, so by CSS)
-		var st = document.createElement("style"); st.textContent = "#siteSearchBtn,#siteFavBtn{display:none!important}"; document.head.appendChild(st);
+		var st = document.createElement("style"); st.textContent = "#siteSearchBtn,#siteFavBtn,#info-bar > :not(.gl-home),#navbar-button,.compact-nav-links a:not(.gl-home){display:none!important}"; document.head.appendChild(st);
 		var fav = document.querySelector("link[rel~='icon']"); if (brand.logo && fav) fav.href = brand.logo;
 		var foot = document.createElement("p"); foot.className = "gl-powered";
 		foot.innerHTML = 'Galleries by <a href="https://mes.fm/galleries" target="_blank" rel="noopener">MES Galleries</a>';
