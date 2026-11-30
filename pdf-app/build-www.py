@@ -31,7 +31,7 @@ WWW = APP / "www"
 CACHE = APP / "vendor-cache"
 EXT = "https://mes.fm"
 VERSION = "1.0"
-IOS_ID = ""   # App Store Connect app id, filled in once the app exists
+IOS_ID = "6840862916"   # App Store Connect app id (MES PDF: Edit, Sign & Merge)
 CDN = "https://cdnjs.cloudflare.com/ajax/libs/"
 VENDOR = {
     "pdf.min.js": CDN + "pdf.js/3.11.174/pdf.min.js",
@@ -311,7 +311,13 @@ VENDOR_PATCH = [
 def build_editor() -> None:
     html = (SITE / "pdf" / "index.html").read_text(encoding="utf-8")
     css, tool = extract(html, '<div class="tu pd" id="pd"')
+    tool = re.sub(r'\s*<div class="pd-empty-s">Have a Word document\?.*?</div>', "", tool, flags=re.S)   # the Word Viewer is not in the app
     tool = rewrite_links(tool)
+    tool = patch(tool, [
+        ("Everything happens in your browser: your PDF is never uploaded.", "Everything happens on this phone: your PDF is never uploaded."),
+        ("&hellip;or drop a PDF anywhere here. Password-protected files work too. Google Docs, Google Drive and Dropbox links work if the file is shared publicly.",
+         "Or open a PDF from another app (Files, Mail, WhatsApp...) with <b>Share</b> or <b>Open in</b> &rarr; MES PDF. Password-protected files work too."),
+    ], "pdf/index.html empty state")
     tool = patch(tool, [('<span class="pd-lbl"> Download PDF</span>', '<span class="pd-lbl"> Save PDF</span>'), ('title="Download the edited PDF"', 'title="Save, share or print the edited PDF"')], "pdf/index.html")
     # links: the share sheet does it better (kept in the page, hidden: the script wires them up)
     tool = patch(tool, [('id="pd-openlink"', 'id="pd-openlink" hidden style="display:none"'), ('<form class="pd-linkform"', '<form class="pd-linkform" hidden style="display:none"')], "pdf/index.html links")
@@ -326,7 +332,16 @@ def build_editor() -> None:
         ('PD.printPdf = async function () {\n\t\tif (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit();',
          'PD.printPdf = async function () {\n\t\tif (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit(); if (window.MESAppPrint) { try { PD.toast("Preparing to print..."); var rp = await PD.exportBytes({ flatten: false }); return window.MESAppPrint(new Blob([rp.bytes], { type: "application/pdf" }), M.editedName(PD.doc.name)); } catch (e) { return PD.toast("Could not prepare the PDF for printing", 4000); } }'),
         ('"/main_js/site-read-aloud.js?v=1"', '"js/site-read-aloud.js"'),
+        ("Save it in this browser for next time (it never leaves your device)", "Save it on this phone for next time (it never leaves your phone)"),
+        ("They are stored only in this browser.", "They are stored only on this phone."),
+        ("Could not save the signature in this browser", "Could not save the signature on this phone"),
     ], "pdf.js")
+    # a phone is tapped, not clicked
+    for a, b in (('"Click a line', '"Tap a line'), ('"Click an item to select it. Drag to move, drag a corner to resize, press Delete to remove. Drag over the page\'s own text (or double-click a word) to copy or highlight it."', '"Tap an item to select it. Drag to move, drag a corner to resize. Drag over the page\'s own text to copy or highlight it."'),
+                 ('"Click on the page', '"Tap the page'), ('"Click the page', '"Tap the page'), ('"Click to add', '"Tap to add'), ('"Click to place', '"Tap to place'),
+                 ('"Click where the picture', '"Tap where the picture'), ("Click on a line of text.", "Tap a line of text.")):
+        assert a in js, "pdf.js changed: " + a[:60]
+        js = js.replace(a, b)
     (WWW / "js" / "pdf.js").write_text(js, encoding="utf-8")
     scripts = "\n".join('<script src="js/%s"></script>' % n for n in ("native.js", "link-open.js", "find-bar.js", "pdf.js")) + "\n<script>%s</script>" % EDIT_JS
     (WWW / "edit.html").write_text(page("edit", "Edit & sign PDF", css, tool, scripts), encoding="utf-8")
@@ -338,6 +353,14 @@ def build_tools() -> None:
         ('function save(blob, name) { var url', 'function save(blob, name) { if (window.MESAppSave) return window.MESAppSave(blob, name); var url'),
         ('data-dl="\' + i + \'">Download<', 'data-dl="\' + i + \'">Save<'),
         ('id="pt-zip">Download ZIP', 'id="pt-zip">Save all'),
+        ('"Drop two or more PDFs here, put', '"Choose two or more PDFs, put'),
+        ('"Drop a PDF here, then choose how to split', '"Choose a PDF, then choose how to split'),
+        ('"Drop a PDF here to reorder,', '"Choose a PDF to reorder,'),
+        ('"Drop JPG, PNG or WebP pictures here. Each', '"Choose photos or scans (JPG, PNG, WebP). Each'),
+        ('"Drop a PDF here to save its pages', '"Choose a PDF to save its pages'),
+        ('"Drop a PDF here, then choose how much', '"Choose a PDF, then choose how much'),
+        ('"Drop more PDFs here"', '"Add more PDFs"'),
+        ('"Drop more pictures here"', '"Add more pictures"'),
         ('if (e.target.id === "pt-zip") {', 'if (e.target.id === "pt-zip" && window.MESAppSaveAll && list.every(function (r) { return /^image\\//.test(r.blob.type); })) { window.MESAppSaveAll(list.map(function (r) { return { blob: r.blob, name: r.name }; })); return; } if (e.target.id === "pt-zip") {'),
     ], "merge-pdf.js")
     (WWW / "js" / "pdf-tools.js").write_text(js, encoding="utf-8")

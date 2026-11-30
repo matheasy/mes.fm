@@ -455,17 +455,17 @@
 	Object.keys(def).forEach(function (k) { P[k] = Object.assign({}, def[k], P[k] || {}); });
 	var COLORS = ["#111111", "#e53935", "#1a56db", "#1b8a3a", "#f59e0b", "#8e24aa"], HL = ["#ffeb3b", "#76ff03", "#ff80ab", "#40c4ff", "#ffab40"];
 	var TOOLS = [
-		{ id: "select", name: "Select", icon: "↖", key: "v", hint: "Click an item to select it. Drag to move, drag a corner to resize, press Delete to remove. Drag over the page's own text (or double-click a word) to copy or highlight it." },
-		{ id: "text", name: "Text", icon: "T", key: "t", hint: "Click the page where the text should start, then type." },
-		{ id: "edittext", name: "Edit text", icon: "✎", key: "e", hint: "Click a line of existing text to change it." },
+		{ id: "select", name: "Select", icon: "↖", key: "v", hint: "Tap an item to select it. Drag to move, drag a corner to resize. Drag over the page's own text to copy or highlight it." },
+		{ id: "text", name: "Text", icon: "T", key: "t", hint: "Tap the page where the text should start, then type." },
+		{ id: "edittext", name: "Edit text", icon: "✎", key: "e", hint: "Tap a line of existing text to change it." },
 		{ id: "draw", name: "Draw", icon: "✏", key: "p", hint: "Draw freehand with a mouse, finger or pen." },
 		{ id: "highlight", name: "Highlight", icon: "▨", key: "h", hint: "Drag over the text to highlight." },
 		{ id: "shapes", name: "Shapes", icon: "▭", key: "s", hint: "Drag to draw. Hold Shift for a square, circle or straight angle." },
 		{ id: "cover", name: "Cover", icon: "▮", key: "w", hint: "Drag a box over what you want to hide. Use Black to redact." },
 		{ id: "sign", name: "Sign", icon: "✍", key: "g", hint: "Pick a signature, then click where it goes." },
-		{ id: "stamp", name: "Stamps", icon: "✔", key: "k", hint: "Click to place a check mark, cross, dot or today's date." },
+		{ id: "stamp", name: "Stamps", icon: "✔", key: "k", hint: "Tap to place a check mark, cross, dot or today's date." },
 		{ id: "form", name: "Fill form", icon: "\u2611", key: "r", hint: "Type into the fields of a fillable PDF form. Use the Text tool for forms with no fields." },
-		{ id: "note", name: "Comment", icon: "≡", key: "n", hint: "Click to add a comment note." },
+		{ id: "note", name: "Comment", icon: "≡", key: "n", hint: "Tap to add a comment note." },
 		{ id: "image", name: "Image", icon: "▣", key: "i", hint: "Choose a picture, then click where it goes." }
 	];
 	var byId = {}; TOOLS.forEach(function (t) { byId[t.id] = t; }); PD.TOOLS = TOOLS;
@@ -638,7 +638,7 @@
 	async function editTextDown(c) {
 		c.e.preventDefault(); var p = c.p; if (p.blank) return PD.toast("This page has no existing text. Use the Text tool.");
 		if (!p._lines) { try { PD.hint("Reading the page's text..."); var tc = await p.proxy.getTextContent(); p._lines = M.groupText(tc.items, tc.styles); } catch (e) { p._lines = []; } PD.hint(byId.edittext.hint); }
-		var l = M.lineAt(p._lines, c.x, c.y); if (!l) return PD.toast(p._lines.length ? "No text there. Click on a line of text." : "No selectable text on this page (a scan?). Use Cover and Text instead.", 3500);
+		var l = M.lineAt(p._lines, c.x, c.y); if (!l) return PD.toast(p._lines.length ? "No text there. Tap a line of text." : "No selectable text on this page (a scan?). Use Cover and Text instead.", 3500);
 		var already = p.annots.filter(function (x) { return x.coverOf === l.text + "@" + Math.round(l.x) + "," + Math.round(l.y); })[0]; if (already) { var t0 = p.annots.filter(function (x) { return x.id === already.textId; })[0]; if (t0) { PD.select(p, t0); return editText(p, t0); } }
 		var pad = 1.5, bx = l.x - pad, by = l.y - 0.28 * l.size, bw = l.w + pad * 2, bh = l.size * 1.28, fill = PD.sampleColor(p, bx, by, bw, bh);
 		var cover = { id: M.newId("a"), t: "rect", x: bx, y: by, w: bw, h: bh, fill: fill, stroke: null, sw: 0 }, text = PD.makeText(p, l.x - M.PAD, l.y + M.ASCENT * l.size + M.PAD, { size: Math.round(l.size * 10) / 10, font: l.family, color: "#000000", w: Math.max(l.w + M.PAD * 2 + 10, p.x0 + p.W - (l.x - M.PAD) - 18) }, l.text);
@@ -766,18 +766,18 @@
 	var PD = window.PD, M = PD.M, $ = PD.$, SKEY = "mes-pdf-editor:sigs";
 	var FONTS = ["Great Vibes", "Dancing Script", "Sacramento", "Mrs Saint Delafield", "Homemade Apple", "Caveat"], INK = [["#111111", "Black"], ["#1a2f8a", "Blue"], ["#b3261e", "Red"]];
 	function load() { try { var a = JSON.parse(localStorage.getItem(SKEY) || "[]"); return Array.isArray(a) ? a.filter(function (s) { return s && /^data:image\/png;base64,/.test(s.data || ""); }).slice(0, 8) : []; } catch (e) { return []; } }
-	function save(list) { try { localStorage.setItem(SKEY, JSON.stringify(list.slice(0, 8))); return true; } catch (e) { PD.toast("Could not save the signature in this browser (storage is full or blocked)"); return false; } }
+	function save(list) { try { localStorage.setItem(SKEY, JSON.stringify(list.slice(0, 8))); return true; } catch (e) { PD.toast("Could not save the signature on this phone (storage is full or blocked)"); return false; } }
 	var fontsLinked = false; function linkFonts() { if (fontsLinked) return; fontsLinked = true; var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/fonts.css"; document.head.appendChild(l); }
 	function arm(s) { if (!s.imgId || !PD.images[s.imgId]) s.imgId = PD.addImageData(s.data, s.w, s.h); PD.armed = { kind: "sig", id: s.imgId, w: s.w, h: s.h }; }
 	PD.signOptions = function (o, add, button) {
 		var list = load(); add(button("Create signature...", function () { PD.signDialog(); }, true));
 		var wrap = document.createElement("span"); wrap.className = "pd-sigs-bar"; wrap.style.cssText = "display:inline-flex;gap:0.4em;align-items:center;flex-wrap:wrap";
-		list.forEach(function (s, i) { var b = document.createElement("button"); b.type = "button"; b.className = "pd-btn"; b.style.cssText = "background:#fff;padding:0.15em 0.4em;border-radius:0.4em;height:2.4em;" + (PD.armed && PD.armed.sigIndex === i ? "outline:2px solid var(--pd-on);" : ""); b.title = "Use this signature"; b.innerHTML = '<img alt="Saved signature ' + (i + 1) + '" style="height:1.9em;display:block" src="' + s.data + '">'; b.onclick = function () { arm(s); PD.armed.sigIndex = i; PD.toast("Click on the page where the signature should go"); PD.buildOpts(); }; wrap.appendChild(b); });
+		list.forEach(function (s, i) { var b = document.createElement("button"); b.type = "button"; b.className = "pd-btn"; b.style.cssText = "background:#fff;padding:0.15em 0.4em;border-radius:0.4em;height:2.4em;" + (PD.armed && PD.armed.sigIndex === i ? "outline:2px solid var(--pd-on);" : ""); b.title = "Use this signature"; b.innerHTML = '<img alt="Saved signature ' + (i + 1) + '" style="height:1.9em;display:block" src="' + s.data + '">'; b.onclick = function () { arm(s); PD.armed.sigIndex = i; PD.toast("Tap the page where the signature should go"); PD.buildOpts(); }; wrap.appendChild(b); });
 		add(wrap); if (list.length) add(button("Manage...", function () { PD.manageSigs(); })); else { var n = document.createElement("span"); n.className = "pd-note"; n.textContent = "No saved signatures yet."; add(n); }
-		if (PD.armed && PD.armed.kind === "sig") { var h = document.createElement("span"); h.className = "pd-note pd-warn"; h.textContent = "Click on the page where it should go."; add(h); }
+		if (PD.armed && PD.armed.kind === "sig") { var h = document.createElement("span"); h.className = "pd-note pd-warn"; h.textContent = "Tap the page where it should go."; add(h); }
 	};
 	PD.manageSigs = function () {
-		var list = load(); PD.dialog('<h3>Saved signatures</h3><p class="pd-note">They are stored only in this browser. Delete any you no longer want.</p><div class="pd-sigs" id="pd-sg"></div><div class="pd-end"><button type="button" class="pd-btn pd-btn--primary" id="pd-sg-done">Done</button></div>', function () { PD.buildOpts(); });
+		var list = load(); PD.dialog('<h3>Saved signatures</h3><p class="pd-note">They are stored only on this phone. Delete any you no longer want.</p><div class="pd-sigs" id="pd-sg"></div><div class="pd-end"><button type="button" class="pd-btn pd-btn--primary" id="pd-sg-done">Done</button></div>', function () { PD.buildOpts(); });
 		function draw() { var g = $("pd-sg"); g.innerHTML = ""; list.forEach(function (s, i) { var c = document.createElement("div"); c.className = "pd-sigc"; c.innerHTML = '<img alt="Saved signature ' + (i + 1) + '" src="' + s.data + '"><button type="button" aria-label="Delete this signature">✕</button>'; c.querySelector("button").onclick = function () { list.splice(i, 1); save(list); PD.armed = null; draw(); }; g.appendChild(c); }); if (!list.length) g.innerHTML = '<span class="pd-note">None saved.</span>'; }
 		draw(); $("pd-sg-done").onclick = PD.closeDialog;
 	};
@@ -790,7 +790,7 @@
 	PD.signDialog = function () {
 		linkFonts(); var tab = "type", ink = INK[0][0], fontIdx = 0, name = "", result = null, strokes = [], upImg = null, removeBg = true, saveIt = true;
 		PD.noBackdropClose = true;
-		PD.dialog('<h3>Create your signature</h3><div class="pd-tabs" role="tablist"><button type="button" role="tab" data-tab="type" aria-selected="true">Type</button><button type="button" role="tab" data-tab="draw" aria-selected="false">Draw</button><button type="button" role="tab" data-tab="upload" aria-selected="false">Upload</button></div><div id="pd-sg-body"></div><div class="pd-row"><span class="pd-note">Ink</span><span class="pd-sw" id="pd-sg-ink"></span></div><label class="pd-chk"><input type="checkbox" id="pd-sg-save" checked> <span>Save it in this browser for next time (it never leaves your device)</span></label><div class="pd-end"><button type="button" class="pd-btn" id="pd-sg-cancel">Cancel</button><button type="button" class="pd-btn pd-btn--primary" id="pd-sg-use" disabled>Use this signature</button></div>', function () { PD.noBackdropClose = false; });
+		PD.dialog('<h3>Create your signature</h3><div class="pd-tabs" role="tablist"><button type="button" role="tab" data-tab="type" aria-selected="true">Type</button><button type="button" role="tab" data-tab="draw" aria-selected="false">Draw</button><button type="button" role="tab" data-tab="upload" aria-selected="false">Upload</button></div><div id="pd-sg-body"></div><div class="pd-row"><span class="pd-note">Ink</span><span class="pd-sw" id="pd-sg-ink"></span></div><label class="pd-chk"><input type="checkbox" id="pd-sg-save" checked> <span>Save it on this phone for next time (it never leaves your phone)</span></label><div class="pd-end"><button type="button" class="pd-btn" id="pd-sg-cancel">Cancel</button><button type="button" class="pd-btn pd-btn--primary" id="pd-sg-use" disabled>Use this signature</button></div>', function () { PD.noBackdropClose = false; });
 		var body = $("pd-sg-body"), useBtn = $("pd-sg-use");
 		function setResult(r) { result = r; useBtn.disabled = !r; }
 		function drawInk() { var box = $("pd-sg-ink"); box.innerHTML = ""; INK.forEach(function (c) { var b = document.createElement("button"); b.type = "button"; b.style.background = c[0]; b.title = c[1]; b.setAttribute("aria-label", c[1]); b.setAttribute("aria-pressed", String(c[0] === ink)); b.onclick = function () { ink = c[0]; drawInk(); render(); }; box.appendChild(b); }); }
@@ -820,7 +820,7 @@
 		function render() { if (tab === "type") typeUI(); else if (tab === "draw") drawUI(); else uploadUI(); }
 		[].forEach.call(PD.$("pd-dlg").querySelectorAll(".pd-tabs button"), function (b) { b.onclick = function () { tab = b.dataset.tab; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute("aria-selected", String(x === b)); }); setResult(null); render(); }; });
 		$("pd-sg-save").onchange = function () { saveIt = this.checked; }; $("pd-sg-cancel").onclick = PD.closeDialog;
-		useBtn.onclick = function () { if (!result) return; var s = { id: M.newId("s"), data: result.data, w: result.w, h: result.h }; if (saveIt) { var list = load(); list.unshift({ id: s.id, data: s.data, w: s.w, h: s.h }); save(list); } PD.closeDialog(); arm(s); PD.armed.sigIndex = saveIt ? 0 : -1; PD.setTool("sign"); arm(s); PD.buildOpts(); PD.toast("Click on the page where the signature should go", 3500); };
+		useBtn.onclick = function () { if (!result) return; var s = { id: M.newId("s"), data: result.data, w: result.w, h: result.h }; if (saveIt) { var list = load(); list.unshift({ id: s.id, data: s.data, w: s.w, h: s.h }); save(list); } PD.closeDialog(); arm(s); PD.armed.sigIndex = saveIt ? 0 : -1; PD.setTool("sign"); arm(s); PD.buildOpts(); PD.toast("Tap the page where the signature should go", 3500); };
 		drawInk(); render();
 	};
 })();
@@ -1273,7 +1273,7 @@
 	$("pd-file").addEventListener("change", function () { openFile(this.files[0]); this.value = ""; });
 	$("pd-addfile").addEventListener("change", function () { if (this.files[0]) PD.addPdf(this.files[0]); this.value = ""; });
 	$("pd-e-blank").addEventListener("click", function () { PD.newBlank(); });
-	$("pd-imgfile").addEventListener("change", async function () { var f = this.files[0]; this.value = ""; if (!f || !PD.doc) return; var r = await PD.loadImageFile(f); if (r) { PD.setTool("image"); PD.armed = { kind: "img", id: r.id, w: r.w, h: r.h }; PD.buildOpts(); PD.toast("Click where the picture should go", 3000); } });
+	$("pd-imgfile").addEventListener("change", async function () { var f = this.files[0]; this.value = ""; if (!f || !PD.doc) return; var r = await PD.loadImageFile(f); if (r) { PD.setTool("image"); PD.armed = { kind: "img", id: r.id, w: r.w, h: r.h }; PD.buildOpts(); PD.toast("Tap where the picture should go", 3000); } });
 	/* open from a link: the empty-page box, the "From link" button, a link pasted anywhere, or ?url= (MESLinkOpen in /main_js/link-open.js) */
 	var LO = window.MESLinkOpen;
 	function linkNote(msg, warn) { var n = $("pd-linknote"); if (!n) return; n.hidden = !msg; n.textContent = msg || ""; n.classList.toggle("is-warn", !!warn); }

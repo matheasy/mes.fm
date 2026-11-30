@@ -190,12 +190,12 @@ var MESImg = (function () {
 	var $ = function (id) { return document.getElementById(id); }, root = $("pt"); if (!root || !window.PT) return;
 	var PT = window.PT, MODE = root.getAttribute("data-mode"), Z = window.MESImg;
 	var CFG = {
-		merge: { multi: true, kind: "pdf", t: "Merge PDF files", s: "Drop two or more PDFs here, put them in order, then merge them into one.", go: "Merge PDFs", min: 2 },
-		split: { multi: false, kind: "pdf", t: "Split a PDF", s: "Drop a PDF here, then choose how to split it.", go: "Split PDF", min: 1 },
-		organize: { multi: false, kind: "pdf", t: "Rotate, delete and rearrange PDF pages", s: "Drop a PDF here to reorder, rotate, delete, duplicate or add pages.", go: "Save the new PDF", min: 1 },
-		images: { multi: true, kind: "img", t: "Turn pictures into a PDF", s: "Drop JPG, PNG or WebP pictures here. Each picture becomes a page.", go: "Create PDF", min: 1 },
-		toimg: { multi: false, kind: "pdf", t: "Turn PDF pages into pictures", s: "Drop a PDF here to save its pages as JPG or PNG images.", go: "Convert to images", min: 1 },
-		compress: { multi: false, kind: "pdf", t: "Make a PDF smaller", s: "Drop a PDF here, then choose how much to shrink it.", go: "Compress PDF", min: 1 }
+		merge: { multi: true, kind: "pdf", t: "Merge PDF files", s: "Choose two or more PDFs, put them in order, then merge them into one.", go: "Merge PDFs", min: 2 },
+		split: { multi: false, kind: "pdf", t: "Split a PDF", s: "Choose a PDF, then choose how to split it.", go: "Split PDF", min: 1 },
+		organize: { multi: false, kind: "pdf", t: "Rotate, delete and rearrange PDF pages", s: "Choose a PDF to reorder, rotate, delete, duplicate or add pages.", go: "Save the new PDF", min: 1 },
+		images: { multi: true, kind: "img", t: "Turn pictures into a PDF", s: "Choose photos or scans (JPG, PNG, WebP). Each picture becomes a page.", go: "Create PDF", min: 1 },
+		toimg: { multi: false, kind: "pdf", t: "Turn PDF pages into pictures", s: "Choose a PDF to save its pages as JPG or PNG images.", go: "Convert to images", min: 1 },
+		compress: { multi: false, kind: "pdf", t: "Make a PDF smaller", s: "Choose a PDF, then choose how much to shrink it.", go: "Compress PDF", min: 1 }
 	}[MODE];
 	if (!CFG) return;
 	var PDFJS = "vendor/pdf.min.js", WORKER = "vendor/pdf.worker.min.js", PDFLIB = "vendor/pdf-lib.min.js";
@@ -266,7 +266,7 @@ var MESImg = (function () {
 
 	/* ---------- the screen ---------- */
 	function render() {
-		var has = items.length > 0; $("pt-work").hidden = !has; drop.hidden = has && !CFG.multi; if (CFG.multi && has) { $("pt-drop-t").textContent = "Add more files"; $("pt-drop-s").textContent = CFG.kind === "pdf" ? "Drop more PDFs here" : "Drop more pictures here"; } else { $("pt-drop-t").textContent = CFG.t; $("pt-drop-s").textContent = CFG.s; }
+		var has = items.length > 0; $("pt-work").hidden = !has; drop.hidden = has && !CFG.multi; if (CFG.multi && has) { $("pt-drop-t").textContent = "Add more files"; $("pt-drop-s").textContent = CFG.kind === "pdf" ? "Add more PDFs" : "Add more pictures"; } else { $("pt-drop-t").textContent = CFG.t; $("pt-drop-s").textContent = CFG.s; }
 		if (!has) return; renderFiles(); renderCtl(); $("pt-grid").hidden = !(MODE === "organize" || (MODE === "split" && tab === "extract")); if (!$("pt-grid").hidden) renderGrid(); updateGo();
 	}
 	function updateGo() { var ok = items.length >= CFG.min; $("pt-go").disabled = busy || !ok; }
