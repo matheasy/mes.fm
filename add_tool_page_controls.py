@@ -308,6 +308,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("electromagnetic-fields-simulator", "Electromagnetic Fields"),
     ("magnetic-isopotentials", "Magnetic Isopotentials"),
     ("grounding-rod-simulator", "Ground Rod Simulator"),
+    ("home-wiring", "Home Wiring Simulator"),
     ("double-pendulum", "Double Pendulum"),
     ("crash-physics", "Crash Physics"),
     ("bridge-builder", "Bridge Builder"),

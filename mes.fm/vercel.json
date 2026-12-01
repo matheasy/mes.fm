@@ -119,6 +119,7 @@
     { "source": "/:k(jump-start-car|jumpstart|jump-start-a-car|how-to-jump-start-a-car|boost-car|boost-a-car|dead-battery|jumper-cables|car-battery)", "destination": "/jump-start", "permanent": true },
     { "source": "/:k(car-battery-age|battery-age|battery-date-code|car-battery-date-code)", "destination": "/jump-start#jp-age", "permanent": true },
     { "source": "/:k(car-battery-voltage|battery-voltage)", "destination": "/jump-start#jp-volt", "permanent": true },
+    { "source": "/:k(wiring|house-wiring|electrical-wiring|wiring-simulator|home-electricity|house-electricity|circuit-breaker|breaker-trip|3-way-switch|two-way-switch|stairway-switch|gfci|rcd|gfci-simulator|rcd-simulator|short-circuit|ground-fault|electrical-safety|solar-panel-simulator|home-solar|wire-colors|wire-colours)", "destination": "/home-wiring", "permanent": true },
     { "source": "/jump-pack", "destination": "/jump-start?mode=pack", "permanent": true },
     { "source": "/:k(push-start|bump-start)", "destination": "/jump-start?mode=push", "permanent": true },
     { "source": "/:k(remind|remindme|remind-me|reminders|notify)", "destination": "/reminder", "permanent": true },

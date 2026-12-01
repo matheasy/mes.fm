@@ -5,13 +5,22 @@
   <link>https://mes.fm/mathiew</link>
   <description>New MES Mathiew posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 17 Nov 2026 22:04:36 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 30 Nov 2026 22:17:22 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/mathiew.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Mathiew Posts</title><link>https://mes.fm/mathiew</link></image>
   <podcast:guid>35f64285-c993-568f-b67e-6f839869636d</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>MES Starring in the New Star Wars Movie: Return of Fem Vader 👩‍🚀🪐🌠🥷🌈</title>
+    <link>https://mes.fm/fem-vader-jacket</link>
+    <guid isPermaLink="true">https://mes.fm/fem-vader-jacket</guid>
+    <pubDate>Mon, 30 Nov 2026 22:17:22 GMT</pubDate>
+    <category>Mathiew</category>
+    <description>MES starring in the new Star Wars movie, Return of Fem Vader: a Mathiew photo post of a long pink hooded puffer jacket, plus its pixel art version, mirrored from Hive and Telegram.</description>
+    <media:thumbnail url="https://mes.fm/fem-vader-jacket/img/fem-vader-jacket.jpg"/>
+  </item>
   <item>
     <title>New Augmented Reality Glasses 🥽✨</title>
     <link>https://mes.fm/ar-glasses-reflection</link>

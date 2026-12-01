@@ -5,13 +5,40 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 29 Nov 2026 05:32:22 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 05:07:33 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Password Breach Check</title>
+    <link>https://mes.fm/password-check</link>
+    <guid isPermaLink="true">https://mes.fm/password-check</guid>
+    <pubDate>Tue, 01 Dec 2026 05:07:33 GMT</pubDate>
+    <category>Tools</category>
+    <description>Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.</description>
+    <media:thumbnail url="https://mes.fm/img/password-check-logo.png"/>
+  </item>
+  <item>
+    <title>MES Starring in the New Star Wars Movie: Return of Fem Vader 👩‍🚀🪐🌠🥷🌈</title>
+    <link>https://mes.fm/fem-vader-jacket</link>
+    <guid isPermaLink="true">https://mes.fm/fem-vader-jacket</guid>
+    <pubDate>Mon, 30 Nov 2026 22:17:22 GMT</pubDate>
+    <category>Mathiew</category>
+    <description>MES starring in the new Star Wars movie, Return of Fem Vader: a Mathiew photo post of a long pink hooded puffer jacket, plus its pixel art version, mirrored from Hive and Telegram.</description>
+    <media:thumbnail url="https://mes.fm/fem-vader-jacket/img/fem-vader-jacket.jpg"/>
+  </item>
+  <item>
+    <title>Dennis Hastert: Child Molester and 2nd in Line to the Presidency</title>
+    <link>https://mes.fm/dennis-hastert-pedo-speaker-house</link>
+    <guid isPermaLink="true">https://mes.fm/dennis-hastert-pedo-speaker-house</guid>
+    <pubDate>Mon, 30 Nov 2026 03:39:44 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>Dennis Hastert, former Speaker of the House and 2nd in line to the presidency, admitted molesting boys as young as 14, paid hush money, and was close to Tony Podesta.</description>
+    <media:thumbnail url="https://mes.fm/dennis-hastert-pedo-speaker-house/img/indicted-hush-money-14-year-olds.jpg"/>
+  </item>
   <item>
     <title>Stew Peters Troubled Past, including Domestic Abuse</title>
     <link>https://mes.fm/stew-peters-domestic-abuse</link>
@@ -704,33 +731,6 @@
     <category>Tools</category>
     <description>How loud is that video? Loudness in LUFS, true peak, waveform, spectrogram, silences and clipping for YouTube, 3Speak, Rumble, Odysee or your own files.</description>
     <media:thumbnail url="https://mes.fm/img/youtube-audio-logo.png"/>
-  </item>
-  <item>
-    <title>Part 13: Helicopter Footage of the Twin Towers Turning to Dust (Fast Forward 45X Speed)</title>
-    <link>https://mes.fm/911truth-13-helicopter-towers-dustification</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-13-helicopter-towers-dustification</guid>
-    <pubDate>Wed, 04 Nov 2026 22:36:33 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>MES&#x27;s 45X fast-forward of 1.5 hours of NIST FOIA helicopter footage: the Twin Towers turning to dust, the second “plane” and both towers falling. Mirrored from Hive.</description>
-    <media:thumbnail url="https://cdn.steemitimages.com/DQmeREUDRftakgE5BGUyzyNnb8DBqAWnCbFk3Jo8GHJhsrs/#911Truth%20Part%2013%20Chopper%20WTC%201%20and%202%20Fast%20Forward.jpeg"/>
-  </item>
-  <item>
-    <title>Introduction and Space Shuttle Columbia Disaster News Footage</title>
-    <link>https://www.youtube.com/watch?v=Gto7JxSO0rg</link>
-    <guid isPermaLink="false">yt:Gto7JxSO0rg</guid>
-    <pubDate>Wed, 04 Nov 2026 05:31:32 GMT</pubDate>
-    <category>YouTube</category>
-    <description>Introduction and Space Shuttle Columbia Disaster News Footage</description>
-    <media:thumbnail url="https://i.ytimg.com/vi/Gto7JxSO0rg/hqdefault.jpg"/>
-  </item>
-  <item>
-    <title>Maxwell&#x27;s Vortices</title>
-    <link>https://mes.fm/maxwell-vortices</link>
-    <guid isPermaLink="true">https://mes.fm/maxwell-vortices</guid>
-    <pubDate>Wed, 04 Nov 2026 03:04:45 GMT</pubDate>
-    <category>Tools</category>
-    <description>A wire bent into a loop becomes a magnet, the electron&#x27;s magnetic moment, Maxwell&#x27;s 1861 spinning cells and idle wheels carrying currents and waves, and two magnets attracting or repelling.</description>
-    <media:thumbnail url="https://mes.fm/img/maxwell-vortices-logo.png"/>
   </item>
 </channel>
 </rss>

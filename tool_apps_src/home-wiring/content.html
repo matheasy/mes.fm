@@ -1,0 +1,79 @@
+<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu hw" id="hw">
+		<p class="hw-safe"><strong>For learning only.</strong> This simulator shows how home wiring works so you understand what you see and stay safe. Real wiring work is dangerous and in most places needs a licensed electrician and a permit. Always turn the breaker off before touching anything.</p>
+		<div class="hw-regrow"><span class="hw-regl">Wiring in:</span>
+			<div class="hw-seg" id="hw-reg" role="group" aria-label="Region"><button type="button" data-v="na" aria-pressed="true">North America (120 V)</button><button type="button" data-v="eu" aria-pressed="false">Europe, UK, Australia (230 V)</button></div>
+		</div>
+
+		<section class="tu-card hw-simcard" id="hw-sim" aria-labelledby="hw-sim-h">
+			<div class="hw-chead"><h2 id="hw-sim-h">Home wiring simulator</h2></div>
+			<div class="hw-tabs" id="hw-tabs" role="tablist" aria-label="What to explore">
+				<button type="button" role="tab" data-tab="light" aria-selected="true">💡 <span>1. Light &amp; switch</span></button>
+				<button type="button" role="tab" data-tab="stairs" aria-selected="false">🪜 <span>2. Stairway switches</span></button>
+				<button type="button" role="tab" data-tab="outlets" aria-selected="false">🔌 <span>3. Outlets &amp; overload</span></button>
+				<button type="button" role="tab" data-tab="faults" aria-selected="false">⚡ <span>4. Short &amp; ground fault</span></button>
+				<button type="button" role="tab" data-tab="shock" aria-selected="false">🛁 <span>5. Shock protection</span></button>
+				<button type="button" role="tab" data-tab="solar" aria-selected="false">☀️ <span>6. Solar panels</span></button>
+			</div>
+			<div class="hw-simwrap">
+				<div class="hw-stagebox">
+					<svg id="hw-svg" class="hw-svg" viewBox="0 0 1000 560" role="img" aria-label="Home wiring simulator"></svg>
+					<p class="hw-hint">Click the breaker, switches and appliances in the picture, or use the buttons. Moving dashes show where current flows; a red glow shows wires that are live (at full voltage).</p>
+					<div class="hw-chart" id="hw-chart" hidden>
+						<div class="hw-chartt"><b>The whole day</b> <span class="hw-key"><i class="k1"></i> solar output <i class="k2"></i> house use</span> <span class="hw-mut">(click the chart to pick a time)</span></div>
+						<svg viewBox="0 0 1000 220" role="img" aria-label="Solar output and house use over 24 hours"></svg>
+						<div class="hw-tot"></div>
+					</div>
+				</div>
+				<div class="hw-side">
+					<div class="hw-msg" id="hw-msg" role="status" aria-live="polite"></div>
+					<div class="hw-read" id="hw-read"></div>
+					<div class="hw-ctl" id="hw-ctl"></div>
+				</div>
+			</div>
+		</section>
+
+		<section class="tu-card hw-lesson" id="hw-lesson"></section>
+
+		<section class="tu-card hw-colors">
+			<h2>Wire colours</h2>
+			<div class="hw-ctab">
+				<table>
+					<thead><tr><th>Wire</th><th>North America</th><th>Europe, UK (since 2006), Australia</th><th>What it does</th></tr></thead>
+					<tbody>
+						<tr><td><b>Hot / Live</b></td><td><i class="sw" style="background:#1d1f23"></i> black (also red for a second hot)</td><td><i class="sw" style="background:#8a5a2b"></i> brown (Australia: brown or red)</td><td>Carries the voltage from the panel to the device.</td></tr>
+						<tr><td><b>Neutral</b></td><td><i class="sw" style="background:#f2f2f2"></i> white or grey</td><td><i class="sw" style="background:#2f6fd6"></i> blue (Australia: blue or black)</td><td>The return path; normally near 0 V.</td></tr>
+						<tr><td><b>Ground / Earth</b></td><td><i class="sw" style="background:#2e8b3a"></i> green or bare copper</td><td><i class="sw sw-ge"></i> green and yellow</td><td>Carries no current, except during a fault, when it trips the breaker.</td></tr>
+						<tr><td><b>Travellers</b></td><td><i class="sw" style="background:#c62828"></i> often red, or black / white marked</td><td><i class="sw" style="background:#2b2b2b"></i> black, grey or brown</td><td>The pair between stairway switches.</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="tu-note">Old houses may use older colours (UK before 2006: red live, black neutral). Never trust a colour alone: test with a proper voltage tester.</p>
+		</section>
+
+		<div class="tu-seo">
+			<h2>How home wiring works</h2>
+			<p>Every circuit in a house is a loop: current leaves the panel on the <b>hot</b> (live) wire, passes through whatever is switched on, and returns on the <b>neutral</b>. A <b>breaker</b> on each circuit protects its wires from overheating, a third wire, the <b>ground</b> (earth), makes sure a fault trips that breaker, and a <b>GFCI</b> or <b>RCD</b> protects people from shocks.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Why does the switch go on the hot wire?</dt>
+				<dd>So that turning it off removes the voltage from the light. A switch on the neutral still turns the light on and off, but the socket stays live while it's off: change a bulb and you can get a shock.</dd>
+				<dt>How do two switches control one light?</dt>
+				<dd>Each switch is a changeover switch (a 3-way switch in North America, a two-way switch in Europe) that connects its common terminal to one of two traveller wires. The light is on when both switches pick the same traveller, so flipping either one always changes it. A 4-way (intermediate) switch in between adds more places.</dd>
+				<dt>Why does my breaker trip?</dt>
+				<dd>Too much current. A small overload (say 25 A on a 15 A or 20 A circuit) heats a bimetal strip and trips it after seconds to minutes. A short circuit trips its magnet in a few thousandths of a second. Kettles, space heaters and hair dryers are the usual causes; spread them over different circuits.</dd>
+				<dt>What does the ground (earth) wire do?</dt>
+				<dd>Nothing, until something goes wrong. If a hot wire touches a metal case, the ground wire gives the current a low-resistance way back, so a big current flows and the breaker trips at once. Without it, the metal stays live until someone touches it.</dd>
+				<dt>What is the difference between a breaker and a GFCI / RCD?</dt>
+				<dd>A breaker protects the wires and trips on amps. A GFCI (North America, trips at about 5 mA) or RCD (Europe, usually 30 mA) protects people: it compares the current going out on the hot wire with the current coming back on the neutral, and cuts the power within about 25 milliseconds when some goes missing, for example through a person.</dd>
+				<dt>How much current is dangerous?</dt>
+				<dd>Roughly: 1 mA is a tingle, 10 mA makes it hard to let go, 30 mA makes breathing hard, and around 75 to 100 mA for a second can stop the heart. Wet skin and a wet floor let far more current flow, which is why bathrooms and kitchens need GFCIs / RCDs. These are typical figures from IEC 60479; real people differ.</dd>
+				<dt>Why do solar panels stop working in a power cut?</dt>
+				<dd>Grid-tied inverters must switch off when the grid goes down (anti-islanding), so they don't send power into street wires that line workers think are dead. To keep power during a cut you need a battery system with a backup switch (gateway) that first disconnects the house from the grid.</dd>
+				<dt>How accurate is this simulator?</dt>
+				<dd>It uses typical textbook values: copper resistance, standard breaker sizes, a simplified breaker curve (2× the rating trips in about 20 s), wire heating with a 90-second time constant, typical body resistances and a clear-sky solar day. Real breakers, wires, people and roofs vary. It is for learning, not for designing an installation.</dd>
+			</dl>
+			<p class="tu-note">Related: <a href="/grounding-rod-simulator">Ground Rod &amp; Earthing Simulator</a> · <a href="/electromagnetic-fields-simulator">Electromagnetic Fields Simulator</a> · <a href="/jump-start">Jump-Start a Car</a>.</p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

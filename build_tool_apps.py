@@ -963,6 +963,13 @@ APPS = {
                             tag="See what a ground rod really does.", accent="#a16207", dark="#854d0e", tint="#fbf1d6",
                             desc="Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam.",
                             js_v="12"),
+    # MES Home Wiring Simulator (2026-11-30): six SVG scenes (light + switch, stairway switches, outlets & overload, short & ground fault, GFCI / RCD shock
+    # protection, solar panels), North America 120 V or Europe 230 V. lib.js = MESWire, node-tested: tool_apps_src/home-wiring-tests.js. Fill window via panel-view.js.
+    "home-wiring": dict(title="MES Home Wiring Simulator", page_title="Home Wiring Simulator: Switches, Breakers, GFCI / RCD and Solar Panels",
+                        tag="Switch it, overload it, break it, and see what happens.", accent="#0b5ea8", dark="#084a85", tint="#e3eefa",
+                        desc="Free interactive home wiring simulator: see current flow through a light and switch, wire stairway (3-way / two-way) switches, overload a kitchen circuit until the breaker trips, cause a short circuit and a ground fault, see how a GFCI or RCD saves you from a shock, and watch solar panels, a battery and the grid share a day. North American and European wiring.",
+                        meta_desc="Interactive home wiring simulator: light switches, stairway switches, overloads and breakers, short circuits, GFCI / RCD shock protection and solar panels.",
+                        js_v="1"),
     "reynolds-number-calculator": dict(title="MES Reynolds Number Calculator", page_title="Reynolds Number Calculator",
                             tag="Laminar or turbulent? Find out.", accent="#0e7490", dark="#155e75", tint="#e0f4f8",
                             desc="Free Reynolds number calculator: enter the fluid, speed and size in any units to get Re, whether the flow is laminar or turbulent, pipe friction and pressure drop, drag and vortex-shedding frequency. Or solve for the speed or size that gives a target Re.",

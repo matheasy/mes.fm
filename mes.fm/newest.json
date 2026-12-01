@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28",
+ "generated": "2026-11-30",
  "calculators": [
   {
    "href": "/expense-splitter",
@@ -100,6 +100,38 @@
  ],
  "tools": [
   {
+   "href": "/hover-racer",
+   "title": "Hover Racer",
+   "icon": "/img/hover-racer-logo.png",
+   "desc": "Anti-gravity racing in 3D at 500 km/h: loops, corkscrews, boost pads, computer racers and a ghost of your best lap.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/how-a-car-works",
+   "title": "How a Car Works",
+   "icon": "/img/how-a-car-works-logo.png",
+   "desc": "Sixteen interactive lessons with moving drawings: the four-stroke engine, spark, fuel, cooling, gearbox, differential, brakes and ABS, steering, suspension, tyres and electric cars.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/home-wiring",
+   "title": "Home Wiring Simulator",
+   "icon": "/img/home-wiring-logo.png",
+   "desc": "See how a house is wired: switches, stairway switches, overloads that trip the breaker, short circuits, GFCI / RCD shock protection and solar panels.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/password-check",
+   "title": "Password Breach Check",
+   "icon": "/img/password-check-logo.png",
+   "desc": "Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
+  {
    "href": "/sfx",
    "title": "Sound Effect Maker",
    "icon": "/img/sfx-logo.png",
@@ -161,43 +193,43 @@
    "icon": "/img/feeds-logo.png",
    "desc": "Follow everything new on MES in any feed reader: tools, posts, livestreams and videos. No account, no algorithm; updates announced on Hive with Podping.",
    "added": "2026-11-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/blocks",
-   "title": "Falling Blocks",
-   "icon": "/img/blocks-logo.png",
-   "desc": "Marathon, Sprint 40, Ultra and Zen with T-spins, hold and ghost, in 2D or 3D; daily race, live races and a Hive leaderboard.",
-   "added": "2026-11-20",
-   "kind": "tool"
-  },
-  {
-   "href": "/screen-recorder",
-   "title": "Screen Recorder",
-   "icon": "/img/screen-recorder-logo.png",
-   "desc": "Record your screen, a window or a tab with your camera and microphone, take screenshots, mix the sound and save MP4. No install, nothing uploaded.",
-   "added": "2026-11-20",
-   "kind": "tool"
-  },
-  {
-   "href": "/ai-detector",
-   "title": "AI Detector",
-   "icon": "/img/ai-detector-logo.png",
-   "desc": "Was a picture, video or text made with AI? Reads Content Credentials and AI labels, runs an on-device model and checks text patterns. Evidence, not guesses.",
-   "added": "2026-11-20",
-   "kind": "tool"
-  },
-  {
-   "href": "/space-shuttle-simulator",
-   "title": "Space Shuttle Simulator",
-   "icon": "/img/space-shuttle-simulator-logo.png",
-   "desc": "Fly the Shuttle around a 3D Earth: plan burns, raise and tilt the orbit, catch the ISS or Hubble, then de-orbit and glide down to the runway. Plus why it could never reach the Moon.",
-   "added": "2026-11-19",
    "kind": "tool"
   }
  ],
  "latest": [
   {
+   "href": "/hover-racer",
+   "title": "Hover Racer",
+   "icon": "/img/hover-racer-logo.png",
+   "desc": "Anti-gravity racing in 3D at 500 km/h: loops, corkscrews, boost pads, computer racers and a ghost of your best lap.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/how-a-car-works",
+   "title": "How a Car Works",
+   "icon": "/img/how-a-car-works-logo.png",
+   "desc": "Sixteen interactive lessons with moving drawings: the four-stroke engine, spark, fuel, cooling, gearbox, differential, brakes and ABS, steering, suspension, tyres and electric cars.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/home-wiring",
+   "title": "Home Wiring Simulator",
+   "icon": "/img/home-wiring-logo.png",
+   "desc": "See how a house is wired: switches, stairway switches, overloads that trip the breaker, short circuits, GFCI / RCD shock protection and solar panels.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
+  {
+   "href": "/password-check",
+   "title": "Password Breach Check",
+   "icon": "/img/password-check-logo.png",
+   "desc": "Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
+  {
    "href": "/sfx",
    "title": "Sound Effect Maker",
    "icon": "/img/sfx-logo.png",
@@ -227,38 +259,6 @@
    "icon": "/img/flights-logo.png",
    "desc": "See the planes flying near you or anywhere on a live map, coloured by altitude: flight number, aircraft type, usual route, speed, climb and trail. Follow a plane, filter and search.",
    "added": "2026-11-24",
-   "kind": "tool"
-  },
-  {
-   "href": "/gyroscope-simulator",
-   "title": "Gyroscope & Spinning Top Simulator",
-   "icon": "/img/gyroscope-simulator-logo.png",
-   "desc": "Precession, nutation, a sleeping top, tops that rise by friction, a tippe top that flips, a gyroscope on ice, and the MES / Owen Liang Gyrotop experiments next to the textbook model.",
-   "added": "2026-11-24",
-   "kind": "tool"
-  },
-  {
-   "href": "/free-kick",
-   "title": "Free Kicks & Penalties",
-   "icon": "/img/free-kick-logo.png",
-   "desc": "Curl it round the wall, dip it, knuckle it, win the shootout. Kick or keep vs the computer, a friend or online.",
-   "added": "2026-11-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/investment-tracker",
-   "title": "Investment Tracker",
-   "icon": "/img/investment-tracker-logo.png",
-   "desc": "A private portfolio tracker for stocks, ETFs and crypto: live prices, gains, dividends, realized gains by tax year, wallet balances and CSV import.",
-   "added": "2026-11-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/feeds",
-   "title": "RSS Feeds",
-   "icon": "/img/feeds-logo.png",
-   "desc": "Follow everything new on MES in any feed reader: tools, posts, livestreams and videos. No account, no algorithm; updates announced on Hive with Podping.",
-   "added": "2026-11-23",
    "kind": "tool"
   }
  ]

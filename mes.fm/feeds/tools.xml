@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 28 Nov 2026 21:52:26 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 05:07:33 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Password Breach Check</title>
+    <link>https://mes.fm/password-check</link>
+    <guid isPermaLink="true">https://mes.fm/password-check</guid>
+    <pubDate>Tue, 01 Dec 2026 05:07:33 GMT</pubDate>
+    <category>Tools</category>
+    <description>Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.</description>
+    <media:thumbnail url="https://mes.fm/img/password-check-logo.png"/>
+  </item>
   <item>
     <title>Sound Effect Maker</title>
     <link>https://mes.fm/sfx</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>How loud is that video? Loudness in LUFS, true peak, waveform, spectrogram, silences and clipping for YouTube, 3Speak, Rumble, Odysee or your own files.</description>
     <media:thumbnail url="https://mes.fm/img/youtube-audio-logo.png"/>
-  </item>
-  <item>
-    <title>Maxwell&#x27;s Vortices</title>
-    <link>https://mes.fm/maxwell-vortices</link>
-    <guid isPermaLink="true">https://mes.fm/maxwell-vortices</guid>
-    <pubDate>Wed, 04 Nov 2026 03:04:45 GMT</pubDate>
-    <category>Tools</category>
-    <description>A wire bent into a loop becomes a magnet, the electron&#x27;s magnetic moment, Maxwell&#x27;s 1861 spinning cells and idle wheels carrying currents and waves, and two magnets attracting or repelling.</description>
-    <media:thumbnail url="https://mes.fm/img/maxwell-vortices-logo.png"/>
   </item>
 </channel>
 </rss>
