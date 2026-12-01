@@ -248,6 +248,15 @@ var MESAID = (function () {
 		return { level: level, text: text, ai: ai, real: real };
 	};
 
+	/* ---- shareable result card (2026-12-01): the label drawn on the picture. prob = the model's P(AI) or null ---- */
+	var CARD = { ai: ['ai', 'Likely made with AI', 'AI'], 'lean-ai': ['ai', 'Leans AI (weak hints)', 'LEANS AI'], real: ['real', 'Likely a real photo', 'REAL'], 'lean-real': ['real', 'Leans real (weak hints)', 'LEANS REAL'], mixed: ['mixed', 'Evidence points both ways', 'MIXED'], none: ['none', 'No clear sign either way', 'UNSURE'], unclear: ['none', 'No clear sign either way', 'UNSURE'] };
+	A.card = function (S, prob) {
+		var s = A.summary(S), c = CARD[s.level] || CARD.unclear, nAi = 0, nReal = 0;
+		S.forEach(function (x) { if (x.src === 'model') return; if (x.dir === 'ai') nAi++; else if (x.dir === 'real') nReal++; });
+		var pct = prob == null || !isFinite(prob) ? null : Math.max(0, Math.min(100, Math.round(prob * 100)));
+		return { tone: c[0], title: c[1], tag: c[2], sub: s.text, pct: pct, nAi: nAi, nReal: nReal, level: s.level };
+	};
+
 	/* ---- text ---- */
 	A.sentences = function (t) { return String(t).replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])["'”’)\]]*\s+(?=["'“‘(\[]?[A-Z0-9])/).map(function (s) { return s.trim(); }).filter(function (s) { return /[A-Za-z]{2}/.test(s); }); };
 	A.words = function (t) { return (String(t).toLowerCase().match(/[a-z][a-z'’-]*/g) || []); };

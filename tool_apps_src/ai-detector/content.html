@@ -1,5 +1,6 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu aid" id="aid">
+		<div class="aid-topbar" id="aid-bar"></div>
 		<div class="aid-honest" role="note"><b>Evidence, not a verdict.</b> No AI detector is reliable: they miss AI and they wrongly flag real work. This page shows <em>what the file and the text actually contain</em>, says how strong each clue is, and leaves the judgement to you. Everything runs in your browser; nothing is uploaded.</div>
 		<div class="aid-checks" role="list" aria-label="What this page checks">
 			<div class="aid-check" role="listitem"><b>&#129302;&#65038; Was it made with AI?</b><span>Pictures, videos and text: Content Credentials, AI labels, generator traces, an on-device model and chatbot writing patterns.</span></div>
@@ -39,13 +40,23 @@
 			</div>
 			<div id="aid-iout" hidden>
 				<div class="aid-sum" id="aid-isum"></div>
+				<div class="tu-card aid-share" id="aid-share">
+					<div class="aid-share__head"><h3 class="aid-h">Result card</h3><span class="aid-share__hint">Ready to screenshot or share</span></div>
+					<div class="aid-share__wrap"><canvas id="aid-card" aria-label="The picture with the result label"></canvas></div>
+					<div class="tu-row aid-acts">
+						<button type="button" class="tu-btn tu-btn--primary" id="aid-ccopy">&#128203;&#65038; Copy image</button>
+						<button type="button" class="tu-btn" id="aid-cdl">&#11015;&#65038; Download</button>
+						<button type="button" class="tu-btn" id="aid-cshare" hidden>&#8599;&#65038; Share&hellip;</button>
+					</div>
+					<p class="tu-note">The label sums up the clues found below; run the AI-picture model to add its score. Evidence, not proof.</p>
+				</div>
 				<div class="aid-grid">
 					<div class="tu-card aid-viewcard">
 						<div class="aid-viewbar">
 							<div class="tu-seg" id="aid-iview" role="group" aria-label="View">
 								<button type="button" data-v="orig" aria-pressed="true">Picture</button><button type="button" data-v="ela" aria-pressed="false">Error level</button><button type="button" data-v="noise" aria-pressed="false">Noise</button>
 							</div>
-							<button type="button" class="tu-btn tu-btn--ghost aid-sm" id="aid-ifill" title="Fill the browser window (W)">&#10530; Fill window</button>
+							<button type="button" class="tu-btn tu-btn--ghost aid-sm" id="aid-ifill" title="Show the picture as big as the window (B)">&#128269;&#65038; Big picture</button>
 						</div>
 						<div class="aid-stage" id="aid-istage"><canvas id="aid-icv" aria-label="The picture"></canvas><button type="button" class="aid-close" id="aid-iclose" hidden>&#10005; Close</button></div>
 						<div class="aid-viewnote" id="aid-ivnote"></div>

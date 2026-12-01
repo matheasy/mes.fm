@@ -412,6 +412,15 @@ var MESAID = (function () {
 		return { level: level, text: text, ai: ai, real: real };
 	};
 
+	/* ---- shareable result card (2026-12-01): the label drawn on the picture. prob = the model's P(AI) or null ---- */
+	var CARD = { ai: ['ai', 'Likely made with AI', 'AI'], 'lean-ai': ['ai', 'Leans AI (weak hints)', 'LEANS AI'], real: ['real', 'Likely a real photo', 'REAL'], 'lean-real': ['real', 'Leans real (weak hints)', 'LEANS REAL'], mixed: ['mixed', 'Evidence points both ways', 'MIXED'], none: ['none', 'No clear sign either way', 'UNSURE'], unclear: ['none', 'No clear sign either way', 'UNSURE'] };
+	A.card = function (S, prob) {
+		var s = A.summary(S), c = CARD[s.level] || CARD.unclear, nAi = 0, nReal = 0;
+		S.forEach(function (x) { if (x.src === 'model') return; if (x.dir === 'ai') nAi++; else if (x.dir === 'real') nReal++; });
+		var pct = prob == null || !isFinite(prob) ? null : Math.max(0, Math.min(100, Math.round(prob * 100)));
+		return { tone: c[0], title: c[1], tag: c[2], sub: s.text, pct: pct, nAi: nAi, nReal: nReal, level: s.level };
+	};
+
 	/* ---- text ---- */
 	A.sentences = function (t) { return String(t).replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])["'”’)\]]*\s+(?=["'“‘(\[]?[A-Z0-9])/).map(function (s) { return s.trim(); }).filter(function (s) { return /[A-Za-z]{2}/.test(s); }); };
 	A.words = function (t) { return (String(t).toLowerCase().match(/[a-z][a-z'’-]*/g) || []); };
@@ -692,7 +701,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESAID;
 			if (cls && bmp) runImgModel();
 		}).catch(function () { toast('Could not read that file'); });
 	}
-	function renderImg() { var S = img.S.slice(); if (img.cls) S.push(img.cls); renderSum('aid-isum', S); renderSigs('aid-isigs', S); }
+	function renderImg() { var S = img.S.slice(); if (img.cls) S.push(img.cls); renderSum('aid-isum', S); renderSigs('aid-isigs', S); drawCard(S); }
 	function renderPrompt(info) {
 		var el = $('aid-iprompt'); if (!info.prompt && !info.settings) { el.hidden = true; return; }
 		var st = info.settings ? Object.keys(info.settings).map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + esc(info.settings[k]) + '</td></tr>'; }).join('') : '';
@@ -718,15 +727,84 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESAID;
 		}, 'image/jpeg', 0.9);
 	}
 	$('aid-iview').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setView(b.dataset.v); });
-	/* fill window */
+	/* big picture (the stage alone over the window) */
 	function fill(on) { var st = $('aid-istage'); st.classList.toggle('is-fill', on); document.body.classList.toggle('aid-filling', on); $('aid-iclose').hidden = !on; $('aid-ifill').setAttribute('aria-pressed', on ? 'true' : 'false'); }
 	$('aid-ifill').onclick = function () { fill(!$('aid-istage').classList.contains('is-fill')); };
 	$('aid-iclose').onclick = function () { fill(false); };
+	/* Fill window / Full screen = the whole detector covers the browser window (shared MESPanel, 2026-12-01) */
+	var panel = window.MESPanel ? window.MESPanel.add(root, { bar: $('aid-bar'), step: false, onChange: function () { if (img.bmp) setTimeout(function () { drawCard(lastS); }, 30); } }) : null;
 	document.addEventListener('keydown', function (e) {
-		if (/^(TEXTAREA|INPUT|SELECT)$/.test((e.target || {}).tagName || '')) return;
-		if (e.key === 'Escape' && $('aid-istage').classList.contains('is-fill')) fill(false);
-		else if ((e.key === 'w' || e.key === 'W') && !e.ctrlKey && !e.metaKey && curTab() === 'img' && img.bmp) fill(!$('aid-istage').classList.contains('is-fill'));
-	});
+		if (/^(TEXTAREA|INPUT|SELECT)$/.test((e.target || {}).tagName || '') || e.ctrlKey || e.metaKey || e.altKey) return;
+		if (e.key === 'Escape' && $('aid-istage').classList.contains('is-fill')) { e.stopPropagation(); fill(false); }
+		else if ((e.key === 'b' || e.key === 'B') && curTab() === 'img' && img.bmp) fill(!$('aid-istage').classList.contains('is-fill'));
+		else if ((e.key === 'w' || e.key === 'W') && panel && panel.fill) panel.fill.click();
+	}, true);
+
+	/* result card: the picture with the label on it, to screenshot, copy or share */
+	var TONE = { ai: ['#7f1d2a', '#ef4444', 'rgba(127,29,42,0.78)'], real: ['#14532d', '#22c55e', 'rgba(20,83,45,0.78)'], mixed: ['#713f12', '#f59e0b', 'rgba(113,63,18,0.8)'], none: ['#334155', '#94a3b8', 'rgba(30,41,59,0.8)'] };
+	var lastS = [], FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+	function rrect(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+	function fit(x, t, max, size, weight) { var f = size; do { x.font = weight + ' ' + f + 'px ' + FONT; if (x.measureText(t).width <= max) return f; f -= 1; } while (f > 9); return f; }
+	function drawCard(S) {
+		lastS = S; var cv = $('aid-card'); if (!img.bmp) { $('aid-share').hidden = true; return; }
+		$('aid-share').hidden = false;
+		var c = A.card(S, img.prob), t = TONE[c.tone], bw = img.bmp.width, bh = img.bmp.height;
+		var k = Math.min(1, 1200 / bw, 1100 / bh), pw0 = Math.max(320, Math.round(bw * k)), ih = Math.round(bh * (pw0 / bw)), W = Math.max(560, pw0, Math.round(ih * 0.9)), u = Math.max(W, ih * 0.85) / 1000, pad = Math.round(20 * u), foot = Math.round(118 * u), H = ih + foot, ix = Math.round((W - pw0) / 2);
+		cv.width = W; cv.height = H; var x = cv.getContext('2d');
+		x.fillStyle = '#12141a'; x.fillRect(0, 0, W, H);
+		if (ix > 0) { /* tall picture: blurred, darkened copy fills the sides so the label stays readable */
+			x.save(); x.beginPath(); x.rect(0, 0, W, ih); x.clip(); try { x.filter = 'blur(' + Math.round(24 * u) + 'px) brightness(0.55)'; } catch (e) {} var cw = W, chh = bh * (W / bw); x.drawImage(img.bmp, 0, (ih - chh) / 2, cw, chh); x.restore(); try { x.filter = 'none'; } catch (e) {}
+		}
+		x.drawImage(img.bmp, ix, 0, pw0, ih);
+		/* label over the bottom of the picture: frosted strip */
+		var bh2 = Math.round(108 * u), by = ih - bh2 - pad, bx = pad, bw2 = W - pad * 2, r = Math.round(14 * u);
+		x.save(); rrect(x, bx, by, bw2, bh2, r); x.clip();
+		try { x.filter = 'blur(' + Math.round(14 * u) + 'px)'; x.drawImage(cv, bx, by, bw2, bh2, bx, by, bw2, bh2); x.filter = 'none'; } catch (e) {}
+		x.fillStyle = t[2]; x.fillRect(bx, by, bw2, bh2); x.restore();
+		rrect(x, bx + 0.5, by + 0.5, bw2 - 1, bh2 - 1, r); x.lineWidth = Math.max(1, 2 * u); x.strokeStyle = t[1]; x.stroke();
+		/* right side: score + pill */
+		x.font = '800 ' + Math.round(18 * u) + 'px ' + FONT; var pw = x.measureText(c.tag).width + 28 * u, ph = Math.round(34 * u), right = bx + bw2 - 22 * u, py = by + (bh2 - ph) / 2;
+		rrect(x, right - pw, py, pw, ph, ph / 2); x.fillStyle = t[1]; x.fill();
+		x.fillStyle = c.tone === 'none' ? '#0f172a' : '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(c.tag, right - pw / 2, py + ph / 2 + 1);
+		var leftEnd = right - pw - 16 * u;
+		if (c.pct != null) {
+			x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '800 ' + Math.round(46 * u) + 'px ' + FONT; x.fillText(c.pct + '%', leftEnd, by + bh2 / 2 - 6 * u);
+			x.font = '600 ' + Math.round(14 * u) + 'px ' + FONT; x.fillStyle = 'rgba(255,255,255,0.85)'; x.fillText('AI model score', leftEnd, by + bh2 / 2 + 24 * u);
+			x.font = '800 ' + Math.round(46 * u) + 'px ' + FONT; leftEnd -= Math.max(x.measureText(c.pct + '%').width, 110 * u) + 20 * u;
+		}
+		x.textAlign = 'left'; x.fillStyle = '#fff'; var tx = bx + 24 * u, max = leftEnd - tx;
+		fit(x, c.title, max, Math.round(34 * u), '700'); x.fillText(c.title, tx, by + bh2 / 2 - 13 * u);
+		x.fillStyle = 'rgba(255,255,255,0.88)'; var sub = c.sub; fit(x, sub, max, Math.round(19 * u), '500'); x.fillText(sub, tx, by + bh2 / 2 + 20 * u);
+		/* strip under the picture: clue counts + where it was checked */
+		var cy = ih + Math.round(38 * u), cx = pad;
+		function chip(label, val, col) {
+			x.font = '600 ' + Math.round(17 * u) + 'px ' + FONT; var w1 = x.measureText(label).width; x.font = '800 ' + Math.round(17 * u) + 'px ' + FONT; var w2 = x.measureText(val).width, w = w1 + w2 + 38 * u, h = Math.round(40 * u);
+			rrect(x, cx, cy - h / 2, w, h, h / 2); x.fillStyle = '#1e2129'; x.fill(); x.lineWidth = Math.max(1, u); x.strokeStyle = '#3a3f4b'; x.stroke();
+			x.textAlign = 'left'; x.fillStyle = '#e5e7eb'; x.font = '600 ' + Math.round(17 * u) + 'px ' + FONT; x.fillText(label, cx + 16 * u, cy + 1);
+			x.fillStyle = col; x.font = '800 ' + Math.round(17 * u) + 'px ' + FONT; x.fillText(val, cx + 22 * u + w1, cy + 1); cx += w + 12 * u;
+		}
+		chip('Clues for AI', String(c.nAi), c.nAi ? '#f87171' : '#9ca3af');
+		chip('Clues for real', String(c.nReal), c.nReal ? '#4ade80' : '#9ca3af');
+		chip('Model', c.pct == null ? 'not run' : c.pct + '% AI', c.pct == null ? '#9ca3af' : c.pct >= 85 ? '#f87171' : c.pct <= 15 ? '#4ade80' : '#fbbf24');
+		x.textAlign = 'right'; x.fillStyle = '#c4b5fd'; x.font = '700 ' + Math.round(20 * u) + 'px ' + FONT; x.fillText('mes.fm/ai-detector', W - pad, cy + 1);
+		x.textAlign = 'left'; x.fillStyle = '#9ca3af'; x.font = '500 ' + Math.round(15 * u) + 'px ' + FONT;
+		x.fillText('Evidence, not proof. Checked ' + new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + '.', pad, ih + Math.round(90 * u));
+		$('aid-cshare').hidden = !(navigator.canShare && navigator.share);
+	}
+	function cardName() { return (img.name || 'picture').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[^\w.-]+/g, '-').slice(0, 60) + '-ai-check.png'; }
+	function cardBlob() { return new Promise(function (res, rej) { $('aid-card').toBlob(function (b) { b ? res(b) : rej(new Error('no picture')); }, 'image/png'); }); }
+	function download(b) { var a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = cardName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+	$('aid-cdl').onclick = function () { cardBlob().then(download); };
+	$('aid-ccopy').onclick = function () {
+		var bp = cardBlob();
+		if (navigator.clipboard && window.ClipboardItem) {
+			navigator.clipboard.write([new ClipboardItem({ 'image/png': bp })]).then(function () { toast('Copied. Paste it into a post or chat.'); })
+				.catch(function () { bp.then(download); toast('This browser would not copy pictures, so it was downloaded instead.'); });
+		} else { bp.then(download); toast('This browser can\'t copy pictures, so it was downloaded instead.'); }
+	};
+	$('aid-cshare').onclick = function () {
+		cardBlob().then(function (b) { var f = new File([b], cardName(), { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: 'AI check', text: 'Checked with mes.fm/ai-detector' }); download(b); }).catch(function () {});
+	};
 
 	/* image model */
 	function getCls(p) {
@@ -738,7 +816,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESAID;
 	function runImgModel() {
 		if (!img.bmp) return; var p = progress('aid-iprog', 'Loading the model…'), b = $('aid-imodel'); b.disabled = true;
 		getCls(p).then(function () { p.set(1, 'Looking at the picture…'); return classify(img.bmp, img.bmp.width, img.bmp.height); }).then(function (prob) {
-			p.done(); img.cls = A.clsSignal(prob); renderImg(); b.disabled = false; b.textContent = 'Run it again';
+			p.done(); img.prob = prob; img.cls = A.clsSignal(prob); renderImg(); b.disabled = false; b.textContent = 'Run it again';
 		}).catch(function (e) { p.done(); b.disabled = false; toast('The model could not run here: ' + (e && e.message || e)); });
 	}
 	$('aid-imodel').onclick = runImgModel;
@@ -1008,5 +1086,5 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESAID;
 	$('aid-postf').onsubmit = function (e) { e.preventDefault(); var u = $('aid-purl').value.trim(); if (!u) return toast('Paste a link first'); if (A.isImageLink(u)) { showTab('img', true); loadImageUrl(u); return; } loadPost(u); };
 	var qu = /[?&]u=([^&]+)/.exec(location.search); if (qu) { try { var qv = decodeURIComponent(qu[1]); $('aid-purl').value = qv; loadPost(qv); } catch (e) {} }
 
-	window.MESAIDDebug = { post: function () { return post; }, loadPost: loadPost, img: function () { return img; }, vid: function () { return vid; }, txt: function () { return txt; }, loadImage: loadImage, loadVideo: loadVideo, checkText: checkText, showTab: showTab };
+	window.MESAIDDebug = { post: function () { return post; }, loadPost: loadPost, img: function () { return img; }, vid: function () { return vid; }, txt: function () { return txt; }, loadImage: loadImage, loadVideo: loadVideo, checkText: checkText, showTab: showTab, card: function (prob, extra) { img.prob = prob; img.cls = A.clsSignal(prob); if (extra) img.S = img.S.concat(extra); renderImg(); } };
 })();

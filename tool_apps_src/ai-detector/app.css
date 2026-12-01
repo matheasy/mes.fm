@@ -102,3 +102,13 @@
 	html body.dark-mode #aid.aid .aid-csig--look {background:#3a2e12;} html body.dark-mode #aid.aid .aid-ptag.is-other {background:#3a2e12;color:#f5c66b;} html body.dark-mode #aid.aid .aid-ptag {background:#163326;color:#7fdcab;}
 	.aid-dkres {margin-top:0.7em;} .aid-dkbar {margin:0.4em 0;height:0.7em;} .aid-dkerr {margin-top:0.6em;color:#b42318;}
 	html body.dark-mode #aid .aid-dkerr {color:#fca5a5;}
+	/* whole-tool Fill window bar + result card (2026-12-01) */
+	.aid-topbar {display:flex;justify-content:flex-end;gap:0.4em;margin:0 0 0.6em;} .aid-topbar:empty {display:none;}
+	#aid.mes-pfill .aid-topbar {position:sticky;top:-12px;z-index:5;margin:-12px -16px 0.8em;padding:8px 16px;background:inherit;border-bottom:1px solid var(--aid-line);}
+	#aid.mes-pfill .aid-stage canvas {max-height:78vh;}
+	.aid-share {margin:0 0 1em;}
+	.aid-share__head {display:flex;align-items:baseline;justify-content:space-between;gap:0.6em;flex-wrap:wrap;} .aid-share__head .aid-h {margin-bottom:0.5em;}
+	.aid-share__hint {font-size:0.86em;color:var(--aid-mute);}
+	.aid-share__wrap {display:flex;justify-content:center;}
+	#aid .aid-share__wrap canvas {display:block;max-width:100% !important;width:auto;height:auto !important;max-height:75vh;border-radius:0.7em;box-shadow:0 4px 18px rgba(0,0,0,0.25);}
+	#aid.mes-pfill .aid-share__wrap canvas {max-height:82vh;}

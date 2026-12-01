@@ -155,4 +155,10 @@ ok(A.hashLinks('DQmX').length === 1 && A.hashLinks('').length === 0, 'hash links
 var PT = require('../mes.fm/api/_page-text-lib.js'), pics = PT.pictures('<meta property="og:image" content="/og.jpg"><body><article>' + 'x'.repeat(500) + '<img src="a.png"><img src="data:x"><img data-src="https://c.com/d.webp"><img src="/icons/logo.svg"><img src="a.png"></article></body>', 'https://e.com/p/q');
 ok(pics.join(' ') === 'https://e.com/og.jpg https://e.com/p/a.png https://c.com/d.webp', 'page-text pictures: ' + pics.join(' '));
 
+/* share card */
+var cd = A.card([A.sig('ai', 'strong', 'x', '', 'c2pa'), A.sig('real', 'weak', 'y'), A.clsSignal(0.93)], 0.934);
+ok(cd.tone === 'ai' && cd.tag === 'AI' && cd.pct === 93 && cd.nAi === 1 && cd.nReal === 1, 'card ai: ' + JSON.stringify(cd));
+var cn = A.card(r3.signals, null); ok(cn.tone === 'none' && cn.pct === null && cn.tag === 'UNSURE', 'card none');
+ok(A.card([A.sig('real', 'strong', 'x')], 0.02).tone === 'real' && A.card([], NaN).pct === null, 'card real / NaN');
+
 console.log(fail ? fail + ' of ' + n + ' failed' : 'all ' + n + ' passed'); process.exit(fail ? 1 : 0);
