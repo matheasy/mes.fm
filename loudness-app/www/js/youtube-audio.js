@@ -1372,7 +1372,7 @@
 		pl.hidden = false; fr.innerHTML = '';
 		$('ya-open').href = L.watch;
 		$('ya-open').textContent = 'Open on ' + (L.kind === 'other' ? 'that site' : L.name) + ' ↗';
-		stopHls(); $('ya-fullbtn').hidden = false; $('ya-or').hidden = false; $('ya-fullnote').textContent = L.kind === 'odysee' ? 'No playing needed: the page downloads the video file from Odysee and measures all of its sound (Odysee sometimes stops other sites part way through a long video: then use Start listening).' : 'No playing needed: the page reads the video\'s sound track straight from the site and measures all of it.'; $('ya-full').hidden = !(L.kind === '3speak' || (L.kind === 'odysee' && L.embed));
+		stopHls(); $('ya-fullbtn').hidden = false; $('ya-or').hidden = false; $('ya-fullnote').textContent = L.kind === 'odysee' ? 'No playing needed: the app downloads the video file from Odysee and measures all of its sound (if Odysee stops part way through a long video, save the video to your phone and pick the file).' : 'No playing needed: the app reads the video\'s sound track straight from the site and measures all of it.'; $('ya-full').hidden = !(L.kind === '3speak' || (L.kind === 'odysee' && L.embed));
 		if (L.kind === '3speak') {
 			$('ya-ptitle').textContent = 'Play the 3Speak video here';
 			fr.className = 'ya-frame'; play3speak(L, fr);
@@ -1434,7 +1434,7 @@
 			if (pl.variants.length) { var vv = Y.lightest(pl.variants); bw = vv.bw; pl = Y.parseM3U8(await (await fetch(vv.url, { credentials: 'omit' })).text(), vv.url); }
 			if (link !== L || !pl.total) return;
 			var mb = bw ? bw * pl.total / 8 / 1e6 : 0;
-			$('ya-fullnote').textContent = 'No playing needed: the page reads the sound track of all ' + Y.fmtTime(pl.total) + ' straight from 3Speak and measures it.' + (mb ? ' 3Speak keeps the sound inside the video, so this downloads up to about ' + (mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : Math.max(1, Math.round(mb)) + ' MB') + '.' : '');
+			$('ya-fullnote').textContent = 'No playing needed: the app reads the sound track of all ' + Y.fmtTime(pl.total) + ' straight from 3Speak and measures it.' + (mb ? ' 3Speak keeps the sound inside the video, so this downloads up to about ' + (mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : Math.max(1, Math.round(mb)) + ' MB') + '.' : '');
 		} catch (e) {}
 	}
 	function batchDecode(bytes, sr, nch) {

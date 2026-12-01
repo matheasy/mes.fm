@@ -205,12 +205,17 @@
   function changed(p) {
     if (p.sec.__mesSide) p.sec.__mesSide.apply(); try { if (p.opts.onChange) p.opts.onChange(p.sec.classList.contains('mes-pfill')); } catch (e) {} try { window.dispatchEvent(new Event('resize')); } catch (e) {} }
   function L(p, s) { try { return p.opts.t ? p.opts.t(s) || s : s; } catch (e) { return s; } } // opts.t = the page's translate function
+  function themeIco(p) {
+    var d = document.body.classList.contains('dark-mode');
+    p.th.textContent = d ? '\u2600\uFE0E' : '\u263E'; p.th.title = L(p, d ? 'Switch to light' : 'Switch to dark'); p.th.setAttribute('aria-label', p.th.title);
+  }
   function paint(p) {
     var on = p.sec.classList.contains('mes-pfill'), fs = fsEl() === p.sec;
     p.fill.setAttribute('aria-pressed', on && !fs ? 'true' : 'false');
     p.fill.textContent = L(p, on && !fs ? '✕ Close' : '⤢ Fill window');
     p.fill.title = p.opts.noEsc ? L(p, on && !fs ? 'Back to the page' : 'Cover the browser window with this card') : L(p, on && !fs ? 'Back to the page (Esc)' : 'Cover the browser window with this card (Esc closes)');
     if (p.step) paintStep(p, on);
+    if (p.th) { p.th.hidden = !(on || fs) || !!p.opts.noTheme; themeIco(p); }
     if (p.fs && p.ios) { p.fs.hidden = on; return; }
     if (p.fs) { p.fs.setAttribute('aria-pressed', fs ? 'true' : 'false'); p.fs.textContent = L(p, fs ? '✕ Exit full screen' : resumeP === p ? '⛶ Back to full screen' : '⛶ Full screen'); p.fs.classList.toggle('mes-presume', resumeP === p && !fs); }
   }
@@ -337,6 +342,16 @@
       if (fsEl() === sec) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
       setFill(p, !sec.classList.contains('mes-pfill'));
     });
+    /* light / dark switch, shown only while the card covers the window or screen (the page's own header button is hidden then; 2026-12-01).
+       It clicks the header's #themeToggleBtn so the saved choice and the page's own dark rules stay in step. opts.noTheme turns it off. */
+    p.th = document.createElement('button'); p.th.type = 'button'; p.th.className = 'mes-ptb mes-ptheme'; p.th.hidden = true;
+    p.th.addEventListener('click', function () {
+      var b = document.getElementById('themeToggleBtn');
+      if (b) b.click();
+      else { var d = !document.body.classList.contains('dark-mode'); document.body.classList.toggle('dark-mode', d); try { localStorage.setItem('theme', d ? 'dark' : 'light'); } catch (e) {} }
+      setTimeout(function () { themeIco(p); }, 0);
+    });
+    g.appendChild(p.th);
     g.appendChild(p.fill);
     if (canFs) {
       p.fs = document.createElement('button'); p.fs.type = 'button'; p.fs.className = 'mes-pbtn'; p.fs.title = L(p, 'Show this card on the whole screen');

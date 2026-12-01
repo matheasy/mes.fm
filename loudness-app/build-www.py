@@ -136,7 +136,7 @@ body.dark-mode #as-box button.p{background:#c2410c;color:#fff;}
 """
 APP_CSS += """
 *,*:before,*:after{box-sizing:border-box;}
-#ya-t-tab,#ya-p-tab,#ya-steps,#ya-or,#ya-open,.ya-quiet{display:none !important;}
+#ya-t-tab,#ya-p-tab,#ya-steps,#ya-or,#ya-open,.ya-quiet,.ya-caprow,#ya-capmsg{display:none !important;}
 html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important;padding-bottom:calc(env(safe-area-inset-bottom) + 6px) !important;}
 """
 BURGER = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
@@ -253,6 +253,8 @@ def main() -> None:
         (" Try again in a minute, or play the video and use <b>Start listening</b> (tick <b>Keep my speakers silent</b>).", " Try again in a minute."),
         ("drop it on the <b>Drop a file</b> tab, or play it in another tab and use <b>Listen to another tab</b>.", "pick it on the <b>A file</b> tab."),
         (" You can still play the video and use <b>Start listening</b>.", ""),
+        ("No playing needed: the page", "No playing needed: the app"),
+        (" (Odysee sometimes stops other sites part way through a long video: then use Start listening)", " (if Odysee stops part way through a long video, save the video to your phone and pick the file)"),
         ("try { var u = new URL(location.href); u.searchParams.set('u', L.watch); history.replaceState(null, '', u); } catch (e) {}", ""),
     ], "youtube-audio.js")
     (WWW / "js" / "youtube-audio.js").write_text(js, encoding="utf-8")
