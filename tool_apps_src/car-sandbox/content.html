@@ -107,6 +107,19 @@
 					<small id="cs-dfresme"></small>
 					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-dfagain">⚔️ Fight again</button><button type="button" class="cs-mini" id="cs-dfresx">Close</button></div>
 				</div>
+				<div class="cs-rg" id="cs-rg" hidden aria-live="off">
+					<button type="button" class="cs-hx" id="cs-rgx" title="End the ring course" aria-label="End the ring course">✕</button>
+					<div class="cs-rghead"><b id="cs-rgname">◎ Rings</b></div>
+					<div class="cs-rgnums"><span id="cs-rgring"></span><b id="cs-rgclock"></b><b id="cs-rgscore"></b></div>
+					<div class="cs-rgsub"><span id="cs-rgcombo"></span><span id="cs-rgmiss"></span><span id="cs-rgbest"></span></div>
+					<button type="button" class="cs-mini cs-rgre" id="cs-rgre" title="Fly this course again from the start (T)">↺ Restart<span class="cs-rgkey"> (T)</span></button>
+				</div>
+				<div class="cs-rgmsg" id="cs-rgmsg" aria-live="polite"></div>
+				<div class="cs-dfres cs-rgres" id="cs-rgres" hidden>
+					<b id="cs-rgrest">🏁</b>
+					<table><tbody id="cs-rgresl"></tbody></table>
+					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-rgagain">↺ Fly it again</button><button type="button" class="cs-mini" id="cs-rgnext">Next course</button><button type="button" class="cs-mini" id="cs-rgresx">Close</button></div>
+				</div>
 				<div class="cs-toast" id="cs-toast" role="status"></div>
 				<button type="button" class="cs-unflip" id="cs-unflip" hidden>↺ Flip back over <small id="cs-unflipn"></small></button>
 				<div class="cs-replay" id="cs-replay" hidden>
@@ -133,6 +146,8 @@
 						<button type="button" data-ai="chase">💥 Chase &amp; ram me</button>
 						<button type="button" data-ai="park">🅿 Parked</button>
 					</div>
+					<b>Fly through rings</b>
+					<div class="cs-prow cs-rgpop"><select data-rgcourse aria-label="Ring course"></select><button type="button" class="cs-mini" data-rggo>◎ Fly through rings</button></div>
 					<div class="cs-prow"><button type="button" class="cs-mini" id="cs-cswitch">⇄ Drive one of them (Tab)</button><button type="button" class="cs-mini" id="cs-cpopx">Close</button></div>
 				</div>
 				<div class="cs-pop" id="cs-pop" hidden>
@@ -235,6 +250,10 @@
 					<div class="cs-row cs-wrapb" id="cs-prow" hidden><button type="button" class="tu-btn tu-btn--ghost" id="cs-runway">🛫 To the runway</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-airstart">☁ Start in the air</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-backcar">🚗 Back to a car</button></div>
 					<div class="cs-row cs-wrapb" role="group" aria-label="How hard flying is"><button type="button" class="tu-btn tu-btn--ghost" id="cs-peasy" aria-pressed="true">Easy flying</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-preal" aria-pressed="false">Realistic</button><button type="button" class="cs-mini" id="cs-phow">How to fly?</button></div>
 					<label class="cs-lab"><input type="checkbox" id="cs-pinv"> Invert up / down</label>
+					<div class="cs-ch cs-dfch">◎ Fly through rings</div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" data-rggo>◎ Fly through rings</button><select class="tu-select" data-rgcourse aria-label="Ring course"></select><select class="tu-select" data-rgplane aria-label="Plane"></select></div>
+					<p class="tu-note" id="cs-rgdesc"></p>
+					<p class="tu-note">Glowing rings hang over the world: fly through them in order. The clock starts at the first ring; every missed ring adds 5 seconds. Each ring is worth 100 points, up to 100 more for going through the middle and 50 extra for a bullseye, and rings in a row build a combo (up to ×3). A gold box shows the next ring, or an arrow at the edge when it is off screen; the dashed line runs through the next few. Your best run on each course comes back as a see-through ghost. T flies the course again.</p>
 					<div class="cs-ch cs-dfch">⚔️ Dogfight</div>
 					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" id="cs-dfgo">⚔️ Start a dogfight</button><select class="tu-select" id="cs-dflvl" aria-label="Computer pilots"></select><select class="tu-select" id="cs-dfn" aria-label="How many computer planes"></select><select class="tu-select" data-dfsec aria-label="Round length"></select><select class="tu-select" data-dfplane aria-label="Plane"></select></div>
 					<p class="tu-note">Everyone against everyone in the air. Fire with <b>Space</b> or <b>I</b> (gamepad: B, touch: 🔥 Fire). Fly behind a plane and put the gun cross on the green dot in front of it: that is where your bullets meet it. About ten hits bring a plane down; it spirals in and comes back in the air a few seconds later. Holding the trigger too long overheats the guns. Online, the host starts a dogfight from the 🌐 Online box and everyone in the room flies.</p>

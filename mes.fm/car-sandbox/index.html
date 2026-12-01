@@ -744,6 +744,27 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.cs-narrow .cs-df {top:var(--cs-spt, 3.4em);}
 	#cs .cs-dfres tr.cs-dfmine td {color:#ffd166;}
 
+	/* fly through rings: HUD box, pass / miss message, results */
+	.cs-rg {position:absolute;left:0.6em;top:0.6em;z-index:3;min-width:13em;max-width:min(19em, 46%);background:rgba(12,16,24,0.72);color:#f2f5fa;border-radius:0.6em;padding:0.35em 2em 0.4em 0.7em;font-size:0.8em;line-height:1.35;backdrop-filter:blur(4px);pointer-events:none;}
+	.cs-rg[hidden] {display:none;}
+	.cs-rg .cs-hx, .cs-rg .cs-rgre {pointer-events:auto;}
+	.cs-rghead b {color:#ffd23f;}
+	.cs-rgnums {display:flex;gap:0.8em;align-items:baseline;font-variant-numeric:tabular-nums;flex-wrap:wrap;}
+	.cs-rgnums b {font-size:1.15em;color:#fff;}
+	.cs-rgsub {display:flex;flex-wrap:wrap;gap:0 0.8em;color:#c9d3e0;font-size:0.92em;}
+	.cs-rgsub span:empty {display:none;}
+	.cs-rgre {margin-top:0.3em;font-size:0.9em;}
+	.cs-rgmsg {position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(0.9);z-index:4;font:800 1.5em/1.2 system-ui, sans-serif;color:#6dff8a;text-shadow:0 2px 6px rgba(0,0,0,0.8);opacity:0;transition:opacity 0.2s, transform 0.2s;pointer-events:none;white-space:nowrap;}
+	.cs-rgmsg.show {opacity:1;transform:translate(-50%,-50%) scale(1);}
+	.cs-rgmsg.cs-rgbull {color:#ffd23f;}
+	.cs-rgmsg.cs-rgmiss {color:#ff6b6b;}
+	.cs-rgres td {text-align:left !important;}
+	.cs-rgres td:first-child {color:#c9d3e0;}
+	.cs-rgres td:last-child {text-align:right !important;font-weight:600;}
+	.cs-rgpop select {max-width:11em;}
+	.cs-rgon .cs-df, .cs-rgon .cs-hud, .cs-rgon .cs-shhud, .cs-replaying .cs-rg {display:none !important;}
+	@media (max-width: 600px) { .cs-rg {font-size:0.62em;min-width:0;max-width:40%;padding-right:1.8em;} #cs-rgbest, .cs-rgkey {display:none;} .cs-rgmsg {font-size:1.15em;} }
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -935,6 +956,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .cs-dfres{border:1px solid rgba(51,51,51,0.30)}
 	body.dark-mode .cs-dfres th,body.dark-mode .cs-dfres td{border-bottom:1px solid rgba(51,51,51,0.12)}
 	body.dark-mode .cs-dfon.cs-flying .cs-touch .cs-t-fire{border:2px solid #333333}
+	body.dark-mode .cs-rghead b{color:#ffd95c}
+	body.dark-mode .cs-rgsub{color:#919cab}
+	body.dark-mode .cs-rgmsg.cs-rgbull{color:#ffd95c}
+	body.dark-mode .cs-rgres td:first-child{color:#919cab}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1256,6 +1281,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<small id="cs-dfresme"></small>
 					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-dfagain">⚔️ Fight again</button><button type="button" class="cs-mini" id="cs-dfresx">Close</button></div>
 				</div>
+				<div class="cs-rg" id="cs-rg" hidden aria-live="off">
+					<button type="button" class="cs-hx" id="cs-rgx" title="End the ring course" aria-label="End the ring course">✕</button>
+					<div class="cs-rghead"><b id="cs-rgname">◎ Rings</b></div>
+					<div class="cs-rgnums"><span id="cs-rgring"></span><b id="cs-rgclock"></b><b id="cs-rgscore"></b></div>
+					<div class="cs-rgsub"><span id="cs-rgcombo"></span><span id="cs-rgmiss"></span><span id="cs-rgbest"></span></div>
+					<button type="button" class="cs-mini cs-rgre" id="cs-rgre" title="Fly this course again from the start (T)">↺ Restart<span class="cs-rgkey"> (T)</span></button>
+				</div>
+				<div class="cs-rgmsg" id="cs-rgmsg" aria-live="polite"></div>
+				<div class="cs-dfres cs-rgres" id="cs-rgres" hidden>
+					<b id="cs-rgrest">🏁</b>
+					<table><tbody id="cs-rgresl"></tbody></table>
+					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-rgagain">↺ Fly it again</button><button type="button" class="cs-mini" id="cs-rgnext">Next course</button><button type="button" class="cs-mini" id="cs-rgresx">Close</button></div>
+				</div>
 				<div class="cs-toast" id="cs-toast" role="status"></div>
 				<button type="button" class="cs-unflip" id="cs-unflip" hidden>↺ Flip back over <small id="cs-unflipn"></small></button>
 				<div class="cs-replay" id="cs-replay" hidden>
@@ -1282,6 +1320,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<button type="button" data-ai="chase">💥 Chase &amp; ram me</button>
 						<button type="button" data-ai="park">🅿 Parked</button>
 					</div>
+					<b>Fly through rings</b>
+					<div class="cs-prow cs-rgpop"><select data-rgcourse aria-label="Ring course"></select><button type="button" class="cs-mini" data-rggo>◎ Fly through rings</button></div>
 					<div class="cs-prow"><button type="button" class="cs-mini" id="cs-cswitch">⇄ Drive one of them (Tab)</button><button type="button" class="cs-mini" id="cs-cpopx">Close</button></div>
 				</div>
 				<div class="cs-pop" id="cs-pop" hidden>
@@ -1384,6 +1424,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="cs-row cs-wrapb" id="cs-prow" hidden><button type="button" class="tu-btn tu-btn--ghost" id="cs-runway">🛫 To the runway</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-airstart">☁ Start in the air</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-backcar">🚗 Back to a car</button></div>
 					<div class="cs-row cs-wrapb" role="group" aria-label="How hard flying is"><button type="button" class="tu-btn tu-btn--ghost" id="cs-peasy" aria-pressed="true">Easy flying</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-preal" aria-pressed="false">Realistic</button><button type="button" class="cs-mini" id="cs-phow">How to fly?</button></div>
 					<label class="cs-lab"><input type="checkbox" id="cs-pinv"> Invert up / down</label>
+					<div class="cs-ch cs-dfch">◎ Fly through rings</div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" data-rggo>◎ Fly through rings</button><select class="tu-select" data-rgcourse aria-label="Ring course"></select><select class="tu-select" data-rgplane aria-label="Plane"></select></div>
+					<p class="tu-note" id="cs-rgdesc"></p>
+					<p class="tu-note">Glowing rings hang over the world: fly through them in order. The clock starts at the first ring; every missed ring adds 5 seconds. Each ring is worth 100 points, up to 100 more for going through the middle and 50 extra for a bullseye, and rings in a row build a combo (up to ×3). A gold box shows the next ring, or an arrow at the edge when it is off screen; the dashed line runs through the next few. Your best run on each course comes back as a see-through ghost. T flies the course again.</p>
 					<div class="cs-ch cs-dfch">⚔️ Dogfight</div>
 					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" id="cs-dfgo">⚔️ Start a dogfight</button><select class="tu-select" id="cs-dflvl" aria-label="Computer pilots"></select><select class="tu-select" id="cs-dfn" aria-label="How many computer planes"></select><select class="tu-select" data-dfsec aria-label="Round length"></select><select class="tu-select" data-dfplane aria-label="Plane"></select></div>
 					<p class="tu-note">Everyone against everyone in the air. Fire with <b>Space</b> or <b>I</b> (gamepad: B, touch: 🔥 Fire). Fly behind a plane and put the gun cross on the green dot in front of it: that is where your bullets meet it. About ten hits bring a plane down; it spirals in and comes back in the air a few seconds later. Holding the trigger too long overheats the guns. Online, the host starts a dogfight from the 🌐 Online box and everyone in the room flies.</p>
@@ -1570,7 +1614,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/car-sandbox/js/car-sandbox.js?v=25" defer></script>
+	<script src="/car-sandbox/js/car-sandbox.js?v=26" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

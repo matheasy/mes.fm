@@ -353,4 +353,73 @@ ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " +
 	var bb = C.netClean({ t: "dfb", rows: [{ s: 99, k: -4, d: 2 }], kf: { k: 1, v: 2 } }); ok(bb.rows[0].s === 15 && bb.rows[0].k === 0 && bb.kf.v === 2, "board event cleaned");
 	ok(C.netClean({ t: "down", k: null }).k === -1, "down with no killer = crash");
 })();
+// ---------- fly through rings ----------
+(function () {
+	var g = { x: 0, y: 50, z: 0, nx: 0, ny: 0, nz: 1, r: 10 };
+	var a = C.ringCross(g, [0, 50, -5], [0, 50, 5]); ok(a && a.pass && a.d < 1e-9 && Math.abs(a.t - 0.5) < 1e-9, "straight through the middle");
+	ok(C.ringCross(g, [0, 50, 5], [0, 50, -5]) === null, "backwards through a ring does not count");
+	ok(C.ringCross(g, [0, 50, -5], [0, 50, -1]) === null, "not there yet");
+	var e = C.ringCross(g, [9.9, 50, -1], [9.9, 50, 1]); ok(e && e.pass, "just inside the rim"); var o = C.ringCross(g, [10.5, 50, -1], [10.5, 50, 1]); ok(o && !o.pass, "just outside = a miss");
+	ok(C.ringCross(g, [400, 50, -1], [400, 50, 1]) === null, "crossing the plane far away is ignored");
+	var tilt = { x: 0, y: 0, z: 0, nx: 0, ny: Math.SQRT1_2, nz: Math.SQRT1_2, r: 5 }, ti = C.ringCross(tilt, [0, -1, -1], [0, 1, 1]); ok(ti && ti.pass && ti.d < 1e-9, "a tilted ring");
+	var p1 = C.ringPoints(0, 10, 0), p2 = C.ringPoints(9, 10, 0), p3 = C.ringPoints(0, 10, 4), p4 = C.ringPoints(0, 10, 50);
+	ok(p1.pts === 250 && p1.bull, "dead centre = 100 + 100 + 50 bullseye"); ok(p2.pts === 110 && !p2.bull, "near the rim = 110"); ok(p3.pts === 500 && p3.mult === 2, "combo of 4 doubles it"); ok(p4.mult === 3, "combo stops at x3");
+	// courses: every course on every world with air is inside the world, above the ground, with flyable turns and climbs
+	/* the worlds with air (rings need it; on the Moon and Ceres the page refuses to start a course): the full checks; airless ones only stay inside */
+	["moon", "ceres"].forEach(function (w) { var T = C.makeTerrain(w), lim = T.size / 2 - 160; C.RING_ORDER.forEach(function (id, ix) { C.ringCourse(id, T, 99 + ix).rings.forEach(function (r, k) { ok(Math.abs(r.x) <= lim && Math.abs(r.z) <= lim, "ring inside a small world " + w + id + k); }); }); });
+	["earth", "mars", "jupiter"].forEach(function (w) {
+		var T = C.makeTerrain(w), lim = T.size / 2 - 160;
+		C.RING_ORDER.forEach(function (id, ix) {
+			var R = C.RINGS[id], c = C.ringCourse(id, T, 1234 + ix), rs = c.rings;
+			ok(rs.length >= R.n, "course " + w + " " + id + " has its rings");
+			var c2 = C.ringCourse(id, T, 1234 + ix); ok(JSON.stringify(c2.rings) === JSON.stringify(rs), "same seed, same course " + w + " " + id);
+			rs.forEach(function (r, k) {
+				ok(isFinite(r.x + r.y + r.z + r.nx + r.ny + r.nz) && Math.abs(Math.hypot(r.nx, r.ny, r.nz) - 1) < 1e-9, "ring finite " + w + id + k);
+				ok(Math.abs(r.x) <= lim && Math.abs(r.z) <= lim, "ring inside the world " + w + id + k);
+				ok(r.y - T.height(r.x, r.z) >= R.clear - 0.01, "ring clears the ground " + w + id + k);
+				if (k) {
+					var p = rs[k - 1], dd = Math.hypot(r.x - p.x, r.z - p.z);
+					ok((r.y - p.y) / dd <= R.up + 0.02, "climb flyable " + w + id + k);
+					/* under the line between two rings: at least 60% of the clearance */
+					for (var q = 1; q < 8; q++) { var f = q / 8, gx = p.x + (r.x - p.x) * f, gz = p.z + (r.z - p.z) * f; if (T.height(gx, gz) > p.y + (r.y - p.y) * f - R.clear * 0.5 - 0.01) { ok(false, "line clear " + w + id + k); break; } }
+					if (k > 1 && R.mode !== "loop") { var a0 = Math.atan2(p.x - rs[k - 2].x, p.z - rs[k - 2].z), a1 = Math.atan2(r.x - p.x, r.z - p.z); ok(Math.abs(C.wrap(a1 - a0)) <= ((R.mode === "endless" ? 32 : R.mode === "slalom" ? Math.max(R.turn, 26) : R.turn) + 1) * Math.PI / 180, "turn flyable " + w + id + k); }
+				}
+			});
+		});
+	});
+	// a run: fly straight down a line of rings
+	var T2 = C.makeTerrain("earth"), line = { id: "easy", endless: false, rings: [0, 1, 2, 3].map(function (k) { return { x: 0, y: 60, z: k * 100, nx: 0, ny: 0, nz: 1, r: 10 }; }) };
+	var st = C.ringNew(line), ev = [], t = 0;
+	function fly(x, y, z0, z1) { for (var z = z0; z < z1; z += 5) { ev = ev.concat(C.ringStep(st, line, [x, y, z], [x, y, z + 5], t, t + 0.1)); t += 0.1; } }
+	fly(0, 60, -20, 150); /* through rings 0 and 1 dead centre */
+	ok(st.i === 2 && st.pass === 2 && st.combo === 2 && st.t0 != null && ev[0].t === "start", "two rings flown, clock started at ring 1");
+	near(st.score, 250 + 313, 1, "score with a combo");
+	fly(30, 60, 150, 250); /* past ring 2 off to the side (outside the rim, within FAR) */
+	ok(st.miss === 1 && st.combo === 0 && st.i === 3, "missed ring counted, combo reset");
+	fly(0, 60, 250, 320);
+	ok(st.done && ev[ev.length - 1].t === "finish", "course finished");
+	near(C.ringTime(st), 3 * 2 + C.RING.PEN, 0.2, "time = first to last ring + 5 s per miss");
+	// skipping a ring: going through ring 2 straight after ring 0 counts ring 1 as missed
+	var st2 = C.ringNew(line); t = 0;
+	C.ringStep(st2, line, [0, 60, -1], [0, 60, 1], 0, 0.1); C.ringStep(st2, line, [0, 60, 199], [0, 60, 201], 2, 2.1);
+	ok(st2.i === 3 && st2.miss === 1 && st2.pass === 2, "skipped ring = a miss, the far one still counts");
+	// endless: rings keep coming, 3 misses ends it
+	var ce = C.ringCourse("endless", T2, 99), n0 = ce.rings.length; ok(n0 >= C.RINGS.endless.n + C.RING.AHEAD, "endless starts with rings ahead");
+	var y0 = ce.rings.slice(0, 5).map(function (r) { return r.y; }).join();
+	ok(C.ringExtend(ce, T2, 5, n0 + 10) === 10 && ce.rings.length === n0 + 10, "endless adds rings"); ok(ce.rings.slice(0, 5).map(function (r) { return r.y; }).join() === y0, "flown rings never move");
+	ok(ce.rings[ce.rings.length - 1].r < ce.rings[0].r, "endless rings shrink");
+	var tw = function (rs, k) { return Math.abs(C.wrap(Math.atan2(rs[k].x - rs[k - 1].x, rs[k].z - rs[k - 1].z) - Math.atan2(rs[k - 1].x - rs[k - 2].x, rs[k - 1].z - rs[k - 2].z))); };
+	ok(Math.max(tw(ce.rings, 2), tw(ce.rings, 3), tw(ce.rings, 4)) <= 17 * Math.PI / 180, "endless starts gentle");
+	var se = C.ringNew(ce); ok(se.lives === 3, "3 lives");
+	for (var k = 0; k < 3; k++) { var rr = ce.rings[k]; C.ringStep(se, ce, [rr.x - rr.nx * 2 + rr.nz * (rr.r + 5), rr.y - rr.ny * 2, rr.z - rr.nz * 2 - rr.nx * (rr.r + 5)], [rr.x + rr.nx * 2 + rr.nz * (rr.r + 5), rr.y + rr.ny * 2, rr.z + rr.nz * 2 - rr.nx * (rr.r + 5)], k, k + 0.1); }
+	ok(se.done && se.miss === 3, "3 misses ends endless");
+	// records: faster wins on a timed course, score on endless
+	ok(C.ringBetter("easy", { t: 50, s: 10 }, { t: 51, s: 900 }) && !C.ringBetter("easy", { t: 52, s: 9999 }, { t: 51, s: 1 }), "timed course: faster is better");
+	ok(C.ringBetter("endless", { t: 1, s: 900 }, { t: 99, s: 800 }) && C.ringBetter("easy", { t: 1, s: 1 }, null), "endless: more points is better");
+	ok(C.ringKey("low", "earth", "jet", true) === "rings|low|earth|jet|e", "records key");
+	// easy flying: low down in a ring race it does not slow down for a landing
+	var es = { pitch: 0, bank: 0, V: 45, vs: 0, alpha: 0.05, q: 0, p: 0, beta: 0, agl: 12, aglA: 12, y: 20, ground: false, vs0: 25, vRot: 28, top: 70, aLim: 0.26 };
+	var land = C.easyPilot({}, es, { climb: 0, turn: 0, spd: 0.6 }, 1 / 60), race = C.easyPilot({}, es, { climb: 0, turn: 0, spd: 0.6, race: true }, 1 / 60);
+	ok(race.thr > land.thr && race.flap !== 2, "race flag keeps the speed low down");
+})();
 console.log(bad ? bad + " of " + n + " checks failed" : "all " + n + " checks passed"); process.exit(bad ? 1 : 0);

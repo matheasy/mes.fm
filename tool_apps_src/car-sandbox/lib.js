@@ -223,12 +223,12 @@
 		out.rud = cl(-3 * (s.beta || 0), -1, 1);
 		/* low down and not climbing = landing: hold only a safe margin over the stall instead of the cruise speed, so a slow
 		   approach is not met with a burst of power (players read that as "the gas came on by itself") */
-		var landing = s.agl < 30 && climb <= 0.05 && !P.toff;
+		var landing = s.agl < 30 && climb <= 0.05 && !P.toff && !inp.race; /* race = a ring course: low flying is the point, not a landing */
 		if (landing) vc = Math.min(vc, vMin * 1.08);
 		out.thr = P.toff ? 1 : cl(0.45 + 0.1 * (vc - V) + 2.5 * Math.sin(gT), 0, 1);
 		if (landing && V > vMin) out.thr = Math.min(out.thr, cl(0.25 + 0.1 * (vMin * 1.08 - V), 0, 0.6));
 		/* landing flaps low down on the way in (more drag = slower touchdown), take-off flaps when slow, else up */
-		out.flap = s.agl < 40 && s.vs < -0.5 && !P.toff ? 2 : V < s.vs0 * 1.45 ? 1 : 0;
+		out.flap = s.agl < 40 && s.vs < -0.5 && !P.toff && !inp.race ? 2 : V < s.vs0 * 1.45 ? 1 : 0;
 		if (out.flap === 2) out.thr = V > s.vs0 * 1.35 ? 0 : Math.min(out.thr, 0.3);
 		if (P.rise) out.thr = s.agl > 10 ? 1 : Math.max(out.thr, 0.55); /* rising ground ahead: full power, but not in the last few metres of a landing */
 		out.toff = !!P.toff;
@@ -1080,6 +1080,161 @@
 		var G = C.DF.GUN; h = firing && !jam ? h + dt / G.heat : h - dt / G.cool; h = Math.max(0, Math.min(1, h));
 		if (h >= 1) jam = true; else if (jam && h < 0.4) jam = false;
 		return { h: h, jam: jam };
+	};
+
+	/* ===================== Fly through rings =====================
+	   A course = glowing rings over the world. ring = {x, y, z (centre), nx, ny, nz (the way to fly through it, unit), r (inner radius)}.
+	   The fixed courses are seeded per world, so they are the same every time (best times + a ghost make sense); "endless" makes new
+	   rings ahead as you fly, from a fresh seed each run, and ends after 3 misses. Time = first ring to last ring + 5 s per missed ring. */
+	C.RING = { PEN: 5, LIVES: 3, AHEAD: 8, FAR: 6 };
+	C.RINGS = {
+		easy: { name: "Easy loop", plane: "plane", n: 12, r: 18, sp: 190, clear: 32, mode: "loop", up: 0.2, down: 0.22, desc: "12 big rings in a gentle circle round the track. Light plane, take your time." },
+		low: { name: "Skim the ground", plane: "plane", n: 18, r: 14, sp: 160, clear: 12, mode: "slalom", turn: 20, up: 0.16, down: 0.2, desc: "Low and twisty: 18 smaller rings a few metres off the ground." },
+		valley: { name: "Mountain valley run", plane: "plane", n: 16, r: 15, sp: 210, clear: 24, mode: "valley", turn: 32, up: 0.2, down: 0.24, desc: "Out among the mountains, following the valleys between the peaks." },
+		jet: { name: "Jet speed course", plane: "jet", n: 18, r: 26, sp: 330, clear: 60, mode: "loop", up: 0.16, down: 0.2, wave: 40, desc: "18 rings on a big, fast loop out over the mountains, with climbs and dives. Made for the stunt jet." },
+		endless: { name: "Endless rings", plane: "plane", n: 10, r: 18, sp: 170, clear: 18, mode: "endless", turn: 16, up: 0.17, down: 0.22, desc: "Rings keep coming, a little smaller each time. 3 misses and it is over: go for the highest score." }
+	};
+	C.RING_ORDER = ["easy", "low", "valley", "jet", "endless"];
+	/* the highest ground along a straight line (8 samples + both ends) */
+	function lineGround(h, x0, z0, x1, z1) { var m = -1e9; for (var i = 0; i <= 8; i++) { var k = i / 8; m = Math.max(m, h(x0 + (x1 - x0) * k, z0 + (z1 - z0) * k)); } return m; }
+	/* the next ring's spot on the ground map: x, z, heading (radians, 0 = +z) */
+	function ringNextXZ(R, o, ter, rnd, prev, k) {
+		var lim = ter.size / 2 - 170, D = Math.PI / 180, h = prev.h, back = function (x, z) { return Math.max(Math.abs(x), Math.abs(z)) > lim; };
+		if (R.mode === "loop") {
+			var a = o.a0 + o.dir * (k / R.n) * 2 * Math.PI * 0.93, rr = o.R; rnd(); /* a true circle: an even turn all the way round */
+			return { x: o.cx + Math.sin(a) * rr, z: o.cz + Math.cos(a) * rr, h: a + o.dir * Math.PI / 2 };
+		}
+		var best = null, bs = Infinity, turn = (R.turn || 30) * D;
+		if (R.mode !== "valley" && Math.hypot(prev.x, prev.z) > o.keep) turn = Math.max(turn, 26 * D); /* far out: allow a firmer turn back towards the middle */
+		for (var c = 0; c < 9; c++) {
+			var dh = (c / 8 * 2 - 1) * turn, nh = h + dh, x = prev.x + Math.sin(nh) * R.sp, z = prev.z + Math.cos(nh) * R.sp, sc;
+			if (back(x, z)) sc = 1e6 + Math.max(Math.abs(x), Math.abs(z)); /* out of the world: worst (the least far out if all are) */
+			else if (R.mode === "valley") {
+				var rr2 = Math.hypot(x, z - 40), band = rr2 < o.rmin ? (o.rmin - rr2) * 2 : rr2 > o.rmax ? (rr2 - o.rmax) * 2 : 0;
+				sc = lineGround(ter.height, prev.x, prev.z, x, z) + band + Math.abs(dh) * 12 + rnd() * 18;
+			} else {
+				/* slalom: swing the other way each time, drift back towards the middle near the edge, stay low */
+				var want = (k % 2 ? 1 : -1) * turn * 0.7, toC = C.wrap(Math.atan2(-prev.x, -prev.z) - h), far = Math.max(Math.abs(prev.x), Math.abs(prev.z)) > o.keep ? toC : 0;
+				sc = Math.abs(dh - (far ? Math.max(-turn, Math.min(turn, far)) : want)) * 40 + rnd() * 25 + lineGround(ter.height, prev.x, prev.z, x, z) * 0.3;
+			}
+			if (sc < 1e6 && R.mode !== "valley") sc += Math.max(0, Math.hypot(x, z) - (lim - R.sp * 2.8)) * 4; /* near the border: turn back in good time */
+			if (sc < bs) { bs = sc; best = { x: x, z: z, h: nh }; }
+		}
+		/* every flyable turn leaves the world (a small world): the gentlest sharper turn that stays inside */
+		if (bs >= 1e6) for (var w = 1; w <= 18; w++) for (var sg = -1; sg <= 1; sg += 2) { var h2 = h + sg * (turn + w * 5 * D), x2 = prev.x + Math.sin(h2) * R.sp, z2 = prev.z + Math.cos(h2) * R.sp; if (!back(x2, z2)) return { x: x2, z: z2, h: h2 }; }
+		return best;
+	}
+	/* height of a new ring: clearance over the ground at the ring and under the line to it; then keep climbs / dives flyable */
+	function ringY(R, o, ter, prev, p, k) {
+		var g = ter.height(p.x, p.z), y = Math.max(g + R.clear, prev ? lineGround(ter.height, prev.x, prev.z, p.x, p.z) + R.clear * 0.6 : -1e9);
+		if (R.wave) y += (Math.sin(k * 1.3 + o.ph) * 0.5 + 0.5) * R.wave;
+		if (prev) y = Math.max(y, prev.y - R.sp * R.down);
+		return y;
+	}
+	function ringNormals(rs, from) {
+		for (var i = Math.max(0, from); i < rs.length; i++) {
+			var a = rs[Math.max(0, i - 1)], b = rs[Math.min(rs.length - 1, i + 1)], r = rs[i];
+			var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z; if (a === b) { dx = Math.sin(r.h); dy = 0; dz = Math.cos(r.h); }
+			var n = Math.hypot(dx, dy, dz) || 1; r.nx = dx / n; r.ny = dy / n; r.nz = dz / n;
+		}
+	}
+	/* raise rings (never below index keep) until the straight line between every two rings clears the ground by half the clearance */
+	function ringClear(R, ter, rs, keep) {
+		for (var it = 0; it < 6; it++) {
+			var moved = false;
+			for (var k = Math.max(1, keep); k < rs.length; k++) {
+				var a = rs[k - 1], b = rs[k], need = 0, nf = 1;
+				for (var q = 1; q < 16; q++) { var f = q / 16, d = ter.height(a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f) + R.clear * 0.55 - (a.y + (b.y - a.y) * f); if (d > need) { need = d; nf = f; } }
+				if (need > 0.01) { moved = true; if (k - 1 >= keep) { a.y += need; b.y += need; } else b.y += need / nf; }
+			}
+			if (!moved) break;
+		}
+	}
+	/* raise rings (never below index keep) so no climb between two rings is steeper than the course allows */
+	function ringClimbs(R, rs, keep) { for (var i = rs.length - 2; i >= Math.max(0, keep); i--) rs[i].y = Math.max(rs[i].y, rs[i + 1].y - R.sp * R.up); }
+	/* a course for a world: {id, seed, rings, endless, o (walker state for endless)} */
+	C.ringCourse = function (id, ter, seed) {
+		var R = C.RINGS[id] || C.RINGS.easy, rnd = C.rng(seed >>> 0), lim = ter.size / 2 - 170;
+		var o = { ph: rnd() * 6.28, dir: rnd() < 0.5 ? 1 : -1, keep: Math.min(520, lim * 0.55) };
+		var start;
+		if (R.mode === "loop") {
+			o.R = Math.min(lim - 210, R.n * R.sp / (2 * Math.PI * 0.93)); o.cx = 0; o.cz = id === "jet" ? 40 : -20; o.a0 = rnd() * 6.28;
+		} else if (R.mode === "valley") {
+			o.rmin = Math.min(780, lim * 0.6); o.rmax = Math.min(1050, lim - 120); var a = rnd() * 6.28, r0 = (o.rmin + o.rmax) / 2;
+			start = { x: Math.sin(a) * r0, z: 40 + Math.cos(a) * r0, h: a + o.dir * Math.PI / 2 };
+		} else {
+			var a2 = rnd() * 6.28; start = { x: Math.sin(a2) * 260, z: Math.cos(a2) * 260, h: a2 + Math.PI * (0.75 + rnd() * 0.5) };
+		}
+		var rs = [], prev = null;
+		for (var k = 0; k < R.n; k++) {
+			var p = k === 0 && start ? start : ringNextXZ(R, o, ter, rnd, prev || start || { x: 0, z: 0, h: 0 }, k);
+			var y = ringY(R, o, ter, prev, p, k);
+			var ring = { x: p.x, y: y, z: p.z, h: p.h, r: R.r, nx: 0, ny: 0, nz: 1 };
+			rs.push(ring); prev = ring;
+		}
+		ringClear(R, ter, rs, 0); ringClimbs(R, rs, 0); ringNormals(rs, 0);
+		var c = { id: id, seed: seed >>> 0, rings: rs, endless: R.mode === "endless", o: o };
+		if (c.endless) C.ringExtend(c, ter, 0, R.n + C.RING.AHEAD);
+		return c;
+	};
+	/* endless: add rings until there are `upTo`, never moving rings before index `keep` (already flown or in sight) */
+	C.ringExtend = function (c, ter, keep, upTo) {
+		var R = C.RINGS[c.id], rs = c.rings, added = 0;
+		while (rs.length < upTo) {
+			var k = rs.length, rnd = C.rng((c.seed + k * 7919) >>> 0), prev = rs[k - 1], mode = Math.floor(k / 12) % 2 ? "valley" : "slalom";
+			var Rk = Object.assign({}, R, { mode: mode, r: Math.max(9, R.r - k * 0.06), turn: Math.min(32, R.turn + k * 0.2) }) /* smaller and twistier as you go */, o = Object.assign({}, c.o, { rmin: 0, rmax: ter.size / 2 - 320 });
+			var p = ringNextXZ(Rk, o, ter, rnd, prev, k), y = ringY(Rk, o, ter, prev, p, k);
+			rs.push({ x: p.x, y: y, z: p.z, h: p.h, r: Rk.r, nx: 0, ny: 0, nz: 1 }); added++;
+		}
+		if (added) { ringClear(R, ter, rs, keep); ringClimbs(R, rs, keep); ringNormals(rs, Math.max(0, keep)); }
+		return added;
+	};
+	/* does the move p0 -> p1 go through the ring's plane forwards? -> {d: distance from the centre where it crossed, t: 0..1 along
+	   the move, pass: inside the ring}. null = no forward crossing. A crossing far outside (over FAR radii, and over 350 m) is ignored
+	   (you are nowhere near it, e.g. turning back across the course): it is neither a pass nor a miss. */
+	C.ringCross = function (g, p0, p1) {
+		var s0 = (p0[0] - g.x) * g.nx + (p0[1] - g.y) * g.ny + (p0[2] - g.z) * g.nz, s1 = (p1[0] - g.x) * g.nx + (p1[1] - g.y) * g.ny + (p1[2] - g.z) * g.nz;
+		if (!(s0 < 0 && s1 >= 0)) return null;
+		var t = s0 / (s0 - s1), qx = p0[0] + (p1[0] - p0[0]) * t - g.x, qy = p0[1] + (p1[1] - p0[1]) * t - g.y, qz = p0[2] + (p1[2] - p0[2]) * t - g.z, d = Math.hypot(qx, qy, qz);
+		if (d > Math.max(g.r * C.RING.FAR, 350)) return null;
+		return { d: d, t: t, pass: d <= g.r };
+	};
+	/* points for a ring: 100 + up to 100 for the middle, +50 for a bullseye (inner quarter), times the combo (rings in a row before
+	   this one: x1, x1.25 ... up to x3) */
+	C.ringPoints = function (d, r, combo) {
+		var k = Math.max(0, 1 - d / r), bull = d <= r * 0.25, base = 100 + Math.round(100 * k) + (bull ? 50 : 0), mult = 1 + 0.25 * Math.min(8, combo || 0);
+		return { pts: Math.round(base * mult), bull: bull, mult: mult };
+	};
+	C.ringNew = function (c) { return { i: 0, t0: null, score: 0, combo: 0, best: 0, miss: 0, pass: 0, bull: 0, done: false, end: null, lives: c && c.endless ? C.RING.LIVES : null }; };
+	/* one physics step of the run: p0 -> p1 between times ta and tb. Events: pass / miss / start / finish */
+	C.ringStep = function (st, c, p0, p1, ta, tb) {
+		var ev = []; if (st.done) return ev;
+		var rs = c.rings;
+		for (var j = st.i; j < Math.min(rs.length, st.i + 3); j++) {
+			var x = C.ringCross(rs[j], p0, p1); if (!x) continue;
+			if (j > st.i && !x.pass) continue; /* crossing a later ring's plane outside it means nothing */
+			var tc = ta + (tb - ta) * x.t;
+			if (st.t0 == null) { st.t0 = tc; ev.push({ t: "start", time: tc }); }
+			for (var m = st.i; m < j; m++) { st.miss++; st.combo = 0; ev.push({ t: "miss", i: m, skipped: true }); }
+			if (x.pass) {
+				var P = C.ringPoints(x.d, rs[j].r, st.combo); st.score += P.pts; st.combo++; st.best = Math.max(st.best, st.combo); st.pass++; if (P.bull) st.bull++;
+				ev.push({ t: "pass", i: j, d: x.d, pts: P.pts, bull: P.bull, mult: P.mult, combo: st.combo });
+			} else { st.miss++; st.combo = 0; ev.push({ t: "miss", i: j, d: x.d }); }
+			st.i = j + 1;
+			var out = st.lives != null && st.miss >= st.lives, fin = !c.endless && st.i >= rs.length;
+			if (out || fin) { st.done = true; st.end = tc; ev.push({ t: "finish", time: C.ringTime(st), score: st.score, out: out }); }
+			break;
+		}
+		return ev;
+	};
+	/* the run's time so far (or final): from the first ring + the miss penalty */
+	C.ringTime = function (st, now) { if (st.t0 == null) return 0; return ((st.done ? st.end : now) - st.t0) + st.miss * C.RING.PEN; };
+	C.ringKey = function (id, world, plane, easy) { return "rings|" + id + "|" + world + "|" + plane + "|" + (easy ? "e" : "r"); };
+	/* is this run better than the stored best? timed courses: faster (score breaks a tie); endless: higher score */
+	C.ringBetter = function (id, run, best) {
+		if (!best) return true;
+		if (C.RINGS[id] && C.RINGS[id].mode === "endless") return run.s > best.s;
+		return run.t < best.t - 1e-6 || (Math.abs(run.t - best.t) < 1e-6 && run.s > best.s);
 	};
 
 	if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MESCar = C;

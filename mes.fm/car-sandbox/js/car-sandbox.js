@@ -223,12 +223,12 @@
 		out.rud = cl(-3 * (s.beta || 0), -1, 1);
 		/* low down and not climbing = landing: hold only a safe margin over the stall instead of the cruise speed, so a slow
 		   approach is not met with a burst of power (players read that as "the gas came on by itself") */
-		var landing = s.agl < 30 && climb <= 0.05 && !P.toff;
+		var landing = s.agl < 30 && climb <= 0.05 && !P.toff && !inp.race; /* race = a ring course: low flying is the point, not a landing */
 		if (landing) vc = Math.min(vc, vMin * 1.08);
 		out.thr = P.toff ? 1 : cl(0.45 + 0.1 * (vc - V) + 2.5 * Math.sin(gT), 0, 1);
 		if (landing && V > vMin) out.thr = Math.min(out.thr, cl(0.25 + 0.1 * (vMin * 1.08 - V), 0, 0.6));
 		/* landing flaps low down on the way in (more drag = slower touchdown), take-off flaps when slow, else up */
-		out.flap = s.agl < 40 && s.vs < -0.5 && !P.toff ? 2 : V < s.vs0 * 1.45 ? 1 : 0;
+		out.flap = s.agl < 40 && s.vs < -0.5 && !P.toff && !inp.race ? 2 : V < s.vs0 * 1.45 ? 1 : 0;
 		if (out.flap === 2) out.thr = V > s.vs0 * 1.35 ? 0 : Math.min(out.thr, 0.3);
 		if (P.rise) out.thr = s.agl > 10 ? 1 : Math.max(out.thr, 0.55); /* rising ground ahead: full power, but not in the last few metres of a landing */
 		out.toff = !!P.toff;
@@ -1082,6 +1082,161 @@
 		return { h: h, jam: jam };
 	};
 
+	/* ===================== Fly through rings =====================
+	   A course = glowing rings over the world. ring = {x, y, z (centre), nx, ny, nz (the way to fly through it, unit), r (inner radius)}.
+	   The fixed courses are seeded per world, so they are the same every time (best times + a ghost make sense); "endless" makes new
+	   rings ahead as you fly, from a fresh seed each run, and ends after 3 misses. Time = first ring to last ring + 5 s per missed ring. */
+	C.RING = { PEN: 5, LIVES: 3, AHEAD: 8, FAR: 6 };
+	C.RINGS = {
+		easy: { name: "Easy loop", plane: "plane", n: 12, r: 18, sp: 190, clear: 32, mode: "loop", up: 0.2, down: 0.22, desc: "12 big rings in a gentle circle round the track. Light plane, take your time." },
+		low: { name: "Skim the ground", plane: "plane", n: 18, r: 14, sp: 160, clear: 12, mode: "slalom", turn: 20, up: 0.16, down: 0.2, desc: "Low and twisty: 18 smaller rings a few metres off the ground." },
+		valley: { name: "Mountain valley run", plane: "plane", n: 16, r: 15, sp: 210, clear: 24, mode: "valley", turn: 32, up: 0.2, down: 0.24, desc: "Out among the mountains, following the valleys between the peaks." },
+		jet: { name: "Jet speed course", plane: "jet", n: 18, r: 26, sp: 330, clear: 60, mode: "loop", up: 0.16, down: 0.2, wave: 40, desc: "18 rings on a big, fast loop out over the mountains, with climbs and dives. Made for the stunt jet." },
+		endless: { name: "Endless rings", plane: "plane", n: 10, r: 18, sp: 170, clear: 18, mode: "endless", turn: 16, up: 0.17, down: 0.22, desc: "Rings keep coming, a little smaller each time. 3 misses and it is over: go for the highest score." }
+	};
+	C.RING_ORDER = ["easy", "low", "valley", "jet", "endless"];
+	/* the highest ground along a straight line (8 samples + both ends) */
+	function lineGround(h, x0, z0, x1, z1) { var m = -1e9; for (var i = 0; i <= 8; i++) { var k = i / 8; m = Math.max(m, h(x0 + (x1 - x0) * k, z0 + (z1 - z0) * k)); } return m; }
+	/* the next ring's spot on the ground map: x, z, heading (radians, 0 = +z) */
+	function ringNextXZ(R, o, ter, rnd, prev, k) {
+		var lim = ter.size / 2 - 170, D = Math.PI / 180, h = prev.h, back = function (x, z) { return Math.max(Math.abs(x), Math.abs(z)) > lim; };
+		if (R.mode === "loop") {
+			var a = o.a0 + o.dir * (k / R.n) * 2 * Math.PI * 0.93, rr = o.R; rnd(); /* a true circle: an even turn all the way round */
+			return { x: o.cx + Math.sin(a) * rr, z: o.cz + Math.cos(a) * rr, h: a + o.dir * Math.PI / 2 };
+		}
+		var best = null, bs = Infinity, turn = (R.turn || 30) * D;
+		if (R.mode !== "valley" && Math.hypot(prev.x, prev.z) > o.keep) turn = Math.max(turn, 26 * D); /* far out: allow a firmer turn back towards the middle */
+		for (var c = 0; c < 9; c++) {
+			var dh = (c / 8 * 2 - 1) * turn, nh = h + dh, x = prev.x + Math.sin(nh) * R.sp, z = prev.z + Math.cos(nh) * R.sp, sc;
+			if (back(x, z)) sc = 1e6 + Math.max(Math.abs(x), Math.abs(z)); /* out of the world: worst (the least far out if all are) */
+			else if (R.mode === "valley") {
+				var rr2 = Math.hypot(x, z - 40), band = rr2 < o.rmin ? (o.rmin - rr2) * 2 : rr2 > o.rmax ? (rr2 - o.rmax) * 2 : 0;
+				sc = lineGround(ter.height, prev.x, prev.z, x, z) + band + Math.abs(dh) * 12 + rnd() * 18;
+			} else {
+				/* slalom: swing the other way each time, drift back towards the middle near the edge, stay low */
+				var want = (k % 2 ? 1 : -1) * turn * 0.7, toC = C.wrap(Math.atan2(-prev.x, -prev.z) - h), far = Math.max(Math.abs(prev.x), Math.abs(prev.z)) > o.keep ? toC : 0;
+				sc = Math.abs(dh - (far ? Math.max(-turn, Math.min(turn, far)) : want)) * 40 + rnd() * 25 + lineGround(ter.height, prev.x, prev.z, x, z) * 0.3;
+			}
+			if (sc < 1e6 && R.mode !== "valley") sc += Math.max(0, Math.hypot(x, z) - (lim - R.sp * 2.8)) * 4; /* near the border: turn back in good time */
+			if (sc < bs) { bs = sc; best = { x: x, z: z, h: nh }; }
+		}
+		/* every flyable turn leaves the world (a small world): the gentlest sharper turn that stays inside */
+		if (bs >= 1e6) for (var w = 1; w <= 18; w++) for (var sg = -1; sg <= 1; sg += 2) { var h2 = h + sg * (turn + w * 5 * D), x2 = prev.x + Math.sin(h2) * R.sp, z2 = prev.z + Math.cos(h2) * R.sp; if (!back(x2, z2)) return { x: x2, z: z2, h: h2 }; }
+		return best;
+	}
+	/* height of a new ring: clearance over the ground at the ring and under the line to it; then keep climbs / dives flyable */
+	function ringY(R, o, ter, prev, p, k) {
+		var g = ter.height(p.x, p.z), y = Math.max(g + R.clear, prev ? lineGround(ter.height, prev.x, prev.z, p.x, p.z) + R.clear * 0.6 : -1e9);
+		if (R.wave) y += (Math.sin(k * 1.3 + o.ph) * 0.5 + 0.5) * R.wave;
+		if (prev) y = Math.max(y, prev.y - R.sp * R.down);
+		return y;
+	}
+	function ringNormals(rs, from) {
+		for (var i = Math.max(0, from); i < rs.length; i++) {
+			var a = rs[Math.max(0, i - 1)], b = rs[Math.min(rs.length - 1, i + 1)], r = rs[i];
+			var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z; if (a === b) { dx = Math.sin(r.h); dy = 0; dz = Math.cos(r.h); }
+			var n = Math.hypot(dx, dy, dz) || 1; r.nx = dx / n; r.ny = dy / n; r.nz = dz / n;
+		}
+	}
+	/* raise rings (never below index keep) until the straight line between every two rings clears the ground by half the clearance */
+	function ringClear(R, ter, rs, keep) {
+		for (var it = 0; it < 6; it++) {
+			var moved = false;
+			for (var k = Math.max(1, keep); k < rs.length; k++) {
+				var a = rs[k - 1], b = rs[k], need = 0, nf = 1;
+				for (var q = 1; q < 16; q++) { var f = q / 16, d = ter.height(a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f) + R.clear * 0.55 - (a.y + (b.y - a.y) * f); if (d > need) { need = d; nf = f; } }
+				if (need > 0.01) { moved = true; if (k - 1 >= keep) { a.y += need; b.y += need; } else b.y += need / nf; }
+			}
+			if (!moved) break;
+		}
+	}
+	/* raise rings (never below index keep) so no climb between two rings is steeper than the course allows */
+	function ringClimbs(R, rs, keep) { for (var i = rs.length - 2; i >= Math.max(0, keep); i--) rs[i].y = Math.max(rs[i].y, rs[i + 1].y - R.sp * R.up); }
+	/* a course for a world: {id, seed, rings, endless, o (walker state for endless)} */
+	C.ringCourse = function (id, ter, seed) {
+		var R = C.RINGS[id] || C.RINGS.easy, rnd = C.rng(seed >>> 0), lim = ter.size / 2 - 170;
+		var o = { ph: rnd() * 6.28, dir: rnd() < 0.5 ? 1 : -1, keep: Math.min(520, lim * 0.55) };
+		var start;
+		if (R.mode === "loop") {
+			o.R = Math.min(lim - 210, R.n * R.sp / (2 * Math.PI * 0.93)); o.cx = 0; o.cz = id === "jet" ? 40 : -20; o.a0 = rnd() * 6.28;
+		} else if (R.mode === "valley") {
+			o.rmin = Math.min(780, lim * 0.6); o.rmax = Math.min(1050, lim - 120); var a = rnd() * 6.28, r0 = (o.rmin + o.rmax) / 2;
+			start = { x: Math.sin(a) * r0, z: 40 + Math.cos(a) * r0, h: a + o.dir * Math.PI / 2 };
+		} else {
+			var a2 = rnd() * 6.28; start = { x: Math.sin(a2) * 260, z: Math.cos(a2) * 260, h: a2 + Math.PI * (0.75 + rnd() * 0.5) };
+		}
+		var rs = [], prev = null;
+		for (var k = 0; k < R.n; k++) {
+			var p = k === 0 && start ? start : ringNextXZ(R, o, ter, rnd, prev || start || { x: 0, z: 0, h: 0 }, k);
+			var y = ringY(R, o, ter, prev, p, k);
+			var ring = { x: p.x, y: y, z: p.z, h: p.h, r: R.r, nx: 0, ny: 0, nz: 1 };
+			rs.push(ring); prev = ring;
+		}
+		ringClear(R, ter, rs, 0); ringClimbs(R, rs, 0); ringNormals(rs, 0);
+		var c = { id: id, seed: seed >>> 0, rings: rs, endless: R.mode === "endless", o: o };
+		if (c.endless) C.ringExtend(c, ter, 0, R.n + C.RING.AHEAD);
+		return c;
+	};
+	/* endless: add rings until there are `upTo`, never moving rings before index `keep` (already flown or in sight) */
+	C.ringExtend = function (c, ter, keep, upTo) {
+		var R = C.RINGS[c.id], rs = c.rings, added = 0;
+		while (rs.length < upTo) {
+			var k = rs.length, rnd = C.rng((c.seed + k * 7919) >>> 0), prev = rs[k - 1], mode = Math.floor(k / 12) % 2 ? "valley" : "slalom";
+			var Rk = Object.assign({}, R, { mode: mode, r: Math.max(9, R.r - k * 0.06), turn: Math.min(32, R.turn + k * 0.2) }) /* smaller and twistier as you go */, o = Object.assign({}, c.o, { rmin: 0, rmax: ter.size / 2 - 320 });
+			var p = ringNextXZ(Rk, o, ter, rnd, prev, k), y = ringY(Rk, o, ter, prev, p, k);
+			rs.push({ x: p.x, y: y, z: p.z, h: p.h, r: Rk.r, nx: 0, ny: 0, nz: 1 }); added++;
+		}
+		if (added) { ringClear(R, ter, rs, keep); ringClimbs(R, rs, keep); ringNormals(rs, Math.max(0, keep)); }
+		return added;
+	};
+	/* does the move p0 -> p1 go through the ring's plane forwards? -> {d: distance from the centre where it crossed, t: 0..1 along
+	   the move, pass: inside the ring}. null = no forward crossing. A crossing far outside (over FAR radii, and over 350 m) is ignored
+	   (you are nowhere near it, e.g. turning back across the course): it is neither a pass nor a miss. */
+	C.ringCross = function (g, p0, p1) {
+		var s0 = (p0[0] - g.x) * g.nx + (p0[1] - g.y) * g.ny + (p0[2] - g.z) * g.nz, s1 = (p1[0] - g.x) * g.nx + (p1[1] - g.y) * g.ny + (p1[2] - g.z) * g.nz;
+		if (!(s0 < 0 && s1 >= 0)) return null;
+		var t = s0 / (s0 - s1), qx = p0[0] + (p1[0] - p0[0]) * t - g.x, qy = p0[1] + (p1[1] - p0[1]) * t - g.y, qz = p0[2] + (p1[2] - p0[2]) * t - g.z, d = Math.hypot(qx, qy, qz);
+		if (d > Math.max(g.r * C.RING.FAR, 350)) return null;
+		return { d: d, t: t, pass: d <= g.r };
+	};
+	/* points for a ring: 100 + up to 100 for the middle, +50 for a bullseye (inner quarter), times the combo (rings in a row before
+	   this one: x1, x1.25 ... up to x3) */
+	C.ringPoints = function (d, r, combo) {
+		var k = Math.max(0, 1 - d / r), bull = d <= r * 0.25, base = 100 + Math.round(100 * k) + (bull ? 50 : 0), mult = 1 + 0.25 * Math.min(8, combo || 0);
+		return { pts: Math.round(base * mult), bull: bull, mult: mult };
+	};
+	C.ringNew = function (c) { return { i: 0, t0: null, score: 0, combo: 0, best: 0, miss: 0, pass: 0, bull: 0, done: false, end: null, lives: c && c.endless ? C.RING.LIVES : null }; };
+	/* one physics step of the run: p0 -> p1 between times ta and tb. Events: pass / miss / start / finish */
+	C.ringStep = function (st, c, p0, p1, ta, tb) {
+		var ev = []; if (st.done) return ev;
+		var rs = c.rings;
+		for (var j = st.i; j < Math.min(rs.length, st.i + 3); j++) {
+			var x = C.ringCross(rs[j], p0, p1); if (!x) continue;
+			if (j > st.i && !x.pass) continue; /* crossing a later ring's plane outside it means nothing */
+			var tc = ta + (tb - ta) * x.t;
+			if (st.t0 == null) { st.t0 = tc; ev.push({ t: "start", time: tc }); }
+			for (var m = st.i; m < j; m++) { st.miss++; st.combo = 0; ev.push({ t: "miss", i: m, skipped: true }); }
+			if (x.pass) {
+				var P = C.ringPoints(x.d, rs[j].r, st.combo); st.score += P.pts; st.combo++; st.best = Math.max(st.best, st.combo); st.pass++; if (P.bull) st.bull++;
+				ev.push({ t: "pass", i: j, d: x.d, pts: P.pts, bull: P.bull, mult: P.mult, combo: st.combo });
+			} else { st.miss++; st.combo = 0; ev.push({ t: "miss", i: j, d: x.d }); }
+			st.i = j + 1;
+			var out = st.lives != null && st.miss >= st.lives, fin = !c.endless && st.i >= rs.length;
+			if (out || fin) { st.done = true; st.end = tc; ev.push({ t: "finish", time: C.ringTime(st), score: st.score, out: out }); }
+			break;
+		}
+		return ev;
+	};
+	/* the run's time so far (or final): from the first ring + the miss penalty */
+	C.ringTime = function (st, now) { if (st.t0 == null) return 0; return ((st.done ? st.end : now) - st.t0) + st.miss * C.RING.PEN; };
+	C.ringKey = function (id, world, plane, easy) { return "rings|" + id + "|" + world + "|" + plane + "|" + (easy ? "e" : "r"); };
+	/* is this run better than the stored best? timed courses: faster (score breaks a tie); endless: higher score */
+	C.ringBetter = function (id, run, best) {
+		if (!best) return true;
+		if (C.RINGS[id] && C.RINGS[id].mode === "endless") return run.s > best.s;
+		return run.t < best.t - 1e-6 || (Math.abs(run.t - best.t) < 1e-6 && run.s > best.s);
+	};
+
 	if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MESCar = C;
 })(typeof window !== "undefined" ? window : this);
 
@@ -1205,7 +1360,7 @@
 
 	/* ===================== the world ===================== */
 	function clearWorld() {
-		dfAbort();
+		dfAbort(); rgAbort();
 		if (worldGroup) { scene.remove(worldGroup); worldGroup.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); }); } }); }
 		if (skyGroup) scene.remove(skyGroup); skyGroup = null; skyRef = null;
 		cars.forEach(function (c) { scene.remove(c.group); }); objs.forEach(function (o) { scene.remove(o.mesh); }); netWorldCleared();
@@ -2604,6 +2759,7 @@
 	}
 	/* Restart: every car back to its start spot, fully repaired, gravity flip and pause ended (T). Repair: the car you drive, where it is (X). */
 	function restartAll() {
+		if (RG) { rgStart(RG.id); return; } /* T during a ring course = fly it again from the start */
 		if (DF) { if (DF.solo) dfStop(false); else { toast("Restart is off during an online dogfight"); return; } }
 		if (replay) replayStop(true);
 		if (paused) { paused = false; $("cs-pause").textContent = "❚❚ Pause"; }
@@ -2748,7 +2904,7 @@
 			var cIn = -(inp.pit || 0) * (S.pinv ? -1 : 1);
 			ap = C.easyPilot(F.ap || (F.ap = {}), { pitch: at.pitch, bank: at.bank, V: Vb, vs: lv.y, alpha: Math.atan2(-vb.y, Math.max(0.5, vb.z)), q: -wb.x, p: wb.z, beta: Vb > 1 ? Math.asin(Math.max(-1, Math.min(1, vb.x / Vb))) : 0,
 				agl: planeAgl(c, t), aglA: aheadClear(c, t, lv), y: t.y, ground: !!c.anyContact, vs0: C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0), vRot: A.vRot * Math.sqrt(C.AIR_EARTH / W.rho) * Math.sqrt(Math.abs(gravity) / 9.81), top: C.topSpeed(A, d.mass, Math.abs(gravity), W.rho), aLim: A.aS + A.flap[F.flap][2] },
-				{ climb: cIn, turn: inp.rol || 0, spd: F.spd, go: toffPress, brk: inp.brk, bankMax: c.dfId ? 70 : 40 }, dt);
+				{ climb: cIn, turn: inp.rol || 0, spd: F.spd, go: toffPress, brk: inp.brk, bankMax: c.dfId ? 70 : RG ? 65 : 40, race: !!RG }, dt);
 			if (me) toffPress = false;
 			F.elev = C.ease(F.elev, ap.elev, 8, dt); F.ail = C.ease(F.ail, ap.ail, 8, dt); F.rud = C.ease(F.rud, ap.rud, 6, dt);
 			F.thr = C.ease(F.thr, ap.thr, 0.8, dt);
@@ -3028,6 +3184,7 @@
 		cars.forEach(function (c, i) { driveCar(c, i === player && !autoPilot ? pin : aiInput(c, dt), dt); c.veh.updateVehicle(dt); c.preE = carEnergy(c); });
 		phys.step(eventQ);
 		if (DF) dfStep(dt, pin);
+		if (RG) rgStep(dt);
 		cars.forEach(energyGuard);
 		nanGuard();
 		padTick(dt);
@@ -3301,6 +3458,11 @@
 			hg.gain.setValueAtTime(0.0001, h0); hg.gain.exponentialRampToValueAtTime(0.08 * amt, h0 + 0.004); hg.gain.exponentialRampToValueAtTime(0.0001, h0 + 0.06);
 			ho.connect(hg); hg.connect(eng.master); ho.start(h0); ho.stop(h0 + 0.07); return;
 		}
+		if (kind === "ring") { /* through a ring: a bright two-note chime, higher with the combo */
+			var r0 = ac.currentTime, base = 660 * (1 + amt * 0.6);
+			[0, 0.07].forEach(function (dl, ix) { var ro = ac.createOscillator(), rg = ac.createGain(); ro.type = "triangle"; ro.frequency.value = base * (ix ? 1.5 : 1); rg.gain.setValueAtTime(0.0001, r0 + dl); rg.gain.exponentialRampToValueAtTime(0.13, r0 + dl + 0.01); rg.gain.exponentialRampToValueAtTime(0.0001, r0 + dl + 0.32); ro.connect(rg); rg.connect(eng.master); ro.start(r0 + dl); ro.stop(r0 + dl + 0.36); });
+			return;
+		}
 		if (kind === "boing" || kind === "boost") { /* a pitch sweep: a spring's boing / a whoosh up */
 			var o = ac.createOscillator(), og = ac.createGain(), t0 = ac.currentTime, up = kind === "boost";
 			o.type = up ? "sawtooth" : "sine"; o.frequency.setValueAtTime(up ? 180 : 120, t0); o.frequency.exponentialRampToValueAtTime(up ? 900 : 520, t0 + (up ? 0.35 : 0.12)); if (!up) o.frequency.exponentialRampToValueAtTime(180, t0 + 0.45);
@@ -3452,6 +3614,7 @@
 	}
 	function syncPlaneTouch() { var c = cars[player]; if (c && c.fly) $("cs-t-flapn").textContent = ["Up", "T/O", "Land"][c.fly.flap]; }
 	function updateHud(force) {
+		if (force && root.querySelector("[data-rgcourse]")) rgFillUi();
 		var c = cars[player]; if (!c) return;
 		var v = c.body.linvel(), sp = Math.hypot(v.x, v.y, v.z);
 		if (sp > REC.top && sp < 400) { REC.top = sp; if (sp > 5 && (force || Math.random() < 0.05)) saveRec(); }
@@ -3467,7 +3630,7 @@
 		var pf = C.PLANE_ORDER.map(function (k) { var P = C.CARS[k], vs = C.stallSpeed(P.fly, P.mass, Math.abs(gravity), W.rho, 1); return P.name + ": " + (W.rho > 0 && Math.abs(gravity) > 0.05 ? (C.topSpeed(P.fly, P.mass, Math.abs(gravity), W.rho) ? "lifts off at about " + C.fmtSpeed(vs * 1.1, S.units) + " here" : "too heavy to fly at this gravity") : !W.rho ? "can't fly: no air" : "floats: no gravity"); }).join(" · ");
 		if ($("cs-pfacts").textContent !== pf) $("cs-pfacts").textContent = pf;
 		$("cs-pname").textContent = flying ? c.d.name : "";
-		var lb = $("cs-lap"); lb.hidden = !hasLap(); ghostLoad();
+		var lb = $("cs-lap"); lb.hidden = !hasLap() || !!RG; ghostLoad();
 		if (hasLap()) {
 			var best = REC.laps[lapKey()];
 			$("cs-lapnow").textContent = lap.t0 != null && lap.valid ? "Lap " + (lap.laps + 1) + " · " + C.fmtLap(simT - lap.t0) : (lap.t0 != null ? "Lap not counted · cross the line again" : "Cross the start line to start the timer");
@@ -3527,6 +3690,7 @@
 	}
 	function dfDropCars() { for (var i = cars.length - 1; i >= 0; i--) if (i !== player) { removeCar(cars[i]); cars.splice(i, 1); } player = 0; cars[0].id = 0; }
 	function dfBegin(o) {
+		if (RG) rgStop(false, true);
 		if (replay) replayStop(true);
 		if (paused) { paused = false; $("cs-pause").textContent = "❚❚ Pause"; }
 		if (gFlip > 0) { gFlip = 0; setGravity(gravity); }
@@ -3815,6 +3979,218 @@
 	}
 	function G_RANGE() { return C.DF.GUN.mv * C.DF.GUN.life; }
 
+	/* ===================== Fly through rings =====================
+	   RG = the running course: {id, course (C.ringCourse), st (C.ringNew), type (plane kind), key (records key), pp (last position),
+	   ghostRec, ghost}. Rings are drawn with a few meshes only: the next ring (+ its glow), an InstancedMesh for the ones after it,
+	   a pop ring for the pass / miss flash and a dashed line through the next ones. Ring maths, scoring and the course layouts are in lib.js. */
+	var RG = null, RGV = null, RG_SHOW = 7;
+	function rgCourseId() { return C.RINGS[S.rgCourse] ? S.rgCourse : "easy"; }
+	function rgPlaneOf(id) { return S.rgPlane === "plane" || S.rgPlane === "jet" ? S.rgPlane : C.RINGS[id].plane; }
+	function rgSeed(id) { return C.RINGS[id].mode === "endless" ? (Math.random() * 1e9) >>> 0 : (W.seed * 1000 + C.RING_ORDER.indexOf(id) * 37 + 5) >>> 0; }
+	function rgStart(id) {
+		id = C.RINGS[id] ? id : rgCourseId(); S.rgCourse = id; save();
+		var type = rgPlaneOf(id);
+		if (!dfCanFly(type)) { toast("Rings need air to fly in and some gravity: try the Earth track (the Moon has no air, and Mars' is too thin for the light plane)"); return; }
+		if (DF) { if (DF.solo) dfStop(false, true); else { toast("End the online dogfight first"); return; } }
+		if (replay) replayStop(true);
+		if (paused) togglePause();
+		var course = C.ringCourse(id, ter, rgSeed(id)), r0 = course.rings[0], A = C.CARS[type].fly, back = type === "jet" ? 520 : 300;
+		var vs0 = C.stallSpeed(A, C.CARS[type].mass, Math.abs(gravity), W.rho, 0), v = type === "jet" ? vs0 * 1.9 : Math.max(A.vRot * 1.7, vs0 * 1.5);
+		var px = r0.x - r0.nx * back, pz = r0.z - r0.nz * back, py = Math.max(r0.y - r0.ny * back, hAt(px, pz) + 30), yaw = Math.atan2(r0.nx, r0.nz);
+		var c = cars[player];
+		if (!c.d.fly || c.type !== type) { if (!c.d.fly) S.lastCar = S.car || null; S.car = type; S.plane = type; save(); $("cs-car").value = type; syncUrl(); }
+		var nc = makeCar(type, null, { x: px, z: pz, yaw: yaw, y: py, v: v, thr: 0.8 }, true);
+		removeCar(c); cars[player] = nc; nc.id = player; camSnap = true; lapReset(); ghostKey = "";
+		if (nc.fly) nc.fly.spd = type === "jet" ? 0.04 : 0.35; /* the jet at ~90 m/s: faster and its turning circle is wider than the loop */
+		var key = C.ringKey(id, S.world, type, easyOn());
+		RG = { id: id, course: course, st: C.ringNew(course), type: type, key: key, pp: null, ghostRec: [], ghost: null, popT: -9, popMiss: false, popI: -1, lastMsgT: -9 };
+		if (!course.endless) { try { RG.ghost = JSON.parse(localStorage.getItem(GKEY + key)); } catch (e) { RG.ghost = null; } }
+		rgBuild(); rgGhostBuild(); root.classList.add("cs-rgon"); $("cs-rg").hidden = false; $("cs-rgres").hidden = true;
+		initAudio(); rgUi(); updateHud(true); rgButtons(); setPEasy(S.pEasy !== false, true);
+		var best = REC.rings && REC.rings[key];
+		toast("◎ " + C.RINGS[id].name + ": fly through the glowing rings" + (best ? " · best " + (course.endless ? best.s + " points" : C.fmtLap(best.t)) : "") + (RG.ghost && S.show.ghost !== false ? " · race your ghost" : ""));
+	}
+	function rgStop(show, quiet) {
+		if (!RG) return; var was = RG; RG = null;
+		root.classList.remove("cs-rgon"); $("cs-rg").hidden = true; rgHide(); rgButtons();
+		if (show) rgResults(was); else if (!quiet) toast("Ring course ended");
+		updateHud(true);
+	}
+	function rgAbort() { if (!RG) return; RG = null; root.classList.remove("cs-rgon"); $("cs-rg").hidden = true; RGV = null; if (rgGhostMesh) rgGhostMesh = null; rgButtons(); }
+	function rgButtons() { root.querySelectorAll("[data-rggo]").forEach(function (b) { b.textContent = RG ? "■ End the ring course" : "◎ Fly through rings"; }); }
+	/* one physics step: did the plane go through (or past) a ring? */
+	function rgStep(dt) {
+		var c = cars[player];
+		if (!c || !c.d.fly) { rgStop(false, true); toast("Ring course ended: you left the plane"); return; }
+		var t = c.body.translation(), p = [t.x, t.y, t.z], pp = RG.pp; RG.pp = p;
+		if (!pp || Math.abs(p[0] - pp[0]) + Math.abs(p[2] - pp[2]) > 150) return; /* first step, or flew round the map edge */
+		var st = RG.st, ev = C.ringStep(st, RG.course, pp, p, simT - dt, simT);
+		ev.forEach(function (e) {
+			if (e.t === "start") { RG.ghostRec = []; }
+			else if (e.t === "pass") {
+				RG.popT = simT; RG.popMiss = false; RG.popI = e.i; sfx("ring", Math.min(1, 0.4 + e.combo * 0.07));
+				var msg = (e.bull ? "◎ Bullseye! " : "✓ ") + "+" + e.pts + (e.mult > 1 ? "  (combo ×" + e.mult.toFixed(2).replace(/\.?0+$/, "") + ")" : "");
+				rgFlash(msg, e.bull ? "bull" : "ok");
+			} else if (e.t === "miss") {
+				RG.popT = simT; RG.popMiss = true; RG.popI = e.i; sfx("thud", 0.7);
+				rgFlash(st.lives != null ? "✗ Missed! " + Math.max(0, st.lives - st.miss) + " left" : "✗ Missed ring " + (e.i + 1) + ": +" + C.RING.PEN + " s", "miss");
+			} else if (e.t === "finish") { rgFinish(e); }
+		});
+		if (!RG) return;
+		if (RG.course.endless && RG.course.rings.length - st.i < C.RING.AHEAD + 2) { C.ringExtend(RG.course, ter, st.i, st.i + C.RING.AHEAD + 4); }
+		/* the run at 20 samples a second, for a ghost */
+		if (st.t0 != null && !st.done && subLast && RG.ghostRec.length < 9000 && Math.round(simT * 60) % 3 === 0) RG.ghostRec.push(C.ghostSample(simT - st.t0, t, c.body.rotation()));
+	}
+	function rgFlash(msg, kind) { var el = $("cs-rgmsg"); el.textContent = msg; el.className = "cs-rgmsg show cs-rg" + kind; clearTimeout(rgFlash.t); rgFlash.t = setTimeout(function () { el.classList.remove("show"); }, 1300); }
+	function rgFinish(e) {
+		var st = RG.st, run = { t: e.time, s: e.score, m: st.miss, p: st.pass, b: st.bull, c: st.best };
+		REC.rings = REC.rings || {}; var best = REC.rings[RG.key], better = C.ringBetter(RG.id, run, best);
+		RG.result = { run: run, best: best, better: better, out: e.out };
+		if (better) {
+			REC.rings[RG.key] = run; saveRec();
+			if (!RG.course.endless && RG.ghostRec.length) { var c = cars[player], t = c.body.translation(); RG.ghostRec.push(C.ghostSample(e.time - st.miss * C.RING.PEN, t, c.body.rotation())); try { localStorage.setItem(GKEY + RG.key, JSON.stringify(RG.ghostRec)); } catch (er) { /* storage full */ } }
+		}
+		sfx("boost", 0.6);
+		rgStop(true, true);
+	}
+	function rgResults(was) {
+		var R = was.result, el = $("cs-rgres"); if (!R) { el.hidden = true; return; }
+		var cd = C.RINGS[was.id], endless = was.course.endless, run = R.run, b = R.best;
+		$("cs-rgrest").textContent = (R.out ? "Out of rings: " : "🏁 ") + cd.name + (R.better ? (b ? " · new best!" : " · first run set!") : "");
+		var rows = [["Rings through", run.p + " of " + (run.p + run.m)], ["Bullseyes", run.b], ["Best combo", run.c + " in a row"], ["Score", run.s]];
+		if (!endless) rows.unshift(["Time", C.fmtLap(run.t) + (run.m ? " (incl. " + run.m * C.RING.PEN + " s for misses)" : "")]);
+		if (b) rows.push(["Your best before", endless ? b.s + " points" : C.fmtLap(b.t) + " · " + b.s + " points"]);
+		$("cs-rgresl").innerHTML = rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + esc(String(r[1])) + "</td></tr>"; }).join("");
+		var nxt = C.RING_ORDER[(C.RING_ORDER.indexOf(was.id) + 1) % C.RING_ORDER.length];
+		$("cs-rgnext").textContent = "Next: " + C.RINGS[nxt].name; $("cs-rgnext").dataset.id = nxt; $("cs-rgagain").dataset.id = was.id;
+		el.hidden = false;
+	}
+	/* the HUD box: ring n / N, clock, score, combo, misses */
+	function rgUi() {
+		if (!RG) return;
+		var st = RG.st, cs = RG.course, n = cs.rings.length, cd = C.RINGS[RG.id], best = REC.rings && REC.rings[RG.key];
+		$("cs-rgname").textContent = "◎ " + cd.name;
+		$("cs-rgring").textContent = cs.endless ? "Ring " + (st.i + 1) : "Ring " + Math.min(n, st.i + 1) + " / " + n;
+		$("cs-rgclock").textContent = cs.endless ? "♥ " + Math.max(0, st.lives - st.miss) : "⏱ " + C.fmtLap(C.ringTime(st, simT));
+		$("cs-rgscore").textContent = st.score + " pts";
+		$("cs-rgcombo").textContent = st.combo > 1 ? "Combo ×" + (1 + 0.25 * Math.min(8, st.combo)).toFixed(2).replace(/\.?0+$/, "") + " (" + st.combo + " in a row)" : st.t0 == null ? "Clock starts at ring 1" : "No combo yet";
+		$("cs-rgmiss").textContent = cs.endless ? "" : st.miss ? "Missed " + st.miss + " (+" + st.miss * C.RING.PEN + " s)" : "No misses";
+		$("cs-rgbest").textContent = best ? "Best " + (cs.endless ? best.s + " pts" : C.fmtLap(best.t)) : "";
+	}
+	/* ---------- the rings in 3D ---------- */
+	function rgBuild() {
+		rgHide();
+		var tor = new THREE.TorusGeometry(1, 0.075, 8, 40), halo = new THREE.TorusGeometry(1, 0.2, 6, 40);
+		var mk = function (col, op, add) { return new THREE.MeshBasicMaterial({ color: col, transparent: op < 1, opacity: op, fog: false, toneMapped: false, depthWrite: !add, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }); };
+		var next = new THREE.Mesh(tor, mk(0xffc93c, 1)), glow = new THREE.Mesh(halo, mk(0xffa21f, 0.35, true)), pop = new THREE.Mesh(tor, mk(0x6dff8a, 0.9, true));
+		var rest = new THREE.InstancedMesh(tor, mk(0x4fd8ff, 0.85), RG_SHOW), rglow = new THREE.InstancedMesh(halo, mk(0x2fb4ff, 0.18, true), RG_SHOW);
+		var lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3 * 5), 3).setUsage(THREE.DynamicDrawUsage));
+		var line = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: 0xffe08a, dashSize: 6, gapSize: 5, transparent: true, opacity: 0.7, fog: false, depthWrite: false }));
+		[next, glow, pop, rest, rglow, line].forEach(function (m) { m.frustumCulled = false; m.renderOrder = 4; scene.add(m); });
+		pop.visible = false;
+		RGV = { next: next, glow: glow, pop: pop, rest: rest, rglow: rglow, line: line, geo: [tor, halo, lg], at: -1, len: -1, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), z: new THREE.Vector3(0, 0, 1) };
+	}
+	function rgHide() {
+		if (!RGV) return;
+		["next", "glow", "pop", "rest", "rglow", "line"].forEach(function (k) { scene.remove(RGV[k]); if (RGV[k].material) RGV[k].material.dispose(); });
+		RGV.geo.forEach(function (g) { g.dispose(); }); RGV = null;
+		if (rgGhostMesh) { scene.remove(rgGhostMesh); rgGhostMesh.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); rgGhostMesh = null; }
+	}
+	function rgPlace(o, g, scale) { var V = RGV; o.position.set(g.x, g.y, g.z); o.quaternion.setFromUnitVectors(V.z, V.v.set(g.nx, g.ny, g.nz)); o.scale.setScalar(g.r * scale); }
+	function rgMatrix(g, scale) { var V = RGV; V.q.setFromUnitVectors(V.z, V.v.set(g.nx, g.ny, g.nz)); return V.m4.compose(V.v.set(g.x, g.y, g.z), V.q, V.s.set(g.r * scale, g.r * scale, g.r * scale)); }
+	function rgDraw() {
+		if (!RG || !RGV) return;
+		var V = RGV, st = RG.st, rs = RG.course.rings, i = st.i;
+		if (V.at !== i || V.len !== rs.length) {
+			V.at = i; V.len = rs.length;
+			var g = rs[i]; V.next.visible = V.glow.visible = !!g;
+			if (g) { rgPlace(V.next, g, 1); rgPlace(V.glow, g, 1); }
+			var k = 0;
+			for (var j = i + 1; j < rs.length && k < RG_SHOW; j++, k++) { var m = rgMatrix(rs[j], 1); V.rest.setMatrixAt(k, m); V.rglow.setMatrixAt(k, m); }
+			V.rest.count = V.rglow.count = k; V.rest.instanceMatrix.needsUpdate = V.rglow.instanceMatrix.needsUpdate = true;
+		}
+		/* the next ring pulses; the dashed line runs from the plane through the next few rings */
+		var pul = 1 + Math.sin(simT * 6) * 0.06; V.glow.material.opacity = 0.25 + 0.15 * (0.5 + 0.5 * Math.sin(simT * 6)); V.next.material.color.setHex(st.t0 == null && i === 0 ? 0xffffff : 0xffc93c);
+		if (rs[i]) rgPlace(V.glow, rs[i], pul);
+		var c = cars[player], pa = V.line.geometry.attributes.position, n = 0;
+		if (c && S.show.rgline !== false) { var t = c.body.translation(); pa.setXYZ(n++, t.x, t.y, t.z); for (var j2 = i; j2 < rs.length && n < 5; j2++) pa.setXYZ(n++, rs[j2].x, rs[j2].y, rs[j2].z); }
+		V.line.geometry.setDrawRange(0, n); pa.needsUpdate = true; V.line.computeLineDistances(); V.line.visible = n > 1;
+		/* the pass / miss flash: the ring grows and fades */
+		var age = simT - RG.popT, pr = rs[RG.popI];
+		V.pop.visible = age < 0.45 && !!pr;
+		if (V.pop.visible) { rgPlace(V.pop, pr, 1 + age * 1.6); V.pop.material.color.setHex(RG.popMiss ? 0xff4d4d : 0x6dff8a); V.pop.material.opacity = 0.9 * (1 - age / 0.45); }
+		if (rgGhostMesh) {
+			var gp = S.show.ghost !== false && st.t0 != null && !st.done ? C.ghostPose(RG.ghost, simT - st.t0) : null;
+			rgGhostMesh.visible = !!gp; if (gp) { rgGhostMesh.position.set(gp.x, gp.y, gp.z); rgGhostMesh.quaternion.set(gp.q[0], gp.q[1], gp.q[2], gp.q[3]); }
+		}
+	}
+	var rgGhostMesh = null;
+	function rgGhostBuild() {
+		if (rgGhostMesh) { scene.remove(rgGhostMesh); rgGhostMesh = null; }
+		if (!RG || !RG.ghost || !RG.ghost.length) return;
+		ghostMat = ghostMat || new THREE.MeshBasicMaterial({ color: 0x7fd3ff, transparent: true, opacity: 0.3, depthWrite: false });
+		var vis = makeCarMesh(C.CARS[RG.type], "#7fd3ff");
+		vis.group.traverse(function (o) { if (o.isMesh) { o.material = ghostMat; o.castShadow = o.receiveShadow = false; } });
+		vis.flame.visible = false; rgGhostMesh = vis.group; rgGhostMesh.visible = false; scene.add(rgGhostMesh);
+	}
+	/* brackets round the next ring, or an arrow on the edge pointing at it (the dogfight HUD's canvas) */
+	function rgHud() {
+		if (!dfCv || !RG || dfOn()) return;
+		var rs = RG.course.rings, g = rs[RG.st.i], c = cars[player]; if (!g || !c) return;
+		var cw = stage.clientWidth, ch = stage.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+		if (dfCv.width !== Math.round(cw * dpr) || dfCv.height !== Math.round(ch * dpr)) { dfCv.width = Math.round(cw * dpr); dfCv.height = Math.round(ch * dpr); }
+		dfCv.dataset.on = "1";
+		var x = dfCtx; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
+		if (!DF_V3) DF_V3 = new THREE.Vector3();
+		var V = DF_V3, t = c.body.translation(), dist = Math.hypot(g.x - t.x, g.y - t.y, g.z - t.z), col = S.look === "ascii" ? "#9dffb0" : "#ffd23f";
+		V.set(g.x, g.y, g.z).project(camera); var sx = (V.x + 1) / 2 * cw, sy = (1 - V.y) / 2 * ch, behind = V.z > 1;
+		var dy = g.y - t.y, lab = (dist >= 1000 ? (dist / 1000).toFixed(1) + " km" : Math.round(dist) + " m") + (Math.abs(dy) > 8 && dist < 600 ? (dy > 0 ? " ↑" : " ↓") : "");
+		x.font = "700 12px system-ui, sans-serif"; x.textAlign = "center"; x.lineWidth = 2;
+		if (!behind && sx > 18 && sx < cw - 18 && sy > 18 && sy < ch - 18) {
+			/* the ring's size on screen, from a point on its rim */
+			var rx = g.x + (Math.abs(g.ny) < 0.9 ? g.nz : 0) * g.r, rz = g.z - (Math.abs(g.ny) < 0.9 ? g.nx : 0) * g.r; V.set(rx, g.y, rz).project(camera);
+			var rp = Math.max(14, Math.min(Math.max(cw, ch), Math.hypot((V.x + 1) / 2 * cw - sx, (1 - V.y) / 2 * ch - sy))) + 6, k = Math.min(18, rp * 0.4);
+			x.strokeStyle = col; x.globalAlpha = 0.9; x.beginPath();
+			[[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { var cx = sx + q[0] * rp, cy = sy + q[1] * rp; x.moveTo(cx, cy - q[1] * k); x.lineTo(cx, cy); x.lineTo(cx - q[0] * k, cy); });
+			x.stroke(); x.globalAlpha = 1;
+			x.fillStyle = "rgba(0,0,0,0.55)"; var tw = x.measureText(lab).width + 10; x.fillRect(sx - tw / 2, sy + rp + 4, tw, 17); x.fillStyle = col; x.fillText(lab, sx, sy + rp + 17);
+		} else {
+			var ax = sx - cw / 2, ay = sy - ch / 2; if (behind) { ax = -ax; ay = -ay; } if (!ax && !ay) ay = 1;
+			var m = Math.max(Math.abs(ax) / (cw / 2 - 34), Math.abs(ay) / (ch / 2 - 34)) || 1, ex = cw / 2 + ax / m, ey = ch / 2 + ay / m, an = Math.atan2(ay, ax);
+			x.save(); x.translate(ex, ey); x.rotate(an); x.fillStyle = col; x.strokeStyle = "rgba(0,0,0,0.6)"; x.beginPath(); x.moveTo(16, 0); x.lineTo(-9, -11); x.lineTo(-4, 0); x.lineTo(-9, 11); x.closePath(); x.fill(); x.stroke(); x.restore();
+			x.fillStyle = "rgba(0,0,0,0.55)"; var tw2 = x.measureText(lab).width + 10, lx = ex - Math.cos(an) * 30, ly = ey - Math.sin(an) * 26; x.fillRect(lx - tw2 / 2, ly - 9, tw2, 17); x.fillStyle = col; x.fillText(lab, lx, ly + 4);
+		}
+	}
+	/* the course on the mini-map: the next rings as dots, the next one gold (the same transform paintMap uses) */
+	function rgMini(g, Wd, Hd, cx, cz, sc, rot, dpr) {
+		if (!RG) return; var rs = RG.course.rings, i = RG.st.i;
+		g.save(); g.translate(Wd / 2, Hd / 2); g.rotate(rot); g.scale(sc, sc); g.translate(-cx, -cz);
+		var px = 1 / sc;
+		g.strokeStyle = "rgba(255,224,138,0.75)"; g.lineWidth = 1.5 * dpr * px; g.setLineDash([4 * dpr * px, 3 * dpr * px]); g.beginPath();
+		for (var j = i; j < Math.min(rs.length, i + 12); j++) { if (j === i) g.moveTo(rs[j].x, rs[j].z); else g.lineTo(rs[j].x, rs[j].z); } g.stroke(); g.setLineDash([]);
+		for (var k = Math.min(rs.length, i + 12) - 1; k >= i; k--) { g.fillStyle = k === i ? "#ffc93c" : "#4fd8ff"; g.beginPath(); g.arc(rs[k].x, rs[k].z, (k === i ? 5 : 3.2) * dpr * px, 0, 6.283); g.fill(); g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = dpr * px; g.stroke(); }
+		g.restore();
+	}
+	/* the plane card + 🚗 popover controls */
+	function rgFillUi() {
+		root.querySelectorAll("[data-rgcourse]").forEach(function (sel) { if (!sel.options.length) sel.innerHTML = C.RING_ORDER.map(function (k) { return '<option value="' + k + '">' + C.RINGS[k].name + "</option>"; }).join(""); sel.value = rgCourseId(); });
+		root.querySelectorAll("[data-rgplane]").forEach(function (sel) { if (!sel.options.length) sel.innerHTML = '<option value="">Course\'s plane</option><option value="plane">Light plane</option><option value="jet">Stunt jet</option>'; sel.value = S.rgPlane || ""; });
+		var id = rgCourseId(), d = $("cs-rgdesc"), key = C.ringKey(id, S.world, rgPlaneOf(id), easyOn()), b = REC.rings && REC.rings[key];
+		if (d) d.textContent = C.RINGS[id].desc + (b ? " Your best here: " + (C.RINGS[id].mode === "endless" ? b.s + " points" : C.fmtLap(b.t) + ", " + b.s + " points") + "." : "");
+		rgButtons();
+	}
+	function rgWire() {
+		root.querySelectorAll("[data-rggo]").forEach(function (b) { b.addEventListener("click", function () { if (RG) rgStop(false); else rgStart(rgCourseId()); $("cs-cpop").hidden = true; }); });
+		root.querySelectorAll("[data-rgcourse]").forEach(function (sel) { sel.addEventListener("change", function () { S.rgCourse = this.value; save(); rgFillUi(); }); });
+		root.querySelectorAll("[data-rgplane]").forEach(function (sel) { sel.addEventListener("change", function () { S.rgPlane = this.value || null; save(); rgFillUi(); }); });
+		$("cs-rgx").addEventListener("click", function () { rgStop(false); });
+		$("cs-rgre").addEventListener("click", function () { if (RG) rgStart(RG.id); });
+		$("cs-rgagain").addEventListener("click", function () { $("cs-rgres").hidden = true; rgStart(this.dataset.id); });
+		$("cs-rgnext").addEventListener("click", function () { $("cs-rgres").hidden = true; rgStart(this.dataset.id); rgFillUi(); });
+		$("cs-rgresx").addEventListener("click", function () { $("cs-rgres").hidden = true; });
+		rgFillUi();
+	}
+
 	/* ===================== ASCII look ===================== */
 	/* the 3D picture redrawn as text characters every frame by the shared MESAscii module (/main_js/ascii-art.js), on a canvas over
 	   the WebGL one. The number of columns follows how long it takes: about 3-6 ms a frame (fewer on phones). */
@@ -3857,7 +4233,7 @@
 		if (!vis) return;
 		advance(dt);
 		if (edOpen) return;
-		render(); asciiFrame(); dfHud();
+		rgDraw(); render(); asciiFrame(); dfHud(); rgHud();
 		mmT -= dt; if (mmT <= 0) { mmT = 1 / 30; drawMini(); }
 	}
 	function advance(dt) {
@@ -3877,7 +4253,7 @@
 		parts.step(paused ? 0 : dt * S.speed);
 		syncMeshes(); updateCamera(dt);
 		if (cars[player] && cars[player].fly && S.show.info !== false) drawHorizon(cars[player]);
-		hudT -= dt; if (hudT < 0) { hudT = 0.1; updateHud(); if (DF) dfUi(); }
+		hudT -= dt; if (hudT < 0) { hudT = 0.1; updateHud(); if (DF) dfUi(); if (RG) rgUi(); }
 		if (cars[player]) engineSound(cars[player]);
 	}
 	/* Physics runs in fixed 1/60 s ticks but frames come at the screen's rate (120 Hz on ProMotion screens, and rAF timing wobbles),
@@ -3999,6 +4375,7 @@
 		$("cs-dfx").addEventListener("click", function () { if (!DF) return; if (DF.solo) dfStop(true); else if (NET && NET.host) dfOnlineStop(); else toast("The host ends the online dogfight (or leave the room)"); });
 		$("cs-dfagain").addEventListener("click", function () { $("cs-dfres").hidden = true; if (NET && NET.live) dfOnlineStart(); else dfStartSolo(); });
 		$("cs-dfresx").addEventListener("click", function () { $("cs-dfres").hidden = true; });
+		rgWire();
 		/* look: normal or ASCII */
 		root.querySelectorAll("[data-look]").forEach(function (sel) { sel.addEventListener("change", function () { setLook(this.value); }); });
 		root.querySelectorAll("[data-acol]").forEach(function (sel) { sel.addEventListener("change", function () { S.acol = this.value; save(); syncLookUI(); }); });
@@ -4202,6 +4579,7 @@
 		var g = cv.getContext("2d"), c = cars[player], t = c.body.translation(), r = MM_R[S.mm.z] || 80, sc = cv.width / (2 * r);
 		g.setTransform(1, 0, 0, 1, 0, 0);
 		paintMap(g, cv.width, cv.height, t.x, t.z, sc, S.mm.rot ? yawOfBody(c) - Math.PI : 0, {});
+		rgMini(g, cv.width, cv.height, t.x, t.z, sc, S.mm.rot ? yawOfBody(c) - Math.PI : 0, dpr);
 		/* north marker */
 		var ang = S.mm.rot ? yawOfBody(c) - Math.PI : 0, R2 = cv.width / 2 - 9 * dpr;
 		g.save(); g.translate(cv.width / 2 - Math.sin(ang) * R2, cv.height / 2 - Math.cos(ang) * R2); g.fillStyle = "#e03131"; g.font = "bold " + (10 * dpr) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("N", 0, 0); g.restore();
@@ -5008,7 +5386,25 @@
 		net: function () { return NET ? { code: NET.code, host: NET.host, slot: NET.slot, live: NET.live, roster: NET.roster, race: NET.race, remotes: Object.keys(remotes).map(function (k) { var R = remotes[k], s = remoteSample(R, performance.now()); return { slot: R.slot, name: R.name, type: R.type, n: R.buf.length, p: s && s.p.map(function (x) { return +x.toFixed(2); }), body: !!R.body }; }), log: $("cs-nlog").textContent, board: $("cs-nboard").textContent } : null; }, netMake: netMake, netJoin: netJoin, netLeave: netLeave, netChat: netChatSend, netRace: function (n) { $("cs-nlaps").value = String(n || 1); netRaceStart(); }, netSend: netSend,
 		scene: function () { return scene; }, cars: function () { return cars; },
 		info: function () { var i = renderer.info; return { calls: i.render.calls, tris: i.render.triangles, pts: i.render.points, geo: i.memory.geometries, tex: i.memory.textures, pr: renderer.getPixelRatio(), w: renderer.domElement.width, h: renderer.domElement.height, shadow: renderer.shadowMap.enabled }; },
-		render: function () { render(); asciiFrame(); dfHud(); drawMini(); },
+		/* rings: rgStart(id), rg() = the run, rgBot(sec) = a simple pilot steers at the next ring (easy flying inputs) */
+		rgStart: function (id) { rgStart(id); return this.rg(); }, rgCourse: function () { return RG && RG.course; }, rgStop: function (show) { rgStop(!!show); },
+		rg: function () { if (!RG) return { off: true, res: $("cs-rgres").hidden ? null : $("cs-rgres").textContent.replace(/\s+/g, " ").trim(), rec: REC.rings || null }; var st = RG.st; return { id: RG.id, n: RG.course.rings.length, i: st.i, pass: st.pass, miss: st.miss, score: st.score, combo: st.combo, bull: st.bull, time: +C.ringTime(st, simT).toFixed(2), done: st.done, hud: $("cs-rg").textContent.replace(/\s+/g, " ").trim(), ghost: !!(rgGhostMesh && rgGhostMesh.visible) }; },
+		rgBot: function (sec) {
+			var saved = touch;
+			for (var i = 0; i < sec * 60 && RG; i++) {
+				var c = cars[player], g = RG.course.rings[RG.st.i]; if (!g || !c) break;
+				var t = c.body.translation(), dist = Math.hypot(g.x - t.x, g.z - t.z), lead = Math.min(25, dist * 0.15);
+				var lv = c.body.linvel(), Vh = Math.max(20, Math.hypot(lv.x, lv.z)), tx = g.x + g.nx * lead - t.x, tz = g.z + g.nz * lead - t.z;
+				/* pursuit on the compass (not in the banked plane's own frame): the turn rate that lands on the ring (easy flying: turn + = right, yaw grows to the left) */
+				var e = -C.wrap(Math.atan2(tx, tz) - Math.atan2(lv.x, lv.z)), rate = 1.4 * e * Vh / Math.max(Vh * 3, Math.hypot(tx, tz));
+				var turn = Math.max(-1, Math.min(1, Math.atan(rate * Vh / 9.81) / (65 * Math.PI / 180)));
+				var gw = Math.atan2(g.y - t.y, Math.max(20, dist)) * 57.3, gn = Math.asin(Math.max(-1, Math.min(1, lv.y / Math.max(10, Math.hypot(lv.x, lv.y, lv.z))))) * 57.3, ang = gw + 1.5 * (gw - gn), clim = ang > 0 ? ang / 14 : ang / 20; /* easy flying: stick = the climb / dive angle it flies */
+				touch = { th: 0, br: 0, l: 0, r: 0, hb: 0, boost: 0, rol: turn, pit: Math.max(-1, Math.min(1, -clim)) };
+				advance(1 / 60);
+			}
+			touch = saved; render(); return this.rg();
+		},
+		render: function () { rgDraw(); render(); asciiFrame(); dfHud(); rgHud(); drawMini(); },
 		df: function () { return DF ? { on: DF.on, solo: DF.solo, left: +(DF.end - simT).toFixed(1), bullets: DF.bullets.length, board: C.dfOrder(DF.board), feed: DF.feed.map(function (f) { return f.html.replace(/<[^>]+>/g, ""); }), planes: cars.filter(function (c) { return c.dfId; }).map(function (c) { var t = c.body.translation(); return { id: c.dfId, y: Math.round(t.y), dmg: Math.round(c.damage), down: !!c.dfDown, fire: !!c.gunFiring, mode: c.dfCmd ? c.dfCmd.mode + (c.dfCmd.pm ? "/" + c.dfCmd.pm : "") : null }; }) } : null; },
 		dfStart: function (o) { if (o) { if (o.lvl) S.dfLvl = o.lvl; if (o.n) S.dfN = o.n; if (o.sec) S.dfSec = o.sec; if (o.plane) S.dfPlane = o.plane; } dfStartSolo(); return this.df(); }, dfStop: function (show) { dfStop(!!show); }, dfOnline: dfOnlineStart, dfFire: function (on) { touch.fire = on ? 1 : 0; },
 		look: function (v, col) { if (col) S.acol = col; setLook(v, true); return { look: S.look, cols: Math.round(ASC.cols), avg: +ASC.avg.toFixed(2), ms: ASC.ms }; }, asciiCost: function (n) { var a = []; for (var i = 0; i < (n || 30); i++) { render(); asciiFrame(); a.push(ASC.ms); } a.sort(function (x, y) { return x - y; }); return { median: a[a.length >> 1], cols: Math.round(ASC.cols) }; }, editor: function () { edOpenNow(); return ed; }, editorDraw: function () { drawEditor(); }, advance: function (dt) { advance(dt); }, camera: function () { return camera; }, spawn: spawnKind, layout: spawnLayout, gravity: setGravity, cam: function (m) { S.cam = m; camSnap = true; }
