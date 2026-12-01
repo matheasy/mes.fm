@@ -353,6 +353,14 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 #ed .ed-rs li.by-claude .ed-rby {background:var(--ed-claude); color:#3730a3;}
 #ed .ed-rby {font-size:0.75em; font-weight:600; padding:0.05em 0.45em; border-radius:1em; background:var(--ed-soft); color:var(--ed-mute);}
 #ed .ed-rs small {color:var(--ed-mute); font-size:0.78em;}
+#ed .ed-rhd {display:flex; align-items:center; gap:0.5em; flex-wrap:wrap; margin-bottom:0.15em; white-space:normal;}
+#ed .ed-rflip {outline:none; border-radius:6px;}
+#ed .ed-rflip:focus-visible {box-shadow:0 0 0 2px var(--ed-line);}
+#ed .ed-rbar {display:flex; align-items:center; gap:0.4em; flex-wrap:wrap; margin:0.3em 0 0 0.8em; font-size:0.85em;}
+#ed .ed-rnav {min-width:2.2em; height:2em; border:1px solid var(--ed-line); border-radius:6px; background:transparent; color:inherit; font-size:1.1em; line-height:1; cursor:pointer;}
+#ed .ed-rnav:disabled {opacity:0.35; cursor:default;}
+#ed .ed-rpos {color:var(--ed-mute); min-width:3.2em; text-align:center;}
+#ed .ed-rlink {border:0; background:none; color:inherit; text-decoration:underline; text-underline-offset:2px; cursor:pointer; padding:0.2em 0.3em; opacity:0.85;}
 #ed .ed-sub {display:block; font-size:0.85em; color:var(--ed-mute); margin:0.5em 0 0.2em;}
 #ed .ed-acts .tu-btn {font-size:0.85em; padding:0.35em 0.7em;}
 #ed .ed-acts .ed-ok {color:var(--ed-ok); border-color:var(--ed-ok);}
@@ -731,6 +739,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</select>
 			<label class="ed-chk" title="Show a small card (title and picture) for YouTube, X, Hive, mes.fm and other links"><input type="checkbox" id="ed-pvon" checked> 🔗 Link previews</label>
 			<label class="ed-chk" title="While you type a new item, a reply or an edit, show the pictures and link cards of the text under the box"><input type="checkbox" id="ed-liveon" checked> 🖼 Previews while typing</label>
+			<label class="ed-chk" title="Show Claude's replies on the items (untick to see only yours; each item can still show its hidden ones)"><input type="checkbox" id="ed-clon" checked> 🤖 Claude’s replies</label>
+			<label class="ed-chk" title="Show every reply at once instead of one at a time with ‹ ›"><input type="checkbox" id="ed-rallon"> All replies at once</label>
 		</div>
 		<p class="ed-count" id="ed-count" aria-live="polite"></p>
 		<p class="ed-qnote" id="ed-qnote" hidden>Your picks from Fixes and New apps, in the order to do them. Press <b>＋ Queue</b> on any item to add it; drag the &#10303; handle (or ↑ ↓ / ⤒ First) to change the order. Then just tell Claude “do the queue” (it works through it top to bottom and marks each one done, which takes it off here).</p>
@@ -825,7 +835,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js" defer></script><script src="/edits/js/edits.js?v=9" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js" defer></script><script src="/edits/js/edits.js?v=10" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

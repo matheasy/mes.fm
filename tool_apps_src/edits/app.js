@@ -211,6 +211,38 @@
     function stSelect(it) {
         return '<select class="ed-st" data-a="st" aria-label="Status">' + E.STATES.map(function (s) { return '<option value="' + s + '"' + (s === it.st ? " selected" : "") + ">" + E.STATE_NAME[s] + "</option>"; }).join("") + "</select>";
     }
+    /* Replies: Claude's can be hidden (pref.cl, a per-item "show" link brings them back); with 2+ replies they show one at a time
+       with ‹ › (or ← → while the box has focus), newest first, unless "All" is on (pref.rall, or per item). Each shows its date and time. */
+    var rIdx = {}, rAll = {}, rShowCl = {};
+    function replyLi(r) {
+        return '<li class="by-' + r.by + '"><div class="ed-rhd"><span class="ed-rby">' + (r.by === "claude" ? "Claude" : "You") + '</span> <small class="ed-rwhen" title="' + esc(E.ago(r.at)) + '">' + esc(fullDate(r.at)) + " · " + esc(E.ago(r.at)) + '</small></div><span class="ed-rt">' + E.linkify(r.t) + "</span>" + (pics(r.t) ? '<div class="ed-pics">' + pics(r.t) + "</div>" : "") + "</li>";
+    }
+    function shownReplies(it) { return (pref.cl === false && !rShowCl[it.id]) ? it.rs.filter(function (r) { return r.by !== "claude"; }) : it.rs; }
+    function repliesHtml(it) {
+        var list = shownReplies(it), hidden = it.rs.length - list.length, h = "";
+        var hidNote = hidden ? '<button type="button" class="ed-rlink" data-a="rshowcl">🤖 ' + hidden + " Claude " + (hidden === 1 ? "reply" : "replies") + " hidden · show</button>"
+            : (pref.cl === false && rShowCl[it.id] ? '<button type="button" class="ed-rlink" data-a="rshowcl">🤖 Hide Claude’s replies</button>' : "");
+        if (!list.length) return hidNote ? '<div class="ed-rbar">' + hidNote + "</div>" : "";
+        var all = list.length < 2 || (pref.rall ? !rAll[it.id] : !!rAll[it.id]);
+        if (all) {
+            h += '<ul class="ed-rs">' + list.map(replyLi).join("") + "</ul>";
+            if (list.length > 1) h += '<div class="ed-rbar"><button type="button" class="ed-rlink" data-a="rall">One at a time ‹ ›</button>' + hidNote + "</div>";
+            else if (hidNote) h += '<div class="ed-rbar">' + hidNote + "</div>";
+            return h;
+        }
+        var n = list.length, i = rIdx[it.id]; if (i == null || i >= n || i < 0) i = n - 1; rIdx[it.id] = i;
+        h += '<div class="ed-rflip" tabindex="0" data-n="' + n + '" aria-label="Replies, ' + (i + 1) + " of " + n + ': use the left and right arrow keys">';
+        h += '<ul class="ed-rs">' + replyLi(list[i]) + "</ul>";
+        h += '<div class="ed-rbar"><button type="button" class="ed-rnav" data-a="rprev" aria-label="Older reply"' + (i ? "" : " disabled") + '>‹</button><span class="ed-rpos">' + (i + 1) + " / " + n + '</span><button type="button" class="ed-rnav" data-a="rnext" aria-label="Newer reply"' + (i < n - 1 ? "" : " disabled") + '>›</button><button type="button" class="ed-rlink" data-a="rall">Show all ' + n + "</button>" + hidNote + "</div></div>";
+        return h;
+    }
+    function rFlip(id, d) {
+        var it = items.find(function (x) { return x.id === id; }); if (!it) return;
+        var n = shownReplies(it).length, i = (rIdx[id] == null ? n - 1 : rIdx[id]) + d;
+        if (i < 0 || i >= n) return;
+        rIdx[id] = i; render();
+        var f = $("ed-list").querySelector('.ed-it[data-id="' + id + '"] .ed-rflip'); if (f) f.focus({ preventScroll: true });
+    }
     function itemHtml(it) {
         var tl = E.itemTools(it), mode = open[it.id];
         var h = '<li class="ed-it st-' + it.st + (it.star ? " is-star" : "") + (exp[it.id] ? " is-exp" : "") + '" data-id="' + esc(it.id) + '">';
@@ -231,11 +263,7 @@
             h += pvHtml(it);
             if (it.note) h += '<div class="ed-noteb"><b>Note:</b> ' + E.linkify(it.note) + "</div>";
         }
-        if (it.rs && it.rs.length) {
-            h += '<ul class="ed-rs">' + it.rs.map(function (r) {
-                return '<li class="by-' + r.by + '"><span class="ed-rby">' + (r.by === "claude" ? "Claude" : "You") + '</span> <span class="ed-rt">' + E.linkify(r.t) + '</span> <small title="' + esc(fullDate(r.at)) + '">' + esc(E.ago(r.at)) + "</small>" + (pics(r.t) ? '<div class="ed-pics">' + pics(r.t) + "</div>" : "") + "</li>";
-            }).join("") + "</ul>";
-        }
+        if (it.rs && it.rs.length) h += repliesHtml(it);
         if (mode === "reply") {
             h += '<textarea class="tu-input ed-ta ed-rpt" data-f="r" rows="2" placeholder="Add to this item (links; paste or drop a screenshot here)" aria-label="Reply"></textarea>';
             h += '<div class="ed-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="send">Add</button><button type="button" class="tu-btn tu-btn--ghost" data-a="cancel">Cancel</button><span class="ed-hint">Ctrl+Enter adds</span></div>';
@@ -279,7 +307,7 @@
         $("ed-addlbl").textContent = pref.k === "app" ? "New app idea" : pref.k === "fix" ? "New fix" : pref.k === "mirror" ? "New mirror to make" : pref.k === "all" || pref.k === "queue" ? "New item" : "New item in " + KN(pref.k);
         $("ed-listact").hidden = !isUserList(pref.k);
         $("ed-fstar").checked = !!pref.star; $("ed-sort").value = pref.sort; $("ed-sort").disabled = pref.k === "queue";
-        $("ed-cols").value = String(pref.cols || 1); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false; $("ed-liveon").checked = pref.live !== false;
+        $("ed-cols").value = String(pref.cols || 1); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false; $("ed-liveon").checked = pref.live !== false; $("ed-clon").checked = pref.cl !== false; $("ed-rallon").checked = !!pref.rall;
         paintTools();
         var f = { k: pref.k, st: pref.st, sort: pref.sort, star: pref.star, tool: pref.tool, q: $("ed-q").value };
         var list = E.filter(items, f);
@@ -556,6 +584,8 @@
     });
     $("ed-cols").onchange = function () { pref.cols = +this.value || 1; savePref(); render(); };
     $("ed-picedit-on").onchange = function () { pref.picEdit = this.checked; savePref(); };
+    $("ed-clon").onchange = function () { pref.cl = this.checked; rShowCl = {}; savePref(); render(); };
+    $("ed-rallon").onchange = function () { pref.rall = this.checked; rAll = {}; savePref(); render(); };
     $("ed-liveon").onchange = function () { pref.live = this.checked; savePref(); livePaint($("ed-t")); render(); };
     $("ed-pvon").onchange = function () { pref.pv = this.checked; pref.pvHide = {}; pref.pvShow = {}; savePref(); render(); };
     root.querySelector(".ed-chips").addEventListener("click", function (e) { var b = e.target.closest(".ed-chip"); if (!b) return; pref.st = b.dataset.st; savePref(); render(); });
@@ -603,6 +633,9 @@
         else if (a === "pv") { var hid = pref.pv !== false ? (pref.pvHide = pref.pvHide || {}) : (pref.pvShow = pref.pvShow || {}); if (hid[id]) delete hid[id]; else hid[id] = 1; savePref(); render(); }
         else if (a === "more") { if (exp[id]) delete exp[id]; else exp[id] = true; li.classList.toggle("is-exp", !!exp[id]); b.textContent = exp[id] ? "Show less ▴" : "Show more ▾"; if (!exp[id]) li.scrollIntoView({ block: "nearest" }); }
         else if (a === "picedit") editPicture(it, b.dataset.u);
+        else if (a === "rprev" || a === "rnext") rFlip(id, a === "rprev" ? -1 : 1);
+        else if (a === "rall") { if (rAll[id]) delete rAll[id]; else rAll[id] = true; render(); }
+        else if (a === "rshowcl") { if (rShowCl[id]) delete rShowCl[id]; else rShowCl[id] = true; render(); }
         else if (a === "copy") copyText(it.t + (it.note ? "\n\nNote: " + it.note : "")).then(function (ok) { toast(ok ? "Copied" : "Couldn't copy: select the text and press Ctrl+C"); });
         else if (a === "tool") { pref.tool = b.dataset.v; savePref(); render(); window.scrollTo({ top: root.querySelector(".ed-bar").getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); }
         else if (a === "edit" || a === "reply") {
@@ -629,6 +662,9 @@
     });
     $("ed-list").addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA") { grow(e.target); liveSoon(e.target); } });
     $("ed-list").addEventListener("keydown", function (e) {
+        if (e.target.classList && e.target.classList.contains("ed-rflip") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+            e.preventDefault(); rFlip(e.target.closest(".ed-it").dataset.id, e.key === "ArrowLeft" ? -1 : 1); return;
+        }
         if (e.target.tagName !== "TEXTAREA") return;
         var li = e.target.closest(".ed-it");
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); var go = li.querySelector('[data-a="send"],[data-a="save"]'); if (go) go.click(); }

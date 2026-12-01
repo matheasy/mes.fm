@@ -46,6 +46,14 @@
 #ed .ed-rs li.by-claude .ed-rby {background:var(--ed-claude); color:#3730a3;}
 #ed .ed-rby {font-size:0.75em; font-weight:600; padding:0.05em 0.45em; border-radius:1em; background:var(--ed-soft); color:var(--ed-mute);}
 #ed .ed-rs small {color:var(--ed-mute); font-size:0.78em;}
+#ed .ed-rhd {display:flex; align-items:center; gap:0.5em; flex-wrap:wrap; margin-bottom:0.15em; white-space:normal;}
+#ed .ed-rflip {outline:none; border-radius:6px;}
+#ed .ed-rflip:focus-visible {box-shadow:0 0 0 2px var(--ed-line);}
+#ed .ed-rbar {display:flex; align-items:center; gap:0.4em; flex-wrap:wrap; margin:0.3em 0 0 0.8em; font-size:0.85em;}
+#ed .ed-rnav {min-width:2.2em; height:2em; border:1px solid var(--ed-line); border-radius:6px; background:transparent; color:inherit; font-size:1.1em; line-height:1; cursor:pointer;}
+#ed .ed-rnav:disabled {opacity:0.35; cursor:default;}
+#ed .ed-rpos {color:var(--ed-mute); min-width:3.2em; text-align:center;}
+#ed .ed-rlink {border:0; background:none; color:inherit; text-decoration:underline; text-underline-offset:2px; cursor:pointer; padding:0.2em 0.3em; opacity:0.85;}
 #ed .ed-sub {display:block; font-size:0.85em; color:var(--ed-mute); margin:0.5em 0 0.2em;}
 #ed .ed-acts .tu-btn {font-size:0.85em; padding:0.35em 0.7em;}
 #ed .ed-acts .ed-ok {color:var(--ed-ok); border-color:var(--ed-ok);}
