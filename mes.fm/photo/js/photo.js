@@ -6503,6 +6503,50 @@ var MESPixel = (function () {
 	if (window.PEdebug === undefined) window.PEtabs = { tabs: function () { return tabs; }, cur: function () { return cur; } };
 })();
 
+/* Compact header (2026-12-01): the header took four rows (menus + search, a row of buttons, the tab strip, the tool options). Compact (the default)
+   puts the tab strip up in the menu row, makes the search box small until it is clicked, and moves the buttons people rarely press (Copy, Link,
+   Cloud, Full screen, Simple, the file name already shown on the tab) into a ⋯ More menu. "Show all buttons" in that menu brings the old header back. */
+(function () {
+	"use strict";
+	var PE = window.PE; if (!PE) return;
+	var KEY = "mes-photo-editor:compact";
+	function $(id) { return document.getElementById(id); }
+	function on() { try { return localStorage.getItem(KEY) !== "0"; } catch (e) { return true; } }
+	function apply(c) {
+		var root = $("pe"), top = root && root.querySelector(".pe-top"), tabs = $("pe-tabs"), opts = $("pe-opts"), search = $("pe-searchw"); if (!top || !tabs) return;
+		root.classList.toggle("pe-compact", c);
+		if (c && tabs.parentNode !== top) top.insertBefore(tabs, search);
+		else if (!c && tabs.parentNode === top) root.insertBefore(tabs, opts);
+		var b = $("pe-compactbtn"); if (b) { b.hidden = c; }
+		window.dispatchEvent(new Event("resize"));
+	}
+	function set(c) { try { if (c) localStorage.removeItem(KEY); else localStorage.setItem(KEY, "0"); } catch (e) {} apply(c); }
+	PE.setCompactHeader = set; PE.isCompactHeader = on;
+	function click(id) { var e = $(id); if (e) e.click(); }
+	function menu(btn) {
+		var r = btn.getBoundingClientRect(), simple = PE.isSimple && PE.isSimple(), cloud = $("mcl-btn-photo");
+		var items = [
+			{ label: "⧉ Copy image to the clipboard", act: function () { click("pe-copy"); } },
+			{ label: "🔗 Get a link to this picture", act: function () { click("pe-share"); } }
+		];
+		if (cloud) items.push({ label: "☁ Cloud: save / open a project", act: function () { cloud.click(); } });
+		items.push("-", { label: "⛶ Full screen", key: "Shift+F", act: function () { click("pe-fsbtn"); } });
+		if ($("pe-simplebtn")) items.push({ label: simple ? "✨ Leave Simple mode" : "✨ Simple mode", act: function () { click("pe-simplebtn"); } });
+		items.push("-", { label: "▾ Show all buttons (taller header)", act: function () { set(false); PE.toast("All buttons shown. The ▴ button at the right makes the header compact again"); } });
+		PE.popMenu(items, Math.max(8, r.right - 260), r.bottom + 2);
+	}
+	function init() {
+		var tr = document.querySelector("#pe .pe-top-r"), exp = $("pe-export"); if (!tr || $("pe-more")) return;
+		var m = document.createElement("button"); m.type = "button"; m.className = "pe-ib pe-ib--txt"; m.id = "pe-more"; m.textContent = "⋯"; m.title = "More: Copy, Link, Cloud, Full screen, Simple mode"; m.setAttribute("aria-label", "More buttons"); m.setAttribute("data-noico", "");
+		m.addEventListener("click", function () { menu(m); });
+		var c = document.createElement("button"); c.type = "button"; c.className = "pe-ib"; c.id = "pe-compactbtn"; c.textContent = "▴"; c.title = "Compact header: tabs in the menu row, rarely used buttons in a ⋯ menu"; c.setAttribute("aria-label", "Compact header"); c.setAttribute("data-noico", "");
+		c.addEventListener("click", function () { set(true); });
+		tr.insertBefore(m, exp || null); tr.appendChild(c);
+		apply(on());
+	}
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(init, 0); }); else setTimeout(init, 0);
+})();
+
 /* MES Photo Editor -- mes.fm/photo-editor. UI: menus, tool + options bars, colour / layers / history panels, files (open, drop, paste, PSD, project),
  * shortcuts, autosave. Engine = core.js (layers, history, selection), tools.js / tools2.js, dialogs.js; pixel maths = lib.js (MESPixel, node-tested). */
 (function () {

@@ -387,3 +387,18 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	#pe .pe-top-r #pe-winbtn[aria-pressed="true"], #pe .pe-top-r #pe-fsbtn[aria-pressed="true"] {background:#6d28d9;border-color:#6d28d9;}
 	#pe .pe-top-r .pe-vsep--fill {order:-1;}
 	html body.dark-mode #pe .pe-top-r #pe-winbtn, html body.dark-mode #pe .pe-top-r #pe-fsbtn {border-color:#8b6cf5;} html body.dark-mode #pe .pe-top-r #pe-winbtn[aria-pressed="true"], html body.dark-mode #pe .pe-top-r #pe-fsbtn[aria-pressed="true"] {border-color:#6d28d9;}
+	/* 2026-12-01: compact header (compact.js): tabs in the menu row, small search box, rare buttons in the ⋯ menu */
+	#pe #pe-more {display:none;font-weight:700;letter-spacing:0.05em;}
+	#pe.pe-compact #pe-more {display:inline-flex;}
+	#pe.pe-compact #pe-copy, #pe.pe-compact #pe-share, #pe.pe-compact #mcl-btn-photo, #pe.pe-compact #pe-fsbtn, #pe.pe-compact #pe-simplebtn, #pe.pe-compact .pe-projst-f {display:none;}
+	#pe.pe-compact .pe-top {flex-wrap:nowrap;}
+	#pe.pe-compact .pe-menubar {flex-wrap:nowrap;flex:none;}
+	#pe.pe-compact .pe-top .pe-tabs {background:none;border:0;padding:0;min-height:0;flex:0 1 auto;min-width:3em;align-self:stretch;align-items:center;}
+	#pe.pe-compact .pe-top .pe-tab {border-bottom:1px solid var(--pe-line);border-radius:0.45em;}
+	#pe.pe-compact .pe-top .pe-tab.is-on {border-color:var(--pe-on);}
+	#pe.pe-compact .pe-top .pe-tab-add {margin-bottom:0;padding:0.2em 0.6em;}
+	#pe.pe-compact .pe-search {flex:0 1 10em;min-width:6em;transition:flex-basis 0.15s;}
+	#pe.pe-compact .pe-search:focus-within {flex-basis:24em;}
+	#pe.pe-compact .pe-top-r {flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;}
+	#pe.pe-compact .pe-top-r > * {flex:none;}
+	@media (max-width:1100px) { #pe.pe-compact .pe-top {flex-wrap:wrap;} #pe.pe-compact .pe-top-r {flex:1 1 100%;} }
