@@ -277,11 +277,26 @@ SAY = {
        9: "{A} um {B} % erhöht ergibt {R}.", 10: "{A} um {B} % verringert ergibt {R}."},
 }
 SAY_JS = {
-"es": {"Read the answer aloud": "Leer el resultado en voz alta", "Hide speak buttons": "Ocultar botones de voz", "Show speak buttons": "Mostrar botones de voz", "times ten to the power of {n}": "por diez elevado a {n}"},
-"pt": {"Read the answer aloud": "Ler o resultado em voz alta", "Hide speak buttons": "Ocultar botões de voz", "Show speak buttons": "Mostrar botões de voz", "times ten to the power of {n}": "vezes dez elevado a {n}"},
-"id": {"Read the answer aloud": "Bacakan hasilnya", "Hide speak buttons": "Sembunyikan tombol suara", "Show speak buttons": "Tampilkan tombol suara", "times ten to the power of {n}": "kali sepuluh pangkat {n}"},
-"fr": {"Read the answer aloud": "Lire le résultat à voix haute", "Hide speak buttons": "Masquer les boutons de lecture", "Show speak buttons": "Afficher les boutons de lecture", "times ten to the power of {n}": "fois dix puissance {n}"},
-"de": {"Read the answer aloud": "Ergebnis vorlesen", "Hide speak buttons": "Vorlese-Schaltflächen ausblenden", "Show speak buttons": "Vorlese-Schaltflächen einblenden", "times ten to the power of {n}": "mal zehn hoch {n}"},
+"es": {"Read the answer aloud": "Leer el resultado en voz alta", "times ten to the power of {n}": "por diez elevado a {n}", "Speak": "Voz", "Voice": "Voz", "Speed": "Velocidad",
+       "Test": "Probar", "Close": "Cerrar", "Automatic (this device)": "Automática (este dispositivo)", "This device": "Este dispositivo", "Search voices…": "Buscar voces…",
+       "Show the 🔊 buttons next to the answers": "Mostrar los botones 🔊 junto a los resultados", "Speak buttons are hidden: click to show them or choose a voice": "Los botones de voz están ocultos: pulsa para mostrarlos o elegir una voz",
+       "Speak buttons: voice, speed, show or hide": "Botones de voz: voz, velocidad, mostrar u ocultar"},
+"pt": {"Read the answer aloud": "Ler o resultado em voz alta", "times ten to the power of {n}": "vezes dez elevado a {n}", "Speak": "Voz", "Voice": "Voz", "Speed": "Velocidade",
+       "Test": "Testar", "Close": "Fechar", "Automatic (this device)": "Automática (este aparelho)", "This device": "Este aparelho", "Search voices…": "Buscar vozes…",
+       "Show the 🔊 buttons next to the answers": "Mostrar os botões 🔊 ao lado dos resultados", "Speak buttons are hidden: click to show them or choose a voice": "Os botões de voz estão ocultos: toque para mostrá-los ou escolher uma voz",
+       "Speak buttons: voice, speed, show or hide": "Botões de voz: voz, velocidade, mostrar ou ocultar"},
+"id": {"Read the answer aloud": "Bacakan hasilnya", "times ten to the power of {n}": "kali sepuluh pangkat {n}", "Speak": "Suara", "Voice": "Suara", "Speed": "Kecepatan",
+       "Test": "Coba", "Close": "Tutup", "Automatic (this device)": "Otomatis (perangkat ini)", "This device": "Perangkat ini", "Search voices…": "Cari suara…",
+       "Show the 🔊 buttons next to the answers": "Tampilkan tombol 🔊 di samping hasil", "Speak buttons are hidden: click to show them or choose a voice": "Tombol suara disembunyikan: ketuk untuk menampilkan atau memilih suara",
+       "Speak buttons: voice, speed, show or hide": "Tombol suara: suara, kecepatan, tampilkan atau sembunyikan"},
+"fr": {"Read the answer aloud": "Lire le résultat à voix haute", "times ten to the power of {n}": "fois dix puissance {n}", "Speak": "Voix", "Voice": "Voix", "Speed": "Vitesse",
+       "Test": "Essayer", "Close": "Fermer", "Automatic (this device)": "Automatique (cet appareil)", "This device": "Cet appareil", "Search voices…": "Rechercher une voix…",
+       "Show the 🔊 buttons next to the answers": "Afficher les boutons 🔊 à côté des résultats", "Speak buttons are hidden: click to show them or choose a voice": "Les boutons de lecture sont masqués : cliquez pour les afficher ou choisir une voix",
+       "Speak buttons: voice, speed, show or hide": "Boutons de lecture : voix, vitesse, afficher ou masquer"},
+"de": {"Read the answer aloud": "Ergebnis vorlesen", "times ten to the power of {n}": "mal zehn hoch {n}", "Speak": "Vorlesen", "Voice": "Stimme", "Speed": "Tempo",
+       "Test": "Testen", "Close": "Schließen", "Automatic (this device)": "Automatisch (dieses Gerät)", "This device": "Dieses Gerät", "Search voices…": "Stimme suchen…",
+       "Show the 🔊 buttons next to the answers": "🔊-Schaltflächen neben den Ergebnissen zeigen", "Speak buttons are hidden: click to show them or choose a voice": "Die Vorlese-Schaltflächen sind ausgeblendet: klicken, um sie zu zeigen oder eine Stimme zu wählen",
+       "Speak buttons: voice, speed, show or hide": "Vorlese-Schaltflächen: Stimme, Tempo, zeigen oder ausblenden"},
 }
 
 EN = dict(slug="percentagecalculator", lang="en", label="English")

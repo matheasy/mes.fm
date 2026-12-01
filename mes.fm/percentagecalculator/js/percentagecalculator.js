@@ -435,7 +435,7 @@ $(document).ready(function(){
 
 	/* ---- Read an answer aloud: a speaker button at the right of every Answer box, says the whole sentence of that row
 	   ("Increasing 48 by 34% results in 64.32"). Translated pages pass their own sentences in PC_I18N.__say ({A} {B} {C} = the
-	   row's inputs, {R} = the answer; "4-" = a decrease). "Hide speak buttons" in the toolbar (localStorage). Not shown where the
+	   row's inputs, {R} = the answer; "4-" = a decrease). "🔊 Speak ▾" in the toolbar opens a panel: show / hide the buttons (localStorage), voice, speed. Not shown where the
 	   browser has no speech voices (e.g. Android's WebView in the app). ---- */
 	var PCSay = (function () {
 		var syn = window.speechSynthesis;
@@ -452,8 +452,13 @@ $(document).ready(function(){
 		var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9.5v5a1 1 0 0 0 1 1h3l4 3.5a.6.6 0 0 0 1-.45V5.45a.6.6 0 0 0-1-.45L8 8.5H5a1 1 0 0 0-1 1zm12.1-2.6a1 1 0 0 0-.2 1.4 6.2 6.2 0 0 1 0 7.4 1 1 0 1 0 1.6 1.2 8.2 8.2 0 0 0 0-9.8 1 1 0 0 0-1.4-.2zm-2.4 2.4a1 1 0 0 0-.1 1.4 2.3 2.3 0 0 1 0 2.6 1 1 0 0 0 1.6 1.2 4.3 4.3 0 0 0 0-5 1 1 0 0 0-1.5-.2z"/></svg>';
 		var css = document.createElement('style');
 		css.textContent = '.pc-say{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:2.1em;height:2.1em;margin-left:0.35em;padding:0;border:1px solid #9aa7b4;border-radius:50%;background:#fff;color:#2a6db0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-			'.pc-say:hover{background:#eaf3fb}.pc-say:focus-visible{outline:3px solid #2a6db0;outline-offset:2px}.pc-say.is-on{background:#2a6db0;border-color:#2a6db0;color:#fff}' +
+			'.pc-say.is-wait{animation:pcsaywait 1s ease-in-out infinite}@keyframes pcsaywait{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){.pc-say.is-wait{animation:none}}.pc-say:hover{background:#eaf3fb}.pc-say:focus-visible{outline:3px solid #2a6db0;outline-offset:2px}.pc-say.is-on{background:#2a6db0;border-color:#2a6db0;color:#fff}' +
 			'.answer:empty+.pc-say{visibility:hidden}body.pc-nosay .pc-say{display:none}' +
+			'.pc-vpop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.5em 0.8em;align-items:center;margin:0 0 0.8em auto;max-width:30em;padding:0.8em 0.9em;border:1px solid #cbcbcb;border-radius:0.6em;background:#f7f9fb;font-size:0.95em}.pc-vpop[hidden]{display:none}' +
+			'.pc-vpop label{font-weight:700;color:#333}.pc-vpop label.pc-vshow{grid-column:1/-1;font-weight:400;display:flex;gap:0.5em;align-items:center;cursor:pointer}.pc-vsel{min-width:0}.pc-vpop select,.pc-vpop .mes-sel-btn{min-width:0;width:100%;font:inherit;padding:0.35em 0.4em;border:1px solid #9aa7b4;border-radius:0.4em;background:#fff;color:#222}.pc-vpop input[type=range]{width:100%}' +
+			'.pc-vrow{grid-column:1/-1;display:flex;gap:0.6em}.pc-vbtn{font:inherit;font-weight:700;padding:0.4em 1em;border-radius:0.4em;border:1px solid #2a6db0;background:#2a6db0;color:#fff;cursor:pointer}.pc-vbtn--ghost{background:transparent;color:#2a6db0}' +
+			'.pc-vnote{grid-column:1/-1;margin:0;font-size:0.9em;color:#555;min-height:1.2em}' +
+			'body.dark-mode .pc-vpop{background:#1c2733;border-color:#3f5568}body.dark-mode .pc-vpop label{color:#eef2f6}body.dark-mode .pc-vpop .ss-btn{background:#0f1720;color:#eef2f6;border-color:#3f5568}body.dark-mode .pc-vpop select{background:#0f1720;color:#eef2f6;border-color:#3f5568}body.dark-mode .pc-vnote{color:#b8c4d0}body.dark-mode .pc-vbtn{background:#6cb6f5;border-color:#6cb6f5;color:#111}body.dark-mode .pc-vbtn--ghost{background:transparent;color:#9cc8f0}' +
 			'body.dark-mode .pc-say{background:#1c2733;border-color:#4a5d70;color:#9cc8f0}body.dark-mode .pc-say:hover{background:#26384a}body.dark-mode .pc-say.is-on{background:#6cb6f5;border-color:#6cb6f5;color:#111}';
 		document.head.appendChild(css);
 
@@ -484,40 +489,147 @@ $(document).ready(function(){
 			if (!tpl) return R;
 			return tpl.replace('{A}', v[0] || '').replace('{B}', v[1] || '').replace('{C}', v[2] || '').replace('{R}', R);
 		}
+		/* voice: Automatic (best device voice for the page language), a chosen device voice, or (English page, not in the app) one of the
+		   natural Kokoro voices of mes.fm/narration (main_js/narrate.js, a one-time ~92 MB download, runs in this browser). Speed for both.
+		   Saved as localStorage mes-percentagecalculator:voice = {v: "" | "dev:<voiceURI>" | "ai:<kokoro id>", r: 0.6-1.6} */
+		var VKEY = 'mes-percentagecalculator:voice', pref = { v: '', r: 1 };
+		try { var pv = JSON.parse(localStorage.getItem(VKEY) || 'null'); if (pv && typeof pv === 'object') { pref.v = String(pv.v || ''); pref.r = Math.min(1.6, Math.max(0.6, +pv.r || 1)); } } catch (e) {}
+		function savePref() { try { if (!pref.v && pref.r === 1) localStorage.removeItem(VKEY); else localStorage.setItem(VKEY, JSON.stringify(pref)); } catch (e) {} }
+		var AIV = (/^en\b/i.test(LANG) && !window.Capacitor && window.Worker && window.AudioContext !== undefined) ? [
+			['af_heart', 'Heart', 'US, woman'], ['af_bella', 'Bella', 'US, woman'], ['af_nicole', 'Nicole', 'US, woman, soft'], ['af_sarah', 'Sarah', 'US, woman'],
+			['am_michael', 'Michael', 'US, man'], ['am_adam', 'Adam', 'US, man'], ['am_onyx', 'Onyx', 'US, man, deep'],
+			['bf_emma', 'Emma', 'UK, woman'], ['bf_isabella', 'Isabella', 'UK, woman'], ['bm_george', 'George', 'UK, man'], ['bm_fable', 'Fable', 'UK, man']
+		] : [];
+		if (/^ai:/.test(pref.v) && !AIV.some(function (x) { return 'ai:' + x[0] === pref.v; })) pref.v = '';
+		function devVoices() {
+			var vs = syn.getVoices() || [], base = LANG.toLowerCase().slice(0, 2);
+			return vs.filter(function (x) { return String(x.lang || '').toLowerCase().slice(0, 2) === base; });
+		}
 		var voice = null;
 		function pickVoice() {
-			var vs = syn.getVoices() || [], l = LANG.toLowerCase(), base = l.slice(0, 2), best = null, score = -1;
+			var vs = devVoices(), l = LANG.toLowerCase(), best = null, score = -1;
+			if (/^dev:/.test(pref.v)) { var want = pref.v.slice(4); for (var i = 0; i < vs.length; i++) if (vs[i].voiceURI === want) { voice = vs[i]; return; } }
 			vs.forEach(function (x) {
-				var vl = String(x.lang || '').toLowerCase().replace('_', '-'), s2 = -1;
-				if (vl === l) s2 = 3; else if (vl.slice(0, 2) === base) s2 = 2; else return;
+				var vl = String(x.lang || '').toLowerCase().replace('_', '-'), s2 = vl === l ? 3 : 2;
 				if (x.localService) s2 += 0.5; if (x['default']) s2 += 0.25;
 				if (s2 > score) { score = s2; best = x; }
 			});
 			voice = best;
 		}
-		pickVoice(); if (syn.addEventListener) syn.addEventListener('voiceschanged', pickVoice);
-		var on = null;
-		function stop() { try { syn.cancel(); } catch (e) {} if (on) on.classList.remove('is-on'); on = null; }
+		pickVoice(); if (syn.addEventListener) syn.addEventListener('voiceschanged', function () { pickVoice(); if (pop && !pop.hidden) fillVoices(); });
+
+		// natural voices (Kokoro through mes.fm/narration's engine)
+		var ai = null, aiP = null;
+		function note(t) { var n = document.getElementById('pc-vnote'); if (n) n.textContent = t || ''; }
+		function aiLoad() {
+			if (ai) return Promise.resolve(ai);
+			if (aiP) return aiP;
+			aiP = new Promise(function (res, rej) { if (window.MESNarrate) return res(); var sc = document.createElement('script'); sc.src = '/main_js/narrate.js?v=1'; sc.onload = res; sc.onerror = function () { rej(new Error('load')); }; document.head.appendChild(sc); })
+				.then(function () { return window.MESNarrate.load('kokoro', { onProgress: function (f) { note(TF('Getting the natural voice ready (one-time download): {n}%', Math.round(f * 100))); } }); })
+				.then(function () { ai = window.MESNarrate; note(T('The natural voice is ready.')); return ai; });
+			aiP.catch(function () { aiP = null; note(T("Couldn't load the natural voice, so this device's voice is used.")); });
+			return aiP;
+		}
+
+		// Kokoro's text reader drops decimal points ("64.32" came out as "64 32"), so numbers are written out for it (English only)
+		function aiText(t) {
+			return String(t)
+				.replace(/(\d),(?=\d{3}\b)/g, '$1')
+				.replace(/(^|[^\d.])[-\u2212](?=\d)/g, '$1minus ')
+				.replace(/(\d*)\.(\d+)/g, function (m, a, b) { return (a || '0') + ' point ' + b.split('').map(function (d) { return ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][d]; }).join(' '); })
+				.replace(/\s*%/g, ' percent');
+		}
+		var on = null, audio = null, tok = 0;
+		function stop() { tok++; try { syn.cancel(); } catch (e) {} if (audio) { try { audio.pause(); } catch (e) {} audio = null; } if (on) on.classList.remove('is-on', 'is-wait'); on = null; }
+		function done(btn, t) { if (t === tok && on === btn) { btn.classList.remove('is-on', 'is-wait'); on = null; } }
+		function sayDevice(text, btn, t) {
+			var u = new SpeechSynthesisUtterance(text); u.lang = LANG; if (voice) u.voice = voice; u.rate = pref.r;
+			u.onend = u.onerror = function () { done(btn, t); };
+			try { syn.speak(u); } catch (e2) { done(btn, t); }
+		}
+		function speak(text, btn) {
+			stop(); var t = tok; on = btn; if (btn) btn.classList.add('is-on');
+			if (/^ai:/.test(pref.v)) {
+				if (!ai) { aiLoad().catch(function () {}); if (!speak.told) { speak.told = 1; CALCULATOR.toast(T('Getting the natural voice ready (one-time download). This device\'s voice speaks until then.')); } return sayDevice(text, btn, t); }
+				if (btn) btn.classList.add('is-wait');
+				ai.speak(aiText(text), { engine: 'kokoro', voice: pref.v.slice(3), speed: 1 }).then(function (r) {
+					if (t !== tok) return; if (btn) btn.classList.remove('is-wait');
+					var url = URL.createObjectURL(new Blob([ai.wav(r.audio, r.sr)], { type: 'audio/wav' }));
+					audio = new Audio(url); audio.playbackRate = pref.r; try { audio.preservesPitch = true; } catch (e) {}
+					audio.onended = audio.onerror = function () { URL.revokeObjectURL(url); done(btn, t); };
+					audio.play().catch(function () { URL.revokeObjectURL(url); done(btn, t); });
+				}, function () { if (t === tok) sayDevice(text, btn, t); });
+				return;
+			}
+			sayDevice(text, btn, t);
+		}
 		$(document).on('click', '.pc-say', function (e) {
 			e.preventDefault(); e.stopPropagation();
 			var btn = this, wasOn = btn === on; stop(); if (wasOn) return;
-			var text = sentence(btn.closest('.input-row')); if (!text) return;
-			var u = new SpeechSynthesisUtterance(text); u.lang = LANG; if (voice) u.voice = voice; u.rate = 1;
-			u.onend = u.onerror = function () { if (on === btn) { btn.classList.remove('is-on'); on = null; } };
-			on = btn; btn.classList.add('is-on');
-			try { syn.speak(u); } catch (e2) { stop(); }
+			var text = sentence(btn.closest('.input-row')); if (text) speak(text, btn);
 		});
+
+		// the "🔊 Speak" panel (opened from the toolbar): show / hide the buttons, voice, speed
+		var pop = null;
+		function paintBtn() {
+			var b = document.getElementById('pc-voicebtn'); if (!b) return;
+			var hid = document.body.classList.contains('pc-nosay');
+			b.textContent = (hid ? '🔇 ' : '🔊 ') + T('Speak') + ' ▾';
+			b.title = hid ? T('Speak buttons are hidden: click to show them or choose a voice') : T('Speak buttons: voice, speed, show or hide');
+			b.setAttribute('aria-expanded', String(!!(pop && !pop.hidden)));
+		}
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop && !pop.hidden && !e.defaultPrevented) closePop(true); });
+		function closePop(focus) { if (!pop) return; pop.hidden = true; paintBtn(); var b = document.getElementById('pc-voicebtn'); if (focus && b) b.focus(); }
+		function sample() { return (SAY[9] || '{A} {B} {R}').replace('{A}', '48').replace('{B}', '34').replace('{R}', ('64.32').replace('.', DEC)); }
+		function fillVoices() {
+			var sel = document.getElementById('pc-voice'); if (!sel) return;
+			var h = '<option value="">' + T('Automatic (this device)') + '</option>';
+			var dv = devVoices();
+			if (dv.length) h += '<optgroup label="' + T('This device') + '">' + dv.map(function (x) { return '<option value="dev:' + String(x.voiceURI).replace(/"/g, '&quot;') + '">' + $('<i>').text(x.name + (x.localService ? '' : ' (online)')).html() + '</option>'; }).join('') + '</optgroup>';
+			if (AIV.length) h += '<optgroup label="' + T('Natural AI voices (one-time download, about 92 MB)') + '">' + AIV.map(function (x) { return '<option value="ai:' + x[0] + '">' + x[1] + ' (' + x[2] + ')</option>'; }).join('') + '</optgroup>';
+			sel.innerHTML = h; sel.value = pref.v; if (sel.value !== pref.v) sel.value = '';
+			if (sel.__mesSel && sel.__mesSel.refresh) sel.__mesSel.refresh();
+		}
+		function openPop(anchor) {
+			if (!pop) {
+				pop = document.createElement('div'); pop.className = 'pc-vpop'; pop.hidden = true; pop.setAttribute('role', 'group'); pop.setAttribute('aria-label', T('Voice'));
+				pop.innerHTML = '<label class="pc-vshow"><input type="checkbox" id="pc-vshow"> ' + T('Show the 🔊 buttons next to the answers') + '</label>' +
+					'<label for="pc-voice">' + T('Voice') + '</label><div class="pc-vsel"><select id="pc-voice"></select></div>' +
+					'<label for="pc-vrate">' + T('Speed') + ' <b id="pc-vrate-v"></b></label><input type="range" id="pc-vrate" min="0.6" max="1.6" step="0.1">' +
+					'<div class="pc-vrow"><button type="button" id="pc-vtest" class="pc-vbtn">' + T('Test') + '</button><button type="button" id="pc-vclose" class="pc-vbtn pc-vbtn--ghost">' + T('Close') + '</button></div><p id="pc-vnote" class="pc-vnote" aria-live="polite"></p>';
+				anchor.parentNode.insertBefore(pop, anchor.nextSibling);
+				var sel = document.getElementById('pc-voice'), rate = document.getElementById('pc-vrate');
+				document.getElementById('pc-vshow').addEventListener('change', function () { setHidden(!this.checked); });
+				sel.addEventListener('change', function () {
+					pref.v = sel.value; savePref(); pickVoice(); note('');
+					if (/^ai:/.test(pref.v)) { if (!ai) aiLoad().then(function () { speak(sample(), null); }, function () {}); else speak(sample(), null); }
+					else speak(sample(), null);
+				});
+				rate.addEventListener('input', function () { pref.r = Math.round(+rate.value * 10) / 10; document.getElementById('pc-vrate-v').textContent = pref.r.toFixed(1) + '×'; savePref(); });
+				rate.addEventListener('change', function () { speak(sample(), null); });
+				document.getElementById('pc-vtest').addEventListener('click', function () { speak(sample(), null); });
+				document.getElementById('pc-vclose').addEventListener('click', function () { closePop(true); });
+				// a searchable list when there are many voices (main_js/select-search.js; plain select where it can't load, e.g. the app)
+				if (!window.Capacitor) { var sc = document.createElement('script'); sc.src = '/main_js/select-search.js'; sc.onload = function () { if (window.MESSelect && sel.options.length >= 10) { try { sel.__mesSel = MESSelect.enhance(sel, { placeholder: T('Search voices…') }); } catch (e) {} } }; document.head.appendChild(sc); }
+			}
+			document.getElementById('pc-vshow').checked = !document.body.classList.contains('pc-nosay');
+			fillVoices();
+			var rate2 = document.getElementById('pc-vrate'); rate2.value = pref.r; document.getElementById('pc-vrate-v').textContent = pref.r.toFixed(1) + '×';
+			pop.hidden = !pop.hidden; paintBtn();
+			if (/^ai:/.test(pref.v) && !pop.hidden && !ai) note(T('This natural voice downloads the first time it speaks (about 92 MB, once).'));
+		}
+
 		function setHidden(h) {
 			document.body.classList.toggle('pc-nosay', h);
 			try { if (h) localStorage.setItem(KEY, '0'); else localStorage.removeItem(KEY); } catch (e) {}
-			var t = document.getElementById('pc-saytoggle');
-			if (t) { t.textContent = h ? T('Show speak buttons') : T('Hide speak buttons'); t.setAttribute('aria-pressed', h ? 'true' : 'false'); }
+			var c = document.getElementById('pc-vshow'); if (c) c.checked = !h;
 			if (h) stop();
+			paintBtn();
 		}
 		var hidden = false; try { hidden = localStorage.getItem(KEY) === '0'; } catch (e) {}
 		document.body.classList.toggle('pc-nosay', hidden);
 		ensure();
-		return { ensure: ensure, sentence: sentence, setHidden: setHidden, hidden: function () { return document.body.classList.contains('pc-nosay'); } };
+		return { ensure: ensure, sentence: sentence, setHidden: setHidden, openPop: openPop, speak: speak, pref: pref, hidden: function () { return document.body.classList.contains('pc-nosay'); } };
 	})();
 	window.PCSay = PCSay;
 
@@ -803,8 +915,8 @@ $(document).ready(function(){
 		$('<div id="pc-saved-strip" class="pc-saved-strip" aria-label="' + T('Saved calculations') + '"></div>').insertAfter(bar);
 		CALCULATOR.showLabels(CALCULATOR.readJ(CALCULATOR.LSHOW, 0) == 1);
 		if (PCSay && bar) {
-			var $say = $('<button type="button" id="pc-saytoggle" class="pc-link" aria-pressed="false"></button>').on('click', function () { PCSay.setHidden(!PCSay.hidden()); });
-			$(bar).append($say); PCSay.setHidden(PCSay.hidden());
+			var $vb = $('<button type="button" id="pc-voicebtn" class="pc-link" aria-expanded="false" aria-haspopup="true"></button>').on('click', function () { PCSay.openPop(bar); });
+			$(bar).append($vb); PCSay.setHidden(PCSay.hidden());
 		}
 		CALCULATOR.renderSaves();
 		if (window.PCLayout) window.PCLayout.refreshSummaries();
