@@ -812,7 +812,11 @@ html body.dark-mode #ai.ai .ai-rseg label:has(input:checked) { background: #2b2d
 html body.dark-mode #ai.ai .ai-rchip[aria-pressed="true"] { background: #6366f1; color: #fff; }
 html body.dark-mode #ai.ai .ai-rlbl { color: #b8bdc9; }
 /* drag the list's inner edge to make it wider / narrower (2026-12-01): width in --ai-sw on #ai, saved in localStorage "mes-ai:sw" */
-#ai .ai-app.mes-pfill .ai-side, #ai .ai-chat.mes-pfill .ai-side { position: relative; }
+#ai .ai-app.mes-pfill .ai-side, #ai .ai-chat.mes-pfill .ai-side { position: relative; top: auto; }
+/* Fill window: one scroll per box (log, list), never the whole panel; the side's ＋ New chat sits above its search (2026-12-01) */
+#ai .ai-app.mes-pfill > section:not([hidden]) { overflow: hidden; }
+#ai .ai-snew { width: 100%; justify-content: center; }
+#ai .ai-side-off .ai-snew { display: none; }
 #ai .ai-sgrip { position: absolute; top: 0; bottom: 0; right: -.75em; width: .7em; cursor: col-resize; touch-action: none; z-index: 3; border-radius: .35em; }
 #ai .ai-side-r .ai-sgrip { right: auto; left: -.75em; }
 #ai .ai-sgrip::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 2.6em; transform: translate(-50%, -50%); border-radius: 3px; background: var(--ai-line); opacity: .9; }
@@ -1243,6 +1247,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="ai-wrap">
 			<aside class="ai-side" id="ai-side" aria-label="Ваши чаты">
+				<button type="button" class="tu-btn tu-btn--ghost ai-snew" id="ai-snew">＋ Новый чат</button>
 				<input type="search" id="ai-csearch" class="tu-input ai-csearch" placeholder="Поиск по чатам…" aria-label="Поиск по вашим чатам (названия и сообщения)" autocomplete="off">
 				<div class="ai-stools">
 					<label class="ai-sr" for="ai-csort">Сортировка</label>
@@ -1528,7 +1533,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-ru.js?v=854cd63a" defer></script><script src="/ai/js/ai.js?v=27" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-ru.js?v=854cd63a" defer></script><script src="/ai/js/ai.js?v=28" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

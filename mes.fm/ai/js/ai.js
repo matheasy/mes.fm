@@ -2566,6 +2566,7 @@
 		fit();
 	});
 	paintSide();
+	$("ai-snew").addEventListener("click", function () { $("ai-new").click(); });
 	$("ai-new").addEventListener("click", function () { if (busy) return; var c = cur(); if (c.msgs.length) newChat(); if (cq) { cq = $("ai-csearch").value = ""; } renderLog(); paintPrice(); $("ai-in").focus(); });
 	/* ---------- recipes (2026-11-30): pick a ready-made job, fill in a few boxes, and the page writes the message (or the picture prompt).
 	   The prompt text stays English on purpose: systemFor() already tells the model to answer in the page's language, and what the

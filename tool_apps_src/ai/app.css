@@ -505,7 +505,11 @@ html body.dark-mode #ai.ai .ai-rseg label:has(input:checked) { background: #2b2d
 html body.dark-mode #ai.ai .ai-rchip[aria-pressed="true"] { background: #6366f1; color: #fff; }
 html body.dark-mode #ai.ai .ai-rlbl { color: #b8bdc9; }
 /* drag the list's inner edge to make it wider / narrower (2026-12-01): width in --ai-sw on #ai, saved in localStorage "mes-ai:sw" */
-#ai .ai-app.mes-pfill .ai-side, #ai .ai-chat.mes-pfill .ai-side { position: relative; }
+#ai .ai-app.mes-pfill .ai-side, #ai .ai-chat.mes-pfill .ai-side { position: relative; top: auto; }
+/* Fill window: one scroll per box (log, list), never the whole panel; the side's ＋ New chat sits above its search (2026-12-01) */
+#ai .ai-app.mes-pfill > section:not([hidden]) { overflow: hidden; }
+#ai .ai-snew { width: 100%; justify-content: center; }
+#ai .ai-side-off .ai-snew { display: none; }
 #ai .ai-sgrip { position: absolute; top: 0; bottom: 0; right: -.75em; width: .7em; cursor: col-resize; touch-action: none; z-index: 3; border-radius: .35em; }
 #ai .ai-side-r .ai-sgrip { right: auto; left: -.75em; }
 #ai .ai-sgrip::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 2.6em; transform: translate(-50%, -50%); border-radius: 3px; background: var(--ai-line); opacity: .9; }
