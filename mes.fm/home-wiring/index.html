@@ -335,6 +335,18 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#hw .hw-stagebox {min-width:0;flex:3 1 620px;}
 	#hw .hw-svg {display:block;width:100%;height:auto;border-radius:0.6em;user-select:none;-webkit-user-select:none;border:1px solid var(--hw-line);}
 	#hw .hw-hint {font-size:0.88em;color:var(--hw-mut);margin:0.4em 0 0;}
+	#hw .hw-zoombar {display:none;}
+	@media (max-width:700px) {
+		#hw .hw-zoomwrap {overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border-radius:0.6em;border:1px solid var(--hw-line);overscroll-behavior-x:contain;}
+		#hw .hw-zoomwrap .hw-svg {border:0;border-radius:0;}
+		#hw.hw-big .hw-zoomwrap .hw-svg {width:160%;max-width:none;}
+		#hw .hw-zoombar {display:flex;flex-wrap:wrap;align-items:center;gap:0.3em 0.7em;margin-top:0.4em;font-size:0.88em;}
+		#hw .hw-zoombar .hw-mut {flex:1 1 12em;}
+		#hw:not(.hw-big) .hw-zoombar .hw-mut {display:none;}
+		#hw .hw-zoombtn {font:inherit;cursor:pointer;padding:0.4em 0.8em;min-height:40px;border:1px solid var(--hw-acc);border-radius:0.5em;background:var(--hw-card);color:var(--hw-acc);font-weight:600;}
+		#hw .hw-simcard.mes-pfill .hw-zoomwrap .hw-svg {width:100%;max-height:none;}
+		#hw .hw-simcard.mes-pfill .hw-zoombar {display:none;}
+	}
 	#hw .hw-side {display:flex;flex-direction:column;gap:0.75em;min-width:0;flex:1 1 17em;}
 	#hw .hw-msg {padding:0.6em 0.8em;border-radius:0.5em;border:1px solid var(--hw-inln);background:var(--hw-inbg);line-height:1.45;font-size:0.95em;}
 	#hw .hw-msg > b {display:block;margin-bottom:0.2em;}
@@ -846,7 +858,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="hw-simwrap">
 				<div class="hw-stagebox">
-					<svg id="hw-svg" class="hw-svg" viewBox="0 0 1000 560" role="img" aria-label="Home wiring simulator"></svg>
+					<div class="hw-zoomwrap" id="hw-zoomwrap"><svg id="hw-svg" class="hw-svg" viewBox="0 0 1000 560" role="img" aria-label="Home wiring simulator"></svg></div>
+					<div class="hw-zoombar"><button type="button" class="hw-zoombtn" id="hw-zoom" aria-pressed="true">Fit the picture to the screen</button><span class="hw-mut">Swipe the picture sideways to see all of it.</span></div>
 					<p class="hw-hint">Click the breaker, switches and appliances in the picture, or use the buttons. Moving dashes show where current flows; a red glow shows wires that are live (at full voltage).</p>
 					<div class="hw-chart" id="hw-chart" hidden>
 						<div class="hw-chartt"><b>The whole day</b> <span class="hw-key"><i class="k1"></i> solar output <i class="k2"></i> house use</span> <span class="hw-mut">(click the chart to pick a time)</span></div>
@@ -973,7 +986,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/home-wiring/js/home-wiring.js?v=1" defer></script>
+	<script src="/home-wiring/js/home-wiring.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

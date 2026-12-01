@@ -610,6 +610,7 @@
 		if (fk) { var again = ctl.querySelector('[data-r="' + fk + '"],[data-s="' + fk + '"],[data-c="' + fk + '"],[data-b="' + fk + '"],[data-plug="' + fk + '"]'); if (again) again.focus(); }
 		svg.setAttribute("aria-label", ({ light: "A breaker panel, a light switch and a light", stairs: "Two stairway switches joined by traveller wires and a light", outlets: "A kitchen circuit with four outlets", faults: "A washing machine wired to the panel", shock: "A bathroom with a hair dryer and a person", solar: "A house with solar panels, inverter, battery and the grid" })[S.tab]);
 		if (!quiet) save();
+		if (S.tab !== lastTab) { lastTab = S.tab; setTimeout(centre, 0); }
 	}
 	root.querySelector("#hw-tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (!b) return; S.tab = b.dataset.tab; S.light.touch = false; S.shock.touch = false; FT.tripped = false; S.faults.fault = "none"; render(); });
 	root.querySelector("#hw-reg").addEventListener("click", function (e) { var b = e.target.closest("button[data-v]"); if (!b) return; S.r = b.dataset.v; fixRegion(); OL.st = { heat: 0 }; render(); });
@@ -638,6 +639,13 @@
 	});
 	ctl.addEventListener("input", function (e) { var x = e.target; if (!x.dataset.r) return; S[S.tab][x.dataset.r] = +x.value; if (S.tab === "faults") { FT.tripped = false; clearTimeout(FT.timer); FT.timer = 0; } render(); });
 
+	// phones: the picture is drawn 1.6x larger in a box you swipe sideways (choice saved as S.big; "Fit" goes back)
+	var zwrap = $("hw-zoomwrap"), zbtn = $("hw-zoom"), lastTab = null;
+	function applyZoom() { root.classList.toggle("hw-big", S.big !== false); zbtn.textContent = S.big !== false ? "Fit the picture to the screen" : "Make the picture bigger";
+		zbtn.setAttribute("aria-pressed", String(S.big !== false)); }
+	function centre() { if (zwrap.scrollWidth > zwrap.clientWidth + 2) zwrap.scrollLeft = (zwrap.scrollWidth - zwrap.clientWidth) * ({ light: 0.75, stairs: 0.5, outlets: 0.3, faults: 0.75, shock: 0.45, solar: 0.35 }[S.tab] || 0.5); }
+	zbtn.addEventListener("click", function () { S.big = S.big === false; applyZoom(); save(); setTimeout(centre, 0); });
+	applyZoom();
 	// Fill window / Full screen on the simulator card
 	var simCard = $("hw-sim");
 	(function panel() { if (window.MESPanel) window.MESPanel.add(simCard, { bar: simCard.querySelector(".hw-chead") }); else setTimeout(panel, 80); })();
