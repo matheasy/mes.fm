@@ -1,4 +1,4 @@
-https://play.3speak.tv/embed?v=mes/ta0jgic7
+https://youtu.be/zNdifMfnqcs
 
 In this video, I go over an exam problem that Dr. Judy Wood gave her Mechanics of Materials class on February 6, 2003, in which she solved the cause of the Space Shuttle Columbia disaster that had occurred just 5 days prior. After seeing the news coverage of the disaster, which had also shown footage of the left wing being hit weeks prior on January 16 during takeoff, Dr. Judy Wood turned it into a classic thermal expansion problem. Assuming a thermal tile was broken off from the debris impact, the aluminum tube connecting the top and bottom support plates of the left wing would thus be exposed to high temperature during re-entry. As the aluminum tube wants to expand, it is prevented from doing so by the support plates, thus producing a compressive force in the tube. This compressive force also acts as bearing stress and shear stress on the plate. The problem involves finding the location of failure, deduced from the lowest temperature to failure. Months later, the Columbia Accident Investigation Board (CAIB) came to the same conclusion as Dr. Judy Wood, even experimentally validating it too with a test foam strike. Her students then gave her the nickname "The Disaster Queen"!
 
@@ -37,7 +37,7 @@ Later in this video, I cover the Space Shuttle Columbia disaster and some of the
 - [1:52:00](https://3speak.tv/watch?v=mes/exam-problem-by-dr-judy-woo-59&t=6720) CAIB Investigator Scott Hubbard April 15, 2003 presentation confirmed Dr. Judy Wood's analysis
 - [1:59:15](https://3speak.tv/watch?v=mes/exam-problem-by-dr-judy-woo-59&t=7155) Space Shuttle Columbia Disaster
 - [2:10:41](https://3speak.tv/watch?v=mes/exam-problem-by-dr-judy-woo-59&t=7841) Columbia Accident Investigation Board (CAIB)
-- [2:16:27](https://3speak.tv/watch?v=mes/exam-problem-by-dr-judy-woo-59&t=8187) CNN Anchor Judy Woodruff transcript of CNN's February 6, 2003 Live Columbia Memorial
+- [2:16:27](https://3speak.tv/watch?v=mes/exam-problem-by-dr-judy-woo-59&t=8187) CNN Anchor Judy Woodruff hosted CNN's February 6, 2003 Live Columbia Memorial
 - [2:17:29](https://3speak.tv/watch?v=mes/exam-problem-by-dr-judy-woo-59&t=8249) News footage of the Columbia disaster
 - [2:19:47](https://3speak.tv/watch?v=mes/exam-problem-by-dr-judy-woo-59&t=8387) Grok AI List of Controversies Surrounding the Disaster
 - [2:28:26](https://3speak.tv/watch?v=mes/exam-problem-by-dr-judy-woo-59&t=8906) Outro
@@ -96,7 +96,7 @@ She has sent me the test problem and solutions key so that I can make this tutor
     - CAIB Investigator Scott Hubbard April 15, 2003 presentation confirmed Dr. Judy Wood's analysis
 - Space Shuttle Columbia Disaster
     - Columbia Accident Investigation Board (CAIB)
-    - CNN Anchor Judy Woodruff transcript of CNN's February 6, 2003 Live Columbia Memorial 
+    - CNN Anchor Judy Woodruff hosted CNN's February 6, 2003 Live Columbia Memorial 
     - News footage of the Columbia disaster
     - Grok AI List of Controversies Surrounding the Disaster
 
@@ -608,15 +608,14 @@ Here is a video of the foam strike test too: https://youtu.be/ySiyzJEi01M
 
 ![image.png](https://files.peakd.com/file/peakd-hive/mes/23tS13fKN8iLisZHNKUhyHKa1BLoQRaS7HxcCjwNLNzdPZaNJk7h6u7zwpJoa8p9XkNxc.png)
 
-## CNN Anchor Judy Woodruff transcript of CNN's February 6, 2003 Live Columbia Memorial
+## CNN Anchor Judy Woodruff hosted CNN's February 6, 2003 Live Columbia Memorial
 
-Coincidently (and synchronistically), CNN aired a live special event on February 6, 2003, the same day as Dr. Judy Wood's test, of a memorial for the Columbia astronauts. The transcript of the programmed was rushed to completion by… CNN Anchor **Judy Wood**ruff! 🤯
+Coincidently (and synchronistically), CNN aired a live special event on February 6, 2003, the same day as Dr. Judy Wood's test, of a memorial for the Columbia astronauts. The host of the program was… CNN Anchor Judy Woodruff! 🤯
 
 >[http://transcripts.cnn.com/TRANSCRIPTS/0302/06/se.03.html
 ](http://transcripts.cnn.com/TRANSCRIPTS/0302/06/se.03.html)	
 
 ![image.png](https://files.peakd.com/file/peakd-hive/mes/23tmmT3BG8ojZ7wWFwGUVmt5ReWBxFPLtAgfrpDbX5FwKd8A418U5Nq2Ed3C612Wxtafm.png)
-	
 	
 Here is news footage of the Columbia disaster, note again that almost 40% of the Space Shuttle was recovered!!
 
@@ -625,6 +624,40 @@ Here is news footage of the Columbia disaster, note again that almost 40% of the
 ![image.png](https://files.peakd.com/file/peakd-hive/mes/23xoWB6hvoTh43ajK1xRsHUd74xUwoGu7RFHLHXMLGMnRyDdVqaHbuLbnzLHeV7DSGwNc.png)
 
 ![image.png](https://files.peakd.com/file/peakd-hive/mes/23swnqRisQurdjibLZjCz1E6eApZ3FdZdt2jzVGJvKJUm5Egdzn3eMXcH7LpZoJGV7hZ7.png)
+
+Here is rare footage I found of live ABC news coverage which shows a large part breaking apart from the space shuttle Columbia during re-entry, could this be the left wing breaking apart?!
+
+>[https://youtu.be/3Oj9_-5YZEw?t=167](https://youtu.be/3Oj9_-5YZEw?t=167)
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/23uEqu1sGnvPvsCXAKfjy5GGsqfjXavfWGUubuUzis6RAfY85TuVGExbhDLbBpSM1kYDi.png)
+
+Here is some rare footage from my video compilation of the space shuttle Columbia disaster: https://mes.fm/columbia-disaster-footage
+
+- Rare news footage with Dan Rather showing the best quality home video footage of the disaster, including debris with a clear strobing / flickering effect: https://www.youtube.com/watch?v=kSRk5kIzDsE&t=9531s
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/2432BK3T9GRBvbUw1fd2oe5UNV8wdGVDgrKdLmPjLMdPKdfq96fSmXLxm7FFYoZqrtLRN.png)
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/242haQHe3NnrB8oUyJCeAqeM58wTDAgiMwidgL2ECgjBh6hkWeGKhPRuC2erCWTtbA98S.png)
+
+- Rare news footage with Dan Rather showing the best quality home video footage of the disaster, including debris with a clear strobing / flickering effect, and Bill Harwood speculating that the foam insulation striking the left wing could be the cause of the disaster: https://www.youtube.com/watch?v=kSRk5kIzDsE&t=9531s
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/EoEo3Pz2yTEf8HBab4tBZxxuUTqsV4z2yLJidGufRYubXVouP4pbzbPuR6FV8xwUX6d.png)
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/23wWps4oph2QkAkesCJgaVrHX6gKEuMF5hUfSciuiHHgRbjL4i7jMzvUoyzAVCrZ4JvL9.png)
+
+- Synced footage with NASA and Columbia crew communications, including the crew saying they can "feeling the heat" during re-entry: https://www.youtube.com/watch?v=JO05dJCFcy0
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/Eo8KBKJTa2Bod5afUDSqiuLsthesVpQbKRcNvmGqftKU7NoHvfCxYca3LC9nBbp1dhN.png)
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/23uEwcf9LUBtQyerbXgsuC5RMn7FSArGrHrkYVRi17WauvVL7skgaBy8Ve3j3wuNencHo.png)
+
+- Another attempt at syncing the footage with NASA communications (includes the "feeling the heat" quote), this times showing the Columbia wing transducer readings: https://www.youtube.com/watch?v=oNmR2YZO2gw
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/23xySqRHNH7aWmTtAe8pH7QMN5JaHPQgFKTdKPXP3D36QC4z4n1HbYc7Hk6R8QzpKRPYL.png)
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/23w2F7J3ZbbvMsALPdfvESDg754tSHposQh2pMgkXebvzUcwhpD6q5UrYfq2ehPXx4Sb4.png)
+
+![image.png](https://files.peakd.com/file/peakd-hive/mes/23w2HQqZL8aGBJo5pLCq5JPtoiC9henz1MuzdXygV2yPUWnsMzVuLx6KUHF2SSjvmYwT3.png)
 
 ## Grok AI List of Controversies Surrounding the Disaster
 

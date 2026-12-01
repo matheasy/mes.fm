@@ -185,6 +185,7 @@ def preprocess(md):
     lines = md.split("\n")
     # the post's first line is the bare 3Speak embed: the page puts its own player there
     lines = [l for l in lines if not re.match(r"^\s*https?://(play\.)?3speak\.tv/(embed|watch)\?v=" + re.escape(SPEAK) + r"\s*$", l)]
+    lines = [l for l in lines if not re.match(r"^\s*https?://(youtu\.be/|(www\.)?youtube\.com/watch\?v=)" + re.escape(YT_ID) + r"\s*$", l)]   # or the bare YouTube link
     md = "\n".join(lines)
     md = re.sub(r"\]\((mes\.fm/)", r"](https://\1", md)          # "[PDF Notes](mes.fm/...)" would be a relative link
     return md
