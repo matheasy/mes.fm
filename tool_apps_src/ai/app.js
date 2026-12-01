@@ -522,6 +522,40 @@
 			fl.setAttribute("aria-label", fl.title);
 		});
 	}
+	/* list width (2026-12-01): a grip on the list's inner edge; drag (mouse / touch / pen), arrow keys (Shift = bigger steps),
+	   double-click or Enter = back to the normal width. One width for all three tabs, kept in localStorage. */
+	var LS_SW = "mes-ai:sw", sideW = 0; try { sideW = +localStorage.getItem(LS_SW) || 0; } catch (e) {}
+	function swMax(ch) { var w = ch.querySelector(".ai-wrap").clientWidth || 1200; return Math.max(200, Math.min(700, w - 340)); }
+	function setSideW(px, ch, keep) {
+		var root = $("ai") || document.getElementById("ai");
+		if (!px) { sideW = 0; root.style.removeProperty("--ai-sw"); }
+		else { sideW = Math.round(Math.max(180, Math.min(swMax(ch), px))); root.style.setProperty("--ai-sw", sideW + "px"); }
+		document.querySelectorAll("#ai .ai-sgrip").forEach(function (g) { g.setAttribute("aria-valuenow", sideW || Math.round(g.parentNode.getBoundingClientRect().width)); });
+		if (keep) try { if (sideW) localStorage.setItem(LS_SW, sideW); else localStorage.removeItem(LS_SW); } catch (e) {}
+	}
+	if (sideW) setSideW(sideW, $("ai-chat"));
+	PANELS.forEach(function (id) {
+		var ch = $(id), side = ch.querySelector(".ai-side"); if (!side) return;
+		var g = document.createElement("div"); g.className = "ai-sgrip"; g.tabIndex = 0;
+		g.setAttribute("role", "separator"); g.setAttribute("aria-orientation", "vertical"); g.setAttribute("aria-valuemin", "180");
+		g.title = T("Drag to make the list wider or narrower"); g.setAttribute("aria-label", g.title);
+		side.appendChild(g);
+		var cur = function () { return side.getBoundingClientRect().width; };
+		g.addEventListener("pointerdown", function (e) {
+			if (e.button) return; e.preventDefault(); g.setPointerCapture(e.pointerId);
+			var x0 = e.clientX, w0 = cur(), dir = S.side === "r" ? -1 : 1, root = document.getElementById("ai");
+			g.classList.add("is-drag"); root.classList.add("ai-sdrag");
+			var mv = function (ev) { setSideW(w0 + dir * (ev.clientX - x0), ch); };
+			var up = function () { g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); g.classList.remove("is-drag"); root.classList.remove("ai-sdrag"); setSideW(sideW, ch, true); };
+			g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+		});
+		g.addEventListener("dblclick", function () { setSideW(0, ch, true); });
+		g.addEventListener("keydown", function (e) {
+			var st = e.shiftKey ? 64 : 16, dir = S.side === "r" ? -1 : 1;
+			if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setSideW(cur() + (e.key === "ArrowRight" ? st : -st) * dir, ch, true); }
+			else if (e.key === "Enter" || e.key === "Home") { e.preventDefault(); setSideW(0, ch, true); }
+		});
+	});
 	PANELS.forEach(function (id) {
 		var ch = $(id), last = null;
 		ch.querySelector("[data-side]").addEventListener("click", function () {
@@ -559,12 +593,17 @@
 		{ id: "thumb", ic: "🖼️", name: T("Video thumbnail"), pic: true, f: [["title", T("Video title")], ["subject", T("What should the picture show?")]],
 			p: "A bold, eye-catching YouTube video thumbnail, 16:9: {subject}. Big readable title text: \"{title}\". High contrast, bright colors, clean background" }
 	];
-	var recOpen = null;
+	var recOpen = null, LS_RHIDE = "mes-ai:rechide";
+	var recHide = false; try { recHide = localStorage.getItem(LS_RHIDE) === "1"; } catch (e) {}
 	function paintRecipes() {
 		var box = $("ai-recipes"); if (!box) return;
 		var r = RECIPES.filter(function (x) { return x.id === recOpen; })[0];
-		var h = '<div class="ai-rrow"><span class="ai-rlbl" title="' + esc(T("Pick a recipe: fill in a few boxes and MES AI writes the message for you.")) + '">' + T("📋 Recipes") + "</span>" +
-			RECIPES.map(function (x) { return '<button type="button" class="ai-mini ai-rchip" data-rec="' + x.id + '" aria-pressed="' + (x.id === recOpen) + '"><span aria-hidden="true">' + x.ic + "</span> " + esc(x.name) + "</button>"; }).join("") + "</div>";
+		var tip = esc(T("Pick a recipe: fill in a few boxes and MES AI writes the message for you."));
+		// hide / show (2026-12-01): folded = just the "📋 Recipes ▸" button, so the row takes one short line; choice in localStorage
+		if (recHide) { box.innerHTML = '<div class="ai-rrow"><button type="button" class="ai-mini ai-rtog" data-rshow aria-expanded="false" title="' + tip + '">' + T("📋 Recipes") + ' <span aria-hidden="true">▸</span></button></div>'; return; }
+		var h = '<div class="ai-rrow"><span class="ai-rlbl" title="' + tip + '">' + T("📋 Recipes") + "</span>" +
+			RECIPES.map(function (x) { return '<button type="button" class="ai-mini ai-rchip" data-rec="' + x.id + '" aria-pressed="' + (x.id === recOpen) + '"><span aria-hidden="true">' + x.ic + "</span> " + esc(x.name) + "</button>"; }).join("") +
+			'<button type="button" class="ai-mini ai-rtog" data-rhide aria-expanded="true"><span aria-hidden="true">◂</span> ' + T("Hide") + "</button></div>";
 		if (r) {
 			h += '<form class="ai-rform" data-rform="' + r.id + '">' + r.f.map(function (f) {
 				if (Array.isArray(f[2])) return '<div class="ai-rseg" role="group">' + f[2].map(function (o, i) { return '<label><input type="radio" name="rec-' + f[0] + '" value="' + esc(o[0]) + '"' + (i ? "" : " checked") + "> <span>" + esc(o[1]) + "</span></label>"; }).join("") + "</div>";
@@ -577,6 +616,11 @@
 		var first = box.querySelector(".ai-rform input[type=text], .ai-rform textarea"); if (first && r) first.focus();
 	}
 	$("ai-recipes").addEventListener("click", function (e) {
+		if (e.target.closest("[data-rhide], [data-rshow]")) {
+			recHide = !!e.target.closest("[data-rhide]"); recOpen = null;
+			try { if (recHide) localStorage.setItem(LS_RHIDE, "1"); else localStorage.removeItem(LS_RHIDE); } catch (x) {}
+			paintRecipes(); var t = $("ai-recipes").querySelector(".ai-rtog"); if (t) t.focus(); return;
+		}
 		var b = e.target.closest("[data-rec]");
 		if (b) { recOpen = recOpen === b.dataset.rec ? null : b.dataset.rec; paintRecipes(); return; }
 		if (e.target.closest("[data-rclose]")) { recOpen = null; paintRecipes(); }

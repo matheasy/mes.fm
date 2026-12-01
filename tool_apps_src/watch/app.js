@@ -876,6 +876,12 @@
 		if (!L.length) { box.innerHTML = head + '<p class="wt-none">' + (ol ? 'This playlist is empty. Press <b>+ List</b> under a video to add it here.' : S.tab === 'q' ? 'Up next is empty. Paste links above and press <b>+ Up next</b>.' : S.tab === 'saved' ? 'Nothing saved yet. Press ☆ on a video to keep it for later.' : 'Videos you watch show up here, with where you stopped.') + '</p>'; $('wt-share').hidden = $('wt-clear').hidden = true; return; }
 		$('wt-share').hidden = S.tab === 'hist'; $('wt-clear').hidden = false;
 		var movable = S.tab === 'q' || !!ol;
+		// + button (2026-12-01): shows ✓ when the video is already in Up next, and flashes after a press, so a tap never looks like nothing happened
+		var qBtn = function (it) {
+			var qi = W.indexOf(S.q, it.key), inQ = qi >= 0 && S.tab !== 'q', fl = qFlash && qFlash.key === it.key && Date.now() - qFlash.t < 1800;
+			var t = inQ ? 'In Up next (#' + (qi + 1) + ' of ' + S.q.length + ')' : 'Add to Up next';
+			return '<button type="button" class="wt-b wt-qb' + (inQ ? ' wt-inq' : '') + (fl ? ' wt-qflash' : '') + '" data-act="queue" title="' + t + '" aria-label="' + t + '">' + (inQ ? '✓\uFE0E' : '+') + '</button>';
+		};
 		box.innerHTML = head + L.map(function (it, i) {
 			needMeta(it);
 			var h = S.tab === 'hist' ? it : histRec(it), p = W.pct(h), isCur = cur && cur.key === it.key, stared = W.indexOf(S.saved, it.key) >= 0;
@@ -887,11 +893,12 @@
 				'<span class="wt-th">' + (it.th ? '<img alt="" loading="lazy" src="' + esc(it.th) + '">' : '<span class="wt-thx">' + esc(W.siteName(it)) + '</span>') + (p ? '<span class="wt-prog"><i style="width:' + p.toFixed(1) + '%"></i></span>' : '') + (isCur ? '<span class="wt-now">▶&#xFE0E; Playing</span>' : '') + '</span>' +
 				'<span class="wt-rtx"><b>' + esc(W.label(it)) + '</b><small>' + esc(sub.join(' · ')) + '</small></span></button>' +
 				'<span class="wt-racts">' +
-				(movable ? (ol ? '<button type="button" class="wt-b" data-act="queue" title="Add to Up next" aria-label="Add to Up next">+</button>' : '') + '<button type="button" class="wt-b" data-act="up" title="Move up" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="wt-b" data-act="down" title="Move down" aria-label="Move down"' + (i < L.length - 1 ? '' : ' disabled') + '>↓</button>' : '<button type="button" class="wt-b" data-act="queue" title="Add to Up next" aria-label="Add to Up next">+</button>') +
+				(movable ? (ol ? qBtn(it) : '') + '<button type="button" class="wt-b" data-act="up" title="Move up" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="wt-b" data-act="down" title="Move down" aria-label="Move down"' + (i < L.length - 1 ? '' : ' disabled') + '>↓</button>' : qBtn(it)) +
 				(S.tab !== 'saved' ? '<button type="button" class="wt-b" data-act="star" title="' + (stared ? 'Remove from Saved' : 'Save for later') + '" aria-pressed="' + stared + '">' + (stared ? '★' : '☆') + '</button>' : '') +
 				'<button type="button" class="wt-b" data-act="del" title="Remove from this list" aria-label="Remove">✕</button></span></div>';
 		}).join('');
 	}
+	var qFlash = null;
 	function loadList(l, replace) {
 		if (!l.items.length) { toast('That playlist is empty'); return; }
 		if (replace) { S.q = l.items.slice(); S.i = -1; play(S.q[0]); setTab('q'); $('wt-player').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -918,7 +925,13 @@
 			save(); renderList(); return;
 		}
 		if (a === 'up' || a === 'down') { var curKey = cur && cur.key; S.q = W.move(S.q, i, i + (a === 'up' ? -1 : 1)); S.i = curKey ? W.indexOf(S.q, curKey) : -1; }
-		else if (a === 'queue') { S.q = W.add(S.q, [it]); toast('Added to Up next'); }
+		else if (a === 'queue') {
+			var had = W.indexOf(S.q, it.key);
+			if (had < 0) S.q = W.add(S.q, [it]);
+			var at = W.indexOf(S.q, it.key);
+			toast(had >= 0 ? 'Already in Up next (#' + (had + 1) + ' of ' + S.q.length + ')' : at < 0 ? 'Up next is full' : 'Added to Up next (#' + (at + 1) + ' of ' + S.q.length + ')');
+			qFlash = { key: it.key, t: Date.now() }; setTimeout(function () { if (qFlash && Date.now() - qFlash.t >= 1800) { qFlash = null; renderList(); } }, 1900);
+		}
 		else if (a === 'star') { if (W.indexOf(S.saved, it.key) >= 0) S.saved = W.remove(S.saved, it.key); else S.saved = W.add(S.saved, [it], true); }
 		else if (a === 'del') {
 			var bk2 = snap(), lname = { q: 'Up next', saved: 'Saved', hist: 'History' }[S.tab];

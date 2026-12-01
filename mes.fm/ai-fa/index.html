@@ -500,8 +500,8 @@ html body.dark-mode #ai.ai .ai-payhide { background: var(--ai-bot); color: var(-
 #ai .ai-sidebtn .ai-cn { font-size: .8em; color: var(--ai-sub); }
 #ai .ai-sidebtn[aria-expanded="true"] { border-color: var(--ai-acc); }
 #ai .ai-curtitle { flex: 1 1 8em; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ai-ink); }
-#ai .ai-wrap { display: grid; grid-template-columns: minmax(13em, 17em) minmax(0, 1fr); gap: .8em; align-items: start; }
-#ai .ai-side-r .ai-wrap { grid-template-columns: minmax(0, 1fr) minmax(13em, 17em); }
+#ai .ai-wrap { display: grid; grid-template-columns: var(--ai-sw, minmax(13em, 17em)) minmax(0, 1fr); gap: .8em; align-items: start; }
+#ai .ai-side-r .ai-wrap { grid-template-columns: minmax(0, 1fr) var(--ai-sw, minmax(13em, 17em)); }
 #ai .ai-side-r .ai-side { order: 2; }
 #ai .ai-side-off .ai-wrap { grid-template-columns: minmax(0, 1fr); }
 #ai .ai-side-off .ai-side { display: none; }
@@ -796,6 +796,8 @@ html body.dark-mode #ai.ai .ai-bhow { color: #8fb0ff; }
 #ai .ai-rrow { display: flex; flex-wrap: wrap; gap: .35em; align-items: center; }
 #ai .ai-rlbl { font-weight: 600; white-space: nowrap; font-size: .9em; color: var(--ai-sub); margin-right: .15em; }
 #ai .ai-rchip { white-space: nowrap; flex: 0 0 auto; }
+#ai .ai-rtog { white-space: nowrap; flex: 0 0 auto; opacity: .85; }
+#ai .ai-rtog[data-rshow] { font-weight: 600; opacity: 1; }
 #ai .ai-rchip[aria-pressed="true"] { background: #4f46e5; color: #fff; border-color: #4f46e5; }
 #ai .ai-rform { display: grid; gap: .45em; margin-top: .5em; padding: .7em; border: 1px solid var(--ai-line); border-radius: .6em; background: var(--ai-bot); }
 #ai .ai-rform .tu-input { width: 100%; box-sizing: border-box; font: inherit; }
@@ -809,6 +811,15 @@ html body.dark-mode #ai.ai .ai-rseg label { border-color: #3a4152; color: #e6e8e
 html body.dark-mode #ai.ai .ai-rseg label:has(input:checked) { background: #2b2d5c; border-color: #8b8cf6; }
 html body.dark-mode #ai.ai .ai-rchip[aria-pressed="true"] { background: #6366f1; color: #fff; }
 html body.dark-mode #ai.ai .ai-rlbl { color: #b8bdc9; }
+/* drag the list's inner edge to make it wider / narrower (2026-12-01): width in --ai-sw on #ai, saved in localStorage "mes-ai:sw" */
+#ai .ai-app.mes-pfill .ai-side, #ai .ai-chat.mes-pfill .ai-side { position: relative; }
+#ai .ai-sgrip { position: absolute; top: 0; bottom: 0; right: -.75em; width: .7em; cursor: col-resize; touch-action: none; z-index: 3; border-radius: .35em; }
+#ai .ai-side-r .ai-sgrip { right: auto; left: -.75em; }
+#ai .ai-sgrip::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 2.6em; transform: translate(-50%, -50%); border-radius: 3px; background: var(--ai-line); opacity: .9; }
+#ai .ai-sgrip:hover::after, #ai .ai-sgrip:focus-visible::after, #ai .ai-sgrip.is-drag::after { background: #6366f1; height: 4.5em; }
+#ai .ai-sgrip:focus-visible { outline: 2px solid #6366f1; outline-offset: 1px; }
+#ai .ai-narrow .ai-sgrip { display: none; }
+#ai.ai-sdrag, #ai.ai-sdrag * { cursor: col-resize !important; user-select: none !important; }
 
 
 
@@ -958,6 +969,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ai .ai-bhow{color:#7a99e1}
 	body.dark-mode #ai .ai-rchip[aria-pressed="true"]{border-color:#2219b3}
 	body.dark-mode #ai .ai-rseg label:has(input:checked){border-color:#2219b3;background:#0e1125}
+	body.dark-mode #ai .ai-sgrip:focus-visible{outline:2px solid #1114bb}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1516,7 +1528,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-fa.js?v=b433e6d5" defer></script><script src="/ai/js/ai.js?v=25" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-fa.js?v=9ccee257" defer></script><script src="/ai/js/ai.js?v=27" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

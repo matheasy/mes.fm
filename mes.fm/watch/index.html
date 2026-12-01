@@ -637,6 +637,14 @@ html body.dark-mode #wt .wt-ytcover .wt-ytcx {background:rgba(0,0,0,.6);color:#f
 	#wt .wt-capjob i {flex:0 0 4em;height:4px;border-radius:2px;background:rgba(255,255,255,0.25);overflow:hidden;}
 	#wt .wt-capjob b {display:block;height:100%;width:0;background:#f472b6;}
 	#wt .wt-capjob button {border:0;background:transparent;color:#fff;cursor:pointer;font-size:1em;padding:0 0.2em;}
+	/* + Up next feedback (2026-12-01): ✓ when already queued, green flash after a press; toast raised above bottom bars / banners and outlined so it shows on the dark page */
+	#wt .wt-qb.wt-inq {color:#15803d;border-color:#86efac;}
+	html body.dark-mode #wt .wt-qb.wt-inq {color:#4ade80;border-color:#166534;}
+	#wt .wt-qb.wt-qflash {background:#16a34a;border-color:#16a34a;color:#fff;animation:wtQf .5s ease-out;}
+	html body.dark-mode #wt .wt-qb.wt-qflash {background:#22c55e;border-color:#22c55e;color:#06210f;}
+	@keyframes wtQf {0% {transform:scale(1.35);} 100% {transform:scale(1);}}
+	#wt-toast {bottom:max(5.5em, calc(env(safe-area-inset-bottom) + 5.5em));z-index:2147483000;border:2px solid var(--wt-acc, #e64980);font-size:1em;max-width:90vw;text-align:center;}
+
 
 
 	@media print {
@@ -808,6 +816,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #wt .wt-stage video::cue{background:rgba(82,82,82,0.78)}
 	body.dark-mode #wt .wt-capjob{background:rgba(82,82,82,0.78)}
 	body.dark-mode #wt .wt-capjob i{background:rgba(26,26,26,0.25)}
+	body.dark-mode #wt .wt-qb.wt-inq{color:#73e89f;border-color:#16a64a}
+	body.dark-mode #wt .wt-qb.wt-qflash{border-color:#1ee166}
+	body.dark-mode #wt-toast{border:2px solid var(--wt-acc, #b3194f)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1262,7 +1273,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/watch/js/watch.js?v=43" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/watch/js/watch.js?v=44" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

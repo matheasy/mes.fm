@@ -330,3 +330,11 @@ html body.dark-mode #wt .wt-ytcover .wt-ytcx {background:rgba(0,0,0,.6);color:#f
 	#wt .wt-capjob i {flex:0 0 4em;height:4px;border-radius:2px;background:rgba(255,255,255,0.25);overflow:hidden;}
 	#wt .wt-capjob b {display:block;height:100%;width:0;background:#f472b6;}
 	#wt .wt-capjob button {border:0;background:transparent;color:#fff;cursor:pointer;font-size:1em;padding:0 0.2em;}
+	/* + Up next feedback (2026-12-01): ✓ when already queued, green flash after a press; toast raised above bottom bars / banners and outlined so it shows on the dark page */
+	#wt .wt-qb.wt-inq {color:#15803d;border-color:#86efac;}
+	html body.dark-mode #wt .wt-qb.wt-inq {color:#4ade80;border-color:#166534;}
+	#wt .wt-qb.wt-qflash {background:#16a34a;border-color:#16a34a;color:#fff;animation:wtQf .5s ease-out;}
+	html body.dark-mode #wt .wt-qb.wt-qflash {background:#22c55e;border-color:#22c55e;color:#06210f;}
+	@keyframes wtQf {0% {transform:scale(1.35);} 100% {transform:scale(1);}}
+	#wt-toast {bottom:max(5.5em, calc(env(safe-area-inset-bottom) + 5.5em));z-index:2147483000;border:2px solid var(--wt-acc, #e64980);font-size:1em;max-width:90vw;text-align:center;}
+
