@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 01 Dec 2026 05:22:31 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 05:28:11 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>How a Car Works</title>
+    <link>https://mes.fm/how-a-car-works</link>
+    <guid isPermaLink="true">https://mes.fm/how-a-car-works</guid>
+    <pubDate>Tue, 01 Dec 2026 05:28:11 GMT</pubDate>
+    <category>Tools</category>
+    <description>Sixteen interactive lessons with moving drawings: the four-stroke engine, spark, fuel, cooling, gearbox, differential, brakes and ABS, steering, suspension, tyres and electric cars.</description>
+    <media:thumbnail url="https://mes.fm/img/how-a-car-works-logo.png"/>
+  </item>
   <item>
     <title>Hover Racer</title>
     <link>https://mes.fm/hover-racer</link>
@@ -722,15 +731,6 @@
     <category>Conspiracy</category>
     <description>MES made a sortable, searchable database of every post of the MES Links Telegram channel: 26,000+ posts at mes.fm/telegram. Mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://mes.fm/telegram-database/img/telegram-database.jpg"/>
-  </item>
-  <item>
-    <title>Crash Physics Simulator</title>
-    <link>https://mes.fm/crash-physics</link>
-    <guid isPermaLink="true">https://mes.fm/crash-physics</guid>
-    <pubDate>Thu, 05 Nov 2026 18:15:09 GMT</pubDate>
-    <category>Tools</category>
-    <description>Fire anything at anything: pick the material, speed and plate thickness and see if it bounces, sticks or goes through. Crash cars, drop eggs, read the g-forces.</description>
-    <media:thumbnail url="https://mes.fm/img/crash-physics-logo.png"/>
   </item>
 </channel>
 </rss>

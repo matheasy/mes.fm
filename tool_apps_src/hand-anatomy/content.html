@@ -1,0 +1,176 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ha" id="ha">
+		<p class="ha-warn" role="note"><b>For learning, not medical advice.</b> This is a simplified teaching model of an adult index finger and hand. It cannot tell you what is wrong with your own hand: see a doctor or hand therapist for that.</p>
+		<div class="ha-tabs" role="tablist" aria-label="Hand simulator views">
+			<button type="button" role="tab" data-tab="finger" aria-selected="true">Inside a finger</button>
+			<button type="button" role="tab" data-tab="hand" aria-selected="false">Whole hand</button>
+			<button type="button" role="tab" data-tab="teno" aria-selected="false">Wrist trick (tenodesis)</button>
+			<button type="button" role="tab" data-tab="force" aria-selected="false">Grip &amp; pinch forces</button>
+		</div>
+
+		<!-- ============================== 1. INSIDE A FINGER ============================== -->
+		<section data-panel="finger" role="tabpanel">
+			<p class="tu-note ha-lead">There is <b>no muscle inside your finger</b>. The muscles that bend it sit in your forearm and pull on long tendons, like strings. Rings of tough tissue called <b>pulleys</b> hold the tendons close to the bones. Pull a tendon with the sliders, or <b>drag the handles at the left end of each tendon</b> in the picture, and watch the joints bend.</p>
+			<div class="ha-wrap"><div class="ha-stage" id="ha-f-stage">
+				<canvas id="ha-f-c" tabindex="0" role="img" aria-label="A finger cut lengthwise from the side: bones, joints, the two bending tendons and the straightening tendon, the pulleys, nerve and artery, with the forearm muscles on the left and a chart of tendon pull against bend underneath."></canvas>
+				<div class="ha-run"><button type="button" id="ha-f-zoom" title="Zoom in on the finger or show the whole forearm">🔍 Whole arm</button><button type="button" id="ha-f-reset" title="Back to a relaxed, healthy finger">↺ Reset</button><button type="button" id="ha-f-png" title="Save as a picture" aria-label="Save as PNG">📷</button><button type="button" class="ha-fs" title="Full screen" aria-label="Full screen">⛶</button></div>
+			</div>
+			<div class="ha-readouts" id="ha-f-ro"></div></div>
+			<div class="tu-card ha-controls">
+				<div class="ha-chips" id="ha-f-pre" role="group" aria-label="Muscle pull examples"></div>
+				<div class="ha-grid">
+					<div class="tu-field"><span class="tu-label" id="ha-p-fdp-l"><i class="ha-sw ha-sw--fdp"></i>Deep bending tendon (FDP): <b id="ha-p-fdp-v"></b> mm</span><input type="range" id="ha-p-fdp" min="0" max="40" step="0.5" aria-labelledby="ha-p-fdp-l"><span class="tu-note">Ends on the tip bone, so it can bend all three joints.</span></div>
+					<div class="tu-field"><span class="tu-label" id="ha-p-fds-l"><i class="ha-sw ha-sw--fds"></i>Shallow bending tendon (FDS): <b id="ha-p-fds-v"></b> mm</span><input type="range" id="ha-p-fds" min="0" max="40" step="0.5" aria-labelledby="ha-p-fds-l"><span class="tu-note">Splits in two to let the deep tendon through, ends on the middle bone.</span></div>
+					<div class="tu-field"><span class="tu-label" id="ha-p-edc-l"><i class="ha-sw ha-sw--edc"></i>Straightening tendon (extensor, EDC): <b id="ha-p-edc-v"></b> mm</span><input type="range" id="ha-p-edc" min="0" max="25" step="0.5" aria-labelledby="ha-p-edc-l"><span class="tu-note">Runs along the back of the finger.</span></div>
+					<div class="tu-field"><span class="tu-label" id="ha-p-int-l"><i class="ha-sw ha-sw--int"></i>Small hand muscles (lumbricals + interossei): <b id="ha-p-int-v"></b> mm</span><input type="range" id="ha-p-int" min="0" max="25" step="0.5" aria-labelledby="ha-p-int-l"><span class="tu-note">The only finger muscles in the hand itself: they bend the knuckle but straighten the other two joints.</span></div>
+					<div class="tu-field"><span class="tu-label" id="ha-w-l">Wrist: <b id="ha-w-v"></b></span><input type="range" id="ha-w" min="-70" max="70" step="1" aria-labelledby="ha-w-l"><span class="tu-note">Right = bent back. The tendons cross the wrist too.</span></div>
+				</div>
+				<h3 class="ha-h">Hurt it, then see what changes</h3>
+				<div class="ha-chips" id="ha-f-cond" role="group" aria-label="Injuries and conditions"></div>
+				<p class="tu-note ha-note" id="ha-f-note" aria-live="polite"></p>
+				<div class="ha-row"><span class="tu-label">Pulleys (click to cut or repair):</span><div class="ha-toggles" id="ha-pul" role="group" aria-label="Pulleys"></div></div>
+				<div class="ha-row"><span class="tu-label">Tendons:</span><div class="ha-toggles" id="ha-cut" role="group" aria-label="Tendons"></div></div>
+				<div class="ha-checks">
+					<span class="tu-label">Show:</span>
+					<label class="ha-check"><input type="checkbox" id="ha-o-skin" checked> Skin</label>
+					<label class="ha-check"><input type="checkbox" id="ha-o-nv" checked> Nerve &amp; artery</label>
+					<label class="ha-check"><input type="checkbox" id="ha-o-lab" checked> Labels</label>
+					<label class="ha-check"><input type="checkbox" id="ha-o-arm" checked> Lever arms</label>
+					<label class="ha-check"><input type="checkbox" id="ha-o-load"> Pulley loads</label>
+					<label class="ha-check"><input type="checkbox" id="ha-o-chart" checked> Chart</label>
+					<button type="button" class="tu-btn tu-btn--ghost" id="ha-f-link">🔗 Copy link</button>
+				</div>
+			</div>
+			<div class="tu-card">
+				<h3 class="ha-h">What the numbers mean</h3>
+				<ul class="ha-list">
+					<li><b>Pull (mm)</b> is how far the muscle has shortened, which is how far the tendon slides in its sheath. A full fist needs about 30-40 mm of deep tendon slide.</li>
+					<li><b>Lever arm</b> is the distance from a joint's centre to the tendon. Pull × lever arm = how hard the joint is turned. A bigger lever turns the joint harder but needs more slide for each degree.</li>
+					<li><b>Bowstringing</b>: cut a pulley and, when the finger bends, the tendon lifts away from the bone like a bowstring. The lever arm grows, so the same slide bends the finger less and the finger can no longer close fully.</li>
+				</ul>
+			</div>
+		</section>
+
+		<!-- ============================== 2. WHOLE HAND ============================== -->
+		<section data-panel="hand" role="tabpanel" hidden>
+			<p class="tu-note ha-lead">All five fingers. Pick a pose or move the sliders, and <b>drag the picture to turn the hand</b>. The X-ray view shows the bones and the bending tendons on the palm side. With your webcam you can make the model copy your own hand (it runs in your browser; no video leaves your computer).</p>
+			<div class="ha-wrap"><div class="ha-stage" id="ha-h-stage">
+				<canvas id="ha-h-c" tabindex="0" role="img" aria-label="A 3D hand you can turn, with joint angles for each finger."></canvas>
+				<video id="ha-cam-v" class="ha-cam" playsinline muted hidden></video>
+				<canvas id="ha-cam-c" class="ha-cam ha-cam--dots" hidden aria-hidden="true"></canvas>
+				<div class="ha-run"><button type="button" id="ha-h-view" title="Skin or X-ray">🦴 X-ray</button><button type="button" id="ha-h-turn" title="Back to the front view">↺ View</button><button type="button" id="ha-h-png" title="Save as a picture" aria-label="Save as PNG">📷</button><button type="button" class="ha-fs" title="Full screen" aria-label="Full screen">⛶</button></div>
+			</div>
+			<div class="ha-readouts" id="ha-h-ro"></div></div>
+			<div class="tu-card ha-controls">
+				<div class="ha-chips" id="ha-h-pre" role="group" aria-label="Hand poses"></div>
+				<div class="ha-grid" id="ha-h-sl"></div>
+				<div class="ha-checks">
+					<button type="button" class="tu-btn" id="ha-cam-btn">📷 Copy my hand (webcam)</button>
+					<label class="ha-check"><input type="checkbox" id="ha-cam-f"> Also move the "Inside a finger" picture</label>
+					<span class="tu-note" id="ha-cam-n" aria-live="polite"></span>
+				</div>
+				<p class="tu-note">The webcam option uses Google's free MediaPipe hand tracker (about 8 MB, downloaded the first time you press the button). It finds 21 points on your hand in each video frame and the page turns them into joint angles. The video stays on your device.</p>
+			</div>
+		</section>
+
+		<!-- ============================== 3. TENODESIS ============================== -->
+		<section data-panel="teno" role="tabpanel" hidden>
+			<p class="tu-note ha-lead">Let your hand go completely limp and bend your wrist back: your fingers curl by themselves. Bend the wrist forward: they open. This is <b>tenodesis</b>. The finger tendons also cross the wrist, so moving the wrist stretches one set of tendons and slackens the other. People with some spinal cord injuries (around C6) use it to pick things up without working finger muscles.</p>
+			<div class="ha-wrap"><div class="ha-stage" id="ha-t-stage">
+				<canvas id="ha-t-c" tabindex="0" role="img" aria-label="A relaxed finger and wrist from the side: as the wrist bends back the fingers curl, as it bends forward they open."></canvas>
+				<div class="ha-run"><button type="button" id="ha-t-play" aria-pressed="false">▶ Play</button><button type="button" id="ha-t-png" title="Save as a picture" aria-label="Save as PNG">📷</button><button type="button" class="ha-fs" title="Full screen" aria-label="Full screen">⛶</button></div>
+			</div>
+			<div class="ha-readouts" id="ha-t-ro"></div></div>
+			<div class="tu-card ha-controls">
+				<div class="ha-grid">
+					<div class="tu-field"><span class="tu-label" id="ha-tw-l">Wrist: <b id="ha-tw-v"></b></span><input type="range" id="ha-tw" min="-70" max="70" step="1" aria-labelledby="ha-tw-l"><span class="tu-note">Drag right to bend the wrist back, left to bend it forward. You can also drag the hand in the picture.</span></div>
+					<div class="tu-field"><span class="tu-label" id="ha-tk-l">Tendon tightness: <b id="ha-tk-v"></b></span><input type="range" id="ha-tk" min="0.3" max="2.5" step="0.05" aria-labelledby="ha-tk-l"><span class="tu-note">Tighter (shorter) tendons give a stronger effect. Therapists sometimes let the finger tendons tighten on purpose to make a stronger tenodesis grip.</span></div>
+				</div>
+				<div class="ha-checks"><label class="ha-check"><input type="checkbox" id="ha-t-cmp" checked> Show the chart of finger bend against wrist angle</label></div>
+			</div>
+		</section>
+
+		<!-- ============================== 4. FORCES ============================== -->
+		<section data-panel="force" role="tabpanel" hidden>
+			<p class="tu-note ha-lead">How hard must the tendons pull to press with your fingertip? The fingertip is far from the joints and the tendons are close to them, so the tendons pull <b>several times harder</b> than your fingertip pushes. On the right, <b>press and hold the fingertip pad</b> (mouse, finger or pen) to see the contact area and pressure grow.</p>
+			<div class="ha-wrap"><div class="ha-stage" id="ha-g-stage">
+				<canvas id="ha-g-c" tabindex="0" role="img" aria-label="The finger in a grip with the force from the object, the tendon forces and pulley loads, and a fingertip pressure map you can press."></canvas>
+				<div class="ha-run"><button type="button" id="ha-g-png" title="Save as a picture" aria-label="Save as PNG">📷</button><button type="button" class="ha-fs" title="Full screen" aria-label="Full screen">⛶</button></div>
+			</div>
+			<div class="ha-readouts" id="ha-g-ro"></div></div>
+			<div class="tu-card ha-controls">
+				<div class="ha-chips" id="ha-g-pre" role="group" aria-label="Grips"></div>
+				<p class="tu-note ha-note" id="ha-g-note" aria-live="polite"></p>
+				<div class="ha-grid">
+					<div class="tu-field"><span class="tu-label" id="ha-gf-l">Force at the finger: <b id="ha-gf-v"></b></span><input type="range" id="ha-gf" min="0" max="200" step="1" aria-labelledby="ha-gf-l"><span class="tu-note" id="ha-gf-n"></span></div>
+					<div class="tu-field"><span class="tu-label" id="ha-gp-l">Pulleys</span><select id="ha-gp" class="tu-select" aria-labelledby="ha-gp-l"><option value="normal">All healthy</option><option value="a2">A2 cut</option><option value="a4">A4 cut</option><option value="a24">A2 and A4 cut</option></select><span class="tu-note">A bigger lever arm (bowstringing) needs less tendon force but more tendon slide.</span></div>
+					<div class="tu-field"><span class="tu-label" id="ha-gu-l">Units</span><div class="tu-seg" role="group" aria-labelledby="ha-gu-l"><button type="button" id="ha-gu-n" aria-pressed="true">newtons</button><button type="button" id="ha-gu-k" aria-pressed="false">kg</button><button type="button" id="ha-gu-l2" aria-pressed="false">lb</button></div></div>
+				</div>
+			</div>
+			<div class="tu-card">
+				<h3 class="ha-h">How strong is a normal hand?</h3>
+				<p class="tu-note">Average strength of the stronger hand, measured with a grip dynamometer and a pinch gauge (Mathiowetz et al. 1985, rounded). People vary a lot: about ±20% is common.</p>
+				<div class="tu-table-wrap"><table class="tu-table" id="ha-norms"></table></div>
+				<div class="ha-grid ha-grid--small">
+					<div class="tu-field"><span class="tu-label" id="ha-yg-l">Your grip strength (if you know it)</span><input type="number" id="ha-yg" class="tu-input" min="1" max="120" step="0.5" inputmode="decimal" aria-labelledby="ha-yg-l"><span class="tu-note">kg, from a grip dynamometer</span></div>
+				</div>
+				<p class="tu-note" id="ha-yg-out" aria-live="polite"></p>
+			</div>
+		</section>
+
+		<div class="tu-seo">
+			<h2>How your hand works</h2>
+			<p>Everything on this page runs in your browser; nothing is uploaded, and the webcam picture never leaves your computer. It is a teaching tool for students of anatomy, medicine, nursing, physiotherapy, occupational therapy and hand therapy, for climbers and musicians, and for anyone who has wondered how a finger bends with no muscle inside it.</p>
+			<div class="ha-eq" role="math" aria-label="Key equations">
+				<div><span class="ha-eq__n">tendon slide</span> <span class="ha-eq__f mes-tex">\(\displaystyle \Delta L = \int_0^{\theta} r(\vartheta)\,d\vartheta \;\approx\; r\,\theta\quad(\theta\text{ in radians})\)</span></div>
+				<div><span class="ha-eq__n">turning effect</span> <span class="ha-eq__f mes-tex">\(\displaystyle \tau_j = \sum_i T_i\,r_{ij} = F\,d_j\)</span></div>
+				<div><span class="ha-eq__n">bowstringing</span> <span class="ha-eq__f mes-tex">\(\displaystyle r(\theta) = \max\!\Big(r_0,\; s\sin\tfrac{\theta}{2} + r_0\cos\tfrac{\theta}{2}\Big)\)</span></div>
+				<div><span class="ha-eq__n">pulley load</span> <span class="ha-eq__f mes-tex">\(\displaystyle P = 2\,T\sin\tfrac{\alpha}{2}\)</span></div>
+			</div>
+			<h3>Why there is no muscle in your finger</h3>
+			<p>Muscle is bulky. If the muscles that bend your fingers were inside them, your fingers would be as thick as sausages and much heavier at the tip. Instead the big bending muscles (<strong>flexor digitorum profundus</strong>, FDP, and <strong>flexor digitorum superficialis</strong>, FDS) sit in the front of the forearm, and the straightening muscle (<strong>extensor digitorum</strong>) in the back. Their tendons run through the wrist (the bending ones through the carpal tunnel) to the finger bones. Squeeze your fist and you can feel the forearm muscles harden. The only finger muscles in the hand itself are small: the lumbricals and the interossei, which bend the knuckle while straightening the two finger joints, and spread and close the fingers.</p>
+			<h3>The parts in the finger picture</h3>
+			<ul>
+				<li><strong>Bones</strong>: the metacarpal in the palm and three phalanges in the finger. The joints are the <strong>MCP</strong> (the knuckle), <strong>PIP</strong> (the middle finger joint) and <strong>DIP</strong> (the end joint).</li>
+				<li><strong>FDP</strong> (deep tendon) ends on the base of the tip bone, so it can bend all three joints. <strong>FDS</strong> (shallow tendon) splits into two halves over the first finger bone (Camper's chiasm), lets FDP pass through, and ends on the middle bone, so it cannot bend the end joint.</li>
+				<li><strong>Pulleys</strong>: five annular (ring) pulleys A1-A5 and three thin cruciate (criss-cross) pulleys C1-C3 hold the tendons against the bones inside a slippery sheath. A2 (on the first finger bone) and A4 (on the middle bone) are the most important; A1, A3 and A5 sit over the joints.</li>
+				<li><strong>Extensor mechanism</strong>: on the back of the finger the long extensor tendon spreads into a hood over the knuckle, then a central slip to the middle bone and two side bands that join into the terminal tendon on the tip bone. The small hand muscles join the side bands.</li>
+				<li><strong>Nerves and arteries</strong>: each finger has two digital nerves and two digital arteries, one on each side, running along the palm side of the finger. In the side view you see the near-side pair.</li>
+			</ul>
+			<h3>Things to try</h3>
+			<ul>
+				<li><strong>FDP or FDS cut.</strong> Cut FDP and the end joint cannot bend on its own. Cut FDS and the finger still bends fully, because FDP crosses every joint. Doctors test them separately: hold the middle joint straight and ask the person to bend the tip (FDP), or hold the other fingers straight, which locks FDP, and ask them to bend the finger (FDS).</li>
+				<li><strong>Pulleys.</strong> Cut A2, A4 or both and pull for a full fist: the tendon bowstrings, the finger closes less and the "pull vs bend" chart rises more steeply. Cutting A1 (the operation for trigger finger) changes very little.</li>
+				<li><strong>Trigger finger.</strong> A thickened spot on the tendons jams under the A1 pulley. Raise the bending sliders slowly: the finger sticks, then snaps shut; lower them: it stays bent, then snaps open.</li>
+				<li><strong>Claw hand.</strong> With the small hand muscles weak (ulnar nerve damage), trying to open the hand with the long extensor alone bends the knuckle backwards while the finger joints curl.</li>
+				<li><strong>Climbing.</strong> In the Grip &amp; pinch tab compare a crimp with an open-hand grip at the same weight: the crimp loads the A2 and A4 pulleys far more, which is why pulley tears are a classic climbing injury.</li>
+			</ul>
+			<h3>How the model works</h3>
+			<p>The finger is an adult index finger in side view (bone lengths after Buryanov and Kotiuk, 2010). With all pulleys intact each tendon keeps a nearly constant lever arm at each joint, as in Paul Brand's model: about 9.5 mm (FDP) and 11.5 mm (FDS) at the knuckle, 7.5 and 6.5 mm at the middle joint, 5 mm (FDP) at the end joint, 13 mm at the wrist; the extensor 8.5, 3.5 and 2.5 mm (after An et al., 1983). When pulleys are cut, the tendon is unsupported over a longer stretch, and when the joint bends it lifts into a straight line farther from the joint; the lever arm grows with the length of that stretch and the bend, up to the skin. Tendon slide is the lever arm added up over the bend. The joint angles are where the joint springs, the joint stops and every muscle-tendon spring balance (the pose with the least stored energy). The whole-hand view is a simpler pose model with each finger's joints set directly; the thumb is placed by a search that brings its tip where the pose needs it. Grip and pinch forces are worked out by balancing the turning effect of the fingertip force at each joint against the tendons, choosing the least-effort set of tendon forces. The fingertip contact area rises quickly up to about 1 N and then levels off near 1.4 cm² (Serina et al., 1997); the peak pressure in a round contact is 1.5 times the average.</p>
+			<p>Limits: the hand is not a perfect hinge (joints also roll and glide), real tendons stretch a little, the sheath and the volar plates change shape, muscles get weaker as they shorten, and people differ. Numbers are typical, not exact.</p>
+			<h3>Sources</h3>
+			<ul>
+				<li>Brand PW, Hollister AM. Clinical Mechanics of the Hand, 3rd ed. Mosby, 1999.</li>
+				<li>An KN, Ueba Y, Chao EY, Cooney WP, Linscheid RL (1983). Tendon excursion and moment arm of index finger muscles. J Biomech 16:419-425.</li>
+				<li>Doyle JR (1988). Anatomy of the finger flexor tendon sheath and pulley system. J Hand Surg 13A:473-484. Lin GT, Amadio PC, An KN, Cooney WP (1989). Functional anatomy of the human digital flexor pulley system. J Hand Surg 14A:949-956.</li>
+				<li>Wehbe MA, Hunter JM (1985). Flexor tendon gliding in the hand. J Hand Surg 10A:570-579. Buryanov A, Kotiuk V (2010). Proportions of hand segments. Int J Morphol 28:755-758.</li>
+				<li>Mathiowetz V et al. (1985). Grip and pinch strength: normative data for adults. Arch Phys Med Rehabil 66:69-74. Radhakrishnan S, Nagaravindra M (1993). Analysis of hand forces in health and disease during maximum isometric grasping of cylinders. Med Biol Eng Comput 31:372-376. Serina ER, Mote CD, Rempel D (1997). Force response of the fingertip pulp to repeated compression. J Biomech 30:1035-1040.</li>
+				<li>Schweizer A (2001). Biomechanical properties of the crimp grip position in rock climbers. J Biomech 34:217-223.</li>
+			</ul>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Is there really no muscle in my fingers?</dt>
+				<dd>None at all. The finger has bones, joints, tendons, pulleys, nerves, blood vessels, fat and skin. The muscles that move it are in the forearm and the palm.</dd>
+				<dt>Why does my ring finger bend when I bend my little finger?</dt>
+				<dd>The deep bending tendons of the middle, ring and little fingers share one muscle belly and are linked by tissue, so they cannot move fully on their own. The index finger has its own part of the muscle, and the shallow tendons are more independent.</dd>
+				<dt>What is a pulley injury?</dt>
+				<dd>A tear of a finger pulley, usually A2 or A4, from a hard pull with the middle joint sharply bent (a crimp grip in climbing). People often feel a pop. It needs a proper diagnosis; many heal with rest and a pulley-protecting ring or tape, and complete multiple tears may need surgery.</dd>
+				<dt>What is trigger finger?</dt>
+				<dd>The tendons thicken or the A1 pulley narrows, so the tendons catch at the base of the finger and the finger clicks or locks. Treatments include rest, splints, a steroid injection or a small operation to release (cut) the A1 pulley.</dd>
+				<dt>Does the webcam option send my video anywhere?</dt>
+				<dd>No. The hand tracker runs on your own computer inside the browser. Only the program files are downloaded the first time.</dd>
+			</dl>
+			<p>Related: <a href="/heart-simulator">Heart Simulator</a> · <a href="/neuron-simulator">Neuron Simulator</a> · <a href="/one-rep-max-calculator">One-Rep Max</a> · <a href="/tools">More MES tools</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>

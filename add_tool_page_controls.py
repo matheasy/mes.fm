@@ -335,6 +335,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("maps", "Maps"),
     ("flights", "Flight Tracker"),
     ("heart-simulator", "Heart Simulator"),
+    ("hand-anatomy", "How Your Hand Works"),
     ("quantum", "Quantum Lab"),   # MES Quantum Lab (one source, six pages; build_tool_apps.py _qm)
     ("quantum-tunneling", "Quantum Lab", "/quantum"),
     ("quantum-double-slit", "Quantum Lab", "/quantum"),

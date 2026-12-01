@@ -326,6 +326,15 @@ const PAGES = [
     tileLabel: "Heart Simulator",
   },
   {
+    // Tile only: links to How Your Hand Works (finger tendons, pulleys, hand poses). Icon = img/hand-anatomy-icon.jpg.
+    slug: "hand-anatomy",
+    section: "tools",
+    href: "/hand-anatomy",
+    iconVersion: 1,
+    tileOnly: true,
+    tileLabel: "How Your Hand Works",
+  },
+  {
     // Tile only: no page is written; links to the tool. Icon = img/time-dilation-icon.jpg (a placeholder until the user's Grok tile art lands; same file name).
     slug: "time-dilation",
     section: "tools",

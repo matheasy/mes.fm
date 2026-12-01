@@ -53,7 +53,7 @@ SIM_GROUPS = [
     ("motion", "Motion, materials &amp; building", {"fluid-simulator", "3d-fluid-simulator", "double-pendulum", "gyroscope-simulator",
         "crash-physics", "bridge-builder", "car-sandbox", "brick-builder", "gta-stunt-jump-simulator", "tensile-test-simulator",
         "ductile-fracture-simulator", "luders-bands"}),
-    ("life", "Body, brain &amp; AI", {"heart-simulator", "neuron-simulator", "gnm", "neural-network-playground", "letter-recognition",
+    ("life", "Body, brain &amp; AI", {"heart-simulator", "hand-anatomy", "neuron-simulator", "gnm", "neural-network-playground", "letter-recognition",
         "llm-simulator"}),
     ("math", "Fractals &amp; math", {"mandelbrot", "julia-set-explorer", "buddhabrot"}),
     ("more", "More simulations", None),   # default
