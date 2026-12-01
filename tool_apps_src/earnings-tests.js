@@ -216,6 +216,16 @@ function res() { return { code: 0, headers: {}, setHeader(k, v) { this.headers[k
   global.fetch = async (url, o) => ({ ok: true, json: async () => ({ result: JSON.parse(o.body).params[1] === -1 ? hist : [] }) });
   try { const fp = await earnings.fetchPremium(); ok(fp.length === 3, 'premium: fetched from the Hive API (mocked)'); } finally { global.fetch = realFetch; }
 
+  // XRP Premium rows: valued at the day rate, shaped like the HBD rows, older than launch left out
+  {
+    const xt = Date.parse('2026-11-20T18:00:00Z');
+    const rows = earnings.xrpPremiumRows([{ t: xt, tag: 123456789, xrp: 2.5, hash: 'ABC' }, { t: Date.parse('2026-10-01T00:00:00Z'), tag: 222222222, xrp: 9, hash: 'OLD' }], { '2026-11-20': 0.8 }, Date.parse('2026-10-30T00:00:00Z'));
+    ok(rows.length === 1, 'xrp: rows before launch left out');
+    ok(rows[0].hbd === 2 && rows[0].kind === 'xrp' && rows[0].user === 'xrp:123456789' && rows[0].d === '2026-11-20' && rows[0].xrp === 2.5, 'xrp: row valued in USD at the day rate');
+    const xd = earnings.premiumByDay(rows);
+    ok(xd['2026-11-20'].hbd === 2 && xd['2026-11-20'].n === 1, 'xrp: counted in the Premium day totals');
+  }
+
   console.log(`${passes} passed, ${fails} failed`);
   process.exit(fails ? 1 : 0);
 })();

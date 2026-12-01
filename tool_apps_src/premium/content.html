@@ -4,7 +4,7 @@
 			<p>Every calculator, tool, tutorial and article on mes.fm stays free for everyone. If the ads get in your way, pay <b>1 HBD a month</b> on the Hive blockchain and this browser shows mes.fm with <b>no ads at all</b>: no banners, no sidebar or bottom ads, no pop-up "auto ads", and Google's ad script is not even downloaded, so pages load faster too.</p>
 			<ul class="pm-points">
 				<li><b>No account, no email, no password.</b> You log in with Hive Keychain, which proves you own your Hive account by signing a message. Your keys never leave Keychain.</li>
-				<li><b>Crypto only.</b> Payment is HBD (Hive's dollar-pegged coin) sent to <a href="https://peakd.com/@mes/wallet" target="_blank" rel="noopener">@mes</a>. No card processor, no bank, nothing to cancel by phone.</li>
+				<li><b>Crypto only.</b> Payment is HBD (Hive's dollar-pegged coin) sent to <a href="https://peakd.com/@mes/wallet" target="_blank" rel="noopener">@mes</a>, or XRP on the XRP Ledger. No card processor, no bank, nothing to cancel by phone.</li>
 				<li><b>Checked on the chain.</b> mes.fm reads the public Hive blockchain to see what you paid; nothing about you is stored on our server.</li>
 			</ul>
 			<p class="pm-more">More about it, and the other Hive features on mes.fm (Hive comments, Hive polls, Copy Text backups): <a href="/hbd-no-ads">read the announcement post</a>.</p>
@@ -42,13 +42,40 @@
 			<p class="tu-note">The memo is <code>mes.fm ad-free</code>. Already paid from another computer or browser? Log in here with the same Hive account and press <b>Check my payment</b>: ad-free is kept per browser.</p>
 		</div>
 
+
+		<div class="tu-card pm-step pm-xrp" id="pm-xrp">
+			<h3><span class="pm-n pm-n--x">X</span> Or pay with XRP <small>(no Hive account needed)</small></h3>
+			<p>Send XRP from any XRP wallet or exchange to MES's XRP Ledger address <b>with the destination tag below</b>. The tag is made for this browser, so the payment turns the ads off here. About <b>1 US dollar of XRP</b> buys 31 days; the price follows the live XRP rate.</p>
+			<div class="pm-xgrid">
+				<div class="pm-xinfo">
+					<label class="tu-label" for="pm-xmonths">Months</label>
+					<select id="pm-xmonths" class="tu-select"><option value="1" selected>1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select>
+					<dl class="pm-xdl">
+						<dt>Amount</dt><dd><b class="pm-xbig" id="pm-xamt">…</b> <span class="pm-xunit">XRP</span> <button type="button" class="tu-btn tu-btn--ghost pm-copy" data-copy="amt">Copy</button><span class="pm-xrate" id="pm-xrate"></span></dd>
+						<dt>Address</dt><dd><code class="pm-xaddr" id="pm-xaddr">r3WLpCYgipXmpNQU1BgBqxGdEtDwrxdHXA</code> <button type="button" class="tu-btn tu-btn--ghost pm-copy" data-copy="addr">Copy</button></dd>
+						<dt>Destination tag</dt><dd><b class="pm-xbig" id="pm-xtag">…</b> <button type="button" class="tu-btn tu-btn--ghost pm-copy" data-copy="tag">Copy</button></dd>
+					</dl>
+					<p class="pm-xwarn" id="pm-xwarn"><b>Always enter the destination tag.</b> Without it mes.fm cannot tell which browser paid (if that happens, <a href="/contact?subject=XRP%20Premium%20payment">send us the transaction link</a>).</p>
+					<div class="pm-acts"><button type="button" class="tu-btn tu-btn--primary" id="pm-xcheck">I sent it: check my XRP payment</button></div>
+					<p class="pm-msg" id="pm-xmsg" role="status"></p>
+				</div>
+				<div class="pm-xqr"><div id="pm-xqrbox" class="pm-xqrbox" aria-label="QR code with the address, tag and amount"></div><p class="tu-note">Scan with your XRP wallet. If it does not fill in the tag, type it in.</p></div>
+			</div>
+			<details class="pm-xother"><summary>Paid with XRP from another browser or device?</summary>
+				<p>Type the destination tag you paid with: this browser then uses it too.</p>
+				<div class="pm-loginrow"><label class="tu-label" for="pm-xold">Tag</label><input id="pm-xold" class="tu-input" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 123456789"><button type="button" class="tu-btn" id="pm-xuse">Use this tag</button></div>
+			</details>
+		</div>
+
 		<div class="tu-card pm-faq">
 			<h3>Questions</h3>
 			<dl>
 				<dt>Where do I get HBD?</dt>
 				<dd>On Hive: earn it from posts, convert HIVE to HBD in your wallet (PeakD, Ecency or Keychain), or buy HIVE / HBD on an exchange and send it to your Hive account. 1 HBD is meant to be worth about 1 US dollar.</dd>
+				<dt>Can I pay with XRP?</dt>
+				<dd>Yes, see <b>Or pay with XRP</b> above: send about 1 US dollar of XRP per month to r3WLpCYgipXmpNQU1BgBqxGdEtDwrxdHXA with this browser's destination tag. mes.fm reads the public XRP Ledger, values each payment at that day's average XRP price (Kraken), and adds 31 days per dollar. There is no XRP subscription: pay again when it runs out (this page shows the date). XRP payments are public on the ledger too: the sending address, the amount and the tag can be seen by anyone.</dd>
 				<dt>Is my payment private?</dt>
-				<dd>No. Every Hive transfer is public: anyone can see that your account sent 1 HBD to @mes with the memo "mes.fm ad-free". If you would rather not show that, use another Hive account. See the <a href="/privacy-policy#adfree">privacy policy</a>.</dd>
+				<dd>No. Every Hive transfer is public: anyone can see that your account sent 1 HBD to @mes with the memo "mes.fm ad-free". If you would rather not show that, use another Hive account. XRP payments are public in the same way (sending address, amount and tag). See the <a href="/privacy-policy#adfree">privacy policy</a>.</dd>
 				<dt>How does mes.fm know I paid?</dt>
 				<dd>After you log in and pay, this page asks mes.fm's server, which reads your account's transfers to @mes from the blockchain (and your recurrent transfer, if you subscribed) and answers "ad-free until …". This browser remembers that date and checks again once a day, so when a subscription ends the ads come back by themselves.</dd>
 				<dt>What does it switch off?</dt>

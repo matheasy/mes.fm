@@ -347,6 +347,26 @@ body.dark-mode #pm .pm-msg.err { color: #ff8f80; }
 body.dark-mode #pm .mh-help { background: #2b2412; border-color: #c99100; }
 body.dark-mode #pm code { background: #1d2329; }
 body.dark-mode #pm .pm-n { background: #c99100; color: #1a1a1a; }
+#pm .pm-n--x { background: #23292f; }
+#pm .pm-xrp h3 small { font-weight: 400; font-size: .8em; opacity: .8; }
+#pm .pm-xgrid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1em 1.4em; align-items: start; margin-top: .6em; }
+@media (max-width: 640px) { #pm .pm-xgrid { grid-template-columns: minmax(0, 1fr); } }
+#pm .pm-xdl { margin: .4em 0; }
+#pm .pm-xdl dt { font-weight: 700; margin: .7em 0 .15em; font-size: .92em; }
+#pm .pm-xdl dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4em .6em; }
+#pm .pm-xbig { font-size: 1.45em; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+#pm .pm-xaddr { word-break: break-all; font-size: .95em; }
+#pm .pm-xrate { flex-basis: 100%; font-size: .85em; color: #5b6570; }
+#pm .pm-copy { padding: .2em .7em; font-size: .85em; }
+#pm .pm-xwarn { font-size: .92em; margin: .8em 0 0; padding: .6em .9em; border-left: 3px solid #e0a100; background: #fff8e6; border-radius: 0 6px 6px 0; }
+#pm .pm-xqr { width: 220px; max-width: 100%; text-align: center; }
+#pm .pm-xqrbox { background: #fff; padding: 10px; border-radius: 8px; display: inline-block; line-height: 0; min-height: 60px; }
+#pm .pm-xqrbox img, #pm .pm-xqrbox svg { width: 190px; height: 190px; }
+#pm .pm-xother { margin-top: .9em; }
+#pm .pm-xother summary { cursor: pointer; font-weight: 600; }
+body.dark-mode #pm .pm-n--x { background: #e8edf2; color: #1a1a1a; }
+body.dark-mode #pm .pm-xwarn { background: #2b2412; border-color: #c99100; }
+body.dark-mode #pm .pm-xrate { color: #aab4be; }
 
 
 	@media print {
@@ -478,21 +498,25 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #pm .pm-msg.ok{color:#7ae1a8}
 	body.dark-mode #pm .pm-msg.err{color:#ec786f}
 	body.dark-mode #pm code{background:#191b1e}
+	body.dark-mode #pm .pm-n--x{background:#46525e}
+	body.dark-mode #pm .pm-xrate{color:#999ea3}
+	body.dark-mode #pm .pm-xwarn{border-left:3px solid #ffb700;background:#28210f}
+	body.dark-mode #pm .pm-xqrbox{background:#1a1a1a}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/premium" />            <meta property="og:title" content="MES Premium | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/premium/img/logo-big.png" />
-        <meta property="og:description" content="Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, and the site shows no ads in your browser. No account, no card, checked on the Hive blockchain." />
+        <meta property="og:description" content="Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, or pay about 1 USD of XRP, and the site shows no ads in your browser. No account, no card, checked on the blockchain." />
 
-        <meta name="description" content="Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, and the site shows no ads in your browser. No account, no card, checked on the Hive blockchain.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, or pay about 1 USD of XRP, and the site shows no ads in your browser. No account, no card, checked on the blockchain.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Premium">
-        <meta name="twitter:description" content="Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, and the site shows no ads in your browser. No account, no card, checked on the Hive blockchain.">
+        <meta name="twitter:description" content="Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, or pay about 1 USD of XRP, and the site shows no ads in your browser. No account, no card, checked on the blockchain.">
         <meta name="twitter:image" content="https://mes.fm/premium/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Premium">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Premium", "url": "https://mes.fm/premium", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, and the site shows no ads in your browser. No account, no card, checked on the Hive blockchain."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Premium", "url": "https://mes.fm/premium", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, or pay about 1 USD of XRP, and the site shows no ads in your browser. No account, no card, checked on the blockchain."}
         </script>            <!-- Google Tag Manager -->
             <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -536,14 +560,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Premium: No Ads on mes.fm for 1 HBD a Month</h1>                                        <p class="page-description">Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, and the site shows no ads in your browser. No account, no card, checked on the Hive blockchain.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Premium: No Ads on mes.fm for 1 HBD a Month</h1>                                        <p class="page-description">Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, or pay about 1 USD of XRP, and the site shows no ads in your browser. No account, no card, checked on the blockchain.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu pm" id="pm" data-page-modes="3">
 		<div class="tu-card pm-hero">
 			<h2>No ads on mes.fm for 1 HBD a month</h2>
 			<p>Every calculator, tool, tutorial and article on mes.fm stays free for everyone. If the ads get in your way, pay <b>1 HBD a month</b> on the Hive blockchain and this browser shows mes.fm with <b>no ads at all</b>: no banners, no sidebar or bottom ads, no pop-up "auto ads", and Google's ad script is not even downloaded, so pages load faster too.</p>
 			<ul class="pm-points">
 				<li><b>No account, no email, no password.</b> You log in with Hive Keychain, which proves you own your Hive account by signing a message. Your keys never leave Keychain.</li>
-				<li><b>Crypto only.</b> Payment is HBD (Hive's dollar-pegged coin) sent to <a href="https://peakd.com/@mes/wallet" target="_blank" rel="noopener">@mes</a>. No card processor, no bank, nothing to cancel by phone.</li>
+				<li><b>Crypto only.</b> Payment is HBD (Hive's dollar-pegged coin) sent to <a href="https://peakd.com/@mes/wallet" target="_blank" rel="noopener">@mes</a>, or XRP on the XRP Ledger. No card processor, no bank, nothing to cancel by phone.</li>
 				<li><b>Checked on the chain.</b> mes.fm reads the public Hive blockchain to see what you paid; nothing about you is stored on our server.</li>
 			</ul>
 			<p class="pm-more">More about it, and the other Hive features on mes.fm (Hive comments, Hive polls, Copy Text backups): <a href="/hbd-no-ads">read the announcement post</a>.</p>
@@ -581,13 +605,40 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p class="tu-note">The memo is <code>mes.fm ad-free</code>. Already paid from another computer or browser? Log in here with the same Hive account and press <b>Check my payment</b>: ad-free is kept per browser.</p>
 		</div>
 
+
+		<div class="tu-card pm-step pm-xrp" id="pm-xrp">
+			<h3><span class="pm-n pm-n--x">X</span> Or pay with XRP <small>(no Hive account needed)</small></h3>
+			<p>Send XRP from any XRP wallet or exchange to MES's XRP Ledger address <b>with the destination tag below</b>. The tag is made for this browser, so the payment turns the ads off here. About <b>1 US dollar of XRP</b> buys 31 days; the price follows the live XRP rate.</p>
+			<div class="pm-xgrid">
+				<div class="pm-xinfo">
+					<label class="tu-label" for="pm-xmonths">Months</label>
+					<select id="pm-xmonths" class="tu-select"><option value="1" selected>1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select>
+					<dl class="pm-xdl">
+						<dt>Amount</dt><dd><b class="pm-xbig" id="pm-xamt">…</b> <span class="pm-xunit">XRP</span> <button type="button" class="tu-btn tu-btn--ghost pm-copy" data-copy="amt">Copy</button><span class="pm-xrate" id="pm-xrate"></span></dd>
+						<dt>Address</dt><dd><code class="pm-xaddr" id="pm-xaddr">r3WLpCYgipXmpNQU1BgBqxGdEtDwrxdHXA</code> <button type="button" class="tu-btn tu-btn--ghost pm-copy" data-copy="addr">Copy</button></dd>
+						<dt>Destination tag</dt><dd><b class="pm-xbig" id="pm-xtag">…</b> <button type="button" class="tu-btn tu-btn--ghost pm-copy" data-copy="tag">Copy</button></dd>
+					</dl>
+					<p class="pm-xwarn" id="pm-xwarn"><b>Always enter the destination tag.</b> Without it mes.fm cannot tell which browser paid (if that happens, <a href="/contact?subject=XRP%20Premium%20payment">send us the transaction link</a>).</p>
+					<div class="pm-acts"><button type="button" class="tu-btn tu-btn--primary" id="pm-xcheck">I sent it: check my XRP payment</button></div>
+					<p class="pm-msg" id="pm-xmsg" role="status"></p>
+				</div>
+				<div class="pm-xqr"><div id="pm-xqrbox" class="pm-xqrbox" aria-label="QR code with the address, tag and amount"></div><p class="tu-note">Scan with your XRP wallet. If it does not fill in the tag, type it in.</p></div>
+			</div>
+			<details class="pm-xother"><summary>Paid with XRP from another browser or device?</summary>
+				<p>Type the destination tag you paid with: this browser then uses it too.</p>
+				<div class="pm-loginrow"><label class="tu-label" for="pm-xold">Tag</label><input id="pm-xold" class="tu-input" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 123456789"><button type="button" class="tu-btn" id="pm-xuse">Use this tag</button></div>
+			</details>
+		</div>
+
 		<div class="tu-card pm-faq">
 			<h3>Questions</h3>
 			<dl>
 				<dt>Where do I get HBD?</dt>
 				<dd>On Hive: earn it from posts, convert HIVE to HBD in your wallet (PeakD, Ecency or Keychain), or buy HIVE / HBD on an exchange and send it to your Hive account. 1 HBD is meant to be worth about 1 US dollar.</dd>
+				<dt>Can I pay with XRP?</dt>
+				<dd>Yes, see <b>Or pay with XRP</b> above: send about 1 US dollar of XRP per month to r3WLpCYgipXmpNQU1BgBqxGdEtDwrxdHXA with this browser's destination tag. mes.fm reads the public XRP Ledger, values each payment at that day's average XRP price (Kraken), and adds 31 days per dollar. There is no XRP subscription: pay again when it runs out (this page shows the date). XRP payments are public on the ledger too: the sending address, the amount and the tag can be seen by anyone.</dd>
 				<dt>Is my payment private?</dt>
-				<dd>No. Every Hive transfer is public: anyone can see that your account sent 1 HBD to @mes with the memo "mes.fm ad-free". If you would rather not show that, use another Hive account. See the <a href="/privacy-policy#adfree">privacy policy</a>.</dd>
+				<dd>No. Every Hive transfer is public: anyone can see that your account sent 1 HBD to @mes with the memo "mes.fm ad-free". If you would rather not show that, use another Hive account. XRP payments are public in the same way (sending address, amount and tag). See the <a href="/privacy-policy#adfree">privacy policy</a>.</dd>
 				<dt>How does mes.fm know I paid?</dt>
 				<dd>After you log in and pay, this page asks mes.fm's server, which reads your account's transfers to @mes from the blockchain (and your recurrent transfer, if you subscribed) and answers "ad-free until …". This browser remembers that date and checks again once a day, so when a subscription ends the ads come back by themselves.</dd>
 				<dt>What does it switch off?</dt>
@@ -662,7 +713,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/premium/js/premium.js?v=1" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/premium/js/premium.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -596,6 +596,16 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	You can show the ads again or log out on that page at any time.
 	</p>
 
+	<p id="adfree-xrp">
+	You can also pay for ad-free time in XRP, sent to MES's XRP Ledger address r3WLpCYgipXmpNQU1BgBqxGdEtDwrxdHXA. For that, your
+	browser makes a random number (a "destination tag") and keeps it in local storage ("mes-adfree-xrp"); you put it in your payment so
+	the payment can be matched to this browser. XRP Ledger payments are public and permanent: anyone can see the sending address, the
+	amount, the time and the tag. To check a payment, your browser sends only the tag to our server, which reads the public payments to
+	that address from public XRP Ledger servers (xrplcluster.com, s1.ripple.com, s2.ripple.com) and the day's XRP price from Kraken
+	(CoinGecko if Kraken does not answer), and answers with the date your ad-free time ends; it keeps nothing about you. The same
+	"mes-adfree" record as above holds that date.
+	</p>
+
 	<h2 class="mini-title" id="mes-mail">MES Mail (encrypted messages on Hive)</h2>
 
 	<p>
@@ -915,7 +925,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	</p>
 	
 	<p>
-	This document was last updated on Nov 29, 2026
+	This document was last updated on Dec 1, 2026
 	</p>
 
 	<p class="generated-by">

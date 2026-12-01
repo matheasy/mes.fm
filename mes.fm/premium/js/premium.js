@@ -6,6 +6,9 @@
  * aside.js and bottom-ad.js respect; site-search.js re-checks once a day. "Show ads again" sets off: true (nothing is
  * cancelled on the chain); "Cancel my subscription" sends a 0 HBD recurrent transfer, which removes it.
  * ?mock=1 (or a local preview, which has no /api) answers the status from a fake that treats every payment as done.
+ * XRP (2026-12-01): a random destination tag per browser (localStorage "mes-adfree-xrp" = {tag}); the visitor sends XRP to
+ * XRP_ADDR with that tag; /api/premium?xrp=<tag> reads the XRP Ledger and answers in the same shape, user "xrp:<tag>", so
+ * the same "mes-adfree" record (and site-search.js's daily re-check) works for both. ?xrprate=1 = the live price for the quote.
  */
 (function () {
 	"use strict";
@@ -42,8 +45,10 @@
 	}
 	var last = null;
 	function apply(d) {
-		last = d;
 		var rec = get() || {};
+		/* a check of the other way of paying (Hive vs XRP) that finds nothing never cancels time paid the other way */
+		if (rec.user && rec.user !== d.user && rec.until > Date.now() && !d.adFree) { paint(); return; }
+		last = d;
 		var keep = rec.user === d.user ? rec.off : false;
 		put({ user: d.user, until: d.adFree ? +d.untilMs : 0, how: d.how || null, checked: Date.now(), off: !!keep });
 		paint();
@@ -69,11 +74,13 @@
 		var u = H.user(), rec = get(), st = $("pm-status");
 		var on = rec && rec.until > Date.now();
 		var html;
-		if (rec && on && (!u || rec.user === u.name)) {
+		var isX = rec && /^xrp:/.test(rec.user || "");
+		if (rec && on && (isX || !u || rec.user === u.name)) {
 			html = '<div class="pm-badge pm-badge--on">' + (rec.off ? "Ads are showing (you turned them back on)" : "Ad-free in this browser") + "</div>" +
-				"<p>Paid by <b>@" + esc(rec.user) + "</b>" + (rec.how === "subscription" ? " with a monthly subscription" : "") + ": no ads until <b>" + esc(fmtDate(rec.until)) + "</b> (" + daysLeft(rec.until) + " days" + (rec.how === "subscription" ? ", renews automatically" : "") + ").</p>" +
+				(isX ? "<p>Paid with <b>XRP</b> (destination tag " + esc(rec.user.slice(4)) + "): no ads until <b>" + esc(fmtDate(rec.until)) + "</b> (" + daysLeft(rec.until) + " days). Pay again below before then to add more time.</p>" :
+				"<p>Paid by <b>@" + esc(rec.user) + "</b>" + (rec.how === "subscription" ? " with a monthly subscription" : "") + ": no ads until <b>" + esc(fmtDate(rec.until)) + "</b> (" + daysLeft(rec.until) + " days" + (rec.how === "subscription" ? ", renews automatically" : "") + ").</p>") +
 				'<div class="pm-acts">' + (rec.off ? '<button type="button" class="tu-btn tu-btn--primary" data-a="hide">Hide the ads again</button>' : '<button type="button" class="tu-btn" data-a="show">Show ads again</button>') +
-				(u ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="check">Check my payment</button>' : "") +
+				(isX ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="xcheck">Check my XRP payment</button>' : u ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="check">Check my payment</button>' : "") +
 				(last && last.subscription && last.subscription.counts ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="cancel">Cancel my subscription</button>' : "") +
 				'<a class="tu-btn tu-btn--ghost" href="/">Go to mes.fm</a></div>' +
 				(last && last.mock ? '<p class="tu-note">Local preview: this status is simulated.</p>' : "");
@@ -81,7 +88,7 @@
 			html = '<div class="pm-badge">Ads are on</div><p>Logged in as <b>@' + esc(u.name) + "</b>. " + (rec && rec.user === u.name && rec.checked ? "No current payment found on the chain" + (rec.until ? " (the last one ran out on " + esc(fmtDate(rec.until)) + ")" : "") + "." : "Press Check my payment if you already paid.") + "</p>" +
 				'<div class="pm-acts"><button type="button" class="tu-btn tu-btn--ghost" data-a="check">Check my payment</button></div>';
 		} else {
-			html = '<div class="pm-badge">Ads are on</div><p>Log in with Hive Keychain below, then pay 1 HBD to turn them off in this browser.</p>';
+			html = '<div class="pm-badge">Ads are on</div><p>Log in with Hive Keychain below and pay 1 HBD, or pay with XRP (no Hive account needed), to turn them off in this browser.</p>';
 		}
 		st.innerHTML = html;
 		paintAcct();
@@ -150,6 +157,7 @@
 		else if (a === "show" && rec) { rec.off = true; put(rec); msg("Ads will show again on the next page you open. You can hide them again here any time.", "ok"); paint(); }
 		else if (a === "hide" && rec) { rec.off = false; put(rec); msg("Ads hidden again.", "ok"); paint(); }
 		else if (a === "cancel") cancelSub();
+		else if (a === "xcheck") xCheck(1);
 	});
 	$("pm-sub").addEventListener("click", subscribe);
 	$("pm-once").addEventListener("click", payOnce);
@@ -158,6 +166,107 @@
 		$("pm-once-n").textContent = m; $("pm-once-m").textContent = m === 1 ? "1 month" : m + " months";
 		$("pm-once").textContent = "Pay " + m + " HBD for " + (m === 1 ? "1 month" : m + " months");
 	});
+
+	/* ---------- XRP ---------- */
+	var XKEY = "mes-adfree-xrp", XRP_ADDR = "r3WLpCYgipXmpNQU1BgBqxGdEtDwrxdHXA", TAG_MIN = 100000000, TAG_MAX = 4294967295;
+	var xRate = null, mockX = null;
+	try { mockX = local ? JSON.parse(sessionStorage.getItem("mes-premium-mockx") || "null") : null; } catch (e) {}
+	function xmsg(t, kind) { var m = $("pm-xmsg"); m.textContent = t || ""; m.className = "pm-msg" + (kind ? " " + kind : ""); }
+	function validTag(v) { v = String(v || "").trim(); return /^\d{9,10}$/.test(v) && +v >= TAG_MIN && +v <= TAG_MAX; }
+	function newTag() {
+		var a = new Uint32Array(1);
+		for (var i = 0; i < 50; i++) { crypto.getRandomValues(a); if (a[0] >= TAG_MIN) return a[0]; }
+		return TAG_MIN + Math.floor(Math.random() * (TAG_MAX - TAG_MIN));
+	}
+	function myTag() {
+		var r = null;
+		try { r = JSON.parse(localStorage.getItem(XKEY) || "null"); } catch (e) {}
+		if (r && validTag(r.tag)) return +r.tag;
+		var t = newTag();
+		try { localStorage.setItem(XKEY, JSON.stringify({ tag: t, made: Date.now() })); } catch (e) {}
+		return t;
+	}
+	function setTag(t) { try { localStorage.setItem(XKEY, JSON.stringify({ tag: +t, made: Date.now() })); } catch (e) {} }
+	function quote(months) {
+		if (!xRate || !(xRate.usd > 0)) return null;
+		var q = Math.ceil(months * (xRate.usdPerMonth || 1) * 1.03 / xRate.usd * 100) / 100;
+		if (xRate.active === false) q = Math.max(q, 1.01); /* a new XRP address must first receive the 1 XRP reserve */
+		return q.toFixed(2);
+	}
+	function xCheckOnce(tag) {
+		if (local) {
+			return new Promise(function (res) { setTimeout(function () {
+				var until = mockX && mockX.tag === tag ? mockX.until : 0;
+				res({ user: "xrp:" + tag, tag: tag, adFree: until > Date.now(), untilMs: until, how: until ? "xrp" : null, mock: true });
+			}, 300); });
+		}
+		return fetch("/api/premium?xrp=" + tag + "&n=" + Date.now(), { credentials: "omit" })
+			.then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }); });
+	}
+	function xCheck(tries) {
+		var tag = myTag();
+		xmsg("Reading the XRP Ledger…");
+		if (local && tries > 1) { mockX = { tag: tag, until: Math.max(Date.now(), (mockX && mockX.until) || 0) + (+$("pm-xmonths").value || 1) * 31 * 864e5 }; try { sessionStorage.setItem("mes-premium-mockx", JSON.stringify(mockX)); } catch (e) {} }
+		var go = function (n) {
+			return xCheckOnce(tag).then(function (d) {
+				if (d.adFree || n <= 1) return d;
+				return new Promise(function (r) { setTimeout(r, 5000); }).then(function () { return go(n - 1); });
+			});
+		};
+		return go(tries).then(function (d) {
+			apply(d);
+			if (d.adFree) xmsg("Found it! mes.fm has no ads in this browser until " + fmtDate(d.untilMs) + "." + (d.mock ? " (Local preview: simulated.)" : ""), "ok");
+			else if (d.lastPayment) xmsg("Your last XRP payment (" + d.lastPayment.amount + " ≈ $" + d.lastPayment.usd + ") has run out or was under 1 month's price. Send the amount above to add time.", "err");
+			else xmsg("No XRP payment with tag " + tag + " yet. XRP payments arrive in a few seconds; check the tag was entered, then try again.", "err");
+		}).catch(function (e) { xmsg("Could not read the XRP Ledger: " + e.message, "err"); });
+	}
+	function paintX() {
+		var tag = myTag(), m = +$("pm-xmonths").value || 1, q = quote(m);
+		$("pm-xtag").textContent = tag;
+		$("pm-xaddr").textContent = XRP_ADDR;
+		$("pm-xamt").textContent = q || "…";
+		$("pm-xrate").textContent = xRate && xRate.usd ? "1 XRP ≈ $" + (+xRate.usd).toFixed(4) + " right now (Kraken). The amount includes 3% for price moves." + (xRate.active === false ? " This XRP address is new, so the first payment must be at least 1 XRP (the ledger's reserve)." : "") : (xRate && xRate.error ? "Could not read the XRP price (" + xRate.error + "). Try again in a minute." : "Reading the XRP price…");
+		drawQr(tag, q);
+	}
+	var qrLib = null, qrKey = "";
+	function drawQr(tag, q) {
+		var text = XRP_ADDR + "?dt=" + tag + (q ? "&amount=" + q : "");
+		if (text === qrKey) return;
+		qrKey = text;
+		if (!qrLib) qrLib = window.qrcode ? Promise.resolve(window.qrcode) : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; s.onload = function () { ok(window.qrcode); }; s.onerror = function () { qrLib = null; no(); }; document.head.appendChild(s); });
+		qrLib.then(function (qr) {
+			if (text !== qrKey) return;
+			var c = qr(0, "M"); c.addData(text); c.make();
+			$("pm-xqrbox").innerHTML = c.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+		}).catch(function () { $("pm-xqrbox").textContent = "QR code could not load."; });
+	}
+	function loadRate() {
+		var p = local ? Promise.resolve({ address: XRP_ADDR, usd: 0.96, active: false, usdPerMonth: 1, mock: true })
+			: fetch("/api/premium?xrprate=1", { credentials: "omit" }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }); });
+		return p.then(function (j) { xRate = j; paintX(); }).catch(function (e) { xRate = { error: e.message }; paintX(); });
+	}
+	function copy(text, btn) {
+		var done = function () { var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = o; }, 1400); };
+		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(text)).then(done, function () { prompt("Copy:", text); });
+		else prompt("Copy:", text);
+	}
+	$("pm-xrp").addEventListener("click", function (e) {
+		var b = e.target.closest("[data-copy]");
+		if (!b) return;
+		var k = b.getAttribute("data-copy");
+		var v = k === "addr" ? XRP_ADDR : k === "tag" ? myTag() : quote(+$("pm-xmonths").value || 1);
+		if (v) copy(v, b);
+	});
+	$("pm-xmonths").addEventListener("change", paintX);
+	$("pm-xcheck").addEventListener("click", function () { xCheck(local ? 2 : 6); });
+	$("pm-xuse").addEventListener("click", function () {
+		var v = $("pm-xold").value.replace(/\s+/g, "");
+		if (!validTag(v)) { xmsg("A destination tag here is 9 or 10 digits (from 100000000).", "err"); return; }
+		setTag(v); qrKey = ""; paintX(); xCheck(1);
+	});
+	paintX();
+	loadRate();
+	setInterval(function () { if (!document.hidden) loadRate(); }, 5 * 60e3);
 	H.onChange(function () { paint(); });
 	paint();
 	if (H.user()) refresh(false);

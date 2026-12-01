@@ -126,6 +126,90 @@ const tr = (i, from, to, amount, at, name = 'transfer', memo = 'mes.fm ad-free')
     await P.status('bob');
     assert.strictEqual(pages, 1, 'old full page -> no second page');
   });
+
+  // ---------- XRP ----------
+  const RE = 946684800;
+  const xtx = (tag, drops, at, extra = {}) => Object.assign({
+    validated: true, hash: 'H' + tag + drops,
+    tx: { TransactionType: 'Payment', Account: 'rPayer', Destination: P.XRP_ADDR, DestinationTag: tag, Amount: String(drops), date: Math.floor(at / 1000) - RE },
+    meta: { TransactionResult: 'tesSUCCESS', delivered_amount: String(drops) },
+  }, extra);
+  const RATES = {}; for (let i = 0; i < 60; i++) RATES[new Date(NOW - i * DAY).toISOString().slice(0, 10)] = 0.5; // 1 XRP = 0.50 USD
+  await t('xrp: tags', () => {
+    for (const n of ['100000000', '123456789', '4294967295']) assert.ok(P.validTag(n), n);
+    for (const n of ['99999999', '4294967296', '12a456789', '', '-123456789', '1e9']) assert.ok(!P.validTag(n), n);
+  });
+  await t('xrp: payments parsed, failures / tokens / other tags / outgoing left out', () => {
+    const at = NOW - 2 * DAY;
+    const list = [
+      xtx(123456789, 2200000, at),
+      xtx(123456789, 2200000, at, { meta: { TransactionResult: 'tecPATH_DRY', delivered_amount: '2200000' } }),
+      xtx(123456789, 2200000, at, { meta: { TransactionResult: 'tesSUCCESS', delivered_amount: { currency: 'USD', value: '5', issuer: 'rX' } } }),
+      xtx(123456789, 2200000, at, { validated: false }),
+      xtx(55, 2200000, at),
+      { validated: true, tx: { TransactionType: 'Payment', Account: P.XRP_ADDR, Destination: 'rOther', DestinationTag: 123456789, date: 1 }, meta: { TransactionResult: 'tesSUCCESS', delivered_amount: '9' } },
+      { validated: true, hash: 'V2', tx_json: { TransactionType: 'Payment', Account: 'rB', Destination: P.XRP_ADDR, DestinationTag: 222222222, date: Math.floor(at / 1000) - RE }, meta: { TransactionResult: 'tesSUCCESS', delivered_amount: '500000' } },
+    ];
+    const pays = P.xrpPayments(list);
+    assert.strictEqual(pays.length, 2);
+    assert.deepStrictEqual(pays.map((p) => [p.tag, p.xrp]).sort(), [[123456789, 2.2], [222222222, 0.5]]);
+    assert.strictEqual(pays.find((p) => p.tag === 123456789).t, (Math.floor(at / 1000)) * 1000);
+  });
+  await t('xrp: months from the day rate, with slack, stacked', () => {
+    assert.strictEqual(P.xrpMonths(0.89), 1); assert.strictEqual(P.xrpMonths(0.87), 0);
+    assert.strictEqual(P.xrpMonths(1.0), 1); assert.strictEqual(P.xrpMonths(2.9), 3); assert.strictEqual(P.xrpMonths(2.85), 2);
+    const a = NOW - 10 * DAY, b = NOW - 5 * DAY;
+    const pays = P.xrpPayments([xtx(123456789, 2060000, a), xtx(123456789, 6200000, b), xtx(987654321, 9e6, a)]);
+    const r = P.computeXrpAdFree({ tag: 123456789, pays, rates: RATES, now: NOW });
+    assert.ok(r.adFree); assert.strictEqual(r.how, 'xrp'); assert.strictEqual(r.user, 'xrp:123456789');
+    assert.strictEqual(r.months, 1 + 3);   // 2.06 XRP = 1.03 USD -> 1; 6.2 XRP = 3.10 USD -> 3
+    assert.strictEqual(r.untilMs, Math.floor(a / 1000) * 1000 + 4 * 31 * DAY);
+    assert.strictEqual(r.lastPayment.usd, 3.1);
+    const none = P.computeXrpAdFree({ tag: 111111111, pays, rates: RATES, now: NOW });
+    assert.strictEqual(none.adFree, false); assert.strictEqual(none.lastPayment, null);
+    const small = P.computeXrpAdFree({ tag: 123456789, pays: P.xrpPayments([xtx(123456789, 1000000, a)]), rates: RATES, now: NOW });
+    assert.strictEqual(small.adFree, false); assert.strictEqual(small.lastPayment.months, 0);
+  });
+  await t('xrp: rate lookup falls back to earlier days, quote rounds up', () => {
+    assert.strictEqual(P.usdOn({ '2026-10-28': 0.6 }, Date.parse('2026-10-30T05:00:00Z')), 0.6);
+    assert.strictEqual(P.usdOn({ '2026-10-30': 0.7 }, Date.parse('2026-10-30T23:59:00Z')), 0.7);
+    assert.strictEqual(P.xrpQuote(1, 0.5), 2.06); assert.strictEqual(P.xrpQuote(12, 0.96), 12.88);
+  });
+  function fakeXrpl(txs, rateRows) {
+    const calls = [];
+    P._resetXrpCache();
+    global.fetch = async (url, opt) => {
+      calls.push(url);
+      if (/kraken.*OHLC/.test(url)) return { ok: true, status: 200, json: async () => ({ error: [], result: { XXRPZUSD: rateRows, last: 1 } }) };
+      if (/kraken.*Ticker/.test(url)) return { ok: true, status: 200, json: async () => ({ error: [], result: { XXRPZUSD: { c: ['0.96', '1'] } } }) };
+      const body = JSON.parse(opt.body);
+      if (body.method === 'account_info') return { ok: true, status: 200, json: async () => ({ result: { status: 'error', error: 'actNotFound' } }) };
+      if (body.method === 'account_tx') { assert.strictEqual(body.params[0].account, P.XRP_ADDR); return { ok: true, status: 200, json: async () => ({ result: { status: 'success', transactions: txs } }) }; }
+      throw new Error('unexpected');
+    };
+    return calls;
+  }
+  await t('xrp handler: ?xrp=<tag> and ?u=xrp:<tag> read the ledger', async () => {
+    const at = Date.now() - DAY, day0 = Math.floor((at - (at % DAY)) / 1000);
+    fakeXrpl([xtx(123456789, 4000000, at)], [[day0, '0.5', '0.5', '0.5', '0.5', '0.5', '1', 1]]);
+    let r = await run({ xrp: '123456789' });
+    assert.strictEqual(r.code, 200); assert.ok(r.body.adFree); assert.strictEqual(r.body.months, 2);
+    r = await run({ u: 'xrp:123456789' });
+    assert.strictEqual(r.code, 200); assert.strictEqual(r.body.user, 'xrp:123456789');
+    r = await run({ xrp: '42' });
+    assert.strictEqual(r.code, 400); assert.strictEqual(r.headers['Cache-Control'], 'no-store');
+  });
+  await t('xrp handler: rate + not-activated address', async () => {
+    fakeXrpl([], []);
+    const r = await run({ xrprate: '1' });
+    assert.strictEqual(r.code, 200); assert.strictEqual(r.body.usd, 0.96); assert.strictEqual(r.body.active, false); assert.strictEqual(r.body.address, P.XRP_ADDR);
+  });
+  await t('xrp handler: ledger down -> 502', async () => {
+    P._resetXrpCache();
+    global.fetch = async () => { throw new Error('down'); };
+    const r = await run({ xrp: '123456789' });
+    assert.strictEqual(r.code, 502);
+  });
   global.fetch = realFetch;
 
   // the inline guard that add_adfree_guard.py puts into every AdSense loader

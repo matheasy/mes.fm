@@ -12,6 +12,9 @@
 //   HBD sent to @mes, e.g. 3Speak shares, is not Premium and is left out). HBD is counted as 1 USD, converted to CAD with
 //   the same daily rate as the rest. The payment list is cached in Redis for 10 min (adsdash:premium); if the Hive nodes
 //   don't answer, the page still loads and says Premium could not be read.
+//   XRP Premium payments (2026-12-01): every validated XRP payment with a destination tag (>= 100000000, the page's range)
+//   to MES's XRP address (api/premium.js XRP_ADDR), valued at that UTC day's XRP/USD average, are added to the same list
+//   (kind 'xrp', user 'xrp:<tag>', hbd = its USD value, xrp = the amount), so every Premium total includes them.
 const { lastNDayKeys } = require('./_bucket-keys');
 const GJ = require('./_gsc-join');
 
@@ -220,12 +223,26 @@ async function fetchHistory(fetchImpl) {
   }
   return hist;
 }
+// Pure: XRP payments ([{t, tag, xrp, hash}]) + daily rates -> Premium payment rows in the HBD list's shape
+function xrpPremiumRows(pays, rates, sinceMs) {
+  const P = require('./premium');
+  return (pays || []).filter((p) => p.t >= (sinceMs || 0)).map((p) => ({
+    t: p.t, d: pacificDay(new Date(p.t)), user: 'xrp:' + p.tag, hbd: Math.round(p.xrp * P.usdOn(rates, p.t) * 1000) / 1000, xrp: p.xrp, hash: p.hash, kind: 'xrp',
+  }));
+}
+async function fetchXrpPremium(fetchImpl) {
+  const P = require('./premium');
+  const pays = P.xrpPayments(await P.fetchXrpTx(fetchImpl)).filter((p) => p.t >= PREM_SINCE);
+  if (!pays.length) return [];
+  return xrpPremiumRows(pays, await P.xrpRates(fetchImpl), PREM_SINCE);
+}
 async function premiumCached(cachedRaw) {
   const c = pj(cachedRaw);
   if (c && c.at && Date.now() - Date.parse(c.at) < 10 * 60e3) return c;
   try {
-    const hist = await fetchHistory();
-    const v = { at: new Date().toISOString(), pays: premiumPayments(hist, PREM_SINCE), ai: aiPayments(hist, PREM_SINCE) };
+    const [hist, xr] = await Promise.all([fetchHistory(), fetchXrpPremium().then((x) => ({ x }), (e) => ({ err: true }))]);
+    const xpays = xr.err ? ((c && c.pays) || []).filter((p) => p.kind === 'xrp') : xr.x;
+    const v = { at: new Date().toISOString(), pays: premiumPayments(hist, PREM_SINCE).concat(xpays).sort((a, b) => a.t - b.t), ai: aiPayments(hist, PREM_SINCE), xrpError: xr.err ? 'XRP Ledger did not answer' : null };
     await redis([['SET', 'adsdash:premium', JSON.stringify(v), 'EX', String(30 * 86400)]]).catch(() => {});
     return v;
   } catch (e) {
@@ -410,7 +427,8 @@ async function handler(req, res) {
     const agg = aggregate([...shownSet], blobs, fx.perCad, fx.rates && fx.rates.USD);
     const inRange = new Set(dates);
     const premium = { at: pr.at, stale: !!pr.stale, error: pr.error || null, account: PREM_TO,
-      payments: pr.pays.filter((p) => inRange.has(p.d)).slice(-50).reverse().map((p) => ({ t: new Date(p.t).toISOString(), d: p.d, user: p.user, hbd: p.hbd, kind: p.kind })),
+      payments: pr.pays.filter((p) => inRange.has(p.d)).slice(-50).reverse().map((p) => Object.assign({ t: new Date(p.t).toISOString(), d: p.d, user: p.user, hbd: p.hbd, kind: p.kind }, p.kind === 'xrp' ? { xrp: p.xrp, hash: p.hash } : {})),
+      xrpError: pr.xrpError || null,
       ai: (pr.ai || []).filter((p) => inRange.has(p.d)).slice(-50).reverse().map((p) => ({ t: new Date(p.t).toISOString(), d: p.d, user: p.user, hbd: p.hbd })),
       aiTop: aiByUser((pr.ai || []).filter((p) => inRange.has(p.d))) };
     res.status(200).json(Object.assign({ range, today, tz: TZ, from: from || null, currency: 'CAD', adsCurrency: (meta.gads && meta.gads.currency) || 'VND', fx, meta, premium }, agg));
@@ -429,6 +447,7 @@ module.exports.adSeries = adSeries;
 module.exports.pacificDays = pacificDays;
 module.exports.premiumPayments = premiumPayments;
 module.exports.premiumByDay = premiumByDay;
+module.exports.xrpPremiumRows = xrpPremiumRows;
 module.exports.aiPayments = aiPayments;
 module.exports.aiByUser = aiByUser;
 module.exports.fetchPremium = fetchPremium;
