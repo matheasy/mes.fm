@@ -736,6 +736,12 @@
         var s = document.createElement("script"); s.id = "mes-hgrip-js"; s.src = "/main_js/height-grip.js?v=2"; s.async = true; document.head.appendChild(s);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gripLoader); else gripLoader();
+    /* "read the result aloud" buttons + voice menu on calculator result boxes: any element with data-mes-speak="<key>" (main_js/speak-answer.js). */
+    function sayAnswerLoader() {
+        if (window.MESSpeak || !window.speechSynthesis || !document.querySelector("[data-mes-speak]") || document.getElementById("mes-speak-js")) return;
+        var s = document.createElement("script"); s.id = "mes-speak-js"; s.src = "/main_js/speak-answer.js?v=1"; s.async = true; document.head.appendChild(s);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sayAnswerLoader); else sayAnswerLoader();
     /* A- / 100% / A+ pill for single text boxes: any element with data-mes-tsize="<localStorage key>" (main_js/text-size.js). */
     function tsizeLoader() {
         if (window.MESTextSize || !document.querySelector("[data-mes-tsize]") || document.getElementById("mes-tsize-js")) return;

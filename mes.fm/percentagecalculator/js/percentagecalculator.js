@@ -493,8 +493,8 @@ $(document).ready(function(){
 		   natural Kokoro voices of mes.fm/narration (main_js/narrate.js, a one-time ~92 MB download, runs in this browser). Speed for both.
 		   Saved as localStorage mes-percentagecalculator:voice = {v: "" | "dev:<voiceURI>" | "ai:<kokoro id>", r: 0.6-1.6} */
 		var VKEY = 'mes-percentagecalculator:voice', pref = { v: '', r: 1 };
-		try { var pv = JSON.parse(localStorage.getItem(VKEY) || 'null'); if (pv && typeof pv === 'object') { pref.v = String(pv.v || ''); pref.r = Math.min(1.6, Math.max(0.6, +pv.r || 1)); } } catch (e) {}
-		function savePref() { try { if (!pref.v && pref.r === 1) localStorage.removeItem(VKEY); else localStorage.setItem(VKEY, JSON.stringify(pref)); } catch (e) {} }
+		try { var pv = JSON.parse(localStorage.getItem(VKEY) || localStorage.getItem('mes-speak:voice') || 'null'); if (pv && typeof pv === 'object') { pref.v = String(pv.v || ''); pref.r = Math.min(1.6, Math.max(0.6, +pv.r || 1)); } } catch (e) {}
+		function savePref() { try { if (!pref.v && pref.r === 1) { localStorage.removeItem(VKEY); localStorage.removeItem('mes-speak:voice'); } else { localStorage.setItem(VKEY, JSON.stringify(pref)); localStorage.setItem('mes-speak:voice', JSON.stringify(pref)); } } catch (e) {} }   // shared with the other calculators (main_js/speak-answer.js)
 		var AIV = (/^en\b/i.test(LANG) && !window.Capacitor && window.Worker && window.AudioContext !== undefined) ? [
 			['af_heart', 'Heart', 'US, woman'], ['af_bella', 'Bella', 'US, woman'], ['af_nicole', 'Nicole', 'US, woman, soft'], ['af_sarah', 'Sarah', 'US, woman'],
 			['am_michael', 'Michael', 'US, man'], ['am_adam', 'Adam', 'US, man'], ['am_onyx', 'Onyx', 'US, man, deep'],
