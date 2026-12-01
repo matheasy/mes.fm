@@ -594,19 +594,36 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#cp.mes-pfill .cp-add > .tu-row {flex:0 0 auto;margin-top:0.5em !important;}
 	#cp.mes-pfill .cp-list {flex:1 1 0;min-height:0;min-width:0;overflow:auto;padding:0 0.2em;}
 	#cp.mes-pfill .cp-list .cp-boards {margin-top:0.4em;}
-	#cp.mes-pfill .cp-pwgrip {display:flex;flex:0 0 12px;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;}
-	#cp.mes-pfill .cp-pwgrip::before {content:"";width:3.5em;height:4px;border-radius:2px;background:#9aa3af;opacity:0.7;}
-	#cp.mes-pfill .cp-pwgrip:hover::before, #cp.mes-pfill .cp-pwgrip:focus-visible::before, #cp.mes-pfill .cp-pwgrip.is-drag::before {background:var(--accent);opacity:1;}
+	/* the bar between the text box and the saved texts (2026-12-01: was a faint 4px line, easy to miss): a full-length dashed line with a pill handle in the middle */
+	#cp.mes-pfill .cp-pwgrip {display:flex;flex:0 0 18px;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;position:relative;}
+	#cp.mes-pfill .cp-pwgrip::before {content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #8b95a3;opacity:0.55;}
+	#cp.mes-pfill .cp-pwpill {position:relative;width:4.5em;height:12px;border-radius:999px;background:#6b7280;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3);background-image:radial-gradient(circle,#fff 1.4px,transparent 1.6px);background-size:8px 8px;background-position:center;}
+	#cp.mes-pfill .cp-pwgrip:hover .cp-pwpill, #cp.mes-pfill .cp-pwgrip:focus-visible .cp-pwpill, #cp.mes-pfill .cp-pwgrip.is-drag .cp-pwpill {background-color:var(--accent);transform:scale(1.15);}
+	#cp.mes-pfill .cp-pwgrip:hover::before, #cp.mes-pfill .cp-pwgrip.is-drag::before {border-top-color:var(--accent);opacity:1;}
 	#cp.mes-pfill .cp-pwgrip:focus-visible {outline:none;}
+	body.dark-mode #cp.mes-pfill .cp-pwpill {background-color:#cbd2db;border-color:#1a1a1a;background-image:radial-gradient(circle,#1a1a1a 1.4px,transparent 1.6px);}
+	body.dark-mode #cp.mes-pfill .cp-corner {filter:brightness(1.5);}
+	body.dark-mode #cp.mes-pfill .cp-pwgrip::before {border-top-color:#9aa3af;}
+	/* corner handle at the bottom-right of the text box (bottom-left when the box is on the right): drags the same split */
+	.tu .cp-corner {display:none;}
+	#cp.mes-pfill .cp-infield {position:relative;}
+	#cp.mes-pfill:not(.cp-lay-h) .cp-corner {display:block;position:absolute;right:3px;bottom:3px;width:20px;height:20px;cursor:nwse-resize;touch-action:none;z-index:2;border-radius:0 0 0.4em 0;
+		background:linear-gradient(135deg,transparent 0 45%,#8b95a3 45% 52%,transparent 52% 64%,#8b95a3 64% 71%,transparent 71% 83%,#8b95a3 83% 90%,transparent 90%);}
+	#cp.mes-pfill .cp-corner:hover, #cp.mes-pfill .cp-corner.is-drag {background:linear-gradient(135deg,transparent 0 45%,var(--accent) 45% 52%,transparent 52% 64%,var(--accent) 64% 71%,transparent 71% 83%,var(--accent) 83% 90%,transparent 90%);}
+	#cp.mes-pfill.cp-lay-l .cp-corner {right:auto;left:3px;cursor:nesw-resize;transform:scaleX(-1);}
+	#cp.mes-pfill.cp-lay-r .cp-corner {cursor:ew-resize;}
+	#cp.mes-pfill.cp-lay-l .cp-corner {cursor:ew-resize;}
 	#cp.mes-pfill.cp-lay-r, #cp.mes-pfill.cp-lay-l {flex-direction:row !important;}
 	#cp.mes-pfill.cp-lay-r .cp-pwgrip, #cp.mes-pfill.cp-lay-l .cp-pwgrip {cursor:col-resize;}
-	#cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {width:4px;height:3.5em;}
+	#cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:2px dashed #8b95a3;}
+	#cp.mes-pfill.cp-lay-r .cp-pwgrip:hover::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip:hover::before {border-left-color:var(--accent);}
+	#cp.mes-pfill.cp-lay-r .cp-pwpill, #cp.mes-pfill.cp-lay-l .cp-pwpill {width:12px;height:4.5em;}
 	#cp.mes-pfill.cp-lay-l .cp-list {order:-2;}
 	#cp.mes-pfill.cp-lay-l .cp-pwgrip {order:-1;}
 	#cp.mes-pfill.cp-lay-h .cp-add {flex:1 1 auto;}
 	#cp.mes-pfill.cp-lay-h .cp-list, #cp.mes-pfill.cp-lay-h .cp-pwgrip {display:none;}
 	#cp.mes-pfill > .cp-undo {position:fixed;}
-	@media (max-width:700px) { #cp.mes-pfill.cp-lay-r, #cp.mes-pfill.cp-lay-l {flex-direction:column !important;} #cp.mes-pfill.cp-lay-l .cp-list, #cp.mes-pfill.cp-lay-l .cp-pwgrip {order:0;} #cp.mes-pfill.cp-lay-r .cp-pwgrip, #cp.mes-pfill.cp-lay-l .cp-pwgrip {cursor:row-resize;} #cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {width:3.5em;height:4px;} }
+	@media (max-width:700px) { #cp.mes-pfill.cp-lay-r, #cp.mes-pfill.cp-lay-l {flex-direction:column !important;} #cp.mes-pfill.cp-lay-l .cp-list, #cp.mes-pfill.cp-lay-l .cp-pwgrip {order:0;} #cp.mes-pfill.cp-lay-r .cp-pwgrip, #cp.mes-pfill.cp-lay-l .cp-pwgrip {cursor:row-resize;} #cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:2px dashed #8b95a3;} #cp.mes-pfill.cp-lay-r .cp-pwpill, #cp.mes-pfill.cp-lay-l .cp-pwpill {width:4.5em;height:12px;} #cp.mes-pfill.cp-lay-l .cp-corner, #cp.mes-pfill.cp-lay-r .cp-corner {left:auto;right:3px;transform:none;cursor:nwse-resize;} }
 
 
 	@media print {
@@ -790,7 +807,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu .cp-sync-err{color:#ec786f}
 	body.dark-mode .tu .cp-pwlay > span{color:#9a9aa2}
 	body.dark-mode .tu .cp-pwlay button{border:1px solid #3a424d;background:#1a1a1a;color:#bbbbbb}
-	body.dark-mode #cp.mes-pfill .cp-pwgrip::before{background:#24282e}
+	body.dark-mode #cp.mes-pfill .cp-pwgrip::before{border-top:2px dashed #5f6977}
+	body.dark-mode #cp.mes-pfill .cp-pwpill{background:#4a4f59;border:2px solid #333333;background-image:radial-gradient(circle,#1a1a1a 1.4px,transparent 1.6px)}
+	body.dark-mode #cp.mes-pfill:not(.cp-lay-h) .cp-corner{background:linear-gradient(135deg,transparent 0 45%,#48505b 45% 52%,transparent 52% 64%,#48505b 64% 71%,transparent 71% 83%,#48505b 83% 90%,transparent 90%)}
+	body.dark-mode #cp.mes-pfill.cp-lay-r .cp-pwgrip::before,body.dark-mode #cp.mes-pfill.cp-lay-l .cp-pwgrip::before{border-left:2px dashed #5f6977}
+	body.dark-mode #cp.mes-pfill.cp-lay-r .cp-pwgrip::before,body.dark-mode #cp.mes-pfill.cp-lay-l .cp-pwgrip::before{border-top:2px dashed #5f6977}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1011,6 +1032,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="tu-field cp-infield">
 				<label for="cp-new-text">Add text to keep</label>
 				<textarea id="cp-new-text" data-mes-tsize="mes-copytext:v1:infz" data-mes-tsize-label="Text size in the box" class="tu-input cp-new-text" rows="4" spellcheck="true" placeholder="Paste or type anything you want to copy again later: an email reply, an address, a link, a code snippet, a signature…"></textarea>
+				<span class="cp-corner" id="cp-corner" aria-hidden="true" title="Drag to make the text box bigger or smaller · double-click: normal size"></span>
 			</div>
 			<div class="tu-row" style="margin-top:0.7em;align-items:center;">
 				<div class="tu-field" style="flex:1 1 14em;"><input id="cp-new-title" class="tu-input" type="text" maxlength="80" placeholder="Title (optional)" aria-label="Title (optional)" autocomplete="off"></div>
@@ -1024,7 +1046,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p class="tu-note" style="margin-bottom:0;">Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to save. Everything stays in this browser: nothing is uploaded, unless you turn on <em>☁ Sync</em> (to your own OneDrive, Dropbox, Google Drive or iCloud) or <em>☁ Hive backup</em> (encrypted by default).</p>
 		</div>
 
-		<div class="cp-pwgrip" id="cp-pwgrip" role="separator" tabindex="0" aria-label="Drag to change the size of the text box" title="Drag to resize · double-click: back to the normal size"></div>
+		<div class="cp-pwgrip" id="cp-pwgrip" role="separator" tabindex="0" aria-label="Drag to change the size of the text box" title="Drag to resize · double-click: back to the normal size"><span class="cp-pwpill" aria-hidden="true"></span></div>
 		<div class="cp-list" id="cp-list">
 		<div class="tu-card cp-splitbox" id="cp-splitbox" hidden></div>
 
@@ -1193,7 +1215,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/copy-text/js/copy-text.js?v=20" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/copy-text/js/copy-text.js?v=21" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

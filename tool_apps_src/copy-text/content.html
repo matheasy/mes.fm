@@ -6,6 +6,7 @@
 			<div class="tu-field cp-infield">
 				<label for="cp-new-text">Add text to keep</label>
 				<textarea id="cp-new-text" data-mes-tsize="mes-copytext:v1:infz" data-mes-tsize-label="Text size in the box" class="tu-input cp-new-text" rows="4" spellcheck="true" placeholder="Paste or type anything you want to copy again later: an email reply, an address, a link, a code snippet, a signature…"></textarea>
+				<span class="cp-corner" id="cp-corner" aria-hidden="true" title="Drag to make the text box bigger or smaller · double-click: normal size"></span>
 			</div>
 			<div class="tu-row" style="margin-top:0.7em;align-items:center;">
 				<div class="tu-field" style="flex:1 1 14em;"><input id="cp-new-title" class="tu-input" type="text" maxlength="80" placeholder="Title (optional)" aria-label="Title (optional)" autocomplete="off"></div>
@@ -19,7 +20,7 @@
 			<p class="tu-note" style="margin-bottom:0;">Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to save. Everything stays in this browser: nothing is uploaded, unless you turn on <em>☁ Sync</em> (to your own OneDrive, Dropbox, Google Drive or iCloud) or <em>☁ Hive backup</em> (encrypted by default).</p>
 		</div>
 
-		<div class="cp-pwgrip" id="cp-pwgrip" role="separator" tabindex="0" aria-label="Drag to change the size of the text box" title="Drag to resize · double-click: back to the normal size"></div>
+		<div class="cp-pwgrip" id="cp-pwgrip" role="separator" tabindex="0" aria-label="Drag to change the size of the text box" title="Drag to resize · double-click: back to the normal size"><span class="cp-pwpill" aria-hidden="true"></span></div>
 		<div class="cp-list" id="cp-list">
 		<div class="tu-card cp-splitbox" id="cp-splitbox" hidden></div>
 

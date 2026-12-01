@@ -996,18 +996,25 @@
 			PW.lay = b.dataset.lay; save(); apply(); layoutSoon();
 		});
 		function setFrac(f) { f = Math.max(0.15, Math.min(0.85, f)); if (side()) PW.s = f; else PW.b = f; apply(); }
-		grip.addEventListener("pointerdown", function (e) {
+		// the same drag from the bar between the parts or from the corner of the text box (2026-12-01: the bar was easy to miss)
+		var corner = $("cp-corner");
+		function startDrag(e, el) {
 			if (e.button > 0) return; e.preventDefault();
-			grip.setPointerCapture(e.pointerId); grip.classList.add("is-drag");
+			try { el.setPointerCapture(e.pointerId); } catch (x) {} el.classList.add("is-drag"); grip.classList.add("is-drag");
 			var r = root.getBoundingClientRect(), cs = getComputedStyle(root), pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0;
+			// moves from where it was grabbed (the corner sits above the box's real edge, so following the pointer itself would jump)
+			var x0 = e.clientX, y0 = e.clientY, f0 = side() ? PW.s : PW.b;
 			var mv = function (ev) {
-				if (side()) { var w = r.width - pl * 2, x = ev.clientX - r.left - pl; setFrac(PW.lay === "l" ? 1 - x / w : x / w); }
-				else { var h = r.height - pt * 2; setFrac((ev.clientY - r.top - pt) / h); }
+				if (side()) { var w = r.width - pl * 2, dx = (ev.clientX - x0) / w; setFrac(f0 + (PW.lay === "l" ? -dx : dx)); }
+				else { var h = r.height - pt * 2; setFrac(f0 + (ev.clientY - y0) / h); }
 			};
-			var up = function () { grip.classList.remove("is-drag"); grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); save(); layoutSoon(); };
-			grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
-		});
-		grip.addEventListener("dblclick", function () { if (side()) PW.s = 0.5; else PW.b = 0.45; apply(); save(); layoutSoon(); });
+			var up = function () { el.classList.remove("is-drag"); grip.classList.remove("is-drag"); el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); save(); layoutSoon(); };
+			el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+		}
+		grip.addEventListener("pointerdown", function (e) { startDrag(e, grip); });
+		var reset = function () { if (side()) PW.s = 0.5; else PW.b = 0.45; apply(); save(); layoutSoon(); };
+		grip.addEventListener("dblclick", reset);
+		if (corner) { corner.addEventListener("pointerdown", function (e) { startDrag(e, corner); }); corner.addEventListener("dblclick", reset); }
 		grip.addEventListener("keydown", function (e) {
 			var st = e.shiftKey ? 0.1 : 0.03, f = side() ? PW.s : PW.b, d = 0;
 			if (side()) { if (e.key === "ArrowLeft") d = PW.lay === "l" ? st : -st; else if (e.key === "ArrowRight") d = PW.lay === "l" ? -st : st; }

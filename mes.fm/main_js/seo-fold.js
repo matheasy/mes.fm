@@ -39,6 +39,8 @@
             ".mes-sfbar .mes-sfbtn:focus-visible{outline:3px solid #f59f00;outline-offset:2px;}",
             ".mes-sfwrap .tu-seo{margin-top:0.6em;}",
             ".mes-sfbar.is-folded{margin-bottom:1.2em;}",
+            // a whole tool shown in Fill window / full screen (panel-view.js .mes-pfill, stage-ctl .mes-fill) keeps the explanation out of the way (2026-12-01)
+            ".mes-pfill .mes-sfbar,.mes-pfill .mes-sfwrap,.mes-fill .mes-sfbar,.mes-fill .mes-sfwrap,:fullscreen .mes-sfbar,:fullscreen .mes-sfwrap{display:none!important;}",
             "@media (max-width:480px){.mes-sfbar .mes-sfbtn{font-size:1em;}}",
             "body.dark-mode .mes-sfbar .mes-sfbtn.selected{background-color:#2563a8;border-color:#2563a8;color:#fff;}",
             "body.dark-mode .mes-sfbar .mes-sfbtn:not(.selected){color:#9cc3f5;border-color:#4d86d0;}"

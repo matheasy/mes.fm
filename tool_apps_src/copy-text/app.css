@@ -287,16 +287,33 @@
 	#cp.mes-pfill .cp-add > .tu-row {flex:0 0 auto;margin-top:0.5em !important;}
 	#cp.mes-pfill .cp-list {flex:1 1 0;min-height:0;min-width:0;overflow:auto;padding:0 0.2em;}
 	#cp.mes-pfill .cp-list .cp-boards {margin-top:0.4em;}
-	#cp.mes-pfill .cp-pwgrip {display:flex;flex:0 0 12px;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;}
-	#cp.mes-pfill .cp-pwgrip::before {content:"";width:3.5em;height:4px;border-radius:2px;background:#9aa3af;opacity:0.7;}
-	#cp.mes-pfill .cp-pwgrip:hover::before, #cp.mes-pfill .cp-pwgrip:focus-visible::before, #cp.mes-pfill .cp-pwgrip.is-drag::before {background:var(--accent);opacity:1;}
+	/* the bar between the text box and the saved texts (2026-12-01: was a faint 4px line, easy to miss): a full-length dashed line with a pill handle in the middle */
+	#cp.mes-pfill .cp-pwgrip {display:flex;flex:0 0 18px;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;position:relative;}
+	#cp.mes-pfill .cp-pwgrip::before {content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #8b95a3;opacity:0.55;}
+	#cp.mes-pfill .cp-pwpill {position:relative;width:4.5em;height:12px;border-radius:999px;background:#6b7280;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3);background-image:radial-gradient(circle,#fff 1.4px,transparent 1.6px);background-size:8px 8px;background-position:center;}
+	#cp.mes-pfill .cp-pwgrip:hover .cp-pwpill, #cp.mes-pfill .cp-pwgrip:focus-visible .cp-pwpill, #cp.mes-pfill .cp-pwgrip.is-drag .cp-pwpill {background-color:var(--accent);transform:scale(1.15);}
+	#cp.mes-pfill .cp-pwgrip:hover::before, #cp.mes-pfill .cp-pwgrip.is-drag::before {border-top-color:var(--accent);opacity:1;}
 	#cp.mes-pfill .cp-pwgrip:focus-visible {outline:none;}
+	body.dark-mode #cp.mes-pfill .cp-pwpill {background-color:#cbd2db;border-color:#1a1a1a;background-image:radial-gradient(circle,#1a1a1a 1.4px,transparent 1.6px);}
+	body.dark-mode #cp.mes-pfill .cp-corner {filter:brightness(1.5);}
+	body.dark-mode #cp.mes-pfill .cp-pwgrip::before {border-top-color:#9aa3af;}
+	/* corner handle at the bottom-right of the text box (bottom-left when the box is on the right): drags the same split */
+	.tu .cp-corner {display:none;}
+	#cp.mes-pfill .cp-infield {position:relative;}
+	#cp.mes-pfill:not(.cp-lay-h) .cp-corner {display:block;position:absolute;right:3px;bottom:3px;width:20px;height:20px;cursor:nwse-resize;touch-action:none;z-index:2;border-radius:0 0 0.4em 0;
+		background:linear-gradient(135deg,transparent 0 45%,#8b95a3 45% 52%,transparent 52% 64%,#8b95a3 64% 71%,transparent 71% 83%,#8b95a3 83% 90%,transparent 90%);}
+	#cp.mes-pfill .cp-corner:hover, #cp.mes-pfill .cp-corner.is-drag {background:linear-gradient(135deg,transparent 0 45%,var(--accent) 45% 52%,transparent 52% 64%,var(--accent) 64% 71%,transparent 71% 83%,var(--accent) 83% 90%,transparent 90%);}
+	#cp.mes-pfill.cp-lay-l .cp-corner {right:auto;left:3px;cursor:nesw-resize;transform:scaleX(-1);}
+	#cp.mes-pfill.cp-lay-r .cp-corner {cursor:ew-resize;}
+	#cp.mes-pfill.cp-lay-l .cp-corner {cursor:ew-resize;}
 	#cp.mes-pfill.cp-lay-r, #cp.mes-pfill.cp-lay-l {flex-direction:row !important;}
 	#cp.mes-pfill.cp-lay-r .cp-pwgrip, #cp.mes-pfill.cp-lay-l .cp-pwgrip {cursor:col-resize;}
-	#cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {width:4px;height:3.5em;}
+	#cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:2px dashed #8b95a3;}
+	#cp.mes-pfill.cp-lay-r .cp-pwgrip:hover::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip:hover::before {border-left-color:var(--accent);}
+	#cp.mes-pfill.cp-lay-r .cp-pwpill, #cp.mes-pfill.cp-lay-l .cp-pwpill {width:12px;height:4.5em;}
 	#cp.mes-pfill.cp-lay-l .cp-list {order:-2;}
 	#cp.mes-pfill.cp-lay-l .cp-pwgrip {order:-1;}
 	#cp.mes-pfill.cp-lay-h .cp-add {flex:1 1 auto;}
 	#cp.mes-pfill.cp-lay-h .cp-list, #cp.mes-pfill.cp-lay-h .cp-pwgrip {display:none;}
 	#cp.mes-pfill > .cp-undo {position:fixed;}
-	@media (max-width:700px) { #cp.mes-pfill.cp-lay-r, #cp.mes-pfill.cp-lay-l {flex-direction:column !important;} #cp.mes-pfill.cp-lay-l .cp-list, #cp.mes-pfill.cp-lay-l .cp-pwgrip {order:0;} #cp.mes-pfill.cp-lay-r .cp-pwgrip, #cp.mes-pfill.cp-lay-l .cp-pwgrip {cursor:row-resize;} #cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {width:3.5em;height:4px;} }
+	@media (max-width:700px) { #cp.mes-pfill.cp-lay-r, #cp.mes-pfill.cp-lay-l {flex-direction:column !important;} #cp.mes-pfill.cp-lay-l .cp-list, #cp.mes-pfill.cp-lay-l .cp-pwgrip {order:0;} #cp.mes-pfill.cp-lay-r .cp-pwgrip, #cp.mes-pfill.cp-lay-l .cp-pwgrip {cursor:row-resize;} #cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:2px dashed #8b95a3;} #cp.mes-pfill.cp-lay-r .cp-pwpill, #cp.mes-pfill.cp-lay-l .cp-pwpill {width:4.5em;height:12px;} #cp.mes-pfill.cp-lay-l .cp-corner, #cp.mes-pfill.cp-lay-r .cp-corner {left:auto;right:3px;transform:none;cursor:nwse-resize;} }
