@@ -593,6 +593,8 @@
   "You can change the picture description before you make it.": "Puedes cambiar la descripción de la imagen antes de crearla.",
   "You can change the message before you send it.": "Puedes cambiar el mensaje antes de enviarlo.",
   "Fill in every box first.": "Rellena todos los campos primero.",
-  "Drag to make the list wider or narrower": "Arrastra para hacer la lista más ancha o más estrecha"
+  "Drag to make the list wider or narrower": "Arrastra para hacer la lista más ancha o más estrecha",
+  "Enter sends": "Enter envía",
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Activado: Enter envía y Mayús+Enter empieza una línea nueva. Desactivado: Enter empieza una línea nueva. Ctrl+Enter siempre envía."
  }
 }

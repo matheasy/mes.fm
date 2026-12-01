@@ -593,6 +593,8 @@
   "You can change the picture description before you make it.": "Resmi yapmadan önce açıklamasını değiştirebilirsin.",
   "You can change the message before you send it.": "Göndermeden önce mesajı değiştirebilirsin.",
   "Fill in every box first.": "Önce tüm kutuları doldur.",
-  "Drag to make the list wider or narrower": "Listeyi genişletmek veya daraltmak için sürükleyin"
+  "Drag to make the list wider or narrower": "Listeyi genişletmek veya daraltmak için sürükleyin",
+  "Enter sends": "Enter gönderir",
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Açık: Enter gönderir, Shift+Enter yeni satır başlatır. Kapalı: Enter yeni satır başlatır. Ctrl+Enter her zaman gönderir."
  }
 }

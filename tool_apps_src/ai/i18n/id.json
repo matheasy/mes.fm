@@ -593,6 +593,8 @@
   "You can change the picture description before you make it.": "Kamu bisa mengubah deskripsi gambar sebelum membuatnya.",
   "You can change the message before you send it.": "Kamu bisa mengubah pesan sebelum mengirimnya.",
   "Fill in every box first.": "Isi semua kotak dulu.",
-  "Drag to make the list wider or narrower": "Seret untuk melebarkan atau menyempitkan daftar"
+  "Drag to make the list wider or narrower": "Seret untuk melebarkan atau menyempitkan daftar",
+  "Enter sends": "Enter mengirim",
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Aktif: Enter mengirim dan Shift+Enter membuat baris baru. Mati: Enter membuat baris baru. Ctrl+Enter selalu mengirim."
  }
 }

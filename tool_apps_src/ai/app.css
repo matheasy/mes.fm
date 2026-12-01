@@ -518,3 +518,8 @@ html body.dark-mode #ai.ai .ai-rlbl { color: #b8bdc9; }
 #ai .ai-narrow .ai-sgrip { display: none; }
 #ai.ai-sdrag, #ai.ai-sdrag * { cursor: col-resize !important; user-select: none !important; }
 
+
+/* "Enter sends" tick under each message box (2026-12-01) */
+#ai .ai-ent { display: flex; justify-content: flex-end; align-items: center; gap: .35em; margin: .25em 0 0; font-size: .85em; color: var(--ai-sub); cursor: pointer; user-select: none; }
+#ai .ai-ent input { margin: 0; accent-color: #4f46e5; }
+html body.dark-mode #ai.ai .ai-ent { color: var(--ai-sub); }

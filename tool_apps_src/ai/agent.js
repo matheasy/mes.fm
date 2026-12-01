@@ -318,7 +318,7 @@
 		psel.addEventListener("change", function () { G.plan = psel.value; store(); paint(); });
 		$("ag-askall").addEventListener("change", function () { G.askAll = $("ag-askall").checked; store(); });
 		$("ag-go").addEventListener("click", start);
-		$("ag-in").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); start(); } });
+		$("ag-in").addEventListener("keydown", function (e) { if (api.isSendKey ? api.isSendKey(e) : (e.key === "Enter" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); start(); } });
 		$("ag-stop").addEventListener("click", function () { stopTask(T("Stopping after this step…")); });
 		$("ag-cont").addEventListener("click", function () { if (task && !running) loop(); });
 		$("ag-new").addEventListener("click", function () { if (running) return; if (task) remember(); task = null; store(); paint(); $("ag-in").focus(); });

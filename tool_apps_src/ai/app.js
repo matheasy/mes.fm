@@ -753,7 +753,29 @@
 	["ai-in", "ai-prompt"].forEach(function (id) { $(id).addEventListener("input", paintPrice); });
 	$("ai-vprompt").addEventListener("input", paintVprice);
 	["ai-q", "ai-size"].forEach(function (id) { $(id).addEventListener("change", paintPrice); });
-	$("ai-in").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
+	/* "Enter sends" tick under each message box (one choice for all of them, localStorage "mes-ai:enter"): on = Enter sends,
+	   Shift+Enter makes a new line; off = Enter makes a new line. Ctrl / Cmd+Enter always sends. Not while an IME is composing. */
+	var ENTER_KEY = "mes-ai:enter";
+	function enterOn() { try { return localStorage.getItem(ENTER_KEY) === "1"; } catch (e) { return false; } }
+	function isSendKey(e) {
+		if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return false;
+		if (e.ctrlKey || e.metaKey) return true;
+		return enterOn() && !e.shiftKey && !e.altKey;
+	}
+	function paintEnter() { document.querySelectorAll("#ai .ai-entck").forEach(function (c) { c.checked = enterOn(); }); }
+	document.querySelectorAll("#ai .ai-inrow").forEach(function (row) {
+		var lab = document.createElement("label"); lab.className = "ai-ent";
+		lab.title = T("On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.");
+		lab.innerHTML = '<input type="checkbox" class="ai-entck"> ' + esc(T("Enter sends"));
+		row.parentNode.insertBefore(lab, row.nextSibling);
+	});
+	document.addEventListener("change", function (e) {
+		if (!e.target.classList || !e.target.classList.contains("ai-entck")) return;
+		try { if (e.target.checked) localStorage.setItem(ENTER_KEY, "1"); else localStorage.removeItem(ENTER_KEY); } catch (x) {}
+		paintEnter();
+	});
+	paintEnter();
+	$("ai-in").addEventListener("keydown", function (e) { if (isSendKey(e)) { e.preventDefault(); send(); } });
 	$("ai-send").addEventListener("click", function () { send(); });
 
 	/* ---------- price table in the "how" box ---------- */
@@ -1448,7 +1470,7 @@
 	}
 	var pendingImg = null; // {id, prompt, quality, size, price, acct, refs} when a picture failed after payment
 	$("ai-make").addEventListener("click", function () { makeImage(false); });
-	$("ai-prompt").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); makeImage(false); } });
+	$("ai-prompt").addEventListener("keydown", function (e) { if (isSendKey(e)) { e.preventDefault(); makeImage(false); } });
 	function makeImage(isRetry) {
 		if (busy) return;
 		var u = who();
@@ -1627,7 +1649,7 @@
 		});
 	}
 	$("ai-vmake").addEventListener("click", makeVideo);
-	$("ai-vprompt").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); makeVideo(); } });
+	$("ai-vprompt").addEventListener("keydown", function (e) { if (isSendKey(e)) { e.preventDefault(); makeVideo(); } });
 	function makeVideo() {
 		if (busy) return;
 		var u = who(), prompt = $("ai-vprompt").value.trim(), model = $("ai-vmodel").value, sec = +$("ai-vsec").value, res = $("ai-vres").value, audio = $("ai-vaudio").checked, refs = M.vid.pend.slice();
@@ -1828,7 +1850,7 @@
 	$("ai-tab-vid").addEventListener("click", function () { showTab("vid"); });
 	$("ai-tab-agent").addEventListener("click", function () { showTab("agent"); });
 	// 🧭 Browser tasks (agent.js = window.AIAgent): the AI works in the person's browser through the MES AI Helper extension
-	if (window.AIAgent) window.AIAgent({ $: $, T: T, A: A, esc: esc, mock: mock, LANG: LANG, LOC: LOC, md: md, who: who, msg: msg, quote: quote, pay: pay, runReq: runReq, post: post, jsonOf: jsonOf, status: function () { return status; } });
+	if (window.AIAgent) window.AIAgent({ $: $, T: T, isSendKey: isSendKey, A: A, esc: esc, mock: mock, LANG: LANG, LOC: LOC, md: md, who: who, msg: msg, quote: quote, pay: pay, runReq: runReq, post: post, jsonOf: jsonOf, status: function () { return status; } });
 
 	/* ---------- switched on? ---------- */
 	function paintOff() {
@@ -1892,5 +1914,5 @@
 		if (window.MESVoiceIn) return go();
 		var sc = document.createElement("script"); sc.src = "/main_js/voice-input.js"; sc.defer = true; sc.onload = go; document.head.appendChild(sc);
 	})();
-	window.MESAIDebug = { S: S, status: status, send: send, mock: mock };
+	window.MESAIDebug = { isSendKey: isSendKey, S: S, status: status, send: send, mock: mock };
 })();

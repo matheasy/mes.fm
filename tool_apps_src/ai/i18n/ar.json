@@ -593,6 +593,8 @@
   "You can change the picture description before you make it.": "يمكنك تغيير وصف الصورة قبل إنشائها.",
   "You can change the message before you send it.": "يمكنك تغيير الرسالة قبل إرسالها.",
   "Fill in every box first.": "املأ كل الحقول أولاً.",
-  "Drag to make the list wider or narrower": "اسحب لجعل القائمة أعرض أو أضيق"
+  "Drag to make the list wider or narrower": "اسحب لجعل القائمة أعرض أو أضيق",
+  "Enter sends": "Enter يرسل",
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "مفعّل: Enter يرسل و Shift+Enter يبدأ سطرًا جديدًا. غير مفعّل: Enter يبدأ سطرًا جديدًا. Ctrl+Enter يرسل دائمًا."
  }
 }

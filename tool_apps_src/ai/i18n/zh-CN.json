@@ -593,6 +593,8 @@
   "You can change the picture description before you make it.": "生成前你可以修改图片描述。",
   "You can change the message before you send it.": "发送前你可以修改消息。",
   "Fill in every box first.": "请先填好所有空格。",
-  "Drag to make the list wider or narrower": "拖动以加宽或收窄列表"
+  "Drag to make the list wider or narrower": "拖动以加宽或收窄列表",
+  "Enter sends": "按 Enter 发送",
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "开启：Enter 发送，Shift+Enter 换行。关闭：Enter 换行。Ctrl+Enter 始终发送。"
  }
 }

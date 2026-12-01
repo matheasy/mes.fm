@@ -593,6 +593,8 @@
   "You can change the picture description before you make it.": "Описание картинки можно изменить перед созданием.",
   "You can change the message before you send it.": "Сообщение можно изменить перед отправкой.",
   "Fill in every box first.": "Сначала заполните все поля.",
-  "Drag to make the list wider or narrower": "Перетащите, чтобы сделать список шире или уже"
+  "Drag to make the list wider or narrower": "Перетащите, чтобы сделать список шире или уже",
+  "Enter sends": "Enter отправляет",
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Вкл.: Enter отправляет, Shift+Enter начинает новую строку. Выкл.: Enter начинает новую строку. Ctrl+Enter отправляет всегда."
  }
 }

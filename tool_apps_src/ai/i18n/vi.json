@@ -593,6 +593,8 @@
   "You can change the picture description before you make it.": "Bạn có thể sửa mô tả hình trước khi tạo.",
   "You can change the message before you send it.": "Bạn có thể sửa tin nhắn trước khi gửi.",
   "Fill in every box first.": "Hãy điền đủ các ô trước.",
-  "Drag to make the list wider or narrower": "Kéo để làm danh sách rộng hơn hoặc hẹp hơn"
+  "Drag to make the list wider or narrower": "Kéo để làm danh sách rộng hơn hoặc hẹp hơn",
+  "Enter sends": "Enter để gửi",
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Bật: Enter gửi, Shift+Enter xuống dòng. Tắt: Enter xuống dòng. Ctrl+Enter luôn gửi."
  }
 }
