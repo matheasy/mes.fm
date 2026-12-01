@@ -81,10 +81,14 @@ var MC = (function () {
 	function tokenize(src) {
 		var s = String(src).replace(/[×·⋅]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-').replace(/π/g, 'pi').replace(/√/g, 'sqrt ').replace(/∛/g, 'cbrt ')
 			.replace(/\bof\b/gi, '*').replace(/\*\*/g, '^').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\s+/g, ' ');
-		var out = [], i = 0, m;
+		var out = [], i = 0, m, fn = [];               // fn: one entry per open "(": true when it is a multi-argument function's list (FNX)
 		while (i < s.length) {
 			var c = s[i];
 			if (c === ' ') { i++; continue; }
+			// thousands commas (84,546.44): not inside a multi-argument function's ( ), where a comma separates arguments (gcd(12,180) stays two numbers)
+			if (fn.indexOf(true) < 0 && (m = /^\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:e[+-]?\d+)?(?![\d,])/i.exec(s.slice(i)))) {
+				out.push({ k: 'num', v: parseFloat(m[0].replace(/,/g, '')) }); out.grouped = true; i += m[0].length; continue;
+			}
 			if ((m = /^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i.exec(s.slice(i)))) {
 				var nv = parseFloat(m[0]); i += m[0].length;
 				// engineering prefix straight after a number: 4.7k, 10u / 10µ, 3n, 2M, 5m (milli), optionally followed by a unit symbol (4.7kΩ, 10uF, 5ms)
@@ -93,6 +97,9 @@ var MC = (function () {
 				out.push({ k: 'num', v: nv }); continue;
 			}
 			if ((m = /^[a-z_][a-z0-9_]*/i.exec(s.slice(i)))) { out.push({ k: 'id', v: m[0].toLowerCase() }); i += m[0].length; continue; }
+			if (c === '(') { var pv = out[out.length - 1]; fn.push(!!(pv && pv.k === 'id' && FNX[ALIAS[pv.v] || pv.v])); }
+			else if (c === ')') fn.pop();
+			else if (c === ',' && fn.indexOf(true) < 0) throw new Error('Use a point for decimals (12.5); a comma only groups thousands (1,234.5)');
 			if ('+-*/^!%(),'.indexOf(c) >= 0) { out.push({ k: 'op', v: c }); i++; continue; }
 			throw new Error('Unexpected “' + c + '”');
 		}

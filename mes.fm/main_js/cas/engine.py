@@ -27,7 +27,7 @@ from sympy.integrals import manualintegrate as MI
 from sympy.functions.elementary.trigonometric import TrigonometricFunction
 from sympy.functions.elementary.hyperbolic import HyperbolicFunction
 
-VERSION = "3"
+VERSION = "4"
 MAX_LEN = 600
 EMIT = None
 
@@ -215,6 +215,36 @@ def _log_base(s):
         s = s[:m.start()] + "log((%s),(%s))" % (arg, base) + s[rest:]
 
 
+_GROUPED = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})+(?:\.\d*)?(?![\d,])")
+
+
+def _thousands(s):
+    """84,546.44 -> 84546.44, but only where a comma can't be separating things: not inside a function call's or a list's
+    brackets (limit(f, x, 1,000) keeps its commas) and not in a list of equations written "x=1, y=2" (needs digits right after it)."""
+    if "," not in s:
+        return s
+    out, i, stack = [], 0, []
+    while i < len(s):
+        c = s[i]
+        if c in "([{":
+            j = len(out) - 1
+            while j >= 0 and out[j] == " ":
+                j -= 1
+            stack.append(c != "(" or (j >= 0 and (out[j].isalnum() or out[j] == "_")))
+        elif c in ")]}":
+            if stack:
+                stack.pop()
+        elif c.isdigit() and True not in stack:
+            m = _GROUPED.match(s, i)
+            if m and (i == 0 or not (s[i - 1].isalnum() or s[i - 1] in "._")):
+                out.append(m.group(0).replace(",", ""))
+                i = m.end()
+                continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def normalize(text):
     s = str(text)
     if len(s) > MAX_LEN:
@@ -226,6 +256,7 @@ def normalize(text):
                  ("∛", " cbrt "), ("（", "("), ("）", ")"), ("［", "["), ("］", "]"), ("：", ":"), (" ", " "),
                  ("⁄", "/"), ("∣", "|"), ("｜", "|")):
         s = s.replace(a, b)
+    s = _thousands(s)
     s = re.sub(r"([0-9.]+)\s*°", r"(\1*pi/180)", s)
     s = s.replace("°", "*pi/180")
     for g, name in GREEK.items():
