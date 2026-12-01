@@ -457,3 +457,15 @@
 	.cs-rgpop select {max-width:11em;}
 	.cs-rgon .cs-df, .cs-rgon .cs-hud, .cs-rgon .cs-shhud, .cs-replaying .cs-rg {display:none !important;}
 	@media (max-width: 600px) { .cs-rg {font-size:0.62em;min-width:0;max-width:40%;padding-right:1.8em;} #cs-rgbest, .cs-rgkey {display:none;} .cs-rgmsg {font-size:1.15em;} }
+	/* the ✈ popover: planes, rings, dogfights */
+	.cs-ppop {max-height:min(32em, 78%);overflow:auto;}
+	.cs-ppop .cs-pwrap {flex-wrap:wrap;gap:0.35em;}
+	.cs-ppop select {max-width:11em;}
+	.cs-ppop .cs-ptog[aria-pressed="true"] {background:#d9480f;color:#fff;border-color:#d9480f;}
+	.cs-ppop small {opacity:0.8;line-height:1.35;}
+	.cs-ppop small:empty {display:none;}
+	#cs-planebtn {box-shadow:inset 0 0 0 2px #ffd23f;font-weight:700;}
+	#cs-planebtn .cs-bl, .cs-narrow #cs-planebtn .cs-bl {display:inline;} /* always labelled: planes, rings and dogfights live here */
+	#cs-planebtn[aria-expanded="true"] {background:#ffd23f;color:#1a1a1a;}
+	.cs-rgbtns {display:flex;gap:0.35em;flex-wrap:wrap;pointer-events:auto;}
+	.cs-rgbtns .cs-rgre[hidden] {display:none;}

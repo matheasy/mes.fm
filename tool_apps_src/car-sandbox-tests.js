@@ -417,6 +417,14 @@ ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " +
 	ok(C.ringBetter("easy", { t: 50, s: 10 }, { t: 51, s: 900 }) && !C.ringBetter("easy", { t: 52, s: 9999 }, { t: 51, s: 1 }), "timed course: faster is better");
 	ok(C.ringBetter("endless", { t: 1, s: 900 }, { t: 99, s: 800 }) && C.ringBetter("easy", { t: 1, s: 1 }, null), "endless: more points is better");
 	ok(C.ringKey("low", "earth", "jet", true) === "rings|low|earth|jet|e", "records key");
+	// online ring races: events cleaned, board order, start spots
+	var rr = C.netClean({ t: "rgr", on: true, c: "valley", seed: 123.7, cd: 99, pl: "x", id: "ab c!1" }); ok(rr && rr.c === "valley" && rr.seed === 123 && rr.cd === 10 && rr.pl === "" && rr.id === "abc1", "ring race start cleaned");
+	ok(C.netClean({ t: "rgr", on: true, c: "nope", id: "a" }) === null, "unknown course refused"); ok(C.netClean({ t: "rgr", on: false, id: "a" }).on === false, "ring race stop");
+	var rp = C.netClean({ t: "rgp", id: "a", i: 5000, p: -3, m: 2, sc: 1e9, tm: 99999, fin: 1 }); ok(rp.i === 999 && rp.p === 0 && rp.sc === 1e7 && rp.tm === 36000 && rp.fin, "ring progress clamped");
+	var ro = C.ringRaceOrder([{ s: 0, i: 5, tm: 30 }, { s: 1, i: 12, fin: true, tm: 80 }, { s: 2, i: 12, fin: true, tm: 70 }, { s: 3, i: 7, tm: 40 }, { s: 4, i: 3, fin: true, out: true, tm: 20 }]);
+	ok(ro.map(function (r) { return r.s; }).join("") === "21304", "ring race board: finished fastest first, then furthest");
+	ok(C.ringRaceOrder([{ s: 0, sc: 100, i: 9 }, { s: 1, sc: 900, i: 3, out: true }], true)[0].s === 1, "endless race: most points first");
+	ok(C.ringRaceSpot(0).back === 0 && C.ringRaceSpot(2).back === 160 && C.ringRaceSpot(2).up === 20, "start spots in a line behind ring 1");
 	// easy flying: low down in a ring race it does not slow down for a landing
 	var es = { pitch: 0, bank: 0, V: 45, vs: 0, alpha: 0.05, q: 0, p: 0, beta: 0, agl: 12, aglA: 12, y: 20, ground: false, vs0: 25, vRot: 28, top: 70, aLim: 0.26 };
 	var land = C.easyPilot({}, es, { climb: 0, turn: 0, spd: 0.6 }, 1 / 60), race = C.easyPilot({}, es, { climb: 0, turn: 0, spd: 0.6, race: true }, 1 / 60);

@@ -856,6 +856,9 @@
 			case "down": e.k = o.k == null ? -1 : Math.max(-1, Math.min(15, o.k | 0)); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); break;
 			case "dfb": e.rows = (Array.isArray(o.rows) ? o.rows : []).slice(0, 16).map(function (r) { return { s: Math.max(0, Math.min(15, r.s | 0)), k: Math.max(0, Math.min(9999, r.k | 0)), d: Math.max(0, Math.min(9999, r.d | 0)) }; }); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10);
 				if (o.kf) e.kf = { k: o.kf.k == null ? -1 : Math.max(-1, Math.min(15, o.kf.k | 0)), v: Math.max(0, Math.min(15, o.kf.v | 0)) }; break;
+			/* ring races: the host starts / stops one (rgr), each player reports their progress (rgp) */
+			case "rgr": e.on = !!o.on; e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); if (e.on) { e.c = C.RINGS[o.c] ? o.c : null; if (!e.c) return null; e.seed = (+o.seed >>> 0); e.cd = Math.max(3, Math.min(10, o.cd | 0)); e.pl = o.pl === "plane" || o.pl === "jet" ? o.pl : ""; e.late = !!o.late; } break;
+			case "rgp": e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); e.i = Math.max(0, Math.min(999, o.i | 0)); e.p = Math.max(0, Math.min(999, o.p | 0)); e.m = Math.max(0, Math.min(999, o.m | 0)); e.sc = Math.max(0, Math.min(1e7, o.sc | 0)); e.tm = Math.max(0, Math.min(36000, +o.tm || 0)); e.fin = !!o.fin; e.out = !!o.out; break;
 			case "bye": case "full": break;
 			default: return null;
 		}
@@ -1229,6 +1232,20 @@
 	};
 	/* the run's time so far (or final): from the first ring + the miss penalty */
 	C.ringTime = function (st, now) { if (st.t0 == null) return 0; return ((st.done ? st.end : now) - st.t0) + st.miss * C.RING.PEN; };
+	/* the online ring race board. rows: {s, i (rings done), p, m, sc, tm, fin, out}. Timed course: finished first, fastest first; then
+	   the ones still flying, furthest first. Endless: most points first. */
+	C.ringRaceOrder = function (rows, endless) {
+		return rows.slice().sort(function (a, b) {
+			if (endless) return (b.sc || 0) - (a.sc || 0) || (b.i || 0) - (a.i || 0) || a.s - b.s;
+			var fa = a.fin && !a.out ? 1 : 0, fb = b.fin && !b.out ? 1 : 0;
+			if (fa !== fb) return fb - fa;
+			if (fa) return a.tm - b.tm || a.s - b.s;
+			return (b.i || 0) - (a.i || 0) || (a.tm || 0) - (b.tm || 0) || a.s - b.s;
+		});
+	};
+	/* ring race start spots: in a line behind the first ring, each plane 80 m further back and 10 m higher (everyone lines up with ring 1;
+	   each player's clock starts at their own first ring, so the spot gives no head start) */
+	C.ringRaceSpot = function (slot) { slot = Math.max(0, slot | 0); return { back: slot * 80, up: slot * 10 }; };
 	C.ringKey = function (id, world, plane, easy) { return "rings|" + id + "|" + world + "|" + plane + "|" + (easy ? "e" : "r"); };
 	/* is this run better than the stored best? timed courses: faster (score breaks a tie); endless: higher score */
 	C.ringBetter = function (id, run, best) {
@@ -2759,7 +2776,7 @@
 	}
 	/* Restart: every car back to its start spot, fully repaired, gravity flip and pause ended (T). Repair: the car you drive, where it is (X). */
 	function restartAll() {
-		if (RG) { rgStart(RG.id); return; } /* T during a ring course = fly it again from the start */
+		if (RG) { if (RG.race) rgRespawn(); else rgStart(RG.id); return; } /* T during a ring course = fly it again (in a race: back to the last ring) */
 		if (DF) { if (DF.solo) dfStop(false); else { toast("Restart is off during an online dogfight"); return; } }
 		if (replay) replayStop(true);
 		if (paused) { paused = false; $("cs-pause").textContent = "❚❚ Pause"; }
@@ -3753,6 +3770,7 @@
 	function dfOnlineStart() {
 		if (!NET || !NET.host) return;
 		if (NET.race) { toast("End the race first"); return; }
+		if (RGRACE) { toast("End the ring race first"); return; }
 		if (!dfCanFly(dfType())) { dfNoAir(); return; }
 		var sec = S.dfSec || C.DF.ROUND, e = { t: "df", on: true, sec: sec, left: sec, id: Math.random().toString(36).slice(2, 10) };
 		bcastR(e); dfOnlineBegin(e);
@@ -3987,27 +4005,32 @@
 	function rgCourseId() { return C.RINGS[S.rgCourse] ? S.rgCourse : "easy"; }
 	function rgPlaneOf(id) { return S.rgPlane === "plane" || S.rgPlane === "jet" ? S.rgPlane : C.RINGS[id].plane; }
 	function rgSeed(id) { return C.RINGS[id].mode === "endless" ? (Math.random() * 1e9) >>> 0 : (W.seed * 1000 + C.RING_ORDER.indexOf(id) * 37 + 5) >>> 0; }
-	function rgStart(id) {
-		id = C.RINGS[id] ? id : rgCourseId(); S.rgCourse = id; save();
-		var type = rgPlaneOf(id);
+	/* o (online ring race): {seed, plane, race: {id, goAt}} = the same course for everyone, planes held in a line behind ring 1 until the countdown ends */
+	function rgStart(id, o) {
+		o = o || {};
+		id = C.RINGS[id] ? id : rgCourseId(); if (!o.race) { S.rgCourse = id; save(); }
+		var type = o.plane || rgPlaneOf(id);
 		if (!dfCanFly(type)) { toast("Rings need air to fly in and some gravity: try the Earth track (the Moon has no air, and Mars' is too thin for the light plane)"); return; }
 		if (DF) { if (DF.solo) dfStop(false, true); else { toast("End the online dogfight first"); return; } }
+		if (!o.race && RGRACE) { toast("A ring race is on: the host ends it from the 🌐 box"); return; }
 		if (replay) replayStop(true);
 		if (paused) togglePause();
-		var course = C.ringCourse(id, ter, rgSeed(id)), r0 = course.rings[0], A = C.CARS[type].fly, back = type === "jet" ? 520 : 300;
+		var course = C.ringCourse(id, ter, o.seed != null ? o.seed : rgSeed(id)), r0 = course.rings[0], A = C.CARS[type].fly, back = type === "jet" ? 520 : 300;
 		var vs0 = C.stallSpeed(A, C.CARS[type].mass, Math.abs(gravity), W.rho, 0), v = type === "jet" ? vs0 * 1.9 : Math.max(A.vRot * 1.7, vs0 * 1.5);
-		var px = r0.x - r0.nx * back, pz = r0.z - r0.nz * back, py = Math.max(r0.y - r0.ny * back, hAt(px, pz) + 30), yaw = Math.atan2(r0.nx, r0.nz);
+		var spot = C.ringRaceSpot(o.race && NET ? NET.slot : 0); back += spot.back;
+		var px = r0.x - r0.nx * back, pz = r0.z - r0.nz * back, py = Math.max(r0.y - r0.ny * back + spot.up, hAt(px, pz) + 30), yaw = Math.atan2(r0.nx, r0.nz);
 		var c = cars[player];
 		if (!c.d.fly || c.type !== type) { if (!c.d.fly) S.lastCar = S.car || null; S.car = type; S.plane = type; save(); $("cs-car").value = type; syncUrl(); }
 		var nc = makeCar(type, null, { x: px, z: pz, yaw: yaw, y: py, v: v, thr: 0.8 }, true);
 		removeCar(c); cars[player] = nc; nc.id = player; camSnap = true; lapReset(); ghostKey = "";
 		if (nc.fly) nc.fly.spd = type === "jet" ? 0.04 : 0.35; /* the jet at ~90 m/s: faster and its turning circle is wider than the loop */
 		var key = C.ringKey(id, S.world, type, easyOn());
-		RG = { id: id, course: course, st: C.ringNew(course), type: type, key: key, pp: null, ghostRec: [], ghost: null, popT: -9, popMiss: false, popI: -1, lastMsgT: -9 };
+		RG = { id: id, course: course, st: C.ringNew(course), type: type, key: key, pp: null, ghostRec: [], ghost: null, popT: -9, popMiss: false, popI: -1, lastMsgT: -9, race: o.race || null, hold: { x: px, y: py, z: pz, yaw: yaw, v: v } };
 		if (!course.endless) { try { RG.ghost = JSON.parse(localStorage.getItem(GKEY + key)); } catch (e) { RG.ghost = null; } }
 		rgBuild(); rgGhostBuild(); root.classList.add("cs-rgon"); $("cs-rg").hidden = false; $("cs-rgres").hidden = true;
 		initAudio(); rgUi(); updateHud(true); rgButtons(); setPEasy(S.pEasy !== false, true);
 		var best = REC.rings && REC.rings[key];
+		if (o.race) { toast("◎ Ring race: " + C.RINGS[id].name + ". Get ready!"); return; }
 		toast("◎ " + C.RINGS[id].name + ": fly through the glowing rings" + (best ? " · best " + (course.endless ? best.s + " points" : C.fmtLap(best.t)) : "") + (RG.ghost && S.show.ghost !== false ? " · race your ghost" : ""));
 	}
 	function rgStop(show, quiet) {
@@ -4016,12 +4039,20 @@
 		if (show) rgResults(was); else if (!quiet) toast("Ring course ended");
 		updateHud(true);
 	}
-	function rgAbort() { if (!RG) return; RG = null; root.classList.remove("cs-rgon"); $("cs-rg").hidden = true; RGV = null; if (rgGhostMesh) rgGhostMesh = null; rgButtons(); }
-	function rgButtons() { root.querySelectorAll("[data-rggo]").forEach(function (b) { b.textContent = RG ? "■ End the ring course" : "◎ Fly through rings"; }); }
+	function rgAbort() { if (!RG) return; RG = null; root.classList.remove("cs-rgon"); $("cs-rg").hidden = true; rgHide(); rgButtons(); }
+	function rgButtons() {
+		root.querySelectorAll("[data-rggo]").forEach(function (b) { b.textContent = RG && !RG.race ? "■ End the ring course" : "◎ Fly through rings"; b.disabled = !!RGRACE; });
+		var host = !!(NET && NET.live && NET.host);
+		root.querySelectorAll("[data-rgroom]").forEach(function (b) { b.hidden = !host; b.textContent = RGRACE ? "■ End the ring race" : "◎ Ring race for the room"; });
+	}
 	/* one physics step: did the plane go through (or past) a ring? */
 	function rgStep(dt) {
 		var c = cars[player];
 		if (!c || !c.d.fly) { rgStop(false, true); toast("Ring course ended: you left the plane"); return; }
+		if (RG.race && !RG.race.go) {
+			if (performance.now() >= RG.race.goAt) { RG.race.go = true; toast("GO! Through the rings!"); sfx("ring", 1); }
+			else { var H = RG.hold; c.body.setTranslation({ x: H.x, y: H.y, z: H.z }, true); c.body.setRotation(qYaw(H.yaw), true); c.body.setLinvel({ x: Math.sin(H.yaw) * H.v, y: 0, z: Math.cos(H.yaw) * H.v }, true); c.body.setAngvel({ x: 0, y: 0, z: 0 }, true); c.lastV = null; RG.pp = null; return; }
+		}
 		var t = c.body.translation(), p = [t.x, t.y, t.z], pp = RG.pp; RG.pp = p;
 		if (!pp || Math.abs(p[0] - pp[0]) + Math.abs(p[2] - pp[2]) > 150) return; /* first step, or flew round the map edge */
 		var st = RG.st, ev = C.ringStep(st, RG.course, pp, p, simT - dt, simT);
@@ -4034,12 +4065,23 @@
 			} else if (e.t === "miss") {
 				RG.popT = simT; RG.popMiss = true; RG.popI = e.i; sfx("thud", 0.7);
 				rgFlash(st.lives != null ? "✗ Missed! " + Math.max(0, st.lives - st.miss) + " left" : "✗ Missed ring " + (e.i + 1) + ": +" + C.RING.PEN + " s", "miss");
-			} else if (e.t === "finish") { rgFinish(e); }
+			} else if (e.t === "finish") { rgNetSend(e); rgFinish(e); }
+			if (e.t !== "finish") rgNetSend(null);
 		});
 		if (!RG) return;
+		if (c.damage >= 100 && c.anyContact && simT - (RG.wreckT || -99) > 8) { RG.wreckT = simT; toast("💥 Crashed! Press ↺ Last ring (or T) to carry on from the next ring"); }
 		if (RG.course.endless && RG.course.rings.length - st.i < C.RING.AHEAD + 2) { C.ringExtend(RG.course, ter, st.i, st.i + C.RING.AHEAD + 4); }
 		/* the run at 20 samples a second, for a ghost */
 		if (st.t0 != null && !st.done && subLast && RG.ghostRec.length < 9000 && Math.round(simT * 60) % 3 === 0) RG.ghostRec.push(C.ghostSample(simT - st.t0, t, c.body.rotation()));
+	}
+	/* back in the air just before the next ring, at the course's speed (a crash, or lost): the clock keeps running */
+	function rgRespawn() {
+		if (!RG || (RG.race && !RG.race.go)) return;
+		var g = RG.course.rings[Math.min(RG.st.i, RG.course.rings.length - 1)], c = cars[player], back = RG.type === "jet" ? 260 : 160;
+		var x = g.x - g.nx * back, z = g.z - g.nz * back, y = Math.max(g.y - g.ny * back, hAt(x, z) + 25), yaw = Math.atan2(g.nx, g.nz);
+		var nc = makeCar(RG.type, null, { x: x, z: z, yaw: yaw, y: y, v: RG.hold.v, thr: 0.8 }, true);
+		removeCar(c); cars[player] = nc; nc.id = player; if (nc.fly) nc.fly.spd = RG.type === "jet" ? 0.04 : 0.35;
+		RG.pp = null; camSnap = true; updateHud(true); toast("↺ Back before ring " + (RG.st.i + 1) + " (the clock kept running)");
 	}
 	function rgFlash(msg, kind) { var el = $("cs-rgmsg"); el.textContent = msg; el.className = "cs-rgmsg show cs-rg" + kind; clearTimeout(rgFlash.t); rgFlash.t = setTimeout(function () { el.classList.remove("show"); }, 1300); }
 	function rgFinish(e) {
@@ -4067,6 +4109,7 @@
 	}
 	/* the HUD box: ring n / N, clock, score, combo, misses */
 	function rgUi() {
+		rgCountdown();
 		if (!RG) return;
 		var st = RG.st, cs = RG.course, n = cs.rings.length, cd = C.RINGS[RG.id], best = REC.rings && REC.rings[RG.key];
 		$("cs-rgname").textContent = "◎ " + cd.name;
@@ -4075,6 +4118,7 @@
 		$("cs-rgscore").textContent = st.score + " pts";
 		$("cs-rgcombo").textContent = st.combo > 1 ? "Combo ×" + (1 + 0.25 * Math.min(8, st.combo)).toFixed(2).replace(/\.?0+$/, "") + " (" + st.combo + " in a row)" : st.t0 == null ? "Clock starts at ring 1" : "No combo yet";
 		$("cs-rgmiss").textContent = cs.endless ? "" : st.miss ? "Missed " + st.miss + " (+" + st.miss * C.RING.PEN + " s)" : "No misses";
+		$("cs-rgre").hidden = !!RG.race;
 		$("cs-rgbest").textContent = best ? "Best " + (cs.endless ? best.s + " pts" : C.fmtLap(best.t)) : "";
 	}
 	/* ---------- the rings in 3D ---------- */
@@ -4185,10 +4229,103 @@
 		root.querySelectorAll("[data-rgplane]").forEach(function (sel) { sel.addEventListener("change", function () { S.rgPlane = this.value || null; save(); rgFillUi(); }); });
 		$("cs-rgx").addEventListener("click", function () { rgStop(false); });
 		$("cs-rgre").addEventListener("click", function () { if (RG) rgStart(RG.id); });
+		$("cs-rglast").addEventListener("click", function () { rgRespawn(); });
 		$("cs-rgagain").addEventListener("click", function () { $("cs-rgres").hidden = true; rgStart(this.dataset.id); });
 		$("cs-rgnext").addEventListener("click", function () { $("cs-rgres").hidden = true; rgStart(this.dataset.id); rgFillUi(); });
 		$("cs-rgresx").addEventListener("click", function () { $("cs-rgres").hidden = true; });
 		rgFillUi();
+	}
+
+	/* ---------- online ring races ----------
+	   The host sends {t:"rgr", on, c (course), seed, pl (plane or ""), cd, id}; every browser builds the same course from the seed, holds its
+	   plane in its start spot for the countdown, judges its own rings and reports {t:"rgp", i, p, m, sc, tm, fin, out} after each one (the host
+	   passes them on). RGRACE = the race as I see it: {id, c, seed, pl, endless, rows: {slot: progress}}. */
+	var RGRACE = null;
+	function rgRaceStart() {
+		if (!NET || !NET.live || !NET.host) { toast("In an online room the host starts ring races"); return; }
+		if (RGRACE) { rgRaceStop(); return; }
+		if (NET.race) { toast("End the car race first"); return; }
+		if (DF && !DF.solo) { toast("End the dogfight first"); return; }
+		var id = rgCourseId(), pl = S.rgPlane === "plane" || S.rgPlane === "jet" ? S.rgPlane : "";
+		if (!dfCanFly(pl || C.RINGS[id].plane)) { toast("Ring races need air and gravity: use the Earth track (or the Jupiter-g world)"); return; }
+		var e = { t: "rgr", on: true, c: id, seed: rgSeed(id), pl: pl, cd: 5, id: Math.random().toString(36).slice(2, 10) };
+		bcastR(e); rgRaceEvent(e);
+	}
+	function rgRaceStop() { if (!NET || !NET.host || !RGRACE) return; var e = { t: "rgr", on: false, id: RGRACE.id }; bcastR(e); rgRaceEvent(e); }
+	function rgRaceEvent(e) {
+		if (!NET) return;
+		if (!e.on) {
+			if (!RGRACE || (e.id && e.id !== RGRACE.id)) return;
+			RGRACE = null; if (RG && RG.race) rgStop(false, true);
+			$("cs-ncount").hidden = true; netBoard(); rgButtons(); netUi(); toast("Ring race ended"); return;
+		}
+		if (NET.race) { NET.race = null; netBoard(); }
+		if (DF && DF.solo) dfStop(false, true);
+		if (RG) rgStop(false, true);
+		RGRACE = { id: e.id, c: e.c, seed: e.seed, pl: e.pl, endless: C.RINGS[e.c].mode === "endless", rows: {} };
+		Object.keys(NET.roster).forEach(function (s) { RGRACE.rows[s] = { i: 0, p: 0, m: 0, sc: 0, tm: 0, fin: false, out: false }; });
+		rgStart(e.c, { seed: e.seed, plane: e.pl || null, race: { id: e.id, goAt: performance.now() + (e.late ? 1500 : e.cd * 1000), go: false } });
+		if (!RG) toast("The host started a ring race, but planes can't fly here");
+		netBoard(); rgButtons(); netUi();
+	}
+	/* my progress, after each ring (and at the finish) */
+	function rgNetSend(fin) {
+		if (!NET || !NET.live || !RGRACE || !RG || !RG.race || RG.race.id !== RGRACE.id) return;
+		var st = RG.st, ev = { t: "rgp", id: RGRACE.id, i: st.i, p: st.pass, m: st.miss, sc: st.score, tm: +C.ringTime(st, simT).toFixed(2), fin: st.done, out: !!(fin && fin.out) };
+		RGRACE.rows[NET.slot] = { i: ev.i, p: ev.p, m: ev.m, sc: ev.sc, tm: ev.tm, fin: ev.fin, out: ev.out };
+		if (NET.host) bcastR(Object.assign({ s: 0 }, ev)); else sendR(NET.hostLink, ev);
+		if (ev.fin && !ev.out) { var pos = rgRaceRows().findIndex(function (x) { return x.s === NET.slot; }) + 1; setTimeout(function () { toast("◎ You finished " + (["1st", "2nd", "3rd"][pos - 1] || pos + "th") + (RGRACE && RGRACE.endless ? " with " + ev.sc + " points" : " in " + C.fmtLap(ev.tm))); }, 1400); }
+		netBoard();
+	}
+	function rgRaceProgress(e) {
+		if (!RGRACE || e.id !== RGRACE.id || e.s == null) return;
+		var was = RGRACE.rows[e.s] || {}; RGRACE.rows[e.s] = { i: e.i, p: e.p, m: e.m, sc: e.sc, tm: e.tm, fin: e.fin, out: e.out };
+		if (e.fin && !was.fin) { var ro = NET.roster[e.s]; toast("◎ " + (ro ? ro.name : "Someone") + (e.out ? " is out of rings (" + e.sc + " points)" : " finished: " + (RGRACE.endless ? e.sc + " points" : C.fmtLap(e.tm)))); }
+		netBoard();
+	}
+	function rgRaceRows() { return C.ringRaceOrder(Object.keys(RGRACE.rows).map(function (s) { var r = RGRACE.rows[s]; return Object.assign({ s: +s }, r); }), RGRACE.endless); }
+	function rgBoard() {
+		var el = $("cs-nboard"), pill = $("cs-shboard"), cd = C.RINGS[RGRACE.c], n = cd.n;
+		el.hidden = S.show.board === false; pill.hidden = S.show.board !== false;
+		el.innerHTML = '<button type="button" class="cs-hx" title="Hide the race board" aria-label="Hide the race board">✕</button><div class="cs-nbh">◎ Ring race · ' + esc(cd.name) + '</div>' + rgRaceRows().map(function (r, k) {
+			var ro = NET.roster[r.s], me = r.s === NET.slot;
+			var txt = r.fin ? (r.out ? "out · " + r.sc + " pts" : "🏁 " + (RGRACE.endless ? r.sc + " pts" : C.fmtLap(r.tm))) : (RGRACE.endless ? "ring " + (r.i + 1) + " · " + r.sc + " pts" : "ring " + Math.min(n, r.i + 1) + "/" + n + (r.m ? " · " + r.m + " missed" : ""));
+			return '<div class="cs-nbr' + (me ? " me" : "") + '"><span>' + (k + 1) + '.</span><b>' + esc(ro ? ro.name : "Player") + '</b><i>' + txt + '</i></div>';
+		}).join("");
+	}
+	/* the big countdown number before a ring race */
+	function rgCountdown() {
+		var el = $("cs-ncount"), R = RG && RG.race;
+		if (!R) return;
+		if (!R.go) { var left = Math.ceil((R.goAt - performance.now()) / 1000); el.hidden = false; el.textContent = left > 0 ? String(left) : "GO!"; }
+		else if (!el.hidden) { if (performance.now() - R.goAt > 900) el.hidden = true; else el.textContent = "GO!"; }
+	}
+	/* ---------- the ✈ button on the picture: planes, ring courses and dogfights in one place ---------- */
+	function ppopSync() {
+		var c = cars[player], fly = !!(c && c.d.fly), live = !!(NET && NET.live), host = live && NET.host;
+		root.querySelectorAll("#cs-ppop [data-flyonly]").forEach(function (b) { b.hidden = !fly; });
+		var pe = $("cs-ppop").querySelector("[data-click=cs-peasy]"), pr = $("cs-ppop").querySelector("[data-click=cs-preal]");
+		pe.setAttribute("aria-pressed", String(S.pEasy !== false)); pr.setAttribute("aria-pressed", String(S.pEasy === false));
+		var dg = $("cs-ppop").querySelector("[data-click=cs-dfgo]"); dg.textContent = $("cs-dfgo").textContent; dg.hidden = live && !(DF && DF.solo);
+		var dr = $("cs-ppop").querySelector("[data-click=cs-ndf]"), dsr = $("cs-ppop").querySelector("[data-click=cs-ndfstop]"); dr.hidden = !host || dfOn(); dsr.hidden = !host || !dfOn();
+		$("cs-ppnote").textContent = live && !host ? "In an online room the host starts ring races and dogfights; a ring course just for you works any time." : live ? "You're the host: the room buttons start a race for everyone." : "";
+		$("cs-ppop").querySelectorAll("[data-dflvl]").forEach(function (o) { o.value = $("cs-dflvl").value; });
+		$("cs-ppop").querySelectorAll("[data-dfn]").forEach(function (o) { o.value = $("cs-dfn").value; });
+		rgFillUi();
+	}
+	function ppop(open) {
+		var p = $("cs-ppop"); p.hidden = open == null ? !p.hidden : !open; $("cs-planebtn").setAttribute("aria-expanded", String(!p.hidden));
+		if (!p.hidden) { $("cs-pop").hidden = true; $("cs-cpop").hidden = true; $("cs-npop").hidden = true; ppopSync(); }
+	}
+	function ppopWire() {
+		var p = $("cs-ppop");
+		$("cs-planebtn").addEventListener("click", function () { ppop(); });
+		$("cs-ppopx").addEventListener("click", function () { ppop(false); });
+		/* buttons that do what a button in the plane card does */
+		p.addEventListener("click", function (e) { var b = e.target.closest("[data-click]"); if (!b) return; var t = $(b.dataset.click); if (t) t.click(); setTimeout(ppopSync, 30); if (b.hasAttribute("data-close")) ppop(false); });
+		p.querySelectorAll("[data-dflvl]").forEach(function (sel) { sel.innerHTML = $("cs-dflvl").innerHTML; sel.addEventListener("change", function () { var m = $("cs-dflvl"); m.value = this.value; m.dispatchEvent(new Event("change")); }); });
+		p.querySelectorAll("[data-dfn]").forEach(function (sel) { sel.innerHTML = $("cs-dfn").innerHTML; sel.addEventListener("change", function () { var m = $("cs-dfn"); m.value = this.value; m.dispatchEvent(new Event("change")); }); });
+		root.querySelectorAll("[data-rgroom]").forEach(function (b) { b.addEventListener("click", function () { rgRaceStart(); ppop(false); }); });
 	}
 
 	/* ===================== ASCII look ===================== */
@@ -4375,7 +4512,7 @@
 		$("cs-dfx").addEventListener("click", function () { if (!DF) return; if (DF.solo) dfStop(true); else if (NET && NET.host) dfOnlineStop(); else toast("The host ends the online dogfight (or leave the room)"); });
 		$("cs-dfagain").addEventListener("click", function () { $("cs-dfres").hidden = true; if (NET && NET.live) dfOnlineStart(); else dfStartSolo(); });
 		$("cs-dfresx").addEventListener("click", function () { $("cs-dfres").hidden = true; });
-		rgWire();
+		rgWire(); ppopWire();
 		/* look: normal or ASCII */
 		root.querySelectorAll("[data-look]").forEach(function (sel) { sel.addEventListener("change", function () { setLook(this.value); }); });
 		root.querySelectorAll("[data-acol]").forEach(function (sel) { sel.addEventListener("change", function () { S.acol = this.value; save(); syncLookUI(); }); });
@@ -4410,7 +4547,7 @@
 		root.querySelectorAll("[data-cstep]").forEach(function (b) { b.addEventListener("click", function () { setTrafficN(S.traffic + +b.dataset.cstep); syncUrl(); toast(S.traffic ? S.traffic + " computer car" + (S.traffic > 1 ? "s" : "") : "No computer cars"); }); });
 		$("cs-ai").addEventListener("change", function () { setAi(this.value); });
 		$("cs-cai").addEventListener("click", function (e) { var b = e.target.closest("[data-ai]"); if (b) setAi(b.dataset.ai); });
-		$("cs-carsbtn").addEventListener("click", function () { var p = $("cs-cpop"); p.hidden = !p.hidden; this.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-pop").hidden = true; $("cs-npop").hidden = true; trafficUI(); cpopSync(); } });
+		$("cs-carsbtn").addEventListener("click", function () { var p = $("cs-cpop"); p.hidden = !p.hidden; this.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-pop").hidden = true; $("cs-npop").hidden = true; $("cs-ppop").hidden = true; trafficUI(); cpopSync(); } });
 		/* the 🚗 popover also picks your vehicle, paint and world: copies of the top bar's selects / the panel's paint, which do the work */
 		function cpopSync() {
 			[["cs-cvcar", "cs-car"], ["cs-cvworld", "cs-world"]].forEach(function (p) { var a = $(p[0]), b = $(p[1]); if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; a.value = b.value; });
@@ -4442,7 +4579,7 @@
 		});
 		root.addEventListener("input", function (e) { if (e.target.matches("[data-vol]")) setVolume(+e.target.value / 100); });
 		$("cs-mute").addEventListener("click", function () { setSound(!S.sound); toast(S.sound ? "Sound on" : "Sound off"); });
-		$("cs-optbtn").addEventListener("click", function () { var p = $("cs-pop"); p.hidden = !p.hidden; this.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) $("cs-cpop").hidden = true; });
+		$("cs-optbtn").addEventListener("click", function () { var p = $("cs-pop"); p.hidden = !p.hidden; this.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-cpop").hidden = true; $("cs-ppop").hidden = true; } });
 		$("cs-popx").addEventListener("click", function () { $("cs-pop").hidden = true; $("cs-optbtn").setAttribute("aria-expanded", "false"); });
 		applyShow(); syncSoundUI();
 		$("cs-rpbtn").addEventListener("click", replayStart);
@@ -5038,16 +5175,17 @@
 				NET.roster[L.slot] = { name: e.name, car: e.car, color: e.color };
 				sendR(L, { t: "welcome", slot: L.slot, room: netRoomObj() });
 				if (NET.race) sendR(L, { t: "race", laps: NET.race.laps, cd: 3, id: NET.race.id, late: 1 });
+				if (RGRACE) { sendR(L, { t: "rgr", on: true, c: RGRACE.c, seed: RGRACE.seed, pl: RGRACE.pl, cd: 3, id: RGRACE.id, late: 1 }); RGRACE.rows[L.slot] = { i: 0, p: 0, m: 0, sc: 0, tm: 0, fin: false, out: false }; }
 				if (DF && !DF.solo) { sendR(L, { t: "df", on: true, sec: DF.sec, left: Math.max(5, DF.end - simT), id: DF.id }); C.dfRow(DF.board, String(L.slot)); }
 				netPeers(); toast(e.name + " joined"); netSay(null, e.name + " joined the room"); netStatus(""); netUi(); return;
 			}
 			if (!L.hello) return;
 			if (e.t === "me") { L.name = e.name; L.car = e.car; L.color = e.color; NET.roster[L.slot] = { name: e.name, car: e.car, color: e.color }; netPeers(); return; }
-			if (e.t === "chat" || e.t === "lap") bcastR(e, L);
+			if (e.t === "chat" || e.t === "lap" || e.t === "rgp") bcastR(e, L);
 			if (e.t === "bye") { netLinkGone(L); return; }
 			if (e.t === "hit") { dfRelayHit(e); return; }
 			if (e.t === "down") { if (DF && !DF.solo && e.id === DF.id) dfHostKill(e.k, e.s); return; }
-			if (["chat", "lap"].indexOf(e.t) < 0) return; /* joiners may not send room / race / peers events */
+			if (["chat", "lap", "rgp"].indexOf(e.t) < 0) return; /* joiners may not send room / race / peers events */
 		}
 		netEvent(e);
 	}
@@ -5076,6 +5214,8 @@
 			netUi();
 		} else if (e.t === "chat") { var ro = NET.roster[e.s]; netSay(ro ? ro.name : "Player", e.txt); sfx("pop", 0.4); }
 		else if (e.t === "race") raceStart(e);
+		else if (e.t === "rgr") rgRaceEvent(e);
+		else if (e.t === "rgp") rgRaceProgress(e);
 		else if (e.t === "df" || e.t === "hit" || e.t === "dfb") dfNetEvent(e);
 		else if (e.t === "stop") { NET.race = null; $("cs-ncount").hidden = true; netBoard(); netUi(); toast("Race ended"); }
 		else if (e.t === "lap" && NET.race && e.id === NET.race.id) { var rr = NET.race.rows[e.s] || (NET.race.rows[e.s] = {}); rr.n = e.n; rr.total = e.total; rr.fin = e.fin; rr.time = e.time; netBoard(); if (e.fin) { var rn = NET.roster[e.s]; toast((rn ? rn.name : "Someone") + " finished: " + C.fmtLap(e.total)); } }
@@ -5187,6 +5327,7 @@
 		if (!NET) return;
 		for (var k in remotes) { var R = remotes[k], t = R.buf.length ? R.buf[R.buf.length - 1].type : null; if (t) remoteBuild(R, t); }
 		netRoomChanged(); if (NET.race) { NET.race = null; netBoard(); }
+		if (RGRACE) { RGRACE = null; netBoard(); rgButtons(); } /* a new world: that ring race's course is gone */
 		if (!NET.host && NET.live) netSpot();
 	}
 	/* ---------- sending my car, 15 times a second (a timer, so it carries on when the picture is off screen) ---------- */
@@ -5215,6 +5356,7 @@
 	/* ---------- races ---------- */
 	function netRaceStart() {
 		if (!NET || !NET.host) return;
+		if (RGRACE) { toast("End the ring race first"); return; }
 		if (!hasLap()) { toast("Races need a lap circuit: the Earth or Jupiter-g test track, or a closed road"); return; }
 		var e = { t: "race", laps: +$("cs-nlaps").value || 3, cd: 5, id: Math.random().toString(36).slice(2, 10) };
 		bcastR(e); raceStart(e);
@@ -5223,6 +5365,7 @@
 	function raceStart(e) {
 		if (!hasLap()) { toast("The host started a race, but there is no lap circuit on your map"); return; }
 		if (DF) dfStop(false, true);
+		if (RG) rgStop(false, true); RGRACE = null;
 		if (cars[player] && cars[player].d.fly) togglePlane();
 		var rows = {}; Object.keys(NET.roster).forEach(function (s) { rows[s] = { n: 0, total: null, fin: false }; });
 		NET.race = { id: e.id, laps: e.laps, goAt: performance.now() + e.cd * 1000, go: false, t0: null, rows: rows };
@@ -5251,6 +5394,7 @@
 		c.body.setRotation(qYaw(p.yaw), true); c.body.setLinvel({ x: 0, y: 0, z: 0 }, true); c.body.setAngvel({ x: 0, y: 0, z: 0 }, true); c.lastV = null;
 	}
 	function netCountdown() {
+		if (RGRACE) return; /* a ring race runs its own countdown (rgCountdown) */
 		var R = NET && NET.race, el = $("cs-ncount");
 		if (!R || R.go) { if (!el.hidden && (!R || performance.now() - R.goAt > 900)) el.hidden = true; else if (R && R.go && !el.hidden) el.textContent = "GO!"; return; }
 		var left = Math.ceil((R.goAt - performance.now()) / 1000); el.hidden = false; el.textContent = left > 0 ? String(left) : "GO!";
@@ -5269,6 +5413,7 @@
 	function netBoard() {
 		var el = $("cs-nboard");
 		var pill = $("cs-shboard");
+		if (NET && RGRACE) { rgBoard(); return; }
 		if (!NET || !NET.race) { el.hidden = true; pill.hidden = true; return; }
 		var R = NET.race;
 		el.hidden = S.show.board === false; pill.hidden = S.show.board !== false;
@@ -5303,7 +5448,7 @@
 		setTimeout(function () { (N.host ? Object.keys(N.links).map(function (k) { return N.links[k]; }) : [N.hostLink]).forEach(function (L) { L.gone = true; try { L.pc.close(); } catch (e) { /* ignore */ } }); }, 80);
 		if (N.host) { clearTimeout(N.pollT); sig("close", { code: N.code, peer: N.peer }); }
 		clearInterval(netIv); clearTimeout(netRoomT);
-		NET = null;
+		NET = null; RGRACE = null; if (RG) RG.race = null;
 		for (var k in remotes) remoteDrop(remotes[k]); remotes = {};
 		$("cs-ncount").hidden = true; $("cs-nlog").innerHTML = ""; netBoard();
 		if (!quiet) toast("You left the room");
@@ -5330,11 +5475,11 @@
 		var list = Object.keys(NET.roster).map(function (s) { var r = NET.roster[s]; return '<li><i style="background:' + r.color + '"></i>' + esc(r.name) + (+s === 0 ? " <small>host</small>" : "") + (+s === NET.slot ? " <small>you</small>" : "") + ' <small>' + esc((C.CARS[r.car] || {}).name || "") + '</small></li>'; }).join("");
 		$("cs-nlist").innerHTML = list || "<li><small>Waiting for players…</small></li>";
 		$("cs-nhostrow").hidden = !NET.host; $("cs-njoinrow").hidden = NET.host;
-		$("cs-nstart").hidden = !!NET.race; $("cs-nstop").hidden = !NET.race;
+		$("cs-nstart").hidden = !!NET.race; $("cs-nstop").hidden = !NET.race; rgButtons(); $("cs-nrgrow").hidden = !NET.host;
 		$("cs-ndfrow").hidden = !NET.host; $("cs-ndf").hidden = dfOn(); $("cs-ndfstop").hidden = !dfOn();
 		$("cs-nwait").textContent = NET.host ? "" : "The host picks the world, gravity and map, and starts races.";
 	}
-	function netPop(open) { var p = $("cs-npop"); p.hidden = open == null ? !p.hidden : !open; $("cs-netbtn").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-pop").hidden = true; $("cs-cpop").hidden = true; $("cs-nname").value = NETP.name || ""; netUi(); } }
+	function netPop(open) { var p = $("cs-npop"); p.hidden = open == null ? !p.hidden : !open; $("cs-netbtn").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-pop").hidden = true; $("cs-cpop").hidden = true; $("cs-ppop").hidden = true; $("cs-nname").value = NETP.name || ""; netUi(); } }
 	function setupNet() {
 		$("cs-netbtn").addEventListener("click", function () { netPop(); });
 		$("cs-nopen").addEventListener("click", function () { netPop(true); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
@@ -5387,7 +5532,7 @@
 		scene: function () { return scene; }, cars: function () { return cars; },
 		info: function () { var i = renderer.info; return { calls: i.render.calls, tris: i.render.triangles, pts: i.render.points, geo: i.memory.geometries, tex: i.memory.textures, pr: renderer.getPixelRatio(), w: renderer.domElement.width, h: renderer.domElement.height, shadow: renderer.shadowMap.enabled }; },
 		/* rings: rgStart(id), rg() = the run, rgBot(sec) = a simple pilot steers at the next ring (easy flying inputs) */
-		rgStart: function (id) { rgStart(id); return this.rg(); }, rgCourse: function () { return RG && RG.course; }, rgStop: function (show) { rgStop(!!show); },
+		rgStart: function (id) { rgStart(id); return this.rg(); }, rgRace: function () { rgRaceStart(); return RGRACE; }, rgRaceState: function () { return RGRACE ? { race: RGRACE, board: $("cs-nboard").textContent, count: $("cs-ncount").hidden ? null : $("cs-ncount").textContent, go: !!(RG && RG.race && RG.race.go) } : null; }, rgCourse: function () { return RG && RG.course; }, rgStop: function (show) { rgStop(!!show); },
 		rg: function () { if (!RG) return { off: true, res: $("cs-rgres").hidden ? null : $("cs-rgres").textContent.replace(/\s+/g, " ").trim(), rec: REC.rings || null }; var st = RG.st; return { id: RG.id, n: RG.course.rings.length, i: st.i, pass: st.pass, miss: st.miss, score: st.score, combo: st.combo, bull: st.bull, time: +C.ringTime(st, simT).toFixed(2), done: st.done, hud: $("cs-rg").textContent.replace(/\s+/g, " ").trim(), ghost: !!(rgGhostMesh && rgGhostMesh.visible) }; },
 		rgBot: function (sec) {
 			var saved = touch;

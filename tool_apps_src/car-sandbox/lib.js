@@ -856,6 +856,9 @@
 			case "down": e.k = o.k == null ? -1 : Math.max(-1, Math.min(15, o.k | 0)); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); break;
 			case "dfb": e.rows = (Array.isArray(o.rows) ? o.rows : []).slice(0, 16).map(function (r) { return { s: Math.max(0, Math.min(15, r.s | 0)), k: Math.max(0, Math.min(9999, r.k | 0)), d: Math.max(0, Math.min(9999, r.d | 0)) }; }); e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10);
 				if (o.kf) e.kf = { k: o.kf.k == null ? -1 : Math.max(-1, Math.min(15, o.kf.k | 0)), v: Math.max(0, Math.min(15, o.kf.v | 0)) }; break;
+			/* ring races: the host starts / stops one (rgr), each player reports their progress (rgp) */
+			case "rgr": e.on = !!o.on; e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); if (e.on) { e.c = C.RINGS[o.c] ? o.c : null; if (!e.c) return null; e.seed = (+o.seed >>> 0); e.cd = Math.max(3, Math.min(10, o.cd | 0)); e.pl = o.pl === "plane" || o.pl === "jet" ? o.pl : ""; e.late = !!o.late; } break;
+			case "rgp": e.id = String(o.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 10); e.i = Math.max(0, Math.min(999, o.i | 0)); e.p = Math.max(0, Math.min(999, o.p | 0)); e.m = Math.max(0, Math.min(999, o.m | 0)); e.sc = Math.max(0, Math.min(1e7, o.sc | 0)); e.tm = Math.max(0, Math.min(36000, +o.tm || 0)); e.fin = !!o.fin; e.out = !!o.out; break;
 			case "bye": case "full": break;
 			default: return null;
 		}
@@ -1229,6 +1232,20 @@
 	};
 	/* the run's time so far (or final): from the first ring + the miss penalty */
 	C.ringTime = function (st, now) { if (st.t0 == null) return 0; return ((st.done ? st.end : now) - st.t0) + st.miss * C.RING.PEN; };
+	/* the online ring race board. rows: {s, i (rings done), p, m, sc, tm, fin, out}. Timed course: finished first, fastest first; then
+	   the ones still flying, furthest first. Endless: most points first. */
+	C.ringRaceOrder = function (rows, endless) {
+		return rows.slice().sort(function (a, b) {
+			if (endless) return (b.sc || 0) - (a.sc || 0) || (b.i || 0) - (a.i || 0) || a.s - b.s;
+			var fa = a.fin && !a.out ? 1 : 0, fb = b.fin && !b.out ? 1 : 0;
+			if (fa !== fb) return fb - fa;
+			if (fa) return a.tm - b.tm || a.s - b.s;
+			return (b.i || 0) - (a.i || 0) || (a.tm || 0) - (b.tm || 0) || a.s - b.s;
+		});
+	};
+	/* ring race start spots: in a line behind the first ring, each plane 80 m further back and 10 m higher (everyone lines up with ring 1;
+	   each player's clock starts at their own first ring, so the spot gives no head start) */
+	C.ringRaceSpot = function (slot) { slot = Math.max(0, slot | 0); return { back: slot * 80, up: slot * 10 }; };
 	C.ringKey = function (id, world, plane, easy) { return "rings|" + id + "|" + world + "|" + plane + "|" + (easy ? "e" : "r"); };
 	/* is this run better than the stored best? timed courses: faster (score breaks a tie); endless: higher score */
 	C.ringBetter = function (id, run, best) {
