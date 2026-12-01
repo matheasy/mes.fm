@@ -135,6 +135,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("solitaire", "Solitaire"),   # 2026-11-25
     ("spider-solitaire", "Spider Solitaire", "/solitaire"),   # 2026-11-27
     ("blocks", "Falling Blocks"),   # 2026-11-20
+    ("hover-racer", "Hover Racer"),   # 2026-11-30
     ("click-test", "Click Speed Test"),   # 2026-11-18
     ("connect-four", "Connect Four"),   # 2026-11-07
     ("free-kick", "Free Kicks & Penalties"),   # 2026-11-23

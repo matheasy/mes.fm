@@ -481,6 +481,11 @@
 "updated":"2026-11-28",
 "type":"Simulation"
 },
+"/hand-anatomy":{
+"added":"2026-11-30",
+"updated":"2026-11-30",
+"type":"Simulation"
+},
 "/heart-rate-zone-calculator":{
 "added":"2026-10-14",
 "updated":"2026-11-04",

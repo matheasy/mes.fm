@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 01 Dec 2026 05:07:33 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 05:11:19 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Home Wiring Simulator</title>
+    <link>https://mes.fm/home-wiring</link>
+    <guid isPermaLink="true">https://mes.fm/home-wiring</guid>
+    <pubDate>Tue, 01 Dec 2026 05:11:19 GMT</pubDate>
+    <category>Tools</category>
+    <description>See how a house is wired: switches, stairway switches, overloads that trip the breaker, short circuits, GFCI / RCD shock protection and solar panels.</description>
+    <media:thumbnail url="https://mes.fm/img/home-wiring-logo.png"/>
+  </item>
   <item>
     <title>Password Breach Check</title>
     <link>https://mes.fm/password-check</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Fire anything at anything: pick the material, speed and plate thickness and see if it bounces, sticks or goes through. Crash cars, drop eggs, read the g-forces.</description>
     <media:thumbnail url="https://mes.fm/img/crash-physics-logo.png"/>
-  </item>
-  <item>
-    <title>YouTube Audio Analyzer</title>
-    <link>https://mes.fm/youtube-audio</link>
-    <guid isPermaLink="true">https://mes.fm/youtube-audio</guid>
-    <pubDate>Wed, 04 Nov 2026 22:42:31 GMT</pubDate>
-    <category>Tools</category>
-    <description>How loud is that video? Loudness in LUFS, true peak, waveform, spectrogram, silences and clipping for YouTube, 3Speak, Rumble, Odysee or your own files.</description>
-    <media:thumbnail url="https://mes.fm/img/youtube-audio-logo.png"/>
   </item>
 </channel>
 </rss>

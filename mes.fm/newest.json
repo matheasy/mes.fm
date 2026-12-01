@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/hand-anatomy",
+   "title": "How Your Hand Works",
+   "icon": "/img/hand-anatomy-logo.png",
+   "desc": "A finger cut lengthwise: pull the tendons and watch the joints bend, cut pulleys to see bowstringing, try trigger finger and claw hand, turn a 3D hand or copy your own with the webcam.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
+  {
    "href": "/hover-racer",
    "title": "Hover Racer",
    "icon": "/img/hover-racer-logo.png",
@@ -186,17 +194,17 @@
    "desc": "A private portfolio tracker for stocks, ETFs and crypto: live prices, gains, dividends, realized gains by tax year, wallet balances and CSV import.",
    "added": "2026-11-23",
    "kind": "tool"
-  },
-  {
-   "href": "/feeds",
-   "title": "RSS Feeds",
-   "icon": "/img/feeds-logo.png",
-   "desc": "Follow everything new on MES in any feed reader: tools, posts, livestreams and videos. No account, no algorithm; updates announced on Hive with Podping.",
-   "added": "2026-11-23",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/hand-anatomy",
+   "title": "How Your Hand Works",
+   "icon": "/img/hand-anatomy-logo.png",
+   "desc": "A finger cut lengthwise: pull the tendons and watch the joints bend, cut pulleys to see bowstringing, try trigger finger and claw hand, turn a 3D hand or copy your own with the webcam.",
+   "added": "2026-11-30",
+   "kind": "tool"
+  },
   {
    "href": "/hover-racer",
    "title": "Hover Racer",
@@ -251,14 +259,6 @@
    "icon": "/img/solitaire-logo.png",
    "desc": "Klondike, Spider and FreeCell: winnable deals, undo, hints, a daily deal for everyone and a Hive leaderboard. Works offline.",
    "added": "2026-11-25",
-   "kind": "tool"
-  },
-  {
-   "href": "/flights",
-   "title": "Flight Tracker: Live Air Traffic",
-   "icon": "/img/flights-logo.png",
-   "desc": "See the planes flying near you or anywhere on a live map, coloured by altitude: flight number, aircraft type, usual route, speed, climb and trail. Follow a plane, filter and search.",
-   "added": "2026-11-24",
    "kind": "tool"
   }
  ]

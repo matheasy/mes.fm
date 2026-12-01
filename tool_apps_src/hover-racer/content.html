@@ -1,0 +1,97 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu hr" id="hr">
+		<div class="tu-card hr-setup" id="hr-setup">
+			<div class="hr-tracks" id="hr-tracks" role="radiogroup" aria-label="Track"></div>
+			<div class="tu-row hr-row">
+				<div class="tu-field hr-f"><span class="tu-label" id="hr-md-l">Mode</span>
+					<div class="tu-seg" id="hr-md" role="group" aria-labelledby="hr-md-l"><button type="button" data-v="race" aria-pressed="true">Race</button><button type="button" data-v="trial" aria-pressed="false">Time trial</button></div></div>
+				<div class="tu-field hr-f hr-raceonly"><label for="hr-lvl">Computer racers</label><select id="hr-lvl" class="tu-input"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="ace">Ace</option></select></div>
+				<div class="tu-field hr-f hr-raceonly"><label for="hr-riv">Rivals</label><select id="hr-riv" class="tu-input"><option value="3">3</option><option value="5">5</option><option value="7">7</option></select></div>
+				<div class="tu-field hr-f hr-raceonly"><label for="hr-laps">Laps</label><select id="hr-laps" class="tu-input"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select></div>
+				<div class="tu-field hr-f"><label for="hr-ship">Your ship</label><select id="hr-ship" class="tu-input"></select></div>
+			</div>
+			<p class="hr-desc" id="hr-desc"></p>
+		</div>
+
+		<div class="hr-view" id="hr-view">
+			<div class="hr-vbar" id="hr-vbar">
+				<span class="hr-vbtns" role="group" aria-label="Race"><button type="button" class="hr-vb hr-vb--go" id="hr-go" title="Start (Enter)">▶ Start</button><button type="button" class="hr-vb" id="hr-pause" title="Pause (P or Esc)" disabled>❚❚ Pause</button><button type="button" class="hr-vb" id="hr-restart" title="Restart (R)" disabled>↺ Restart</button></span>
+				<span class="hr-vbtns" role="group" aria-label="View"><label class="hr-camsel"><span class="hr-sr">Camera</span><select id="hr-cam" class="hr-vsel" title="Camera (C)"><option value="chase">🎥 Chase</option><option value="cockpit">🎥 Cockpit</option><option value="far">🎥 Far chase</option></select></label><button type="button" class="hr-vb" id="hr-snd" aria-pressed="true" title="Sound on / off (M)">🔊</button><button type="button" class="hr-vb" id="hr-setbtn" aria-expanded="false" aria-controls="hr-settings" title="Controls and settings">⚙ Settings</button></span>
+			</div>
+			<div class="hr-stage" id="hr-stage" tabindex="0" aria-label="Race view. Up or W speeds up, Down or S brakes, Left and Right steer, Q and E are the airbrakes." data-mes-grip="mes-hover-racer:h" data-mes-grip-min="280">
+				<div class="hr-3d" id="hr-3d"></div>
+				<div class="hr-hud" id="hr-hud" aria-hidden="true">
+					<div class="hr-tl"><div class="hr-lap" id="hr-lap">Lap 1/3</div><div class="hr-time" id="hr-time">0:00.000</div><div class="hr-laps" id="hr-lapt"></div></div>
+					<div class="hr-tr"><div class="hr-pos" id="hr-pos">1<small>/6</small></div><div class="hr-gap" id="hr-gap"></div></div>
+					<div class="hr-br"><div class="hr-spd"><b id="hr-kmh">0</b><small>km/h</small></div><div class="hr-bar"><i id="hr-sbar"></i></div><div class="hr-boost" id="hr-boost">BOOST</div></div>
+					<canvas class="hr-map" id="hr-map" width="180" height="140"></canvas>
+					<div class="hr-msg" id="hr-msg"></div>
+				</div>
+				<div class="hr-ov" id="hr-ov" hidden></div>
+				<div class="hr-touch" id="hr-touch" hidden>
+					<div class="hr-tleft"><button type="button" data-k="L" aria-label="Steer left">◀</button><button type="button" data-k="R" aria-label="Steer right">▶</button></div>
+					<div class="hr-tright"><button type="button" data-k="abL" class="hr-tab" aria-label="Left airbrake">⟨ Air</button><button type="button" data-k="abR" class="hr-tab" aria-label="Right airbrake">Air ⟩</button><button type="button" data-k="br" class="hr-tbr" aria-label="Brake">Brake</button><button type="button" data-k="th" class="hr-tth" aria-label="Speed up">Go</button></div>
+				</div>
+			</div>
+			<p class="hr-status" id="hr-status" role="status" aria-live="polite"></p>
+			<div class="hr-after" id="hr-after" hidden></div>
+		</div>
+
+		<div class="tu-card hr-settings" id="hr-settings" hidden>
+			<h2 class="hr-h">Controls and settings</h2>
+			<div class="tu-row">
+				<div class="tu-field hr-f"><label for="hr-vol">Volume</label><input id="hr-vol" type="range" min="0" max="1" step="0.05"></div>
+				<div class="tu-field hr-f"><label for="hr-ghost">Ghost of your best lap</label><select id="hr-ghost" class="tu-input"><option value="trial">In time trials</option><option value="all">Always</option><option value="off">Off</option></select></div>
+				<div class="tu-field hr-f"><label for="hr-name">Your name on the board</label><input id="hr-name" class="tu-input" type="text" maxlength="20" placeholder="You" autocomplete="off"></div>
+			</div>
+			<div class="hr-checks">
+				<label><input type="checkbox" id="hr-auto"> Speed up by itself (no need to hold Go)</label>
+				<label><input type="checkbox" id="hr-lines"> Speed lines</label>
+				<label><input type="checkbox" id="hr-mapon"> Minimap</label>
+			</div>
+			<div class="hr-keys">
+				<p><b>Keyboard</b>: <kbd>↑</kbd> or <kbd>W</kbd> speed up, <kbd>↓</kbd> or <kbd>S</kbd> brake, <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> steer, <kbd>Q</kbd> left airbrake, <kbd>E</kbd> right airbrake, <kbd>C</kbd> camera, <kbd>Enter</kbd> start, <kbd>P</kbd> or <kbd>Esc</kbd> pause, <kbd>R</kbd> restart, <kbd>M</kbd> sound.</p>
+				<p><b>Touch</b>: ◀ ▶ steer, "Air" buttons are the airbrakes, Brake slows you down; Go speeds up (or tick "Speed up by itself" above, which is on by default on touch screens). Fill window gives the race the whole screen.</p>
+				<p><b>Gamepad</b>: left stick steers, right trigger (or A) speeds up, left trigger (or B) brakes, the shoulder buttons are the airbrakes, Y changes the camera, Start pauses.</p>
+			</div>
+		</div>
+
+		<div class="tu-card hr-recs" id="hr-recs">
+			<h2 class="hr-h">Best times</h2>
+			<p class="tu-note">Kept in this browser only (nothing is uploaded).</p>
+			<div class="hr-rtabs" id="hr-rtabs" role="tablist" aria-label="Track"></div>
+			<div class="hr-rgrid" id="hr-rgrid"></div>
+			<p><button type="button" class="tu-btn" id="hr-rclear">Clear the times of this track</button></p>
+		</div>
+
+		<div class="tu-toast hr-toast" id="hr-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>An anti-gravity race in your browser</h2>
+			<p>Fly a hover ship down a glowing track at over 400 km/h. The track bends, banks, climbs, rolls over in corkscrews and goes right round in loops, and your ship sticks to it the whole way. Pick a track, race five computer pilots or race the clock and your own ghost, with a keyboard, a touch screen or a gamepad. No install, no account.</p>
+			<h3>How to go fast</h3>
+			<dl>
+				<dt>Airbrakes</dt><dd>Corners push your ship towards the outside wall, harder the faster you go. Steering alone holds the gentle bends; for the tight ones, hold the airbrake on the inside of the corner (<kbd>Q</kbd> for a left bend, <kbd>E</kbd> for a right one). It pulls you round much harder and costs only a little speed. Braking costs a lot more.</dd>
+				<dt>Boost pads</dt><dd>The yellow arrows on the track give you more than a second of extra power and a higher top speed, up to about 540 km/h.</dd>
+				<dt>Slipstream</dt><dd>Sit right behind another ship and you go up to 7% faster. Pull out and pass.</dd>
+				<dt>The inside line</dt><dd>The inside of a bend is shorter than the outside, so hugging it gains distance, if you can hold it at that speed.</dd>
+				<dt>Walls</dt><dd>Hitting a wall bounces you back and costs speed. Brushing along it costs a little.</dd>
+			</dl>
+			<h3>The tracks</h3>
+			<dl>
+				<dt>Sunset Mesa</dt><dd>Wide bends over a desert at dusk. The one to learn on.</dd>
+				<dt>Orbit Ring</dt><dd>High above a blue planet, with a loop on the main straight and a corkscrew in the far bend.</dd>
+				<dt>Neon Coil</dt><dd>A figure eight over a city at night, with a corkscrew in each half and two tunnels.</dd>
+				<dt>Aurora Spiral</dt><dd>The longest: a loop, a spiral that climbs a full turn and more, and a corkscrew on the long drop, under the northern lights.</dd>
+			</dl>
+			<h3>Questions</h3>
+			<dl>
+				<dt>What is the ghost?</dt><dd>A see-through copy of your ship that flies your best lap on that track. Race it in Time trial to see exactly where you gain or lose time. It is saved in this browser, one per track.</dd>
+				<dt>How does the ship stay on the track upside down?</dt><dd>The game treats "down" as whatever is under the track, like the magnets in old science-fiction racers. The physics works along the track: forward speed, sideways slide, the push of the corners and a little of the real slope, so hills still slow you down a bit.</dd>
+				<dt>Can I play on a phone?</dt><dd>Yes. Turn it sideways and press Fill window; the ship speeds up by itself and the buttons steer and brake.</dd>
+				<dt>Is this a copy of another racing game?</dt><dd>No. MES Hover Racer, its ships, tracks, pictures and sounds are our own, made for this page. It belongs to the old genre of futuristic anti-gravity racers.</dd>
+			</dl>
+			<p>Related: <a href="/car-sandbox">Car Sandbox</a> &middot; <a href="/blocks">Falling Blocks</a> &middot; <a href="/billiards">Billiards</a> &middot; <a href="/tools">All MES tools</a></p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>
