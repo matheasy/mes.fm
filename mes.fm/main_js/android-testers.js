@@ -50,7 +50,7 @@
     kids: { name: "MES Kids", pkg: "fm.mes.kids", key: "kidsAppBannerHidden",
       ios: "", extra: " (talking flashcards, animal sounds, ABC, numbers and math for toddlers)" },
     car: { name: "MES Car Sandbox", pkg: "fm.mes.carsandbox", key: "carsandboxAppBannerHidden",
-      ios: "", extra: " (free-roam 3D driving and flying with real physics)" }
+      ios: "https://apps.apple.com/us/app/id6841189194", extra: " (free-roam 3D driving and flying with real physics)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }
   function ext(href, text) { return '<a href="' + href + '" target="_blank" rel="noopener">' + text + "</a>"; }

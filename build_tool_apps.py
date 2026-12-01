@@ -2149,6 +2149,7 @@ APP_STORE = {
     "polls": ("MES Polls", "https://apps.apple.com/us/app/id6833587418"),
     "copy-text": ("MES Copy Text", "https://apps.apple.com/us/app/id6836608312"),
     "audio": ("MES Audio Editor & Recorder", "https://apps.apple.com/us/app/id6837411404"),
+    "car-sandbox": ("MES Car Sandbox", "https://apps.apple.com/us/app/id6841189194"),
     **{s: ("MES PDF", "https://apps.apple.com/us/app/id6840862916") for s in ("pdf", "pdf-tools", "merge-pdf", "split-pdf", "organize-pdf",
                                                                        "jpg-to-pdf", "pdf-to-jpg", "compress-pdf")},
     **{s: ("MES Timer", "https://apps.apple.com/us/app/id6833587925") for s in ("timer", "countdown-timer", "stopwatch", "alarm-clock",
