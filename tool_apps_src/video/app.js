@@ -2543,6 +2543,8 @@
 	}).observe(app.querySelector(".vd-center"));
 	window.addEventListener("resize", function () { clearTimeout(fitT); fitT = setTimeout(fitBars, 60); });
 	$("vd-barbtn").onclick = function () { setBar(((UI.bar | 0) + 1) % 3); };
+	// 2026-12-01: Compact by default (Normal wrapped the play bar into 3 lines). Every earlier visit saved Normal by itself, so switch once (barv)
+	if (UI.barv !== 1) { if (!UI.bar) UI.bar = 1; UI.barv = 1; }
 	setBar(UI.bar | 0, true);
 	VE.cycleBar = function () { setBar(((UI.bar | 0) + 1) % 3); };
 	[app.querySelector(".vd-transport"), app.querySelector(".vd-tools")].forEach(function (bar) {
