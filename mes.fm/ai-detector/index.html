@@ -419,6 +419,25 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.aid-share__wrap {display:flex;justify-content:center;}
 	#aid .aid-share__wrap canvas {display:block;max-width:100% !important;width:auto;height:auto !important;max-height:75vh;border-radius:0.7em;box-shadow:0 4px 18px rgba(0,0,0,0.25);}
 	#aid.mes-pfill .aid-share__wrap canvas {max-height:82vh;}
+/* 2026-12-01: less text before the tool; the drop zone shrinks after a file is loaded */
+.aid-about {margin-bottom:0.8em;border-radius:0.6em;background:var(--aid-warnbg);border:1px solid #f0c27a;color:var(--aid-warn);}
+.aid-about > summary {cursor:pointer;padding:0.55em 0.9em;line-height:1.45;list-style:none;}
+.aid-about > summary::-webkit-details-marker {display:none;}
+.aid-about .aid-more {white-space:nowrap;font-weight:700;text-decoration:underline;margin-left:0.3em;}
+.aid-about .aid-more::after {content:" ▸";} .aid-about[open] .aid-more::after {content:" ▾";}
+.aid-about[open] > summary {border-bottom:1px solid #f0c27a;}
+.aid-about > .aid-honest {border:0;border-radius:0;margin:0;background:none;}
+.aid-about > .aid-checks {padding:0 0.8em 0.8em;margin:0;}
+html body.dark-mode #aid .aid-about, html body.dark-mode #aid .aid-about[open] > summary {border-color:#7a5a1a;}
+.aid-mini {margin-top:0.35em;font-size:0.88em;color:var(--aid-mute);}
+.aid-mini > summary {cursor:pointer;display:inline-block;} .aid-mini .tu-note {margin:0.3em 0 0;}
+.aid-postf .tu-label {margin-bottom:0;}
+.aid-drop {padding:1.2em 1em;}
+.aid-drop__again {display:none;}
+.aid-drop.is-small {padding:0.45em 1em;border-width:1px;}
+.aid-drop.is-small .aid-drop__big, .aid-drop.is-small .aid-drop__sub {display:none;}
+.aid-drop.is-small .aid-drop__again {display:block;color:var(--aid-mute);}
+#aid-iout, #aid-vout {scroll-margin-top:70px;}
 
 
 	@media print {
@@ -564,6 +583,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .aid-csig--look{border-left:4px solid #ffa600}
 	body.dark-mode .aid-csig--info{border-left:4px solid #5f6976}
 	body.dark-mode .aid-dkerr{color:#ec786f}
+	body.dark-mode .aid-about{border:1px solid #b37514}
+	body.dark-mode .aid-about[open] > summary{border-bottom:1px solid #b37514}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -779,16 +800,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu aid" id="aid">
 		<div class="aid-topbar" id="aid-bar"></div>
-		<div class="aid-honest" role="note"><b>Evidence, not a verdict.</b> No AI detector is reliable: they miss AI and they wrongly flag real work. This page shows <em>what the file and the text actually contain</em>, says how strong each clue is, and leaves the judgement to you. Everything runs in your browser; nothing is uploaded.</div>
-		<div class="aid-checks" role="list" aria-label="What this page checks">
+		<details class="aid-about" id="aid-about">
+			<summary><b>Evidence, not a verdict:</b> no AI detector is reliable, so this page shows the clues and leaves the judgement to you. Nothing is uploaded. <span class="aid-more">How it works</span></summary>
+			<div class="aid-honest" role="note"><b>Evidence, not a verdict.</b> No AI detector is reliable: they miss AI and they wrongly flag real work. This page shows <em>what the file and the text actually contain</em>, says how strong each clue is, and leaves the judgement to you. Everything runs in your browser; nothing is uploaded.</div>
+			<div class="aid-checks" role="list" aria-label="What this page checks">
 			<div class="aid-check" role="listitem"><b>&#129302;&#65038; Was it made with AI?</b><span>Pictures, videos and text: Content Credentials, AI labels, generator traces, an on-device model and chatbot writing patterns.</span></div>
 			<a class="aid-check aid-check--copy" role="listitem" href="#copied" id="aid-gocopy"><b>&#128203;&#65038; Was it copied?</b><span>Paste a post's link (or text below): one-click searches for its sentences and pictures on Google, Bing, TinEye, Yandex and Hive, to find an older copy.</span></a>
 		</div>
+		</details>
 		<form class="tu-card aid-postf" id="aid-postf">
 			<span id="copied" class="aid-anchor"></span>
 			<label class="tu-label" for="aid-purl">&#128279;&#65038; Check a post from its link: was it made with AI, and was it copied?</label>
 			<div class="aid-url"><input class="tu-input" id="aid-purl" type="text" inputmode="url" autocomplete="off" placeholder="A Hive post or comment (PeakD, InLeo, Ecency, 3Speak&hellip;), a web article or a YouTube link" aria-label="Link to a post"><button class="tu-btn tu-btn--primary" type="submit">Load the post</button></div>
-			<p class="tu-note">Hive posts are read from the Hive blockchain by your browser. Web articles go through mes.fm's page reader: only the text and the picture links come back, nothing is kept.</p>
+			<details class="aid-mini"><summary>Where does the link go?</summary><p class="tu-note">Hive posts are read from the Hive blockchain by your browser. Web articles go through mes.fm's page reader: only the text and the picture links come back, nothing is kept.</p></details>
 		</form>
 		<div class="tu-card aid-post" id="aid-post" hidden>
 			<div class="aid-post__head" id="aid-phead"></div>
@@ -810,24 +834,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="tu-card">
 				<div class="aid-drop" id="aid-idrop" tabindex="0" role="button" aria-label="Choose, drop or paste a picture">
 					<div class="aid-drop__big">Drop a picture here</div>
-					<div class="aid-drop__sub">or <b>click to choose</b> one, or paste it with <kbd>Ctrl</kbd>/<kbd>&#8984;</kbd> + <kbd>V</kbd>. JPEG, PNG, WebP, AVIF, GIF. <b>Use the original file</b>: screenshots and pictures saved from social sites have lost their metadata.</div>
+					<div class="aid-drop__sub">or <b>click to choose</b>, or paste with <kbd>Ctrl</kbd>/<kbd>&#8984;</kbd>+<kbd>V</kbd>. Tip: the original file holds more clues than a screenshot.</div><div class="aid-drop__again">&#8635;&#65038; Drop, paste or <b>click</b> to check another picture</div>
 					<input type="file" id="aid-ifile" accept="image/*" hidden>
 				</div>
 				<form class="aid-url" id="aid-iurlf"><input class="tu-input" id="aid-iurl" type="url" placeholder="…or paste a link to a picture" aria-label="Link to a picture"><button class="tu-btn" type="submit">Check link</button></form>
-				<p class="tu-note">A link is downloaded by your browser (or through mes.fm's picture fetcher when the site blocks that). The picture isn't kept.</p>
+				<details class="aid-mini"><summary>Where does a picture link go?</summary><p class="tu-note">A link is downloaded by your browser (or through mes.fm's picture fetcher when the site blocks that). The picture isn't kept. Screenshots and pictures saved from social sites have lost their metadata, so the original file tells more.</p></details>
 			</div>
 			<div id="aid-iout" hidden>
 				<div class="aid-sum" id="aid-isum"></div>
-				<div class="tu-card aid-share" id="aid-share">
-					<div class="aid-share__head"><h3 class="aid-h">Result card</h3><span class="aid-share__hint">Ready to screenshot or share</span></div>
-					<div class="aid-share__wrap"><canvas id="aid-card" aria-label="The picture with the result label"></canvas></div>
-					<div class="tu-row aid-acts">
-						<button type="button" class="tu-btn tu-btn--primary" id="aid-ccopy">&#128203;&#65038; Copy image</button>
-						<button type="button" class="tu-btn" id="aid-cdl">&#11015;&#65038; Download</button>
-						<button type="button" class="tu-btn" id="aid-cshare" hidden>&#8599;&#65038; Share&hellip;</button>
-					</div>
-					<p class="tu-note">The label sums up the clues found below; run the AI-picture model to add its score. Evidence, not proof.</p>
-				</div>
 				<div class="aid-grid">
 					<div class="tu-card aid-viewcard">
 						<div class="aid-viewbar">
@@ -851,6 +865,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<div class="tu-card aid-prompt" id="aid-iprompt" hidden></div>
 					</div>
 				</div>
+				<div class="tu-card aid-share" id="aid-share">
+					<div class="aid-share__head"><h3 class="aid-h">Result card</h3><span class="aid-share__hint">Ready to screenshot or share</span></div>
+					<div class="aid-share__wrap"><canvas id="aid-card" aria-label="The picture with the result label"></canvas></div>
+					<div class="tu-row aid-acts">
+						<button type="button" class="tu-btn tu-btn--primary" id="aid-ccopy">&#128203;&#65038; Copy image</button>
+						<button type="button" class="tu-btn" id="aid-cdl">&#11015;&#65038; Download</button>
+						<button type="button" class="tu-btn" id="aid-cshare" hidden>&#8599;&#65038; Share&hellip;</button>
+					</div>
+					<p class="tu-note">The label sums up the clues found below; run the AI-picture model to add its score. Evidence, not proof.</p>
+				</div>
 				<div class="tu-card aid-next">
 					<h3 class="aid-h">Check further</h3>
 					<ul class="aid-links">
@@ -869,10 +893,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="tu-card">
 				<div class="aid-drop" id="aid-vdrop" tabindex="0" role="button" aria-label="Choose or drop a video">
 					<div class="aid-drop__big">Drop a video here</div>
-					<div class="aid-drop__sub">or <b>click to choose</b> one. MP4, MOV, WebM. Big files are fine: only the metadata and a few frames are read.</div>
+					<div class="aid-drop__sub">or <b>click to choose</b> one. MP4, MOV, WebM; big files are fine.</div><div class="aid-drop__again">&#8635;&#65038; Drop or <b>click</b> to check another video</div>
 					<input type="file" id="aid-vfile" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden>
 				</div>
-				<p class="tu-note">Videos downloaded from YouTube, X or TikTok have lost their original metadata. The original file from the person who made it tells far more.</p>
+				<details class="aid-mini"><summary>Which file works best?</summary><p class="tu-note">Only the metadata and a few frames are read. Videos downloaded from YouTube, X or TikTok have lost their original metadata. The original file from the person who made it tells far more.</p></details>
 			</div>
 			<div id="aid-vout" hidden>
 				<div class="aid-sum" id="aid-vsum"></div>
@@ -1058,7 +1082,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/ai-detector/js/ai-detector.js?v=5" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/ai-detector/js/ai-detector.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

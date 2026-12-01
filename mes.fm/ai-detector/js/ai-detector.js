@@ -673,6 +673,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESAID;
 		else toast('That kind of file can\'t be checked here');
 	}
 
+	/* once a file is loaded: the big drop zone shrinks to one line and the result scrolls into view (2026-12-01: a pasted
+	   picture used to show nothing on screen, the result started below the window) */
+	function shown(drop, out) {
+		var d = $(drop); if (d) d.classList.add('is-small');
+		setTimeout(function () { var o = $(out); if (!o) return; var r = o.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * 0.45) o.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+	}
 	/* ---------- PICTURE ---------- */
 	var img = { file: null, bmp: null, u8: null, S: [], view: 'orig', ela: null, noise: null, cls: null };
 	dropzone('aid-idrop', 'aid-ifile', function (f) { loadImage(f, f.name); });
@@ -695,7 +701,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESAID;
 		}).then(function (bmp) {
 			img.bmp = bmp; var ex = null; try { ex = typeof MESExif !== 'undefined' ? MESExif.parse(img.u8) : null; } catch (e) {}
 			var r = A.scanImage(img.u8, { exif: ex, w: bmp ? bmp.width : 0, h: bmp ? bmp.height : 0 }); img.r = r; img.S = r.signals;
-			$('aid-iout').hidden = false; $('aid-ifinfo').textContent = img.name + ' · ' + r.info.format + ' · ' + bytes(img.u8.length) + (bmp ? ' · ' + bmp.width + ' × ' + bmp.height + ' px' : ' · this browser can\'t show it');
+			$('aid-iout').hidden = false; shown('aid-idrop', 'aid-iout'); $('aid-ifinfo').textContent = img.name + ' · ' + r.info.format + ' · ' + bytes(img.u8.length) + (bmp ? ' · ' + bmp.width + ' × ' + bmp.height + ' px' : ' · this browser can\'t show it');
 			renderImg(); setView('orig'); renderPrompt(r.info);
 			$('aid-imodel').disabled = !bmp; $('aid-imodel').textContent = 'Run the AI-picture model';
 			if (cls && bmp) runImgModel();
@@ -848,7 +854,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESAID;
 	function loadVideo(f) {
 		if (vid.url) URL.revokeObjectURL(vid.url);
 		vid = { file: f, S: [], frames: [], cls: null, url: URL.createObjectURL(f) };
-		$('aid-vout').hidden = false; $('aid-vfinfo').textContent = f.name + ' · ' + bytes(f.size); $('aid-frames').innerHTML = '<span class="tu-note">Reading frames…</span>'; $('aid-fstage').hidden = true;
+		$('aid-vout').hidden = false; shown('aid-vdrop', 'aid-vout'); $('aid-vfinfo').textContent = f.name + ' · ' + bytes(f.size); $('aid-frames').innerHTML = '<span class="tu-note">Reading frames…</span>'; $('aid-fstage').hidden = true;
 		$('aid-vmodel').textContent = 'Run the AI-picture model on the frames'; $('aid-vmodel').disabled = true;
 		containerBytes(f).then(function (u8) {
 			var r = A.scanVideo(u8, { size: f.size }); vid.r = r; vid.S = r.signals; renderVid();
@@ -1082,7 +1088,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESAID;
 			try { var u = new URL(location.href); u.searchParams.set('u', link); history.replaceState(null, '', u); } catch (e) {}
 		}).catch(function (e) { toast(e && e.message ? e.message : 'Could not load that link'); }).then(function () { postBusy = false; btn.disabled = false; btn.textContent = 'Load the post'; });
 	}
-	$('aid-gocopy').onclick = function (e) { e.preventDefault(); $('aid-postf').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { $('aid-purl').focus({ preventScroll: true }); }, 350); };
+	$('aid-gocopy').onclick = function (e) { e.preventDefault(); $('aid-about').open = false; $('aid-postf').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { $('aid-purl').focus({ preventScroll: true }); }, 350); };
 	$('aid-postf').onsubmit = function (e) { e.preventDefault(); var u = $('aid-purl').value.trim(); if (!u) return toast('Paste a link first'); if (A.isImageLink(u)) { showTab('img', true); loadImageUrl(u); return; } loadPost(u); };
 	var qu = /[?&]u=([^&]+)/.exec(location.search); if (qu) { try { var qv = decodeURIComponent(qu[1]); $('aid-purl').value = qv; loadPost(qv); } catch (e) {} }
 

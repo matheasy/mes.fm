@@ -112,3 +112,22 @@
 	.aid-share__wrap {display:flex;justify-content:center;}
 	#aid .aid-share__wrap canvas {display:block;max-width:100% !important;width:auto;height:auto !important;max-height:75vh;border-radius:0.7em;box-shadow:0 4px 18px rgba(0,0,0,0.25);}
 	#aid.mes-pfill .aid-share__wrap canvas {max-height:82vh;}
+/* 2026-12-01: less text before the tool; the drop zone shrinks after a file is loaded */
+.aid-about {margin-bottom:0.8em;border-radius:0.6em;background:var(--aid-warnbg);border:1px solid #f0c27a;color:var(--aid-warn);}
+.aid-about > summary {cursor:pointer;padding:0.55em 0.9em;line-height:1.45;list-style:none;}
+.aid-about > summary::-webkit-details-marker {display:none;}
+.aid-about .aid-more {white-space:nowrap;font-weight:700;text-decoration:underline;margin-left:0.3em;}
+.aid-about .aid-more::after {content:" ▸";} .aid-about[open] .aid-more::after {content:" ▾";}
+.aid-about[open] > summary {border-bottom:1px solid #f0c27a;}
+.aid-about > .aid-honest {border:0;border-radius:0;margin:0;background:none;}
+.aid-about > .aid-checks {padding:0 0.8em 0.8em;margin:0;}
+html body.dark-mode #aid .aid-about, html body.dark-mode #aid .aid-about[open] > summary {border-color:#7a5a1a;}
+.aid-mini {margin-top:0.35em;font-size:0.88em;color:var(--aid-mute);}
+.aid-mini > summary {cursor:pointer;display:inline-block;} .aid-mini .tu-note {margin:0.3em 0 0;}
+.aid-postf .tu-label {margin-bottom:0;}
+.aid-drop {padding:1.2em 1em;}
+.aid-drop__again {display:none;}
+.aid-drop.is-small {padding:0.45em 1em;border-width:1px;}
+.aid-drop.is-small .aid-drop__big, .aid-drop.is-small .aid-drop__sub {display:none;}
+.aid-drop.is-small .aid-drop__again {display:block;color:var(--aid-mute);}
+#aid-iout, #aid-vout {scroll-margin-top:70px;}
