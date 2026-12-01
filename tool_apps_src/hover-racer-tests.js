@@ -141,5 +141,70 @@ console.log("winning race times:", Object.keys(times).map(function (k) { return 
 	ok(p[0] >= 0 && p[0] <= 200 && p[1] >= 0 && p[1] <= 120, "minimap points fit the box");
 })();
 
+
+/* ranked runs: stored tables, input codes, exact replay, tampering */
+var fs = require("fs");
+ok(fs.readFileSync(__dirname + "/hover-racer/lib.js", "utf8") === fs.readFileSync(__dirname + "/../mes.fm/api/_hover-lib.js", "utf8"), "mes.fm/api/_hover-lib.js is a byte-identical copy of lib.js (cp after editing)");
+H.TRACKS.forEach(function (d) {
+	var t = H.build(d.id), raw = H.buildRaw(d.id);
+	ok(t.fixed, d.id + " uses its stored physics table (run make-tables.js --apply if this fails)");
+	var md = 0; for (var i = 0; i < t.N; i++) md = Math.max(md, Math.abs(t.kR[i] - raw.kR[i]), Math.abs(t.ty[i] - raw.ty[i]));
+	ok(md < 1e-5 && Math.abs(t.L - raw.L) < 1e-5, d.id + " stored table matches the built track (" + md + ")");
+	ok(H.tableOf(raw) === H.TABLES[d.id], d.id + " stored table is up to date");
+});
+(function () {
+	var vals = [0, 1, -1, 127, 128, -129, 99999999, -123456789, 2e9];
+	ok(JSON.stringify(H.varints.dec(H.varints.enc(vals))) === JSON.stringify(vals), "varint coding round trip");
+	ok(H.varints.dec("**") === null, "bad varint text refused");
+	for (var c = 0; c < 1024; c++) { if ((c & 15) > 8) continue; ok(H.inpCode(H.inpOf(c)) === c, "input code " + c); }
+	var q = H.inpOf(H.inpCode({ st: 0.37, th: 1, br: 0.2, abL: 1, abR: 0 }));
+	ok(q.st === 0.25 && q.th === 1 && q.br === 1 / 3 && q.abL === 1 && q.abR === 0, "inputs are rounded to quarters / thirds");
+	var ch = [[0, 20], [5, 4], [400, 776], [401, 20]];
+	ok(JSON.stringify(H.decRun(H.encRun(ch))) === JSON.stringify(ch), "run coding round trip");
+})();
+function aiRun(track, ship, lvl, jitter) {
+	var race = H.newAttack(track, ship), me = race.me, ch = [], last = -1;
+	me.lvl = H.LEVELS[lvl]; me.skill = H.LEVELS[lvl].skill;
+	for (var n = 0; n < H.MAX_STEPS; n++) {
+		if (race.phase === "go") H.aiDrive(race, me, 1 / 120); else me.inp.th = 1;
+		if (jitter && n % 97 === 0) me.inp.st += 0.3;
+		var c = H.inpCode(me.inp); H.inpOf(c, me.inp);
+		if (c !== last) { ch.push([n, c]); last = c; }
+		H.step(race, 1 / 120);
+		if (me.done) return { ch: ch, res: { done: true, n: n + 1, t: me.finishT, bl: me.best } };
+	}
+	return null;
+}
+var recs = {};
+H.TRACKS.forEach(function (d, k) {
+	var ship = H.SHIPS[k % H.SHIPS.length].id, run = aiRun(d.id, ship, "hard", k % 2);
+	ok(run && run.res.done, d.id + " a computer-driven time attack finishes 3 laps");
+	var rec = H.record(d.id, ship, run.ch, run.res);
+	ok(rec && rec.in.length <= H.MAX_IN, d.id + " the run fits in one Hive custom_json (" + (rec && rec.in.length) + " chars)");
+	ok(Buffer.byteLength(H.json(rec)) < 8192, d.id + " custom_json under 8,192 bytes");
+	var v = H.verify(JSON.parse(H.json(rec)));
+	ok(v.ok && v.t === rec.t && v.board === d.id, d.id + " replay gives exactly the same time " + H.fmt(rec.t / 1000) + (v.ok ? "" : " (" + v.why + ")"));
+	recs[d.id] = rec;
+});
+(function () {
+	var r = recs.mesa, bad;
+	function tamper(f) { var c = JSON.parse(JSON.stringify(r)); f(c); return H.verify(c); }
+	ok(!tamper(function (c) { c.t -= 1; }).ok, "a faster claimed time is refused");
+	ok(!tamper(function (c) { c.bl -= 1; }).ok, "a faster claimed best lap is refused");
+	ok(!tamper(function (c) { c.n -= 1; }).ok, "a different finishing step is refused");
+	ok(!tamper(function (c) { c.sh = c.sh === "ember" ? "comet" : "ember"; }).ok, "the same inputs with another ship do not give the same time");
+	ok(!tamper(function (c) { c.tr = "orbit"; }).ok, "the same inputs on another track are refused");
+	var ch = H.decRun(r.in); ch[Math.floor(ch.length / 2)][1] ^= 256; bad = JSON.parse(JSON.stringify(r)); bad.in = H.encRun(ch);
+	ok(!H.verify(bad).ok, "changing one input changes the result");
+	ok(!tamper(function (c) { c.in = "!!"; }).ok && !tamper(function (c) { c.v = 2; }).ok && !tamper(function (c) { c.tr = "nope"; }).ok, "junk refused");
+	ok(!tamper(function (c) { c.in = c.in + new Array(H.MAX_IN).join("A"); }).ok, "too long refused");
+	var hist = [[1, { trx_id: "ab".repeat(20), block: 5, timestamp: "2026-11-30T10:00:00", op: ["custom_json", { id: "mes_hover", required_posting_auths: ["alice"], required_auths: [], json: H.json(r) }] }],
+		[2, { trx_id: "cd".repeat(20), op: ["custom_json", { id: "mes_hover", required_posting_auths: ["bob"], required_auths: [], json: H.json(r) }] }],
+		[3, { trx_id: "ef".repeat(20), op: ["custom_json", { id: "other", required_posting_auths: ["alice"], required_auths: [], json: "{}" }] }]];
+	var ph = H.parseHistory(hist, "alice");
+	ok(ph.length === 1 && ph[0].trx === "ab".repeat(20) && ph[0].rec.t === r.t, "history parsing keeps only the account's own mes_hover operations");
+})();
+module.exports.recs = recs;
+
 console.log(fails ? fails + " of " + n + " checks FAILED" : "all " + n + " checks passed");
-process.exit(fails ? 1 : 0);
+if (require.main === module) process.exit(fails ? 1 : 0); else if (fails) throw new Error("hover-racer-tests failed");

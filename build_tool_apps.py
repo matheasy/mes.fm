@@ -1773,12 +1773,13 @@ APPS = {
                 meta_desc="Free falling-block puzzle game: Marathon, Sprint 40, Ultra and Zen, T-spins, hold and ghost, 2D or 3D, live races and a Hive-verified daily leaderboard.",
                 js_v="6", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
     # MES Hover Racer (2026-11-30, mes.fm/hover-racer): tool_apps_src/hover-racer (lib.js = MESHover tracks / physics / computer pilots / ghosts,
-    # node tests hover-racer-tests.js; view3d.js = the three.js view; app.js = the page). Original names and art (no F-Zero / Wipeout lookalikes).
+    # node tests hover-racer-tests.js + hover-racer-api-tests.js; view3d.js = the three.js view; app.js = the page). Original names and art (no F-Zero /
+    # Wipeout lookalikes). Hive leaderboard: api/hover.js replays saved Time attack runs with mes.fm/api/_hover-lib.js (make-tables.js writes it).
     "hover-racer": dict(title="MES Hover Racer", page_title="Hover Racer: Free Anti-Gravity Racing Game in 3D, 500 km/h, Loops and Ghosts",
                 tag="Anti-gravity racing at 500 km/h.", accent="#0b7fae", dark="#075a7c", tint="#e0f4fb",
-                desc="A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls.",
+                desc="A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls, and a Hive leaderboard where every run is replayed and checked.",
                 meta_desc="Free 3D anti-gravity racing game: 500 km/h hover ships, loops and corkscrews, boost pads, computer racers, time trials with a ghost of your best lap.",
-                js_v="1", js_parts=["view3d.js"]),
+                js_v="3", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
     # MES Chess (2026-11-12): tool_apps_src/chess (lib.js = MESChess rules + engine + PGN + Hive protocol, also mes.fm/api/_chess-lib.js for api/chess.js:
     # cp after editing; view3d.js = the 3D board and venues (three.js on demand); app.js = the page + the computer's Web Worker). Tests: chess-tests.js, chess-api-tests.js.
     "chess": dict(title="MES Chess", page_title="Chess: Play Free Against the Computer, a Friend, Online or on Hive",

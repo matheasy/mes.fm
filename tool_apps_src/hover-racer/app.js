@@ -16,7 +16,8 @@
 	function toast(msg) { var t = $("hr-toast"); t.textContent = msg; t.classList.add("tu-toast--show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 3200); }
 
 	/* ---------- settings + records ---------- */
-	var S = { track: "mesa", ship: "comet", mode: "race", lvl: "normal", riv: 5, laps: 3, cam: "chase", snd: true, vol: 0.6, auto: COARSE, lines: true, map: true, ghost: "trial", name: "", rec: {}, rtab: "mesa" };
+	var MOCK = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
+	var S = { hlb: "mesa", hkind: "",  track: "mesa", ship: "comet", mode: "race", lvl: "normal", riv: 5, laps: 3, cam: "chase", snd: true, vol: 0.6, auto: COARSE, lines: true, map: true, ghost: "trial", name: "", rec: {}, rtab: "mesa" };
 	try { var sv = JSON.parse(localStorage.getItem(LS) || "null"); if (sv && typeof sv === "object") for (var k in S) if (sv[k] !== undefined) S[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
 	function ghostKey(id) { return "mes-hover-racer:ghost:" + id; }
@@ -25,7 +26,7 @@
 	(function fromQuery() {
 		var q = new URLSearchParams(location.search);
 		var t = q.get("track"); if (t && H.TRACKS.some(function (d) { return d.id === t; })) S.track = t;
-		if (q.get("mode") === "trial") S.mode = "trial";
+		if (q.get("mode") === "trial" || q.get("mode") === "attack") S.mode = q.get("mode");
 	})();
 
 	/* ---------- setup UI ---------- */
@@ -79,7 +80,7 @@
 		$("hr-snd").textContent = S.snd ? "🔊" : "🔇"; $("hr-snd").setAttribute("aria-pressed", S.snd ? "true" : "false");
 		$("hr-map").hidden = !S.map;
 		var d = H.track(S.track);
-		$("hr-desc").textContent = d.name + ": " + d.desc + (S.mode === "trial" ? " Time trial: just you and the ghost of your best lap, as many laps as you like." : "");
+		$("hr-desc").textContent = d.name + ": " + d.desc + (S.mode === "trial" ? " Time trial: just you and the ghost of your best lap, as many laps as you like." : S.mode === "attack" ? " Time attack: three laps alone from a standing start; save the run to Hive to put it on the leaderboard below." : "");
 		root.classList.toggle("hr-touchon", COARSE);
 		$("hr-touch").hidden = !COARSE;
 		$("hr-touch").querySelector(".hr-tth").hidden = !!S.auto;
@@ -177,7 +178,8 @@
 		if (!gp) return;
 		var b = function (n) { return gp.buttons[n] ? (gp.buttons[n].value || (gp.buttons[n].pressed ? 1 : 0)) : 0; };
 		var ax = gp.axes[0] || 0; if (Math.abs(ax) < 0.12) ax = 0;
-		pad.st = ax; pad.th = Math.max(b(7), b(0)); pad.br = Math.max(b(6), b(1)); pad.abL = b(4) > 0.5; pad.abR = b(5) > 0.5;
+		var qv = ax * 4; if (Math.abs(qv - run.padQ) > 0.65) run.padQ = Math.round(qv);
+		pad.st = run.padQ / 4; pad.th = Math.max(b(7), b(0)); pad.br = Math.max(b(6), b(1)); pad.abL = b(4) > 0.5; pad.abR = b(5) > 0.5;
 		if (b(14) > 0.5) pad.st = -1; if (b(15) > 0.5) pad.st = 1;
 		var y = b(3) > 0.5, st = b(9) > 0.5;
 		if (y && !padPrev.y) { var o = ["chase", "cockpit", "far"]; S.cam = o[(o.indexOf(S.cam) + 1) % 3]; save(); syncSetup(); }
@@ -196,9 +198,10 @@
 	}
 
 	/* ---------- race control ---------- */
-	var run = { state: "idle", race: null, acc: 0, last: 0, ghost: null, grec: null, shake: 0, msgT: 0, lastBeep: 4, newRec: null };
+	var run = { stepN: 0, changes: [], lastCode: -1, rec: null, padQ: 0, state: "idle", race: null, acc: 0, last: 0, ghost: null, grec: null, shake: 0, msgT: 0, lastBeep: 4, newRec: null };
 	var view = null, viewing = false, snapNext = false;
 	function makeRace(count) {
+		if (S.mode === "attack") return H.newAttack(S.track, S.ship);
 		return H.newRace({ track: S.track, ship: S.ship, mode: S.mode, level: S.lvl, rivals: S.riv, laps: S.mode === "trial" ? 999 : S.laps, name: S.name || "You", count: count });
 	}
 	function newPreview() {
@@ -212,12 +215,13 @@
 	function start() {
 		audio();
 		run.race = makeRace(3); run.acc = 0; run.state = "play"; run.lastBeep = 4; run.grec = null; run.newRec = null;
+		run.stepN = 0; run.changes = []; run.lastCode = -1; run.rec = null;
 		run.ghost = loadGhost(S.track);
 		if (view) { if (view.tr !== run.race.tr) view.setTrack(run.race.tr); view.setShips(run.race); }
 		drawMapBase();
 		hideOv(); $("hr-after").hidden = true;
 		engineOn(); buttons(); hud(true);
-		$("hr-status").textContent = S.mode === "trial" ? "Time trial on " + H.track(S.track).name + ". Press P to stop." : "";
+		$("hr-status").textContent = S.mode === "trial" ? "Time trial on " + H.track(S.track).name + ". Press P to stop." : S.mode === "attack" ? "Time attack on " + H.track(S.track).name + ": three laps, every input is recorded for Hive." : "";
 		try { $("hr-stage").focus({ preventScroll: true }); } catch (e) {}
 	}
 	function pause() { if (run.state !== "play") return; run.state = "pause"; keys = {}; engineSet(run.race.me); showOv('<div><span class="hr-ovt">Paused</span><button type="button" class="hr-ovbtn" data-o="resume">▶ Carry on</button><button type="button" class="hr-ovbtn alt" data-o="restart">↺ Restart</button>' + (S.mode === "trial" ? '<button type="button" class="hr-ovbtn alt" data-o="stop">■ Stop</button>' : "") + "</div>"); buttons(); }
@@ -256,15 +260,16 @@
 		renderRecs();
 	}
 	function finishRace(place) {
-		var race = run.race, me = race.me, d = H.track(S.track), r = recOf(d.id), key = S.lvl + "|" + race.laps;
+		var race = run.race, me = race.me, d = H.track(S.track), r = recOf(d.id), key = S.mode === "attack" ? "attack|" + race.laps : S.lvl + "|" + race.laps;
 		engineOff();
 		var entry = { t: Math.round(me.finishT * 1000) / 1000, ship: me.spec.name, name: S.name || "", d: Date.now(), place: place, riv: race.ships.length - 1 };
 		var list = r.races[key] || [], prev = list.length ? list[0].t : Infinity;
 		r.races[key] = H.addBest(list, entry, 10); save();
 		var order = race.ships.slice().sort(function (a, b) { return a.place - b.place; });
 		var rows = order.map(function (s) { return '<tr class="' + (s === me ? "me" : "") + '"><td>' + s.place + "</td><td>" + esc(s === me ? (S.name || "You") : s.name) + "</td><td>" + (s.done ? H.fmt(s.finishT) : "racing") + "</td><td>" + (s.best ? H.fmt(s.best) : "") + "</td></tr>"; }).join("");
-		var title = place === 1 ? "You win!" : H.ordinal(place) + " place";
-		showOv('<div><span class="hr-ovt">' + title + "</span><p>" + esc(d.name) + ", " + H.LEVELS[S.lvl].name + ", " + race.laps + " lap" + (race.laps > 1 ? "s" : "") + ": " + H.fmt(me.finishT) + (me.finishT < prev ? " · <b>your best</b>" : "") + "</p><table><tr><th></th><th>Pilot</th><th>Time</th><th>Best lap</th></tr>" + rows + '</table><button type="button" class="hr-ovbtn" data-o="restart">↺ Race again</button><button type="button" class="hr-ovbtn alt" data-o="next">Next track ▶</button></div>');
+		var title = race.ships.length === 1 ? "Finished!" : place === 1 ? "You win!" : H.ordinal(place) + " place";
+		if (S.mode === "attack") { title = "Time attack: " + H.fmt(me.finishT); afterHive(); }
+		showOv('<div><span class="hr-ovt">' + title + "</span><p>" + esc(d.name) + ", " + (S.mode === "attack" ? "Time attack" : H.LEVELS[S.lvl].name) + ", " + race.laps + " lap" + (race.laps > 1 ? "s" : "") + ": " + H.fmt(me.finishT) + (me.finishT < prev ? " · <b>your best</b>" : "") + "</p>" + (S.mode === "attack" ? '<p class="hr-ovsave">' + (run.rec ? "Save it to Hive under the race view to put it on the leaderboard." : "This run is too long to save every input to Hive.") + "</p>" : "") + "<table><tr><th></th><th>Pilot</th><th>Time</th><th>Best lap</th></tr>" + rows + '</table><button type="button" class="hr-ovbtn" data-o="restart">↺ Race again</button><button type="button" class="hr-ovbtn alt" data-o="next">Next track ▶</button></div>');
 		tone(place === 1 ? 784 : 523, 0.2, "triangle", 0.2); tone(place === 1 ? 988 : 659, 0.2, "triangle", 0.2, 0, 0.18); tone(place === 1 ? 1318 : 784, 0.5, "triangle", 0.2, 0, 0.36);
 		$("hr-status").textContent = title + " in " + H.fmt(me.finishT) + ".";
 		renderRecs(); buttons();
@@ -287,11 +292,133 @@
 		}
 		var html = "<div><h3>Fastest laps</h3>" + table(r.laps) + "</div>";
 		var keys2 = Object.keys(r.races || {}).sort();
-		keys2.forEach(function (k3) { var p = k3.split("|"); html += "<div><h3>Races: " + esc((H.LEVELS[p[0]] || {}).name || p[0]) + ", " + p[1] + " lap" + (p[1] === "1" ? "" : "s") + "</h3>" + table(r.races[k3], true) + "</div>"; });
+		keys2.forEach(function (k3) { var p = k3.split("|"); html += "<div><h3>" + (p[0] === "attack" ? "Time attack" : "Races: " + esc((H.LEVELS[p[0]] || {}).name || p[0])) + ", " + p[1] + " lap" + (p[1] === "1" ? "" : "s") + "</h3>" + table(r.races[k3], true) + "</div>"; });
 		if (!keys2.length) html += '<div><h3>Races</h3><p class="hr-empty">Finish a race to see your times here.</p></div>';
 		var g = loadGhost(S.rtab);
 		html += "<div><h3>Ghost</h3><p class=\"hr-empty\">" + (g ? "Saved: your " + H.fmt(g.t) + " lap. Race it in Time trial." : "Not yet: finish a full lap.") + "</p></div>";
 		$("hr-rgrid").innerHTML = html;
+	}
+
+
+	/* ---------- Hive: save a Time attack run, leaderboard ---------- */
+	var HV = window.MESHive || null;
+	function meAcct() { var u = HV && HV.user && HV.user(); return u ? u.name : (MOCK ? (sessionStorage.getItem("mes-hover:mockacct") || "") : ""); }
+	function avatar(n) { return HV && HV.avatar ? HV.avatar(n, "small") : "https://images.hive.blog/u/" + encodeURIComponent(n) + "/avatar/small"; }
+	function loginHtml() {
+		var u = meAcct();
+		if (u) return '<p class="hr-who">Signed in as ' + (MOCK ? "" : '<img alt="" src="' + esc(avatar(u)) + '">') + "<b>@" + esc(u) + '</b><button type="button" class="tu-btn" data-h="out">Log out</button></p>';
+		return '<div class="hr-hrow"><input class="tu-input" data-h="user" placeholder="Your Hive username" autocomplete="username" spellcheck="false" aria-label="Hive username"><button type="button" class="tu-btn tu-btn--primary" data-h="in">Log in with Hive</button></div>' +
+			'<p class="tu-note">' + (MOCK ? "Test copy: any username works here and nothing is signed." : "Hive Keychain (the extension or the phone app) proves you own the account by signing with your posting key. Your keys never leave Keychain.") + "</p>";
+	}
+	function wireLogin(box, done) {
+		box.innerHTML = loginHtml();
+		var out = box.querySelector('[data-h="out"]'), inb = box.querySelector('[data-h="in"]'), user = box.querySelector('[data-h="user"]');
+		if (out) out.addEventListener("click", function () { if (MOCK && !(HV && HV.user && HV.user())) sessionStorage.removeItem("mes-hover:mockacct"); else if (HV) HV.logout(); refreshLogins(); });
+		if (inb) {
+			var go = function () {
+				var nm = (user.value || "").trim().replace(/^@/, "").toLowerCase();
+				if (MOCK) { if (!/^[a-z][a-z0-9.-]{2,15}$/.test(nm)) return toast("That is not a Hive username."); sessionStorage.setItem("mes-hover:mockacct", nm); refreshLogins(); if (done) done(); return; }
+				if (!HV) return toast("The Hive helpers did not load: reload the page.");
+				inb.disabled = true; inb.textContent = "Check Keychain…";
+				HV.login(nm).then(function () { toast("Logged in."); refreshLogins(); if (done) done(); }, function (e) {
+					inb.disabled = false; inb.textContent = "Log in with Hive";
+					if (e && /keychain|signer/i.test((e.message || "") + (e.code || ""))) { var d = document.createElement("div"); d.innerHTML = HV.helpHtml ? HV.helpHtml() : ""; box.appendChild(d); }
+					else toast((e && e.message) || "Could not log in.");
+				});
+			};
+			inb.addEventListener("click", go);
+			user.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+		}
+	}
+	function refreshLogins() { wireLogin($("hr-hlogin")); if (!$("hr-after").hidden && run.rec) afterHive(); loadLb(); }
+	if (HV && HV.onChange) HV.onChange(function () { refreshLogins(); });
+	function afterHive() {
+		var box = $("hr-after"), rec = run.rec;
+		box.hidden = false;
+		if (!rec) { box.innerHTML = "<h3>Save to Hive</h3><p class=\"hr-sub\">" + (run.recTooLong ? "This run changed inputs too often to fit in one Hive message, so it can not be checked. A smoother run (fewer quick taps) fits." : "Only Time attack runs can be saved.") + "</p>"; return; }
+		var u = meAcct();
+		box.innerHTML = "<h3>Save to Hive: " + esc(H.track(rec.tr).name) + ", " + H.fmt(rec.t / 1000) + " (best lap " + H.fmt(rec.bl / 1000) + ")</h3>" +
+			'<p class="hr-sub">Sends one public, permanent message (custom_json id <code>mes_hover</code>) from your Hive account with your track, ship, time and every input change. It uses only your posting key, through Keychain, and costs no HIVE.</p><div data-h="box"></div>';
+		var hb = box.querySelector('[data-h="box"]');
+		if (!u) { wireLogin(hb, afterHive); return; }
+		hb.innerHTML = '<p class="hr-who">' + (MOCK ? "" : '<img alt="" src="' + esc(avatar(u)) + '">') + "<b>@" + esc(u) + '</b><button type="button" class="tu-btn tu-btn--primary" data-h="send">⬢ Sign and save this run</button></p><p class="hr-sub" data-h="msg"></p>';
+		hb.querySelector('[data-h="send"]').addEventListener("click", function () { sendHive(rec, u, this, hb.querySelector('[data-h="msg"]')); });
+	}
+	function sendHive(rec, u, btn, msgEl) {
+		var v = H.verify(rec);
+		if (!v.ok) { msgEl.textContent = "This run did not replay exactly on this browser (" + v.why + "), so it is not saved."; return; }
+		btn.disabled = true; msgEl.textContent = "Waiting for Keychain…";
+		var json = H.json(rec);
+		var p = MOCK && !(HV && HV.user && HV.user()) ? Promise.resolve({ trx: "mock" + Date.now().toString(16) }) : (HV ? HV.keychain() : Promise.resolve(null)).then(function (kc) {
+			if (!kc) { var e = new Error("Hive Keychain is not installed in this browser."); e.code = "nokeychain"; throw e; }
+			return new Promise(function (okf, no) {
+				kc.requestCustomJson(u, H.ID, "Posting", json, "Save a Hover Racer run (" + H.track(rec.tr).name + ", " + H.fmt(rec.t / 1000) + ")", function (r) {
+					if (r && r.success) { var x = r.result || {}; okf({ trx: x.id || x.tx_id || x.trx_id || "" }); }
+					else no(new Error((r && (r.message || (r.error && (r.error.message || r.error)))) || "Cancelled in Keychain"));
+				});
+			});
+		});
+		p.then(function (res) {
+			msgEl.innerHTML = "Saved on Hive" + (res.trx && !/^mock/.test(res.trx) ? ' (<a href="https://hivehub.dev/tx/' + esc(res.trx) + '" target="_blank" rel="noopener">transaction</a>)' : "") + ". Checking it for the leaderboard…";
+			submit(u, res.trx, rec, msgEl, 0);
+		}, function (e) {
+			btn.disabled = false; msgEl.textContent = (e && e.message) || "Not saved.";
+			if (e && e.code === "nokeychain" && HV && HV.helpHtml) { var d = document.createElement("div"); d.innerHTML = HV.helpHtml(); msgEl.appendChild(d); }
+		});
+	}
+	function submit(u, trx, rec, msgEl, tries) {
+		api("POST", { act: "submit", acct: u, trx: trx }, null, rec).then(function (r) {
+			if (r.ok) {
+				msgEl.innerHTML = "On the leaderboard: <b>#" + r.rank + "</b> of " + r.count + " for 3 laps, <b>#" + r.lapRank + "</b> of " + r.lapCount + " for the best lap." + (r.best === false ? " Your earlier 3-lap time was better, so it stays." : "");
+				S.hlb = rec.tr; save(); loadLb();
+			} else if (r.code === 404 && tries < 8) { msgEl.textContent = "Waiting for the next Hive block… (" + (tries + 1) + ")"; setTimeout(function () { submit(u, trx, rec, msgEl, tries + 1); }, 3500); }
+			else msgEl.textContent = "Saved on Hive, but not added to the leaderboard: " + String(r.error || "unknown problem").replace(/\.$/, "") + ".";
+		});
+	}
+	function loadLb() {
+		$("hr-htabs").innerHTML = H.TRACKS.map(function (d) { return '<button type="button" class="hr-rtab" role="tab" data-t="' + d.id + '" aria-selected="' + (d.id === S.hlb) + '">' + esc(d.name) + "</button>"; }).join("");
+		[].forEach.call($("hr-hkind").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === S.hkind ? "true" : "false"); });
+		var key = S.hlb + S.hkind, lap = !!S.hkind;
+		$("hr-hlist").innerHTML = '<p class="hr-sub">Loading…</p>';
+		api("GET", null, { board: key, n: 50 }).then(function (r) {
+			if (!r.ok) { $("hr-hlist").innerHTML = '<p class="hr-sub">' + esc(r.error || "Could not load the leaderboard.") + "</p>"; return; }
+			var top = r.top || [];
+			if (!top.length) { $("hr-hlist").innerHTML = '<p class="hr-sub">No runs yet on ' + esc(H.track(S.hlb).name) + '. Choose Time attack, finish three laps, press "Save to Hive", and yours can be the first.</p>'; return; }
+			var u = meAcct();
+			$("hr-hlist").innerHTML = '<table class="hr-tbl"><thead><tr><th>#</th><th>Pilot</th><th>' + (lap ? "Best lap" : "3 laps") + "</th><th>" + (lap ? "3 laps" : "Best lap") + "</th><th>Ship</th><th>Proof</th></tr></thead><tbody>" +
+				top.map(function (x, i) {
+					var sp = H.SHIPS.filter(function (s2) { return s2.id === x.sh; })[0];
+					return '<tr class="' + (x.acct === u ? "me" : "") + '"><td>' + (i + 1) + "</td><td>" + (MOCK ? "" : '<img alt="" loading="lazy" src="' + esc(avatar(x.acct)) + '">') + "@" + esc(x.acct) + "</td><td><b>" + H.fmt((lap ? x.bl : x.t) / 1000) + "</b></td><td>" + H.fmt((lap ? x.t : x.bl) / 1000) + "</td><td>" + esc(sp ? sp.name : x.sh) + "</td><td>" +
+						(x.trx && !/^mock/.test(x.trx) ? '<a href="https://hivehub.dev/tx/' + esc(x.trx) + '" target="_blank" rel="noopener">on Hive</a>' : "—") + "</td></tr>";
+				}).join("") + "</tbody></table>" + (r.count > top.length ? '<p class="hr-sub">' + r.count + " pilots in all.</p>" : "");
+		});
+	}
+	$("hr-htabs").addEventListener("click", function (e) { var b = e.target.closest("[data-t]"); if (!b) return; S.hlb = b.getAttribute("data-t"); save(); loadLb(); });
+	$("hr-hkind").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.hkind = b.getAttribute("data-v"); save(); loadLb(); });
+	$("hr-href").addEventListener("click", loadLb);
+	function api(method, body, query, rec) {
+		if (MOCK) return Promise.resolve(mockApi(method, body || {}, query || {}, rec));
+		var url = "/api/hover" + (query ? "?" + new URLSearchParams(query).toString() : "");
+		var opt = method === "POST" ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+		return fetch(url, opt).then(function (r) {
+			return r.json().catch(function () { return {}; }).then(function (j) { j.code = r.status; if (!r.ok && !j.error) j.error = "HTTP " + r.status; j.ok = r.ok && j.ok !== false; return j; });
+		}, function () { return { ok: false, code: 0, error: "Could not reach mes.fm" }; });
+	}
+	// local stand-in for /api/hover (localhost or ?mock=1): same checks, kept in this browser
+	function mockApi(method, b, q, rec) {
+		var db; try { db = JSON.parse(localStorage.getItem("mes-hover:mock") || "{}"); } catch (e) { db = {}; }
+		db.lb = db.lb || {};
+		if (method === "GET") { var l = db.lb[q.board] || []; return { ok: true, top: l.slice(0, +q.n || 25), count: l.length }; }
+		var v = H.verify(rec); if (!v.ok) return { ok: false, code: 422, error: v.why };
+		var out = { ok: true, board: v.board };
+		[[v.board, "t", ""], [v.board + ":lap", "bl", "lap"]].forEach(function (k) {
+			var L2 = db.lb[k[0]] || [], old = L2.filter(function (x) { return x.acct === b.acct; })[0], best = !old || rec[k[1]] < old[k[1]];
+			if (best) { L2 = L2.filter(function (x) { return x.acct !== b.acct; }); L2.push({ acct: b.acct, t: rec.t, bl: rec.bl, sh: rec.sh, trx: b.trx, ts: Date.now() }); L2.sort(function (x, y) { return x[k[1]] - y[k[1]]; }); db.lb[k[0]] = L2; }
+			var rk = 1 + L2.findIndex(function (x) { return x.acct === b.acct; });
+			if (k[2]) { out.lapRank = rk; out.lapCount = L2.length; } else { out.rank = rk; out.count = L2.length; out.best = best; }
+		});
+		try { localStorage.setItem("mes-hover:mock", JSON.stringify(db)); } catch (e) {}
+		return out;
 	}
 
 	/* ---------- HUD + minimap ---------- */
@@ -346,8 +473,12 @@
 	function stepOnce() {
 		var race = run.race, me = race.me;
 		applyInput(me);
+		if (run.autoPilot && race.phase === "go") H.aiDrive(race, me, DT);   // debug: the computer flies you (its inputs are recorded like yours)
+		var code = H.inpCode(me.inp); H.inpOf(code, me.inp);
+		if (code !== run.lastCode) { run.changes.push([run.stepN, code]); run.lastCode = code; }
 		var wasCount = race.phase === "count";
 		H.step(race, DT);
+		run.stepN++;
 		if (wasCount) {
 			var c = Math.ceil(race.count);
 			if (c < run.lastBeep && c > 0) { run.lastBeep = c; msg(String(c), 700); tone(440, 0.16, "square", 0.12); }
@@ -358,7 +489,15 @@
 			else if (e.e === "wall") { burst(0.25, 700 + Math.random() * 400, 0.12 + e.k * 0.35, 1.5); run.shake = Math.max(run.shake, 0.15 + e.k * 0.5); }
 			else if (e.e === "bump") { burst(0.15, 400, 0.15 * e.k + 0.05, 2); run.shake = Math.max(run.shake, 0.2); }
 			else if (e.e === "lap") onLap(e.t);
-			else if (e.e === "finish") { run.state = "done"; setTimeout(function () { finishRace(e.place); }, 900); }
+			else if (e.e === "finish") {
+				run.state = "done";
+				if (S.mode === "attack") {
+					var res = { done: true, n: run.stepN, t: me.finishT, bl: me.best };
+					run.rec = H.record(S.track, me.spec.id, run.changes, res);
+					run.recTooLong = !run.rec;
+				}
+				setTimeout(function () { finishRace(e.place); }, 900);
+			}
 		});
 		// ghost recording: one sample every GHOST_DT from the start of the lap
 		if (race.phase !== "count" && me.lap > 0) {
@@ -369,7 +508,7 @@
 	}
 	function ghostNow() {
 		var race = run.race, me = race.me;
-		if (!run.ghost || S.ghost === "off" || (S.ghost === "trial" && race.mode !== "trial") || me.lap < 1 || race.phase === "count") return null;
+		if (!run.ghost || S.ghost === "off" || (S.ghost === "trial" && race.mode !== "trial" && S.mode !== "attack") || me.lap < 1 || race.phase === "count") return null;
 		var gh = H.ghostAt(race.tr, run.ghost, race.t - me.lapStart);
 		return gh && !gh.end ? gh : null;
 	}
@@ -412,13 +551,14 @@
 	/* ---------- start ---------- */
 	setupUi(); syncSetup(); wireTouch();
 	newPreview(); renderRecs();
+	wireLogin($("hr-hlogin")); loadLb();
 	if (window.MESPanel) addPanel(); else window.addEventListener("load", addPanel);
 	boot3d();
 	requestAnimationFrame(loop);
 	window.MESHoverDebug = {
-		get race() { return run.race; }, get view() { return view; }, run: run, S: S, start: start,
+		get race() { return run.race; }, get rec() { return run.rec; }, get view() { return view; }, run: run, S: S, start: start,
 		step: function (sec) { if (run.state === "pause") { run.state = "play"; hideOv(); buttons(); } var n = Math.round((sec || 0.016) / DT); for (var i = 0; i < n; i++) { if (run.state === "play" || run.state === "done") stepOnce(); } snapNext = true; frame(0.016); return run.race; },
 		key: function (name, down) { keys[name] = down !== false; },
-		auto: function (on) { if (run.race) { run.race.me.ai = on !== false; run.race.me.lvl = H.LEVELS.hard; run.race.me.skill = 0.96; } }
+		auto: function (on) { run.autoPilot = on !== false; if (run.race) { run.race.me.lvl = H.LEVELS.hard; run.race.me.skill = H.LEVELS.hard.skill; } }
 	};
 })();

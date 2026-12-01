@@ -91,6 +91,20 @@
 	#hr .hr-rgrid th {color:var(--hr-sub);font-weight:600;}
 	#hr .hr-rgrid tr.new td {background:var(--hr-hi);}
 	#hr .hr-empty {color:var(--hr-sub);}
+	/* Hive */
+	#hr .hr-sub {color:var(--hr-sub);margin:0.4em 0;line-height:1.5;}
+	#hr .hr-hrow {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.4em 0 0.6em;}
+	#hr .hr-tbl {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:0.93em;}
+	#hr .hr-tbl td, #hr .hr-tbl th {padding:0.35em 0.45em;border-bottom:1px solid var(--hr-line);text-align:left;}
+	#hr .hr-tbl th {color:var(--hr-sub);font-weight:600;}
+	#hr .hr-tbl tr.me td {background:var(--hr-hi);}
+	#hr .hr-tbl img {width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:0.35em;}
+	#hr .hr-who img {width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:0.35em;}
+	#hr .hr-who b {margin-right:0.5em;}
+	#hr .hr-after {margin-top:0.6em;padding:0.8em 1em;border:1px solid var(--hr-line);border-radius:10px;background:var(--hr-sel);}
+	#hr .hr-after h3 {margin:0 0 0.3em;font-size:1em;}
+	#hr .hr-after a {color:var(--accent);}
+	#hr .hr-ov .hr-ovsave {margin-top:0.5em;font-size:0.9em;color:#ffe34a;}
 	/* Fill window: the stage takes the rest of the window */
 	#hr .hr-view.mes-pfill {display:flex;flex-direction:column;}
 	#hr .hr-view.mes-pfill .hr-stage {flex:1 1 auto;height:auto;}

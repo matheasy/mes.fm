@@ -398,6 +398,20 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#hr .hr-rgrid th {color:var(--hr-sub);font-weight:600;}
 	#hr .hr-rgrid tr.new td {background:var(--hr-hi);}
 	#hr .hr-empty {color:var(--hr-sub);}
+	/* Hive */
+	#hr .hr-sub {color:var(--hr-sub);margin:0.4em 0;line-height:1.5;}
+	#hr .hr-hrow {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.4em 0 0.6em;}
+	#hr .hr-tbl {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:0.93em;}
+	#hr .hr-tbl td, #hr .hr-tbl th {padding:0.35em 0.45em;border-bottom:1px solid var(--hr-line);text-align:left;}
+	#hr .hr-tbl th {color:var(--hr-sub);font-weight:600;}
+	#hr .hr-tbl tr.me td {background:var(--hr-hi);}
+	#hr .hr-tbl img {width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:0.35em;}
+	#hr .hr-who img {width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:0.35em;}
+	#hr .hr-who b {margin-right:0.5em;}
+	#hr .hr-after {margin-top:0.6em;padding:0.8em 1em;border:1px solid var(--hr-line);border-radius:10px;background:var(--hr-sel);}
+	#hr .hr-after h3 {margin:0 0 0.3em;font-size:1em;}
+	#hr .hr-after a {color:var(--accent);}
+	#hr .hr-ov .hr-ovsave {margin-top:0.5em;font-size:0.9em;color:#ffe34a;}
 	/* Fill window: the stage takes the rest of the window */
 	#hr .hr-view.mes-pfill {display:flex;flex-direction:column;}
 	#hr .hr-view.mes-pfill .hr-stage {flex:1 1 auto;height:auto;}
@@ -548,6 +562,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #hr .hr-ovbtn.alt{background:#3f4a64}
 	body.dark-mode #hr .hr-touch button{border:1px solid rgba(51,51,51,0.35)}
 	body.dark-mode #hr .hr-touch button.on{background:rgba(26,26,26,0.35)}
+	body.dark-mode #hr .hr-ov .hr-ovsave{color:#ffe65c}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -562,7 +577,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="twitter:image" content="https://mes.fm/hover-racer/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Hover Racer">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Hover Racer", "url": "https://mes.fm/hover-racer", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Hover Racer", "url": "https://mes.fm/hover-racer", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls, and a Hive leaderboard where every run is replayed and checked."}
         </script>            <!-- Google Tag Manager -->
             <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -759,14 +774,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Hover Racer: Free Anti-Gravity Racing Game in 3D, 500 km/h, Loops and Ghosts</h1>                                        <p class="page-description">A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Hover Racer: Free Anti-Gravity Racing Game in 3D, 500 km/h, Loops and Ghosts</h1>                                        <p class="page-description">A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls, and a Hive leaderboard where every run is replayed and checked.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu hr" id="hr">
 		<div class="tu-card hr-setup" id="hr-setup">
 			<div class="hr-tracks" id="hr-tracks" role="radiogroup" aria-label="Track"></div>
 			<div class="tu-row hr-row">
 				<div class="tu-field hr-f"><span class="tu-label" id="hr-md-l">Mode</span>
-					<div class="tu-seg" id="hr-md" role="group" aria-labelledby="hr-md-l"><button type="button" data-v="race" aria-pressed="true">Race</button><button type="button" data-v="trial" aria-pressed="false">Time trial</button></div></div>
+					<div class="tu-seg" id="hr-md" role="group" aria-labelledby="hr-md-l"><button type="button" data-v="race" aria-pressed="true">Race</button><button type="button" data-v="trial" aria-pressed="false">Time trial</button><button type="button" data-v="attack" aria-pressed="false">Time attack (Hive)</button></div></div>
 				<div class="tu-field hr-f hr-raceonly"><label for="hr-lvl">Computer racers</label><select id="hr-lvl" class="tu-input"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="ace">Ace</option></select></div>
 				<div class="tu-field hr-f hr-raceonly"><label for="hr-riv">Rivals</label><select id="hr-riv" class="tu-input"><option value="3">3</option><option value="5">5</option><option value="7">7</option></select></div>
 				<div class="tu-field hr-f hr-raceonly"><label for="hr-laps">Laps</label><select id="hr-laps" class="tu-input"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select></div>
@@ -826,6 +841,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p><button type="button" class="tu-btn" id="hr-rclear">Clear the times of this track</button></p>
 		</div>
 
+		<div class="tu-card hr-hlb" id="hr-hlb">
+			<h2 class="hr-h">Hive leaderboard</h2>
+			<p class="hr-sub">Time attack: three laps alone from a standing start. A run saved to Hive is replayed by mes.fm, input by input, before it goes on the board, so every time here is real.</p>
+			<div class="hr-rtabs" id="hr-htabs" role="tablist" aria-label="Track"></div>
+			<div class="hr-hrow"><span class="tu-seg" id="hr-hkind" role="group" aria-label="Board"><button type="button" data-v="" aria-pressed="true">3 laps</button><button type="button" data-v=":lap" aria-pressed="false">Best lap</button></span><button type="button" class="tu-btn" id="hr-href">↻ Refresh</button></div>
+			<div id="hr-hlist"></div>
+			<div class="hr-hlogin" id="hr-hlogin"></div>
+		</div>
+
 		<div class="tu-toast hr-toast" id="hr-toast" role="status" aria-live="polite"></div>
 
 		<div class="tu-seo">
@@ -848,6 +872,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</dl>
 			<h3>Questions</h3>
 			<dl>
+				<dt>How does the Hive leaderboard work?</dt><dd>Choose Time attack: three laps alone. When you finish, "Save to Hive" sends one small public message (a custom_json operation with the id mes_hover) from your Hive account through Hive Keychain, with your track, ship, time and every steering, speed and airbrake change you made, step by step. mes.fm reads it back from the blockchain and flies the whole race again with the same physics; only if it finishes at exactly your time does it go on the board. It costs no HIVE (a little of your free Resource Credits), and like everything on Hive it is public and permanent.</dd>
 				<dt>What is the ghost?</dt><dd>A see-through copy of your ship that flies your best lap on that track. Race it in Time trial to see exactly where you gain or lose time. It is saved in this browser, one per track.</dd>
 				<dt>How does the ship stay on the track upside down?</dt><dd>The game treats "down" as whatever is under the track, like the magnets in old science-fiction racers. The physics works along the track: forward speed, sideways slide, the push of the corners and a little of the real slope, so hills still slow you down a bit.</dd>
 				<dt>Can I play on a phone?</dt><dd>Yes. Turn it sideways and press Fill window; the ship speeds up by itself and the buttons steer and brake.</dd>
@@ -924,7 +949,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/hover-racer/js/hover-racer.js?v=1" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/hover-racer/js/hover-racer.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

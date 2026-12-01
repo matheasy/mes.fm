@@ -4,7 +4,7 @@
 			<div class="hr-tracks" id="hr-tracks" role="radiogroup" aria-label="Track"></div>
 			<div class="tu-row hr-row">
 				<div class="tu-field hr-f"><span class="tu-label" id="hr-md-l">Mode</span>
-					<div class="tu-seg" id="hr-md" role="group" aria-labelledby="hr-md-l"><button type="button" data-v="race" aria-pressed="true">Race</button><button type="button" data-v="trial" aria-pressed="false">Time trial</button></div></div>
+					<div class="tu-seg" id="hr-md" role="group" aria-labelledby="hr-md-l"><button type="button" data-v="race" aria-pressed="true">Race</button><button type="button" data-v="trial" aria-pressed="false">Time trial</button><button type="button" data-v="attack" aria-pressed="false">Time attack (Hive)</button></div></div>
 				<div class="tu-field hr-f hr-raceonly"><label for="hr-lvl">Computer racers</label><select id="hr-lvl" class="tu-input"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="ace">Ace</option></select></div>
 				<div class="tu-field hr-f hr-raceonly"><label for="hr-riv">Rivals</label><select id="hr-riv" class="tu-input"><option value="3">3</option><option value="5">5</option><option value="7">7</option></select></div>
 				<div class="tu-field hr-f hr-raceonly"><label for="hr-laps">Laps</label><select id="hr-laps" class="tu-input"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select></div>
@@ -64,6 +64,15 @@
 			<p><button type="button" class="tu-btn" id="hr-rclear">Clear the times of this track</button></p>
 		</div>
 
+		<div class="tu-card hr-hlb" id="hr-hlb">
+			<h2 class="hr-h">Hive leaderboard</h2>
+			<p class="hr-sub">Time attack: three laps alone from a standing start. A run saved to Hive is replayed by mes.fm, input by input, before it goes on the board, so every time here is real.</p>
+			<div class="hr-rtabs" id="hr-htabs" role="tablist" aria-label="Track"></div>
+			<div class="hr-hrow"><span class="tu-seg" id="hr-hkind" role="group" aria-label="Board"><button type="button" data-v="" aria-pressed="true">3 laps</button><button type="button" data-v=":lap" aria-pressed="false">Best lap</button></span><button type="button" class="tu-btn" id="hr-href">↻ Refresh</button></div>
+			<div id="hr-hlist"></div>
+			<div class="hr-hlogin" id="hr-hlogin"></div>
+		</div>
+
 		<div class="tu-toast hr-toast" id="hr-toast" role="status" aria-live="polite"></div>
 
 		<div class="tu-seo">
@@ -86,6 +95,7 @@
 			</dl>
 			<h3>Questions</h3>
 			<dl>
+				<dt>How does the Hive leaderboard work?</dt><dd>Choose Time attack: three laps alone. When you finish, "Save to Hive" sends one small public message (a custom_json operation with the id mes_hover) from your Hive account through Hive Keychain, with your track, ship, time and every steering, speed and airbrake change you made, step by step. mes.fm reads it back from the blockchain and flies the whole race again with the same physics; only if it finishes at exactly your time does it go on the board. It costs no HIVE (a little of your free Resource Credits), and like everything on Hive it is public and permanent.</dd>
 				<dt>What is the ghost?</dt><dd>A see-through copy of your ship that flies your best lap on that track. Race it in Time trial to see exactly where you gain or lose time. It is saved in this browser, one per track.</dd>
 				<dt>How does the ship stay on the track upside down?</dt><dd>The game treats "down" as whatever is under the track, like the magnets in old science-fiction racers. The physics works along the track: forward speed, sideways slide, the push of the corners and a little of the real slope, so hills still slow you down a bit.</dd>
 				<dt>Can I play on a phone?</dt><dd>Yes. Turn it sideways and press Fill window; the ship speeds up by itself and the buttons steer and brake.</dd>
