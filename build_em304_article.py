@@ -109,7 +109,7 @@ CHILDREN = [
                 "CNN Anchor Judy Woodruff hosted CNN's February 6, 2003 Live Columbia Memorial",
                 "Grok AI List of Controversies Surrounding the Disaster"],
          links=[("Rumble", "https://rumble.com/v7j6zo4-overview-of-the-space-shuttle-columbia-disaster.html"),
-                ("Odysee", "https://odysee.com/@mes:8/Columbia-Disaster-Overview:7"),
+                ("Odysee", "https://odysee.com/@mes:8/Columbia-Disaster-Overview:78"),
                 ("BitChute", "https://www.bitchute.com/video/ibFGVpc0LcC7/"),
                 ("Telegram", "https://t.me/meslinks/35749")]),
 ]

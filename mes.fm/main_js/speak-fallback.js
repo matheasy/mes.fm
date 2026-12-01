@@ -55,10 +55,16 @@
             "body.dark-mode .mes-spfb button,body.dark .mes-spfb button{border-color:#ff6b61;color:#ff8a80}" +
             "body.dark-mode .mes-spfb button:hover,body.dark .mes-spfb button:hover{background:#c4302b;color:#fff}" +
             "body.dark-mode .mes-spfb .mes-spfb-alt,body.dark .mes-spfb .mes-spfb-alt{color:#8ab4f8}" +
-            "body.dark-mode .mes-spfb.is-hot,body.dark .mes-spfb.is-hot{color:#ffb4ab}";
+            "body.dark-mode .mes-spfb.is-hot,body.dark .mes-spfb.is-hot{color:#ffb4ab}" +
+            ".mes-vspeed.has-spfb{flex-wrap:nowrap}.mes-vspeed .mes-spfb{margin:0 auto 0 0;font-size:1em;flex:0 1 auto;min-width:0}.mes-vspeed.has-spfb .mes-vspeed__g,.mes-vspeed.has-spfb .mes-vspeed__lab{flex:none;white-space:nowrap}@media (max-width:560px){.mes-vspeed.has-spfb{flex-wrap:wrap;row-gap:.45em}.mes-vspeed.has-spfb .mes-spfb{flex:1 1 100%}}";
         document.head.appendChild(st);
     }
 
+    /* One row under the player: the 3Speak/YouTube bar (speak-fallback.js) on the left, Speed on the right. Both scripts call it, so the load order doesn't matter. */
+    function joinRow(box) {
+        var s = box.__mesvsBar && box.__mesvsBar.bar, f = box.__mesSpfbBar;
+        if (s && f && f.parentNode !== s) { s.insertBefore(f, s.firstChild); s.classList.add("has-spfb"); }
+    }
     function attach(box, id) {
         var video = box.querySelector("video");
         if (!video || box.__mesSpfb) return;
@@ -69,6 +75,7 @@
         var alt = document.createElement("button"); alt.type = "button"; alt.className = "mes-spfb-alt";
         bar.appendChild(msg); bar.appendChild(go); bar.appendChild(alt);
         box.parentNode.insertBefore(bar, box.nextSibling);
+        box.__mesSpfbBar = bar; joinRow(box);
         var done = false, wantPlay = false, timers = {};
         function clear(k) { if (timers[k]) { clearTimeout(timers[k]); timers[k] = 0; } }
         function later(k, ms, fn) { clear(k); timers[k] = setTimeout(fn, ms); }

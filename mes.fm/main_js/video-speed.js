@@ -102,6 +102,11 @@
         document.head.appendChild(s);
     }
 
+    /* One row under the player: the 3Speak/YouTube bar (speak-fallback.js) on the left, Speed on the right. Both scripts call it, so the load order doesn't matter. */
+    function joinRow(box) {
+        var s = box.__mesvsBar && box.__mesvsBar.bar, f = box.__mesSpfbBar;
+        if (s && f && f.parentNode !== s) { s.insertBefore(f, s.firstChild); s.classList.add("has-spfb"); }
+    }
     function attach(box) {
         if (box.__mesvsBar) return;
         var bar = document.createElement("div");
@@ -114,6 +119,7 @@
         var b = { box: box, bar: bar, slower: bs[0], val: bs[1], faster: bs[2], p: null };
         box.__mesvsBar = b;
         box.parentNode.insertBefore(bar, box.nextSibling);
+        joinRow(box);
         holdRepeat(b.slower, function () { step(b, -1); });
         holdRepeat(b.faster, function () { step(b, 1); });
         b.val.addEventListener("click", function () { setRate(1); });
