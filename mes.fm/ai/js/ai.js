@@ -3873,5 +3873,21 @@
 
 	if (H && H.onChange) H.onChange(function () { paintAcct(); });
 	paintAcct(); renderLog(); showTab(S.tab); paintOff(); if (mock) loadFree(); paintPrice(); vjobsSave(vjobs().map(function (j) { j.dl = false; return j; })); vpoll();
+	/* Microphone in every message box (main_js/voice-input.js, loaded only where speech typing works): what you say is added to the box, never sent by itself */
+	(function () {
+		if (!(window.SpeechRecognition || window.webkitSpeechRecognition) || window.Capacitor || (navigator.brave)) return;
+		function go() {
+			["ai-in", "ai-prompt", "ai-vprompt", "ag-in"].forEach(function (id) {
+				var ta = document.getElementById(id); if (!ta || !window.MESVoiceIn) return;
+				MESVoiceIn.add(ta, { className: "ai-mic", onFinal: function (t) {
+					t = String(t || "").trim(); if (!t) return;
+					var v = ta.value; ta.value = v + (v && !/\s$/.test(v) ? " " : "") + t; ta.focus();
+					ta.dispatchEvent(new Event("input", { bubbles: true }));
+				} });
+			});
+		}
+		if (window.MESVoiceIn) return go();
+		var sc = document.createElement("script"); sc.src = "/main_js/voice-input.js"; sc.defer = true; sc.onload = go; document.head.appendChild(sc);
+	})();
 	window.MESAIDebug = { S: S, status: status, send: send, mock: mock };
 })();
