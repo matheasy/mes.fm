@@ -372,6 +372,7 @@
     { "source": "/:k(kids-maths|math-for-kids|math-games-for-kids|toddler-math|preschool-math)", "destination": "/kids-math", "permanent": true },
     { "source": "/:k(yt-audio|audio-analyzer|youtube-audio-analyzer|youtube-loudness|loudness-meter|lufs-meter|lufs|audio-loudness|loudness-checker|lufs-checker|video-loudness)", "destination": "/youtube-audio", "permanent": true },
     { "source": "/:k(microphone-test|mic|mic-check|audio-test)", "destination": "/mic-test", "permanent": true },
+    { "source": "/:k(pwned|password-leak|have-i-been-pwned|is-my-password-safe|password-checker|password-breach|password-breach-check|pwned-passwords|leaked-password|password-leaked|check-my-password)", "destination": "/password-check", "permanent": true },
     { "source": "/:k(virus-check|malware-check|virus-scan|malware-scanner|is-this-file-safe|file-scanner)", "destination": "/file-check", "permanent": true },
     { "source": "/speaker-test", "destination": "/mic-test#mk-spk", "permanent": true },
     { "source": "/:k(website-traffic|traffic-checker|similarweb|similar-web|site-rank|domain-rank|website-rank|website-ranking|site-traffick)", "destination": "/site-traffic", "permanent": true },

@@ -639,6 +639,15 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	checked (2 days). The free message itself is handled like a paid one: nothing of it is stored on our server.
 	</p>
 
+	<h2 class="mini-title" id="password-check">Password Breach Check</h2>
+	<p>
+	The password you type on <a href="https://mes.fm/password-check">mes.fm/password-check</a> never leaves your browser and never reaches our server.
+	Your browser makes its SHA-1 fingerprint and sends only the first 5 of its 40 characters to Have I Been Pwned's Pwned Passwords service
+	(api.pwnedpasswords.com, run by Troy Hunt). It answers with every leaked fingerprint that starts the same way, padded with fake entries, and the page
+	compares them on your computer, so neither Have I Been Pwned nor MES can tell which password you checked. Passwords, fingerprints and results are not
+	stored, are never put in the address bar, and our page-view counter ignores this page's address. The passphrase maker runs only in your browser.
+	</p>
+
 	<h2 class="mini-title" id="investment-tracker">Investment Tracker</h2>
 	<p>
 	Your portfolio (trades, assets, wallet addresses, notes) is kept only in your browser; we have no account system and never receive it.

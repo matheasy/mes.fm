@@ -390,6 +390,14 @@ APPS = {
                        desc="Free file safety check: drop files or a whole folder to see what each one really is and spot the tricks malware uses, like programs disguised as PDFs, double endings, Office macros, PDF JavaScript, password-protected zips and phishing pages. Get SHA-256 hashes to look up on VirusTotal, check suspicious links, and learn how to really scan your computer. Nothing is uploaded.",
                        meta_desc="Free file safety check: spot disguised programs, macros, PDF JavaScript, zip bombs and phishing files, get hashes for VirusTotal and check links. Nothing is uploaded.",
                        js_v="1", lib_from=["image-converter"]),
+    # MES Password Breach Check (2026-11-30, mes.fm/password-check): is a password in Have I Been Pwned's Pwned Passwords? The SHA-1 is made in the
+    # browser and only its first 5 hex characters go to api.pwnedpasswords.com/range/ (k-anonymity, Add-Padding), plus a pattern-based strength estimate,
+    # a pasted-list check and an EFF-word-list passphrase maker. lib.js = MESPw (node tests tool_apps_src/password-check-tests.js). Nothing stored.
+    "password-check": dict(title="MES Password Breach Check", page_title="Has My Password Been Leaked? Private Password Breach Check",
+                           tag="See if a password was leaked, without sending it.", accent="#2b4acb", dark="#1e3799", tint="#e7ecfd",
+                           desc="Free, private password breach check: see if a password appears in over a billion leaked passwords from Have I Been Pwned, without ever sending it. Only the first 5 characters of its fingerprint leave your browser, and you can see exactly what is sent. Plus how long it would take to guess, tips to fix it, a check for a whole list, and a strong random passphrase maker. Nothing is stored.",
+                           meta_desc="Free private password breach check with Have I Been Pwned: only 5 characters of the hash leave your browser. Strength estimate, list check, passphrase maker.",
+                           js_v="1"),
     # MES Gallery (2026-11-02, mes.fm/gallery): view your own photos and videos from a folder, nothing uploaded. lib.js = MESGallery (types, header sizes, EXIF dates,
     # sort / filter / group, justified / square / masonry / list layout, viewer fit maths, video speed + A-B loop; node tests tool_apps_src/gallery-tests.js);
     # MESExif (exif-viewer) for dates and the details panel. PWA manifest gallery/manifest.webmanifest (file_handlers -> launchQueue).
