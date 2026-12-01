@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 01 Dec 2026 05:28:11 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 05:36:59 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>How Your Hand Works</title>
+    <link>https://mes.fm/hand-anatomy</link>
+    <guid isPermaLink="true">https://mes.fm/hand-anatomy</guid>
+    <pubDate>Tue, 01 Dec 2026 05:36:59 GMT</pubDate>
+    <category>Tools</category>
+    <description>A finger cut lengthwise: pull the tendons and watch the joints bend, cut pulleys to see bowstringing, try trigger finger and claw hand, turn a 3D hand or copy your own with the webcam.</description>
+    <media:thumbnail url="https://mes.fm/img/hand-anatomy-logo.png"/>
+  </item>
   <item>
     <title>How a Car Works</title>
     <link>https://mes.fm/how-a-car-works</link>
@@ -722,15 +731,6 @@
     <category>Tools</category>
     <description>Drop or paste a picture and find the font among 2,000+ free fonts and the fonts on your computer, with your letters shown next to each match. Private: nothing is uploaded.</description>
     <media:thumbnail url="https://mes.fm/img/font-finder-logo.png"/>
-  </item>
-  <item>
-    <title>Made a Sortable Database of All My Telegram Posts (26,000+ and Counting) 🤯💯</title>
-    <link>https://mes.fm/telegram-database</link>
-    <guid isPermaLink="true">https://mes.fm/telegram-database</guid>
-    <pubDate>Fri, 06 Nov 2026 21:41:24 GMT</pubDate>
-    <category>Conspiracy</category>
-    <description>MES made a sortable, searchable database of every post of the MES Links Telegram channel: 26,000+ posts at mes.fm/telegram. Mirrored from the Hive blockchain and Telegram.</description>
-    <media:thumbnail url="https://mes.fm/telegram-database/img/telegram-database.jpg"/>
   </item>
 </channel>
 </rss>

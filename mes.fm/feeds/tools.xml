@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 01 Dec 2026 05:28:11 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 05:36:59 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>How Your Hand Works</title>
+    <link>https://mes.fm/hand-anatomy</link>
+    <guid isPermaLink="true">https://mes.fm/hand-anatomy</guid>
+    <pubDate>Tue, 01 Dec 2026 05:36:59 GMT</pubDate>
+    <category>Tools</category>
+    <description>A finger cut lengthwise: pull the tendons and watch the joints bend, cut pulleys to see bowstringing, try trigger finger and claw hand, turn a 3D hand or copy your own with the webcam.</description>
+    <media:thumbnail url="https://mes.fm/img/hand-anatomy-logo.png"/>
+  </item>
   <item>
     <title>How a Car Works</title>
     <link>https://mes.fm/how-a-car-works</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Morph between 28 map projections, spin a globe with day and night, explore countries, capitals and states, drag countries to their true size, measure great circles and play a geography quiz.</description>
     <media:thumbnail url="https://mes.fm/img/maps-logo.png"/>
-  </item>
-  <item>
-    <title>Tic-Tac-Toe</title>
-    <link>https://mes.fm/tic-tac-toe</link>
-    <guid isPermaLink="true">https://mes.fm/tic-tac-toe</guid>
-    <pubDate>Sat, 07 Nov 2026 02:46:26 GMT</pubDate>
-    <category>Tools</category>
-    <description>Classic, ultimate, 3D, gomoku, Notakto and more, against the computer, a friend or someone online.</description>
-    <media:thumbnail url="https://mes.fm/img/tic-tac-toe-logo.png"/>
   </item>
 </channel>
 </rss>

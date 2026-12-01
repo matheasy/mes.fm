@@ -103,7 +103,7 @@ CHILDREN = [
                 ("Odysee", "https://odysee.com/@mes:8/judy-wood-columbia-disaster:c"),
                 ("BitChute", "https://www.bitchute.com/video/jaW1WAPf0tJX/"),
                 ("Telegram", "https://t.me/meslinks/35712")]),
-    dict(slug="columbia-disaster-overview", permlink="", youtube="GXtzSgH_P_o", after_extra=True,   # video 6: card after the compilation
+    dict(slug="columbia-disaster-overview", permlink="overview-of-the-space-shutt-847", youtube="GXtzSgH_P_o", after_extra=True,   # video 6: card after the compilation
          title="Overview of the Space Shuttle Columbia Disaster",
          notes=["Space Shuttle Columbia Disaster",
                 "CNN Anchor Judy Woodruff hosted CNN's February 6, 2003 Live Columbia Memorial",
@@ -346,7 +346,7 @@ def notes_md(main_md, headings):
     """The `#` / `## heading` sections of the full article (each up to the next `#`/`##` heading), joined."""
     out = []
     for h in headings:
-        m = re.search(r"^#{1,2}\s+" + re.escape(h) + r"\s*$([\s\S]*?)(?=^#{1,2}\s)", main_md, re.M)
+        m = re.search(r"^#{1,2}\s+" + re.escape(h) + r"\s*$([\s\S]*?)(?=^#{1,2}\s|\Z)", main_md, re.M)   # the last section runs to the end
         if not m:
             raise SystemExit(f"notes section not found in em304_src/post.md: {h!r}")
         out.append(f"## {h}\n" + re.sub(r"(\s*^---\s*)+\Z", "", m.group(1).rstrip(), flags=re.M) + "\n")
