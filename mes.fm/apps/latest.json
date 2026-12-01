@@ -11,5 +11,7 @@
   "audio":   { "android": 1,  "name": "1.0" },
   "pdf":     { "android": 1,  "name": "1.0" },
   "loudness": { "android": 2, "name": "1.0" },
-  "car":     { "android": 1,  "name": "1.0" }
+  "car":     { "android": 1,  "name": "1.0" },
+  "upscale": { "android": 1,  "name": "1.0" },
+  "ai":      { "android": 3,  "name": "1.0" }
 }
