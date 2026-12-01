@@ -198,5 +198,22 @@ t('backup file', () => {
     if (r.status !== 200 || r.body.meta.names.ai !== "AI") throw new Error("meta post");
     var g = await api.respond({ method: 'GET' }, deps);
     if (g.body.meta.pins[0] !== "ai") throw new Error("meta get");
-    console.log("edits meta tests passed");
+    
+{ // routine tasks
+  const m = {};
+  let r = E.apply(m, { op: 'add', k: 'apps', t: 'Check app status' }, 100); const it = r.body.item; m[it.id] = it;
+  r = E.apply(m, { op: 'update', id: it.id, rt: true, qo: 3 }, 110); m[it.id] = r.body.item; assert.strictEqual(m[it.id].rt, true);
+  r = E.apply(m, { op: 'update', id: it.id, st: 'done', cid: 'copyaa1', note: 'all fine' }, 200);
+  assert.strictEqual(r.put.length, 2); assert.strictEqual(r.body.item.st, 'todo'); assert.strictEqual(r.body.item.rn, 1); assert.strictEqual(r.body.item.rl, 200); assert.strictEqual(r.body.item.qo, 3);
+  assert.strictEqual(r.body.copy.id, 'copyaa1'); assert.strictEqual(r.body.copy.st, 'done'); assert.strictEqual(r.body.copy.of, it.id); assert.strictEqual(r.body.copy.note, 'all fine'); assert.strictEqual(r.body.copy.d, 200);
+  m[it.id] = r.body.item; m.copyaa1 = r.body.copy;
+  r = E.apply(m, { op: 'update', id: it.id, st: 'doing' }, 250); m[it.id] = r.body.item;
+  r = E.apply(m, { op: 'update', id: it.id, st: 'done', cid: 'copyaa1' }, 300); // taken id -> new random id
+  assert.notStrictEqual(r.body.copy.id, 'copyaa1'); assert.strictEqual(r.body.item.rn, 2); assert.strictEqual(r.body.item.st, 'todo');
+  r = E.apply(m, { op: 'update', id: it.id, rn: 1, rl: 200 }, 310); assert.strictEqual(r.body.item.rn, 1);
+  r = E.apply(m, { op: 'update', id: it.id, rt: false }, 320); assert.strictEqual(r.body.item.rt, undefined); m[it.id] = r.body.item;
+  r = E.apply(m, { op: 'update', id: it.id, st: 'done' }, 330); assert.strictEqual(r.put.length, 1); assert.strictEqual(r.body.item.st, 'done');
+  const c = E.cleanItem({ id: 'abcdef1', t: 'x', rt: 1, rn: 4, rl: 9, of: 'zzzzzz1' }, 1); assert.strictEqual(c.rt, true); assert.strictEqual(c.rn, 4); assert.strictEqual(c.of, 'zzzzzz1');
+}
+console.log("edits meta tests passed");
 })().catch((e) => { console.error(e); process.exit(1); });

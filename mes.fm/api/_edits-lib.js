@@ -2,7 +2,9 @@
    mes.fm/api/_edits-lib.js: cp after editing; the tests check). No DOM, no network.
    Item = { id, k: "fix"|"app"|"mirror"|"other"|<own list slug>, t, st: "todo"|"doing"|"done"|"wont", star, note, rs: [{ t, at, by }], c, u, d, src?, qo? } (c / u / d = ms).
    qo = place in the Queue (any positive number, smaller = sooner; absent = not queued). Finishing an item (done / won't) takes it off the queue.
-   o = place in "My order" (any finite number, smaller = higher; absent = by date, newest first). */
+   o = place in "My order" (any finite number, smaller = higher; absent = by date, newest first).
+   rt = routine (a task done again and again): marking it done leaves it open, adds 1 to rn (times done), sets rl (last done, ms)
+   and logs a done copy { ..., st: "done", src: "routine", of: <routine id> } (id = body.cid when given, so the page's guess matches). */
 (function (root, factory) {
     var E = factory();
     if (typeof module === "object" && module.exports) module.exports = E;
@@ -84,6 +86,10 @@
         if (typeof x.src === "string" && /^[a-z0-9:_-]{1,40}$/i.test(x.src)) it.src = x.src;
         if (isFinite(+x.qo) && +x.qo > 0 && st !== "done" && st !== "wont") it.qo = +x.qo;
         if (okOrder(x.o)) it.o = x.o;
+        if (x.rt) it.rt = true;
+        if (num(x.rn, 0)) it.rn = num(x.rn, 0);
+        if (num(x.rl, 0)) it.rl = num(x.rl, 0);
+        if (okId(x.of)) it.of = x.of;
         return it;
     }
 
@@ -128,6 +134,19 @@
             } else {
                 if (body.t != null) { it.t = cleanText(body.t, MAX_T); if (!it.t) return { status: 400, body: { error: "empty item" } }; }
                 if (body.k != null) { if (!okKind(body.k)) return { status: 400, body: { error: "bad kind" } }; it.k = body.k; }
+                if (body.rt != null) { if (body.rt) it.rt = true; else delete it.rt; }
+                if (body.rn != null) { var rn = +body.rn; if (!isFinite(rn) || rn < 0) return { status: 400, body: { error: "bad count" } }; if (rn > 0) it.rn = Math.round(rn); else delete it.rn; }
+                if (body.rl != null) { var rl = +body.rl; if (!isFinite(rl) || rl < 0) return { status: 400, body: { error: "bad date" } }; if (rl > 0) it.rl = Math.round(rl); else delete it.rl; }
+                if (body.st === "done" && it.rt && it.st !== "done" && it.st !== "wont") {
+                    /* routine: log a done copy, keep the routine open */
+                    if (count >= MAX_ITEMS) return { status: 400, body: { error: "at most " + MAX_ITEMS + " items" } };
+                    var cid = okId(body.cid) && !items[body.cid] ? body.cid : randId();
+                    var copy = { id: cid, k: it.k, t: it.t, st: "done", star: false, note: body.note != null ? cleanText(body.note, MAX_NOTE) : "", rs: [], c: now, u: now, d: now, src: "routine", of: it.id };
+                    it.rn = (it.rn || 0) + 1; it.rl = now;
+                    if (it.st === "doing") it.st = "todo";
+                    it.u = now;
+                    return { status: 200, body: { item: it, copy: copy }, put: [it, copy] };
+                }
                 if (body.st != null) {
                     if (STATES.indexOf(body.st) < 0) return { status: 400, body: { error: "bad status" } };
                     if (body.st !== it.st) it.d = body.st === "done" || body.st === "wont" ? now : 0;
@@ -332,7 +351,7 @@
     return {
         KINDS: KINDS, STATES: STATES, KIND_NAME: KIND_NAME, okKind: okKind, kindSlug: kindSlug, kindName: kindName, cleanMeta: cleanMeta, cleanName: cleanName, sortTabs: sortTabs, kindOne: kindOne, kindsOf: kindsOf, orderTabs: orderTabs,
         orderKey: orderKey, between: between, STATE_NAME: STATE_NAME, MAX_T: MAX_T, MAX_IMPORT: MAX_IMPORT,
-        cleanText: cleanText, cleanItem: cleanItem, textKey: textKey, apply: apply, sortNewest: sortNewest,
+        randId: randId, cleanText: cleanText, cleanItem: cleanItem, textKey: textKey, apply: apply, sortNewest: sortNewest,
         esc: esc, linkify: linkify, links: links, imageOf: imageOf, previewOf: previewOf, previewLinks: previewLinks, siteName: siteName, tools: tools, itemTools: itemTools, filter: filter, counts: counts,
         tgText: tgText, tgChats: tgChats, guessKind: guessKind, fromTelegramChat: fromTelegramChat, fromTelegram: fromTelegram,
         backupText: backupText, readBackup: readBackup, ago: ago

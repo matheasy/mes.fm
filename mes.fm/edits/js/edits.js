@@ -2,7 +2,9 @@
    mes.fm/api/_edits-lib.js: cp after editing; the tests check). No DOM, no network.
    Item = { id, k: "fix"|"app"|"mirror"|"other"|<own list slug>, t, st: "todo"|"doing"|"done"|"wont", star, note, rs: [{ t, at, by }], c, u, d, src?, qo? } (c / u / d = ms).
    qo = place in the Queue (any positive number, smaller = sooner; absent = not queued). Finishing an item (done / won't) takes it off the queue.
-   o = place in "My order" (any finite number, smaller = higher; absent = by date, newest first). */
+   o = place in "My order" (any finite number, smaller = higher; absent = by date, newest first).
+   rt = routine (a task done again and again): marking it done leaves it open, adds 1 to rn (times done), sets rl (last done, ms)
+   and logs a done copy { ..., st: "done", src: "routine", of: <routine id> } (id = body.cid when given, so the page's guess matches). */
 (function (root, factory) {
     var E = factory();
     if (typeof module === "object" && module.exports) module.exports = E;
@@ -84,6 +86,10 @@
         if (typeof x.src === "string" && /^[a-z0-9:_-]{1,40}$/i.test(x.src)) it.src = x.src;
         if (isFinite(+x.qo) && +x.qo > 0 && st !== "done" && st !== "wont") it.qo = +x.qo;
         if (okOrder(x.o)) it.o = x.o;
+        if (x.rt) it.rt = true;
+        if (num(x.rn, 0)) it.rn = num(x.rn, 0);
+        if (num(x.rl, 0)) it.rl = num(x.rl, 0);
+        if (okId(x.of)) it.of = x.of;
         return it;
     }
 
@@ -128,6 +134,19 @@
             } else {
                 if (body.t != null) { it.t = cleanText(body.t, MAX_T); if (!it.t) return { status: 400, body: { error: "empty item" } }; }
                 if (body.k != null) { if (!okKind(body.k)) return { status: 400, body: { error: "bad kind" } }; it.k = body.k; }
+                if (body.rt != null) { if (body.rt) it.rt = true; else delete it.rt; }
+                if (body.rn != null) { var rn = +body.rn; if (!isFinite(rn) || rn < 0) return { status: 400, body: { error: "bad count" } }; if (rn > 0) it.rn = Math.round(rn); else delete it.rn; }
+                if (body.rl != null) { var rl = +body.rl; if (!isFinite(rl) || rl < 0) return { status: 400, body: { error: "bad date" } }; if (rl > 0) it.rl = Math.round(rl); else delete it.rl; }
+                if (body.st === "done" && it.rt && it.st !== "done" && it.st !== "wont") {
+                    /* routine: log a done copy, keep the routine open */
+                    if (count >= MAX_ITEMS) return { status: 400, body: { error: "at most " + MAX_ITEMS + " items" } };
+                    var cid = okId(body.cid) && !items[body.cid] ? body.cid : randId();
+                    var copy = { id: cid, k: it.k, t: it.t, st: "done", star: false, note: body.note != null ? cleanText(body.note, MAX_NOTE) : "", rs: [], c: now, u: now, d: now, src: "routine", of: it.id };
+                    it.rn = (it.rn || 0) + 1; it.rl = now;
+                    if (it.st === "doing") it.st = "todo";
+                    it.u = now;
+                    return { status: 200, body: { item: it, copy: copy }, put: [it, copy] };
+                }
                 if (body.st != null) {
                     if (STATES.indexOf(body.st) < 0) return { status: 400, body: { error: "bad status" } };
                     if (body.st !== it.st) it.d = body.st === "done" || body.st === "wont" ? now : 0;
@@ -332,7 +351,7 @@
     return {
         KINDS: KINDS, STATES: STATES, KIND_NAME: KIND_NAME, okKind: okKind, kindSlug: kindSlug, kindName: kindName, cleanMeta: cleanMeta, cleanName: cleanName, sortTabs: sortTabs, kindOne: kindOne, kindsOf: kindsOf, orderTabs: orderTabs,
         orderKey: orderKey, between: between, STATE_NAME: STATE_NAME, MAX_T: MAX_T, MAX_IMPORT: MAX_IMPORT,
-        cleanText: cleanText, cleanItem: cleanItem, textKey: textKey, apply: apply, sortNewest: sortNewest,
+        randId: randId, cleanText: cleanText, cleanItem: cleanItem, textKey: textKey, apply: apply, sortNewest: sortNewest,
         esc: esc, linkify: linkify, links: links, imageOf: imageOf, previewOf: previewOf, previewLinks: previewLinks, siteName: siteName, tools: tools, itemTools: itemTools, filter: filter, counts: counts,
         tgText: tgText, tgChats: tgChats, guessKind: guessKind, fromTelegramChat: fromTelegramChat, fromTelegram: fromTelegram,
         backupText: backupText, readBackup: readBackup, ago: ago
@@ -436,6 +455,7 @@
     function mapOf() { var m = {}; items.forEach(function (it) { m[it.id] = it; }); return m; }
     /* Apply a change locally with the shared rules, show it, then send it. */
     function change(body, done) {
+        if (body.op === "update" && body.st === "done" && !body.cid) { var rIt = items[byId(body.id)]; if (rIt && rIt.rt) body.cid = E.randId(); }
         var guess = E.apply(mapOf(), body);
         if (guess.status !== 200) { toast(guess.body.error || "That didn't work."); return Promise.resolve(null); }
         var before = items.slice();
@@ -448,6 +468,7 @@
             if (res && res.item) {
                 var tempId = guess.put && guess.put[0] && guess.put[0].id, i = byId(body.op === "add" ? tempId : res.item.id);
                 if (i >= 0) items[i] = res.item; else items.unshift(res.item);
+                if (res.copy) { var ci = byId(res.copy.id); if (ci >= 0) items[ci] = res.copy; else items.unshift(res.copy); }
             }
             online = true; loadedAt = Date.now(); saveCache(); render(); paintSync();
             if (done) done(res);
@@ -556,6 +577,8 @@
         h += '<div class="ed-top"><button type="button" class="ed-grip" data-a="grip" title="Drag to change the order (or focus and press Alt+↑ / Alt+↓)" aria-label="Drag to change the order">⠿</button><button type="button" class="ed-star" data-a="star" aria-pressed="' + it.star + '" title="' + (it.star ? "Important (click to unmark)" : "Mark important") + '">' + (it.star ? "★" : "☆") + "</button>" + stSelect(it);
         if (pref.k === "queue") h += '<span class="ed-qn" title="Place in the queue">#' + (qPos[it.id] || "?") + "</span>";
         if (pref.k === "all" || pref.k === "queue") h += '<span class="ed-kind k-' + esc(it.k) + '">' + esc(E.kindOne(it.k)) + "</span>";
+        if (it.rt) h += '<span class="ed-rtn" title="Routine: Done logs a copy under Done and keeps this one open">🔁 ' + (it.rn ? "Done " + it.rn + "×" + (it.rl ? " · last " + esc(E.ago(it.rl)) : "") : "Routine") + "</span>";
+        else if (it.src === "routine") h += '<span class="ed-rtn ed-rtlog" title="A logged run of a routine task">🔁 Routine run</span>';
         h += tl.map(function (s) { return '<button type="button" class="ed-tool" data-a="tool" data-v="' + esc(s) + '" title="Show only items about mes.fm/' + esc(s) + '">/' + esc(s) + "</button>"; }).join("");
         h += '<span class="ed-sp"></span><span class="ed-when" title="Added ' + esc(fullDate(it.c)) + (it.d ? " · finished " + esc(fullDate(it.d)) : "") + '">' + esc(E.ago(it.c)) + (it.d ? " · " + (it.st === "done" ? "done " : "closed ") + esc(E.ago(it.d)) : "") + (it.src === "telegram" ? " · from Telegram" : "") + "</span></div>";
         if (mode === "edit") {
@@ -579,11 +602,12 @@
         } else if (mode !== "edit") {
             var closed = it.st === "done" || it.st === "wont";
             h += '<div class="ed-acts">' + (closed ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="reopen">↺ Reopen</button>'
-                : '<button type="button" class="tu-btn tu-btn--ghost ed-ok" data-a="done">✓ Done</button>' + (it.st === "doing" ? "" : '<button type="button" class="tu-btn tu-btn--ghost" data-a="doing">▶ Doing</button>'))
+                : '<button type="button" class="tu-btn tu-btn--ghost ed-ok" data-a="done"' + (it.rt ? ' title="Log this run (a copy goes under Done; this stays open)"' : "") + '>✓ Done' + (it.rt ? " again" : "") + '</button>' + (it.st === "doing" ? "" : '<button type="button" class="tu-btn tu-btn--ghost" data-a="doing">▶ Doing</button>'))
                 + (it.qo ? (pref.k === "queue" ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="qup" title="Do this sooner">↑</button><button type="button" class="tu-btn tu-btn--ghost" data-a="qdown" title="Do this later">↓</button><button type="button" class="tu-btn tu-btn--ghost" data-a="qtop" title="Do this first">⤒ First</button>' : "")
                     + '<button type="button" class="tu-btn tu-btn--ghost ed-qon" data-a="qoff" title="Take it off the queue">✓ Queued' + (qPos[it.id] ? " #" + qPos[it.id] : "") + "</button>"
                     : '<button type="button" class="tu-btn tu-btn--ghost" data-a="qon" title="Add to the end of the queue">＋ Queue</button>')
                 + (E.previewLinks(it.t + "\n" + (it.note || ""), 1).length ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="pv" title="Show or hide the link previews of this item">' + (pvOn(it) ? "🔗 Hide previews" : "🔗 Previews") + "</button>" : "")
+                + (closed ? "" : '<button type="button" class="tu-btn tu-btn--ghost' + (it.rt ? " ed-qon" : "") + '" data-a="rt" title="' + (it.rt ? "Routine: Done logs a copy and keeps this open. Click to make it a normal item" : "Make this a routine task: Done logs a copy under Done and keeps it open, with a count and last-done date") + '">🔁 ' + (it.rt ? "Routine ✓" : "Routine") + "</button>")
                 + '<button type="button" class="tu-btn tu-btn--ghost" data-a="copy" title="Copy the text of this item">📋 Copy</button><button type="button" class="tu-btn tu-btn--ghost" data-a="reply">💬 Reply</button><button type="button" class="tu-btn tu-btn--ghost" data-a="edit">✎ Edit</button>'
                 + moveSelect(it) + '<button type="button" class="tu-btn tu-btn--ghost ed-del" data-a="del" title="Delete">🗑</button></div>';
         }
@@ -932,6 +956,8 @@
                 change({ op: "update", id: id, qo: a2 }).then(function (r) { if (r) change({ op: "update", id: other.id, qo: a1 }); });
             }
         }
+        else if (a === "done" && it.rt) { var oRn = it.rn || 0, oRl = it.rl || 0; change({ op: "update", id: id, st: "done" }).then(function (r) { if (r && r.copy) toast("Logged · done " + r.item.rn + "×", function () { change({ op: "delete", id: r.copy.id }).then(function () { change({ op: "update", id: id, rn: oRn, rl: oRl }); }); }); }); }
+        else if (a === "rt") change({ op: "update", id: id, rt: !it.rt }).then(function (r) { if (r) toast(it.rt ? "Now a normal item" : "Now a routine: Done logs a copy and keeps it open"); });
         else if (a === "done" || a === "doing") change({ op: "update", id: id, st: a }).then(function (r) { if (r && a === "done" && pref.st === "open") toast("Marked done", function () { change({ op: "update", id: id, st: it.st }); }); });
         else if (a === "reopen") change({ op: "update", id: id, st: "todo" });
         else if (a === "pv") { var hid = pref.pv !== false ? (pref.pvHide = pref.pvHide || {}) : (pref.pvShow = pref.pvShow || {}); if (hid[id]) delete hid[id]; else hid[id] = 1; savePref(); render(); }

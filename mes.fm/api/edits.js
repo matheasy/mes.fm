@@ -2,7 +2,7 @@
 // Behind the middleware.js password like /ads. Claude reads and updates it with the same password (curl -u).
 //   GET                                       -> { items: [...] } (newest first)
 //   POST { op: "add", k, t, star? }           -> { item }
-//   POST { op: "update", id, ...fields }      -> { item }   fields: k, t, st, star, note
+//   POST { op: "update", id, ...fields }      -> { item }   fields: k, t, st, star, note, qo, o, rt (routine), rn, rl; done on a routine -> { item, copy }
 //   POST { op: "reply", id, t, by? }          -> { item }
 //   POST { op: "delete", id }                 -> { ok: true }
 //   POST { op: "img", data: "<base64 JPEG>" } -> { id, url }   (a picture pasted or picked on the page, phones too; kept as edits:img:<id>)

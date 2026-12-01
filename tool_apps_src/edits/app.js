@@ -95,6 +95,7 @@
     function mapOf() { var m = {}; items.forEach(function (it) { m[it.id] = it; }); return m; }
     /* Apply a change locally with the shared rules, show it, then send it. */
     function change(body, done) {
+        if (body.op === "update" && body.st === "done" && !body.cid) { var rIt = items[byId(body.id)]; if (rIt && rIt.rt) body.cid = E.randId(); }
         var guess = E.apply(mapOf(), body);
         if (guess.status !== 200) { toast(guess.body.error || "That didn't work."); return Promise.resolve(null); }
         var before = items.slice();
@@ -107,6 +108,7 @@
             if (res && res.item) {
                 var tempId = guess.put && guess.put[0] && guess.put[0].id, i = byId(body.op === "add" ? tempId : res.item.id);
                 if (i >= 0) items[i] = res.item; else items.unshift(res.item);
+                if (res.copy) { var ci = byId(res.copy.id); if (ci >= 0) items[ci] = res.copy; else items.unshift(res.copy); }
             }
             online = true; loadedAt = Date.now(); saveCache(); render(); paintSync();
             if (done) done(res);
@@ -215,6 +217,8 @@
         h += '<div class="ed-top"><button type="button" class="ed-grip" data-a="grip" title="Drag to change the order (or focus and press Alt+↑ / Alt+↓)" aria-label="Drag to change the order">⠿</button><button type="button" class="ed-star" data-a="star" aria-pressed="' + it.star + '" title="' + (it.star ? "Important (click to unmark)" : "Mark important") + '">' + (it.star ? "★" : "☆") + "</button>" + stSelect(it);
         if (pref.k === "queue") h += '<span class="ed-qn" title="Place in the queue">#' + (qPos[it.id] || "?") + "</span>";
         if (pref.k === "all" || pref.k === "queue") h += '<span class="ed-kind k-' + esc(it.k) + '">' + esc(E.kindOne(it.k)) + "</span>";
+        if (it.rt) h += '<span class="ed-rtn" title="Routine: Done logs a copy under Done and keeps this one open">🔁 ' + (it.rn ? "Done " + it.rn + "×" + (it.rl ? " · last " + esc(E.ago(it.rl)) : "") : "Routine") + "</span>";
+        else if (it.src === "routine") h += '<span class="ed-rtn ed-rtlog" title="A logged run of a routine task">🔁 Routine run</span>';
         h += tl.map(function (s) { return '<button type="button" class="ed-tool" data-a="tool" data-v="' + esc(s) + '" title="Show only items about mes.fm/' + esc(s) + '">/' + esc(s) + "</button>"; }).join("");
         h += '<span class="ed-sp"></span><span class="ed-when" title="Added ' + esc(fullDate(it.c)) + (it.d ? " · finished " + esc(fullDate(it.d)) : "") + '">' + esc(E.ago(it.c)) + (it.d ? " · " + (it.st === "done" ? "done " : "closed ") + esc(E.ago(it.d)) : "") + (it.src === "telegram" ? " · from Telegram" : "") + "</span></div>";
         if (mode === "edit") {
@@ -238,11 +242,12 @@
         } else if (mode !== "edit") {
             var closed = it.st === "done" || it.st === "wont";
             h += '<div class="ed-acts">' + (closed ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="reopen">↺ Reopen</button>'
-                : '<button type="button" class="tu-btn tu-btn--ghost ed-ok" data-a="done">✓ Done</button>' + (it.st === "doing" ? "" : '<button type="button" class="tu-btn tu-btn--ghost" data-a="doing">▶ Doing</button>'))
+                : '<button type="button" class="tu-btn tu-btn--ghost ed-ok" data-a="done"' + (it.rt ? ' title="Log this run (a copy goes under Done; this stays open)"' : "") + '>✓ Done' + (it.rt ? " again" : "") + '</button>' + (it.st === "doing" ? "" : '<button type="button" class="tu-btn tu-btn--ghost" data-a="doing">▶ Doing</button>'))
                 + (it.qo ? (pref.k === "queue" ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="qup" title="Do this sooner">↑</button><button type="button" class="tu-btn tu-btn--ghost" data-a="qdown" title="Do this later">↓</button><button type="button" class="tu-btn tu-btn--ghost" data-a="qtop" title="Do this first">⤒ First</button>' : "")
                     + '<button type="button" class="tu-btn tu-btn--ghost ed-qon" data-a="qoff" title="Take it off the queue">✓ Queued' + (qPos[it.id] ? " #" + qPos[it.id] : "") + "</button>"
                     : '<button type="button" class="tu-btn tu-btn--ghost" data-a="qon" title="Add to the end of the queue">＋ Queue</button>')
                 + (E.previewLinks(it.t + "\n" + (it.note || ""), 1).length ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="pv" title="Show or hide the link previews of this item">' + (pvOn(it) ? "🔗 Hide previews" : "🔗 Previews") + "</button>" : "")
+                + (closed ? "" : '<button type="button" class="tu-btn tu-btn--ghost' + (it.rt ? " ed-qon" : "") + '" data-a="rt" title="' + (it.rt ? "Routine: Done logs a copy and keeps this open. Click to make it a normal item" : "Make this a routine task: Done logs a copy under Done and keeps it open, with a count and last-done date") + '">🔁 ' + (it.rt ? "Routine ✓" : "Routine") + "</button>")
                 + '<button type="button" class="tu-btn tu-btn--ghost" data-a="copy" title="Copy the text of this item">📋 Copy</button><button type="button" class="tu-btn tu-btn--ghost" data-a="reply">💬 Reply</button><button type="button" class="tu-btn tu-btn--ghost" data-a="edit">✎ Edit</button>'
                 + moveSelect(it) + '<button type="button" class="tu-btn tu-btn--ghost ed-del" data-a="del" title="Delete">🗑</button></div>';
         }
@@ -591,6 +596,8 @@
                 change({ op: "update", id: id, qo: a2 }).then(function (r) { if (r) change({ op: "update", id: other.id, qo: a1 }); });
             }
         }
+        else if (a === "done" && it.rt) { var oRn = it.rn || 0, oRl = it.rl || 0; change({ op: "update", id: id, st: "done" }).then(function (r) { if (r && r.copy) toast("Logged · done " + r.item.rn + "×", function () { change({ op: "delete", id: r.copy.id }).then(function () { change({ op: "update", id: id, rn: oRn, rl: oRl }); }); }); }); }
+        else if (a === "rt") change({ op: "update", id: id, rt: !it.rt }).then(function (r) { if (r) toast(it.rt ? "Now a normal item" : "Now a routine: Done logs a copy and keeps it open"); });
         else if (a === "done" || a === "doing") change({ op: "update", id: id, st: a }).then(function (r) { if (r && a === "done" && pref.st === "open") toast("Marked done", function () { change({ op: "update", id: id, st: it.st }); }); });
         else if (a === "reopen") change({ op: "update", id: id, st: "todo" });
         else if (a === "pv") { var hid = pref.pv !== false ? (pref.pvHide = pref.pvHide || {}) : (pref.pvShow = pref.pvShow || {}); if (hid[id]) delete hid[id]; else hid[id] = 1; savePref(); render(); }
