@@ -1940,12 +1940,36 @@
 
 	/* ---------------- recording ---------------- */
 	var rec = null;
+	// microphone pickers (toolbar, simple mode, recording bar): show which mic the device uses and let people change it (main_js/mic-pick.js)
+	var micId = store("mic") || "", micPicks = [];
+	function micAudio() { var a = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }; if (micId) a.deviceId = { exact: micId }; return a; }
+	function micOpen() {
+		return navigator.mediaDevices.getUserMedia({ audio: micAudio() }).catch(function (e) {
+			if (micId && e && (e.name === "OverconstrainedError" || e.name === "NotFoundError")) { micSet(""); toast(T("That microphone is not connected: using the device's default one.")); return navigator.mediaDevices.getUserMedia({ audio: micAudio() }); }
+			throw e;
+		}).then(function (st) { micPicks.forEach(function (p) { p.refresh(); }); return st; });
+	}
+	function micSet(id) { micId = id || ""; store("mic", micId); micPicks.forEach(function (p) { if (p.value() !== micId) p.set(micId); }); }
+	function micSwitch() {
+		// switch the microphone in the middle of a recording: the take keeps going on the new mic
+		if (!rec || rec.native) return;
+		micOpen().then(function (st) { if (!rec) { st.getTracks().forEach(function (t) { t.stop(); }); return; } try { rec.src.disconnect(); } catch (e) {} rec.stream.getTracks().forEach(function (t) { t.stop(); }); rec.stream = st; rec.src = ctx.createMediaStreamSource(st); rec.src.connect(rec.sp); }, function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
+	}
+	(function () {
+		if (!window.MESMicPick) return;
+		var words = { def: T("Default: {name}"), dev: T("Device default microphone"), ask: T("Show my microphones…"), mic: T("Microphone {n}"), from: T("Recording from: {name}") };
+		["au-mic", "aus-mic", "au-recmic"].forEach(function (id) {
+			var el = $(id); if (!el) return;
+			if (window.MESAudioNative && window.MESAudioNative.rec) { el.hidden = true; if (el.parentNode.classList.contains("au-s-mic")) el.parentNode.hidden = true; return; }
+			micPicks.push(MESMicPick.attach(el, { value: micId, text: words, onChange: function (v) { micSet(v); if (id === "au-recmic") micSwitch(); } }));
+		});
+	})();
 	function toggleRec() { if (rec) return stopRec(); startRec(); }
 	function startRec() {
 		if (window.MESAudioNative && window.MESAudioNative.rec) return startNativeRec();
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast(T("Recording needs a secure (https) page and a microphone"));
 		stopAll(); actx();
-		navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }).then(function (stream) {
+		micOpen().then(function (stream) {
 			var src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 1, 1), chunks = [], zero = ctx.createGain(); zero.gain.value = 0;
 			sp.onaudioprocess = function (e) { var d = new Float32Array(e.inputBuffer.getChannelData(0)); chunks.push(d); rec.n += d.length; var pk = 0; for (var i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]); rec.pk = pk; };
 			src.connect(sp); sp.connect(zero); zero.connect(ctx.destination);

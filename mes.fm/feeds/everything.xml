@@ -5,22 +5,13 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 30 Nov 2026 03:39:44 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 29 Nov 2026 05:32:22 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
-  <item>
-    <title>Dennis Hastert: Child Molester and 2nd in Line to the Presidency</title>
-    <link>https://mes.fm/dennis-hastert-pedo-speaker-house</link>
-    <guid isPermaLink="true">https://mes.fm/dennis-hastert-pedo-speaker-house</guid>
-    <pubDate>Mon, 30 Nov 2026 03:39:44 GMT</pubDate>
-    <category>Conspiracy</category>
-    <description>Dennis Hastert, former Speaker of the House and 2nd in line to the presidency, admitted molesting boys as young as 14, paid hush money, and was close to Tony Podesta.</description>
-    <media:thumbnail url="https://mes.fm/dennis-hastert-pedo-speaker-house/img/indicted-hush-money-14-year-olds.jpg"/>
-  </item>
   <item>
     <title>Stew Peters Troubled Past, including Domestic Abuse</title>
     <link>https://mes.fm/stew-peters-domestic-abuse</link>
@@ -731,6 +722,15 @@
     <category>YouTube</category>
     <description>Introduction and Space Shuttle Columbia Disaster News Footage</description>
     <media:thumbnail url="https://i.ytimg.com/vi/Gto7JxSO0rg/hqdefault.jpg"/>
+  </item>
+  <item>
+    <title>Maxwell&#x27;s Vortices</title>
+    <link>https://mes.fm/maxwell-vortices</link>
+    <guid isPermaLink="true">https://mes.fm/maxwell-vortices</guid>
+    <pubDate>Wed, 04 Nov 2026 03:04:45 GMT</pubDate>
+    <category>Tools</category>
+    <description>A wire bent into a loop becomes a magnet, the electron&#x27;s magnetic moment, Maxwell&#x27;s 1861 spinning cells and idle wheels carrying currents and waves, and two magnets attracting or repelling.</description>
+    <media:thumbnail url="https://mes.fm/img/maxwell-vortices-logo.png"/>
   </item>
 </channel>
 </rss>

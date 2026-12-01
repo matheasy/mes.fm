@@ -501,6 +501,14 @@
 		"Sound effects": "Efectos de sonido",
 		"Sounds": "Sonidos",
 		"Source page": "Página de origen",
-		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "Demasiadas búsquedas por ahora (Openverse permite unas 100 por minuto). Inténtalo en un minuto."
+		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "Demasiadas búsquedas por ahora (Openverse permite unas 100 por minuto). Inténtalo en un minuto.",
+		"Default: {name}": "Predeterminado: {name}",
+		"Device default microphone": "Micrófono predeterminado del dispositivo",
+		"Microphone": "Micrófono",
+		"Microphone {n}": "Micrófono {n}",
+		"Recording from: {name}": "Grabando con: {name}",
+		"Show my microphones…": "Mostrar mis micrófonos…",
+		"Switch microphone while recording": "Cambiar de micrófono mientras grabas",
+		"That microphone is not connected: using the device's default one.": "Ese micrófono no está conectado: se usa el micrófono predeterminado del dispositivo."
 	}
 }

@@ -501,6 +501,14 @@
 		"Sound effects": "ध्वनी परिणाम",
 		"Sounds": "आवाज",
 		"Source page": "मूळ पान",
-		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "आत्ता खूप शोध झाले (Openverse मिनिटाला सुमारे 100 देते). एका मिनिटाने प्रयत्न करा."
+		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "आत्ता खूप शोध झाले (Openverse मिनिटाला सुमारे 100 देते). एका मिनिटाने प्रयत्न करा.",
+		"Default: {name}": "डीफॉल्ट: {name}",
+		"Device default microphone": "डिव्हाइसचा डीफॉल्ट मायक्रोफोन",
+		"Microphone": "मायक्रोफोन",
+		"Microphone {n}": "मायक्रोफोन {n}",
+		"Recording from: {name}": "यातून रेकॉर्ड होत आहे: {name}",
+		"Show my microphones…": "माझे मायक्रोफोन दाखवा…",
+		"Switch microphone while recording": "रेकॉर्डिंग चालू असताना मायक्रोफोन बदला",
+		"That microphone is not connected: using the device's default one.": "तो मायक्रोफोन जोडलेला नाही: डिव्हाइसचा डीफॉल्ट मायक्रोफोन वापरत आहोत."
 	}
 }

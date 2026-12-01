@@ -501,6 +501,14 @@
 		"Sound effects": "Efek suara",
 		"Sounds": "Suara",
 		"Source page": "Halaman sumber",
-		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "Terlalu banyak pencarian (Openverse mengizinkan sekitar 100 per menit). Coba lagi dalam semenit."
+		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "Terlalu banyak pencarian (Openverse mengizinkan sekitar 100 per menit). Coba lagi dalam semenit.",
+		"Default: {name}": "Bawaan: {name}",
+		"Device default microphone": "Mikrofon bawaan perangkat",
+		"Microphone": "Mikrofon",
+		"Microphone {n}": "Mikrofon {n}",
+		"Recording from: {name}": "Merekam dari: {name}",
+		"Show my microphones…": "Tampilkan mikrofon saya…",
+		"Switch microphone while recording": "Ganti mikrofon saat merekam",
+		"That microphone is not connected: using the device's default one.": "Mikrofon itu tidak tersambung: memakai mikrofon bawaan perangkat."
 	}
 }

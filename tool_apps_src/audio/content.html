@@ -18,6 +18,7 @@
 				<button type="button" class="au-s-rec" id="aus-rec" aria-pressed="false"><span class="au-s-dot"></span><span id="aus-rect">{{tr:Record}}</span></button>
 				<button type="button" class="au-s-big" id="aus-open">📂<span>{{tr:Open a file}}</span></button>
 			</div>
+			<label class="au-s-mic">🎤 <select class="au-micsel" id="aus-mic" aria-label="{{tr:Microphone}}"><option value="">{{tr:Device default microphone}}</option></select></label>
 			<p class="au-s-intro">{{tr:Record your voice or open an audio or video file, then cut it, remove background noise with AI and save or share it. Everything stays on your device.}}</p>
 			<div class="au-s-tools" id="aus-tools" hidden>
 				<div class="au-s-row">
@@ -50,6 +51,7 @@
 			<button type="button" class="au-ib" id="au-stop" title="{{tr:Stop}}" aria-label="{{tr:Stop}}">⏹</button>
 			<button type="button" class="au-ib" id="au-end" title="{{tr:Go to end (End)}}" aria-label="{{tr:Go to end}}">⏭</button>
 			<button type="button" class="au-ib au-ib--rec" id="au-rec" aria-pressed="false" title="{{tr:Record from the microphone (R)}}" aria-label="{{tr:Record}}">⏺</button>
+			<select class="au-micsel" id="au-mic" aria-label="{{tr:Microphone}}"><option value="">{{tr:Device default microphone}}</option></select>
 			<button type="button" class="au-ib" id="au-loop" aria-pressed="false" title="{{tr:Loop the selection (L)}}" aria-label="{{tr:Loop}}">🔁</button>
 			<span class="au-time" id="au-time" title="{{tr:Playhead / cursor}}">0:00.000</span>
 			<span class="au-selbox"><span>{{tr:Sel}}</span><input type="text" id="au-sa" aria-label="{{tr:Selection start}}" placeholder="{{tr:start}}" spellcheck="false"><span>–</span><input type="text" id="au-sb" aria-label="{{tr:Selection end}}" placeholder="{{tr:end}}" spellcheck="false"><span id="au-slen"></span></span>
@@ -62,7 +64,7 @@
 			<span class="au-vsep"></span>
 			<span class="au-vol"><span aria-hidden="true">🔊</span><input type="range" id="au-vol" min="0" max="1.5" step="0.01" value="1" aria-label="{{tr:Playback volume}}"><canvas class="au-meter" id="au-meter" width="120" height="14" role="img" aria-label="{{tr:Playback level meter}}" title="{{tr:Playback level: how loud the sound is while it plays (green fine, yellow loud, red too loud)}}"></canvas></span>
 		</div>
-		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>{{tr:Recording}}</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="{{tr:Throw this take away and start recording again (Backspace)}}">{{tr:↺ Start over}}</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">{{tr:⏹ Stop recording}}</button></div>
+		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>{{tr:Recording}}</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="{{tr:Microphone}}" title="{{tr:Switch microphone while recording}}"><option value="">{{tr:Device default microphone}}</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="{{tr:Throw this take away and start recording again (Backspace)}}">{{tr:↺ Start over}}</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">{{tr:⏹ Stop recording}}</button></div>
 		<div class="au-cmpbar" id="au-cmpbar" hidden></div>
 		<div class="au-main">
 			<div class="au-tl" id="au-tl">

@@ -601,6 +601,13 @@ html body.dark-mode .au-lang li a[aria-current] { color: #7dd3fc !important; }
 #au:lang(ur) { line-height: 1.7; }
 html[lang=ur] .tu-seo { direction: rtl; text-align: right; line-height: 1.8; }
 
+/* microphone picker (main_js/mic-pick.js) */
+#au .au-micsel { max-width: 14em; min-width: 6em; height: 30px; background: #0b0d11; color: var(--au-fg, #e5e7eb); border: 1px solid var(--au-line); border-radius: 6px; padding: 0 6px; font: inherit; font-size: 0.85em; }
+#au .au-micsel:disabled { opacity: 0.5; }
+#au .au-s-mic { display: flex; align-items: center; gap: 6px; justify-content: center; margin: 6px 0 0; font-size: 0.95em; }
+#au .au-s-mic .au-micsel { max-width: 22em; height: 38px; }
+@media (max-width: 700px) { #au .au-trans .au-micsel { max-width: 8em; } }
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -741,6 +748,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .au-lang li a{color:#93a7c8 !important}
 	body.dark-mode .au-lang li a:hover,body.dark-mode .au-lang li a:focus{background:#151a1e}
 	body.dark-mode .au-lang li a[aria-current]{color:#5fc4fc !important}
+	body.dark-mode #au .au-micsel{background:#404c63}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -973,6 +981,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="au-s-rec" id="aus-rec" aria-pressed="false"><span class="au-s-dot"></span><span id="aus-rect">Record</span></button>
 				<button type="button" class="au-s-big" id="aus-open">📂<span>Open a file</span></button>
 			</div>
+			<label class="au-s-mic">🎤 <select class="au-micsel" id="aus-mic" aria-label="Microphone"><option value="">Device default microphone</option></select></label>
 			<p class="au-s-intro">Record your voice or open an audio or video file, then cut it, remove background noise with AI and save or share it. Everything stays on your device.</p>
 			<div class="au-s-tools" id="aus-tools" hidden>
 				<div class="au-s-row">
@@ -1005,6 +1014,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<button type="button" class="au-ib" id="au-stop" title="Stop" aria-label="Stop">⏹</button>
 			<button type="button" class="au-ib" id="au-end" title="Go to end (End)" aria-label="Go to end">⏭</button>
 			<button type="button" class="au-ib au-ib--rec" id="au-rec" aria-pressed="false" title="Record from the microphone (R)" aria-label="Record">⏺</button>
+			<select class="au-micsel" id="au-mic" aria-label="Microphone"><option value="">Device default microphone</option></select>
 			<button type="button" class="au-ib" id="au-loop" aria-pressed="false" title="Loop the selection (L)" aria-label="Loop">🔁</button>
 			<span class="au-time" id="au-time" title="Playhead / cursor">0:00.000</span>
 			<span class="au-selbox"><span>Sel</span><input type="text" id="au-sa" aria-label="Selection start" placeholder="start" spellcheck="false"><span>–</span><input type="text" id="au-sb" aria-label="Selection end" placeholder="end" spellcheck="false"><span id="au-slen"></span></span>
@@ -1017,7 +1027,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<span class="au-vsep"></span>
 			<span class="au-vol"><span aria-hidden="true">🔊</span><input type="range" id="au-vol" min="0" max="1.5" step="0.01" value="1" aria-label="Playback volume"><canvas class="au-meter" id="au-meter" width="120" height="14" role="img" aria-label="Playback level meter" title="Playback level: how loud the sound is while it plays (green fine, yellow loud, red too loud)"></canvas></span>
 		</div>
-		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>Recording</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="Throw this take away and start recording again (Backspace)">↺ Start over</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ Stop recording</button></div>
+		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>Recording</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="Microphone" title="Switch microphone while recording"><option value="">Device default microphone</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="Throw this take away and start recording again (Backspace)">↺ Start over</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ Stop recording</button></div>
 		<div class="au-cmpbar" id="au-cmpbar" hidden></div>
 		<div class="au-main">
 			<div class="au-tl" id="au-tl">
@@ -1131,7 +1141,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/audio/js/audio.js?v=13" defer></script>
+	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=14" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

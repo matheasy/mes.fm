@@ -501,6 +501,14 @@
 		"Sound effects": "సౌండ్ ఎఫెక్ట్‌లు",
 		"Sounds": "శబ్దాలు",
 		"Source page": "మూల పేజీ",
-		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "ఇప్పుడు చాలా వెతుకులాటలు (Openverse నిమిషానికి సుమారు 100 అనుమతిస్తుంది). ఒక నిమిషం తర్వాత ప్రయత్నించండి."
+		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "ఇప్పుడు చాలా వెతుకులాటలు (Openverse నిమిషానికి సుమారు 100 అనుమతిస్తుంది). ఒక నిమిషం తర్వాత ప్రయత్నించండి.",
+		"Default: {name}": "డిఫాల్ట్: {name}",
+		"Device default microphone": "పరికరం డిఫాల్ట్ మైక్రోఫోన్",
+		"Microphone": "మైక్రోఫోన్",
+		"Microphone {n}": "మైక్రోఫోన్ {n}",
+		"Recording from: {name}": "దీని నుంచి రికార్డ్ అవుతోంది: {name}",
+		"Show my microphones…": "నా మైక్రోఫోన్‌లు చూపించు…",
+		"Switch microphone while recording": "రికార్డ్ చేస్తుండగా మైక్రోఫోన్ మార్చండి",
+		"That microphone is not connected: using the device's default one.": "ఆ మైక్రోఫోన్ కనెక్ట్ కాలేదు: పరికరం డిఫాల్ట్ మైక్రోఫోన్ వాడుతున్నాం."
 	}
 }

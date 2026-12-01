@@ -7356,16 +7356,13 @@
 	nbo.value = NS.boost || 0; boostText();
 	nbo.oninput = function () { NS.boost = +nbo.value; boostText(); if (REC.gain) REC.gain.gain.setTargetAtTime(V.fromDb(NS.boost), REC.ac.currentTime, 0.02); };
 	nbo.onchange = function () { nkeep(); };
-	var nmic = $("vd-nmic");
-	function listMics(ask) {
-		if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-		navigator.mediaDevices.enumerateDevices().then(function (ds) {
-			var mics = ds.filter(function (d) { return d.kind === "audioinput" && d.deviceId !== "default" && d.deviceId !== "communications"; });
-			nmic.innerHTML = '<option value="">Default microphone</option>' + mics.map(function (d, i) { return '<option value="' + esc(d.deviceId) + '">' + esc(d.label || "Microphone " + (i + 1)) + "</option>"; }).join("");
-			nmic.value = NS.mic; if (nmic.value !== NS.mic) nmic.value = "";
-		}).catch(function () { });
+	var nmic = $("vd-nmic"), micPick = null;
+	// shared picker (main_js/mic-pick.js): names the device's default mic ("Default: MacBook Pro Microphone") and lists the others
+	function listMics() {
+		if (!micPick && window.MESMicPick) micPick = MESMicPick.attach($("vd-nmic"), { value: NS.mic, onChange: function (id) { NS.mic = id; nkeep(); if (REC.stream && !REC.mr) openMic(); } });
+		else if (micPick) micPick.refresh();
 	}
-	nmic.onchange = function () { NS.mic = nmic.value; nkeep(); if (REC.stream && !REC.mr) openMic(); };
+	listMics();
 	function closeMic() {
 		cancelAnimationFrame(REC.raf); if (REC.stream) REC.stream.getTracks().forEach(function (t) { t.stop(); }); REC.stream = null;
 		if (REC.ac) REC.ac.close().catch(function () { }); REC.ac = null; REC.an = null; REC.gain = null; REC.dest = null; $("vd-nmf").style.width = "0"; $("vd-ntest").textContent = "Test my mic";
@@ -7374,7 +7371,11 @@
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error("This browser can't record from a microphone here."));
 		closeMic();
 		var c = !!NS.clean, a = { echoCancellation: c, noiseSuppression: c, autoGainControl: c, channelCount: 1 }; if (NS.mic) a.deviceId = { exact: NS.mic };
-		return navigator.mediaDevices.getUserMedia({ audio: a }).then(function (st) {
+		return navigator.mediaDevices.getUserMedia({ audio: a }).catch(function (e) {
+			// the saved mic is unplugged: fall back to the device's default and say so
+			if (NS.mic && e && (e.name === "OverconstrainedError" || e.name === "NotFoundError")) { NS.mic = ""; nkeep(); if (micPick) micPick.set(""); delete a.deviceId; toast("That microphone is not connected: using the device's default one."); return navigator.mediaDevices.getUserMedia({ audio: a }); }
+			throw e;
+		}).then(function (st) {
 			REC.stream = st; listMics(); var AC = window.AudioContext || window.webkitAudioContext; REC.ac = new AC(); REC.an = REC.ac.createAnalyser(); REC.an.fftSize = 1024;
 			// mic -> boost -> (meter, recorder): the meter shows what is recorded
 			REC.gain = REC.ac.createGain(); REC.gain.gain.value = V.fromDb(+NS.boost || 0);

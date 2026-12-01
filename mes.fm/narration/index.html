@@ -404,6 +404,8 @@ body.dark-mode #nr.nr .nr-takes-h {background:#1b1f29;color:#c4cbd6;}
 body.dark-mode #nr.nr .nr-take.is-on {background:#2a1f45;box-shadow:inset 3px 0 0 #a78bfa;}
 body.dark-mode #nr.nr .nr-take-open, body.dark-mode #nr.nr .nr-take-open b {color:#e5e7eb;}
 body.dark-mode #nr.nr .nr-take-m, body.dark-mode #nr.nr .nr-take-x {color:#aab3c2;}
+#nr .nr-micl {display:block;margin:0.6em 0 0.25em;}
+#nr .nr-mic {max-width:28em;width:100%;}
 
 
 	@media print {
@@ -803,6 +805,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<summary>+ Add a voice</summary>
 					<p class="tu-note">Record or upload <b>10 to 20 seconds</b> of clear speech: one person, no music, a quiet room, speaking the way you want the narration to sound. Read this out loud, for example:</p>
 					<blockquote class="nr-read">“Hello, and welcome back. Today we are going to work through a few examples step by step, so grab a pencil and some paper. If you get stuck, pause the video and try it yourself first.”</blockquote>
+					<label class="tu-label nr-micl" for="nr-mic">🎤 Microphone</label>
+					<select class="tu-input nr-mic" id="nr-mic"><option value="">Device default microphone</option></select>
 					<div class="nr-row">
 						<button type="button" class="tu-btn tu-btn--primary" id="nr-rec">● Record</button>
 						<label class="tu-btn tu-btn--ghost nr-file">Upload a clip<input type="file" id="nr-upload" accept="audio/*,video/*" hidden></label>
@@ -935,7 +939,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/narrate.js?v=1" defer></script><script src="/narration/js/narration.js?v=5" defer></script>
+	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/narrate.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/narration/js/narration.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

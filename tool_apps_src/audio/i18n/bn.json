@@ -501,6 +501,14 @@
 		"Sound effects": "সাউন্ড এফেক্ট",
 		"Sounds": "শব্দ",
 		"Source page": "উৎস পাতা",
-		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "এখন খুব বেশি খোঁজা হয়েছে (Openverse মিনিটে প্রায় 100টি দেয়)। এক মিনিট পরে চেষ্টা করুন।"
+		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "এখন খুব বেশি খোঁজা হয়েছে (Openverse মিনিটে প্রায় 100টি দেয়)। এক মিনিট পরে চেষ্টা করুন।",
+		"Default: {name}": "ডিফল্ট: {name}",
+		"Device default microphone": "ডিভাইসের ডিফল্ট মাইক্রোফোন",
+		"Microphone": "মাইক্রোফোন",
+		"Microphone {n}": "মাইক্রোফোন {n}",
+		"Recording from: {name}": "রেকর্ড হচ্ছে: {name}",
+		"Show my microphones…": "আমার মাইক্রোফোনগুলো দেখাও…",
+		"Switch microphone while recording": "রেকর্ড করার সময় মাইক্রোফোন বদলান",
+		"That microphone is not connected: using the device's default one.": "সেই মাইক্রোফোনটি যুক্ত নেই: ডিভাইসের ডিফল্ট মাইক্রোফোন ব্যবহার হচ্ছে।"
 	}
 }

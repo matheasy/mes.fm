@@ -501,6 +501,14 @@
 		"Sound effects": "ஒலி விளைவுகள்",
 		"Sounds": "ஒலிகள்",
 		"Source page": "மூலப் பக்கம்",
-		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "இப்போது அதிகத் தேடல்கள் (Openverse நிமிடத்திற்கு சுமார் 100 அனுமதிக்கிறது). ஒரு நிமிடம் கழித்து முயலுங்கள்."
+		"Too many searches for now (Openverse allows about 100 a minute). Try again in a minute.": "இப்போது அதிகத் தேடல்கள் (Openverse நிமிடத்திற்கு சுமார் 100 அனுமதிக்கிறது). ஒரு நிமிடம் கழித்து முயலுங்கள்.",
+		"Default: {name}": "இயல்பு: {name}",
+		"Device default microphone": "சாதனத்தின் இயல்பு மைக்ரோஃபோன்",
+		"Microphone": "மைக்ரோஃபோன்",
+		"Microphone {n}": "மைக்ரோஃபோன் {n}",
+		"Recording from: {name}": "இதிலிருந்து பதிவாகிறது: {name}",
+		"Show my microphones…": "என் மைக்ரோஃபோன்களைக் காட்டு…",
+		"Switch microphone while recording": "பதிவின் போது மைக்ரோஃபோனை மாற்று",
+		"That microphone is not connected: using the device's default one.": "அந்த மைக்ரோஃபோன் இணைக்கப்படவில்லை: சாதனத்தின் இயல்பு மைக்ரோஃபோன் பயன்படுத்தப்படுகிறது."
 	}
 }

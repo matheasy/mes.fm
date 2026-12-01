@@ -58,7 +58,7 @@
 },
 "/audio":{
 "added":"2026-10-28",
-"updated":"2026-11-28",
+"updated":"2026-11-30",
 "type":"Tool"
 },
 "/baby-feeding-log":{
@@ -496,6 +496,11 @@
 "updated":"2026-11-12",
 "type":"Simulation"
 },
+"/home-wiring":{
+"added":"2026-11-30",
+"updated":"2026-11-30",
+"type":"Tool"
+},
 "/hutchison-effect-simulator":{
 "added":"2026-10-26",
 "updated":"2026-11-12",
@@ -663,7 +668,7 @@
 },
 "/narration":{
 "added":"2026-11-12",
-"updated":"2026-11-17",
+"updated":"2026-11-30",
 "type":"Tool"
 },
 "/nba-picks":{
@@ -719,6 +724,11 @@
 "/party":{
 "added":"2026-11-07",
 "updated":"2026-11-07",
+"type":"Tool"
+},
+"/password-check":{
+"added":"2026-11-30",
+"updated":"2026-11-30",
 "type":"Tool"
 },
 "/pdf":{

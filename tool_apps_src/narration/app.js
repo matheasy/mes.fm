@@ -148,12 +148,22 @@
 			$("nr-rect").textContent = sec.toFixed(1) + " s" + (sec < 8 ? " (a bit short: 10 to 20 s copies the voice better)" : sec >= 24.9 ? " (the first 25 s are used)" : "") + ". Listen, then save it.";
 		}, function (e) { $("nr-rect").textContent = e.message; });
 	}
+	// which microphone records (main_js/mic-pick.js names the device's default one, so people can see it and change it)
+	var micId = ""; try { micId = localStorage.getItem("mes-narration:mic") || ""; } catch (e) { /* ignore */ }
+	var micPick = window.MESMicPick ? MESMicPick.attach($("nr-mic"), { value: micId, onChange: function (v) { micId = v; try { localStorage.setItem("mes-narration:mic", v); } catch (e) { /* ignore */ } } }) : null;
+	function micGet() {
+		var a = { echoCancellation: false, noiseSuppression: true, autoGainControl: true }; if (micId) a.deviceId = { exact: micId };
+		return navigator.mediaDevices.getUserMedia({ audio: a }).catch(function (e) {
+			if (micId && e && (e.name === "OverconstrainedError" || e.name === "NotFoundError")) { micId = ""; if (micPick) micPick.set(""); toast("That microphone is not connected: using the device's default one."); delete a.deviceId; return navigator.mediaDevices.getUserMedia({ audio: a }); }
+			throw e;
+		}).then(function (st) { if (micPick) micPick.refresh(); return st; });
+	}
 	$("nr-upload").onchange = function () { if (this.files[0]) gotSample(this.files[0]); this.value = ""; };
 	$("nr-rec").onclick = function () {
 		var b = this;
 		if (rec) { rec.stop(); return; }
 		if (!navigator.mediaDevices || !window.MediaRecorder) return toast("This browser cannot record here: upload a clip instead.");
-		navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }).then(function (st) {
+		micGet().then(function (st) {
 			var chunks = [], t0 = Date.now(), tm;
 			rec = new MediaRecorder(st); rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
 			rec.onstop = function () { clearInterval(tm); st.getTracks().forEach(function (t) { t.stop(); }); rec = null; b.textContent = "● Record again"; b.classList.remove("is-rec"); gotSample(new Blob(chunks, { type: chunks[0] ? chunks[0].type : "audio/webm" })); };

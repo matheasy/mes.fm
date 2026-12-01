@@ -601,6 +601,13 @@ html body.dark-mode .au-lang li a[aria-current] { color: #7dd3fc !important; }
 #au:lang(ur) { line-height: 1.7; }
 html[lang=ur] .tu-seo { direction: rtl; text-align: right; line-height: 1.8; }
 
+/* microphone picker (main_js/mic-pick.js) */
+#au .au-micsel { max-width: 14em; min-width: 6em; height: 30px; background: #0b0d11; color: var(--au-fg, #e5e7eb); border: 1px solid var(--au-line); border-radius: 6px; padding: 0 6px; font: inherit; font-size: 0.85em; }
+#au .au-micsel:disabled { opacity: 0.5; }
+#au .au-s-mic { display: flex; align-items: center; gap: 6px; justify-content: center; margin: 6px 0 0; font-size: 0.95em; }
+#au .au-s-mic .au-micsel { max-width: 22em; height: 38px; }
+@media (max-width: 700px) { #au .au-trans .au-micsel { max-width: 8em; } }
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -741,6 +748,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .au-lang li a{color:#93a7c8 !important}
 	body.dark-mode .au-lang li a:hover,body.dark-mode .au-lang li a:focus{background:#151a1e}
 	body.dark-mode .au-lang li a[aria-current]{color:#5fc4fc !important}
+	body.dark-mode #au .au-micsel{background:#404c63}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -973,6 +981,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="au-s-rec" id="aus-rec" aria-pressed="false"><span class="au-s-dot"></span><span id="aus-rect">रेकॉर्ड</span></button>
 				<button type="button" class="au-s-big" id="aus-open">📂<span>फाइल उघडा</span></button>
 			</div>
+			<label class="au-s-mic">🎤 <select class="au-micsel" id="aus-mic" aria-label="मायक्रोफोन"><option value="">डिव्हाइसचा डीफॉल्ट मायक्रोफोन</option></select></label>
 			<p class="au-s-intro">तुमचा आवाज रेकॉर्ड करा किंवा ऑडिओ किंवा व्हिडिओ फाइल उघडा, मग ती कट करा, AI ने बॅकग्राउंड नॉइज काढा आणि सेव्ह किंवा शेअर करा. सगळे तुमच्या डिव्हाइसवरच राहते.</p>
 			<div class="au-s-tools" id="aus-tools" hidden>
 				<div class="au-s-row">
@@ -1005,6 +1014,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<button type="button" class="au-ib" id="au-stop" title="थांबा" aria-label="थांबा">⏹</button>
 			<button type="button" class="au-ib" id="au-end" title="शेवटी जा (End)" aria-label="शेवटी जा">⏭</button>
 			<button type="button" class="au-ib au-ib--rec" id="au-rec" aria-pressed="false" title="मायक्रोफोनवरून रेकॉर्ड करा (R)" aria-label="रेकॉर्ड">⏺</button>
+			<select class="au-micsel" id="au-mic" aria-label="मायक्रोफोन"><option value="">डिव्हाइसचा डीफॉल्ट मायक्रोफोन</option></select>
 			<button type="button" class="au-ib" id="au-loop" aria-pressed="false" title="निवडलेला भाग लूपमध्ये चालवा (L)" aria-label="लूप">🔁</button>
 			<span class="au-time" id="au-time" title="प्लेहेड / कर्सर">0:00.000</span>
 			<span class="au-selbox"><span>निवड</span><input type="text" id="au-sa" aria-label="निवडीची सुरुवात" placeholder="सुरुवात" spellcheck="false"><span>–</span><input type="text" id="au-sb" aria-label="निवडीचा शेवट" placeholder="शेवट" spellcheck="false"><span id="au-slen"></span></span>
@@ -1017,7 +1027,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<span class="au-vsep"></span>
 			<span class="au-vol"><span aria-hidden="true">🔊</span><input type="range" id="au-vol" min="0" max="1.5" step="0.01" value="1" aria-label="प्लेबॅक व्हॉल्यूम"><canvas class="au-meter" id="au-meter" width="120" height="14" role="img" aria-label="प्लेबॅक लेव्हल मीटर" title="प्लेबॅक लेव्हल: चालू असताना आवाज किती मोठा आहे (हिरवा ठीक, पिवळा मोठा, लाल खूप मोठा)"></canvas></span>
 		</div>
-		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>रेकॉर्ड होत आहे</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="हा टेक टाकून पुन्हा रेकॉर्डिंग सुरू करा (Backspace)">↺ पुन्हा सुरू करा</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ रेकॉर्डिंग थांबवा</button></div>
+		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>रेकॉर्ड होत आहे</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="मायक्रोफोन" title="रेकॉर्डिंग चालू असताना मायक्रोफोन बदला"><option value="">डिव्हाइसचा डीफॉल्ट मायक्रोफोन</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="हा टेक टाकून पुन्हा रेकॉर्डिंग सुरू करा (Backspace)">↺ पुन्हा सुरू करा</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ रेकॉर्डिंग थांबवा</button></div>
 		<div class="au-cmpbar" id="au-cmpbar" hidden></div>
 		<div class="au-main">
 			<div class="au-tl" id="au-tl">
@@ -1131,7 +1141,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/audio/js/i18n-mr.js?v=f9f201ae" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/audio/js/audio.js?v=13" defer></script>
+	<script src="/audio/js/i18n-mr.js?v=cef88bb1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=14" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
