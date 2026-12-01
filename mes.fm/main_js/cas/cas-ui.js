@@ -221,6 +221,8 @@
 			schedulePreview();
 		});
 		input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(); } });
+		// speak the question (pages that load main_js/mes-ask.js, e.g. the CAS): the Enter it presses runs it
+		if (window.MESAsk && MESAsk.mic && input.tagName) MESAsk.mic(input, { after: input, style: 'margin-top:0.4em' });
 
 		if (cfg.chips) {
 			cfg.chips.addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });

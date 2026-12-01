@@ -247,6 +247,43 @@ ASK = {
     unsure="Diese Rechnung kenne ich nicht. Versuchen Sie:", filled="Ausgefüllt: <b>{name}</b> mit {a} und {b}", answer=": Ergebnis <b>{ans}</b>"),
 }
 
+# Speaker button next to each Answer (2026-12-01): the sentence read aloud per calculation ({A} {B} {C} = inputs, {R} = answer;
+# "4-" = a decrease, "40" = no change) + the button / toolbar strings. js/percentagecalculator.js has the English ones.
+SAY = {
+"es": {1: "{A} es el {R} de {B}.", 2: "El {A} % de {B} es {R}.", 3: "{A} es el {B} % de {R}.",
+       4: "De {A} a {B} hay un aumento del {R}.", "4-": "De {A} a {B} hay una disminución del {R}.", "40": "De {A} a {B} no hay cambio.",
+       5: "La diferencia porcentual entre {A} y {B} es del {R}.", 6: "{A} y {B} sobre {C} es el {R}.",
+       7: "{A} por el {B} % es {R}.", 8: "{A} dividido entre el {B} % es {R}.",
+       9: "Aumentar {A} en un {B} % da {R}.", 10: "Disminuir {A} en un {B} % da {R}."},
+"pt": {1: "{A} é {R} de {B}.", 2: "{A}% de {B} é {R}.", 3: "{A} é {B}% de {R}.",
+       4: "De {A} para {B} há um aumento de {R}.", "4-": "De {A} para {B} há uma redução de {R}.", "40": "De {A} para {B} não há variação.",
+       5: "A diferença percentual entre {A} e {B} é de {R}.", 6: "{A} e {B} sobre {C} é {R}.",
+       7: "{A} vezes {B}% é {R}.", 8: "{A} dividido por {B}% é {R}.",
+       9: "Aumentar {A} em {B}% dá {R}.", 10: "Diminuir {A} em {B}% dá {R}."},
+"id": {1: "{A} adalah {R} dari {B}.", 2: "{A}% dari {B} adalah {R}.", 3: "{A} adalah {B}% dari {R}.",
+       4: "Dari {A} ke {B} naik {R}.", "4-": "Dari {A} ke {B} turun {R}.", "40": "Dari {A} ke {B} tidak berubah.",
+       5: "Selisih persentase antara {A} dan {B} adalah {R}.", 6: "{A} dan {B} per {C} adalah {R}.",
+       7: "{A} kali {B}% adalah {R}.", 8: "{A} dibagi {B}% adalah {R}.",
+       9: "{A} dinaikkan {B}% menjadi {R}.", 10: "{A} diturunkan {B}% menjadi {R}."},
+"fr": {1: "{A} représente {R} de {B}.", 2: "{A} % de {B} font {R}.", 3: "{A} représente {B} % de {R}.",
+       4: "De {A} à {B}, c'est une hausse de {R}.", "4-": "De {A} à {B}, c'est une baisse de {R}.", "40": "De {A} à {B}, il n'y a aucun changement.",
+       5: "L'écart en pourcentage entre {A} et {B} est de {R}.", 6: "{A} et {B} sur {C} font {R}.",
+       7: "{A} fois {B} % font {R}.", 8: "{A} divisé par {B} % font {R}.",
+       9: "Augmenter {A} de {B} % donne {R}.", 10: "Diminuer {A} de {B} % donne {R}."},
+"de": {1: "{A} sind {R} von {B}.", 2: "{A} % von {B} sind {R}.", 3: "{A} sind {B} % von {R}.",
+       4: "Von {A} auf {B} ist eine Steigerung um {R}.", "4-": "Von {A} auf {B} ist ein Rückgang um {R}.", "40": "Von {A} auf {B} gibt es keine Veränderung.",
+       5: "Der prozentuale Unterschied zwischen {A} und {B} beträgt {R}.", 6: "{A} und {B} durch {C} sind {R}.",
+       7: "{A} mal {B} % sind {R}.", 8: "{A} geteilt durch {B} % sind {R}.",
+       9: "{A} um {B} % erhöht ergibt {R}.", 10: "{A} um {B} % verringert ergibt {R}."},
+}
+SAY_JS = {
+"es": {"Read the answer aloud": "Leer el resultado en voz alta", "Hide speak buttons": "Ocultar botones de voz", "Show speak buttons": "Mostrar botones de voz", "times ten to the power of {n}": "por diez elevado a {n}"},
+"pt": {"Read the answer aloud": "Ler o resultado em voz alta", "Hide speak buttons": "Ocultar botões de voz", "Show speak buttons": "Mostrar botões de voz", "times ten to the power of {n}": "vezes dez elevado a {n}"},
+"id": {"Read the answer aloud": "Bacakan hasilnya", "Hide speak buttons": "Sembunyikan tombol suara", "Show speak buttons": "Tampilkan tombol suara", "times ten to the power of {n}": "kali sepuluh pangkat {n}"},
+"fr": {"Read the answer aloud": "Lire le résultat à voix haute", "Hide speak buttons": "Masquer les boutons de lecture", "Show speak buttons": "Afficher les boutons de lecture", "times ten to the power of {n}": "fois dix puissance {n}"},
+"de": {"Read the answer aloud": "Ergebnis vorlesen", "Hide speak buttons": "Vorlese-Schaltflächen ausblenden", "Show speak buttons": "Vorlese-Schaltflächen einblenden", "times ten to the power of {n}": "mal zehn hoch {n}"},
+}
+
 EN = dict(slug="percentagecalculator", lang="en", label="English")
 ORDER = ["en", "es", "pt", "id", "fr", "de"]
 
@@ -348,6 +385,7 @@ def ask_js(code):
             '\tfunction go() {\n'
             "\t\tvar box = document.getElementById('pc-ask'); if (!box || !window.MESAsk) return; box.hidden = false;\n"
             "\t\tvar inp = document.getElementById('pc-ask-in'), out = document.getElementById('pc-ask-out');\n"
+            "\t\tif (MESAsk.mic) MESAsk.mic(inp, {after: inp, onFinal: fill});\n"
             "\t\tfunction num(v) { return String(v).replace('.', C.dec); }\n"
             "\t\tfunction esc(s) { return String(s).replace(/[&<>]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]; }); }\n"
             '\t\tfunction fill() {\n'
@@ -437,7 +475,7 @@ def translate(src, code):
     b = h.index("</div>", h.rindex("</p>", a, h.index("<!-- PC (Responsive/Rectangle) Matched Content -->"))) + 6
     h = h[:a] + '<div class="hide-div-button button selected">%s</div>\n\t<div class="box-border">\n\t\t%s\n\t</div>' % (L["notes_btn"], L["notes"]) + h[b:]
     # strings for js/percentagecalculator.js (must exist before it loads)
-    cfg = dict(L["js"]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]
+    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script>$.getScript("/percentagecalculator/js/percentagecalculator.js',
         '<script>window.PC_I18N = %s;</script><script>$.getScript("/percentagecalculator/js/percentagecalculator.js' % json.dumps(cfg, ensure_ascii=False))
     h = put_shared(h, code)

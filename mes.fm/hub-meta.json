@@ -153,7 +153,7 @@
 },
 "/calculator":{
 "added":"2026-10-01",
-"updated":"2026-11-07",
+"updated":"2026-12-01",
 "type":"Calculator"
 },
 "/calendar":{
@@ -758,7 +758,7 @@
 },
 "/percentagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-11-02",
+"updated":"2026-12-01",
 "type":"Calculator"
 },
 "/period-calculator":{

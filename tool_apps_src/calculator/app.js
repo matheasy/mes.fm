@@ -152,6 +152,8 @@
 	}
 	if (coarse.matches) { $('mc-kbd').hidden = false; setKbd(false); }
 	$('mc-kbd').addEventListener('click', function () { setKbd(expr.readOnly); });
+	// speak instead of typing (main_js/voice-input.js through mes-ask.js; not shown where the browser can't do it): the Enter it presses = equals
+	if (window.MESAsk && MESAsk.mic) MESAsk.mic(expr, { after: $('mc-kbd') });
 	expr.addEventListener('click', function () { if (expr.readOnly && coarse.matches) setKbd(true); });
 
 	/* ---------- tabs ---------- */

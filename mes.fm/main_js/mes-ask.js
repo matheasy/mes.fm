@@ -388,6 +388,18 @@
 		return null;
 	}
 
-	var API = { clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
+	// microphone button for an ask box (main_js/voice-input.js, loaded on first use; nothing shown where speech recognition can't work)
+	function mic(inp, opts) {
+		if (typeof window === 'undefined' || !inp) return;
+		var w = window; if (!(w.SpeechRecognition || w.webkitSpeechRecognition) || w.Capacitor || (w.navigator && w.navigator.brave)) return;
+		if (w.MESVoiceIn) return w.MESVoiceIn.add(inp, opts);
+		(w.__mesMicQ = w.__mesMicQ || []).push([inp, opts]);
+		if (w.__mesMicLoading) return; w.__mesMicLoading = 1;
+		var s = document.createElement('script'); s.src = '/main_js/voice-input.js?v=1'; s.async = true;
+		s.onload = function () { (w.__mesMicQ || []).forEach(function (q) { w.MESVoiceIn.add(q[0], q[1]); }); w.__mesMicQ = []; };
+		document.head.appendChild(s);
+	}
+
+	var API = { mic: mic, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
 	if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MESAsk = API;
 })(this);

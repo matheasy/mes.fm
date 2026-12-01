@@ -783,11 +783,12 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
             hide_search:true,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script>$.getScript("/percentagecalculator/js/percentagecalculator.js?v=3.3");</script>            <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/display-controls.js?v=1.7" data-scale="main" data-dark="derive" defer></script><!-- PC-ASK-JS --><script src="/main_js/mes-ask.js?v=1" defer></script><script>
+	<script>$.getScript("/percentagecalculator/js/percentagecalculator.js?v=3.4");</script>            <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/display-controls.js?v=1.7" data-scale="main" data-dark="derive" defer></script><!-- PC-ASK-JS --><script src="/main_js/mes-ask.js?v=1" defer></script><script>
 (function () {
 	function go() {
 		var box = document.getElementById('pc-ask'); if (!box || !window.MESAsk) return; box.hidden = false;
 		var inp = document.getElementById('pc-ask-in'), out = document.getElementById('pc-ask-out');
+		if (MESAsk.mic) MESAsk.mic(inp, {after: inp, onFinal: fill});   // speak it (voice-input.js, loaded by mes-ask.js; not shown where the browser cannot)
 		var NAMES = {1: 'A is what % of B', 2: 'What is A % of B', 3: 'A is B % of what', 4: 'Increase / decrease from A to B', 5: 'Percentage difference between A and B', 7: 'A x B %', 8: 'A / B %', 9: 'Increase A by B %', 10: 'Decrease A by B %'};
 		function fill() {
 			var t = inp.value.trim(); if (!t) { out.textContent = ''; return; }

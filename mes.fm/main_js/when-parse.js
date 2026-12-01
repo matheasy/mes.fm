@@ -418,7 +418,19 @@
 		return err("Type two dates, such as “from Oct 1 to Dec 25 2026” or “today until Christmas”.");
 	}
 
-	var API = { parse: parse, parseRange: parseRange, toInstant: toInstant, wallIn: wallIn, offsetAt: offsetAt, easter: easter, cities: cities, version: 1 };
+	// microphone button for an ask box (main_js/voice-input.js, loaded on first use; nothing shown where speech recognition can't work)
+	function mic(inp, opts) {
+		if (typeof window === 'undefined' || !inp) return;
+		var w = window; if (!(w.SpeechRecognition || w.webkitSpeechRecognition) || w.Capacitor || (w.navigator && w.navigator.brave)) return;
+		if (w.MESVoiceIn) return w.MESVoiceIn.add(inp, opts);
+		(w.__mesMicQ = w.__mesMicQ || []).push([inp, opts]);
+		if (w.__mesMicLoading) return; w.__mesMicLoading = 1;
+		var s = document.createElement('script'); s.src = '/main_js/voice-input.js?v=1'; s.async = true;
+		s.onload = function () { (w.__mesMicQ || []).forEach(function (q) { w.MESVoiceIn.add(q[0], q[1]); }); w.__mesMicQ = []; };
+		document.head.appendChild(s);
+	}
+
+	var API = { mic: mic, parse: parse, parseRange: parseRange, toInstant: toInstant, wallIn: wallIn, offsetAt: offsetAt, easter: easter, cities: cities, version: 1 };
 	if (typeof module !== "undefined" && module.exports) { module.exports = API; return; }
 	root.MESWhen = API;
 
@@ -499,6 +511,7 @@
 		inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); clearTimeout(timer); render(); apply(); } else if (e.key === "Escape") { inp.value = ""; render(); } });
 		btn.addEventListener("click", function () { clearTimeout(timer); render(); apply(); });
 		var api = { el: box, input: inp, render: render, apply: apply, setVal: setVal };
+		if (cfg.mic !== false) mic(inp, { after: inp });   // speak it instead: the Enter it presses fills the fields
 		return api;
 	}
 	API.attach = attach; API.setVal = setVal;

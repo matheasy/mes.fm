@@ -428,9 +428,98 @@ $(document).ready(function(){
 		$new.find('.box-container').addClass('hide'); $new.find('.question-mark-button, .button-icon--mixed-fraction').removeClass('selected');
 		$new.appendTo($eq);
 		$eq.find('.plus-sign-button').last().html('x').addClass('x-sign-button').attr('title', T('Remove this row')).attr('aria-label', T('Remove this row'));
+		if (PCSay) { $new.find('.pc-say').removeClass('is-on'); PCSay.ensure(); }
 		CALCULATOR.calcRow($new[0]); CALCULATOR.save();
 	});
 	$(document).on('click', '.x-sign-button', function () { $(this).closest('.input-row').remove(); CALCULATOR.save(); });
+
+	/* ---- Read an answer aloud: a speaker button at the right of every Answer box, says the whole sentence of that row
+	   ("Increasing 48 by 34% results in 64.32"). Translated pages pass their own sentences in PC_I18N.__say ({A} {B} {C} = the
+	   row's inputs, {R} = the answer; "4-" = a decrease). "Hide speak buttons" in the toolbar (localStorage). Not shown where the
+	   browser has no speech voices (e.g. Android's WebView in the app). ---- */
+	var PCSay = (function () {
+		var syn = window.speechSynthesis;
+		if (!syn || !window.SpeechSynthesisUtterance) return null;
+		var KEY = 'mes-percentagecalculator:speak';
+		var SAY = I18N.__say || {
+			1: '{A} is {R} of {B}.', 2: '{A}% of {B} is {R}.', 3: '{A} is {B}% of {R}.',
+			4: 'Going from {A} to {B} is an increase of {R}.', '4-': 'Going from {A} to {B} is a decrease of {R}.', '40': 'Going from {A} to {B} is no change.',
+			5: 'The percentage difference between {A} and {B} is {R}.', 6: '{A} and {B} over {C} is {R}.',
+			7: '{A} times {B}% is {R}.', 8: '{A} divided by {B}% is {R}.',
+			9: 'Increasing {A} by {B}% results in {R}.', 10: 'Decreasing {A} by {B}% results in {R}.'
+		};
+		var LANG = document.documentElement.getAttribute('lang') || 'en';
+		var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9.5v5a1 1 0 0 0 1 1h3l4 3.5a.6.6 0 0 0 1-.45V5.45a.6.6 0 0 0-1-.45L8 8.5H5a1 1 0 0 0-1 1zm12.1-2.6a1 1 0 0 0-.2 1.4 6.2 6.2 0 0 1 0 7.4 1 1 0 1 0 1.6 1.2 8.2 8.2 0 0 0 0-9.8 1 1 0 0 0-1.4-.2zm-2.4 2.4a1 1 0 0 0-.1 1.4 2.3 2.3 0 0 1 0 2.6 1 1 0 0 0 1.6 1.2 4.3 4.3 0 0 0 0-5 1 1 0 0 0-1.5-.2z"/></svg>';
+		var css = document.createElement('style');
+		css.textContent = '.pc-say{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:2.1em;height:2.1em;margin-left:0.35em;padding:0;border:1px solid #9aa7b4;border-radius:50%;background:#fff;color:#2a6db0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+			'.pc-say:hover{background:#eaf3fb}.pc-say:focus-visible{outline:3px solid #2a6db0;outline-offset:2px}.pc-say.is-on{background:#2a6db0;border-color:#2a6db0;color:#fff}' +
+			'.answer:empty+.pc-say{visibility:hidden}body.pc-nosay .pc-say{display:none}' +
+			'body.dark-mode .pc-say{background:#1c2733;border-color:#4a5d70;color:#9cc8f0}body.dark-mode .pc-say:hover{background:#26384a}body.dark-mode .pc-say.is-on{background:#6cb6f5;border-color:#6cb6f5;color:#111}';
+		document.head.appendChild(css);
+
+		function ensure() {
+			$('.input-container').each(function () {
+				if (this.querySelector('.pc-say')) return;
+				var a = this.querySelector('.answer'); if (!a) return;
+				var b = document.createElement('button');
+				b.type = 'button'; b.className = 'pc-say'; b.innerHTML = ICON; b.title = T('Read the answer aloud'); b.setAttribute('aria-label', T('Read the answer aloud'));
+				a.parentNode.insertBefore(b, a.nextSibling);
+			});
+		}
+		function answerText(el) {
+			var h = el.innerHTML.replace(/x10\^?<sup>([^<]*)<\/sup>/i, function (m, p) { return ' ' + TF('times ten to the power of {n}', p); });
+			var d = document.createElement('div'); d.innerHTML = h;
+			var t = (d.textContent || '').replace(/ /g, ' ').trim();
+			return t.replace(/([.,])00(?=%|$)/, '');       // "25.00%" -> "25%" (it reads better)
+		}
+		function sentence(row) {
+			var eq = row.closest('.equation'), n = eq ? +eq.id.replace('equation-', '') : 0;
+			var a = row.querySelector('.answer'), R = a ? answerText(a) : '';
+			if (!R) return '';
+			var ins = row.querySelectorAll('input.input'), v = [];
+			for (var i = 0; i < ins.length; i++) v.push(ins[i].value.trim());
+			var key = n;
+			if (n === 4) { if (/^[-−]/.test(R)) { key = '4-'; R = R.replace(/^[-−]\s*/, ''); } else if (/^0%$/.test(R) && SAY['40']) key = '40'; }
+			var tpl = SAY[key] || SAY[n];
+			if (!tpl) return R;
+			return tpl.replace('{A}', v[0] || '').replace('{B}', v[1] || '').replace('{C}', v[2] || '').replace('{R}', R);
+		}
+		var voice = null;
+		function pickVoice() {
+			var vs = syn.getVoices() || [], l = LANG.toLowerCase(), base = l.slice(0, 2), best = null, score = -1;
+			vs.forEach(function (x) {
+				var vl = String(x.lang || '').toLowerCase().replace('_', '-'), s2 = -1;
+				if (vl === l) s2 = 3; else if (vl.slice(0, 2) === base) s2 = 2; else return;
+				if (x.localService) s2 += 0.5; if (x['default']) s2 += 0.25;
+				if (s2 > score) { score = s2; best = x; }
+			});
+			voice = best;
+		}
+		pickVoice(); if (syn.addEventListener) syn.addEventListener('voiceschanged', pickVoice);
+		var on = null;
+		function stop() { try { syn.cancel(); } catch (e) {} if (on) on.classList.remove('is-on'); on = null; }
+		$(document).on('click', '.pc-say', function (e) {
+			e.preventDefault(); e.stopPropagation();
+			var btn = this, wasOn = btn === on; stop(); if (wasOn) return;
+			var text = sentence(btn.closest('.input-row')); if (!text) return;
+			var u = new SpeechSynthesisUtterance(text); u.lang = LANG; if (voice) u.voice = voice; u.rate = 1;
+			u.onend = u.onerror = function () { if (on === btn) { btn.classList.remove('is-on'); on = null; } };
+			on = btn; btn.classList.add('is-on');
+			try { syn.speak(u); } catch (e2) { stop(); }
+		});
+		function setHidden(h) {
+			document.body.classList.toggle('pc-nosay', h);
+			try { if (h) localStorage.setItem(KEY, '0'); else localStorage.removeItem(KEY); } catch (e) {}
+			var t = document.getElementById('pc-saytoggle');
+			if (t) { t.textContent = h ? T('Show speak buttons') : T('Hide speak buttons'); t.setAttribute('aria-pressed', h ? 'true' : 'false'); }
+			if (h) stop();
+		}
+		var hidden = false; try { hidden = localStorage.getItem(KEY) === '0'; } catch (e) {}
+		document.body.classList.toggle('pc-nosay', hidden);
+		ensure();
+		return { ensure: ensure, sentence: sentence, setHidden: setHidden, hidden: function () { return document.body.classList.contains('pc-nosay'); } };
+	})();
+	window.PCSay = PCSay;
 
 	// click an answer to copy it
 	$(document).on('click', '.answer', function () {
@@ -713,6 +802,10 @@ $(document).ready(function(){
 		$(bar).prepend($save).prepend($labels);
 		$('<div id="pc-saved-strip" class="pc-saved-strip" aria-label="' + T('Saved calculations') + '"></div>').insertAfter(bar);
 		CALCULATOR.showLabels(CALCULATOR.readJ(CALCULATOR.LSHOW, 0) == 1);
+		if (PCSay && bar) {
+			var $say = $('<button type="button" id="pc-saytoggle" class="pc-link" aria-pressed="false"></button>').on('click', function () { PCSay.setHidden(!PCSay.hidden()); });
+			$(bar).append($say); PCSay.setHidden(PCSay.hidden());
+		}
 		CALCULATOR.renderSaves();
 		if (window.PCLayout) window.PCLayout.refreshSummaries();
 	})();
