@@ -1,0 +1,63 @@
+<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu hc" id="hc">
+		<p class="hc-lead">Sixteen short lessons, one system at a time. Every drawing moves: change the sliders and watch what happens inside. Answer the question at the end of a lesson to tick it off; your progress stays in this browser.</p>
+
+		<details class="hc-map" id="hc-map" open>
+			<summary><span class="hc-maph">All lessons</span> <span class="hc-prog"><span class="hc-progbar"><span id="hc-progfill"></span></span> <span id="hc-progtxt">0 of 16 done</span></span></summary>
+			<ol class="hc-tiles" id="hc-tiles"></ol>
+			<p class="hc-mapfoot"><button type="button" class="hc-link" id="hc-reset">Start the lessons over</button></p>
+		</details>
+
+		<section class="tu-card hc-card" id="hc-card" aria-labelledby="hc-title">
+			<div class="hc-head" id="hc-head">
+				<div class="hc-ttl"><span class="hc-num" id="hc-num">1 / 16</span><h2 id="hc-title">The whole car</h2><span class="hc-done" id="hc-donebadge" hidden>✓ Done</span></div>
+				<div class="hc-nav"><button type="button" class="tu-btn" id="hc-prev" aria-label="Previous lesson">‹ Back</button><button type="button" class="tu-btn tu-btn--primary" id="hc-next" aria-label="Next lesson">Next ›</button></div>
+			</div>
+			<div class="hc-stage" id="hc-stage">
+				<svg id="hc-svg" class="hc-svg" viewBox="0 0 800 450" role="img" aria-labelledby="hc-svgdesc"><desc id="hc-svgdesc">Moving drawing of the part of the car this lesson explains</desc></svg>
+				<div class="hc-bar">
+					<button type="button" class="hc-pb" id="hc-play" aria-label="Pause">⏸ Pause</button>
+					<button type="button" class="hc-pb" id="hc-restart">↺ Reset</button>
+					<span class="hc-tip" id="hc-tip"></span>
+				</div>
+				<p class="hc-phone">Tip: turn your phone sideways and press Fill window for a bigger drawing.</p>
+			</div>
+			<div class="hc-side" id="hc-side">
+				<div class="hc-ctl" id="hc-ctl"></div>
+				<dl class="hc-read" id="hc-read" aria-live="off"></dl>
+			</div>
+			<div class="hc-body" id="hc-body">
+				<div class="hc-text" id="hc-text"></div>
+				<div class="hc-quiz" id="hc-quiz"></div>
+				<div class="hc-nav hc-nav--end"><button type="button" class="tu-btn" id="hc-prev2">‹ Back</button><button type="button" class="tu-btn tu-btn--primary" id="hc-next2">Next lesson ›</button></div>
+			</div>
+		</section>
+
+		<div class="tu-seo" id="hc-faq">
+			<h2>How does a car work?</h2>
+			<p>A petrol car burns fuel in its engine to push pistons, which turn a crankshaft. The gearbox trades that fast, weak turning for slower, stronger turning, and the differential splits it between the driven wheels so they can turn at different speeds round a corner. Around that core sit systems that keep it alive: the fuel and air system feeds the engine, the ignition lights the fuel, the cooling and oil systems stop it melting and wearing out, the battery starts it and the alternator powers everything once it runs. Brakes, steering, suspension and tyres turn all that power into a car you can control. An electric car swaps the engine, gearbox and most of those helpers for a battery and a motor.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>What are the four strokes of an engine?</dt>
+				<dd>Intake (the piston goes down and pulls in air and fuel), compression (it comes up and squeezes them), power (the spark lights the mix and the hot gas pushes the piston down) and exhaust (it comes up and pushes the burnt gas out). That takes two turns of the crankshaft, so each cylinder makes one push every two turns.</dd>
+				<dt>Why does a four-cylinder engine fire in the order 1-3-4-2?</dt>
+				<dd>The crank is made so one cylinder is on its power stroke every half turn, which keeps the engine smooth. Firing 1-3-4-2 instead of 1-2-3-4 spreads the pushes along the crankshaft so it isn&rsquo;t pushed hard at one end twice in a row.</dd>
+				<dt>What does the thermostat do?</dt>
+				<dd>It is a valve that stays shut while the engine is cold, so the coolant only goes round the engine and it warms up quickly. Around 88&nbsp;&deg;C it starts to open and sends coolant through the radiator. A thermostat stuck shut makes the engine overheat; one stuck open makes it run cold, with poor heating and higher fuel use.</dd>
+				<dt>Why do cars need a gearbox?</dt>
+				<dd>A petrol engine only makes useful power between about 1,000 and 6,500 rpm, while the wheels turn from zero to about 1,500 rpm. Low gears multiply the engine&rsquo;s turning force to get the car moving; high gears let it cruise at low engine speed. Electric motors work from zero rpm, which is why most electric cars have just one gear.</dd>
+				<dt>What is a differential for?</dt>
+				<dd>In a corner the outside wheel travels further than the inside one, so it must turn faster. The differential&rsquo;s small spider gears let the two wheels share the drive while turning at different speeds. Its weak point: it always gives both wheels the same push, so if one wheel is on ice, neither gets more than the icy wheel can take.</dd>
+				<dt>What does ABS do?</dt>
+				<dd>A tyre grips best when it is still turning slightly slower than the road (about 10&ndash;15% slip), not when it is locked. ABS watches each wheel; when one starts to lock it lets off that brake for a split second, then squeezes again, many times a second. You keep more grip and, most importantly, you can still steer.</dd>
+				<dt>How does regenerative braking work?</dt>
+				<dd>In an electric or hybrid car the motor can run backwards as a generator. Lifting off or pressing the brake gently makes the motor slow the car while it charges the battery. Hard stops still use the normal friction brakes, because the motor and battery can only take so much power at once.</dd>
+				<dt>What does a catalytic converter do?</dt>
+				<dd>It is a honeycomb coated with platinum, palladium and rhodium. Once it is hot (about 250&ndash;300&nbsp;&deg;C) it turns carbon monoxide, unburnt fuel and nitrogen oxides into carbon dioxide, water and nitrogen. It only cleans all three at once when the engine runs right at the chemically correct mix, which is why cars have oxygen sensors in the exhaust.</dd>
+				<dt>Are the numbers on this page real?</dt>
+				<dd>They are typical values for a small family car, picked so the maths is right and the trends are true. Your car&rsquo;s manual and its maker&rsquo;s data win for anything that matters, such as tyre pressures, oil grades or service intervals.</dd>
+			</dl>
+			<p>Want to try driving? <a href="/car-sandbox">MES Car Sandbox</a> is a free 3D driving game with real physics. Car won&rsquo;t start? <a href="/jump-start">Jump-Start a Car</a> shows how, step by step.</p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

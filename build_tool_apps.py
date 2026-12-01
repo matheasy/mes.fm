@@ -450,6 +450,14 @@ APPS = {
                        desc="Free interactive guide to jump-starting a car: drag the jumper cable clamps in the right order on a simulated engine bay and see what goes wrong if you don't, use a jump pack, push-start a manual, decode your battery's date code (like F-15), see how cold cuts cranking power, and check the battery's voltage.",
                        meta_desc="Jump-start a car step by step: drag the clamps in order on a simulator, decode your battery's date code, and check its voltage and cold cranking power.",
                        js_v="5"),
+    # MES How a Car Works (2026-11-30, mes.fm/how-a-car-works): 16 interactive lessons, one system at a time (engine, ignition, fuel, cooling, oil, electrics,
+    # manual / automatic gearboxes, differential, brakes + ABS, steering, suspension, tyres, EV / hybrid, exhaust). Own SVG drawings; lib.js = MESHow (pure maths,
+    # tests tool_apps_src/how-a-car-works-tests.js); lessons in lessons1-3.js (window.HCW_DEFS), page core app.js. Progress in localStorage. Keeps ads.
+    "how-a-car-works": dict(title="MES How a Car Works", page_title="How a Car Works: Interactive Lessons on the Engine, Gearbox, Brakes and More",
+                       tag="Sixteen moving drawings: one car system at a time, explained in plain English.", accent="#1f5fbf", dark="#164a96", tint="#e3edfb",
+                       desc="Free interactive lessons on how a car works: watch a four-stroke engine fire, see the spark, fuel injection, cooling and oil systems, the battery, starter and alternator, the clutch and gearbox, automatic and CVT transmissions, the differential, brakes and ABS, steering, suspension, tyres and grip, electric and hybrid drive and the catalytic converter. Every drawing moves and has sliders to play with.",
+                       meta_desc="How a car works, one system at a time: interactive moving drawings of the engine, gearbox, differential, brakes, steering, suspension, EVs and more.",
+                       js_v="1", js_parts=["lessons1.js", "lessons2.js", "lessons3.js"]),
     # MES Flight Tracker (2026-11-24, mes.fm/flights): live air traffic on a MapLibre GL 5.24.1 map (OpenFreeMap tiles). Positions = mes.fm/api/flights.js
     # (adsb.lol, ODbL; grid-snapped cells cached in Upstash so visitors share upstream calls); lib.js = MESFlights, byte-identical copy at
     # mes.fm/api/_flights-lib.js; tests: node tool_apps_src/flights-tests.js. Local / ?mock=1 = mes.fm/flights/data/sample.json (node mes.fm/api/flights.js --sample).

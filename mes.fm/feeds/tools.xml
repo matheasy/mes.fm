@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 01 Dec 2026 05:11:19 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 05:22:31 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Hover Racer</title>
+    <link>https://mes.fm/hover-racer</link>
+    <guid isPermaLink="true">https://mes.fm/hover-racer</guid>
+    <pubDate>Tue, 01 Dec 2026 05:22:31 GMT</pubDate>
+    <category>Tools</category>
+    <description>Anti-gravity racing in 3D at 500 km/h: loops, corkscrews, boost pads, computer racers and a ghost of your best lap.</description>
+    <media:thumbnail url="https://mes.fm/img/hover-racer-logo.png"/>
+  </item>
   <item>
     <title>Home Wiring Simulator</title>
     <link>https://mes.fm/home-wiring</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Drop or paste a picture and find the font among 2,000+ free fonts and the fonts on your computer, with your letters shown next to each match. Private: nothing is uploaded.</description>
     <media:thumbnail url="https://mes.fm/img/font-finder-logo.png"/>
-  </item>
-  <item>
-    <title>Crash Physics Simulator</title>
-    <link>https://mes.fm/crash-physics</link>
-    <guid isPermaLink="true">https://mes.fm/crash-physics</guid>
-    <pubDate>Thu, 05 Nov 2026 18:15:09 GMT</pubDate>
-    <category>Tools</category>
-    <description>Fire anything at anything: pick the material, speed and plate thickness and see if it bounces, sticks or goes through. Crash cars, drop eggs, read the g-forces.</description>
-    <media:thumbnail url="https://mes.fm/img/crash-physics-logo.png"/>
   </item>
 </channel>
 </rss>

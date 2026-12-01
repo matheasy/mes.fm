@@ -42,6 +42,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("clock", "Clock"),
     ("reminder", "Reminder"),
     ("jump-start", "Jump-Start"),
+    ("how-a-car-works", "How a Car Works"),
     ("workout-planner", "Workout Planner"),
     ("translate", "Translate"),   # also built by build_tool_apps.py (one source, two pages)
     ("image-to-text", "Translate", "/translate"),

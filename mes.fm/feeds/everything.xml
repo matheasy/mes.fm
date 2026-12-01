@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 01 Dec 2026 05:11:19 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 05:22:31 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Hover Racer</title>
+    <link>https://mes.fm/hover-racer</link>
+    <guid isPermaLink="true">https://mes.fm/hover-racer</guid>
+    <pubDate>Tue, 01 Dec 2026 05:22:31 GMT</pubDate>
+    <category>Tools</category>
+    <description>Anti-gravity racing in 3D at 500 km/h: loops, corkscrews, boost pads, computer racers and a ghost of your best lap.</description>
+    <media:thumbnail url="https://mes.fm/img/hover-racer-logo.png"/>
+  </item>
   <item>
     <title>Home Wiring Simulator</title>
     <link>https://mes.fm/home-wiring</link>
@@ -722,15 +731,6 @@
     <category>Tools</category>
     <description>Fire anything at anything: pick the material, speed and plate thickness and see if it bounces, sticks or goes through. Crash cars, drop eggs, read the g-forces.</description>
     <media:thumbnail url="https://mes.fm/img/crash-physics-logo.png"/>
-  </item>
-  <item>
-    <title>Project Blue Beam News: Politics talkin&#x27; UFOs and Aliens 🛸👽</title>
-    <link>https://mes.fm/projectbluebeam-news-nov-2026</link>
-    <guid isPermaLink="true">https://mes.fm/projectbluebeam-news-nov-2026</guid>
-    <pubDate>Thu, 05 Nov 2026 02:49:23 GMT</pubDate>
-    <category>Conspiracy</category>
-    <description>MES checks up on #ProjectBlueBeam news: Ashton Forbes on Tucker for MH370, Hannity on aliens, China&#x27;s reptilian deal, UFO disclosure, Moon 2028 and Tim Pool&#x27;s O&#x27;Hare UFO.</description>
-    <media:thumbnail url="https://img.leopedia.io/DQmcv2uB7mf4ULMgDUqPgezKGmxg2odh4PfZZyoGYATJKhC/img35679.jpg"/>
   </item>
 </channel>
 </rss>
