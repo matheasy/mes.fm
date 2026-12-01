@@ -103,6 +103,15 @@ CHILDREN = [
                 ("Odysee", "https://odysee.com/@mes:8/judy-wood-columbia-disaster:c"),
                 ("BitChute", "https://www.bitchute.com/video/jaW1WAPf0tJX/"),
                 ("Telegram", "https://t.me/meslinks/35712")]),
+    dict(slug="columbia-disaster-overview", permlink="", youtube="GXtzSgH_P_o", after_extra=True,   # video 6: card after the compilation
+         title="Overview of the Space Shuttle Columbia Disaster",
+         notes=["Space Shuttle Columbia Disaster",
+                "CNN Anchor Judy Woodruff hosted CNN's February 6, 2003 Live Columbia Memorial",
+                "Grok AI List of Controversies Surrounding the Disaster"],
+         links=[("Rumble", "https://rumble.com/v7j6zo4-overview-of-the-space-shuttle-columbia-disaster.html"),
+                ("Odysee", "https://odysee.com/@mes:8/Columbia-Disaster-Overview:7"),
+                ("BitChute", "https://www.bitchute.com/video/ibFGVpc0LcC7/"),
+                ("Telegram", "https://t.me/meslinks/35749")]),
 ]
 CHILD_SRC = os.path.join(SRC, "children")
 
@@ -481,7 +490,10 @@ def build():
     content, toc = chapterize(body, meta["image"])
     children = [r for r in (build_child(c, md, TITLE) for c in CHILDREN) if r]
     if children:
-        content = playlist_chapter([k for _, k in children] + PLAYLIST_EXTRA) + "<hr>\n" + content
+        late = {f"https://mes.fm/{c['slug']}" for c in CHILDREN if c.get("after_extra")}
+        cards = ([k for _, k in children if k["url"] not in late] + PLAYLIST_EXTRA
+                 + [k for _, k in children if k["url"] in late])   # playlist order (the compilation is video 5)
+        content = playlist_chapter(cards) + "<hr>\n" + content
         toc.insert(0, ("playlist", "Playlist", False))
 
     T = open(TEMPLATE, encoding="utf-8").read()
