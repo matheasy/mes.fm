@@ -169,7 +169,7 @@
     var lastWall = 0, lastT = 0, rec = null, baseCache = null;
     var exporting = false;
 
-    function kOf(W, H) { return Math.min(W, H) / 1080; }
+    function kOf(W, H) { return Math.max(0.3, Math.min(W, H) / 1080); }   // floor: words stay readable on a phone (recordings are >= 1080 tall, so unchanged)
     function storyProj(cam, W, H) {
       var w = Math.min(W, H * 16 / 9);
       return d3.geoMercator().rotate([-cam.c[0], 0]).center([0, cam.c[1]]).scale(w / (cam.s * Math.PI / 180)).translate([W / 2, H * 0.44]).precision(0.3);

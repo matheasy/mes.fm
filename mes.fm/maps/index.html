@@ -338,7 +338,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#mp .mp-th {position:relative;}
 	#mp .mp-pcom {background:#fff6d6;border-left:4px solid #f4c430;padding:0.5em 0.75em;border-radius:6px;}
 	html body.dark-mode #mp .mp-pcom {background:#3a321a;color:#f3ead0;}
-	#mp .mp-tb {position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px;}
+	#mp .mp-tb {position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px;z-index:4;}
+#mp .mp-tbx {display:contents;}
+#mp .mp-tbmore {display:none;}
 	#mp .mp-tb button {width:38px;height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,35,.72);color:#fff;font-size:1.15em;line-height:1;cursor:pointer;font-family:inherit;}
 	#mp .mp-tb button:hover {background:rgba(30,60,100,.9);}
 	#mp .mp-legend {margin:0.45em 0 0;background:var(--mp-soft);border-radius:9px;padding:0.35em 0.7em;font-size:0.82em;line-height:1.6;}
@@ -508,13 +510,12 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	@media (max-width:560px) { #mp .mp-bkey {display:flex;margin:0.3em 0 0;} }
 	/* ---------- Stories (story.js) ---------- */
 	#mp .mp-sbar {display:none;}
-	#mp[data-tab="stories"] .mp-sbar {display:flex;position:absolute;left:10px;right:10px;bottom:8px;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(29,28,32,.62);color:#f1ede4;opacity:.25;transition:opacity .2s;}
-	#mp[data-tab="stories"] .mp-stage:hover .mp-sbar, #mp[data-tab="stories"] .mp-sbar:focus-within {opacity:1;}
-	#mp .mp-sbar button {background:#edbd2e;color:#1d1c20;border:0;border-radius:8px;width:38px;height:32px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;}
-	#mp .mp-sbar input[type=range] {flex:1;min-width:60px;accent-color:#edbd2e;}
+	#mp[data-tab="stories"] .mp-sbar {display:flex;align-items:center;gap:10px;margin-top:6px;padding:6px 10px;border-radius:10px;background:#1d1c20;color:#f1ede4;flex:0 0 auto;}
+#mp .mp-sbar button {background:#edbd2e;color:#1d1c20;border:0;border-radius:8px;width:38px;height:32px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;}
+	#mp .mp-sbar input[type=range] {flex:1;min-width:40px;accent-color:#edbd2e;}
 	#mp .mp-sbar select {flex:0 0 auto;height:32px;padding:0 4px;border-radius:8px;border:1px solid rgba(241,237,228,.45);background:rgba(29,28,32,.75);color:#f1ede4;font:600 13px/1 system-ui,sans-serif;cursor:pointer;}
 	#mp .mp-sbar span {font:600 13px/1 system-ui,sans-serif;white-space:nowrap;color:#f1ede4;}
-	#mp[data-tab="stories"] #mp-zin, #mp[data-tab="stories"] #mp-zout, #mp[data-tab="stories"] #mp-zreset, #mp[data-tab="stories"] #mp-stbtn, #mp[data-tab="stories"] .mp-layers, #mp[data-tab="stories"] .mp-legend, #mp[data-tab="stories"] .mp-info {display:none !important;}
+	#mp[data-tab="stories"] #mp-zin, #mp[data-tab="stories"] #mp-zout, #mp[data-tab="stories"] #mp-zreset, #mp[data-tab="stories"] .mp-stbtn, #mp[data-tab="stories"] .mp-badge, #mp[data-tab="stories"] .mp-layers, #mp[data-tab="stories"] .mp-legend, #mp[data-tab="stories"] .mp-info {display:none !important;}
 	#mp[data-tab="stories"] .mp-stage {background:#efebe3;}
 	#mp[data-tab="stories"] .mp-stage canvas {cursor:pointer;}
 	#mp .mp-scards {display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin:10px 0;}
@@ -535,6 +536,52 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#mp .mp-sbeats button:hover {border-color:var(--mp-line);}
 	#mp .mp-sbeats li.on button {background:var(--mp-soft);border-color:#edbd2e;}
 	#mp[data-tab="stories"] #mp-bldbtn {display:none !important;}
+/* ---------- small maps (2026-12-02): phones, sideways phones, short windows ----------
+   app.js sets .mp-small when the map is under 560 px wide or 500 px tall: the toolbar keeps + − ⟲ ⋯ ⤢ and the rest
+   (Names, Capitals, States, State caps, Buildings, picture, full screen) opens from ⋯ as a 2-column panel beside it */
+#mp.mp-small .mp-tbmore {display:block;font-weight:700;}
+#mp.mp-small .mp-tb {gap:4px;max-height:calc(100% - 12px);top:6px;right:6px;}
+#mp.mp-small .mp-tb > button {width:34px;height:34px;font-size:1.05em;flex:0 0 auto;}
+#mp.mp-small .mp-tbx {display:none;position:absolute;right:40px;top:0;width:max-content;grid-template-columns:auto auto;gap:4px;padding:5px;border-radius:11px;background:rgba(10,20,35,.9);box-shadow:0 4px 16px rgba(0,0,0,.35);}
+#mp.mp-small.mp-tbopen .mp-tbx {display:grid;}
+#mp.mp-small .mp-tbx button {width:auto;min-width:38px;height:36px;padding:0 10px;white-space:nowrap;background:rgba(255,255,255,.1);}
+#mp.mp-small .mp-tbx button.mp-stbtn {font-size:0.8em;}
+#mp.mp-small.mp-tbopen .mp-tbmore {background:#1c7ed6;border-color:#1c7ed6;}
+#mp.mp-small[data-tab="stories"] .mp-tbx button:not(#mp-png):not(#mp-fs) {display:none !important;}
+#mp.mp-small[data-tab="proj"] .mp-badge {display:none;}
+#mp.mp-small[data-tab="proj"] .mp-pbar {left:6px;top:6px;max-width:calc(100% - 52px);}
+#mp.mp-small .mp-pbar > button {width:30px;height:34px;}
+#mp.mp-small .mp-pbar .ss {flex:1 1 auto;min-width:0;max-width:calc(100% - 68px);}
+#mp.mp-small .mp-pbar select, #mp.mp-small .mp-pbar .ss-btn {height:34px;max-width:100%;font-size:13px;}
+#mp.mp-small .mp-pbar .ss-btn {width:100%;overflow:hidden;text-overflow:ellipsis;}
+#mp.mp-small .mp-ppop {font-size:11px;padding:5px 8px;}
+#mp.mp-small .mp-badge {left:6px;top:6px;max-width:calc(100% - 56px);font-size:0.8em;}
+#mp.mp-small .mp-note {white-space:normal;text-align:center;max-width:calc(100% - 60px);}
+#mp.mp-small .mp-sbar {gap:6px;padding:5px 7px;}
+#mp.mp-small .mp-sbar button {width:34px;height:30px;}
+#mp.mp-small .mp-sbar select {height:30px;font-size:12px;}
+/* fill window on a phone held sideways: map left, options panel on the right (narrower), never stacked */
+@media (max-width:900px) and (orientation:landscape) {
+	#mp #mp-fbody {flex-direction:row;}
+	#mp.mp-fleft #mp-fbody {flex-direction:row-reverse;}
+	#mp #mp-side {flex:0 0 min(300px, 40%);max-width:40%;font-size:0.92em;}
+	#mp #mp-fbody .mp-stagewrap {flex:1 1 auto;}
+}
+@media (max-height:500px) {
+	#mp.mp-filled {padding:4px 6px 6px;gap:4px;}
+	#mp.mp-filled .mp-tabs button {min-height:34px;padding:0.25em 0.7em;font-size:0.85em;}
+	#mp.mp-filled .mp-ftools button {padding:0.25em 0.65em;}
+}
+/* the Hide panel / Close buttons stay visible at the right end while the tab row scrolls sideways */
+#mp.mp-filled .mp-ftools {position:sticky;right:0;padding-left:6px;background:var(--mp-bg, #f4f6f9);}
+html body.dark-mode #mp.mp-filled .mp-ftools {background:#15181d;}
+#mp.mp-filled .mp-tabs button {flex:0 0 auto;white-space:nowrap;}
+#mp.mp-small .mp-tbx {background:rgba(10,20,35,.96);}
+#mp.mp-small #mp-png::after {content:" Picture";font-size:0.8em;font-weight:600;}
+#mp.mp-small #mp-fs::after {content:" Full screen";font-size:0.8em;font-weight:600;}
+#mp.mp-filled .mp-tabs {scrollbar-width:none;}
+#mp.mp-filled .mp-tabs::-webkit-scrollbar {display:none;}
+#mp.mp-small.mp-filled .mp-legend {font-size:0.68em;line-height:1.45;padding:0.25em 0.55em;max-width:min(62%, calc(100% - 60px));opacity:.92;}
 
 
 	@media print {
@@ -680,7 +727,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #mp .mp-qfb.ok{color:#83d894}
 	body.dark-mode #mp .mp-qfb.no{color:#e37878}
 	body.dark-mode #mp .mp-tb button.mp-stbtn.on{border-color:#1e85e1}
-	body.dark-mode #mp[data-tab="stories"] .mp-sbar{background:rgba(79,76,87,0.62)}
+	body.dark-mode #mp[data-tab="stories"] .mp-sbar{background:#4f4c57}
 	body.dark-mode #mp .mp-sbar button{color:#e0e0e2}
 	body.dark-mode #mp .mp-sbar select{border:1px solid rgba(61,52,31,0.45);background:rgba(79,76,87,0.75)}
 	body.dark-mode #mp[data-tab="stories"] .mp-stage{background:#2a2721}
@@ -690,6 +737,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #mp .mp-scard .mp-sfig{color:#e0e0e2}
 	body.dark-mode #mp .mp-scard[aria-pressed="true"]{border-color:#4a4752}
 	body.dark-mode #mp .mp-sbeats li.on button{border-color:#bc9110}
+	body.dark-mode #mp.mp-small .mp-tbx button{background:rgba(26,26,26,0.10)}
+	body.dark-mode #mp.mp-small.mp-tbopen .mp-tbmore{border-color:#1e85e1}
+	body.dark-mode #mp.mp-filled .mp-ftools{background:var(--mp-bg, #16191d)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -929,26 +979,29 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="mp-zin" title="Zoom in" aria-label="Zoom in">+</button>
 					<button type="button" id="mp-zout" title="Zoom out" aria-label="Zoom out">−</button>
 					<button type="button" id="mp-zreset" title="Reset the view" aria-label="Reset the view">⟲</button>
+					<button type="button" id="mp-tbmore" class="mp-tbmore" title="More map buttons" aria-label="More map buttons" aria-expanded="false" aria-controls="mp-tbx">⋯</button>
+					<div class="mp-tbx" id="mp-tbx">
 					<button type="button" id="mp-nmbtn" class="mp-stbtn" data-key="labels" data-box="mp-o-labels" title="Country names on the map" aria-label="Show country names" aria-pressed="false">Names</button>
 					<button type="button" id="mp-capbtn" class="mp-stbtn" data-key="caps" data-box="mp-o-caps" title="Country capitals (★) on the map" aria-label="Show country capitals" aria-pressed="false">Capitals</button>
 					<button type="button" id="mp-stbtn" class="mp-stbtn" title="States &amp; provinces (USA, Canada, Australia, Brazil, China, India, Indonesia, Russia, South Africa)" aria-label="Show states and provinces" aria-pressed="true">States</button>
 					<button type="button" id="mp-scapbtn" class="mp-stbtn" data-key="scaps" data-box="mp-o-scaps" title="State and province capitals (shown when you zoom in)" aria-label="Show state and province capitals" aria-pressed="false">State caps</button>
 					<button type="button" id="mp-bldbtn" class="mp-stbtn" title="Buildings: zoom into a city to see every building outline (OpenStreetMap, Google Open Buildings, Microsoft via Overture Maps)" aria-label="Show buildings" aria-pressed="false">Buildings</button>
 					<button type="button" id="mp-png" title="Save as a picture (PNG)" aria-label="Save as a picture">⤓</button>
-					<button type="button" id="mp-fill" title="Fill window" aria-label="Fill window" aria-pressed="false">⤢</button>
 					<button type="button" id="mp-fs" title="Full screen" aria-label="Full screen">⛶</button>
+					</div>
+					<button type="button" id="mp-fill" title="Fill window" aria-label="Fill window" aria-pressed="false">⤢</button>
 				</div>
 				<div class="mp-tip" id="mp-tip" hidden></div>
 				<div class="mp-note" id="mp-note"></div>
 				<div class="mp-loading" id="mp-loading">Loading…</div>
 				<div class="mp-toast" id="mp-toast" role="status" hidden></div>
-				<div class="mp-sbar" id="mp-sbar" role="group" aria-label="Story player">
+			</div>
+			<div class="mp-sbar" id="mp-sbar" role="group" aria-label="Story player">
 					<button type="button" id="mp-splay" aria-label="Play">▶</button>
 					<input type="range" id="mp-sscrub" min="0" max="1000" value="0" aria-label="Story position">
 					<span id="mp-stime">0:00</span>
 					<select id="mp-sspeed2" aria-label="Playback speed" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
 				</div>
-			</div>
 			<div class="mp-legend" id="mp-legend" hidden></div>
 		</div>
 
@@ -1211,7 +1264,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/select-search.js" defer></script><script src="/maps/js/maps.js?v=10" defer></script>
+	<script src="/main_js/select-search.js" defer></script><script src="/maps/js/maps.js?v=11" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

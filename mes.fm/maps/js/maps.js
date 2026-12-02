@@ -1022,7 +1022,7 @@
     var lastWall = 0, lastT = 0, rec = null, baseCache = null;
     var exporting = false;
 
-    function kOf(W, H) { return Math.min(W, H) / 1080; }
+    function kOf(W, H) { return Math.max(0.3, Math.min(W, H) / 1080); }   // floor: words stay readable on a phone (recordings are >= 1080 tall, so unchanged)
     function storyProj(cam, W, H) {
       var w = Math.min(W, H * 16 / 9);
       return d3.geoMercator().rotate([-cam.c[0], 0]).center([0, cam.c[1]]).scale(w / (cam.s * Math.PI / 180)).translate([W / 2, H * 0.44]).precision(0.3);
@@ -1771,19 +1771,28 @@
     if (fill) H = Math.max(240, Math.round(r.height));
     else {
       var narrow = W < 560, globe = S.tab === "globe" || curId === "ortho" || (S.tab === "quiz" && S.qp === "ortho");
-      var ideal = S.tab === "stories" ? W * 0.5625 : globe ? W * (narrow ? 0.95 : 0.72) : W * (narrow ? 0.62 : 0.56);
+      var ideal = S.tab === "stories" ? W * (narrow ? 0.9 : 0.5625) : globe ? W * (narrow ? 0.95 : 0.72) : W * (narrow ? 0.62 : 0.56);
       H = Math.round(Math.max(narrow ? 220 : 300, Math.min(ideal, window.innerHeight * 0.78)));
       /* a height dragged with the grip under the map (main_js/height-grip.js) wins */
       var gh = parseFloat(wrap.style.getPropertyValue("--mes-gh"));
       if (gh > 0) H = Math.round(gh);
       wrap.style.height = "var(--mes-gh, " + H + "px)";
     }
+    /* small map (phone, sideways phone, short window): compact toolbar with a ⋯ panel (app.css .mp-small) */
+    var small = W < 560 || H < 500;
+    root.classList.toggle("mp-small", small);
+    if (!small) setTbOpen(false);
     DPR = Math.min(2.5, window.devicePixelRatio || 1);
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     cv.style.width = W + "px"; cv.style.height = H + "px";
     stars = []; var rnd = L.rng(42);
     for (var i = 0; i < 260; i++) stars.push([rnd() * W, rnd() * H, rnd() * 1.3 + 0.2, rnd()]);
     redraw();
+  }
+
+  function setTbOpen(on) {
+    root.classList.toggle("mp-tbopen", !!on);
+    var b = $("mp-tbmore"); if (b) b.setAttribute("aria-expanded", on ? "true" : "false");
   }
 
   /* ---------------- drawing ---------------- */
@@ -2798,6 +2807,11 @@
       e.preventDefault(); lastUserMove = performance.now(); syncSliders(); redraw();
     });
     // toolbar
+    $("mp-tbmore").onclick = function (e) { e.stopPropagation(); setTbOpen(!root.classList.contains("mp-tbopen")); };
+    /* the ⋯ panel closes after a choice, on a tap elsewhere and on Esc */
+    $("mp-tbx").addEventListener("click", function (e) { if (e.target.closest("button") && root.classList.contains("mp-small")) setTimeout(function () { setTbOpen(false); }, 120); });
+    document.addEventListener("pointerdown", function (e) { if (root.classList.contains("mp-tbopen") && !e.target.closest(".mp-tb")) setTbOpen(false); }, true);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("mp-tbopen")) { setTbOpen(false); e.stopImmediatePropagation(); } }, true);
     $("mp-zin").onclick = function () { zoomTo(V.z * 1.5, [W / 2, H / 2]); recentre(); };
     $("mp-zout").onclick = function () { zoomTo(V.z / 1.5, [W / 2, H / 2]); };
     initBldUI();
