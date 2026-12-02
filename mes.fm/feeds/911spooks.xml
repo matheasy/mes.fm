@@ -5,13 +5,22 @@
   <link>https://mes.fm/911spooks</link>
   <description>New MES 9/11 Spooks posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 29 Nov 2026 05:32:22 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 02 Dec 2026 05:31:02 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/911spooks.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES 9/11 Spooks Posts</title><link>https://mes.fm/911spooks</link></image>
   <podcast:guid>aebf7767-60c0-5777-9628-8f608636a028</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>David Hughes fake 9/11 response with fake AI images</title>
+    <link>https://mes.fm/david-hughes-ai-ambulance</link>
+    <guid isPermaLink="true">https://mes.fm/david-hughes-ai-ambulance</guid>
+    <pubDate>Wed, 02 Dec 2026 05:31:02 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>David A. Hughes answers Kit Knightly with an AI-upscaled, distorted photo of the uncrushed 9/11 ambulance and asks what happened to its door. Mirrored from Hive.</description>
+    <media:thumbnail url="https://mes.fm/david-hughes-ai-ambulance/img/og-ambulance.jpg"/>
+  </item>
   <item>
     <title>Stew Peters Troubled Past, including Domestic Abuse</title>
     <link>https://mes.fm/stew-peters-domestic-abuse</link>

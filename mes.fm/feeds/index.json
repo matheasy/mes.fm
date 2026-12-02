@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-11-30T22:36:59-07:00",
-   "newest": "How Your Hand Works",
+   "updated": "2026-12-01T22:31:02-07:00",
+   "newest": "David Hughes fake 9/11 response with fake AI images",
    "latest": [
+    {
+     "t": "David Hughes fake 9/11 response with fake AI images",
+     "l": "https://mes.fm/david-hughes-ai-ambulance",
+     "d": "2026-12-01"
+    },
     {
      "t": "How Your Hand Works",
      "l": "https://mes.fm/hand-anatomy",
@@ -30,11 +35,6 @@
     {
      "t": "Home Wiring Simulator",
      "l": "https://mes.fm/home-wiring",
-     "d": "2026-11-30"
-    },
-    {
-     "t": "Password Breach Check",
-     "l": "https://mes.fm/password-check",
      "d": "2026-11-30"
     }
    ]
@@ -87,9 +87,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-11-30T15:17:22-07:00",
-   "newest": "MES Starring in the New Star Wars Movie: Return of Fem Vader 👩‍🚀🪐🌠🥷🌈",
+   "updated": "2026-12-01T22:31:02-07:00",
+   "newest": "David Hughes fake 9/11 response with fake AI images",
    "latest": [
+    {
+     "t": "David Hughes fake 9/11 response with fake AI images",
+     "l": "https://mes.fm/david-hughes-ai-ambulance",
+     "d": "2026-12-01"
+    },
     {
      "t": "MES Starring in the New Star Wars Movie: Return of Fem Vader 👩‍🚀🪐🌠🥷🌈",
      "l": "https://mes.fm/fem-vader-jacket",
@@ -109,11 +114,6 @@
      "t": "MES AI Is Now Free for Hive Users: Private On-Device AI, 10 Free Messages a Day, Browser Tasks and More",
      "l": "https://mes.fm/ai-free-features",
      "d": "2026-11-27"
-    },
-    {
-     "t": "Telegram Founder Rockin' the Illuminati Hand Sign 👐👀",
-     "l": "https://mes.fm/telegram-founder-hands",
-     "d": "2026-11-25"
     }
    ]
   },
@@ -243,14 +243,9 @@
    "group": "hub",
    "url": "https://mes.fm/feeds/911.xml",
    "count": 50,
-   "updated": "2026-11-08T22:44:12-07:00",
-   "newest": "Spooky News Checkup: Ashton Forbes, 9/11 Revisionist, Off-Guardian wildin'",
+   "updated": "2026-11-07T23:14:06-07:00",
+   "newest": "9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes",
    "latest": [
-    {
-     "t": "Spooky News Checkup: Ashton Forbes, 9/11 Revisionist, Off-Guardian wildin'",
-     "l": "https://mes.fm/spooks-news-nov-2026",
-     "d": "2026-11-08"
-    },
     {
      "t": "9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes",
      "l": "https://mes.fm/911-contact-lens-melted",
@@ -270,6 +265,11 @@
      "t": "Compilation of the 2nd \"Plane\" Impact and Giant Column of Fumes Thousands of Feet in the Air",
      "l": "https://mes.fm/911-plane-compilation-fumes",
      "d": "2026-11-03"
+    },
+    {
+     "t": "Part 9: North & South Towers Literally Turning to Dust (Fast Forward 45X Speed)",
+     "l": "https://mes.fm/911truth-9-north-south-towers-dustification",
+     "d": "2026-11-03"
     }
    ]
   },
@@ -281,10 +281,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/911spooks.xml",
-   "count": 20,
-   "updated": "2026-11-28T22:32:22-07:00",
-   "newest": "Stew Peters Troubled Past, including Domestic Abuse",
+   "count": 21,
+   "updated": "2026-12-01T22:31:02-07:00",
+   "newest": "David Hughes fake 9/11 response with fake AI images",
    "latest": [
+    {
+     "t": "David Hughes fake 9/11 response with fake AI images",
+     "l": "https://mes.fm/david-hughes-ai-ambulance",
+     "d": "2026-12-01"
+    },
     {
      "t": "Stew Peters Troubled Past, including Domestic Abuse",
      "l": "https://mes.fm/stew-peters-domestic-abuse",
@@ -304,11 +309,6 @@
      "t": "Spooky News Checkup: Ashton Forbes, 9/11 Revisionist, Off-Guardian wildin'",
      "l": "https://mes.fm/spooks-news-nov-2026",
      "d": "2026-11-08"
-    },
-    {
-     "t": "Richard Gage: \"We Are Necessarily Gatekeepers\" of 9/11 Truth 🤡",
-     "l": "https://mes.fm/richard-gage-gatekeeper",
-     "d": "2026-11-02"
     }
    ]
   },

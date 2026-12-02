@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 30 Nov 2026 22:17:22 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 02 Dec 2026 05:31:02 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>David Hughes fake 9/11 response with fake AI images</title>
+    <link>https://mes.fm/david-hughes-ai-ambulance</link>
+    <guid isPermaLink="true">https://mes.fm/david-hughes-ai-ambulance</guid>
+    <pubDate>Wed, 02 Dec 2026 05:31:02 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>David A. Hughes answers Kit Knightly with an AI-upscaled, distorted photo of the uncrushed 9/11 ambulance and asks what happened to its door. Mirrored from Hive.</description>
+    <media:thumbnail url="https://mes.fm/david-hughes-ai-ambulance/img/og-ambulance.jpg"/>
+  </item>
   <item>
     <title>MES Starring in the New Star Wars Movie: Return of Fem Vader 👩‍🚀🪐🌠🥷🌈</title>
     <link>https://mes.fm/fem-vader-jacket</link>
@@ -170,7 +179,7 @@
     <link>https://mes.fm/spooks-news-nov-2026</link>
     <guid isPermaLink="true">https://mes.fm/spooks-news-nov-2026</guid>
     <pubDate>Mon, 09 Nov 2026 05:44:12 GMT</pubDate>
-    <category>9/11 Truth</category>
+    <category>9/11 Spooks</category>
     <description>Spooky 9/11 news: Ashton Forbes suspended from X, Norman spamming Curt Weldon dust baggie nonsense, Dallas (Fully Charged Zone) plagiarizing 9/11 Alchemy, OffGuardian&#x27;s hit-piece and David Hughes.</description>
     <media:thumbnail url="https://mes.fm/spooks-news-nov-2026/img/spooks-news-og.jpg"/>
   </item>
@@ -452,15 +461,6 @@
     <category>9/11 Spooks</category>
     <description>Examining Bob Greenyer&#x27;s (BG) claims regarding Dr. Judy Wood and 9/11, including a disputed Nature co-authorship claim, the atomic clock/decay rate claim, and the fused Bible timeline.</description>
     <media:thumbnail url="https://mes.fm/img/bg-logo-big.jpg"/>
-  </item>
-  <item>
-    <title>MES Is NOT Robbin&#x27; a Bank #notarobber 🥷🌚</title>
-    <link>https://mes.fm/mathiew-not-robber</link>
-    <guid isPermaLink="true">https://mes.fm/mathiew-not-robber</guid>
-    <pubDate>Tue, 06 Oct 2026 05:36:22 GMT</pubDate>
-    <category>Mathiew</category>
-    <description>MES is NOT robbin&#x27; a bank #notarobber: a tongue-in-cheek Mathiew post and video from MES, mirrored here from the Hive blockchain and Telegram, with comments.</description>
-    <media:thumbnail url="https://mes.fm/mathiew-not-robber/img/mathiew-not-robber-1.jpg"/>
   </item>
 </channel>
 </rss>

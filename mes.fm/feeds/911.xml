@@ -5,22 +5,13 @@
   <link>https://mes.fm/911</link>
   <description>New MES 9/11 Truth posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 09 Nov 2026 05:44:12 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 08 Nov 2026 06:14:06 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/911.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES 9/11 Truth Posts</title><link>https://mes.fm/911</link></image>
   <podcast:guid>1512b0cf-a06a-511b-a4f1-a174070666a4</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
-  <item>
-    <title>Spooky News Checkup: Ashton Forbes, 9/11 Revisionist, Off-Guardian wildin&#x27;</title>
-    <link>https://mes.fm/spooks-news-nov-2026</link>
-    <guid isPermaLink="true">https://mes.fm/spooks-news-nov-2026</guid>
-    <pubDate>Mon, 09 Nov 2026 05:44:12 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>Spooky 9/11 news: Ashton Forbes suspended from X, Norman spamming Curt Weldon dust baggie nonsense, Dallas (Fully Charged Zone) plagiarizing 9/11 Alchemy, OffGuardian&#x27;s hit-piece and David Hughes.</description>
-    <media:thumbnail url="https://mes.fm/spooks-news-nov-2026/img/spooks-news-og.jpg"/>
-  </item>
   <item>
     <title>9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes</title>
     <link>https://mes.fm/911-contact-lens-melted</link>
@@ -461,6 +452,15 @@
     <category>9/11 Truth</category>
     <description>BrainGraft traces the recurring &quot;one-armed twin&quot; theme through Star Wars, The Matrix, and other movies -- and even into real-world events like 9/11 -- mirrored from the Hive blockchain.</description>
     <media:thumbnail url="https://images.hive.blog/DQmTF9X8cxE21iu3rgrFQc9ZYctSoXgEDxt2GyNnR5guvEr/image"/>
+  </item>
+  <item>
+    <title>Rare Footage of 9/11 Jumper appears to be Launched Laterally with Great Force from the North Tower</title>
+    <link>https://mes.fm/911-jumper-launched</link>
+    <guid isPermaLink="true">https://mes.fm/911-jumper-launched</guid>
+    <pubDate>Wed, 26 Aug 2026 04:31:59 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>Rare footage of a 9/11 jumper appears to be launched laterally with great force from the North Tower — mirrored from the Hive blockchain.</description>
+    <media:thumbnail url="https://images.hive.blog/DQmdu8EH1d1eXAuXiJmxJFZSM2d7iRw6za9v5MoW4Gp7Lmr/image"/>
   </item>
 </channel>
 </rss>
