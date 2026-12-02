@@ -65,6 +65,8 @@
 		$("hr-go").addEventListener("click", function () { if (run.state === "pause") resume(); else start(); });
 		$("hr-pause").addEventListener("click", function () { if (run.state === "play") pause(); else if (run.state === "pause") resume(); });
 		$("hr-restart").addEventListener("click", function () { start(); });
+		$("hr-qpause").addEventListener("click", function (e) { e.stopPropagation(); if (run.state === "play") pause(); else if (run.state === "pause") resume(); });
+		$("hr-qrestart").addEventListener("click", function (e) { e.stopPropagation(); start(); });
 		$("hr-rclear").addEventListener("click", function () {
 			var d = H.track(S.rtab); if (!confirm("Clear your best times and ghost on " + d.name + "?")) return;
 			delete S.rec[d.id]; save(); try { localStorage.removeItem(ghostKey(d.id)); } catch (e) {} renderRecs(); toast("Cleared.");
@@ -232,6 +234,7 @@
 		$("hr-pause").disabled = !(run.state === "play" || run.state === "pause");
 		$("hr-pause").textContent = run.state === "pause" ? "▶ Carry on" : "❚❚ Pause";
 		$("hr-restart").disabled = !run.race || run.state === "idle";
+		var q = $("hr-quick"); if (q) { q.hidden = !(run.state === "play" || run.state === "pause"); $("hr-qpause").textContent = run.state === "pause" ? "▶" : "❚❚"; $("hr-qpause").setAttribute("aria-label", run.state === "pause" ? "Carry on" : "Pause"); }
 	}
 	function showOv(html) { var o = $("hr-ov"); o.innerHTML = html; o.hidden = false; }
 	function hideOv() { $("hr-ov").hidden = true; }
@@ -476,7 +479,7 @@
 		if (run.autoPilot && race.phase === "go") H.aiDrive(race, me, DT);   // debug: the computer flies you (its inputs are recorded like yours)
 		var code = H.inpCode(me.inp); H.inpOf(code, me.inp);
 		if (code !== run.lastCode) { run.changes.push([run.stepN, code]); run.lastCode = code; }
-		var wasCount = race.phase === "count";
+		var wasCount = race.phase === "count", v0 = me.v;
 		H.step(race, DT);
 		run.stepN++;
 		if (wasCount) {
@@ -486,8 +489,7 @@
 		race.events.forEach(function (e) {
 			if (e.e === "go") { msg("GO!", 800); tone(880, 0.35, "square", 0.14); }
 			else if (e.e === "boost") { burst(0.6, 1600, 0.25, 0.5); tone(320, 0.5, "sawtooth", 0.06, 900); run.shake = Math.max(run.shake, 0.12); }
-			else if (e.e === "wall") { burst(0.25, 700 + Math.random() * 400, 0.12 + e.k * 0.35, 1.5); run.shake = Math.max(run.shake, 0.15 + e.k * 0.5); }
-			else if (e.e === "bump") { burst(0.15, 400, 0.15 * e.k + 0.05, 2); run.shake = Math.max(run.shake, 0.2); }
+			else if (e.e === "wall" || e.e === "bump") onHit(e, v0 - me.v);
 			else if (e.e === "lap") onLap(e.t);
 			else if (e.e === "finish") {
 				run.state = "done";
@@ -505,6 +507,26 @@
 			var g = run.grec;
 			while (race.t - g.start >= g.s.length * H.GHOST_DT) { g.s.push(me.s); g.x.push(me.x); if (g.s.length > 40000) break; }
 		}
+	}
+	// hitting the side rail or another ship: a scrape and a thud, sparks + a red flash on the ship and the rail (view.hit),
+	// a red edge round the picture and how much speed it cost, so it is obvious why you slowed down
+	var hitAcc = { dv: 0, t: 0 }, hitTimer = 0;
+	function onHit(e, dv) {
+		var wall = e.e === "wall", k = e.k || 0.5, me = run.race.me;
+		var tNow = now(), loud = tNow - hitAcc.t > 160;      // walls send an event every step while you scrape: keep the sound / flash from stacking
+		if (loud) {
+			burst(wall ? 0.32 : 0.2, wall ? 2400 + Math.random() * 900 : 380, (wall ? 0.16 : 0.2) + k * 0.32, wall ? 3 : 1.2);
+			tone(wall ? 120 : 90, 0.22, "sawtooth", 0.07 + k * 0.08, 45);
+			if (wall) tone(1800 + Math.random() * 600, 0.12, "square", 0.025 + k * 0.03, 900);
+		}
+		run.shake = Math.max(run.shake, (wall ? 0.18 : 0.22) + k * 0.5);
+		if (view && view.hit) view.hit(e.e, me, k);
+		if (tNow - hitAcc.t > 900) hitAcc.dv = 0;
+		hitAcc.dv += Math.max(0, dv); hitAcc.t = tNow;
+		var st = $("hr-stage"); st.classList.remove("hr-hit"); void st.offsetWidth; st.classList.add("hr-hit");
+		var lost = Math.round(hitAcc.dv * 3.6), chip = $("hr-loss");
+		if (lost >= 1) { chip.textContent = "−" + lost + " km/h"; chip.classList.add("on"); }
+		clearTimeout(hitTimer); hitTimer = setTimeout(function () { chip.classList.remove("on"); st.classList.remove("hr-hit"); }, 1100);
 	}
 	function ghostNow() {
 		var race = run.race, me = race.me;

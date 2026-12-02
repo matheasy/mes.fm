@@ -431,6 +431,19 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	@media (max-height:500px) {
 		#hr .hr-laps, #hr .hr-gap {display:none;}
 	}
+	/* hits: red edge round the picture and the speed it cost */
+	#hr .hr-stage::after {content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 0 rgba(255,40,40,0);opacity:0;}
+	#hr .hr-stage.hr-hit::after {animation:hr-hitflash 0.7s ease-out;}
+	@keyframes hr-hitflash {0% {opacity:1;box-shadow:inset 0 0 70px 18px rgba(255,30,30,0.85);} 100% {opacity:0;box-shadow:inset 0 0 40px 4px rgba(255,30,30,0);}}
+	#hr .hr-hud .hr-loss {position:absolute;right:14px;bottom:5.6em;font-weight:900;font-size:1.25em;color:#ff4d4d;opacity:0;transform:translateY(6px);transition:opacity 0.2s, transform 0.2s;}
+	#hr .hr-hud .hr-loss.on {opacity:1;transform:none;}
+	/* Pause / Restart on the picture itself, so they are there in Fill window and full screen */
+	#hr .hr-quick {position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:3;}
+	#hr .hr-quick[hidden] {display:none;}
+	#hr .hr-quick button {min-width:42px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,0.28);background:rgba(10,14,24,0.55);color:#fff;font:700 15px system-ui, sans-serif;cursor:pointer;backdrop-filter:blur(4px);}
+	#hr .hr-quick button:hover, #hr .hr-quick button:focus-visible {background:rgba(30,40,64,0.85);outline:2px solid rgba(255,255,255,0.6);}
+	html body.dark-mode #hr .hr-quick button {border-color:rgba(255,255,255,0.28);}
+	html body.dark-mode #hr .hr-quick button:hover, html body.dark-mode #hr .hr-quick button:focus-visible {outline-color:rgba(255,255,255,0.6);}
 
 
 	@media print {
@@ -563,6 +576,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #hr .hr-touch button{border:1px solid rgba(51,51,51,0.35)}
 	body.dark-mode #hr .hr-touch button.on{background:rgba(26,26,26,0.35)}
 	body.dark-mode #hr .hr-ov .hr-ovsave{color:#ffe65c}
+	body.dark-mode #hr .hr-hud .hr-loss{color:#ff5c5c}
+	body.dark-mode #hr .hr-quick button{border:1px solid rgba(51,51,51,0.28)}
+	body.dark-mode #hr .hr-quick button:hover,body.dark-mode #hr .hr-quick button:focus-visible{outline:2px solid rgba(51,51,51,0.60)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -803,7 +819,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="hr-br"><div class="hr-spd"><b id="hr-kmh">0</b><small>km/h</small></div><div class="hr-bar"><i id="hr-sbar"></i></div><div class="hr-boost" id="hr-boost">BOOST</div></div>
 					<canvas class="hr-map" id="hr-map" width="180" height="140"></canvas>
 					<div class="hr-msg" id="hr-msg"></div>
+					<div class="hr-loss" id="hr-loss"></div>
 				</div>
+				<div class="hr-quick" id="hr-quick" hidden><button type="button" id="hr-qpause" aria-label="Pause" title="Pause (P)">❚❚</button><button type="button" id="hr-qrestart" aria-label="Restart" title="Restart (R)">↺</button></div>
 				<div class="hr-ov" id="hr-ov" hidden></div>
 				<div class="hr-touch" id="hr-touch" hidden>
 					<div class="hr-tleft"><button type="button" data-k="L" aria-label="Steer left">◀</button><button type="button" data-k="R" aria-label="Steer right">▶</button></div>
@@ -949,7 +967,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/hover-racer/js/hover-racer.js?v=3" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/hover-racer/js/hover-racer.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
