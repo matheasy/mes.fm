@@ -185,35 +185,52 @@
 				H.frame(tr, i * tr.ds, fr);
 				var ring = new THREE.Mesh(new THREE.TorusGeometry(14, 0.35, 6, 28), ringMat);
 				ring.position.set(fr.P[0] + fr.U[0] * 5, fr.P[1] + fr.U[1] * 5, fr.P[2] + fr.U[2] * 5);
-				ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(fr.R), v3(fr.U), v3(fr.T)));
+				ring.quaternion.copy(trackQ(fr));
 				g.add(ring);
 			}
 		}
 		// arches every ~320 m and a start gate
 		var archMat = new THREE.MeshStandardMaterial({ color: 0x2a2f3a, metalness: 0.7, roughness: 0.35, emissive: hex(th.edge), emissiveIntensity: 0.15 });
-		for (var sa = 0; sa < tr.L - 100; sa += 320) {
+		for (var sa = 320; sa < tr.L - 100; sa += 320) {
 			if (tr.tunnel[Math.floor(sa / tr.ds) % N]) continue;
 			H.frame(tr, sa, fr);
 			var arch = new THREE.Mesh(new THREE.TorusGeometry(W + 2.5, 0.7, 6, 24, Math.PI), archMat);
 			arch.position.set(fr.P[0], fr.P[1], fr.P[2]);
-			arch.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(fr.R), v3(fr.U), v3(fr.T)));
+			arch.quaternion.copy(trackQ(fr));
 			g.add(arch);
 		}
 		H.frame(tr, 0, fr);
+		// start / finish: checkered line on the track and a gantry over it (all in the track frame, right-handed:
+		// x = R, y = U, z = -T, so the banner faces the oncoming ships)
+		var gq = trackQ(fr), at = function (x, h, t) { return new THREE.Vector3(fr.P[0] + fr.R[0] * x + fr.U[0] * h + fr.T[0] * t, fr.P[1] + fr.R[1] * x + fr.U[1] * h + fr.T[1] * t, fr.P[2] + fr.R[2] * x + fr.U[2] * h + fr.T[2] * t); };
 		var check = canvasTex(256, 32, function (c, w, h) { for (var x = 0; x < 16; x++) for (var y = 0; y < 2; y++) { c.fillStyle = (x + y) % 2 ? "#111" : "#f4f4f4"; c.fillRect(x * 16, y * 16, 16, 16); } });
-		var lineM = new THREE.Mesh(new THREE.PlaneGeometry(tr.width, 4), new THREE.MeshBasicMaterial({ map: check, side: THREE.DoubleSide }));
-		lineM.position.set(fr.P[0] + fr.U[0] * 0.05, fr.P[1] + fr.U[1] * 0.05, fr.P[2] + fr.U[2] * 0.05);
-		lineM.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(fr.R), v3(fr.T).negate(), v3(fr.U)));
+		var lineM = new THREE.Mesh(new THREE.PlaneGeometry(tr.width, 4), new THREE.MeshBasicMaterial({ map: check, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+		lineM.position.copy(at(0, 0.06, 0));
+		lineM.quaternion.copy(gq).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
 		g.add(lineM);
-		var gateTex = canvasTex(512, 64, function (c, w, h) { c.fillStyle = "#0b0d14"; c.fillRect(0, 0, w, h); c.fillStyle = th.edge2; c.font = "bold 40px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("MES HOVER RACER", w / 2, h / 2 + 2); });
-		var banner = new THREE.Mesh(new THREE.PlaneGeometry(tr.width + 4, 3), new THREE.MeshBasicMaterial({ map: gateTex, side: THREE.DoubleSide }));
-		banner.position.set(fr.P[0] + fr.U[0] * 11, fr.P[1] + fr.U[1] * 11, fr.P[2] + fr.U[2] * 11);
-		banner.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(fr.R).negate(), v3(fr.U), v3(fr.T).negate()));
-		g.add(banner);
+		var gw = tr.width + 6, gh = 12, postX = W + 2.2;
+		var gateTex = canvasTex(1024, 128, function (c, w, h) {
+			var gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#151a28"); gr.addColorStop(1, "#06080e"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+			for (var x = 0; x < w; x += 16) { c.fillStyle = (x / 16) % 2 ? "#111" : "#f4f4f4"; c.fillRect(x, 0, 16, 10); c.fillStyle = (x / 16) % 2 ? "#f4f4f4" : "#111"; c.fillRect(x, h - 10, 16, 10); }
+			c.fillStyle = th.edge2; c.font = "900 66px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+			c.shadowColor = th.edge; c.shadowBlur = 18; c.fillText("MES HOVER RACER", w / 2, h / 2 + 3);
+		});
+		var bannerMat = new THREE.MeshBasicMaterial({ map: gateTex, side: THREE.FrontSide, fog: false });
+		[0.55, -0.55].forEach(function (off, k) {        // front face (seen on the way in) and back face (seen in the mirror of the far camera)
+			var bn = new THREE.Mesh(new THREE.PlaneGeometry(gw - 1, 3.4), bannerMat);
+			bn.position.copy(at(0, gh - 1.9, -off));
+			bn.quaternion.copy(gq); if (k) bn.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+			g.add(bn);
+		});
+		var beam = new THREE.Mesh(new THREE.BoxGeometry(gw + 1.6, 4.2, 1), archMat); beam.position.copy(at(0, gh - 1.9, 0)); beam.quaternion.copy(gq); g.add(beam);
+		var postTex = canvasTex(32, 256, function (c, w, h) { for (var y = 0; y < h; y += 32) { c.fillStyle = (y / 32) % 2 ? "#111" : "#f4f4f4"; c.fillRect(0, y, w, 32); } });
+		postTex.wrapT = THREE.RepeatWrapping;
+		var postMat = new THREE.MeshStandardMaterial({ map: postTex, roughness: 0.5, metalness: 0.2 });
 		[-1, 1].forEach(function (sd2) {
-			var post = new THREE.Mesh(new THREE.BoxGeometry(1, 12, 1), archMat);
-			post.position.set(fr.P[0] + fr.R[0] * (W + 1.5) * sd2 + fr.U[0] * 6, fr.P[1] + fr.R[1] * (W + 1.5) * sd2 + fr.U[1] * 6, fr.P[2] + fr.R[2] * (W + 1.5) * sd2 + fr.U[2] * 6);
-			post.quaternion.copy(banner.quaternion); g.add(post);
+			var post = new THREE.Mesh(new THREE.BoxGeometry(1.4, gh + 0.4, 1.4), postMat);
+			post.position.copy(at(sd2 * postX, gh / 2 - 0.2, 0)); post.quaternion.copy(gq); g.add(post);
+			var lamp = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.5, 1.8), new THREE.MeshBasicMaterial({ color: hex(th.edge) }));
+			lamp.position.copy(at(sd2 * postX, gh + 0.25, 0)); lamp.quaternion.copy(gq); g.add(lamp);
 		});
 		// boost pads
 		var padTex = canvasTex(64, 128, function (c, w, h) {
@@ -286,6 +303,7 @@
 			c: new THREE.MeshStandardMaterial({ color: 0x0a1626, metalness: 0.9, roughness: 0.08, emissive: spec.glow, emissiveIntensity: 0.12 })
 		};
 		var bm = new THREE.Mesh(body, mats.b); g.add(bm);
+		g.userData.flashMats = ghost ? [] : [mats.b, mats.t];
 		if (!ghost) {
 			var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.06, 4.2), mats.t); stripe.position.set(0, 0.65, -0.1); g.add(stripe);
 			var can = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 10), mats.c); can.scale.set(0.85, 0.55, 1.9); can.position.set(0, 0.72, 0.5); g.add(can);
@@ -299,7 +317,7 @@
 		var glows = [];
 		[-1, 1].forEach(function (sd) {
 			var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: ghost ? 0x9fe8ff : spec.glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: ghost ? 0.4 : 1 }));
-			sp.position.set(sd * 0.95, 0.42, -2.5); sp.scale.set(1.4, 1.4, 1); g.add(sp); glows.push(sp);
+			sp.position.set(sd * 0.95, 0.42, -2.5); sp.scale.set(1.4, 1.4, 1); sp.userData.col = ghost ? 0x9fe8ff : spec.glow; g.add(sp); glows.push(sp);
 		});
 		g.userData.glows = glows;
 		// soft shadow-like glow under the ship
@@ -330,6 +348,88 @@
 		return fr;
 	};
 
+	/* ---------- hits: sparks, a red flash on the ship and a red glow on the rail where it was touched ---------- */
+	View.prototype.hit = function (kind, ship, k) {
+		var race = this.race, H = window.MESHover; if (!race || !this.tr) return;
+		var i = race.ships.indexOf(ship); if (i < 0) return;
+		k = Math.max(0.2, Math.min(1, k || 0.5));
+		var mesh = this.shipMeshes[i]; if (mesh) mesh.userData.flash = Math.max(mesh.userData.flash || 0, 0.5 + k * 0.5);
+		var W = this.tr.width / 2, side = ship.x >= 0 ? 1 : -1, fr = H.frame(this.tr, ship.s, {});
+		var cx = kind === "wall" ? side * W : ship.x + side * 1.2;
+		var p = [fr.P[0] + fr.R[0] * cx + fr.U[0] * 0.8, fr.P[1] + fr.R[1] * cx + fr.U[1] * 0.8, fr.P[2] + fr.R[2] * cx + fr.U[2] * 0.8];
+		var again = this.t - (this.lastHit || -9) < 0.15; this.lastHit = this.t;     // scraping sends a hit every step: keep it to a trickle
+		this.sparks(p, fr, ship.v, kind === "wall" ? -side : 0, again ? 3 : Math.round(18 + k * 40));
+		if (kind === "wall") {
+			var last = this.flashes && this.flashes[this.flashes.length - 1];
+			if (again && last && Math.abs(last.s - ship.s) < 18 && last.x === side * W) last.t = 0;
+			else this.railFlash(ship.s, side * W, k);
+		}
+		if (kind === "bump") {          // the other ship flashes too
+			var best = null, bd = 1e9;
+			race.ships.forEach(function (o) { if (o === ship) return; var d = Math.abs(o.s - ship.s) + Math.abs(o.x - ship.x); if (d < bd) { bd = d; best = o; } });
+			if (best && bd < 12) { var m2 = this.shipMeshes[race.ships.indexOf(best)]; if (m2) m2.userData.flash = Math.max(m2.userData.flash || 0, 0.7); }
+		}
+	};
+	View.prototype.sparks = function (p, fr, v, push, n) {
+		if (!this.sparkPts) {
+			var max = 400, geo = new THREE.BufferGeometry();
+			geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(max * 3), 3));
+			geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(max * 3), 3));
+			var pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.55, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: GLOW, fog: false }));
+			pts.frustumCulled = false; this.scene.add(pts);
+			this.sparkPts = pts; this.spark = []; this.sparkMax = max;
+		}
+		for (var j = 0; j < n; j++) {
+			if (this.spark.length >= this.sparkMax) this.spark.shift();
+			var a = (Math.random() - 0.5) * 2, b = Math.random(), f = 0.55 + Math.random() * 0.4;     // carried along with the ship, thrown off the wall and up
+			var vel = [0, 0, 0];
+			for (var c = 0; c < 3; c++) vel[c] = fr.T[c] * v * f + fr.R[c] * (push * (4 + Math.random() * 10) + a * 5) + fr.U[c] * (2 + b * 9);
+			this.spark.push({ p: p.slice(), v: vel, t: 0, life: 0.35 + Math.random() * 0.45, u: [fr.U[0], fr.U[1], fr.U[2]] });
+		}
+	};
+	View.prototype.railFlash = function (s, x, k) {
+		var tr = this.tr, H = window.MESHover, pos = [], idx = [], n = 0, fr = {}, L = 26;
+		for (var d = -L; d <= L; d += 2) {
+			H.frame(tr, ((s + d) % tr.L + tr.L) % tr.L, fr);
+			for (var sd = 0; sd < 2; sd++) { var h = sd ? 1.6 : -0.05; for (var c = 0; c < 3; c++) pos.push(fr.P[c] + fr.R[c] * x + fr.U[c] * h); }
+			if (d < L) idx.push(n * 2, n * 2 + 1, n * 2 + 2, n * 2 + 1, n * 2 + 3, n * 2 + 2);
+			n++;
+		}
+		var geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+		var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff1a10, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+		this.scene.add(m);
+		(this.flashes = this.flashes || []).push({ m: m, t: 0, life: 0.5 + k * 0.4, s: s, x: x });
+	};
+	View.prototype.stepHits = function (dt) {
+		var self = this;
+		this.shipMeshes.forEach(function (mesh) {
+			var f = mesh.userData.flash || 0;
+			if (f <= 0 && !mesh.userData.flashOn) return;
+			f = Math.max(0, f - dt * 2.2); mesh.userData.flash = f;
+			var pulse = f > 0 ? f * (0.75 + 0.25 * Math.sin(self.t * 40)) : 0;
+			mesh.userData.flashMats.forEach(function (m) { if (!m || !m.emissive) return; m.emissive.setRGB(1, 0.08, 0.05); m.emissiveIntensity = pulse * 1.6; });
+			mesh.userData.glows.forEach(function (gl) { if (pulse > 0) gl.material.color.setRGB(1, 0.25, 0.2); else gl.material.color.set(gl.userData.col); });
+			mesh.userData.flashOn = f > 0;
+		});
+		if (this.flashes) this.flashes = this.flashes.filter(function (fl) {
+			fl.t += dt; var k = 1 - fl.t / fl.life;
+			if (k <= 0) { self.scene.remove(fl.m); fl.m.geometry.dispose(); fl.m.material.dispose(); return false; }
+			fl.m.material.opacity = 0.75 * k * (0.7 + 0.3 * Math.sin(fl.t * 50)); return true;
+		});
+		if (this.sparkPts) {
+			var sp = this.spark, pos = this.sparkPts.geometry.attributes.position.array, col = this.sparkPts.geometry.attributes.color.array, n = 0;
+			this.spark = sp = sp.filter(function (q) { return (q.t += dt) < q.life; });
+			for (var i = 0; i < sp.length; i++) {
+				var q = sp[i], k = 1 - q.t / q.life;
+				for (var c = 0; c < 3; c++) { q.v[c] -= q.u[c] * 22 * dt; q.v[c] *= 1 - 1.8 * dt; q.p[c] += q.v[c] * dt; pos[n * 3 + c] = q.p[c]; }
+				col[n * 3] = k * 1.0 + 0.2; col[n * 3 + 1] = k * k * 0.75; col[n * 3 + 2] = k * k * k * 0.3; n++;
+			}
+			for (i = n; i < this.sparkMax; i++) { pos[i * 3] = pos[i * 3 + 1] = pos[i * 3 + 2] = 0; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0; }
+			this.sparkPts.geometry.attributes.position.needsUpdate = true; this.sparkPts.geometry.attributes.color.needsUpdate = true;
+			this.sparkPts.visible = n > 0;
+		}
+	};
+
 	/* ---------- speed lines (in camera space) ---------- */
 	View.prototype.makeLines = function () {
 		var n = 160, pos = new Float32Array(n * 6), seeds = [];
@@ -357,14 +457,21 @@
 	/* ---------- draw one frame ---------- */
 	View.prototype.draw = function (race, o) {
 		var H = window.MESHover, dt = Math.min(0.05, o.dt || 0.016), self = this;
-		this.t += dt;
+		this.t += dt; this.race = race;
+		this.stepHits(dt);
 		if (this.padTex) this.padTex.offset.y -= dt * 1.6;
 		if (this.auroras) this.auroras.forEach(function (m, i) { m.opacity = 0.35 + 0.25 * Math.sin(self.t * 0.4 + i * 1.3); m.map.offset.x += dt * 0.004 * (i + 1); });
 		if (this.planet) this.planet.rotation.y += dt * 0.004;
 		race.ships.forEach(function (sh, i) {
 			var mesh = self.shipMeshes[i]; if (!mesh) return;
-			var bob = Math.sin(self.t * 3 + i) * 0.07, yaw = Math.atan2(sh.vx, Math.max(8, sh.v)) * 0.8 + sh.steer * 0.06;
-			self.poseShip(mesh, sh.s, sh.x, 0.95 + bob, -yaw, sh.steer * 0.32 + (sh.inp.abR - sh.inp.abL) * 0.12);
+			// the ship sits flat on the track (its up = the track's up); steering only leans and turns it a little, and less
+			// in loops and over crests, where the track itself curves up / down hard (a lean there looked like the ship was off the track)
+			var ti = Math.floor(((sh.s % self.tr.L) + self.tr.L) % self.tr.L / self.tr.ds) % self.tr.N, ku = Math.abs(self.tr.kU[ti] || 0);
+			var flat = Math.max(0.25, 1 - ku * 30);
+			var bob = Math.sin(self.t * 3 + i) * 0.07 * flat, yawT = (Math.atan2(sh.vx, Math.max(8, sh.v)) * 0.6 + sh.steer * 0.05) * flat;
+			var rollT = (sh.steer * 0.22 + (sh.inp.abR - sh.inp.abL) * 0.09) * flat, ud = mesh.userData, kk = 1 - Math.exp(-dt * 10);
+			ud.yaw = ud.yaw == null ? yawT : ud.yaw + (yawT - ud.yaw) * kk; ud.roll = ud.roll == null ? rollT : ud.roll + (rollT - ud.roll) * kk;
+			self.poseShip(mesh, sh.s, sh.x, 0.95 + bob, -ud.yaw, ud.roll);
 			var thr = sh.inp.th ? 1 : 0.35, b = sh.boost > 0 ? 1.8 : 1;
 			mesh.userData.glows.forEach(function (gl) { var k = (1 + thr * 0.7) * (b > 1 ? 1.45 : 1) * (0.9 + Math.random() * 0.2); gl.scale.set(0.85 * k, 0.85 * k, 1); });
 			mesh.visible = !(sh === race.me && o.cam === "cockpit");
@@ -389,7 +496,7 @@
 		if (!this.camInit || o.snap) { this.camPos.copy(want); this.camUp.copy(U); this.camLook.copy(look); this.camX = me.x; this.camInit = true; }
 		// position follows exactly (no lag at 500 km/h); only the sideways offset and the tilt are smoothed
 		this.camX = this.camX == null ? me.x : this.camX + (me.x - this.camX) * (1 - Math.exp(-dt * 6));
-		var ku = 1 - Math.exp(-dt * (mode === "cockpit" ? 20 : 6));
+		var ku = 1 - Math.exp(-dt * (mode === "cockpit" ? 20 : 12));
 		this.camPos.copy(want); if (mode !== "cockpit") this.camPos.addScaledVector(R, (this.camX - me.x) * 0.85);
 		this.camLook.copy(look);
 		this.camUp.lerp(U, ku).normalize();
@@ -408,6 +515,9 @@
 	View.prototype.dispose = function () { disposeTree(this.scene); this.renderer.dispose(); if (this.renderer.domElement.parentNode) this.renderer.domElement.parentNode.removeChild(this.renderer.domElement); };
 
 	function v3(a) { return new THREE.Vector3(a[0], a[1], a[2]); }
+	// rotation that puts an object's x along R, y along U, z along -T (R = T x U, so (R, U, T) itself is a mirror,
+	// which three.js turns into a garbage rotation: that was the twisted start gate and the crooked arches)
+	function trackQ(fr) { return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(v3(fr.R), v3(fr.U), v3(fr.T).negate())); }
 	function ribbon(pts, h) {
 		var pos = [], uv = [], idx = [];
 		pts.forEach(function (p, i) { pos.push(p.x, p.y, p.z, p.x, p.y + h, p.z); uv.push(i / (pts.length - 1) * 4, 0, i / (pts.length - 1) * 4, 1); if (i < pts.length - 1) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3); });
