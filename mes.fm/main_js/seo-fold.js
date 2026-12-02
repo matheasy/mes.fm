@@ -38,6 +38,8 @@
             ".mes-sfbar .mes-sfbtn{flex:1;margin:0;font-size:1.05em;font-weight:600;line-height:1.3;padding:0.55em 0.6em;border-radius:6px;}",
             ".mes-sfbar .mes-sfbtn:focus-visible{outline:3px solid #f59f00;outline-offset:2px;}",
             ".mes-sfwrap .tu-seo{margin-top:0.6em;}",
+            /* always last: some tools are flex columns whose cards carry CSS order 1, 2, 3 (/translate), which put the order-0 bar and FAQ above the tool */
+            ".mes-sfbar,.mes-sfwrap,.tu-seo{order:9999;}",
             ".mes-sfbar.is-folded{margin-bottom:1.2em;}",
             // a whole tool shown in Fill window / full screen (panel-view.js .mes-pfill, stage-ctl .mes-fill) keeps the explanation out of the way (2026-12-01)
             ".mes-pfill .mes-sfbar,.mes-pfill .mes-sfwrap,.mes-fill .mes-sfbar,.mes-fill .mes-sfwrap,:fullscreen .mes-sfbar,:fullscreen .mes-sfwrap{display:none!important;}",
