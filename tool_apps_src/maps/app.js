@@ -13,17 +13,20 @@
     "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"];
   var DATA = "/maps/data/";
   var KEY = "mes-maps:v1";
-  var TABS = ["proj", "globe", "countries", "truesize", "dist", "quiz"];
+  var TABS = ["proj", "globe", "countries", "truesize", "dist", "quiz", "stories"];
 
   /* ---------------- settings ---------------- */
   var S = {tab: "proj", p: "equal-earth", ep: "equal-earth", tp: "mercator", dp: "equal-earth", qp: "ortho", flat: "equirect",
     color: "continent", grat: true, labels: true, caps: true, states: true, night: false, tissot: false, dist: false,
     animate: true, spin: true, speed: 4, unit: "km", qmode: "find", qreg: "World", small: false,
-    bld: false, bsrc: "ovt", bcol: "source"};
+    bld: false, bsrc: "ovt", bcol: "source", look: "normal"};
   try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; if (!sv.st2) S.states = true; } catch (e) {}
   var Q0 = new URLSearchParams(location.search);
   if (TABS.indexOf(Q0.get("tab")) >= 0) S.tab = Q0.get("tab");
   if (Q0.get("p") && L.proj(Q0.get("p"))) S.p = Q0.get("p");
+  if (Q0.get("story")) S.tab = "stories";
+  if (Q0.get("look") === "engraved" || Q0.get("look") === "normal") S.look = Q0.get("look");
+  var SY = null;              // engraved look + Stories player (story.js, window.MESMapStory)
   function save() { try { var o = JSON.parse(JSON.stringify(S)); o.st2 = 1; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   /* States / provinces are on by default (2026-11-27, owner: "include states for USA and provinces for Canada");
      st2 marks settings saved after that, so an older saved "off" is switched on once. */
@@ -243,13 +246,14 @@
 
   /* ---------------- sizing ---------------- */
   function resize() {
+    if (SY && SY.exporting) return;
     var wrap = $("mp-stage"), r = wrap.getBoundingClientRect();
     var fill = root.classList.contains("mp-filled") || document.fullscreenElement === $("mp-stagewrap");
     W = Math.max(280, Math.round(r.width));
     if (fill) H = Math.max(240, Math.round(r.height));
     else {
       var narrow = W < 560, globe = S.tab === "globe" || curId === "ortho" || (S.tab === "quiz" && S.qp === "ortho");
-      var ideal = globe ? W * (narrow ? 0.95 : 0.72) : W * (narrow ? 0.62 : 0.56);
+      var ideal = S.tab === "stories" ? W * 0.5625 : globe ? W * (narrow ? 0.95 : 0.72) : W * (narrow ? 0.62 : 0.56);
       H = Math.round(Math.max(narrow ? 220 : 300, Math.min(ideal, window.innerHeight * 0.78)));
       /* a height dragged with the grip under the map (main_js/height-grip.js) wins */
       var gh = parseFloat(wrap.style.getPropertyValue("--mes-gh"));
@@ -278,6 +282,7 @@
     if (inertia && !drag) { V.rot[0] += inertia[0] * dt; V.rot[1] = Math.max(-89, Math.min(89, V.rot[1] + inertia[1] * dt)); inertia[0] *= Math.pow(0.04, dt); inertia[1] *= Math.pow(0.04, dt); if (Math.abs(inertia[0]) + Math.abs(inertia[1]) < 1) inertia = null; busy = true; needDraw = true; syncSliders(); }
     pulses = pulses.filter(function (p) { return t - p.t0 < 1800; });
     if (pulses.length) { busy = true; needDraw = true; }
+    if (SY && S.tab === "stories" && SY.tick(t)) busy = true;
     if (needDraw || busy) { needDraw = false; draw(t); }
     if (busy) loop(); else lastFrame = 0;
   }
@@ -286,7 +291,10 @@
 
   function draw(t) {
     if (!data) return;
+    if (S.tab === "stories" && SY) { SY.draw(ctx, W, H, DPR); return; }
+    var ENG = S.look === "engraved" && SY;
     var P = pal(), fast = !!(anim || (drag && drag.moved) || inertia);
+    if (ENG) { P.d = false; P.eng = true; P.halo = SY.BOARD; P.txt = SY.INK; P.sel = SY.INK; P.rim = SY.INK; }
     var spinning = !fast && S.spin && S.tab === "globe" && curId === "ortho" && V.z < 3;
     var proj;
     if (anim && anim.kind === "morph") proj = morphProj(anim.a, anim.b, ease(anim.k), anim.va, anim.vb);
@@ -298,6 +306,8 @@
     var g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     var path = d3.geoPath(proj, g);
     var isGlobe = curId === "ortho" || (anim && anim.kind === "morph" && (anim.a === "ortho" || anim.b === "ortho"));
+    if (ENG) SY.engrave({g: g, W: W, H: H, DPR: DPR, k: Math.max(0.42, Math.min(W, H) / 1080), path: path, proj: proj, lite: lite, grat: S.grat && V.z < 60, states: S.states && admin1 && !fast ? admin1 : null, rim: true, fine: V.z < 4});
+    if (!ENG) {
     // space background for the globe
     if (isGlobe && curId === "ortho" && !anim) {
       var sp = g.createLinearGradient(0, 0, 0, H); sp.addColorStop(0, P.d ? "#05070d" : "#0b1730"); sp.addColorStop(1, P.d ? "#0a1020" : "#1c2f55");
@@ -327,14 +337,15 @@
     if (S.states && admin1 && !fast) {
       g.beginPath(); admin1.forEach(function (f) { path(f); }); g.strokeStyle = P.d ? "rgba(255,255,255,.45)" : "rgba(40,40,40,.5)"; g.lineWidth = 0.8; g.stroke();
     }
+    } // !ENG: the engraved look drew its own sea, land, states, borders and coast
     // building footprints (only when zoomed into a city)
     bldStats = null; bldPaper = false;
     if (S.bld && S.tab !== "quiz" && curProj && !(anim && anim.kind !== "view")) bldStats = drawBuildings(g, proj, P);
     // borders and coast
-    g.beginPath(); path(lite ? data.mesh110 : data.mesh50); g.strokeStyle = P.border; g.lineWidth = lite ? 0.6 : 0.8; g.stroke();
-    if (!bldPaper) { g.beginPath(); path(lite ? data.coast110 : data.coast50); g.strokeStyle = P.coast; g.lineWidth = 0.6; g.stroke(); }
+    if (!ENG) { g.beginPath(); path(lite ? data.mesh110 : data.mesh50); g.strokeStyle = P.border; g.lineWidth = lite ? 0.6 : 0.8; g.stroke(); }
+    if (!bldPaper && !ENG) { g.beginPath(); path(lite ? data.coast110 : data.coast50); g.strokeStyle = P.coast; g.lineWidth = 0.6; g.stroke(); }
     // globe shading (3D feel)
-    if (curId === "ortho" && !anim) {
+    if (curId === "ortho" && !anim && !ENG) {
       var c3 = proj.translate(), r3 = proj.scale(), sh = g.createRadialGradient(c3[0] - r3 * 0.3, c3[1] - r3 * 0.35, r3 * 0.2, c3[0], c3[1], r3 * 1.02);
       sh.addColorStop(0, "rgba(255,255,255,.12)"); sh.addColorStop(0.7, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,10,30,.35)");
       g.beginPath(); path(SPHERE); g.fillStyle = sh; g.fill();
@@ -353,7 +364,7 @@
     if (S.tab === "truesize") drawGhosts(g, path, proj, P);
     if (S.tab === "dist") drawRoute(g, path, proj, P);
     // sphere rim
-    g.beginPath(); path(SPHERE); g.strokeStyle = P.rim; g.lineWidth = 1.2; g.stroke();
+    if (!ENG) { g.beginPath(); path(SPHERE); g.strokeStyle = P.rim; g.lineWidth = 1.2; g.stroke(); }
     // labels
     var quizHide = quiz && quiz.live;
     if (!fast && !quizHide) drawLabels(g, path, proj, P);
@@ -411,14 +422,17 @@
     });
   }
   function textBox(g, txt, x, y, size, P, weight, placed) {
-    g.font = (weight || 600) + " " + size + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+    var eng = S.look === "engraved" && SY;
+    g.font = eng ? ((weight || 600) >= 600 ? "700 " : "400 ") + Math.round(size * 1.08) + "px " + SY.F.cas : (weight || 600) + " " + size + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+    if (eng && "letterSpacing" in g) g.letterSpacing = Math.round(size * 0.12) + "px";
     var w = g.measureText(txt).width, h = size;
     var r = [x - w / 2 - 2, y - h / 2 - 1, w + 4, h + 2];
     for (var i = 0; i < placed.length; i++) { var q = placed[i]; if (r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1]) return false; }
     placed.push(r);
     g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-    g.strokeStyle = P.halo; g.lineWidth = 3; g.strokeText(txt, x, y);
-    g.fillStyle = P.txt; g.fillText(txt, x, y);
+    g.strokeStyle = eng ? SY.BOARD : P.halo; g.lineWidth = eng ? 4 : 3; g.strokeText(txt, x, y);
+    g.fillStyle = eng ? SY.INK : P.txt; g.fillText(txt, x, y);
+    if (eng && "letterSpacing" in g) g.letterSpacing = "0px";
     return true;
   }
   function drawLabels(g, path, proj, P) {
@@ -434,14 +448,14 @@
       caps.forEach(function (o) {
         var xy = visible(proj, [o.c[1], o.c[2]]); if (!xy) return;
         o.xy = xy;
-        g.beginPath(); star(g, xy[0], xy[1], 4.2); g.fillStyle = P.d ? "#ffd166" : "#c92a2a"; g.fill(); g.strokeStyle = P.halo; g.lineWidth = 1; g.stroke();
+        g.beginPath(); star(g, xy[0], xy[1], 4.2); g.fillStyle = P.eng ? "#1D1C20" : P.d ? "#ffd166" : "#c92a2a"; g.fill(); g.strokeStyle = P.halo; g.lineWidth = 1; g.stroke();
       });
     }
     // state capitals
     if (S.states && admin1) {
       admin1.forEach(function (f) {
         if (!f.m.cap || stateSize(f, pp) < 34) return; var xy = visible(proj, [f.m.cap[1], f.m.cap[2]]); if (!xy) return;
-        g.beginPath(); g.arc(xy[0], xy[1], 2.6, 0, 7); g.fillStyle = P.d ? "#9be7ff" : "#1864ab"; g.fill();
+        g.beginPath(); g.arc(xy[0], xy[1], 2.6, 0, 7); g.fillStyle = P.eng ? "#1D1C20" : P.d ? "#9be7ff" : "#1864ab"; g.fill();
       });
     }
     if (!S.labels && !showCaps) return;
@@ -706,6 +720,7 @@
   function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function onDown(e) {
     if (!data) return;
+    if (S.tab === "stories") { if (SY) SY.toggle(); return; }
     cv.setPointerCapture(e.pointerId);
     var p = pos(e); ptrs[e.pointerId] = p;
     lastUserMove = performance.now(); inertia = null;
@@ -724,7 +739,7 @@
   function onMove(e) {
     var p = pos(e);
     if (ptrs[e.pointerId]) ptrs[e.pointerId] = p;
-    if (!drag) { hoverAt(p); return; }
+    if (!drag) { if (S.tab !== "stories") hoverAt(p); return; }
     lastUserMove = performance.now();
     if (drag.pinch) {
       var ids = Object.keys(ptrs); if (ids.length < 2) return;
@@ -771,7 +786,7 @@
   function maxZoom() { return S.bld && S.tab !== "quiz" ? BLD_MAXZ : curId === "ortho" ? 8 : 24; }
   var BLD_MAXZ = 60000;
   function onWheel(e) {
-    if (!data) return;
+    if (!data || S.tab === "stories") return;
     var fill = root.classList.contains("mp-filled") || document.fullscreenElement;
     if (!fill && !e.ctrlKey && !e.metaKey) { showNote("Hold Ctrl (or ⌘) and scroll to zoom, or use + / −"); return; }
     e.preventDefault(); lastUserMove = performance.now();
@@ -1070,6 +1085,9 @@
     if (tab === "dist") renderDist();
     if (tab === "quiz") renderQuiz();
     renderInfo(); renderLegend();
+    root.setAttribute("data-tab", tab);
+    if (SY) { if (tab === "stories") SY.enter(); else SY.leave(); }
+    if (tab === "stories") { anim = null; lastH = null; resize(); return; }
     var id = tabProj(tab), vb = {rot: V.rot.slice(), z: 1, x: 0, y: 0};
     if (tab === "truesize" && !ghosts.length && first !== "keep") { addGhost("304", [20, 3]); }
     if (tab === "globe" && Math.abs(vb.rot[1]) < 1) vb.rot[1] = -18;
@@ -1148,7 +1166,7 @@
   function renderLegend() {
     var el = $("mp-legend"), P = pal();
     var parts = [];
-    if (S.tab !== "truesize") {
+    if (S.tab !== "truesize" && S.look !== "engraved") {
       if (S.color === "continent") parts.push(Object.keys(P.cont).slice(0, 7).map(function (k) { return "<span><i style='background:" + P.cont[k] + "'></i>" + k + "</span>"; }).join(""));
       else if (MODES[S.color]) { var M = MODES[S.color]; parts.push("<b>" + M.lab + "</b> " + P.seq.map(function (c, i) { return "<span><i style='background:" + c + "'></i>" + (i ? "≥" + M.fmt(M.t[i - 1]) : "<" + M.fmt(M.t[0])) + "</span>"; }).join("")); }
     }
@@ -1199,6 +1217,15 @@
   function fillSel(el, items, val) { el.innerHTML = items.map(function (p) { return "<option value='" + p.id + "'" + (p.id === val ? " selected" : "") + ">" + esc(p.n) + "</option>"; }).join(""); }
 
   function initUI() {
+    if (window.MESMapStory && window.MESMapStories) {
+      SY = window.MESMapStory({d3: d3, $: $, qa: qa, esc: esc, data: function () { return data; }, canvas: function () { return cv; },
+        byA3: function (a3) { return data.list.filter(function (x) { return x.m.a3 === a3; })[0] || null; },
+        redraw: redraw, resize: resize, toast: toast, tab: function () { return S.tab; },
+        setSize: function (w, h) { W = w; H = h; DPR = 1; cv.width = w; cv.height = h; cv.style.width = "100%"; cv.style.height = "auto"; $("mp-stage").style.height = "auto"; redraw(); }});
+      SY.init();
+      if (S.look === "engraved") SY.fonts().then(redraw);
+    }
+    var lk = $("mp-look"); if (lk) { lk.value = S.look; lk.onchange = function () { S.look = lk.value; save(); if (SY && S.look === "engraved") SY.fonts().then(redraw); renderLegend(); redraw(); }; }
     // tabs
     qa(".mp-tabs [data-tab]").forEach(function (b) {
       b.onclick = function () { setTab(b.dataset.tab); };
@@ -1306,6 +1333,6 @@
     setTimeout(resize, 30);
   }
 
-  window.MESMapsDebug = {S: S, get V() { return V; }, get anim() { return anim; }, get data() { return data; }, draw: function () { draw(performance.now()); }, goProj: goProj, setTab: setTab, select: select, get cur() { return curId; }, stepAll: function () { while (anim) { anim.t0 -= anim.dur; stepAnim(performance.now()); } draw(performance.now()); }};
+  window.MESMapsDebug = {S: S, get V() { return V; }, get anim() { return anim; }, get data() { return data; }, draw: function () { draw(performance.now()); }, goProj: goProj, setTab: setTab, select: select, get cur() { return curId; }, get story() { return SY; }, stepAll: function () { while (anim) { anim.t0 -= anim.dur; stepAnim(performance.now()); } draw(performance.now()); }};
   start();
 })();

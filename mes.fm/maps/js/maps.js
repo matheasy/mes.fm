@@ -505,7 +505,7 @@
         var r = B.tileRange(bb, tz);
         for (var x = r.x0; x <= r.x1; x++) for (var y = r.y0; y <= r.y1; y++) list.push({z: tz, x: x, y: y});
       });
-      if (list.length > 48) { stats.why = "many"; return stats; }
+      if (list.length > (v.maxTiles || 48)) { stats.why = "many"; return stats; }
       var n = Math.pow(2, tz), c0 = v.center;
       if (c0) { cx = B.lon2x(c0[0], tz); cy = B.lat2y(c0[1], tz); }
       list.forEach(function (c) { c.d = Math.hypot(c.x + 0.5 - cx, c.y + 0.5 - cy); });
@@ -548,6 +548,964 @@
   else root.MESBld = B;
 })(this);
 
+/* MES Maps: "Stories" = animated map explainers on an engraved paper map (idea: a Vox-style map prompt by @treyscalez).
+   Pure data + helpers (no DOM, no d3): node-testable, tool_apps_src/maps-tests.js.
+   A story is a list of beats. Each beat has a length (s), an optional camera move (c = [lon, lat] centre, s = degrees of
+   longitude across the picture), a caption sheet and marks whose times are relative to the beat's start. compile() turns that
+   into one absolute timeline. Every date, number and place must be real; coastlines are approximations.
+   9/11: "plane" is always written in quotes (MES questions what was in the sky that morning); a test checks it. */
+(function (root) {
+  "use strict";
+  var ST = {};
+  var D = Math.PI / 180;
+
+  /* ---------- places (lon, lat) ---------- */
+  var P = {
+    BOS: [-71.005, 42.364], WTC1: [-74.0134, 40.7127], WTC2: [-74.0121, 40.7111], NYC: [-74.006, 40.713],
+    IAD: [-77.456, 38.944], PENT: [-77.0563, 38.8719], EWR: [-74.169, 40.692], SHANK: [-78.9056, 40.0503], CLE: [-81.69, 41.50],
+    ERIN: [-65.5, 37.6],
+    KUL: [101.71, 2.745], IGARI: [103.585, 6.936], KBR: [102.29, 6.17], PEN: [100.33, 5.41], LASTR: [97.721, 6.827],
+    ARC: [92.8, -35.6], REU: [55.65, -20.95], PEK: [116.58, 40.08], INM: [64.5, 0],
+    GROUSE: [-123.082, 49.380], LYNN: [-123.04, 49.336], NVAN: [-123.075, 49.320], HAST: [-123.085, 49.281], NWEST: [-122.92, 49.207],
+    VAN: [-123.12, 49.28], LANL: [-106.30, 35.88], TOR: [-79.38, 43.65], ESQ: [-123.42, 48.43], TOKYO: [139.69, 35.68]
+  };
+  ST.P = P;
+
+  /* ---------- 9/11 flight paths: approximate, after the NTSB flight path studies (2002) and the 9/11 Commission times ---------- */
+  var AA11 = [P.BOS, [-71.6, 42.52], [-72.6, 42.72], [-73.4, 42.83], [-73.78, 42.62], [-73.92, 42.1], [-73.95, 41.5], [-73.97, 41.05], P.WTC1];
+  var UA175 = [P.BOS, [-72.0, 42.05], [-73.2, 41.7], [-74.4, 41.3], [-75.1, 40.95], [-75.25, 40.6], [-74.85, 40.35], [-74.35, 40.42], [-74.13, 40.6], P.WTC2];
+  var AA77 = [P.IAD, [-78.4, 39.05], [-79.9, 39.0], [-81.4, 38.85], [-82.6, 38.68], [-82.75, 38.5], [-82.2, 38.62], [-80.6, 38.78], [-78.9, 38.86], [-77.6, 38.86], [-77.15, 38.81], [-77.09, 38.85], P.PENT];
+  var UA93 = [P.EWR, [-75.3, 40.9], [-77.2, 41.1], [-79.3, 41.28], [-80.7, 41.34], [-81.55, 41.36], [-81.75, 41.2], [-81.3, 40.95], [-80.5, 40.6], [-79.7, 40.3], P.SHANK];
+  /* MH370: Kuala Lumpur, IGARI, the turn back over the peninsula (military radar), Penang, the last radar fix at 02:22 */
+  var MH_A = [P.KUL, [102.2, 3.8], [102.9, 5.1], P.IGARI];
+  var MH_B = [P.IGARI, [103.75, 7.05], [103.3, 6.75], P.KBR, [101.2, 5.85], P.PEN, [99.4, 5.95], [98.5, 6.4], P.LASTR];
+
+  /* Inmarsat "7th arc": a circle round the satellite's sub-point (64.5°E on the equator) through the most likely area
+     named by the 2016 review (35.6°S 92.8°E). Pure spherical geometry; drawn from 20°S to 40°S. */
+  ST.smallCircle = function (c, through, lat0, lat1, n) {
+    var rad = ST.dist(c, through) / 6371.0088, out = [];
+    var p1 = c[1] * D, l1 = c[0] * D;
+    for (var i = 0; i <= 720; i++) {
+      var b = i / 720 * 2 * Math.PI;
+      var p2 = Math.asin(Math.sin(p1) * Math.cos(rad) + Math.cos(p1) * Math.sin(rad) * Math.cos(b));
+      var l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(rad) * Math.cos(p1), Math.cos(rad) - Math.sin(p1) * Math.sin(p2));
+      var p = [((l2 / D + 540) % 360) - 180, p2 / D];
+      if (p[1] <= lat0 && p[1] >= lat1 && p[0] > c[0]) out.push(p);
+    }
+    out.sort(function (a, b) { return b[1] - a[1]; });
+    if (n && out.length > n) { var k = (out.length - 1) / (n - 1), o2 = []; for (var j = 0; j < n; j++) o2.push(out[Math.round(j * k)]); out = o2; }
+    return out;
+  };
+  ST.dist = function (a, b) {
+    var p1 = a[1] * D, p2 = b[1] * D, dp = p2 - p1, dl = (b[0] - a[0]) * D;
+    var h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(h)));
+  };
+  var ARC7 = ST.smallCircle(P.INM, P.ARC, -20, -40, 40);
+  /* a route from the last radar fix bending south to the arc (the ATSB's straight southern track is a model, drawn dashed) */
+  var MH_C = [P.LASTR, [95.6, 4.5], [94.6, 0], [94.2, -8], [93.8, -16], [93.4, -24], [93.1, -30], P.ARC];
+
+  /* ---------- the stories ---------- */
+  ST.STORIES = [
+    {id: "911", title: "Four “planes”", fig: "FIG. 01", sub: "September 11, 2001: the flight paths we are told", rose: [-67.2, 41.5],
+      oceans: [["Atlantic Ocean", -69.5, 39.6]],
+      beats: [
+        {d: 6, cam: {c: [-76.6, 40.6], s: 15}, sheet: "Four “planes”, we are told, were hijacked on the morning of September 11, 2001.",
+          marks: [{k: "title", t: 0.2, lines: ["September 11, 2001", "Four “planes”"], keep: 1},
+            {k: "place", at: P.BOS, name: "Boston", t: 1.2, dx: 1, keep: true}, {k: "place", at: P.NYC, name: "New York", t: 1.5, dx: -1, keep: true},
+            {k: "place", at: P.IAD, name: "Washington", t: 1.8, dy: 14, keep: true}, {k: "ransom", text: "4", at: [-76.6, 41.4], t: 2.6, size: 70}]},
+        {d: 7, cam: {c: [-72.8, 42.1], s: 6}, sheet: "American 11 is said to leave Boston at 7:59, fly west, then turn south down the Hudson.",
+          marks: [{k: "route", id: "aa11", pts: AA11, t: 0.9, d: 5, keep: true, label: "AA 11"}, {k: "mover", route: "aa11", icon: "ghost", t: 0.9, d: 5},
+            {k: "tag", at: P.BOS, text: "AA 11 · BOSTON 7:59", t: 0.6, dx: -230, dy: 46}]},
+        {d: 7, cam: {c: [-74.05, 40.8], s: 2.2}, sheet: "8:46: the North Tower is hit. Almost no one filmed it: the best-known clip is a few seconds by the Naudet brothers.",
+          marks: [{k: "x", at: P.WTC1, t: 0.6, keep: true}, {k: "tag", at: P.WTC1, text: "WTC 1 · 8:46", t: 0.9, dx: -260, dy: -50},
+            {k: "note", text: "who filmed it?", at: P.WTC1, t: 2.6, dx: 40, dy: -80, rot: -3}]},
+        {d: 7, cam: {c: [-73.5, 41.2], s: 4.8}, sheet: "United 175 leaves Boston at 8:14 and swings over New Jersey before turning back to Manhattan.",
+          marks: [{k: "route", id: "ua175", pts: UA175, t: 0.8, d: 5, keep: true, label: "UA 175"}, {k: "mover", route: "ua175", icon: "ghost", t: 0.8, d: 5},
+            {k: "tag", at: P.BOS, text: "UA 175 · BOSTON 8:14", t: 0.5, dx: 10, dy: 24}]},
+        {d: 7, cam: {c: [-74.05, 40.78], s: 2.2}, sheet: "9:03: the South Tower. Flight data shown live on MSNBC still listed United 175 as airborne after the hit.",
+          marks: [{k: "x", at: P.WTC2, t: 0.5, keep: true}, {k: "tag", at: P.WTC2, text: "WTC 2 · 9:03", t: 0.8, dx: 40, dy: 50},
+            {k: "note", text: "still airborne?", at: P.WTC2, t: 2.4, dx: 40, dy: -70, rot: -4}]},
+        {d: 7, cam: {c: [-79.9, 38.85], s: 7}, sheet: "American 77 leaves Dulles at 8:20, flies west to the Ohio border, and its transponder goes dark.",
+          marks: [{k: "route", id: "aa77", pts: AA77, t: 0.9, d: 5.2, keep: true, label: "AA 77"}, {k: "mover", route: "aa77", icon: "ghost", t: 0.9, d: 5.2},
+            {k: "tag", at: P.IAD, text: "AA 77 · DULLES 8:20", t: 0.6, dx: 12, dy: 26}, {k: "circle", at: [-82.7, 38.6], t: 3.2, r: 28}]},
+        {d: 6, cam: {c: [-77.1, 38.9], s: 1.8}, sheet: "9:37: the Pentagon. A Boeing 757 is 38 metres from wingtip to wingtip.",
+          marks: [{k: "x", at: P.PENT, t: 0.5, keep: true}, {k: "tag", at: P.PENT, text: "PENTAGON · 9:37", t: 0.8, dx: 24, dy: 30},
+            {k: "note", text: "where are the wings?", at: P.PENT, t: 2.2, dx: -230, dy: -80, rot: -3}]},
+        {d: 7, cam: {c: [-78.2, 40.75], s: 8}, sheet: "United 93 leaves Newark at 8:42, turns back near Cleveland and is said to come down at Shanksville at 10:03.",
+          marks: [{k: "route", id: "ua93", pts: UA93, t: 0.9, d: 5.2, keep: true, label: "UA 93"}, {k: "mover", route: "ua93", icon: "ghost", t: 0.9, d: 5.2},
+            {k: "tag", at: P.EWR, text: "UA 93 · NEWARK 8:42", t: 0.6, dx: 12, dy: 26}, {k: "place", at: P.CLE, name: "Cleveland", t: 1.4, keep: true}]},
+        {d: 7, cam: {c: [-78.95, 40.1], s: 1.9}, sheet: "The county coroner said he stopped being a coroner after 20 minutes, because there were no bodies there.",
+          marks: [{k: "x", at: P.SHANK, t: 0.5, keep: true}, {k: "circle", at: P.SHANK, t: 0.9, r: 36}, {k: "tag", at: P.SHANK, text: "SHANKSVILLE · 10:03", t: 1.0, dx: 30, dy: 34},
+            {k: "note", text: "“no bodies there”", at: P.SHANK, t: 2.3, dx: -240, dy: -70, rot: 3}]},
+        {d: 7, cam: {c: [-74.05, 40.78], s: 2.4}, sheet: "By 10:28 both towers were gone, turned mostly to dust in seconds.",
+          marks: [{k: "tag", at: P.WTC2, text: "WTC 2 GONE · 9:59", t: 0.6, dx: 40, dy: 50}, {k: "tag", at: P.WTC1, text: "WTC 1 GONE · 10:28", t: 1.4, dx: -300, dy: -50},
+            {k: "ransom", text: "DUST", at: P.NYC, t: 2.2, dy: -150, size: 70}]},
+        {d: 8, cam: {c: [-69.8, 38.9], s: 16}, sheet: "Off the coast sat Hurricane Erin, about 800 km from New York at 11 AM, barely mentioned on TV that morning.",
+          marks: [{k: "icon", icon: "hurricane", at: P.ERIN, t: 0.9, keep: true}, {k: "tag", at: P.ERIN, text: "HURRICANE ERIN · 11 AM", t: 1.4, dx: -40, dy: 50},
+            {k: "arc", a: P.NYC, b: P.ERIN, t: 2.2, d: 1.4}]},
+        {d: 9, cam: {c: [-75.6, 40.2], s: 15}, sheet: "Four “planes”. Ask what really flew that morning, and where did the towers go?", hl: "towers",
+          marks: [{k: "ransom", text: "WHERE DID THE TOWERS GO?", at: [-75.6, 41.9], t: 1.0, size: 40}]}
+      ]},
+    {id: "mh370", title: "MH370", fig: "FIG. 02", sub: "March 8, 2014: the last known route of Malaysia Airlines 370", rose: [80, -12],
+      oceans: [["Indian Ocean", 78, -24], ["South China Sea", 110, 11], ["Andaman Sea", 96.2, 11.5]],
+      beats: [
+        {d: 7, cam: {c: [101.5, 5.2], s: 15}, sheet: "On March 8, 2014, Malaysia Airlines 370 left Kuala Lumpur for Beijing at 00:41 with 239 people on board.",
+          marks: [{k: "title", t: 0.2, lines: ["March 8, 2014", "Malaysia Airlines 370"], keep: 1}, {k: "region", ids: ["MYS"], t: 1.3, keep: 3},
+            {k: "place", at: P.KUL, name: "Kuala Lumpur", t: 1.0, dy: 14, keep: true}, {k: "ransom", text: "239", at: P.KUL, t: 3.0, dx: 90, dy: 40, size: 56}]},
+        {d: 7, cam: {c: [102.8, 5.4], s: 7}, sheet: "At 01:19, near waypoint IGARI, the last words: “Good night, Malaysian three seven zero.”",
+          marks: [{k: "route", id: "a", pts: MH_A, t: 0.6, d: 2.6, keep: true}, {k: "mover", route: "a", icon: "plane", t: 0.6, d: 2.6},
+            {k: "tag", at: P.IGARI, text: "IGARI · 01:19", t: 3.0, dx: 16, dy: -30}, {k: "note", text: "“good night”", at: P.IGARI, t: 3.6, dx: -300, dy: 70, rot: -3}]},
+        {d: 8, cam: {c: [100.6, 6.0], s: 9}, sheet: "At 01:21 its transponder went off, and military radar watched it turn back west over Malaysia.",
+          marks: [{k: "route", id: "b", pts: MH_B, t: 0.8, d: 5.4, keep: true, dash: true}, {k: "mover", route: "b", icon: "plane", t: 0.8, d: 5.4},
+            {k: "tag", at: P.IGARI, text: "TRANSPONDER OFF · 01:21", t: 0.5, dx: 16, dy: 26}, {k: "place", at: P.PEN, name: "Penang", t: 2.6, dy: 14, keep: true}]},
+        {d: 7, cam: {c: [98.6, 6.3], s: 6}, sheet: "The last radar fix came at 02:22, about 200 nautical miles northwest of Penang.",
+          marks: [{k: "x", at: P.LASTR, t: 0.6, keep: true}, {k: "tag", at: P.LASTR, text: "LAST RADAR · 02:22", t: 0.9, dx: -200, dy: -36}]},
+        {d: 8, cam: {c: [88, -10], s: 60}, sheet: "Then only a satellite: hourly handshakes with Inmarsat over the Indian Ocean, the last at 08:19.",
+          marks: [{k: "icon", icon: "sat", at: P.INM, t: 0.9, keep: true}, {k: "tag", at: P.INM, text: "INMARSAT 3F1 · 64.5°E", t: 1.4, dx: 18, dy: 30},
+            {k: "route", id: "arc", pts: ARC7, t: 2.4, d: 2.0, keep: true, col: "yellow", w: 2.4}, {k: "tag", at: ARC7[0], text: "7TH ARC · 08:19", t: 3.6, dx: 16, dy: -14}]},
+        {d: 8, cam: {c: [92, -18], s: 50}, sheet: "Investigators put its end on that “7th arc”, far into the southern Indian Ocean.",
+          marks: [{k: "route", id: "c", pts: MH_C, t: 0.6, d: 4.5, keep: true, dash: true}, {k: "mover", route: "c", icon: "plane", t: 0.6, d: 4.5},
+            {k: "circle", at: P.ARC, t: 5.4, r: 44, keep: true}]},
+        {d: 8, cam: {c: [92.8, -35.6], s: 18}, sheet: "Ships searched 120,000 km² of sea floor there until January 2017. Nothing was found.",
+          marks: [{k: "tag", at: P.ARC, text: "SEARCH ENDS · JAN 2017", t: 0.8, dx: 30, dy: 40}, {k: "ransom", text: "120,000 KM²", at: P.ARC, t: 1.8, dy: -90, size: 46}]},
+        {d: 8, cam: {c: [74, -27], s: 55}, sheet: "In July 2015 a wing flap washed up on Réunion, about 4,000 km from that area.",
+          marks: [{k: "icon", icon: "doc", at: P.REU, t: 0.7, keep: true}, {k: "tag", at: P.REU, text: "RÉUNION · JULY 2015", t: 1.0, dx: -60, dy: 44},
+            {k: "arc", a: P.ARC, b: P.REU, t: 1.8, d: 1.6}]},
+        {d: 8, cam: {c: [98, -5], s: 60}, sheet: "Years later, viral videos said orbs “teleported” MH370. Their clouds turned out to be stock photos.",
+          marks: [{k: "note", text: "teleported? lol", at: [101, 4], t: 1.4, dx: 30, dy: 20, rot: -4}, {k: "ransom", text: "PSYOP", at: [99, -2], t: 2.6, size: 54}]},
+        {d: 9, cam: {c: [95, -8], s: 64}, sheet: "MH370 has never been found. The “teleportation” cartoons? A litmus test for spooks.", hl: "spooks",
+          marks: [{k: "ransom", text: "WHERE IS MH370?", at: [92, 12], t: 1.0, size: 42}]}
+      ]},
+    {id: "hutchison", title: "The Hutchison Effect", fig: "FIG. 03", sub: "John Hutchison's labs, visitors and tests, 1965 to 2026", rose: [-128.5, 46],
+      oceans: [["Pacific Ocean", -133, 44], ["Atlantic Ocean", -40, 38]],
+      beats: [
+        {d: 8, cam: {c: [-123.05, 49.3], s: 1.6}, sheet: "In 1965 or 1966 a 20-year-old John Hutchison made the local news flying foil-wrapped hydrogen balloons over Grouse Mountain.",
+          marks: [{k: "title", t: 0.2, lines: ["The Hutchison Effect", "Vancouver, 1965 to 2026"], keep: 1}, {k: "place", at: P.GROUSE, name: "Grouse Mountain", t: 1.0, dx: -1, keep: 1},
+            {k: "icon", icon: "balloon", at: P.GROUSE, t: 2.0, dx: 26, dy: -40}, {k: "tag", at: P.GROUSE, text: "BALLOONS · 1965/66", t: 2.6, dx: 20, dy: 24}]},
+        {d: 8, cam: {c: [-123.05, 49.3], s: 1.2}, sheet: "In 1979, in Lynn Valley, he was repeating Nikola Tesla's experiments with two Tesla coils when objects began to lift and metals to break.",
+          marks: [{k: "place", at: P.LYNN, name: "Lynn Valley", t: 0.6, dx: 1}, {k: "icon", icon: "coil", at: P.LYNN, t: 1.4, dx: 34, dy: -30},
+            {k: "tag", at: P.LYNN, text: "FIRST LAB · 1979", t: 1.8, dx: 20, dy: 26}, {k: "ransom", text: "LIFT", at: P.LYNN, t: 3.4, dx: -60, dy: 90, size: 50}]},
+        {d: 8, cam: {c: [-101, 46], s: 62}, sheet: "From 1981 Toronto engineer George Hathaway worked with him and filmed the effects on 8 mm film.",
+          marks: [{k: "place", at: P.TOR, name: "Toronto", t: 0.9, keep: true}, {k: "place", at: P.VAN, name: "Vancouver", t: 0.6, dx: -1, keep: true},
+            {k: "arc", a: P.TOR, b: P.VAN, t: 1.6, d: 1.5}, {k: "tag", at: P.TOR, text: "HATHAWAY · 1981", t: 1.2, dx: 14, dy: 26}]},
+        {d: 8, cam: {c: [-123.05, 49.3], s: 1.2}, sheet: "The lab moved to North Vancouver in 1982, then to East Hastings Street in Vancouver in 1983.",
+          marks: [{k: "place", at: P.NVAN, name: "North Vancouver", t: 0.5, dx: -1}, {k: "tag", at: P.NVAN, text: "LAB · 1982", t: 0.9, dx: -200, dy: -70},
+            {k: "place", at: P.HAST, name: "East Hastings St", t: 2.2, dx: 1}, {k: "tag", at: P.HAST, text: "LAB · 1983", t: 2.6, dx: 30, dy: 50}]},
+        {d: 8, cam: {c: [-114, 43], s: 44}, sheet: "In June 1983 a Los Alamos and US Army intelligence team wrote a report on the effect before filming the lab.",
+          marks: [{k: "place", at: P.LANL, name: "Los Alamos", t: 0.7, keep: true}, {k: "arc", a: P.LANL, b: P.VAN, t: 1.4, d: 1.6},
+            {k: "icon", icon: "doc", at: P.LANL, t: 2.6, dx: -50, dy: -40}, {k: "tag", at: P.LANL, text: "LOS ALAMOS · JUNE 1983", t: 3.0, dx: 16, dy: 30}]},
+        {d: 8, cam: {c: [-123.25, 48.85], s: 4.2}, sheet: "Col. John Alexander ran controlled tests in 1985, and Canada's Defence Research Establishment Pacific visited in 1986.",
+          marks: [{k: "place", at: P.ESQ, name: "Esquimalt", t: 0.6, keep: true}, {k: "tag", at: P.VAN, text: "ALEXANDER TESTS · 1985", t: 1.0, dx: 16, dy: -30},
+            {k: "tag", at: P.ESQ, text: "DREP VISIT · 1986", t: 2.4, dx: 16, dy: 28}, {k: "arc", a: P.ESQ, b: P.VAN, t: 3.0, d: 1.0}]},
+        {d: 8, cam: {c: [-20, 45], s: 190}, sheet: "Samples went to the Max Planck Institute in 1986, which found their crystal structure “changing very rapidly over time”.",
+          marks: [{k: "region", ids: ["DEU"], t: 0.8, keep: 1}, {k: "tag", at: [10.4, 51.2], text: "MAX PLANCK · 1986", t: 1.3, dx: 16, dy: 30},
+            {k: "arc", a: P.VAN, b: [10.4, 51.2], t: 1.8, d: 1.8}]},
+        {d: 8, cam: {c: [170, 42], s: 120}, sheet: "Japan's TV Asahi featured the effect in a 1993 UFO special, and Japanese TV news followed in 1994.",
+          marks: [{k: "place", at: P.TOKYO, name: "Tokyo", t: 0.6, keep: true}, {k: "region", ids: ["JPN"], t: 0.9, keep: 1},
+            {k: "tag", at: P.TOKYO, text: "TV ASAHI · 1993", t: 1.4, dx: 16, dy: 28}, {k: "arc", a: P.VAN, b: P.TOKYO, t: 2.0, d: 1.8}]},
+        {d: 8, cam: {c: [-123.0, 49.25], s: 1.4}, sheet: "Later he worked in New Westminster, and in 1996 rebuilt the apparatus with electronics salvaged from Canadian Navy ships.",
+          marks: [{k: "place", at: P.NWEST, name: "New Westminster", t: 0.6, dx: 1}, {k: "tag", at: P.NWEST, text: "NAVY PARTS · 1996", t: 1.4, dx: 20, dy: 28},
+            {k: "icon", icon: "coil", at: P.NWEST, t: 2.0, dx: 36, dy: -34}]},
+        {d: 8, cam: {c: [-99, 45], s: 64}, sheet: "In 2008 he swore an affidavit for Dr. Judy Wood's 9/11 case, listing the effects he had seen since 1979.",
+          marks: [{k: "place", at: P.NYC, name: "New York", t: 0.6, keep: true}, {k: "arc", a: P.VAN, b: P.NYC, t: 1.2, d: 1.8},
+            {k: "icon", icon: "doc", at: P.NYC, t: 2.6, dx: -46, dy: -40}, {k: "tag", at: P.NYC, text: "AFFIDAVIT · 2008", t: 3.0, dx: 16, dy: 28}]},
+        {d: 9, cam: {c: [-123.05, 49.3], s: 1.6}, sheet: "Levitation, metals that bend and split like jelly, fused materials. In 2026 John turned 81. The footage lives on at mes.fm.", hl: "81",
+          marks: [{k: "ransom", text: "HUTCHISON EFFECT", at: [-123.08, 49.37], t: 0.8, size: 40}, {k: "tag", at: P.VAN, text: "81ST BIRTHDAY · 2026", t: 2.2, dx: 20, dy: 34}]}
+      ]}
+  ];
+  ST.byId = function (id) { for (var i = 0; i < ST.STORIES.length; i++) if (ST.STORIES[i].id === id) return ST.STORIES[i]; return null; };
+
+  /* ---------- timeline ---------- */
+  ST.MOVE = 1.3;      // seconds a camera move takes
+  ST.HOLD = 1.3;      // hold after the last beat
+  ST.compile = function (story) {
+    if (story._c) return story._c;
+    var t = 0, cams = [], sheets = [], marks = [], starts = [];
+    story.beats.forEach(function (b, bi) { starts.push(t); t += b.d; });
+    var end = t + ST.HOLD;
+    story.beats.forEach(function (b, bi) {
+      var t0 = starts[bi], t1 = t0 + b.d;
+      if (b.cam) cams.push({t: bi === 0 ? 0 : t0, d: bi === 0 ? 0 : (b.cam.d || ST.MOVE), c: b.cam.c, s: b.cam.s});
+      if (b.sheet) sheets.push({t: t0 + 0.2, t1: bi === story.beats.length - 1 ? end : t1, text: b.sheet, hl: b.hl || null, beat: bi});
+      (b.marks || []).forEach(function (m, mi) {
+        var o = {}; for (var k in m) o[k] = m[k];
+        o.t = t0 + (m.t || 0);
+        if (m.keep === true) o.t1 = end;
+        else if (typeof m.keep === "number") o.t1 = starts[Math.min(story.beats.length - 1, bi + m.keep)] + story.beats[Math.min(story.beats.length - 1, bi + m.keep)].d;
+        else o.t1 = Math.max(t1, o.t + (m.d || 0));
+        if (o.t1 > end) o.t1 = end;
+        o.beat = bi; o.seed = bi * 31 + mi * 7 + 3;
+        marks.push(o);
+      });
+    });
+    return (story._c = {cams: cams, sheets: sheets, marks: marks, starts: starts, dur: end});
+  };
+  ST.smooth = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  ST.FPS = 30;
+  ST.twos = function (t) { return Math.floor(t * ST.FPS / 2) * 2 / ST.FPS; }; // everything animates on twos
+  /* camera at time t: centre eased with smoothstep, span interpolated in log space; holds between moves */
+  ST.camAt = function (c, t) {
+    var cams = c.cams, cur = {c: cams[0].c.slice(), s: cams[0].s};
+    for (var i = 1; i < cams.length; i++) {
+      var k = cams[i];
+      if (t <= k.t) break;
+      var f = k.d > 0 ? ST.smooth((t - k.t) / k.d) : 1;
+      var dl = ((k.c[0] - cur.c[0] + 540) % 360) - 180;
+      // a long move pulls out a little in the middle, so the viewer sees where they are going
+      var far = ST.dist(cur.c, k.c) / 111.2, mid = Math.max(cur.s, k.s), pull = far > mid * 0.8 ? Math.min(3, far / mid) : 1;
+      var ls = Math.log(cur.s) + (Math.log(k.s) - Math.log(cur.s)) * f + Math.log(pull) * Math.sin(Math.PI * f) * 0.6;
+      cur = {c: [cur.c[0] + dl * f, cur.c[1] + (k.c[1] - cur.c[1]) * f], s: Math.exp(ls)};
+    }
+    if (cur.c[0] > 180) cur.c[0] -= 360; if (cur.c[0] < -180) cur.c[0] += 360;
+    return cur;
+  };
+  ST.moving = function (c, t) { for (var i = 1; i < c.cams.length; i++) { var k = c.cams[i]; if (t > k.t && t < k.t + k.d) return true; } return false; };
+  /* pieces arrive with a slap: 1.1 -> 0.98 -> 1.0, stepped on twos */
+  ST.slap = function (t, t0) { var f = Math.floor((t - t0) * ST.FPS); if (f < 0) return 0; if (f < 2) return 1.1; if (f < 4) return 0.98; return 1; };
+  /* every paper piece "boils" +-1.5 px and +-0.4 deg, a new jitter every 8 frames (3 seeds cycled) */
+  ST.boil = function (seed, t) {
+    var s = (Math.floor(t * ST.FPS / 8) % 3) + seed * 3;
+    var r = function (n) { var x = Math.sin((s + n) * 12.9898 + seed * 78.233) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
+    return [r(1) * 1.5, r(2) * 1.5, r(3) * 0.4];
+  };
+  ST.typed = function (text, t, t0, cps) { var n = Math.floor(Math.max(0, t - t0) * cps); return text.slice(0, Math.min(text.length, n)); };
+  ST.reveal = function (t, t0, d) { return d > 0 ? ST.smooth((t - t0) / d) : (t >= t0 ? 1 : 0); };
+  ST.active = function (m, t) { return t >= m.t && t < m.t1; };
+  /* polyline helpers in screen space (pts = [[x, y], ...]) */
+  ST.lengths = function (pts) { var L = [0]; for (var i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return L; };
+  ST.along = function (pts, f) { // point + heading at fraction f of the length
+    var L = ST.lengths(pts), tot = L[L.length - 1], want = Math.max(0, Math.min(1, f)) * tot;
+    for (var i = 1; i < pts.length; i++) if (L[i] >= want || i === pts.length - 1) {
+      var seg = L[i] - L[i - 1] || 1, u = Math.max(0, Math.min(1, (want - L[i - 1]) / seg));
+      return {x: pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, y: pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u, a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]), i: i};
+    }
+    return {x: pts[0][0], y: pts[0][1], a: 0, i: 1};
+  };
+  /* geographic polyline made smooth (Chaikin, 3 passes; ends kept) and dense along great circles */
+  ST.chaikin = function (pts, passes) {
+    var p = pts;
+    for (var k = 0; k < (passes == null ? 3 : passes); k++) {
+      if (p.length < 3) return p;
+      var o = [p[0]];
+      for (var i = 0; i < p.length - 1; i++) { var a = p[i], b = p[i + 1]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
+      o.push(p[p.length - 1]); p = o;
+    }
+    return p;
+  };
+  ST.greatArc = function (a, b, n) { // n+1 points on the great circle a -> b
+    var p1 = a[1] * D, l1 = a[0] * D, p2 = b[1] * D, l2 = b[0] * D, out = [];
+    var d = ST.dist(a, b) / 6371.0088;
+    if (d < 1e-9) return [a, b];
+    for (var i = 0; i <= n; i++) {
+      var f = i / n, A = Math.sin((1 - f) * d) / Math.sin(d), B = Math.sin(f * d) / Math.sin(d);
+      var x = A * Math.cos(p1) * Math.cos(l1) + B * Math.cos(p2) * Math.cos(l2), y = A * Math.cos(p1) * Math.sin(l1) + B * Math.cos(p2) * Math.sin(l2), z = A * Math.sin(p1) + B * Math.sin(p2);
+      out.push([Math.atan2(y, x) / D, Math.atan2(z, Math.sqrt(x * x + y * y)) / D]);
+    }
+    return out;
+  };
+  ST.fmtKm = function (km) { return km >= 1000 ? Math.round(km / 10) * 10 : Math.round(km); };
+  /* all the words a story puts on screen (for checks) */
+  ST.texts = function (story) {
+    var out = [story.title, story.sub];
+    story.beats.forEach(function (b) {
+      if (b.sheet) out.push(b.sheet);
+      (b.marks || []).forEach(function (m) { if (m.text) out.push(m.text); if (m.name) out.push(m.name); if (m.lines) out = out.concat(m.lines); });
+    });
+    return out;
+  };
+  /* "plane" (and "planes") must always sit inside quotes in the 9/11 story */
+  ST.planeQuoted = function (txt) {
+    var re = /planes?/gi, m;
+    while ((m = re.exec(txt))) {
+      var before = txt.charAt(m.index - 1), after = txt.charAt(m.index + m[0].length);
+      if (!/[“"‘']/.test(before) || !/[”"’']/.test(after)) return false;
+    }
+    return true;
+  };
+  ST.validate = function (story) {
+    var errs = [], c = ST.compile(story);
+    if (!story.beats.length) errs.push("no beats");
+    if (!story.beats[0].cam) errs.push("first beat needs a camera");
+    c.marks.forEach(function (m) {
+      if (!(m.t >= 0 && m.t1 > m.t && m.t1 <= c.dur + 1e-9)) errs.push(m.k + " bad times");
+      ["at", "a", "b"].forEach(function (key) { var p = m[key]; if (p && !(Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90)) errs.push(m.k + " bad " + key); });
+      if (m.k === "route" && !(m.pts && m.pts.length >= 2 && m.id)) errs.push("route needs id + points");
+      if (m.k === "mover" && !c.marks.some(function (r) { return r.k === "route" && r.id === m.route && r.beat <= m.beat; })) errs.push("mover without route " + m.route);
+      if (m.k === "region" && !(m.ids && m.ids.length)) errs.push("region needs ids");
+      if (m.t > (c.starts[m.beat] + story.beats[m.beat].d)) errs.push(m.k + " starts after its beat");
+    });
+    c.cams.forEach(function (k) { if (!(k.s > 0.05 && k.s <= 360)) errs.push("camera span " + k.s); });
+    return errs;
+  };
+
+  root.MESMapStories = ST;
+  if (typeof module !== "undefined" && module.exports) module.exports = ST;
+})(typeof window !== "undefined" ? window : this);
+
+/* MES Maps: engraved paper look + Stories player (animated map explainers) + WebM export.
+   window.MESMapStory(api) is started by app.js; story data and pure helpers live in stories.js (window.MESMapStories).
+   Style after a Vox-style map prompt (@treyscalez): ONE engraved paper map, palette board #EFEBE3, ink #1D1C20,
+   yellow #EDBD2E, beige #F1EDE4; coast-parallel sea lines, hatched land, dashed borders, dotted graticule, compass rose,
+   collage pieces that slap in and "boil", everything on twos. All drawn in code, no photos, no likenesses. */
+(function () {
+  "use strict";
+  var ST = window.MESMapStories;
+  var BOARD = "#EFEBE3", INK = "#1D1C20", YEL = "#EDBD2E", BEIGE = "#F1EDE4", LAND = "#F4F0E8";
+  var F = {cas: "'Libre Caslon Text', Georgia, 'Times New Roman', serif", mark: "'Permanent Marker', 'Comic Sans MS', cursive",
+    elite: "'Special Elite', 'Courier New', monospace", anton: "Anton, Impact, 'Arial Narrow', sans-serif"};
+  var FONT_CSS = "https://fonts.googleapis.com/css2?family=Anton&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Permanent+Marker&family=Special+Elite&display=swap";
+  var fontsP = null;
+  function loadFonts() {
+    if (fontsP) return fontsP;
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = FONT_CSS; document.head.appendChild(l);
+    fontsP = new Promise(function (ok) {
+      l.onload = function () {
+        if (!document.fonts || !document.fonts.load) return ok();
+        Promise.all(["400 20px 'Libre Caslon Text'", "italic 400 20px 'Libre Caslon Text'", "700 20px 'Libre Caslon Text'", "20px 'Permanent Marker'", "20px 'Special Elite'", "20px Anton"].map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(function () { ok(); });
+      };
+      l.onerror = function () { ok(); };
+      setTimeout(ok, 6000);
+    });
+    return fontsP;
+  }
+  function spacing(g, v) { if ("letterSpacing" in g) g.letterSpacing = v; }
+  function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
+
+  /* ---------- patterns and paper (cached) ---------- */
+  var patCache = {};
+  function hatch(g, sp, dpr, cross, alpha) {
+    var key = sp.toFixed(2) + "|" + dpr + "|" + (cross ? 1 : 0) + "|" + alpha;
+    var p = patCache[key];
+    if (!p) {
+      var n = Math.max(2, Math.round(sp * dpr)), c = mk(n, n), x = c.getContext("2d");
+      x.strokeStyle = "rgba(29,28,32," + alpha + ")"; x.lineWidth = Math.max(0.8, dpr * 0.9);
+      x.beginPath(); [-n, 0, n].forEach(function (o) { x.moveTo(o, n); x.lineTo(o + n, 0); if (cross) { x.moveTo(o, 0); x.lineTo(o + n, n); } }); x.stroke();
+      p = patCache[key] = {c: c};
+    }
+    var pat = g.createPattern(p.c, "repeat");
+    return pat;
+  }
+  function placePat(pat, ax, ay, dpr) { if (pat && pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, ax, ay])); return pat; }
+  var halftone = null;
+  function halftonePat(g, k) {
+    var n = Math.max(4, Math.round(5 * k * 2)), key = n;
+    if (!halftone || halftone.n !== key) {
+      var c = mk(n, n), x = c.getContext("2d");
+      x.fillStyle = INK; x.beginPath(); x.arc(n / 2, n / 2, n * 0.28, 0, 7); x.arc(0, 0, n * 0.28, 0, 7); x.arc(n, 0, n * 0.28, 0, 7); x.arc(0, n, n * 0.28, 0, 7); x.arc(n, n, n * 0.28, 0, 7); x.fill();
+      halftone = {n: key, c: c};
+    }
+    return g.createPattern(halftone.c, "repeat");
+  }
+  var paper = null;
+  function paperTex(w, h) {
+    if (paper && paper.w === w && paper.h === h) return paper.c;
+    var c = mk(w, h), x = c.getContext("2d"), r = rng(7);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
+    [[40, 24, 0.55], [140, 80, 0.3]].forEach(function (o) {
+      var s = mk(o[0], o[1]), sx = s.getContext("2d"), id = sx.createImageData(o[0], o[1]);
+      for (var i = 0; i < id.data.length; i += 4) { var v = 222 + Math.floor(r() * 33); id.data[i] = v; id.data[i + 1] = v - 3; id.data[i + 2] = v - 9; id.data[i + 3] = 255; }
+      sx.putImageData(id, 0, 0); x.globalAlpha = o[2]; x.imageSmoothingQuality = "high"; x.drawImage(s, 0, 0, w, h);
+    });
+    x.globalAlpha = 1;
+    var sc = Math.min(w, h) / 1080;
+    x.lineWidth = Math.max(0.6, sc);
+    for (var f = 0; f < 340; f++) { var fx = r() * w, fy = r() * h, a = r() * 6.28, L = (8 + r() * 30) * sc; x.strokeStyle = "rgba(120,96,60," + (0.04 + r() * 0.06) + ")"; x.beginPath(); x.moveTo(fx, fy); x.quadraticCurveTo(fx + Math.cos(a + 0.5) * L / 2, fy + Math.sin(a + 0.5) * L / 2, fx + Math.cos(a) * L, fy + Math.sin(a) * L); x.stroke(); }
+    for (var cr = 0; cr < 2; cr++) { var y0 = r() * h, y1 = r() * h; x.strokeStyle = "rgba(110,90,60,.07)"; x.lineWidth = 2 * sc; x.beginPath(); x.moveTo(0, y0); x.lineTo(w, y1); x.stroke(); x.strokeStyle = "rgba(255,255,255,.5)"; x.beginPath(); x.moveTo(0, y0 + 2 * sc); x.lineTo(w, y1 + 2 * sc); x.stroke(); }
+    var gn = mk(128, 128), gx = gn.getContext("2d"), gd = gx.createImageData(128, 128);
+    for (var j = 0; j < gd.data.length; j += 4) { var gv = Math.floor(r() * 255); gd.data[j] = gd.data[j + 1] = gd.data[j + 2] = gv; gd.data[j + 3] = 16; }
+    gx.putImageData(gd, 0, 0); x.fillStyle = x.createPattern(gn, "repeat"); x.fillRect(0, 0, w, h);
+    var vg = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.hypot(w, h) * 0.6);
+    vg.addColorStop(0, "rgba(255,255,255,0)"); vg.addColorStop(1, "rgba(120,96,64,.22)"); x.fillStyle = vg; x.fillRect(0, 0, w, h);
+    paper = {w: w, h: h, c: c};
+    return c;
+  }
+
+  window.MESMapStory = function (api) {
+    var d3 = api.d3, $ = api.$;
+    var SPHERE = {type: "Sphere"};
+    var grat10 = null;
+
+    /* ======================= engraved base map ======================= */
+    /* o: {g, W, H, DPR, k, path, proj, lite, grat, featured, states} */
+    function engrave(o) {
+      var g = o.g, W = o.W, H = o.H, k = o.k, path = o.path, proj = o.proj, data = api.data();
+      var feats = o.lite ? data.feats110 : data.feats50, coast = o.lite ? data.coast110 : data.coast50, mesh = o.lite ? data.mesh110 : data.mesh50;
+      var anc = proj([0, 0]) || proj.translate();
+      var rk = o.fine ? k * 0.42 : k, lk = o.fine ? 0.6 : 1;   // world maps: tighter sea lines, thinner ink
+      g.fillStyle = BOARD; g.fillRect(0, 0, W, H);
+      g.save(); g.beginPath(); path(SPHERE); g.clip();
+      // sea: wavy horizontal lines every 22 px
+      var sp = 22 * k, wl = 64 * k;
+      g.beginPath();
+      for (var y = ((anc[1] % sp) + sp) % sp - sp; y < H + sp; y += sp) {
+        for (var x = -10; x <= W + 10; x += Math.max(3, 7 * k)) { var yy = y + Math.sin((x - anc[0]) / wl * 6.283) * 2.4 * k; if (x === -10) g.moveTo(x, yy); else g.lineTo(x, yy); }
+      }
+      g.strokeStyle = "rgba(29,28,32,.32)"; g.lineWidth = Math.max(0.6, 1.2 * k); g.stroke();
+      // a clear band round every coast, then 4 coast-parallel lines at 8 / 19 / 32 / 48 px
+      g.lineJoin = "round"; g.lineCap = "round";
+      g.beginPath(); path(coast);
+      g.strokeStyle = BOARD; g.lineWidth = 2 * 60 * rk; g.stroke();
+      var rw = Math.max(0.6, 1.4 * k * lk);
+      (o.fine ? [48, 27, 10] : [48, 32, 19, 8]).forEach(function (dd, i) {
+        g.strokeStyle = "rgba(29,28,32," + (0.3 + i * 0.08) + ")"; g.lineWidth = 2 * dd * rk + rw; g.stroke();
+        g.strokeStyle = BOARD; g.lineWidth = Math.max(0.5, 2 * dd * rk - rw); g.stroke();
+      });
+      // land: paper with a diagonal hatch every 22 px
+      g.beginPath(); feats.forEach(function (f) { path(f); });
+      g.fillStyle = LAND; g.fill();
+      g.fillStyle = placePat(hatch(g, 22 * k, o.DPR, false, 0.3), anc[0], anc[1], o.DPR); g.fill();
+      // featured regions: yellow, multiplied at 90 %, cross-hatched every 13 px, revealed south -> north
+      (o.featured || []).forEach(function (fe) {
+        if (!fe.f || fe.p <= 0) return;
+        var b = path.bounds(fe.f); if (!isFinite(b[0][0])) return;
+        g.save();
+        var top = b[1][1] - (b[1][1] - b[0][1]) * fe.p;
+        g.beginPath(); g.rect(b[0][0] - 2, top, b[1][0] - b[0][0] + 4, b[1][1] - top + 2); g.clip();
+        g.beginPath(); path(fe.f);
+        g.globalCompositeOperation = "multiply"; g.globalAlpha = 0.9; g.fillStyle = YEL; g.fill();
+        g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+        g.fillStyle = placePat(hatch(g, 13 * k, o.DPR, true, 0.32), anc[0], anc[1], o.DPR); g.fill();
+        g.restore();
+      });
+      if (o.states && o.states.length) {
+        g.beginPath(); o.states.forEach(function (f) { path(f); });
+        g.setLineDash([2 * k + 1, 6 * k + 2]); g.strokeStyle = "rgba(29,28,32,.45)"; g.lineWidth = Math.max(0.6, 1.4 * k); g.stroke(); g.setLineDash([]);
+      }
+      // borders: dashed 22 on / 18 off
+      g.beginPath(); path(mesh);
+      g.setLineDash([22 * k * lk, 18 * k * lk]); g.strokeStyle = "rgba(29,28,32,.8)"; g.lineWidth = Math.max(0.8, 3 * k * lk); g.lineCap = "butt"; g.stroke(); g.setLineDash([]);
+      // coastline
+      g.beginPath(); path(coast); g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = Math.max(o.fine ? 0.9 : 1.3, 4.6 * k * lk); g.stroke();
+      g.restore();
+      // dotted graticule every 10 degrees
+      if (o.grat !== false) {
+        grat10 = grat10 || d3.geoGraticule().step([10, 10])();
+        g.beginPath(); path(grat10);
+        g.setLineDash([0.01, Math.max(4, 9 * k)]); g.lineCap = "round"; g.strokeStyle = "rgba(29,28,32,.6)"; g.lineWidth = Math.max(1.4, 2.6 * k); g.stroke(); g.setLineDash([]);
+      }
+      if (o.rim) { g.beginPath(); path(SPHERE); g.strokeStyle = INK; g.lineWidth = Math.max(1.5, 3 * k); g.stroke(); }
+    }
+    function rose(g, x, y, r, k) {
+      g.save(); g.translate(x, y);
+      g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = Math.max(0.8, 1.6 * k);
+      g.beginPath(); g.arc(0, 0, r * 0.62, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, r * 0.7, 0, 7); g.stroke();
+      for (var i = 0; i < 8; i++) {
+        var a = i * Math.PI / 4, L = i % 2 ? r * 0.55 : r, w = i % 2 ? r * 0.1 : r * 0.16;
+        g.save(); g.rotate(a);
+        g.beginPath(); g.moveTo(0, -L); g.lineTo(w, 0); g.lineTo(0, 0); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(0, -L); g.lineTo(-w, 0); g.lineTo(0, 0); g.closePath(); g.fillStyle = BEIGE; g.fill(); g.stroke(); g.fillStyle = INK;
+        g.restore();
+      }
+      g.font = "700 " + Math.round(r * 0.34) + "px " + F.cas; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("N", 0, -r - r * 0.24);
+      g.restore();
+    }
+
+    /* ======================= story player ======================= */
+    var KEY = "mes-maps:story";
+    var st = {id: "911", T: 0, playing: false, speed: 1, sound: true};
+    try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); if (sv.id && ST.byId(sv.id)) st.id = sv.id; if (sv.sound === false) st.sound = false; if (sv.speed) st.speed = sv.speed; } catch (e) {}
+    var q0 = new URLSearchParams(location.search).get("story"); if (q0 && ST.byId(q0)) st.id = q0;
+    function saveSt() { try { localStorage.setItem(KEY, JSON.stringify({id: st.id, sound: st.sound, speed: st.speed})); } catch (e) {} }
+    function story() { return ST.byId(st.id); }
+    function comp() { return ST.compile(story()); }
+    var lastWall = 0, lastT = 0, rec = null, baseCache = null;
+    var exporting = false;
+
+    function kOf(W, H) { return Math.min(W, H) / 1080; }
+    function storyProj(cam, W, H) {
+      var w = Math.min(W, H * 16 / 9);
+      return d3.geoMercator().rotate([-cam.c[0], 0]).center([0, cam.c[1]]).scale(w / (cam.s * Math.PI / 180)).translate([W / 2, H * 0.44]).precision(0.3);
+    }
+
+    /* ---------- marks ---------- */
+    function pinXY(proj, m, k, b) {
+      var p = proj(m.at || [0, 0]); if (!p) return null;
+      return [p[0] + (m.dx || 0) * k + (b ? b[0] * k : 0), p[1] + (m.dy || 0) * k + (b ? b[1] * k : 0)];
+    }
+    function geoPts(m) {
+      if (m._g) return m._g;
+      var dense = [];
+      for (var i = 0; i < m.pts.length - 1; i++) {
+        var a = m.pts[i], b = m.pts[i + 1], km = ST.dist(a, b), n = Math.max(1, Math.ceil(km / 150));
+        var seg = ST.greatArc(a, b, n); if (i) seg.shift(); dense = dense.concat(seg);
+      }
+      return (m._g = ST.chaikin(dense, m.pts.length > 3 ? 2 : 0));
+    }
+    function screenPts(proj, gp) { var out = []; gp.forEach(function (p) { var q = proj(p); if (q) out.push(q); }); return out; }
+    function polyPart(g, pts, f) {
+      if (pts.length < 2) return null;
+      var L = ST.lengths(pts), want = L[L.length - 1] * f, tip = null;
+      g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+      for (var i = 1; i < pts.length; i++) {
+        if (L[i] <= want) { g.lineTo(pts[i][0], pts[i][1]); tip = [pts[i][0], pts[i][1], Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0])]; continue; }
+        var u = (want - L[i - 1]) / ((L[i] - L[i - 1]) || 1), x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, y = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u;
+        g.lineTo(x, y); tip = [x, y, Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0])]; break;
+      }
+      return tip;
+    }
+    /* felt marker: an ink stroke plus a thinner dry crayon pass (max-merged by drawing the crayon only where ink is) */
+    function marker(g, k, col, w, dash) {
+      g.lineJoin = "round"; g.lineCap = "round";
+      if (dash) g.setLineDash([27 * k, 19 * k]);
+      if (col === "yellow") { g.strokeStyle = INK; g.lineWidth = (w || 5.5) * k + 2.4 * k; g.stroke(); g.strokeStyle = YEL; g.lineWidth = (w || 5.5) * k; g.stroke(); }
+      else { g.strokeStyle = INK; g.lineWidth = Math.max(1.6, (w || 5.5) * k); g.stroke(); g.strokeStyle = "rgba(60,58,64,.55)"; g.lineWidth = Math.max(0.6, (w || 5.5) * k * 0.32); g.stroke(); }
+      g.setLineDash([]);
+    }
+    function arrowHead(g, tip, k, col) {
+      var L = 26 * k, a = 0.48;
+      g.beginPath(); g.moveTo(tip[0] - Math.cos(tip[2] - a) * L, tip[1] - Math.sin(tip[2] - a) * L); g.lineTo(tip[0], tip[1]); g.lineTo(tip[0] - Math.cos(tip[2] + a) * L, tip[1] - Math.sin(tip[2] + a) * L);
+      g.strokeStyle = INK; g.lineWidth = Math.max(1.6, 5.5 * k); g.lineCap = "round"; g.lineJoin = "round"; g.stroke();
+    }
+    function withPiece(g, xy, m, t, k, fn) { // slap + boil around a centre
+      var s = ST.slap(ST.twos(t), m.t); if (!s) return;
+      var b = ST.boil(m.seed || 1, t);
+      g.save(); g.translate(xy[0] + b[0] * k, xy[1] + b[1] * k); g.rotate(((m.rot || 0) + b[2]) * Math.PI / 180); g.scale(s, s);
+      fn(); g.restore();
+    }
+    function shadowed(g, k, fn) {
+      g.save(); g.shadowColor = "rgba(29,28,32,.32)"; g.shadowOffsetX = 5 * k; g.shadowOffsetY = 7 * k; g.shadowBlur = 6 * k; fn(); g.restore();
+    }
+    function strip(g, text, k, fontPx, bg, fg) { // a paper strip with a typewriter label, centred at 0,0 left edge
+      g.font = Math.round(fontPx * k) + "px " + F.elite; spacing(g, Math.round(2.4 * k) + "px");
+      var w = g.measureText(text).width + 22 * k, h = fontPx * k * 1.55;
+      shadowed(g, k, function () { g.fillStyle = bg; g.fillRect(0, -h / 2, w, h); });
+      g.fillStyle = fg; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(text, 11 * k, 1 * k);
+      spacing(g, "0px");
+      return [w, h];
+    }
+    function cutout(g, k, drawShape, ghost) {
+      shadowed(g, k, function () { drawShape(); g.fillStyle = "#fff"; g.fill(); });
+      drawShape(); g.strokeStyle = "#fff"; g.lineWidth = 7 * k; g.lineJoin = "round"; g.stroke();
+      drawShape();
+      if (ghost) { g.fillStyle = "rgba(241,237,228,.9)"; g.fill(); g.setLineDash([5 * k, 4 * k]); g.strokeStyle = INK; g.lineWidth = Math.max(1, 2 * k); g.stroke(); g.setLineDash([]); return; }
+      g.fillStyle = "#8d8a86"; g.fill(); g.save(); g.clip(); g.globalAlpha = 0.34; g.fillStyle = halftonePat(g, k); g.rotate(Math.PI / 4); g.fillRect(-400 * k, -400 * k, 800 * k, 800 * k); g.restore();
+      drawShape(); g.strokeStyle = INK; g.lineWidth = Math.max(0.8, 1.4 * k); g.stroke();
+    }
+    function planeShape(g, s) { // pointing +x
+      return function () {
+        g.beginPath();
+        g.moveTo(s * 1.0, 0); g.quadraticCurveTo(s * 0.9, -s * 0.09, s * 0.7, -s * 0.1); g.lineTo(s * 0.18, -s * 0.12); g.lineTo(-s * 0.18, -s * 0.78); g.lineTo(-s * 0.34, -s * 0.78); g.lineTo(-s * 0.12, -s * 0.12);
+        g.lineTo(-s * 0.7, -s * 0.1); g.lineTo(-s * 0.86, -s * 0.36); g.lineTo(-s * 0.98, -s * 0.36); g.lineTo(-s * 0.9, 0);
+        g.lineTo(-s * 0.98, s * 0.36); g.lineTo(-s * 0.86, s * 0.36); g.lineTo(-s * 0.7, s * 0.1); g.lineTo(-s * 0.12, s * 0.12); g.lineTo(-s * 0.34, s * 0.78); g.lineTo(-s * 0.18, s * 0.78); g.lineTo(s * 0.18, s * 0.12);
+        g.lineTo(s * 0.7, s * 0.1); g.quadraticCurveTo(s * 0.9, s * 0.09, s * 1.0, 0); g.closePath();
+      };
+    }
+    function drawIcon(g, kind, k, t, seed) {
+      var s = 42 * k;
+      if (kind === "hurricane") {
+        g.save(); g.rotate(-t * 0.9);
+        for (var arm = 0; arm < 2; arm++) { g.beginPath(); for (var i = 0; i <= 40; i++) { var a = i / 40 * 4.2 + arm * Math.PI, r = s * 0.15 + i / 40 * s * 1.3; var x = Math.cos(a) * r, y = Math.sin(a) * r; if (!i) g.moveTo(x, y); else g.lineTo(x, y); } g.strokeStyle = INK; g.lineWidth = Math.max(1.5, 5 * k); g.lineCap = "round"; g.stroke(); }
+        g.beginPath(); g.arc(0, 0, s * 0.22, 0, 7); g.fillStyle = YEL; g.fill(); g.strokeStyle = INK; g.lineWidth = Math.max(1, 2.5 * k); g.stroke();
+        g.restore(); return;
+      }
+      if (kind === "sat") {
+        cutout(g, k, function () { g.beginPath(); g.rect(-s * 0.25, -s * 0.25, s * 0.5, s * 0.5); g.rect(-s * 1.1, -s * 0.18, s * 0.7, s * 0.36); g.rect(s * 0.4, -s * 0.18, s * 0.7, s * 0.36); });
+        g.beginPath(); for (var c = -2; c <= 2; c++) { g.moveTo(-s * 1.1 + (c + 2.5) * s * 0.14, -s * 0.18); g.lineTo(-s * 1.1 + (c + 2.5) * s * 0.14, s * 0.18); g.moveTo(s * 0.4 + (c + 2.5) * s * 0.14, -s * 0.18); g.lineTo(s * 0.4 + (c + 2.5) * s * 0.14, s * 0.18); }
+        g.strokeStyle = INK; g.lineWidth = Math.max(0.6, k); g.stroke(); return;
+      }
+      if (kind === "doc") {
+        var w = s * 1.0, h = s * 1.3;
+        shadowed(g, k, function () { g.beginPath(); g.rect(-w / 2, -h / 2, w, h); g.fillStyle = BEIGE; g.fill(); });
+        g.strokeStyle = INK; g.lineWidth = Math.max(0.8, 1.6 * k); g.strokeRect(-w / 2, -h / 2, w, h);
+        g.beginPath(); for (var l = 0; l < 6; l++) { var ly = -h / 2 + h * (0.2 + l * 0.12); g.moveTo(-w * 0.36, ly); g.lineTo(w * (l === 5 ? 0.05 : 0.36), ly); } g.lineWidth = Math.max(0.6, 1.2 * k); g.stroke();
+        return;
+      }
+      if (kind === "coil") {
+        cutout(g, k, function () { g.beginPath(); g.rect(-s * 0.22, -s * 0.5, s * 0.44, s * 1.2); g.moveTo(s * 0.5, -s * 0.5); g.arc(0, -s * 0.62, s * 0.5, 0, Math.PI * 2); g.rect(-s * 0.6, s * 0.7, s * 1.2, s * 0.22); });
+        g.beginPath(); for (var w2 = 0; w2 < 7; w2++) { var wy = -s * 0.4 + w2 * s * 0.15; g.moveTo(-s * 0.22, wy); g.lineTo(s * 0.22, wy + s * 0.05); } g.strokeStyle = INK; g.lineWidth = Math.max(0.6, k); g.stroke();
+        var r2 = rng((seed || 3) + Math.floor(t * 15)); g.beginPath(); g.moveTo(0, -s * 1.1); for (var z = 0; z < 5; z++) g.lineTo((r2() - 0.5) * s * 0.9, -s * 1.15 - z * s * 0.16); g.strokeStyle = YEL; g.lineWidth = Math.max(1.4, 3.4 * k); g.stroke();
+        return;
+      }
+      if (kind === "balloon") {
+        g.beginPath(); g.moveTo(0, s * 0.55); g.quadraticCurveTo(s * 0.2, s * 0.9, 0, s * 1.3); g.strokeStyle = INK; g.lineWidth = Math.max(0.8, 1.4 * k); g.stroke();
+        cutout(g, k, function () { g.beginPath(); g.ellipse(0, 0, s * 0.42, s * 0.55, 0, 0, 7); });
+        g.beginPath(); g.ellipse(-s * 0.12, -s * 0.18, s * 0.1, s * 0.16, -0.4, 0, 7); g.fillStyle = "rgba(255,255,255,.75)"; g.fill();
+        return;
+      }
+    }
+    function wrap(g, text, maxW) {
+      var words = text.split(" "), lines = [], cur = "";
+      words.forEach(function (w) { var tryL = cur ? cur + " " + w : w; if (g.measureText(tryL).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tryL; });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+    var RANSOM = [["700", F.cas], ["400", F.anton], ["400", F.elite]];
+    function ransom(g, text, t, t0, k, size, seed) {
+      var px = size * k, n = 0, chars = text.split(""), r = rng(seed * 97 + 11);
+      var shown = Math.floor(Math.max(0, ST.twos(t) - t0) * ST.FPS / 3.5) + 1;
+      var tiles = [], x = 0;
+      chars.forEach(function (ch, i) {
+        if (ch === " ") { x += px * 0.45; return; }
+        var f = RANSOM[i % 3], bgi = Math.floor(r() * 3);
+        g.font = f[0] + " " + Math.round(px * (0.82 + r() * 0.3)) + "px " + f[1];
+        var w = Math.max(px * 0.62, g.measureText(ch).width + px * 0.24);
+        tiles.push({ch: ch, x: x, w: w, font: g.font, bg: [INK, BEIGE, YEL][bgi], fg: bgi === 0 ? BEIGE : INK, rot: (r() - 0.5) * 0.22, dy: (r() - 0.5) * px * 0.14, idx: n++});
+        x += w + px * 0.08;
+      });
+      var off = -x / 2;
+      tiles.forEach(function (tl) {
+        if (tl.idx >= shown) return;
+        var age = Math.floor((ST.twos(t) - t0) * ST.FPS) - tl.idx * 3.5, s = age < 2 ? 1.1 : age < 4 ? 0.98 : 1;
+        g.save(); g.translate(off + tl.x + tl.w / 2, tl.dy); g.rotate(tl.rot); g.scale(s, s);
+        shadowed(g, k, function () { g.fillStyle = tl.bg; g.fillRect(-tl.w / 2, -px * 0.62, tl.w, px * 1.24); });
+        g.font = tl.font; g.fillStyle = tl.fg; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tl.ch, 0, px * 0.04);
+        g.restore();
+      });
+      return tiles.length;
+    }
+
+    function drawMarks(g, c, t, proj, path, W, H, k) {
+      var data = api.data(), marks = c.marks, byRoute = {};
+      marks.forEach(function (m) { if (m.k === "route") byRoute[m.id] = m; });
+      var on = marks.filter(function (m) { return ST.active(m, t); });
+      var order = {route: 1, arc: 1, x: 2, circle: 2, place: 3, icon: 4, mover: 5, tag: 6, note: 7, ransom: 8, title: 9};
+      on.sort(function (a, b) { return (order[a.k] || 5) - (order[b.k] || 5); });
+      on.forEach(function (m) {
+        var tw = ST.twos(t);
+        if (m.k === "route" || m.k === "arc") {
+          var gp = m.k === "route" ? geoPts(m) : (m._g = m._g || ST.greatArc(m.a, m.b, 48));
+          var pts = screenPts(proj, gp), f = ST.reveal(tw, m.t, m.d || 1.2);
+          var tip = polyPart(g, pts, f); if (!tip) return;
+          if (m.k === "arc") {
+            marker(g, k, "ink", 3.6, true);
+            if (f >= 1) { var mid = ST.along(pts, 0.5), km = ST.dist(m.a, m.b); withPiece(g, [mid.x, mid.y - 24 * k], {t: m.t + (m.d || 1.2), seed: m.seed}, t, k, function () { var sz = strip(g, "≈ " + ST.fmtKm(km).toLocaleString("en-US") + " KM", k, 22, YEL, INK); }); }
+            return;
+          }
+          marker(g, k, m.col || "ink", m.w ? m.w * 2.2 : 5.5, m.dash);
+          if (m.col !== "yellow") arrowHead(g, tip, k);
+          if (m.label && f >= 1 && pts.length > 2) {
+            var lp = ST.along(pts, m.lp || 0.5);
+            withPiece(g, [lp.x + 10 * k, lp.y - 18 * k], {t: m.t + (m.d || 1.2), seed: m.seed + 5}, t, k, function () { strip(g, m.label, k, 20, BEIGE, INK); });
+          }
+          return;
+        }
+        if (m.k === "mover") {
+          var rt = byRoute[m.route]; if (!rt) return;
+          var pp = screenPts(proj, geoPts(rt)), fm = ST.reveal(tw, m.t, m.d || 1.2);
+          if (pp.length < 2) return;
+          var at = ST.along(pp, fm), bo = ST.boil(m.seed, t);
+          g.save(); g.translate(at.x, at.y); g.rotate(at.a + bo[2] * 0.17); // +-4 deg wobble
+          cutout(g, k, planeShape(g, Math.max(15, 44 * k)), m.icon === "ghost");
+          if (m.icon === "ghost") { g.rotate(-at.a); g.font = "700 " + Math.round(24 * k) + "px " + F.cas; g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", 0, 1 * k); }
+          g.restore();
+          return;
+        }
+        if (m.k === "x") {
+          var p = proj(m.at); if (!p) return;
+          var fx = Math.min(1, Math.max(0, (tw - m.t) * ST.FPS / 6)), L = 20 * k;
+          g.beginPath(); g.moveTo(p[0] - L, p[1] - L); g.lineTo(p[0] - L + 2 * L * Math.min(1, fx * 2), p[1] - L + 2 * L * Math.min(1, fx * 2));
+          if (fx > 0.5) { var f2 = (fx - 0.5) * 2; g.moveTo(p[0] + L, p[1] - L); g.lineTo(p[0] + L - 2 * L * f2, p[1] - L + 2 * L * f2); }
+          g.strokeStyle = INK; g.lineWidth = Math.max(2, 6 * k); g.lineCap = "round"; g.stroke();
+          return;
+        }
+        if (m.k === "circle") {
+          var pc = proj(m.at); if (!pc) return;
+          var fc = Math.min(1, Math.max(0, (tw - m.t) * ST.FPS / 12)), r = (m.r || 30) * k, bc = ST.boil(m.seed, t);
+          g.beginPath(); for (var i = 0; i <= 48 * fc; i++) { var a = -1.2 + i / 48 * 6.6, rr = r * (1 + 0.06 * Math.sin(a * 3 + m.seed)); var x = pc[0] + bc[0] * k + Math.cos(a) * rr * 1.15, y = pc[1] + bc[1] * k + Math.sin(a) * rr; if (!i) g.moveTo(x, y); else g.lineTo(x, y); }
+          marker(g, k, "ink", 5);
+          return;
+        }
+        if (m.k === "place") {
+          var pl = proj(m.at); if (!pl || pl[0] < -50 || pl[0] > W + 50 || pl[1] < -50 || pl[1] > H + 50) return;
+          var s0 = ST.slap(tw, m.t); if (!s0) return;
+          g.beginPath(); g.arc(pl[0], pl[1], Math.max(2.5, 6 * k), 0, 7); g.fillStyle = INK; g.fill(); g.strokeStyle = BOARD; g.lineWidth = Math.max(1, 2 * k); g.stroke();
+          var fs = Math.round((m.small ? 26 : 32) * k);
+          g.font = "400 " + fs + "px " + F.cas; spacing(g, Math.round(fs * 0.18) + "px"); g.textAlign = "center"; g.textBaseline = "middle";
+          var ly = pl[1] + ((m.dy || -1) < 0 ? -fs * 0.95 : fs * 1.1), lx = pl[0];
+          if (m.dx) { lx = pl[0] + (m.dx > 0 ? 12 * k : -12 * k); ly = pl[1]; g.textAlign = m.dx > 0 ? "left" : "right"; }
+          g.lineJoin = "round"; g.strokeStyle = BOARD; g.lineWidth = Math.max(2, 7 * k); g.strokeText(m.name.toUpperCase(), lx, ly); g.fillStyle = INK; g.fillText(m.name.toUpperCase(), lx, ly);
+          spacing(g, "0px");
+          return;
+        }
+        if (m.k === "icon") {
+          var pi = pinXY(proj, m, k); if (!pi) return;
+          withPiece(g, pi, m, t, k, function () { drawIcon(g, m.icon, k, t, m.seed); });
+          return;
+        }
+        if (m.k === "tag") {
+          var pt = proj(m.at); if (!pt) return;
+          var tx = pt[0] + (m.dx || 0) * k, ty = pt[1] + (m.dy || 0) * k;
+          if (ST.slap(tw, m.t)) { g.beginPath(); g.moveTo(pt[0], pt[1]); g.lineTo(tx + 6 * k, ty); g.strokeStyle = "rgba(29,28,32,.7)"; g.lineWidth = Math.max(0.8, 1.6 * k); g.stroke(); }
+          withPiece(g, [tx, ty], m, t, k, function () { strip(g, m.text, k, 24, YEL, INK); });
+          return;
+        }
+        if (m.k === "note") {
+          var pn = pinXY(proj, m, k); if (!pn) return;
+          var txt = ST.typed(m.text.toLowerCase(), tw, m.t, 1.3 * ST.FPS); if (!txt) return;
+          var b = ST.boil(m.seed, t);
+          g.save(); g.translate(pn[0] + b[0] * k, pn[1] + b[1] * k); g.rotate(((m.rot || 0) + b[2]) * Math.PI / 180);
+          g.font = Math.round(60 * k) + "px " + F.mark; g.textAlign = "left"; g.textBaseline = "middle";
+          g.lineJoin = "round"; g.strokeStyle = BOARD; g.lineWidth = Math.max(2, 8 * k); g.strokeText(txt, 0, 0); g.fillStyle = INK; g.fillText(txt, 0, 0);
+          g.restore();
+          return;
+        }
+        if (m.k === "ransom") {
+          var pr = pinXY(proj, m, k); if (!pr) return;
+          var bb = ST.boil(m.seed, t);
+          g.save(); g.translate(Math.max(60 * k, Math.min(W - 60 * k, pr[0])) + bb[0] * k, Math.max(70 * k, Math.min(H - 150 * k, pr[1])) + bb[1] * k);
+          var maxW = W * 0.86, guess = (m.size || 56) * k * 0.78 * m.text.length;
+          var sz = guess > maxW ? (m.size || 56) * maxW / guess : (m.size || 56);
+          ransom(g, m.text, t, m.t, k, sz, m.seed);
+          g.restore();
+          return;
+        }
+        if (m.k === "title") titleCard(g, m, t, k, W);
+      });
+      // featured regions are drawn by the base, see featuredAt()
+    }
+    function titleCard(g, m, t, k, W) {
+      var s0 = ST.slap(ST.twos(t), m.t); if (!s0) return;
+      var fs = 58 * k, w = Math.min(560 * k, W * 0.6), lines = m.lines, h = (lines.length * fs * 1.22) + 64 * k;
+      var b = ST.boil(m.seed, t);
+      g.save(); g.translate(30 * k + b[0] * k, 44 * k + b[1] * k); g.rotate((-1.2 + b[2]) * Math.PI / 180); g.scale(s0, s0);
+      shadowed(g, k, function () { g.fillStyle = BEIGE; g.fillRect(0, 0, w, h); });
+      g.strokeStyle = "rgba(29,28,32,.5)"; g.lineWidth = Math.max(0.8, 1.4 * k); g.strokeRect(8 * k, 8 * k, w - 16 * k, h - 16 * k);
+      var typed = Math.max(0, ST.twos(t) - m.t) * ST.FPS, used = 0;
+      g.fillStyle = INK; g.textAlign = "left"; g.textBaseline = "alphabetic";
+      lines.forEach(function (ln, i) {
+        var size = i ? fs : fs * 0.62;
+        g.font = (i ? "700 " : "italic 400 ") + Math.round(size) + "px " + F.cas;
+        var maxw = w - 44 * k, sc = Math.min(1, maxw / Math.max(1, g.measureText(ln).width));
+        g.font = (i ? "700 " : "italic 400 ") + Math.round(size * sc) + "px " + F.cas;
+        var part = ln.slice(0, Math.max(0, Math.min(ln.length, Math.floor(typed - used)))); used += ln.length;
+        g.fillText(part, 22 * k, 30 * k + (i ? fs * 0.62 * 1.2 + fs * 1.1 * i : fs * 0.62));
+      });
+      g.translate(w - 118 * k, 2 * k); g.rotate(2 * Math.PI / 180);
+      strip(g, story().fig, k, 22, YEL, INK);
+      g.restore();
+    }
+    function sheet(g, sh, t, k, W, H) {
+      var s0 = ST.slap(ST.twos(t), sh.t); if (!s0) return;
+      var fs = 40 * k, maxW = Math.min(W * 0.82, 1300 * k);
+      g.font = "700 " + Math.round(fs) + "px " + F.cas;
+      var lines = wrap(g, sh.text, maxW - 50 * k), w = 0;
+      lines.forEach(function (l) { w = Math.max(w, g.measureText(l).width); });
+      w += 56 * k; var h = lines.length * fs * 1.28 + 34 * k;
+      var b = ST.boil(sh.beat * 5 + 2, t);
+      g.save(); g.translate(W / 2 + b[0] * k, H - h / 2 - 26 * k + b[1] * k); g.rotate((0.5 * (sh.beat % 2 ? -1 : 1) + b[2]) * Math.PI / 180); g.scale(s0, s0);
+      shadowed(g, k, function () { g.fillStyle = BEIGE; g.fillRect(-w / 2, -h / 2, w, h); });
+      g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = INK;
+      lines.forEach(function (l, i) {
+        var y = -h / 2 + 17 * k + fs * 1.28 * (i + 0.5), x0 = -w / 2 + 28 * k;
+        if (sh.hl) {
+          var idx = l.toLowerCase().indexOf(sh.hl.toLowerCase());
+          if (idx >= 0) { var a = g.measureText(l.slice(0, idx)).width, ww = g.measureText(l.slice(idx, idx + sh.hl.length)).width; g.save(); g.globalCompositeOperation = "multiply"; g.fillStyle = YEL; g.fillRect(x0 + a - 4 * k, y - fs * 0.42, ww + 8 * k, fs * 0.84); g.restore(); g.fillStyle = INK; }
+        }
+        g.fillText(l, x0, y);
+      });
+      g.restore();
+    }
+    function featuredAt(c, t) {
+      var out = [], data = api.data();
+      c.marks.forEach(function (m) {
+        if (m.k !== "region" || !ST.active(m, t)) return;
+        var p = Math.min(1, Math.max(0, (ST.twos(t) - m.t) * ST.FPS / 16));
+        m.ids.forEach(function (a3) { var f = api.byA3(a3); if (f) out.push({f: f, p: p}); });
+      });
+      return out;
+    }
+
+    /* ---------- one frame ---------- */
+    function drawStory(g, W, H, DPR, t) {
+      var data = api.data(); if (!data) return;
+      var c = comp(), k = kOf(W, H), cam = ST.camAt(c, ST.twos(t)), proj = storyProj(cam, W, H), path = d3.geoPath(proj, g);
+      var feat = featuredAt(c, t), moving = ST.moving(c, ST.twos(t));
+      var key = [cam.c[0].toFixed(4), cam.c[1].toFixed(4), cam.s.toFixed(4), W, H, DPR].join("|"), featKey = feat.map(function (f) { return f.f.id + ":" + f.p.toFixed(2); }).join(",");
+      if (!baseCache || baseCache.key !== key || baseCache.feat !== featKey) {
+        var bc = baseCache && baseCache.c.width === Math.round(W * DPR) && baseCache.c.height === Math.round(H * DPR) ? baseCache.c : mk(W * DPR, H * DPR);
+        var bg = bc.getContext("2d"); bg.setTransform(DPR, 0, 0, DPR, 0, 0);
+        var bpath = d3.geoPath(proj, bg);
+        engrave({g: bg, W: W, H: H, DPR: DPR, k: k, path: bpath, proj: proj, lite: cam.s > 26 || (moving && cam.s > 6), featured: feat});
+        var s = story();
+        if (s.rose) { var rp = proj(s.rose); if (rp && rp[0] > 60 * k && rp[0] < W - 60 * k && rp[1] > 60 * k && rp[1] < H - 60 * k) rose(bg, rp[0], rp[1], Math.max(26, 64 * k), k); }
+        (s.oceans || []).forEach(function (o) {
+          var op = proj([o[1], o[2]]); if (!op || op[0] < 0 || op[0] > W || op[1] < 0 || op[1] > H) return;
+          var fs = Math.round(34 * k); bg.font = "italic 400 " + fs + "px " + F.cas; spacing(bg, Math.round(fs * 0.3) + "px"); bg.textAlign = "center"; bg.textBaseline = "middle";
+          bg.strokeStyle = BOARD; bg.lineWidth = Math.max(2, 8 * k); bg.lineJoin = "round"; bg.strokeText(o[0].toUpperCase(), op[0], op[1]); bg.fillStyle = INK; bg.fillText(o[0].toUpperCase(), op[0], op[1]); spacing(bg, "0px");
+        });
+        baseCache = {key: key, feat: featKey, c: bc};
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(baseCache.c, 0, 0);
+      g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      drawMarks(g, c, t, proj, path, W, H, k);
+      c.sheets.forEach(function (sh) { if (t >= sh.t && t < sh.t1) sheet(g, sh, t, k, W, H); });
+      // paper texture multiplied over every frame, plus dust swapped every 8 frames
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = "multiply"; g.drawImage(paperTex(Math.round(W * DPR), Math.round(H * DPR)), 0, 0); g.globalCompositeOperation = "source-over";
+      var dr = rng(1 + Math.floor(t * ST.FPS / 8)); g.fillStyle = "rgba(29,28,32,.35)";
+      for (var i = 0; i < 14; i++) { g.beginPath(); g.arc(dr() * W * DPR, dr() * H * DPR, (0.4 + dr() * 1.2) * DPR * Math.max(0.6, k * 1.5), 0, 7); g.fill(); }
+      g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+
+    /* ---------- sound (synthesised: slap, marker scratch, typewriter ticks, scribble, whoosh) ---------- */
+    var AC = null, master = null, noise = null, recDest = null;
+    function audio() {
+      if (AC) return AC;
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      AC = new C(); master = AC.createGain(); master.gain.value = 0.32; master.connect(AC.destination);
+      try { var keep = AC.createConstantSource(); keep.offset.value = 0; keep.connect(master); keep.start(); } catch (e) {} // keeps the recorded sound track ticking during silences
+      noise = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); var d = noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return AC;
+    }
+    function burst(kind, when) {
+      if (!st.sound || !AC) return;
+      var t0 = AC.currentTime + (when || 0), src = AC.createBufferSource(), f = AC.createBiquadFilter(), gn = AC.createGain();
+      src.buffer = noise; src.loop = true; src.connect(f); f.connect(gn); gn.connect(master);
+      var dur = 0.08;
+      if (kind === "slap") { f.type = "lowpass"; f.frequency.value = 1400; gn.gain.setValueAtTime(0.9, t0); gn.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09); dur = 0.1; }
+      else if (kind === "tick") { f.type = "bandpass"; f.frequency.value = 3200; f.Q.value = 3; gn.gain.setValueAtTime(0.35, t0); gn.gain.exponentialRampToValueAtTime(0.001, t0 + 0.025); dur = 0.03; }
+      else if (kind === "scratch") { f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 1.2; gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(0.28, t0 + 0.04); gn.gain.linearRampToValueAtTime(0.22, t0 + 0.32); gn.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42); dur = 0.45; }
+      else if (kind === "whoosh") { f.type = "bandpass"; f.Q.value = 0.8; f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(1800, t0 + 0.5); gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(0.4, t0 + 0.25); gn.gain.exponentialRampToValueAtTime(0.001, t0 + 0.6); dur = 0.65; }
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    }
+    var lastHit = {};
+    function sounds(c, a, b) {
+      if (!st.sound || !AC || b <= a || b - a > 0.5) return;
+      function hit(kind) { if (lastHit[kind] && b - lastHit[kind] < 0.1) return; lastHit[kind] = b; burst(kind); }
+      c.cams.forEach(function (cm, i) { if (i && cm.t > a && cm.t <= b) hit("whoosh"); });
+      c.sheets.forEach(function (sh) { if (sh.t > a && sh.t <= b) hit("slap"); });
+      c.marks.forEach(function (m) {
+        if (m.t > a && m.t <= b) hit({route: "scratch", arc: "scratch", x: "scratch", circle: "scratch", region: "scratch", note: "scratch"}[m.k] || "slap");
+        if (m.k === "title" && b > m.t && b < m.t + 1.6 && Math.floor(b * 15) !== Math.floor(a * 15)) hit("tick");
+        if (m.k === "ransom") { var n = m.text.replace(/ /g, "").length, i0 = Math.floor((a - m.t) * ST.FPS / 3.5), i1 = Math.floor((b - m.t) * ST.FPS / 3.5); if (i1 > i0 && i1 >= 0 && i1 < n) hit("slap"); }
+      });
+    }
+
+    /* ---------- player ---------- */
+    function fmt(s) { s = Math.max(0, s); return Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2); }
+    function sync() {
+      var c = comp(), sc = $("mp-sscrub"), tm = $("mp-stime");
+      if (sc && document.activeElement !== sc) sc.value = Math.round(st.T / c.dur * 1000);
+      if (tm) tm.textContent = fmt(st.T) + " / " + fmt(c.dur);
+      if (rec && !rec.cancelled) $("mp-srecst").textContent = "Recording " + fmt(st.T) + " / " + fmt(c.dur) + "…";
+      var lab = st.playing ? "❚❚" : "▶";
+      if ($("mp-splay")) { $("mp-splay").textContent = lab; $("mp-splay").setAttribute("aria-label", st.playing ? "Pause" : "Play"); }
+      if ($("mp-splay2")) $("mp-splay2").textContent = st.playing ? "❚❚ Pause" : (st.T >= c.dur - 0.01 ? "↺ Play again" : "▶ Play");
+      var cur = -1; c.sheets.forEach(function (sh, i) { if (st.T >= sh.t - 0.25) cur = i; });
+      api.qa("#mp-sbeats li").forEach(function (li, i) { li.classList.toggle("on", i === cur); });
+    }
+    function play() {
+      var c = comp();
+      if (st.T >= c.dur - 0.01) st.T = 0;
+      st.playing = true; lastWall = 0; lastT = st.T;
+      if (audio() && AC.state === "suspended") AC.resume();
+      loadFonts().then(api.redraw);
+      sync(); api.redraw();
+    }
+    function pause() { st.playing = false; sync(); api.redraw(); }
+    function toggle() { if (st.playing) pause(); else play(); }
+    function seek(T) { st.T = Math.max(0, Math.min(comp().dur, T)); lastT = st.T; sync(); api.redraw(); }
+    function tick(now) {
+      if (!st.playing) return false;
+      if (lastWall) {
+        var dt = Math.min(0.25, (now - lastWall) / 1000), sp = rec ? 1 : st.speed;
+        var prev = st.T; st.T = Math.min(comp().dur, st.T + dt * sp);
+        sounds(comp(), prev, st.T);
+      }
+      lastWall = now;
+      if (st.T >= comp().dur) { st.playing = false; if (rec) finishRec(); }
+      if (Math.floor(st.T * 4) !== Math.floor(lastT * 4) || !st.playing) sync();
+      lastT = st.T;
+      return true;
+    }
+
+    /* ---------- export WebM (canvas captureStream + MediaRecorder) ---------- */
+    var SIZES = {"720": [1280, 720], "1080": [1920, 1080], "sq": [1080, 1080], "vert": [1080, 1920]};
+    function pickType() {
+      if (!window.MediaRecorder) return null;
+      var c = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4;codecs=avc1,mp4a", "video/mp4"];
+      for (var i = 0; i < c.length; i++) if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(c[i])) return c[i];
+      return "";
+    }
+    function startRec() {
+      var cv = api.canvas();
+      if (!cv.captureStream || pickType() === null) { api.toast("This browser can't record the map. Try Chrome, Edge, Brave or Firefox on a computer."); return; }
+      var size = SIZES[$("mp-ssize").value] || SIZES["1080"];
+      $("mp-srec").disabled = true; $("mp-srecst").textContent = "Loading fonts…";
+      var ready = st.sound && audio() ? AC.resume().catch(function () {}) : Promise.resolve();
+      Promise.all([loadFonts(), ready]).then(function () {
+        exporting = true; baseCache = null;
+        api.setSize(size[0], size[1]);
+        var type = pickType(), stream = cv.captureStream(30);
+        if (st.sound && audio() && AC.state === "running") { recDest = AC.createMediaStreamDestination(); master.connect(recDest); recDest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); }); }
+        var chunks = [], mr;
+        try { mr = new MediaRecorder(stream, type ? {mimeType: type, videoBitsPerSecond: size[0] * size[1] > 1.5e6 ? 10e6 : 6e6} : {}); }
+        catch (e) { exporting = false; api.resize(); $("mp-srec").disabled = false; $("mp-srecst").textContent = ""; api.toast("Recording could not start: " + e.message); return; }
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        mr.onstop = function () {
+          if (recDest) { try { master.disconnect(recDest); } catch (e) {} recDest = null; }
+          stream.getTracks().forEach(function (tr) { tr.stop(); });
+          var cancelled = rec && rec.cancelled; rec = null; exporting = false; baseCache = null; api.resize();
+          $("mp-srec").disabled = false; $("mp-srec").textContent = "⏺ Record video"; $("mp-scancel").hidden = true;
+          if (cancelled) { $("mp-srecst").textContent = "Recording cancelled."; return; }
+          var mime = (type || "video/webm").split(";")[0], ext = mime.indexOf("mp4") >= 0 ? "mp4" : "webm";
+          var blob = new Blob(chunks, {type: mime}), a = document.createElement("a");
+          a.href = URL.createObjectURL(blob); a.download = "mes-map-story-" + st.id + "-" + size[0] + "x" + size[1] + "." + ext;
+          document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+          $("mp-srecst").textContent = "Saved " + a.download + " (" + (blob.size / 1048576).toFixed(1) + " MB).";
+        };
+        rec = {mr: mr, cancelled: false};
+        st.T = 0; lastT = 0; mr.start(1000);
+        $("mp-srec").textContent = "⏺ Recording…"; $("mp-scancel").hidden = false;
+        setTimeout(play, 250);
+      });
+    }
+    function finishRec() { if (!rec) return; var r = rec; setTimeout(function () { if (r.mr.state !== "inactive") r.mr.stop(); }, 600); }
+    function cancelRec() { if (!rec) return; rec.cancelled = true; st.playing = false; rec.mr.stop(); }
+
+    /* ---------- UI ---------- */
+    function renderCards() {
+      var box = $("mp-scards"); if (!box) return;
+      box.innerHTML = ST.STORIES.map(function (s) {
+        var c = ST.compile(s);
+        return "<button type='button' class='mp-scard' data-s='" + s.id + "' aria-pressed='" + (s.id === st.id) + "'><span class='mp-sfig'>" + api.esc(s.fig) + "</span><b>" + api.esc(s.title) + "</b><small>" + api.esc(s.sub) + " · " + fmt(c.dur) + "</small></button>";
+      }).join("");
+      api.qa("[data-s]", box).forEach(function (b) { b.onclick = function () { choose(b.dataset.s); }; });
+    }
+    function renderBeats() {
+      var ol = $("mp-sbeats"); if (!ol) return;
+      var c = comp();
+      ol.innerHTML = c.sheets.map(function (sh, i) { return "<li><button type='button' data-t='" + sh.t.toFixed(2) + "'><span>" + fmt(sh.t) + "</span>" + api.esc(sh.text) + "</button></li>"; }).join("");
+      api.qa("[data-t]", ol).forEach(function (b) { b.onclick = function () { seek(+b.dataset.t - 0.15); if (!st.playing) play(); }; });
+    }
+    function choose(id) {
+      if (rec) return;
+      st.id = id; st.T = 0; st.playing = false; baseCache = null; saveSt();
+      renderCards(); renderBeats(); sync(); api.redraw();
+    }
+    function initUI() {
+      renderCards(); renderBeats();
+      $("mp-splay").onclick = toggle; $("mp-splay2").onclick = toggle;
+      $("mp-srestart").onclick = function () { seek(0); play(); };
+      var sc = $("mp-sscrub");
+      sc.oninput = function () { seek(+sc.value / 1000 * comp().dur); };
+      var ss = $("mp-ssound"); ss.checked = st.sound; ss.onchange = function () { st.sound = ss.checked; saveSt(); };
+      var sp = $("mp-sspeed"); sp.value = String(st.speed); sp.onchange = function () { st.speed = +sp.value; saveSt(); };
+      $("mp-srec").onclick = startRec; $("mp-scancel").onclick = cancelRec;
+      if (!HTMLCanvasElement.prototype.captureStream || !window.MediaRecorder) { $("mp-srec").disabled = true; $("mp-srecst").textContent = "Video recording needs Chrome, Edge, Brave or Firefox on a computer."; }
+      document.addEventListener("keydown", function (e) {
+        if (api.tab() !== "stories" || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test((e.target || {}).tagName || "")) return;
+        if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); seek(st.T - 5); } else if (e.key === "ArrowRight") { e.preventDefault(); seek(st.T + 5); }
+        else if (e.key === "Home") seek(0);
+      });
+      sync();
+    }
+
+    return {
+      engrave: engrave, rose: rose, fonts: loadFonts, F: F, INK: INK, BOARD: BOARD, YEL: YEL,
+      draw: function (g, W, H, DPR) { drawStory(g, W, H, DPR, st.T); },
+      tick: tick, toggle: toggle, play: play, pause: pause, seek: seek, init: initUI, choose: choose,
+      enter: function () { loadFonts().then(function () { baseCache = null; api.redraw(); }); sync(); },
+      leave: function () { if (rec) cancelRec(); pause(); },
+      get exporting() { return exporting; }, get state() { return st; }, get rec() { return rec; }, comp: comp
+    };
+  };
+})();
+
 /* MES Maps: projections, globe, countries & capitals, true size, distances, quiz.
    Geometry and projection maths: d3 7.9.0 + d3-geo-projection 4.0.0 + topojson-client 3.1.0 (loaded on start).
    Pure helpers: lib.js (window.MESMaps). */
@@ -563,17 +1521,20 @@
     "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"];
   var DATA = "/maps/data/";
   var KEY = "mes-maps:v1";
-  var TABS = ["proj", "globe", "countries", "truesize", "dist", "quiz"];
+  var TABS = ["proj", "globe", "countries", "truesize", "dist", "quiz", "stories"];
 
   /* ---------------- settings ---------------- */
   var S = {tab: "proj", p: "equal-earth", ep: "equal-earth", tp: "mercator", dp: "equal-earth", qp: "ortho", flat: "equirect",
     color: "continent", grat: true, labels: true, caps: true, states: true, night: false, tissot: false, dist: false,
     animate: true, spin: true, speed: 4, unit: "km", qmode: "find", qreg: "World", small: false,
-    bld: false, bsrc: "ovt", bcol: "source"};
+    bld: false, bsrc: "ovt", bcol: "source", look: "normal"};
   try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; if (!sv.st2) S.states = true; } catch (e) {}
   var Q0 = new URLSearchParams(location.search);
   if (TABS.indexOf(Q0.get("tab")) >= 0) S.tab = Q0.get("tab");
   if (Q0.get("p") && L.proj(Q0.get("p"))) S.p = Q0.get("p");
+  if (Q0.get("story")) S.tab = "stories";
+  if (Q0.get("look") === "engraved" || Q0.get("look") === "normal") S.look = Q0.get("look");
+  var SY = null;              // engraved look + Stories player (story.js, window.MESMapStory)
   function save() { try { var o = JSON.parse(JSON.stringify(S)); o.st2 = 1; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   /* States / provinces are on by default (2026-11-27, owner: "include states for USA and provinces for Canada");
      st2 marks settings saved after that, so an older saved "off" is switched on once. */
@@ -596,7 +1557,7 @@
   var stars = [];
   var projCache = {}, normCache = {};
   var drag = null, lastFrame = 0, raf = 0, lastUserMove = 0;
-  var bldLayer = null, bldStats = null;   // building footprints (buildings.js, window.MESBld)
+  var bldLayer = null, bldStats = null, bldPaper = false;   // building footprints (buildings.js, window.MESBld)
 
   /* ---------------- projection specs ---------------- */
   function clampRaw(raw, lo, hi) {
@@ -793,13 +1754,14 @@
 
   /* ---------------- sizing ---------------- */
   function resize() {
+    if (SY && SY.exporting) return;
     var wrap = $("mp-stage"), r = wrap.getBoundingClientRect();
     var fill = root.classList.contains("mp-filled") || document.fullscreenElement === $("mp-stagewrap");
     W = Math.max(280, Math.round(r.width));
     if (fill) H = Math.max(240, Math.round(r.height));
     else {
       var narrow = W < 560, globe = S.tab === "globe" || curId === "ortho" || (S.tab === "quiz" && S.qp === "ortho");
-      var ideal = globe ? W * (narrow ? 0.95 : 0.72) : W * (narrow ? 0.62 : 0.56);
+      var ideal = S.tab === "stories" ? W * 0.5625 : globe ? W * (narrow ? 0.95 : 0.72) : W * (narrow ? 0.62 : 0.56);
       H = Math.round(Math.max(narrow ? 220 : 300, Math.min(ideal, window.innerHeight * 0.78)));
       /* a height dragged with the grip under the map (main_js/height-grip.js) wins */
       var gh = parseFloat(wrap.style.getPropertyValue("--mes-gh"));
@@ -823,11 +1785,12 @@
     var dt = lastFrame ? Math.min(0.1, (t - lastFrame) / 1000) : 0; lastFrame = t; frameT = t;
     var busy = false;
     if (anim) { busy = true; stepAnim(t); }
-    if (S.spin && curId === "ortho" && S.tab === "globe" && !drag && !anim && t - lastUserMove > 2500) { V.rot[0] += S.speed * dt; busy = true; needDraw = true; }
+    if (S.spin && curId === "ortho" && S.tab === "globe" && !drag && !anim && V.z < 3 && t - lastUserMove > 2500) { V.rot[0] += S.speed * dt; busy = true; needDraw = true; }
     if (drag && drag.vx == null) {} // nothing
     if (inertia && !drag) { V.rot[0] += inertia[0] * dt; V.rot[1] = Math.max(-89, Math.min(89, V.rot[1] + inertia[1] * dt)); inertia[0] *= Math.pow(0.04, dt); inertia[1] *= Math.pow(0.04, dt); if (Math.abs(inertia[0]) + Math.abs(inertia[1]) < 1) inertia = null; busy = true; needDraw = true; syncSliders(); }
     pulses = pulses.filter(function (p) { return t - p.t0 < 1800; });
     if (pulses.length) { busy = true; needDraw = true; }
+    if (SY && S.tab === "stories" && SY.tick(t)) busy = true;
     if (needDraw || busy) { needDraw = false; draw(t); }
     if (busy) loop(); else lastFrame = 0;
   }
@@ -836,8 +1799,11 @@
 
   function draw(t) {
     if (!data) return;
+    if (S.tab === "stories" && SY) { SY.draw(ctx, W, H, DPR); return; }
+    var ENG = S.look === "engraved" && SY;
     var P = pal(), fast = !!(anim || (drag && drag.moved) || inertia);
-    var spinning = !fast && S.spin && S.tab === "globe" && curId === "ortho";
+    if (ENG) { P.d = false; P.eng = true; P.halo = SY.BOARD; P.txt = SY.INK; P.sel = SY.INK; P.rim = SY.INK; }
+    var spinning = !fast && S.spin && S.tab === "globe" && curId === "ortho" && V.z < 3;
     var proj;
     if (anim && anim.kind === "morph") proj = morphProj(anim.a, anim.b, ease(anim.k), anim.va, anim.vb);
     else proj = projFor(curId, V);
@@ -848,6 +1814,8 @@
     var g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     var path = d3.geoPath(proj, g);
     var isGlobe = curId === "ortho" || (anim && anim.kind === "morph" && (anim.a === "ortho" || anim.b === "ortho"));
+    if (ENG) SY.engrave({g: g, W: W, H: H, DPR: DPR, k: Math.max(0.42, Math.min(W, H) / 1080), path: path, proj: proj, lite: lite, grat: S.grat && V.z < 60, states: S.states && admin1 && !fast ? admin1 : null, rim: true, fine: V.z < 4});
+    if (!ENG) {
     // space background for the globe
     if (isGlobe && curId === "ortho" && !anim) {
       var sp = g.createLinearGradient(0, 0, 0, H); sp.addColorStop(0, P.d ? "#05070d" : "#0b1730"); sp.addColorStop(1, P.d ? "#0a1020" : "#1c2f55");
@@ -877,14 +1845,15 @@
     if (S.states && admin1 && !fast) {
       g.beginPath(); admin1.forEach(function (f) { path(f); }); g.strokeStyle = P.d ? "rgba(255,255,255,.45)" : "rgba(40,40,40,.5)"; g.lineWidth = 0.8; g.stroke();
     }
+    } // !ENG: the engraved look drew its own sea, land, states, borders and coast
     // building footprints (only when zoomed into a city)
-    bldStats = null;
+    bldStats = null; bldPaper = false;
     if (S.bld && S.tab !== "quiz" && curProj && !(anim && anim.kind !== "view")) bldStats = drawBuildings(g, proj, P);
     // borders and coast
-    g.beginPath(); path(lite ? data.mesh110 : data.mesh50); g.strokeStyle = P.border; g.lineWidth = lite ? 0.6 : 0.8; g.stroke();
-    g.beginPath(); path(lite ? data.coast110 : data.coast50); g.strokeStyle = P.coast; g.lineWidth = 0.6; g.stroke();
+    if (!ENG) { g.beginPath(); path(lite ? data.mesh110 : data.mesh50); g.strokeStyle = P.border; g.lineWidth = lite ? 0.6 : 0.8; g.stroke(); }
+    if (!bldPaper && !ENG) { g.beginPath(); path(lite ? data.coast110 : data.coast50); g.strokeStyle = P.coast; g.lineWidth = 0.6; g.stroke(); }
     // globe shading (3D feel)
-    if (curId === "ortho" && !anim) {
+    if (curId === "ortho" && !anim && !ENG) {
       var c3 = proj.translate(), r3 = proj.scale(), sh = g.createRadialGradient(c3[0] - r3 * 0.3, c3[1] - r3 * 0.35, r3 * 0.2, c3[0], c3[1], r3 * 1.02);
       sh.addColorStop(0, "rgba(255,255,255,.12)"); sh.addColorStop(0.7, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,10,30,.35)");
       g.beginPath(); path(SPHERE); g.fillStyle = sh; g.fill();
@@ -903,7 +1872,7 @@
     if (S.tab === "truesize") drawGhosts(g, path, proj, P);
     if (S.tab === "dist") drawRoute(g, path, proj, P);
     // sphere rim
-    g.beginPath(); path(SPHERE); g.strokeStyle = P.rim; g.lineWidth = 1.2; g.stroke();
+    if (!ENG) { g.beginPath(); path(SPHERE); g.strokeStyle = P.rim; g.lineWidth = 1.2; g.stroke(); }
     // labels
     var quizHide = quiz && quiz.live;
     if (!fast && !quizHide) drawLabels(g, path, proj, P);
@@ -961,14 +1930,17 @@
     });
   }
   function textBox(g, txt, x, y, size, P, weight, placed) {
-    g.font = (weight || 600) + " " + size + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+    var eng = S.look === "engraved" && SY;
+    g.font = eng ? ((weight || 600) >= 600 ? "700 " : "400 ") + Math.round(size * 1.08) + "px " + SY.F.cas : (weight || 600) + " " + size + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+    if (eng && "letterSpacing" in g) g.letterSpacing = Math.round(size * 0.12) + "px";
     var w = g.measureText(txt).width, h = size;
     var r = [x - w / 2 - 2, y - h / 2 - 1, w + 4, h + 2];
     for (var i = 0; i < placed.length; i++) { var q = placed[i]; if (r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1]) return false; }
     placed.push(r);
     g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-    g.strokeStyle = P.halo; g.lineWidth = 3; g.strokeText(txt, x, y);
-    g.fillStyle = P.txt; g.fillText(txt, x, y);
+    g.strokeStyle = eng ? SY.BOARD : P.halo; g.lineWidth = eng ? 4 : 3; g.strokeText(txt, x, y);
+    g.fillStyle = eng ? SY.INK : P.txt; g.fillText(txt, x, y);
+    if (eng && "letterSpacing" in g) g.letterSpacing = "0px";
     return true;
   }
   function drawLabels(g, path, proj, P) {
@@ -984,14 +1956,14 @@
       caps.forEach(function (o) {
         var xy = visible(proj, [o.c[1], o.c[2]]); if (!xy) return;
         o.xy = xy;
-        g.beginPath(); star(g, xy[0], xy[1], 4.2); g.fillStyle = P.d ? "#ffd166" : "#c92a2a"; g.fill(); g.strokeStyle = P.halo; g.lineWidth = 1; g.stroke();
+        g.beginPath(); star(g, xy[0], xy[1], 4.2); g.fillStyle = P.eng ? "#1D1C20" : P.d ? "#ffd166" : "#c92a2a"; g.fill(); g.strokeStyle = P.halo; g.lineWidth = 1; g.stroke();
       });
     }
     // state capitals
     if (S.states && admin1) {
       admin1.forEach(function (f) {
         if (!f.m.cap || stateSize(f, pp) < 34) return; var xy = visible(proj, [f.m.cap[1], f.m.cap[2]]); if (!xy) return;
-        g.beginPath(); g.arc(xy[0], xy[1], 2.6, 0, 7); g.fillStyle = P.d ? "#9be7ff" : "#1864ab"; g.fill();
+        g.beginPath(); g.arc(xy[0], xy[1], 2.6, 0, 7); g.fillStyle = P.eng ? "#1D1C20" : P.d ? "#9be7ff" : "#1864ab"; g.fill();
       });
     }
     if (!S.labels && !showCaps) return;
@@ -1116,7 +2088,12 @@
     if (w < -180) bbs = [[w + 360, sB, 180, nB], [-180, sB, e, nB]]; else if (e > 180) bbs = [[w, sB, 180, nB], [-180, sB, e - 360, nB]];
     var ok = null;
     if (curId === "ortho") { var r = proj.rotate(); ok = function (pt) { return d3.geoDistance(pt, [-r[0], -r[1]]) < Math.PI / 2 - 0.005; }; }
-    var st = bldLayer.draw({g: g, proj: proj, W: W, H: H, DPR: DPR, dark: P.d, mode: S.bcol, ok: ok, mpp: m.mpp, lat: c[1], center: c, bbs: bbs});
+    /* at city zoom Natural Earth's coast is kilometres off (it calls most of Manhattan sea), so draw plain "paper"
+       under the buildings: half see-through while zooming in, solid once the buildings show */
+    var vz = window.MESBld.zoomFor(m.mpp, c[1]);
+    bldPaper = vz >= window.MESBld.MINZ;
+    if (vz >= window.MESBld.MINZ - 1) { var al = Math.min(1, 0.45 + 0.55 * (vz - window.MESBld.MINZ + 1)); g.fillStyle = P.d ? "rgba(30,33,40," + al + ")" : "rgba(242,238,230," + al + ")"; g.fillRect(0, 0, W, H); }
+    var st = bldLayer.draw({g: g, proj: proj, W: W, H: H, DPR: DPR, dark: P.d, mode: S.bcol, ok: ok, mpp: m.mpp, lat: c[1], center: c, bbs: bbs, maxTiles: W < 700 ? 24 : 48});
     st.km = m.mpp * W / 1000;
     renderBldStatus(st);
     return st;
@@ -1150,7 +2127,8 @@
   }
   // fly to a point, zooming geometrically and turning the map so the point ends up in the middle of the projection
   function flyTo(ll, zT, ms) {
-    if (anim && anim.kind === "morph") return;
+    if (anim && anim.kind === "morph") { curId = anim.b; V = clone(anim.vb); anim = null; resizeIfNeeded(); curProj = projFor(curId, V); }
+    if (anim) { anim = null; crossSnap = null; }
     var free = spec(curId).free, globe = curId === "ortho";
     var rb = [-ll[0], globe || free ? -ll[1] : V.rot[1], 0];
     var s0 = curProj ? curProj(ll) : null;
@@ -1250,6 +2228,7 @@
   function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function onDown(e) {
     if (!data) return;
+    if (S.tab === "stories") { if (SY) SY.toggle(); return; }
     cv.setPointerCapture(e.pointerId);
     var p = pos(e); ptrs[e.pointerId] = p;
     lastUserMove = performance.now(); inertia = null;
@@ -1268,7 +2247,7 @@
   function onMove(e) {
     var p = pos(e);
     if (ptrs[e.pointerId]) ptrs[e.pointerId] = p;
-    if (!drag) { hoverAt(p); return; }
+    if (!drag) { if (S.tab !== "stories") hoverAt(p); return; }
     lastUserMove = performance.now();
     if (drag.pinch) {
       var ids = Object.keys(ptrs); if (ids.length < 2) return;
@@ -1315,7 +2294,7 @@
   function maxZoom() { return S.bld && S.tab !== "quiz" ? BLD_MAXZ : curId === "ortho" ? 8 : 24; }
   var BLD_MAXZ = 60000;
   function onWheel(e) {
-    if (!data) return;
+    if (!data || S.tab === "stories") return;
     var fill = root.classList.contains("mp-filled") || document.fullscreenElement;
     if (!fill && !e.ctrlKey && !e.metaKey) { showNote("Hold Ctrl (or ⌘) and scroll to zoom, or use + / −"); return; }
     e.preventDefault(); lastUserMove = performance.now();
@@ -1614,6 +2593,9 @@
     if (tab === "dist") renderDist();
     if (tab === "quiz") renderQuiz();
     renderInfo(); renderLegend();
+    root.setAttribute("data-tab", tab);
+    if (SY) { if (tab === "stories") SY.enter(); else SY.leave(); }
+    if (tab === "stories") { anim = null; lastH = null; resize(); return; }
     var id = tabProj(tab), vb = {rot: V.rot.slice(), z: 1, x: 0, y: 0};
     if (tab === "truesize" && !ghosts.length && first !== "keep") { addGhost("304", [20, 3]); }
     if (tab === "globe" && Math.abs(vb.rot[1]) < 1) vb.rot[1] = -18;
@@ -1692,7 +2674,7 @@
   function renderLegend() {
     var el = $("mp-legend"), P = pal();
     var parts = [];
-    if (S.tab !== "truesize") {
+    if (S.tab !== "truesize" && S.look !== "engraved") {
       if (S.color === "continent") parts.push(Object.keys(P.cont).slice(0, 7).map(function (k) { return "<span><i style='background:" + P.cont[k] + "'></i>" + k + "</span>"; }).join(""));
       else if (MODES[S.color]) { var M = MODES[S.color]; parts.push("<b>" + M.lab + "</b> " + P.seq.map(function (c, i) { return "<span><i style='background:" + c + "'></i>" + (i ? "≥" + M.fmt(M.t[i - 1]) : "<" + M.fmt(M.t[0])) + "</span>"; }).join("")); }
     }
@@ -1743,6 +2725,15 @@
   function fillSel(el, items, val) { el.innerHTML = items.map(function (p) { return "<option value='" + p.id + "'" + (p.id === val ? " selected" : "") + ">" + esc(p.n) + "</option>"; }).join(""); }
 
   function initUI() {
+    if (window.MESMapStory && window.MESMapStories) {
+      SY = window.MESMapStory({d3: d3, $: $, qa: qa, esc: esc, data: function () { return data; }, canvas: function () { return cv; },
+        byA3: function (a3) { return data.list.filter(function (x) { return x.m.a3 === a3; })[0] || null; },
+        redraw: redraw, resize: resize, toast: toast, tab: function () { return S.tab; },
+        setSize: function (w, h) { W = w; H = h; DPR = 1; cv.width = w; cv.height = h; cv.style.width = "100%"; cv.style.height = "auto"; $("mp-stage").style.height = "auto"; redraw(); }});
+      SY.init();
+      if (S.look === "engraved") SY.fonts().then(redraw);
+    }
+    var lk = $("mp-look"); if (lk) { lk.value = S.look; lk.onchange = function () { S.look = lk.value; save(); if (SY && S.look === "engraved") SY.fonts().then(redraw); renderLegend(); redraw(); }; }
     // tabs
     qa(".mp-tabs [data-tab]").forEach(function (b) {
       b.onclick = function () { setTab(b.dataset.tab); };
@@ -1850,6 +2841,6 @@
     setTimeout(resize, 30);
   }
 
-  window.MESMapsDebug = {S: S, get V() { return V; }, get anim() { return anim; }, get data() { return data; }, draw: function () { draw(performance.now()); }, goProj: goProj, setTab: setTab, select: select, get cur() { return curId; }, stepAll: function () { while (anim) { anim.t0 -= anim.dur; stepAnim(performance.now()); } draw(performance.now()); }};
+  window.MESMapsDebug = {S: S, get V() { return V; }, get anim() { return anim; }, get data() { return data; }, draw: function () { draw(performance.now()); }, goProj: goProj, setTab: setTab, select: select, get cur() { return curId; }, get story() { return SY; }, stepAll: function () { while (anim) { anim.t0 -= anim.dur; stepAnim(performance.now()); } draw(performance.now()); }};
   start();
 })();

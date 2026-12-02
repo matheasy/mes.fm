@@ -7,6 +7,7 @@
 			<button type="button" role="tab" data-tab="truesize" aria-selected="false">📏 True size</button>
 			<button type="button" role="tab" data-tab="dist" aria-selected="false">✈️ Distances</button>
 			<button type="button" role="tab" data-tab="quiz" aria-selected="false">🎯 Quiz</button>
+			<button type="button" role="tab" data-tab="stories" aria-selected="false">📽️ Stories</button>
 		</div>
 
 		<div class="mp-stagewrap" id="mp-stagewrap">
@@ -27,11 +28,17 @@
 				<div class="mp-note" id="mp-note"></div>
 				<div class="mp-loading" id="mp-loading">Loading…</div>
 				<div class="mp-toast" id="mp-toast" role="status" hidden></div>
+				<div class="mp-sbar" id="mp-sbar" role="group" aria-label="Story player">
+					<button type="button" id="mp-splay" aria-label="Play">▶</button>
+					<input type="range" id="mp-sscrub" min="0" max="1000" value="0" aria-label="Story position">
+					<span id="mp-stime">0:00</span>
+				</div>
 			</div>
 			<div class="mp-legend" id="mp-legend" hidden></div>
 		</div>
 
 		<div class="mp-layers" role="group" aria-label="Map layers">
+			<label>Look <select id="mp-look"><option value="normal">Coloured</option><option value="engraved">Engraved paper</option></select></label>
 			<label>Colour countries by <select id="mp-color">
 				<option value="continent">Continent</option>
 				<option value="density">People per km²</option>
@@ -165,6 +172,30 @@
 				</div>
 				<div class="mp-qbox" id="mp-qbox"></div>
 			</div>
+		</section>
+
+		<!-- ============ STORIES ============ -->
+		<section data-panel="stories" role="tabpanel" hidden>
+			<p class="tu-note mp-lead">Animated map explainers on an <b>engraved paper map</b>: the camera flies across one map while routes draw themselves, tags slap down and notes are written on. Press play (or click the map), jump to any beat, fill the window, or <b>record the story as a video</b> for YouTube, X or a short.</p>
+			<div class="mp-scards" id="mp-scards" role="group" aria-label="Choose a story"></div>
+			<div class="tu-card mp-sctl">
+				<div class="mp-row">
+					<button type="button" class="mp-btn mp-pri" id="mp-splay2">▶ Play</button>
+					<button type="button" class="mp-btn" id="mp-srestart">⏮ From the start</button>
+					<label>Speed <select id="mp-sspeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+					<label><input type="checkbox" id="mp-ssound" checked> Sound effects</label>
+				</div>
+				<div class="mp-row">
+					<label>Video size <select id="mp-ssize"><option value="1080">1920 × 1080 (HD)</option><option value="720">1280 × 720</option><option value="sq">1080 × 1080 (square)</option><option value="vert">1080 × 1920 (phone, Shorts)</option></select></label>
+					<button type="button" class="mp-btn" id="mp-srec">⏺ Record video</button>
+					<button type="button" class="mp-lnk" id="mp-scancel" hidden>Cancel</button>
+					<span class="mp-srecst" id="mp-srecst" aria-live="polite"></span>
+				</div>
+				<p class="tu-note">Recording plays the story once in real time at the chosen size and saves a WebM video (MP4 in Safari) with the sound effects. Keep this tab in front while it records. Nothing is uploaded. Keys: Space play / pause, ← → 5 seconds.</p>
+			</div>
+			<h3 class="mp-sh">Beats</h3>
+			<ol class="mp-sbeats" id="mp-sbeats"></ol>
+			<p class="tu-note">Coastlines are approximations. Flight paths are drawn after the NTSB flight path studies and the 9/11 Commission times; MH370's route after the Malaysian and ATSB reports; the Hutchison places and dates come from John Hutchison's affidavit and the pages of <a href="/hutchison">MES Hutchison Effect</a>. More: <a href="/911">MES 9/11 Truth</a> · <a href="/mh370">MH370</a>.</p>
 		</section>
 
 		<datalist id="mp-clist"></datalist>

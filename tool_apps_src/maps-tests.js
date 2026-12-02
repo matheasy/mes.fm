@@ -130,5 +130,56 @@ ok(BL.srcGroup("OpenStreetMap") === "osm" && BL.srcGroup("Microsoft ML Buildings
 ok(BL.hBand(3) === 0 && BL.hBand(12) === 2 && BL.hBand(80) === 4 && BL.heightOf({num_floors: 10}) === 32, "height bands");
 ok(BL.groupOf({height: 30}, "height") === "h3" && BL.groupOf({}, "one") === "one", "colour groups");
 
+// ---------- Stories (stories.js): timeline, camera, helpers, data checks ----------
+const SS = require("./maps/stories.js");
+ok(SS.STORIES.length === 3 && SS.byId("911") && SS.byId("mh370") && SS.byId("hutchison"), "three stories");
+SS.STORIES.forEach(function (st) {
+  const errs = SS.validate(st);
+  ok(errs.length === 0, st.id + " validates: " + errs.join("; "));
+  const c = SS.compile(st);
+  ok(c.dur > 30 && c.dur < 120, st.id + " length " + c.dur);
+  ok(c.sheets.length === st.beats.length, st.id + " one caption per beat");
+  ok(c.marks.some(function (m) { return m.k === "title"; }), st.id + " has a title card");
+  // every caption is on screen long enough to read (~16 characters a second)
+  c.sheets.forEach(function (sh) { ok((sh.t1 - sh.t) * 16 >= sh.text.length * 0.9, st.id + " caption readable: " + sh.text.slice(0, 30)); });
+  // camera: starts at the first beat's view, ends at the last, never jumps
+  const c0 = SS.camAt(c, 0), cl = SS.camAt(c, c.dur);
+  near(c0.s, st.beats[0].cam.s, 1e-9, st.id + " first camera");
+  const last = st.beats.filter(function (b) { return b.cam; }).pop().cam;
+  near(cl.s, last.s, 1e-6, st.id + " last camera span"); near(cl.c[1], last.c[1], 1e-6, st.id + " last camera lat");
+  let prev = SS.camAt(c, 0), jump = 0;
+  for (let t = 1 / 30; t <= c.dur; t += 1 / 30) { const k = SS.camAt(c, t); jump = Math.max(jump, Math.abs(Math.log(k.s / prev.s))); prev = k; }
+  ok(jump < 0.25, st.id + " camera zoom is smooth (" + jump.toFixed(3) + ")");
+  ok(c.marks.every(function (m) { return m.t1 <= c.dur + 1e-9; }), st.id + " every element ends");
+});
+// 9/11: "plane" always in quotes, in every word the story puts on screen
+const T911 = SS.texts(SS.byId("911"));
+ok(T911.every(SS.planeQuoted), "9/11 story quotes every plane: " + T911.filter(function (t) { return !SS.planeQuoted(t); }).join(" | "));
+ok(!SS.planeQuoted("four planes") && SS.planeQuoted("four “planes”") && SS.planeQuoted("no aircraft word"), "plane quote checker");
+ok(T911.join(" ").match(/plane/gi).length >= 3, "9/11 story talks about the planes");
+// facts that come from the map itself: distances quoted in captions match the coordinates
+near(SS.dist(SS.P.NYC, SS.P.ERIN), 800, 30, "Erin about 800 km from New York (NHC 11 AM position)");
+ok(T911.join(" ").indexOf("about 800 km") >= 0, "Erin caption says 800 km");
+near(SS.dist(SS.P.ARC, SS.P.REU), 4000, 120, "Réunion about 4,000 km from the search area");
+near(SS.dist(SS.P.PEN, SS.P.LASTR) / 1.852, 200, 30, "last radar about 200 nmi NW of Penang");
+ok(SS.texts(SS.byId("mh370")).join(" ").indexOf("239 people") >= 0, "MH370: 239 on board");
+// 7th arc: a small circle round the satellite point, through the 2016 search area
+const arc = SS.smallCircle(SS.P.INM, SS.P.ARC, -20, -40, 30), r0 = SS.dist(SS.P.INM, SS.P.ARC);
+ok(arc.length === 30 && arc.every(function (p) { return Math.abs(SS.dist(SS.P.INM, p) - r0) < 1; }), "7th arc is a circle round 64.5°E");
+// helpers
+near(SS.smooth(0), 0, 0, "smooth 0"); near(SS.smooth(1), 1, 0, "smooth 1"); near(SS.smooth(0.5), 0.5, 1e-12, "smooth mid");
+near(SS.twos(0.05), 0, 1e-12, "on twos"); near(SS.twos(0.07), 2 / 30, 1e-12, "on twos 2");
+ok(SS.slap(0.9, 1) === 0 && SS.slap(1.0, 1) === 1.1 && SS.slap(1 + 2.5 / 30, 1) === 0.98 && SS.slap(1.5, 1) === 1, "slap 1.1 -> 0.98 -> 1");
+const b1 = SS.boil(4, 0.1), b2 = SS.boil(4, 0.12), b3 = SS.boil(4, 0.4);
+ok(b1[0] === b2[0] && (b1[0] !== b3[0] || b1[1] !== b3[1]) && Math.abs(b1[0]) <= 1.5 && Math.abs(b1[2]) <= 0.4, "boil steps every 8 frames, within ±1.5 px / ±0.4°");
+ok(SS.typed("hello", 0.1, 0, 30) === "hel" && SS.typed("hello", 9, 0, 30) === "hello", "type-on");
+const al = SS.along([[0, 0], [10, 0], [10, 10]], 0.75);
+near(al.x, 10, 1e-9, "along x"); near(al.y, 5, 1e-9, "along y"); near(al.a, Math.PI / 2, 1e-9, "along heading");
+const ga = SS.greatArc([-74, 40.7], [-0.13, 51.5], 20);
+near(ga[20][0], -0.13, 1e-6, "great arc end"); ok(ga[10][1] > 51.5, "great arc bows north");
+near(SS.dist(ga[0], ga[10]) + SS.dist(ga[10], ga[20]), SS.dist(ga[0], ga[20]), 0.5, "great arc stays on the circle");
+const chk = SS.chaikin([[0, 0], [1, 0], [1, 1]], 3);
+ok(chk.length > 10 && chk[0][0] === 0 && chk[chk.length - 1][1] === 1, "chaikin keeps the ends");
+
 console.log(bad ? bad + " of " + n + " FAILED" : "all " + n + " checks pass");
 process.exit(bad ? 1 : 0);

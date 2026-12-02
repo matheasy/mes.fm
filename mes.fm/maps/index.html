@@ -466,6 +466,34 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#mp .mp-bkey i {display:inline-block;width:0.85em;height:0.85em;border-radius:3px;margin-right:0.3em;vertical-align:-1px;}
 	#mp .mp-bnote {font-size:0.85em;margin:0.4em 0 0;}
 	@media (max-width:560px) { #mp .mp-bkey {display:flex;margin:0.3em 0 0;} }
+	/* ---------- Stories (story.js) ---------- */
+	#mp .mp-sbar {display:none;}
+	#mp[data-tab="stories"] .mp-sbar {display:flex;position:absolute;left:10px;right:10px;bottom:8px;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(29,28,32,.62);color:#f1ede4;opacity:.25;transition:opacity .2s;}
+	#mp[data-tab="stories"] .mp-stage:hover .mp-sbar, #mp[data-tab="stories"] .mp-sbar:focus-within {opacity:1;}
+	#mp .mp-sbar button {background:#edbd2e;color:#1d1c20;border:0;border-radius:8px;width:38px;height:32px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;}
+	#mp .mp-sbar input[type=range] {flex:1;min-width:60px;accent-color:#edbd2e;}
+	#mp .mp-sbar span {font:600 13px/1 system-ui,sans-serif;white-space:nowrap;color:#f1ede4;}
+	#mp[data-tab="stories"] #mp-zin, #mp[data-tab="stories"] #mp-zout, #mp[data-tab="stories"] #mp-zreset, #mp[data-tab="stories"] #mp-stbtn, #mp[data-tab="stories"] .mp-layers, #mp[data-tab="stories"] .mp-legend, #mp[data-tab="stories"] .mp-info {display:none !important;}
+	#mp[data-tab="stories"] .mp-stage {background:#efebe3;}
+	#mp[data-tab="stories"] .mp-stage canvas {cursor:pointer;}
+	#mp .mp-scards {display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin:10px 0;}
+	#mp .mp-scard {text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--mp-btnln);background:#f1ede4;color:#1d1c20;cursor:pointer;font:inherit;}
+	#mp .mp-scard b {font:700 1.15em/1.2 'Libre Caslon Text',Georgia,serif;color:#1d1c20;}
+	#mp .mp-scard small {color:#4a4740;}
+	#mp .mp-scard .mp-sfig {align-self:flex-start;background:#edbd2e;color:#1d1c20;font:600 .78em/1 'Special Elite','Courier New',monospace;letter-spacing:.12em;padding:4px 7px;}
+	#mp .mp-scard[aria-pressed="true"] {border-color:#1d1c20;box-shadow:0 0 0 2px #edbd2e;}
+	html body.dark-mode #mp .mp-scard {background:#2b2925;color:#f1ede4;border-color:#4a4740;}
+	html body.dark-mode #mp .mp-scard b {color:#f1ede4;}
+	html body.dark-mode #mp .mp-scard small {color:#cfc9bd;}
+	html body.dark-mode #mp .mp-scard[aria-pressed="true"] {border-color:#edbd2e;}
+	#mp .mp-srecst {color:var(--mp-mut);font-size:.92em;}
+	#mp .mp-sh {margin:14px 0 6px;}
+	#mp .mp-sbeats {margin:0;padding-left:0;list-style:none;display:grid;gap:4px;}
+	#mp .mp-sbeats button {display:flex;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;color:inherit;font:inherit;cursor:pointer;}
+	#mp .mp-sbeats button span {flex:0 0 3.2em;font-variant-numeric:tabular-nums;color:var(--mp-mut);}
+	#mp .mp-sbeats button:hover {border-color:var(--mp-line);}
+	#mp .mp-sbeats li.on button {background:var(--mp-soft);border-color:#edbd2e;}
+	#mp[data-tab="stories"] #mp-bldbtn {display:none !important;}
 
 
 	@media print {
@@ -604,6 +632,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #mp .mp-qfb.ok{color:#83d894}
 	body.dark-mode #mp .mp-qfb.no{color:#e37878}
 	body.dark-mode #mp .mp-tb button.mp-stbtn.on{border-color:#1e85e1}
+	body.dark-mode #mp[data-tab="stories"] .mp-sbar{background:rgba(79,76,87,0.62)}
+	body.dark-mode #mp .mp-sbar button{color:#e0e0e2}
+	body.dark-mode #mp[data-tab="stories"] .mp-stage{background:#2a2721}
+	body.dark-mode #mp .mp-scard{background:#29261f;color:#e0e0e2}
+	body.dark-mode #mp .mp-scard b{color:#e0e0e2}
+	body.dark-mode #mp .mp-scard small{color:#bcbbb7}
+	body.dark-mode #mp .mp-scard .mp-sfig{color:#e0e0e2}
+	body.dark-mode #mp .mp-scard[aria-pressed="true"]{border-color:#4a4752}
+	body.dark-mode #mp .mp-sbeats li.on button{border-color:#bc9110}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -825,6 +862,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<button type="button" role="tab" data-tab="truesize" aria-selected="false">📏 True size</button>
 			<button type="button" role="tab" data-tab="dist" aria-selected="false">✈️ Distances</button>
 			<button type="button" role="tab" data-tab="quiz" aria-selected="false">🎯 Quiz</button>
+			<button type="button" role="tab" data-tab="stories" aria-selected="false">📽️ Stories</button>
 		</div>
 
 		<div class="mp-stagewrap" id="mp-stagewrap">
@@ -845,11 +883,17 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="mp-note" id="mp-note"></div>
 				<div class="mp-loading" id="mp-loading">Loading…</div>
 				<div class="mp-toast" id="mp-toast" role="status" hidden></div>
+				<div class="mp-sbar" id="mp-sbar" role="group" aria-label="Story player">
+					<button type="button" id="mp-splay" aria-label="Play">▶</button>
+					<input type="range" id="mp-sscrub" min="0" max="1000" value="0" aria-label="Story position">
+					<span id="mp-stime">0:00</span>
+				</div>
 			</div>
 			<div class="mp-legend" id="mp-legend" hidden></div>
 		</div>
 
 		<div class="mp-layers" role="group" aria-label="Map layers">
+			<label>Look <select id="mp-look"><option value="normal">Coloured</option><option value="engraved">Engraved paper</option></select></label>
 			<label>Colour countries by <select id="mp-color">
 				<option value="continent">Continent</option>
 				<option value="density">People per km²</option>
@@ -985,6 +1029,30 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 		</section>
 
+		<!-- ============ STORIES ============ -->
+		<section data-panel="stories" role="tabpanel" hidden>
+			<p class="tu-note mp-lead">Animated map explainers on an <b>engraved paper map</b>: the camera flies across one map while routes draw themselves, tags slap down and notes are written on. Press play (or click the map), jump to any beat, fill the window, or <b>record the story as a video</b> for YouTube, X or a short.</p>
+			<div class="mp-scards" id="mp-scards" role="group" aria-label="Choose a story"></div>
+			<div class="tu-card mp-sctl">
+				<div class="mp-row">
+					<button type="button" class="mp-btn mp-pri" id="mp-splay2">▶ Play</button>
+					<button type="button" class="mp-btn" id="mp-srestart">⏮ From the start</button>
+					<label>Speed <select id="mp-sspeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+					<label><input type="checkbox" id="mp-ssound" checked> Sound effects</label>
+				</div>
+				<div class="mp-row">
+					<label>Video size <select id="mp-ssize"><option value="1080">1920 × 1080 (HD)</option><option value="720">1280 × 720</option><option value="sq">1080 × 1080 (square)</option><option value="vert">1080 × 1920 (phone, Shorts)</option></select></label>
+					<button type="button" class="mp-btn" id="mp-srec">⏺ Record video</button>
+					<button type="button" class="mp-lnk" id="mp-scancel" hidden>Cancel</button>
+					<span class="mp-srecst" id="mp-srecst" aria-live="polite"></span>
+				</div>
+				<p class="tu-note">Recording plays the story once in real time at the chosen size and saves a WebM video (MP4 in Safari) with the sound effects. Keep this tab in front while it records. Nothing is uploaded. Keys: Space play / pause, ← → 5 seconds.</p>
+			</div>
+			<h3 class="mp-sh">Beats</h3>
+			<ol class="mp-sbeats" id="mp-sbeats"></ol>
+			<p class="tu-note">Coastlines are approximations. Flight paths are drawn after the NTSB flight path studies and the 9/11 Commission times; MH370's route after the Malaysian and ATSB reports; the Hutchison places and dates come from John Hutchison's affidavit and the pages of <a href="/hutchison">MES Hutchison Effect</a>. More: <a href="/911">MES 9/11 Truth</a> · <a href="/mh370">MH370</a>.</p>
+		</section>
+
 		<datalist id="mp-clist"></datalist>
 		<datalist id="mp-cities"></datalist>
 
@@ -1082,7 +1150,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/maps/js/maps.js?v=4" defer></script>
+	<script src="/maps/js/maps.js?v=5" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
