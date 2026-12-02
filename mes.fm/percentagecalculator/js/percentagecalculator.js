@@ -926,25 +926,26 @@ $(document).ready(function(){
 	if (!CALCULATOR.initializeCustomCalculation()) CALCULATOR.restore();
 
 	// one-calculation links from the guide pages (/percentagecalculator/what-is-x-percent-of-y ...):
-	// /percentagecalculator?eq=2&a=20&b=50 fills that one calculation (in an empty row, or a new row when every row is in use)
+	// /percentagecalculator?eq=2&a=20&b=50(&a=..&b=..) fills that one calculation, a row per pair, (in an empty row, or a new row when every row is in use)
 	// and leaves the person's other saved numbers alone; nothing is saved until they type, so a reload shows their own numbers again.
 	(function deepLink() {
-		var q = new URLSearchParams(window.location.search), n = parseInt(q.get('eq'), 10), a = q.get('a'), b = q.get('b');
-		if (!(n >= 1 && n <= 10) || n === 6 || a == null || b == null) return;
+		var q = new URLSearchParams(window.location.search), n = parseInt(q.get('eq'), 10), A = q.getAll('a'), B = q.getAll('b');
+		if (!(n >= 1 && n <= 10) || n === 6 || !A.length || A.length !== B.length) return;
 		var ok = function (v) { return v.length <= 30 && /^[-+0-9.,\s%$]*$/.test(v); };
-		if (ok(a) && ok(b)) {
-			var eq = document.getElementById('equation-' + n);
-			if (eq) {
+		var eq = document.getElementById('equation-' + n);
+		if (eq && A.length <= 30 && A.every(ok) && B.every(ok)) {
+			A.forEach(function (a, k) {
 				var row = $(eq).find('.input-row').filter(function () { return $(this).find('.input').get().every(function (i) { return !i.value; }); }).first();
 				if (!row.length) { $(eq).find('.plus-sign-button')[0].click(); row = $(eq).find('.input-row').last(); }
-				var ins = row.find('.input'); ins.eq(0).val(a); ins.eq(1).val(b);
-				if (eq.classList.contains('pc-collapsed')) { var tg = eq.querySelector('.pc-toggle'); if (tg) tg.click(); }
-				CALCULATOR.calcAll();
-				setTimeout(function () {
-					eq.classList.remove('pc-flash'); void eq.offsetWidth; eq.classList.add('pc-flash');
-					try { eq.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-				}, 60);
-			}
+				var loc = function (v) { return DEC === '.' || v.indexOf(',') >= 0 ? v : v.replace('.', DEC); };   // 49.99 -> 49,99 on the comma pages
+				var ins = row.find('.input'); ins.eq(0).val(loc(a)); ins.eq(1).val(loc(B[k]));
+			});
+			if (eq.classList.contains('pc-collapsed')) { var tg = eq.querySelector('.pc-toggle'); if (tg) tg.click(); }
+			CALCULATOR.calcAll();
+			setTimeout(function () {
+				eq.classList.remove('pc-flash'); void eq.offsetWidth; eq.classList.add('pc-flash');
+				try { eq.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+			}, 60);
 		}
 		history.replaceState(null, '', window.location.pathname + window.location.hash);
 	})();

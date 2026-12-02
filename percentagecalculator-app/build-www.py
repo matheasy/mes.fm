@@ -265,7 +265,7 @@ def clean(html: str, page_name: str) -> str:
                   r"\1\2", html)
 
     # web-only "Android testers wanted" banner (see mes.fm/percentagecalculator)
-    html = re.sub(r"\s*<!-- (PC-SEO-EN|PC-GUIDE-LINKS) -->.*?<!-- /\1 -->", "", html, flags=re.S)   # web-only how-to / related links + FAQ JSON-LD (2026-12-02)
+    html = re.sub(r"\s*<!-- (PC-SEO-EN|PC-GUIDE-LINKS|PC-GUIDES) -->.*?<!-- /\1 -->", "", html, flags=re.S)   # web-only how-to / related links + FAQ JSON-LD (2026-12-02)
     html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?"
                   r"<!-- /ANDROID-TESTERS-BANNER -->", "", html, flags=re.S)
 

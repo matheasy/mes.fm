@@ -490,6 +490,15 @@ def translate(src, code):
     # the box's own closing </div> is the first </div> after its last <p>
     b = h.index("</div>", h.rindex("</p>", a, h.index("<!-- PC (Responsive/Rectangle) Matched Content -->"))) + 6
     h = h[:a] + '<div class="hide-div-button button selected">%s</div>\n\t<div class="box-border">\n\t\t%s\n\t</div>' % (L["notes_btn"], L["notes"]) + h[b:]
+    # links to this language's guide pages (build_percentage_guides.py / percentage_guides_i18n.py), just above the Important Notes box
+    import percentage_guides_i18n as GI
+    T = GI.LANGS[code]
+    links = "".join('<a href="/%s/%s">%s</a>' % (L["slug"], T["g"][k]["slug"], esc(T["g"][k]["h1"])) for k in ("of", "whatpct", "change", "diff", "reverse", "discount", "pofp"))
+    box = ('<!-- PC-GUIDES --><style>.pcs-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5em,1fr));gap:0.5em;margin:0.5em 0 0.3em}.pcs-rel a{display:block;padding:0.55em 0.8em;border:1px solid #b9cbe0;border-radius:0.4em;color:#1d5a91;font-weight:700;text-decoration:none;line-height:1.3}.pcs-rel a:hover{background:#eef6fd}'
+           'html body.dark-mode .pcs-rel a{color:#9fcbf2;border-color:#4a5868}html body.dark-mode .pcs-rel a:hover{background:#2f3b48}</style>'
+           '<div class="box-border"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">%s</div></div><!-- /PC-GUIDES -->\n\t' % (T["ui"]["more"], links))
+    a = h.index('<div class="hide-div-button button selected">%s</div>' % L["notes_btn"])
+    h = h[:a] + box + h[a:]
     # strings for js/percentagecalculator.js (must exist before it loads)
     cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script>$.getScript("/percentagecalculator/js/percentagecalculator.js',

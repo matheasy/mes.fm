@@ -33,6 +33,12 @@ def fmt(x):
     return s
 
 
+def money(x):
+    """Amounts of money: whole numbers as is, else exactly two decimals (7.4985 -> 7.50)."""
+    x = round(x + 1e-9, 2)
+    return fmt(x) if abs(x - round(x)) < 1e-9 else "{:,.2f}".format(x)
+
+
 def deep(eq, a, b):
     return "%s?eq=%d&amp;a=%s&amp;b=%s" % (MAIN, eq, a, b)
 
@@ -83,7 +89,7 @@ def ex_discount(a, b):
     r = k_discount(a, b)
     return ("$%s with %s%% off?" % (fmt(a), fmt(b)),
             "You save %s × %s ÷ 100 = $%s, so you pay %s − %s = <b>$%s</b> (or %s × %s)." % (
-                fmt(a), fmt(b), fmt(a * b / 100), fmt(a), fmt(a * b / 100), fmt(r), fmt(a), fmt(1 - b / 100)), 10, a, b)
+                fmt(a), fmt(b), money(a * b / 100), fmt(a), money(a * b / 100), money(r), fmt(a), fmt(1 - b / 100)), 10, a, b)
 
 
 def ex_pofp(a, b):
@@ -242,6 +248,23 @@ CSS = """<style id="pcg-css">
 .pcg-arrows {display:flex;gap:0.4em;}
 .pcg-arrow {display:flex;align-items:center;justify-content:center;width:2.2em;height:2.2em;border:1px solid #b9cbe0;border-radius:50%;color:#1d5a91 !important;font-size:1.3em;font-weight:700;text-decoration:none !important;line-height:1;}
 .pcg-arrow:hover {background:#eef6fd;}
+.pcg-arrow {cursor:pointer;background:transparent;font-family:inherit;padding:0;}
+.pcg-arrow:disabled {opacity:0.35;cursor:default;}
+.pcg-arrows {align-items:center;flex-wrap:wrap;justify-content:flex-end;}
+.pcg-pos {font-size:0.85em;color:#555;min-width:6.5em;text-align:center;}
+.pcg-btn {padding:0.4em 0.8em;border:1px solid #b9cbe0;border-radius:999px;background:transparent;color:#1d5a91;font-weight:700;font-size:0.9em;cursor:pointer;font-family:inherit;}
+.pcg-btn:hover {background:#eef6fd;}
+.pcg-list {margin:0.9em 0 0.2em;display:flex;flex-direction:column;gap:0.3em;}
+.pcg-list-h {font-weight:700;font-size:0.95em;margin:0 0 0.2em;}
+.pcg-li {text-align:left;padding:0.45em 0.7em;border:1px solid #dde6ef;border-radius:0.35em;background:transparent;cursor:pointer;font-family:inherit;font-size:0.95em;color:#333;white-space:pre-wrap;}
+.pcg-li:hover {background:#eef6fd;}
+.pcg-li[aria-current] {border-color:#1479c7;box-shadow:inset 0.25em 0 0 #1479c7;font-weight:700;}
+.pcg-langs {font-size:0.88em;margin:0.2em 0 0.9em;line-height:1.6;color:#555;}
+.pcg-langs a {color:#1479c7;}
+html body.dark-mode .pcg-btn {color:#9fcbf2;border-color:#4a5868;}
+html body.dark-mode .pcg-btn:hover, html body.dark-mode .pcg-li:hover {background:#2f3b48;}
+html body.dark-mode .pcg-li {color:#e6e6e6;border-color:#3a3a3a;}
+html body.dark-mode .pcg-pos, html body.dark-mode .pcg-langs {color:#c8c8c8;}
 html body.dark-mode .pcg-arrow {color:#9fcbf2 !important;border-color:#4a5868;}
 html body.dark-mode .pcg-arrow:hover {background:#2f3b48;}
 html body.dark-mode .pcg-tab {color:#9fcbf2 !important;border-color:#4a5868;}
@@ -289,79 +312,155 @@ def plain(s):
     return re.sub(r"<[^>]+>", "", s)
 
 
-def more_links(cur):
-    items = ['<a href="%s">Percentage Calculator (all 10 calculations)</a>' % MAIN]
+import percentage_guides_i18n as I18N
+import build_percentage_translations as PT
+
+EN_UI = dict(crumb_home="Percentage Calculator", calc="Calculator", formula="Formula", examples="Worked examples", questions="Questions",
+             more="More percentage calculations", all_tab="All 10 &rarr;", open="Open in the Percentage Calculator &rarr;", open_short="Open in the calculator &rarr;",
+             note="The {link} does this and nine other percentage calculations at once, shows each formula, and keeps your numbers for next time.",
+             note_link="Percentage Calculator", all_link="Percentage Calculator (all 10 calculations)",
+             cta="All ten percentage calculations on one page, with formulas, saved numbers and share links:", cta_btn="Go to the Percentage Calculator",
+             tabs_label="Other percentage calculations", prev="Previous calculation", next="Next calculation", add="+ New", add_t="Add another calculation of this type",
+             dele="Delete", dele_t="Delete this calculation", langs="Language", title_suffix="Percentage Calculator")
+LANG_NAMES = {"en": "English", "es": "Español", "pt": "Português", "id": "Bahasa Indonesia", "fr": "Français", "de": "Deutsch"}
+LANG_ATTR = {"en": "en"}
+for _c, _L in PT.LANGS.items():
+    LANG_ATTR[_c] = _L["lang"]
+
+
+def ctx(code):
+    """Everything that differs per language."""
+    if code == "en":
+        return dict(code="en", main=MAIN, ui=EN_UI, fmt=fmt, cur=lambda x: "$" + fmt(x), js=None)
+    L, T = PT.LANGS[code], I18N.LANGS[code]
+    th = " " if code == "fr" else "."
+    sw = lambda t: t.replace(",", "\x00").replace(".", ",").replace("\x00", th)
+    lf = lambda x: sw(fmt(x))
+    return dict(code=code, main="/" + L["slug"], ui=T["ui"], fmt=lf, cur=lambda x: T["cur"].replace("{n}", sw(money(x))), js=T["js"], L=L, T=T)
+
+
+def guides_for(code):
+    """The seven guides in this language: same kinds, numbers and order as GUIDES."""
+    if code == "en":
+        return GUIDES
+    C = ctx(code); T = C["T"]; f = C["fmt"]; out = []
     for g in GUIDES:
+        k = g["kind"]; t = dict(T["g"][k]); t.update(kind=k, eq=g["eq"], default=g["default"])
+        pairs = T.get("pairs", {}).get(k) or [(x[3], x[4]) for x in g["examples"]]
+        qt, ht = T["ex"][k]; exs = []
+        for a, b in pairs:
+            r = {"of": k_of, "pofp": k_of, "whatpct": k_whatpct, "change": k_change, "diff": k_diff, "reverse": k_reverse, "discount": k_discount}[k](a, b)
+            v = dict(a=f(a), b=f(b), r=f(r), a100=f(a / 100), b100=f(b / 100), ab=f(a / b) if b else "", ratio=f((b - a) / a) if a else "",
+                     gap=f(abs(a - b)), avg=f((a + b) / 2), pct=f(abs(r)), word=T["word"][0 if r > 0 else 1],
+                     A=C["cur"](a), S=C["cur"](a * b / 100), R=C["cur"](r))
+            fill = lambda s: re.sub(r"\{(\w+)\}", lambda m: v[m.group(1)], s)
+            exs.append((fill(qt), fill(ht), g["eq"], a, b))
+        t["examples"] = exs
+        out.append(t)
+    return out
+
+
+def raw(x):
+    return fmt(x).replace(",", "")
+
+
+def page_url(code, g):
+    return "%s%s/%s" % (SITE, ctx(code)["main"], g["slug"])
+
+
+def all_codes():
+    return ["en"] + list(I18N.LANGS)
+
+
+def alternates(kind):
+    """hreflang links + the language menu of one guide (same kind in every language)."""
+    urls = {c: page_url(c, next(x for x in guides_for(c) if x["kind"] == kind)) for c in all_codes()}
+    head = "".join('<link rel="alternate" hreflang="%s" href="%s" />' % (LANG_ATTR[c], u) for c, u in urls.items())
+    head += '<link rel="alternate" hreflang="x-default" href="%s" />' % urls["en"]
+    return head, urls
+
+
+def more_links(C, G, cur):
+    items = ['<a href="%s">%s</a>' % (C["main"], C["ui"]["all_link"])]
+    for g in G:
         cur_attr = ' aria-current="page"' if g["slug"] == cur else ""
-        items.append('<a href="%s/%s"%s>%s</a>' % (MAIN, g["slug"], cur_attr, e(g["h1"])))
-    items += ['<a href="%s">%s</a>' % (u, t) for u, t in RELATED_TOOLS]
+        items.append('<a href="%s/%s"%s>%s</a>' % (C["main"], g["slug"], cur_attr, e(g["h1"])))
+    if C["code"] == "en":
+        items += ['<a href="%s">%s</a>' % (u, t) for u, t in RELATED_TOOLS]
     return '<div class="pcg-more">%s</div>' % "".join(items)
 
 
-def body(g):
-    url = "%s%s/%s" % (SITE, MAIN, g["slug"])
+def body(C, G, g, urls):
+    U, M, f = C["ui"], C["main"], C["fmt"]
     a, b = g["default"]
     la, lb = g["labels"]
+    langs = " &middot; ".join(('<b>%s</b>' % LANG_NAMES[c]) if c == C["code"] else '<a href="%s" hreflang="%s" lang="%s">%s</a>' % (u.replace(SITE, ""), LANG_ATTR[c], LANG_ATTR[c], LANG_NAMES[c])
+                              for c, u in urls.items())
     out = []
-    out.append('<p class="page-description"><span class="pcg-crumb" style="display:block"><a href="%s">Percentage Calculator</a> &rsaquo; %s</span>%s</p>'
-               % (MAIN, e(g["h1"]), e(g["intro"])))
+    out.append('<p class="page-description"><span class="pcg-crumb" style="display:block"><a href="%s">%s</a> &rsaquo; %s</span>%s</p>'
+               % (M, U["crumb_home"], e(g["h1"]), e(g["intro"])))
+    out.append('<p class="pcg-langs" aria-label="%s">&#127760; %s</p>' % (U["langs"], langs))
     out.append('<div id="main-content">')
     out.append('<p class="pcg-answer">%s</p>' % g["answer"])
-    out.append('<div class="pcg-calc" data-kind="%s" data-eq="%d">' % (g["kind"], g["eq"]))
-    out.append('<nav class="pcg-tabs" aria-label="Other percentage calculations">%s<a class="pcg-tab pcg-tab--all" href="%s">All 10 &rarr;</a></nav>' % ("".join(
-        '<a class="pcg-tab" href="%s/%s"%s>%s</a>' % (MAIN, x["slug"], ' aria-current="page"' if x["slug"] == g["slug"] else "", e(x["tab"])) for x in GUIDES), MAIN))
-    i = [x["slug"] for x in GUIDES].index(g["slug"]); pv, nx = GUIDES[i - 1], GUIDES[(i + 1) % len(GUIDES)]
-    out.append('<div class="pcg-head"><h2 class="header2 header2--top">Calculator</h2><span class="pcg-arrows">'
-               '<a class="pcg-arrow" href="%s/%s" title="Previous: %s" aria-label="Previous calculation: %s">&lsaquo;</a>'
-               '<a class="pcg-arrow" href="%s/%s" title="Next: %s" aria-label="Next calculation: %s">&rsaquo;</a></span></div>'
-               % (MAIN, pv["slug"], e(pv["tab"]), e(pv["tab"]), MAIN, nx["slug"], e(nx["tab"]), e(nx["tab"])))
+    out.append('<div class="pcg-calc" data-kind="%s" data-eq="%d" data-main="%s">' % (g["kind"], g["eq"], M))
+    out.append('<nav class="pcg-tabs" aria-label="%s">%s<a class="pcg-tab pcg-tab--all" href="%s">%s</a></nav>' % (U["tabs_label"], "".join(
+        '<a class="pcg-tab" href="%s/%s"%s>%s</a>' % (M, x["slug"], ' aria-current="page"' if x["slug"] == g["slug"] else "", e(x["tab"])) for x in G), M, U["all_tab"]))
+    out.append('<div class="pcg-head"><h2 class="header2 header2--top">%s</h2><span class="pcg-arrows">'
+               '<button type="button" class="pcg-arrow pcg-prev" title="%s" aria-label="%s">&lsaquo;</button><span class="pcg-pos"></span>'
+               '<button type="button" class="pcg-arrow pcg-next" title="%s" aria-label="%s">&rsaquo;</button>'
+               '<button type="button" class="pcg-btn pcg-add" title="%s">%s</button><button type="button" class="pcg-btn pcg-del" title="%s" hidden>%s</button></span></div>'
+               % (U["calc"], U["prev"], U["prev"], U["next"], U["next"], U["add_t"], U["add"], U["dele_t"], U["dele"]))
     out.append('<div class="pcg-row"><label>%s<input class="pcg-a" type="text" inputmode="decimal" autocomplete="off" value="%s"></label>'
-               '<label>%s<input class="pcg-b" type="text" inputmode="decimal" autocomplete="off" value="%s"></label></div>' % (e(la), fmt(a), e(lb), fmt(b)))
+               '<label>%s<input class="pcg-b" type="text" inputmode="decimal" autocomplete="off" value="%s"></label></div>' % (e(la), f(a), e(lb), f(b)))
     out.append('<div class="pcg-out" aria-live="polite"></div><div class="pcg-steps"></div>')
-    out.append('<a class="pcg-open" href="%s">Open in the Percentage Calculator &rarr;</a>' % deep(g["eq"], fmt(a).replace(",", ""), fmt(b).replace(",", "")))
-    out.append('<p class="pcg-note">The <a class="link" href="%s">Percentage Calculator</a> does this and nine other percentage calculations at once, shows each formula, and keeps your numbers for next time.</p>' % MAIN)
+    out.append('<a class="pcg-open" href="%s">%s</a>' % (deep2(M, g["eq"], a, b), U["open"]))
+    out.append('<div class="pcg-list" hidden></div>')
+    out.append('<p class="pcg-note">%s</p>' % U["note"].replace("{link}", '<a class="link" href="%s">%s</a>' % (M, U["note_link"])))
     out.append('</div>')
-    out.append('<div class="box-border"><h2 class="header2 header2--top">Formula</h2><p class="pcg-formula">%s</p><ol class="pcg-steps-list">%s</ol></div>'
-               % (e(g["formula"]), "".join("<li>%s</li>" % e(s) for s in g["steps"])))
-    exs = []
-    for q, how, eq, xa, xb in g["examples"]:
-        exs.append('<div class="pcg-ex"><b>%s</b> %s <a href="%s">Open in the calculator &rarr;</a></div>'
-                   % (e(q), how, deep(eq, fmt(xa).replace(",", ""), fmt(xb).replace(",", ""))))
-    out.append('<div class="box-border"><h2 class="header2 header2--top">Worked examples</h2>%s</div>' % "".join(exs))
-    out.append('<div class="box-border pcg-faq"><h2 class="header2 header2--top">Questions</h2>%s</div>'
-               % "".join("<h3>%s</h3><p class=\"sentence\">%s</p>" % (e(q), e(ans)) for q, ans in g["faq"]))
-    out.append('<div class="box-border"><h2 class="header2 header2--top">More percentage calculations</h2>%s</div>' % more_links(g["slug"]))
-    out.append('<div class="pcg-cta">All ten percentage calculations on one page, with formulas, saved numbers and share links:<br>'
-               '<a class="pcg-open" href="%s">Go to the Percentage Calculator</a></div>' % MAIN)
+    out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2><p class="pcg-formula">%s</p><ol class="pcg-steps-list">%s</ol></div>'
+               % (U["formula"], e(g["formula"]), "".join("<li>%s</li>" % e(s) for s in g["steps"])))
+    exs = ['<div class="pcg-ex"><b>%s</b> %s <a href="%s">%s</a></div>' % (e(q), how, deep2(M, eq, xa, xb), U["open_short"]) for q, how, eq, xa, xb in g["examples"]]
+    out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2>%s</div>' % (U["examples"], "".join(exs)))
+    out.append('<div class="box-border pcg-faq"><h2 class="header2 header2--top">%s</h2>%s</div>'
+               % (U["questions"], "".join("<h3>%s</h3><p class=\"sentence\">%s</p>" % (e(q), e(ans)) for q, ans in g["faq"])))
+    out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2>%s</div>' % (U["more"], more_links(C, G, g["slug"])))
+    out.append('<div class="pcg-cta">%s<br><a class="pcg-open" href="%s">%s</a></div>' % (U["cta"], M, U["cta_btn"]))
     out.append('</div>')
     return "".join(out)
 
 
-def jsonld(g):
-    url = "%s%s/%s" % (SITE, MAIN, g["slug"])
+def deep2(main, eq, a, b):
+    return "%s?eq=%d&amp;a=%s&amp;b=%s" % (main, eq, raw(a), raw(b))
+
+
+def jsonld(C, g, url):
+    U = C["ui"]
     graph = [
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in g["faq"]]},
         {"@type": "HowTo", "name": g["h1"], "description": plain(g["answer"]),
          "step": [{"@type": "HowToStep", "position": i + 1, "text": s} for i, s in enumerate(g["steps"])]},
         {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Percentage Calculator", "item": SITE + MAIN},
+            {"@type": "ListItem", "position": 1, "name": U["crumb_home"], "item": SITE + C["main"]},
             {"@type": "ListItem", "position": 2, "name": g["h1"], "item": url}]},
-        {"@type": "WebPage", "name": g["title"], "url": url, "isPartOf": {"@type": "WebApplication", "name": "Percentage Calculator", "url": SITE + MAIN}},
+        {"@type": "WebPage", "name": g["title"], "url": url, "inLanguage": LANG_ATTR[C["code"]],
+         "isPartOf": {"@type": "WebApplication", "name": U["crumb_home"], "url": SITE + C["main"]}},
     ]
     return '<script type="application/ld+json">%s</script>' % json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
 
 
-def build(shell, g):
+def build(shell, code, g):
     assert g["kind"] in KIND_JS
+    C = ctx(code); G = guides_for(code)
     h = shell
     old_url = "https://mes.fm/percentagecalculator/how-do-you-calculate-percentages"
-    url = "%s%s/%s" % (SITE, MAIN, g["slug"])
-    title_doc = "%s | Percentage Calculator" % g["title"]
+    url = page_url(code, g)
+    title_doc = "%s | %s" % (g["title"], C["ui"]["title_suffix"])
+    alt_head, urls = alternates(g["kind"])
 
     def rep(pat, new, n=1, flags=0):
         nonlocal h
         h, c = re.subn(pat, lambda m: new, h, flags=flags)
-        assert c == n, (g["slug"], pat[:60], c)
+        assert c == n, (code, g["slug"], pat[:60], c)
 
     rep(re.escape(old_url), url, 2)
     rep(r"<title>[^<]*</title>", "<title>%s</title>" % e(title_doc))
@@ -373,26 +472,39 @@ def build(shell, g):
     rep(r'<meta name="twitter:description" content="[^"]*">', '<meta name="twitter:description" content="%s">' % e(g["desc"]))
     rep(r"<!-- Mirrored from [^>]*-->\s*", "", 2)
     rep(r"<!-- Added by HTTrack -->.*?<!-- /Added by HTTrack -->", '<meta charset="utf-8">')
-    rep(r"</head>", CSS + jsonld(g) + "</head>")
+    rep(r'<html lang="en">', '<html lang="%s">' % LANG_ATTR[code])
+    if code != "en":
+        L = C["L"]
+        rep(r'<p class="calculator-title">Percentage Calculator by MES</p>', '<p class="calculator-title">%s</p>' % L["brand"])
+        rep(r'<p class="tag-line">[^<]*</p>', '<p class="tag-line">%s</p>' % L["tag"])
+        h = h.replace('<meta property="og:url" content="%s" />' % url, '<meta property="og:url" content="%s" /><meta property="og:locale" content="%s" />' % (url, L["locale"]), 1)
+    js = '<script>window.PCG_I18N = %s;</script>' % json.dumps(C["js"], ensure_ascii=False) if C["js"] else ""
+    rep(r"</head>", CSS + alt_head + jsonld(C, g, url) + "</head>")
     rep(r'<h1 class="page-title">.*?</div>(?=\s*<!-- PC \(Responsive/Rectangle\) Matched Content -->)',
-        '<h1 class="page-title">%s</h1>%s' % (e(g["h1"]), body(g)), 1, re.S)
-    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS --><script src="/percentagecalculator/js/guides.js?v=1" defer></script></body>', 1)
+        '<h1 class="page-title">%s</h1>%s' % (e(g["h1"]), body(C, G, g, urls)), 1, re.S)
+    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS -->%s<script src="/percentagecalculator/js/guides.js?v=2" defer></script></body>' % js, 1)
     assert "guides.js" in h
     h = h.replace("<!DOCTYPE html>", "<!DOCTYPE html><!-- GENERATED by build_percentage_guides.py: do not edit by hand -->", 1)
     return h
 
 
+def out_path(code, g):
+    folder = PC if code == "en" else ROOT / "mes.fm" / PT.LANGS[code]["slug"]
+    return folder / (g["slug"] + ".html")
+
+
 def main():
     apply = "--apply" in sys.argv
     shell = SHELL.read_text(encoding="utf-8")
-    for g in GUIDES:
-        out = PC / (g["slug"] + ".html")
-        new = build(shell, g)
-        old = out.read_text(encoding="utf-8") if out.exists() else None
-        state = "unchanged" if old == new else ("new" if old is None else "changed")
-        print("%-40s %s (%d bytes)" % (g["slug"], state, len(new)))
-        if apply and old != new:
-            out.write_text(new, encoding="utf-8")
+    for code in all_codes():
+        for g in guides_for(code):
+            out = out_path(code, g)
+            new = build(shell, code, g)
+            old = out.read_text(encoding="utf-8") if out.exists() else None
+            state = "unchanged" if old == new else ("new" if old is None else "changed")
+            print("%-3s %-40s %s (%d bytes)" % (code, g["slug"], state, len(new)))
+            if apply and old != new:
+                out.write_text(new, encoding="utf-8")
     if not apply:
         print("dry run: pass --apply to write")
 
