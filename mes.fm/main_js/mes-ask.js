@@ -19,6 +19,7 @@
 	function wordsToNumbers(s) {
 		// "twenty five" -> 25, "one hundred and two" -> 102, "3 million" -> 3000000, "a half" stays (handled by callers)
 		var re = /\b((?:(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fourty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|\d+(?:\.\d+)?)(?:[\s-]+(?:and[\s-]+)?(?=(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fourty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion)\b))?)+)\b/gi;
+		s = s.replace(/\b(?:a|an)\s+(hundred|thousand|million|billion|trillion)\b/gi, 'one $1'); // "a hundred and fifty six" (speech) -> 156
 		return s.replace(re, function (m) {
 			var parts = m.toLowerCase().split(/[\s-]+/).filter(function (w) { return w && w !== 'and'; });
 			if (parts.length === 1 && /^\d/.test(parts[0])) return m;

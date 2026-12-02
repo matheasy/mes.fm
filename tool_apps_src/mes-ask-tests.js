@@ -5,6 +5,8 @@ function eq(name, got, want) { var g = JSON.stringify(got), w = JSON.stringify(w
 function val(text, want) { var r = A.calc(text); if (!r) { fail++; console.log('FAIL (null)', text); return; } var v = MC.evaluate(r.expr, { deg: true }); if (Math.abs(v - want) < 1e-9 * Math.max(1, Math.abs(want))) pass++; else { fail++; console.log('FAIL', text, '->', r.expr, '=', v, 'want', want); } }
 eq('words', A.wordsToNumbers('twenty five plus one hundred and two'), '25 plus 102');
 eq('words2', A.wordsToNumbers('three million'), '3000000');
+eq('words-a-hundred', A.wordsToNumbers('a hundred and fifty six'), '156');
+eq('pct-speech', A.percent('What is seventy three percent of a hundred and fifty six'), {eq: 2, a: 73, b: 156});
 val('what is 38 percent of 75', 28.5);
 val('What is 38% of 75?', 28.5);
 val('100 multiplied by 84', 8400);
