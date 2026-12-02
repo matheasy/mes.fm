@@ -56,7 +56,12 @@
 		return lines;
 	}
 	function familyOf(i, styles) { var f = styles && styles[i.fontName] && styles[i.fontName].fontFamily || "", n = String(i.fontName || "") + " " + f; return /mono|courier|consol/i.test(n) ? "mono" : /serif/i.test(f) && !/sans/i.test(f) || /times|georgia|garamond|minion|palatino|serif/i.test(n) && !/sans/i.test(n) ? "serif" : "sans"; }
-	function lineAt(lines, x, y) { for (var i = 0; i < lines.length; i++) { var l = lines[i]; if (x >= l.x - 2 && x <= l.x + l.w + 2 && y >= l.y - 0.28 * l.size && y <= l.y + 0.95 * l.size) return l; } return null; }
+	function lineAt(lines, x, y, pad) {   // pad: also take the nearest line within this distance (a finger is not precise)
+		for (var i = 0; i < lines.length; i++) { var l = lines[i]; if (x >= l.x - 2 && x <= l.x + l.w + 2 && y >= l.y - 0.28 * l.size && y <= l.y + 0.95 * l.size) return l; }
+		if (!pad) return null; var best = null, bd = pad;
+		lines.forEach(function (l) { var dx = Math.max(l.x - 2 - x, 0, x - (l.x + l.w + 2)), dy = Math.max(l.y - 0.28 * l.size - y, 0, y - (l.y + 0.95 * l.size)), d = Math.hypot(dx, dy); if (d <= bd) { bd = d; best = l; } });
+		return best;
+	}
 	/* ---------- annotations: boxes, hit tests, moving ---------- */
 	function bbox(a) {
 		switch (a.t) {
