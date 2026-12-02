@@ -302,11 +302,17 @@ function readWatchOnLinks(html) {
 // <a href="...">...</a></li>`. Pulled out generically here; callers filter
 // to whichever labels they care about.
 function readNamedLinks(html) {
-  const re = /<li>\s*([A-Za-z ]+):\s*<a\s+href="([^"]+)"[^>]*>[^<]*<\/a>\s*<\/li>/g;
+  // "<li>Label: <a href>..</a></li>"; a row may also carry more links of the
+  // same kind joined by "&middot;" (labelled "Telegram 2", ...) and trailing
+  // plain text such as "(a reply to ...)", which is ignored.
+  const re = /<li>\s*([A-Za-z ]+):\s*(<a\s+href="[^"]+"[^>]*>[^<]*<\/a>(?:\s*(?:&middot;|·)\s*<a\s+href="[^"]+"[^>]*>[^<]*<\/a>)*)/g;
   const links = [];
   let m;
   while ((m = re.exec(html))) {
-    links.push({ label: m[1].trim(), href: m[2] });
+    const label = m[1].trim();
+    if (/^watch on$/i.test(label)) continue; // the video row, read by readWatchOnLinks()
+    const hrefs = [...m[2].matchAll(/href="([^"]+)"/g)].map((x) => x[1]);
+    hrefs.forEach((href, i) => links.push({ label: i ? `${label} ${i + 1}` : label, href }));
   }
   return links;
 }

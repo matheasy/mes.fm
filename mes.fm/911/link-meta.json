@@ -138,6 +138,10 @@
     ],
     "namedLinks": [
       {
+        "label": "Source",
+        "href": "https://youtu.be/83E5w_ZexGQ?t=501"
+      },
+      {
         "label": "See more",
         "href": "https://www.youtube.com/playlist?list=PLai3U8-WIK0G_HHWt33moIqEeUBP3cgCh"
       }
@@ -221,6 +225,14 @@
       {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35617"
+      },
+      {
+        "label": "Related",
+        "href": "https://mes.fm/911-revisionist-slander-mes"
+      },
+      {
+        "label": "Related 2",
+        "href": "https://mes.fm/911revisited-blocks-mes"
       }
     ]
   },
@@ -235,6 +247,14 @@
       {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35473"
+      },
+      {
+        "label": "Related",
+        "href": "https://mes.fm/911revisited-blocks-mes"
+      },
+      {
+        "label": "Related 2",
+        "href": "https://mes.fm/andrew-mason-clown"
       }
     ]
   },
@@ -301,6 +321,10 @@
       {
         "label": "Hive",
         "href": "https://inleo.io/threads/view/mestruth/re-leothreads-2qqhsskun"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/32871"
       }
     ]
   },
@@ -339,6 +363,10 @@
       {
         "label": "Hive article",
         "href": "https://inleo.io/@mestruth/new-911-disinfo-spook-dropped-andrew-mason-c3n"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/34955"
       }
     ]
   },
@@ -436,6 +464,14 @@
         "href": "https://t.me/meslinks/35448"
       },
       {
+        "label": "Shirts",
+        "href": "https://mes-store.creator-spring.com/listing/new-djw"
+      },
+      {
+        "label": "Shirts 2",
+        "href": "https://mes-store.creator-spring.com/listing/9-11-hutchison-effect"
+      },
+      {
         "label": "MES Store",
         "href": "https://mes.fm/store"
       }
@@ -448,6 +484,10 @@
       {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35431"
+      },
+      {
+        "label": "The book",
+        "href": "https://mes.fm/judywoodbook"
       }
     ]
   },
@@ -591,6 +631,10 @@
     ],
     "namedLinks": [
       {
+        "label": "Full context",
+        "href": "https://youtu.be/yhAniXPeYLE?t=1200"
+      },
+      {
         "label": "Related",
         "href": "https://mes.fm/911-revisionist-spammer"
       },
@@ -618,6 +662,18 @@
     ],
     "namedLinks": [
       {
+        "label": "Full context",
+        "href": "https://youtu.be/Rn2STFFdRRo?t=7220"
+      },
+      {
+        "label": "Related",
+        "href": "https://mes.fm/curt-weldon-jimmy-dore-dew"
+      },
+      {
+        "label": "Related 2",
+        "href": "https://mes.fm/911-revisionist-spammer"
+      },
+      {
         "label": "See more",
         "href": "https://www.youtube.com/playlist?list=PLai3U8-WIK0G_HHWt33moIqEeUBP3cgCh"
       }
@@ -630,6 +686,10 @@
       {
         "label": "Hive",
         "href": "https://peakd.com/hive-113182/@mestruth/david-hughes-fake-911-response-with-fake-ai-images-g6p"
+      },
+      {
+        "label": "Earlier",
+        "href": "https://mes.fm/david-hughes-fetzer-2.0"
       }
     ]
   },
@@ -681,6 +741,14 @@
       {
         "label": "Source",
         "href": "https://youtu.be/4A7BLMA1LIw"
+      },
+      {
+        "label": "More links",
+        "href": "https://mes.fm/conspiracy"
+      },
+      {
+        "label": "More links 2",
+        "href": "https://mes.fm/911"
       }
     ]
   },
@@ -787,7 +855,16 @@
   "https://mes.fm/judy-wood-rebuttal": {
     "image": "https://mes.fm/judy-wood-rebuttal/img/judy-wood-rebuttal.jpg",
     "watchLinks": [],
-    "namedLinks": []
+    "namedLinks": [
+      {
+        "label": "Book",
+        "href": "https://www.wheredidthetowersgo.com/"
+      },
+      {
+        "label": "Amazon",
+        "href": "https://tinyurl.com/JudyWood-amazon"
+      }
+    ]
   },
   "https://mes.fm/kj-french-911-100k": {
     "image": "https://mes.fm/kj-french-911-100k/img/kj-french-100k-views.jpg",
@@ -827,6 +904,14 @@
       {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35498"
+      },
+      {
+        "label": "Playlists",
+        "href": "https://www.youtube.com/playlist?list=PLai3U8-WIK0G_HHWt33moIqEeUBP3cgCh"
+      },
+      {
+        "label": "Playlists 2",
+        "href": "https://www.youtube.com/playlist?list=PLai3U8-WIK0FqwyUa_ICwTlqO0S6Y3kAn"
       }
     ]
   },
@@ -846,6 +931,14 @@
       {
         "label": "Source",
         "href": "https://mes.fm/911-cold-dust-fumes"
+      },
+      {
+        "label": "Playlists",
+        "href": "https://www.youtube.com/playlist?list=PLai3U8-WIK0G_HHWt33moIqEeUBP3cgCh"
+      },
+      {
+        "label": "Playlists 2",
+        "href": "https://www.youtube.com/playlist?list=PLai3U8-WIK0FqwyUa_ICwTlqO0S6Y3kAn"
       }
     ]
   },
@@ -908,6 +1001,10 @@
       }
     ],
     "namedLinks": [
+      {
+        "label": "Full context",
+        "href": "https://youtu.be/s7HPhlX0TH8?t=3755"
+      },
       {
         "label": "Related",
         "href": "https://mes.fm/hands"
@@ -1110,6 +1207,14 @@
       {
         "label": "Hive",
         "href": "https://inleo.io/@mestruth/spooky-news-checkup-ashton-forbes-911-revisionist-offguardian-wildin-h2i"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35689"
+      },
+      {
+        "label": "Telegram 2",
+        "href": "https://t.me/meslinks/35698"
       }
     ]
   },
@@ -1130,6 +1235,10 @@
       }
     ],
     "namedLinks": [
+      {
+        "label": "Source",
+        "href": "https://youtu.be/bIDm7dQ00so?t=527"
+      },
       {
         "label": "Wikipedia",
         "href": "https://en.wikipedia.org/wiki/Stanley_Praimnath"
