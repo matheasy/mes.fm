@@ -454,6 +454,18 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	@media (prefers-reduced-motion:reduce) {#mp .mp-info {animation:none;} #mp .mp-th {transition:none;}}
 	#mp .mp-tb button.mp-stbtn {width:auto;padding:0 8px;font-size:0.82em;font-weight:600;}
 	#mp .mp-tb button.mp-stbtn.on {background:#1c7ed6;border-color:#1c7ed6;}
+	/* buildings (2026-12-01) */
+	#mp .mp-brow {margin:0.4em 0 0.8em;padding:0.6em 0.8em;border:1px solid var(--mp-btnln);border-radius:12px;}
+	#mp .mp-brow1 {display:flex;flex-wrap:wrap;gap:0.5em 1.2em;align-items:center;}
+	#mp .mp-brow select {max-width:100%;}
+	#mp .mp-bcities {display:flex;flex-wrap:wrap;gap:0.35em;align-items:center;margin-top:0.5em;}
+	#mp .mp-bcities > span:first-child {font-weight:600;margin-right:0.2em;}
+	#mp #mp-bcities {display:contents;}
+	#mp .mp-bstat {margin:0.5em 0 0.2em;min-height:1.4em;}
+	#mp .mp-bkey {display:inline-flex;flex-wrap:wrap;gap:0.3em 0.9em;margin-left:0.8em;}
+	#mp .mp-bkey i {display:inline-block;width:0.85em;height:0.85em;border-radius:3px;margin-right:0.3em;vertical-align:-1px;}
+	#mp .mp-bnote {font-size:0.85em;margin:0.4em 0 0;}
+	@media (max-width:560px) { #mp .mp-bkey {display:flex;margin:0.3em 0 0;} }
 
 
 	@media print {
@@ -824,6 +836,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="mp-zout" title="Zoom out" aria-label="Zoom out">−</button>
 					<button type="button" id="mp-zreset" title="Reset the view" aria-label="Reset the view">⟲</button>
 					<button type="button" id="mp-stbtn" class="mp-stbtn" title="States &amp; provinces (USA, Canada, Australia, Brazil, China, India, Indonesia, Russia, South Africa)" aria-label="Show states and provinces" aria-pressed="true">States</button>
+					<button type="button" id="mp-bldbtn" class="mp-stbtn" title="Buildings: zoom into a city to see every building outline (OpenStreetMap, Google Open Buildings, Microsoft via Overture Maps)" aria-label="Show buildings" aria-pressed="false">Buildings</button>
 					<button type="button" id="mp-png" title="Save as a picture (PNG)" aria-label="Save as a picture">⤓</button>
 					<button type="button" id="mp-fill" title="Fill window" aria-label="Fill window" aria-pressed="false">⤢</button>
 					<button type="button" id="mp-fs" title="Full screen" aria-label="Full screen">⛶</button>
@@ -848,11 +861,22 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<label><input type="checkbox" id="mp-o-labels"> Country names</label>
 			<label><input type="checkbox" id="mp-o-caps"> Capitals</label>
 			<label><input type="checkbox" id="mp-o-states"> States &amp; provinces</label>
+			<label><input type="checkbox" id="mp-o-bld"> Buildings</label>
 			<label><input type="checkbox" id="mp-o-grat"> Grid lines</label>
 			<label><input type="checkbox" id="mp-o-night"> Day &amp; night now</label>
 			<label><input type="checkbox" id="mp-o-legend" checked> Legend</label>
 			<label>Units <select id="mp-unit"><option value="km">km</option><option value="mi">miles</option><option value="nmi">nautical miles</option></select></label>
 			<button type="button" class="mp-lnk" id="mp-link">🔗 Copy link</button>
+		</div>
+
+		<div class="mp-brow" id="mp-brow" role="group" aria-label="Buildings" hidden>
+			<div class="mp-brow1">
+				<label>Buildings from <select id="mp-bsrc"><option value="ovt">Overture Maps (OpenStreetMap + Google + Microsoft)</option><option value="osm">OpenStreetMap only (OpenFreeMap)</option></select></label>
+				<label>Colour by <select id="mp-bcol"><option value="source">Where the outline came from</option><option value="height">Height</option><option value="one">One colour</option></select></label>
+			</div>
+			<div class="mp-chips mp-bcities"><span>Fly to:</span><span id="mp-bcities"></span></div>
+			<p class="mp-bstat" id="mp-bstat" aria-live="polite"></p>
+			<p class="tu-note mp-bnote">Building outlines load as small map tiles straight from <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> (which merges <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://sites.research.google/open-buildings/" target="_blank" rel="noopener">Google Open Buildings</a>, CC BY 4.0, and Microsoft's AI-traced footprints; ODbL) or from <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>. Google and Microsoft traced theirs from satellite pictures with AI, so in Africa, South Asia and Latin America they fill in many buildings nobody has mapped by hand yet.</p>
 		</div>
 
 		<div class="tu-card mp-info" id="mp-info" hidden></div>
@@ -1058,7 +1082,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/maps/js/maps.js?v=3" defer></script>
+	<script src="/maps/js/maps.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -18,7 +18,8 @@
   /* ---------------- settings ---------------- */
   var S = {tab: "proj", p: "equal-earth", ep: "equal-earth", tp: "mercator", dp: "equal-earth", qp: "ortho", flat: "equirect",
     color: "continent", grat: true, labels: true, caps: true, states: true, night: false, tissot: false, dist: false,
-    animate: true, spin: true, speed: 4, unit: "km", qmode: "find", qreg: "World", small: false};
+    animate: true, spin: true, speed: 4, unit: "km", qmode: "find", qreg: "World", small: false,
+    bld: false, bsrc: "ovt", bcol: "source"};
   try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; if (!sv.st2) S.states = true; } catch (e) {}
   var Q0 = new URLSearchParams(location.search);
   if (TABS.indexOf(Q0.get("tab")) >= 0) S.tab = Q0.get("tab");
@@ -45,6 +46,7 @@
   var stars = [];
   var projCache = {}, normCache = {};
   var drag = null, lastFrame = 0, raf = 0, lastUserMove = 0;
+  var bldLayer = null, bldStats = null;   // building footprints (buildings.js, window.MESBld)
 
   /* ---------------- projection specs ---------------- */
   function clampRaw(raw, lo, hi) {
@@ -108,8 +110,14 @@
     p.rotate(rotFor(id, v.rot));
     var sp = spec(id), fo = sp.fit;
     if (fo) fo = {type: "MultiPoint", coordinates: fo.coordinates.map(function (c) { return [c[0] - v.rot[0] + (c[0] < 0 ? 0.02 : -0.02), c[1]]; })};
+    p.precision(0.4).clipExtent(null);
     p.fitExtent(box(), fo || SPHERE);
-    return applyView(p, v, id === "ortho");
+    applyView(p, v, id === "ortho");
+    /* zoomed far in (buildings): the view covers well under a degree, so straight lines between vertices are exact enough
+       and clipping to the canvas keeps the country outlines cheap */
+    if (v.z > 6) p.clipExtent([[-40, -40], [W + 40, H + 40]]);
+    if (v.z > 40) p.precision(0);
+    return p;
   }
   // normalised raw: the sphere's outline fitted into a 2x2 box, so two projections can be blended smoothly
   function normRaw(id) {
@@ -285,6 +293,7 @@
     else proj = projFor(curId, V);
     curProj = (anim && anim.kind === "morph") ? null : proj;
     var lite = fast || spinning;
+    if (V.z > 12 && !(anim && anim.kind === "morph")) lite = false;   // at city zoom the 110m coast is kilometres off
     var feats = lite ? data.feats110 : data.feats50;
     var g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     var path = d3.geoPath(proj, g);
@@ -307,7 +316,7 @@
     else { oc = g.createLinearGradient(0, 0, 0, H); oc.addColorStop(0, P.ocean0); oc.addColorStop(0.5, P.ocean1); oc.addColorStop(1, P.ocean0); }
     g.fillStyle = oc; g.fill();
     // graticule
-    if (S.grat) { g.beginPath(); path(d3.geoGraticule10()); g.strokeStyle = P.grat; g.lineWidth = 0.7; g.stroke(); }
+    if (S.grat && V.z < 60) { g.beginPath(); path(d3.geoGraticule10()); g.strokeStyle = P.grat; g.lineWidth = 0.7; g.stroke(); }
     // land, grouped by colour
     var groups = {};
     var dimOthers = S.tab === "truesize";
@@ -318,6 +327,9 @@
     if (S.states && admin1 && !fast) {
       g.beginPath(); admin1.forEach(function (f) { path(f); }); g.strokeStyle = P.d ? "rgba(255,255,255,.45)" : "rgba(40,40,40,.5)"; g.lineWidth = 0.8; g.stroke();
     }
+    // building footprints (only when zoomed into a city)
+    bldStats = null;
+    if (S.bld && S.tab !== "quiz" && curProj && !(anim && anim.kind !== "view")) bldStats = drawBuildings(g, proj, P);
     // borders and coast
     g.beginPath(); path(lite ? data.mesh110 : data.mesh50); g.strokeStyle = P.border; g.lineWidth = lite ? 0.6 : 0.8; g.stroke();
     g.beginPath(); path(lite ? data.coast110 : data.coast50); g.strokeStyle = P.coast; g.lineWidth = 0.6; g.stroke();
@@ -352,6 +364,7 @@
       for (var i = 0; i < 2; i++) { var kk = (k + i * 0.35) % 1; g.beginPath(); g.arc(xy[0], xy[1], 6 + kk * 40, 0, 7); g.strokeStyle = pu.c; g.globalAlpha = (1 - kk) * 0.9; g.lineWidth = 2.5; g.stroke(); }
       g.globalAlpha = 1;
     });
+    if (bldStats && bldStats.n) bldCredit(g, P);
     if (crossSnap && anim && anim.kind === "fade") { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1 - ease(anim.k); g.drawImage(crossSnap, 0, 0); g.globalAlpha = 1; }
     updateBadge();
   }
@@ -472,10 +485,12 @@
       V.rot = [lerpAng(a.rot[0], b.rot[0], e), a.rot[1] + (b.rot[1] - a.rot[1]) * e, 0];
       V.z = a.z + (b.z - a.z) * e; V.x = a.x + (b.x - a.x) * e; V.y = a.y + (b.y - a.y) * e;
     }
+    if (anim.kind === "fly") stepFly(anim, ease(k));
     if (k >= 1) {
       var done = anim; anim = null;
       if (done.kind === "morph") { curId = done.b; V = clone(done.vb); }
       if (done.kind === "fade") crossSnap = null;
+      if (done.kind === "fly") recentre();
       resizeIfNeeded();
       if (done.then) done.then();
       syncSliders();
@@ -520,6 +535,140 @@
       }
     }
     animateView(vb, 1100);
+  }
+
+
+  /* ---------------- buildings (buildings.js: Overture / OpenFreeMap vector tiles) ---------------- */
+  var BLD_CITIES = [["Vancouver", -123.1207, 49.2827], ["New York", -73.9855, 40.758], ["London", -0.1276, 51.5072], ["Lagos", 3.3792, 6.5244],
+    ["Nairobi", 36.8219, -1.2921], ["Jakarta", 106.8456, -6.2088], ["São Paulo", -46.6333, -23.5505], ["Tokyo", 139.7671, 35.6812]];
+  function bldMpp(proj) {
+    var c = geoAt(W / 2, H / 2), c2 = geoAt(W / 2 + 10, H / 2);
+    if (!c || !c2) return null;
+    return {c: c, mpp: d3.geoDistance(c, c2) * 6371008.8 / 10};
+  }
+  function drawBuildings(g, proj, P) {
+    if (!window.MESBld) return null;
+    if (!bldLayer) bldLayer = window.MESBld.layer({
+      onTile: function () { redraw(); },
+      onError: function () { if (S.bsrc !== "ovt") return; S.bsrc = "osm"; save(); syncBldUI(); toast("Overture's buildings did not load: showing OpenStreetMap buildings"); redraw(); }
+    });
+    bldLayer.setSource(S.bsrc);
+    var m = bldMpp(proj);
+    if (!m) { renderBldStatus({why: "far", vz: 0}); return null; }
+    var c = m.c, lons = [], lats = [];
+    for (var i = 0; i <= 6; i++) for (var j = 0; j <= 6; j++) {
+      var q = geoAt(W * i / 6, H * j / 6); if (!q) continue;
+      lons.push(c[0] + (((q[0] - c[0]) % 360 + 540) % 360 - 180)); lats.push(q[1]);
+    }
+    if (lons.length < 4) { renderBldStatus({why: "far", vz: 0}); return null; }
+    var w = Math.min.apply(null, lons), e = Math.max.apply(null, lons), sB = Math.min.apply(null, lats), nB = Math.max.apply(null, lats);
+    var bbs = [[w, sB, e, nB]];
+    if (w < -180) bbs = [[w + 360, sB, 180, nB], [-180, sB, e, nB]]; else if (e > 180) bbs = [[w, sB, 180, nB], [-180, sB, e - 360, nB]];
+    var ok = null;
+    if (curId === "ortho") { var r = proj.rotate(); ok = function (pt) { return d3.geoDistance(pt, [-r[0], -r[1]]) < Math.PI / 2 - 0.005; }; }
+    var st = bldLayer.draw({g: g, proj: proj, W: W, H: H, DPR: DPR, dark: P.d, mode: S.bcol, ok: ok, mpp: m.mpp, lat: c[1], center: c, bbs: bbs});
+    st.km = m.mpp * W / 1000;
+    renderBldStatus(st);
+    return st;
+  }
+  function bldCredit(g, P) {
+    var src = window.MESBld.SOURCES[S.bsrc] || {};
+    var txt = W < 640 ? (S.bsrc === "ovt" ? "Buildings © OSM, Overture, Google Open Buildings, Microsoft" : "Buildings © OpenStreetMap, OpenFreeMap") : src.credit;
+    g.font = "10px system-ui, sans-serif";
+    var tw = g.measureText(txt).width, x = 8, y = H - 8;
+    g.fillStyle = P.d ? "rgba(0,0,0,.6)" : "rgba(255,255,255,.78)"; g.fillRect(x - 4, y - 11, tw + 8, 15);
+    g.fillStyle = P.d ? "#ddd" : "#333"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(txt, x, y);
+  }
+  var bldLast = "";
+  function renderBldStatus(st) {
+    var el = $("mp-bstat"); if (!el) return;
+    var B = window.MESBld, h;
+    if (!S.bld) h = "";
+    else if (st.why === "far") h = "Zoom in to a city to see buildings" + (st.km ? " (the view is about " + L.fmtInt(Math.round(st.km)) + " km across; buildings show from about 30 km)" : "") + ", or pick a city.";
+    else if (st.why === "many") h = "Zoom in a little more to load the buildings.";
+    else if (!st.n && st.loading) h = "Loading buildings…";
+    else if (!st.n) h = st.tiles ? "No buildings mapped here." : "Loading buildings…";
+    else {
+      var keys = Object.keys(st.groups).sort(function (a, b) { return st.groups[b] - st.groups[a]; });
+      h = "<b>" + L.fmtInt(st.n) + "</b> buildings drawn" + (st.loading ? " (loading more…)" : "");
+      if (S.bcol !== "one") h += "<span class='mp-bkey'>" + keys.map(function (k) {
+        var lab = k.charAt(0) === "h" ? B.H_LAB[+k.slice(1)] : B.SRC_LAB[k], col = k.charAt(0) === "h" ? B.H_COL[+k.slice(1)] : B.SRC_COL[k];
+        return "<span><i style='background:" + (col ? col[document.body.classList.contains("dark-mode") ? 1 : 0] : "#888") + "'></i>" + esc(lab) + " " + Math.round(100 * st.groups[k] / st.n) + "%</span>";
+      }).join("") + "</span>";
+    }
+    if (h !== bldLast) { bldLast = h; el.innerHTML = h; }
+  }
+  // fly to a point, zooming geometrically and turning the map so the point ends up in the middle of the projection
+  function flyTo(ll, zT, ms) {
+    if (anim && anim.kind === "morph") return;
+    var free = spec(curId).free, globe = curId === "ortho";
+    var rb = [-ll[0], globe || free ? -ll[1] : V.rot[1], 0];
+    var s0 = curProj ? curProj(ll) : null;
+    if (!s0 || !isFinite(s0[0])) s0 = [W / 2, H / 2];
+    if (!S.animate) { anim = {kind: "fly", ll: ll, za: zT, zb: zT, ra: rb, rb: rb, s0: [W / 2, H / 2]}; stepFly(anim, 1); anim = null; syncSliders(); redraw(); return; }
+    anim = {kind: "fly", ll: ll, za: V.z, zb: zT, ra: V.rot.slice(), rb: rb, s0: s0, t0: performance.now(), dur: 2600, k: 0};
+    loop();
+  }
+  function stepFly(a, e) {
+    var z = Math.exp(Math.log(a.za) + (Math.log(a.zb) - Math.log(a.za)) * e);
+    V.rot = [lerpAng(a.ra[0], a.rb[0], e), a.ra[1] + (a.rb[1] - a.ra[1]) * e, 0]; V.z = z;
+    if (curId === "ortho") { V.x = 0; V.y = 0; return; }
+    var p = projFor(curId, {rot: V.rot, z: z, x: 0, y: 0})(a.ll);
+    if (!p) return;
+    V.x = a.s0[0] + (W / 2 - a.s0[0]) * e - p[0]; V.y = a.s0[1] + (H / 2 - a.s0[1]) * e - p[1];
+  }
+  // zoom level that shows ~2 m per pixel (slippy zoom ~16) at a point
+  function cityZoom(ll) {
+    var free = spec(curId).free, globe = curId === "ortho";
+    var pr = projFor(curId, {rot: [-ll[0], globe || free ? -ll[1] : V.rot[1], 0], z: 1, x: 0, y: 0});
+    var a = pr(ll), b = pr([ll[0] + 0.01, ll[1]]);
+    if (!a || !b) return 20000;
+    var px = Math.hypot(b[0] - a[0], b[1] - a[1]), m = d3.geoDistance(ll, [ll[0] + 0.01, ll[1]]) * 6371008.8;
+    var want = 40075016.686 * Math.cos(ll[1] * D2R) / (256 * Math.pow(2, 15.6));
+    return Math.max(1, Math.min(BLD_MAXZ * 0.9, (m / px) / want));
+  }
+  function flyToCity(ll, name) { if (name) toast("Flying to " + name + "…"); flyTo(ll, cityZoom(ll)); }
+  // turn the map so the middle of the screen is on the projection's central meridian (far from it, buildings look sheared)
+  function recentre() {
+    if (curId === "ortho" || V.z < 20 || !curProj || anim) return;
+    var c = geoAt(W / 2, H / 2); if (!c) return;
+    var free = spec(curId).free, dl = ((c[0] + V.rot[0]) % 360 + 540) % 360 - 180;
+    if (Math.abs(dl) < 0.3 && (!free || Math.abs(c[1] + V.rot[1]) < 0.3)) return;
+    V.rot[0] = -c[0]; if (free) V.rot[1] = -c[1];
+    var p = projFor(curId, {rot: V.rot, z: V.z, x: 0, y: 0})(c); if (!p) return;
+    V.x = W / 2 - p[0]; V.y = H / 2 - p[1];
+    syncSliders(); redraw();
+  }
+  function bldTarget() {
+    if (selA1 && selA1.m.cap) return [[selA1.m.cap[1], selA1.m.cap[2]], selA1.m.cap[0]];
+    var f = sel && data.byId[sel];
+    if (!f) { var c = geoAt(W / 2, H / 2); f = c && countryAt(c); }
+    if (f && f.m && f.m.cap) return [[f.m.cap[1], f.m.cap[2]], f.m.cap[0]];
+    return [[BLD_CITIES[0][1], BLD_CITIES[0][2]], BLD_CITIES[0][0]];
+  }
+  function setBld(on, fly) {
+    S.bld = !!on; save(); syncBldUI();
+    if (!S.bld) { if (V.z > maxZoom()) animateView({rot: V.rot.slice(), z: maxZoom(), x: V.x * maxZoom() / V.z, y: V.y * maxZoom() / V.z}, 600); renderBldStatus({}); redraw(); return; }
+    if (S.tab === "quiz") setTab("proj");
+    var m = curProj && bldMpp(curProj);
+    if (fly !== false && (!m || window.MESBld.zoomFor(m.mpp, m.c[1]) < window.MESBld.MINZ)) { var t = bldTarget(); flyToCity(t[0], t[1]); }
+    redraw();
+  }
+  function syncBldUI() {
+    var b = $("mp-bldbtn"); if (b) { b.classList.toggle("on", !!S.bld); b.setAttribute("aria-pressed", S.bld ? "true" : "false"); }
+    var ck = $("mp-o-bld"); if (ck) ck.checked = !!S.bld;
+    var row = $("mp-brow"); if (row) row.hidden = !S.bld;
+    var bs = $("mp-bsrc"); if (bs) bs.value = S.bsrc;
+    var bc = $("mp-bcol"); if (bc) bc.value = S.bcol;
+  }
+  function initBldUI() {
+    var b = $("mp-bldbtn"); if (b) b.onclick = function () { setBld(!S.bld); };
+    var ck = $("mp-o-bld"); if (ck) ck.onchange = function () { setBld(ck.checked); };
+    var bs = $("mp-bsrc"); if (bs) bs.onchange = function () { S.bsrc = bs.value; save(); bldLast = ""; redraw(); };
+    var bc = $("mp-bcol"); if (bc) bc.onchange = function () { S.bcol = bc.value; save(); bldLast = ""; redraw(); };
+    var cs = $("mp-bcities");
+    if (cs) { cs.innerHTML = BLD_CITIES.map(function (c, i) { return "<button type='button' class='mp-chip' data-bc='" + i + "'>" + esc(c[0]) + "</button>"; }).join(""); qa("[data-bc]", cs).forEach(function (el) { el.onclick = function () { var c = BLD_CITIES[+el.dataset.bc]; if (S.tab === "quiz") setTab("proj"); flyToCity([c[1], c[2]], c[0]); }; }); }
+    syncBldUI();
   }
 
   /* ---------------- picking ---------------- */
@@ -601,23 +750,27 @@
     else if (!d.ghost && !d.pt && curId === "ortho" && performance.now() - d.t < 80 && Math.hypot(d.vx, d.vy) > 20) { inertia = [d.vx, d.vy]; loop(); }
     if (d.ghost) renderGhosts();
     if (d.pt) renderDist();
+    recentre();
     redraw();
   }
   function zoomTo(z, at, base) {
     base = base || V;
-    z = Math.max(0.6, Math.min(curId === "ortho" ? 8 : 24, z));
+    z = Math.max(0.6, Math.min(maxZoom(), z));
     var cx = W / 2, cy = H / 2;
     if (curId !== "ortho") { V.x = at[0] - cx - z * (at[0] - cx - base.x) / base.z; V.y = at[1] - cy - z * (at[1] - cy - base.y) / base.z; }
     V.z = z;
     if (V.z <= 1.001 && curId !== "ortho") { V.x = 0; V.y = 0; }
     redraw();
   }
+  function maxZoom() { return S.bld && S.tab !== "quiz" ? BLD_MAXZ : curId === "ortho" ? 8 : 24; }
+  var BLD_MAXZ = 60000;
   function onWheel(e) {
     if (!data) return;
     var fill = root.classList.contains("mp-filled") || document.fullscreenElement;
     if (!fill && !e.ctrlKey && !e.metaKey) { showNote("Hold Ctrl (or ⌘) and scroll to zoom, or use + / −"); return; }
     e.preventDefault(); lastUserMove = performance.now();
     zoomTo(V.z * Math.exp(-e.deltaY * 0.0022), pos(e));
+    clearTimeout(onWheel.t); onWheel.t = setTimeout(recentre, 350);
   }
   function hoverAt(p) {
     if (!curProj || anim) return;
@@ -1060,8 +1213,9 @@
       e.preventDefault(); lastUserMove = performance.now(); syncSliders(); redraw();
     });
     // toolbar
-    $("mp-zin").onclick = function () { zoomTo(V.z * 1.5, [W / 2, H / 2]); };
+    $("mp-zin").onclick = function () { zoomTo(V.z * 1.5, [W / 2, H / 2]); recentre(); };
     $("mp-zout").onclick = function () { zoomTo(V.z / 1.5, [W / 2, H / 2]); };
+    initBldUI();
     $("mp-zreset").onclick = function () { animateView({rot: [V.rot[0], spec(curId).free && curId !== "ortho" ? V.rot[1] : (curId === "ortho" ? -20 : 0), 0], z: 1, x: 0, y: 0}, 600); };
     $("mp-png").onclick = function () { draw(performance.now()); cv.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "mes-map-" + curId + ".png"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }); };
     $("mp-fill").onclick = function () { setFill(!root.classList.contains("mp-filled")); };

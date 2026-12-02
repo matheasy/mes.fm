@@ -18,6 +18,7 @@
 					<button type="button" id="mp-zout" title="Zoom out" aria-label="Zoom out">−</button>
 					<button type="button" id="mp-zreset" title="Reset the view" aria-label="Reset the view">⟲</button>
 					<button type="button" id="mp-stbtn" class="mp-stbtn" title="States &amp; provinces (USA, Canada, Australia, Brazil, China, India, Indonesia, Russia, South Africa)" aria-label="Show states and provinces" aria-pressed="true">States</button>
+					<button type="button" id="mp-bldbtn" class="mp-stbtn" title="Buildings: zoom into a city to see every building outline (OpenStreetMap, Google Open Buildings, Microsoft via Overture Maps)" aria-label="Show buildings" aria-pressed="false">Buildings</button>
 					<button type="button" id="mp-png" title="Save as a picture (PNG)" aria-label="Save as a picture">⤓</button>
 					<button type="button" id="mp-fill" title="Fill window" aria-label="Fill window" aria-pressed="false">⤢</button>
 					<button type="button" id="mp-fs" title="Full screen" aria-label="Full screen">⛶</button>
@@ -42,11 +43,22 @@
 			<label><input type="checkbox" id="mp-o-labels"> Country names</label>
 			<label><input type="checkbox" id="mp-o-caps"> Capitals</label>
 			<label><input type="checkbox" id="mp-o-states"> States &amp; provinces</label>
+			<label><input type="checkbox" id="mp-o-bld"> Buildings</label>
 			<label><input type="checkbox" id="mp-o-grat"> Grid lines</label>
 			<label><input type="checkbox" id="mp-o-night"> Day &amp; night now</label>
 			<label><input type="checkbox" id="mp-o-legend" checked> Legend</label>
 			<label>Units <select id="mp-unit"><option value="km">km</option><option value="mi">miles</option><option value="nmi">nautical miles</option></select></label>
 			<button type="button" class="mp-lnk" id="mp-link">🔗 Copy link</button>
+		</div>
+
+		<div class="mp-brow" id="mp-brow" role="group" aria-label="Buildings" hidden>
+			<div class="mp-brow1">
+				<label>Buildings from <select id="mp-bsrc"><option value="ovt">Overture Maps (OpenStreetMap + Google + Microsoft)</option><option value="osm">OpenStreetMap only (OpenFreeMap)</option></select></label>
+				<label>Colour by <select id="mp-bcol"><option value="source">Where the outline came from</option><option value="height">Height</option><option value="one">One colour</option></select></label>
+			</div>
+			<div class="mp-chips mp-bcities"><span>Fly to:</span><span id="mp-bcities"></span></div>
+			<p class="mp-bstat" id="mp-bstat" aria-live="polite"></p>
+			<p class="tu-note mp-bnote">Building outlines load as small map tiles straight from <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> (which merges <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://sites.research.google/open-buildings/" target="_blank" rel="noopener">Google Open Buildings</a>, CC BY 4.0, and Microsoft's AI-traced footprints; ODbL) or from <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>. Google and Microsoft traced theirs from satellite pictures with AI, so in Africa, South Asia and Latin America they fill in many buildings nobody has mapped by hand yet.</p>
 		</div>
 
 		<div class="tu-card mp-info" id="mp-info" hidden></div>
