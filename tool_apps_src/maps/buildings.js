@@ -317,7 +317,7 @@
         var r = B.tileRange(bb, tz);
         for (var x = r.x0; x <= r.x1; x++) for (var y = r.y0; y <= r.y1; y++) list.push({z: tz, x: x, y: y});
       });
-      if (list.length > 48) { stats.why = "many"; return stats; }
+      if (list.length > (v.maxTiles || 48)) { stats.why = "many"; return stats; }
       var n = Math.pow(2, tz), c0 = v.center;
       if (c0) { cx = B.lon2x(c0[0], tz); cy = B.lat2y(c0[1], tz); }
       list.forEach(function (c) { c.d = Math.hypot(c.x + 0.5 - cx, c.y + 0.5 - cy); });

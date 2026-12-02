@@ -46,7 +46,7 @@
   var stars = [];
   var projCache = {}, normCache = {};
   var drag = null, lastFrame = 0, raf = 0, lastUserMove = 0;
-  var bldLayer = null, bldStats = null;   // building footprints (buildings.js, window.MESBld)
+  var bldLayer = null, bldStats = null, bldPaper = false;   // building footprints (buildings.js, window.MESBld)
 
   /* ---------------- projection specs ---------------- */
   function clampRaw(raw, lo, hi) {
@@ -273,7 +273,7 @@
     var dt = lastFrame ? Math.min(0.1, (t - lastFrame) / 1000) : 0; lastFrame = t; frameT = t;
     var busy = false;
     if (anim) { busy = true; stepAnim(t); }
-    if (S.spin && curId === "ortho" && S.tab === "globe" && !drag && !anim && t - lastUserMove > 2500) { V.rot[0] += S.speed * dt; busy = true; needDraw = true; }
+    if (S.spin && curId === "ortho" && S.tab === "globe" && !drag && !anim && V.z < 3 && t - lastUserMove > 2500) { V.rot[0] += S.speed * dt; busy = true; needDraw = true; }
     if (drag && drag.vx == null) {} // nothing
     if (inertia && !drag) { V.rot[0] += inertia[0] * dt; V.rot[1] = Math.max(-89, Math.min(89, V.rot[1] + inertia[1] * dt)); inertia[0] *= Math.pow(0.04, dt); inertia[1] *= Math.pow(0.04, dt); if (Math.abs(inertia[0]) + Math.abs(inertia[1]) < 1) inertia = null; busy = true; needDraw = true; syncSliders(); }
     pulses = pulses.filter(function (p) { return t - p.t0 < 1800; });
@@ -287,7 +287,7 @@
   function draw(t) {
     if (!data) return;
     var P = pal(), fast = !!(anim || (drag && drag.moved) || inertia);
-    var spinning = !fast && S.spin && S.tab === "globe" && curId === "ortho";
+    var spinning = !fast && S.spin && S.tab === "globe" && curId === "ortho" && V.z < 3;
     var proj;
     if (anim && anim.kind === "morph") proj = morphProj(anim.a, anim.b, ease(anim.k), anim.va, anim.vb);
     else proj = projFor(curId, V);
@@ -328,11 +328,11 @@
       g.beginPath(); admin1.forEach(function (f) { path(f); }); g.strokeStyle = P.d ? "rgba(255,255,255,.45)" : "rgba(40,40,40,.5)"; g.lineWidth = 0.8; g.stroke();
     }
     // building footprints (only when zoomed into a city)
-    bldStats = null;
+    bldStats = null; bldPaper = false;
     if (S.bld && S.tab !== "quiz" && curProj && !(anim && anim.kind !== "view")) bldStats = drawBuildings(g, proj, P);
     // borders and coast
     g.beginPath(); path(lite ? data.mesh110 : data.mesh50); g.strokeStyle = P.border; g.lineWidth = lite ? 0.6 : 0.8; g.stroke();
-    g.beginPath(); path(lite ? data.coast110 : data.coast50); g.strokeStyle = P.coast; g.lineWidth = 0.6; g.stroke();
+    if (!bldPaper) { g.beginPath(); path(lite ? data.coast110 : data.coast50); g.strokeStyle = P.coast; g.lineWidth = 0.6; g.stroke(); }
     // globe shading (3D feel)
     if (curId === "ortho" && !anim) {
       var c3 = proj.translate(), r3 = proj.scale(), sh = g.createRadialGradient(c3[0] - r3 * 0.3, c3[1] - r3 * 0.35, r3 * 0.2, c3[0], c3[1], r3 * 1.02);
@@ -566,7 +566,12 @@
     if (w < -180) bbs = [[w + 360, sB, 180, nB], [-180, sB, e, nB]]; else if (e > 180) bbs = [[w, sB, 180, nB], [-180, sB, e - 360, nB]];
     var ok = null;
     if (curId === "ortho") { var r = proj.rotate(); ok = function (pt) { return d3.geoDistance(pt, [-r[0], -r[1]]) < Math.PI / 2 - 0.005; }; }
-    var st = bldLayer.draw({g: g, proj: proj, W: W, H: H, DPR: DPR, dark: P.d, mode: S.bcol, ok: ok, mpp: m.mpp, lat: c[1], center: c, bbs: bbs});
+    /* at city zoom Natural Earth's coast is kilometres off (it calls most of Manhattan sea), so draw plain "paper"
+       under the buildings: half see-through while zooming in, solid once the buildings show */
+    var vz = window.MESBld.zoomFor(m.mpp, c[1]);
+    bldPaper = vz >= window.MESBld.MINZ;
+    if (vz >= window.MESBld.MINZ - 1) { var al = Math.min(1, 0.45 + 0.55 * (vz - window.MESBld.MINZ + 1)); g.fillStyle = P.d ? "rgba(30,33,40," + al + ")" : "rgba(242,238,230," + al + ")"; g.fillRect(0, 0, W, H); }
+    var st = bldLayer.draw({g: g, proj: proj, W: W, H: H, DPR: DPR, dark: P.d, mode: S.bcol, ok: ok, mpp: m.mpp, lat: c[1], center: c, bbs: bbs, maxTiles: W < 700 ? 24 : 48});
     st.km = m.mpp * W / 1000;
     renderBldStatus(st);
     return st;
