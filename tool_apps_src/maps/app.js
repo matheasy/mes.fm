@@ -605,7 +605,8 @@
   }
   // fly to a point, zooming geometrically and turning the map so the point ends up in the middle of the projection
   function flyTo(ll, zT, ms) {
-    if (anim && anim.kind === "morph") return;
+    if (anim && anim.kind === "morph") { curId = anim.b; V = clone(anim.vb); anim = null; resizeIfNeeded(); curProj = projFor(curId, V); }
+    if (anim) { anim = null; crossSnap = null; }
     var free = spec(curId).free, globe = curId === "ortho";
     var rb = [-ll[0], globe || free ? -ll[1] : V.rot[1], 0];
     var s0 = curProj ? curProj(ll) : null;
