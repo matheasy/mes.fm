@@ -307,11 +307,178 @@ async function xrpStatus(tag, opt = {}) {
   return computeXrpAdFree({ tag, pays, rates, now });
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Bitcoin (2026-12-01): YEARLY only, because an on-chain fee would eat a 1-dollar payment. The browser makes a random
+// "code" 1..999 and remembers when it made it (localStorage "mes-adfree-btc" = {code, since (unix s)}); the page asks for
+// 12 months' price in sats rounded UP to a whole 1,000 sats, plus the code, so the last three digits of the amount say
+// which browser paid. Matching = a confirmed output to BTC_ADDR whose sats % 1000 === code, made after `since` - 1 h
+// (so a later browser that happens to draw the same code never sees an older payment). Value = sats x that UTC day's
+// BTC/USD average (Kraken daily vwap, CoinGecko fallback); every 1 USD (with XRP_SLACK) buys 31 days, so the yearly
+// quote (12 USD + 3%) gives 12 x 31 days. Unconfirmed outputs are returned as `pending` (shown, not counted). Paid from
+// another device: the txid alone works too (user "btctx:<txid>": every output of that tx to BTC_ADDR counts). Read from
+// mempool.space (blockstream.info fallback), keyless, back 400 days. BTC_ADDR = '' hides the option (page asks ?btcrate=1).
+// BTC_ADDR is the Bitcoin address on mes.fm/donate; payments to it that are not Premium (donations) still show on /ads
+// as Premium income, so a dedicated address is better: change this one constant (and the page reads it from ?btcrate).
+const BTC_ADDR = 'bc1qlerel3vyn5982s24wccqe772qpvts69ehqkgtt';
+const BTC_APIS = ['https://mempool.space/api', 'https://blockstream.info/api'];
+const BTC_MONTHS = 12;
+const SINCE_MIN = 1796100000; // 2026-12-01: no code is older than the feature
+
+function validCode(c) { const v = Number(c); return /^\d{1,3}$/.test(String(c)) && v >= 1 && v <= 999; }
+function validSince(s) { const v = Number(s); return /^\d{10}$/.test(String(s)) && v >= SINCE_MIN && v <= Date.now() / 1000 + 86400; }
+function validTxid(t) { return /^[0-9a-f]{64}$/.test(String(t)); }
+// "btc:<code>-<since>" | "btctx:<txid>" -> {code, since} | {txid} | null
+function parseBtcUser(u) {
+  let m = String(u || '').match(/^btc:(\d{1,3})-(\d{10})$/);
+  if (m && validCode(m[1]) && validSince(m[2])) return { code: +m[1], since: +m[2] };
+  m = String(u || '').match(/^btctx:([0-9a-f]{64})$/);
+  return m ? { txid: m[1] } : null;
+}
+
+// Pure: esplora txs -> incoming outputs to `addr` [{t, sats, txid, confirmed}], oldest first (one row per tx, outputs summed)
+function btcPayments(txs, addr, now) {
+  const out = [], seen = new Set();
+  for (const tx of txs || []) {
+    if (!tx || !tx.txid || seen.has(tx.txid)) continue;
+    seen.add(tx.txid);
+    let sats = 0;
+    for (const o of tx.vout || []) if (o && o.scriptpubkey_address === (addr || BTC_ADDR) && o.value > 0) sats += o.value;
+    if (!(sats > 0)) continue;
+    // ignore our own sends that return change to the address (the address is among the inputs)
+    if ((tx.vin || []).some((i) => i && i.prevout && i.prevout.scriptpubkey_address === (addr || BTC_ADDR))) continue;
+    const confirmed = !!(tx.status && tx.status.confirmed);
+    const t = confirmed ? Number(tx.status.block_time) * 1000 : (now || Date.now());
+    out.push({ t, sats, txid: tx.txid, confirmed });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+
+// Pure: price of 12 months in sats at `usd` per BTC (3% over, up to a whole 1,000 sats) + the browser's code
+function btcQuote(usd, code, months) { return Math.ceil((months || BTC_MONTHS) * USD_PER_MONTH * 1.03 / usd * 1e8 / 1000) * 1000 + (Number(code) || 0); }
+
+// Pure: who = {code, since} | {txid}; payments (all) + day rates -> status in the computeAdFree shape
+function computeBtcAdFree({ who, pays, rates, now }) {
+  const mineAll = (pays || []).filter((p) => who.txid ? p.txid === who.txid : (p.sats % 1000 === who.code && p.t >= (who.since - 3600) * 1000));
+  const mine = mineAll.filter((p) => p.confirmed && p.t <= now + 6e5);
+  let until = 0, months = 0;
+  const list = [];
+  for (const p of mine) {
+    const usd = Math.round(p.sats / 1e8 * usdOn(rates, p.t) * 100) / 100;
+    const m = xrpMonths(usd);
+    if (m > 0) { until = Math.max(until, p.t) + m * MONTH_MS; months += m; }
+    list.push({ at: new Date(p.t).toISOString(), sats: p.sats, btc: p.sats / 1e8, usd, months: m, txid: p.txid });
+  }
+  const adFree = until > now;
+  const last = list.length ? list[list.length - 1] : null;
+  const user = who.txid ? 'btctx:' + who.txid : 'btc:' + who.code + '-' + who.since;
+  return {
+    user, adFree, untilMs: until || 0, until: until ? new Date(until).toISOString() : null, how: adFree ? 'btc' : null, months,
+    lastPayment: last ? { at: last.at, amount: last.btc.toFixed(8) + ' BTC', usd: last.usd, months: last.months, kind: 'btc', txid: last.txid } : null,
+    pending: mineAll.filter((p) => !p.confirmed).map((p) => ({ sats: p.sats, txid: p.txid })),
+    payments: list.slice(-20), subscription: null, checked: new Date(now).toISOString(),
+  };
+}
+
+async function btcGet(pathPart, fetchImpl) {
+  let last;
+  for (const base of BTC_APIS) {
+    try { return await getJson(base + pathPart, null, fetchImpl); } catch (e) { last = e; }
+  }
+  throw last || new Error('no Bitcoin API answered');
+}
+
+const bmemo = { tx: null, txAt: 0, rates: null, ratesAt: 0, live: null, liveAt: 0 };
+
+// Every tx of BTC_ADDR (mempool + confirmed, newest first) back to 400 days (cached 30 s on a warm instance)
+async function fetchBtcTx(fetchImpl, now) {
+  now = now || Date.now();
+  if (!fetchImpl && bmemo.tx && now - bmemo.txAt < 30e3) return bmemo.tx;
+  if (!BTC_ADDR) return [];
+  const since = now - LOOKBACK_MS;
+  const out = await btcGet('/address/' + BTC_ADDR + '/txs', fetchImpl) || [];
+  for (let page = 0; page < 40; page++) {
+    const conf = out.filter((t) => t.status && t.status.confirmed);
+    const oldest = conf[conf.length - 1];
+    if (!oldest || conf.length < 25 * (page + 1) || Number(oldest.status.block_time) * 1000 < since) break;
+    const more = await btcGet('/address/' + BTC_ADDR + '/txs/chain/' + oldest.txid, fetchImpl) || [];
+    if (!more.length) break;
+    out.push(...more);
+  }
+  if (!fetchImpl) { bmemo.tx = out; bmemo.txAt = now; }
+  return out;
+}
+
+async function btcRates(fetchImpl, now) {
+  now = now || Date.now();
+  if (!fetchImpl && bmemo.rates && now - bmemo.ratesAt < 3600e3) return bmemo.rates;
+  const rates = {};
+  try {
+    const since = Math.floor((now - 700 * 864e5) / 1000);
+    const j = await getJson('https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440&since=' + since, null, fetchImpl);
+    const rows = j && j.result && (j.result.XXBTZUSD || j.result.XBTUSD || Object.values(j.result).find(Array.isArray));
+    for (const row of rows || []) { const v = Number(row[5]) || Number(row[4]); if (v > 0) rates[dayKey(row[0] * 1000)] = v; }
+  } catch (e) { /* fallback below */ }
+  if (!Object.keys(rates).length) {
+    const j = await getJson('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=400&interval=daily', null, fetchImpl);
+    for (const [ms, v] of (j && j.prices) || []) if (v > 0) rates[dayKey(ms)] = v;
+  }
+  if (!Object.keys(rates).length) throw new Error('no BTC price');
+  if (!fetchImpl) { bmemo.rates = rates; bmemo.ratesAt = now; }
+  return rates;
+}
+
+// Current BTC/USD + a rough "fee for a normal payment" (mempool.space recommended halfHour fee x ~141 vbytes)
+async function btcLive(fetchImpl) {
+  const now = Date.now();
+  if (!fetchImpl && bmemo.live && now - bmemo.liveAt < 120e3) return bmemo.live;
+  if (!BTC_ADDR) return { address: '', off: true };
+  let usd = 0;
+  try {
+    const j = await getJson('https://api.kraken.com/0/public/Ticker?pair=XBTUSD', null, fetchImpl);
+    const t = j && j.result && Object.values(j.result)[0];
+    usd = Number(t && t.c && t.c[0]) || 0;
+  } catch (e) {}
+  if (!(usd > 0)) {
+    const j = await getJson('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd', null, fetchImpl);
+    usd = Number(j && j.bitcoin && j.bitcoin.usd) || 0;
+  }
+  if (!(usd > 0)) throw new Error('no BTC price');
+  let feeUsd = null;
+  try { const f = await getJson('https://mempool.space/api/v1/fees/recommended', null, fetchImpl); if (f && f.halfHourFee > 0) feeUsd = Math.round(f.halfHourFee * 141 / 1e8 * usd * 100) / 100; } catch (e) {}
+  const out = { address: BTC_ADDR, usd, at: new Date(now).toISOString(), months: BTC_MONTHS, usdPerMonth: USD_PER_MONTH, slack: XRP_SLACK, feeUsd };
+  if (!fetchImpl) { bmemo.live = out; bmemo.liveAt = now; }
+  return out;
+}
+
+async function btcStatus(who, opt = {}) {
+  const now = opt.now || Date.now();
+  const pays = btcPayments(await fetchBtcTx(opt.fetch, now), BTC_ADDR, now);
+  const r = computeBtcAdFree({ who, pays, rates: {}, now });
+  if (!r.payments.length) return r;
+  return computeBtcAdFree({ who, pays, rates: await btcRates(opt.fetch, now), now });
+}
+
 module.exports = async (req, res) => {
   const q = req.query || {};
   if (q.xrprate) {
     try { const out = await xrpLive(); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=600'); res.status(200).json(out); }
     catch (e) { res.setHeader('Cache-Control', 'no-store'); res.status(502).json({ error: 'Could not read the XRP price. Try again in a minute.' }); }
+    return;
+  }
+  if (q.btcrate) {
+    try { const out = await btcLive(); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=600'); res.status(200).json(out); }
+    catch (e) { res.setHeader('Cache-Control', 'no-store'); res.status(502).json({ error: 'Could not read the Bitcoin price. Try again in a minute.' }); }
+    return;
+  }
+  const bu = String(q.u || '').trim();
+  const who = q.btc != null ? (validCode(q.btc) && validSince(q.since) ? { code: +q.btc, since: +q.since } : 'bad')
+    : q.btctx != null ? (validTxid(String(q.btctx).trim().toLowerCase()) ? { txid: String(q.btctx).trim().toLowerCase() } : 'bad')
+    : /^btc/.test(bu) ? (parseBtcUser(bu) || 'bad') : null;
+  if (who) {
+    if (who === 'bad' || !BTC_ADDR) { res.setHeader('Cache-Control', 'no-store'); res.status(400).json({ error: who === 'bad' ? 'bad Bitcoin code or transaction id' : 'Bitcoin payments are not switched on' }); return; }
+    try { const out = await btcStatus(who); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120'); res.status(200).json(out); }
+    catch (e) { res.setHeader('Cache-Control', 'no-store'); res.status(502).json({ error: 'The Bitcoin block explorers did not answer. Try again in a minute.' }); }
     return;
   }
   const u = String(q.u || '').trim().replace(/^@/, '').toLowerCase();
@@ -352,3 +519,14 @@ module.exports.xrpRates = xrpRates;
 module.exports.xrpLive = xrpLive;
 module.exports.xrpStatus = xrpStatus;
 module.exports._resetXrpCache = () => { memo.tx = memo.rates = memo.live = null; memo.txAt = memo.ratesAt = memo.liveAt = 0; }; // tests
+module.exports.BTC_ADDR = BTC_ADDR;
+module.exports.validCode = validCode;
+module.exports.parseBtcUser = parseBtcUser;
+module.exports.btcPayments = btcPayments;
+module.exports.btcQuote = btcQuote;
+module.exports.computeBtcAdFree = computeBtcAdFree;
+module.exports.fetchBtcTx = fetchBtcTx;
+module.exports.btcRates = btcRates;
+module.exports.btcLive = btcLive;
+module.exports.btcStatus = btcStatus;
+module.exports._resetBtcCache = () => { bmemo.tx = bmemo.rates = bmemo.live = null; bmemo.txAt = bmemo.ratesAt = bmemo.liveAt = 0; }; // tests

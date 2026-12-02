@@ -15,6 +15,8 @@
 //   XRP Premium payments (2026-12-01): every validated XRP payment with a destination tag (>= 100000000, the page's range)
 //   to MES's XRP address (api/premium.js XRP_ADDR), valued at that UTC day's XRP/USD average, are added to the same list
 //   (kind 'xrp', user 'xrp:<tag>', hbd = its USD value, xrp = the amount), so every Premium total includes them.
+//   Bitcoin Premium payments (2026-12-01, yearly only): every confirmed incoming payment to api/premium.js BTC_ADDR (kind 'btc',
+//   user 'btc', hbd = its USD value at that UTC day's BTC/USD average, btc = the amount, hash = txid).
 const { lastNDayKeys } = require('./_bucket-keys');
 const GJ = require('./_gsc-join');
 
@@ -236,13 +238,27 @@ async function fetchXrpPremium(fetchImpl) {
   if (!pays.length) return [];
   return xrpPremiumRows(pays, await P.xrpRates(fetchImpl), PREM_SINCE);
 }
+// Pure: Bitcoin payments ([{t, sats, txid, confirmed}]) + daily rates -> Premium rows (confirmed only)
+function btcPremiumRows(pays, rates, sinceMs) {
+  const P = require('./premium');
+  return (pays || []).filter((p) => p.confirmed && p.t >= (sinceMs || 0)).map((p) => ({
+    t: p.t, d: pacificDay(new Date(p.t)), user: 'btc', hbd: Math.round(p.sats / 1e8 * P.usdOn(rates, p.t) * 100) / 100, btc: p.sats / 1e8, hash: p.txid, kind: 'btc',
+  }));
+}
+async function fetchBtcPremium(fetchImpl) {
+  const P = require('./premium');
+  if (!P.BTC_ADDR) return [];
+  const pays = P.btcPayments(await P.fetchBtcTx(fetchImpl), P.BTC_ADDR).filter((p) => p.confirmed && p.t >= PREM_SINCE);
+  if (!pays.length) return [];
+  return btcPremiumRows(pays, await P.btcRates(fetchImpl), PREM_SINCE);
+}
 async function premiumCached(cachedRaw) {
   const c = pj(cachedRaw);
   if (c && c.at && Date.now() - Date.parse(c.at) < 10 * 60e3) return c;
   try {
-    const [hist, xr] = await Promise.all([fetchHistory(), fetchXrpPremium().then((x) => ({ x }), (e) => ({ err: true }))]);
-    const xpays = xr.err ? ((c && c.pays) || []).filter((p) => p.kind === 'xrp') : xr.x;
-    const v = { at: new Date().toISOString(), pays: premiumPayments(hist, PREM_SINCE).concat(xpays).sort((a, b) => a.t - b.t), ai: aiPayments(hist, PREM_SINCE), xrpError: xr.err ? 'XRP Ledger did not answer' : null };
+    const [hist, xr, br] = await Promise.all([fetchHistory(), fetchXrpPremium().then((x) => ({ x }), (e) => ({ err: true })), fetchBtcPremium().then((x) => ({ x }), (e) => ({ err: true }))]);
+    const xpays = (xr.err ? ((c && c.pays) || []).filter((p) => p.kind === 'xrp') : xr.x).concat(br.err ? ((c && c.pays) || []).filter((p) => p.kind === 'btc') : br.x);
+    const v = { at: new Date().toISOString(), pays: premiumPayments(hist, PREM_SINCE).concat(xpays).sort((a, b) => a.t - b.t), ai: aiPayments(hist, PREM_SINCE), xrpError: xr.err ? 'XRP Ledger did not answer' : null, btcError: br.err ? 'Bitcoin explorers did not answer' : null };
     await redis([['SET', 'adsdash:premium', JSON.stringify(v), 'EX', String(30 * 86400)]]).catch(() => {});
     return v;
   } catch (e) {
@@ -427,8 +443,8 @@ async function handler(req, res) {
     const agg = aggregate([...shownSet], blobs, fx.perCad, fx.rates && fx.rates.USD);
     const inRange = new Set(dates);
     const premium = { at: pr.at, stale: !!pr.stale, error: pr.error || null, account: PREM_TO,
-      payments: pr.pays.filter((p) => inRange.has(p.d)).slice(-50).reverse().map((p) => Object.assign({ t: new Date(p.t).toISOString(), d: p.d, user: p.user, hbd: p.hbd, kind: p.kind }, p.kind === 'xrp' ? { xrp: p.xrp, hash: p.hash } : {})),
-      xrpError: pr.xrpError || null,
+      payments: pr.pays.filter((p) => inRange.has(p.d)).slice(-50).reverse().map((p) => Object.assign({ t: new Date(p.t).toISOString(), d: p.d, user: p.user, hbd: p.hbd, kind: p.kind }, p.kind === 'xrp' ? { xrp: p.xrp, hash: p.hash } : p.kind === 'btc' ? { btc: p.btc, hash: p.hash } : {})),
+      xrpError: pr.xrpError || null, btcError: pr.btcError || null,
       ai: (pr.ai || []).filter((p) => inRange.has(p.d)).slice(-50).reverse().map((p) => ({ t: new Date(p.t).toISOString(), d: p.d, user: p.user, hbd: p.hbd })),
       aiTop: aiByUser((pr.ai || []).filter((p) => inRange.has(p.d))) };
     res.status(200).json(Object.assign({ range, today, tz: TZ, from: from || null, currency: 'CAD', adsCurrency: (meta.gads && meta.gads.currency) || 'VND', fx, meta, premium }, agg));
@@ -448,6 +464,7 @@ module.exports.pacificDays = pacificDays;
 module.exports.premiumPayments = premiumPayments;
 module.exports.premiumByDay = premiumByDay;
 module.exports.xrpPremiumRows = xrpPremiumRows;
+module.exports.btcPremiumRows = btcPremiumRows;
 module.exports.aiPayments = aiPayments;
 module.exports.aiByUser = aiByUser;
 module.exports.fetchPremium = fetchPremium;

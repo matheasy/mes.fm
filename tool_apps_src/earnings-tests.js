@@ -226,6 +226,14 @@ function res() { return { code: 0, headers: {}, setHeader(k, v) { this.headers[k
     ok(xd['2026-11-20'].hbd === 2 && xd['2026-11-20'].n === 1, 'xrp: counted in the Premium day totals');
   }
 
+  // Bitcoin Premium rows: confirmed only, USD at the day rate
+  {
+    const bt = Date.parse('2026-11-20T18:00:00Z');
+    const rows = earnings.btcPremiumRows([{ t: bt, sats: 21007, txid: 'T1', confirmed: true }, { t: bt, sats: 5000, txid: 'T2', confirmed: false }], { '2026-11-20': 60000 }, Date.parse('2026-10-30T00:00:00Z'));
+    ok(rows.length === 1 && rows[0].kind === 'btc' && rows[0].hbd === 12.6 && rows[0].hash === 'T1' && rows[0].btc === 0.00021007, 'btc: confirmed row valued in USD');
+    ok(earnings.premiumByDay(rows)['2026-11-20'].hbd === 12.6, 'btc: counted in the Premium day totals');
+  }
+
   console.log(`${passes} passed, ${fails} failed`);
   process.exit(fails ? 1 : 0);
 })();

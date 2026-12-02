@@ -74,13 +74,14 @@
 		var u = H.user(), rec = get(), st = $("pm-status");
 		var on = rec && rec.until > Date.now();
 		var html;
-		var isX = rec && /^xrp:/.test(rec.user || "");
-		if (rec && on && (isX || !u || rec.user === u.name)) {
+		var isX = rec && /^xrp:/.test(rec.user || ""), isB = rec && /^btc/.test(rec.user || "");
+		if (rec && on && (isX || isB || !u || rec.user === u.name)) {
 			html = '<div class="pm-badge pm-badge--on">' + (rec.off ? "Ads are showing (you turned them back on)" : "Ad-free in this browser") + "</div>" +
-				(isX ? "<p>Paid with <b>XRP</b> (destination tag " + esc(rec.user.slice(4)) + "): no ads until <b>" + esc(fmtDate(rec.until)) + "</b> (" + daysLeft(rec.until) + " days). Pay again below before then to add more time.</p>" :
+				(isB ? "<p>Paid with <b>Bitcoin</b>: no ads until <b>" + esc(fmtDate(rec.until)) + "</b> (" + daysLeft(rec.until) + " days). Pay again below before then to add another year.</p>" :
+				isX ? "<p>Paid with <b>XRP</b> (destination tag " + esc(rec.user.slice(4)) + "): no ads until <b>" + esc(fmtDate(rec.until)) + "</b> (" + daysLeft(rec.until) + " days). Pay again below before then to add more time.</p>" :
 				"<p>Paid by <b>@" + esc(rec.user) + "</b>" + (rec.how === "subscription" ? " with a monthly subscription" : "") + ": no ads until <b>" + esc(fmtDate(rec.until)) + "</b> (" + daysLeft(rec.until) + " days" + (rec.how === "subscription" ? ", renews automatically" : "") + ").</p>") +
 				'<div class="pm-acts">' + (rec.off ? '<button type="button" class="tu-btn tu-btn--primary" data-a="hide">Hide the ads again</button>' : '<button type="button" class="tu-btn" data-a="show">Show ads again</button>') +
-				(isX ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="xcheck">Check my XRP payment</button>' : u ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="check">Check my payment</button>' : "") +
+				(isB ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="bcheck">Check my Bitcoin payment</button>' : isX ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="xcheck">Check my XRP payment</button>' : u ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="check">Check my payment</button>' : "") +
 				(last && last.subscription && last.subscription.counts ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="cancel">Cancel my subscription</button>' : "") +
 				'<a class="tu-btn tu-btn--ghost" href="/">Go to mes.fm</a></div>' +
 				(last && last.mock ? '<p class="tu-note">Local preview: this status is simulated.</p>' : "");
@@ -88,7 +89,7 @@
 			html = '<div class="pm-badge">Ads are on</div><p>Logged in as <b>@' + esc(u.name) + "</b>. " + (rec && rec.user === u.name && rec.checked ? "No current payment found on the chain" + (rec.until ? " (the last one ran out on " + esc(fmtDate(rec.until)) + ")" : "") + "." : "Press Check my payment if you already paid.") + "</p>" +
 				'<div class="pm-acts"><button type="button" class="tu-btn tu-btn--ghost" data-a="check">Check my payment</button></div>';
 		} else {
-			html = '<div class="pm-badge">Ads are on</div><p>Log in with Hive Keychain below and pay 1 HBD, or pay with XRP (no Hive account needed), to turn them off in this browser.</p>';
+			html = '<div class="pm-badge">Ads are on</div><p>Log in with Hive Keychain below and pay 1 HBD, or pay with XRP or Bitcoin (no Hive account needed), to turn them off in this browser.</p>';
 		}
 		st.innerHTML = html;
 		paintAcct();
@@ -158,6 +159,7 @@
 		else if (a === "hide" && rec) { rec.off = false; put(rec); msg("Ads hidden again.", "ok"); paint(); }
 		else if (a === "cancel") cancelSub();
 		else if (a === "xcheck") xCheck(1);
+		else if (a === "bcheck") bCheck(1);
 	});
 	$("pm-sub").addEventListener("click", subscribe);
 	$("pm-once").addEventListener("click", payOnce);
@@ -267,6 +269,100 @@
 	paintX();
 	loadRate();
 	setInterval(function () { if (!document.hidden) loadRate(); }, 5 * 60e3);
+
+	/* ---------- Bitcoin (yearly only) ----------
+	 * localStorage "mes-adfree-btc" = {code 1..999, since unix s}; the amount asked = 12 months' price in sats rounded up to a
+	 * whole 1,000 sats + code, so the last three digits name this browser. /api/premium?btc=<code>&since=<s> (or
+	 * ?btctx=<txid> for a payment made elsewhere) answers in the same shape, user "btc:<code>-<since>" / "btctx:<txid>".
+	 * ?btcrate=1 = {address, usd, feeUsd}; address "" = the option is off and the card stays hidden. */
+	var BKEY = "mes-adfree-btc", bRate = null, mockB = null, bQrKey = "";
+	try { mockB = local ? JSON.parse(sessionStorage.getItem("mes-premium-mockb") || "null") : null; } catch (e) {}
+	function bmsg(t, kind) { var m = $("pm-bmsg"); m.textContent = t || ""; m.className = "pm-msg" + (kind ? " " + kind : ""); }
+	function myCode() {
+		var r = null;
+		try { r = JSON.parse(localStorage.getItem(BKEY) || "null"); } catch (e) {}
+		if (r && r.code >= 1 && r.code <= 999 && /^\d{10}$/.test(String(r.since))) return r;
+		var a = new Uint16Array(1), c = 0;
+		while (!c) { crypto.getRandomValues(a); c = a[0] % 1000; }
+		r = { code: c, since: Math.floor(Date.now() / 1000) };
+		try { localStorage.setItem(BKEY, JSON.stringify(r)); } catch (e) {}
+		return r;
+	}
+	function bSats() {
+		if (!bRate || !(bRate.usd > 0)) return 0;
+		return Math.ceil((bRate.months || 12) * (bRate.usdPerMonth || 1) * 1.03 / bRate.usd * 1e8 / 1000) * 1000 + myCode().code;
+	}
+	function btcStr(sats) { return (sats / 1e8).toFixed(8); }
+	function bCheckOnce(q) {
+		if (local) {
+			return new Promise(function (res) { setTimeout(function () {
+				var user = q.txid ? "btctx:" + q.txid : "btc:" + q.code + "-" + q.since;
+				var until = mockB && mockB.user === user ? mockB.until : 0;
+				res({ user: user, adFree: until > Date.now(), untilMs: until, how: until ? "btc" : null, pending: [], mock: true });
+			}, 300); });
+		}
+		var qs = q.txid ? "btctx=" + q.txid : "btc=" + q.code + "&since=" + q.since;
+		return fetch("/api/premium?" + qs + "&n=" + Date.now(), { credentials: "omit" })
+			.then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }); });
+	}
+	function bCheck(tries, q) {
+		var rec = get();
+		if (!q) q = rec && /^btctx:/.test(rec.user || "") ? { txid: rec.user.slice(6) } : myCode();
+		bmsg("Reading the Bitcoin blockchain…");
+		if (local && tries > 1) { mockB = { user: q.txid ? "btctx:" + q.txid : "btc:" + q.code + "-" + q.since, until: Math.max(Date.now(), (mockB && mockB.until) || 0) + 12 * 31 * 864e5 }; try { sessionStorage.setItem("mes-premium-mockb", JSON.stringify(mockB)); } catch (e) {} }
+		var go = function (n) {
+			return bCheckOnce(q).then(function (d) {
+				if (d.adFree || n <= 1) return d;
+				return new Promise(function (r) { setTimeout(r, 8000); }).then(function () { return go(n - 1); });
+			});
+		};
+		return go(tries).then(function (d) {
+			apply(d);
+			if (d.adFree) bmsg("Found it! mes.fm has no ads in this browser until " + fmtDate(d.untilMs) + "." + (d.mock ? " (Local preview: simulated.)" : ""), "ok");
+			else if (d.pending && d.pending.length) bmsg("Your payment (" + btcStr(d.pending[0].sats) + " BTC) is on its way: it counts once it is in a block, usually 10 to 60 minutes. Come back and press Check again, or just reload this page later.", "ok");
+			else if (d.lastPayment) bmsg("Your last Bitcoin payment (" + d.lastPayment.amount + " ≈ $" + d.lastPayment.usd + ") has run out or was under the price. Send the amount above to add a year.", "err");
+			else bmsg("No Bitcoin payment ending in " + ("00" + q.code).slice(-3) + " sats yet" + (q.txid ? " in that transaction" : "") + ". Send the exact amount above (the last three digits matter), then try again.", "err");
+		}).catch(function (e) { bmsg("Could not read the Bitcoin blockchain: " + e.message, "err"); });
+	}
+	function paintB() {
+		var box = $("pm-btc");
+		if (!bRate || bRate.off) { box.hidden = true; return; }
+		box.hidden = false;
+		var sats = bSats(), c = myCode();
+		$("pm-baddr").textContent = bRate.address || "";
+		$("pm-bamt").textContent = sats ? btcStr(sats) : "…";
+		$("pm-bsats").textContent = sats ? sats.toLocaleString("en-US") + " sats, ending in " + ("00" + c.code).slice(-3) : "";
+		$("pm-brate").textContent = bRate.usd ? "1 BTC ≈ $" + Math.round(bRate.usd).toLocaleString("en-US") + " right now (Kraken). The amount is 12 months' price + 3% for price moves, rounded up." + (bRate.feeUsd != null ? " A normal Bitcoin fee right now is about $" + bRate.feeUsd.toFixed(2) + ", paid by your wallet on top." : "") : (bRate.error ? "Could not read the Bitcoin price (" + bRate.error + "). Try again in a minute." : "Reading the Bitcoin price…");
+		var text = sats ? "bitcoin:" + bRate.address + "?amount=" + btcStr(sats) + "&label=mes.fm%20ad-free" : "";
+		if (!text || text === bQrKey) return;
+		bQrKey = text;
+		if (!qrLib) qrLib = window.qrcode ? Promise.resolve(window.qrcode) : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; s.onload = function () { ok(window.qrcode); }; s.onerror = function () { qrLib = null; no(); }; document.head.appendChild(s); });
+		qrLib.then(function (qr) {
+			if (text !== bQrKey) return;
+			var q = qr(0, "M"); q.addData(text); q.make();
+			$("pm-bqrbox").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+		}).catch(function () { $("pm-bqrbox").textContent = "QR code could not load."; });
+	}
+	function loadBRate() {
+		var p = local ? Promise.resolve({ address: "bc1qlerel3vyn5982s24wccqe772qpvts69ehqkgtt", usd: 60000, months: 12, usdPerMonth: 1, feeUsd: 0.12, mock: true })
+			: fetch("/api/premium?btcrate=1", { credentials: "omit" }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }); });
+		return p.then(function (j) { bRate = j; paintB(); }).catch(function (e) { bRate = { error: e.message, address: bRate && bRate.address }; paintB(); });
+	}
+	$("pm-btc").addEventListener("click", function (e) {
+		var b = e.target.closest("[data-bcopy]");
+		if (!b) return;
+		var k = b.getAttribute("data-bcopy"), sats = bSats();
+		var v = k === "addr" ? bRate && bRate.address : k === "sats" ? (sats ? String(sats) : "") : (sats ? btcStr(sats) : "");
+		if (v) copy(v, b);
+	});
+	$("pm-bcheck").addEventListener("click", function () { bCheck(local ? 2 : 3); });
+	$("pm-buse").addEventListener("click", function () {
+		var v = $("pm-bold").value.trim().toLowerCase();
+		if (!/^[0-9a-f]{64}$/.test(v)) { bmsg("A Bitcoin transaction id is 64 letters and digits (0-9, a-f).", "err"); return; }
+		bCheck(1, { txid: v });
+	});
+	loadBRate();
+	setInterval(function () { if (!document.hidden) loadBRate(); }, 5 * 60e3);
 	H.onChange(function () { paint(); });
 	paint();
 	if (H.user()) refresh(false);

@@ -282,7 +282,7 @@
     var prem = t.prem || 0, ai = t.ai || 0, inc = t.rev + prem + ai, net = inc - (t.aiCost || 0) - t.spend;
     var T = [];
     if (shows('tot')) T.push(tile(R(money(t.rev)), 'AdSense earnings'),
-      tile(PM(money(prem)), 'MES Premium' + (t.premN ? ' (' + t.premN + ' payment' + (t.premN === 1 ? '' : 's') + ', ' + '$' + (+t.premHbd.toFixed(2)) + ' in HBD / XRP)' : ' (no payments yet)')),
+      tile(PM(money(prem)), 'MES Premium' + (t.premN ? ' (' + t.premN + ' payment' + (t.premN === 1 ? '' : 's') + ', ' + '$' + (+t.premHbd.toFixed(2)) + ' in HBD / XRP / BTC)' : ' (no payments yet)')),
       tile(AI(money(ai)), 'MES AI' + (t.aiN ? ' (' + t.aiN + ' paid message' + (t.aiN === 1 ? '' : 's') + ', ' + (+t.aiHbd.toFixed(3)) + ' HBD; models cost ≤ ' + money(t.aiCost) + ')' : ' (no payments yet)')),
       tile(C(money(t.spend)), 'Google Ads spend'),
       tile((net < 0 ? '−' : '') + money(Math.abs(net)), 'earnings + Premium + AI profit − spend', net >= 0 ? 'pos' : 'neg'));
@@ -382,9 +382,9 @@
     var pp = (d.premium && d.premium.payments) || [], usd = (d.fx && d.fx.rates && d.fx.rates.USD) || 0.72;
     table('t-premium', null, [
       { k: 't', t: 'When', v: function (r) { return r.t; }, h: function (r) { return esc(r.d) + ' <small>' + esc(r.t.slice(11, 16)) + ' UTC</small>'; } },
-      { k: 'user', t: 'Who', v: function (r) { return r.user; }, h: function (r) { return r.kind === 'xrp' ? '<a href="https://xrpscan.com/tx/' + esc(r.hash || '') + '" target="_blank" rel="noopener">XRP tag ' + esc(r.user.slice(4)) + '</a>' : '<a href="https://peakd.com/@' + esc(r.user) + '/wallet" target="_blank" rel="noopener">@' + esc(r.user) + '</a>'; } },
-      { k: 'kind', t: 'How', v: function (r) { return r.kind; }, h: function (r) { return r.kind === 'subscription' ? 'Subscription' : r.kind === 'xrp' ? 'XRP (' + (+r.xrp).toFixed(2) + ' XRP)' : 'One-time'; } },
-      { k: 'hbd', t: 'HBD / USD', b: 'var(--ad-prem)', v: function (r) { return r.hbd; }, h: function (r) { return PM(r.hbd.toFixed(r.kind === 'xrp' ? 2 : 3)); } },
+      { k: 'user', t: 'Who', v: function (r) { return r.user; }, h: function (r) { return r.kind === 'btc' ? '<a href="https://mempool.space/tx/' + esc(r.hash || '') + '" target="_blank" rel="noopener">Bitcoin payment</a>' : r.kind === 'xrp' ? '<a href="https://xrpscan.com/tx/' + esc(r.hash || '') + '" target="_blank" rel="noopener">XRP tag ' + esc(r.user.slice(4)) + '</a>' : '<a href="https://peakd.com/@' + esc(r.user) + '/wallet" target="_blank" rel="noopener">@' + esc(r.user) + '</a>'; } },
+      { k: 'kind', t: 'How', v: function (r) { return r.kind; }, h: function (r) { return r.kind === 'subscription' ? 'Subscription' : r.kind === 'xrp' ? 'XRP (' + (+r.xrp).toFixed(2) + ' XRP)' : r.kind === 'btc' ? 'Bitcoin, yearly (' + (+r.btc).toFixed(8) + ' BTC)' : 'One-time'; } },
+      { k: 'hbd', t: 'HBD / USD', b: 'var(--ad-prem)', v: function (r) { return r.hbd; }, h: function (r) { return PM(r.hbd.toFixed(r.kind === 'xrp' || r.kind === 'btc' ? 2 : 3)); } },
       { k: 'cad', t: 'Value', b: 'var(--ad-prem)', v: function (r) { return r.hbd / usd; }, h: function (r) { return PM(money(r.hbd / usd)); } },
     ], pp, { sort: 't', top: 10, empty: d.premium && d.premium.error ? 'Could not read the Hive blockchain just now (' + d.premium.error + ').' : 'No MES Premium payments in this range yet.' });
 
@@ -422,7 +422,7 @@
   function premMeta(p) {
     if (!p) return '';
     if (p.error && !p.at) return ' <b>MES Premium</b>: the Hive nodes did not answer, so Premium payments are missing.';
-    return ' MES Premium payments: read from the Hive blockchain (@' + esc(p.account || 'mes') + ', memo “mes.fm ad-free”) ' + ago(p.at) + (p.stale ? ' (Hive did not answer, last copy shown)' : '') + '; 1 HBD counted as 1 USD. XRP payments (any destination tag) read from the XRP Ledger, valued at that day\u2019s XRP/USD average' + (p.xrpError ? ' (the XRP Ledger did not answer, last copy shown)' : '') + '.';
+    return ' MES Premium payments: read from the Hive blockchain (@' + esc(p.account || 'mes') + ', memo “mes.fm ad-free”) ' + ago(p.at) + (p.stale ? ' (Hive did not answer, last copy shown)' : '') + '; 1 HBD counted as 1 USD. XRP payments (any destination tag) read from the XRP Ledger, valued at that day\u2019s XRP/USD average' + (p.xrpError ? ' (the XRP Ledger did not answer, last copy shown)' : '') + '. Bitcoin payments (yearly) read from mempool.space, valued at that day\u2019s BTC/USD average' + (p.btcError ? ' (the explorers did not answer, last copy shown)' : '') + '.';
   }
   function tile(v, label, cls) { return '<div class="tu-stat ' + (cls || '') + '"><div class="tu-stat__value">' + v + '</div><div class="tu-stat__label">' + esc(label) + '</div></div>'; }
 

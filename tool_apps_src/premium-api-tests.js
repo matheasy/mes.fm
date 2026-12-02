@@ -210,6 +210,91 @@ const tr = (i, from, to, amount, at, name = 'transfer', memo = 'mes.fm ad-free')
     const r = await run({ xrp: '123456789' });
     assert.strictEqual(r.code, 502);
   });
+
+  // ---------- Bitcoin ----------
+  const BA = P.BTC_ADDR, OTHER = 'bc1qother000000000000000000000000000000000';
+  function btx(id, sats, atMs, extra) {
+    return Object.assign({ txid: id.padEnd(64, '0'), vin: [{ prevout: { scriptpubkey_address: OTHER } }],
+      vout: [{ scriptpubkey_address: BA, value: sats }, { scriptpubkey_address: OTHER, value: 5000 }],
+      status: atMs ? { confirmed: true, block_time: Math.floor(atMs / 1000) } : { confirmed: false } }, extra || {});
+  }
+  await t('btc: payments parsed, own sends and other addresses left out', () => {
+    const at = NOW - 3 * DAY;
+    const pays = P.btcPayments([btx('a1', 20005, at), btx('a2', 3000, null), btx('a3', 9000, at, { vin: [{ prevout: { scriptpubkey_address: BA } }] }),
+      btx('a4', 1, at, { vout: [{ scriptpubkey_address: OTHER, value: 9 }] }), btx('a1', 20005, at)], BA, NOW);
+    assert.deepStrictEqual(pays.map((p) => [p.txid.slice(0, 2), p.sats, p.confirmed]), [['a1', 20005, true], ['a2', 3000, false]]);
+  });
+  await t('btc: quote = 12 months + 3% up to 1,000 sats, plus the code', () => {
+    assert.strictEqual(P.btcQuote(60000, 7), 21000 + 7);
+    assert.strictEqual(P.btcQuote(100000, 999), 13000 + 999);
+    assert.strictEqual(P.btcQuote(60000, 7) % 1000, 7);
+  });
+  await t('btc: matched by the last three digits after `since`, valued at the day rate', () => {
+    const since = Math.floor((NOW - 5 * DAY) / 1000), at = NOW - 2 * DAY;
+    const pays = P.btcPayments([btx('b1', 21007, at), btx('b2', 21007, NOW - 9 * DAY), btx('b3', 21008, at), btx('b4', 21007, null)], BA, NOW);
+    const rates = {}; for (let i = 0; i < 12; i++) rates[new Date(NOW - i * DAY).toISOString().slice(0, 10)] = 60000;
+    const r = P.computeBtcAdFree({ who: { code: 7, since }, pays, rates, now: NOW });
+    assert.ok(r.adFree); assert.strictEqual(r.how, 'btc'); assert.strictEqual(r.user, 'btc:7-' + since);
+    assert.strictEqual(r.months, 12);
+    assert.strictEqual(r.untilMs, Math.floor(at / 1000) * 1000 + 12 * 31 * DAY);
+    assert.strictEqual(r.pending.length, 1);
+    const tx = P.computeBtcAdFree({ who: { txid: 'b3'.padEnd(64, '0') }, pays, rates, now: NOW });
+    assert.ok(tx.adFree); assert.strictEqual(tx.user, 'btctx:' + 'b3'.padEnd(64, '0'));
+    const none = P.computeBtcAdFree({ who: { code: 9, since }, pays, rates, now: NOW });
+    assert.strictEqual(none.adFree, false); assert.strictEqual(none.lastPayment, null);
+  });
+  await t('btc: user strings parse and refuse junk', () => {
+    assert.deepStrictEqual(P.parseBtcUser('btc:7-1796200000'), { code: 7, since: 1796200000 });
+    assert.strictEqual(P.parseBtcUser('btc:0-1796200000'), null);
+    assert.strictEqual(P.parseBtcUser('btc:7-1000000000'), null);
+    assert.deepStrictEqual(P.parseBtcUser('btctx:' + 'ab'.repeat(32)), { txid: 'ab'.repeat(32) });
+    assert.strictEqual(P.parseBtcUser('btctx:zz'), null);
+  });
+  function fakeBtc(txs, pages) {
+    const calls = [];
+    P._resetBtcCache();
+    global.fetch = async (url) => {
+      calls.push(url);
+      const j = (v) => ({ ok: true, status: 200, json: async () => v });
+      if (/kraken.*OHLC/.test(url)) { const d = Math.floor((Date.now() - DAY) / DAY) * 86400; return j({ error: [], result: { XXBTZUSD: [[d, '1', '1', '1', '1', '60000', '1', 1], [d + 86400, '1', '1', '1', '1', '60000', '1', 1]] } }); }
+      if (/kraken.*Ticker/.test(url)) return j({ error: [], result: { XXBTZUSD: { c: ['60000', '1'] } } });
+      if (/fees\/recommended/.test(url)) return j({ halfHourFee: 2 });
+      const m = url.match(/\/txs\/chain\/(\w+)$/);
+      if (m) return j((pages && pages[m[1]]) || []);
+      if (/\/address\/.+\/txs$/.test(url)) return j(txs);
+      throw new Error('unexpected ' + url);
+    };
+    return calls;
+  }
+  await t('btc handler: ?btc=&since=, ?u=btc:, ?btctx=, rate, bad input', async () => {
+    const at = Date.now() - 3600e3, since = Math.floor((Date.now() - 5 * 3600e3) / 1000);
+    fakeBtc([btx('c1', 21123, at)]);
+    let r = await run({ btc: '123', since: String(since) });
+    assert.strictEqual(r.code, 200); assert.ok(r.body.adFree); assert.strictEqual(r.body.months, 12);
+    r = await run({ u: 'btc:123-' + since });
+    assert.strictEqual(r.code, 200); assert.strictEqual(r.body.user, 'btc:123-' + since);
+    r = await run({ btctx: 'c1'.padEnd(64, '0') });
+    assert.strictEqual(r.code, 200); assert.ok(r.body.adFree);
+    r = await run({ btcrate: '1' });
+    assert.strictEqual(r.code, 200); assert.strictEqual(r.body.usd, 60000); assert.strictEqual(r.body.address, BA); assert.strictEqual(r.body.feeUsd, 0.17);
+    r = await run({ btc: '1000', since: String(since) });
+    assert.strictEqual(r.code, 400);
+    r = await run({ btctx: 'nothex' });
+    assert.strictEqual(r.code, 400);
+  });
+  await t('btc: older pages are read until 400 days back', async () => {
+    const first = []; for (let i = 0; i < 25; i++) first.push(btx('p' + i, 1000, Date.now() - (i + 1) * DAY));
+    const lastId = first[24].txid;
+    const calls = fakeBtc(first, { [lastId]: [btx('old', 21005, Date.now() - 30 * DAY)] });
+    const txs = await P.fetchBtcTx(global.fetch, Date.now());
+    assert.strictEqual(txs.length, 26); assert.ok(calls.some((u) => /txs\/chain\//.test(u)));
+  });
+  await t('btc handler: explorers down -> 502', async () => {
+    P._resetBtcCache();
+    global.fetch = async () => { throw new Error('down'); };
+    const r = await run({ btc: '5', since: String(Math.floor(Date.now() / 1000) - 100) });
+    assert.strictEqual(r.code, 502);
+  });
   global.fetch = realFetch;
 
   // the inline guard that add_adfree_guard.py puts into every AdSense loader

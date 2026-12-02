@@ -60,3 +60,6 @@ body.dark-mode #pm .pm-n { background: #c99100; color: #1a1a1a; }
 body.dark-mode #pm .pm-n--x { background: #e8edf2; color: #1a1a1a; }
 body.dark-mode #pm .pm-xwarn { background: #2b2412; border-color: #c99100; }
 body.dark-mode #pm .pm-xrate { color: #aab4be; }
+#pm .pm-n--b { background: #f7931a; color: #fff; }
+#pm .pm-btc[hidden] { display: none; }
+body.dark-mode #pm .pm-n--b { background: #f7931a; color: #1a1a1a; }

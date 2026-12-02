@@ -4,7 +4,7 @@
 			<p>Every calculator, tool, tutorial and article on mes.fm stays free for everyone. If the ads get in your way, pay <b>1 HBD a month</b> on the Hive blockchain and this browser shows mes.fm with <b>no ads at all</b>: no banners, no sidebar or bottom ads, no pop-up "auto ads", and Google's ad script is not even downloaded, so pages load faster too.</p>
 			<ul class="pm-points">
 				<li><b>No account, no email, no password.</b> You log in with Hive Keychain, which proves you own your Hive account by signing a message. Your keys never leave Keychain.</li>
-				<li><b>Crypto only.</b> Payment is HBD (Hive's dollar-pegged coin) sent to <a href="https://peakd.com/@mes/wallet" target="_blank" rel="noopener">@mes</a>, or XRP on the XRP Ledger. No card processor, no bank, nothing to cancel by phone.</li>
+				<li><b>Crypto only.</b> Payment is HBD (Hive's dollar-pegged coin) sent to <a href="https://peakd.com/@mes/wallet" target="_blank" rel="noopener">@mes</a>, or XRP on the XRP Ledger, or Bitcoin for a year. No card processor, no bank, nothing to cancel by phone.</li>
 				<li><b>Checked on the chain.</b> mes.fm reads the public Hive blockchain to see what you paid; nothing about you is stored on our server.</li>
 			</ul>
 			<p class="pm-more">More about it, and the other Hive features on mes.fm (Hive comments, Hive polls, Copy Text backups): <a href="/hbd-no-ads">read the announcement post</a>.</p>
@@ -67,6 +67,29 @@
 			</details>
 		</div>
 
+
+		<div class="tu-card pm-step pm-xrp pm-btc" id="pm-btc" hidden>
+			<h3><span class="pm-n pm-n--b">₿</span> Or pay with Bitcoin, for a year <small>(no Hive account needed)</small></h3>
+			<p>Bitcoin is <b>yearly only</b>: its network fee would eat most of a 1-dollar payment, so one payment covers <b>12 months</b> (12 × 31 days) at about <b>12 US dollars</b>, at the live Bitcoin price. Send <b>exactly the amount below</b> to MES's Bitcoin address: its last three digits are made for this browser, so the payment turns the ads off here.</p>
+			<div class="pm-xgrid">
+				<div class="pm-xinfo">
+					<dl class="pm-xdl">
+						<dt>Amount for 12 months</dt><dd><b class="pm-xbig" id="pm-bamt">…</b> <span class="pm-xunit">BTC</span> <button type="button" class="tu-btn tu-btn--ghost pm-copy" data-bcopy="amt">Copy</button><span class="pm-xrate" id="pm-bsats"></span><span class="pm-xrate" id="pm-brate"></span></dd>
+						<dt>Address</dt><dd><code class="pm-xaddr" id="pm-baddr"></code> <button type="button" class="tu-btn tu-btn--ghost pm-copy" data-bcopy="addr">Copy</button></dd>
+					</dl>
+					<p class="pm-xwarn"><b>Send the exact amount</b> (in BTC or sats), and make sure your wallet or exchange doesn't take its fee out of it. A different amount can't be matched to this browser (if that happens, <a href="/contact?subject=Bitcoin%20Premium%20payment">send us the transaction id</a>).</p>
+					<div class="pm-acts"><button type="button" class="tu-btn tu-btn--primary" id="pm-bcheck">I sent it: check my Bitcoin payment</button></div>
+					<p class="pm-msg" id="pm-bmsg" role="status"></p>
+					<p class="tu-note">A payment counts once it is in a block, usually 10 to 60 minutes after you send it.</p>
+				</div>
+				<div class="pm-xqr"><div id="pm-bqrbox" class="pm-xqrbox" aria-label="QR code with the Bitcoin address and amount"></div><p class="tu-note">Scan with your Bitcoin wallet; check the amount it fills in.</p></div>
+			</div>
+			<details class="pm-xother"><summary>Paid with Bitcoin from another browser or device?</summary>
+				<p>Paste the transaction id (txid) of your payment: this browser then checks that transaction.</p>
+				<div class="pm-loginrow"><label class="tu-label" for="pm-bold">Txid</label><input id="pm-bold" class="tu-input" type="text" autocomplete="off" spellcheck="false" placeholder="64 letters and digits"><button type="button" class="tu-btn" id="pm-buse">Use this payment</button></div>
+			</details>
+		</div>
+
 		<div class="tu-card pm-faq">
 			<h3>Questions</h3>
 			<dl>
@@ -74,6 +97,8 @@
 				<dd>On Hive: earn it from posts, convert HIVE to HBD in your wallet (PeakD, Ecency or Keychain), or buy HIVE / HBD on an exchange and send it to your Hive account. 1 HBD is meant to be worth about 1 US dollar.</dd>
 				<dt>Can I pay with XRP?</dt>
 				<dd>Yes, see <b>Or pay with XRP</b> above: send about 1 US dollar of XRP per month to r3WLpCYgipXmpNQU1BgBqxGdEtDwrxdHXA with this browser's destination tag. mes.fm reads the public XRP Ledger, values each payment at that day's average XRP price (Kraken), and adds 31 days per dollar. There is no XRP subscription: pay again when it runs out (this page shows the date). XRP payments are public on the ledger too: the sending address, the amount and the tag can be seen by anyone.</dd>
+				<dt>Can I pay with Bitcoin?</dt>
+				<dd>Yes, for a whole year at a time (see <b>Or pay with Bitcoin, for a year</b> above): about 12 US dollars of BTC, sent on-chain to MES's Bitcoin address. A Bitcoin network fee would be too big a share of a 1-dollar payment, so there are no monthly Bitcoin payments. The exact amount's last three digits tie the payment to this browser; a payment counts once it is in a block. Bitcoin payments are public too: anyone can see the amount, time and the sending addresses.</dd>
 				<dt>Is my payment private?</dt>
 				<dd>No. Every Hive transfer is public: anyone can see that your account sent 1 HBD to @mes with the memo "mes.fm ad-free". If you would rather not show that, use another Hive account. XRP payments are public in the same way (sending address, amount and tag). See the <a href="/privacy-policy#adfree">privacy policy</a>.</dd>
 				<dt>How does mes.fm know I paid?</dt>
