@@ -79,7 +79,39 @@
 	function staticTau(R, C) { return R * C; }
 	function staticDecay(R, C, V0, V1) { return V0 <= V1 ? 0 : R * C * Math.log(V0 / V1); }
 
-	var API = { SOILS: SOILS, DIAS: DIAS, BODY_OHM: BODY_OHM, CURVES: CURVES, rodR: rodR, mutual: mutual, groupR: groupR, rodsNeeded: rodsNeeded, lightningV: lightningV, stepV: stepV, hemiRadius: hemiRadius, gpr: gpr, betweenRods: betweenRods, bodyEffect: bodyEffect, tripTime: tripTime, faultCases: faultCases, ttMaxRA: ttMaxRA, staticE: staticE, staticTau: staticTau, staticDecay: staticDecay };
+	// ---- Ufer ground (concrete-encased electrode) ----
+	// Approximate model: the footing is a long horizontal conductor of "equivalent radius" a (rectangle w x t: a ~ (w + t) / 4, the thin-strip rule a = w/4
+	// generalised), buried with its centre h below the surface, in uniform soil. Around the steel there is a shell of damp concrete in series.
+	// Straight footing: Dwight (1936) horizontal wire, as given in IEEE Std 142-2007 Table 4-5 ("buried horizontal wire, length 2L, depth s/2"):
+	//   R = rho / (4 pi L) [ ln(4L/a) + ln(4L/s) - 2 + s/(2L) - s^2/(16 L^2) + s^4/(512 L^4) ]   (here 2L = footing length, s = 2h)
+	// Footing around the building (closed loop): IEEE Std 142 Table 4-5 "buried horizontal ring" (Dwight):  R = rho / (2 pi^2 D) [ ln(8D/d) + ln(4D/s) ], D = loop diameter, d = 2a.
+	// Concrete shell: coaxial cylinder from the steel's equivalent radius rb to a:  Rc = rho_c / (2 pi len) ln(a / rb). Several bars spread on a ring of radius Rr act like one
+	// conductor of geometric-mean radius rb = (n r Rr^(n-1))^(1/n) (the usual bundle formula).
+	var UFER_STEEL = [
+		{ id: "reb4", name: "1/2 in rebar (No. 4, 12.7 mm)", dia: 0.0127 },
+		{ id: "reb5", name: "5/8 in rebar (No. 5, 15.9 mm)", dia: 0.015875 },
+		{ id: "cu4", name: "Bare copper 4 AWG (5.2 mm)", dia: 0.00519 },
+		{ id: "cu2", name: "Bare copper 2 AWG (6.5 mm)", dia: 0.00654 }
+	];
+	function uferEqRadius(w, t) { return (w + t) / 4; }
+	function uferBundle(n, dia, w, t) {                   // equivalent radius of n bars inside the footing (2 in / 5 cm of cover)
+		var r = dia / 2; n = Math.max(1, Math.round(n || 1)); if (n === 1) return r;
+		var Rr = Math.max(r * 2, Math.min(w, t) / 2 - 0.05); return Math.pow(n * r * Math.pow(Rr, n - 1), 1 / n);
+	}
+	function uferSoilR(rho, len, a, h, loop) {            // soil part only
+		h = Math.max(h, a * 1.05, 0.05); var s = 2 * h;
+		if (loop) { var D = len / Math.PI; return rho / (2 * Math.PI * Math.PI * D) * (Math.log(8 * D / (2 * a)) + Math.log(4 * D / s)); }
+		var L = len / 2; if (s > 2 * L) s = 2 * L;
+		return rho / (4 * Math.PI * L) * (Math.log(4 * L / a) + Math.log(4 * L / s) - 2 + s / (2 * L) - s * s / (16 * L * L) + Math.pow(s, 4) / (512 * Math.pow(L, 4)));
+	}
+	function uferConcreteR(rhoC, len, a, rb) { return a > rb ? rhoC / (2 * Math.PI * len) * Math.log(a / rb) : 0; }
+	function uferR(p) {                                   // p: rho, rhoC, len, w, t, bottom (depth of the footing's bottom), dia, n, loop
+		var a = uferEqRadius(p.w, p.t), h = p.bottom - p.t / 2, rb = Math.min(uferBundle(p.n, p.dia, p.w, p.t), a * 0.9);
+		var Rs = uferSoilR(p.rho, p.len, a, h, p.loop), Rc = uferConcreteR(p.rhoC, p.len, a, rb);
+		return { R: Rs + Rc, soil: Rs, concrete: Rc, a: a, h: Math.max(h, a * 1.05, 0.05), rb: rb };
+	}
+
+	var API = { SOILS: SOILS, DIAS: DIAS, BODY_OHM: BODY_OHM, CURVES: CURVES, rodR: rodR, mutual: mutual, groupR: groupR, rodsNeeded: rodsNeeded, lightningV: lightningV, stepV: stepV, hemiRadius: hemiRadius, gpr: gpr, betweenRods: betweenRods, bodyEffect: bodyEffect, tripTime: tripTime, faultCases: faultCases, ttMaxRA: ttMaxRA, staticE: staticE, staticTau: staticTau, staticDecay: staticDecay, UFER_STEEL: UFER_STEEL, uferEqRadius: uferEqRadius, uferBundle: uferBundle, uferSoilR: uferSoilR, uferConcreteR: uferConcreteR, uferR: uferR };
 	if (typeof module !== "undefined" && module.exports) module.exports = API; else root.MESGnd = API;
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -101,11 +133,12 @@
 	var q = new URLSearchParams(location.search), saved = sget(), fromLink = q.has("rho") || q.has("L") || q.has("n");
 	function pick(k, ok, d) { var v = q.has(k) ? q.get(k) : (!fromLink ? saved[k] : null); return v != null && v !== "" && ok(v) ? v : d; }
 	var S = {
-		tab: q.get("tab") && /^(rod|fault|light|static|rules)$/.test(q.get("tab")) ? q.get("tab") : (saved.tab || "rod"),
+		tab: q.get("tab") && /^(rod|fault|light|static|rules|ufer)$/.test(q.get("tab")) ? q.get("tab") : (saved.tab || "rod"),
 		soil: pick("soil", function (v) { return G.SOILS.some(function (s) { return s.id === v; }); }, "loam"),
 		rho: pick("rho", function (v) { return num(v) > 0; }, "100"), L: pick("L", function (v) { return num(v) > 0; }, "2.4"), lu: pick("lu", function (v) { return v === "m" || v === "ft"; }, "m"),
 		d: pick("d", function (v) { return G.DIAS.some(function (s) { return s.id === v; }); }, "d58"), n: pick("n", function (v) { return num(v) >= 1; }, "1"),
 		sp: pick("s", function (v) { return num(v) > 0; }, "2.4"), su: "m", t: pick("t", function (v) { return num(v) > 0; }, "25"),
+		u: Object.assign({ soil: "sanddry", rho: "2000", rc: "50", shape: "line", len: "20", lu: "ft", steel: "reb4", bars: "1", w: "40", t: "30", b: "75", vb: false }, saved.u || {}),
 		reg: saved.reg || "us", show: Object.assign({ pic: true, "in": true, res: true, more: true }, saved.show || {})
 	};
 	/* ---- regions (summaries; hedged on the page) ---- */
@@ -236,9 +269,40 @@
 		$("gr-rules").innerHTML = '<h2 class="gr-h">' + esc(r.name) + '</h2><p><strong>System:</strong> ' + r.sys + '</p><dl class="gr-reg">' + r.items.map(function (i) { return "<dt>" + i[0] + "</dt><dd>" + i[1] + "</dd>"; }).join("") + "</dl>";
 	}
 
+	/* ---- tab 6: Ufer ground ---- */
+	var UIDS = { soil: "gr-usoil", rho: "gr-urho", rc: "gr-urc", shape: "gr-ushape", len: "gr-ulen", lu: "gr-ulu", steel: "gr-usteel", bars: "gr-ubars", w: "gr-uw", t: "gr-ut", b: "gr-ub" };
+	$("gr-usoil").innerHTML = $("gr-soil").innerHTML;
+	$("gr-usteel").innerHTML = G.UFER_STEEL.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + "</option>"; }).join("");
+	function uWrite() { Object.keys(UIDS).forEach(function (k) { $(UIDS[k]).value = S.u[k]; }); $("gr-uvb").checked = !!S.u.vb; }
+	function uRead() { Object.keys(UIDS).forEach(function (k) { S.u[k] = $(UIDS[k]).value; }); S.u.vb = $("gr-uvb").checked; }
+	var SVGNS = "http://www.w3.org/2000/svg";
+	function el(tag, a, txt) { var e = document.createElementNS(SVGNS, tag); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); if (txt != null) e.textContent = txt; return e; }
+	function uferTab() {
+		var u = S.u, st = G.UFER_STEEL.filter(function (x) { return x.id === u.steel; })[0] || G.UFER_STEEL[0];
+		var p = { rho: num(u.rho), rhoC: num(u.rc), len: num(u.len) * (u.lu === "ft" ? FT : 1), w: num(u.w) / 100, t: num(u.t) / 100, bottom: num(u.b) / 100, dia: st.dia, n: +u.bars, loop: u.shape === "loop" };
+		var good = p.rho > 0 && p.rhoC > 0 && p.len >= 0.5 && p.w > 0.05 && p.t > 0.05 && p.bottom > 0;
+		$("gr-urclab").textContent = (p.rhoC > 0 ? sig(p.rhoC, 3) : "–") + " Ω·m"; $("gr-urlab").textContent = (p.rho > 0 ? sig(p.rho, 3) : "–") + " Ω·m";
+		$("gr-uvbline").style.display = u.vb ? "" : "none"; $("gr-uvbtxt").textContent = u.vb ? "plastic sheet: the concrete no longer touches the soil" : "";
+		var bg = $("gr-ubarsg"); bg.textContent = ""; var nb = +u.bars, xs = nb === 1 ? [160] : nb === 2 ? [160, 260] : [160, 260, 160, 260], ys = nb === 4 ? [237, 237, 176, 176] : [237, 237];
+		for (var i = 0; i < nb; i++) bg.appendChild(el("circle", { cx: xs[i], cy: ys[i], r: st.id.indexOf("cu") === 0 ? 4 : 6, "class": st.id.indexOf("cu") === 0 ? "gr-u-cu" : "gr-u-bar" }));
+		if (!good) { ["gr-uR", "gr-uR1", "gr-uR2"].forEach(function (id) { $(id).textContent = "–"; }); $("gr-uRs").textContent = "type numbers above"; $("gr-ubar").textContent = ""; return; }
+		var r = G.uferR(p), R1 = G.rodR(p.rho, 2.44, 0.015875), R2 = G.groupR(2, p.rho, 2.44, 0.015875, 1.83), minLen = 6.0;
+		if (u.vb) { $("gr-uR").textContent = "not an Ufer"; $("gr-uRs").innerHTML = '<span class="gr-no">With plastic under the footing the steel is insulated from the soil, so it does not count as an electrode.</span>'; }
+		else { $("gr-uR").textContent = sig(r.R, 3) + " Ω"; $("gr-uRs").innerHTML = "soil " + sig(r.soil, 3) + " Ω + concrete " + sig(r.concrete, 2) + " Ω" + (p.len < minLen ? ' · <span class="gr-no">shorter than the 20 ft code minimum</span>' : "") + (r.R <= 25 ? ' · <span class="gr-ok">under 25 Ω</span>' : ""); }
+		$("gr-uR1").textContent = sig(R1, 3) + " Ω"; $("gr-uR1s").textContent = u.vb ? "5/8 in rod" : "the Ufer is " + (R1 >= r.R ? sig(R1 / r.R, 2) + " × lower" : sig(r.R / R1, 2) + " × higher");
+		$("gr-uR2").textContent = sig(R2, 3) + " Ω"; $("gr-uR2s").textContent = u.vb ? "the usual US pair" : "the Ufer is " + (R2 >= r.R ? sig(R2 / r.R, 2) + " × lower" : sig(r.R / R2, 2) + " × higher");
+		var bars = [["Ufer ground", u.vb ? NaN : r.R, "gr-u-b1"], ["One 8 ft rod", R1, "gr-u-b2"], ["Two rods", R2, "gr-u-b2"]], svg = $("gr-ubar"), Lx = 116, Wd = 236, mx = 0;
+		bars.forEach(function (b) { if (isFinite(b[1])) mx = Math.max(mx, b[1]); }); mx = Math.max(mx, 30) * 1.08; svg.textContent = "";
+		bars.forEach(function (b, k) { var y = 22 + k * 58, w = isFinite(b[1]) ? Math.max(2, b[1] / mx * Wd) : 0;
+			svg.appendChild(el("text", { x: Lx - 8, y: y + 23, "class": "gr-u-t gr-u-r" }, b[0]));
+			svg.appendChild(el("rect", { x: Lx, y: y, width: w, height: 34, rx: 4, "class": b[2] }));
+			svg.appendChild(el("text", { x: Lx + w + 6, y: y + 23, "class": "gr-u-t gr-u-b" }, isFinite(b[1]) ? sig(b[1], 3) + " Ω" : "does not count")); });
+		var x25 = Lx + 25 / mx * Wd; svg.appendChild(el("line", { x1: x25, y1: 12, x2: x25, y2: 196, "class": "gr-u-25" })); svg.appendChild(el("text", { x: x25, y: 214, "class": "gr-u-t gr-u-c gr-u-s gr-u-lab" }, "25 Ω (US single-rod benchmark)"));
+		$("gr-ubarn").textContent = "Same soil (" + sig(p.rho, 3) + " Ω·m) for all three. Footing: " + sig(p.len, 3) + " m of steel" + (p.loop ? " in a loop round the building" : " in a straight footing") + ", " + sig(p.w * 100, 3) + " × " + sig(p.t * 100, 3) + " cm, centre " + sig(r.h, 2) + " m deep. In the US the Ufer and any rods are bonded together, which lowers it a little more.";
+	}
 
 	/* ---- the house picture ---- */
-	var SC = { normal: 1, egc: 1, rod: 1, none: 1, light: 1 }, TABSC = { rod: "normal", fault: "egc", light: "light", static: "normal", rules: "normal" };
+	var SC = { normal: 1, egc: 1, rod: 1, none: 1, light: 1 }, TABSC = { rod: "normal", fault: "egc", light: "light", static: "normal", rules: "normal", ufer: "normal" };
 	function diagram() {
 		var sc = S.sc || "normal", svg = $("gr-svg"), g = LASTG, R = LASTR; if (!g || R == null) return;
 		Array.prototype.forEach.call(svg.querySelectorAll("[data-show]"), function (el) { el.classList.toggle("on", el.getAttribute("data-show").split(" ").indexOf(sc) >= 0); });
@@ -281,7 +345,7 @@
 		function up(e) { delete pts[e.pointerId]; pinch = null; drag = null; svg.classList.remove("gr-drag"); }
 		svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up); svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") up(e); });
 	})();
-	var P = { rod: $("gr-p-rod"), fault: $("gr-p-fault"), light: $("gr-p-light"), static: $("gr-p-static"), rules: $("gr-p-rules") };
+	var P = { rod: $("gr-p-rod"), fault: $("gr-p-fault"), light: $("gr-p-light"), static: $("gr-p-static"), rules: $("gr-p-rules"), ufer: $("gr-p-ufer") };
 	function applyShow() {
 		var picOk = S.tab === "rod" || S.tab === "fault" || S.tab === "light";
 		Array.prototype.forEach.call(root.querySelectorAll("[data-part]"), function (el) { var p = el.getAttribute("data-part"); el.classList.toggle("gr-off", !S.show[p] || (p === "pic" && !picOk)); });
@@ -289,8 +353,8 @@
 	}
 	$("gr-show").onclick = function (e) { var b = e.target.closest("button"); if (!b || !b.dataset.p) return; S.show[b.dataset.p] = !S.show[b.dataset.p]; applyShow(); save(); };
 	function show() { S.sc = TABSC[S.tab] || "normal"; var hs = P[S.tab] && P[S.tab].querySelector('[data-part="more"]'); if (hs) hs.parentNode.insertBefore($("gr-house"), hs);   /* picture sits after the inputs and results, before the notes */ Object.keys(P).forEach(function (k) { P[k].hidden = k !== S.tab; }); Array.prototype.forEach.call($("gr-tabs").children, function (b) { b.setAttribute("aria-pressed", b.dataset.tab === S.tab ? "true" : "false"); }); applyShow(); }
-	function all() { rodTab(); faultTab(); lightTab(); staticTab(); rulesTab(); diagram(); }
-	function save() { sset({ tab: S.tab, soil: S.soil, rho: S.rho, L: S.L, lu: S.lu, d: S.d, n: S.n, s: S.sp, t: S.t, reg: S.reg, show: S.show }); }
+	function all() { rodTab(); faultTab(); lightTab(); staticTab(); rulesTab(); uferTab(); diagram(); }
+	function save() { sset({ tab: S.tab, soil: S.soil, rho: S.rho, L: S.L, lu: S.lu, d: S.d, n: S.n, s: S.sp, t: S.t, reg: S.reg, show: S.show, u: S.u }); }
 	function link() { var u = new URL(location.href); u.search = ""; u.searchParams.set("tab", S.tab); u.searchParams.set("rho", S.rho); u.searchParams.set("L", S.lu === "ft" ? String(+(num(S.L) * FT).toFixed(3)) : S.L); u.searchParams.set("d", S.d); u.searchParams.set("n", S.n); u.searchParams.set("s", String(+spM().toFixed(3))); u.searchParams.set("t", S.t); return u.toString(); }
 
 	$("gr-tabs").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; S.tab = b.dataset.tab; show(); all(); save(); };
@@ -299,9 +363,12 @@
 	["gr-len", "gr-lu", "gr-dia", "gr-n", "gr-spv", "gr-su", "gr-target", "gr-reg"].forEach(function (id) { $(id).addEventListener("input", function () { read(); all(); save(); }); $(id).addEventListener("change", function () { read(); all(); save(); }); });
 	["gr-v", "gr-in", "gr-curve", "gr-rline", "gr-regc", "gr-rsrc", "gr-rsg", "gr-rfl"].forEach(function (id) { $(id).addEventListener("input", function () { faultTab(); diagram(); }); $(id).addEventListener("change", function () { faultTab(); diagram(); }); });
 	["gr-ipk", "gr-dist", "gr-stride", "gr-d2"].forEach(function (id) { $(id).addEventListener("input", function () { lightTab(); diagram(); }); $(id).addEventListener("change", function () { lightTab(); diagram(); }); });
+	$("gr-usoil").onchange = function () { var s = G.SOILS.filter(function (x) { return x.id === this.value; }.bind(this))[0]; $("gr-urho").value = s.rho; uRead(); uferTab(); save(); };
+	$("gr-ulu").addEventListener("change", function () { var v = num($("gr-ulen").value), from = S.u.lu === "ft" ? FT : 1, to = this.value === "ft" ? FT : 1; if (v > 0 && from !== to) $("gr-ulen").value = String(+(v * from / to).toFixed(2)); uRead(); uferTab(); save(); });
+	["gr-urho", "gr-urc", "gr-ushape", "gr-ulen", "gr-ulu", "gr-usteel", "gr-ubars", "gr-uw", "gr-ut", "gr-ub", "gr-uvb"].forEach(function (id) { $(id).addEventListener("input", function () { uRead(); uferTab(); save(); }); $(id).addEventListener("change", function () { uRead(); uferTab(); save(); }); });
 	$("gr-sobj").onchange = function () { var o = SOBJ[+this.value]; $("gr-sC").value = o[1]; $("gr-sV").value = o[2]; staticTab(); };
 	["gr-sC", "gr-sV", "gr-sR"].forEach(function (id) { $(id).addEventListener("input", staticTab); $(id).addEventListener("change", staticTab); });
 	$("gr-link").onclick = function () { var u = link(), b = this; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = "✓ Copied"; }, function () { window.prompt("Copy this link", u); }); setTimeout(function () { b.textContent = "🔗 Copy link"; }, 1600); };
 	new MutationObserver(function () { lightTab(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-	write(); show(); all();
+	write(); uWrite(); show(); all();
 })();

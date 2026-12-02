@@ -79,6 +79,38 @@
 	function staticTau(R, C) { return R * C; }
 	function staticDecay(R, C, V0, V1) { return V0 <= V1 ? 0 : R * C * Math.log(V0 / V1); }
 
-	var API = { SOILS: SOILS, DIAS: DIAS, BODY_OHM: BODY_OHM, CURVES: CURVES, rodR: rodR, mutual: mutual, groupR: groupR, rodsNeeded: rodsNeeded, lightningV: lightningV, stepV: stepV, hemiRadius: hemiRadius, gpr: gpr, betweenRods: betweenRods, bodyEffect: bodyEffect, tripTime: tripTime, faultCases: faultCases, ttMaxRA: ttMaxRA, staticE: staticE, staticTau: staticTau, staticDecay: staticDecay };
+	// ---- Ufer ground (concrete-encased electrode) ----
+	// Approximate model: the footing is a long horizontal conductor of "equivalent radius" a (rectangle w x t: a ~ (w + t) / 4, the thin-strip rule a = w/4
+	// generalised), buried with its centre h below the surface, in uniform soil. Around the steel there is a shell of damp concrete in series.
+	// Straight footing: Dwight (1936) horizontal wire, as given in IEEE Std 142-2007 Table 4-5 ("buried horizontal wire, length 2L, depth s/2"):
+	//   R = rho / (4 pi L) [ ln(4L/a) + ln(4L/s) - 2 + s/(2L) - s^2/(16 L^2) + s^4/(512 L^4) ]   (here 2L = footing length, s = 2h)
+	// Footing around the building (closed loop): IEEE Std 142 Table 4-5 "buried horizontal ring" (Dwight):  R = rho / (2 pi^2 D) [ ln(8D/d) + ln(4D/s) ], D = loop diameter, d = 2a.
+	// Concrete shell: coaxial cylinder from the steel's equivalent radius rb to a:  Rc = rho_c / (2 pi len) ln(a / rb). Several bars spread on a ring of radius Rr act like one
+	// conductor of geometric-mean radius rb = (n r Rr^(n-1))^(1/n) (the usual bundle formula).
+	var UFER_STEEL = [
+		{ id: "reb4", name: "1/2 in rebar (No. 4, 12.7 mm)", dia: 0.0127 },
+		{ id: "reb5", name: "5/8 in rebar (No. 5, 15.9 mm)", dia: 0.015875 },
+		{ id: "cu4", name: "Bare copper 4 AWG (5.2 mm)", dia: 0.00519 },
+		{ id: "cu2", name: "Bare copper 2 AWG (6.5 mm)", dia: 0.00654 }
+	];
+	function uferEqRadius(w, t) { return (w + t) / 4; }
+	function uferBundle(n, dia, w, t) {                   // equivalent radius of n bars inside the footing (2 in / 5 cm of cover)
+		var r = dia / 2; n = Math.max(1, Math.round(n || 1)); if (n === 1) return r;
+		var Rr = Math.max(r * 2, Math.min(w, t) / 2 - 0.05); return Math.pow(n * r * Math.pow(Rr, n - 1), 1 / n);
+	}
+	function uferSoilR(rho, len, a, h, loop) {            // soil part only
+		h = Math.max(h, a * 1.05, 0.05); var s = 2 * h;
+		if (loop) { var D = len / Math.PI; return rho / (2 * Math.PI * Math.PI * D) * (Math.log(8 * D / (2 * a)) + Math.log(4 * D / s)); }
+		var L = len / 2; if (s > 2 * L) s = 2 * L;
+		return rho / (4 * Math.PI * L) * (Math.log(4 * L / a) + Math.log(4 * L / s) - 2 + s / (2 * L) - s * s / (16 * L * L) + Math.pow(s, 4) / (512 * Math.pow(L, 4)));
+	}
+	function uferConcreteR(rhoC, len, a, rb) { return a > rb ? rhoC / (2 * Math.PI * len) * Math.log(a / rb) : 0; }
+	function uferR(p) {                                   // p: rho, rhoC, len, w, t, bottom (depth of the footing's bottom), dia, n, loop
+		var a = uferEqRadius(p.w, p.t), h = p.bottom - p.t / 2, rb = Math.min(uferBundle(p.n, p.dia, p.w, p.t), a * 0.9);
+		var Rs = uferSoilR(p.rho, p.len, a, h, p.loop), Rc = uferConcreteR(p.rhoC, p.len, a, rb);
+		return { R: Rs + Rc, soil: Rs, concrete: Rc, a: a, h: Math.max(h, a * 1.05, 0.05), rb: rb };
+	}
+
+	var API = { SOILS: SOILS, DIAS: DIAS, BODY_OHM: BODY_OHM, CURVES: CURVES, rodR: rodR, mutual: mutual, groupR: groupR, rodsNeeded: rodsNeeded, lightningV: lightningV, stepV: stepV, hemiRadius: hemiRadius, gpr: gpr, betweenRods: betweenRods, bodyEffect: bodyEffect, tripTime: tripTime, faultCases: faultCases, ttMaxRA: ttMaxRA, staticE: staticE, staticTau: staticTau, staticDecay: staticDecay, UFER_STEEL: UFER_STEEL, uferEqRadius: uferEqRadius, uferBundle: uferBundle, uferSoilR: uferSoilR, uferConcreteR: uferConcreteR, uferR: uferR };
 	if (typeof module !== "undefined" && module.exports) module.exports = API; else root.MESGnd = API;
 })(typeof window !== "undefined" ? window : globalThis);

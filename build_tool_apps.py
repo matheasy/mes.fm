@@ -974,11 +974,11 @@ APPS = {
                             desc="Watch a caesium fountain atomic clock in 3D: six lasers cool a ball of atoms, it is launched up through the microwave cavity and falls back. Change the flight time and the atom temperature and see why throwing higher stops helping.",
                             src="atomic-clock-simulator", content="content-fountain.html", js_path="atomic-clock-simulator/js/atomic-clock-simulator.js", js_v="3"),
     # Reynolds Number Calculator: Re from fluid, speed and size (any units), regime for the geometry, solve for speed / size, pipe friction, drag, shedding, boundary layer. lib.js node-tested.
-    # Grounding & Ground Rod Simulator (2026-10-14): rod resistance (Dwight + mutual), shock/fault cases, lightning step voltage, static decay, regional rules. lib.js node-tested: tool_apps_src/grounding-rod-simulator-tests.js
+    # Grounding & Ground Rod Simulator (2026-10-14): rod resistance (Dwight + mutual), shock/fault cases, lightning step voltage, static decay, regional rules, Ufer (concrete-encased) footing ground (tab 6, ?tab=ufer). lib.js node-tested: tool_apps_src/grounding-rod-simulator-tests.js
     "grounding-rod-simulator": dict(title="MES Grounding Rod Simulator", page_title="Ground Rod Calculator: Earthing, Lightning and Shock Safety",
                             tag="See what a ground rod really does.", accent="#a16207", dark="#854d0e", tint="#fbf1d6",
-                            desc="Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam.",
-                            js_v="12"),
+                            desc="Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, how an Ufer (concrete-encased) footing ground compares with rods, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam.",
+                            js_v="13"),
     # MES Home Wiring Simulator (2026-11-30): six SVG scenes (light + switch, stairway switches, outlets & overload, short & ground fault, GFCI / RCD shock
     # protection, solar panels), North America 120 V or Europe 230 V. lib.js = MESWire, node-tested: tool_apps_src/home-wiring-tests.js. Fill window via panel-view.js.
     "home-wiring": dict(title="MES Home Wiring Simulator", page_title="Home Wiring Simulator: Switches, Breakers, GFCI / RCD and Solar Panels",

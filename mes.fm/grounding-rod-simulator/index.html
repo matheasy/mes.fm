@@ -215,7 +215,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
 	.tu-suffix {position:relative;}
 	.tu-suffix .tu-input {padding-right:3.2em;}
-	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#8a93a0;pointer-events:none;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
@@ -236,7 +236,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-stat--hero {background:#fbf1d6;border-color:#fbf1d6;}
 	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
 	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
-	.tu-stat__sub {font-size:0.85em;color:#6a7280;line-height:1.35;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
 	.tu-pos {color:#1f7a3d !important;}
 	.tu-neg {color:#b3261e !important;}
 	.tu-table-wrap {overflow-x:auto;}
@@ -365,6 +365,22 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.gr-show button {cursor:pointer;font:inherit;font-size:0.85em;padding:0.25em 0.8em;border-radius:1em;border:1px solid #c9d2dc;background:#fff;color:#667;text-decoration:line-through;} .gr-show button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;text-decoration:none;font-weight:700;} .gr-show button[hidden] {display:none;}
 	body.dark-mode #gr .gr-show button {background:#2b2f36;border-color:#454c58;color:#a0a8b3;} body.dark-mode #gr .gr-show button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
 	#gr-svg {max-height:min(62vh,430px);}
+	/* Ufer ground tab */
+	#gr .gr-lead {margin:0 0 0.8em;line-height:1.5;} #gr .gr-chk {display:flex;gap:0.4em;align-items:center;font-size:0.92em;cursor:pointer;}
+	.gr-ugrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:1em 1.4em;align-items:start;} #gr-usvg, #gr-ubar {width:100%;height:auto;display:block;}
+	#gr-usvg .gr-u-t, #gr-ubar .gr-u-t {font:15px system-ui,sans-serif;fill:#1f2937;} #gr .gr-u-c {text-anchor:middle;} #gr .gr-u-r {text-anchor:end;} #gr .gr-u-s {font-size:12.5px;} #gr .gr-u-b {font-weight:700;}
+	#gr-usvg .gr-u-soil {fill:#e8d3a8;} #gr-usvg .gr-u-gl {stroke:#7c5b1b;stroke-width:3;} #gr-usvg .gr-u-slab {fill:#cfd4da;stroke:#6b7280;stroke-width:1.5;} #gr-usvg .gr-u-wall {fill:#f6efe0;stroke:#6b4b2a;stroke-width:1.5;}
+	#gr-usvg .gr-u-con {fill:#9fb3c4;stroke:#475569;stroke-width:2;} #gr-usvg .gr-u-bar {fill:#7c4a1b;stroke:#3f2a10;stroke-width:1.5;} #gr-usvg .gr-u-cu {fill:#d97706;stroke:#7c4a1b;stroke-width:1.5;}
+	#gr-usvg .gr-u-vb {fill:#1d4ed8;} #gr-usvg .gr-u-wire {fill:none;stroke:#16a34a;stroke-width:4;stroke-linejoin:round;} #gr-usvg .gr-u-panel {fill:#e2e8f0;stroke:#475569;stroke-width:2;}
+	#gr-usvg .gr-u-cur {fill:none;stroke:#c2410c;stroke-width:2;stroke-dasharray:4 5;opacity:0.8;} #gr .gr-u-g {fill:#15803d;} #gr .gr-u-lab {fill:#7c2d12;}
+	#gr-ubar .gr-u-b1 {fill:#a16207;} #gr-ubar .gr-u-b2 {fill:#94a3b8;} #gr-ubar .gr-u-25 {stroke:#15803d;stroke-width:2;stroke-dasharray:5 4;}
+	/* dark (!important: the generated TOOL-DARK block would otherwise win) */
+	body.dark-mode #gr #gr-usvg .gr-u-t, body.dark-mode #gr #gr-ubar .gr-u-t {fill:#f3f4f6 !important;} body.dark-mode #gr #gr-usvg .gr-u-t {paint-order:stroke;stroke:#141414 !important;stroke-width:3px !important;stroke-linejoin:round;}
+	body.dark-mode #gr .gr-u-t.gr-u-g {fill:#9af0b4 !important;} body.dark-mode #gr .gr-u-t.gr-u-lab {fill:#ffc58a !important;}
+	body.dark-mode #gr #gr-usvg .gr-u-soil {fill:#3b2f17 !important;} body.dark-mode #gr #gr-usvg .gr-u-gl {stroke:#b08a3c !important;} body.dark-mode #gr #gr-usvg .gr-u-slab {fill:#4b5563 !important;stroke:#9ca3af !important;}
+	body.dark-mode #gr #gr-usvg .gr-u-wall {fill:#2a2a2a !important;stroke:#9ca3af !important;} body.dark-mode #gr #gr-usvg .gr-u-con {fill:#3e5568 !important;stroke:#cbd5e1 !important;} body.dark-mode #gr #gr-usvg .gr-u-panel {fill:#2f3744 !important;stroke:#e5e7eb !important;}
+	body.dark-mode #gr #gr-usvg .gr-u-bar {fill:#c8894a !important;stroke:#f3d6b0 !important;} body.dark-mode #gr #gr-usvg .gr-u-cu {fill:#f59e0b !important;} body.dark-mode #gr #gr-usvg .gr-u-vb {fill:#60a5fa !important;} body.dark-mode #gr #gr-usvg .gr-u-wire {stroke:#4ade80 !important;}
+	body.dark-mode #gr #gr-usvg .gr-u-cur {stroke:#fb923c !important;} body.dark-mode #gr #gr-ubar .gr-u-b1 {fill:#d4a017 !important;} body.dark-mode #gr #gr-ubar .gr-u-b2 {fill:#64748b !important;} body.dark-mode #gr #gr-ubar .gr-u-25 {stroke:#86efac !important;}
 
 
 	@media print {
@@ -460,7 +476,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu-card--tint{background:#342c18;border-color:#574209}
 	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
 	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
-	body.dark-mode .tu-suffix span{color:#999da3}
+	body.dark-mode .tu-suffix span{color:#989ca4}
 	body.dark-mode .tu-btn{background:#1a1a1a}
 	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
 	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
@@ -472,7 +488,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu-stat--hero{background:#342c18;border-color:#574209}
 	body.dark-mode .tu-stat__label{color:#9a9aa2}
 	body.dark-mode .tu-stat__value{color:#d1d6dc}
-	body.dark-mode .tu-stat__sub{color:#9a9da3}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
 	body.dark-mode .tu-pos{color:#7dde9d !important}
 	body.dark-mode .tu-neg{color:#e87973 !important}
 	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
@@ -531,21 +547,36 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .gr-zbar button{border:1px solid #2f3b49;background:#15191e;color:#d0d0d9}
 	body.dark-mode #gr-house.gr-full{background:#1a1a1a}
 	body.dark-mode .gr-show button{border:1px solid #2f3b49;background:#1a1a1a;color:#9a9aa2}
+	body.dark-mode #gr-usvg .gr-u-t,body.dark-mode #gr-ubar .gr-u-t{fill:#ced3da}
+	body.dark-mode #gr-usvg .gr-u-gl{stroke:#d19a2e}
+	body.dark-mode #gr-usvg .gr-u-slab{fill:#989ea4}
+	body.dark-mode #gr-usvg .gr-u-wall{stroke:#b78048}
+	body.dark-mode #gr-usvg .gr-u-con{fill:#939faa}
+	body.dark-mode #gr-usvg .gr-u-bar{fill:#e2ac79;stroke:#cb8834}
+	body.dark-mode #gr-usvg .gr-u-cu{fill:#fbb360;stroke:#d17d2e}
+	body.dark-mode #gr-usvg .gr-u-vb{fill:#6f90ec}
+	body.dark-mode #gr-usvg .gr-u-wire{stroke:#1ee166}
+	body.dark-mode #gr-usvg .gr-u-cur{stroke:#f0500f}
+	body.dark-mode #gr .gr-u-g{fill:#73e89f}
+	body.dark-mode #gr .gr-u-lab{fill:#ea9070}
+	body.dark-mode #gr-ubar .gr-u-b1{fill:#f8bb63}
+	body.dark-mode #gr-ubar .gr-u-b2{fill:#949ca8}
+	body.dark-mode #gr-ubar .gr-u-25{stroke:#24db68}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/grounding-rod-simulator" />            <meta property="og:title" content="MES Grounding Rod Simulator | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/grounding-rod-simulator/img/logo-big.png" />
-        <meta property="og:description" content="Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam." />
+        <meta property="og:description" content="Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, how an Ufer (concrete-encased) footing ground compares with rods, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam." />
 
-        <meta name="description" content="Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, how an Ufer (concrete-encased) footing ground compares with rods, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Grounding Rod Simulator">
-        <meta name="twitter:description" content="Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam.">
+        <meta name="twitter:description" content="Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, how an Ufer (concrete-encased) footing ground compares with rods, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam.">
         <meta name="twitter:image" content="https://mes.fm/grounding-rod-simulator/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Grounding Rod Simulator">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Grounding Rod Simulator", "url": "https://mes.fm/grounding-rod-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Grounding Rod Simulator", "url": "https://mes.fm/grounding-rod-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, how an Ufer (concrete-encased) footing ground compares with rods, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam."}
         </script>            <!-- Google Tag Manager -->
             <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -742,7 +773,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Ground Rod Calculator: Earthing, Lightning and Shock Safety</h1>                                        <p class="page-description">Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Ground Rod Calculator: Earthing, Lightning and Shock Safety</h1>                                        <p class="page-description">Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and touch voltages, static discharge time, how an Ufer (concrete-encased) footing ground compares with rods, and the grounding rules for the US, Canada, UK, Australia, Europe and Vietnam.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu" id="gr">
 		<div class="tu-card">
 			<div class="tu-seg" id="gr-tabs" role="tablist" aria-label="Sections">
@@ -751,6 +782,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" data-tab="light" aria-pressed="false">3. Lightning</button>
 				<button type="button" data-tab="static" aria-pressed="false">4. Static</button>
 				<button type="button" data-tab="rules" aria-pressed="false">5. Rules by region</button>
+				<button type="button" data-tab="ufer" aria-pressed="false">6. Ufer ground</button>
 			</div>
 			<div class="gr-show" id="gr-show" role="group" aria-label="Choose what to show"><span class="gr-show__l">Show:</span>
 				<button type="button" data-p="pic" aria-pressed="true">Picture</button><button type="button" data-p="in" aria-pressed="true">Inputs</button><button type="button" data-p="res" aria-pressed="true">Results</button><button type="button" data-p="more" aria-pressed="true">Notes</button></div>
@@ -958,9 +990,89 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 		</section>
 
+		<section id="gr-p-ufer" hidden>
+			<div class="tu-card" data-part="in">
+				<p class="gr-lead">An <strong>Ufer ground</strong> (a <em>concrete-encased electrode</em>) is steel rebar or bare copper wire cast into the bottom of a building's concrete footing. The concrete holds moisture and touches a lot of soil, so it usually earths far better than a ground rod, at almost no extra cost.</p>
+				<div class="tu-row">
+					<div class="tu-field" style="flex-basis:16em;"><label for="gr-usoil">Soil around the footing</label><select id="gr-usoil" class="tu-select"></select></div>
+					<div class="tu-field tu-field--sm"><label for="gr-urho">Soil resistivity (Ω·m)</label><input id="gr-urho" class="tu-input" type="text" inputmode="decimal"></div>
+					<div class="tu-field tu-field--sm"><label for="gr-urc">Concrete resistivity (Ω·m)</label><input id="gr-urc" class="tu-input" type="text" inputmode="decimal" value="50"></div>
+				</div>
+				<div class="tu-row" style="margin-top:0.8em;">
+					<div class="tu-field" style="flex-basis:15em;"><label for="gr-ushape">Footing shape</label><select id="gr-ushape" class="tu-select"><option value="line">One straight footing</option><option value="loop">All the way round the building (loop)</option></select></div>
+					<div class="tu-field tu-field--sm"><label for="gr-ulen">Steel length in the footing</label><div class="gr-pair"><input id="gr-ulen" class="tu-input" type="text" inputmode="decimal"><select id="gr-ulu" class="tu-select"><option value="m">m</option><option value="ft">ft</option></select></div></div>
+					<div class="tu-field" style="flex-basis:14em;"><label for="gr-usteel">Electrode</label><select id="gr-usteel" class="tu-select"></select></div>
+					<div class="tu-field tu-field--sm"><label for="gr-ubars">Bars side by side</label><select id="gr-ubars" class="tu-select"><option value="1">1</option><option value="2">2</option><option value="4">4 (a cage)</option></select></div>
+				</div>
+				<div class="tu-row" style="margin-top:0.8em;">
+					<div class="tu-field tu-field--sm"><label for="gr-uw">Footing width (cm)</label><input id="gr-uw" class="tu-input" type="text" inputmode="decimal" value="40"></div>
+					<div class="tu-field tu-field--sm"><label for="gr-ut">Footing height (cm)</label><input id="gr-ut" class="tu-input" type="text" inputmode="decimal" value="30"></div>
+					<div class="tu-field tu-field--sm"><label for="gr-ub">Bottom of footing below ground (cm)</label><input id="gr-ub" class="tu-input" type="text" inputmode="decimal" value="75"></div>
+					<div class="tu-field" style="flex:0 0 auto;align-self:flex-end;"><label class="gr-chk"><input type="checkbox" id="gr-uvb"> Plastic sheet under the footing</label></div>
+				</div>
+				<p class="tu-note">The US code minimum is 20 ft (6.1 m) of ½ in rebar or 4 AWG bare copper near the bottom of the footing, with at least 2 in (5 cm) of concrete around it. Damp concrete is about 30 to 100 Ω·m; it rises a lot if the concrete dries out completely.</p>
+			</div>
+			<div class="tu-stats" data-part="res">
+				<div class="tu-stat tu-stat--hero"><div class="tu-stat__label">Ufer ground resistance</div><div class="tu-stat__value" id="gr-uR">–</div><div class="tu-stat__sub" id="gr-uRs"></div></div>
+				<div class="tu-stat"><div class="tu-stat__label">One 8 ft (2.4 m) rod, same soil</div><div class="tu-stat__value" id="gr-uR1">–</div><div class="tu-stat__sub" id="gr-uR1s"></div></div>
+				<div class="tu-stat"><div class="tu-stat__label">Two rods, 6 ft (1.8 m) apart</div><div class="tu-stat__value" id="gr-uR2">–</div><div class="tu-stat__sub" id="gr-uR2s"></div></div>
+			</div>
+			<div class="tu-card" data-part="res">
+				<div class="gr-ugrid">
+					<div><div class="gr-plot-t">Cross-section of the footing</div>
+						<svg id="gr-usvg" viewBox="0 0 420 300" role="img" aria-label="Cross-section of a concrete footing with rebar, the soil around it and the wire up to the panel" xmlns="http://www.w3.org/2000/svg">
+							<rect x="0" y="70" width="420" height="230" class="gr-u-soil"/><line x1="0" y1="70" x2="420" y2="70" class="gr-u-gl"/>
+							<rect x="40" y="40" width="300" height="30" class="gr-u-slab"/><text x="190" y="60" class="gr-u-t gr-u-c">floor slab</text>
+							<rect x="20" y="0" width="40" height="40" class="gr-u-wall"/><rect x="20" y="40" width="40" height="30" class="gr-u-wall"/>
+							<rect x="140" y="160" width="140" height="100" rx="3" class="gr-u-con" id="gr-ucon"/>
+							<rect x="134" y="258" width="152" height="5" class="gr-u-vb" id="gr-uvbline"/>
+							<g id="gr-ubarsg"></g>
+							<path d="M160 236 V150 Q160 120 130 120 H90 V20 H40" class="gr-u-wire"/>
+							<rect x="12" y="6" width="34" height="26" rx="3" class="gr-u-panel"/><text x="29" y="24" class="gr-u-t gr-u-c gr-u-s">Panel</text>
+							<text x="96" y="104" class="gr-u-t gr-u-s gr-u-g">4 AWG copper to the panel</text>
+							<text x="210" y="196" class="gr-u-t gr-u-c gr-u-s">damp concrete</text>
+							<text x="210" y="212" class="gr-u-t gr-u-c gr-u-s gr-u-b" id="gr-urclab">50 Ω·m</text>
+							<text x="210" y="241" class="gr-u-t gr-u-c gr-u-s">steel</text>
+							<text x="350" y="120" class="gr-u-t gr-u-c gr-u-s">soil</text><text x="350" y="136" class="gr-u-t gr-u-c gr-u-s gr-u-b" id="gr-urlab">100 Ω·m</text>
+							<path d="M140 260 Q90 290 40 296 M280 260 Q330 290 380 296 M140 200 Q90 200 60 220 M280 200 Q330 200 370 220" class="gr-u-cur"/>
+							<text x="210" y="290" class="gr-u-t gr-u-c gr-u-s gr-u-lab" id="gr-uvbtxt"></text>
+						</svg></div>
+					<div><div class="gr-plot-t">Resistance to earth (shorter bar = better)</div><svg id="gr-ubar" viewBox="0 0 420 220" role="img" aria-label="Bar chart comparing the Ufer ground with ground rods" xmlns="http://www.w3.org/2000/svg"></svg>
+						<p class="tu-note" id="gr-ubarn"></p></div>
+				</div>
+				<p class="tu-note">Approximate model: the footing is treated as a long buried conductor (Dwight's formulas for a horizontal wire or ring, IEEE Std 142) in uniform soil, plus the damp concrete around the steel in series. Real footings, layered soil and moisture change the answer by tens of percent, so measure it if a value matters.</p>
+			</div>
+			<div class="tu-card gr-truth" data-part="more">
+				<h2 class="gr-h">Where the name comes from</h2>
+				<p>During World War II, <strong>Herbert G. Ufer</strong>, a consultant to the US Army, was asked for a better ground for bomb storage vaults near Tucson, Arizona, where the desert soil was so dry that ground rods worked badly and lightning was a real danger. He used steel inside the concrete footings instead. Tests over many years showed these electrodes stayed low and steady, and the idea entered the US National Electrical Code (approximate history, as usually told).</p>
+				<h3 class="gr-h3">Why it works</h3>
+				<ul>
+					<li><strong>Concrete stays damp.</strong> It soaks up moisture from the ground and holds it, and wet concrete conducts about as well as moist soil (roughly 30 to 100 Ω·m), much better than dry sand or gravel (hundreds to thousands of Ω·m).</li>
+					<li><strong>Huge contact area.</strong> A footing touches the soil along its whole length and width, so the current spreads out from a big shape instead of a thin rod.</li>
+					<li><strong>Deep enough.</strong> Footings sit below frost depth, where the soil stays damper and does not freeze.</li>
+				</ul>
+				<h3 class="gr-h3">The rules (approximate summary)</h3>
+				<ul>
+					<li><strong>US (NEC 250.52(A)(3)):</strong> at least 20 ft (6.0 m) of ½ in (No. 4) or larger bare or zinc-coated rebar, or 20 ft of bare copper no smaller than 4 AWG, within and near the bottom of a footing or foundation that is in direct contact with the earth, with at least 2 in (50 mm) of concrete around it. Shorter bars may be tied together to make up the 20 ft.</li>
+					<li><strong>If it exists, it must be used</strong> (NEC 250.50): all electrodes present at a building, including the Ufer and the metal water pipe, are bonded together into one grounding electrode system.</li>
+					<li><strong>The wire to it</strong> need not be larger than 4 AWG copper when it goes only to the concrete-encased electrode (NEC 250.66(B)).</li>
+					<li><strong>Under a plastic vapour barrier it does not count</strong>, because the concrete no longer touches the soil.</li>
+					<li><strong>Canada (CEC):</strong> a concrete-encased electrode is one of the accepted electrode types; check the current Section 10 rules and your province's amendments.</li>
+					<li><strong>Germany and much of Europe:</strong> new buildings get a <em>foundation earth electrode</em> (Fundamenterder, DIN 18014): a steel strip or bar loop in the foundation, tied to the main earthing bar. IEC 60364-5-54 lists concrete-embedded electrodes too.</li>
+				</ul>
+				<h3 class="gr-h3">Pros and cons</h3>
+				<ul>
+					<li><strong>Pros:</strong> low resistance even in dry soil; lasts as long as the building; costs almost nothing once the footing is poured; no rods to drive or corrode.</li>
+					<li><strong>It must be planned before the pour:</strong> a piece of rebar or copper has to be brought up out of the concrete (a stub-out) and the inspector usually checks it before the concrete goes in. On an existing house you can't add one.</li>
+					<li><strong>Very large lightning currents</strong> can heat the water in the concrete next to a thin bar and crack or spall it. A properly sized electrode bonded to a lightning protection system makes this rare.</li>
+					<li><strong>Corrosion</strong> of the rebar from normal AC fault current is not a real concern; long-lasting DC leakage (some railways, cathodic protection) is a different story.</li>
+				</ul>
+			</div>
+		</section>
+
 		<div class="tu-seo">
 			<h2>Ground rods, earthing and electrical safety explained</h2>
-			<p>A <strong>ground rod</strong> (earth electrode) is a metal rod driven into the soil and wired to your electrical panel. Its resistance to earth is set mostly by the soil, then by the rod's length and the number of rods. This tool calculates it, shows what a rod does and does not do in a shock fault, models the voltages in the ground around a lightning strike, checks static discharge time, and summarises the main rules by region.</p>
+			<p>A <strong>ground rod</strong> (earth electrode) is a metal rod driven into the soil and wired to your electrical panel. Its resistance to earth is set mostly by the soil, then by the rod's length and the number of rods. This tool calculates it, shows what a rod does and does not do in a shock fault, models the voltages in the ground around a lightning strike, checks static discharge time, compares an Ufer (concrete-encased) footing ground with rods, and summarises the main rules by region.</p>
 			<h3>Common questions</h3>
 			<ul>
 				<li><strong>How deep should a ground rod be?</strong> In the US an 8 ft (2.4 m) rod fully in contact with the soil; in Canada rods are typically 3 m (10 ft); in Australia at least 1.2 m. Longer rods help more than fatter ones because the current reaches deeper, often wetter soil.</li>
@@ -968,6 +1080,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<li><strong>Does the ground rod trip the breaker?</strong> No. Tab 2 shows the fault current through a rod is only a few amps; the grounding wire to the panel and the neutral-ground bond clear faults.</li>
 				<li><strong>Does a ground rod protect from lightning?</strong> It is one part of a bonded system. It does not conduct a strike harmlessly; tab 3 shows the voltages.</li>
 				<li><strong>What resistance should a ground rod have?</strong> It depends on the system and country: 25 Ω is the US benchmark for a single rod; TT systems use R<sub>A</sub> × I<sub>Δn</sub> ≤ 50 V; many practical designs aim for much less. Tab 5 lists the main rules.</li>
+				<li><strong>What is an Ufer ground?</strong> A concrete-encased electrode: at least 20 ft of ½ in rebar or 4 AWG bare copper cast into the bottom of a building's footing. The damp concrete and its large contact area usually give a much lower resistance than a ground rod. Tab 6 calculates it for your footing and soil.</li>
+				<li><strong>Is an Ufer ground better than a ground rod?</strong> Usually yes: in the same soil a 20 ft footing electrode is often 2 to 4 times lower than one 8 ft rod, and a footing that runs all the way round a house can be ten times lower. In the US it must be used whenever the footing has one, bonded to any rods and the water pipe.</li>
 			</ul>
 			<p>Related: <a href="/electromagnetic-fields-simulator">Electromagnetic Fields Simulator</a> · <a href="/unit-conversion">Unit Conversion</a> · <a href="/calculators">More calculators</a></p>
 		</div>
@@ -981,7 +1095,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/3d-fluid-simulator"><img class="mes-aside__img mes-aside__img--logo" src="/3d-fluid-simulator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">3D Fluid Simulator: Smoke in a Box</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/one-rep-max-calculator"><img class="mes-aside__img mes-aside__img--logo" src="/one-rep-max-calculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">One-Rep Max (1RM) Calculator: 7 Formulas, Rep Chart, Plates and Strength Level</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/bmicalculator"><img class="mes-aside__img mes-aside__img--logo" src="/bmicalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">BMI Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/home-wiring"><img class="mes-aside__img mes-aside__img--logo" src="/home-wiring/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Home Wiring Simulator: Switches, Breakers, GFCI / RCD and Solar Panels</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/one-rep-max-calculator"><img class="mes-aside__img mes-aside__img--logo" src="/one-rep-max-calculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">One-Rep Max (1RM) Calculator: 7 Formulas, Rep Chart, Plates and Strength Level</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/bmicalculator"><img class="mes-aside__img mes-aside__img--logo" src="/bmicalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">BMI Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -1039,7 +1153,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/grounding-rod-simulator/js/grounding-rod-simulator.js?v=12" defer></script>
+	<script src="/grounding-rod-simulator/js/grounding-rod-simulator.js?v=13" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

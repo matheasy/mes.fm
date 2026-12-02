@@ -6,6 +6,7 @@
 				<button type="button" data-tab="light" aria-pressed="false">3. Lightning</button>
 				<button type="button" data-tab="static" aria-pressed="false">4. Static</button>
 				<button type="button" data-tab="rules" aria-pressed="false">5. Rules by region</button>
+				<button type="button" data-tab="ufer" aria-pressed="false">6. Ufer ground</button>
 			</div>
 			<div class="gr-show" id="gr-show" role="group" aria-label="Choose what to show"><span class="gr-show__l">Show:</span>
 				<button type="button" data-p="pic" aria-pressed="true">Picture</button><button type="button" data-p="in" aria-pressed="true">Inputs</button><button type="button" data-p="res" aria-pressed="true">Results</button><button type="button" data-p="more" aria-pressed="true">Notes</button></div>
@@ -213,9 +214,89 @@
 			</div>
 		</section>
 
+		<section id="gr-p-ufer" hidden>
+			<div class="tu-card" data-part="in">
+				<p class="gr-lead">An <strong>Ufer ground</strong> (a <em>concrete-encased electrode</em>) is steel rebar or bare copper wire cast into the bottom of a building's concrete footing. The concrete holds moisture and touches a lot of soil, so it usually earths far better than a ground rod, at almost no extra cost.</p>
+				<div class="tu-row">
+					<div class="tu-field" style="flex-basis:16em;"><label for="gr-usoil">Soil around the footing</label><select id="gr-usoil" class="tu-select"></select></div>
+					<div class="tu-field tu-field--sm"><label for="gr-urho">Soil resistivity (Ω·m)</label><input id="gr-urho" class="tu-input" type="text" inputmode="decimal"></div>
+					<div class="tu-field tu-field--sm"><label for="gr-urc">Concrete resistivity (Ω·m)</label><input id="gr-urc" class="tu-input" type="text" inputmode="decimal" value="50"></div>
+				</div>
+				<div class="tu-row" style="margin-top:0.8em;">
+					<div class="tu-field" style="flex-basis:15em;"><label for="gr-ushape">Footing shape</label><select id="gr-ushape" class="tu-select"><option value="line">One straight footing</option><option value="loop">All the way round the building (loop)</option></select></div>
+					<div class="tu-field tu-field--sm"><label for="gr-ulen">Steel length in the footing</label><div class="gr-pair"><input id="gr-ulen" class="tu-input" type="text" inputmode="decimal"><select id="gr-ulu" class="tu-select"><option value="m">m</option><option value="ft">ft</option></select></div></div>
+					<div class="tu-field" style="flex-basis:14em;"><label for="gr-usteel">Electrode</label><select id="gr-usteel" class="tu-select"></select></div>
+					<div class="tu-field tu-field--sm"><label for="gr-ubars">Bars side by side</label><select id="gr-ubars" class="tu-select"><option value="1">1</option><option value="2">2</option><option value="4">4 (a cage)</option></select></div>
+				</div>
+				<div class="tu-row" style="margin-top:0.8em;">
+					<div class="tu-field tu-field--sm"><label for="gr-uw">Footing width (cm)</label><input id="gr-uw" class="tu-input" type="text" inputmode="decimal" value="40"></div>
+					<div class="tu-field tu-field--sm"><label for="gr-ut">Footing height (cm)</label><input id="gr-ut" class="tu-input" type="text" inputmode="decimal" value="30"></div>
+					<div class="tu-field tu-field--sm"><label for="gr-ub">Bottom of footing below ground (cm)</label><input id="gr-ub" class="tu-input" type="text" inputmode="decimal" value="75"></div>
+					<div class="tu-field" style="flex:0 0 auto;align-self:flex-end;"><label class="gr-chk"><input type="checkbox" id="gr-uvb"> Plastic sheet under the footing</label></div>
+				</div>
+				<p class="tu-note">The US code minimum is 20 ft (6.1 m) of ½ in rebar or 4 AWG bare copper near the bottom of the footing, with at least 2 in (5 cm) of concrete around it. Damp concrete is about 30 to 100 Ω·m; it rises a lot if the concrete dries out completely.</p>
+			</div>
+			<div class="tu-stats" data-part="res">
+				<div class="tu-stat tu-stat--hero"><div class="tu-stat__label">Ufer ground resistance</div><div class="tu-stat__value" id="gr-uR">–</div><div class="tu-stat__sub" id="gr-uRs"></div></div>
+				<div class="tu-stat"><div class="tu-stat__label">One 8 ft (2.4 m) rod, same soil</div><div class="tu-stat__value" id="gr-uR1">–</div><div class="tu-stat__sub" id="gr-uR1s"></div></div>
+				<div class="tu-stat"><div class="tu-stat__label">Two rods, 6 ft (1.8 m) apart</div><div class="tu-stat__value" id="gr-uR2">–</div><div class="tu-stat__sub" id="gr-uR2s"></div></div>
+			</div>
+			<div class="tu-card" data-part="res">
+				<div class="gr-ugrid">
+					<div><div class="gr-plot-t">Cross-section of the footing</div>
+						<svg id="gr-usvg" viewBox="0 0 420 300" role="img" aria-label="Cross-section of a concrete footing with rebar, the soil around it and the wire up to the panel" xmlns="http://www.w3.org/2000/svg">
+							<rect x="0" y="70" width="420" height="230" class="gr-u-soil"/><line x1="0" y1="70" x2="420" y2="70" class="gr-u-gl"/>
+							<rect x="40" y="40" width="300" height="30" class="gr-u-slab"/><text x="190" y="60" class="gr-u-t gr-u-c">floor slab</text>
+							<rect x="20" y="0" width="40" height="40" class="gr-u-wall"/><rect x="20" y="40" width="40" height="30" class="gr-u-wall"/>
+							<rect x="140" y="160" width="140" height="100" rx="3" class="gr-u-con" id="gr-ucon"/>
+							<rect x="134" y="258" width="152" height="5" class="gr-u-vb" id="gr-uvbline"/>
+							<g id="gr-ubarsg"></g>
+							<path d="M160 236 V150 Q160 120 130 120 H90 V20 H40" class="gr-u-wire"/>
+							<rect x="12" y="6" width="34" height="26" rx="3" class="gr-u-panel"/><text x="29" y="24" class="gr-u-t gr-u-c gr-u-s">Panel</text>
+							<text x="96" y="104" class="gr-u-t gr-u-s gr-u-g">4 AWG copper to the panel</text>
+							<text x="210" y="196" class="gr-u-t gr-u-c gr-u-s">damp concrete</text>
+							<text x="210" y="212" class="gr-u-t gr-u-c gr-u-s gr-u-b" id="gr-urclab">50 Ω·m</text>
+							<text x="210" y="241" class="gr-u-t gr-u-c gr-u-s">steel</text>
+							<text x="350" y="120" class="gr-u-t gr-u-c gr-u-s">soil</text><text x="350" y="136" class="gr-u-t gr-u-c gr-u-s gr-u-b" id="gr-urlab">100 Ω·m</text>
+							<path d="M140 260 Q90 290 40 296 M280 260 Q330 290 380 296 M140 200 Q90 200 60 220 M280 200 Q330 200 370 220" class="gr-u-cur"/>
+							<text x="210" y="290" class="gr-u-t gr-u-c gr-u-s gr-u-lab" id="gr-uvbtxt"></text>
+						</svg></div>
+					<div><div class="gr-plot-t">Resistance to earth (shorter bar = better)</div><svg id="gr-ubar" viewBox="0 0 420 220" role="img" aria-label="Bar chart comparing the Ufer ground with ground rods" xmlns="http://www.w3.org/2000/svg"></svg>
+						<p class="tu-note" id="gr-ubarn"></p></div>
+				</div>
+				<p class="tu-note">Approximate model: the footing is treated as a long buried conductor (Dwight's formulas for a horizontal wire or ring, IEEE Std 142) in uniform soil, plus the damp concrete around the steel in series. Real footings, layered soil and moisture change the answer by tens of percent, so measure it if a value matters.</p>
+			</div>
+			<div class="tu-card gr-truth" data-part="more">
+				<h2 class="gr-h">Where the name comes from</h2>
+				<p>During World War II, <strong>Herbert G. Ufer</strong>, a consultant to the US Army, was asked for a better ground for bomb storage vaults near Tucson, Arizona, where the desert soil was so dry that ground rods worked badly and lightning was a real danger. He used steel inside the concrete footings instead. Tests over many years showed these electrodes stayed low and steady, and the idea entered the US National Electrical Code (approximate history, as usually told).</p>
+				<h3 class="gr-h3">Why it works</h3>
+				<ul>
+					<li><strong>Concrete stays damp.</strong> It soaks up moisture from the ground and holds it, and wet concrete conducts about as well as moist soil (roughly 30 to 100 Ω·m), much better than dry sand or gravel (hundreds to thousands of Ω·m).</li>
+					<li><strong>Huge contact area.</strong> A footing touches the soil along its whole length and width, so the current spreads out from a big shape instead of a thin rod.</li>
+					<li><strong>Deep enough.</strong> Footings sit below frost depth, where the soil stays damper and does not freeze.</li>
+				</ul>
+				<h3 class="gr-h3">The rules (approximate summary)</h3>
+				<ul>
+					<li><strong>US (NEC 250.52(A)(3)):</strong> at least 20 ft (6.0 m) of ½ in (No. 4) or larger bare or zinc-coated rebar, or 20 ft of bare copper no smaller than 4 AWG, within and near the bottom of a footing or foundation that is in direct contact with the earth, with at least 2 in (50 mm) of concrete around it. Shorter bars may be tied together to make up the 20 ft.</li>
+					<li><strong>If it exists, it must be used</strong> (NEC 250.50): all electrodes present at a building, including the Ufer and the metal water pipe, are bonded together into one grounding electrode system.</li>
+					<li><strong>The wire to it</strong> need not be larger than 4 AWG copper when it goes only to the concrete-encased electrode (NEC 250.66(B)).</li>
+					<li><strong>Under a plastic vapour barrier it does not count</strong>, because the concrete no longer touches the soil.</li>
+					<li><strong>Canada (CEC):</strong> a concrete-encased electrode is one of the accepted electrode types; check the current Section 10 rules and your province's amendments.</li>
+					<li><strong>Germany and much of Europe:</strong> new buildings get a <em>foundation earth electrode</em> (Fundamenterder, DIN 18014): a steel strip or bar loop in the foundation, tied to the main earthing bar. IEC 60364-5-54 lists concrete-embedded electrodes too.</li>
+				</ul>
+				<h3 class="gr-h3">Pros and cons</h3>
+				<ul>
+					<li><strong>Pros:</strong> low resistance even in dry soil; lasts as long as the building; costs almost nothing once the footing is poured; no rods to drive or corrode.</li>
+					<li><strong>It must be planned before the pour:</strong> a piece of rebar or copper has to be brought up out of the concrete (a stub-out) and the inspector usually checks it before the concrete goes in. On an existing house you can't add one.</li>
+					<li><strong>Very large lightning currents</strong> can heat the water in the concrete next to a thin bar and crack or spall it. A properly sized electrode bonded to a lightning protection system makes this rare.</li>
+					<li><strong>Corrosion</strong> of the rebar from normal AC fault current is not a real concern; long-lasting DC leakage (some railways, cathodic protection) is a different story.</li>
+				</ul>
+			</div>
+		</section>
+
 		<div class="tu-seo">
 			<h2>Ground rods, earthing and electrical safety explained</h2>
-			<p>A <strong>ground rod</strong> (earth electrode) is a metal rod driven into the soil and wired to your electrical panel. Its resistance to earth is set mostly by the soil, then by the rod's length and the number of rods. This tool calculates it, shows what a rod does and does not do in a shock fault, models the voltages in the ground around a lightning strike, checks static discharge time, and summarises the main rules by region.</p>
+			<p>A <strong>ground rod</strong> (earth electrode) is a metal rod driven into the soil and wired to your electrical panel. Its resistance to earth is set mostly by the soil, then by the rod's length and the number of rods. This tool calculates it, shows what a rod does and does not do in a shock fault, models the voltages in the ground around a lightning strike, checks static discharge time, compares an Ufer (concrete-encased) footing ground with rods, and summarises the main rules by region.</p>
 			<h3>Common questions</h3>
 			<ul>
 				<li><strong>How deep should a ground rod be?</strong> In the US an 8 ft (2.4 m) rod fully in contact with the soil; in Canada rods are typically 3 m (10 ft); in Australia at least 1.2 m. Longer rods help more than fatter ones because the current reaches deeper, often wetter soil.</li>
@@ -223,6 +304,8 @@
 				<li><strong>Does the ground rod trip the breaker?</strong> No. Tab 2 shows the fault current through a rod is only a few amps; the grounding wire to the panel and the neutral-ground bond clear faults.</li>
 				<li><strong>Does a ground rod protect from lightning?</strong> It is one part of a bonded system. It does not conduct a strike harmlessly; tab 3 shows the voltages.</li>
 				<li><strong>What resistance should a ground rod have?</strong> It depends on the system and country: 25 Ω is the US benchmark for a single rod; TT systems use R<sub>A</sub> × I<sub>Δn</sub> ≤ 50 V; many practical designs aim for much less. Tab 5 lists the main rules.</li>
+				<li><strong>What is an Ufer ground?</strong> A concrete-encased electrode: at least 20 ft of ½ in rebar or 4 AWG bare copper cast into the bottom of a building's footing. The damp concrete and its large contact area usually give a much lower resistance than a ground rod. Tab 6 calculates it for your footing and soil.</li>
+				<li><strong>Is an Ufer ground better than a ground rod?</strong> Usually yes: in the same soil a 20 ft footing electrode is often 2 to 4 times lower than one 8 ft rod, and a footing that runs all the way round a house can be ten times lower. In the US it must be used whenever the footing has one, bonded to any rods and the water pipe.</li>
 			</ul>
 			<p>Related: <a href="/electromagnetic-fields-simulator">Electromagnetic Fields Simulator</a> · <a href="/unit-conversion">Unit Conversion</a> · <a href="/calculators">More calculators</a></p>
 		</div>

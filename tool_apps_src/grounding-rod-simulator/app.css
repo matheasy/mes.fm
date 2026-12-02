@@ -58,3 +58,19 @@
 	.gr-show button {cursor:pointer;font:inherit;font-size:0.85em;padding:0.25em 0.8em;border-radius:1em;border:1px solid #c9d2dc;background:#fff;color:#667;text-decoration:line-through;} .gr-show button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;text-decoration:none;font-weight:700;} .gr-show button[hidden] {display:none;}
 	body.dark-mode #gr .gr-show button {background:#2b2f36;border-color:#454c58;color:#a0a8b3;} body.dark-mode #gr .gr-show button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
 	#gr-svg {max-height:min(62vh,430px);}
+	/* Ufer ground tab */
+	#gr .gr-lead {margin:0 0 0.8em;line-height:1.5;} #gr .gr-chk {display:flex;gap:0.4em;align-items:center;font-size:0.92em;cursor:pointer;}
+	.gr-ugrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:1em 1.4em;align-items:start;} #gr-usvg, #gr-ubar {width:100%;height:auto;display:block;}
+	#gr-usvg .gr-u-t, #gr-ubar .gr-u-t {font:15px system-ui,sans-serif;fill:#1f2937;} #gr .gr-u-c {text-anchor:middle;} #gr .gr-u-r {text-anchor:end;} #gr .gr-u-s {font-size:12.5px;} #gr .gr-u-b {font-weight:700;}
+	#gr-usvg .gr-u-soil {fill:#e8d3a8;} #gr-usvg .gr-u-gl {stroke:#7c5b1b;stroke-width:3;} #gr-usvg .gr-u-slab {fill:#cfd4da;stroke:#6b7280;stroke-width:1.5;} #gr-usvg .gr-u-wall {fill:#f6efe0;stroke:#6b4b2a;stroke-width:1.5;}
+	#gr-usvg .gr-u-con {fill:#9fb3c4;stroke:#475569;stroke-width:2;} #gr-usvg .gr-u-bar {fill:#7c4a1b;stroke:#3f2a10;stroke-width:1.5;} #gr-usvg .gr-u-cu {fill:#d97706;stroke:#7c4a1b;stroke-width:1.5;}
+	#gr-usvg .gr-u-vb {fill:#1d4ed8;} #gr-usvg .gr-u-wire {fill:none;stroke:#16a34a;stroke-width:4;stroke-linejoin:round;} #gr-usvg .gr-u-panel {fill:#e2e8f0;stroke:#475569;stroke-width:2;}
+	#gr-usvg .gr-u-cur {fill:none;stroke:#c2410c;stroke-width:2;stroke-dasharray:4 5;opacity:0.8;} #gr .gr-u-g {fill:#15803d;} #gr .gr-u-lab {fill:#7c2d12;}
+	#gr-ubar .gr-u-b1 {fill:#a16207;} #gr-ubar .gr-u-b2 {fill:#94a3b8;} #gr-ubar .gr-u-25 {stroke:#15803d;stroke-width:2;stroke-dasharray:5 4;}
+	/* dark (!important: the generated TOOL-DARK block would otherwise win) */
+	body.dark-mode #gr #gr-usvg .gr-u-t, body.dark-mode #gr #gr-ubar .gr-u-t {fill:#f3f4f6 !important;} body.dark-mode #gr #gr-usvg .gr-u-t {paint-order:stroke;stroke:#141414 !important;stroke-width:3px !important;stroke-linejoin:round;}
+	body.dark-mode #gr .gr-u-t.gr-u-g {fill:#9af0b4 !important;} body.dark-mode #gr .gr-u-t.gr-u-lab {fill:#ffc58a !important;}
+	body.dark-mode #gr #gr-usvg .gr-u-soil {fill:#3b2f17 !important;} body.dark-mode #gr #gr-usvg .gr-u-gl {stroke:#b08a3c !important;} body.dark-mode #gr #gr-usvg .gr-u-slab {fill:#4b5563 !important;stroke:#9ca3af !important;}
+	body.dark-mode #gr #gr-usvg .gr-u-wall {fill:#2a2a2a !important;stroke:#9ca3af !important;} body.dark-mode #gr #gr-usvg .gr-u-con {fill:#3e5568 !important;stroke:#cbd5e1 !important;} body.dark-mode #gr #gr-usvg .gr-u-panel {fill:#2f3744 !important;stroke:#e5e7eb !important;}
+	body.dark-mode #gr #gr-usvg .gr-u-bar {fill:#c8894a !important;stroke:#f3d6b0 !important;} body.dark-mode #gr #gr-usvg .gr-u-cu {fill:#f59e0b !important;} body.dark-mode #gr #gr-usvg .gr-u-vb {fill:#60a5fa !important;} body.dark-mode #gr #gr-usvg .gr-u-wire {stroke:#4ade80 !important;}
+	body.dark-mode #gr #gr-usvg .gr-u-cur {stroke:#fb923c !important;} body.dark-mode #gr #gr-ubar .gr-u-b1 {fill:#d4a017 !important;} body.dark-mode #gr #gr-ubar .gr-u-b2 {fill:#64748b !important;} body.dark-mode #gr #gr-ubar .gr-u-25 {stroke:#86efac !important;}
