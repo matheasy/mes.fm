@@ -94,7 +94,7 @@ def ex_pofp(a, b):
 
 GUIDES = [
     dict(
-        slug="what-is-x-percent-of-y", kind="of", eq=2,
+        slug="what-is-x-percent-of-y", kind="of", eq=2, tab="X% of Y",
         title="What Is X% of Y? Percent of a Number Calculator",
         h1="What Is X% of Y? (Percent of a Number)",
         desc="Find X% of any number in one step: divide the percent by 100 and multiply. Free calculator with worked examples, e.g. 20% of 50 = 10, 15% of 80 = 12.",
@@ -112,7 +112,7 @@ GUIDES = [
              ("How do I calculate this on a phone calculator?", "Type the number, then × , then the percent, then ÷ 100. For 15% of 80: 80 × 15 ÷ 100 = 12. Or open our Percentage Calculator, which does it as you type.")],
     ),
     dict(
-        slug="x-is-what-percent-of-y", kind="whatpct", eq=1,
+        slug="x-is-what-percent-of-y", tab="X is ?% of Y", kind="whatpct", eq=1,
         title="X Is What Percent of Y? Calculator, Formula & Examples",
         h1="X Is What Percent of Y?",
         desc="Work out what percent one number is of another: divide X by Y and multiply by 100. Free calculator with examples, e.g. 30 is 60% of 50, 18 out of 24 = 75%.",
@@ -130,7 +130,7 @@ GUIDES = [
              ("Which number goes on the bottom?", "The number after \"of\" (the whole) goes on the bottom. In \"18 is what percent of 24\", divide by 24.")],
     ),
     dict(
-        slug="percent-increase-calculator", kind="change", eq=4,
+        slug="percent-increase-calculator", tab="% change", kind="change", eq=4,
         title="Percent Increase Calculator: Percent Change Formula",
         h1="Percent Increase & Percent Change Calculator",
         desc="Percent increase or decrease from one number to another: (new − old) ÷ old × 100. Free percent change calculator with worked examples and common mistakes.",
@@ -148,7 +148,7 @@ GUIDES = [
              ("How do I add a percentage to a number instead?", "Multiply by (1 + percent ÷ 100): 80 increased by 15% = 80 × 1.15 = 92. That is calculation 9 on the Percentage Calculator.")],
     ),
     dict(
-        slug="percent-difference-calculator", kind="diff", eq=5,
+        slug="percent-difference-calculator", tab="% difference", kind="diff", eq=5,
         title="Percent Difference Calculator: Formula & Examples",
         h1="Percent Difference Calculator",
         desc="Percent difference between two numbers: |A − B| ÷ ((A + B) ÷ 2) × 100. Free calculator, worked examples, and when to use percent change instead.",
@@ -166,7 +166,7 @@ GUIDES = [
              ("Can the percent difference be more than 100%?", "Yes, up to 200%, when one value is much bigger than the other: 10 and 90 differ by 80 ÷ 50 × 100 = 160%.")],
     ),
     dict(
-        slug="reverse-percentage-calculator", kind="reverse", eq=3,
+        slug="reverse-percentage-calculator", tab="Reverse %", kind="reverse", eq=3,
         title="Reverse Percentage Calculator: Find the Original Number",
         h1="Reverse Percentage Calculator",
         desc="Find the original number from a percentage: X is P% of what? Divide X by P ÷ 100. Free reverse percentage calculator with price-before-tax and sale examples.",
@@ -186,7 +186,7 @@ GUIDES = [
              ("What is 30 20% of?", "30 is 20% of 150, because 30 ÷ 0.20 = 150.")],
     ),
     dict(
-        slug="discount-calculator", kind="discount", eq=10,
+        slug="discount-calculator", tab="Discount", kind="discount", eq=10,
         title="Discount Calculator: Sale Price & Percent Off",
         h1="Discount Calculator (Percent Off)",
         desc="Work out a sale price: price × (1 − discount ÷ 100). Free percent off calculator showing how much you save, with examples like 30% off $80 = $56.",
@@ -204,7 +204,7 @@ GUIDES = [
              ("What about sales tax on a discounted price?", "Take the discount first, then add the tax to the sale price: $56 plus 7% tax = 56 × 1.07 = $59.92.")],
     ),
     dict(
-        slug="percent-of-a-percent", kind="pofp", eq=2,
+        slug="percent-of-a-percent", tab="% of a %", kind="pofp", eq=2,
         title="Percent of a Percent Calculator: X% of Y%",
         h1="Percent of a Percent (X% of Y%)",
         desc="What is 20% of 50%? Multiply the two percents and divide by 100: 10%. Free percent of a percent calculator with examples for interest, survey shares and discounts.",
@@ -233,6 +233,14 @@ CSS = """<style id="pcg-css">
 .pcg-answer {border-left:0.3em solid #1479c7;background:#eef6fd;padding:0.8em 1em;margin:0 0 1.2em;line-height:1.5;font-size:1.05em;}
 .pcg-calc {border:0.1em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;}
 .pcg-calc h2 {margin-top:0 !important;}
+.pcg-tabs {display:flex;flex-wrap:wrap;gap:0.4em;margin:0 0 0.9em;}
+.pcg-tab {flex:0 0 auto;padding:0.4em 0.8em;border:1px solid #b9cbe0;border-radius:999px;color:#1d5a91 !important;font-weight:700;font-size:0.9em;text-decoration:none !important;white-space:nowrap;}
+.pcg-tab:hover {background:#eef6fd;}
+.pcg-tab[aria-current] {background:#1479c7;border-color:#1479c7;color:#fff !important;}
+.pcg-tab--all {border-style:dashed;}
+html body.dark-mode .pcg-tab {color:#9fcbf2 !important;border-color:#4a5868;}
+html body.dark-mode .pcg-tab:hover {background:#2f3b48;}
+html body.dark-mode .pcg-tab[aria-current] {background:#1479c7;color:#fff !important;}
 .pcg-row {display:flex;flex-wrap:wrap;gap:0.8em;align-items:flex-end;margin:0.6em 0;}
 .pcg-row label {display:flex;flex-direction:column;gap:0.3em;font-size:0.95em;font-weight:700;flex:1 1 9em;}
 .pcg-row input {font-size:1.15em;padding:0.45em 0.6em;border:1px solid #8aa9c7;border-radius:0.35em;width:100%;box-sizing:border-box;}
@@ -294,6 +302,8 @@ def body(g):
     out.append('<div id="main-content">')
     out.append('<p class="pcg-answer">%s</p>' % g["answer"])
     out.append('<div class="pcg-calc" data-kind="%s" data-eq="%d">' % (g["kind"], g["eq"]))
+    out.append('<nav class="pcg-tabs" aria-label="Other percentage calculations">%s<a class="pcg-tab pcg-tab--all" href="%s">All 10 &rarr;</a></nav>' % ("".join(
+        '<a class="pcg-tab" href="%s/%s"%s>%s</a>' % (MAIN, x["slug"], ' aria-current="page"' if x["slug"] == g["slug"] else "", e(x["tab"])) for x in GUIDES), MAIN))
     out.append('<h2 class="header2 header2--top">Calculator</h2>')
     out.append('<div class="pcg-row"><label>%s<input class="pcg-a" type="text" inputmode="decimal" autocomplete="off" value="%s"></label>'
                '<label>%s<input class="pcg-b" type="text" inputmode="decimal" autocomplete="off" value="%s"></label></div>' % (e(la), fmt(a), e(lb), fmt(b)))
