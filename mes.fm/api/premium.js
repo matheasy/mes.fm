@@ -318,9 +318,9 @@ async function xrpStatus(tag, opt = {}) {
 // quote (12 USD + 3%) gives 12 x 31 days. Unconfirmed outputs are returned as `pending` (shown, not counted). Paid from
 // another device: the txid alone works too (user "btctx:<txid>": every output of that tx to BTC_ADDR counts). Read from
 // mempool.space (blockstream.info fallback), keyless, back 400 days. BTC_ADDR = '' hides the option (page asks ?btcrate=1).
-// BTC_ADDR is the Bitcoin address on mes.fm/donate; payments to it that are not Premium (donations) still show on /ads
-// as Premium income, so a dedicated address is better: change this one constant (and the page reads it from ?btcrate).
-const BTC_ADDR = 'bc1qlerel3vyn5982s24wccqe772qpvts69ehqkgtt';
+// BTC_ADDR = MES's dedicated Premium address (Taproot, given by the owner 2026-12-01); every confirmed incoming payment to it
+// shows on /ads as Premium income. To change it: this one constant + the privacy policy (#adfree-btc); the page reads ?btcrate.
+const BTC_ADDR = 'bc1plpjkx738x9t4kqnnawf6ppa7r8ya55y3lquwugxs0lhymkku0ctq6wjdh2';
 const BTC_APIS = ['https://mempool.space/api', 'https://blockstream.info/api'];
 const BTC_MONTHS = 12;
 const SINCE_MIN = 1796100000; // 2026-12-01: no code is older than the feature

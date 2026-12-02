@@ -344,7 +344,7 @@
 		}).catch(function () { $("pm-bqrbox").textContent = "QR code could not load."; });
 	}
 	function loadBRate() {
-		var p = local ? Promise.resolve({ address: "bc1qlerel3vyn5982s24wccqe772qpvts69ehqkgtt", usd: 60000, months: 12, usdPerMonth: 1, feeUsd: 0.12, mock: true })
+		var p = local ? Promise.resolve({ address: "bc1plpjkx738x9t4kqnnawf6ppa7r8ya55y3lquwugxs0lhymkku0ctq6wjdh2", usd: 60000, months: 12, usdPerMonth: 1, feeUsd: 0.12, mock: true })
 			: fetch("/api/premium?btcrate=1", { credentials: "omit" }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }); });
 		return p.then(function (j) { bRate = j; paintB(); }).catch(function (e) { bRate = { error: e.message, address: bRate && bRate.address }; paintB(); });
 	}
