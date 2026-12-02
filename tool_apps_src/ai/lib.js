@@ -108,7 +108,7 @@
      (FREE.maxOut tokens) and a chat of at most FREE.maxIn tokens (counted the safe way, 1 token a character). The account is proven once a
      day with a Keychain signature of freeMessage(acct, day) (no payment, no fee). All free messages together stop at FREE.usdPerDay of
      cost a day (env AI_FREE_USD overrides it); each one first reserves its worst case. Paid from ad and Premium income. */
-  var FREE = { perDay: 10, perIp: 30, maxIn: 12000, maxOut: 1500, usdPerDay: 2,
+  var FREE = { perDay: 10, perIp: 30, maxIn: 12000, maxOut: 1500, usdPerDay: 0.5,
     // free daily pictures (2026-11-23): pics a day per Hive account (picsIp per network) on the model with a freeId (Recraft V4.1 Flash,
     // OpenRouter's free copy, 0 USD to us, so they never touch usdPerDay). Same once-a-day signature as the free messages.
     pics: 3, picsIp: 9, picModel: "recraft" };
