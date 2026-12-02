@@ -473,7 +473,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = TT;
 		T.R = { r: r, c: c, tok: T.tok, posted: null, voice: T.vo.dict > 0 || T.vo.n >= 2 };
 		showResult(r, pb && best !== null, avgBefore, c);
 		// a moment after the test ends (so stray keystrokes of the last word don't land in the name box), offer to save it
-		if (canPost(T.R) && !store.noPop) { try { el.in.blur(); } catch (e) {} var R0 = T.R; setTimeout(function () { if (T.R === R0 && T.sess.finished && !R0.posted) openModal(R0); }, 900); }
+		if (canPost(T.R) && !store.noPop) { try { el.in.blur(); } catch (e) {} var R0 = T.R; setTimeout(function () { if (T.R === R0 && T.sess.finished && !R0.posted) openModal(R0); }, isTouch() ? 2600 : 900); }
 		drawHistory(); drawBanner();
 		try { el.result.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
 	}
@@ -694,7 +694,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = TT;
 	}
 
 	/* ---------- "save your result" pop-up, shown right after a ranked test ---------- */
-	var modal = null;
+	var modal = null, modalAt = 0;
+	function isTouch() { try { return matchMedia("(pointer: coarse)").matches || matchMedia("(max-width: 700px)").matches; } catch (e) { return false; } }
+	function settled() { return Date.now() - modalAt > (isTouch() ? 1500 : 400); } // on phones people are often still tapping when it opens: ignore taps that close it right away
 	function closeModal() { if (!modal) return; modal.remove(); modal = null; document.removeEventListener("keydown", modalKey, true); }
 	function modalKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeModal(); } }
 	function openModal(R) {
@@ -708,7 +710,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = TT;
 			'<p class="tt-mmsg" id="tt-mmsg" aria-live="polite"></p>' +
 			'<div class="tt-mbtns"><button type="button" class="tu-btn tu-btn--primary" id="tt-mgo">Post my score</button><button type="button" class="tu-btn" id="tt-mno">Not now</button></div>' +
 			'<button type="button" class="tt-mlink" id="tt-mnever">Don\'t show this pop-up again</button></div>';
-		root.appendChild(modal);
+		root.appendChild(modal); modalAt = Date.now();
 		var inp = $("tt-mname"), go = $("tt-mgo"), msg = $("tt-mmsg"), card = modal.firstChild;
 		function post() {
 			var name = inp.value.trim().replace(/\s+/g, " ");
@@ -725,11 +727,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = TT;
 		}
 		go.onclick = post;
 		inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); post(); } });
-		$("tt-mno").onclick = closeModal;
+		$("tt-mno").onclick = function () { if (settled()) closeModal(); };
 		$("tt-mnever").onclick = function () { store.noPop = true; save(); closeModal(); toast("OK. You can still post from the result below."); };
-		modal.addEventListener("pointerdown", function (e) { if (e.target === modal) closeModal(); });
+		modal.addEventListener("pointerdown", function (e) { if (e.target === modal && settled()) closeModal(); });
 		document.addEventListener("keydown", modalKey, true);
-		if (store.name) go.focus(); else inp.focus();
+		if (!isTouch()) { if (store.name) go.focus(); else inp.focus(); }
 	}
 
 	/* ---------- history ---------- */
