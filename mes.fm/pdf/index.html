@@ -331,12 +331,18 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.pd-th-act {display:flex;justify-content:center;gap:0.15em;margin-top:0.25em;flex-wrap:wrap;} .pd-th-act button {background:var(--pd-field);border:1px solid var(--pd-line);border-radius:0.3em;min-width:1.9em;height:1.9em;padding:0 0.25em;font-size:0.9em;} .pd-th-act button:hover {background:var(--pd-hover);}
 	.pd-thumbs-add {display:flex;flex-direction:column;gap:0.3em;margin-top:0.2em;} .pd-thumbs-add button {background:transparent;border:1px dashed var(--pd-line);border-radius:0.4em;padding:0.5em;color:var(--pd-dim);} .pd-thumbs-add button:hover {border-color:var(--pd-on);color:var(--pd-text);}
 	.pd-view {position:relative;flex:1 1 auto;min-width:0;overflow:auto;background:var(--pd-stage);} .pd-pages {display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;min-width:min-content;}
-	.pd-page {position:relative;background:var(--pd-paper);box-shadow:0 2px 14px rgba(0,0,0,0.5);flex:none;} .pd-page canvas {position:absolute;left:0;top:0;display:block;} .pd-page .pd-o {touch-action:none;} .pd-page.is-cur {outline:2px solid var(--pd-on);outline-offset:2px;}
+	.pd-page {position:relative;background:var(--pd-paper);box-shadow:0 2px 14px rgba(0,0,0,0.5);flex:none;} .pd-page canvas {position:absolute;left:0;top:0;display:block;} .pd-page .pd-o {touch-action:pan-x pan-y;} .pd-page.is-cur {outline:2px solid var(--pd-on);outline-offset:2px;}
 	.pd-pagenum {position:absolute;right:-0.1em;bottom:-1.6em;color:var(--pd-dim);font-size:0.8em;}
 	.pd-empty {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1em;background:var(--pd-stage);} .pd-empty-in {max-width:34em;text-align:center;display:flex;flex-direction:column;gap:1em;align-items:center;} .pd-empty-t {font-size:1.7em;font-weight:700;} .pd-empty-s {color:var(--pd-dim);} .pd-empty-b {display:flex;gap:0.6em;flex-wrap:wrap;justify-content:center;}
 	.pd-drop {position:absolute;inset:0.5em;display:none;align-items:center;justify-content:center;border:3px dashed var(--pd-on);border-radius:0.6em;background:rgba(20,22,27,0.88);font-size:1.4em;font-weight:700;pointer-events:none;} .pd-view.is-over .pd-drop {display:flex;}
 	.pd-status {display:flex;gap:1.2em;flex-wrap:wrap;background:var(--pd-panel);border-top:1px solid var(--pd-line);padding:0.3em 0.7em;color:var(--pd-dim);font-size:0.9em;flex:none;} .pd-hint {margin-left:auto;}
 	.pd-textedit {position:fixed;z-index:30;background:rgba(255,255,255,0.97);color:var(--pd-ink);border:2px solid var(--pd-on);border-radius:2px;resize:none;overflow:hidden;padding:0;margin:0;outline:none;line-height:1.2;white-space:pre-wrap;} .pd .pd-textedit {color:var(--pd-ink);}
+	/* touch editing (2026-12-02): the bar under the box you type in, and the width handle on its right edge */
+	.pd-tebar {position:fixed;z-index:31;display:flex;gap:4px;padding:3px;background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,0.45);} .pd-tebar[hidden], .pd-tewidth[hidden] {display:none;}
+	#pd .pd-tebar button {min-height:38px;min-width:42px;padding:0 0.8em;border:1px solid var(--pd-line);border-radius:7px;background:var(--pd-field);color:var(--pd-text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;}
+	#pd .pd-tebar .pd-tegrip {background:var(--pd-on);color:var(--pd-onfg);border-color:var(--pd-on);cursor:move;} .pd-tebar.is-note .pd-tegrip, .pd-tebar.is-note [data-a="del"] {display:none;}
+	.pd-tewidth {position:fixed;z-index:31;width:18px;height:44px;border-radius:9px;background:var(--pd-on);border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,0.5);cursor:ew-resize;touch-action:none;}
+	.pd-tewidth::after {content:"";position:absolute;left:5px;top:12px;width:4px;height:16px;border-left:2px solid #fff;border-right:2px solid #fff;box-sizing:border-box;}
 	.pd-modal {position:absolute;inset:0;z-index:60;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:0.8em;} .pd-dlg {background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:0.6em;max-width:min(40em,100%);width:100%;max-height:100%;overflow:auto;padding:1em 1.1em;box-shadow:0 12px 40px rgba(0,0,0,0.6);}
 	.pd-dlg h3 {margin:0 0 0.6em;font-size:1.2em;color:var(--pd-text);} .pd-dlg .pd-row {display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;margin:0.5em 0;} .pd-dlg .pd-end {display:flex;justify-content:flex-end;gap:0.5em;margin-top:0.9em;flex-wrap:wrap;} .pd-dlg input[type=text], .pd-dlg input[type=password], .pd-dlg select {background:var(--pd-field);border:1px solid var(--pd-line);border-radius:0.35em;padding:0.5em 0.6em;width:100%;}
 	.pd-tabs {display:flex;gap:0.25em;border-bottom:1px solid var(--pd-line);margin-bottom:0.7em;} .pd-tabs button {background:transparent;border:0;border-bottom:3px solid transparent;padding:0.5em 0.9em;color:var(--pd-dim);} .pd-tabs button[aria-selected="true"] {color:var(--pd-text);border-bottom-color:var(--pd-on);}
@@ -350,7 +356,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.pd .pd-empty-s a {color:#8ec5ff;text-decoration:underline;}
 
 /* read aloud: an invisible text layer over each page (laid out at zoom 1, scaled with the page) that the MES Read Aloud engine highlights */
-.pd-page .pd-tl {position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:2;}
+.pd-page .pd-tl {position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:2;overflow:hidden;}
 /* the reading layer must stay invisible: the site's dark-mode text rule (body.dark-mode .page-content :where(span ...)) has the same weight and came later, so it painted the layer grey over the page */
 #pd .pd-page .pd-tl span {position:absolute;white-space:pre;color:transparent !important;-webkit-text-fill-color:transparent !important;text-shadow:none !important;line-height:1;transform-origin:0 0;font-family:sans-serif;}
 #pd .pd-page .pd-tl span::highlight(mesra-sentence) {color:transparent !important;-webkit-text-fill-color:transparent !important;background-color:rgba(255,213,74,0.28);}
@@ -556,6 +562,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode .pd-drop{background:rgba(69,76,94,0.88)}
 	body.dark-mode .pd-textedit{background:rgba(26,26,26,0.97)}
+	body.dark-mode .pd-tewidth{border:2px solid #333333}
+	body.dark-mode .pd-tewidth::after{border-left:2px solid #333333;border-right:2px solid #333333}
 	body.dark-mode .pd-modal{background:rgba(82,82,82,0.60)}
 	body.dark-mode .pd-sigc button{background:rgba(82,82,82,0.60)}
 	body.dark-mode .pd-pad{border:2px dashed #646464}
@@ -930,7 +938,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:1
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=19" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=20" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

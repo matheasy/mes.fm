@@ -155,6 +155,7 @@
 			if (p._rkey !== zkey(p)) p._rendered = false; frag.appendChild(el); io.observe(el);
 		});
 		pagesEl.innerHTML = ""; pagesEl.appendChild(frag); d.pages.forEach(function (p) { if (!p._rendered) { sizeCanvas(p); } paintOverlay(p); });
+		var vw = $("pd-view"), ex = vw.scrollWidth - vw.clientWidth; if (PD.fitMode && ex > 0 && vw.scrollLeft === 0) vw.scrollLeft = ex / 2;   // a wider (landscape) page elsewhere in the PDF: keep the fitted pages in view
 		PD.emit("layout");
 	};
 	function zkey(p) { return PD.zoom.toFixed(3) + "|" + (p.rot0 + p.rot) + "|" + dpr(); }
@@ -182,6 +183,17 @@
 		if (a.t === "pen" || a.t === "note" || a.t === "stamp" && false) return null; if (a.t === "note") return null;
 		return { sw: vp.toView(a.x, a.y), se: vp.toView(a.x + a.w, a.y), ne: vp.toView(a.x + a.w, a.y + a.h), nw: vp.toView(a.x, a.y + a.h) };
 	};
+	// on a touch screen a round move handle sits under the selected item (above it near the page bottom), so even a tiny text can be dragged
+	PD.gripPos = function (p, a, vp) {
+		if (!a || !PD.touchUI) return null; var b = M.bbox(a), pts = [[b.x, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h], [b.x + b.w, b.y]].map(function (q) { return vp.toView(q[0], q[1]); }),
+			xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; }), cx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, bot = Math.max.apply(null, ys) + 30, top = Math.min.apply(null, ys) - 30;
+		return [Math.max(18, Math.min(vp.width - 18, cx)), bot + 18 <= vp.height ? bot : top - 18 >= 0 ? top : Math.min(vp.height - 18, bot)];
+	};
+	function paintGrip(ctx, g) {
+		ctx.save(); ctx.fillStyle = "#2f80ff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g[0], g[1], 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+		ctx.lineWidth = 1.8; ctx.lineCap = "round"; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var ex = g[0] + d[0] * 9, ey = g[1] + d[1] * 9; ctx.beginPath(); ctx.moveTo(g[0] - d[0] * 9, g[1] - d[1] * 9); ctx.lineTo(ex, ey); ctx.moveTo(ex, ey); ctx.lineTo(ex - d[0] * 3 - d[1] * 3, ey - d[1] * 3 - d[0] * 3); ctx.moveTo(ex, ey); ctx.lineTo(ex - d[0] * 3 + d[1] * 3, ey - d[1] * 3 + d[0] * 3); ctx.stroke(); });
+		ctx.restore();
+	}
 	function paintOverlay(p) {
 		var el = PD.pageEl(p); if (!el) return; var cv = el.querySelector(".pd-o"), k = cv.width / (parseFloat(cv.style.width) || 1) || dpr(), ctx = cv.getContext("2d"), vp = PD.vp(p);
 		ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -190,7 +202,8 @@
 		if (a && !p._hideSel) {
 			ctx.save(); ctx.strokeStyle = "#2f80ff"; ctx.fillStyle = "#fff"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
 			var b = M.bbox(a), pts = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]].map(function (q) { return vp.toView(q[0], q[1]); }); ctx.beginPath(); pts.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
-			var hs = PD.handles(p, a, vp); if (hs) Object.keys(hs).forEach(function (n) { ctx.beginPath(); ctx.rect(hs[n][0] - 5, hs[n][1] - 5, 10, 10); ctx.fill(); ctx.stroke(); }); ctx.restore();
+			var hs = PD.handles(p, a, vp), hz = PD.touchUI ? 8 : 5; if (hs) Object.keys(hs).forEach(function (n) { ctx.beginPath(); ctx.rect(hs[n][0] - hz, hs[n][1] - hz, hz * 2, hz * 2); ctx.fill(); ctx.stroke(); }); ctx.restore();
+			var g = PD.gripPos(p, a, vp); if (g) paintGrip(ctx, g);
 			if (a.t === "note" && a.text) { var o = vp.toView(a.x + 20, a.y); ctx.save(); ctx.font = "12px sans-serif"; var tw = Math.min(220, ctx.measureText(a.text).width + 14); ctx.fillStyle = "#fff8d6"; ctx.strokeStyle = "#8a6d00"; ctx.fillRect(o[0], o[1] - 40, tw, 26); ctx.strokeRect(o[0], o[1] - 40, tw, 26); ctx.fillStyle = "#333"; ctx.fillText(a.text.slice(0, 40) + (a.text.length > 40 ? "..." : ""), o[0] + 7, o[1] - 23); ctx.restore(); }
 		}
 	}

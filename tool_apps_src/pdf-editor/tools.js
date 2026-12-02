@@ -30,7 +30,7 @@
 	PD.setTool = function (id) {
 		if (!byId[id]) return; endEdit(); PD.tool = id; PD.armed = null; [].forEach.call($("pd-tools").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === id)); });
 		if (id !== "select" && PD.sel) { var p = PD.page(PD.sel.page); PD.sel = null; if (p) PD.repaint(p); }
-		if (PD.formRefresh) PD.formRefresh(); PD.hint(byId[id].hint); $("pd-view").style.cursor = id === "select" ? "default" : id === "text" || id === "edittext" ? "text" : "crosshair"; buildOpts();
+		if (id === "edittext") preloadLines(); if (PD.formRefresh) PD.formRefresh(); PD.hint(byId[id].hint); $("pd-view").style.cursor = id === "select" ? "default" : id === "text" || id === "edittext" ? "text" : "crosshair"; buildOpts();
 	};
 
 	/* ---------- option bar: bound either to the tool's preferences or to the selected annotation ---------- */
@@ -56,7 +56,7 @@
 	function button(label, fn, primary) { var b = el('<button type="button" class="pd-btn' + (primary ? " pd-btn--primary" : "") + '">' + label + "</button>"); b.onclick = fn; return b; }
 	// writes a value either to the selected annotation (live repaint + commit on change) or to the tool's prefs
 	function binder(target, key, annot, afterSet) {
-		return function (v, fin) { target[key] = v; if (annot) { var p = PD.page(PD.sel.page); if (annot.t === "text") PD.layoutText(annot); if (afterSet) afterSet(annot); PD.repaint(p); if (fin) PD.commit(); } else savePrefs(); };
+		return function (v, fin) { target[key] = v; if (annot) { var p = PD.page(PD.sel.page); if (annot.t === "text") PD.layoutText(annot); if (afterSet) afterSet(annot); PD.repaint(p); if (editing && editing.a === annot) { placeTa(editing.p, annot); if (editing.isNew && PD.tool === "text" && key in P.text) { P.text[key] = v; savePrefs(); } } if (fin) PD.commit(); } else savePrefs(); };
 	}
 	function textControls(t, annot) {
 		var b = function (k) { return binder(t, k, annot); }, out = [];
@@ -83,21 +83,23 @@
 		a.x = Math.max(c.p.x0, Math.min(c.p.x0 + c.p.W - W, a.x)); a.y = Math.max(c.p.y0, Math.min(c.p.y0 + c.p.H - d[1] - 10, a.y)); PD.addAnnot(c.p, a, true); PD.commit();
 		PD.toast(M.fieldLabel(a) + " box added. Click again for another, or use Select to move or resize it.", 3000);
 	}
-	function buildOpts() {
+	// on a phone the options row only shows when it has options, so selecting something would push the pages down under the finger: scroll by the same amount
+	function buildOpts() { var v = $("pd-view"), t0 = v.getBoundingClientRect().top; buildOpts0(); var d = v.getBoundingClientRect().top - t0; if (d && PD.doc) { v.scrollTop += d; if (editing) replace(); } }
+	function buildOpts0() {
 		var o = $("pd-opts"); o.innerHTML = ""; var add = function (x) { if (Array.isArray(x)) x.forEach(add); else if (x) o.appendChild(x); };
-		var a = PD.tool === "select" ? PD.selAnnot() : null, t = PD.tool;
+		var a = PD.tool === "select" || (editing && editing.kind === "text") ? PD.selAnnot() : null, t = PD.tool;
 		if (a) {
 			add(el('<span class="pd-note">Selected: ' + ({ text: "text", pen: "drawing", rect: "box", ellipse: "ellipse", line: "line", arrow: "arrow", img: "picture", stamp: "stamp", note: "comment", field: "box for others" }[a.t] || a.t) + "</span>"));
-			if (a.t === "text") add(textControls(a, a));
+			if (a.t === "text") { add(textControls(a, a)); if (!editing) add(button("✎ Edit text", function () { editText(PD.page(PD.sel.page), a); }, true)); }
 			else if (a.t === "pen") { add(swatches("Colour", a.alpha ? HL : COLORS, function () { return a.color; }, binder(a, "color", a), !a.alpha)); add(range("Width", 1, a.alpha ? 40 : 14, 1, function () { return a.width; }, binder(a, "width", a), " pt")); }
 			else if (a.t === "rect" || a.t === "ellipse") { add(swatches("Line", COLORS, function () { return a.stroke || "#e53935"; }, binder(a, "stroke", a), true)); add(range("Width", 0, 12, 1, function () { return a.sw || 0; }, binder(a, "sw", a), " pt")); add(swatches("Fill", ["#ffffff", "#000000", "#ffeb3b"], function () { return a.fill || ""; }, binder(a, "fill", a), true)); add(button("No fill", function () { binder(a, "fill", a)(null, true); buildOpts(); })); }
 			else if (a.t === "line" || a.t === "arrow") { add(swatches("Colour", COLORS, function () { return a.color; }, binder(a, "color", a), true)); add(range("Width", 1, 12, 1, function () { return a.sw; }, binder(a, "sw", a), " pt")); }
 			else if (a.t === "stamp") { add(swatches("Colour", COLORS, function () { return a.color; }, binder(a, "color", a), true)); }
 			else if (a.t === "note") { add(button("Edit comment", function () { editNote(PD.page(PD.sel.page), a); })); }
 			else if (a.t === "field") { add(fieldControls(a, a)); }
-			add(button("Duplicate", function () { duplicateSel(); })); add(button("To front", function () { var p = PD.page(PD.sel.page); p.annots = p.annots.filter(function (x) { return x !== a; }).concat([a]); PD.repaint(p); PD.commit(); })); add(button("Delete", function () { PD.removeSel(); })); return;
+			if (editing) return; add(button("Duplicate", function () { duplicateSel(); })); add(button("To front", function () { var p = PD.page(PD.sel.page); p.annots = p.annots.filter(function (x) { return x !== a; }).concat([a]); PD.repaint(p); PD.commit(); })); add(button("Delete", function () { PD.removeSel(); })); return;
 		}
-		if (t === "select") { add(el('<span class="pd-note">Click an item to select it. Its options appear here.</span>')); return; }
+		if (t === "select") { add(el('<span class="pd-note">' + (PD.touchUI ? "Tap an item to select it, drag it (or its round handle) to move it, tap a selected text to type in it." : "Click an item to select it. Its options appear here.") + '</span>')); return; }
 		if (t === "text") add(textControls(P.text, null));
 		else if (t === "form") add(el('<span class="pd-note">Click a highlighted field and type. Check boxes and drop-downs work too. What you fill in is saved into the PDF when you download it.</span>'));
 		else if (t === "edittext") add(el('<span class="pd-note">Click a line of text. The old text is covered with a patch in the paper colour and an editable box takes its place.</span>'));
@@ -118,20 +120,28 @@
 	var drag = null;
 	function ctxOf(e) {
 		var pe = e.target.closest && e.target.closest(".pd-page"); if (!pe) return null; var p = PD.page(pe.dataset.id); if (!p) return null; var vp = PD.vp(p), r = pe.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, pt = vp.toPdf(px, py);
-		return { p: p, vp: vp, px: px, py: py, x: pt[0], y: pt[1], e: e, tol: 5 / PD.zoom, pe: pe };
+		return { p: p, vp: vp, px: px, py: py, x: pt[0], y: pt[1], e: e, tol: (PD.touchUI ? 12 : 5) / PD.zoom, pe: pe };
 	}
 	function toPdfFrom(c, e) { var r = c.pe.getBoundingClientRect(), pt = c.vp.toPdf(e.clientX - r.left, e.clientY - r.top); return pt; }
 	function setCur(p) { var i = PD.doc.pages.indexOf(p); if (i >= 0 && i !== PD.cur) { PD.cur = i; [].forEach.call($("pd-pages").children, function (x, k) { x.classList.toggle("is-cur", k === i); }); PD.emit("cur"); } }
+	/* Touch (2026-12-02): the page scrolls with a finger (.pd-o has touch-action pan-x pan-y, and in Select the text layer is on top), so
+	   a drag that must not scroll (move, resize, draw, shapes) cancels the touch's scrolling in touchstart (blockTouch), and tap tools
+	   (Text, Edit text, Comment, Stamps, Image, Sign) act when the finger lifts without having moved, so swiping still scrolls. */
+	var tap = null, blockTouch = false, eatTouchEnd = false, TAP_TOOLS = { text: 1, edittext: 1, note: 1, stamp: 1, image: 1, sign: 1 };
+	PD.touchUI = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+	function runTap(tl, c) { if (tl === "text") return textDown(c); if (tl === "edittext") return editTextDown(c); if (tl === "note") return noteDown(c); if (tl === "stamp") return stampDown(c); if (tl === "image") return imageDown(c); if (tl === "sign") return signDown(c); }
 	function onDown(e) {
-		if (!PD.doc || e.button > 0 || (e.pointerType === "mouse" && e.button !== 0)) return; var c = ctxOf(e); if (!c) { if (PD.tool === "select" && PD.sel && (e.target.id === "pd-view" || e.target.id === "pd-pages")) PD.select(null, null); return; }
-		if (!$("pd-textedit").hidden) { if (e.target === $("pd-textedit")) return; endEdit(); }
+		if (!PD.doc || drag || e.button > 0 || (e.pointerType === "mouse" && e.button !== 0)) return; var fing = e.pointerType !== "mouse";
+		if (fing !== PD.touchUI) { PD.touchUI = fing; if (PD.sel && PD.page(PD.sel.page)) PD.repaint(PD.page(PD.sel.page)); }
+		blockTouch = false; tap = null; var c = ctxOf(e); if (!c) { if (!$("pd-textedit").hidden) { endEdit(); return; } if (PD.tool === "select" && PD.sel && (e.target.id === "pd-view" || e.target.id === "pd-pages")) PD.select(null, null); return; }
+		var ended = false; if (!$("pd-textedit").hidden) { endEdit(); ended = true; }
 		setCur(c.p); var tl = PD.tool;
 		if (tl === "select") return selectDown(c);
-		if (tl === "text") return textDown(c); if (tl === "edittext") return editTextDown(c); if (tl === "note") return noteDown(c); if (tl === "stamp") return stampDown(c); if (tl === "image") return imageDown(c); if (tl === "sign") return signDown(c);
+		if (TAP_TOOLS[tl]) { if (fing) { if (!ended) tap = { c: c, id: e.pointerId, x: e.clientX, y: e.clientY, tl: tl }; return; } return runTap(tl, c); }
 		if (tl === "draw" || (tl === "highlight" && P.hl.mode === "free")) { var hl = tl === "highlight"; drag = { kind: "pen", c: c, live: { t: "pen", pts: [[c.x, c.y]], color: hl ? P.hl.color : P.draw.color, width: hl ? 14 : P.draw.width, alpha: hl ? 0.38 : undefined } }; c.p._live = drag.live; PD.repaint(c.p); }
 		else if (tl === "highlight" || tl === "cover" || tl === "shapes") { drag = { kind: "shape", c: c, x0: c.x, y0: c.y, live: null }; }
 		else return;
-		try { c.pe.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault();
+		blockTouch = true; try { c.pe.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault();
 	}
 	function shapeFrom(d, x, y, shift) {
 		var tl = PD.tool, x0 = d.x0, y0 = d.y0;
@@ -143,28 +153,37 @@
 		return Object.assign({ t: P.shape.kind, stroke: P.shape.stroke, sw: P.shape.sw, fill: P.shape.fill || null }, a);
 	}
 	function onMove(e) {
+		if (tap && e.pointerId === tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null;
 		if (!drag) return; var c = drag.c, pt = toPdfFrom(c, e);
 		if (drag.kind === "pen") { var l = drag.live, last = l.pts[l.pts.length - 1]; if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.6 / PD.zoom) { l.pts.push(pt); PD.repaint(c.p); } }
 		else if (drag.kind === "shape") { if (drag.paper == null && PD.tool === "cover") drag.paper = PD.sampleColor(c.p, Math.min(drag.x0, pt[0]), Math.min(drag.y0, pt[1]), Math.abs(pt[0] - drag.x0), Math.abs(pt[1] - drag.y0)); drag.live = shapeFrom(drag, pt[0], pt[1], e.shiftKey); if (drag.paper) drag.live.fill = P.cover.mode === "paper" && PD.tool === "cover" ? PD.sampleColor(c.p, drag.live.x, drag.live.y, drag.live.w, drag.live.h) : drag.live.fill; c.p._live = drag.live; PD.repaint(c.p); }
-		else if (drag.kind === "move") { var dx = pt[0] - drag.last[0], dy = pt[1] - drag.last[1]; if (!drag.moved && Math.hypot(dx, dy) < 1.5 / PD.zoom) return; drag.moved = true; drag.last = pt; M.move(drag.a, dx, dy); PD.repaint(c.p); }
+		else if (drag.kind === "move") { var dx = pt[0] - drag.last[0], dy = pt[1] - drag.last[1]; if (!drag.moved && Math.hypot(dx, dy) < 1.5 / PD.zoom) return; drag.moved = true; drag.last = pt; M.move(drag.a, dx, dy); keepOn(c.p, drag.a); PD.repaint(c.p); }
 		else if (drag.kind === "resize") { resizeTo(drag, pt, e.shiftKey); PD.repaint(c.p); drag.moved = true; }
 		e.preventDefault();
 	}
 	function onUp(e) {
+		if (tap && e.pointerId === tap.id) { var tp = tap; tap = null; eatTouchEnd = true; runTap(tp.tl, tp.c); return; }
 		if (!drag) return; var d = drag; drag = null; var c = d.c, p = c.p;
 		if (d.kind === "pen") { p._live = null; var pts = M.smooth(M.simplify(d.live.pts, 0.25), 1); if (d.live.pts.length > 1 || true) { d.live.pts = d.live.pts.length < 3 ? d.live.pts : pts; PD.addAnnot(p, d.live, true); PD.commit(); } }
 		else if (d.kind === "shape") { p._live = null; var a = d.live; if (a && ((a.w != null && a.w > 3 && a.h > 3) || (a.x2 != null && Math.hypot(a.x2 - a.x1, a.y2 - a.y1) > 4))) { PD.addAnnot(p, a, PD.tool !== "shapes"); if (PD.tool === "shapes") { PD.setTool("select"); PD.select(p, a); } PD.commit(); } else PD.repaint(p); }
 		else if (d.moved) { PD.commit(); PD.repaint(p); buildOpts(); }
+		else if (d.kind === "move" && d.wasSel && PD.tool === "select") { if (d.a.t === "text") { eatTouchEnd = true; editText(p, d.a); } else if (d.a.t === "note") { eatTouchEnd = true; editNote(p, d.a); } }
 	}
-	document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", function () { if (drag) { var p = drag.c.p; p._live = null; drag = null; PD.repaint(p); } });
-	function bindPointer() { $("pd-view").addEventListener("pointerdown", onDown); $("pd-view").addEventListener("dblclick", function (e) { if (PD.tool !== "select") return; var c = ctxOf(e); if (!c) return; var a = M.pick(c.p.annots, c.x, c.y, c.tol); if (a && a.t === "text") { PD.select(c.p, a); editText(c.p, a); } else if (a && a.t === "note") { PD.select(c.p, a); editNote(c.p, a); } }); }
+	document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", function () { tap = null; if (drag) { var p = drag.c.p; p._live = null; drag = null; PD.repaint(p); } });
+	function bindPointer() { var v = $("pd-view"); v.addEventListener("pointerdown", onDown);
+		v.addEventListener("touchstart", function (e) { if (blockTouch) e.preventDefault(); }, { passive: false });
+		v.addEventListener("touchmove", function (e) { if (drag) e.preventDefault(); }, { passive: false });
+		v.addEventListener("touchend", function (e) { blockTouch = false; if (eatTouchEnd) { eatTouchEnd = false; e.preventDefault(); } }, { passive: false }); $("pd-view").addEventListener("dblclick", function (e) { if (PD.tool !== "select") return; var c = ctxOf(e); if (!c) return; var a = M.pick(c.p.annots, c.x, c.y, c.tol); if (a && a.t === "text") { PD.select(c.p, a); editText(c.p, a); } else if (a && a.t === "note") { PD.select(c.p, a); editNote(c.p, a); } }); }
 
+	// a dragged item can go past the page edge but never right off it (it could not be found again)
+	function keepOn(p, a) { var b = M.bbox(a), m = Math.min(20, b.w / 2, b.h / 2 + 4), dx = 0, dy = 0; if (b.x + b.w < p.x0 + m) dx = p.x0 + m - b.x - b.w; else if (b.x > p.x0 + p.W - m) dx = p.x0 + p.W - m - b.x; if (b.y + b.h < p.y0 + m) dy = p.y0 + m - b.y - b.h; else if (b.y > p.y0 + p.H - m) dy = p.y0 + p.H - m - b.y; if (dx || dy) M.move(a, dx, dy); }
 	/* ----- select / move / resize ----- */
 	function selectDown(c) {
 		var sel = PD.sel && PD.sel.page === c.p.id ? PD.selAnnot() : null;
-		if (sel) { var hs = PD.handles(c.p, sel, c.vp); if (hs) { var hit = null; Object.keys(hs).forEach(function (n) { if (Math.hypot(hs[n][0] - c.px, hs[n][1] - c.py) <= 11) hit = n; }); if (hit) { drag = { kind: "resize", c: c, a: sel, corner: hit, top: sel.y + (sel.h || 0) }; c.pe.setPointerCapture(c.e.pointerId); c.e.preventDefault(); return; } } }
+		if (sel) { var hs = PD.handles(c.p, sel, c.vp), hr = PD.touchUI ? (hs && hs.se && M.hit(sel, c.x, c.y, 0.01) ? Math.min(10, 0.25 * Math.min(Math.abs(hs.se[0] - hs.nw[0]) || 99, Math.abs(hs.se[1] - hs.nw[1]) || 99)) : 24) : 11; /* a finger inside a small box moves it; the big handle zone is only outside the box */ if (hs) { var hit = null, hd = 1e9; Object.keys(hs).forEach(function (n) { var dd = Math.hypot(hs[n][0] - c.px, hs[n][1] - c.py); if (dd <= hr && dd < hd) { hd = dd; hit = n; } }); if (hit) { drag = { kind: "resize", c: c, a: sel, corner: hit, top: sel.y + (sel.h || 0) }; blockTouch = true; c.pe.setPointerCapture(c.e.pointerId); c.e.preventDefault(); return; } }
+			var g = PD.gripPos(c.p, sel, c.vp); if (g && Math.hypot(g[0] - c.px, g[1] - c.py) <= 26) { drag = { kind: "move", c: c, a: sel, last: [c.x, c.y], moved: false }; blockTouch = true; c.pe.setPointerCapture(c.e.pointerId); c.e.preventDefault(); return; } }
 		var a = M.pick(c.p.annots, c.x, c.y, c.tol);
-		if (a) { PD.select(c.p, a); drag = { kind: "move", c: c, a: a, last: [c.x, c.y], moved: false }; c.pe.setPointerCapture(c.e.pointerId); c.e.preventDefault(); }
+		if (a) { var was = a === sel; PD.select(c.p, a); drag = { kind: "move", c: c, a: a, last: [c.x, c.y], moved: false, wasSel: was }; blockTouch = true; c.pe.setPointerCapture(c.e.pointerId); c.e.preventDefault(); }
 		else PD.select(null, null);
 	}
 	function resizeTo(d, pt, shift) {
@@ -178,36 +197,83 @@
 	PD.makeText = function (p, x, top, props, text) {
 		var a = Object.assign({ t: "text", x: x, w: 220, text: text || "", size: 14, font: "sans", bold: false, italic: false, color: "#111111", align: "left", bg: null }, props); a.h = M.textHeight(1, a.size); a.y = top - a.h; var vb = p.W; if (a.x + a.w > p.x0 + p.W) a.x = Math.max(p.x0 + 4, p.x0 + p.W - a.w - 4); PD.layoutText(a); return a;
 	};
-	function textDown(c) { var t = P.text, a = PD.makeText(c.p, c.x, c.y, { size: t.size, font: t.font, bold: t.bold, italic: t.italic, color: t.color, align: t.align, bg: t.bg || null }); PD.addAnnot(c.p, a); c.e.preventDefault(); editText(c.p, a, true); }
-	var editing = null, ta = null;
+	function textDown(c) { var hit = M.pick(c.p.annots, c.x, c.y, c.tol); if (hit && hit.t === "text") { c.e.preventDefault(); return editText(c.p, hit); } var t = P.text, a = PD.makeText(c.p, c.x, c.y, { size: t.size, font: t.font, bold: t.bold, italic: t.italic, color: t.color, align: t.align, bg: t.bg || null }); PD.addAnnot(c.p, a); c.e.preventDefault(); editText(c.p, a, true); }
+	var editing = null, ta = null, tebar = null, tew = null;
+	/* the box you type in sits over the text. Below 16px it is drawn at 16px and scaled down (iOS zooms the page when a smaller field gets focus). */
 	function placeTa(p, a) {
-		var pe = PD.pageEl(p), r = pe.getBoundingClientRect(), vp = PD.vp(p), o = vp.toView(a.x, a.y + a.h), s = PD.zoom; ta.style.left = (r.left + o[0]) + "px"; ta.style.top = (r.top + o[1]) + "px"; ta.style.width = (a.w * s) + "px"; ta.style.height = (a.h * s) + "px";
-		ta.style.transformOrigin = "0 0"; ta.style.transform = "rotate(" + vp.rot + "deg)"; ta.style.font = PD.cssFont(a, a.size * s); ta.style.lineHeight = (M.LINE_H * a.size * s) + "px"; ta.style.padding = (M.PAD * s) + "px"; ta.style.color = a.color; ta.style.textAlign = a.align || "left"; ta.style.fontFamily = ta.style.fontFamily; ta.style.boxSizing = "border-box"; ta.style.background = a.bg || "rgba(255,255,255,0.96)";
+		var pe = PD.pageEl(p); if (!pe) return; var r = pe.getBoundingClientRect(), vp = PD.vp(p), o = vp.toView(a.x, a.y + a.h), s = PD.zoom, fs = a.size * s, f = fs < 16 ? 16 / fs : 1;
+		ta.style.left = (r.left + o[0]) + "px"; ta.style.top = (r.top + o[1]) + "px"; ta.style.width = (a.w * s * f) + "px"; ta.style.height = (a.h * s * f) + "px";
+		ta.style.transformOrigin = "0 0"; ta.style.transform = "rotate(" + vp.rot + "deg)" + (f > 1 ? " scale(" + (1 / f) + ")" : ""); ta.style.font = PD.cssFont(a, fs * f); ta.style.lineHeight = (M.LINE_H * fs * f) + "px"; ta.style.padding = (M.PAD * s * f) + "px"; ta.style.borderWidth = Math.max(1, Math.round(2 * f)) + "px"; ta.style.color = a.color; ta.style.textAlign = a.align || "left"; ta.style.boxSizing = "border-box"; ta.style.background = a.bg || "rgba(255,255,255,0.96)";
+		placeBar();
 	}
+	// the little bar under the box: drag ✥ to move the text, ↔ on the right edge for the width, Done, delete
+	function buildBar() {
+		if (tebar) return; var host = ta.parentNode;
+		tebar = el('<div class="pd-tebar" hidden><button type="button" class="pd-tegrip" data-a="move" title="Drag to move the text" aria-label="Drag to move the text">✥ Move</button><button type="button" data-a="done" title="Done (Ctrl+Enter)">✓ Done</button><button type="button" data-a="del" title="Delete this text" aria-label="Delete this text">🗑</button></div>');
+		tew = el('<div class="pd-tewidth" hidden title="Drag to make the text box wider or narrower" aria-hidden="true"></div>'); host.appendChild(tebar); host.appendChild(tew);
+		tebar.addEventListener("pointerdown", function (e) { e.preventDefault(); var b = e.target.closest("button"); if (b && b.dataset.a === "move") dragFrom(e, b, "move"); });   // preventDefault keeps the keyboard up
+		tebar.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || !editing) return; if (b.dataset.a === "done") endEdit(); else if (b.dataset.a === "del") { ta.value = ""; endEdit(); } });
+		tew.addEventListener("pointerdown", function (e) { e.preventDefault(); dragFrom(e, tew, "width"); });
+	}
+	function dragFrom(e, elx, kind) {
+		if (!editing) return; var ed = editing, p = ed.p, a = ed.a, pe = PD.pageEl(p), vp = PD.vp(p), r0 = pe.getBoundingClientRect(), last = vp.toPdf(e.clientX - r0.left, e.clientY - r0.top), x0 = e.clientX, w0 = a.w, moved = false;
+		try { elx.setPointerCapture(e.pointerId); } catch (x) {}
+		function mv(ev) {
+			if (editing !== ed) return up(); var r = pe.getBoundingClientRect();
+			if (kind === "move") { var pt = vp.toPdf(ev.clientX - r.left, ev.clientY - r.top); M.move(a, pt[0] - last[0], pt[1] - last[1]); last = pt; keepOn(p, a); }
+			else { a.w = Math.max(30, Math.min(p.x0 + p.W - a.x, w0 + (ev.clientX - x0) / PD.zoom)); PD.layoutText(a); }
+			moved = true; placeTa(p, a); PD.repaint(p); ev.preventDefault();
+		}
+		function up() { elx.removeEventListener("pointermove", mv); elx.removeEventListener("pointerup", up); elx.removeEventListener("pointercancel", up); if (moved && editing === ed && !ed.isNew) ed.moved = true; }
+		elx.addEventListener("pointermove", mv); elx.addEventListener("pointerup", up); elx.addEventListener("pointercancel", up);
+	}
+	function placeBar() {
+		if (!tebar || !editing) return; var isText = editing.kind === "text"; tebar.hidden = false; tebar.classList.toggle("is-note", !isText);
+		var r = ta.getBoundingClientRect(), vv = window.visualViewport, vt = vv ? vv.offsetTop : 0, vh = vv ? vv.offsetTop + vv.height : window.innerHeight, vw = window.innerWidth, bh = tebar.offsetHeight || 40, bw = tebar.offsetWidth || 200;
+		var hb = isText ? Math.max(r.bottom, r.top + r.height / 2 + 22) : r.bottom, ht = isText ? Math.min(r.top, r.top + r.height / 2 - 22) : r.top, x = r.left, y;   // clear of the width handle
+		if (hb + 6 + bh <= vh - 4) y = hb + 6; else if (ht - bh - 6 >= vt + 4) y = ht - bh - 6;
+		else { y = r.top + r.height / 2 - bh / 2; x = r.right + (isText ? 28 : 8); if (x + bw > vw - 4) x = r.left - bw - 8; if (x < 4) x = vw - bw - 4; }   // phone sideways with the keyboard up: beside the box
+		tebar.style.left = Math.max(4, Math.min(vw - bw - 4, x)) + "px"; tebar.style.top = Math.max(vt + 4, Math.min(vh - bh - 4, y)) + "px";
+		var rot = PD.vp(editing.p).rot; tew.hidden = !isText || rot % 360 !== 0; if (!tew.hidden) { tew.style.left = (r.right - 9) + "px"; tew.style.top = (r.top + r.height / 2 - 22) + "px"; }
+	}
+	function hideBar() { if (tebar) tebar.hidden = true; if (tew) tew.hidden = true; }
+	function replace() { if (!editing) return; if (editing.kind === "text") placeTa(editing.p, editing.a); else placeNote(editing.p, editing.a); }
+	// keep the box where the text is when the page scrolls or the phone keyboard opens, and scroll it above the keyboard
+	function keepVisible() {
+		if (!editing) return; var v = $("pd-view"), vr = v.getBoundingClientRect(), r = ta.getBoundingClientRect(), vv = window.visualViewport, bottom = Math.min(vr.bottom, vv ? vv.offsetTop + vv.height : window.innerHeight) - ((tebar && tebar.offsetHeight) || 40) - 12, top = Math.max(vr.top, vv ? vv.offsetTop : 0) + 8;
+		if (r.bottom > bottom && r.top - (r.bottom - bottom) >= top) v.scrollTop += r.bottom - bottom; else if (r.top < top) v.scrollTop -= top - r.top; replace();
+	}
+	$("pd-view").addEventListener("scroll", function () { if (editing) replace(); }, { passive: true });
+	window.addEventListener("scroll", function () { if (editing) replace(); }, { passive: true }); window.addEventListener("resize", function () { if (editing) setTimeout(keepVisible, 60); });
+	if (window.visualViewport) { visualViewport.addEventListener("resize", function () { if (editing) setTimeout(keepVisible, 60); }); visualViewport.addEventListener("scroll", function () { if (editing) replace(); }); }
 	function editText(p, a, isNew) {
-		endEdit(); ta = $("pd-textedit"); editing = { p: p, a: a, isNew: !!isNew, before: a.text, kind: "text" }; ta.hidden = false; ta.value = a.text; p._hideSel = true; ta.className = "pd-textedit"; placeTa(p, a); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+		endEdit(); ta = $("pd-textedit"); buildBar(); editing = { p: p, a: a, isNew: !!isNew, before: a.text, kind: "text" }; ta.hidden = false; ta.value = a.text; p._hideSel = true; ta.className = "pd-textedit"; PD.sel = { page: p.id, id: a.id }; placeTa(p, a); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length);
 		ta.oninput = function () { a.text = ta.value; PD.layoutText(a); placeTa(p, a); PD.repaint(p); };
 		ta.onkeydown = function (e) { if (e.key === "Escape") { e.preventDefault(); endEdit(); } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); endEdit(); } e.stopPropagation(); };
-		PD.repaint(p);
+		PD.repaint(p); PD.emit("sel"); setTimeout(keepVisible, 350);
 	}
+	function placeNote(p, a) { var pe = PD.pageEl(p), r = pe.getBoundingClientRect(), vp = PD.vp(p), o = vp.toView(a.x + 22, a.y); ta.style.left = Math.max(4, Math.min(window.innerWidth - 250, r.left + o[0])) + "px"; ta.style.top = Math.max(4, r.top + o[1] - 60) + "px"; placeBar(); }
 	function editNote(p, a) {
-		endEdit(); ta = $("pd-textedit"); editing = { p: p, a: a, isNew: !a.text, before: a.text || "", kind: "note" }; var pe = PD.pageEl(p), r = pe.getBoundingClientRect(), vp = PD.vp(p), o = vp.toView(a.x + 22, a.y); ta.hidden = false; ta.value = a.text || ""; ta.className = "pd-textedit";
-		ta.style.left = Math.min(window.innerWidth - 250, r.left + o[0]) + "px"; ta.style.top = Math.max(4, r.top + o[1] - 60) + "px"; ta.style.width = "240px"; ta.style.height = "90px"; ta.style.transform = "none"; ta.style.font = "13px/1.3 sans-serif"; ta.style.padding = "6px"; ta.style.color = "#333"; ta.style.background = "#fff8d6"; ta.style.textAlign = "left";
-		ta.focus(); ta.oninput = function () { a.text = ta.value; }; ta.onkeydown = function (e) { if (e.key === "Escape") { e.preventDefault(); endEdit(); } e.stopPropagation(); };
+		endEdit(); ta = $("pd-textedit"); buildBar(); editing = { p: p, a: a, isNew: !a.text, before: a.text || "", kind: "note" }; ta.hidden = false; ta.value = a.text || ""; ta.className = "pd-textedit";
+		ta.style.width = "240px"; ta.style.height = "90px"; ta.style.transform = "none"; ta.style.font = "16px/1.3 sans-serif"; ta.style.lineHeight = ""; ta.style.borderWidth = ""; ta.style.padding = "6px"; ta.style.color = "#333"; ta.style.background = "#fff8d6"; ta.style.textAlign = "left"; placeNote(p, a);
+		ta.focus({ preventScroll: true }); ta.oninput = function () { a.text = ta.value; }; ta.onkeydown = function (e) { if (e.key === "Escape") { e.preventDefault(); endEdit(); } e.stopPropagation(); }; setTimeout(keepVisible, 350);
 	}
 	function endEdit() {
-		if (!editing) { if (ta) ta.hidden = true; return; } var e = editing, p = e.p, a = e.a; editing = null; ta.hidden = true; ta.oninput = ta.onkeydown = null; p._hideSel = false;
-		if (e.kind === "text") { a.text = ta.value; if (!a.text.trim()) { p.annots = p.annots.filter(function (x) { return x !== a; }); if (PD.sel && PD.sel.id === a.id) PD.sel = null; if (!e.isNew) PD.commit(); else if (e.cover) { PD.commit(); } } else { PD.layoutText(a); if (e.isNew || a.text !== e.before) PD.commit(); } }
+		if (!editing) { if (ta) ta.hidden = true; hideBar(); return; } var e = editing, p = e.p, a = e.a; editing = null; ta.hidden = true; hideBar(); ta.oninput = ta.onkeydown = null; p._hideSel = false;
+		if (e.kind === "text") { a.text = ta.value; if (!a.text.trim()) { p.annots = p.annots.filter(function (x) { return x !== a; }); if (PD.sel && PD.sel.id === a.id) PD.sel = null; if (!e.isNew) PD.commit(); else if (e.cover) { PD.commit(); } } else { PD.layoutText(a); if (e.isNew || a.text !== e.before || e.moved) PD.commit(); } }
 		else { a.text = ta.value; if (!a.text.trim() && e.isNew) { p.annots = p.annots.filter(function (x) { return x !== a; }); PD.sel = null; } else if (a.text !== e.before) PD.commit(); }
+		if (PD.tool !== "select") PD.sel = null;
 		PD.repaint(p); PD.emit("sel");
 	}
 	PD.endEdit = endEdit; PD.isEditing = function () { return !!editing; };
-	function noteDown(c) { var a = { t: "note", x: c.x, y: c.y, text: "", color: P.note.color }; PD.addAnnot(c.p, a); c.e.preventDefault(); setTimeout(function () { editNote(c.p, a); }, 0); }
+	function noteDown(c) { var a = { t: "note", x: c.x, y: c.y, text: "", color: P.note.color }; PD.addAnnot(c.p, a); c.e.preventDefault(); editNote(c.p, a); }
 	/* ----- edit existing text ----- */
+	// read every page's text when the tool is picked, so a tap can open the box at once (a phone only brings up the keyboard for a box opened right in the tap)
+	function preloadLines() { if (!PD.doc) return; PD.doc.pages.forEach(function (p) { if (p.blank || p._lines || p._linesP || !p.proxy) return; p._linesP = p.proxy.getTextContent().then(function (tc) { p._lines = M.groupText(tc.items, tc.styles); }).catch(function () { p._lines = []; }); }); }
 	async function editTextDown(c) {
 		c.e.preventDefault(); var p = c.p; if (p.blank) return PD.toast("This page has no existing text. Use the Text tool.");
 		if (!p._lines) { try { PD.hint("Reading the page's text..."); var tc = await p.proxy.getTextContent(); p._lines = M.groupText(tc.items, tc.styles); } catch (e) { p._lines = []; } PD.hint(byId.edittext.hint); }
-		var l = M.lineAt(p._lines, c.x, c.y); if (!l) return PD.toast(p._lines.length ? "No text there. Click on a line of text." : "No selectable text on this page (a scan?). Use Cover and Text instead.", 3500);
+		var l = M.lineAt(p._lines, c.x, c.y, PD.touchUI ? c.tol : 0); if (!l) return PD.toast(p._lines.length ? "No text there. Click on a line of text." : "No selectable text on this page (a scan?). Use Cover and Text instead.", 3500);
 		var already = p.annots.filter(function (x) { return x.coverOf === l.text + "@" + Math.round(l.x) + "," + Math.round(l.y); })[0]; if (already) { var t0 = p.annots.filter(function (x) { return x.id === already.textId; })[0]; if (t0) { PD.select(p, t0); return editText(p, t0); } }
 		var pad = 1.5, bx = l.x - pad, by = l.y - 0.28 * l.size, bw = l.w + pad * 2, bh = l.size * 1.28, fill = PD.sampleColor(p, bx, by, bw, bh);
 		var cover = { id: M.newId("a"), t: "rect", x: bx, y: by, w: bw, h: bh, fill: fill, stroke: null, sw: 0 }, text = PD.makeText(p, l.x - M.PAD, l.y + M.ASCENT * l.size + M.PAD, { size: Math.round(l.size * 10) / 10, font: l.family, color: "#000000", w: Math.max(l.w + M.PAD * 2 + 10, p.x0 + p.W - (l.x - M.PAD) - 18) }, l.text);
