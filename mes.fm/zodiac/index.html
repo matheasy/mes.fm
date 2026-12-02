@@ -331,34 +331,29 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .zd-bcn {font-size:1.3em;font-weight:700;color:var(--zd-ink);}
 	.tu .zd-bc--none .zd-bcn {font-size:2em;color:var(--zd-muted);}
 	.tu .zd-bcx {font-size:0.85em;color:var(--zd-muted);margin-top:0.2em;}
-	.tu .zd-chartrow {display:grid;grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr);gap:0.8em;margin-top:0.8em;align-items:start;}
-	.tu .zd-chartrow .tu-card {margin:0;}
-	.tu .zd-wheel svg {display:block;width:100%;max-width:30em;margin:0 auto;background:var(--zd-wheelbg);border-radius:50%;}
+	.tu .zd-chartrow {display:grid;grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr);gap:1em;align-items:start;}
+	.tu .zd-wheel svg {display:block;width:100%;max-width:32em;margin:0 auto;border-radius:50%;filter:drop-shadow(0 0.4em 1.2em rgba(40,20,90,0.35));}
 	#zd .zd-seg {opacity:var(--zd-segop);stroke:none;}
-	#zd .zd-sg {fill:var(--zd-ink);font-size:18px;text-anchor:middle;dominant-baseline:central;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;}
-	#zd .zd-ring {fill:none;stroke:var(--zd-line);stroke-width:1.2;}
-	#zd .zd-ln, #zd .zd-hl {stroke:var(--zd-line);stroke-width:1;}
-	#zd .zd-hx {stroke:var(--zd-muted);stroke-width:1.2;}
-	#zd .zd-tk {stroke:var(--zd-muted);stroke-width:0.7;opacity:0.6;}
-	#zd .zd-hn {fill:var(--zd-muted);font-size:11px;text-anchor:middle;dominant-baseline:central;}
-	#zd .zd-axis {stroke:var(--accent);stroke-width:2;}
+	#zd .zd-sg {font-size:18px;text-anchor:middle;dominant-baseline:central;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;}
+	#zd .zd-ring {fill:none;stroke:var(--zn-line);stroke-width:1.2;}
+	#zd .zd-ln, #zd .zd-hl {stroke:var(--zn-line);stroke-width:1;}
+	#zd .zd-hx {stroke:var(--zn-dim);stroke-width:1.2;}
+	#zd .zd-tk {stroke:var(--zn-dim);stroke-width:0.7;opacity:0.7;}
+	#zd .zd-hn {fill:var(--zn-dim);font-size:11px;text-anchor:middle;dominant-baseline:central;}
+	#zd .zd-axis {stroke:var(--zn-axis);stroke-width:2;}
 	#zd .zd-axis2 {stroke-dasharray:4 3;}
-	#zd .zd-axl {fill:var(--accent);font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central;}
-	#zd .zd-pt {stroke:var(--zd-ink);stroke-width:2;}
-	#zd .zd-lead {stroke:var(--zd-muted);stroke-width:0.6;opacity:0.7;}
-	#zd .zd-body circle {fill:var(--zd-card);stroke:var(--zd-line);}
-	#zd .zd-body text {fill:var(--zd-ink);font-size:14px;text-anchor:middle;dominant-baseline:central;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;}
-	#zd .zd-b-sun text {fill:#a84f00;} #zd .zd-b-moon text {fill:#3b5bdb;}
-	#zd .zd-body .zd-rxs {font-size:9px;fill:#c92a2a;font-weight:700;}
+	#zd .zd-axl {fill:var(--zn-axis);font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central;}
+	#zd .zd-pt {stroke:var(--zn-ink);stroke-width:2;}
+	#zd .zd-lead {stroke:var(--zn-dim);stroke-width:0.6;opacity:0.7;}
+	#zd .zd-body circle {fill:var(--zn-orb);stroke-width:1.4;}
+	#zd .zd-body text {font-size:14px;text-anchor:middle;dominant-baseline:central;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;}
+	#zd .zd-body .zd-rxs {font-size:9px;fill:#ff8787;font-weight:700;}
 	.tu .zd-wheelnote {text-align:center;margin:0.5em 0 0;}
 	.tu .zd-table td, .tu .zd-table th {white-space:nowrap;}
 	.tu .zd-gl {display:inline-block;width:1.2em;text-align:center;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;}
 	.tu .zd-rx {color:#c92a2a;font-size:0.88em;font-weight:600;}
 	.tu .zd-angle td {font-weight:600;}
 	.tu .zd-balt {margin:0.9em 0 0.4em;font-size:0.9em;color:var(--zd-muted);}
-	.tu .zd-bar {display:grid;grid-template-columns:5.5em 1fr 1.5em;align-items:center;gap:0.5em;font-size:0.85em;margin:0.15em 0;color:var(--zd-ink);}
-	.tu .zd-bar i {display:block;height:0.7em;border-radius:0.35em;background:var(--accent);min-width:2px;}
-	.tu .zd-bar b {text-align:right;}
 	.tu #zd-moonc {margin-top:0.8em;}
 	.tu .zd-moon {display:flex;gap:0.9em;align-items:center;}
 	.tu .zd-moone {font-size:3em;line-height:1;}
@@ -379,18 +374,17 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .zd-muted {color:var(--zd-muted);font-size:0.9em;}
 	.tu .zd-cmpsum {font-weight:600;margin:0.6em 0 0.2em;}
 	.tu .zd-cmplinks {margin:0.3em 0 0;}
-	body.dark-mode #zd .zd-bcn, body.dark-mode #zd .zd-warn, body.dark-mode #zd .zd-moon p, body.dark-mode #zd .zd-bar, body.dark-mode #zd .zd-places button {color:var(--zd-ink);}
+	body.dark-mode #zd .zd-bcn, body.dark-mode #zd .zd-warn, body.dark-mode #zd .zd-moon p, body.dark-mode #zd .zd-ele, body.dark-mode #zd .zd-places button {color:var(--zd-ink);}
 	body.dark-mode #zd .zd-bcl, body.dark-mode #zd .zd-bcx, body.dark-mode #zd .zd-opt, body.dark-mode #zd .zd-plist li span, body.dark-mode #zd .zd-places span, body.dark-mode #zd .zd-muted, body.dark-mode #zd .zd-balt {color:var(--zd-muted);}
 	body.dark-mode #zd .zd-places {background:var(--zd-card);border-color:var(--zd-line);}
 	body.dark-mode #zd .zd-places button:hover, body.dark-mode #zd .zd-places button.zd-sel {background:#3a2a52;}
 	body.dark-mode #zd .zd-ctab tr.zd-match td {background:var(--zd-match);}
 	body.dark-mode #zd .zd-rx, body.dark-mode #zd .zd-body .zd-rxs {color:#ff8787;fill:#ff8787;}
-	body.dark-mode #zd .zd-b-sun text {fill:#ffa94d;} body.dark-mode #zd .zd-b-moon text {fill:#91a7ff;}
-	body.dark-mode #zd .zd-axis {stroke:#c4a6f2;} body.dark-mode #zd .zd-axl {fill:#c4a6f2;}
 	body.dark-mode #zd a.tu-btn {color:#d6c2f7;}
 	body.dark-mode #zd .zd-el-Fire {--el:#ff8a50;} body.dark-mode #zd .zd-el-Earth {--el:#69db7c;} body.dark-mode #zd .zd-el-Air {--el:#ffd43b;} body.dark-mode #zd .zd-el-Water {--el:#74c0fc;}
 	body.dark-mode #zd .zd-flag {color:#222;background:#e6b54a;}
 	@media (max-width: 760px) { .tu .zd-chartrow {grid-template-columns:minmax(0, 1fr);} }
+	@media (max-width: 1100px) { .tu .zd-chartrow {grid-template-columns:minmax(0, 1fr);} .tu .zd-wheel svg {max-width:30em;} }
 	@media (max-width: 600px) {
 		.tu .zd-btns {flex:1 1 100%;} .tu .zd-btns .tu-btn {flex:1 1 auto;min-height:44px;}
 		.tu .zd-big {grid-template-columns:1fr 1fr;}
@@ -407,6 +401,125 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.dark-mode #zd.tu .bp-mini {border-left-color:#f7a8c9;}
 	body.dark-mode #zd.tu .bp-mini-k, body.dark-mode #zd.tu .bp-mini-t, body.dark-mode #zd.tu a.bp-mini-a {color:#f7a8c9;}
 	body.dark-mode #zd.tu .bp-mini-k span {color:#b3bbc6;}
+
+	/* ---------- 2026-12-02 makeover: night-sky hero, wheel, sign gallery, links. Night colours are custom properties (restated in dark mode
+	   below) so the derived TOOL-DARK block cannot lighten them: the hero, wheel and sign cards are night-sky dark in both themes. ---------- */
+	#zd {--zn-bg1:#0d1238;--zn-bg2:#2a1659;--zn-bg3:#070a1f;--zn-ink:#f1f0ff;--zn-dim:#b9b6dc;--zn-line:rgba(210,205,255,0.32);--zn-axis:#e3c8ff;--zn-orb:#11163a;--zn-pill:rgba(255,255,255,0.1);--zn-pillbd:rgba(255,255,255,0.2);--zd-segop:0.3;}
+	html body.dark-mode #zd.tu {--zn-bg1:#0d1238;--zn-bg2:#2a1659;--zn-bg3:#070a1f;--zn-ink:#f1f0ff;--zn-dim:#b9b6dc;--zn-line:rgba(210,205,255,0.32);--zn-axis:#e3c8ff;--zn-orb:#11163a;--zn-pill:rgba(255,255,255,0.1);--zn-pillbd:rgba(255,255,255,0.2);--zd-segop:0.34;}
+	#zd .zd-disc {fill:var(--zn-bg3);}
+	#zd .zd-star {fill:var(--zn-ink);}
+	#zd .zd-earth {fill:#4dabf7;stroke:var(--zn-ink);stroke-width:1.2;}
+	#zd .zd-sg {font-size:19px;}
+	.tu .zd-hero {position:relative;overflow:hidden;border-radius:1em;margin:0 0 1em;color:var(--zn-ink);background:radial-gradient(ellipse at 80% 30%, var(--zn-bg2), transparent 60%), linear-gradient(160deg, var(--zn-bg1), var(--zn-bg3));box-shadow:0 0.5em 1.6em rgba(20,10,60,0.3);}
+	.tu .zd-stars {position:absolute;inset:0;pointer-events:none;opacity:0.9;}
+	.tu .zd-stars svg {width:100%;height:100%;display:block;}
+	.tu .zd-hero-in {position:relative;display:flex;gap:1.2em;align-items:center;padding:1.3em 1.5em;}
+	.tu .zd-hero-txt {flex:1 1 auto;min-width:0;}
+	#zd .zd-hero-k {margin:0;font-size:0.78em;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--zn-dim);}
+	#zd .zd-hero-t {margin:0.2em 0 0.15em;font-size:1.65em;line-height:1.25;color:var(--zn-ink);border:0;padding:0;}
+	#zd .zd-hero-t b {font-weight:800;}
+	#zd .zd-hero-d {margin:0 0 0.7em;color:var(--zn-dim);font-size:0.92em;}
+	.tu .zd-hero-pills {display:flex;flex-wrap:wrap;gap:0.4em;}
+	#zd .zd-pill {display:inline-block;line-height:1.4;background:var(--zn-pill);border:1px solid var(--zn-pillbd);border-radius:999px;padding:0.25em 0.75em;font-size:0.88em;color:var(--zn-ink);}
+	#zd .zd-pill i {font-style:normal;margin-right:0.35em;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;}
+	.tu .zd-hero-btns {display:flex;flex-wrap:wrap;gap:0.5em;margin-top:0.9em;}
+	#zd .zd-hbtn {font:inherit;font-size:0.92em;font-weight:600;padding:0.5em 1em;border-radius:999px;border:1px solid var(--zn-pillbd);background:var(--zn-pill);color:var(--zn-ink);cursor:pointer;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;}
+	#zd .zd-hbtn:hover {background:rgba(255,255,255,0.2);}
+	#zd .zd-hbtn--main {background:var(--zn-axis);color:var(--zn-bg3);border-color:transparent;}
+	#zd .zd-hbtn--main:hover {background:#fff;}
+	.tu .zd-hero-orb {flex:0 0 9em;height:9em;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%, rgba(255,255,255,0.18), rgba(255,255,255,0.03) 62%);border:1px solid var(--zn-pillbd);}
+	#zd .zd-hero-orb span {font-size:4.4em;line-height:1;color:var(--el);text-shadow:0 0 0.35em var(--el);font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;animation:zdGlow 5s ease-in-out infinite;}
+	#zd .zd-hero-orb small {margin-top:0.35em;font-size:0.78em;color:var(--zn-dim);}
+	@keyframes zdGlow {50% {text-shadow:0 0 0.7em var(--el);}}
+	.tu .zd-ex {display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;margin:0.7em 0 0.2em;}
+	.tu .zd-exl {font-size:0.88em;color:var(--zd-muted);font-weight:600;margin-right:0.2em;}
+	#zd .zd-ex button {font:inherit;font-size:0.88em;padding:0.35em 0.85em;border-radius:999px;border:1px solid var(--zd-line);background:#efe8f8;color:var(--zd-ink);cursor:pointer;min-height:36px;}
+	#zd .zd-ex button:hover {border-color:var(--accent);}
+	#zd .zd-sub {margin:-0.2em 0 0.7em;color:var(--zd-muted);}
+	#zd .zd-sub b {color:var(--zd-ink);}
+	.tu .zd-bc {background:linear-gradient(180deg, color-mix(in srgb, var(--el, var(--accent)) 12%, var(--zd-card)), var(--zd-card) 70%);}
+	.tu .zd-sky {margin-top:0.9em;}
+	.tu .zd-skybar {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5em;margin-bottom:0.6em;}
+	#zd .zd-skyt {margin:0;font-size:1.1em;}
+	.tu .zd-tt {display:flex;flex-wrap:wrap;align-items:center;gap:0.4em;margin-top:0.8em;padding-top:0.7em;border-top:1px solid var(--zd-line);}
+	.tu .zd-tt .tu-btn {margin:0;min-height:38px;}
+	.tu .zd-tt select {width:auto;flex:0 0 auto;min-height:38px;}
+	.tu .zd-ttl {font-weight:600;font-size:0.92em;color:var(--zd-ink);}
+	.tu .zd-ttd {font-size:0.9em;color:var(--zd-muted);font-variant-numeric:tabular-nums;}
+	.tu .zd-sky.mes-pfill {display:flex;flex-direction:column;overflow:auto;}
+	.tu .zd-sky.mes-pfill .zd-chartrow {flex:1 1 auto;grid-template-columns:minmax(0, 1.4fr) minmax(18em, 1fr);}
+	.tu .zd-sky.mes-pfill .zd-wheel svg {max-width:none;width:min(100%, calc(100vh - 11em));}
+	@media (max-width: 760px) { .tu .zd-sky.mes-pfill .zd-chartrow {grid-template-columns:minmax(0, 1fr);} }
+	#zd .zd-gl {color:var(--pc);background:var(--zn-bg3);border-radius:50%;width:1.6em;height:1.6em;line-height:1.6em;font-size:0.95em;}
+	#zd .zd-sgt {font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;}
+	#zd .zd-sgt.zd-el-Fire {color:#c2410c;} #zd .zd-sgt.zd-el-Earth {color:#237a36;} #zd .zd-sgt.zd-el-Air {color:#946200;} #zd .zd-sgt.zd-el-Water {color:#1864ab;}
+	body.dark-mode #zd .zd-sgt.zd-el-Fire {color:#ff8a50;} body.dark-mode #zd .zd-sgt.zd-el-Earth {color:#69db7c;} body.dark-mode #zd .zd-sgt.zd-el-Air {color:#ffd43b;} body.dark-mode #zd .zd-sgt.zd-el-Water {color:#74c0fc;}
+	.tu .zd-balg {display:flex;align-items:center;gap:1em;}
+	.tu .zd-donut {flex:0 0 7.5em;width:7.5em;height:7.5em;}
+	#zd .zd-dhole {fill:none;stroke:var(--zd-line);stroke-width:18;opacity:0.4;}
+	#zd .zd-dic {font-size:20px;text-anchor:middle;}
+	#zd .zd-dtx {font-size:11px;font-weight:700;text-anchor:middle;fill:var(--zd-ink);}
+	.tu .zd-ell {flex:1 1 auto;display:grid;gap:0.25em;}
+	.tu .zd-ele {display:grid;grid-template-columns:0.9em 1fr auto;gap:0.5em;align-items:center;font-size:0.9em;color:var(--zd-ink);}
+	.tu .zd-ele i {width:0.9em;height:0.9em;border-radius:50%;display:block;}
+	.tu .zd-modes {display:flex;gap:3px;margin-top:0.8em;border-radius:0.5em;overflow:hidden;}
+	.tu .zd-mode {background:#efe8f8;min-width:0;padding:0.3em 0.4em;font-size:0.8em;text-align:center;white-space:nowrap;overflow:hidden;color:var(--zd-ink);}
+	.tu .zd-mode:nth-child(1) {background:color-mix(in srgb, var(--accent) 30%, var(--zd-card));} .tu .zd-mode:nth-child(2) {background:color-mix(in srgb, var(--accent) 18%, var(--zd-card));} .tu .zd-mode:nth-child(3) {background:color-mix(in srgb, var(--accent) 8%, var(--zd-card));}
+	#zd .zd-h2 {margin-top:1.4em;}
+	#zd .zd-lead {margin:-0.3em 0 0.6em;color:var(--zd-muted);font-size:0.92em;}
+	.tu .zd-key {white-space:nowrap;margin-left:0.4em;}
+	.tu .zd-dot {display:inline-block;width:0.7em;height:0.7em;border-radius:50%;vertical-align:middle;margin:0 0.15em;}
+	.tu .zd-dot--now {background:#ffc94d;box-shadow:0 0 6px #ffc94d;} .tu .zd-dot--you {background:#e3c8ff;box-shadow:0 0 6px #e3c8ff;}
+	.tu .zd-signs {display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:0.55em;}
+	@media (max-width: 900px) { .tu .zd-signs {grid-template-columns:repeat(4, minmax(0, 1fr));} }
+	#zd .zd-sc {position:relative;font:inherit;cursor:pointer;border-radius:0.8em;padding:0.8em 0.4em 0.7em;display:flex;flex-direction:column;align-items:center;gap:0.1em;color:var(--zn-ink);border:1px solid var(--zn-pillbd);
+		background:radial-gradient(circle at 50% 22%, color-mix(in srgb, var(--el) 38%, transparent), transparent 62%), linear-gradient(165deg, var(--zn-bg1), var(--zn-bg3));transition:transform 0.15s, box-shadow 0.15s;}
+	#zd .zd-sc:hover {transform:translateY(-2px);box-shadow:0 0.4em 1em rgba(20,10,60,0.35);}
+	#zd .zd-sc--on {border-color:var(--el);box-shadow:0 0 0 2px var(--el), 0 0.4em 1em rgba(20,10,60,0.35);}
+	#zd .zd-sc:focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
+	#zd .zd-scg {font-size:2.3em;line-height:1.1;color:var(--el);text-shadow:0 0 0.3em var(--el);font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;}
+	#zd .zd-scn {font-weight:700;color:var(--zn-ink);}
+	#zd .zd-scd {font-size:0.76em;color:var(--zn-dim);}
+	.tu .zd-scb {position:absolute;top:0.4em;right:0.45em;}
+	.tu .zd-signd {margin-top:0.7em;border-left:5px solid var(--el);}
+	.tu .zd-sdh {display:flex;gap:0.8em;align-items:center;}
+	#zd .zd-sdg {flex:0 0 2.3em;width:2.3em;height:2.3em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.9em;color:var(--el);background:linear-gradient(165deg, var(--zn-bg1), var(--zn-bg3));font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;}
+	#zd .zd-sdh h3 {margin:0;}
+	#zd .zd-sdd {margin:0.15em 0 0;color:var(--zd-muted);font-size:0.9em;}
+	#zd .zd-sdt {margin:0.7em 0 0.4em;line-height:1.55;color:var(--zd-ink);}
+	#zd .zd-sdx {margin:0.3em 0;font-size:0.92em;color:var(--zd-ink);}
+	#zd .zd-lnk {font:inherit;background:none;border:0;padding:0;color:var(--accent-dark);text-decoration:underline;cursor:pointer;}
+	#zd .zd-sdf {font-size:0.9em;line-height:1.6;margin:0.4em 0;color:var(--zd-ink);}
+	#zd .zd-sdf span {color:var(--zd-muted);font-size:0.9em;}
+	#zd .zd-sdfh {margin:0;font-weight:600;}
+	#zd .zd-sdl {display:flex;flex-wrap:wrap;gap:0.4em 1.2em;margin:0.6em 0 0;}
+	#zd .zd-sdl a {font-weight:600;}
+	.tu .zd-tag {display:inline-block;font-size:0.6em;font-weight:700;vertical-align:middle;border-radius:999px;padding:0.15em 0.6em;margin-left:0.4em;}
+	.tu .zd-tag--you {background:#efe3ff;color:#4e2c78;} .tu .zd-tag--now {background:#fff1c7;color:#6b4a00;}
+	.tu .zd-more {display:grid;grid-template-columns:repeat(auto-fill, minmax(14em, 1fr));gap:0.6em;margin-bottom:1em;}
+	#zd a.zd-mc {display:grid;grid-template-columns:2.4em 1fr;grid-template-rows:auto auto;column-gap:0.6em;align-items:center;padding:0.8em 0.9em;border:1px solid var(--zd-line);border-radius:0.8em;background:var(--zd-card);text-decoration:none !important;color:var(--zd-ink);transition:border-color 0.15s, transform 0.15s;}
+	#zd a.zd-mc:hover {border-color:var(--accent);transform:translateY(-1px);}
+	.tu .zd-mci {grid-row:1 / span 2;font-size:1.8em;text-align:center;}
+	#zd .zd-mc b {color:var(--accent-dark);}
+	#zd .zd-mc span:last-child {font-size:0.85em;color:var(--zd-muted);}
+	body.dark-mode #zd .zd-ex button {background:#2c2540;color:var(--zd-ink);border-color:var(--zd-line);}
+	body.dark-mode #zd .zd-sub, body.dark-mode #zd .zd-lead, body.dark-mode #zd .zd-sdd, body.dark-mode #zd .zd-ttd, body.dark-mode #zd .zd-mc span:last-child, body.dark-mode #zd .zd-sdf span, body.dark-mode #zd .zd-exl {color:var(--zd-muted);}
+	body.dark-mode #zd .zd-sdt, body.dark-mode #zd .zd-sdx, body.dark-mode #zd .zd-sdf, body.dark-mode #zd .zd-ttl, body.dark-mode #zd .zd-mode, body.dark-mode #zd a.zd-mc, body.dark-mode #zd .zd-sub b {color:var(--zd-ink);}
+	body.dark-mode #zd .zd-mc b, body.dark-mode #zd .zd-lnk, body.dark-mode #zd .zd-sdl a {color:#d6c2f7;}
+	body.dark-mode #zd a.zd-mc {background:var(--zd-card);border-color:var(--zd-line);}
+	body.dark-mode #zd .zd-dtx {fill:var(--zd-ink);}
+	body.dark-mode #zd .zd-tag--you {background:#4e2c78;color:#f1e6ff;} body.dark-mode #zd .zd-tag--now {background:#5a4300;color:#fff1c7;}
+	@media (max-width: 600px) {
+		.tu .zd-hero-in {padding:1.1em;}
+		.tu .zd-hero-orb {display:none;}
+		#zd .zd-hero-t {font-size:1.3em;}
+		.tu .zd-signs {grid-template-columns:repeat(3, 1fr);}
+		#zd .zd-scd {font-size:0.68em;}
+		.tu .zd-balg {gap:0.6em;}
+	}
+		#zd .zd-tw {animation:zdTw 4s ease-in-out infinite;}
+	@keyframes zdTw {50% {opacity:0.1;}}
+	@media (prefers-reduced-motion: reduce) { #zd .zd-tw {animation:none;} #zd .zd-hero-orb span {animation:none;} #zd .zd-sc {transition:none;} }
 
 
 	@media print {
@@ -530,9 +643,6 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode .tu .zd-places button:hover,body.dark-mode .tu .zd-places button.zd-sel{background:#1d1726}
-	body.dark-mode #zd .zd-b-sun text{fill:#ffa95c}
-	body.dark-mode #zd .zd-b-moon text{fill:#758ce6}
-	body.dark-mode #zd .zd-body .zd-rxs{fill:#e37878}
 	body.dark-mode .tu .zd-rx{color:#e37878}
 	body.dark-mode .tu .zd-flag{color:#dddddd}
 	body.dark-mode .tu .bp-mini{border-left:4px solid #de216d}
@@ -540,6 +650,20 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu .bp-mini-k span{color:#999da4}
 	body.dark-mode .tu .bp-mini-t{color:#e675a2}
 	body.dark-mode .tu a.bp-mini-a{color:#ea71a2}
+	body.dark-mode #zd{--zn-bg1:#384ad1;--zn-bg2:#673bce;--zn-bg3:#374bd2;--zn-orb:#4252c8}
+	body.dark-mode #zd .zd-earth{fill:#63b5f8}
+	body.dark-mode #zd .zd-hbtn:hover{background:rgba(26,26,26,0.20)}
+	body.dark-mode #zd .zd-hbtn--main:hover{background:#1a1a1a}
+	body.dark-mode .tu .zd-hero-orb{background:radial-gradient(circle at 40% 35%, rgba(26,26,26,0.18), rgba(26,26,26,0.03) 62%)}
+	body.dark-mode #zd .zd-ex button{background:#1d1726}
+	body.dark-mode #zd .zd-sgt.zd-el-Fire{color:#f58f65}
+	body.dark-mode #zd .zd-sgt.zd-el-Earth{color:#80db94}
+	body.dark-mode #zd .zd-sgt.zd-el-Air{color:#ffc85c}
+	body.dark-mode #zd .zd-sgt.zd-el-Water{color:#70afeb}
+	body.dark-mode .tu .zd-mode{background:#1d1726}
+	body.dark-mode .tu .zd-dot--you{background:#2a183e}
+	body.dark-mode .tu .zd-tag--you{background:#1b102a;color:#a988d3}
+	body.dark-mode .tu .zd-tag--now{background:#3f3518;color:#ffcd5c}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -753,6 +877,20 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Zodiac Sign and Birth Chart Calculator</h1>                                        <p class="page-description">Free birth chart calculator: find your Sun sign, Moon sign and rising sign, where the planets were when you were born, the Moon phase and your Chinese zodiac animal, with a chart wheel. Compare your signs with famous people born on your day.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu" id="zd">
+		<div class="zd-hero" id="zd-hero" aria-live="polite">
+			<div class="zd-stars" aria-hidden="true"></div>
+			<div class="zd-hero-in">
+				<div class="zd-hero-txt">
+					<p class="zd-hero-k">The sky right now</p>
+					<h2 class="zd-hero-t" id="zd-hero-t">Sun in …</h2>
+					<p class="zd-hero-d" id="zd-hero-d"></p>
+					<div class="zd-hero-pills" id="zd-hero-pills"></div>
+					<div class="zd-hero-btns"><button type="button" class="zd-hbtn zd-hbtn--main" data-ex="now">See today&rsquo;s full chart</button><a class="zd-hbtn" id="zd-hero-bp" href="/birthday-personality">Today&rsquo;s birthday personality</a></div>
+				</div>
+				<div class="zd-hero-orb" id="zd-hero-orb" aria-hidden="true"></div>
+			</div>
+		</div>
+
 		<div class="tu-card zd-form">
 			<div class="tu-row zd-row">
 				<div class="tu-field" style="flex:2 1 13em;"><label for="zd-date">Birth date</label><input id="zd-date" class="tu-input" type="text" autocomplete="off" placeholder="e.g. Oct 26, 1980 or 1980-10-26"></div>
@@ -769,21 +907,58 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="tu-field" style="flex:0 1 13em;"><label for="zd-houses">Houses</label><select id="zd-houses" class="tu-input"><option value="whole">Whole-sign houses</option><option value="equal">Equal houses</option></select></div>
 				<div class="zd-btns"><button type="button" class="tu-btn tu-btn--primary" id="zd-go">Show my chart</button><button type="button" class="tu-btn" id="zd-clear">Clear</button></div>
 			</div>
+			<div class="zd-ex" id="zd-ex"><span class="zd-exl">Try:</span>
+				<button type="button" data-ex="now">✨ Right now</button>
+				<button type="button" data-ex="noon">🎂 Born today</button>
+				<button type="button" data-ex="einstein">Albert Einstein</button>
+				<button type="button" data-ex="monroe">Marilyn Monroe</button>
+				<button type="button" data-ex="elvis">Elvis Presley</button>
+				<button type="button" data-ex="jobs">Steve Jobs</button>
+				<button type="button" data-ex="random">🎲 Random birthday</button>
+			</div>
 			<p class="tu-note zd-offset" id="zd-offset"></p>
 			<p class="tu-note zd-honest">For fun: astrology is entertainment, not science; no study has found that the sky at birth shapes personality. The astronomy is real, though: the positions are computed for your exact date with Astronomy Engine, in your browser. Nothing you type is sent anywhere.</p>
 		</div>
 
 		<div id="zd-out" hidden>
 			<h2 id="zd-head" class="zd-head"></h2>
+			<p class="zd-sub" id="zd-sub" hidden></p>
 			<div class="zd-warn" id="zd-warn" hidden></div>
 			<div class="zd-big" id="zd-big"></div>
-			<div class="zd-chartrow">
-				<div class="tu-card zd-wheelc"><div id="zd-wheel" class="zd-wheel"></div><p class="tu-note zd-wheelnote" id="zd-wheelnote"></p></div>
-				<div class="tu-card zd-tablec"><div class="tu-table-wrap"><table class="tu-table zd-table" id="zd-table"></table></div><div id="zd-balance" class="zd-balance"></div></div>
-			</div>
+			<section class="tu-card zd-sky" id="zd-sky">
+				<div class="zd-skybar" id="zd-skybar"><h3 class="zd-skyt">Chart wheel</h3></div>
+				<div class="zd-chartrow">
+					<div class="zd-wheelc"><div id="zd-wheel" class="zd-wheel"></div><p class="tu-note zd-wheelnote" id="zd-wheelnote"></p></div>
+					<div class="zd-tablec"><div class="tu-table-wrap"><table class="tu-table zd-table" id="zd-table"></table></div><div id="zd-balance" class="zd-balance"></div></div>
+				</div>
+				<div class="zd-tt" id="zd-tt">
+					<span class="zd-ttl">Move the sky:</span>
+					<button type="button" class="tu-btn" data-tt="-1" title="Back one step" aria-label="Back one step">◀</button>
+					<button type="button" class="tu-btn zd-play" id="zd-play">▶ Play</button>
+					<button type="button" class="tu-btn" data-tt="1" title="Forward one step" aria-label="Forward one step">▶</button>
+					<select class="tu-input" id="zd-step" aria-label="Step size"><option value="3600000">1 hour</option><option value="86400000" selected>1 day</option><option value="604800000">1 week</option><option value="2629800000">1 month</option></select>
+					<button type="button" class="tu-btn" id="zd-ttreset" hidden>↺ Back to the chart time</button>
+					<span class="zd-ttd" id="zd-ttd"></span>
+				</div>
+			</section>
 			<div class="tu-card" id="zd-moonc"></div>
 			<div class="tu-card bp-mini" id="zd-bp" hidden></div>
 			<div class="zd-actions"><button type="button" class="tu-btn" id="zd-copy">Copy link to this chart</button><a class="tu-btn" id="zd-bdlink" href="/birthday">Who shares this birthday?</a></div>
+		</div>
+
+		<h2 class="zd-h2">The 12 signs</h2>
+		<p class="zd-lead">Tap a sign to read about it. <span class="zd-key"><i class="zd-dot zd-dot--now"></i> Sun is there today <i class="zd-dot zd-dot--you"></i> the chart above</span></p>
+		<div class="zd-signs" id="zd-signs"></div>
+		<div class="tu-card zd-signd" id="zd-signd"></div>
+
+		<h2 class="zd-h2">More for your birthday</h2>
+		<div class="zd-more" id="zd-more">
+			<a class="zd-mc" id="zd-m-bp" href="/birthday-personality"><span class="zd-mci" aria-hidden="true">🔮</span><b>Birthday Personality</b><span>A profile for every day of the year</span></a>
+			<a class="zd-mc" id="zd-m-bd" href="/birthday"><span class="zd-mci" aria-hidden="true">🎂</span><b>Famous Birthdays</b><span>Who was born on your day, and on this day in history</span></a>
+			<a class="zd-mc" href="/moon"><span class="zd-mci" aria-hidden="true">🌙</span><b>Moon</b><span>Phase, moonrise and the Moon tonight</span></a>
+			<a class="zd-mc" href="/solar-system-today"><span class="zd-mci" aria-hidden="true">🪐</span><b>Solar System Today</b><span>Where the planets really are, in 3D</span></a>
+			<a class="zd-mc" id="zd-m-cal" href="/calendar"><span class="zd-mci" aria-hidden="true">📅</span><b>Calendar</b><span>Moon phases, equinoxes and holidays</span></a>
+			<a class="zd-mc" href="/days-between-dates-calculator"><span class="zd-mci" aria-hidden="true">⏳</span><b>Days Between Dates</b><span>How many days old are you?</span></a>
 		</div>
 
 		<div id="zd-famous"></div>
@@ -799,6 +974,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h2>Zodiac sign and birth chart calculator</h2>
 			<p>Type your birthday to get your <strong>Sun sign</strong> (star sign), <strong>Moon sign</strong> and <strong>Chinese zodiac</strong> animal and element. Add the time and place you were born for your <strong>rising sign</strong> (ascendant), the twelve houses and a chart wheel with Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto, each with its sign, degree and whether it was retrograde, plus the Moon phase on the day you were born.</p>
 			<h3>How it is worked out</h3>
+			<p>The page opens on <strong>today&rsquo;s sky</strong>, worked out for this moment and your time zone; the examples under the form (Einstein, Marilyn Monroe, Elvis Presley, Steve Jobs) use their published birth times and places. &ldquo;Move the sky&rdquo; steps the chart an hour, a day, a week or a month at a time, so you can watch the Moon race round the wheel and the planets turn retrograde.</p>
 			<ul>
 				<li><strong>Positions.</strong> Where the Sun, Moon and planets were, seen from Earth, comes from <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> (accurate to well under a minute of arc), on the ecliptic of the date. The signs are the <em>tropical</em> zodiac used by Western astrology: 30° each, starting at the March equinox.</li>
 				<li><strong>Time zone.</strong> Your local birth time is turned into world time with your browser&rsquo;s time-zone database, daylight saving included; the offset used is shown under the form. For an old date or an unusual place, type the offset yourself (for example +05:30).</li>
@@ -814,7 +990,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h4>Is anything I type stored?</h4>
 			<p>No. Everything is computed in your browser, and the share link only exists if you copy it.</p>
 			<h4>Related</h4>
-			<p>See who shares your birthday on <a href="/birthday">Famous Birthdays</a>, the sky today in <a href="/solar-system-today">Solar System Today</a>, and the Moon on any date on the <a href="/moon">Moon</a> page.</p>
+			<p>Read a profile for your day on <a href="/birthday-personality">Birthday Personality</a>, see who shares your birthday on <a href="/birthday">Famous Birthdays</a>, the sky today in <a href="/solar-system-today">Solar System Today</a>, and the Moon on any date on the <a href="/moon">Moon</a> page.</p>
 		</div>
 	</div>
 <script src="/main_js/time-input.js?v=3" defer></script>
@@ -827,7 +1003,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/enigma"><img class="mes-aside__img mes-aside__img--logo" src="/enigma/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Enigma Machine Simulator</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/shapes-calculator"><img class="mes-aside__img mes-aside__img--logo" src="/shapes-calculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Volume, Area and Surface Area Calculator: Cylinder, Sphere, Cone, Box and More</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/gpacalculator"><img class="mes-aside__img mes-aside__img--logo" src="/gpacalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">GPA Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/enigma"><img class="mes-aside__img mes-aside__img--logo" src="/enigma/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Enigma Machine Simulator</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/quantum-entanglement"><img class="mes-aside__img mes-aside__img--logo" src="/quantum-entanglement/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Quantum Entanglement and Bell Test Simulator: Spooky Action at a Distance</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/gpacalculator"><img class="mes-aside__img mes-aside__img--logo" src="/gpacalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">GPA Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -885,7 +1061,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/moon/js/astronomy.browser.min.js" defer></script><script src="/zodiac/js/zodiac.js?v=4" defer></script>
+	<script src="/moon/js/astronomy.browser.min.js" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/zodiac/js/zodiac.js?v=5" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

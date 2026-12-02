@@ -1,4 +1,18 @@
 	<div class="tu" id="zd">
+		<div class="zd-hero" id="zd-hero" aria-live="polite">
+			<div class="zd-stars" aria-hidden="true"></div>
+			<div class="zd-hero-in">
+				<div class="zd-hero-txt">
+					<p class="zd-hero-k">The sky right now</p>
+					<h2 class="zd-hero-t" id="zd-hero-t">Sun in …</h2>
+					<p class="zd-hero-d" id="zd-hero-d"></p>
+					<div class="zd-hero-pills" id="zd-hero-pills"></div>
+					<div class="zd-hero-btns"><button type="button" class="zd-hbtn zd-hbtn--main" data-ex="now">See today&rsquo;s full chart</button><a class="zd-hbtn" id="zd-hero-bp" href="/birthday-personality">Today&rsquo;s birthday personality</a></div>
+				</div>
+				<div class="zd-hero-orb" id="zd-hero-orb" aria-hidden="true"></div>
+			</div>
+		</div>
+
 		<div class="tu-card zd-form">
 			<div class="tu-row zd-row">
 				<div class="tu-field" style="flex:2 1 13em;"><label for="zd-date">Birth date</label><input id="zd-date" class="tu-input" type="text" autocomplete="off" placeholder="e.g. Oct 26, 1980 or 1980-10-26"></div>
@@ -15,21 +29,58 @@
 				<div class="tu-field" style="flex:0 1 13em;"><label for="zd-houses">Houses</label><select id="zd-houses" class="tu-input"><option value="whole">Whole-sign houses</option><option value="equal">Equal houses</option></select></div>
 				<div class="zd-btns"><button type="button" class="tu-btn tu-btn--primary" id="zd-go">Show my chart</button><button type="button" class="tu-btn" id="zd-clear">Clear</button></div>
 			</div>
+			<div class="zd-ex" id="zd-ex"><span class="zd-exl">Try:</span>
+				<button type="button" data-ex="now">✨ Right now</button>
+				<button type="button" data-ex="noon">🎂 Born today</button>
+				<button type="button" data-ex="einstein">Albert Einstein</button>
+				<button type="button" data-ex="monroe">Marilyn Monroe</button>
+				<button type="button" data-ex="elvis">Elvis Presley</button>
+				<button type="button" data-ex="jobs">Steve Jobs</button>
+				<button type="button" data-ex="random">🎲 Random birthday</button>
+			</div>
 			<p class="tu-note zd-offset" id="zd-offset"></p>
 			<p class="tu-note zd-honest">For fun: astrology is entertainment, not science; no study has found that the sky at birth shapes personality. The astronomy is real, though: the positions are computed for your exact date with Astronomy Engine, in your browser. Nothing you type is sent anywhere.</p>
 		</div>
 
 		<div id="zd-out" hidden>
 			<h2 id="zd-head" class="zd-head"></h2>
+			<p class="zd-sub" id="zd-sub" hidden></p>
 			<div class="zd-warn" id="zd-warn" hidden></div>
 			<div class="zd-big" id="zd-big"></div>
-			<div class="zd-chartrow">
-				<div class="tu-card zd-wheelc"><div id="zd-wheel" class="zd-wheel"></div><p class="tu-note zd-wheelnote" id="zd-wheelnote"></p></div>
-				<div class="tu-card zd-tablec"><div class="tu-table-wrap"><table class="tu-table zd-table" id="zd-table"></table></div><div id="zd-balance" class="zd-balance"></div></div>
-			</div>
+			<section class="tu-card zd-sky" id="zd-sky">
+				<div class="zd-skybar" id="zd-skybar"><h3 class="zd-skyt">Chart wheel</h3></div>
+				<div class="zd-chartrow">
+					<div class="zd-wheelc"><div id="zd-wheel" class="zd-wheel"></div><p class="tu-note zd-wheelnote" id="zd-wheelnote"></p></div>
+					<div class="zd-tablec"><div class="tu-table-wrap"><table class="tu-table zd-table" id="zd-table"></table></div><div id="zd-balance" class="zd-balance"></div></div>
+				</div>
+				<div class="zd-tt" id="zd-tt">
+					<span class="zd-ttl">Move the sky:</span>
+					<button type="button" class="tu-btn" data-tt="-1" title="Back one step" aria-label="Back one step">◀</button>
+					<button type="button" class="tu-btn zd-play" id="zd-play">▶ Play</button>
+					<button type="button" class="tu-btn" data-tt="1" title="Forward one step" aria-label="Forward one step">▶</button>
+					<select class="tu-input" id="zd-step" aria-label="Step size"><option value="3600000">1 hour</option><option value="86400000" selected>1 day</option><option value="604800000">1 week</option><option value="2629800000">1 month</option></select>
+					<button type="button" class="tu-btn" id="zd-ttreset" hidden>↺ Back to the chart time</button>
+					<span class="zd-ttd" id="zd-ttd"></span>
+				</div>
+			</section>
 			<div class="tu-card" id="zd-moonc"></div>
 			<div class="tu-card bp-mini" id="zd-bp" hidden></div>
 			<div class="zd-actions"><button type="button" class="tu-btn" id="zd-copy">Copy link to this chart</button><a class="tu-btn" id="zd-bdlink" href="/birthday">Who shares this birthday?</a></div>
+		</div>
+
+		<h2 class="zd-h2">The 12 signs</h2>
+		<p class="zd-lead">Tap a sign to read about it. <span class="zd-key"><i class="zd-dot zd-dot--now"></i> Sun is there today <i class="zd-dot zd-dot--you"></i> the chart above</span></p>
+		<div class="zd-signs" id="zd-signs"></div>
+		<div class="tu-card zd-signd" id="zd-signd"></div>
+
+		<h2 class="zd-h2">More for your birthday</h2>
+		<div class="zd-more" id="zd-more">
+			<a class="zd-mc" id="zd-m-bp" href="/birthday-personality"><span class="zd-mci" aria-hidden="true">🔮</span><b>Birthday Personality</b><span>A profile for every day of the year</span></a>
+			<a class="zd-mc" id="zd-m-bd" href="/birthday"><span class="zd-mci" aria-hidden="true">🎂</span><b>Famous Birthdays</b><span>Who was born on your day, and on this day in history</span></a>
+			<a class="zd-mc" href="/moon"><span class="zd-mci" aria-hidden="true">🌙</span><b>Moon</b><span>Phase, moonrise and the Moon tonight</span></a>
+			<a class="zd-mc" href="/solar-system-today"><span class="zd-mci" aria-hidden="true">🪐</span><b>Solar System Today</b><span>Where the planets really are, in 3D</span></a>
+			<a class="zd-mc" id="zd-m-cal" href="/calendar"><span class="zd-mci" aria-hidden="true">📅</span><b>Calendar</b><span>Moon phases, equinoxes and holidays</span></a>
+			<a class="zd-mc" href="/days-between-dates-calculator"><span class="zd-mci" aria-hidden="true">⏳</span><b>Days Between Dates</b><span>How many days old are you?</span></a>
 		</div>
 
 		<div id="zd-famous"></div>
@@ -45,6 +96,7 @@
 			<h2>Zodiac sign and birth chart calculator</h2>
 			<p>Type your birthday to get your <strong>Sun sign</strong> (star sign), <strong>Moon sign</strong> and <strong>Chinese zodiac</strong> animal and element. Add the time and place you were born for your <strong>rising sign</strong> (ascendant), the twelve houses and a chart wheel with Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto, each with its sign, degree and whether it was retrograde, plus the Moon phase on the day you were born.</p>
 			<h3>How it is worked out</h3>
+			<p>The page opens on <strong>today&rsquo;s sky</strong>, worked out for this moment and your time zone; the examples under the form (Einstein, Marilyn Monroe, Elvis Presley, Steve Jobs) use their published birth times and places. &ldquo;Move the sky&rdquo; steps the chart an hour, a day, a week or a month at a time, so you can watch the Moon race round the wheel and the planets turn retrograde.</p>
 			<ul>
 				<li><strong>Positions.</strong> Where the Sun, Moon and planets were, seen from Earth, comes from <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> (accurate to well under a minute of arc), on the ecliptic of the date. The signs are the <em>tropical</em> zodiac used by Western astrology: 30° each, starting at the March equinox.</li>
 				<li><strong>Time zone.</strong> Your local birth time is turned into world time with your browser&rsquo;s time-zone database, daylight saving included; the offset used is shown under the form. For an old date or an unusual place, type the offset yourself (for example +05:30).</li>
@@ -60,7 +112,7 @@
 			<h4>Is anything I type stored?</h4>
 			<p>No. Everything is computed in your browser, and the share link only exists if you copy it.</p>
 			<h4>Related</h4>
-			<p>See who shares your birthday on <a href="/birthday">Famous Birthdays</a>, the sky today in <a href="/solar-system-today">Solar System Today</a>, and the Moon on any date on the <a href="/moon">Moon</a> page.</p>
+			<p>Read a profile for your day on <a href="/birthday-personality">Birthday Personality</a>, see who shares your birthday on <a href="/birthday">Famous Birthdays</a>, the sky today in <a href="/solar-system-today">Solar System Today</a>, and the Moon on any date on the <a href="/moon">Moon</a> page.</p>
 		</div>
 	</div>
 <script src="/main_js/time-input.js?v=3" defer></script>
