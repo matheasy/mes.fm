@@ -88,6 +88,17 @@
 				<div class="sg-chead"><b>{{tr:US inflation (CPI, year over year)}} <button type="button" class="sg-q" data-g="cpi" aria-label="{{tr:What is CPI?}}">?</button></b><a class="tu-note" href="/inflationcalculator">{{tr:Inflation Calculator &rarr;}}</a></div>
 				<div class="sg-chart" id="sg-cpi-chart"></div>
 			</div>
+			<div class="tu-card" id="sg-nowcard">
+				<div class="sg-chead"><b>{{tr:Inflation nowcast (Cleveland Fed)}} <button type="button" class="sg-q" data-g="nowcast" aria-label="{{tr:What is an inflation nowcast?}}">?</button></b><div class="tu-seg sg-range" data-chart="ncm"><button type="button" data-r="0" aria-pressed="true">CPI</button><button type="button" data-r="1">{{tr:Core CPI}}</button><button type="button" data-r="2">PCE</button><button type="button" data-r="3">{{tr:Core PCE}}</button></div></div>
+				<div class="tu-stats" id="sg-nowstats"></div>
+				<p class="tu-note"><b>{{tr:Estimate vs official number, by month}}</b></p>
+				<div class="sg-legend"><span><i class="sg-sw s1"></i>{{tr:Last nowcast before the release}}</span><span><i class="sg-sw s2"></i>{{tr:Official number}}</span></div>
+				<div class="sg-chart" id="sg-now-chart"></div>
+				<p class="tu-note"><b>{{tr:How the estimate moved, day by day}}</b></p>
+				<div class="sg-legend" id="sg-nowday-legend"></div>
+				<div class="sg-chart" id="sg-nowday-chart"></div>
+				<p class="tu-note" id="sg-now-note"></p>
+			</div>
 			<h2>{{tr:Other central banks}} <button type="button" class="sg-q" data-g="policyrate" aria-label="{{tr:What is a policy rate?}}">?</button></h2>
 			<div class="tu-stats" id="sg-cbanks"></div>
 			<h2>{{tr:Latest from the Fed}}</h2>

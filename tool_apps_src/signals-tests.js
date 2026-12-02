@@ -45,6 +45,19 @@ async function t(name, fn) { try { await fn(); n++; } catch (e) { fail++; consol
 		assert(f.now.v >= 0 && f.now.v <= 100); assert.strictEqual(f.now.label, S.fgLabel(f.now.v));
 		assert.throws(() => S.parseFng({ data: [] }));
 	});
+	await t('Cleveland Fed inflation nowcast', () => {
+		const r = S.parseNowcast(fj('clevelandfed_nowcast_year.json'), 25, 3);
+		assert.strictEqual(r.asOf, '2026-12-02'); assert.deepStrictEqual(r.months.map((m) => m.m), ['2026-09', '2026-10', '2026-11', '2026-12']);
+		const oct = r.months[1], dec = r.months[3];
+		assert(oct.act && Math.abs(oct.act.cpi - 3.848) < 0.001 && Math.abs(oct.now.cpi - 3.742) < 0.001, 'October: last nowcast before release + actual');
+		assert.strictEqual(r.months[2].act, null); assert.strictEqual(dec.act, null);
+		assert(!r.months[0].days && oct.days.length > 30, 'daily path only for the newest 3 months');
+		assert.strictEqual(oct.days[0][0], '2026-10-01'); assert(oct.days.some((d) => d[0].startsWith('2026-11-')), 'November labels of the October chart keep their year');
+		assert.deepStrictEqual(dec.days.map((d) => d[0]), ['2026-12-01', '2026-12-02']); S.NOWCAST_KEYS.forEach((k) => assert(dec.now[k] > 0 && dec.now[k] < 10, k));
+		const jan = { chart: { subcaption: '2027-1', _comment: '2026-12-30 00:00' }, categories: [{ category: [{ label: '12/30' }, { label: '01/02' }, { label: 'CPI Dec', vline: 'true' }] }], dataset: [{ seriesname: 'CPI Inflation', data: [{ value: '3.1' }, { value: '3.2' }] }] };
+		assert.deepStrictEqual(S.parseNowcast([jan]).months[0].days.map((d) => d[0]), ['2026-12-30', '2027-01-02'], 'December labels of a January chart are the year before');
+		assert.throws(() => S.parseNowcast([])); assert.throws(() => S.parseNowcast([{ chart: { subcaption: 'x' } }]));
+	});
 	await t('labels', () => {
 		assert.strictEqual(S.fgLabel(0), 'Extreme fear'); assert.strictEqual(S.fgLabel(24), 'Extreme fear'); assert.strictEqual(S.fgLabel(25), 'Fear');
 		assert.strictEqual(S.fgLabel(50), 'Neutral'); assert.strictEqual(S.fgLabel(56), 'Greed'); assert.strictEqual(S.fgLabel(76), 'Extreme greed');
@@ -260,7 +273,7 @@ async function t(name, fn) { try { await fn(); n++; } catch (e) { fail++; consol
 		[/alternative\.me\/fng/, 'fng.json'], [/coins\/markets\?.*category=stablecoins/, 'coingecko_stables.json'], [/coins\/markets/, 'coingecko_markets.json'], [/api\/v3\/global/, 'coingecko_global.json'],
 		[/api\.hyperliquid\.xyz\/info/, 'hl_meta.json'], [/blocks\/tip\/height/, 'mempool_height.txt'], [/difficulty-adjustment/, 'mempool_difficulty.json'], [/BTC-USD/, 'yahoo_btcusd_5y.json'], [/finance\.yahoo\.com/, 'yahoo_gspc.json'], [/bitcoin-data\.com\/v1\/etf-flow-btc/, 'bgeo_etf_flow_btc.json'], [/publicreporting\.cftc\.gov/, 'cftc_cot_legacy.json'],
 		[/id=T10Y2Y/, 'fred_T10Y2Y_monthly.csv'], [/id=USREC/, 'fred_USREC.csv'], [/id=CPIAUCSL/, 'fred_CPIAUCSL.csv'], [/id=VIXCLS/, 'fred_VIXCLS.csv'], [/id=BAMLH0A0HYM2/, 'fred_BAMLH0A0HYM2.csv'],
-		[/fredgraph\.csv/, 'fred_SP500.csv'], [/bankofcanada/, 'boc_valet.json'], [/data-api\.ecb/, 'ecb_dfr.csv'], [/bankofengland/, 'boe_bankrate.csv'], [/federalreserve\.gov\/feeds/, 'fed_press_monetary.xml'],
+		[/fredgraph\.csv/, 'fred_SP500.csv'], [/clevelandfed\.org.*nowcast_year/, 'clevelandfed_nowcast_year.json'], [/bankofcanada/, 'boc_valet.json'], [/data-api\.ecb/, 'ecb_dfr.csv'], [/bankofengland/, 'boe_bankrate.csv'], [/federalreserve\.gov\/feeds/, 'fed_press_monetary.xml'],
 		[/tag_slug=geopolitics/, 'polymarket_geo_geopolitics.json'], [/tag_slug=middle-east/, 'polymarket_geo_middle-east.json'], [/tag_slug=ukraine/, 'polymarket_geo_ukraine.json'], [/tag_slug=china/, 'polymarket_geo_china.json'],
 		[/gamma-api\.polymarket/, 'polymarket_fed.json'], [/series_ticker=KXFED/, 'kalshi_kxfed.json'], [/series_ticker=KXHORMUZNORM/, 'kalshi_hormuz.json'], [/kalshi/, 'kalshi_recession.json'], [/coindesk/, 'coindesk.xml'], [/cointelegraph/, 'cointelegraph.xml'],
 		[/cnbc\.com/, 'cnbc_markets.xml'], [/dowjones\.io/, 'marketwatch.xml'], [/bbci\.co\.uk\/news\/business/, 'bbc_business.xml'], [/bbci\.co\.uk\/(persian|arabic|mundo|portuguese|turkce|russian|zhongwen|hindi|indonesia|vietnamese)\//, 'bbc_persian.xml'], [/france24\.com/, 'bbc_persian.xml'], [/bbci\.co\.uk\/news\/world/, 'bbc_world.xml'], [/aljazeera/, 'aljazeera.xml'], [/npr\.org/, 'npr_world.xml'], [/theguardian/, 'guardian_world.xml'], [/rss\.dw\.com/, 'dw_world.xml']];
@@ -281,7 +294,7 @@ async function t(name, fn) { try { await fn(); n++; } catch (e) { fail++; consol
 		assert.strictEqual(res.code, 200); assert(/s-maxage=300, stale-while-revalidate=3600/.test(res.h['Cache-Control']));
 		const s = res.body.sources, bad = Object.keys(s).filter((k) => !s[k].ok);
 		assert.deepStrictEqual(bad, [], 'failed: ' + bad.map((k) => k + ' ' + s[k].error).join('; '));
-		assert.strictEqual(Object.keys(s).length, 25);
+		assert.strictEqual(Object.keys(s).length, 26); assert(s.nowcast.data.months.length === 4 && s.nowcast.data.asOf, 'nowcast');
 		assert(s.lnews.data.fa.length >= 8 && s.lnews.data.fa.every((i) => i.src && /^https?:\/\//.test(i.link)), 'Persian headlines'); ['ar', 'es', 'zh-CN', 'de', 'fr'].forEach((k) => assert(s.lnews.data[k] && s.lnews.data[k].length, 'lnews ' + k));
 		assert(s.etf.data.days.length > 600 && s.etf.data.usd); assert(s.cot.data.parts.length === 4);
 		['news', 'mnews', 'wnews'].forEach((k) => { assert(s[k].data.items.length >= 10, k); assert(!s[k].data.missing, k + ' missing ' + s[k].data.missing); s[k].data.items.forEach((i) => { assert(i.src && /^https?:\/\//.test(i.link)); if (i.img) assert(/^https:\/\//.test(i.img)); }); });
@@ -304,7 +317,7 @@ async function t(name, fn) { try { await fn(); n++; } catch (e) { fail++; consol
 	await t('aggregator: everything down -> 502 no-store', async () => {
 		const t0 = Date.now; Date.now = () => t0() + 7 * 3600e3; breakers = [/./];
 		const r1 = fakeRes(); await api({}, r1);
-		assert.strictEqual(r1.code, 200, 'warm cache still answers'); assert(r1.body.sources.etf.ok && r1.body.sources.etf.data.stale, 'old ETF copy marked stale'); assert(r1.body.sources.cot.data.stale);
+		assert.strictEqual(r1.code, 200, 'warm cache still answers'); assert(r1.body.sources.etf.ok && r1.body.sources.etf.data.stale, 'old ETF copy marked stale'); assert(r1.body.sources.cot.data.stale); assert(r1.body.sources.nowcast.data.stale);
 		api.clearCache(); const res = fakeRes(); await api({}, res); breakers = []; Date.now = t0;
 		assert.strictEqual(res.code, 502); assert.strictEqual(res.h['Cache-Control'], 'no-store');
 	});

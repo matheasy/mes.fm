@@ -477,7 +477,32 @@
   "{v} of 100": "{v}(满分 100)",
   "{x} did not answer this time.": "{x} 这次未响应。",
   "{x} price": "{x} 价格",
-  "{x}, last 3 months": "{x},最近 3 个月"
+  "{x}, last 3 months": "{x},最近 3 个月",
+  "Average miss": "平均误差",
+  "CPI": "CPI",
+  "Core CPI": "核心CPI",
+  "Core PCE": "核心PCE",
+  "Daily {x} nowcasts": "每日{x}即时预测",
+  "Estimate vs official number, by month": "预测与官方数字(按月)",
+  "Federal Reserve Bank of Cleveland, Inflation Nowcasting": "Federal Reserve Bank of Cleveland, Inflation Nowcasting",
+  "For {m}": "{m}",
+  "How the estimate moved, day by day": "预测每天的变化",
+  "Inflation nowcast (Cleveland Fed)": "通胀即时预测(克利夫兰联储)",
+  "Last nowcast before the release": "公布前的最后一次预测",
+  "Last official {x}": "最新官方{x}",
+  "Nowcast": "即时预测",
+  "Official": "官方",
+  "Official number": "官方数字",
+  "PCE": "PCE",
+  "Source: {a}. Estimates, not official statistics.": "来源:{a}。是估计值,不是官方统计。",
+  "Updated each business day around 10 am Eastern; last update {d}.": "每个工作日美东时间上午10点左右更新;最近更新 {d}。",
+  "What is an inflation nowcast?": "什么是通胀即时预测?",
+  "last {n} months, estimate vs official": "最近{n}个月,预测与官方",
+  "points": "个百分点",
+  "year over year, not released yet": "同比,尚未公布",
+  "{m}; the nowcast had said {p}": "{m};即时预测曾为{p}",
+  "{x} inflation nowcast vs official, year over year": "{x}通胀即时预测与官方数字,同比",
+  "{x} nowcast for {m}": "{m}的{x}即时预测"
  },
  "g": {
   "cfg": [
@@ -651,6 +676,10 @@
   "feargauges": [
    "市场恐惧指标",
    "人们感到害怕时常常会跳涨的价格:石油(供应担忧,尤其是围绕霍尔木兹海峡,全球约五分之一的石油经过那里)、黄金(传统避险资产)、VIX(预期的股市波动)和美元。它们除了冲突之外还会受很多因素影响,所以变动只是一个提示,而不是证明。"
+  ],
+  "nowcast": [
+   "通胀即时预测(克利夫兰联储)",
+   "在官方数字公布之前对本月通胀的估计。克利夫兰联邦储备银行每个工作日根据每日的石油和汽油价格以及最新的月度价格数据更新它,涵盖四个指标:CPI、核心CPI(不含食品和能源)、PCE和核心PCE(美联储首选的指标)。官方CPI在月底后约两周公布,PCE约四周后公布,所以即时预测能提供早期参考。它是模型的估计,可能出错,尤其是核心通胀;图表显示了它在过去几个月有多接近。"
   ]
  }
 }

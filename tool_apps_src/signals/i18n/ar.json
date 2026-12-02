@@ -477,7 +477,32 @@
   "{v} of 100": "{v} من 100",
   "{x} did not answer this time.": "لم يستجب {x} هذه المرة.",
   "{x} price": "سعر {x}",
-  "{x}, last 3 months": "{x}، آخر 3 أشهر"
+  "{x}, last 3 months": "{x}، آخر 3 أشهر",
+  "Average miss": "متوسط الخطأ",
+  "CPI": "CPI",
+  "Core CPI": "CPI الأساسي",
+  "Core PCE": "PCE الأساسي",
+  "Daily {x} nowcasts": "تقديرات {x} اليومية",
+  "Estimate vs official number, by month": "التقدير مقابل الرقم الرسمي، حسب الشهر",
+  "Federal Reserve Bank of Cleveland, Inflation Nowcasting": "Federal Reserve Bank of Cleveland, Inflation Nowcasting",
+  "For {m}": "لـ {m}",
+  "How the estimate moved, day by day": "كيف تحرّك التقدير يومًا بيوم",
+  "Inflation nowcast (Cleveland Fed)": "التقدير الفوري للتضخم (فدرالي كليفلاند)",
+  "Last nowcast before the release": "آخر تقدير قبل الإعلان",
+  "Last official {x}": "آخر {x} رسمي",
+  "Nowcast": "التقدير",
+  "Official": "رسمي",
+  "Official number": "الرقم الرسمي",
+  "PCE": "PCE",
+  "Source: {a}. Estimates, not official statistics.": "المصدر: {a}. هذه تقديرات وليست إحصاءات رسمية.",
+  "Updated each business day around 10 am Eastern; last update {d}.": "يُحدَّث كل يوم عمل نحو الساعة 10 صباحًا بتوقيت شرق أمريكا؛ آخر تحديث {d}.",
+  "What is an inflation nowcast?": "ما التقدير الفوري للتضخم؟",
+  "last {n} months, estimate vs official": "آخر {n} شهرًا، التقدير مقابل الرسمي",
+  "points": "نقطة",
+  "year over year, not released yet": "سنويًا، لم يُعلن بعد",
+  "{m}; the nowcast had said {p}": "{m}؛ كان التقدير {p}",
+  "{x} inflation nowcast vs official, year over year": "تقدير تضخم {x} مقابل الرسمي، سنويًا",
+  "{x} nowcast for {m}": "تقدير {x} لـ {m}"
  },
  "g": {
   "cfg": [
@@ -651,6 +676,10 @@
   "feargauges": [
    "مقاييس الخوف في الأسواق",
    "أسعار تقفز كثيرًا حين يخاف الناس: النفط (مخاوف الإمداد، خاصة حول مضيق هرمز الذي يمر عبره نحو خُمس نفط العالم)، والذهب (ملاذ آمن تقليدي)، وVIX (تقلبات سوق الأسهم المتوقعة)، والدولار الأمريكي. وهي تتفاعل مع أشياء كثيرة غير الصراع، فالحركة تلميح وليست دليلًا."
+  ],
+  "nowcast": [
+   "التقدير الفوري للتضخم (فدرالي كليفلاند)",
+   "تقدير لتضخم هذا الشهر قبل صدور الرقم الرسمي. يحدّثه بنك الاحتياطي الفدرالي في كليفلاند كل يوم عمل من أسعار النفط والبنزين اليومية وأحدث بيانات الأسعار الشهرية، لأربعة مقاييس: CPI، وCPI الأساسي (من دون الغذاء والطاقة)، وPCE، وPCE الأساسي (المقياس المفضّل لدى الفدرالي). يصدر CPI الرسمي بعد نهاية الشهر بنحو أسبوعين وPCE بعد نحو أربعة أسابيع، لذا يعطي التقدير الفوري قراءة مبكرة. إنه تقدير نموذج وقد يخطئ، خاصة في التضخم الأساسي؛ ويُظهر الرسم البياني مدى قربه في الأشهر السابقة."
   ]
  }
 }

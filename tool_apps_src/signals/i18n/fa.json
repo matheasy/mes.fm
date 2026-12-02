@@ -477,7 +477,32 @@
   "{v} of 100": "{v} از 100",
   "{x} did not answer this time.": "{x} این بار پاسخ نداد.",
   "{x} price": "قیمت {x}",
-  "{x}, last 3 months": "{x}، 3 ماه اخیر"
+  "{x}, last 3 months": "{x}، 3 ماه اخیر",
+  "Average miss": "میانگین خطا",
+  "CPI": "CPI",
+  "Core CPI": "CPI هسته",
+  "Core PCE": "PCE هسته",
+  "Daily {x} nowcasts": "برآوردهای روزانه {x}",
+  "Estimate vs official number, by month": "برآورد در برابر رقم رسمی، به تفکیک ماه",
+  "Federal Reserve Bank of Cleveland, Inflation Nowcasting": "Federal Reserve Bank of Cleveland, Inflation Nowcasting",
+  "For {m}": "برای {m}",
+  "How the estimate moved, day by day": "برآورد روزبه‌روز چگونه تغییر کرد",
+  "Inflation nowcast (Cleveland Fed)": "برآورد لحظه‌ای تورم (فدرال رزرو کلیولند)",
+  "Last nowcast before the release": "آخرین برآورد پیش از انتشار",
+  "Last official {x}": "آخرین {x} رسمی",
+  "Nowcast": "برآورد",
+  "Official": "رسمی",
+  "Official number": "رقم رسمی",
+  "PCE": "PCE",
+  "Source: {a}. Estimates, not official statistics.": "منبع: {a}. این‌ها برآوردند، نه آمار رسمی.",
+  "Updated each business day around 10 am Eastern; last update {d}.": "هر روز کاری حدود ساعت ۱۰ صبح به وقت شرق آمریکا به‌روز می‌شود؛ آخرین به‌روزرسانی {d}.",
+  "What is an inflation nowcast?": "برآورد لحظه‌ای تورم چیست؟",
+  "last {n} months, estimate vs official": "{n} ماه اخیر، برآورد در برابر رسمی",
+  "points": "واحد",
+  "year over year, not released yet": "سالانه، هنوز منتشر نشده",
+  "{m}; the nowcast had said {p}": "{m}؛ برآورد {p} گفته بود",
+  "{x} inflation nowcast vs official, year over year": "برآورد تورم {x} در برابر رقم رسمی، سالانه",
+  "{x} nowcast for {m}": "برآورد {x} برای {m}"
  },
  "g": {
   "cfg": [
@@ -651,6 +676,10 @@
   "feargauges": [
    "سنجه‌های ترس بازارها",
    "قیمت‌هایی که وقتی مردم می‌ترسند اغلب جهش می‌کنند: نفت (نگرانی عرضه، به‌ویژه پیرامون تنگه هرمز که حدود یک‌پنجم نفت جهان از آن می‌گذرد)، طلا (پناهگاه امن سنتی)، VIX (نوسان‌های مورد انتظار بازار سهام) و دلار آمریکا. این‌ها به چیزهای بسیار دیگری جز درگیری واکنش نشان می‌دهند، بنابراین یک حرکت اشاره است، نه مدرک."
+  ],
+  "nowcast": [
+   "برآورد لحظه‌ای تورم (فدرال رزرو کلیولند)",
+   "برآوردی از تورم این ماه پیش از آنکه رقم رسمی منتشر شود. بانک فدرال رزرو کلیولند آن را هر روز کاری با قیمت‌های روزانه نفت و بنزین و تازه‌ترین داده‌های ماهانه قیمت برای چهار شاخص به‌روز می‌کند: CPI، CPI هسته (بدون خوراک و انرژی)، PCE و PCE هسته (شاخص مورد علاقه فدرال رزرو). CPI رسمی حدود دو هفته پس از پایان ماه و PCE حدود چهار هفته پس از آن منتشر می‌شود، پس این برآورد تصویری زودهنگام می‌دهد. این برآورد یک مدل است و ممکن است اشتباه کند، به‌ویژه در تورم هسته؛ نمودار نشان می‌دهد در ماه‌های گذشته چقدر نزدیک بوده است."
   ]
  }
 }

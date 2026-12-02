@@ -477,7 +477,32 @@
   "{v} of 100": "{v} dari 100",
   "{x} did not answer this time.": "{x} tidak menjawab kali ini.",
   "{x} price": "Harga {x}",
-  "{x}, last 3 months": "{x}, 3 bulan terakhir"
+  "{x}, last 3 months": "{x}, 3 bulan terakhir",
+  "Average miss": "Rata-rata meleset",
+  "CPI": "CPI",
+  "Core CPI": "CPI inti",
+  "Core PCE": "PCE inti",
+  "Daily {x} nowcasts": "Perkiraan {x} harian",
+  "Estimate vs official number, by month": "Perkiraan vs angka resmi, per bulan",
+  "Federal Reserve Bank of Cleveland, Inflation Nowcasting": "Federal Reserve Bank of Cleveland, Inflation Nowcasting",
+  "For {m}": "Untuk {m}",
+  "How the estimate moved, day by day": "Bagaimana perkiraan bergerak, hari demi hari",
+  "Inflation nowcast (Cleveland Fed)": "Perkiraan inflasi terkini (Fed Cleveland)",
+  "Last nowcast before the release": "Perkiraan terakhir sebelum rilis",
+  "Last official {x}": "{x} resmi terakhir",
+  "Nowcast": "Perkiraan",
+  "Official": "Resmi",
+  "Official number": "Angka resmi",
+  "PCE": "PCE",
+  "Source: {a}. Estimates, not official statistics.": "Sumber: {a}. Perkiraan, bukan statistik resmi.",
+  "Updated each business day around 10 am Eastern; last update {d}.": "Diperbarui setiap hari kerja sekitar pukul 10 pagi waktu Timur AS; terakhir {d}.",
+  "What is an inflation nowcast?": "Apa itu perkiraan inflasi terkini?",
+  "last {n} months, estimate vs official": "{n} bulan terakhir, perkiraan vs resmi",
+  "points": "poin",
+  "year over year, not released yet": "tahun ke tahun, belum dirilis",
+  "{m}; the nowcast had said {p}": "{m}; perkiraan menyebut {p}",
+  "{x} inflation nowcast vs official, year over year": "Perkiraan inflasi {x} vs resmi, tahun ke tahun",
+  "{x} nowcast for {m}": "Perkiraan {x} untuk {m}"
  },
  "g": {
   "cfg": [
@@ -651,6 +676,10 @@
   "feargauges": [
    "Pengukur ketakutan pasar",
    "Harga yang sering melonjak ketika orang menjadi takut: minyak (kekhawatiran pasokan, terutama di sekitar Selat Hormuz, tempat sekitar seperlima minyak dunia lewat), emas (aset aman tradisional), VIX (perkiraan ayunan pasar saham), dan dolar AS. Mereka bereaksi terhadap banyak hal selain konflik, jadi sebuah pergerakan adalah petunjuk, bukan bukti."
+  ],
+  "nowcast": [
+   "Perkiraan inflasi terkini (Fed Cleveland)",
+   "Perkiraan inflasi bulan ini yang dibuat sebelum angka resmi keluar. Federal Reserve Bank of Cleveland memperbaruinya setiap hari kerja dari harga minyak dan bensin harian serta data harga bulanan terbaru, untuk empat ukuran: CPI, CPI inti (tanpa makanan dan energi), PCE dan PCE inti (ukuran pilihan The Fed). CPI resmi keluar sekitar dua minggu setelah bulan berakhir dan PCE sekitar empat minggu sesudahnya, jadi perkiraan ini memberi gambaran awal. Ini perkiraan sebuah model dan bisa meleset, terutama untuk inflasi inti; grafik menunjukkan seberapa dekat perkiraan itu pada bulan-bulan sebelumnya."
   ]
  }
 }

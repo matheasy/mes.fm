@@ -1047,6 +1047,17 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="sg-chead"><b>تورم آمریکا (CPI، سالانه) <button type="button" class="sg-q" data-g="cpi" aria-label="شاخص قیمت مصرف‌کننده چیست؟">?</button></b><a class="tu-note" href="/inflationcalculator">ماشین‌حساب تورم &rarr;</a></div>
 				<div class="sg-chart" id="sg-cpi-chart"></div>
 			</div>
+			<div class="tu-card" id="sg-nowcard">
+				<div class="sg-chead"><b>برآورد لحظه‌ای تورم (فدرال رزرو کلیولند) <button type="button" class="sg-q" data-g="nowcast" aria-label="برآورد لحظه‌ای تورم چیست؟">?</button></b><div class="tu-seg sg-range" data-chart="ncm"><button type="button" data-r="0" aria-pressed="true">CPI</button><button type="button" data-r="1">CPI هسته</button><button type="button" data-r="2">PCE</button><button type="button" data-r="3">PCE هسته</button></div></div>
+				<div class="tu-stats" id="sg-nowstats"></div>
+				<p class="tu-note"><b>برآورد در برابر رقم رسمی، به تفکیک ماه</b></p>
+				<div class="sg-legend"><span><i class="sg-sw s1"></i>آخرین برآورد پیش از انتشار</span><span><i class="sg-sw s2"></i>رقم رسمی</span></div>
+				<div class="sg-chart" id="sg-now-chart"></div>
+				<p class="tu-note"><b>برآورد روزبه‌روز چگونه تغییر کرد</b></p>
+				<div class="sg-legend" id="sg-nowday-legend"></div>
+				<div class="sg-chart" id="sg-nowday-chart"></div>
+				<p class="tu-note" id="sg-now-note"></p>
+			</div>
 			<h2>سایر بانک‌های مرکزی <button type="button" class="sg-q" data-g="policyrate" aria-label="نرخ سیاستی چیست؟">?</button></h2>
 			<div class="tu-stats" id="sg-cbanks"></div>
 			<h2>تازه‌ترین‌ها از فدرال رزرو</h2>
@@ -1130,7 +1141,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/letter-recognition"><img class="mes-aside__img mes-aside__img--logo" src="/letter-recognition/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Letter and Digit Recognition: Train a Neural Network and Test It by Drawing</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/exif-viewer"><img class="mes-aside__img mes-aside__img--logo" src="/exif-viewer/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">EXIF Viewer: Photo Metadata, GPS Location and AI Flags</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/gpacalculator"><img class="mes-aside__img mes-aside__img--logo" src="/gpacalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">GPA Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/letter-recognition"><img class="mes-aside__img mes-aside__img--logo" src="/letter-recognition/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Letter and Digit Recognition: Train a Neural Network and Test It by Drawing</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/investment-tracker"><img class="mes-aside__img mes-aside__img--logo" src="/investment-tracker/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Investment Tracker: Free Portfolio Tracker for Stocks, ETFs and Crypto</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/gpacalculator"><img class="mes-aside__img mes-aside__img--logo" src="/gpacalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">GPA Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -1188,7 +1199,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/signals/js/i18n-fa.js?v=5bbf778f" defer></script><script src="/signals/js/signals.js?v=7" defer></script>
+	<script src="/signals/js/i18n-fa.js?v=c87f5578" defer></script><script src="/signals/js/signals.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -477,7 +477,32 @@
   "{v} of 100": "{v} de 100",
   "{x} did not answer this time.": "{x} no respondió esta vez.",
   "{x} price": "precio de {x}",
-  "{x}, last 3 months": "{x}, últimos 3 meses"
+  "{x}, last 3 months": "{x}, últimos 3 meses",
+  "Average miss": "Error medio",
+  "CPI": "IPC",
+  "Core CPI": "IPC subyacente",
+  "Core PCE": "PCE subyacente",
+  "Daily {x} nowcasts": "Estimaciones diarias de {x}",
+  "Estimate vs official number, by month": "Estimación frente a la cifra oficial, por mes",
+  "Federal Reserve Bank of Cleveland, Inflation Nowcasting": "Federal Reserve Bank of Cleveland, Inflation Nowcasting",
+  "For {m}": "Para {m}",
+  "How the estimate moved, day by day": "Cómo se movió la estimación, día a día",
+  "Inflation nowcast (Cleveland Fed)": "Estimación de inflación en tiempo real (Fed de Cleveland)",
+  "Last nowcast before the release": "Última estimación antes de la publicación",
+  "Last official {x}": "Último {x} oficial",
+  "Nowcast": "Estimación",
+  "Official": "Oficial",
+  "Official number": "Cifra oficial",
+  "PCE": "PCE",
+  "Source: {a}. Estimates, not official statistics.": "Fuente: {a}. Estimaciones, no estadísticas oficiales.",
+  "Updated each business day around 10 am Eastern; last update {d}.": "Se actualiza cada día hábil hacia las 10 de la mañana (hora del este de EE. UU.); última actualización {d}.",
+  "What is an inflation nowcast?": "¿Qué es una estimación de inflación en tiempo real?",
+  "last {n} months, estimate vs official": "últimos {n} meses, estimación frente a oficial",
+  "points": "puntos",
+  "year over year, not released yet": "interanual, aún no publicado",
+  "{m}; the nowcast had said {p}": "{m}; la estimación había dicho {p}",
+  "{x} inflation nowcast vs official, year over year": "Estimación de inflación {x} frente a la oficial, interanual",
+  "{x} nowcast for {m}": "Estimación de {x} para {m}"
  },
  "g": {
   "cfg": [
@@ -651,6 +676,10 @@
   "feargauges": [
    "Indicadores de miedo de los mercados",
    "Precios que suelen dispararse cuando la gente se asusta: el petróleo (preocupaciones por el suministro, sobre todo en torno al estrecho de Ormuz, por donde pasa cerca de una quinta parte del petróleo del mundo), el oro (un refugio tradicional), el VIX (oscilaciones esperadas de la bolsa) y el dólar estadounidense. Reaccionan a muchas cosas además del conflicto, así que un movimiento es una pista, no una prueba."
+  ],
+  "nowcast": [
+   "Estimación de inflación en tiempo real (Fed de Cleveland)",
+   "Una estimación de la inflación de este mes hecha antes de que salga la cifra oficial. El Banco de la Reserva Federal de Cleveland la actualiza cada día hábil con los precios diarios del petróleo y la gasolina y los últimos datos mensuales de precios, para cuatro medidas: IPC, IPC subyacente (sin alimentos ni energía), PCE y PCE subyacente (la medida preferida de la Fed). El IPC oficial llega unas dos semanas después de acabar el mes y el PCE unas cuatro semanas después, así que la estimación da una lectura temprana. Es la estimación de un modelo y puede fallar, sobre todo en la inflación subyacente; el gráfico muestra cuánto se acercó en meses anteriores."
   ]
  }
 }

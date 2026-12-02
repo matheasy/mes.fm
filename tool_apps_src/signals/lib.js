@@ -570,6 +570,51 @@
 		Object.keys(m).sort().forEach(function (k) { var y = +k.slice(0, 4), prev = (y - 1) + k.slice(4); if (m[prev]) out.push([k, round((m[k] / m[prev] - 1) * 100, 2)]); });
 		return out;
 	};
+	// Cleveland Fed Inflation Nowcasting (clevelandfed.org/-/media/files/webcharts/inflationnowcasting/nowcast_year.json, FusionCharts JSON):
+	// one chart per target month (chart.subcaption "2026-12"), daily nowcasts of year-over-year CPI / core CPI / PCE / core PCE and, once
+	// released, the actual figure. Labels are "MM/DD" (no year): the year is the one that puts the day nearest the target month.
+	// -> { asOf, months: [{ m, now: {cpi, core, pce, cpce} (latest nowcast; for released months the last one before release),
+	//      act: {...} (null until released), days: [[YYYY-MM-DD, cpi, core, pce, cpce]] (only the newest `nDays` months) }] } oldest first
+	S.NOWCAST_KEYS = ['cpi', 'core', 'pce', 'cpce'];
+	S.parseNowcast = function (arr, nMonths, nDays) {
+		if (!Array.isArray(arr) || !arr.length) throw new Error('no nowcast charts');
+		var names = { 'CPI Inflation': 'cpi', 'Core CPI Inflation': 'core', 'PCE Inflation': 'pce', 'Core PCE Inflation': 'cpce' }, out = [], asOf = null;
+		var num = function (x) { var v = x && x.value !== '' && x.value != null ? +x.value : NaN; return isFinite(v) ? round(v, 3) : null; };
+		arr.forEach(function (c) {
+			var sc = String(c && c.chart && c.chart.subcaption || ''), mm = sc.match(/^(\d{4})-(\d{1,2})$/);
+			if (!mm) return;
+			var ty = +mm[1], tm = +mm[2], m = ty + '-' + (tm < 10 ? '0' : '') + tm;
+			var cm = String(c.chart._comment || '').match(/^(\d{4}-\d{2}-\d{2})/); if (cm && (!asOf || cm[1] > asOf)) asOf = cm[1];
+			var cats = ((c.categories && c.categories[0] && c.categories[0].category) || []).filter(function (k) { return !k.vline; }).map(function (k) {
+				var p = String(k.label || '').match(/^(\d{1,2})\/(\d{1,2})$/); if (!p) return null;
+				var lm = +p[1], best = null;
+				[ty - 1, ty, ty + 1].forEach(function (y) { var d = Math.abs((y * 12 + lm) - (ty * 12 + tm)); if (!best || d < best[1]) best = [y, d]; });
+				return best[0] + '-' + (lm < 10 ? '0' : '') + lm + '-' + (p[2].length < 2 ? '0' : '') + p[2];
+			});
+			var now = {}, act = {}, ser = {}, hasAct = false;
+			(c.dataset || []).forEach(function (d) {
+				var nm = String(d.seriesname || ''), actual = /^Actual /.test(nm), k = names[nm.replace(/^Actual /, '')];
+				if (!k) return;
+				var vals = (d.data || []).map(num), lastV = null;
+				vals.forEach(function (v) { if (v != null) lastV = v; });
+				if (actual) { act[k] = lastV; if (lastV != null) hasAct = true; } else { now[k] = lastV; ser[k] = vals; }
+			});
+			if (S.NOWCAST_KEYS.every(function (k) { return now[k] == null; })) return;
+			var days = [];
+			cats.forEach(function (dt, i) {
+				if (!dt) return;
+				var row = [dt].concat(S.NOWCAST_KEYS.map(function (k) { return ser[k] && ser[k][i] != null ? ser[k][i] : null; }));
+				if (row.slice(1).some(function (v) { return v != null; })) days.push(row);
+			});
+			S.NOWCAST_KEYS.forEach(function (k) { if (now[k] === undefined) now[k] = null; if (act[k] === undefined) act[k] = null; });
+			out.push({ m: m, now: now, act: hasAct ? act : null, days: days });
+		});
+		if (!out.length) throw new Error('no nowcast months');
+		out.sort(function (a, b) { return a.m < b.m ? -1 : a.m > b.m ? 1 : 0; });
+		out = out.slice(-(nMonths || 25));
+		out.forEach(function (o, i) { if (i < out.length - (nDays == null ? 3 : nDays)) delete o.days; });
+		return { asOf: asOf, months: out };
+	};
 	// NBER recession months (USREC 0/1) -> [[start YYYY-MM, end YYYY-MM], ...]
 	S.recessions = function (rows) {
 		var out = [], cur = null; S.dropNull(rows).forEach(function (p) { var k = p[0].slice(0, 7); if (p[1] === 1) { if (!cur) cur = [k, k]; else cur[1] = k; } else if (cur) { out.push(cur); cur = null; } });
@@ -711,6 +756,7 @@
 		fomc: ['FOMC', 'The Federal Open Market Committee: the 12 people at the Fed who vote on US interest rates (the 7 Board governors, the New York Fed president and 4 of the other 11 regional Fed presidents in rotation). It meets eight times a year; the decision is published at 2:00 pm Eastern on the second day, followed by the Chair’s press conference at 2:30.'],
 		dotplot: ['Dot plot', 'At four of the eight meetings (marked with a dot here) each FOMC participant marks where they think the fed funds rate should be at the end of this year and the next few years. The chart of those dots shows the committee’s range of views. It is not a promise and often changes.'],
 		cpi: ['CPI inflation', 'The Consumer Price Index tracks the price of a basket of things households buy (food, rent, fuel, clothing, services). Inflation here is the change from the same month a year earlier. The Fed aims for about 2% a year, measured with a related index (PCE).'],
+		nowcast: ['Inflation nowcast (Cleveland Fed)', 'An estimate of this month\u2019s inflation made before the official number comes out. The Federal Reserve Bank of Cleveland updates it every business day from daily oil and gasoline prices and the latest monthly price data, for four measures: CPI, core CPI (without food and energy), PCE and core PCE (the Fed\u2019s preferred measure). The official CPI arrives about two weeks after the month ends and PCE about four weeks after, so the nowcast gives an early read. It is a model\u2019s estimate and can miss, mostly on core inflation; the chart shows how close it came in past months.'],
 		policyrate: ['Policy rate', 'The main interest rate a central bank sets. Bank of Canada: the target for the overnight rate. ECB: the deposit facility rate (what banks earn on money left with the ECB). Bank of England: Bank Rate.'],
 		pred: ['Prediction markets', 'Websites where people trade contracts that pay $1 if something happens and $0 if it does not. The price of a “Yes” share, in cents, is read as the crowd’s chance: 70¢ = about 70%. They react fast to news but they can be wrong, thin markets can be moved by a few traders, and they are not available or legal everywhere.'],
 		odds: ['Reading the odds', 'Polymarket shows the last trade price of “Yes”; for Kalshi we use the middle of the best bid and ask. In a market with several answers (“How many cuts?”) the chances should add up to about 100%. A “ladder” like “Above 3.00%, Above 3.25% ...” shows the chance of each level; the most likely range is the step with the biggest drop between two rungs.'],
