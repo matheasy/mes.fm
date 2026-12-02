@@ -1,4 +1,39 @@
 {
+  "https://mes.fm/math-qa-75-ufer-ground": {
+    "image": "https://mes.fm/math-qa-75-ufer-ground/img/thumbnail.jpg",
+    "watchLinks": [
+      {
+        "label": "YouTube",
+        "href": "https://youtube.com/live/ecXowwDre-Y"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/c/MathEasySolutions"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/math-qa-75-ufer-ground"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/channel/1B8tfwAKfSbU"
+      }
+    ],
+    "namedLinks": [
+      {
+        "label": "Simulator",
+        "href": "https://mes.fm/grounding-rod-simulator?tab=ufer"
+      },
+      {
+        "label": "See more",
+        "href": "https://www.youtube.com/playlist?list=PLai3U8-WIK0F1GgkU63uA9NIncxDS2q0-"
+      },
+      {
+        "label": "More math",
+        "href": "https://mes.fm/math"
+      }
+    ]
+  },
   "https://mes.fm/math-qa-74-luders-bands": {
     "image": "https://mes.fm/math-qa-74-luders-bands/img/thumbnail.jpg",
     "watchLinks": [
