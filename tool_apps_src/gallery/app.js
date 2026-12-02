@@ -11,7 +11,7 @@
 	function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 	var KEY = 'mes-gallery:v1';
-	var P = { view: 'justified', size: 200, group: 'month', sort: 'date', dir: -1, kind: 'all', sub: true, names: false, slide: 4, fit: 'fit', pct: 100, noUp: false, vol: 1, muted: false, strip: true, info: false, loopAll: false, vidFull: true, lastRate: 1.5, fill: false };
+	var P = { view: 'justified', size: 200, group: 'month', sort: 'date', dir: -1, kind: 'all', sub: true, names: false, slide: 4, fit: 'fit', pct: 100, noUp: false, vol: 1, muted: false, strip: true, info: false, loopAll: false, vidFull: true, lastRate: 1.5, fill: false, vbVert: false, vbPos: null, vbHide: false, shotCopy: true, shotSave: true };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in sv) if (k in P) P[k] = sv[k]; } catch (e) {}
 	if (P.kind === 'hidden' || P.kind === 'dups') P.kind = 'all';
 	function save() { try { var o = Object.assign({}, P); if (o.kind === 'hidden' || o.kind === 'dups') o.kind = 'all'; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -95,7 +95,7 @@
 		thumbURL.forEach(function (u) { URL.revokeObjectURL(u); }); thumbURL.clear(); thumbOrder = [];
 		$('mg-start').hidden = true; $('mg-app').hidden = false; $('mg-name').textContent = rootName;
 		$('mg-canvas').innerHTML = ''; rendered.clear(); heads.clear();
-		$('mg-scroll').scrollTop = 0;
+		toTop();
 		applyFill();
 		return scanGen;
 	}
@@ -297,9 +297,8 @@
 	function aspectOf(it) { return it.ar || (it.kind === 'video' ? 16 / 9 : it.kind === 'audio' ? 1 : 4 / 3); }
 	function refresh(keep) {
 		var nh = hiddenCount();
-		if (P.kind === 'hidden' && !nh) P.kind = 'all';
 		if (P.kind === 'dups' && !DUPN) P.kind = 'all';
-		var kb = $('mg-kind').querySelector('[data-kind=hidden]'); kb.hidden = !nh && P.kind !== 'hidden'; kb.textContent = 'Hidden ' + nh;
+		var kb = $('mg-kind').querySelector('[data-kind=hidden]'); kb.hidden = false; kb.textContent = 'Hidden ' + nh;
 		var db2 = $('mg-kind').querySelector('[data-kind=dups]'); db2.hidden = !DUPN; db2.textContent = 'Copies ' + DUPN;
 		syncBar(); syncSel();
 		var list = G.filterItems(ALL, { q: $('mg-q').value, kind: P.kind, hidden: HID }, RT);
@@ -318,7 +317,7 @@
 		$('mg-dupbar').hidden = P.kind !== 'dups';
 		var em = $('mg-empty');
 		if (!ALL.length) { em.hidden = false; em.textContent = scanGen && $('mg-prog').hidden ? 'No photos, videos or sound files here. Try another folder, or tick "Include subfolders".' : ''; }
-		else if (!VIEW.length) { em.hidden = false; em.textContent = P.kind === 'fav' ? 'No favourites yet: tap ♥ on a picture to add it.' : P.kind === 'hidden' ? 'Nothing is hidden.' : ALL.every(isHidden) ? 'Everything here is hidden. Press "Hidden" above to see them again.' : 'Nothing matches your search.'; }
+		else if (!VIEW.length) { em.hidden = false; em.textContent = P.kind === 'fav' ? 'No favourites yet: tap ♥ on a picture to add it.' : P.kind === 'hidden' ? 'Nothing is hidden. Hide a picture with the ✕ on its thumbnail (or "Hide file" in the viewer) to keep it out of the gallery; the file stays on your computer, and it shows up here.' : ALL.every(isHidden) ? 'Everything here is hidden. Press "Hidden" above to see them again.' : 'Nothing matches your search.'; }
 		else em.hidden = true;
 		if (lastKind !== P.kind) { lastKind = P.kind; rendered.forEach(function (n) { n.remove(); }); rendered.clear(); }
 		relayout(!!keep);
@@ -326,11 +325,19 @@
 	var relayT = 0, lastKind = P.kind;
 	function relayoutSoon() { if (relayT) return; relayT = setTimeout(function () { relayT = 0; if (P.sort === 'date' || P.sort === 'dims' || P.sort === 'duration' || /^(day|month|year)$/.test(P.group)) refresh(true); else relayout(true); }, 300); }
 	function scrollW() { var sc = $('mg-scroll'); return sc.clientWidth - 12; }
+	/* the grid scrolls with the page (so the mouse wheel always scrolls the page); only in Fill window / full screen does it scroll inside its own box */
+	function innerMode() { var app = $('mg-app'); return app.classList.contains('mg-fill') || document.fullscreenElement === app; }
+	function viewTop() { return innerMode() ? $('mg-scroll').scrollTop : -$('mg-canvas').getBoundingClientRect().top; }
+	function viewH() { return innerMode() ? $('mg-scroll').clientHeight : (window.innerHeight || 800); }
+	function setTop(y) { if (innerMode()) $('mg-scroll').scrollTop = y; else window.scrollBy(0, y - viewTop()); }
+	function toTop() { if (innerMode()) { $('mg-scroll').scrollTop = 0; return; } var r = $('mg-app').getBoundingClientRect(); if (r.top < 0) window.scrollBy(0, r.top - 64); }
+	function grabAnchor() { var vt = viewTop(); if (!LAY || vt <= 0) return null; var vis = G.visible(LAY.tiles, vt, vt + 10); return vis.length ? { id: LAY.tiles[vis[0]].it.id, off: LAY.tiles[vis[0]].y - vt } : null; }
+	function putAnchor(a) { if (a && LAY && LAY.byId[a.id] != null) setTop(LAY.tiles[LAY.byId[a.id]].y - a.off); }
 	function relayout(keep) {
-		var sc = $('mg-scroll'), anchor = null, off = 0;
-		if (keep && LAY && sc.scrollTop > 0) {
-			var vis = G.visible(LAY.tiles, sc.scrollTop, sc.scrollTop + 10);
-			if (vis.length) { anchor = LAY.tiles[vis[0]].it; off = LAY.tiles[vis[0]].y - sc.scrollTop; }
+		var anchor = null, off = 0, vt = viewTop();
+		if (keep && LAY && vt > 0) {
+			var vis = G.visible(LAY.tiles, vt, vt + 10);
+			if (vis.length) { anchor = LAY.tiles[vis[0]].it; off = LAY.tiles[vis[0]].y - vt; }
 		}
 		var groups = G.groupItems(VIEW, P.kind === 'dups' ? 'dup' : P.group);
 		var gap = P.view === 'list' ? 0 : P.size < 130 ? 3 : 5;
@@ -338,7 +345,7 @@
 		LAY.groups = groups;
 		LAY.byId = {}; LAY.tiles.forEach(function (t, i) { LAY.byId[t.it.id] = i; });
 		$('mg-canvas').style.height = Math.ceil(LAY.height) + 'px';
-		if (anchor && LAY.byId[anchor.id] != null) sc.scrollTop = LAY.tiles[LAY.byId[anchor.id]].y - off;
+		if (anchor && LAY.byId[anchor.id] != null) setTop(LAY.tiles[LAY.byId[anchor.id]].y - off);
 		render(false);
 	}
 
@@ -346,7 +353,7 @@
 	var rendered = new Map(), heads = new Map();
 	function render(force) {
 		if (!LAY) return;
-		var sc = $('mg-scroll'), top = sc.scrollTop - sc.clientHeight * 0.8, bot = sc.scrollTop + sc.clientHeight * 1.8, cv = $('mg-canvas');
+		var vt = viewTop(), vh = viewH(), top = vt - vh * 0.8, bot = vt + vh * 1.8, cv = $('mg-canvas');
 		var vis = G.visible(LAY.tiles, top, bot), keep = new Set();
 		cv.classList.toggle('mg-shownames', !!P.names);
 		vis.forEach(function (ti) {
@@ -375,7 +382,7 @@
 		heads.forEach(function (n, k) { if (!hk.has(k)) { n.remove(); heads.delete(k); } });
 		// thumbnails: visible ones first
 		var want = [];
-		vis.forEach(function (ti) { var t = LAY.tiles[ti]; if (t.y < sc.scrollTop + sc.clientHeight + 200 && t.y + t.h > sc.scrollTop - 200) want.push(t.it); });
+		vis.forEach(function (ti) { var t = LAY.tiles[ti]; if (t.y < vt + vh + 200 && t.y + t.h > vt - 200) want.push(t.it); });
 		vis.forEach(function (ti) { var it = LAY.tiles[ti].it; if (want.indexOf(it) < 0) want.push(it); });
 		want.forEach(function (it) { if (!thumbURL.has(it.id) && !it.bad) needThumb(it); });
 		pumpThumbs();
@@ -424,7 +431,10 @@
 		else if ((e.key === 'Delete' || e.key === 'Backspace') && it0) { e.preventDefault(); var list = SEL.size ? selItems() : [it0]; setHidden(list, P.kind !== 'hidden'); }
 	});
 	var raf = 0;
-	$('mg-scroll').addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; render(false); }); }, { passive: true });
+	function onScroll() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (LAY && !$('mg-app').hidden) render(false); }); }
+	$('mg-scroll').addEventListener('scroll', function () { if (innerMode()) onScroll(); }, { passive: true });
+	window.addEventListener('scroll', function () { if (!innerMode()) onScroll(); }, { passive: true });
+	window.addEventListener('resize', onScroll);
 	var lastW = 0;
 	if (window.ResizeObserver) new ResizeObserver(function () { var w = scrollW(); if (Math.abs(w - lastW) > 2) { lastW = w; if (ALL.length) relayout(true); } else render(false); }).observe($('mg-scroll'));
 
@@ -597,15 +607,15 @@
 	}
 	syncBar();
 	$('mg-view').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; P.view = b.dataset.view; save(); syncBar(); rendered.forEach(function (n) { n.remove(); }); rendered.clear(); relayout(true); });
-	$('mg-kind').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; P.kind = b.dataset.kind; save(); syncBar(); refresh(); $('mg-scroll').scrollTop = 0; });
+	$('mg-kind').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; P.kind = b.dataset.kind; save(); syncBar(); refresh(); toTop(); });
 	$('mg-group').addEventListener('change', function () { P.group = this.value; save(); refresh(); });
-	$('mg-sort').addEventListener('change', function () { P.sort = this.value; P.dir = { name: 1, folder: 1, type: 1 }[P.sort] ? 1 : -1; save(); syncBar(); refresh(); $('mg-scroll').scrollTop = 0; });
+	$('mg-sort').addEventListener('change', function () { P.sort = this.value; P.dir = { name: 1, folder: 1, type: 1 }[P.sort] ? 1 : -1; save(); syncBar(); refresh(); toTop(); });
 	$('mg-dir').onclick = function () { P.dir = -P.dir; save(); dirLabel(); refresh(); };
 	var sizeT = 0;
 	$('mg-size').addEventListener('input', function () { P.size = +this.value; clearTimeout(sizeT); sizeT = setTimeout(save, 400); relayout(true); });
 	$('mg-names').addEventListener('change', function () { P.names = this.checked; save(); render(false); });
 	var qT = 0;
-	$('mg-q').addEventListener('input', function () { clearTimeout(qT); qT = setTimeout(function () { refresh(); $('mg-scroll').scrollTop = 0; }, 120); });
+	$('mg-q').addEventListener('input', function () { clearTimeout(qT); qT = setTimeout(function () { refresh(); toTop(); }, 120); });
 	$('mg-play').onclick = function () { if (!VIEW.length) return; openViewer(0, null); startSlide(); };
 
 	/* fill window / full screen for the grid */
@@ -617,12 +627,14 @@
 		$('mg-fill').innerHTML = on ? '✕ <span>Close full window</span>' : '⤢ <span>Fill window</span>';
 		$('mg-fill').setAttribute('aria-pressed', String(on));
 	}
-	$('mg-fill').onclick = function () { P.fill = !P.fill; save(); applyFill(); setTimeout(function () { relayout(true); }, 30); };
+	function toggleFill(on) { var a = grabAnchor(); P.fill = on; save(); applyFill(); setTimeout(function () { relayout(false); putAnchor(a); }, 30); }
+	$('mg-fill').onclick = function () { toggleFill(!P.fill); };
+	var fsAnchor = null;
 	$('mg-fs').onclick = function () {
-		var app = $('mg-app');
+		var app = $('mg-app'); fsAnchor = grabAnchor();
 		if (document.fullscreenElement) document.exitFullscreen(); else if (app.requestFullscreen) app.requestFullscreen().catch(function () { toast('Full screen is not allowed here.'); });
 	};
-	document.addEventListener('fullscreenchange', function () { setTimeout(function () { relayout(true); if (V.open) fitNow(false); }, 60); });
+	document.addEventListener('fullscreenchange', function () { var a = fsAnchor; fsAnchor = null; setTimeout(function () { if (a) { relayout(false); putAnchor(a); } else relayout(true); if (V.open) fitNow(false); }, 60); });
 	document.addEventListener('keydown', function (e) {
 		if (V.open || e.defaultPrevented) return;
 		if ($('mg-app').hidden) return;
@@ -630,7 +642,7 @@
 		if (e.key === 'Escape' && selMode) { setSelMode(false); return; }
 		if ((e.key === 'Delete' || e.key === 'Backspace') && SEL.size) { e.preventDefault(); setHidden(selItems(), P.kind !== 'hidden'); return; }
 		if ((e.key === 'a' || e.key === 'A') && (e.ctrlKey || e.metaKey) && selMode) { e.preventDefault(); selectAll(); return; }
-		if (e.key === 'Escape' && P.fill) { P.fill = false; save(); applyFill(); setTimeout(function () { relayout(true); }, 30); }
+		if (e.key === 'Escape' && P.fill) toggleFill(false);
 		else if ((e.key === 'w' || e.key === 'W') && !e.ctrlKey && !e.metaKey) { $('mg-fill').click(); }
 		else if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey) $('mg-play').click();
 		else if (e.key === '/' ) { e.preventDefault(); $('mg-q').focus(); }
@@ -716,7 +728,7 @@
 				DUPN = extra;
 				if (!sets.length) { toast('No duplicates found among ' + ALL.length.toLocaleString() + ' files.'); refresh(); return res(); }
 				$('mg-duptext').textContent = sets.length.toLocaleString() + (sets.length === 1 ? ' picture is' : ' pictures are') + ' here more than once: ' + G.plural(extra, 'extra copy').replace('copys', 'copies') + ', ' + G.fmtBytes(bytes) + '. The oldest copy of each is marked.';
-				P.kind = 'dups'; refresh(); $('mg-scroll').scrollTop = 0;
+				P.kind = 'dups'; refresh(); toTop();
 				res();
 			}
 			pump();
@@ -742,18 +754,21 @@
 			'<button type="button" class="mgv-b mgv-x" data-a="close" title="Close (Esc)" aria-label="Close">✕</button>' +
 			'<div class="mgv-tt"><b id="mgv-name"></b><small id="mgv-sub"></small></div>' +
 			'<button type="button" class="mgv-b mgv-heart mgv-hidesm" data-a="fav" title="Favourite (H)" aria-label="Favourite" aria-pressed="false">♥</button>' +
-			'<button type="button" class="mgv-b" data-a="hide" id="mgv-hideb" title="Hide from the gallery (Delete). The file is not deleted." aria-label="Hide">⊘<span class="mgv-hidesm"> Hide</span></button>' +
+			'<button type="button" class="mgv-b" data-a="hide" id="mgv-hideb" title="Hide this file from the gallery (Delete). Nothing is deleted: it stays on your computer and is listed under Hidden." aria-label="Hide this file from the gallery">⊘<span class="mgv-hidesm"> Hide file</span></button>' +
 			'<button type="button" class="mgv-b mgv-hidesm" data-a="rotl" title="Rotate left (Shift+R)" aria-label="Rotate left">⟲</button>' +
 			'<button type="button" class="mgv-b" data-a="rotr" title="Rotate right (R)" aria-label="Rotate right">⟳</button>' +
 			'<button type="button" class="mgv-b mgv-zoom" data-a="sizemenu" title="Size: fit, fill, 100%, custom" aria-haspopup="true" id="mgv-zoom">Fit</button>' +
 			'<button type="button" class="mgv-b" data-a="slide" title="Slideshow (P)" aria-pressed="false" id="mgv-slide">▶︎<span class="mgv-hidesm"> Slideshow</span></button>' +
 			'<button type="button" class="mgv-b mgv-hidesm" data-a="strip" title="Strip of thumbnails (T)" aria-pressed="false" id="mgv-stripb">▭</button>' +
 			'<button type="button" class="mgv-b" data-a="info" title="Details (I)" aria-pressed="false" id="mgv-infob">ⓘ</button>' +
+			'<button type="button" class="mgv-b" data-a="vbshow" id="mgv-vbshow" title="Show the video bar again (V)" hidden>▭<span class="mgv-hidesm"> Show video bar</span></button>' +
+			'<button type="button" class="mgv-b mgv-hidesm" data-a="clean" title="Hide all the buttons, for a clean picture or a screenshot (U). Move the mouse and press Show controls to get them back." aria-label="Hide controls"><svg class="mgv-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.1 4M6.6 6.6A16.6 16.6 0 0 0 2.5 12S6 19 12 19a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span class="mgv-hidesm"> Hide controls</span></button>' +
 			'<button type="button" class="mgv-b mgv-fsb" data-a="fs" title="Full screen (F)" aria-label="Full screen">⛶</button>' +
 			'<button type="button" class="mgv-b mgv-hidesm" data-a="help" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>' +
 			'</div>' +
 			'<div class="mgv-pop" id="mgv-sizepop" hidden role="menu">' +
 			'<button type="button" role="menuitemradio" data-fit="fit">Fit to window <small>0</small></button>' +
+			'<button type="button" role="menuitemradio" data-fit="edge">Edge to edge <small>E</small></button>' +
 			'<button type="button" role="menuitemradio" data-fit="fill">Fill the window <small>crop</small></button>' +
 			'<button type="button" role="menuitemradio" data-fit="actual">100% (actual pixels) <small>1</small></button>' +
 			'<button type="button" role="menuitemradio" data-fit="custom">Custom size</button>' +
@@ -766,6 +781,7 @@
 			'<div class="mgv-vbar" id="mgv-vbar" hidden>' +
 			'<div class="mgv-seek" id="mgv-seek"><span class="mgv-track"></span><span class="mgv-buf" id="mgv-buf"></span><span class="mgv-ab" id="mgv-ab" hidden></span><span class="mgv-done" id="mgv-done"></span><span class="mgv-knob" id="mgv-knob"></span><span class="mgv-hov" id="mgv-hov" hidden></span></div>' +
 			'<div class="mgv-vrow">' +
+			'<span class="mgv-grip" id="mgv-grip" title="Drag to move the bar anywhere (double-click: back to the bottom)" aria-hidden="true">⠿</span>' +
 			'<button type="button" class="mgv-b" data-a="play" id="mgv-pp" title="Play / pause (Space, K)">▶︎</button>' +
 			'<button type="button" class="mgv-b mgv-hidesm" data-a="fback" title="One frame back (,)">⏮︎</button><button type="button" class="mgv-b mgv-hidesm" data-a="ffwd" title="One frame forward (.)">⏭︎</button>' +
 			'<span class="mgv-time" id="mgv-time">0:00 / 0:00</span>' +
@@ -775,24 +791,50 @@
 			'<button type="button" class="mgv-b" data-a="loop" title="Repeat the whole video" aria-pressed="false" id="mgv-loop">🔁︎</button>' +
 			'<button type="button" class="mgv-b" data-a="watch" title="Play it in MES Watch: speed, resume where you stopped, and the videos after it as Up next">▶︎<span class="mgv-hidesm"> Watch</span></button>' +
 			'<span class="mgv-vol"><button type="button" class="mgv-b" data-a="mute" id="mgv-mute" title="Mute (M)">🔊</button><input type="range" id="mgv-vol" min="0" max="1" step="0.02" aria-label="Volume"></span>' +
+			'<button type="button" class="mgv-b" data-a="shot" title="Screenshot of the whole frame (Shift+S): copied and saved as a PNG" aria-label="Screenshot of the whole frame"><svg class="mgv-ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></button>' +
+			'<button type="button" class="mgv-b" data-a="shotbox" title="Screenshot of part of the frame: drag a box over the video" aria-label="Screenshot of part of the frame"><svg class="mgv-ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/><rect x="8" y="8" width="8" height="8" rx="1" stroke-dasharray="2 2"/></svg></button>' +
+			'<button type="button" class="mgv-b" data-a="vbmenu" id="mgv-vbmenu" title="Bar options: vertical, back to the bottom, hide, screenshots" aria-haspopup="true" aria-label="Bar options">⋯</button>' +
 			'</div></div>' +
-			'<div class="mgv-pop" id="mgv-speedpop" hidden role="menu" style="top:auto;bottom:calc(var(--mv-stripH,0px) + 110px);right:auto;left:50%;transform:translateX(-50%);min-width:10em"></div>' +
+			'<div class="mgv-pop" id="mgv-speedpop" hidden role="menu" style="min-width:10em"></div>' +
+			'<div class="mgv-pop" id="mgv-vbpop" hidden role="menu">' +
+			'<button type="button" role="menuitem" data-vb="vert" id="mgv-vbvert"></button>' +
+			'<button type="button" role="menuitem" data-vb="reset" id="mgv-vbreset">⤓ Put it back at the bottom</button>' +
+			'<button type="button" role="menuitem" data-vb="hide">Hide this bar <small>V</small></button>' +
+			'<hr><span class="mgv-poph">Screenshots</span>' +
+			'<label><input type="checkbox" id="mgv-shotcopy"> Copy to the clipboard</label>' +
+			'<label><input type="checkbox" id="mgv-shotsave"> Save a PNG file</label>' +
+			'<hr><span class="mgv-poptip">Drag the bar by ⠿ (or any empty part of it) to put it anywhere.</span>' +
+			'</div>' +
+			'<div class="mgv-crop" id="mgv-crop" hidden><div class="mgv-cropbox" id="mgv-cropbox" hidden></div><div class="mgv-crophint">Drag a box over the part you want · <b>Esc</b> cancels</div></div>' +
+			'<div class="mgv-flash" id="mgv-flash"></div>' +
+			'<button type="button" class="mgv-showui" data-a="clean" title="Show the buttons again (U)"><svg class="mgv-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.1 4M6.6 6.6A16.6 16.6 0 0 0 2.5 12S6 19 12 19a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg> Show controls</button>' +
 			'<div class="mgv-strip" id="mgv-strip" hidden></div>' +
 			'<aside class="mgv-info" id="mgv-info" aria-label="Details"></aside>' +
 			'<div class="mgv-help" id="mgv-help" hidden><h3 style="margin-top:0">Keyboard shortcuts</h3><dl>' +
 			'<dt>← → Home End</dt><dd>Previous, next, first, last</dd><dt>+ − 0 1</dt><dd>Zoom in, out, fit, 100%</dd><dt>Wheel, pinch, double-click</dt><dd>Zoom where you point; drag to look around</dd>' +
 			'<dt>R / Shift+R</dt><dd>Rotate a photo (videos: R = normal speed)</dd><dt>P (Space for photos)</dt><dd>Slideshow</dd><dt>F, I, T, H</dt><dd>Full screen, details, thumbnail strip, favourite</dd><dt>1-5 with Alt</dt><dd>Star rating (Alt+0 clears)</dd>' +
 			'<dt>Space / K</dt><dd>Play / pause a video</dd><dt>S / D</dt><dd>Slower / faster (0.25× to 4×)</dd><dt>R / G</dt><dd>Normal speed / back to your last speed</dd><dt>Z X / J L</dt><dd>Back / forward 5 s / 10 s</dd>' +
-			'<dt>, .</dt><dd>One frame back / forward</dd><dt>A B C</dt><dd>A-B loop start, end, clear</dd><dt>M ↑ ↓</dt><dd>Mute, volume</dd><dt>Esc</dt><dd>Close</dd></dl><button type="button" class="mgv-b" data-a="help">Close</button></div>';
+			'<dt>, .</dt><dd>One frame back / forward</dd><dt>A B C</dt><dd>A-B loop start, end, clear</dd><dt>M ↑ ↓</dt><dd>Mute, volume</dd><dt>Shift+S</dt><dd>Screenshot of the video frame</dd><dt>V</dt><dd>Hide / show the video bar</dd><dt>E</dt><dd>Edge to edge: fill the window, no gaps</dd><dt>U</dt><dd>Hide / show all the buttons</dd><dt>Esc</dt><dd>Close</dd></dl><button type="button" class="mgv-b" data-a="help">Close</button></div>';
 		document.body.appendChild(vw);
 		wireViewer();
 		return vw;
 	}
 	function vq(id) { return document.getElementById(id); }
 	var idleT = 0;
-	function poke() { if (!vw) return; vw.classList.remove('mgv-idle'); clearTimeout(idleT); idleT = setTimeout(function () { if (V.open && !anyPopOpen() && !vw.classList.contains('mgv-info-open') && !(V.media && V.media.tagName === 'VIDEO' && V.media.paused)) vw.classList.add('mgv-idle'); }, V.slide ? 1600 : 3000); }
-	function anyPopOpen() { return !vq('mgv-sizepop').hidden || !vq('mgv-speedpop').hidden || !vq('mgv-help').hidden; }
-	function osd(text) { var o = vq('mgv-osd'); o.textContent = text; o.classList.add('mgv-on'); clearTimeout(o._t); o._t = setTimeout(function () { o.classList.remove('mgv-on'); }, 900); }
+	function poke() { if (!vw) return; vw.classList.remove('mgv-idle'); clearTimeout(idleT); idleT = setTimeout(function () { if (V.open && !anyPopOpen() && !vw.classList.contains('mgv-info-open') && (V.clean || !(V.media && V.media.tagName === 'VIDEO' && V.media.paused))) vw.classList.add('mgv-idle'); }, V.slide ? 1600 : 3000); }
+	var POPS = ['mgv-sizepop', 'mgv-speedpop', 'mgv-vbpop', 'mgv-help'];
+	function anyPopOpen() { return POPS.some(function (id) { return !vq(id).hidden; }) || !vq('mgv-crop').hidden; }
+	function closePops(keep) { POPS.forEach(function (id) { if (id !== keep && id !== 'mgv-help') vq(id).hidden = true; }); }
+	function osd(text, ms) { var o = vq('mgv-osd'); o.textContent = text; o.classList.add('mgv-on'); clearTimeout(o._t); o._t = setTimeout(function () { o.classList.remove('mgv-on'); }, ms || 900); }
+	/* a menu opens next to the button that opened it (the video bar can be anywhere, even vertical) */
+	function placePop(pop, anchor) {
+		if (!anchor) return;
+		pop.style.right = 'auto'; pop.style.bottom = 'auto'; pop.style.transform = 'none'; pop.style.left = '0px'; pop.style.top = '0px';
+		var r = anchor.getBoundingClientRect(), W = vw.clientWidth, H = vw.clientHeight, pw = pop.offsetWidth, ph = pop.offsetHeight, l, t;
+		if (P.vbVert && anchor.closest('.mgv-vbar')) { l = r.left - pw - 10; if (l < 8) l = r.right + 10; t = r.top + r.height / 2 - ph / 2; }
+		else { l = r.left + r.width / 2 - pw / 2; t = r.top - ph - 10; if (t < 8) t = r.bottom + 10; }
+		pop.style.left = Math.max(8, Math.min(W - pw - 8, l)) + 'px'; pop.style.top = Math.max(8, Math.min(H - ph - 8, t)) + 'px';
+	}
 
 	function openViewer(i, fromTile) {
 		if (i == null || i < 0 || !VIEW.length) return;
@@ -814,11 +856,11 @@
 		V.open = false; vw.classList.remove('mgv-open', 'mgv-idle');
 		document.body.classList.remove('mg-viewing'); document.documentElement.classList.toggle('mg-lock', !!P.fill && !$('mg-app').hidden);
 		if (document.fullscreenElement === vw) document.exitFullscreen().catch(function () {});
-		['mgv-sizepop', 'mgv-speedpop', 'mgv-help'].forEach(function (id) { vq(id).hidden = true; });
+		POPS.forEach(function (id) { vq(id).hidden = true; }); cropEnd(); setClean(false, true);
 		if (!silent) {
 			if (history.state && history.state.mgv) history.back();
 			// bring the tile into view
-			if (V.it && LAY && LAY.byId[V.it.id] != null) { var t = LAY.tiles[LAY.byId[V.it.id]], sc = $('mg-scroll'); if (t.y < sc.scrollTop || t.y + t.h > sc.scrollTop + sc.clientHeight) sc.scrollTop = t.y - sc.clientHeight / 3; render(false); var n = rendered.get(V.it.id); if (n) n.focus({ preventScroll: true }); }
+			if (V.it && LAY && LAY.byId[V.it.id] != null) { var t = LAY.tiles[LAY.byId[V.it.id]], vt = viewTop(), vh = viewH(); if (t.y < vt || t.y + t.h > vt + vh) setTop(t.y - vh / 3); render(false); var n = rendered.get(V.it.id); if (n) n.focus({ preventScroll: true }); }
 		}
 	}
 	window.addEventListener('popstate', function () { if (V.open) closeViewer(true); });
@@ -836,7 +878,10 @@
 		vq('mgv-sub').textContent = (i + 1).toLocaleString() + ' of ' + VIEW.length.toLocaleString() + ' · ' + [G.fmtDate(G.dateOf(it), true), it.folder].filter(Boolean).join(' · ');
 		vw.querySelector('[data-a=prev]').disabled = i === 0 && !V.slide; vw.querySelector('[data-a=next]').disabled = i === VIEW.length - 1 && !V.slide;
 		syncFav();
-		vq('mgv-vbar').hidden = !isAV(it);
+		var hb = vq('mgv-hideb'), hid = isHidden(it);
+		hb.innerHTML = hid ? '↺<span class="mgv-hidesm"> Show in gallery</span>' : '⊘<span class="mgv-hidesm"> Hide file</span>';
+		hb.title = hid ? 'Show this file in the gallery again' : 'Hide this file from the gallery (Delete). Nothing is deleted: it stays on your computer and is listed under Hidden.';
+		vq('mgv-vbar').hidden = !isAV(it); applyVbar();
 		vq('mgv-bigplay').hidden = true; V.wantPlay = false;
 		var stage = vq('mgv-stage'), oldMsg = stage.querySelector('.mgv-msg'); if (oldMsg) oldMsg.remove();
 		// old picture slides / fades away
@@ -935,16 +980,17 @@
 	function stageSize() {
 		var s = vq('mgv-stage'); var w = s.clientWidth, h = s.clientHeight; if (vw.classList.contains('mgv-info-open') && w > 700) w -= Math.min(352, w * 0.86);
 		var short = isShort(); vw.classList.toggle('mgv-short', short);
-		if (short) return { w: Math.max(80, w), h: Math.max(80, h), off: 0 };
-		var bottom = 0; if (!vq('mgv-strip').hidden) bottom += 74; if (V.it && isAV(V.it)) bottom += vq('mgv-vbar').offsetHeight + 16 || 92;
+		if (short || P.fit === 'edge' || V.clean) return { w: Math.max(80, w), h: Math.max(80, h), off: 0 };
+		var bottom = 0; if (!vq('mgv-strip').hidden) bottom += 74; if (V.it && isAV(V.it) && vbDocked()) bottom += vq('mgv-vbar').offsetHeight + 16 || 92;
 		return { w: Math.max(80, w), h: Math.max(80, h - bottom - 56), off: -(bottom - 56) / 2 };
 	}
 	function fitNow(anim, keepZoom) {
 		if (!V.media || !V.natW) return;
 		var ss = stageSize(), dpr = window.devicePixelRatio || 1;
-		V.fitS = G.fitScale('fit', V.natW, V.natH, ss.w, ss.h, V.rot, { noUpscale: P.noUp });
+		var edge = P.fit === 'edge';   // edge to edge: as big as the whole window allows (small pictures enlarged too), bars float over it
+		V.fitS = G.fitScale('fit', V.natW, V.natH, ss.w, ss.h, V.rot, { noUpscale: P.noUp && !edge });
 		if (keepZoom && V.userZoom) { apply(anim); return; }
-		V.s = G.fitScale(P.fit, V.natW, V.natH, ss.w, ss.h, V.rot, { dpr: dpr, pct: P.pct, noUpscale: P.noUp });
+		V.s = G.fitScale(edge ? 'fit' : P.fit, V.natW, V.natH, ss.w, ss.h, V.rot, { dpr: dpr, pct: P.pct, noUpscale: P.noUp && !edge });
 		V.x = 0; V.y = 0; V.userZoom = false;
 		apply(anim);
 	}
@@ -958,7 +1004,7 @@
 		m.classList.toggle('mgv-pix', V.s * (window.devicePixelRatio || 1) > 3);
 		vq('mgv-stage').classList.toggle('mgv-fitted', V.s <= V.fitS * 1.01);
 		var pct = Math.round(V.s * (window.devicePixelRatio || 1) * 100);
-		vq('mgv-zoom').innerHTML = (!V.userZoom && P.fit === 'fit' ? '<span class="mgv-hidesm">Fit · </span>' : !V.userZoom && P.fit === 'fill' ? '<span class="mgv-hidesm">Fill · </span>' : '') + pct + '%';
+		vq('mgv-zoom').innerHTML = (!V.userZoom && P.fit === 'fit' ? '<span class="mgv-hidesm">Fit · </span>' : !V.userZoom && P.fit === 'fill' ? '<span class="mgv-hidesm">Fill · </span>' : !V.userZoom && P.fit === 'edge' ? '<span class="mgv-hidesm">Edge · </span>' : '') + pct + '%';
 	}
 	function zoomBy(f, px, py, anim) {
 		var r = vq('mgv-stage').getBoundingClientRect(), ss = stageSize();
@@ -983,7 +1029,7 @@
 		vw.addEventListener('mousemove', poke, { passive: true });
 		vq('mgv-sizepop').addEventListener('click', function (e) {
 			var b = e.target.closest('[data-fit]'); if (!b) return;
-			P.fit = b.dataset.fit; save(); syncSizePop(); fitNow(true);
+			P.fit = b.dataset.fit; save(); syncSizePop(); syncStrip(); fitNow(true);
 		});
 		vq('mgv-pct').addEventListener('input', function () { var v = +this.value; if (v >= 5 && v <= 1600) { P.pct = v; P.fit = 'custom'; save(); syncSizePop(); fitNow(true); } });
 		vq('mgv-noup').addEventListener('change', function () { P.noUp = this.checked; save(); fitNow(true); });
@@ -996,9 +1042,9 @@
 			var s = e.target.closest('[data-star]'); if (s && V.it) { var n = +s.dataset.star, cur = rating(V.it).r || 0; setRating(V.it, { r: n === cur ? 0 : n }); fillInfo(); refreshTileOf(V.it); return; }
 			if (e.target.closest('[data-heart]')) act('fav');
 		});
-		wireSeek(); wirePointer();
+		wireSeek(); wirePointer(); wireCrop();
 		document.addEventListener('keydown', onKey, true);
-		var rzT = 0, refit = function () { if (!V.open) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(function () { fitNow(false, true); syncStrip(); }); };
+		var rzT = 0, refit = function () { if (!V.open) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(function () { applyVbar(); fitNow(false, true); syncStrip(); }); };
 		window.addEventListener('resize', refit);
 		if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
 		window.addEventListener('orientationchange', function () { refit(); setTimeout(refit, 350); setTimeout(refit, 800); });
@@ -1018,7 +1064,9 @@
 		else if (a === 'fav') { var on = !rating(V.it).f; setRating(V.it, { f: on ? 1 : 0 }); syncFav(); fillInfo(); refreshTileOf(V.it); osd(on ? '♥ Favourite' : 'Not a favourite'); }
 		else if (a === 'hide') viewerHide();
 		else if (a === 'rotr' || a === 'rotl') { V.rot = ((V.rot + (a === 'rotr' ? 90 : -90)) % 360 + 360) % 360; V.rotMap[V.it.id] = V.rot; fitNow(true); }
-		else if (a === 'sizemenu') { var p = vq('mgv-sizepop'); syncSizePop(); p.hidden = !p.hidden; vq('mgv-speedpop').hidden = true; }
+		else if (a === 'sizemenu') { var p = vq('mgv-sizepop'); syncSizePop(); closePops('mgv-sizepop'); p.hidden = !p.hidden; }
+		else if (a === 'clean') setClean(!V.clean);
+		else if (a === 'vbshow') { P.vbHide = false; save(); applyVbar(); fitNow(true, true); }
 		else if (a === 'slide') { if (V.slide) stopSlide(); else startSlide(); }
 		else if (a === 'strip') { P.strip = !P.strip; save(); vq('mgv-stripb').setAttribute('aria-pressed', String(P.strip)); syncStrip(); fitNow(true, true); }
 		else if (a === 'info') { P.info = !P.info; save(); vw.classList.toggle('mgv-info-open', P.info); vq('mgv-infob').setAttribute('aria-pressed', String(P.info)); fillInfo(); fitNow(true, true); }
@@ -1044,8 +1092,11 @@
 		else if (a === 'faster') setRate(G.speedStep(m.playbackRate, 1));
 		else if (a === 'speedmenu') {
 			var sp = vq('mgv-speedpop'); sp.innerHTML = G.SPEEDS.slice().reverse().map(function (r) { return '<button type="button" role="menuitemradio" data-rate="' + r + '" aria-checked="' + (Math.abs(m.playbackRate - r) < 0.001) + '">' + G.fmtSpeed(r) + (r === 1 ? ' <small>normal</small>' : '') + '</button>'; }).join('');
-			sp.hidden = !sp.hidden; vq('mgv-sizepop').hidden = true;
+			closePops('mgv-speedpop'); sp.hidden = !sp.hidden; if (!sp.hidden) placePop(sp, vq('mgv-spv'));
 		}
+		else if (a === 'vbmenu') { var vp = vq('mgv-vbpop'); closePops('mgv-vbpop'); syncVbPop(); vp.hidden = !vp.hidden; if (!vp.hidden) placePop(vp, vq('mgv-vbmenu')); }
+		else if (a === 'shot') shoot(null);
+		else if (a === 'shotbox') cropStart();
 		else if (a === 'fback' || a === 'ffwd') frameStep(a === 'ffwd' ? 1 : -1);
 		else if (a === 'seta' || a === 'setb') { V.ab = G.setAB(V.ab, a === 'seta' ? 'a' : 'b', m.currentTime, m.duration); syncVideo(); osd('Loop ' + (V.ab.a != null ? G.fmtTime(V.ab.a, true) : '…') + ' → ' + (V.ab.b != null ? G.fmtTime(V.ab.b, true) : '…')); }
 		else if (a === 'clearab') { V.ab = {}; syncVideo(); osd('Loop cleared'); }
@@ -1084,36 +1135,169 @@
 		vq('mgv-pp').textContent = m.paused ? '▶︎' : '❚❚';
 		vq('mgv-bigplay').hidden = !m.paused || m.ended && !m.loop && V.slide;
 		vq('mgv-time').textContent = G.fmtTime(t) + ' / ' + G.fmtTime(d);
-		vq('mgv-done').style.width = (f * 100) + '%'; vq('mgv-knob').style.left = (f * 100) + '%';
-		try { var b = m.buffered; if (b.length) vq('mgv-buf').style.width = (b.end(b.length - 1) / (d || 1) * 100) + '%'; } catch (e) {}
+		var sk = vq('mgv-seek'); sk.style.setProperty('--f', f.toFixed(5));
+		try { var b = m.buffered; if (b.length) sk.style.setProperty('--b', Math.min(1, b.end(b.length - 1) / (d || 1)).toFixed(4)); } catch (e) {}
 		vq('mgv-spv').textContent = G.fmtSpeed(m.playbackRate);
 		vq('mgv-vol').value = m.muted ? 0 : m.volume;
 		vq('mgv-mute').textContent = m.muted || m.volume === 0 ? '🔇' : m.volume < 0.5 ? '🔉' : '🔊';
 		vq('mgv-loop').setAttribute('aria-pressed', String(!!m.loop));
 		var ab = vq('mgv-ab'), has = V.ab.a != null && d;
 		ab.hidden = !has; vq('mgv-clab').hidden = !has;
-		if (has) { var b2 = V.ab.b != null ? V.ab.b : d; ab.style.left = (V.ab.a / d * 100) + '%'; ab.style.width = ((b2 - V.ab.a) / d * 100) + '%'; }
+		if (has) { var b2 = V.ab.b != null ? V.ab.b : d; sk.style.setProperty('--a', (V.ab.a / d).toFixed(5)); sk.style.setProperty('--w', ((b2 - V.ab.a) / d).toFixed(5)); }
 		// precise A-B loop: check every frame while playing (timeupdate is only ~4 per second)
 		if (has && V.ab.b != null && !m.paused && !abLoopRaf) { abLoopRaf = requestAnimationFrame(function chk() { abLoopRaf = 0; if (m !== V.media || m.paused) return; var j = G.abCheck(m.currentTime, V.ab.a, V.ab.b); if (j != null) m.currentTime = j; abLoopRaf = requestAnimationFrame(chk); }); }
 	}
 	function wireSeek() {
 		var sk = vq('mgv-seek'), drag = false;
-		function tAt(e) { var r = sk.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); }
+		function tAt(e) { var r = sk.getBoundingClientRect(); return Math.max(0, Math.min(1, P.vbVert ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width)); }
 		sk.addEventListener('pointerdown', function (e) { var m = V.media; if (!m || !m.duration) return; drag = true; sk.setPointerCapture(e.pointerId); m.currentTime = tAt(e) * m.duration; e.stopPropagation(); });
 		sk.addEventListener('pointermove', function (e) {
 			var m = V.media; if (!m || !m.duration) return; var f = tAt(e), h = vq('mgv-hov');
-			h.hidden = false; h.style.left = (f * 100) + '%'; h.textContent = G.fmtTime(f * m.duration);
+			h.hidden = false; h.style.left = P.vbVert ? '' : (f * 100) + '%'; h.style.top = P.vbVert ? (f * 100) + '%' : ''; h.textContent = G.fmtTime(f * m.duration);
 			if (drag) m.currentTime = f * m.duration;
 		});
 		sk.addEventListener('pointerup', function () { drag = false; }); sk.addEventListener('pointerleave', function () { vq('mgv-hov').hidden = true; });
 		vq('mgv-vbar').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+		wireVbarDrag();
+	}
+
+	/* ---------- the video bar: drag it anywhere, vertical or horizontal, hide it ---------- */
+	function vbDocked() { return !P.vbHide && !P.vbVert && !P.vbPos && !V.clean; }
+	function applyVbar() {
+		if (!vw) return;
+		var vb = vq('mgv-vbar'), av = !!(V.it && isAV(V.it));
+		vb.classList.add('mgv-notr');
+		vb.classList.toggle('mgv-vert', !!P.vbVert);
+		vb.classList.toggle('mgv-vbhide', !!P.vbHide);
+		vq('mgv-vbshow').hidden = !(av && P.vbHide);
+		if (P.vbPos && !vb.hidden && !P.vbHide) {
+			vb.classList.add('mgv-moved');
+			vb.style.left = '0px'; vb.style.top = '0px';
+			var W = vw.clientWidth, H = vw.clientHeight, w = vb.offsetWidth, h = vb.offsetHeight;
+			vb.style.left = Math.round(Math.max(0, W - w) * Math.max(0, Math.min(1, P.vbPos.x))) + 'px';
+			vb.style.top = Math.round(Math.max(0, H - h) * Math.max(0, Math.min(1, P.vbPos.y))) + 'px';
+		} else { vb.classList.remove('mgv-moved'); vb.style.left = ''; vb.style.top = ''; }
+		var right = av && P.vbVert && !P.vbPos && !P.vbHide && !vb.hidden;
+		vw.classList.toggle('mgv-vbright', right);
+		if (right) vw.style.setProperty('--mv-nextR', (vb.offsetWidth + 26) + 'px');
+		void vb.offsetWidth; requestAnimationFrame(function () { vb.classList.remove('mgv-notr'); });
+	}
+	function syncVbPop() {
+		vq('mgv-vbvert').textContent = P.vbVert ? '⇔ Make it horizontal' : '⇕ Make it vertical';
+		vq('mgv-vbreset').disabled = !P.vbVert && !P.vbPos;
+		vq('mgv-shotcopy').checked = !!P.shotCopy; vq('mgv-shotsave').checked = !!P.shotSave;
+	}
+	function vbReset() { P.vbVert = false; P.vbPos = null; P.vbHide = false; save(); applyVbar(); syncVideo(); fitNow(true, true); }
+	function wireVbarDrag() {
+		var vb = vq('mgv-vbar'), d = null;
+		vb.addEventListener('pointerdown', function (e) {
+			if (e.button && e.button !== 0) return;
+			if (e.target.closest('button, input, .mgv-seek, a') ) return;
+			var r = vb.getBoundingClientRect();
+			d = { id: e.pointerId, x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, h: r.height, moved: false };
+			try { vb.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault();
+		});
+		vb.addEventListener('pointermove', function (e) {
+			if (!d || e.pointerId !== d.id) return;
+			var dx = e.clientX - d.x, dy = e.clientY - d.y;
+			if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+			if (!d.moved) { d.moved = true; vb.classList.add('mgv-moved', 'mgv-dragging'); }
+			var W = vw.clientWidth, H = vw.clientHeight;
+			vb.style.left = Math.max(0, Math.min(W - d.w, d.l + dx)) + 'px'; vb.style.top = Math.max(0, Math.min(H - d.h, d.t + dy)) + 'px';
+			poke();
+		});
+		function up(e) {
+			if (!d || e.pointerId !== d.id) return;
+			var was = d; d = null; vb.classList.remove('mgv-dragging');
+			if (!was.moved) return;
+			var W = vw.clientWidth, H = vw.clientHeight, r = vb.getBoundingClientRect();
+			P.vbPos = { x: W > r.width ? r.left / (W - r.width) : 0, y: H > r.height ? r.top / (H - r.height) : 0 }; save();
+			applyVbar(); fitNow(true, true);
+		}
+		vb.addEventListener('pointerup', up); vb.addEventListener('pointercancel', up);
+		vq('mgv-grip').addEventListener('dblclick', vbReset);
+		vq('mgv-vbpop').addEventListener('click', function (e) {
+			var b = e.target.closest('[data-vb]'); if (!b) return;
+			var a = b.dataset.vb; vq('mgv-vbpop').hidden = true;
+			if (a === 'vert') { P.vbVert = !P.vbVert; P.vbPos = null; save(); applyVbar(); syncVideo(); fitNow(true, true); osd(P.vbVert ? 'Vertical bar · drag ⠿ to move it' : 'Horizontal bar'); }
+			else if (a === 'reset') { vbReset(); osd('Bar back at the bottom'); }
+			else if (a === 'hide') { P.vbHide = true; save(); applyVbar(); fitNow(true, true); osd('Video bar hidden · V or the ▭ button shows it', 1800); }
+		});
+		vq('mgv-shotcopy').addEventListener('change', function () { P.shotCopy = this.checked; save(); });
+		vq('mgv-shotsave').addEventListener('change', function () { P.shotSave = this.checked; save(); });
+	}
+	/* hide every button (clean picture, screenshots); a small "Show controls" button appears when the mouse moves */
+	function setClean(on, quiet) {
+		if (!vw) return;
+		V.clean = !!on; vw.classList.toggle('mgv-clean', V.clean);
+		closePops();
+		if (quiet) return;
+		syncStrip(); fitNow(true, true);
+		osd(V.clean ? 'Buttons hidden · U or move the mouse to get them back' : 'Buttons back', V.clean ? 1800 : 900);
+		poke();
+	}
+
+	/* ---------- screenshots of the video frame: whole frame, or a box dragged over it; copied to the clipboard and / or saved as a PNG ---------- */
+	function frameCanvas() {
+		var m = V.media; if (!m || m.tagName !== 'VIDEO' || !m.videoWidth) return null;
+		var w = m.videoWidth, h = m.videoHeight, r = ((V.rot % 360) + 360) % 360, sw = r % 180 ? h : w, sh = r % 180 ? w : h;
+		var c = document.createElement('canvas'); c.width = sw; c.height = sh;
+		var x = c.getContext('2d'); x.translate(sw / 2, sh / 2); x.rotate(r * Math.PI / 180); x.drawImage(m, -w / 2, -h / 2, w, h);
+		return c;
+	}
+	function shotName(part) {
+		var m = V.media, t = m ? m.currentTime || 0 : 0, mm = Math.floor(t / 60), ss = t - mm * 60;
+		return String(V.it.name).replace(/\.[^.]+$/, '') + '_' + mm + 'm' + (ss < 10 ? '0' : '') + ss.toFixed(2).replace('.', 's') + (part ? '_part' : '') + '.png';
+	}
+	function shoot(box) {
+		var full = frameCanvas();
+		if (!full) { osd('The video has no picture yet'); return; }
+		var c = full;
+		if (box) {
+			var sx = Math.round(box.x0 * full.width), sy = Math.round(box.y0 * full.height), sw = Math.max(1, Math.round((box.x1 - box.x0) * full.width)), sh = Math.max(1, Math.round((box.y1 - box.y0) * full.height));
+			c = document.createElement('canvas'); c.width = sw; c.height = sh; c.getContext('2d').drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
+		}
+		if (!P.shotCopy && !P.shotSave) P.shotSave = true;
+		var name = shotName(!!box), size = c.width + '×' + c.height;
+		var blobP = new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(); }, 'image/png'); });
+		var copyP = P.shotCopy && navigator.clipboard && window.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]).then(function () { return true; }, function () { return false; }) : Promise.resolve(null);
+		var fl = vq('mgv-flash'); fl.classList.remove('mgv-on'); void fl.offsetWidth; fl.classList.add('mgv-on');
+		Promise.all([blobP, copyP]).then(function (a) {
+			var saved = false;
+			if (P.shotSave || a[1] === false) { var u = URL.createObjectURL(a[0]), ln = document.createElement('a'); ln.href = u; ln.download = name; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000); saved = true; }
+			var msg = a[1] === true && saved ? 'Copied and saved' : a[1] === true ? 'Copied to the clipboard' : a[1] === false ? 'Could not copy, saved' : 'Saved';
+			osd('Screenshot: ' + msg + ' · ' + size, 2200);
+		}, function () { osd('Could not make the screenshot'); });
+	}
+	var crop = null;
+	function cropStart() {
+		var m = V.media; if (!m || m.tagName !== 'VIDEO' || !m.videoWidth) { osd('The video has no picture yet'); return; }
+		closePops(); crop = { play: !m.paused };
+		m.pause();
+		var ov = vq('mgv-crop'); ov.hidden = false; vq('mgv-cropbox').hidden = true;
+	}
+	function cropEnd() { if (!vw) return; vq('mgv-crop').hidden = true; var c = crop; crop = null; if (c && c.play && V.media && V.media.tagName === 'VIDEO') V.media.play().catch(function () {}); }
+	function wireCrop() {
+		var ov = vq('mgv-crop'), bx = vq('mgv-cropbox'), d = null;
+		function rectOf(e) { var x0 = Math.min(d.x, e.clientX), y0 = Math.min(d.y, e.clientY); return { l: x0, t: y0, w: Math.abs(e.clientX - d.x), h: Math.abs(e.clientY - d.y) }; }
+		ov.addEventListener('pointerdown', function (e) { if (e.button && e.button !== 0) return; e.stopPropagation(); try { ov.setPointerCapture(e.pointerId); } catch (x) {} d = { x: e.clientX, y: e.clientY }; bx.hidden = false; bx.style.cssText = 'left:' + e.clientX + 'px;top:' + e.clientY + 'px;width:0;height:0'; });
+		ov.addEventListener('pointermove', function (e) { if (!d) return; var r = rectOf(e); bx.style.cssText = 'left:' + r.l + 'px;top:' + r.t + 'px;width:' + r.w + 'px;height:' + r.h + 'px'; bx.dataset.size = Math.round(r.w) + ' × ' + Math.round(r.h); });
+		ov.addEventListener('pointerup', function (e) {
+			if (!d) return; var r = rectOf(e); d = null;
+			if (r.w < 8 || r.h < 8) { bx.hidden = true; osd('Drag a bigger box (Esc cancels)'); return; }
+			var mb = V.media.getBoundingClientRect();
+			var x0 = Math.max(0, (r.l - mb.left) / mb.width), y0 = Math.max(0, (r.t - mb.top) / mb.height), x1 = Math.min(1, (r.l + r.w - mb.left) / mb.width), y1 = Math.min(1, (r.t + r.h - mb.top) / mb.height);
+			if (x1 - x0 < 0.002 || y1 - y0 < 0.002) { bx.hidden = true; osd('The box is outside the video'); return; }
+			shoot({ x0: x0, y0: y0, x1: x1, y1: y1 });
+			cropEnd();
+		});
 	}
 	function wirePointer() {
 		var st = vq('mgv-stage'), pts = new Map(), start = null, pinch = null, lastTap = 0, moved = false;
 		st.addEventListener('pointerdown', function (e) {
 			if (e.button && e.button !== 0) return;
 			st.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-			['mgv-sizepop', 'mgv-speedpop'].forEach(function (id) { vq(id).hidden = true; });
+			closePops();
 			if (pts.size === 2) { var a = Array.from(pts.values()); pinch = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), s: V.s, x: V.x, y: V.y, cx: (a[0].x + a[1].x) / 2, cy: (a[0].y + a[1].y) / 2 }; start = null; return; }
 			start = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y, zoomed: V.s > V.fitS * 1.01, t: Date.now() }; moved = false;
 		});
@@ -1171,7 +1355,9 @@
 		if (e.ctrlKey || e.metaKey) return;
 		if (e.altKey && /^Digit[0-5]$/.test(e.code || '')) { var nr = +e.code.slice(5); setRating(V.it, { r: nr }); fillInfo(); refreshTileOf(V.it); osd(nr ? '★'.repeat(nr) : 'No stars'); e.preventDefault(); e.stopPropagation(); return; }
 		switch (k) {
-			case 'Escape': if (anyPopOpen()) { ['mgv-sizepop', 'mgv-speedpop', 'mgv-help'].forEach(function (id) { vq(id).hidden = true; }); } else if (!document.fullscreenElement) closeViewer(); else handled = false; break;
+			case 'Escape': if (!vq('mgv-crop').hidden) cropEnd(); else if (anyPopOpen()) { POPS.forEach(function (id) { vq(id).hidden = true; }); } else if (V.clean) setClean(false); else if (!document.fullscreenElement) closeViewer(); else handled = false; break;
+			case 'e': case 'E': P.fit = P.fit === 'edge' ? 'fit' : 'edge'; save(); syncStrip(); fitNow(true); osd(P.fit === 'edge' ? 'Edge to edge' : 'Fit to window'); break;
+			case 'u': case 'U': setClean(!V.clean); break;
 			case 'ArrowLeft': if (isV && e.shiftKey) seekBy(-5); else go(-1); break;
 			case 'ArrowRight': if (isV && e.shiftKey) seekBy(5); else go(1); break;
 			case 'PageUp': go(-1); break; case 'PageDown': go(1); break;
@@ -1193,7 +1379,8 @@
 				if (!isV) { handled = false; break; }
 				switch (k.toLowerCase()) {
 					case 'k': act('play'); break;
-					case 's': setRate(G.speedStep(m.playbackRate, -1)); break;
+					case 's': if (e.shiftKey) shoot(null); else setRate(G.speedStep(m.playbackRate, -1)); break;
+					case 'v': if (P.vbHide) act('vbshow'); else { P.vbHide = true; save(); applyVbar(); fitNow(true, true); osd('Video bar hidden · V shows it'); } break;
 					case 'd': setRate(G.speedStep(m.playbackRate, 1)); break;
 					case 'g': setRate(Math.abs(m.playbackRate - 1) < 0.001 ? (P.lastRate || 1.5) : 1); break;
 					case 'z': seekBy(-5); break; case 'x': seekBy(5); break;
@@ -1227,8 +1414,9 @@
 	/* ---------- filmstrip ---------- */
 	function stripHas(id) { var s = vq('mgv-strip'); return s && !!s.querySelector('[data-id="' + id + '"]'); }
 	function syncStrip() {
-		var s = vq('mgv-strip'); s.hidden = !P.strip; vw.style.setProperty('--mv-stripH', P.strip ? '74px' : '0px');
-		if (!P.strip) return;
+		var on = !!P.strip && P.fit !== 'edge' && !V.clean;
+		var s = vq('mgv-strip'); s.hidden = !on; vw.style.setProperty('--mv-stripH', on ? '74px' : '0px');
+		if (!on) return;
 		var a = Math.max(0, V.i - 30), b = Math.min(VIEW.length, V.i + 31), h = '';
 		for (var j = a; j < b; j++) { var it = VIEW[j], u = thumbURL.get(it.id); h += '<button type="button" data-vi="' + j + '" data-id="' + it.id + '" class="' + (j === V.i ? 'mgv-cur' : '') + '" aria-label="' + esc(it.name) + '">' + (u ? '<img alt="" src="' + u + '">' : '') + '</button>'; if (!u && !it.bad) needThumbStrip(it); }
 		s.innerHTML = h;

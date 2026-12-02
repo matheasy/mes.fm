@@ -49,15 +49,16 @@
 	.mg-prog[hidden] {display:none;}
 	.mg-progbar {flex:0 0 8em;height:5px;border-radius:3px;background:var(--mg-tile);overflow:hidden;}
 	.mg-progbar span {display:block;height:100%;width:0;background:var(--mg-prog);transition:width 0.25s;}
-	.mg-scroll {position:relative;height:auto;max-height:var(--mes-gh, calc(100vh - 150px));min-height:180px;overflow-y:auto;overflow-x:hidden;padding:6px;outline:none;overscroll-behavior:contain;}
+	/* the grid grows with its content and scrolls with the page (the wheel always scrolls the page); Fill window / full screen give it its own scroll box */
+	.mg-scroll {position:relative;height:auto;min-height:180px;padding:6px;outline:none;}
 	.mg-canvas {position:relative;width:100%;}
 	.mg-empty {position:absolute;inset:3em 1em auto;text-align:center;color:var(--mg-muted);font-size:1.05em;}
 	.mg-empty[hidden] {display:none;}
 	/* fill window: the app covers the browser window (above ads and the floating bar), Esc leaves */
 	.mg-app.mg-fill {position:fixed;inset:0;z-index:2147483000;border-radius:0;border:0;}
-	.mg-app.mg-fill .mg-scroll {height:auto;max-height:none;flex:1 1 auto;min-height:0;}
+	.mg-app.mg-fill .mg-scroll {height:auto;max-height:none;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
 	.mg-app:fullscreen {position:fixed;inset:0;border-radius:0;}
-	.mg-app:fullscreen .mg-scroll {height:auto;max-height:none;flex:1 1 auto;}
+	.mg-app:fullscreen .mg-scroll {height:auto;max-height:none;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
 	html.mg-lock, html.mg-lock body {overflow:hidden !important;}
 	/* tiles */
 	.mg-t {position:absolute;left:0;top:0;overflow:hidden;border-radius:6px;background:var(--mg-tile);cursor:zoom-in;padding:0;border:0;margin:0;display:block;font:inherit;color:inherit;contain:strict;}
@@ -99,11 +100,14 @@
 	.mg-li .mg-xb {position:static;opacity:0.75;background:transparent;color:var(--mg-muted);flex:0 0 34px;width:34px;height:34px;line-height:34px;}
 	.mg-li .mg-xb:hover {opacity:1;color:#fff;}
 	.mg-selmode .mg-xb, .mg-selmode .mg-hb {display:none;}
-	.mg-pick {position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,0.35);color:transparent;font-size:14px;line-height:20px;text-align:center;font-weight:700;display:none;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,0.4);}
+	.mg-pick {position:absolute;z-index:3;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,0.35);color:transparent;font-size:14px;line-height:20px;text-align:center;font-weight:700;display:none;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,0.4);}
 	.mg-selmode .mg-pick {display:block;}
 	.mg-picked .mg-pick {background:var(--mg-sel);border-color:#fff;color:#fff;}
-	.mg-picked {outline:3px solid var(--mg-sel);outline-offset:-3px;}
-	.mg-picked img {transform:scale(0.92);}
+	/* the selection ring is drawn above the picture, so a hovered (zoomed) picture can never cover it */
+	.mg-t.mg-picked::after {content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--mg-sel), inset 0 0 0 5px rgba(255,255,255,0.55);pointer-events:none;z-index:2;}
+	.mg-t.mg-picked img, .mg-t.mg-picked:hover img {transform:scale(0.92);}
+	.mg-t.mg-li.mg-picked {background:color-mix(in srgb, var(--mg-sel) 14%, transparent);}
+	.mg-t.mg-li.mg-picked::after {box-shadow:inset 3px 0 0 var(--mg-sel);}
 	.mg-li .mg-pick {position:static;flex:0 0 24px;margin-left:0.3em;}
 	.mg-keep {position:absolute;left:6px;bottom:6px;background:#15803d;color:#fff;font-size:0.75em;font-weight:600;padding:0.1em 0.5em;border-radius:1em;pointer-events:none;}
 	.mg-li .mg-keep {position:static;flex:0 0 auto;margin-right:0.4em;}
@@ -123,7 +127,7 @@
 	@media (max-width:600px) {
 		.mg-acts .mg-ico span {display:none;}
 		.mg-bar {padding:0.5em;}
-		.mg-scroll {max-height:var(--mes-gh, calc(100vh - 210px));min-height:160px;padding:3px;}
+		.mg-scroll {min-height:160px;padding:3px;}
 		.mg-sel {font-size:0.86em;}
 		.mg-seg button {padding:0.35em 0.55em;}
 	}
@@ -163,7 +167,10 @@
 	.mgv-top, .mgv-nav, .mgv-vbar, .mgv-strip, .mgv-sbar {transition:opacity 0.3s ease, transform 0.3s ease;}
 	.mgv.mgv-idle .mgv-top, .mgv.mgv-idle .mgv-nav, .mgv.mgv-idle .mgv-vbar, .mgv.mgv-idle .mgv-strip {opacity:0;pointer-events:none;}
 	.mgv.mgv-idle .mgv-top {transform:translateY(-8px);}
-	.mgv.mgv-idle .mgv-strip, .mgv.mgv-idle .mgv-vbar {transform:translateY(8px);}
+	.mgv.mgv-idle .mgv-strip {transform:translateY(8px);}
+	.mgv.mgv-idle .mgv-vbar {transform:translateX(-50%) translateY(8px);}
+	.mgv.mgv-idle .mgv-vbar.mgv-vert {transform:translateY(-50%) translateX(8px);}
+	.mgv.mgv-idle .mgv-vbar.mgv-moved {transform:none;}
 	.mgv.mgv-idle {cursor:none;}
 	.mgv.mgv-idle .mgv-stage {cursor:none;}
 	.mgv-top {position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:0.35em;padding:0.5em 0.6em;background:linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0));z-index:3;}
@@ -197,10 +204,10 @@
 	.mgv-vbar[hidden] {display:none;}
 	.mgv-seek {position:relative;height:22px;cursor:pointer;touch-action:none;}
 	.mgv-seek .mgv-track {position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--mv-track);}
-	.mgv-seek .mgv-buf {position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:rgba(255,255,255,0.3);}
-	.mgv-seek .mgv-done {position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:var(--mv-acc);}
-	.mgv-seek .mgv-knob {position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);}
-	.mgv-seek .mgv-ab {position:absolute;top:5px;height:12px;background:var(--mv-loop);border-radius:3px;pointer-events:none;}
+	.mgv-seek .mgv-buf {position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:rgba(255,255,255,0.3);width:calc(var(--b, 0) * 100%);}
+	.mgv-seek .mgv-done {position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:var(--mv-acc);width:calc(var(--f, 0) * 100%);}
+	.mgv-seek .mgv-knob {position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);left:calc(var(--f, 0) * 100%);}
+	.mgv-seek .mgv-ab {position:absolute;top:5px;height:12px;background:var(--mv-loop);border-radius:3px;pointer-events:none;left:calc(var(--a, 0) * 100%);width:calc(var(--w, 0) * 100%);}
 	.mgv-seek .mgv-hov {position:absolute;bottom:22px;transform:translateX(-50%);background:#000;color:#fff;font-size:0.78em;padding:0.1em 0.4em;border-radius:0.3em;pointer-events:none;white-space:nowrap;}
 	.mgv-vrow {display:flex;flex-wrap:wrap;align-items:center;gap:0.35em;}
 	.mgv-vrow .mgv-b {height:36px;min-width:36px;}
@@ -223,7 +230,7 @@
 	.mgv-info-open .mgv-info {transform:none;}
 	.mgv-info-open .mgv-top {padding-right:calc(min(22em, 86vw) + 0.6em);}
 	.mgv-info-open .mgv-strip {right:min(22em, 86vw);}
-	@media (min-width:701px) {.mgv-info-open .mgv-vbar {left:calc((100% - min(22em, 86vw)) / 2);width:min(960px, calc(100% - min(22em, 86vw) - 24px));}}
+	@media (min-width:701px) {.mgv-info-open .mgv-vbar:not(.mgv-vert):not(.mgv-moved) {left:calc((100% - min(22em, 86vw)) / 2);width:min(960px, calc(100% - min(22em, 86vw) - 24px));}}
 	.mgv-info-open .mgv-pop#mgv-sizepop {right:calc(min(22em, 86vw) + 0.6em);}
 	.mgv-info h3 {margin:0 0 0.2em;font-size:1.05em;word-break:break-word;}
 	.mgv-info .mgv-path {color:var(--mv-muted);font-size:0.85em;word-break:break-all;margin-bottom:0.8em;}
@@ -265,8 +272,8 @@
 	.mgv-short .mgv-top {padding:0.25em max(0.5em, env(safe-area-inset-right)) 0.25em max(0.5em, env(safe-area-inset-left));}
 	.mgv-short .mgv-top .mgv-b {height:34px;min-width:34px;}
 	.mgv-short .mgv-tt small {display:none;}
-	.mgv-short .mgv-vbar {bottom:max(6px, env(safe-area-inset-bottom));width:min(960px, calc(100% - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:0.2em 0.5em 0.3em;gap:0.1em;background:rgba(10,12,18,0.72);}
-	.mgv-short .mgv-vrow {flex-wrap:nowrap;overflow:hidden;}
+	.mgv-short .mgv-vbar:not(.mgv-vert):not(.mgv-moved) {bottom:max(6px, env(safe-area-inset-bottom));width:min(960px, calc(100% - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:0.2em 0.5em 0.3em;gap:0.1em;background:rgba(10,12,18,0.72);}
+	.mgv-short .mgv-vbar:not(.mgv-vert) .mgv-vrow {flex-wrap:nowrap;overflow:hidden;}
 	.mgv-short .mgv-vrow .mgv-b {height:32px;min-width:32px;padding:0 0.45em;}
 	.mgv-short .mgv-vrow .mgv-hidesm, .mgv-short .mgv-vol input {display:none;}
 	.mgv-short .mgv-nav {width:44px;height:44px;margin-top:-22px;}
@@ -292,3 +299,53 @@
 	html body.dark-mode #mgv .mgv-b[aria-pressed="true"] {color:#14102a;}
 	html body.dark-mode #mgv .mgv-seek .mgv-knob {background:#fff;}
 	html body.dark-mode #mgv .mgv-osd, html body.dark-mode #mgv .mgv-seek .mgv-hov {background:rgba(0,0,0,0.75);color:#fff;}
+	/* ---- video bar: grip, vertical, moved, hidden ---- */
+	.mgv-grip {display:inline-flex;align-items:center;justify-content:center;width:24px;height:36px;color:var(--mv-fg);opacity:0.75;cursor:grab;font-size:1.35em;letter-spacing:-1px;border-radius:6px;touch-action:none;flex:0 0 auto;}
+	.mgv-grip:hover {background:var(--mv-btn);opacity:1;}
+	.mgv-vbar {touch-action:none;}
+	.mgv-vbar.mgv-dragging {cursor:grabbing;transition:none;box-shadow:0 14px 40px rgba(0,0,0,0.55);}
+	.mgv-vbar.mgv-dragging .mgv-grip {cursor:grabbing;}
+	.mgv-vbar.mgv-moved {transform:none;bottom:auto;right:auto;}
+	.mgv-vbar.mgv-vbhide {display:none !important;}
+	.mgv-vbar.mgv-vert {left:auto;right:12px;top:50%;bottom:auto;transform:translateY(-50%);width:auto;max-height:calc(100% - 24px);overflow-y:auto;overflow-x:hidden;flex-direction:row;align-items:stretch;gap:0.3em;padding:0.45em 0.35em;scrollbar-width:thin;}
+	.mgv-info-open .mgv-vbar.mgv-vert:not(.mgv-moved) {right:calc(min(22em, 86vw) + 12px);}
+	.mgv-vbar.mgv-vert.mgv-moved {transform:none;right:auto;}
+	.mgv-vert .mgv-seek {order:2;width:22px;height:auto;min-height:160px;flex:0 0 22px;}
+	.mgv-vert .mgv-seek .mgv-track {left:9px;right:auto;top:0;bottom:0;width:4px;height:auto;}
+	.mgv-vert .mgv-seek .mgv-buf {left:9px;top:0;width:4px;height:calc(var(--b, 0) * 100%);}
+	.mgv-vert .mgv-seek .mgv-done {left:9px;top:0;width:4px;height:calc(var(--f, 0) * 100%);}
+	.mgv-vert .mgv-seek .mgv-knob {left:4px;top:calc(var(--f, 0) * 100%);margin:-7px 0 0 0;}
+	.mgv-vert .mgv-seek .mgv-ab {left:5px;width:12px;top:calc(var(--a, 0) * 100%);height:calc(var(--w, 0) * 100%);}
+	.mgv-vert .mgv-seek .mgv-hov {bottom:auto;left:28px;transform:translateY(-50%);}
+	.mgv-vert .mgv-vrow {order:1;flex-direction:column;flex-wrap:nowrap;align-items:center;}
+	.mgv-vert .mgv-grow, .mgv-vert .mgv-vol input {display:none;}
+	.mgv-vert .mgv-time {margin:0.15em 0;font-size:0.76em;white-space:normal;text-align:center;max-width:4.6em;line-height:1.25;}
+	.mgv-vert .mgv-sp, .mgv-vert .mgv-vol {flex-direction:column;border-radius:18px;}
+	.mgv-vert .mgv-sp .mgv-spv {min-width:36px;padding:0 0.2em;font-size:0.85em;}
+	.mgv-vert .mgv-grip {width:36px;height:20px;}
+	.mgv-vert span.mgv-hidesm {display:none;}
+	.mgv-vbright .mgv-next {right:var(--mv-nextR, 14px);}
+	.mgv-vbar.mgv-notr {transition:none !important;}
+	.mgv-poph {display:block;color:var(--mv-muted);font-size:0.78em;text-transform:uppercase;letter-spacing:0.06em;padding:0.2em 0.7em 0;}
+	.mgv-poptip {display:block;color:var(--mv-muted);font-size:0.82em;padding:0.2em 0.7em 0.3em;max-width:17em;line-height:1.4;}
+	.mgv-pop button[disabled] {opacity:0.4;cursor:default;}
+	#mgv-speedpop, #mgv-vbpop {z-index:7;}
+	.mgv-ico {display:block;flex:0 0 auto;}
+	/* hide all buttons (U): only the picture; a small "Show controls" pill appears when the mouse moves */
+	.mgv-clean .mgv-top, .mgv-clean .mgv-nav, .mgv-clean .mgv-vbar, .mgv-clean .mgv-strip, .mgv-clean .mgv-sbar, .mgv-clean .mgv-bigplay {display:none !important;}
+	.mgv-showui {display:none;position:absolute;top:12px;right:12px;z-index:6;align-items:center;gap:0.45em;background:rgba(0,0,0,0.6);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:2em;padding:0.45em 0.95em;font:inherit;font-size:0.92em;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);transition:opacity 0.3s ease;}
+	.mgv-showui:hover {background:rgba(0,0,0,0.8);}
+	.mgv-clean .mgv-showui {display:inline-flex;}
+	.mgv-clean.mgv-idle .mgv-showui {opacity:0;pointer-events:none;}
+	html body.dark-mode #mgv .mgv-showui {background:rgba(0,0,0,0.6);color:#fff;}
+	/* screenshot: drag a box */
+	.mgv-crop {position:absolute;inset:0;z-index:8;cursor:crosshair;background:rgba(0,0,0,0.25);touch-action:none;}
+	.mgv-cropbox {position:fixed;border:2px dashed #fff;box-shadow:0 0 0 9999px rgba(0,0,0,0.45);outline:1px solid rgba(0,0,0,0.6);pointer-events:none;}
+	.mgv-cropbox::after {content:attr(data-size);position:absolute;left:0;top:100%;margin-top:4px;background:rgba(0,0,0,0.75);color:#fff;font-size:0.78em;padding:0.1em 0.45em;border-radius:0.3em;white-space:nowrap;font-variant-numeric:tabular-nums;}
+	.mgv-crophint {position:absolute;left:50%;top:16px;transform:translateX(-50%);background:rgba(0,0,0,0.75);color:#fff;padding:0.5em 1em;border-radius:2em;font-size:0.95em;pointer-events:none;white-space:nowrap;}
+	.mgv-flash {position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;}
+	.mgv-flash.mgv-on {animation:mgvFlash 0.35s ease-out;}
+	@keyframes mgvFlash {from {opacity:0.55;} to {opacity:0;}}
+	html body.dark-mode #mgv .mgv-flash {background:#fff;}
+	html body.dark-mode #mgv .mgv-crophint, html body.dark-mode #mgv .mgv-cropbox::after {background:rgba(0,0,0,0.75);color:#fff;}
+	html body.dark-mode #mgv .mgv-cropbox {border-color:#fff;}
