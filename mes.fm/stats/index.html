@@ -371,6 +371,38 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	body.dark-mode .st .pc-bar i {background:#5a9cf0;}
 	body.dark-mode .st .pg-cc-more {color:#7fb6ff;}
 	body.dark-mode .st .cc-pages-box {border-color:#3a414b;}
+	/* Country -> Pages: opens in a row right under the country, donut + coloured bars */
+	.st tr.cc-open td {background:rgba(47,128,237,0.07);}
+	.st tr.cc-detail-row > td {padding:0 0 0.6em;border-bottom:0;}
+	.st tr.cc-detail-row .cc-pages-box {margin:0.2em 0 0.4em 1.2em;border-left:3px solid var(--accent);background:rgba(47,128,237,0.03);font-size:1rem;}
+	.st .ccp-brk {align-items:flex-start;gap:1.2em;}
+	.st .ccp-donut {flex:0 0 9.5em;width:9.5em;}
+	.st .ccp-table td {padding:0.3em 0.4em;}
+	.st .ccp-table td.ccp-page {max-width:18em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.st .ccp-table td.ccp-page a {word-break:normal;}
+	.st .ccp-table td.ccp-bar {width:40%;min-width:6em;}
+	.st .ccp-track {display:block;height:0.7em;border-radius:0.35em;background:rgba(128,128,128,0.16);overflow:hidden;}
+	.st .ccp-track i {display:block;height:100%;border-radius:0.35em;}
+	.st .ccp-table td.ccp-pct {color:var(--muted);width:3.6em;}
+	.st .ccp-table tr:hover td {background:rgba(128,128,128,0.08);}
+	@media (min-width: 760px) { .st #countryTotalsDonut {align-self:flex-start;position:sticky;top:80px;margin-top:2.5em;} }
+	/* Most viewed pages: a bar under each view count */
+	.st td.pv-cell {min-width:5.5em;}
+	.st .pv-bar {display:block;height:0.3em;margin-top:0.2em;border-radius:0.15em;background:rgba(128,128,128,0.16);overflow:hidden;}
+	.st .pv-bar i {display:block;height:100%;margin-left:auto;border-radius:0.15em;background:var(--accent);opacity:0.75;}
+	body.dark-mode .st tr.cc-open td {background:rgba(127,182,255,0.10);}
+	body.dark-mode .st tr.cc-detail-row .cc-pages-box {border-left-color:#7fb6ff;background:rgba(127,182,255,0.04);}
+	body.dark-mode .st .ccp-track, body.dark-mode .st .pv-bar {background:#323943;}
+	body.dark-mode .st .pv-bar i {background:#5a9cf0;}
+	@media (max-width: 600px) {
+		.st tr.cc-detail-row .cc-pages-box {margin-left:0;padding:0.6em;}
+		.st .ccp-donut {flex-basis:8em;width:8em;}
+		.st .cc-pages-head {flex-wrap:wrap;}
+		.st .cc-pages-head b {flex:1 1 0;}
+		.st .cc-pages-head small {order:3;flex-basis:100%;}
+		.st .ccp-table td.ccp-page {max-width:11em;}
+		.st .ccp-table td.ccp-bar {width:25%;min-width:3em;}
+	}
 	/* Per-page lines: legend chips, crosshair + shared tooltip, tick boxes in the table */
 	.st .ts-legend {display:flex;flex-wrap:wrap;gap:0.35em;align-items:center;margin-top:0.5em;font-size:0.8em;}
 	.st .ts-legend[hidden] {display:none;}
@@ -947,7 +979,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
 	<script src="/main_js/select-search.js" defer></script>
-	<script src="/stats/js/stats.js?v=21" defer></script>
+	<script src="/stats/js/stats.js?v=22" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
