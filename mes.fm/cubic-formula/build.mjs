@@ -146,12 +146,12 @@ function readPlaylistMetaTag(html, prop) {
 // &middot; <a...>YouTube</a> ...</li>` source-list row -- whatever platforms that
 // specific page actually links to.
 function readWatchOnLinks(html) {
-  const m = html.match(/<li>\s*Watch on:([\s\S]*?)<\/li>/i);
+  const m = html.match(/<(li|p)>\s*Watch on:([\s\S]*?)<\/\1>/i);
   if (!m) return [];
   const linkRe = /<a\s+href="([^"]+)"[^>]*>([^<]+)<\/a>/g;
   const links = [];
   let lm;
-  while ((lm = linkRe.exec(m[1]))) {
+  while ((lm = linkRe.exec(m[2]))) {
     links.push({ label: decodePlaylistEntities(lm[2]).trim(), href: lm[1] });
   }
   return links;

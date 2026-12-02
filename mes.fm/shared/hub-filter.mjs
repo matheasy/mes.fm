@@ -156,7 +156,8 @@ export function buildFilter(section, escapeHtml, lpHtml = "") {
 // of the hub's own homepage tile). Items are shallow copies, so the section pages' own cats are untouched.
 // withSectionChips (2026-11-02, 911spooks): also keep each item's own topic / people chips from its section filter (not
 // "other" / "all") and add those chips after the per-section ones, so the All page can filter by person too.
-export function addAllPage(SECTIONS, PAGES, { hub, name, iconVersion = 1, withSectionChips = false }) {
+export function addAllPage(SECTIONS, PAGES, { hub, name, iconVersion = 1, withSectionChips = false, more = [] }) {
+  // more: [{ id, label, items }] = lists from another hub shown here too, one chip each (e.g. 9/11 Spooks on /911-all)
   const pages = PAGES.filter((p) => !p.tileOnly && p.sectionId && SECTIONS.some((s) => s.id === p.sectionId));
   const byKey = new Map();
   const chips = [];
@@ -170,6 +171,20 @@ export function addAllPage(SECTIONS, PAGES, { hub, name, iconVersion = 1, withSe
       const have = byKey.get(key);
       if (have) { if (!have.cats.split(" ").includes(chip.id)) have.cats += " " + chip.id; n++; continue; }
       byKey.set(key, { ...item, cats: chip.id, kw: [item.kw, chip.label].filter(Boolean).join(" ") });
+      n++;
+    }
+    if (n) chips.push(chip);
+  }
+  for (const m of more) {
+    const chip = { id: "s-" + m.id, label: m.label };
+    let n = 0;
+    for (const item of m.items) {
+      if (item.standalone) continue;
+      const key = item.href || (item.links && item.links[0] && item.links[0][1]) || item.title;
+      const have = byKey.get(key);
+      if (have) { if (!have.cats.split(" ").includes(chip.id)) have.cats += " " + chip.id; n++; continue; }
+      const { cats, ...rest } = item;
+      byKey.set(key, { ...rest, cats: chip.id, kw: [item.kw, chip.label].filter(Boolean).join(" ") });
       n++;
     }
     if (n) chips.push(chip);

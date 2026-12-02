@@ -20,6 +20,7 @@ import { writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { SECTIONS, IMPORTANT_LINKS_HTML } from "./sections.mjs";
+import { SECTIONS as SPOOK_SECTIONS } from "../911spooks/sections.mjs";
 import { lpMap, lpAttrs, lpCaption, lpIcon, lpSite, lpSwitch, lpWanted, lpSolo, LP_CSS, LP_SCRIPT } from "../shared/link-pref.mjs";
 import { FILTER_CSS, FILTER_JS, buildFilter, withCats, addAllPage } from "../shared/hub-filter.mjs";
 
@@ -245,7 +246,8 @@ const PAGES = [
     tileLabel: "MES 9/11 Livestreams",
   },
 ];
-addAllPage(SECTIONS, PAGES, { hub: "911", name: "9/11 Truth" });
+// /911-all also lists the 9/11 Spooks hub's Posts + Videos (one "9/11 Spooks" chip); those lists are edited in 911spooks/sections.mjs only.
+addAllPage(SECTIONS, PAGES, { hub: "911", name: "9/11 Truth", more: [{ id: "911spooks", label: "9/11 Spooks", items: SPOOK_SECTIONS.filter((s) => /^911spooks-(posts|videos)$/.test(s.id)).flatMap((s) => s.items) }] });
 
 // ---------------------------------------------------------------------------
 // Scraping: og:image / "Watch on: ..." row per item, with a committed cache.
@@ -288,12 +290,12 @@ function readMetaTag(html, prop) {
 // mirror pages have this markup -- a raw YouTube playlist page will simply
 // yield [] here, which is expected.
 function readWatchOnLinks(html) {
-  const m = html.match(/<li>\s*Watch on:([\s\S]*?)<\/li>/i);
+  const m = html.match(/<(li|p)>\s*Watch on:([\s\S]*?)<\/\1>/i);
   if (!m) return [];
   const linkRe = /<a\s+href="([^"]+)"[^>]*>([^<]+)<\/a>/g;
   const links = [];
   let lm;
-  while ((lm = linkRe.exec(m[1]))) {
+  while ((lm = linkRe.exec(m[2]))) {
     links.push({ label: decodeEntities(lm[2]).trim(), href: lm[1] });
   }
   return links;

@@ -117,12 +117,12 @@ function readMetaTag(html, prop) {
 // mirror pages have this markup -- a raw YouTube playlist page will simply
 // yield [] here, which is expected.
 function readWatchOnLinks(html) {
-  const m = html.match(/<li>\s*Watch on:([\s\S]*?)<\/li>/i);
+  const m = html.match(/<(li|p)>\s*Watch on:([\s\S]*?)<\/\1>/i);
   if (!m) return [];
   const linkRe = /<a\s+href="([^"]+)"[^>]*>([^<]+)<\/a>/g;
   const links = [];
   let lm;
-  while ((lm = linkRe.exec(m[1]))) {
+  while ((lm = linkRe.exec(m[2]))) {
     links.push({ label: decodeEntities(lm[2]).trim(), href: lm[1] });
   }
   return links;
