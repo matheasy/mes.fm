@@ -419,6 +419,7 @@ function renderTopPages() {
     return;
   }
 
+  const maxViews = sorted.reduce(function (m, p) { return Math.max(m, p.views); }, 0) || 1;
   topPagesBody.innerHTML = visible.map(function (p) {
     const url = 'https://' + p.site + p.path;
     const label = pageLabel(p);
@@ -430,7 +431,7 @@ function renderTopPages() {
       (picked ? ' checked style="accent-color:' + colorFor(key) + '"' : (picks.length >= MAX_PICKS ? ' disabled' : '')) + '>';
     const row = '<tr><td class="page-cell sticky-col sticky-left">' + pick + toggle + '<a href="' + escapeHtml(url) + '" title="' + escapeHtml(label) + '" target="_blank" rel="noopener"><span class="page-path">' + (pageQuery && p.rank ? '<span class="pg-rank">#' + p.rank + '</span>' : '') + (pageQuery ? highlight(label) : escapeHtml(label)) + '</span></a>' + (p.site === 'mes.fm' && PATH_NOTES[p.path] ? ' <small class="pg-note" style="opacity:.7;font-size:.8em;white-space:nowrap">' + PATH_NOTES[p.path] + '</small>' : '') + '</td>' +
       breakdownKeys.map(function (k) { return breakdownCell(p, k); }).join('') +
-      '<td class="views sticky-col sticky-right">' + p.views.toLocaleString() + '</td></tr>';
+      '<td class="views sticky-col sticky-right pv-cell">' + p.views.toLocaleString() + '<span class="pv-bar" aria-hidden="true"><i style="width:' + Math.max(2, p.views / maxViews * 100).toFixed(1) + '%' + (picked ? ';background:' + colorFor(key) : '') + '"></i></span></td></tr>';
     if (!isExpanded) return row;
     return row + '<tr class="detail-row"><td colspan="99">' + renderMatrixDetail(p) + '<div class="pg-cc" data-page-key="' + escapeHtml(key) + '">' + pageCountriesHtml(key) + '</div></td></tr>';
   }).join('');
@@ -582,23 +583,69 @@ document.getElementById('topPagesBody').addEventListener('click', function (e) {
 });
 let ccPagesShown = '';
 let ccPagesAll = false;
+let ccScrollNext = false;
+// The box lives in a detail row right under its country's row (moved there by
+// placeCountryPagesBox); it goes back to its spot under the table before the
+// country table is redrawn, so innerHTML never destroys it.
+function ccBoxHome() {
+  const box = document.getElementById('ccPagesBox');
+  const btn = document.getElementById('showMoreCountries');
+  if (box && btn && box.previousElementSibling !== btn) btn.after(box);
+  return box;
+}
+function placeCountryPagesBox(scroll) {
+  const box = document.getElementById('ccPagesBox');
+  if (!box || !ccPagesShown) return;
+  let row = null;
+  document.querySelectorAll('#countryTotalsBody .cc-pages').forEach(function (b) { if (b.dataset.cc === ccPagesShown) row = b.closest('tr'); });
+  if (!row) return; // folded into "Other countries": stays under the table
+  const tr = document.createElement('tr');
+  tr.className = 'cc-detail-row';
+  const td = document.createElement('td');
+  td.colSpan = 3;
+  tr.appendChild(td);
+  row.after(tr);
+  td.appendChild(box);
+  row.classList.add('cc-open');
+  if (scroll) {
+    const r = row.getBoundingClientRect();
+    if (r.top < 70 || r.top > window.innerHeight * 0.45) row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+const CC_PAGES_TOP = 8;
 function renderCountryPages() {
   const box = document.getElementById('ccPagesBox');
   if (!box) return;
-  if (!ccPagesShown) { box.hidden = true; box.innerHTML = ''; return; }
+  if (!ccPagesShown) { box.hidden = true; box.innerHTML = ''; ccBoxHome(); return; }
   box.hidden = false;
   const cc = ccPagesShown;
   const c = pcCache[currentRange + '|country|' + cc];
-  const head = '<div class="cc-pages-head"><b>Pages viewed from ' + countryLabel(cc) + '</b> <small>past ' + RANGE_LABELS[currentRange] + '</small>' +
+  const head = '<div class="cc-pages-head"><b>Pages viewed from ' + countryLabel(cc) + '</b> <small>past ' + RANGE_LABELS[currentRange] +
+    (c && typeof c === 'object' && c.rows.length ? ' · ' + c.rows.length + ' page' + (c.rows.length === 1 ? '' : 's') + ' · ' + c.total.toLocaleString() + ' views' : '') + '</small>' +
     '<button type="button" class="cc-pages-close" aria-label="Close" title="Close">&times;</button></div>';
   if (!c || c === 'loading') { box.innerHTML = head + '<p class="pg-cc-msg">Loading&hellip;</p>'; return; }
   if (c === 'error') { box.innerHTML = head + '<p class="pg-cc-msg">Could not load the pages for this country.</p>'; return; }
   if (!c.rows.length) { box.innerHTML = head + '<p class="pg-cc-msg">No pages recorded yet: countries per page are counted from ' + fmtDate(PAGE_CC_SINCE) + '.</p>'; return; }
   const many = c.rows.length > 25;
-  box.innerHTML = head + '<div class="table-wrap"><table class="pg-cc-table"><tbody>' +
-    pcShareRows(c.rows, c.total, function (r) {
-      return '<a href="' + escapeHtml('https://' + r.site + r.path) + '" target="_blank" rel="noopener">' + escapeHtml(pageLabel(r)) + '</a>';
-    }, many && !ccPagesAll ? 25 : 300) + '</tbody></table></div>' +
+  const colors = {}, labels = {};
+  const top = c.rows.slice(0, CC_PAGES_TOP).map(function (r, i) {
+    const k = r.site + '|' + r.path;
+    colors[k] = COUNTRY_PALETTE[i % COUNTRY_PALETTE.length];
+    labels[k] = pageLabel(r);
+    return { k: k, views: r.views };
+  });
+  const rest = c.rows.slice(CC_PAGES_TOP).reduce(function (a, r) { return a + r.views; }, 0);
+  if (rest > 0) { top.push({ k: '__rest', views: rest }); colors.__rest = COUNTRY_OTHER; labels.__rest = 'Other pages (' + (c.rows.length - CC_PAGES_TOP) + ')'; }
+  const max = c.rows[0].views || 1;
+  const rows = c.rows.slice(0, many && !ccPagesAll ? 25 : 300).map(function (r, i) {
+    const col = i < CC_PAGES_TOP ? COUNTRY_PALETTE[i % COUNTRY_PALETTE.length] : COUNTRY_OTHER;
+    const w = Math.max(1.5, r.views / max * 100);
+    return '<tr><td class="ccp-page"><span class="dot" style="background:' + col + '"></span><a href="' + escapeHtml('https://' + r.site + r.path) + '" target="_blank" rel="noopener">' + escapeHtml(pageLabel(r)) + '</a></td>' +
+      '<td class="ccp-bar"><span class="ccp-track"><i style="width:' + w.toFixed(1) + '%;background:' + col + '"></i></span></td>' +
+      '<td class="views">' + r.views.toLocaleString() + '</td><td class="views ccp-pct">' + pctText(r.views, c.total) + '</td></tr>';
+  }).join('');
+  box.innerHTML = head + '<div class="brk ccp-brk"><div class="brk-donut ccp-donut">' + donutSvg(top, c.total, colors, labels, 'k') + '</div>' +
+    '<div class="table-wrap"><table class="pg-cc-table ccp-table"><tbody>' + rows + '</tbody></table></div></div>' +
     (many ? '<button type="button" class="pg-cc-more cc-pages-more">' + (ccPagesAll ? 'Show fewer' : 'Show all ' + c.rows.length + ' pages') + '</button>' : '');
 }
 function showCountryPages(cc) {
@@ -643,6 +690,7 @@ function countryLabel(cc) {
   return (f ? '<span class="flag" aria-hidden="true">' + f + '</span>' : '') + escapeHtml(countryName(cc));
 }
 function renderCountryTotals() {
+  ccBoxHome();
   const colors = countryColors();
   const labels = {};
   countryTotalsData.forEach(function (r) {
@@ -667,6 +715,8 @@ function renderCountryTotals() {
   const btn = document.getElementById('showMoreCountries');
   btn.style.display = many ? '' : 'none';
   btn.textContent = showAllCountries ? 'Show fewer countries' : 'Show all ' + sorted.length + ' countries';
+  placeCountryPagesBox(ccScrollNext);
+  ccScrollNext = false;
 }
 document.getElementById('showMoreCountries').addEventListener('click', function () {
   showAllCountries = !showAllCountries;
@@ -680,7 +730,7 @@ document.getElementById('countryTotalsHead').addEventListener('click', function 
 });
 document.getElementById('countryTotalsBody').addEventListener('click', function (e) {
   const pg = e.target.closest('.cc-pages');
-  if (pg) { showCountryPages(pg.dataset.cc); renderCountryTotals(); return; }
+  if (pg) { showCountryPages(pg.dataset.cc); ccScrollNext = true; renderCountryTotals(); return; }
   const b = e.target.closest('.cc-pick');
   if (!b) return;
   setCountryFilter(breakdown === 'cc:' + b.dataset.cc ? 'all' : b.dataset.cc);
