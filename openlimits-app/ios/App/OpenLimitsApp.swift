@@ -167,10 +167,10 @@ struct ContentView: View {
                 if !m.authorized {
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Step 1: allow Screen Time access").font(.headline)
+                            Text("Step 1: Screen Time access").font(.headline)
                             Text("Apple needs your OK before Open Limits can put a lock screen in front of an app. Nothing leaves your iPhone: Apple doesn't even tell Open Limits which apps you use.")
                                 .font(.subheadline).foregroundStyle(.secondary)
-                            Button("Allow access") { Task { await m.authorize() } }.buttonStyle(.borderedProminent).padding(.top, 4)
+                            Button("Continue") { Task { await m.authorize() } }.buttonStyle(.borderedProminent).padding(.top, 4)
                         }.padding(.vertical, 6)
                     }
                 }
