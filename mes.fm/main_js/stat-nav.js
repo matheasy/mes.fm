@@ -25,11 +25,11 @@
 	var PAGES = [
 		["stats", "/stats", "Site stats"],
 		["installs", "/installs", "App installs"],
-		["seo", "/seo", "SEO Checker"],
 		["ads", "/ads", "Ad money", 1],
 		["sc", "/search-console", "Search Console", 1],
 		["channels", "/dashboard", "Channels", 1],
-		["polls", "/polls-stats", "Polls", 1]
+		["polls", "/polls-stats", "Polls", 1],
+		["seo", "/seo", "SEO Checker"]   // last: rarely opened (owner, 2026-12-02)
 	];
 	var CSS = [
 		".mes-snav{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:0 0 1em;padding:4px;border-radius:12px;background:#eef2f7;border:1px solid #dde3ec;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;font-size:0.9rem;line-height:1.2;}",

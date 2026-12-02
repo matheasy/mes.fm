@@ -1,5 +1,5 @@
 /* MES "🐞 Found a bug? Report it": a small dismissible pill at the bottom left (wide screens only, so it never sits on phone
-   controls or bottom anchor ads), a "Report a bug" item at the end of the burger / side menu and a link in the footer row.
+   controls or bottom anchor ads), a "Report a bug" item right below the AI item of the burger / side menu and a link in the footer row.
    All three open one short form (what is wrong, optional email, optional screenshot link; the page address is filled in) that
    files the report as a task in the "Bugs" list of the owner's private mes.fm/edits (via /api/bug-report).
    Loaded by site-search.js when the page is idle. Skipped on private / utility pages, in the apps and on data-no-rating pages.
@@ -189,8 +189,12 @@
             var n = src.cloneNode(false); n.className = "navbar__item"; n.setAttribute("data-bug", "1");
             var l = document.createElement("a"); l.className = "navbar__link"; l.href = "/contact?subject=" + encodeURIComponent("Bug report");
             l.innerHTML = BUG + " "; l.appendChild(document.createTextNode("Report a bug")); n.appendChild(l);
+            /* right below the "AI" item (owner, 2026-12-02); else before a social row at the END of the menu (some shells put the
+               social icons first: inserting before them put the bug item at the very top) */
+            var ai = [].filter.call(ul.children, function (li) { var x = li.querySelector("a.navbar__link"); return x && /^(https:\/\/mes\.fm)?\/ai\/?$/.test(x.getAttribute("href") || ""); })[0];
             var social = ul.querySelector("li.navbar__item--social");
-            ul.insertBefore(n, social && social.parentNode === ul ? social : null);
+            if (ai) ul.insertBefore(n, ai.nextSibling);
+            else ul.insertBefore(n, social && social.parentNode === ul && !social.nextElementSibling ? social : null);
             wire(l);
         });
     }

@@ -19,6 +19,9 @@
         ".hc-more{display:none}",
         ".hc-group .hc-more{order:0}.hc-group #siteReadBtn{order:1}.hc-group #textSizeDownBtn,.hc-group #textSizeDown{order:2}.hc-group #textSizeUpBtn,.hc-group #textSizeUp{order:3}.hc-group #siteFavBtn{order:4}.hc-group #siteSearchBtn{order:5}.hc-group #themeToggleBtn,.hc-group #themeToggle{order:6}",
         "#hdrMorePanel{display:none}",
+        /* the hide-the-top-bar tab is a phone / touch feature: its styling lives in the media block below, so without this rule desktops showed it
+           as an unstyled up-arrow button at the bottom of the page (2026-12-02) */
+        "#hdrBarTab{display:none}",
         "@media (max-width:768px),(pointer:coarse){",
         ".hc-group{gap:var(--hc-g,8px) !important;flex-wrap:nowrap !important;justify-content:flex-end !important;max-width:calc(100vw - 76px) !important}",
         ".hc-group .hc-btn{width:var(--hc-s,44px) !important;height:var(--hc-s,44px) !important;font-size:1.05em !important;flex:0 0 auto}#hdrMorePanel .hc-btn{width:44px !important;height:44px !important;font-size:1.05em !important;flex:0 0 auto}",
@@ -820,7 +823,7 @@
                 if (s) c.setAttribute("aria-pressed", s.getAttribute("aria-pressed") === "true" ? "true" : "false");
                 if (vis) any = true;
             });
-            var on = any && MQ && MQ.matches && shown(src) && shown(bar) && (document.body.classList.contains("is-stuck") || bar.classList.contains("is-visible")) && !document.body.classList.contains("hc-barhide");
+            var on = any && MQ && MQ.matches && shown(src) && shown(bar) && (document.body.classList.contains("is-stuck") || bar.classList.contains("is-visible")) && !(document.body.classList.contains("hc-barhide") && window.matchMedia && matchMedia("(max-width:768px),(pointer:coarse)").matches);
             wrap.classList.toggle("on", !!on);
         }
         function place(bar) {
