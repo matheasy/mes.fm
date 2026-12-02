@@ -930,8 +930,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="mp-zout" title="Zoom out" aria-label="Zoom out">−</button>
 					<button type="button" id="mp-zreset" title="Reset the view" aria-label="Reset the view">⟲</button>
 					<button type="button" id="mp-nmbtn" class="mp-stbtn" data-key="labels" data-box="mp-o-labels" title="Country names on the map" aria-label="Show country names" aria-pressed="false">Names</button>
-					<button type="button" id="mp-capbtn" class="mp-stbtn" data-key="caps" data-box="mp-o-caps" title="Capitals (★) on the map" aria-label="Show capitals" aria-pressed="false">Capitals</button>
+					<button type="button" id="mp-capbtn" class="mp-stbtn" data-key="caps" data-box="mp-o-caps" title="Country capitals (★) on the map" aria-label="Show country capitals" aria-pressed="false">Capitals</button>
 					<button type="button" id="mp-stbtn" class="mp-stbtn" title="States &amp; provinces (USA, Canada, Australia, Brazil, China, India, Indonesia, Russia, South Africa)" aria-label="Show states and provinces" aria-pressed="true">States</button>
+					<button type="button" id="mp-scapbtn" class="mp-stbtn" data-key="scaps" data-box="mp-o-scaps" title="State and province capitals (shown when you zoom in)" aria-label="Show state and province capitals" aria-pressed="false">State caps</button>
 					<button type="button" id="mp-bldbtn" class="mp-stbtn" title="Buildings: zoom into a city to see every building outline (OpenStreetMap, Google Open Buildings, Microsoft via Overture Maps)" aria-label="Show buildings" aria-pressed="false">Buildings</button>
 					<button type="button" id="mp-png" title="Save as a picture (PNG)" aria-label="Save as a picture">⤓</button>
 					<button type="button" id="mp-fill" title="Fill window" aria-label="Fill window" aria-pressed="false">⤢</button>
@@ -962,7 +963,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<option value="plain">One colour</option>
 			</select></label>
 			<label><input type="checkbox" id="mp-o-labels"> Country names</label>
-			<label><input type="checkbox" id="mp-o-caps"> Capitals</label>
+			<label><input type="checkbox" id="mp-o-caps"> Country capitals</label>
+			<label><input type="checkbox" id="mp-o-scaps"> State capitals</label>
 			<label><input type="checkbox" id="mp-o-states"> States &amp; provinces</label>
 			<label><input type="checkbox" id="mp-o-bld"> Buildings</label>
 			<label><input type="checkbox" id="mp-o-grat"> Grid lines</label>
@@ -1209,7 +1211,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/select-search.js" defer></script><script src="/maps/js/maps.js?v=9" defer></script>
+	<script src="/main_js/select-search.js" defer></script><script src="/maps/js/maps.js?v=10" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

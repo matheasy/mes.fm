@@ -17,7 +17,7 @@
 
   /* ---------------- settings ---------------- */
   var S = {tab: "proj", p: "equal-earth", ep: "equal-earth", tp: "mercator", dp: "equal-earth", qp: "ortho", flat: "equirect",
-    color: "continent", grat: true, labels: true, caps: true, states: true, night: false, tissot: false, dist: false,
+    color: "continent", grat: true, labels: true, caps: true, states: true, scaps: true, night: false, tissot: false, dist: false,
     animate: true, spin: true, speed: 4, unit: "km", qmode: "find", qreg: "World", small: false,
     bld: false, bsrc: "ovt", bcol: "source", look: "normal"};
   try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; if (!sv.st2) S.states = true; } catch (e) {}
@@ -451,14 +451,14 @@
         g.beginPath(); star(g, xy[0], xy[1], 4.2); g.fillStyle = P.eng ? "#1D1C20" : P.d ? "#ffd166" : "#c92a2a"; g.fill(); g.strokeStyle = P.halo; g.lineWidth = 1; g.stroke();
       });
     }
-    // state capitals
-    if (S.states && admin1) {
+    // state capitals (own switch: on a zoomed US map country + state capital names crowd each other)
+    if (S.states && S.scaps && admin1) {
       admin1.forEach(function (f) {
         if (!f.m.cap || stateSize(f, pp) < 34) return; var xy = visible(proj, [f.m.cap[1], f.m.cap[2]]); if (!xy) return;
         g.beginPath(); g.arc(xy[0], xy[1], 2.6, 0, 7); g.fillStyle = P.eng ? "#1D1C20" : P.d ? "#9be7ff" : "#1864ab"; g.fill();
       });
     }
-    if (!S.labels && !showCaps) return;
+    if (!S.labels && !showCaps && !(S.states && admin1)) return;
     // country names (biggest first) if they fit inside the country
     if (S.labels) {
       var order = data.feats50.filter(function (f) { return f.m.a3; }).sort(function (a, b) { return b.area - a.area; });
@@ -482,7 +482,7 @@
         var b = pp.bounds(f), bw = b[1][0] - b[0][0];
         g.font = "italic 500 10.5px system-ui,sans-serif";
         if (g.measureText(f.m.n).width < bw * 0.9) textBox(g, f.m.n, xy[0], xy[1], 10.5, P, "italic 500", placed);
-        if (f.m.cap && Math.max(bw, b[1][1] - b[0][1]) >= 60) { var c = visible(proj, [f.m.cap[1], f.m.cap[2]]); if (c) textBox(g, f.m.cap[0], c[0], c[1] + 9, 9.5, P, 400, placed); }
+        if (S.scaps && f.m.cap && Math.max(bw, b[1][1] - b[0][1]) >= 60) { var c = visible(proj, [f.m.cap[1], f.m.cap[2]]); if (c) textBox(g, f.m.cap[0], c[0], c[1] + 9, 9.5, P, 400, placed); }
       });
     }
   }
@@ -1294,11 +1294,11 @@
     // layers
     var cs = $("mp-color"); cs.value = S.color; cs.onchange = function () { S.color = cs.value; save(); renderLegend(); redraw(); };
     /* Names / Capitals buttons on the map itself, kept in step with the two tick boxes under it */
-    function paintLabBtns() { ["mp-nmbtn", "mp-capbtn"].forEach(function (id) { var b = $(id); if (!b) return; var on = !!S[b.dataset.key]; b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on); }); }
-    check("mp-o-labels", "labels", paintLabBtns); check("mp-o-caps", "caps", paintLabBtns);
-    ["mp-nmbtn", "mp-capbtn"].forEach(function (id) { var b = $(id); if (!b) return; b.onclick = function () { var k = b.dataset.key; S[k] = !S[k]; var box = $(b.dataset.box); if (box) box.checked = S[k]; save(); paintLabBtns(); renderLegend(); redraw(); toast((k === "caps" ? "Capitals " : "Country names ") + (S[k] ? "on" : "off")); }; });
+    function paintLabBtns() { var sb = $("mp-scapbtn"); if (sb) sb.hidden = !S.states; ["mp-nmbtn", "mp-capbtn", "mp-scapbtn"].forEach(function (id) { var b = $(id); if (!b) return; var on = !!S[b.dataset.key]; b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on); }); }
+    check("mp-o-labels", "labels", paintLabBtns); check("mp-o-caps", "caps", paintLabBtns); check("mp-o-scaps", "scaps", paintLabBtns);
+    ["mp-nmbtn", "mp-capbtn", "mp-scapbtn"].forEach(function (id) { var b = $(id); if (!b) return; b.onclick = function () { var k = b.dataset.key; S[k] = !S[k]; var box = $(b.dataset.box); if (box) box.checked = S[k]; save(); paintLabBtns(); renderLegend(); redraw(); toast(({caps: "Country capitals ", scaps: "State & province capitals ", labels: "Country names "})[k] + (S[k] ? "on" : "off")); }; });
     paintLabBtns(); check("mp-o-grat", "grat"); check("mp-o-night", "night");
-    function paintStBtn() { var b = $("mp-stbtn"); if (b) { b.setAttribute("aria-pressed", S.states ? "true" : "false"); b.classList.toggle("on", !!S.states); } }
+    function paintStBtn() { var b = $("mp-stbtn"); if (b) { b.setAttribute("aria-pressed", S.states ? "true" : "false"); b.classList.toggle("on", !!S.states); } var sb = $("mp-scapbtn"); if (sb) sb.hidden = !S.states; }
     check("mp-o-states", "states", function () { if (S.states) loadAdmin1(); paintStBtn(); });
     $("mp-stbtn").onclick = function () { S.states = !S.states; $("mp-o-states").checked = S.states; save(); if (S.states) loadAdmin1(); paintStBtn(); renderInfo(); redraw(); toast(S.states ? "States & provinces on" : "States & provinces off"); };
     paintStBtn();
