@@ -646,9 +646,22 @@
 	PE.placeSource = function (src, name, at, meta) {
 		var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, c = mk(w, h); c.getContext("2d").drawImage(src, 0, 0);
 		var L = PE.makeLayer({ canvas: c, name: name || "Layer", cx: at ? at.x : PE.doc.w / 2, cy: at ? at.y : PE.doc.h / 2, src: meta ? PE.mkSrc(meta, w, h) : null });
-		if (!at && (w > PE.doc.w || h > PE.doc.h)) { var s = Math.min(PE.doc.w / w, PE.doc.h / h); L.sx = L.sy = s; }
+		var fitted = 0; if (!at && !PE.placeFull && (w > PE.doc.w || h > PE.doc.h)) { var s = Math.min(PE.doc.w / w, PE.doc.h / h); L.sx = L.sy = s; fitted = s; }   // PE.placeFull = Edit → "Paste big pictures at their original size"
 		if (!at) { L.cx = Math.round(PE.doc.w / 2 * 2) / 2; L.cy = Math.round(PE.doc.h / 2 * 2) / 2; if (PE.isIdentity(L)) { L.cx = Math.round(L.cx - w / 2) + w / 2; L.cy = Math.round(L.cy - h / 2) + h / 2; } }
-		PE.addLayer(L); PE.commit("Place " + (name || "image")); return L;
+		PE.addLayer(L); PE.commit("Place " + (name || "image"));
+		if (fitted) PE.toast("Shrunk to " + Math.round(fitted * 100) + "% to fit the canvas. Right-click the layer → Original size (100%) for its real size", 5000);
+		return L;
+	};
+	/* scale 100%: the layer's pixels at their real size (keeps its turn, flip and centre). Not for groups or equations (those draw at 2× and show at ½) */
+	PE.canOriginalSize = function (L) { return !!L && !PE.isGroup(L) && !L.eq && !(Math.abs(Math.abs(L.sx) - 1) < 1e-6 && Math.abs(Math.abs(L.sy) - 1) < 1e-6); };
+	PE.originalSize = function (L) {
+		L = L || PE.active(); if (!L) { PE.toast("Select a layer first"); return; }
+		if (PE.isGroup(L)) { PE.toast("Pick one layer inside the group: a group has no size of its own"); return; }
+		if (L.eq) { PE.toast("Equations are drawn sharp at any size: change their size in the equation editor"); return; }
+		if (!PE.canOriginalSize(L)) { PE.toast("“" + L.name + "” is already at its original size (100%)"); return; }
+		if (L.locked) { PE.toast("Unlock the layer first"); return; }
+		L.sx = L.sx < 0 ? -1 : 1; L.sy = L.sy < 0 ? -1 : 1; L.rev++; PE.invalidate(); PE.commit("Original size"); PE.emit("layers");
+		PE.toast("“" + L.name + "” is at its original size: " + L.canvas.width + " × " + L.canvas.height + " px");
 	};
 
 	/* ---------- layer commands ---------- */

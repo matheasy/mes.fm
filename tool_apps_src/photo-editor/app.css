@@ -390,7 +390,7 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	/* 2026-12-01: compact header (compact.js): tabs in the menu row, small search box, rare buttons in the ⋯ menu */
 	#pe #pe-more {display:none;font-weight:700;letter-spacing:0.05em;}
 	#pe.pe-compact #pe-more {display:inline-flex;}
-	#pe.pe-compact #pe-copy, #pe.pe-compact #pe-share, #pe.pe-compact #mcl-btn-photo, #pe.pe-compact #pe-fsbtn, #pe.pe-compact #pe-simplebtn, #pe.pe-compact .pe-projst-f {display:none;}
+	#pe.pe-compact #pe-share, #pe.pe-compact #mcl-btn-photo, #pe.pe-compact #pe-fsbtn, #pe.pe-compact #pe-simplebtn, #pe.pe-compact .pe-projst-f {display:none;}
 	#pe.pe-compact .pe-top {flex-wrap:nowrap;}
 	#pe.pe-compact .pe-menubar {flex-wrap:nowrap;flex:none;}
 	#pe.pe-compact .pe-top .pe-tabs {background:none;border:0;padding:0;min-height:0;flex:0 1 auto;min-width:3em;align-self:stretch;align-items:center;}

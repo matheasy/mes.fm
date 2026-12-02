@@ -213,9 +213,9 @@
 			return Promise.all([dec(it.png), dec(it.mask)]).then(function (cs) { return { id: it.id, group: it.group, meta: it.meta, canvas: cs[0], mask: cs[1] }; });
 		})).then(function (items) { LC = { t: rec.t, w: rec.w, h: rec.h, from: rec.from, n: rec.n, items: items, newest: false }; return LC; });
 	}
-	PE.copyLayers = function (quiet) {
-		if (!PE.doc) { PE.toast("Open an image first"); return null; } var roots = pickedRoots(); if (!roots.length) { PE.toast("Select a layer first"); return null; }
-		LC = makeClip(roots); LC.newest = true; lcRec = null; saveClip(LC);
+	PE.copyLayers = function (quiet, only) {   // only = these layers (right-click menu), else the picked ones
+		if (!PE.doc) { PE.toast("Open an image first"); return null; } var roots = only && only.length ? only.slice() : pickedRoots(); if (!roots.length) { PE.toast("Select a layer first"); return null; }
+		LC = makeClip(roots); LC.newest = true; lcRec = null; saveClip(LC); if (PE.ownCopy) PE.ownCopy();   // Ctrl+V now pastes these, not an older picture on the system clipboard
 		if (!quiet) PE.toast("Copied " + (roots.length > 1 ? roots.length + " layers" : PE.isGroup(roots[0]) ? "the group “" + roots[0].name + "”" : "“" + roots[0].name + "”") + ". Paste in any tab: " + MOD + "V (or Layer → Paste layers)");
 		return LC;
 	};
