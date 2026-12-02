@@ -519,7 +519,7 @@
     var lastHit = {};
     function sounds(c, a, b) {
       if (!st.sound || !AC || b <= a || b - a > 0.5) return;
-      function hit(kind) { if (lastHit[kind] && b - lastHit[kind] < 0.1) return; lastHit[kind] = b; burst(kind); }
+      function hit(kind) { if (lastHit[kind] != null && Math.abs(b - lastHit[kind]) < 0.1) return; lastHit[kind] = b; burst(kind); }   // abs: after a story switch / seek back the clock is below the last hit (that silenced every sound)
       c.cams.forEach(function (cm, i) { if (i && cm.t > a && cm.t <= b) hit("whoosh"); });
       c.sheets.forEach(function (sh) { if (sh.t > a && sh.t <= b) hit("slap"); });
       c.marks.forEach(function (m) {
@@ -552,7 +552,7 @@
     }
     function pause() { st.playing = false; sync(); api.redraw(); }
     function toggle() { if (st.playing) pause(); else play(); }
-    function seek(T) { st.T = Math.max(0, Math.min(comp().dur, T)); lastT = st.T; sync(); api.redraw(); }
+    function seek(T) { lastHit = {}; st.T = Math.max(0, Math.min(comp().dur, T)); lastT = st.T; sync(); api.redraw(); }
     function tick(now) {
       if (!st.playing) return false;
       if (lastWall) {
@@ -628,7 +628,7 @@
     }
     function choose(id) {
       if (rec) return;
-      st.id = id; st.T = 0; st.playing = false; baseCache = null; saveSt();
+      st.id = id; st.T = 0; st.playing = false; baseCache = null; lastHit = {}; saveSt();
       renderCards(); renderBeats(); sync(); api.redraw();
     }
     function initUI() {
@@ -638,7 +638,9 @@
       var sc = $("mp-sscrub");
       sc.oninput = function () { seek(+sc.value / 1000 * comp().dur); };
       var ss = $("mp-ssound"); ss.checked = st.sound; ss.onchange = function () { st.sound = ss.checked; saveSt(); };
-      var sp = $("mp-sspeed"); sp.value = String(st.speed); sp.onchange = function () { st.speed = +sp.value; saveSt(); };
+      /* speed: one select under the map and one in the on-map player bar (also in Fill window), kept in step */
+      var sps = [$("mp-sspeed"), $("mp-sspeed2")].filter(Boolean);
+      sps.forEach(function (sp) { sp.value = String(st.speed); sp.onchange = function () { st.speed = +sp.value; sps.forEach(function (o) { o.value = sp.value; }); saveSt(); }; });
       $("mp-srec").onclick = startRec; $("mp-scancel").onclick = cancelRec;
       if (!HTMLCanvasElement.prototype.captureStream || !window.MediaRecorder) { $("mp-srec").disabled = true; $("mp-srecst").textContent = "Video recording needs Chrome, Edge, Brave or Firefox on a computer."; }
       document.addEventListener("keydown", function (e) {

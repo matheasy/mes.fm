@@ -472,6 +472,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#mp[data-tab="stories"] .mp-stage:hover .mp-sbar, #mp[data-tab="stories"] .mp-sbar:focus-within {opacity:1;}
 	#mp .mp-sbar button {background:#edbd2e;color:#1d1c20;border:0;border-radius:8px;width:38px;height:32px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;}
 	#mp .mp-sbar input[type=range] {flex:1;min-width:60px;accent-color:#edbd2e;}
+	#mp .mp-sbar select {flex:0 0 auto;height:32px;padding:0 4px;border-radius:8px;border:1px solid rgba(241,237,228,.45);background:rgba(29,28,32,.75);color:#f1ede4;font:600 13px/1 system-ui,sans-serif;cursor:pointer;}
 	#mp .mp-sbar span {font:600 13px/1 system-ui,sans-serif;white-space:nowrap;color:#f1ede4;}
 	#mp[data-tab="stories"] #mp-zin, #mp[data-tab="stories"] #mp-zout, #mp[data-tab="stories"] #mp-zreset, #mp[data-tab="stories"] #mp-stbtn, #mp[data-tab="stories"] .mp-layers, #mp[data-tab="stories"] .mp-legend, #mp[data-tab="stories"] .mp-info {display:none !important;}
 	#mp[data-tab="stories"] .mp-stage {background:#efebe3;}
@@ -634,6 +635,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #mp .mp-tb button.mp-stbtn.on{border-color:#1e85e1}
 	body.dark-mode #mp[data-tab="stories"] .mp-sbar{background:rgba(79,76,87,0.62)}
 	body.dark-mode #mp .mp-sbar button{color:#e0e0e2}
+	body.dark-mode #mp .mp-sbar select{border:1px solid rgba(61,52,31,0.45);background:rgba(79,76,87,0.75)}
 	body.dark-mode #mp[data-tab="stories"] .mp-stage{background:#2a2721}
 	body.dark-mode #mp .mp-scard{background:#29261f;color:#e0e0e2}
 	body.dark-mode #mp .mp-scard b{color:#e0e0e2}
@@ -887,6 +889,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="mp-splay" aria-label="Play">▶</button>
 					<input type="range" id="mp-sscrub" min="0" max="1000" value="0" aria-label="Story position">
 					<span id="mp-stime">0:00</span>
+					<select id="mp-sspeed2" aria-label="Playback speed" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
 				</div>
 			</div>
 			<div class="mp-legend" id="mp-legend" hidden></div>
@@ -1150,7 +1153,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/maps/js/maps.js?v=5" defer></script>
+	<script src="/maps/js/maps.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
