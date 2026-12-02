@@ -477,7 +477,32 @@
   "{v} of 100": "100 üzerinden {v}",
   "{x} did not answer this time.": "{x} bu sefer yanıt vermedi.",
   "{x} price": "{x} fiyatı",
-  "{x}, last 3 months": "{x}, son 3 ay"
+  "{x}, last 3 months": "{x}, son 3 ay",
+  "Average miss": "Ortalama sapma",
+  "CPI": "TÜFE",
+  "Core CPI": "Çekirdek TÜFE",
+  "Core PCE": "Çekirdek PCE",
+  "Daily {x} nowcasts": "Günlük {x} anlık tahminleri",
+  "Estimate vs official number, by month": "Tahmin ve resmi rakam, aylara göre",
+  "Federal Reserve Bank of Cleveland, Inflation Nowcasting": "Federal Reserve Bank of Cleveland, Inflation Nowcasting",
+  "For {m}": "{m} için",
+  "How the estimate moved, day by day": "Tahmin gün gün nasıl değişti",
+  "Inflation nowcast (Cleveland Fed)": "Enflasyon anlık tahmini (Cleveland Fed)",
+  "Last nowcast before the release": "Açıklamadan önceki son tahmin",
+  "Last official {x}": "Son resmi {x}",
+  "Nowcast": "Anlık tahmin",
+  "Official": "Resmi",
+  "Official number": "Resmi rakam",
+  "PCE": "PCE",
+  "Source: {a}. Estimates, not official statistics.": "Kaynak: {a}. Resmi istatistik değil, tahmindir.",
+  "Updated each business day around 10 am Eastern; last update {d}.": "Her iş günü ABD Doğu saatiyle 10 civarında güncellenir; son güncelleme {d}.",
+  "What is an inflation nowcast?": "Enflasyon anlık tahmini nedir?",
+  "last {n} months, estimate vs official": "son {n} ay, tahmin ve resmi",
+  "points": "puan",
+  "year over year, not released yet": "yıllık, henüz açıklanmadı",
+  "{m}; the nowcast had said {p}": "{m}; anlık tahmin {p} demişti",
+  "{x} inflation nowcast vs official, year over year": "{x} enflasyon anlık tahmini ve resmi rakam, yıllık",
+  "{x} nowcast for {m}": "{m} için {x} anlık tahmini"
  },
  "g": {
   "cfg": [
@@ -651,6 +676,10 @@
   "feargauges": [
    "Piyasaların korku göstergeleri",
    "İnsanlar korktuğunda sık sık sıçrayan fiyatlar: petrol (arz endişeleri, özellikle dünya petrolünün yaklaşık beşte birinin geçtiği Hürmüz Boğazı çevresinde), altın (geleneksel bir güvenli liman), VIX (beklenen borsa dalgalanmaları) ve ABD doları. Çatışmanın dışında birçok şeye tepki verirler, bu yüzden bir hareket ipucudur, kanıt değil."
+  ],
+  "nowcast": [
+   "Enflasyon anlık tahmini (Cleveland Fed)",
+   "Bu ayın enflasyonunun, resmi rakam açıklanmadan önce yapılan bir tahmini. Cleveland Federal Rezerv Bankası bunu her iş günü günlük petrol ve benzin fiyatlarıyla ve en son aylık fiyat verileriyle dört ölçü için günceller: TÜFE, çekirdek TÜFE (gıda ve enerji hariç), PCE ve çekirdek PCE (Fed'in tercih ettiği ölçü). Resmi TÜFE ay bittikten yaklaşık iki hafta sonra, PCE yaklaşık dört hafta sonra açıklanır; bu yüzden anlık tahmin erken bir fikir verir. Bir modelin tahminidir ve özellikle çekirdek enflasyonda yanılabilir; grafik önceki aylarda ne kadar yaklaştığını gösterir."
   ]
  }
 }

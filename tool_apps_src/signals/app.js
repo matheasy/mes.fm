@@ -8,8 +8,8 @@
 	var I18 = window.SG_I18N || null, T = S.T, N = function (x) { return x; }, LOC = I18 && I18.locale || undefined;
 	if (I18) { S.L = I18; if (I18.g) Object.keys(I18.g).forEach(function (k) { if (S.GLOSSARY[k]) S.GLOSSARY[k] = I18.g[k]; }); }
 	S.dfmt = function (s) { return dshort(s); };
-	var KEY = 'mes-signals:v1', st = { tab: 'over', cxd: 30, fg: 90, rates: 1100, curve: 9999, qk: 'spx', pcat: N('All'), nview: 'cards', ncols: 'auto', nshow: 10, nclosed: {}, nsrc: {}, gconf: 1, etf: 90, sd: 156 }, data = null, snaps = null, loading = false;
-	var SKEYS = ['tab', 'cxd', 'fg', 'rates', 'curve', 'qk', 'pcat', 'nview', 'ncols', 'nshow', 'nclosed', 'nsrc', 'gconf', 'etf', 'sd'];
+	var KEY = 'mes-signals:v1', st = { tab: 'over', cxd: 30, fg: 90, rates: 1100, curve: 9999, qk: 'spx', pcat: N('All'), nview: 'cards', ncols: 'auto', nshow: 10, nclosed: {}, nsrc: {}, gconf: 1, etf: 90, sd: 156, ncm: 0 }, data = null, snaps = null, loading = false;
+	var SKEYS = ['tab', 'cxd', 'fg', 'rates', 'curve', 'qk', 'pcat', 'nview', 'ncols', 'nshow', 'nclosed', 'nsrc', 'gconf', 'etf', 'sd', 'ncm'];
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); SKEYS.forEach(function (k) { if (sv[k] != null) st[k] = sv[k]; }); } catch (e) {}
 	var qs = new URLSearchParams(location.search), MOCK = qs.get('mock') === '1' || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 	if (qs.get('tab')) st.tab = qs.get('tab');
@@ -308,9 +308,38 @@
 		} else $('sg-curve-chart').innerHTML = err('curve');
 		if (cpi) chart($('sg-cpi-chart'), { series: [{ name: N('CPI inflation'), cls: 's2', pts: cpi.yoy }], bands: [[1.9, 2.1, 'sg-band-target']], zero: true, label: N('US CPI inflation, year over year'), fy: function (v) { return S.fmt(v, 0) + '%'; }, fv: function (v) { return T('{p} (Fed aim: about 2%)', { p: S.fmt(v, 1) + '%' }); } });
 		else $('sg-cpi-chart').innerHTML = err('cpi');
+		drawNowcast();
 		var cb = [['boc', N('Bank of Canada'), N('overnight rate target')], ['ecb', N('European Central Bank'), N('deposit facility rate')], ['boe', N('Bank of England'), N('Bank Rate')]];
 		$('sg-cbanks').innerHTML = cb.map(function (b) { var x = src(b[0]); return x ? stat(T(b[1]), S.fmt(x.rate, 2) + '%', esc(T(b[2]) + ', ' + T('since {d}', { d: dshort(x.since) }) + (x.prev != null ? ' (' + T('was {p}', { p: S.fmt(x.prev, 2) + '%' }) + ')' : ''))) : stat(T(b[1]), '—', T('not available right now')); }).join('');
 		news($('sg-fed'), src('fed'), 'fed');
+	}
+	// Cleveland Fed Inflation Nowcasting: this month's estimates, past estimates vs the official numbers, and the daily path
+	function drawNowcast() {
+		var nc = src('nowcast'), box = $('sg-nowcard');
+		if (!nc || !nc.months || !nc.months.length) { $('sg-nowstats').innerHTML = err('nowcast'); ['sg-now-chart', 'sg-nowday-chart'].forEach(function (id) { $(id).innerHTML = ''; }); $('sg-now-note').innerHTML = ''; return; }
+		var ki = Math.max(0, Math.min(3, +st.ncm || 0)), key = S.NOWCAST_KEYS[ki], lab = [N('CPI'), N('Core CPI'), N('PCE'), N('Core PCE')][ki], ms = nc.months;
+		var open = ms.filter(function (m) { return !m.act || m.act[key] == null; }).slice(-2), mon = function (m) { return dshort(m); };
+		var o = '';
+		open.slice().reverse().forEach(function (m, i) {
+			o += stat(T('{x} nowcast for {m}', { x: T(lab), m: mon(m.m) }), m.now[key] != null ? S.fmt(m.now[key], 2) + '%' : '—', esc(T('year over year, not released yet')), i === 0);
+		});
+		var done = ms.filter(function (m) { return m.act && m.act[key] != null && m.now[key] != null; }), lastDone = done[done.length - 1];
+		if (lastDone) o += stat(T('Last official {x}', { x: T(lab) }), S.fmt(lastDone.act[key], 2) + '%', esc(T('{m}; the nowcast had said {p}', { m: mon(lastDone.m), p: S.fmt(lastDone.now[key], 2) + '%' })));
+		var recent = done.slice(-12), miss = recent.length ? recent.reduce(function (a, m) { return a + Math.abs(m.now[key] - m.act[key]); }, 0) / recent.length : null;
+		if (miss != null) o += stat(T('Average miss'), S.fmt(miss, 2) + ' ' + T('points'), esc(T('last {n} months, estimate vs official', { n: recent.length })));
+		$('sg-nowstats').innerHTML = o;
+		var pct = function (v) { return S.fmt(v, Math.abs(v - Math.round(v)) < 1e-6 ? 0 : 1) + '%'; }, pct2 = function (v) { return S.fmt(v, 2) + '%'; };
+		chart($('sg-now-chart'), { series: [{ name: N('Nowcast'), cls: 's1', pts: ms.map(function (m) { return [m.m, m.now[key]]; }) }, { name: N('Official'), cls: 's2', pts: ms.map(function (m) { return [m.m, m.act ? m.act[key] : null]; }) }],
+			bands: [[1.9, 2.1, 'sg-band-target']], label: T('{x} inflation nowcast vs official, year over year', { x: T(lab) }), fy: pct, fv: pct2 });
+		var dm = ms.filter(function (m) { return m.days && m.days.length; }).slice(-2), cls = ['s3', 's1'];
+		if (dm.length) {
+			var ser = dm.map(function (m, i) { return { name: T('For {m}', { m: mon(m.m) }), cls: cls[i + 2 - dm.length], pts: m.days.map(function (d) { return [d[0], d[ki + 1]]; }) }; });
+			$('sg-nowday-legend').innerHTML = ser.map(function (x) { return '<span><i class="sg-sw ' + x.cls + '"></i>' + esc(x.name) + '</span>'; }).join('');
+			chart($('sg-nowday-chart'), { series: ser, label: T('Daily {x} nowcasts', { x: T(lab) }), fy: function (v) { return S.fmt(v, 1) + '%'; }, fv: pct2 });
+		} else { $('sg-nowday-chart').innerHTML = ''; $('sg-nowday-legend').innerHTML = ''; }
+		$('sg-now-note').innerHTML = esc(T('Updated each business day around 10 am Eastern; last update {d}.', { d: dshort(nc.asOf) })) + ' ' +
+			T('Source: {a}. Estimates, not official statistics.', { a: '<a href="https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting" target="_blank" rel="noopener">' + T('Federal Reserve Bank of Cleveland, Inflation Nowcasting') + '</a>' });
+		box.hidden = false;
 	}
 	function drawFomc() {
 		var fo = S.nextFomc(Date.now()), el = $('sg-fomc');
@@ -536,7 +565,7 @@
 	function drawTab(t) { ({ over: drawOver, sent: drawSent, crypto: drawCrypto, mkts: drawMkts, rates: drawRates, pred: drawPred, geo: drawGeo, news: drawNews })[t](); rangeBtns(); }
 
 	// ---------- footer + loading ----------
-	var NAMES = { fng: N('Crypto Fear & Greed (alternative.me)'), coins: N('Crypto prices (CoinGecko)'), global: N('Crypto market (CoinGecko)'), stables: N('Stablecoins (CoinGecko)'), halving: N('Bitcoin blocks (mempool.space)'), perps: N('Perps funding and open interest (Hyperliquid)'), markets: N('Stocks, gold, oil, dollar (Yahoo Finance, FRED backup)'), stockfg: N('Stock Fear & Greed inputs (FRED)'), rates: N('US rates (FRED)'), curve: N('Yield curve + recessions (FRED)'), cpi: N('CPI (FRED)'), boc: N('Bank of Canada (Valet)'), ecb: N('ECB'), boe: N('Bank of England'), fed: N('Fed press releases (RSS)'), poly: N('Polymarket'), kalshi: N('Kalshi'), news: N('Crypto news: CoinDesk, Cointelegraph (RSS)'), mnews: N('Markets news: CNBC, MarketWatch, BBC Business (RSS)'), wnews: N('World news: BBC, Al Jazeera, NPR, The Guardian, DW (RSS)'), geo: N('Conflict markets (Polymarket)'), geok: N('Conflict markets (Kalshi)'), etf: N('Bitcoin ETF flows (BGeometrics)'), cot: N('Smart / Dumb Money (CFTC Commitments of Traders)'), lnews: N('News in other languages (BBC World Service, DW, France 24, RSS)') };
+	var NAMES = { fng: N('Crypto Fear & Greed (alternative.me)'), coins: N('Crypto prices (CoinGecko)'), global: N('Crypto market (CoinGecko)'), stables: N('Stablecoins (CoinGecko)'), halving: N('Bitcoin blocks (mempool.space)'), perps: N('Perps funding and open interest (Hyperliquid)'), markets: N('Stocks, gold, oil, dollar (Yahoo Finance, FRED backup)'), stockfg: N('Stock Fear & Greed inputs (FRED)'), rates: N('US rates (FRED)'), curve: N('Yield curve + recessions (FRED)'), cpi: N('CPI (FRED)'), nowcast: N('Inflation nowcast (Cleveland Fed)'), boc: N('Bank of Canada (Valet)'), ecb: N('ECB'), boe: N('Bank of England'), fed: N('Fed press releases (RSS)'), poly: N('Polymarket'), kalshi: N('Kalshi'), news: N('Crypto news: CoinDesk, Cointelegraph (RSS)'), mnews: N('Markets news: CNBC, MarketWatch, BBC Business (RSS)'), wnews: N('World news: BBC, Al Jazeera, NPR, The Guardian, DW (RSS)'), geo: N('Conflict markets (Polymarket)'), geok: N('Conflict markets (Kalshi)'), etf: N('Bitcoin ETF flows (BGeometrics)'), cot: N('Smart / Dumb Money (CFTC Commitments of Traders)'), lnews: N('News in other languages (BBC World Service, DW, France 24, RSS)') };
 	function foot() {
 		$('sg-updated').innerHTML = esc(T(MOCK ? 'Sample data saved {t}' : 'Updated {t}', { t: ago(data.generated) })) + ' · ' + T('refreshes every 5 minutes');
 		$('sg-srcs').innerHTML = Object.keys(NAMES).filter(function (k) { return data.sources[k] || k !== 'lnews'; }).map(function (k) { var s = data.sources[k]; return '<li class="' + (s && s.ok ? 'ok' : 'bad') + '">' + (s && s.ok ? '&#10003; ' : '&#10007; ') + esc(T(NAMES[k])) + (s && !s.ok ? ' <span class="tu-note">' + esc(s.error) + '</span>' : '') + '</li>'; }).join('');

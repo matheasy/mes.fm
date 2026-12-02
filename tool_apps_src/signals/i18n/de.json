@@ -477,7 +477,32 @@
   "{v} of 100": "{v} von 100",
   "{x} did not answer this time.": "{x} hat diesmal nicht geantwortet.",
   "{x} price": "{x}-Kurs",
-  "{x}, last 3 months": "{x}, letzte 3 Monate"
+  "{x}, last 3 months": "{x}, letzte 3 Monate",
+  "Average miss": "Durchschnittliche Abweichung",
+  "CPI": "CPI",
+  "Core CPI": "Kern-CPI",
+  "Core PCE": "Kern-PCE",
+  "Daily {x} nowcasts": "Tägliche {x}-Nowcasts",
+  "Estimate vs official number, by month": "Schätzung vs. amtliche Zahl, nach Monat",
+  "Federal Reserve Bank of Cleveland, Inflation Nowcasting": "Federal Reserve Bank of Cleveland, Inflation Nowcasting",
+  "For {m}": "Für {m}",
+  "How the estimate moved, day by day": "Wie sich die Schätzung Tag für Tag bewegt hat",
+  "Inflation nowcast (Cleveland Fed)": "Inflations-Nowcast (Cleveland Fed)",
+  "Last nowcast before the release": "Letzter Nowcast vor der Veröffentlichung",
+  "Last official {x}": "Letzter amtlicher {x}",
+  "Nowcast": "Nowcast",
+  "Official": "Amtlich",
+  "Official number": "Amtliche Zahl",
+  "PCE": "PCE",
+  "Source: {a}. Estimates, not official statistics.": "Quelle: {a}. Schätzungen, keine amtliche Statistik.",
+  "Updated each business day around 10 am Eastern; last update {d}.": "An jedem Geschäftstag gegen 10 Uhr Ostküstenzeit aktualisiert; zuletzt {d}.",
+  "What is an inflation nowcast?": "Was ist ein Inflations-Nowcast?",
+  "last {n} months, estimate vs official": "letzte {n} Monate, Schätzung vs. amtlich",
+  "points": "Punkte",
+  "year over year, not released yet": "Jahr über Jahr, noch nicht veröffentlicht",
+  "{m}; the nowcast had said {p}": "{m}; der Nowcast hatte {p} gesagt",
+  "{x} inflation nowcast vs official, year over year": "{x}-Inflations-Nowcast vs. amtlich, Jahr über Jahr",
+  "{x} nowcast for {m}": "{x}-Nowcast für {m}"
  },
  "g": {
   "cfg": [
@@ -651,6 +676,10 @@
   "feargauges": [
    "Angstbarometer der Märkte",
    "Preise, die oft springen, wenn Menschen Angst bekommen: Öl (Sorgen um die Versorgung, besonders rund um die Straße von Hormus, durch die etwa ein Fünftel des Öls der Welt fließt), Gold (ein traditioneller sicherer Hafen), der VIX (erwartete Schwankungen am Aktienmarkt) und der US-Dollar. Sie reagieren auf vieles außer Konflikten, eine Bewegung ist also ein Hinweis, kein Beweis."
+  ],
+  "nowcast": [
+   "Inflations-Nowcast (Cleveland Fed)",
+   "Eine Schätzung der Inflation dieses Monats, bevor die amtliche Zahl erscheint. Die Federal Reserve Bank of Cleveland aktualisiert sie an jedem Geschäftstag aus täglichen Öl- und Benzinpreisen und den neuesten monatlichen Preisdaten, für vier Maße: CPI, Kern-CPI (ohne Lebensmittel und Energie), PCE und Kern-PCE (das bevorzugte Maß der Fed). Der amtliche CPI kommt etwa zwei Wochen nach Monatsende, PCE etwa vier Wochen danach, also liefert der Nowcast einen frühen Eindruck. Er ist die Schätzung eines Modells und kann danebenliegen, vor allem bei der Kerninflation; das Diagramm zeigt, wie nah er in früheren Monaten lag."
   ]
  }
 }

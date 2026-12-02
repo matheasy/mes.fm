@@ -1047,6 +1047,17 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="sg-chead"><b>Inflation américaine (IPC, sur un an) <button type="button" class="sg-q" data-g="cpi" aria-label="Qu’est-ce que l’IPC ?">?</button></b><a class="tu-note" href="/inflationcalculator">Calculateur d’inflation &rarr;</a></div>
 				<div class="sg-chart" id="sg-cpi-chart"></div>
 			</div>
+			<div class="tu-card" id="sg-nowcard">
+				<div class="sg-chead"><b>Estimation de l’inflation en temps réel (Fed de Cleveland) <button type="button" class="sg-q" data-g="nowcast" aria-label="Qu’est-ce qu’une estimation de l’inflation en temps réel ?">?</button></b><div class="tu-seg sg-range" data-chart="ncm"><button type="button" data-r="0" aria-pressed="true">CPI</button><button type="button" data-r="1">IPC sous-jacent</button><button type="button" data-r="2">PCE</button><button type="button" data-r="3">PCE sous-jacent</button></div></div>
+				<div class="tu-stats" id="sg-nowstats"></div>
+				<p class="tu-note"><b>Estimation contre chiffre officiel, par mois</b></p>
+				<div class="sg-legend"><span><i class="sg-sw s1"></i>Dernière estimation avant la publication</span><span><i class="sg-sw s2"></i>Chiffre officiel</span></div>
+				<div class="sg-chart" id="sg-now-chart"></div>
+				<p class="tu-note"><b>Comment l’estimation a évolué, jour après jour</b></p>
+				<div class="sg-legend" id="sg-nowday-legend"></div>
+				<div class="sg-chart" id="sg-nowday-chart"></div>
+				<p class="tu-note" id="sg-now-note"></p>
+			</div>
 			<h2>Autres banques centrales <button type="button" class="sg-q" data-g="policyrate" aria-label="Qu’est-ce qu’un taux directeur ?">?</button></h2>
 			<div class="tu-stats" id="sg-cbanks"></div>
 			<h2>Dernières nouvelles de la Fed</h2>
@@ -1188,7 +1199,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/signals/js/i18n-fr.js?v=8819e99c" defer></script><script src="/signals/js/signals.js?v=7" defer></script>
+	<script src="/signals/js/i18n-fr.js?v=3f898a79" defer></script><script src="/signals/js/signals.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

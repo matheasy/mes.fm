@@ -17,6 +17,7 @@
 //   rates    FRED DFF DFEDTARU DFEDTARL DGS2 DGS10
 //   curve    FRED T10Y2Y (monthly average since 1976) + USREC
 //   cpi      FRED CPIAUCSL -> year-over-year
+//   nowcast  Cleveland Fed Inflation Nowcasting nowcast_year.json (daily CPI / core CPI / PCE / core PCE estimates + actuals), cached 3 h
 //   boc      Bank of Canada Valet V39079       ecb  data-api.ecb.europa.eu DFR      boe  Bank of England IADB IUDBEDR
 //   fed      federalreserve.gov press_monetary.xml
 //   poly     gamma-api.polymarket.com /events (economy, fed, crypto, politics)
@@ -180,6 +181,9 @@ const JOBS = {
     const mm = L.dropNull(m).map((p) => [p[0].slice(0, 7), p[1]]);
     return { m: mm, rec: L.recessions(rec), inv: L.belowZero(mm) };
   },
+  // Cleveland Fed Inflation Nowcasting: one ~7.7 MB JSON (~360 KB gzipped) with every month since 2013, updated each business day
+  // around 10 am Eastern; parsed down to the last 25 months (~6 KB) and kept in Upstash for 3 h
+  nowcast: () => cached('signals:nowcast', 3 * 3600e3, async () => L.parseNowcast(JSON.parse(await text('https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/nowcast_year.json', 15000)), 25, 3)),
   cpi: async () => { const y = L.yoy(await fred('CPIAUCSL', daysAgo(6 * 366))); if (!y.length) throw new Error('no CPI'); return { yoy: y, latest: y[y.length - 1] }; },
   boc: async () => { const a = L.parseValet(await json('https://www.bankofcanada.ca/valet/observations/V39079/json?recent=400'), 'V39079'); const p = L.policy(a); p.hist = L.thin(a, 120); return p; },
   ecb: async () => L.policy(L.parseEcbCsv(await text('https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?format=csvdata&lastNObservations=12'))),

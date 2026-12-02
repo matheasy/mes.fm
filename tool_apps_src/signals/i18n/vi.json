@@ -477,7 +477,32 @@
   "{v} of 100": "{v} trên 100",
   "{x} did not answer this time.": "{x} không phản hồi lần này.",
   "{x} price": "Giá {x}",
-  "{x}, last 3 months": "{x}, 3 tháng gần nhất"
+  "{x}, last 3 months": "{x}, 3 tháng gần nhất",
+  "Average miss": "Sai lệch trung bình",
+  "CPI": "CPI",
+  "Core CPI": "CPI lõi",
+  "Core PCE": "PCE lõi",
+  "Daily {x} nowcasts": "Ước tính {x} hằng ngày",
+  "Estimate vs official number, by month": "Ước tính so với số chính thức, theo tháng",
+  "Federal Reserve Bank of Cleveland, Inflation Nowcasting": "Federal Reserve Bank of Cleveland, Inflation Nowcasting",
+  "For {m}": "Cho {m}",
+  "How the estimate moved, day by day": "Ước tính thay đổi thế nào, từng ngày",
+  "Inflation nowcast (Cleveland Fed)": "Ước tính lạm phát tức thời (Fed Cleveland)",
+  "Last nowcast before the release": "Ước tính cuối cùng trước khi công bố",
+  "Last official {x}": "{x} chính thức gần nhất",
+  "Nowcast": "Ước tính",
+  "Official": "Chính thức",
+  "Official number": "Số chính thức",
+  "PCE": "PCE",
+  "Source: {a}. Estimates, not official statistics.": "Nguồn: {a}. Đây là ước tính, không phải thống kê chính thức.",
+  "Updated each business day around 10 am Eastern; last update {d}.": "Cập nhật mỗi ngày làm việc khoảng 10 giờ sáng giờ miền Đông Mỹ; lần cập nhật gần nhất {d}.",
+  "What is an inflation nowcast?": "Ước tính lạm phát tức thời là gì?",
+  "last {n} months, estimate vs official": "{n} tháng gần nhất, ước tính so với chính thức",
+  "points": "điểm",
+  "year over year, not released yet": "so với cùng kỳ năm trước, chưa công bố",
+  "{m}; the nowcast had said {p}": "{m}; ước tính từng là {p}",
+  "{x} inflation nowcast vs official, year over year": "Ước tính lạm phát {x} so với số chính thức, so với cùng kỳ",
+  "{x} nowcast for {m}": "Ước tính {x} cho {m}"
  },
  "g": {
   "cfg": [
@@ -651,6 +676,10 @@
   "feargauges": [
    "Thước đo nỗi sợ của thị trường",
    "Các mức giá thường nhảy vọt khi mọi người sợ hãi: dầu (lo ngại nguồn cung, nhất là quanh eo biển Hormuz, nơi khoảng một phần năm lượng dầu thế giới đi qua), vàng (nơi trú ẩn truyền thống), VIX (mức dao động kỳ vọng của thị trường chứng khoán) và đô la Mỹ. Chúng phản ứng với nhiều thứ ngoài xung đột, nên một biến động là gợi ý, không phải bằng chứng."
+  ],
+  "nowcast": [
+   "Ước tính lạm phát tức thời (Fed Cleveland)",
+   "Một ước tính lạm phát của tháng này được đưa ra trước khi số chính thức công bố. Ngân hàng Dự trữ Liên bang Cleveland cập nhật nó mỗi ngày làm việc từ giá dầu và xăng hằng ngày cùng dữ liệu giá hằng tháng mới nhất, cho bốn thước đo: CPI, CPI lõi (không gồm thực phẩm và năng lượng), PCE và PCE lõi (thước đo Fed ưa dùng). CPI chính thức ra khoảng hai tuần sau khi hết tháng, PCE khoảng bốn tuần, nên ước tính tức thời cho một cái nhìn sớm. Đây là ước tính của một mô hình và có thể sai, nhất là với lạm phát lõi; biểu đồ cho thấy nó đã gần đúng thế nào trong các tháng trước."
   ]
  }
 }

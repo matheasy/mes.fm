@@ -570,6 +570,51 @@
 		Object.keys(m).sort().forEach(function (k) { var y = +k.slice(0, 4), prev = (y - 1) + k.slice(4); if (m[prev]) out.push([k, round((m[k] / m[prev] - 1) * 100, 2)]); });
 		return out;
 	};
+	// Cleveland Fed Inflation Nowcasting (clevelandfed.org/-/media/files/webcharts/inflationnowcasting/nowcast_year.json, FusionCharts JSON):
+	// one chart per target month (chart.subcaption "2026-12"), daily nowcasts of year-over-year CPI / core CPI / PCE / core PCE and, once
+	// released, the actual figure. Labels are "MM/DD" (no year): the year is the one that puts the day nearest the target month.
+	// -> { asOf, months: [{ m, now: {cpi, core, pce, cpce} (latest nowcast; for released months the last one before release),
+	//      act: {...} (null until released), days: [[YYYY-MM-DD, cpi, core, pce, cpce]] (only the newest `nDays` months) }] } oldest first
+	S.NOWCAST_KEYS = ['cpi', 'core', 'pce', 'cpce'];
+	S.parseNowcast = function (arr, nMonths, nDays) {
+		if (!Array.isArray(arr) || !arr.length) throw new Error('no nowcast charts');
+		var names = { 'CPI Inflation': 'cpi', 'Core CPI Inflation': 'core', 'PCE Inflation': 'pce', 'Core PCE Inflation': 'cpce' }, out = [], asOf = null;
+		var num = function (x) { var v = x && x.value !== '' && x.value != null ? +x.value : NaN; return isFinite(v) ? round(v, 3) : null; };
+		arr.forEach(function (c) {
+			var sc = String(c && c.chart && c.chart.subcaption || ''), mm = sc.match(/^(\d{4})-(\d{1,2})$/);
+			if (!mm) return;
+			var ty = +mm[1], tm = +mm[2], m = ty + '-' + (tm < 10 ? '0' : '') + tm;
+			var cm = String(c.chart._comment || '').match(/^(\d{4}-\d{2}-\d{2})/); if (cm && (!asOf || cm[1] > asOf)) asOf = cm[1];
+			var cats = ((c.categories && c.categories[0] && c.categories[0].category) || []).filter(function (k) { return !k.vline; }).map(function (k) {
+				var p = String(k.label || '').match(/^(\d{1,2})\/(\d{1,2})$/); if (!p) return null;
+				var lm = +p[1], best = null;
+				[ty - 1, ty, ty + 1].forEach(function (y) { var d = Math.abs((y * 12 + lm) - (ty * 12 + tm)); if (!best || d < best[1]) best = [y, d]; });
+				return best[0] + '-' + (lm < 10 ? '0' : '') + lm + '-' + (p[2].length < 2 ? '0' : '') + p[2];
+			});
+			var now = {}, act = {}, ser = {}, hasAct = false;
+			(c.dataset || []).forEach(function (d) {
+				var nm = String(d.seriesname || ''), actual = /^Actual /.test(nm), k = names[nm.replace(/^Actual /, '')];
+				if (!k) return;
+				var vals = (d.data || []).map(num), lastV = null;
+				vals.forEach(function (v) { if (v != null) lastV = v; });
+				if (actual) { act[k] = lastV; if (lastV != null) hasAct = true; } else { now[k] = lastV; ser[k] = vals; }
+			});
+			if (S.NOWCAST_KEYS.every(function (k) { return now[k] == null; })) return;
+			var days = [];
+			cats.forEach(function (dt, i) {
+				if (!dt) return;
+				var row = [dt].concat(S.NOWCAST_KEYS.map(function (k) { return ser[k] && ser[k][i] != null ? ser[k][i] : null; }));
+				if (row.slice(1).some(function (v) { return v != null; })) days.push(row);
+			});
+			S.NOWCAST_KEYS.forEach(function (k) { if (now[k] === undefined) now[k] = null; if (act[k] === undefined) act[k] = null; });
+			out.push({ m: m, now: now, act: hasAct ? act : null, days: days });
+		});
+		if (!out.length) throw new Error('no nowcast months');
+		out.sort(function (a, b) { return a.m < b.m ? -1 : a.m > b.m ? 1 : 0; });
+		out = out.slice(-(nMonths || 25));
+		out.forEach(function (o, i) { if (i < out.length - (nDays == null ? 3 : nDays)) delete o.days; });
+		return { asOf: asOf, months: out };
+	};
 	// NBER recession months (USREC 0/1) -> [[start YYYY-MM, end YYYY-MM], ...]
 	S.recessions = function (rows) {
 		var out = [], cur = null; S.dropNull(rows).forEach(function (p) { var k = p[0].slice(0, 7); if (p[1] === 1) { if (!cur) cur = [k, k]; else cur[1] = k; } else if (cur) { out.push(cur); cur = null; } });
@@ -711,6 +756,7 @@
 		fomc: ['FOMC', 'The Federal Open Market Committee: the 12 people at the Fed who vote on US interest rates (the 7 Board governors, the New York Fed president and 4 of the other 11 regional Fed presidents in rotation). It meets eight times a year; the decision is published at 2:00 pm Eastern on the second day, followed by the Chair’s press conference at 2:30.'],
 		dotplot: ['Dot plot', 'At four of the eight meetings (marked with a dot here) each FOMC participant marks where they think the fed funds rate should be at the end of this year and the next few years. The chart of those dots shows the committee’s range of views. It is not a promise and often changes.'],
 		cpi: ['CPI inflation', 'The Consumer Price Index tracks the price of a basket of things households buy (food, rent, fuel, clothing, services). Inflation here is the change from the same month a year earlier. The Fed aims for about 2% a year, measured with a related index (PCE).'],
+		nowcast: ['Inflation nowcast (Cleveland Fed)', 'An estimate of this month\u2019s inflation made before the official number comes out. The Federal Reserve Bank of Cleveland updates it every business day from daily oil and gasoline prices and the latest monthly price data, for four measures: CPI, core CPI (without food and energy), PCE and core PCE (the Fed\u2019s preferred measure). The official CPI arrives about two weeks after the month ends and PCE about four weeks after, so the nowcast gives an early read. It is a model\u2019s estimate and can miss, mostly on core inflation; the chart shows how close it came in past months.'],
 		policyrate: ['Policy rate', 'The main interest rate a central bank sets. Bank of Canada: the target for the overnight rate. ECB: the deposit facility rate (what banks earn on money left with the ECB). Bank of England: Bank Rate.'],
 		pred: ['Prediction markets', 'Websites where people trade contracts that pay $1 if something happens and $0 if it does not. The price of a “Yes” share, in cents, is read as the crowd’s chance: 70¢ = about 70%. They react fast to news but they can be wrong, thin markets can be moved by a few traders, and they are not available or legal everywhere.'],
 		odds: ['Reading the odds', 'Polymarket shows the last trade price of “Yes”; for Kalshi we use the middle of the best bid and ask. In a market with several answers (“How many cuts?”) the chances should add up to about 100%. A “ladder” like “Above 3.00%, Above 3.25% ...” shows the chance of each level; the most likely range is the step with the biggest drop between two rungs.'],
@@ -743,8 +789,8 @@
 	var I18 = window.SG_I18N || null, T = S.T, N = function (x) { return x; }, LOC = I18 && I18.locale || undefined;
 	if (I18) { S.L = I18; if (I18.g) Object.keys(I18.g).forEach(function (k) { if (S.GLOSSARY[k]) S.GLOSSARY[k] = I18.g[k]; }); }
 	S.dfmt = function (s) { return dshort(s); };
-	var KEY = 'mes-signals:v1', st = { tab: 'over', cxd: 30, fg: 90, rates: 1100, curve: 9999, qk: 'spx', pcat: N('All'), nview: 'cards', ncols: 'auto', nshow: 10, nclosed: {}, nsrc: {}, gconf: 1, etf: 90, sd: 156 }, data = null, snaps = null, loading = false;
-	var SKEYS = ['tab', 'cxd', 'fg', 'rates', 'curve', 'qk', 'pcat', 'nview', 'ncols', 'nshow', 'nclosed', 'nsrc', 'gconf', 'etf', 'sd'];
+	var KEY = 'mes-signals:v1', st = { tab: 'over', cxd: 30, fg: 90, rates: 1100, curve: 9999, qk: 'spx', pcat: N('All'), nview: 'cards', ncols: 'auto', nshow: 10, nclosed: {}, nsrc: {}, gconf: 1, etf: 90, sd: 156, ncm: 0 }, data = null, snaps = null, loading = false;
+	var SKEYS = ['tab', 'cxd', 'fg', 'rates', 'curve', 'qk', 'pcat', 'nview', 'ncols', 'nshow', 'nclosed', 'nsrc', 'gconf', 'etf', 'sd', 'ncm'];
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); SKEYS.forEach(function (k) { if (sv[k] != null) st[k] = sv[k]; }); } catch (e) {}
 	var qs = new URLSearchParams(location.search), MOCK = qs.get('mock') === '1' || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 	if (qs.get('tab')) st.tab = qs.get('tab');
@@ -1043,9 +1089,38 @@
 		} else $('sg-curve-chart').innerHTML = err('curve');
 		if (cpi) chart($('sg-cpi-chart'), { series: [{ name: N('CPI inflation'), cls: 's2', pts: cpi.yoy }], bands: [[1.9, 2.1, 'sg-band-target']], zero: true, label: N('US CPI inflation, year over year'), fy: function (v) { return S.fmt(v, 0) + '%'; }, fv: function (v) { return T('{p} (Fed aim: about 2%)', { p: S.fmt(v, 1) + '%' }); } });
 		else $('sg-cpi-chart').innerHTML = err('cpi');
+		drawNowcast();
 		var cb = [['boc', N('Bank of Canada'), N('overnight rate target')], ['ecb', N('European Central Bank'), N('deposit facility rate')], ['boe', N('Bank of England'), N('Bank Rate')]];
 		$('sg-cbanks').innerHTML = cb.map(function (b) { var x = src(b[0]); return x ? stat(T(b[1]), S.fmt(x.rate, 2) + '%', esc(T(b[2]) + ', ' + T('since {d}', { d: dshort(x.since) }) + (x.prev != null ? ' (' + T('was {p}', { p: S.fmt(x.prev, 2) + '%' }) + ')' : ''))) : stat(T(b[1]), '—', T('not available right now')); }).join('');
 		news($('sg-fed'), src('fed'), 'fed');
+	}
+	// Cleveland Fed Inflation Nowcasting: this month's estimates, past estimates vs the official numbers, and the daily path
+	function drawNowcast() {
+		var nc = src('nowcast'), box = $('sg-nowcard');
+		if (!nc || !nc.months || !nc.months.length) { $('sg-nowstats').innerHTML = err('nowcast'); ['sg-now-chart', 'sg-nowday-chart'].forEach(function (id) { $(id).innerHTML = ''; }); $('sg-now-note').innerHTML = ''; return; }
+		var ki = Math.max(0, Math.min(3, +st.ncm || 0)), key = S.NOWCAST_KEYS[ki], lab = [N('CPI'), N('Core CPI'), N('PCE'), N('Core PCE')][ki], ms = nc.months;
+		var open = ms.filter(function (m) { return !m.act || m.act[key] == null; }).slice(-2), mon = function (m) { return dshort(m); };
+		var o = '';
+		open.slice().reverse().forEach(function (m, i) {
+			o += stat(T('{x} nowcast for {m}', { x: T(lab), m: mon(m.m) }), m.now[key] != null ? S.fmt(m.now[key], 2) + '%' : '—', esc(T('year over year, not released yet')), i === 0);
+		});
+		var done = ms.filter(function (m) { return m.act && m.act[key] != null && m.now[key] != null; }), lastDone = done[done.length - 1];
+		if (lastDone) o += stat(T('Last official {x}', { x: T(lab) }), S.fmt(lastDone.act[key], 2) + '%', esc(T('{m}; the nowcast had said {p}', { m: mon(lastDone.m), p: S.fmt(lastDone.now[key], 2) + '%' })));
+		var recent = done.slice(-12), miss = recent.length ? recent.reduce(function (a, m) { return a + Math.abs(m.now[key] - m.act[key]); }, 0) / recent.length : null;
+		if (miss != null) o += stat(T('Average miss'), S.fmt(miss, 2) + ' ' + T('points'), esc(T('last {n} months, estimate vs official', { n: recent.length })));
+		$('sg-nowstats').innerHTML = o;
+		var pct = function (v) { return S.fmt(v, Math.abs(v - Math.round(v)) < 1e-6 ? 0 : 1) + '%'; }, pct2 = function (v) { return S.fmt(v, 2) + '%'; };
+		chart($('sg-now-chart'), { series: [{ name: N('Nowcast'), cls: 's1', pts: ms.map(function (m) { return [m.m, m.now[key]]; }) }, { name: N('Official'), cls: 's2', pts: ms.map(function (m) { return [m.m, m.act ? m.act[key] : null]; }) }],
+			bands: [[1.9, 2.1, 'sg-band-target']], label: T('{x} inflation nowcast vs official, year over year', { x: T(lab) }), fy: pct, fv: pct2 });
+		var dm = ms.filter(function (m) { return m.days && m.days.length; }).slice(-2), cls = ['s3', 's1'];
+		if (dm.length) {
+			var ser = dm.map(function (m, i) { return { name: T('For {m}', { m: mon(m.m) }), cls: cls[i + 2 - dm.length], pts: m.days.map(function (d) { return [d[0], d[ki + 1]]; }) }; });
+			$('sg-nowday-legend').innerHTML = ser.map(function (x) { return '<span><i class="sg-sw ' + x.cls + '"></i>' + esc(x.name) + '</span>'; }).join('');
+			chart($('sg-nowday-chart'), { series: ser, label: T('Daily {x} nowcasts', { x: T(lab) }), fy: function (v) { return S.fmt(v, 1) + '%'; }, fv: pct2 });
+		} else { $('sg-nowday-chart').innerHTML = ''; $('sg-nowday-legend').innerHTML = ''; }
+		$('sg-now-note').innerHTML = esc(T('Updated each business day around 10 am Eastern; last update {d}.', { d: dshort(nc.asOf) })) + ' ' +
+			T('Source: {a}. Estimates, not official statistics.', { a: '<a href="https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting" target="_blank" rel="noopener">' + T('Federal Reserve Bank of Cleveland, Inflation Nowcasting') + '</a>' });
+		box.hidden = false;
 	}
 	function drawFomc() {
 		var fo = S.nextFomc(Date.now()), el = $('sg-fomc');
@@ -1271,7 +1346,7 @@
 	function drawTab(t) { ({ over: drawOver, sent: drawSent, crypto: drawCrypto, mkts: drawMkts, rates: drawRates, pred: drawPred, geo: drawGeo, news: drawNews })[t](); rangeBtns(); }
 
 	// ---------- footer + loading ----------
-	var NAMES = { fng: N('Crypto Fear & Greed (alternative.me)'), coins: N('Crypto prices (CoinGecko)'), global: N('Crypto market (CoinGecko)'), stables: N('Stablecoins (CoinGecko)'), halving: N('Bitcoin blocks (mempool.space)'), perps: N('Perps funding and open interest (Hyperliquid)'), markets: N('Stocks, gold, oil, dollar (Yahoo Finance, FRED backup)'), stockfg: N('Stock Fear & Greed inputs (FRED)'), rates: N('US rates (FRED)'), curve: N('Yield curve + recessions (FRED)'), cpi: N('CPI (FRED)'), boc: N('Bank of Canada (Valet)'), ecb: N('ECB'), boe: N('Bank of England'), fed: N('Fed press releases (RSS)'), poly: N('Polymarket'), kalshi: N('Kalshi'), news: N('Crypto news: CoinDesk, Cointelegraph (RSS)'), mnews: N('Markets news: CNBC, MarketWatch, BBC Business (RSS)'), wnews: N('World news: BBC, Al Jazeera, NPR, The Guardian, DW (RSS)'), geo: N('Conflict markets (Polymarket)'), geok: N('Conflict markets (Kalshi)'), etf: N('Bitcoin ETF flows (BGeometrics)'), cot: N('Smart / Dumb Money (CFTC Commitments of Traders)'), lnews: N('News in other languages (BBC World Service, DW, France 24, RSS)') };
+	var NAMES = { fng: N('Crypto Fear & Greed (alternative.me)'), coins: N('Crypto prices (CoinGecko)'), global: N('Crypto market (CoinGecko)'), stables: N('Stablecoins (CoinGecko)'), halving: N('Bitcoin blocks (mempool.space)'), perps: N('Perps funding and open interest (Hyperliquid)'), markets: N('Stocks, gold, oil, dollar (Yahoo Finance, FRED backup)'), stockfg: N('Stock Fear & Greed inputs (FRED)'), rates: N('US rates (FRED)'), curve: N('Yield curve + recessions (FRED)'), cpi: N('CPI (FRED)'), nowcast: N('Inflation nowcast (Cleveland Fed)'), boc: N('Bank of Canada (Valet)'), ecb: N('ECB'), boe: N('Bank of England'), fed: N('Fed press releases (RSS)'), poly: N('Polymarket'), kalshi: N('Kalshi'), news: N('Crypto news: CoinDesk, Cointelegraph (RSS)'), mnews: N('Markets news: CNBC, MarketWatch, BBC Business (RSS)'), wnews: N('World news: BBC, Al Jazeera, NPR, The Guardian, DW (RSS)'), geo: N('Conflict markets (Polymarket)'), geok: N('Conflict markets (Kalshi)'), etf: N('Bitcoin ETF flows (BGeometrics)'), cot: N('Smart / Dumb Money (CFTC Commitments of Traders)'), lnews: N('News in other languages (BBC World Service, DW, France 24, RSS)') };
 	function foot() {
 		$('sg-updated').innerHTML = esc(T(MOCK ? 'Sample data saved {t}' : 'Updated {t}', { t: ago(data.generated) })) + ' · ' + T('refreshes every 5 minutes');
 		$('sg-srcs').innerHTML = Object.keys(NAMES).filter(function (k) { return data.sources[k] || k !== 'lnews'; }).map(function (k) { var s = data.sources[k]; return '<li class="' + (s && s.ok ? 'ok' : 'bad') + '">' + (s && s.ok ? '&#10003; ' : '&#10007; ') + esc(T(NAMES[k])) + (s && !s.ok ? ' <span class="tu-note">' + esc(s.error) + '</span>' : '') + '</li>'; }).join('');

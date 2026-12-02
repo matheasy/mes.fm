@@ -1047,6 +1047,17 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="sg-chead"><b>US inflation (CPI, year over year) <button type="button" class="sg-q" data-g="cpi" aria-label="What is CPI?">?</button></b><a class="tu-note" href="/inflationcalculator">Inflation Calculator &rarr;</a></div>
 				<div class="sg-chart" id="sg-cpi-chart"></div>
 			</div>
+			<div class="tu-card" id="sg-nowcard">
+				<div class="sg-chead"><b>Inflation nowcast (Cleveland Fed) <button type="button" class="sg-q" data-g="nowcast" aria-label="What is an inflation nowcast?">?</button></b><div class="tu-seg sg-range" data-chart="ncm"><button type="button" data-r="0" aria-pressed="true">CPI</button><button type="button" data-r="1">Core CPI</button><button type="button" data-r="2">PCE</button><button type="button" data-r="3">Core PCE</button></div></div>
+				<div class="tu-stats" id="sg-nowstats"></div>
+				<p class="tu-note"><b>Estimate vs official number, by month</b></p>
+				<div class="sg-legend"><span><i class="sg-sw s1"></i>Last nowcast before the release</span><span><i class="sg-sw s2"></i>Official number</span></div>
+				<div class="sg-chart" id="sg-now-chart"></div>
+				<p class="tu-note"><b>How the estimate moved, day by day</b></p>
+				<div class="sg-legend" id="sg-nowday-legend"></div>
+				<div class="sg-chart" id="sg-nowday-chart"></div>
+				<p class="tu-note" id="sg-now-note"></p>
+			</div>
 			<h2>Other central banks <button type="button" class="sg-q" data-g="policyrate" aria-label="What is a policy rate?">?</button></h2>
 			<div class="tu-stats" id="sg-cbanks"></div>
 			<h2>Latest from the Fed</h2>
@@ -1188,7 +1199,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/signals/js/signals.js?v=7" defer></script>
+	<script src="/signals/js/signals.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
