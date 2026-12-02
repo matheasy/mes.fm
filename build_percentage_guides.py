@@ -238,6 +238,12 @@ CSS = """<style id="pcg-css">
 .pcg-tab:hover {background:#eef6fd;}
 .pcg-tab[aria-current] {background:#1479c7;border-color:#1479c7;color:#fff !important;}
 .pcg-tab--all {border-style:dashed;}
+.pcg-head {display:flex;align-items:center;justify-content:space-between;gap:0.5em;}
+.pcg-arrows {display:flex;gap:0.4em;}
+.pcg-arrow {display:flex;align-items:center;justify-content:center;width:2.2em;height:2.2em;border:1px solid #b9cbe0;border-radius:50%;color:#1d5a91 !important;font-size:1.3em;font-weight:700;text-decoration:none !important;line-height:1;}
+.pcg-arrow:hover {background:#eef6fd;}
+html body.dark-mode .pcg-arrow {color:#9fcbf2 !important;border-color:#4a5868;}
+html body.dark-mode .pcg-arrow:hover {background:#2f3b48;}
 html body.dark-mode .pcg-tab {color:#9fcbf2 !important;border-color:#4a5868;}
 html body.dark-mode .pcg-tab:hover {background:#2f3b48;}
 html body.dark-mode .pcg-tab[aria-current] {background:#1479c7;color:#fff !important;}
@@ -304,7 +310,11 @@ def body(g):
     out.append('<div class="pcg-calc" data-kind="%s" data-eq="%d">' % (g["kind"], g["eq"]))
     out.append('<nav class="pcg-tabs" aria-label="Other percentage calculations">%s<a class="pcg-tab pcg-tab--all" href="%s">All 10 &rarr;</a></nav>' % ("".join(
         '<a class="pcg-tab" href="%s/%s"%s>%s</a>' % (MAIN, x["slug"], ' aria-current="page"' if x["slug"] == g["slug"] else "", e(x["tab"])) for x in GUIDES), MAIN))
-    out.append('<h2 class="header2 header2--top">Calculator</h2>')
+    i = [x["slug"] for x in GUIDES].index(g["slug"]); pv, nx = GUIDES[i - 1], GUIDES[(i + 1) % len(GUIDES)]
+    out.append('<div class="pcg-head"><h2 class="header2 header2--top">Calculator</h2><span class="pcg-arrows">'
+               '<a class="pcg-arrow" href="%s/%s" title="Previous: %s" aria-label="Previous calculation: %s">&lsaquo;</a>'
+               '<a class="pcg-arrow" href="%s/%s" title="Next: %s" aria-label="Next calculation: %s">&rsaquo;</a></span></div>'
+               % (MAIN, pv["slug"], e(pv["tab"]), e(pv["tab"]), MAIN, nx["slug"], e(nx["tab"]), e(nx["tab"])))
     out.append('<div class="pcg-row"><label>%s<input class="pcg-a" type="text" inputmode="decimal" autocomplete="off" value="%s"></label>'
                '<label>%s<input class="pcg-b" type="text" inputmode="decimal" autocomplete="off" value="%s"></label></div>' % (e(la), fmt(a), e(lb), fmt(b)))
     out.append('<div class="pcg-out" aria-live="polite"></div><div class="pcg-steps"></div>')
