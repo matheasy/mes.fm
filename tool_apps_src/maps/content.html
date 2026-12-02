@@ -25,26 +25,29 @@
 					<button type="button" id="mp-zin" title="Zoom in" aria-label="Zoom in">+</button>
 					<button type="button" id="mp-zout" title="Zoom out" aria-label="Zoom out">−</button>
 					<button type="button" id="mp-zreset" title="Reset the view" aria-label="Reset the view">⟲</button>
+					<button type="button" id="mp-tbmore" class="mp-tbmore" title="More map buttons" aria-label="More map buttons" aria-expanded="false" aria-controls="mp-tbx">⋯</button>
+					<div class="mp-tbx" id="mp-tbx">
 					<button type="button" id="mp-nmbtn" class="mp-stbtn" data-key="labels" data-box="mp-o-labels" title="Country names on the map" aria-label="Show country names" aria-pressed="false">Names</button>
 					<button type="button" id="mp-capbtn" class="mp-stbtn" data-key="caps" data-box="mp-o-caps" title="Country capitals (★) on the map" aria-label="Show country capitals" aria-pressed="false">Capitals</button>
 					<button type="button" id="mp-stbtn" class="mp-stbtn" title="States &amp; provinces (USA, Canada, Australia, Brazil, China, India, Indonesia, Russia, South Africa)" aria-label="Show states and provinces" aria-pressed="true">States</button>
 					<button type="button" id="mp-scapbtn" class="mp-stbtn" data-key="scaps" data-box="mp-o-scaps" title="State and province capitals (shown when you zoom in)" aria-label="Show state and province capitals" aria-pressed="false">State caps</button>
 					<button type="button" id="mp-bldbtn" class="mp-stbtn" title="Buildings: zoom into a city to see every building outline (OpenStreetMap, Google Open Buildings, Microsoft via Overture Maps)" aria-label="Show buildings" aria-pressed="false">Buildings</button>
 					<button type="button" id="mp-png" title="Save as a picture (PNG)" aria-label="Save as a picture">⤓</button>
-					<button type="button" id="mp-fill" title="Fill window" aria-label="Fill window" aria-pressed="false">⤢</button>
 					<button type="button" id="mp-fs" title="Full screen" aria-label="Full screen">⛶</button>
+					</div>
+					<button type="button" id="mp-fill" title="Fill window" aria-label="Fill window" aria-pressed="false">⤢</button>
 				</div>
 				<div class="mp-tip" id="mp-tip" hidden></div>
 				<div class="mp-note" id="mp-note"></div>
 				<div class="mp-loading" id="mp-loading">Loading…</div>
 				<div class="mp-toast" id="mp-toast" role="status" hidden></div>
-				<div class="mp-sbar" id="mp-sbar" role="group" aria-label="Story player">
+			</div>
+			<div class="mp-sbar" id="mp-sbar" role="group" aria-label="Story player">
 					<button type="button" id="mp-splay" aria-label="Play">▶</button>
 					<input type="range" id="mp-sscrub" min="0" max="1000" value="0" aria-label="Story position">
 					<span id="mp-stime">0:00</span>
 					<select id="mp-sspeed2" aria-label="Playback speed" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
 				</div>
-			</div>
 			<div class="mp-legend" id="mp-legend" hidden></div>
 		</div>
 
