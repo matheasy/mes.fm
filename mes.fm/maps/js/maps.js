@@ -2054,13 +2054,14 @@
   }
   var lastH = 0;
   function resizeIfNeeded() { var want = S.tab === "globe" || curId === "ortho"; if (want !== lastH) { lastH = want; resize(); } }
-  function focusFeature(f, zoomIn) {
+  function focusFeature(f, zoomIn, fill) {
     if (!f) return;
     var c = f.lab, vb = {rot: [-c[0], spec(curId).free ? -c[1] : V.rot[1], 0], z: 1, x: 0, y: 0};
     if (zoomIn) {
       var tmp = projFor(curId, vb), b = d3.geoPath(tmp).bounds(f.big || f), bw = b[1][0] - b[0][0], bh = b[1][1] - b[0][1];
       if (bw > 0 && bh > 0) {
-        var z = Math.max(1, Math.min(curId === "ortho" ? 4 : 6, Math.min(W * 0.32 / bw, H * 0.32 / bh)));
+        var z = fill ? Math.max(1, Math.min(curId === "ortho" ? 4 : maxZoom(), Math.min(W * fill / bw, H * fill / bh)))
+          : Math.max(1, Math.min(curId === "ortho" ? 4 : 6, Math.min(W * 0.32 / bw, H * 0.32 / bh)));
         var ctr = tmp(c) || [W / 2, H / 2];
         vb.z = z;
         if (curId !== "ortho") { vb.x = (W / 2 - ctr[0]) * z; vb.y = (H / 2 - ctr[1]) * z; }
@@ -2334,7 +2335,15 @@
     if (S.tab === "dist") { if (g) { DP[DP.next] = [g[0], g[1], ""]; DP.next = DP.next === "a" ? "b" : "a"; renderDist(); redraw(); } return; }
     var a1 = admin1At(g), f = countryAt(g);
     if (quiz && quiz.live && quiz.q && quiz.q.kind === "find") { if (f) answerFind(f); return; }
-    if (S.tab === "truesize") { if (f) addGhost(f.id); return; }
+    if (S.tab === "truesize") {
+      /* copy what the tooltip names (a state / province when one is under the pointer, else the country), put it right beside its
+         home and frame both, so the copy is on screen at any zoom (it used to copy the whole country 12° away: off screen in a city) */
+      var tf = a1 || f; if (!tf) return;
+      var tb = tf.b || d3.geoBounds(tf), span = Math.max(0.02, Math.min(40, (tb[1][0] - tb[0][0] + 360) % 360 || 0.02));
+      var gh = addGhost(a1 ? "a1:" + (a1.m.c || a1.m.n) : f.id, [tf.lab[0] + span * 1.15, tf.lab[1]], a1 || null);
+      if (gh) focusFeature({type: "Feature", lab: [tf.lab[0] + span * 0.575, tf.lab[1]], geometry: {type: "GeometryCollection", geometries: [tf.geometry, gh.geo.geometry]}}, true, 0.7);
+      return;
+    }
     if (a1) { selA1 = a1; select(countryIdByA3(a1.m.a3)); return; }
     selA1 = null;
     if (f) select(f.id); else { sel = null; renderInfo(); redraw(); }
@@ -2394,17 +2403,19 @@
 
   /* ---------------- true size ---------------- */
   var GHOST_COL = ["#e8590c", "#7048e8", "#0ca678", "#d6336c", "#1c7ed6", "#f59f00", "#ae3ec9", "#2f9e44"];
-  function addGhost(id, at) {
-    var f = data.byId[id]; if (!f) return;
+  function addGhost(id, at, feat) {
+    var f = feat || data.byId[id]; if (!f) return null;
+    if (f.area == null) f.area = d3.geoArea(f) * L.R * L.R;   // states / provinces
     var home = f.lab.slice();
     var gh = {id: id, home: home, at: home.slice(), col: GHOST_COL[ghosts.length % GHOST_COL.length], f: f};
     moveGhost(gh, at || [home[0] + 12, Math.max(-60, Math.min(60, home[1] * 0.5))]);
     ghosts.push(gh); renderGhosts(); redraw();
+    return gh;
   }
   function moveGhost(gh, at) { gh.at = at; gh.geo = {type: "Feature", geometry: L.mapCoords(gh.f.geometry, L.mover(gh.home, at))}; }
   function drawGhosts(g, path, proj, P) {
     ghosts.forEach(function (gh) {
-      var home = data.byId[gh.id];
+      var home = gh.f;
       g.beginPath(); path(home); g.setLineDash([4, 3]); g.strokeStyle = gh.col; g.lineWidth = 1.4; g.stroke(); g.setLineDash([]);
       g.beginPath(); path(gh.geo); g.fillStyle = gh.col; g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1; g.strokeStyle = gh.col; g.lineWidth = 2; g.stroke();
       var gb = d3.geoPath(proj).bounds(gh.geo), xy = visible(proj, gh.at);
@@ -2425,7 +2436,7 @@
     if (!ghosts.length) { box.innerHTML = "<p class='tu-note'>No copies yet. Click a country on the map, pick one above or try an example.</p>"; return; }
     box.innerHTML = ghosts.map(function (gh, i) {
       var m = gh.f.m, kHome = L.mercArea(gh.home[1]), kHere = L.mercArea(gh.at[1]);
-      return "<div class='mp-ghost'><span class='mp-sw' style='background:" + gh.col + "'></span><div><b>" + L.flag(m.a2) + " " + esc(m.n) + "</b> <small>real area ≈ " + L.fmtArea(gh.f.area, S.unit === "mi" ? "mi" : "km") + "</small><br><small>On Mercator: drawn " + kHome.toFixed(1) + "× too big at home (" + Math.abs(gh.home[1]).toFixed(0) + "°" + (gh.home[1] >= 0 ? "N" : "S") + "), " + kHere.toFixed(1) + "× where it is now (" + Math.abs(gh.at[1]).toFixed(0) + "°" + (gh.at[1] >= 0 ? "N" : "S") + ")</small></div><button type='button' class='mp-x' data-rm='" + i + "' aria-label='Remove " + esc(m.n) + "'>×</button></div>";
+      return "<div class='mp-ghost'><span class='mp-sw' style='background:" + gh.col + "'></span><div><b>" + (m.a2 ? L.flag(m.a2) + " " : "") + esc(m.n) + (gh.f.country ? ", " + esc(gh.f.country) : "") + "</b> <small>real area ≈ " + L.fmtArea(gh.f.area, S.unit === "mi" ? "mi" : "km") + "</small><br><small>On Mercator: drawn " + kHome.toFixed(1) + "× too big at home (" + Math.abs(gh.home[1]).toFixed(0) + "°" + (gh.home[1] >= 0 ? "N" : "S") + "), " + kHere.toFixed(1) + "× where it is now (" + Math.abs(gh.at[1]).toFixed(0) + "°" + (gh.at[1] >= 0 ? "N" : "S") + ")</small></div><button type='button' class='mp-x' data-rm='" + i + "' aria-label='Remove " + esc(m.n) + "'>×</button></div>";
     }).join("");
     qa("[data-rm]", box).forEach(function (b) { b.onclick = function () { ghosts.splice(+b.dataset.rm, 1); renderGhosts(); redraw(); }; });
   }
@@ -2798,7 +2809,11 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("mp-filled")) setFill(false); });
     // layers
     var cs = $("mp-color"); cs.value = S.color; cs.onchange = function () { S.color = cs.value; save(); renderLegend(); redraw(); };
-    check("mp-o-labels", "labels"); check("mp-o-caps", "caps"); check("mp-o-grat", "grat"); check("mp-o-night", "night");
+    /* Names / Capitals buttons on the map itself, kept in step with the two tick boxes under it */
+    function paintLabBtns() { ["mp-nmbtn", "mp-capbtn"].forEach(function (id) { var b = $(id); if (!b) return; var on = !!S[b.dataset.key]; b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on); }); }
+    check("mp-o-labels", "labels", paintLabBtns); check("mp-o-caps", "caps", paintLabBtns);
+    ["mp-nmbtn", "mp-capbtn"].forEach(function (id) { var b = $(id); if (!b) return; b.onclick = function () { var k = b.dataset.key; S[k] = !S[k]; var box = $(b.dataset.box); if (box) box.checked = S[k]; save(); paintLabBtns(); renderLegend(); redraw(); toast((k === "caps" ? "Capitals " : "Country names ") + (S[k] ? "on" : "off")); }; });
+    paintLabBtns(); check("mp-o-grat", "grat"); check("mp-o-night", "night");
     function paintStBtn() { var b = $("mp-stbtn"); if (b) { b.setAttribute("aria-pressed", S.states ? "true" : "false"); b.classList.toggle("on", !!S.states); } }
     check("mp-o-states", "states", function () { if (S.states) loadAdmin1(); paintStBtn(); });
     $("mp-stbtn").onclick = function () { S.states = !S.states; $("mp-o-states").checked = S.states; save(); if (S.states) loadAdmin1(); paintStBtn(); renderInfo(); redraw(); toast(S.states ? "States & provinces on" : "States & provinces off"); };

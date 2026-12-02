@@ -205,7 +205,9 @@ def main():
         a3 = q["adm0_a3"]
         countries[a3] = q["admin"]
         cap = subcaps.get((a3, norm(q["name"]))) or subcaps.get((a3, norm(q.get("name_en") or "")))
-        if (a3, q["name"]) in HAND_CAPS:
+        if q.get("iso_3166_2") == "US-DC":   # named "Washington" like the state, so the name match gave it Olympia
+            cap = ["Washington", -77.037, 38.907, 689545]
+        elif (a3, q["name"]) in HAND_CAPS:
             cap = HAND_CAPS[(a3, q["name"])]
         elif not cap:
             ins = [r for r in allcaps.get(a3, []) if pip(r[1], r[2], f["geometry"])]
