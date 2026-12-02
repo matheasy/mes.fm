@@ -1,4 +1,4 @@
-/* android-testers.js -- "become an Android tester" note for the MES apps in Google Play closed testing (2026-11-02).
+/* android-testers.js -- "get it on Android" note (worded as a normal download since 2026-12-02) for the MES apps in Google Play closed testing (2026-11-02).
    A personal Play developer account needs 12 opted-in testers for 14 days before an app can go public, so each app's
    web page carries a closable note (same look as the Percentage Calculator's original #android-testers-banner).
    Flow: 1. join the public Google Group (GROUP below; any Google account), 2. open the app's Play join link and tap
@@ -54,29 +54,30 @@
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }
   function ext(href, text) { return '<a href="' + href + '" target="_blank" rel="noopener">' + text + "</a>"; }
+  // Plain wording (2026-12-02, owner): the apps are finished, not "in beta"; Google Play only lists a new app from a
+  // personal developer account after 12 people have installed it, so say that and give the two taps. No "14 days" talk.
   var TEXT = {
-    title: function (a) { return "&#128241; " + a.name + " for Android: testers wanted"; },
+    title: function (a) { return "&#128241; Get " + a.name + " on Android"; },
     intro: function (a) {
-      return "The " + a.name + " app" + (a.extra || "") + " is in beta testing on Google Play, and Google needs testers before it can go public. " +
-        "It's free and takes a minute" + (a.ios ? " (the iPhone version is already " + ext(a.ios, "on the App Store") + ")" : "") + ":";
+      return "The app" + (a.extra || "") + " is ready" + (a.ios ? " and the same as the " + ext(a.ios, "iPhone version") : "") +
+        ". Google Play only lists a new app once 12 people have installed it, so for now you get it in two taps:";
     },
     steps: function (a) {
       return "<ol class=\"mes-tester-steps\">" +
-        "<li>" + ext(GROUP.url, "Join the Google group") + " (one tap, any Google account).</li>" +
-        "<li>Open the " + ext(joinUrl(a), "app's join link") + " and tap <b>Become a tester</b>.</li>" +
-        "<li>Install the app from Google Play and keep it installed for 14 days. You can leave after that.</li></ol>";
+        "<li>" + ext(GROUP.url, "Join our Google group") + " (one tap, any Google account).</li>" +
+        "<li>Open the " + ext(joinUrl(a), "Google Play link") + ", tap <b>Become a tester</b>, then install the app. Please keep it installed.</li></ol>";
     },
     fallback: function (a) {
-      var q = new URLSearchParams({ subject: "Android App Tester: " + a.name,
-        message: "I tried to join the " + a.name + " Android test (group " + GROUP.email + ") but ran into a problem: " });
-      return 'Problem joining? <a href="/contact?' + q.toString() + '">Contact us.</a>';
+      var q = new URLSearchParams({ subject: "Android app: " + a.name,
+        message: "I tried to get the " + a.name + " Android app (group " + GROUP.email + ") but ran into a problem: " });
+      return 'Problem? <a href="/contact?' + q.toString() + '">Contact us.</a>';
     },
-    summary: "Android: beta testing &mdash; become a tester"
+    summary: "Get it on Android (2 taps)"
   };
   function body(a) {
     return "<p>" + TEXT.intro(a) + "</p>" + TEXT.steps(a) +
       '<p class="mes-tester-btns">' + '<a class="mes-tester-go" href="' + GROUP.url + '" target="_blank" rel="noopener">1. Join the group</a> ' +
-      '<a class="mes-tester-go mes-tester-go--2" href="' + joinUrl(a) + '" target="_blank" rel="noopener">2. Become a tester</a></p>' +
+      '<a class="mes-tester-go mes-tester-go--2" href="' + joinUrl(a) + '" target="_blank" rel="noopener">2. Get the app</a></p>' +
       '<p class="mes-tester-small">' + TEXT.fallback(a) + "</p>";
   }
 
@@ -118,6 +119,8 @@
       if (el.tagName === "DETAILS") {          // mobile-apps.html signup
         var sum = el.querySelector("summary");
         el.innerHTML = (sum ? sum.outerHTML : "<summary>" + TEXT.summary + "</summary>") + '<div class="mes-tester-body">' + body(a) + "</div>";
+        if (!el.id) el.id = "android-" + el.getAttribute("data-mes-tester");      // /mobile-apps#android-pct opens that app's steps
+        if (location.hash === "#" + el.id) { el.open = true; setTimeout(function () { el.scrollIntoView({ block: "center" }); }, 50); }
         return;
       }
       var hidden = null;                       // closable note on the calculator page
@@ -125,7 +128,7 @@
       if (hidden) { el.hidden = true; return; }
       el.className = "android-testers";
       el.setAttribute("role", "region");
-      el.setAttribute("aria-label", "Android testers wanted");
+      el.setAttribute("aria-label", "Get the app on Android");
       el.innerHTML = '<button type="button" class="mes-tester-x" aria-label="Hide this" title="Hide this">&times;</button>' +
         "<strong>" + TEXT.title(a) + "</strong>" + body(a);
       el.querySelector(".mes-tester-x").addEventListener("click", function () {

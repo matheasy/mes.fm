@@ -435,12 +435,12 @@ def translate(src, code):
     url = "https://mes.fm/" + L["slug"]
     title_doc = L["doc_title"]
     rep('<html lang="en">', '<html lang="%s">' % L["lang"])
-    rep("<title>Percentage Calculator | Math Easy Solutions</title>", "<title>%s</title>" % esc(title_doc))
+    rep("<title>Percentage Calculator: % Of, Increase, Change &amp; Difference</title>", "<title>%s</title>" % esc(title_doc))
     rep('<link rel="canonical" href="https://mes.fm/percentagecalculator" />', '<link rel="canonical" href="%s" />' % url)
     rep('<meta property="og:url" content="https://mes.fm/percentagecalculator" />',
         '<meta property="og:url" content="%s" />        <meta property="og:locale" content="%s" />' % (url, L["locale"]))
-    rep('<meta property="og:title" content="Percentage Calculator | Math Easy Solutions" />', '<meta property="og:title" content="%s" />' % esc(title_doc))
-    en_desc = "Free percentage calculator: find a percent of a number, percentage increase or decrease, percent change and difference, fractions and ratios."
+    rep('<meta property="og:title" content="Percentage Calculator: % Of, Increase, Change &amp; Difference" />', '<meta property="og:title" content="%s" />' % esc(title_doc))
+    en_desc = "Free percentage calculator: what is X% of Y, X is what % of Y, percent increase or decrease, percent difference and reverse %. Answers as you type."
     rep(en_desc, esc(L["desc"]), -1)
     rep('<meta name="twitter:title" content="Percentage Calculator">', '<meta name="twitter:title" content="%s">' % esc(L["title"]))
     rep('<meta name="twitter:image:alt" content="Percentage Calculator">', '<meta name="twitter:image:alt" content="%s">' % esc(L["title"]))
@@ -454,6 +454,7 @@ def translate(src, code):
     h = h[:i] + '<p class="page-description">%s<br><br>\n\t\t\t%s<br><br>%s</p>' % (L["intro"], L["intro2"], L["learn"]) + h[j:]
     # English-only blocks
     h = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", h, flags=re.S)
+    h = re.sub(r"\s*<!-- PC-SEO-EN -->.*?<!-- /PC-SEO-EN -->", "", h, flags=re.S)   # English-only how-to / related box + FAQ JSON-LD (build_percentage_guides.py era, 2026-12-02)
     # "Type it in words": this language's box and script in place of the English ones
     a = h.index("<!-- PC-ASK:"); b = h.index("<!-- /PC-ASK -->", a) + len("<!-- /PC-ASK -->")
     h = h[:a] + ask_html(code) + h[b:]
@@ -489,6 +490,15 @@ def translate(src, code):
     # the box's own closing </div> is the first </div> after its last <p>
     b = h.index("</div>", h.rindex("</p>", a, h.index("<!-- PC (Responsive/Rectangle) Matched Content -->"))) + 6
     h = h[:a] + '<div class="hide-div-button button selected">%s</div>\n\t<div class="box-border">\n\t\t%s\n\t</div>' % (L["notes_btn"], L["notes"]) + h[b:]
+    # links to this language's guide pages (build_percentage_guides.py / percentage_guides_i18n.py), just above the Important Notes box
+    import percentage_guides_i18n as GI
+    T = GI.LANGS[code]
+    links = "".join('<a href="/%s/%s">%s</a>' % (L["slug"], T["g"][k]["slug"], esc(T["g"][k]["h1"])) for k in ("of", "whatpct", "change", "diff", "reverse", "discount", "pofp"))
+    box = ('<!-- PC-GUIDES --><style>.pcs-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5em,1fr));gap:0.5em;margin:0.5em 0 0.3em}.pcs-rel a{display:block;padding:0.55em 0.8em;border:1px solid #b9cbe0;border-radius:0.4em;color:#1d5a91;font-weight:700;text-decoration:none;line-height:1.3}.pcs-rel a:hover{background:#eef6fd}'
+           'html body.dark-mode .pcs-rel a{color:#9fcbf2;border-color:#4a5868}html body.dark-mode .pcs-rel a:hover{background:#2f3b48}</style>'
+           '<div class="box-border"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">%s</div></div><!-- /PC-GUIDES -->\n\t' % (T["ui"]["more"], links))
+    a = h.index('<div class="hide-div-button button selected">%s</div>' % L["notes_btn"])
+    h = h[:a] + box + h[a:]
     # strings for js/percentagecalculator.js (must exist before it loads)
     cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script>$.getScript("/percentagecalculator/js/percentagecalculator.js',

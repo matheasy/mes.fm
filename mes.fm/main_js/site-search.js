@@ -278,14 +278,58 @@
             var ref = tools || ul.querySelector("li[data-fav]") || (ul.querySelector('a.navbar__link[href$="/browser"]') || {}).parentNode;
             if (!ref || ref.parentNode !== ul) return;
             var after = !!tools;
-            while (after && ref.nextElementSibling && ref.nextElementSibling.matches(".mes-applink, .pc-applink")) ref = ref.nextElementSibling;
+            while (after && ref.nextElementSibling && ref.nextElementSibling.matches(".mes-applink, .pc-applink, [data-mandroid]")) ref = ref.nextElementSibling;
             var n = ref.cloneNode(true); n.className = "navbar__item"; n.setAttribute("data-mapps", "1");
-            ["data-fav", "data-top", "data-prem"].forEach(function (k) { n.removeAttribute(k); });
+            ["data-fav", "data-top", "data-prem", "data-mandroid"].forEach(function (k) { n.removeAttribute(k); });
             var l = n.querySelector("a.navbar__link"); if (!l) return;
             l.className = "navbar__link"; l.setAttribute("href", "/mobile-apps"); l.removeAttribute("target"); l.removeAttribute("rel"); l.removeAttribute("id"); l.removeAttribute("title");
             l.innerHTML = MENU_ICON.apps + " "; l.appendChild(document.createTextNode("Mobile Apps"));
             if (/^\/mobile-apps(\.html)?\/?$/.test(location.pathname)) { l.setAttribute("aria-current", "page"); l.classList.add("active-tab"); }
             ul.insertBefore(n, after ? ref.nextSibling : ref);
+        });
+    }
+    /* "Android App" next to a page's "iPhone App" item (burger / side menu and the info bar), on the page of any MES app that is ready on
+       Android but still waiting for Google Play's 12 installs (2026-12-02): it links /mobile-apps#android-<key>, which opens that app's two
+       steps. The app comes from the page's own tester note (data-mes-tester) or, failing that, its App Store link (ANDROID_BY_IOS). Pages of an
+       app with no iPhone version get the item after Tools. data-mapps makes main.js skip it when it counts the active tab. When an app goes
+       public on Google Play, delete it from android-testers.js APPS and from ANDROID_BY_IOS here. */
+    var ANDROID_BY_IOS = { "6809222891": "pct", "6824009307": "bmi", "6824035179": "grade", "6824052607": "gpa", "6824113713": "fitness",
+        "6833587418": "polls", "6833587925": "timer", "6836608312": "copytext", "6836920574": "dimvolume", "6837411404": "audio",
+        "6840862916": "pdf", "6841189194": "car" };
+    function androidMenu() {
+        if (/^\/mobile-apps(\.html)?\/?$/.test(location.pathname)) return;
+        var key = (document.querySelector("#android-testers-banner[data-mes-tester]") || { getAttribute: function () { return ""; } }).getAttribute("data-mes-tester");
+        var ios = document.querySelectorAll('li.mes-applink a[href*="apps.apple.com"], li.pc-applink a[href*="apps.apple.com"]');
+        if (!key && ios.length) { var m = (ios[0].getAttribute("href") || "").match(/id(\d{6,})/); key = m && ANDROID_BY_IOS[m[1]]; }
+        if (!key) {                                                     // Android-only apps (no iPhone item, no tester note on the page)
+            var pth = location.pathname.replace(/(\/index)?\.html$/, "").replace(/\/$/, "");
+            key = { "/upscale": "upscale", "/ai": "ai", "/youtube-audio": "loudness", "/kids": "kids" }[pth] || (/^\/kids-/.test(pth) ? "kids" : "");
+        }
+        if (!key || document.querySelector("li[data-mandroid]")) return;
+        var href = "/mobile-apps#android-" + key, tip = "Ready on Android: 2 taps to install (Google Play lists new apps after 12 installs)";
+        function make(ref, cls) {
+            var n = ref.cloneNode(true); n.setAttribute("data-mapps", "1"); n.setAttribute("data-mandroid", "1");
+            ["data-fav", "data-top", "data-prem", "data-mai"].forEach(function (k) { n.removeAttribute(k); });
+            n.classList.remove("pc-applink"); n.classList.remove("mes-applink");
+            var l = n.querySelector("a"); if (!l) return null;
+            l.className = cls; l.setAttribute("href", href); ["target", "rel", "id"].forEach(function (k) { l.removeAttribute(k); }); l.title = tip;
+            var svg = l.querySelector("svg"); l.innerHTML = ""; if (svg) { l.appendChild(svg); l.appendChild(document.createTextNode(" ")); }
+            l.appendChild(document.createTextNode("Android App"));
+            return n;
+        }
+        Array.prototype.forEach.call(ios, function (a) {                 // right after each iPhone App item (menu and info bar)
+            var li = a.closest("li"); if (!li || !li.parentNode) return;
+            var n = make(li, a.className); if (n) li.parentNode.insertBefore(n, li.nextSibling);
+        });
+        if (ios.length) return;
+        var seen = [];                                                  // no iPhone item: after Tools in each burger / side menu
+        Array.prototype.forEach.call(document.querySelectorAll("li.navbar__item > a.navbar__link"), function (a) {
+            var ul = a.closest("ul"); if (!ul || seen.indexOf(ul) >= 0) return; seen.push(ul);
+            var tools = [].filter.call(ul.querySelectorAll("a.navbar__link"), function (x) { return /(^|mes\.fm)\/tools(\.html)?\/?$/.test(x.getAttribute("href") || ""); })[0];
+            var ref = tools && tools.closest("li"); if (!ref || ref.parentNode !== ul) return;
+            var n = make(ref, "navbar__link"); if (!n) return;
+            var l = n.querySelector("a"); l.innerHTML = MENU_ICON.apps + " "; l.appendChild(document.createTextNode("Android App"));
+            ul.insertBefore(n, ref.nextSibling);
         });
     }
     /* "🤖 AI" (-> /ai, MES AI) in every burger / side menu: right below "Premium: No Ads" (2026-11-23, was the second item); a menu
@@ -310,7 +354,7 @@
             ul.insertBefore(n, at.nextSibling);
         });
     }
-    function menuExtras() { favMenu(); appsMenu(); aiMenu(); }
+    function menuExtras() { favMenu(); androidMenu(); appsMenu(); aiMenu(); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", menuExtras); else menuExtras();
 
     /* Page text size marker for the MES Text Size browser extension: on a page that has its own header A- / A+ (ids textSizeDown / textSizeUp,
