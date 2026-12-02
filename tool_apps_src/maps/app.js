@@ -1079,7 +1079,7 @@
     qa(".mp-tabs [data-tab]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false"); });
     qa("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== tab; });
     if (tab !== "quiz" && quiz) { quiz = null; renderQuiz(); }
-    if (tab === "proj") buildThumbs();
+    if (tab === "proj") { buildThumbs(); syncPbar(); }
     if (tab === "countries") renderTable();
     if (tab === "truesize") renderGhosts();
     if (tab === "dist") renderDist();
@@ -1105,7 +1105,7 @@
       grid.innerHTML = fams.map(function (fam) {
         var items = PROJ_OK.filter(function (p) { return p.fam === fam; }); if (!items.length) return "";
         return "<div class='mp-fam'><h4>" + L.FAM[fam] + "</h4><div class='mp-thumbs'>" + items.map(function (p) {
-          return "<button type='button' class='mp-th' data-p='" + p.id + "' title='" + esc(p.n) + "'><canvas width='176' height='100' aria-hidden='true'></canvas><span>" + esc(p.n.replace(/ \(.*\)/, "")) + "</span><i class='mp-k mp-k-" + p.keeps + "'>" + ({conformal: "angles", "equal-area": "area", equidistant: "distance", compromise: "balance", gnomonic: "routes", none: "view"})[p.keeps] + "</i></button>";
+          return "<button type='button' class='mp-th' data-p='" + p.id + "' title='" + esc(p.n) + "'>" + popTag(p.id) + "<canvas width='176' height='100' aria-hidden='true'></canvas><span>" + esc(p.n.replace(/ \(.*\)/, "")) + "</span><i class='mp-k mp-k-" + p.keeps + "'>" + ({conformal: "angles", "equal-area": "area", equidistant: "distance", compromise: "balance", gnomonic: "routes", none: "view"})[p.keeps] + "</i></button>";
         }).join("") + "</div></div>";
       }).join("");
       qa(".mp-th", grid).forEach(function (b) { b.onclick = function () { stopTour(); pickProj(b.dataset.p); }; });
@@ -1126,8 +1126,30 @@
     g.beginPath(); path(SPHERE); g.strokeStyle = P.rim; g.lineWidth = 1; g.stroke();
     projCache[id] = null; delete projCache[id]; // thumbnails used their own fit
   }
+  function popTag(id) { var c = (L.COMMON || {})[id]; return c ? "<b class='mp-pop'>" + (c[0] === 1 ? "★ Most used" : "☆ Common") + "</b>" : ""; }
+  /* projection picker on the map itself (Projections tab): searchable list, most used first, ‹ › step through them */
+  function pbarIds() { var C = L.COMMON || {}; var pop = PROJ_OK.filter(function (p) { return C[p.id]; }).sort(function (a, b) { return C[a.id][0] - C[b.id][0]; }); return pop.concat(PROJ_OK.filter(function (p) { return !C[p.id]; })).map(function (p) { return p.id; }); }
+  function syncPbar() {
+    var sel = $("mp-psel"), C = L.COMMON || {}; if (!sel) return;
+    if (!sel.options.length) {
+      var pop = PROJ_OK.filter(function (p) { return C[p.id]; }).sort(function (a, b) { return C[a.id][0] - C[b.id][0]; });
+      var h = "<optgroup label='Most used'>" + pop.map(function (p) { return "<option value='" + p.id + "' data-search='common popular most used'>" + (C[p.id][0] === 1 ? "★ " : "☆ ") + esc(p.n) + "</option>"; }).join("") + "</optgroup>";
+      ["pcyl", "cyl", "comp", "az", "conic", "poly"].forEach(function (fam) {
+        var it = PROJ_OK.filter(function (p) { return p.fam === fam && !C[p.id]; }); if (!it.length) return;
+        h += "<optgroup label='" + esc(L.FAM[fam]) + "'>" + it.map(function (p) { return "<option value='" + p.id + "'>" + esc(p.n) + "</option>"; }).join("") + "</optgroup>";
+      });
+      sel.innerHTML = h;
+      sel.onchange = function () { stopTour(); pickProj(sel.value); };
+      var step = function (d) { var ids = pbarIds(), i = ids.indexOf(S.p); stopTour(); pickProj(ids[(i + d + ids.length) % ids.length]); };
+      $("mp-pprev").onclick = function () { step(-1); }; $("mp-pnext").onclick = function () { step(1); };
+      if (window.MESSelect) try { MESSelect.enhance(sel, {placeholder: "Search projections…", noun: "projections"}); } catch (e) {}
+    }
+    sel.value = S.p;
+    var c = C[S.p], tag = $("mp-ppop");
+    if (tag) { tag.hidden = !c; if (c) { tag.textContent = c[0] === 1 ? "★ Most used map in the world" : "☆ Common"; tag.title = c[1]; tag.classList.toggle("is-common", c[0] !== 1); } }
+  }
   function pickProj(id) {
-    S.p = id; save();
+    S.p = id; save(); syncPbar();
     qa(".mp-th").forEach(function (b) { b.classList.toggle("on", b.dataset.p === id); b.setAttribute("aria-pressed", b.dataset.p === id ? "true" : "false"); });
     renderProjInfo();
     var vb = {rot: [V.rot[0], spec(id).free ? V.rot[1] : 0, 0], z: 1, x: 0, y: 0};
@@ -1138,6 +1160,7 @@
     var p = L.proj(S.p), box = $("mp-pinfo"); if (!p || !box) return;
     var yr = p.y < 0 ? (-p.y) + " BC" : (p.y < 1500 ? "about " + p.y : p.y);
     var h = "<h3>" + esc(p.n) + "</h3><p class='mp-pmeta'><span class='mp-k mp-k-" + p.keeps + "'>" + esc(L.KEEPS[p.keeps]) + "</span> <span class='mp-tag'>" + esc(L.FAM[p.fam]) + "</span> <span class='mp-tag'>" + esc(p.by) + ", " + yr + "</span></p>";
+    var cm = (L.COMMON || {})[p.id]; if (cm) h += "<p class='mp-pcom'>" + (cm[0] === 1 ? "★ " : "☆ ") + esc(cm[1]) + "</p>";
     h += "<p>" + esc(p.note) + "</p><p><b>Good for:</b> " + esc(p.use) + "</p>";
     var gr = greenland(p.id); if (gr) h += "<p class='mp-gr'>On this map <b>Greenland is drawn " + gr + "</b> the size of Africa. On the globe it is <b>7%</b> (2.2 vs 30.3 million km²).</p>";
     box.innerHTML = h;

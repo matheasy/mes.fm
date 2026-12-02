@@ -18,6 +18,19 @@
 	#mp .mp-stage canvas {display:block;cursor:grab;outline:none;}
 	#mp .mp-stage canvas:focus-visible {box-shadow:inset 0 0 0 3px #5eb8ff;}
 	#mp .mp-badge {position:absolute;left:10px;top:10px;background:rgba(10,20,35,.72);color:#fff;font-weight:700;font-size:0.88em;padding:0.3em 0.75em;border-radius:2em;pointer-events:none;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+	#mp .mp-pbar {display:none;}
+	#mp[data-tab="proj"] .mp-pbar {display:flex;position:absolute;left:10px;top:10px;z-index:3;align-items:center;gap:4px;max-width:calc(100% - 70px);flex-wrap:wrap;}
+	#mp[data-tab="proj"] .mp-badge {top:56px;}
+	#mp .mp-pbar > button {width:34px;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,35,.78);color:#fff;font:700 1.25em/1 system-ui,sans-serif;cursor:pointer;}
+	#mp .mp-pbar > button:hover {background:rgba(30,60,100,.92);}
+	#mp .mp-pbar select, #mp .mp-pbar .ss-btn {height:36px;max-width:250px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,35,.78);color:#fff;font:600 14px/1.1 system-ui,sans-serif;padding:0 8px;cursor:pointer;}
+	#mp .mp-pbar .ss-btn * {color:#fff;}
+	#mp .mp-ppop {background:#f4c430;color:#1d1c20;font:700 12px/1 system-ui,sans-serif;padding:6px 9px;border-radius:2em;white-space:nowrap;}
+	#mp .mp-ppop.is-common {background:rgba(244,196,48,.85);}
+	#mp .mp-pop {position:absolute;top:4px;left:4px;background:#f4c430;color:#1d1c20;font:700 10.5px/1 system-ui,sans-serif;padding:3px 6px;border-radius:2em;}
+	#mp .mp-th {position:relative;}
+	#mp .mp-pcom {background:#fff6d6;border-left:4px solid #f4c430;padding:0.5em 0.75em;border-radius:6px;}
+	html body.dark-mode #mp .mp-pcom {background:#3a321a;color:#f3ead0;}
 	#mp .mp-tb {position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px;}
 	#mp .mp-tb button {width:38px;height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,35,.72);color:#fff;font-size:1.15em;line-height:1;cursor:pointer;font-family:inherit;}
 	#mp .mp-tb button:hover {background:rgba(30,60,100,.9);}

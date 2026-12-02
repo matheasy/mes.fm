@@ -36,6 +36,14 @@
     {id: "peirce", n: "Peirce quincuncial", fam: "poly", keeps: "conformal", by: "Charles Sanders Peirce", y: 1879, use: "A conformal world in a square that tiles the plane.", note: "Conformal everywhere except four points; the four corners are the southern hemisphere.", cut: true},
     {id: "berghaus", n: "Berghaus star", fam: "poly", keeps: "none", by: "Hermann Berghaus", y: 1879, use: "The logo of the Association of American Geographers.", note: "An azimuthal equidistant northern hemisphere with the southern one cut into five star points.", cut: true}
   ];
+  /* which projections people actually meet (1 = the most used one, 2 = common); shown as a star on the picker, thumbnails and info box */
+  M.COMMON = {
+    mercator: [1, "Most used map in the world: Web Mercator is the map behind Google Maps, Apple Maps, Bing Maps, OpenStreetMap and nearly every website and phone map."],
+    winkel3: [2, "Common for world maps: National Geographic's world map since 1998, used in many atlases and classrooms."],
+    robinson: [2, "Common for world maps: long the classroom wall map and National Geographic's map from 1988 to 1998."],
+    equirect: [2, "Common for data: world data, satellite pictures and globe textures are usually stored this way (a plain latitude / longitude grid)."],
+    "equal-earth": [2, "Common and growing: NASA and many newer atlases use it when sizes must be fair."]
+  };
   M.FAM = {cyl: "Cylindrical", pcyl: "Pseudocylindrical", az: "Azimuthal", conic: "Conic", comp: "Other (compromise)", poly: "Interrupted / polyhedral"};
   M.KEEPS = {conformal: "Conformal (keeps angles and small shapes)", "equal-area": "Equal area (keeps sizes)", equidistant: "Equidistant (keeps some distances)", compromise: "Compromise (a bit of everything)", gnomonic: "Gnomonic (great circles are straight)", none: "No special property"};
   M.proj = function (id) { for (var i = 0; i < M.PROJ.length; i++) if (M.PROJ[i].id === id) return M.PROJ[i]; return null; };
