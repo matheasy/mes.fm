@@ -65,7 +65,7 @@
     steps: function (a) {
       return "<ol class=\"mes-tester-steps\">" +
         "<li>" + ext(GROUP.url, "Join our Google group") + " (one tap, any Google account).</li>" +
-        "<li>Open the " + ext(joinUrl(a), "Google Play link") + ", tap <b>Become a tester</b>, then install the app. Please keep it installed.</li></ol>";
+        "<li>Open the " + ext(joinUrl(a), "Google Play link") + ", tap <b>Become a tester</b>, then install the app.</li></ol>";
     },
     fallback: function (a) {
       var q = new URLSearchParams({ subject: "Android app: " + a.name,
