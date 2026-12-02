@@ -48,9 +48,36 @@
 	#mp .mp-loading {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cfe3ff;font-size:1.05em;text-align:center;padding:1em;}
 	#mp .mp-toast {position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#1c7ed6;color:#fff;padding:0.4em 0.9em;border-radius:2em;font-size:0.88em;z-index:4;}
 	/* fill window */
-	#mp.mp-filled .mp-stagewrap {position:fixed;inset:0;z-index:2147483600;background:var(--mp-stage);}
-	#mp.mp-filled .mp-stage {height:100% !important;border-radius:0;}
-	#mp .mp-stagewrap:fullscreen .mp-stage {height:100% !important;border-radius:0;}
+	/* Fill window / full screen = the whole tool: tabs on top, the map, and a side panel with the layers + the tab's own options
+	   (moved there by setFill(); "Hide panel" gives the map everything, ⇄ swaps sides; under 760 px wide the panel sits under the map) */
+	#mp.mp-filled {position:fixed;inset:0;z-index:2147483600;margin:0;display:flex;flex-direction:column;background:var(--mp-bg, #f4f6f9);padding:6px 8px 8px;gap:6px;max-width:none;}
+	html body.dark-mode #mp.mp-filled {background:#15181d;}
+	#mp:fullscreen {padding:6px 8px 8px;}
+	#mp.mp-filled > :not(.mp-tabs):not(#mp-fbody) {display:none !important;}
+	#mp.mp-filled .mp-tabs {flex:0 0 auto;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;}
+	#mp .mp-ftools {display:none;}
+	#mp.mp-filled .mp-ftools {display:flex;gap:6px;margin-left:auto;flex:0 0 auto;}
+	#mp .mp-ftools button {font:inherit;font-size:0.88em;font-weight:600;padding:0.35em 0.8em;border-radius:2em;border:1px solid var(--mp-btnln);background:var(--mp-btn);color:var(--mp-btnfg);cursor:pointer;white-space:nowrap;}
+	#mp #mp-fbody {flex:1 1 auto;min-height:0;display:flex;gap:8px;}
+	#mp.mp-fleft #mp-fbody {flex-direction:row-reverse;}
+	#mp #mp-fbody .mp-stagewrap {flex:1 1 auto;min-width:0;display:flex;flex-direction:column;}
+	#mp #mp-fbody .mp-stage {flex:1 1 auto;height:100% !important;min-height:0;}
+	#mp #mp-side {flex:0 0 var(--mp-sidew, 380px);max-width:42%;overflow-y:auto;overflow-x:hidden;padding:0 10px 10px;border-radius:12px;background:var(--mp-card, #fff);border:1px solid var(--mp-btnln);scrollbar-width:thin;}
+	html body.dark-mode #mp #mp-side {background:#1d2129;}
+	#mp #mp-side .mp-shead {position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:8px 0 6px;background:inherit;font-weight:700;}
+	#mp #mp-side .mp-shead span {flex:1;}
+	#mp #mp-side .mp-shead button {font:inherit;font-size:0.85em;padding:0.25em 0.7em;border-radius:2em;border:1px solid var(--mp-btnln);background:var(--mp-btn);color:var(--mp-btnfg);cursor:pointer;}
+	#mp #mp-side .mp-layers {flex-direction:column;align-items:flex-start;gap:0.3em;margin:0 0 0.6em;}
+	#mp #mp-side section, #mp #mp-side .tu-card {margin-top:0.6em;}
+	#mp.mp-noside #mp-side {display:none;}
+	#mp #mp-side .mp-pcols {grid-template-columns:minmax(0,1fr);}
+	#mp #mp-side .mp-thumbs {grid-template-columns:repeat(auto-fill,minmax(105px,1fr));}
+	#mp #mp-side .mp-lead {font-size:0.9em;}
+	@media (max-width:900px) {
+		#mp #mp-fbody, #mp.mp-fleft #mp-fbody {flex-direction:column;}
+		#mp #mp-side {flex:0 0 42%;max-width:none;}
+		#mp #mp-fbody .mp-stagewrap {flex:1 1 58%;}
+	}
 	body.mp-filling #compact-nav, body.mp-filling ins.adsbygoogle {visibility:hidden !important;}
 	/* layers bar */
 	#mp .mp-layers {display:flex;flex-wrap:wrap;gap:0.4em 1.1em;align-items:center;margin:0.7em 0;font-size:0.93em;}

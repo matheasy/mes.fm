@@ -248,7 +248,7 @@
   function resize() {
     if (SY && SY.exporting) return;
     var wrap = $("mp-stage"), r = wrap.getBoundingClientRect();
-    var fill = root.classList.contains("mp-filled") || document.fullscreenElement === $("mp-stagewrap");
+    var fill = root.classList.contains("mp-filled");
     W = Math.max(280, Math.round(r.width));
     if (fill) H = Math.max(240, Math.round(r.height));
     else {
@@ -1286,8 +1286,10 @@
     $("mp-zreset").onclick = function () { animateView({rot: [V.rot[0], spec(curId).free && curId !== "ortho" ? V.rot[1] : (curId === "ortho" ? -20 : 0), 0], z: 1, x: 0, y: 0}, 600); };
     $("mp-png").onclick = function () { draw(performance.now()); cv.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "mes-map-" + curId + ".png"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }); };
     $("mp-fill").onclick = function () { setFill(!root.classList.contains("mp-filled")); };
-    $("mp-fs").onclick = function () { var w = $("mp-stagewrap"); if (document.fullscreenElement) document.exitFullscreen(); else if (w.requestFullscreen) w.requestFullscreen().catch(function () { setFill(true); }); else setFill(true); };
-    document.addEventListener("fullscreenchange", function () { setTimeout(resize, 60); });
+    $("mp-fs").onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen().then(function () { setFill(true); }).catch(function () { setFill(true); }); else setFill(true); };
+    $("mp-fside").onclick = function () { FP.hide = FP.hide ? 0 : 1; saveFP(); paintFP(); setTimeout(resize, 30); };
+    $("mp-fclose").onclick = function () { setFill(false); };
+    document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && root.classList.contains("mp-filled") && root.dataset.fs) { delete root.dataset.fs; setFill(false); } else if (document.fullscreenElement === root) root.dataset.fs = "1"; setTimeout(resize, 60); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("mp-filled")) setFill(false); });
     // layers
     var cs = $("mp-color"); cs.value = S.color; cs.onchange = function () { S.color = cs.value; save(); renderLegend(); redraw(); };
@@ -1362,7 +1364,37 @@
     setInterval(function () { if (S.night) redraw(); }, 60000);
     resize(); setTimeout(resize, 400); window.addEventListener("load", function () { setTimeout(resize, 50); });
   }
+  /* the whole tool in the window: the map + a side panel holding the layers, building options, info card and every tab's panel
+     (the same elements are moved, comment placeholders put them back) */
+  var FP = {side: "r", hide: 0}; try { var fp0 = JSON.parse(localStorage.getItem("mes-maps:fill") || "{}"); if (fp0.side) FP.side = fp0.side; FP.hide = fp0.hide ? 1 : 0; } catch (e) {}
+  function saveFP() { try { localStorage.setItem("mes-maps:fill", JSON.stringify(FP)); } catch (e) {} }
+  var fMoved = null;
+  function paintFP() {
+    root.classList.toggle("mp-noside", !!FP.hide); root.classList.toggle("mp-fleft", FP.side === "l");
+    var b = $("mp-fside"); if (b) b.textContent = FP.hide ? "Show panel" : "Hide panel";
+  }
+  function fillLayout(on) {
+    if (on && !fMoved) {
+      var body = document.createElement("div"); body.id = "mp-fbody";
+      var side = document.createElement("aside"); side.id = "mp-side"; side.setAttribute("aria-label", "Map options");
+      side.innerHTML = "<div class='mp-shead'><span>Options</span><button type='button' data-f='swap' title='Move the panel to the other side'>⇄ Side</button><button type='button' data-f='hide' title='Hide the panel'>Hide ›</button></div>";
+      var wrap = $("mp-stagewrap"), list = [wrap].concat([].slice.call(root.querySelectorAll(":scope > .mp-layers, :scope > .mp-brow, :scope > .mp-info, :scope > section[data-panel]")));
+      fMoved = list.map(function (el) { var ph = document.createComment("mp"); el.parentNode.insertBefore(ph, el); return [el, ph]; });
+      root.insertBefore(body, $("mp-stagewrap"));
+      body.appendChild(wrap); body.appendChild(side);
+      list.slice(1).forEach(function (el) { side.appendChild(el); });
+      side.querySelector("[data-f=swap]").onclick = function () { FP.side = FP.side === "l" ? "r" : "l"; saveFP(); paintFP(); setTimeout(resize, 30); };
+      side.querySelector("[data-f=hide]").onclick = function () { FP.hide = 1; saveFP(); paintFP(); setTimeout(resize, 30); };
+      paintFP();
+    } else if (!on && fMoved) {
+      fMoved.forEach(function (m) { m[1].parentNode.insertBefore(m[0], m[1]); m[1].remove(); });
+      fMoved = null; var b = $("mp-fbody"); if (b) b.remove();
+      root.classList.remove("mp-noside", "mp-fleft");
+    }
+  }
   function setFill(on) {
+    if (!on && document.fullscreenElement === root) { document.exitFullscreen(); return; }
+    fillLayout(on);
     root.classList.toggle("mp-filled", on);
     document.body.classList.toggle("mp-filling", on);
     $("mp-fill").setAttribute("aria-pressed", on ? "true" : "false");
