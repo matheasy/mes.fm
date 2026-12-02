@@ -720,7 +720,7 @@ APPS = {
     "hand-anatomy": dict(title="MES How Your Hand Works", page_title="How Your Hand Works: Finger Tendons, Pulleys and Joints Simulator",
                          tag="No muscle in your finger. Just strings.", accent="#c2410c", dark="#9a3412", tint="#ffedd5",
                          desc="A free interactive hand anatomy simulator: a finger cut lengthwise with its bones, joints, bending and straightening tendons and pulleys; pull the tendons and watch the joints bend, cut a pulley to see bowstringing, cut a tendon to see which joint stops working, try trigger finger, mallet finger and claw hand, turn a 3D hand (or copy your own with the webcam), see the wrist tenodesis trick and the tendon forces behind a grip or pinch.",
-                         js_v="1"),
+                         js_v="2"),
     # Hutchison Effect Simulator (2026-10-26): top-down lab floor of John Hutchison's apparatus (Tesla coils, Van de Graaff, RF, spark gaps, tanks, inductors, field shaper ...), field superposition
     # heat maps (drive / |E| / |B| / overlap / standing waves / glitch risk / animated), samples with best-estimate effect rates (levitation, jelly metal, fracturing ...), target camera, schematic + equipment views.
     # (lib.js = MESHut, node-tested: tool_apps_src/hutchison-effect-simulator-tests.js.) Normal-width page in the tools sidebar collection, Wide by default.
@@ -1463,7 +1463,7 @@ APPS = {
     "ads": dict(title="MES Ads", page_title="Ads: Earnings vs Spend",
                 tag="AdSense earnings vs Google Ads spend.", accent="#2e7d32", dark="#1b5e20", tint="#e8f5e9",
                 desc="AdSense earnings against Google Ads spend per day, landing page, country, device and campaign, and whether ad visitors come back.",
-                js_v="20", no_ads=True, js_path="earnings/js/earnings.js", logo_from="earnings",
+                js_v="21", no_ads=True, js_path="earnings/js/earnings.js", logo_from="earnings",
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Search Console (private, mes.fm/search-console, behind the middleware.js password like /ads): Google Search Console
     # (pushed by google-ads/search-console-gsc-script.js -> api/search-console-ingest.js) + Bing Webmaster API (env BING_WEBMASTER_KEY),
@@ -1603,8 +1603,8 @@ APPS = {
     # loaders (add_adfree_guard.py), aside.js and bottom-ad.js. Uses main_js/hive.js (MESHive). Ad-free, no sidebar. Tests: tool_apps_src/premium-api-tests.js.
     "premium": dict(title="MES Premium", page_title="Premium: No Ads on mes.fm for 1 HBD a Month",
                 tag="No ads on mes.fm for 1 HBD a month, paid on Hive.", accent="#8a6508", dark="#6b4e06", tint="#fbf3dc",
-                desc="Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, or pay about 1 USD of XRP, and the site shows no ads in your browser. No account, no card, checked on the blockchain.",
-                js_v="2", no_ads=True, pre_js=["/main_js/hive.js?v=2"], head_extra=PAGE3_HEAD),
+                desc="Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, or pay about 1 USD of XRP a month or 12 USD of Bitcoin a year, and the site shows no ads in your browser. No account, no card, checked on the blockchain.",
+                js_v="3", no_ads=True, pre_js=["/main_js/hive.js?v=2"], head_extra=PAGE3_HEAD),
     "ratings": dict(no_sidebar=True, title="MES Ratings", page_title="MES Ratings: Top Rated Pages and Feedback",
                 tag="Top rated pages, by the people who use them.", accent="#b45309", dark="#8a3f07", tint="#fdf0dd",
                 desc="The top rated, most rated and recently rated mes.fm calculators, tools and tutorials, from the Rate this page stars at the bottom of every page. Fair Bayesian ranking, filter by section, and send us feedback through the contact form.",

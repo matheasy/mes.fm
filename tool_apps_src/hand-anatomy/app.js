@@ -424,8 +424,7 @@
 	}
 	/* 3D projection */
 	function hProj(p, W, H, sc) {
-		var w = (Hs.st.wrist || 0) * D2R, y = p[1], z = p[2];
-		var y1 = y * Math.cos(w) + z * Math.sin(w), z1 = -y * Math.sin(w) + z * Math.cos(w); /* wrist back tilts the fingers towards the back of the hand (-z) */
+		var q = M.wristTilt(p, Hs.st.wrist || 0), y1 = q[1], z1 = q[2]; /* only the hand turns at the wrist; the forearm stays put */
 		var cy = Math.cos(Hs.yaw * D2R), sy = Math.sin(Hs.yaw * D2R), cp = Math.cos(Hs.pitch * D2R), spp = Math.sin(Hs.pitch * D2R);
 		var x2 = p[0] * cy + z1 * sy, z2 = -p[0] * sy + z1 * cy, y3 = y1 * cp - z2 * spp, z3 = y1 * spp + z2 * cp;
 		var persp = 600 / (600 - z3);

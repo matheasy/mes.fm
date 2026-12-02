@@ -397,6 +397,14 @@
 		if (p.thumbOn) { var q = handPose(st).fingers[p.thumbOn[0]].pts[p.thumbOn[1]]; st.t = thumbTo([q[0], q[1], q[2] + p.thumbOn[2]], st).t; }
 		return st;
 	}
+	/* the wrist bend in the 3D hand: only the hand (points past the wrist, y > WRIST_Y) turns, about the wrist; the forearm stays put.
+	   wDeg > 0 = bent back (extension): the fingers tilt towards the back of the hand (-z). */
+	var WRIST_Y = -4;
+	function wristTilt(p, wDeg) {
+		var w = (wDeg || 0) * D2R; if (!w || p[1] <= WRIST_Y) return p;
+		var y = p[1] - WRIST_Y, z = p[2];
+		return [p[0], WRIST_Y + y * Math.cos(w) + z * Math.sin(w), -y * Math.sin(w) + z * Math.cos(w)];
+	}
 	/* tenodesis in the whole hand: finger bend from the wrist angle when the muscles are relaxed (from the finger model, as a fraction of a fist) */
 
 	/* ------------------------------------------------------------------ 6b. MediaPipe hand landmarks -> angles */
@@ -462,7 +470,7 @@
 		pose: pose, at: at, flexorPath: flexorPath, gaps: gaps, chordArm: chordArm, jointArm: jointArm, spanOf: spanOf, muscleLen: muscleLen, dorsalR: dorsalR, defaults: defaults, tensionOf: tensionOf, tensions: tensions,
 		energy: energy, balance: balance, solve: solve, arm: arm, allArms: allArms, pulleyLoads: pulleyLoads, excursionCurve: excursionCurve, excursionNow: excursionNow, FIST: FIST,
 		TRIG: TRIG, trigger: trigger, statics: statics, contact: contact, GRIP_SHARE: GRIP_SHARE, NORMS: NORMS, GRIPS: GRIPS, gripForceDir: gripForceDir,
-		HAND: HAND, handPose: handPose, thumbTo: thumbTo, HAND_POSES: HAND_POSES, handPreset: handPreset, dist3: dist3, anglesFromLandmarks: anglesFromLandmarks, fingerFromHand: fingerFromHand,
+		HAND: HAND, handPose: handPose, thumbTo: thumbTo, HAND_POSES: HAND_POSES, handPreset: handPreset, wristTilt: wristTilt, WRIST_Y: WRIST_Y, dist3: dist3, anglesFromLandmarks: anglesFromLandmarks, fingerFromHand: fingerFromHand,
 		CONDITIONS: CONDITIONS, conditionCfg: conditionCfg, PULL_PRESETS: PULL_PRESETS, clamp: clamp
 	};
 	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESHand = api;
@@ -894,8 +902,7 @@
 	}
 	/* 3D projection */
 	function hProj(p, W, H, sc) {
-		var w = (Hs.st.wrist || 0) * D2R, y = p[1], z = p[2];
-		var y1 = y * Math.cos(w) + z * Math.sin(w), z1 = -y * Math.sin(w) + z * Math.cos(w); /* wrist back tilts the fingers towards the back of the hand (-z) */
+		var q = M.wristTilt(p, Hs.st.wrist || 0), y1 = q[1], z1 = q[2]; /* only the hand turns at the wrist; the forearm stays put */
 		var cy = Math.cos(Hs.yaw * D2R), sy = Math.sin(Hs.yaw * D2R), cp = Math.cos(Hs.pitch * D2R), spp = Math.sin(Hs.pitch * D2R);
 		var x2 = p[0] * cy + z1 * sy, z2 = -p[0] * sy + z1 * cy, y3 = y1 * cp - z2 * spp, z3 = y1 * spp + z2 * cp;
 		var persp = 600 / (600 - z3);

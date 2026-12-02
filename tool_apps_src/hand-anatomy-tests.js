@@ -108,6 +108,15 @@ function solveWith(mod) { const c = H.defaults(); if (mod) mod(c); return H.solv
   ok(H.anglesFromLandmarks([]) === null, "too few landmarks -> null");
   const fr = H.fingerFromHand([120, -20, 30, 0]); ok(fr[1] === 90 && fr[2] === -5, "finger angles clamped to the joint stops"); }
 
+/* 3D wrist: only the hand turns at the wrist (the forearm stays put), and bent back sends a fist's knuckles to the back of the hand (-z) */
+{ const arm = [0, -95, 0], el = [7, -6, 0];
+  ok(H.wristTilt(arm, 60) === arm && H.wristTilt(el, -50) === el, "forearm points do not move with the wrist");
+  const fist = H.handPreset("fist"), knuck = H.handPose(fist).fingers[1].pts[0], tip = H.handPose(fist).fingers[1].pts[3];
+  ok(H.wristTilt(knuck, 45)[2] < -10, "wrist bent back: knuckles tilt to the back of the hand");
+  ok(H.wristTilt(knuck, -45)[2] > 10, "wrist bent forward: knuckles tilt to the palm side");
+  near(H.dist3(H.wristTilt(knuck, 45), H.wristTilt(tip, 45)), H.dist3(knuck, tip), 1e-9, "the hand turns as one piece (no stretching)");
+  near(H.wristTilt([0, H.WRIST_Y + 50, 0], 90)[2], -50, 1e-9, "90 deg back: a point 50 mm past the wrist ends 50 mm to the back"); }
+
 /* norms table sanity */
 { ok(H.NORMS.every((r) => r[1] > r[2] && r[5] > r[3]), "norms: men > women grip, key pinch > tip pinch");
   const sh = H.GRIP_SHARE; near(sh.index + sh.middle + sh.ring + sh.little, 1, 1e-9, "grip shares add to 100%"); }
