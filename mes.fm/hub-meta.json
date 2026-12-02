@@ -758,7 +758,7 @@
 },
 "/percentagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-01",
+"updated":"2026-12-02",
 "type":"Calculator"
 },
 "/period-calculator":{
@@ -953,7 +953,7 @@
 },
 "/site-index":{
 "added":"2026-10-03",
-"updated":"2026-11-22",
+"updated":"2026-12-02",
 "type":"Tool"
 },
 "/site-traffic":{
@@ -1083,7 +1083,7 @@
 },
 "/tip-calculator":{
 "added":"2026-10-23",
-"updated":"2026-10-23",
+"updated":"2026-12-02",
 "type":"Calculator"
 },
 "/tracking":{
@@ -1133,7 +1133,7 @@
 },
 "/vatcalculator":{
 "added":"2026-08-31",
-"updated":"2026-12-01",
+"updated":"2026-12-02",
 "type":"Calculator"
 },
 "/video":{

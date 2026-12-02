@@ -435,12 +435,12 @@ def translate(src, code):
     url = "https://mes.fm/" + L["slug"]
     title_doc = L["doc_title"]
     rep('<html lang="en">', '<html lang="%s">' % L["lang"])
-    rep("<title>Percentage Calculator | Math Easy Solutions</title>", "<title>%s</title>" % esc(title_doc))
+    rep("<title>Percentage Calculator: % Of, Increase, Change &amp; Difference</title>", "<title>%s</title>" % esc(title_doc))
     rep('<link rel="canonical" href="https://mes.fm/percentagecalculator" />', '<link rel="canonical" href="%s" />' % url)
     rep('<meta property="og:url" content="https://mes.fm/percentagecalculator" />',
         '<meta property="og:url" content="%s" />        <meta property="og:locale" content="%s" />' % (url, L["locale"]))
-    rep('<meta property="og:title" content="Percentage Calculator | Math Easy Solutions" />', '<meta property="og:title" content="%s" />' % esc(title_doc))
-    en_desc = "Free percentage calculator: find a percent of a number, percentage increase or decrease, percent change and difference, fractions and ratios."
+    rep('<meta property="og:title" content="Percentage Calculator: % Of, Increase, Change &amp; Difference" />', '<meta property="og:title" content="%s" />' % esc(title_doc))
+    en_desc = "Free percentage calculator: what is X% of Y, X is what % of Y, percent increase or decrease, percent difference and reverse %. Answers as you type."
     rep(en_desc, esc(L["desc"]), -1)
     rep('<meta name="twitter:title" content="Percentage Calculator">', '<meta name="twitter:title" content="%s">' % esc(L["title"]))
     rep('<meta name="twitter:image:alt" content="Percentage Calculator">', '<meta name="twitter:image:alt" content="%s">' % esc(L["title"]))
@@ -454,6 +454,7 @@ def translate(src, code):
     h = h[:i] + '<p class="page-description">%s<br><br>\n\t\t\t%s<br><br>%s</p>' % (L["intro"], L["intro2"], L["learn"]) + h[j:]
     # English-only blocks
     h = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", h, flags=re.S)
+    h = re.sub(r"\s*<!-- PC-SEO-EN -->.*?<!-- /PC-SEO-EN -->", "", h, flags=re.S)   # English-only how-to / related box + FAQ JSON-LD (build_percentage_guides.py era, 2026-12-02)
     # "Type it in words": this language's box and script in place of the English ones
     a = h.index("<!-- PC-ASK:"); b = h.index("<!-- /PC-ASK -->", a) + len("<!-- /PC-ASK -->")
     h = h[:a] + ask_html(code) + h[b:]
