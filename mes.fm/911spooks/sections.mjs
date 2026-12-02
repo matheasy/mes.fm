@@ -9,6 +9,7 @@ export const SECTIONS = [
     id: "911spooks-posts",
     title: "Posts",
     items: [
+      { href: "https://mes.fm/david-hughes-ai-ambulance", title: "David Hughes fake 9/11 response with fake AI images", who: "hughes offguardian revisionist bob" },
       { href: "https://mes.fm/stew-peters-domestic-abuse", title: "Stew Peters Troubled Past, including Domestic Abuse" },
       { href: "https://mes.fm/ashton-forbes-rolling-stone", title: "Rolling Stone Wrote an Article on Ashton Forbes 😅", who: "ashton" },
       { href: "https://mes.fm/spooks-news-nov-2026", title: "Spooky News Checkup: Ashton Forbes, 9/11 Revisionist, Off-Guardian wildin'", who: "ashton revisionist offguardian hughes" },
