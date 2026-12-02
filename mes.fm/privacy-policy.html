@@ -347,6 +347,19 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	app, or our contact form, which you then send yourself. What you write is not posted on the site.
 	</p>
 
+	<h2 class="mini-title" id="bug-reports">Bug reports ("Report a bug")</h2>
+
+	<p>
+	The "Report a bug" button (bottom left on wide screens, in the menu and in the footer) opens a short form. When you press
+	Send report we store what you wrote, the address of the page you were on (without anything after a "?"), the screenshot
+	link and email address if you give them, and your browser's name and version (its "user agent"), in MES's private to-do
+	list so the bug can be found and fixed. Nothing is posted on the site and the email is only used to reply to you about the
+	report. To stop spam we keep a salted, one-way hash of your internet (IP) address with a count of reports for one day, and
+	a scrambled form of the report text for one day so the same report is not stored twice; your IP address itself is never
+	stored. Reports are deleted when they are no longer needed; ask us through the <a href="https://mes.fm/contact">contact form</a>
+	if you want yours removed sooner. Hiding the button (its ×) is remembered in your browser's local storage only.
+	</p>
+
 	<h2 class="mini-title" id="party">Party invitations</h2>
 
 	<p>
@@ -603,6 +616,17 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	amount, the time and the tag. To check a payment, your browser sends only the tag to our server, which reads the public payments to
 	that address from public XRP Ledger servers (xrplcluster.com, s1.ripple.com, s2.ripple.com) and the day's XRP price from Kraken
 	(CoinGecko if Kraken does not answer), and answers with the date your ad-free time ends; it keeps nothing about you. The same
+	"mes-adfree" record as above holds that date.
+	</p>
+
+	<p id="adfree-btc">
+	You can also pay for a year of ad-free time in Bitcoin, sent on-chain to MES's Bitcoin address bc1qlerel3vyn5982s24wccqe772qpvts69ehqkgtt.
+	For that, your browser makes a random number from 1 to 999 and notes when it made it, and keeps both in local storage
+	("mes-adfree-btc"); the amount the page asks for ends in that number, so the payment can be matched to this browser. Bitcoin
+	payments are public and permanent: anyone can see the amount, the time and the sending addresses. To check a payment, your
+	browser sends only that number and time (or the transaction id you paste) to our server, which reads the public payments to
+	that address from mempool.space (blockstream.info if it does not answer) and the day's Bitcoin price from Kraken (CoinGecko
+	if Kraken does not answer), and answers with the date your ad-free time ends; it keeps nothing about you. The same
 	"mes-adfree" record as above holds that date.
 	</p>
 

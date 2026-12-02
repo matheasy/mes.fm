@@ -721,6 +721,16 @@
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ratingLoader); else ratingLoader();
 
+    /* "🐞 Report a bug" (main_js/bug-report.js, ~12 KB): pill (wide screens), burger-menu item and footer link that file a report
+       into the "Bugs" list of /edits through /api/bug-report. Loaded when the page is idle; bug-report.js skips private pages itself. */
+    function bugLoader() {
+        if (window.__mesBugLoad) return; window.__mesBugLoad = 1;
+        var go = function () { var s = document.createElement("script"); s.src = "/main_js/bug-report.js?v=1"; s.defer = true; document.head.appendChild(s); };
+        var idle = function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500); };
+        if (document.readyState === "complete") idle(); else window.addEventListener("load", idle);
+    }
+    bugLoader();
+
     /* Chrome Web Store buttons (main_js/ext-store.js): only on extension pages (a /<slug>/mes-*.zip download) and /browser. */
     function extStoreLoader() {
         if (window.__mesExtStoreLoad) return;
