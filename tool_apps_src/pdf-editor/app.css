@@ -114,6 +114,8 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 .pd-bm-h {display:flex;align-items:center;gap:0.4em;padding:0.45em 0.55em;border-bottom:1px solid var(--pd-line);} .pd-bm-h b {flex:1;} .pd-bm-x {display:none;}
 .pd-bm-act {display:flex;flex-wrap:wrap;gap:0.3em;padding:0.45em 0.55em;border-bottom:1px solid var(--pd-line);} .pd-bm-act .pd-btn {padding:0.35em 0.6em;font-size:0.92em;}
 .pd-bm-note {padding:0.4em 0.6em;color:var(--pd-dim);font-size:0.85em;border-bottom:1px solid var(--pd-line);} .pd-bm-note:empty {display:none;}
+.pd-bm-find {display:flex;align-items:center;gap:0.4em;padding:0.4em 0.55em;border-bottom:1px solid var(--pd-line);} #pd .pd-bm-q {flex:1;min-width:0;background:var(--pd-field);border:1px solid var(--pd-line);border-radius:0.35em;padding:0.4em 0.55em;color:var(--pd-text);font-size:0.95em;} #pd .pd-bm-q:focus {outline:none;border-color:var(--pd-on);}
+.pd-bm-qn {color:var(--pd-dim);font-size:0.8em;white-space:nowrap;} .pd-bmr.is-ctx > .pd-bmr-t {opacity:0.55;} #pd .pd-bmr-n mark {background:#ffd54f;color:#111;border-radius:2px;padding:0 1px;}
 .pd-bm-prog {height:4px;background:var(--pd-field);} .pd-bm-prog i {display:block;height:100%;width:0;background:var(--pd-on);transition:width .2s;}
 .pd-bm-list {flex:1 1 auto;overflow-y:auto;padding:0.3em 0;}
 .pd-bmr {position:relative;}

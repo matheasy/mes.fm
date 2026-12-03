@@ -1117,8 +1117,8 @@ APPS = {
     "gpacalculator": dict(meta_desc="Free GPA calculator: turn letter grades or percentages and credits into your GPA on a 4.0 or 4.33 scale, with weighted and cumulative GPA.", share_img="gpacalculator/img/share.jpg",
                   title="GPA Calculator", page_title="GPA Calculator",
                           tag="Grade point average, term by term.", accent="#5a812d", dark="#436022", tint="#edf3dc",
-                          desc="Free GPA calculator: enter letter grades or percentages with credits and get your GPA on the 4.0 or 4.33 scale. Weighted GPA for honors and AP, a cumulative GPA across terms, a what-GPA-do-I-need-next planner, and links to save your work on any device.",
-                          js_v="3",
+                          desc="Free GPA calculator: enter letter grades or percentages with credits and get your GPA on the 4.0, 4.33, 5.0 or 10-point scale (or your school's own). Charts of your grades, weighted GPA for honors and AP, a cumulative GPA across terms, a what-GPA-do-I-need-next planner, and links to save your work on any device.",
+                          js_v="4",
                           nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gpacalculator/tutorial'>Tutorial</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gpacalculator/grade-point-average'>What is GPA?</a></li>",
                           menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/tutorial\">Tutorial</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/grade-point-average\">What is GPA?</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/gpa-scale-4\">4.0 GPA Scale</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/gpa-scale-433\">4.33 GPA Scale</a></li>"),
     # BMI Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page; old js/calculatorffaf.js deleted; the folder's chart / formula / what-is-BMI / health-tips / memes / sports pages are untouched):
@@ -1244,7 +1244,7 @@ APPS = {
     "pdf": dict(title="MES PDF Editor", page_title="Free PDF Editor: Sign, Fill, Annotate, Redact and Edit PDFs Online",
                 tag="Sign, fill in, annotate and redact PDFs in your browser.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                 desc="Free online PDF editor and signer: add a typed, drawn or uploaded signature, fill in forms, draw and highlight, add comments, edit text, black out private details, and rotate, delete or reorder pages. Private: your PDF never leaves your browser.",
-                js_v="24", src="pdf-editor", tab=1, nav_extra=PDF_NAV_INFO, menu_extra=PDF_NAV_MENU, home="/pdf-tools", js_parts=["core.js", "tools.js", "form.js", "sign.js", "outline.js", "export.js", "find.js", "textsel.js", "tabs.js"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/find-bar.js?v=1"]),
+                js_v="25", src="pdf-editor", tab=1, nav_extra=PDF_NAV_INFO, menu_extra=PDF_NAV_MENU, home="/pdf-tools", js_parts=["core.js", "tools.js", "form.js", "sign.js", "outline.js", "export.js", "find.js", "textsel.js", "tabs.js"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/find-bar.js?v=1"]),
     # PDF Tools family (2026-10-15): one script (tool_apps_src/pdf-tools/app.js, helpers lib.js = PT, tests tool_apps_src/pdf-tools-tests.js) and one content template; data-mode on #pt picks merge / split / organize / images / toimg / compress, vars.SEO = seo/<mode>.html. Same brand as the PDF editor (slug pdf). pdf.js + pdf-lib from cdnjs on first use; ZIPs use MESImg (lib_from image-converter).
     "merge-pdf": dict(title="Merge PDF", page_title="Merge PDF: Combine PDF Files Online for Free", tag="Combine PDFs into one file.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                     desc="Free online PDF merger: combine two or more PDF files into a single document, put them in any order, and pick which pages to use from each. Private: your files never leave your browser. No sign-up, no watermark.",
@@ -2040,6 +2040,49 @@ def _audio_pages():
 
 
 _audio_pages()
+
+
+# ---------- GPA Calculator in other languages (2026-12-03) ----------
+# Same scheme as the Audio Editor: one page script (gpacalculator/js/gpacalculator.js); every UI string goes through T(english) in app.js, translations are
+# tool_apps_src/gpacalculator/i18n/<code>.json ({meta, s: {English: translation}}; key list = i18n/en.json from `node tool_apps_src/gpacalculator/i18n/extract.js`,
+# `... --check -v` lists what is missing). The build writes mes.fm/gpacalculator/js/i18n-<code>.js (window.GP_I18N) and fills {{tr:...}}; the FAQ is seo/<code>.html.
+GP_LANG_SLUGS = {"es": "calculadora-gpa", "fr": "calculateur-gpa", "pt-BR": "calculadora-gpa-pt", "zh-CN": "gpa-jisuanqi", "hi": "gpa-calculator-hindi"}
+
+
+def _gpa_pages():
+    import hashlib
+    d = SRC / "gpacalculator" / "i18n"
+    packs = {c: json.loads((d / (c + ".json")).read_text(encoding="utf-8")) for c in GP_LANG_SLUGS if (d / (c + ".json")).exists()}
+    codes = ["en"] + [c for c in GP_LANG_SLUGS if c in packs]
+    path = lambda c: "/gpacalculator" if c == "en" else "/" + GP_LANG_SLUGS[c]
+    name = lambda c: "English" if c == "en" else packs[c]["meta"]["name"]
+    hreflang = "".join('<link rel="alternate" hreflang="%s" href="https://mes.fm%s" />' % (c, path(c)) for c in codes) + '<link rel="alternate" hreflang="x-default" href="https://mes.fm/gpacalculator" />'
+
+    def switcher(code):
+        if len(codes) < 2:
+            return ""
+        label = "Language" if code == "en" else packs[code]["meta"]["lang_label"]
+        items = "".join('<li><a href="%s" hreflang="%s" lang="%s"%s>%s</a></li>' % (path(c), c, c, ' aria-current="page"' if c == code else "", name(c)) for c in codes)
+        return '\t\t<nav class="gp-lang" aria-label="%s"><details><summary>&#127760; %s</summary><ul>%s</ul></details></nav>' % (label, name(code), items)
+    base = APPS["gpacalculator"]
+    base.update(head_extra=hreflang if len(codes) > 1 else "", vars={"SEO": "@seo/en.html", "LANGSW": switcher("en"), "GPATTR": ""})
+    out = SITE / "gpacalculator" / "js"
+    for code, P in packs.items():
+        m = P["meta"]
+        js = "window.GP_I18N = " + json.dumps({"code": code, "s": P["s"]}, ensure_ascii=False, separators=(",", ":")) + ";\n"
+        v = hashlib.md5(js.encode("utf-8")).hexdigest()[:8]
+        if "--apply" in sys.argv:
+            out.mkdir(parents=True, exist_ok=True)
+            f = out / ("i18n-%s.js" % code)
+            if not f.exists() or f.read_text(encoding="utf-8") != js:
+                f.write_text(js, encoding="utf-8")
+        APPS[GP_LANG_SLUGS[code]] = dict(base, title=m["title"], page_title=m["page_title"], tag=m["tag"], desc=m["desc"], meta_desc=m["meta_desc"], src="gpacalculator",
+                                         js_path="gpacalculator/js/gpacalculator.js", logo_from="gpacalculator", lang=code, og_locale=m["og_locale"], doc_title=m["doc_title"], tr=P["s"],
+                                         pre_js=["/gpacalculator/js/i18n-%s.js?v=%s" % (code, v)] + base.get("pre_js", []), head_extra=hreflang,
+                                         vars={"SEO": "@seo/%s.html" % code, "LANGSW": switcher(code), "GPATTR": ' lang="%s"' % code})
+
+
+_gpa_pages()
 LEGACY_SEL = re.compile(r"\.outer-container|\.outer-page-content|\.side-bar|\.page-box|^img$|^table$")
 
 
