@@ -371,30 +371,61 @@
         function fire(x) { try { document.dispatchEvent(new CustomEvent("mes-text-scale", { detail: { scale: x || 100 } })); } catch (e) { /* ignore */ } }
     }
     /* Something else overriding the page's own A- / A+: a text-size extension (an MES Text Size older than 1.2, or any other) writes px font
-       sizes with !important into the style="" of every text element, so the em-based page scale never reaches them and A+ seems dead. After an
-       A- / A+ click (and on load while the saved size is not 100), count such inline sizes in the content; 5 or more = say so once per tab. A
-       1.2+ MES Text Size steps aside on the marker above, so its sizes are gone by the time this looks (400 ms). Page scripts never write
-       !important inline font sizes, so they can't trigger it. */
+       sizes with !important into the style="" of every text element, so the em-based page scale never reaches them and A+ seems dead.
+       The notice is shown only when that is really happening (2026-12-03: a count of inline !important sizes anywhere in the page fired on
+       pages where A- / A+ worked fine, e.g. from ads or widgets that write such styles):
+       - after an A- / A+ click: up to 12 text elements of the article are measured before the click and 400 ms after it; if ANY of them
+         changed size, the buttons work and nothing is said. Only when none changed AND most of them carry an inline px !important size
+         is the notice shown.
+       - on load (saved size not 100): only when most of those same article text elements carry an inline px !important size.
+       A 1.2+ MES Text Size steps aside on the marker above, so its sizes are gone by then. */
     var tsWarned = false;
-    function textScaleBlocked() {
-        if (tsWarned || !document.querySelector('[id^="textSize"]')) return;
-        var v = null; try { v = parseFloat(localStorage.getItem("articleFontScale")); } catch (e) { /* ignore */ }
-        if (!isFinite(v) || v === 100) return;
-        try { if (sessionStorage.getItem("mes-ts-blocked") === "1") return; } catch (e) { /* ignore */ }
-        var root = document.querySelector("#main-content, article, .container, main") || document.body, n = 0, seen = 0;
-        var list = root.querySelectorAll("p, li, td, span, a, div, h2, h3, summary, b, strong");
-        for (var i = 0; i < list.length && seen < 400; i++) {
-            var st = list[i].style; if (!st) continue; seen++;
-            if (st.getPropertyPriority("font-size") === "important" && /px$/.test(st.getPropertyValue("font-size"))) n++;
-            if (n >= 5) break;
+    function tsProbes() {
+        var root = document.querySelector("article, #main-content, .post-body, .container, main") || document.body, out = [];
+        var list = root.querySelectorAll("p, li, td, dd, blockquote");
+        for (var i = 0; i < list.length && out.length < 12; i++) {
+            var e = list[i];
+            if (!e.textContent || e.textContent.trim().length < 20) continue;
+            if (e.closest("aside, nav, header, footer, ins, iframe, #mes-aside, .mes-aside, #compact-nav, [id^='comments'], .adsbygoogle")) continue;
+            if (!e.getClientRects().length) continue;
+            out.push(e);
         }
-        if (n < 5) return;
+        return out;
+    }
+    function tsForced(e) {
+        for (var n = e; n && n.nodeType === 1; n = n.parentElement) {
+            var st = n.style;
+            if (st && st.getPropertyPriority("font-size") === "important" && /px$/.test(st.getPropertyValue("font-size"))) return true;
+            if (n.tagName === "ARTICLE" || n.id === "main-content") break;
+        }
+        return false;
+    }
+    function tsSizes(list) { return list.map(function (e) { return parseFloat(getComputedStyle(e).fontSize) || 0; }); }
+    function textScaleBlocked(probes, before) {
+        if (tsWarned || !document.querySelector('[id^="textSize"]')) return;
+        try { if (sessionStorage.getItem("mes-ts-blocked") === "1") return; } catch (e) { /* ignore */ }
+        if (!probes) {
+            var v = null; try { v = parseFloat(localStorage.getItem("articleFontScale")); } catch (e) { /* ignore */ }
+            if (!isFinite(v) || v === 100) return;
+            probes = tsProbes();
+        } else {
+            var after = tsSizes(probes);
+            for (var i = 0; i < probes.length; i++) if (!probes[i].isConnected || Math.abs(after[i] - before[i]) > 0.25) return;   // it worked
+        }
+        if (probes.length < 3) return;
+        var forced = probes.filter(tsForced).length;
+        if (forced * 2 < probes.length) return;
         tsWarned = true; try { sessionStorage.setItem("mes-ts-blocked", "1"); } catch (e) { /* ignore */ }
         favToast("A browser extension is setting the text size on this page, so A- / A+ can't change it. Set the extension to 100% here, or update MES Text Size (1.2+ steps aside by itself).",
             [{ label: "Get MES Text Size", href: "/text-size" }]);
     }
-    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('[id^="textSize"]')) { setTimeout(textScaleMark, 0); setTimeout(textScaleBlocked, 400); } }, true);
-    window.addEventListener("load", function () { setTimeout(textScaleBlocked, 1500); });
+    document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest('[id^="textSize"]'); if (!b) return;
+        var probes = tsWarned ? [] : tsProbes(), before = tsSizes(probes);
+        setTimeout(textScaleMark, 0);
+        if (probes.length) setTimeout(function () { textScaleBlocked(probes, before); }, 400);
+    }, true);
+    window.addEventListener("load", function () { setTimeout(function () { textScaleBlocked(); }, 1500); });
     window.addEventListener("storage", function (e) { if (e.key === "articleFontScale") setTimeout(textScaleMark, 0); });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", textScaleMark); else textScaleMark();
 
