@@ -30,4 +30,19 @@ let o = GP.fromOldShare({ type: "percentage", scale: "4", grades: [["93", "3"], 
 o = GP.fromOldShare({ type: "letter", scale: "4", grades: [["3.70", "3"], ["4.00", "4"], ["0.00", "2"]] }); eq(o.terms[0].courses.slice(0, 3).map(c => c.g), ["A-", "A", "F"], "old letters 4.0");
 o = GP.fromOldShare({ type: "letter", scale: "433", grades: [["4.33", "3"], ["3.67", "3"]] }); eq(o.scale, "433", "old scale"); eq(o.terms[0].courses.slice(0, 2).map(c => c.g), ["A+", "A-"], "old letters 4.33");
 eq(GP.fromOldShare({}), null, "old empty");
+// more scales
+eq(GP.parseGrade("o", "10").pts, 10, "O on 10"); eq(GP.parseGrade("A+", "10").pts, 9, "A+ 10"); eq(GP.parseGrade("p", "10").pts, 4, "P 10"); eq(GP.parseGrade("85", "10").pts, 9, "85 on 10"); eq(GP.parseGrade("39", "10").label, "F", "39 on 10");
+eq(GP.parseGrade("E", "5").pts, 1, "E on 5"); eq(GP.parseGrade("72", "5").pts, 5, "72 on 5"); eq(GP.parseGrade("E", "4"), null, "E not on 4.0"); eq(GP.letterFor(4.0, "4"), "A", "4.0 = A"); eq(GP.letterFor(9.4, "10"), "A+", "9.4 = A+");
+// custom scale
+GP.setCustom({ letters: [["A", "4"], ["B", "3"], ["c", 2], ["F", 0], ["", 3], ["A", 1]], pct: [[95, 4], [85, 3], [75, 2]] });
+eq(GP.SCALES.c.letters.length, 4, "custom letters deduped"); eq(GP.parseGrade("94", "c").pts, 3, "custom 94"); eq(GP.parseGrade("70", "c").pts, 0, "custom adds 0 row"); eq(GP.parseGrade("C", "c").pts, 2, "custom c");
+let w = GP.blankWs(); w.scale = "c"; w.custom = GP.cleanCustom({ letters: [["A", 4], ["F", 0]], pct: [[80, 4]] }); w.terms[0].courses[0] = { n: "x", g: "85", c: "3", l: "r" };
+let dd = GP.decode(GP.encode(w)); eq(dd.scale, "c", "custom scale in link"); eq(dd.custom.pct, [[80, 4], [0, 0]], "custom cutoffs in link");
+// bands, rows, lift, letters, trend, curve
+let B = GP.bands("4"); eq(B[0].from, 0, "bands start at 0"); eq(B[B.length - 1].to, 100, "bands end at 100"); eq(B[B.length - 1].label, "A", "top band A");
+let R = GP.rows([{ n: "a", g: "A", c: "3" }, { n: "b", g: "C", c: "1" }], "4", false); eq(R[1].lift, (12 + 2) / 4 - 4, "C pulls down"); eq(R[0].lift, 3.5 - 2, "A lifts");
+eq(GP.rows([{ g: "A", c: "3" }], "4", false)[0].lift, null, "single course no lift");
+eq(GP.byLetter(R, "4").map(x => x.label), ["A", "C"], "byLetter order"); eq(GP.byLetter(R, "4")[0].credits, 3, "byLetter credits");
+w = GP.blankWs(); w.prior = { gpa: "3", credits: "10" }; w.terms = [{ name: "T", courses: [{ g: "A", c: "10" }] }];
+eq(GP.trend(w)[0].cum, 3.5, "trend cum"); eq(GP.needCurve(GP.overall(w), "4", "3.6", 5)[4][1], (3.6 * 25 - 70) / 5, "need curve");
 console.log(f ? f + " of " + n + " FAILED" : "all " + n + " passed"); process.exit(f ? 1 : 0);

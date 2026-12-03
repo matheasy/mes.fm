@@ -172,6 +172,11 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("fsa-grade-7-numeracy", "MES Practice Tests", "/practice-tests"),
     ("fsa-grade-7-literacy", "MES Practice Tests", "/practice-tests"),
     ("bmi-calculator-kids", "BMI Calculator", "/bmicalculator"),   # 2026-10-27 kids & teens sub-page of the BMI brand (brand option)
+    ("calculadora-gpa", "Calculadora de GPA"),   # GPA Calculator in another language (build_tool_apps.py GP_LANG_SLUGS)
+    ("calculateur-gpa", "Calculateur de GPA"),   # GPA Calculator in another language (build_tool_apps.py GP_LANG_SLUGS)
+    ("calculadora-gpa-pt", "Calculadora de GPA"),   # GPA Calculator in another language (build_tool_apps.py GP_LANG_SLUGS)
+    ("gpa-jisuanqi", "GPA 计算器"),   # GPA Calculator in another language (build_tool_apps.py GP_LANG_SLUGS)
+    ("gpa-calculator-hindi", "GPA कैलकुलेटर"),   # GPA Calculator in another language (build_tool_apps.py GP_LANG_SLUGS)
     ("calculadora-imc", "Calculadora IMC"),   # BMI Calculator in another language (build_tool_apps.py BMI_LANG_SLUGS)
     ("calculadora-imc-pt", "Calculadora de IMC"),   # BMI Calculator in another language (build_tool_apps.py BMI_LANG_SLUGS)
     ("kalkulator-bmi", "Kalkulator BMI"),   # BMI Calculator in another language (build_tool_apps.py BMI_LANG_SLUGS)

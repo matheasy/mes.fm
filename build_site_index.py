@@ -162,6 +162,7 @@ GEN = {g: i for i, g in enumerate(GENERATORS)}
 CALC_SITES = {"gradecalculator": "grade", "percentagecalculator": "percentage", "bmicalculator": "bmi", "gpacalculator": "gpa",
               "inflationcalculator": "inflation", "mortgagecalculator": "mortgage", "vatcalculator": "vat",
               "pokemongocalculator": "pokemongo", "youtubemoney": "youtubemoney"}
+CALC_SITES.update({s: "gpa" for s in ("calculadora-gpa", "calculateur-gpa", "calculadora-gpa-pt", "gpa-jisuanqi", "gpa-calculator-hindi")})
 CALC_SITES.update({s: "bmi" for s in ("calculadora-imc", "calculadora-imc-pt", "kalkulator-bmi", "calcul-imc", "bmi-rechner", "calcolo-bmi",
                                       "vucut-kitle-indeksi", "tinh-chi-so-bmi", "kalkulator-bmi-pl", "hasibat-kutlat-al-jism", "bmi-calculator-hindi")})   # the BMI Calculator in other languages
 SITE_PAGES = {"", "contact", "donate", "privacy-policy", "calculators", "tools", "mobile-apps"}

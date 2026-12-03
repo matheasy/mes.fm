@@ -448,7 +448,7 @@
 },
 "/gpacalculator":{
 "added":"2026-08-31",
-"updated":"2026-12-01",
+"updated":"2026-12-03",
 "type":"Calculator"
 },
 "/gradecalculator":{
@@ -913,7 +913,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-12-02",
+"updated":"2026-12-03",
 "type":"Tool"
 },
 "/search-engines":{
@@ -953,7 +953,7 @@
 },
 "/site-index":{
 "added":"2026-10-03",
-"updated":"2026-12-02",
+"updated":"2026-12-03",
 "type":"Tool"
 },
 "/site-traffic":{

@@ -10,8 +10,19 @@
 			pct: [[93, 4.0], [90, 3.7], [87, 3.3], [83, 3.0], [80, 2.7], [77, 2.3], [73, 2.0], [70, 1.7], [67, 1.3], [65, 1.0], [0, 0]] },
 		"433": { max: 4.33, name: "4.33",
 			letters: [["A+", 4.33], ["A", 4.0], ["A-", 3.67], ["B+", 3.33], ["B", 3.0], ["B-", 2.67], ["C+", 2.33], ["C", 2.0], ["C-", 1.67], ["D+", 1.33], ["D", 1.0], ["D-", 0.67], ["F", 0]],
-			pct: [[90, 4.33], [85, 4.0], [80, 3.67], [77, 3.33], [73, 3.0], [70, 2.67], [67, 2.33], [63, 2.0], [60, 1.67], [55, 1.33], [50, 1.0], [0, 0]] }
+			pct: [[90, 4.33], [85, 4.0], [80, 3.67], [77, 3.33], [73, 3.0], [70, 2.67], [67, 2.33], [63, 2.0], [60, 1.67], [55, 1.33], [50, 1.0], [0, 0]] },
+		// Nigeria NUC 5-point scale (A 70+, B 60-69, C 50-59, D 45-49, E 40-44, F below 40)
+		"5": { max: 5.0, name: "5.0",
+			letters: [["A", 5], ["B", 4], ["C", 3], ["D", 2], ["E", 1], ["F", 0]],
+			pct: [[70, 5], [60, 4], [50, 3], [45, 2], [40, 1], [0, 0]] },
+		// India UGC 10-point CGPA (O 90+, A+ 80-89, A 70-79, B+ 60-69, B 50-59, C 45-49, P 40-44, F below 40)
+		"10": { max: 10, name: "10",
+			letters: [["O", 10], ["A+", 9], ["A", 8], ["B+", 7], ["B", 6], ["C", 5], ["P", 4], ["F", 0]],
+			pct: [[90, 10], [80, 9], [70, 8], [60, 7], [50, 6], [45, 5], [40, 4], [0, 0]] },
+		// the person's own scale (setCustom): starts as a copy of the 4.0 scale
+		"c": null
 	};
+	var KEYS = ["4", "433", "5", "10", "c"];
 	var BONUS = { r: 0, h: 0.5, a: 1.0 };
 
 	function num(v) {
@@ -25,31 +36,94 @@
 	function fix(n, d) { if (n == null || !isFinite(n)) return ""; var s = (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); return Object.is(parseFloat(s), -0) ? (0).toFixed(d) : s; }
 
 	// grade text -> { pts, kind: "letter" | "pct", label } or null.  Percentages are rounded first (as the old calculator did).
+	function sc(key) { return SCALES[key] || SCALES["4"]; }
 	function parseGrade(text, scale) {
-		var S = SCALES[scale] || SCALES["4"], t = String(text == null ? "" : text).trim();
+		var S = sc(scale), t = String(text == null ? "" : text).trim();
 		if (!t) return null;
-		var m = /^([A-Fa-f])\s*([+\-−]?)$/.exec(t);
+		var m = /^([A-Za-z]{1,2})\s*([+\-−]?)$/.exec(t);
 		if (m) {
 			var L = m[1].toUpperCase() + (m[2] === "−" ? "-" : m[2]);
 			if (L === "F+" || L === "F-") L = "F";
-			for (var i = 0; i < S.letters.length; i++) if (S.letters[i][0] === L) return { pts: S.letters[i][1], kind: "letter", label: L };
+			for (var i = 0; i < S.letters.length; i++) if (S.letters[i][0].toUpperCase() === L) return { pts: S.letters[i][1], kind: "letter", label: S.letters[i][0] };
 			return null;
 		}
 		var p = num(t);
 		if (p == null || p < 0 || p > 110) return null;
 		p = Math.round(p);
 		for (var j = 0; j < S.pct.length; j++) if (p >= S.pct[j][0]) return { pts: S.pct[j][1], kind: "pct", label: letterFor(S.pct[j][1], scale) };
-		return { pts: 0, kind: "pct", label: "F" };
+		return { pts: 0, kind: "pct", label: letterFor(0, scale) };
 	}
 	// the highest letter whose points are not above `pts` (on the 4.0 scale A+ and A are both 4.0: call it A)
 	function letterFor(pts, scale) {
-		var S = SCALES[scale] || SCALES["4"];
+		var S = sc(scale), Ls = S.letters;
 		if (pts == null) return "";
-		for (var i = 0; i < S.letters.length; i++) {
-			if (S.letters[i][0] === "A+" && S.letters[i][1] === S.letters[i + 1][1]) continue;
-			if (pts + 1e-9 >= S.letters[i][1]) return S.letters[i][0];
+		for (var i = 0; i < Ls.length; i++) {
+			if (Ls[i + 1] && /\+$/.test(Ls[i][0]) && Ls[i][1] === Ls[i + 1][1]) continue;   // A+ = A on the 4.0 scale: call it A
+			if (pts + 1e-9 >= Ls[i][1]) return Ls[i][0];
 		}
-		return "F";
+		return Ls.length ? Ls[Ls.length - 1][0] : "F";
+	}
+	// custom scale: { letters: [[letter, points]], pct: [[min %, points]] } -> cleaned (letters unique, sorted high to low, a 0 % row added)
+	function cleanCustom(d) {
+		var o = { letters: [], pct: [] }, seen = {};
+		((d && d.letters) || []).forEach(function (a) {
+			var L = String((a && a[0]) || "").trim().slice(0, 3), p = num(a && a[1]);
+			if (!L || p == null || p < 0 || p > 100 || seen[L.toUpperCase()]) return; seen[L.toUpperCase()] = 1; o.letters.push([L, p]);
+		});
+		((d && d.pct) || []).forEach(function (a) { var c = num(a && a[0]), p = num(a && a[1]); if (c == null || p == null || c < 0 || c > 110 || p < 0 || p > 100) return; o.pct.push([c, p]); });
+		o.letters.sort(function (a, b) { return b[1] - a[1]; }); o.pct.sort(function (a, b) { return b[0] - a[0]; });
+		if (!o.letters.length) o.letters = SCALES["4"].letters.slice();
+		if (!o.pct.length) o.pct = SCALES["4"].pct.slice();
+		if (o.pct[o.pct.length - 1][0] !== 0) o.pct.push([0, 0]);
+		return o;
+	}
+	function setCustom(d) {
+		var c = cleanCustom(d), max = 0;
+		c.letters.forEach(function (l) { if (l[1] > max) max = l[1]; }); c.pct.forEach(function (l) { if (l[1] > max) max = l[1]; });
+		SCALES.c = { max: max || 4, name: "custom", letters: c.letters, pct: c.pct, custom: true };
+		return c;
+	}
+	setCustom(null);
+	// percent bands of a scale, low to high: [{ from, to, pts, label }] (to = the next cut-off, 100 at the top)
+	function bands(scale) {
+		var P = sc(scale).pct, out = [];
+		for (var i = P.length - 1; i >= 0; i--) out.push({ from: P[i][0], to: i ? P[i - 1][0] : 100, pts: P[i][1], label: letterFor(P[i][1], scale) });
+		return out.filter(function (b) { return b.to > b.from || b.from >= 100; });
+	}
+	// 0 (worst) .. 1 (best) for colouring
+	function frac(pts, scale) { var m = sc(scale).max || 4; return Math.max(0, Math.min(1, pts / m)); }
+	// the courses of one term with their numbers, and how much each moves the GPA:
+	// lift = GPA with this course - GPA without it (null when it is the only course)
+	function rows(courses, scale, weighted) {
+		var t = term(courses, scale, weighted), out = [];
+		(courses || []).forEach(function (c, i) {
+			var g = parseGrade((c.g || "").trim(), scale); if (!g) return;
+			var cr = (c.c || "").trim() === "" ? 1 : num(c.c); if (cr == null || cr < 0) return;
+			var pts = g.pts + (weighted && g.pts > 0 ? (BONUS[c.l] || 0) : 0), rest = t.credits - cr;
+			out.push({ i: i, n: c.n || "", g: (c.g || "").trim(), kind: g.kind, label: g.label, pts: pts, cr: cr, qp: pts * cr,
+				lift: t.gpa == null || rest <= 0 ? null : t.gpa - (t.qp - pts * cr) / rest });
+		});
+		return out;
+	}
+	// credits per letter, best letter first: [{ label, pts, credits, courses }]
+	function byLetter(list, scale) {
+		var m = {}, out = [];
+		list.forEach(function (r) { var L = letterFor(r.pts, scale); if (!m[L]) { m[L] = { label: L, pts: 0, credits: 0, courses: 0 }; out.push(m[L]); } m[L].credits += r.cr; m[L].courses++; });
+		sc(scale).letters.forEach(function (l) { if (m[l[0]]) m[l[0]].pts = l[1]; });
+		return out.sort(function (a, b) { return b.pts - a.pts; });
+	}
+	// running cumulative GPA after each term (prior work first)
+	function trend(ws) {
+		var all = overall(ws), cr = 0, qp = 0, out = [];
+		if (all.hasPrior) { cr = num(ws.prior.credits); qp = num(ws.prior.gpa) * cr; }
+		all.terms.forEach(function (t, i) { cr += t.credits; qp += t.qp; out.push({ i: i, name: ws.terms[i].name, gpa: t.gpa, credits: t.credits, cum: cr > 0 ? qp / cr : null }); });
+		return out;
+	}
+	// GPA needed next term for every credit load from 1 to `upTo`
+	function needCurve(all, scale, target, upTo) {
+		var T = num(target), out = []; if (T == null) return out;
+		for (var n = 1; n <= upTo; n++) out.push([n, (T * (all.credits + n) - all.qp) / n]);
+		return out;
 	}
 
 	// one term: courses -> { gpa, credits, qp, used, skipped }; blank credits count as 1
@@ -76,7 +150,7 @@
 	}
 	// GPA needed over `credits` future credits to reach `target`
 	function planNeeded(all, scale, target, credits) {
-		var T = num(target), N = num(credits), S = SCALES[scale] || SCALES["4"];
+		var T = num(target), N = num(credits), S = sc(scale);
 		if (T == null || N == null || N <= 0) return null;
 		var need = (T * (all.credits + N) - all.qp) / N;
 		return { need: need, status: need > S.max + 1e-9 ? "impossible" : need <= 1e-9 ? "secure" : "ok", max: S.max };
@@ -87,18 +161,20 @@
 	function b64d(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return typeof Buffer !== "undefined" ? Buffer.from(s, "base64").toString("utf8") : decodeURIComponent(escape(atob(s))); }
 	function blankCourse() { return { n: "", g: "", c: "", l: "r" }; }
 	function blankTerm(name) { var cs = []; for (var i = 0; i < 5; i++) cs.push(blankCourse()); return { name: name || "Term 1", courses: cs }; }
-	function blankWs() { return { scale: "4", weighted: false, prior: { gpa: "", credits: "" }, terms: [blankTerm("Term 1")], cur: 0, plan: { target: "", credits: "" } }; }
+	function blankWs() { return { scale: "4", weighted: false, prior: { gpa: "", credits: "" }, terms: [blankTerm("Term 1")], cur: 0, plan: { target: "", credits: "" }, custom: null }; }
 	function trim(cs) { var o = cs.map(function (c) { return [c.n || "", c.g || "", c.c || "", c.l === "h" ? "h" : c.l === "a" ? "a" : ""]; }); while (o.length && !o[o.length - 1].slice(0, 3).join("")) o.pop(); return o; }
 	function encode(ws, onlyCur) {
 		var terms = onlyCur ? [ws.terms[ws.cur]] : ws.terms;
-		return "1" + b64e(JSON.stringify([ws.scale, ws.weighted ? 1 : 0, [ws.prior.gpa || "", ws.prior.credits || ""], terms.map(function (t) { return [t.name || "", trim(t.courses)]; }), onlyCur ? 0 : ws.cur, [ws.plan.target || "", ws.plan.credits || ""]]));
+		return "1" + b64e(JSON.stringify([ws.scale, ws.weighted ? 1 : 0, [ws.prior.gpa || "", ws.prior.credits || ""], terms.map(function (t) { return [t.name || "", trim(t.courses)]; }), onlyCur ? 0 : ws.cur, [ws.plan.target || "", ws.plan.credits || ""]].concat(ws.scale === "c" && ws.custom ? [[ws.custom.letters, ws.custom.pct]] : [])));
 	}
 	function decode(s) {
 		try {
 			s = String(s || ""); if (s.charAt(0) !== "1") return null;
 			var j = JSON.parse(b64d(s.slice(1))); if (!Array.isArray(j) || !Array.isArray(j[3])) return null;
 			var ws = blankWs();
-			ws.scale = j[0] === "433" ? "433" : "4"; ws.weighted = !!j[1];
+			ws.scale = KEYS.indexOf(j[0]) >= 0 ? j[0] : "4"; ws.weighted = !!j[1];
+			if (Array.isArray(j[6])) ws.custom = cleanCustom({ letters: (j[6][0] || []).slice(0, 20), pct: (j[6][1] || []).slice(0, 20) });
+			if (ws.scale === "c" && !ws.custom) ws.scale = "4";
 			ws.prior = { gpa: String((j[2] || [])[0] || "").slice(0, 8), credits: String((j[2] || [])[1] || "").slice(0, 8) };
 			ws.terms = j[3].slice(0, 30).map(function (t, i) {
 				var cs = (Array.isArray(t[1]) ? t[1] : []).slice(0, 80).map(function (a) { return { n: String(a[0] || "").slice(0, 60), g: String(a[1] || "").slice(0, 10), c: String(a[2] || "").slice(0, 8), l: a[3] === "h" || a[3] === "a" ? a[3] : "r" }; });
@@ -131,6 +207,6 @@
 		ws.terms[0].courses = courses; return ws;
 	}
 
-	var GP = { SCALES: SCALES, num: num, fix: fix, parseGrade: parseGrade, letterFor: letterFor, term: term, overall: overall, planNeeded: planNeeded, blankCourse: blankCourse, blankTerm: blankTerm, blankWs: blankWs, encode: encode, decode: decode, fromOldShare: fromOldShare };
+	var GP = { SCALES: SCALES, KEYS: KEYS, cleanCustom: cleanCustom, setCustom: setCustom, bands: bands, frac: frac, rows: rows, byLetter: byLetter, trend: trend, needCurve: needCurve, num: num, fix: fix, parseGrade: parseGrade, letterFor: letterFor, term: term, overall: overall, planNeeded: planNeeded, blankCourse: blankCourse, blankTerm: blankTerm, blankWs: blankWs, encode: encode, decode: decode, fromOldShare: fromOldShare };
 	if (typeof module !== "undefined" && module.exports) module.exports = GP; else root.GP = GP;
 })(typeof window !== "undefined" ? window : globalThis);

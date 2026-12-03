@@ -128,6 +128,7 @@ body.dark-mode #app-bar{background:#2b4015;}
 body.dark-mode #app-foot,body.dark-mode #app-foot p{color:#b9bdc4;}
 body.dark-mode #app-foot a{color:#b5d98a;}
 .tu .tu-seo{display:none;}
+.tu .gp-lang{display:none;}
 #app-foot strong{color:inherit;}
 /* big text sizes (zoom): let table headings and cells wrap so the tables fit the card instead of scrolling sideways */
 .tu .tu-table th,.tu .tu-table td{white-space:normal;padding:.5em .35em;overflow-wrap:anywhere;}
