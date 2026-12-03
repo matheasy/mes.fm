@@ -1,5 +1,9 @@
 (function () {
   if (!('sendBeacon' in navigator)) return;
+  // Automated browsers (Puppeteer, Playwright, Selenium) set navigator.webdriver; real visitors never do. Added 2026-12-03 after
+  // /zodiac got ~25-45 "desktop, direct" views an hour around the clock from many countries (a scraper behind rotating proxies
+  // whose user agent looks like normal Chrome, so api/track.js's user-agent bot filter can't see it).
+  if (navigator.webdriver) return;
   // Ad-click / campaign tags are unique per visitor (?gclid=...), so left in the path every paid click would become
   // its own leaderboard member across ~14 Upstash sorted sets. Strip them; real params (shared-calculation links) stay.
   var q = new URLSearchParams(location.search);
