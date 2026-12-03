@@ -420,16 +420,21 @@ $(document).ready(function(){
 	});
 
 	// "+" adds another row of the same calculation, the new row's "x" removes it again
-	$(document).on('click', '.plus-sign-button:not(.x-sign-button)', function () {
+	// A click by the person (not apply() / share links, which fill the rows themselves) starts the new row with the numbers of the
+	// last row, so comparing means changing one number (2026-12-02); the first box is selected, so typing replaces it.
+	$(document).on('click', '.plus-sign-button:not(.x-sign-button)', function (e) {
 		var $row = $(this).closest('div[class^="input-row"]'), $eq = $row.closest('.equation');
-		var $new = $row.clone();
+		var byUser = !!(e.originalEvent && e.originalEvent.isTrusted);
+		var $new = $row.clone(), last = $eq.find('.input-row').last().find('.input').map(function () { return $(this).val(); }).get();
 		$new.find('.input').val(''); $new.find('.answer').html('');
+		if (byUser) $new.find('.input').each(function (k) { $(this).val(last[k] == null ? '' : last[k]); });
 		var f = $new.find('.formula'); f.html($row.closest('.equation').find('.input-row').first().find('.formula').data('f') || f.html());
 		$new.find('.box-container').addClass('hide'); $new.find('.question-mark-button, .button-icon--mixed-fraction').removeClass('selected');
 		$new.appendTo($eq);
 		$eq.find('.plus-sign-button').last().html('x').addClass('x-sign-button').attr('title', T('Remove this row')).attr('aria-label', T('Remove this row'));
 		if (PCSay) { $new.find('.pc-say').removeClass('is-on'); PCSay.ensure(); }
 		CALCULATOR.calcRow($new[0]); CALCULATOR.save();
+		if (byUser) { var first = $new.find('.input')[0]; if (first) { try { first.focus({ preventScroll: true }); } catch (x) { first.focus(); } first.select(); } }
 	});
 	$(document).on('click', '.x-sign-button', function () { $(this).closest('.input-row').remove(); CALCULATOR.save(); });
 
