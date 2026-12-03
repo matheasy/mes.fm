@@ -1,0 +1,2 @@
+Changing this file triggers a fresh Vercel deploy of the mes-fm project when a push was dropped.
+Last trigger: 2026-12-03T22:39:42Z
