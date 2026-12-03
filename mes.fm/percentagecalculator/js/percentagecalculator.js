@@ -463,6 +463,8 @@ $(document).ready(function(){
 			'.pc-vpop label{font-weight:700;color:#333}.pc-vpop label.pc-vshow{grid-column:1/-1;font-weight:400;display:flex;gap:0.5em;align-items:center;cursor:pointer}.pc-vsel{min-width:0;position:relative}.pc-vsel select{max-width:100%}.pc-vpop select,.pc-vpop .mes-sel-btn{min-width:0;width:100%;font:inherit;padding:0.35em 0.4em;border:1px solid #9aa7b4;border-radius:0.4em;background:#fff;color:#222}.pc-vpop input[type=range]{width:100%}' +
 			'.pc-vrow{grid-column:1/-1;display:flex;gap:0.6em}.pc-vbtn{font:inherit;font-weight:700;padding:0.4em 1em;border-radius:0.4em;border:1px solid #2a6db0;background:#2a6db0;color:#fff;cursor:pointer}.pc-vbtn--ghost{background:transparent;color:#2a6db0}' +
 			'.pc-vnote{grid-column:1/-1;margin:0;font-size:0.9em;color:#555;min-height:1.2em}' +
+			'.pc-vnat{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;font-size:0.92em;color:#333}.pc-vchip{font:inherit;padding:0.25em 0.75em;border-radius:1em;border:1px solid #7c5cd6;background:#f1ecff;color:#4c2fa8;cursor:pointer}.pc-vchip.is-sel{background:#6d4fd0;color:#fff;border-color:#6d4fd0}' +
+			'body.dark-mode .pc-vnat{color:#eef2f6}body.dark-mode .pc-vchip{background:#2a2350;color:#d9ceff;border-color:#8b74e8}body.dark-mode .pc-vchip.is-sel{background:#8b74e8;color:#111}' +
 			'body.dark-mode .pc-vpop{background:#1c2733;border-color:#3f5568}body.dark-mode .pc-vpop label{color:#eef2f6}body.dark-mode .pc-vpop .ss-btn{background:#0f1720;color:#eef2f6;border-color:#3f5568}body.dark-mode .pc-vpop select{background:#0f1720;color:#eef2f6;border-color:#3f5568}body.dark-mode .pc-vnote{color:#b8c4d0}body.dark-mode .pc-vbtn{background:#6cb6f5;border-color:#6cb6f5;color:#111}body.dark-mode .pc-vbtn--ghost{background:transparent;color:#9cc8f0}' +
 			'body.dark-mode .pc-say{background:#1c2733;border-color:#4a5d70;color:#9cc8f0}body.dark-mode .pc-say:hover{background:#26384a}body.dark-mode .pc-say.is-on{background:#6cb6f5;border-color:#6cb6f5;color:#111}';
 		document.head.appendChild(css);
@@ -530,7 +532,7 @@ $(document).ready(function(){
 			if (ai) return Promise.resolve(ai);
 			if (aiP) return aiP;
 			aiP = new Promise(function (res, rej) { if (window.MESNarrate) return res(); var sc = document.createElement('script'); sc.src = '/main_js/narrate.js?v=1'; sc.onload = res; sc.onerror = function () { rej(new Error('load')); }; document.head.appendChild(sc); })
-				.then(function () { return window.MESNarrate.load('kokoro', { onProgress: function (f) { note(TF('Getting the natural voice ready (one-time download): {n}%', Math.round(f * 100))); } }); })
+				.then(function () { return window.MESNarrate.loadWithBar ? window.MESNarrate.loadWithBar('kokoro', { label: '✨ ' + T('Getting the natural voice ready'), onText: note }) : window.MESNarrate.load('kokoro', { onProgress: function (f) { note(TF('Getting the natural voice ready (one-time download): {n}%', Math.round(f * 100))); } }); })
 				.then(function () { ai = window.MESNarrate; note(T('The natural voice is ready.')); return ai; });
 			aiP.catch(function () { aiP = null; note(T("Couldn't load the natural voice, so this device's voice is used.")); });
 			return aiP;
@@ -590,23 +592,28 @@ $(document).ready(function(){
 			var sel = document.getElementById('pc-voice'); if (!sel) return;
 			var h = '<option value="">' + T('Automatic (this device)') + '</option>';
 			var dv = devVoices();
+			// natural voices first: they sound far better, and at the end of a long device list nobody found them
+			if (AIV.length) h += '<optgroup label="✨ ' + T('Natural AI voices (best sound, one-time download of about 92 MB)') + '">' + AIV.map(function (x) { return '<option value="ai:' + x[0] + '">✨ ' + x[1] + ' (' + x[2] + ')</option>'; }).join('') + '</optgroup>';
 			if (dv.length) h += '<optgroup label="' + T('This device') + '">' + dv.map(function (x) { return '<option value="dev:' + String(x.voiceURI).replace(/"/g, '&quot;') + '">' + $('<i>').text(x.name + (x.localService ? '' : ' (online)')).html() + '</option>'; }).join('') + '</optgroup>';
-			if (AIV.length) h += '<optgroup label="' + T('Natural AI voices (one-time download, about 92 MB)') + '">' + AIV.map(function (x) { return '<option value="ai:' + x[0] + '">' + x[1] + ' (' + x[2] + ')</option>'; }).join('') + '</optgroup>';
 			sel.innerHTML = h; sel.value = pref.v; if (sel.value !== pref.v) sel.value = '';
 			if (sel.__mesSel && sel.__mesSel.refresh) sel.__mesSel.refresh();
+			paintNat();
 		}
+		function paintNat() { var r = document.getElementById('pc-vnat'); if (!r) return; $(r).find('.pc-vchip').each(function () { this.classList.toggle('is-sel', this.getAttribute('data-v') === pref.v); }); }
 		function openPop(anchor) {
 			if (!pop) {
 				pop = document.createElement('div'); pop.className = 'pc-vpop'; pop.hidden = true; pop.setAttribute('role', 'group'); pop.setAttribute('aria-label', T('Voice'));
 				pop.innerHTML = '<label class="pc-vshow"><input type="checkbox" id="pc-vshow"> ' + T('Show the 🔊 buttons next to the answers') + '</label>' +
 					'<label for="pc-voice">' + T('Voice') + '</label><div class="pc-vsel"><select id="pc-voice"></select></div>' +
+					(AIV.length ? '<div class="pc-vnat" id="pc-vnat"><span>✨ ' + T('Try a natural AI voice:') + '</span> ' + AIV.filter(function (x) { return /^(af_heart|am_michael|bf_emma|bm_george)$/.test(x[0]); }).map(function (x) { return '<button type="button" class="pc-vchip" data-v="ai:' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') +
 					'<label for="pc-vrate">' + T('Speed') + ' <b id="pc-vrate-v"></b></label><input type="range" id="pc-vrate" min="0.6" max="1.6" step="0.1">' +
 					'<div class="pc-vrow"><button type="button" id="pc-vtest" class="pc-vbtn">' + T('Test') + '</button><button type="button" id="pc-vclose" class="pc-vbtn pc-vbtn--ghost">' + T('Close') + '</button></div><p id="pc-vnote" class="pc-vnote" aria-live="polite"></p>';
 				anchor.parentNode.insertBefore(pop, anchor.nextSibling);
 				var sel = document.getElementById('pc-voice'), rate = document.getElementById('pc-vrate');
 				document.getElementById('pc-vshow').addEventListener('change', function () { setHidden(!this.checked); });
+				$(pop).on('click', '.pc-vchip', function () { sel.value = this.getAttribute('data-v'); if (sel.__mesSel && sel.__mesSel.refresh) sel.__mesSel.refresh(); sel.dispatchEvent(new Event('change')); });
 				sel.addEventListener('change', function () {
-					pref.v = sel.value; savePref(); pickVoice(); note('');
+					pref.v = sel.value; savePref(); pickVoice(); note(''); paintNat();
 					if (/^ai:/.test(pref.v)) { if (!ai) aiLoad().then(function () { speak(sample(), null); }, function () {}); else speak(sample(), null); }
 					else speak(sample(), null);
 				});

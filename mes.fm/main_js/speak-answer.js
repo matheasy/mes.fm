@@ -20,7 +20,7 @@
 	if (!syn || !root.SpeechSynthesisUtterance) { root.MESSpeak = { attach: function () {}, say: function () {} }; return; }
 	var LANG = document.documentElement.getAttribute("lang") || "en", BASE = LANG.toLowerCase().slice(0, 2);
 	var STR = {
-		en: { read: "Read this aloud", speak: "Speak", show: "Show the 🔊 buttons on the results", voice: "Voice", speed: "Speed", test: "Test", close: "Close", auto: "Automatic (this device)", dev: "This device", nat: "Natural AI voices (one-time download, about 92 MB)", search: "Search voices…", getting: "Getting the natural voice ready (one-time download): {n}%", ready: "The natural voice is ready.", failed: "Couldn't load the natural voice, so this device's voice is used.", first: "Getting the natural voice ready (one-time download). This device's voice speaks until then.", hiddenT: "Speak buttons are hidden: click to show them or choose a voice", shownT: "Speak buttons: voice, speed, show or hide", sample: "This is how the results will sound.", equals: "equals", online: "online" },
+		en: { read: "Read this aloud", speak: "Speak", show: "Show the 🔊 buttons on the results", voice: "Voice", speed: "Speed", test: "Test", close: "Close", auto: "Automatic (this device)", dev: "This device", nat: "✨ Natural AI voices (best sound, one-time download of about 92 MB)", tryNat: "✨ Try a natural AI voice:", getReady: "✨ Getting the natural voice ready", search: "Search voices…", getting: "Getting the natural voice ready (one-time download): {n}%", ready: "The natural voice is ready.", failed: "Couldn't load the natural voice, so this device's voice is used.", first: "Getting the natural voice ready (one-time download). This device's voice speaks until then.", hiddenT: "Speak buttons are hidden: click to show them or choose a voice", shownT: "Speak buttons: voice, speed, show or hide", sample: "This is how the results will sound.", equals: "equals", online: "online" },
 		es: { read: "Leer en voz alta", speak: "Voz", show: "Mostrar los botones 🔊 en los resultados", voice: "Voz", speed: "Velocidad", test: "Probar", close: "Cerrar", auto: "Automática (este dispositivo)", dev: "Este dispositivo", search: "Buscar voces…", hiddenT: "Los botones de voz están ocultos: pulsa para mostrarlos o elegir una voz", shownT: "Botones de voz: voz, velocidad, mostrar u ocultar", sample: "Así sonarán los resultados.", equals: "es igual a", online: "en línea" },
 		pt: { read: "Ler em voz alta", speak: "Voz", show: "Mostrar os botões 🔊 nos resultados", voice: "Voz", speed: "Velocidade", test: "Testar", close: "Fechar", auto: "Automática (este aparelho)", dev: "Este aparelho", search: "Buscar vozes…", hiddenT: "Os botões de voz estão ocultos: toque para mostrá-los ou escolher uma voz", shownT: "Botões de voz: voz, velocidade, mostrar ou ocultar", sample: "É assim que os resultados vão soar.", equals: "é igual a", online: "online" },
 		id: { read: "Bacakan", speak: "Suara", show: "Tampilkan tombol 🔊 pada hasil", voice: "Suara", speed: "Kecepatan", test: "Coba", close: "Tutup", auto: "Otomatis (perangkat ini)", dev: "Perangkat ini", search: "Cari suara…", hiddenT: "Tombol suara disembunyikan: ketuk untuk menampilkan atau memilih suara", shownT: "Tombol suara: suara, kecepatan, tampilkan atau sembunyikan", sample: "Seperti inilah hasil akan dibacakan.", equals: "sama dengan", online: "online" },
@@ -81,7 +81,7 @@
 		if (ai) return Promise.resolve(ai);
 		if (aiP) return aiP;
 		aiP = new Promise(function (res, rej) { if (root.MESNarrate) return res(); var sc = document.createElement("script"); sc.src = "/main_js/narrate.js?v=1"; sc.onload = res; sc.onerror = function () { rej(new Error("load")); }; document.head.appendChild(sc); })
-			.then(function () { return root.MESNarrate.load("kokoro", { onProgress: function (f) { note(T("getting").replace("{n}", Math.round(f * 100))); } }); })
+			.then(function () { return root.MESNarrate.loadWithBar ? root.MESNarrate.loadWithBar("kokoro", { label: T("getReady"), onText: note }) : root.MESNarrate.load("kokoro", { onProgress: function (f) { note(T("getting").replace("{n}", Math.round(f * 100))); } }); })
 			.then(function () { ai = root.MESNarrate; note(T("ready")); return ai; });
 		aiP.catch(function () { aiP = null; note(T("failed")); });
 		return aiP;
@@ -132,6 +132,8 @@
 			".mes-sp-pop label{font-weight:700;color:#333}.mes-sp-pop label.mes-sp-show{grid-column:1/-1;font-weight:400;display:flex;gap:0.5em;align-items:center;cursor:pointer}.mes-sp-sel{min-width:0;position:relative}.mes-sp-sel select{max-width:100%}.mes-sp-pop select{min-width:0;width:100%;font:inherit;padding:0.35em 0.4em;border:1px solid #9aa7b4;border-radius:0.4em;background:#fff;color:#222}.mes-sp-pop input[type=range]{width:100%}" +
 			".mes-sp-row{grid-column:1/-1;display:flex;gap:0.6em}.mes-sp-b{font:inherit;font-weight:700;padding:0.4em 1em;border-radius:0.4em;border:1px solid #2a6db0;background:#2a6db0;color:#fff;cursor:pointer}.mes-sp-b--ghost{background:transparent;color:#2a6db0}" +
 			".mes-sp-note{grid-column:1/-1;margin:0;font-size:0.9em;color:#555;min-height:1.2em}" +
+			".mes-sp-nat{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;font-size:0.92em;color:#333}.mes-sp-chip{font:inherit;padding:0.25em 0.75em;border-radius:1em;border:1px solid #7c5cd6;background:#f1ecff;color:#4c2fa8;cursor:pointer}.mes-sp-chip.is-sel{background:#6d4fd0;color:#fff;border-color:#6d4fd0}" +
+			"html body.dark-mode .mes-sp-nat{color:#eef2f6}html body.dark-mode .mes-sp-chip{background:#2a2350;color:#d9ceff;border-color:#8b74e8}html body.dark-mode .mes-sp-chip.is-sel{background:#8b74e8;color:#111}" +
 			".mes-sp-toast{position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);z-index:2147483000;max-width:min(30em,92vw);padding:0.6em 0.9em;border-radius:0.5em;background:#1e2733;color:#fff;font-size:0.92em;box-shadow:0 4px 14px rgba(0,0,0,.3)}" +
 			"html body.dark-mode .mes-sp-btn{background:#1c2733;border-color:#4a5d70;color:#9cc8f0}html body.dark-mode .mes-sp-btn:hover{background:#26384a}html body.dark-mode .mes-sp-btn.is-on{background:#6cb6f5;border-color:#6cb6f5;color:#111}" +
 			"html body.dark-mode .mes-sp-menu{color:#8cc4f2}html body.dark-mode .mes-sp-pop{background:#1c2733;border-color:#3f5568}html body.dark-mode .mes-sp-pop label{color:#eef2f6}html body.dark-mode .mes-sp-pop select,html body.dark-mode .mes-sp-pop .ss-btn{background:#0f1720;color:#eef2f6;border-color:#3f5568}" +
@@ -161,10 +163,13 @@
 	function fillVoices(p) {
 		var sel = p.el.querySelector("select"); if (!sel) return;
 		var h = '<option value="">' + esc(T("auto")) + "</option>", dv = devVoices();
+		if (AIV.length) h += '<optgroup label="' + esc(T("nat")) + '">' + AIV.map(function (x) { return '<option value="ai:' + x[0] + '">' + esc("✨ " + x[1] + " (" + x[2] + ")") + "</option>"; }).join("") + "</optgroup>";   // first: they sound best
 		if (dv.length) h += '<optgroup label="' + esc(T("dev")) + '">' + dv.map(function (x) { return '<option value="dev:' + esc(x.voiceURI) + '">' + esc(x.name + (x.localService ? "" : " (" + T("online") + ")")) + "</option>"; }).join("") + "</optgroup>";
-		if (AIV.length) h += '<optgroup label="' + esc(T("nat")) + '">' + AIV.map(function (x) { return '<option value="ai:' + x[0] + '">' + esc(x[1] + " (" + x[2] + ")") + "</option>"; }).join("") + "</optgroup>";
 		sel.innerHTML = h; sel.value = pref.v; if (sel.value !== pref.v) sel.value = "";
+		if (sel.__mesSel && sel.__mesSel.refresh) sel.__mesSel.refresh();
+		paintNat(p);
 	}
+	function paintNat(p) { var b = p.el.querySelectorAll(".mes-sp-chip"); for (var i = 0; i < b.length; i++) b[i].classList.toggle("is-sel", b[i].getAttribute("data-v") === pref.v); }
 	function paintMenu(p) {
 		var off = p.host.classList.contains("mes-sp-off");
 		p.btn.textContent = (off ? "🔇 " : "🔊 ") + T("speak") + " ▾";
@@ -185,6 +190,7 @@
 		var el = document.createElement("div"); el.className = "mes-sp-pop"; el.id = id; el.hidden = true; el.setAttribute("role", "group"); el.setAttribute("aria-label", T("voice"));
 		el.innerHTML = '<label class="mes-sp-show"><input type="checkbox"> ' + esc(T("show")) + "</label>" +
 			'<label for="' + id + '-v">' + esc(T("voice")) + '</label><div class="mes-sp-sel"><select id="' + id + '-v"></select></div>' +
+			(AIV.length ? '<div class="mes-sp-nat"><span>' + esc(T("tryNat")) + '</span> ' + AIV.filter(function (x) { return /^(af_heart|am_michael|bf_emma|bm_george)$/.test(x[0]); }).map(function (x) { return '<button type="button" class="mes-sp-chip" data-v="ai:' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>" : "") +
 			'<label for="' + id + '-r">' + esc(T("speed")) + ' <b class="mes-sp-rv"></b></label><input type="range" id="' + id + '-r" min="0.6" max="1.6" step="0.1">' +
 			'<div class="mes-sp-row"><button type="button" class="mes-sp-b mes-sp-test">' + esc(T("test")) + '</button><button type="button" class="mes-sp-b mes-sp-b--ghost mes-sp-close">' + esc(T("close")) + '</button></div><p class="mes-sp-note" aria-live="polite"></p>';
 		before.parentNode.insertBefore(bar, before); before.parentNode.insertBefore(el, before);
@@ -196,14 +202,15 @@
 		btn.addEventListener("click", function () {
 			if (el.hidden) {
 				fillVoices(p); rate.value = pref.r; rv.textContent = pref.r.toFixed(1) + "×";
-				if (!sel.__ssTried && !root.Capacitor) { sel.__ssTried = 1; var sc = document.createElement("script"); sc.src = "/main_js/select-search.js"; sc.onload = function () { if (root.MESSelect && sel.options.length >= 10) { try { root.MESSelect.enhance(sel, { placeholder: T("search") }); } catch (e) {} } }; document.head.appendChild(sc); }
+				if (!sel.__ssTried && !root.Capacitor) { sel.__ssTried = 1; var sc = document.createElement("script"); sc.src = "/main_js/select-search.js"; sc.onload = function () { if (root.MESSelect && sel.options.length >= 10) { try { sel.__mesSel = root.MESSelect.enhance(sel, { placeholder: T("search") }); } catch (e) {} } }; document.head.appendChild(sc); }
 				el.hidden = false;
 			} else el.hidden = true;
 			paintMenu(p);
 		});
 		el.querySelector(".mes-sp-show input").addEventListener("change", function () { setOff(p, !this.checked); });
+		el.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest(".mes-sp-chip"); if (!c) return; sel.value = c.getAttribute("data-v"); if (sel.__mesSel && sel.__mesSel.refresh) sel.__mesSel.refresh(); sel.dispatchEvent(new Event("change")); });
 		sel.addEventListener("change", function () {
-			pref.v = sel.value; savePref(); pickVoice(); note("");
+			pref.v = sel.value; savePref(); pickVoice(); note(""); pops.forEach(paintNat);
 			if (/^ai:/.test(pref.v) && !ai) aiLoad().then(function () { say(sample(), null); }, function () {}); else say(sample(), null);
 		});
 		rate.addEventListener("input", function () { pref.r = Math.round(+rate.value * 10) / 10; rv.textContent = pref.r.toFixed(1) + "×"; savePref(); });

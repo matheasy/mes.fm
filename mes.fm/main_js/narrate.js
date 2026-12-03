@@ -220,5 +220,58 @@
 	function deleteVoice(id) { cache.forEach(function (v, k) { if (k.indexOf("clone|" + id + "|") === 0) cache.delete(k); }); if (W.clone) call("clone", "forget", { voiceId: id }).catch(function () {}); return tx("readwrite", function (s) { return s.delete(id); }); }
 	function info() { return call("kokoro", "info"); }
 
-	root.MESNarrate = Object.assign({}, pure, { load: load, speak: speak, speakOne: speakOne, forget: forget, encode: encode, decodeSample: decodeSample, listVoices: listVoices, getVoice: getVoice, saveVoice: saveVoice, deleteVoice: deleteVoice, info: info, workerUrls: function (e) { return call(e || "kokoro", "urls"); }, isLoaded: function (e) { return !!loaded[e]; }, CLONE_MB: 1500, KOKORO_MB: 92 });
+	/* load() with a visible progress pill (bottom left of the window): percent, MB, about how long is left, then "starting" while the
+	   model is set up after the download. Shown only if loading takes longer than 0.5 s (a cached model starts without it).
+	   opts.label (pill title), opts.onText(text) gets the same status line for a page's own note. English words: the natural voices
+	   are offered on English pages only. */
+	function etaText(sec) { if (!(sec > 0) || !isFinite(sec)) return ""; if (sec < 50) return "about " + Math.max(5, Math.round(sec / 5) * 5) + " s left"; var m = Math.round(sec / 60); return "about " + Math.max(1, m) + " min left"; }
+	function loadWithBar(engine, opts) {
+		opts = opts || {};
+		if (loaded[engine]) return Promise.resolve(loaded[engine]);
+		var t0 = Date.now(), tFirst = 0, lFirst = 0, pill = null, bar = null, txt = null, last = "", shownAt = 0;
+		function css() {
+			if (document.getElementById("mes-nload-css")) return;
+			var s = document.createElement("style"); s.id = "mes-nload-css";
+			s.textContent = ".mes-nload{position:fixed;left:14px;bottom:14px;z-index:2147483000;width:min(330px,calc(100vw - 28px));box-sizing:border-box;padding:10px 12px 11px;border-radius:12px;background:#1f2937;color:#f9fafb;box-shadow:0 6px 24px rgba(0,0,0,.35);font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}" +
+				".mes-nload b{display:block;font-weight:600;margin-bottom:6px;color:#fff}.mes-nload__t{display:block;font-size:13px;color:#d1d5db;margin-top:6px}" +
+				".mes-nload__bar{height:8px;border-radius:5px;background:#374151;overflow:hidden}.mes-nload__bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#a78bfa);border-radius:5px;transition:width .3s}" +
+				".mes-nload.is-busy .mes-nload__bar i{width:35%!important;animation:mesnl 1.2s ease-in-out infinite}@keyframes mesnl{0%{margin-left:-35%}100%{margin-left:100%}}" +
+				".mes-nload__x{position:absolute;top:6px;right:8px;background:none;border:0;color:#9ca3af;font-size:16px;cursor:pointer;padding:2px 4px}" +
+				".mes-nload.is-ok .mes-nload__bar i{background:#34d399;width:100%!important}.mes-nload.is-err .mes-nload__bar i{background:#f87171;width:100%!important}";
+			document.head.appendChild(s);
+		}
+		function show() {
+			if (pill || !document.body) return; css(); shownAt = Date.now();
+			pill = document.createElement("div"); pill.className = "mes-nload"; pill.setAttribute("role", "status"); pill.setAttribute("aria-live", "polite");
+			pill.innerHTML = '<button type="button" class="mes-nload__x" aria-label="Hide">✕</button><b></b><div class="mes-nload__bar"><i></i></div><span class="mes-nload__t"></span>';
+			pill.querySelector("b").textContent = opts.label || "✨ Getting the natural voice ready";
+			bar = pill.querySelector("i"); txt = pill.querySelector(".mes-nload__t");
+			pill.querySelector("button").addEventListener("click", function () { pill.remove(); pill = null; });
+			document.body.appendChild(pill); if (last) txt.textContent = last;
+		}
+		var timer = setTimeout(show, 500);
+		function set(text, f, busy) {
+			last = text; if (opts.onText) opts.onText(text);
+			if (!pill) return; txt.textContent = text; pill.classList.toggle("is-busy", !!busy); if (f != null) bar.style.width = Math.round(f * 100) + "%";
+		}
+		set("Starting the download (one-time, about " + (engine === "clone" ? 1500 : 92) + " MB)…", 0, true);
+		function prog(f, L, T) {
+			var now = Date.now(); if (L > 0 && !tFirst) { tFirst = now; lFirst = L; }
+			if (f >= 0.999) return set("Downloaded. Starting the voice (a few seconds)…", 1, true);
+			var mb = T ? " · " + Math.round(L / 1048576) + " of " + Math.round(T / 1048576) + " MB" : "", eta = "";
+			if (tFirst && now - tFirst > 1500 && L > lFirst) eta = etaText((T - L) / ((L - lFirst) / ((now - tFirst) / 1000)));
+			set(Math.round(f * 100) + "%" + mb + (eta ? " · " + eta : "") + ". Only the first time: next time it starts at once.", f, false);
+			if (opts.onProgress) opts.onProgress(f, L, T);
+		}
+		function finish(ok) {
+			clearTimeout(timer);
+			if (!pill) return;
+			pill.classList.add(ok ? "is-ok" : "is-err");
+			txt.textContent = ok ? "Ready. Took " + Math.round((Date.now() - t0) / 1000) + " s." : "Couldn't load the natural voice. This device's voice is used instead.";
+			var p = pill; setTimeout(function () { if (p.parentNode) p.remove(); if (pill === p) pill = null; }, ok ? 2500 : 6000);
+		}
+		return load(engine, { gpu: opts.gpu, cpu: opts.cpu, onProgress: prog }).then(function (r) { finish(true); return r; }, function (e) { finish(false); throw e; });
+	}
+
+	root.MESNarrate = Object.assign({}, pure, { load: load, loadWithBar: loadWithBar, etaText: etaText, speak: speak, speakOne: speakOne, forget: forget, encode: encode, decodeSample: decodeSample, listVoices: listVoices, getVoice: getVoice, saveVoice: saveVoice, deleteVoice: deleteVoice, info: info, workerUrls: function (e) { return call(e || "kokoro", "urls"); }, isLoaded: function (e) { return !!loaded[e]; }, CLONE_MB: 1500, KOKORO_MB: 92 });
 })(typeof window !== "undefined" ? window : this);

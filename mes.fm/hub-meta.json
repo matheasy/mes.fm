@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-02",
+"generated":"2026-12-03",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -758,7 +758,7 @@
 },
 "/percentagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-02",
+"updated":"2026-12-03",
 "type":"Calculator"
 },
 "/period-calculator":{
