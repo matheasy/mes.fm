@@ -433,15 +433,22 @@
 		var s = '<svg viewBox="0 0 ' + W + " " + H + '" class="gp-svg gp-trend" role="img" aria-label="' + esc(T("GPA by term")) + '">';
 		for (var t = 0; t <= max + 1e-9; t += max > 5 ? 2 : 1) s += '<line x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + y(t) + '" y2="' + y(t) + '" class="gp-grid"/><text x="' + (L0 - 6) + '" y="' + (y(t) + 4) + '" class="gp-axis gp-r">' + t + "</text>";
 		var pts = [];
+		// the term's number sits three quarters up its bar (half way when the cumulative line passes near it); above a short bar
+		function labY(r) {
+			var hh = y(0) - y(r.gpa); if (hh <= 24) return y(r.gpa) - 5;
+			var ly = y(0) - 0.75 * hh + 5, cy = r.cum != null ? y(r.cum) : -99;
+			if (Math.abs(ly - 5 - cy) < 16) ly = y(0) - 0.45 * hh + 5;
+			return ly;
+		}
 		tr.forEach(function (r, i) {
 			var cx = L0 + bw * (i + 0.5), w = Math.min(54, bw * 0.6);
 			s += '<g class="gp-tbar' + (i === ws.cur ? " gp-tsel" : "") + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(r.name + ": " + (r.gpa == null ? "–" : f2(r.gpa))) + '">';
-			if (r.gpa != null) s += '<rect x="' + (cx - w / 2) + '" y="' + y(r.gpa) + '" width="' + w + '" height="' + (y(0) - y(r.gpa)) + '" rx="3" fill="' + colP(r.gpa) + '"/><text x="' + cx + '" y="' + (y(0) - y(r.gpa) > 22 ? y(r.gpa) + 16 : y(r.gpa) - 5) + '" class="gp-vlab' + (y(0) - y(r.gpa) > 22 ? " gp-vin" : "") + '">' + f2(r.gpa) + "</text>";
+			if (r.gpa != null) s += '<rect x="' + (cx - w / 2) + '" y="' + y(r.gpa) + '" width="' + w + '" height="' + (y(0) - y(r.gpa)) + '" rx="3" fill="' + colP(r.gpa) + '"/><text x="' + cx + '" y="' + labY(r) + '" class="gp-vlab' + (y(0) - y(r.gpa) > 24 ? " gp-vin" : "") + '">' + f2(r.gpa) + "</text>";
 			s += '<rect x="' + (cx - bw / 2) + '" y="' + T0 + '" width="' + bw + '" height="' + (H - T0) + '" fill="transparent"/><text x="' + cx + '" y="' + (H - B0 + 16) + '" class="gp-axis">' + esc((r.name || "").slice(0, 14)) + "</text></g>";
 			if (r.cum != null) pts.push([cx, y(r.cum), r.cum]);
 		});
 		if (pts.length) { s += '<polyline class="gp-cline" points="' + pts.map(function (p) { return p[0] + "," + p[1]; }).join(" ") + '"/>'; pts.forEach(function (p) { s += '<circle class="gp-cdot" cx="' + p[0] + '" cy="' + p[1] + '" r="4"><title>' + T("Cumulative") + " " + f2(p[2]) + "</title></circle>"; }); }
-		s += '<g class="gp-tleg"><rect x="' + L0 + '" y="' + (H - 16) + '" width="12" height="10" rx="2" class="gp-legbox"/><text x="' + (L0 + 17) + '" y="' + (H - 7) + '" class="gp-axis gp-l">' + T("Term GPA") + '</text><line x1="' + (L0 + 150) + '" x2="' + (L0 + 172) + '" y1="' + (H - 11) + '" y2="' + (H - 11) + '" class="gp-cline"/><text x="' + (L0 + 177) + '" y="' + (H - 7) + '" class="gp-axis gp-l">' + T("Cumulative GPA") + "</text></g>";
+		s += '<g class="gp-tleg"><rect x="' + L0 + '" y="' + (H - 16) + '" width="12" height="10" rx="2" style="fill:' + colP(tr[tr.length - 1].cum != null ? tr[tr.length - 1].cum : max) + '"/><text x="' + (L0 + 17) + '" y="' + (H - 7) + '" class="gp-axis gp-l">' + T("Term GPA") + '</text><line x1="' + (L0 + 150) + '" x2="' + (L0 + 172) + '" y1="' + (H - 11) + '" y2="' + (H - 11) + '" class="gp-cline"/><text x="' + (L0 + 177) + '" y="' + (H - 7) + '" class="gp-axis gp-l">' + T("Cumulative GPA") + "</text></g>";
 		return s + "</svg>";
 	}
 	// GPA needed next term for each credit load
@@ -567,6 +574,7 @@
 		try { hid = localStorage.getItem(OK) === "1"; } catch (e) {}
 		function paint() {
 			for (var i = 0; i < folds.length; i++) folds[i].hidden = hid;
+			$("gp-custom").hidden = hid || ws.scale !== "c";
 			sm.hidden = !hid; sm.textContent = T("{s} scale", { s: SCALE_NAMES[ws.scale] }) + " · " + ($("gp-weighted").checked && !$("gp-wbox").hidden ? T("weighted") : T("unweighted")); tg.textContent = hid ? T("Options") : T("Hide options"); tg.setAttribute("aria-expanded", String(!hid));
 		}
 		tg.addEventListener("click", function () { hid = !hid; try { localStorage.setItem(OK, hid ? "1" : "0"); } catch (e) {} paint(); });

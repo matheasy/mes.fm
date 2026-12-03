@@ -307,8 +307,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 	/* GPA Calculator 2.0 */
 	.tu [hidden] {display:none !important;}
-	.tu .gp-check {text-transform:none;letter-spacing:normal;font-weight:400;display:flex;align-items:center;gap:0.5em;cursor:pointer;font-size:1em;padding:0.55em 0;}
-	.tu .gp-check input {width:1.15em;height:1.15em;cursor:pointer;}
+	.tu .gp-check {text-transform:none;letter-spacing:normal;font-weight:400;display:block;cursor:pointer;font-size:1em;padding:0.55em 0;}
+	.tu .gp-check input {width:1.15em;height:1.15em;cursor:pointer;vertical-align:-0.2em;margin:0 0.4em 0 0;}
 	.tu .gp-check small {color:#6a7280;}
 	.tu .gp-prior {margin-top:0.8em;}
 	.tu .gp-prior summary {cursor:pointer;color:var(--accent);font-weight:700;}
@@ -856,7 +856,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<label class="gp-check"><input type="checkbox" id="gp-weighted"> 加权 GPA <small>（荣誉课程 +0.5，AP / IB +1.0）</small></label>
 				</div>
 			</div>
-			<div class="gp-custom mes-optfold" id="gp-custom" hidden>
+			<div class="gp-custom" id="gp-custom" hidden>
 				<p class="tu-note" style="margin:0.6em 0 0.4em;">你学校的标准：每个等级、对应绩点以及获得该等级的最低百分比（如果某个等级只以字母输入，请将“起始 %”留空）。</p>
 				<div class="tu-table-wrap"><table class="tu-table gp-ctable" id="gp-crows"></table></div>
 				<div class="gp-btns" id="gp-cfrom">
@@ -1029,7 +1029,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/gpacalculator/js/i18n-zh-CN.js?v=d2f2a970" defer></script><script src="/gpacalculator/js/gpacalculator.js?v=4" defer></script>
+	<script src="/gpacalculator/js/i18n-zh-CN.js?v=d2f2a970" defer></script><script src="/gpacalculator/js/gpacalculator.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
