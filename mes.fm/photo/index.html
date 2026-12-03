@@ -430,7 +430,11 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.pe-qh {display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;margin-left:0.4em;border-radius:50%;border:1px solid var(--pe-line);background:var(--pe-field);color:var(--pe-text);font-size:0.78em;font-weight:700;padding:0;cursor:pointer;vertical-align:middle;line-height:1;} .pe-qh:hover {background:var(--pe-on);color:var(--pe-onfg);border-color:var(--pe-on);}
 	.pe-qpop {position:absolute;z-index:90;width:21em;max-width:calc(100% - 12px);background:var(--pe-panel2);color:var(--pe-text);border:1px solid var(--pe-line);border-radius:0.5em;padding:0.7em 0.9em;box-shadow:0 8px 28px rgba(0,0,0,0.55);font-size:0.92em;line-height:1.45;} .pe-qpop > b {display:block;margin-bottom:0.3em;} .pe-qpop p {margin:0.35em 0;}
 	.pe-num--opt {width:4.6em !important;} .pe-ph {display:flex;align-items:center;}
-	.pe-search {position:relative;flex:1 1 14em;max-width:24em;margin:0 0.5em;} .pe-search input {width:100%;background:var(--pe-field);border:1px solid var(--pe-line);border-radius:0.4em;padding:0.3em 0.6em;color:var(--pe-text);}
+	.pe-search {position:relative;flex:1 1 14em;max-width:24em;margin:0 0.5em;} .pe-search input {width:100%;background:var(--pe-field);border:1.5px solid var(--pe-accent, #7c3aed);border-radius:999px;padding:0.35em 3.6em 0.35em 2.1em;color:var(--pe-text);font-weight:600;}
+	#pe .pe-search input::placeholder {color:var(--pe-text);opacity:0.75;font-weight:500;} #pe .pe-search input:focus {outline:none;box-shadow:0 0 0 3px rgba(124,58,237,0.45);}
+	#pe .pe-search-i {position:absolute;left:0.7em;top:50%;transform:translateY(-50%);color:var(--pe-text);opacity:0.9;pointer-events:none;}
+	#pe .pe-search-k {position:absolute;right:0.6em;top:50%;transform:translateY(-50%);font:600 0.7em system-ui, sans-serif;padding:0.1em 0.45em;border:1px solid var(--pe-line);border-radius:0.35em;color:var(--pe-text);opacity:0.7;pointer-events:none;background:transparent;} #pe .pe-search:focus-within .pe-search-k {display:none;}
+	@media (pointer:coarse) {#pe .pe-search-k {display:none;} .pe-search input {padding-right:0.8em;}}
 	.pe-sres {position:absolute;left:0;right:0;top:100%;z-index:70;margin-top:3px;background:var(--pe-panel2);border:1px solid var(--pe-line);border-radius:0.4em;box-shadow:0 8px 28px rgba(0,0,0,0.55);max-height:60vh;overflow:auto;padding:0.25em;} .pe-sres[hidden] {display:none;}
 	.pe-sres-i {display:flex;align-items:center;gap:0.6em;width:100%;text-align:left;background:none;border:0;color:var(--pe-text);padding:0.4em 0.5em;border-radius:0.3em;cursor:pointer;} .pe-sres-i[aria-selected=true], .pe-sres-i:hover {background:var(--pe-hover);} .pe-sres-k {flex:none;min-width:4.6em;font-size:0.75em;text-transform:uppercase;letter-spacing:0.04em;color:var(--pe-dim);} .pe-sres-l {flex:1;} .pe-sres-i kbd {font-size:0.75em;color:var(--pe-dim);} .pe-sres-none {padding:0.6em;color:var(--pe-dim);}
 	.pe-lbtns {display:flex;flex-wrap:wrap;gap:0.3em;} .pe-mini--t {width:auto !important;min-width:0;padding:0.25em 0.55em !important;font-size:0.85em;white-space:nowrap;}
@@ -704,7 +708,7 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	#pe.pe-compact .pe-top .pe-tab {border-bottom:1px solid var(--pe-line);border-radius:0.45em;}
 	#pe.pe-compact .pe-top .pe-tab.is-on {border-color:var(--pe-on);}
 	#pe.pe-compact .pe-top .pe-tab-add {margin-bottom:0;padding:0.2em 0.6em;}
-	#pe.pe-compact .pe-search {flex:0 1 10em;min-width:6em;transition:flex-basis 0.15s;}
+	#pe.pe-compact .pe-search {flex:0 0 15em;min-width:15em;transition:flex-basis 0.15s;}
 	#pe.pe-compact .pe-search:focus-within {flex-basis:24em;}
 	#pe.pe-compact .pe-top-r {flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;}
 	#pe.pe-compact .pe-top-r > * {flex:none;}
@@ -833,6 +837,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode .pe{--pe-adjT2:#f5a214;--pe-adjG:#2edb6e;--pe-adjK:#7332d7}
 	body.dark-mode .pe-eqprev--light{background:repeating-conic-gradient(#252528 0% 25%,#1a1a1a 0% 50%) 0 0/16px 16px}
+	body.dark-mode .pe-search input{border:1.5px solid var(--pe-accent, #5011bb)}
 	body.dark-mode #pe .pe-fchip{border-left:3px solid #c2840a}
 	body.dark-mode #pe .pe-fx-acc{border-left:3px solid #c2840a}
 	body.dark-mode #pe .pe-projst.is-warn .pe-projst-s{color:#f7c664}
@@ -1058,7 +1063,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	<div class="tu pe" id="pe" data-mes-grip="mes-photo:h" data-mes-grip-min="400">
 		<div class="pe-top">
 			<div class="pe-menubar" id="pe-menubar" role="menubar"></div>
-			<div class="pe-search" id="pe-searchw"><input type="search" id="pe-search" placeholder="🔍 Search tools, menus, layers…  (Ctrl+K)" aria-label="Search tools, menu commands and layers" autocomplete="off"><div class="pe-sres" id="pe-sres" hidden></div></div>
+			<div class="pe-search" id="pe-searchw"><svg class="pe-search-i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" id="pe-search" placeholder="🔍 Search: blur, crop…" title="Find any tool or command: type what you want to do (Ctrl+K)" aria-label="Search tools, menu commands and layers" autocomplete="off"><kbd class="pe-search-k" aria-hidden="true">Ctrl K</kbd><div class="pe-sres" id="pe-sres" hidden></div></div>
 			<div class="pe-top-r">
 				<button type="button" class="pe-ib" id="pe-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
 				<button type="button" class="pe-ib" id="pe-redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button>
@@ -1199,7 +1204,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/photo/js/photo.js?v=70" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/photo/js/photo.js?v=71" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
