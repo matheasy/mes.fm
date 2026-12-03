@@ -89,7 +89,7 @@
 			if (!jumpRate(old) && !jumpRate(s)) {   // no pause: carry on from the same spot at the new rate, the elements just change their playbackRate
 				P.t0 = P.time(); P.p0 = performance.now(); P.rate = s;
 				var oldEl = Math.abs(old - 1) > 1e-3 && Math.abs(old - was) < 1e-3, newEl = Math.abs(s - 1) > 1e-3;
-				if (cleanNodes.length && oldEl && newEl) cleanNodes.forEach(function (n) { if (n.el) n.el.playbackRate = Math.max(0.0625, Math.min(16, (n.cs || 1) * s)); });
+				if (cleanNodes.length && oldEl && newEl) cleanNodes.forEach(function (n) { var r = Math.max(0.0625, Math.min(16, (n.cs || 1) * s)); if (n.el) n.el.playbackRate = r; if (n.setRate) n.setRate(r); });
 				else if (cleanNodes.length || V.allClips(VE.P).some(function (c) { return c.clean && c.clean.key; })) scheduleClean();
 				sync();
 			} else { P.pause(); P.play(s); }
@@ -197,10 +197,11 @@
 			var now = P.time(), from = Math.max(now, c.start - (c.xin || 0)), src = V.srcAt(c, from), off = src - cp.start;
 			if (off < 0) { from += -off / (c.speed || 1); off = 0; }
 			var len = (V.end(c) - from) * (c.speed || 1); if (len <= 0 || off >= dur) continue;
-			if (long) { cleanChain(a, c, cp, from, now, off, len); continue; }
+			var keepPitch = Math.abs(P.rate - 1) > 1e-3 && Math.abs(P.rate - P.speed) < 1e-3 && window.HTMLMediaElement;
+			if (long) { if (keepPitch) cleanElChain(a, c, cp, from, now, off, len); else cleanChain(a, c, cp, from, now, off, len); continue; }
 			var buf = cleanBufs[c.clean.key];
 			if (!buf) { buf = a.createBuffer(cp.ch.length, cp.ch[0].length, cp.rate); cp.ch.forEach(function (x, k) { buf.copyToChannel(x, k); }); cleanBufs[c.clean.key] = buf; }
-			if (Math.abs(P.rate - 1) > 1e-3 && Math.abs(P.rate - P.speed) < 1e-3 && window.HTMLMediaElement) { cleanEl(a, c, cp, from, now, off, len); continue; }
+			if (keepPitch) { cleanEl(a, c, cp, from, now, off, len); continue; }
 			var node = a.createBufferSource(), gain = a.createGain(); node.buffer = buf; node.playbackRate.value = (c.speed || 1) * P.rate; gain.gain.value = 0;
 			node.connect(gain).connect(chanIn(a, c.ch));
 			node.start(a.currentTime + Math.max(0, (from - now) / P.rate), off, Math.min(len, buf.duration - off));
@@ -238,6 +239,37 @@
 		var sn = a.createMediaElementSource(el), gain = a.createGain(); gain.gain.value = 0; sn.connect(gain).connect(chanIn(a, c.ch));
 		var timer = setTimeout(function () { el.currentTime = off; var pp = el.play(); if (pp && pp.catch) pp.catch(function () { }); }, Math.max(0, (from - now) / P.rate * 1000));
 		cleanNodes.push({ id: c.id, gain: gain, el: el, cs: c.speed || 1, node: { stop: function () { clearTimeout(timer); el.pause(); el.removeAttribute("src"); }, disconnect: function () { sn.disconnect(); } } });
+		void len;
+	}
+	// a long noise-removed sound at a menu speed other than 1x: <audio> elements (they keep the pitch) on 3-minute WAV pieces made as they
+	// are needed, one after the other (an AudioBufferSource would play it as a chipmunk at 2x). The next piece is ready before the current ends.
+	var ELSEG = 180;
+	function cleanElChain(a, c, cp, from, now, off, len) {
+		var cs = c.speed || 1, rate = Math.max(0.0625, Math.min(16, cs * P.rate)), dur = cp.ch[0].length / cp.rate, end = Math.min(off + len, dur);
+		var gain = a.createGain(); gain.gain.value = 0; gain.connect(chanIn(a, c.ch));
+		var e = { id: c.id, gain: gain, cs: cs, segs: [], dead: false, timer: 0 };
+		function make(k) {
+			var s0 = k * ELSEG, s1 = Math.min(dur, s0 + ELSEG), i0 = Math.round(s0 * cp.rate), i1 = Math.round(s1 * cp.rate);
+			var url = URL.createObjectURL(new Blob([V.wav16(cp.ch.map(function (x) { return x.subarray(i0, i1); }), cp.rate)], { type: "audio/wav" }));
+			var el = new Audio(); el.preload = "auto"; el.src = url; el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; el.playbackRate = rate;
+			var sn = a.createMediaElementSource(el); sn.connect(gain);
+			var sg = { k: k, s0: s0, s1: s1, el: el, sn: sn, url: url };
+			el.addEventListener("ended", function () { if (e.dead) return; var nx = e.segs.filter(function (q) { return q.k === k + 1; })[0]; if (nx && nx.s0 < end - 1e-3) { nx.el.currentTime = 0; play(nx); } drop(sg); });
+			e.segs.push(sg); return sg;
+		}
+		function play(sg) { var pp = sg.el.play(); if (pp && pp.catch) pp.catch(function () { }); }
+		function drop(sg) { try { sg.el.pause(); sg.sn.disconnect(); } catch (x) { /* ignore */ } sg.el.removeAttribute("src"); URL.revokeObjectURL(sg.url); e.segs = e.segs.filter(function (q) { return q !== sg; }); }
+		// keep the following piece made and loaded while the current one plays
+		function ahead() {
+			if (e.dead) return;
+			var cur = e.segs[0]; if (cur && !e.segs.some(function (q) { return q.k === cur.k + 1; }) && cur.s1 < end - 1e-3 && cur.el.currentTime > (cur.s1 - cur.s0) - 60 * rate) make(cur.k + 1);
+			e.timer = setTimeout(ahead, 1000);
+		}
+		var first = make(Math.floor(off / ELSEG));
+		var startT = setTimeout(function () { if (e.dead) return; first.el.currentTime = off - first.s0; play(first); ahead(); }, Math.max(0, (from - now) / P.rate * 1000));
+		e.setRate = function (r) { rate = r; e.segs.forEach(function (q) { q.el.playbackRate = r; }); };
+		e.node = { stop: function () { e.dead = true; clearTimeout(startT); clearTimeout(e.timer); e.segs.slice().forEach(drop); }, disconnect: function () { } };
+		cleanNodes.push(e);
 		void len;
 	}
 	function stopClean() { cleanGen++; cleanNodes.forEach(function (n) { try { n.node.stop(); n.node.disconnect(); n.gain.disconnect(); } catch (e) { /* ignore */ } }); cleanNodes = []; }

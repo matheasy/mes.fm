@@ -98,6 +98,20 @@
 		var mean = new Float64Array(C.nbErb), unit = new Float64Array(C.nbDf);
 		for (i = 0; i < C.nbErb; i++) mean[i] = -60 + (-90 + 60) * i / (C.nbErb - 1);
 		for (i = 0; i < C.nbDf; i++) unit[i] = 0.001 + (0.0001 - 0.001) * i / (C.nbDf - 1);
+		/* start the running normalisation from the clip's own first 3 s instead of libDF's fixed guess (made for a near, loud voice), so
+		   the first seconds of a quiet recording are not judged against levels it never has */
+		(function () {
+			var P = Math.min(T, 300), mE = new Float64Array(C.nbErb).fill(0), mU = new Float64Array(C.nbDf).fill(0), cnt = 0;
+			for (var tt = 0; tt < P; tt++) {
+				var s0 = tt * H - H, ii, ff, pp = 0;
+				for (ii = 0; ii < N; ii++) { var nn = s0 + ii; br[ii] = (nn >= 0 && nn < L ? x[nn] : 0) * win[ii]; bi[ii] = 0; }
+				K.plan.fwd(br, bi);
+				for (var bb = 0; bb < erb.length; bb++) { var sz = erb[bb], ac = 0; for (var jj = 0; jj < sz; jj++, pp++) { var r0 = br[pp] * norm, q0 = bi[pp] * norm; ac += (r0 * r0 + q0 * q0) / sz; } mE[bb] += 10 * Math.log10(ac + 1e-10); }
+				for (ff = 0; ff < C.nbDf; ff++) { var r1 = br[ff] * norm, q1 = bi[ff] * norm; mU[ff] += Math.sqrt(r1 * r1 + q1 * q1); }
+				cnt++;
+			}
+			if (cnt >= 50) { for (i = 0; i < C.nbErb; i++) mean[i] = mE[i] / cnt; for (i = 0; i < C.nbDf; i++) unit[i] = Math.max(1e-7, mU[i] / cnt); }
+		})();
 		for (t = 0; t < T; t++) {
 			var s0 = t * H - H;
 			for (i = 0; i < N; i++) { var n = s0 + i; br[i] = (n >= 0 && n < L ? x[n] : 0) * win[i]; bi[i] = 0; }
@@ -358,22 +372,42 @@
 		return rnnP = rnnP || new Function("u", "return import(u)")(RNN_URL).then(function (m) { return m.Rnnoise.load(); }).catch(function (e) { rnnP = null; throw new Error("Could not load RNNoise (" + e.message + ")"); });
 	}
 	var curSignal = null;
-	function tick() { return new Promise(function (r, j) { setTimeout(function () { if (curSignal && curSignal.aborted) { var e = new Error("Cancelled"); e.name = "AbortError"; j(e); } else r(); }, 0); }); }
+	/* yield between chunks. A MessageChannel message, not setTimeout(0): browsers slow timers in a background tab to once a second (and
+	   once a minute after a few minutes), which made a long clip take hours when you looked at another tab */
+	var tickCh = typeof MessageChannel !== "undefined" ? new MessageChannel() : null, tickQ = [];
+	if (tickCh) tickCh.port1.onmessage = function () { var f = tickQ.shift(); if (f) f(); };
+	function later(f) { if (tickCh) { tickQ.push(f); tickCh.port2.postMessage(0); } else setTimeout(f, 0); }
+	function tick() { return new Promise(function (r, j) { later(function () { if (curSignal && curSignal.aborted) { var e = new Error("Cancelled"); e.name = "AbortError"; j(e); } else r(); }); }); }
 
+	/* start frame of the loudest w-frame stretch within the first lim frames (by the noisy spectrum's energy, 100-4000 Hz) */
+	function loudest(an, lim, w) {
+		var F = D.DFN.bins, e = new Float64Array(lim), t, f, best = 0, bi = 0, run = 0;
+		for (t = 0; t < lim; t++) { var q = 0, o = t * F; for (f = 2; f < 80; f++) q += an.re[o + f] * an.re[o + f] + an.im[o + f] * an.im[o + f]; e[t] = q; }
+		for (t = 0; t < lim; t++) { run += e[t]; if (t >= w) run -= e[t - w]; if (t >= w - 1 && run > best) { best = run; bi = t - w + 1; } }
+		return bi;
+	}
 	/* run the network on frame range [a, b) with warm-up before a and the lookahead after; writes mask / coefs for [a, b) */
 	function dfnRunChunks(S, an, onProg) {
 		var C = D.DFN, T = an.T, mask = new Float32Array(T * C.nbErb), coefs = new Float32Array(C.order * T * C.nbDf * 2), a = 0;
 		function step() {
 			if (a >= T) return Promise.resolve({ mask: mask, coefs: coefs });
-			var b = Math.min(T, a + CHUNK), s = Math.max(0, a - WARM), e = Math.min(T, b + 4), n = e - s;
-			var fe = an.erb.subarray(s * C.nbErb, e * C.nbErb), fs = new Float32Array(2 * n * C.nbDf);
-			fs.set(an.spec.subarray(s * C.nbDf, e * C.nbDf), 0); fs.set(an.spec.subarray(T * C.nbDf + s * C.nbDf, T * C.nbDf + e * C.nbDf), n * C.nbDf);
-			var feeds = { feat_erb: new S.ort.Tensor("float32", new Float32Array(fe), [1, 1, n, C.nbErb]), feat_spec: new S.ort.Tensor("float32", fs, [1, 2, n, C.nbDf]) };
+			var b = Math.min(T, a + CHUNK), s = Math.max(0, a - WARM), e = Math.min(T, b + 4);
+			/* the very first chunk has nothing before it to warm the network up on. From a cold start the network can keep a quiet,
+			   distant voice shut off until the first loud speech (measured: 9 s of total silence at the start of a phone video). So it is
+			   first fed the loudest 3 s of the first minute (warm-up output thrown away), then the chunk itself */
+			var pre = 0, w0 = 0;
+			if (a === 0 && T > 150) { pre = Math.min(300, T); w0 = loudest(an, Math.min(T, 6000), pre); }
+			var n = pre + e - s, off = pre + (a - s);
+			var fe = new Float32Array(n * C.nbErb), fs = new Float32Array(2 * n * C.nbDf);
+			if (pre) { fe.set(an.erb.subarray(w0 * C.nbErb, (w0 + pre) * C.nbErb), 0); fs.set(an.spec.subarray(w0 * C.nbDf, (w0 + pre) * C.nbDf), 0); fs.set(an.spec.subarray(T * C.nbDf + w0 * C.nbDf, T * C.nbDf + (w0 + pre) * C.nbDf), n * C.nbDf); }
+			fe.set(an.erb.subarray(s * C.nbErb, e * C.nbErb), pre * C.nbErb);
+			fs.set(an.spec.subarray(s * C.nbDf, e * C.nbDf), pre * C.nbDf); fs.set(an.spec.subarray(T * C.nbDf + s * C.nbDf, T * C.nbDf + e * C.nbDf), n * C.nbDf + pre * C.nbDf);
+			var feeds = { feat_erb: new S.ort.Tensor("float32", fe, [1, 1, n, C.nbErb]), feat_spec: new S.ort.Tensor("float32", fs, [1, 2, n, C.nbDf]) };
 			return S.s.run(feeds).then(function (out) {
 				var m = out.erb_mask.data, cf = out.df_coefs.data, t, k;
-				mask.set(m.subarray((a - s) * C.nbErb, (b - s) * C.nbErb), a * C.nbErb);
+				mask.set(m.subarray(off * C.nbErb, (off + b - a) * C.nbErb), a * C.nbErb);
 				for (k = 0; k < C.order; k++) for (t = a; t < b; t++) {
-					var src = ((k * n + (t - s)) * C.nbDf) * 2, dst = ((k * T + t) * C.nbDf) * 2;
+					var src = ((k * n + (t - a + off)) * C.nbDf) * 2, dst = ((k * T + t) * C.nbDf) * 2;
 					coefs.set(cf.subarray(src, src + C.nbDf * 2), dst);
 				}
 				a = b; if (onProg) onProg(a / T);

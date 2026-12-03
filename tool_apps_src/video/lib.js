@@ -254,7 +254,7 @@
 	V.VLOOKS = { ov: "Pictures with the sound over them", strip: "Pictures + thin sound strip", pics: "Pictures only", snd: "Sound only (big waveform)" };
 	function normTracks(list, fallback) {
 		if (!Array.isArray(list) || !list.length) return fallback;
-		var out = list.filter(function (t) { return t && t.id && (t.kind === "v" || t.kind === "a"); }).map(function (t) { var o = { id: String(t.id), kind: "v", name: String(t.name || "Layer").slice(0, 40), mute: !!t.mute, hide: !!t.hide, lock: !!t.lock, mag: !!t.mag }; if (isFinite(t.h) && t.h > 0) o.h = V.clamp(Math.round(t.h), V.ROW_MIN, V.ROW_MAX); if (V.VLOOKS[t.vw]) o.vw = t.vw; return o; });
+		var out = list.filter(function (t) { return t && t.id && (t.kind === "v" || t.kind === "a"); }).map(function (t) { var o = { id: String(t.id), kind: "v", name: String(t.name || "Layer").slice(0, 40), mute: !!t.mute, hide: !!t.hide, lock: !!t.lock, mag: !!t.mag }; if (isFinite(t.h) && t.h > 0) o.h = V.clamp(Math.round(t.h), V.ROW_MIN, V.ROW_MAX); if (V.VLOOKS[t.vw]) o.vw = t.vw; if (isFinite(t.wh) && t.wh >= 10 && t.wh <= 100) o.wh = Math.round(t.wh); return o; });
 		if (!out.length) return fallback;
 		var nT = out.length; out.forEach(function (t, i) { if (/^(Video|Audio|Track) \d+$/.test(t.name)) t.name = "Layer " + (nT - i); });
 		return out;
@@ -843,6 +843,27 @@
 	// noise-removal strength 0..1 -> how much of the original is mixed back (same rule as MESDenoise.mix): 1 = none, 0 = all of it
 	V.dnLim = function (s) { s = V.clamp(s == null ? 1 : +s, 0, 1); return s >= 0.995 ? 0 : Math.pow(10, -2 * s); };
 	// sound at strength s from the original (dry) and the fully cleaned sound (wet)
+	// "Keep a quiet voice": while someone speaks, part of the original sound is mixed back (db = how far below the cleaned sound, 0 = off),
+	// so a quiet or distant voice the AI thinned out comes back; the pauses stay as clean as before. Speech = 10 ms frames of the cleaned
+	// sound more than 10 dB over its own quiet level (10th percentile), held 60 ms before and 300 ms after, with 30 ms ramps.
+	V.KEEP_VOICE = [[0, "Off"], [20, "A little"], [12, "Some"], [6, "A lot"]];
+	V.dnSpeech = function (wet, rate) {
+		var F = Math.max(1, Math.round(rate / 100)), nf = Math.ceil(wet.length / F), e = new Float32Array(nf), f, i;
+		for (f = 0; f < nf; f++) { var a = f * F, b = Math.min(wet.length, a + F), q = 0; for (i = a; i < b; i++) q += wet[i] * wet[i]; e[f] = 10 * Math.log10(q / Math.max(1, b - a) + 1e-12); }
+		var live = Array.prototype.filter.call(e, function (x) { return x > -100; }).sort(function (x, y) { return x - y; });
+		var on = new Float32Array(nf); if (!live.length) return { F: F, env: on };
+		var thr = Math.max(live[Math.floor(live.length * 0.1)] + 10, -72);
+		for (f = 0; f < nf; f++) if (e[f] > thr) for (i = Math.max(0, f - 6); i <= Math.min(nf - 1, f + 30); i++) on[i] = 1;
+		var env = new Float32Array(nf), v = 0;   // ramps: up / down by 1/3 per frame
+		for (f = 0; f < nf; f++) { v = on[f] > v ? Math.min(on[f], v + 1 / 3) : Math.max(on[f], v - 1 / 3); env[f] = v; }
+		return { F: F, env: env };
+	};
+	V.dnKeepVoice = function (wet, dry, db, rate) {
+		if (!db || !(db > 0)) return wet;
+		var g = Math.pow(10, -db / 20), sp = V.dnSpeech(wet, rate), F = sp.F, env = sp.env, n = Math.min(wet.length, dry.length), y = new Float32Array(wet), i;
+		for (i = 0; i < n; i++) { var f = i / F, k = f | 0, t = f - k, a = env[k], b = k + 1 < env.length ? env[k + 1] : a, w = g * (a + (b - a) * t); if (w > 0) y[i] = wet[i] + w * (dry[i] - wet[i]); }
+		return y;
+	};
 	V.dnBlend = function (wet, dry, s) { var lim = V.dnLim(s), n = Math.min(wet.length, dry.length), y = new Float32Array(wet.length); for (var i = 0; i < n; i++) y[i] = s <= 0 ? dry[i] : wet[i] * (1 - lim) + dry[i] * lim; return y; };
 	// rotate point (x, y) by deg degrees about (cx, cy)
 	V.rotPt = function (x, y, cx, cy, deg) { var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = x - cx, dy = y - cy; return { x: cx + dx * c - dy * s, y: cy + dx * s + dy * c }; };
@@ -934,7 +955,7 @@
 		p.clips.forEach(function (c) { if (!set[c.id] && c.link && lk[c.link]) { var k = c.link; V.allClips(p).forEach(function (x) { if (x.link === k) x.link = null; }); } });
 		var t0 = Infinity, t1 = 0; cs.forEach(function (c) { t0 = Math.min(t0, Math.max(0, c.start - (c.xin || 0))); t1 = Math.max(t1, V.end(c)); });
 		var used = p.tracks.filter(function (t) { return cs.some(function (c) { return c.track === t.id; }); });
-		var sub = { tracks: used.map(function (t) { var o = { id: t.id, kind: "v", name: t.name, mute: !!t.mute, hide: !!t.hide, lock: false, mag: !!t.mag }; if (t.h) o.h = t.h; if (t.vw) o.vw = t.vw; return o; }),
+		var sub = { tracks: used.map(function (t) { var o = { id: t.id, kind: "v", name: t.name, mute: !!t.mute, hide: !!t.hide, lock: false, mag: !!t.mag }; if (t.h) o.h = t.h; if (t.vw) o.vw = t.vw; if (t.wh) o.wh = t.wh; return o; }),
 			clips: cs.map(function (c) { var d = JSON.parse(JSON.stringify(c)); d.start = Math.round((d.start - t0) * 1e6) / 1e6; d.grp = null; return d; }), marks: { in: null, out: null } };
 		p.clips = p.clips.filter(function (c) { return !set[c.id]; });
 		// the group goes on the bottommost layer the clips used (else a new layer right below them)

@@ -1396,7 +1396,7 @@
 			'<div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-i-ear" title="Finds clips whose sound is only in the left or right ear and plays that side in both">Fix sound in one ear</button></div>';
 		h += "</div>" + fxSection(list) + '<div class="vd-sec"><b>Clean up</b>';
 		var cleaned = list.filter(function (x) { return x.clean && x.clean.key; }).length;
-		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label>' + "</div>" + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") + "<div>" + "</div>" +
+		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label>' + "</div>" + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") + "<label class=\"vd-f\" title=\"For a quiet or far-away voice: while someone speaks, part of the original sound is mixed back so the voice keeps its body. The pauses stay as clean.\"><span>Keep a quiet voice</span><select id=\"vd-dn-keep\">" + V.KEEP_VOICE.map(function (q) { return "<option value=\"" + q[0] + "\"" + ((UI.dnKeep || 0) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>" +
 			'<div class="vd-row"><button type="button" class="vd-btn vd-sm' + (cleaning ? "" : " vd-primary") + '" id="vd-dn-go" data-label="Remove noise' + (list.length > 1 ? " (" + list.length + " clips)" : "") + '">' + (cleaning ? "Cancel" : "Remove noise" + (list.length > 1 ? " (" + list.length + " clips)" : "")) + "</button>" + (cleaned ? '<button type="button" class="vd-btn vd-sm" id="vd-dn-off">Use the original sound</button>' : "") + '</div><p class="vd-sub" id="vd-dn-st">' + (cleaned ? (list.length > 1 ? cleaned + " of " + list.length + " clips have" : "This clip has") + " noise removed (" + esc((c.clean && c.clean.model) || "") + ")." : "Takes out hum, hiss and room noise. The first time, the AI model downloads (a few MB).") + "</p></div>";
 		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Normalize loudness to</span><select id="vd-ln-tgt">' + [[-14, "-14 LUFS (YouTube, loud)"], [-16, "-16 LUFS (videos, podcasts)"], [-19, "-19 LUFS (quieter)"], [-23, "-23 LUFS (TV, EBU R128)"]].map(function (q) { return '<option value="' + q[0] + '"' + ((UI.lnTgt || -16) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + '</select></label></div><div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-ln-go">Normalize loudness' + (list.length > 1 ? " (" + list.length + " clips)" : "") + '</button></div><p class="vd-sub" id="vd-ln-st">' + (c.lufs != null ? "Set to " + c.lufs + " LUFS." : "Sets the volume so the clip is as loud as the target, never clipping.") + "</p></div>" + (list.length === 1 ? '<div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-cmp-go" title="See and hear the original and the edited sound one above the other">&#8645; Compare before / after</button></div>' : "") + "</div>";
 		return h;
@@ -1404,7 +1404,7 @@
 	function groupClean(list, g) {
 		var cleaned = list.filter(function (x) { return x.clean && x.clean.key; }).length, n = list.length, what = n + " sound clip" + (n === 1 ? "" : "s") + " inside";
 		var h = fxSection(list).replace("<b>Audio effects</b>", "<b>Audio effects for the group&rsquo;s sound</b>").replace("your files are not changed.</p>", "your files are not changed. Set here, they go on each of the " + what + " " + esc(g.name || "the group") + ", so each voice is evened out on its own.</p>") + '<div class="vd-sec"><b>Clean up the group&rsquo;s sound</b><p class="vd-sub">Works on the ' + what + " " + esc(g.name || "the group") + ". Each one is cleaned on its own, so every voice and room gets its own noise profile.</p>";
-		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label></div>' + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") +
+		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label></div>' + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") + "<label class=\"vd-f\" title=\"For a quiet or far-away voice: while someone speaks, part of the original sound is mixed back so the voice keeps its body. The pauses stay as clean.\"><span>Keep a quiet voice</span><select id=\"vd-dn-keep\">" + V.KEEP_VOICE.map(function (q) { return "<option value=\"" + q[0] + "\"" + ((UI.dnKeep || 0) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>" +
 			'<div class="vd-row"><button type="button" class="vd-btn vd-sm' + (cleaning ? "" : " vd-primary") + '" id="vd-dn-go" data-label="Remove noise (' + what + ')">' + (cleaning ? "Cancel" : "Remove noise (" + what + ")") + "</button>" + (cleaned ? '<button type="button" class="vd-btn vd-sm" id="vd-dn-off">Use the original sound</button>' : "") + '</div><p class="vd-sub" id="vd-dn-st">' + (cleaned ? cleaned + " of " + n + " have noise removed." : "Takes out hum, hiss and room noise. The first time, the AI model downloads (a few MB).") + "</p></div>";
 		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Normalize loudness to</span><select id="vd-ln-tgt">' + [[-14, "-14 LUFS (YouTube, loud)"], [-16, "-16 LUFS (videos, podcasts)"], [-19, "-19 LUFS (quieter)"], [-23, "-23 LUFS (TV, EBU R128)"]].map(function (q) { return '<option value="' + q[0] + '"' + ((UI.lnTgt || -16) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + '</select></label></div><div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-ln-go">Normalize loudness (' + what + ')</button></div><p class="vd-sub" id="vd-ln-st">Sets each clip inside to the target loudness, never clipping. The group&rsquo;s own volume still applies on top.</p></div></div>';
 		return h;
@@ -1561,6 +1561,7 @@
 		var m = $("vd-dn-model"); if (m) m.value = UI.dnModel || "auto";
 		if (m) m.onchange = function () { UI.dnModel = m.value; saveUI(); };
 		var st = $("vd-dn-str"); if (st) st.onchange = function () { UI.dnStr = V.clamp((st.value === "" ? 100 : +st.value) / 100, 0, 1); saveUI(); };
+		var kp = $("vd-dn-keep"); if (kp) kp.onchange = function () { UI.dnKeep = +kp.value || 0; saveUI(); };
 		var go = $("vd-dn-go"); if (go) go.onclick = function () { denoise(list); };
 		var off = $("vd-dn-off"); if (off) off.onclick = function () { list.forEach(function (c) { c.clean = null; }); VE.commit("Original sound"); };
 		var chs = $("vd-i-ch"); if (chs) chs.onchange = function () { if (chs.value === "*") return; list.forEach(function (x) { x.ch = chs.value || null; }); VE.commit(chs.value ? "Sound: " + chs.options[chs.selectedIndex].text : "Sound as recorded"); };
@@ -1608,8 +1609,8 @@
 		var a = c.clean && c.clean.full ? c.clean.a : Math.max(0, c.in - (c.xin || 0) * (c.speed || 1) - 0.25), b = c.clean && c.clean.full ? c.clean.b : Math.min(m.dur, c.out + 0.25);
 		if (c.clean && c.clean.full && (a > c.in - (c.xin || 0) * (c.speed || 1) + 0.01 || b < c.out - 0.01)) { a = Math.max(0, c.in - (c.xin || 0) * (c.speed || 1) - 0.25); b = Math.min(m.dur, c.out + 0.25); }
 		var wetKey = c.clean && c.clean.full && c.clean.a === a && c.clean.b === b ? c.clean.full : null, wet = wetKey ? await VE.cleanPcm(wetKey) : null;
-		var RATE = 48000, n = Math.max(1, Math.round((b - a) * RATE)), mixing = strength < 0.995;
-		if (wet && !mixing) { c.clean = { key: wetKey, full: wetKey, a: a, b: b, model: c.clean.model, strength: strength }; return true; }
+		var RATE = 48000, n = Math.max(1, Math.round((b - a) * RATE)), keep = UI.dnKeep || 0, mixing = strength < 0.995 || keep > 0;
+		if (wet && !mixing) { c.clean = { key: wetKey, full: wetKey, a: a, b: b, model: c.clean.model, strength: strength }; return true; }   // keep 0
 		var pieces = V.dnPieces(n, RATE, VE.CLEAN_PART, 3), np = pieces.length, wetOut = wet ? wet.ch : null, mixOut = null, newWet = !wet;
 		function alloc(src, same) { var o = [], k; if (same) { var x = new Float32Array(n); for (k = 0; k < src.length; k++) o.push(x); } else for (k = 0; k < src.length; k++) o.push(new Float32Array(n)); return o; }
 		function put(out, k, part, p) { var x = part.subarray(p.i0 - p.r0, p.i1 - p.r0); out[k].set(x.length > p.i1 - p.i0 ? x.subarray(0, p.i1 - p.i0) : x, p.i0); }
@@ -1631,7 +1632,7 @@
 			} else wp = wetOut.map(function (w) { return w.subarray(p.r0, p.r1); });
 			if (mixing) {
 				if (!mixOut) mixOut = alloc(wetOut, wetOut.length > 1 && wetOut[1] === wetOut[0]); else if (wetOut.length > 1 && wetOut[1] !== wetOut[0]) unshare(mixOut);
-				for (var k2 = 0; k2 < mixOut.length; k2++) if (k2 === 0 || mixOut[k2] !== mixOut[0]) put(mixOut, k2, V.dnBlend(wp[k2] || wp[0], dry[k2] || dry[0], strength), p);
+				for (var k2 = 0; k2 < mixOut.length; k2++) if (k2 === 0 || mixOut[k2] !== mixOut[0]) put(mixOut, k2, V.dnKeepVoice(V.dnBlend(wp[k2] || wp[0], dry[k2] || dry[0], strength), dry[k2] || dry[0], keep, RATE), p);
 			}
 			dry = null; wp = null;
 			if (onFrac) onFrac((j + 1) / np);
@@ -1643,7 +1644,7 @@
 		if (newWet) { wetKey = V.uid("k"); stEl("saving..."); await keep(wetKey, wetOut); }
 		var key = wetKey;
 		if (mixing) { key = V.uid("k"); stEl("saving..."); await keep(key, mixOut); }
-		c.clean = { key: key, full: wetKey, a: a, b: b, model: (newWet ? (D.lastModel || D.used || UI.dnModel || "auto") : c.clean.model), strength: strength };
+		c.clean = { key: key, full: wetKey, a: a, b: b, model: (newWet ? (D.lastModel || D.used || UI.dnModel || "auto") : c.clean.model), strength: strength, keep: keep || undefined };
 		return true;
 	}
 	// what to tell people when the browser would not keep the cleaned sound
@@ -1704,11 +1705,12 @@
 	// is mixed with the original), and "Apply to the whole clip" makes it the clip's sound.
 	VE.compareSound = function (c) {
 		var m = VE.media(c.media); if (!m || !VE.hasSound(c)) { toast("This clip has no sound to compare."); return; }
-		var RATE = 48000, cl = { len: UI.cmpLen || 10, t0: 0, mode: "b", match: !!UI.cmpMatch, loop: UI.cmpLoop !== false, pos: 0, data: null, tok: 0, str: c.clean ? c.clean.strength : 0, wetTok: 0 };
+		var RATE = 48000, cl = { len: UI.cmpLen || 10, t0: 0, mode: "b", match: !!UI.cmpMatch, loop: UI.cmpLoop !== false, pos: 0, data: null, tok: 0, str: c.clean ? c.clean.strength : 0, keep: c.clean ? (c.clean.keep || 0) : (UI.dnKeep || 0), wetTok: 0 };
 		var ac = null, srcs = [], gB = null, gA = null, gR = null, playAt = 0, playFrom = 0, raf = 0, help = false;
 		function cs() { return c.start; } function ce() { return V.end(c); }
 		function place(t) { var L = Math.min(cl.len, ce() - cs()); cl.t0 = Math.max(cs(), Math.min(ce() - L, t)); cl.t1 = cl.t0 + L; }
 		function curStr() { return c.clean ? c.clean.strength : 0; }
+		function curKeep() { return c.clean ? (c.clean.keep || 0) : 0; }
 		place(VE.t - cl.len / 2);
 		dialog('<h3>Compare the sound: before and after</h3>' +
 			'<div class="vd-cmp-bar"><button type="button" class="vd-btn vd-primary" id="vd-cmp-play" title="Play / pause (Space)">&#9654; Play</button>' +
@@ -1719,6 +1721,7 @@
 			'<button type="button" class="vd-btn vd-sm" id="vd-cmp-prev" title="Earlier part of the clip">&#8249; Earlier</button><button type="button" class="vd-btn vd-sm" id="vd-cmp-next" title="Later part of the clip">Later &#8250;</button></div>' +
 			'<div class="vd-cmp-help" id="vd-cmp-help" hidden><p><b>Match levels</b> turns the <i>After</i> sound up or down so its average loudness equals the original\'s, both in what you hear and in the waveform. Use it to judge only the noise clean-up, without the volume change fooling your ears (louder usually sounds &ldquo;better&rdquo;). It also raises <i>Taken out</i> to the same level so you can hear it clearly. It never changes your video: unticked, you hear exactly what the export will play.</p><p><b>Taken out</b> plays only what the noise removal removed. Hiss, hum and room noise there is good. If you hear words in it, the removal is too strong: lower the strength until the words are gone.</p></div>' +
 			'<div class="vd-cmp-dn" id="vd-cmp-dn"><label for="vd-cmp-str"><b>Noise removal</b></label><input type="range" id="vd-cmp-str" min="0" max="100" step="1" value="' + Math.round(cl.str * 100) + '" aria-describedby="vd-cmp-dnst"><output id="vd-cmp-strout">' + Math.round(cl.str * 100) + '%</output>' +
+			'<label class="vd-cmp-ck" title="For a quiet or far-away voice: while someone speaks, part of the original sound is mixed back so the voice keeps its body. The pauses stay as clean.">Keep a quiet voice <select id="vd-cmp-keep">' + V.KEEP_VOICE.map(function (q) { return '<option value="' + q[0] + '"' + (cl.keep === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>" +
 			'<button type="button" class="vd-btn vd-sm" id="vd-cmp-strdn" title="1% less removal" aria-label="1% less removal">&minus;</button><button type="button" class="vd-btn vd-sm" id="vd-cmp-strup" title="1% more removal" aria-label="1% more removal">+</button>' +
 			'<button type="button" class="vd-btn vd-sm vd-primary" id="vd-cmp-apply" disabled>Apply to the whole clip</button><button type="button" class="vd-btn vd-sm" id="vd-cmp-reset" disabled title="Back to the clip\'s current strength">Reset</button>' +
 			'<span class="vd-sub" id="vd-cmp-dnst" aria-live="polite"></span></div>' +
@@ -1757,7 +1760,7 @@
 			} catch (e) { if (tok === cl.tok) $("vd-cmp-rows").innerHTML = '<p class="vd-sub">Could not read the sound: ' + esc(e && e.message || String(e)) + "</p>"; }
 		}
 		// the slider is still at the clip's own strength: show exactly the stored sound (what the export plays)
-		function needsOnlyStored() { return c.clean && Math.abs(cl.str - c.clean.strength) < 0.0051 && cl.data && cl.data.cleaned; }
+		function needsOnlyStored() { return c.clean && Math.abs(cl.str - c.clean.strength) < 0.0051 && cl.keep === curKeep() && cl.data && cl.data.cleaned; }
 		// the fully cleaned sound of this part (strength 100%), for trying strengths; 2 s of sound before it so the model has settled
 		async function makeWet() {
 			var D0 = cl.data; if (!D0 || D0.wet || D0.making) return;
@@ -1779,7 +1782,7 @@
 		function derive() {
 			var D = cl.data, n = D.n, nch = D.nch, base = D.orig, s = cl.str;
 			if (needsOnlyStored()) base = D.cleaned;
-			else if (s > 0 && D.wet) base = D.wet.map(function (w, k) { return V.dnBlend(w, D.orig[k] || D.orig[0], s); });
+			else if (s > 0 && D.wet) base = D.wet.map(function (w, k) { var o = D.orig[k] || D.orig[0]; return V.dnKeepVoice(V.dnBlend(w, o, s), o, cl.keep, RATE); });
 			else if (s > 0 && D.cleaned && !c.clean) base = D.cleaned;
 			var after = [];
 			for (var k = 0; k < nch; k++) { var src = base[k] || base[0], dst = new Float32Array(n); for (var i = 0; i < n; i++) dst[i] = src[i] * D.gains[i / 480 | 0]; after.push(dst); }
@@ -1793,7 +1796,7 @@
 		function row(id, label, info) { return '<div class="vd-cmp-row"><div class="vd-cmp-lab"><b>' + label + '</b><span>' + info + '</span></div><div class="vd-cmp-cv"><canvas id="' + id + '"></canvas><i class="vd-cmp-ph"></i></div></div>'; }
 		function build() {
 			var D = cl.data; if (!D) return; var eg = D.match !== 1 && cl.match ? " (shown " + (V.db(D.match) > 0 ? "+" : "") + V.db(D.match).toFixed(1) + " dB to match)" : "";
-			var trial = Math.abs(cl.str - curStr()) > 0.0051;
+			var trial = Math.abs(cl.str - curStr()) > 0.0051 || (cl.str > 0 && cl.keep !== curKeep());
 			var h = '<div class="vd-cmp-time" id="vd-cmp-time"></div>' +
 				row("vd-cmp-b", "Before: the original", "Peak " + f1(D.sB.peak) + " · average " + f1(D.sB.rms) + " · background " + f1(D.sB.floor)) +
 				row("vd-cmp-a", trial ? "After: with " + Math.round(cl.str * 100) + "% removal (not applied yet)" : "After: what the export plays", "Peak " + f1(D.sA.peak) + " · average " + f1(D.sA.rms) + " · background " + f1(D.sA.floor) + eg);
@@ -1871,7 +1874,7 @@
 		// strength slider: tries a strength on this part right away; Apply makes it the whole clip's sound
 		var strT = 0;
 		function dnButtons() {
-			var trial = Math.abs(cl.str - curStr()) > 0.0051, ap = $("vd-cmp-apply");
+			var trial = Math.abs(cl.str - curStr()) > 0.0051 || (cl.str > 0 && cl.keep !== curKeep()), ap = $("vd-cmp-apply");
 			$("vd-cmp-strout").textContent = Math.round(cl.str * 100) + "%"; $("vd-cmp-str").value = Math.round(cl.str * 100);
 			ap.disabled = !trial || applying; $("vd-cmp-reset").disabled = !trial || applying;
 			ap.textContent = cl.str <= 0 && c.clean ? "Use the original sound for the whole clip" : "Apply " + Math.round(cl.str * 100) + "% to the whole clip";
@@ -1887,7 +1890,7 @@
 		}
 		var applying = false;
 		async function applyStr() {
-			if (applying) return; applying = true; dnButtons(); var s = cl.str, tp = tabTask("Removing noise");
+			if (applying) return; applying = true; dnButtons(); var s = cl.str, tp = tabTask("Removing noise"); UI.dnKeep = cl.keep; saveUI();
 			try {
 				if (s <= 0) { c.clean = null; VE.commit("Use the original sound"); toast("This clip plays its original sound again."); }
 				else {
@@ -1900,6 +1903,7 @@
 			} catch (e) { tp.fail("Failed"); dnSt("Could not apply: " + (e && e.message || e)); applying = false; dnButtons(); }
 		}
 		$("vd-cmp-str").addEventListener("input", function () { setStr(+this.value); });
+		$("vd-cmp-keep").addEventListener("change", function () { cl.keep = +this.value || 0; setStr(Math.round(cl.str * 100)); });
 		$("vd-cmp-strdn").onclick = function () { setStr(Math.round(cl.str * 100) - 1); };
 		$("vd-cmp-strup").onclick = function () { setStr(Math.round(cl.str * 100) + 1); };
 		$("vd-cmp-reset").onclick = function () { setStr(Math.round(curStr() * 100)); };

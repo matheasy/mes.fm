@@ -647,7 +647,7 @@
 	V.VLOOKS = { ov: "Pictures with the sound over them", strip: "Pictures + thin sound strip", pics: "Pictures only", snd: "Sound only (big waveform)" };
 	function normTracks(list, fallback) {
 		if (!Array.isArray(list) || !list.length) return fallback;
-		var out = list.filter(function (t) { return t && t.id && (t.kind === "v" || t.kind === "a"); }).map(function (t) { var o = { id: String(t.id), kind: "v", name: String(t.name || "Layer").slice(0, 40), mute: !!t.mute, hide: !!t.hide, lock: !!t.lock, mag: !!t.mag }; if (isFinite(t.h) && t.h > 0) o.h = V.clamp(Math.round(t.h), V.ROW_MIN, V.ROW_MAX); if (V.VLOOKS[t.vw]) o.vw = t.vw; return o; });
+		var out = list.filter(function (t) { return t && t.id && (t.kind === "v" || t.kind === "a"); }).map(function (t) { var o = { id: String(t.id), kind: "v", name: String(t.name || "Layer").slice(0, 40), mute: !!t.mute, hide: !!t.hide, lock: !!t.lock, mag: !!t.mag }; if (isFinite(t.h) && t.h > 0) o.h = V.clamp(Math.round(t.h), V.ROW_MIN, V.ROW_MAX); if (V.VLOOKS[t.vw]) o.vw = t.vw; if (isFinite(t.wh) && t.wh >= 10 && t.wh <= 100) o.wh = Math.round(t.wh); return o; });
 		if (!out.length) return fallback;
 		var nT = out.length; out.forEach(function (t, i) { if (/^(Video|Audio|Track) \d+$/.test(t.name)) t.name = "Layer " + (nT - i); });
 		return out;
@@ -1236,6 +1236,27 @@
 	// noise-removal strength 0..1 -> how much of the original is mixed back (same rule as MESDenoise.mix): 1 = none, 0 = all of it
 	V.dnLim = function (s) { s = V.clamp(s == null ? 1 : +s, 0, 1); return s >= 0.995 ? 0 : Math.pow(10, -2 * s); };
 	// sound at strength s from the original (dry) and the fully cleaned sound (wet)
+	// "Keep a quiet voice": while someone speaks, part of the original sound is mixed back (db = how far below the cleaned sound, 0 = off),
+	// so a quiet or distant voice the AI thinned out comes back; the pauses stay as clean as before. Speech = 10 ms frames of the cleaned
+	// sound more than 10 dB over its own quiet level (10th percentile), held 60 ms before and 300 ms after, with 30 ms ramps.
+	V.KEEP_VOICE = [[0, "Off"], [20, "A little"], [12, "Some"], [6, "A lot"]];
+	V.dnSpeech = function (wet, rate) {
+		var F = Math.max(1, Math.round(rate / 100)), nf = Math.ceil(wet.length / F), e = new Float32Array(nf), f, i;
+		for (f = 0; f < nf; f++) { var a = f * F, b = Math.min(wet.length, a + F), q = 0; for (i = a; i < b; i++) q += wet[i] * wet[i]; e[f] = 10 * Math.log10(q / Math.max(1, b - a) + 1e-12); }
+		var live = Array.prototype.filter.call(e, function (x) { return x > -100; }).sort(function (x, y) { return x - y; });
+		var on = new Float32Array(nf); if (!live.length) return { F: F, env: on };
+		var thr = Math.max(live[Math.floor(live.length * 0.1)] + 10, -72);
+		for (f = 0; f < nf; f++) if (e[f] > thr) for (i = Math.max(0, f - 6); i <= Math.min(nf - 1, f + 30); i++) on[i] = 1;
+		var env = new Float32Array(nf), v = 0;   // ramps: up / down by 1/3 per frame
+		for (f = 0; f < nf; f++) { v = on[f] > v ? Math.min(on[f], v + 1 / 3) : Math.max(on[f], v - 1 / 3); env[f] = v; }
+		return { F: F, env: env };
+	};
+	V.dnKeepVoice = function (wet, dry, db, rate) {
+		if (!db || !(db > 0)) return wet;
+		var g = Math.pow(10, -db / 20), sp = V.dnSpeech(wet, rate), F = sp.F, env = sp.env, n = Math.min(wet.length, dry.length), y = new Float32Array(wet), i;
+		for (i = 0; i < n; i++) { var f = i / F, k = f | 0, t = f - k, a = env[k], b = k + 1 < env.length ? env[k + 1] : a, w = g * (a + (b - a) * t); if (w > 0) y[i] = wet[i] + w * (dry[i] - wet[i]); }
+		return y;
+	};
 	V.dnBlend = function (wet, dry, s) { var lim = V.dnLim(s), n = Math.min(wet.length, dry.length), y = new Float32Array(wet.length); for (var i = 0; i < n; i++) y[i] = s <= 0 ? dry[i] : wet[i] * (1 - lim) + dry[i] * lim; return y; };
 	// rotate point (x, y) by deg degrees about (cx, cy)
 	V.rotPt = function (x, y, cx, cy, deg) { var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = x - cx, dy = y - cy; return { x: cx + dx * c - dy * s, y: cy + dx * s + dy * c }; };
@@ -1327,7 +1348,7 @@
 		p.clips.forEach(function (c) { if (!set[c.id] && c.link && lk[c.link]) { var k = c.link; V.allClips(p).forEach(function (x) { if (x.link === k) x.link = null; }); } });
 		var t0 = Infinity, t1 = 0; cs.forEach(function (c) { t0 = Math.min(t0, Math.max(0, c.start - (c.xin || 0))); t1 = Math.max(t1, V.end(c)); });
 		var used = p.tracks.filter(function (t) { return cs.some(function (c) { return c.track === t.id; }); });
-		var sub = { tracks: used.map(function (t) { var o = { id: t.id, kind: "v", name: t.name, mute: !!t.mute, hide: !!t.hide, lock: false, mag: !!t.mag }; if (t.h) o.h = t.h; if (t.vw) o.vw = t.vw; return o; }),
+		var sub = { tracks: used.map(function (t) { var o = { id: t.id, kind: "v", name: t.name, mute: !!t.mute, hide: !!t.hide, lock: false, mag: !!t.mag }; if (t.h) o.h = t.h; if (t.vw) o.vw = t.vw; if (t.wh) o.wh = t.wh; return o; }),
 			clips: cs.map(function (c) { var d = JSON.parse(JSON.stringify(c)); d.start = Math.round((d.start - t0) * 1e6) / 1e6; d.grp = null; return d; }), marks: { in: null, out: null } };
 		p.clips = p.clips.filter(function (c) { return !set[c.id]; });
 		// the group goes on the bottommost layer the clips used (else a new layer right below them)
@@ -2927,7 +2948,7 @@
 			if (!jumpRate(old) && !jumpRate(s)) {   // no pause: carry on from the same spot at the new rate, the elements just change their playbackRate
 				P.t0 = P.time(); P.p0 = performance.now(); P.rate = s;
 				var oldEl = Math.abs(old - 1) > 1e-3 && Math.abs(old - was) < 1e-3, newEl = Math.abs(s - 1) > 1e-3;
-				if (cleanNodes.length && oldEl && newEl) cleanNodes.forEach(function (n) { if (n.el) n.el.playbackRate = Math.max(0.0625, Math.min(16, (n.cs || 1) * s)); });
+				if (cleanNodes.length && oldEl && newEl) cleanNodes.forEach(function (n) { var r = Math.max(0.0625, Math.min(16, (n.cs || 1) * s)); if (n.el) n.el.playbackRate = r; if (n.setRate) n.setRate(r); });
 				else if (cleanNodes.length || V.allClips(VE.P).some(function (c) { return c.clean && c.clean.key; })) scheduleClean();
 				sync();
 			} else { P.pause(); P.play(s); }
@@ -3035,10 +3056,11 @@
 			var now = P.time(), from = Math.max(now, c.start - (c.xin || 0)), src = V.srcAt(c, from), off = src - cp.start;
 			if (off < 0) { from += -off / (c.speed || 1); off = 0; }
 			var len = (V.end(c) - from) * (c.speed || 1); if (len <= 0 || off >= dur) continue;
-			if (long) { cleanChain(a, c, cp, from, now, off, len); continue; }
+			var keepPitch = Math.abs(P.rate - 1) > 1e-3 && Math.abs(P.rate - P.speed) < 1e-3 && window.HTMLMediaElement;
+			if (long) { if (keepPitch) cleanElChain(a, c, cp, from, now, off, len); else cleanChain(a, c, cp, from, now, off, len); continue; }
 			var buf = cleanBufs[c.clean.key];
 			if (!buf) { buf = a.createBuffer(cp.ch.length, cp.ch[0].length, cp.rate); cp.ch.forEach(function (x, k) { buf.copyToChannel(x, k); }); cleanBufs[c.clean.key] = buf; }
-			if (Math.abs(P.rate - 1) > 1e-3 && Math.abs(P.rate - P.speed) < 1e-3 && window.HTMLMediaElement) { cleanEl(a, c, cp, from, now, off, len); continue; }
+			if (keepPitch) { cleanEl(a, c, cp, from, now, off, len); continue; }
 			var node = a.createBufferSource(), gain = a.createGain(); node.buffer = buf; node.playbackRate.value = (c.speed || 1) * P.rate; gain.gain.value = 0;
 			node.connect(gain).connect(chanIn(a, c.ch));
 			node.start(a.currentTime + Math.max(0, (from - now) / P.rate), off, Math.min(len, buf.duration - off));
@@ -3076,6 +3098,37 @@
 		var sn = a.createMediaElementSource(el), gain = a.createGain(); gain.gain.value = 0; sn.connect(gain).connect(chanIn(a, c.ch));
 		var timer = setTimeout(function () { el.currentTime = off; var pp = el.play(); if (pp && pp.catch) pp.catch(function () { }); }, Math.max(0, (from - now) / P.rate * 1000));
 		cleanNodes.push({ id: c.id, gain: gain, el: el, cs: c.speed || 1, node: { stop: function () { clearTimeout(timer); el.pause(); el.removeAttribute("src"); }, disconnect: function () { sn.disconnect(); } } });
+		void len;
+	}
+	// a long noise-removed sound at a menu speed other than 1x: <audio> elements (they keep the pitch) on 3-minute WAV pieces made as they
+	// are needed, one after the other (an AudioBufferSource would play it as a chipmunk at 2x). The next piece is ready before the current ends.
+	var ELSEG = 180;
+	function cleanElChain(a, c, cp, from, now, off, len) {
+		var cs = c.speed || 1, rate = Math.max(0.0625, Math.min(16, cs * P.rate)), dur = cp.ch[0].length / cp.rate, end = Math.min(off + len, dur);
+		var gain = a.createGain(); gain.gain.value = 0; gain.connect(chanIn(a, c.ch));
+		var e = { id: c.id, gain: gain, cs: cs, segs: [], dead: false, timer: 0 };
+		function make(k) {
+			var s0 = k * ELSEG, s1 = Math.min(dur, s0 + ELSEG), i0 = Math.round(s0 * cp.rate), i1 = Math.round(s1 * cp.rate);
+			var url = URL.createObjectURL(new Blob([V.wav16(cp.ch.map(function (x) { return x.subarray(i0, i1); }), cp.rate)], { type: "audio/wav" }));
+			var el = new Audio(); el.preload = "auto"; el.src = url; el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; el.playbackRate = rate;
+			var sn = a.createMediaElementSource(el); sn.connect(gain);
+			var sg = { k: k, s0: s0, s1: s1, el: el, sn: sn, url: url };
+			el.addEventListener("ended", function () { if (e.dead) return; var nx = e.segs.filter(function (q) { return q.k === k + 1; })[0]; if (nx && nx.s0 < end - 1e-3) { nx.el.currentTime = 0; play(nx); } drop(sg); });
+			e.segs.push(sg); return sg;
+		}
+		function play(sg) { var pp = sg.el.play(); if (pp && pp.catch) pp.catch(function () { }); }
+		function drop(sg) { try { sg.el.pause(); sg.sn.disconnect(); } catch (x) { /* ignore */ } sg.el.removeAttribute("src"); URL.revokeObjectURL(sg.url); e.segs = e.segs.filter(function (q) { return q !== sg; }); }
+		// keep the following piece made and loaded while the current one plays
+		function ahead() {
+			if (e.dead) return;
+			var cur = e.segs[0]; if (cur && !e.segs.some(function (q) { return q.k === cur.k + 1; }) && cur.s1 < end - 1e-3 && cur.el.currentTime > (cur.s1 - cur.s0) - 60 * rate) make(cur.k + 1);
+			e.timer = setTimeout(ahead, 1000);
+		}
+		var first = make(Math.floor(off / ELSEG));
+		var startT = setTimeout(function () { if (e.dead) return; first.el.currentTime = off - first.s0; play(first); ahead(); }, Math.max(0, (from - now) / P.rate * 1000));
+		e.setRate = function (r) { rate = r; e.segs.forEach(function (q) { q.el.playbackRate = r; }); };
+		e.node = { stop: function () { e.dead = true; clearTimeout(startT); clearTimeout(e.timer); e.segs.slice().forEach(drop); }, disconnect: function () { } };
+		cleanNodes.push(e);
 		void len;
 	}
 	function stopClean() { cleanGen++; cleanNodes.forEach(function (n) { try { n.node.stop(); n.node.disconnect(); n.gain.disconnect(); } catch (e) { /* ignore */ } }); cleanNodes = []; }
@@ -3443,6 +3496,8 @@
 	}
 	gtabs.addEventListener("click", function (e) { var b = e.target.closest("[data-glevel]"); if (b) VE.leaveGroup(+b.getAttribute("data-glevel")); });
 	VE.on("scope", function () { renderTabs(); setTimeout(function () { if (T.reveal) T.reveal(VE.t); }, 0); });
+	// a layer with video clips that have sound and show the sound over their pictures: gets the sound-height slider in its header
+	function hasVsnd(p, tr) { var look = V.VLOOKS[tr.vw] ? tr.vw : T.vlook; return look === "ov" && p.clips.some(function (c) { return c.track === tr.id && c.type === "video" && VE.hasSound(c); }); }
 	T.render = function () {
 		renderTabs();
 		var p = VE.P, dur = V.duration(p), total = Math.max(dur + 20, (sc.clientWidth - HEAD) / VE.pps + 5);
@@ -3456,7 +3511,8 @@
 				'<button type="button" data-tact="mute" aria-pressed="' + !!tr.mute + '" title="' + (tr.mute ? "Unmute" : "Mute") + ' this layer">' + (tr.mute ? "&#128263;" : "&#128266;") + "</button>" +
 				'<button type="button" data-tact="lock" aria-pressed="' + !!tr.lock + '" title="' + (tr.lock ? "Unlock" : "Lock") + ' this layer">' + (tr.lock ? "&#128274;" : "&#128275;") + "</button>" +
 				'<button type="button" data-tact="mag" aria-pressed="' + !!tr.mag + '" title="' + (tr.mag ? "Magnetic layer: clips close up with no gaps (click to turn off)" : "Make this layer magnetic: clips close up to the left with no gaps") + '"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 2h3v6a2 2 0 0 0 4 0V2h3v6a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M3 2h3v2H3zM10 2h3v2h-3z" fill="#f87171"/></svg></button>' +
-				(canDel ? '<button type="button" data-tact="del" title="Delete this empty layer">&times;</button>' : "") + "</span>" + (h >= 70 && hasSnd ? '<span class="vd-tsub">' + (T.wave === "db" ? "dB scale" : "linear scale") + "</span>" : "") + "</div><div class=\"vd-lane\">";
+				(canDel ? '<button type="button" data-tact="del" title="Delete this empty layer">&times;</button>' : "") + "</span>" + (h >= 70 && hasSnd ? '<span class="vd-tsub">' + (T.wave === "db" ? "dB scale" : "linear scale") + "</span>" : "") +
+				(h >= 52 && hasVsnd(p, tr) ? '<label class="vd-twh" title="How much of the video clips the sound covers: drag left for a thinner band (see the pictures better), right to cover the whole clip. Double-click: back to normal."><span aria-hidden="true">&#8597;</span><input type="range" min="15" max="100" step="5" value="' + (tr.wh || 60) + '" data-twh="' + tr.id + '" aria-label="Sound height over the video clips on ' + VE.esc(tr.name) + '"></label>' : "") + "</div><div class=\"vd-lane\">";
 			V.onTrack(p, tr.id).forEach(function (c) {
 				var m = VE.media(c.media), x = c.start * VE.pps, w = Math.max(4, V.dur(c) * VE.pps), label = c.type === "text" ? (c.text && c.text.cap ? "CC  " + (c.text.s || "") : c.text && c.text.tm ? "\u23F1  " + V.titleStr(c, c.start) + (c.text.tm.mode === "down" ? " \u2192 0" : " \u2192") : "T  " + (c.text && c.text.s || "").split("\n")[0]) : V.isGroup(c) ? "\u25A3  " + (c.name || "Group") + " \u00B7 " + c.sub.clips.length + " clip" + (c.sub.clips.length === 1 ? "" : "s") : c.type === "shape" ? "\u25B2  " + ((V.SHAPE_KINDS.filter(function (q) { return q[0] === (c.shape && c.shape.k); })[0] || [0, "Shape"])[1]) + (c.shape && c.shape.k === "badge" ? " " + c.shape.n : "") : m && m.state !== "missing" ? m.name : "⚠ missing file (fix it in Media)";
 				var badges = (c.link ? "🔗 " : "") + (c.grp ? "📎 " : "") + (c.speed && c.speed !== 1 ? c.speed + "×  " : "") + (c.clean && c.clean.key ? "✓ clean  " : "") + (V.afxOn(c) ? "fx  " : "") + (c.mute ? "muted  " : "") + (c.type === "video" && c.noAudio ? "no sound  " : "");
@@ -3516,7 +3572,7 @@
 			else if (look === "strip" || H < 30) { g.fillStyle = "rgba(2,6,23,0.6)"; g.fillRect(a, H - 18, W, 18); paintWave(g, c, m, a, b, H - 18, 18, false); }
 			else {
 				// over the pictures: a dark fade from the middle down so the waveform reads on any picture, the sound in the lower ~60%
-				var hh = Math.round(H * (H >= 90 ? 0.58 : 0.66)), top = H - hh, gr = g.createLinearGradient(0, top - hh * 0.25, 0, H);
+				var share = tk && tk.wh ? tk.wh / 100 : (H >= 90 ? 0.58 : 0.66), hh = Math.max(12, Math.min(H, Math.round(H * share))), top = H - hh, gr = g.createLinearGradient(0, top - hh * 0.25, 0, H);
 				gr.addColorStop(0, "rgba(2,6,23,0)"); gr.addColorStop(0.35, "rgba(2,6,23,0.5)"); gr.addColorStop(1, "rgba(2,6,23,0.72)");
 				g.fillStyle = gr; g.fillRect(a, top - hh * 0.25, W, hh * 1.25);
 				paintWave(g, c, m, a, b, top, hh, "ov");
@@ -3624,6 +3680,14 @@
 	sc.addEventListener("scroll", trimPad, { passive: true });
 	function snapPts(ignore) { return V.snapPoints(VE.P, ignore, [VE.t]); }
 	function unlocked(c) { var q = V.track(VE.P, c.track); return !(q && q.lock); }
+	// sound-height slider in a layer header: repaints that layer's clips while dragging, one undo step when let go
+	inner.addEventListener("input", function (e) {
+		var r = e.target.closest && e.target.closest("[data-twh]"); if (!r) return;
+		var tr = V.track(VE.P, r.getAttribute("data-twh")); if (!tr) return; tr.wh = +r.value;
+		var row = r.closest(".vd-trow"); if (row) row.querySelectorAll(".vd-clip").forEach(function (el) { paintClip(el, true); });
+	});
+	inner.addEventListener("change", function (e) { var r = e.target.closest && e.target.closest("[data-twh]"); if (r) VE.commit("Sound height"); });
+	inner.addEventListener("dblclick", function (e) { var r = e.target.closest && e.target.closest("[data-twh]"); if (!r) return; var tr = V.track(VE.P, r.getAttribute("data-twh")); if (tr && tr.wh) { delete tr.wh; VE.commit("Sound height"); } });
 	inner.addEventListener("pointerdown", function (e) {
 		// preventDefault below keeps focus where it was (e.g. the speed box), which would swallow Delete / S / arrows: let go of it
 		var ae = document.activeElement; if (ae && ae !== document.body && !inner.contains(ae) && ae.blur) ae.blur();
@@ -3634,7 +3698,7 @@
 		if (rg) { var rtr = V.track(VE.P, rg.getAttribute("data-rgrip")); drag = { mode: "rowh", tr: rtr, y0: e.clientY, h0: V.rowH(rtr, VE.P), moved: false }; inner.setPointerCapture(e.pointerId); e.preventDefault(); return; }
 		var th = e.target.closest(".vd-thead");
 		if (th) {   // drag a layer's header up / down to reorder the layers
-			if (e.target.closest("button, .vd-tname") && !e.target.closest(".vd-tgrip")) return;
+			if (e.target.closest("button, .vd-tname, .vd-twh") && !e.target.closest(".vd-tgrip")) return;
 			var hrow = th.closest(".vd-trow"), all = [].slice.call(rows.querySelectorAll(".vd-trow"));
 			drag = { mode: "track", tr: V.track(VE.P, hrow.getAttribute("data-track")), y0: e.clientY, moved: false, row: hrow, all: all, from: all.indexOf(hrow), to: all.indexOf(hrow),
 				rects: all.map(function (r) { var b = r.getBoundingClientRect(); return { top: b.top, h: b.height, kind: V.track(VE.P, r.getAttribute("data-track")).kind }; }) };
@@ -5508,7 +5572,7 @@
 			'<div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-i-ear" title="Finds clips whose sound is only in the left or right ear and plays that side in both">Fix sound in one ear</button></div>';
 		h += "</div>" + fxSection(list) + '<div class="vd-sec"><b>Clean up</b>';
 		var cleaned = list.filter(function (x) { return x.clean && x.clean.key; }).length;
-		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label>' + "</div>" + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") + "<div>" + "</div>" +
+		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label>' + "</div>" + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") + "<label class=\"vd-f\" title=\"For a quiet or far-away voice: while someone speaks, part of the original sound is mixed back so the voice keeps its body. The pauses stay as clean.\"><span>Keep a quiet voice</span><select id=\"vd-dn-keep\">" + V.KEEP_VOICE.map(function (q) { return "<option value=\"" + q[0] + "\"" + ((UI.dnKeep || 0) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>" +
 			'<div class="vd-row"><button type="button" class="vd-btn vd-sm' + (cleaning ? "" : " vd-primary") + '" id="vd-dn-go" data-label="Remove noise' + (list.length > 1 ? " (" + list.length + " clips)" : "") + '">' + (cleaning ? "Cancel" : "Remove noise" + (list.length > 1 ? " (" + list.length + " clips)" : "")) + "</button>" + (cleaned ? '<button type="button" class="vd-btn vd-sm" id="vd-dn-off">Use the original sound</button>' : "") + '</div><p class="vd-sub" id="vd-dn-st">' + (cleaned ? (list.length > 1 ? cleaned + " of " + list.length + " clips have" : "This clip has") + " noise removed (" + esc((c.clean && c.clean.model) || "") + ")." : "Takes out hum, hiss and room noise. The first time, the AI model downloads (a few MB).") + "</p></div>";
 		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Normalize loudness to</span><select id="vd-ln-tgt">' + [[-14, "-14 LUFS (YouTube, loud)"], [-16, "-16 LUFS (videos, podcasts)"], [-19, "-19 LUFS (quieter)"], [-23, "-23 LUFS (TV, EBU R128)"]].map(function (q) { return '<option value="' + q[0] + '"' + ((UI.lnTgt || -16) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + '</select></label></div><div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-ln-go">Normalize loudness' + (list.length > 1 ? " (" + list.length + " clips)" : "") + '</button></div><p class="vd-sub" id="vd-ln-st">' + (c.lufs != null ? "Set to " + c.lufs + " LUFS." : "Sets the volume so the clip is as loud as the target, never clipping.") + "</p></div>" + (list.length === 1 ? '<div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-cmp-go" title="See and hear the original and the edited sound one above the other">&#8645; Compare before / after</button></div>' : "") + "</div>";
 		return h;
@@ -5516,7 +5580,7 @@
 	function groupClean(list, g) {
 		var cleaned = list.filter(function (x) { return x.clean && x.clean.key; }).length, n = list.length, what = n + " sound clip" + (n === 1 ? "" : "s") + " inside";
 		var h = fxSection(list).replace("<b>Audio effects</b>", "<b>Audio effects for the group&rsquo;s sound</b>").replace("your files are not changed.</p>", "your files are not changed. Set here, they go on each of the " + what + " " + esc(g.name || "the group") + ", so each voice is evened out on its own.</p>") + '<div class="vd-sec"><b>Clean up the group&rsquo;s sound</b><p class="vd-sub">Works on the ' + what + " " + esc(g.name || "the group") + ". Each one is cleaned on its own, so every voice and room gets its own noise profile.</p>";
-		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label></div>' + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") +
+		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label></div>' + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") + "<label class=\"vd-f\" title=\"For a quiet or far-away voice: while someone speaks, part of the original sound is mixed back so the voice keeps its body. The pauses stay as clean.\"><span>Keep a quiet voice</span><select id=\"vd-dn-keep\">" + V.KEEP_VOICE.map(function (q) { return "<option value=\"" + q[0] + "\"" + ((UI.dnKeep || 0) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>" +
 			'<div class="vd-row"><button type="button" class="vd-btn vd-sm' + (cleaning ? "" : " vd-primary") + '" id="vd-dn-go" data-label="Remove noise (' + what + ')">' + (cleaning ? "Cancel" : "Remove noise (" + what + ")") + "</button>" + (cleaned ? '<button type="button" class="vd-btn vd-sm" id="vd-dn-off">Use the original sound</button>' : "") + '</div><p class="vd-sub" id="vd-dn-st">' + (cleaned ? cleaned + " of " + n + " have noise removed." : "Takes out hum, hiss and room noise. The first time, the AI model downloads (a few MB).") + "</p></div>";
 		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Normalize loudness to</span><select id="vd-ln-tgt">' + [[-14, "-14 LUFS (YouTube, loud)"], [-16, "-16 LUFS (videos, podcasts)"], [-19, "-19 LUFS (quieter)"], [-23, "-23 LUFS (TV, EBU R128)"]].map(function (q) { return '<option value="' + q[0] + '"' + ((UI.lnTgt || -16) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + '</select></label></div><div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-ln-go">Normalize loudness (' + what + ')</button></div><p class="vd-sub" id="vd-ln-st">Sets each clip inside to the target loudness, never clipping. The group&rsquo;s own volume still applies on top.</p></div></div>';
 		return h;
@@ -5673,6 +5737,7 @@
 		var m = $("vd-dn-model"); if (m) m.value = UI.dnModel || "auto";
 		if (m) m.onchange = function () { UI.dnModel = m.value; saveUI(); };
 		var st = $("vd-dn-str"); if (st) st.onchange = function () { UI.dnStr = V.clamp((st.value === "" ? 100 : +st.value) / 100, 0, 1); saveUI(); };
+		var kp = $("vd-dn-keep"); if (kp) kp.onchange = function () { UI.dnKeep = +kp.value || 0; saveUI(); };
 		var go = $("vd-dn-go"); if (go) go.onclick = function () { denoise(list); };
 		var off = $("vd-dn-off"); if (off) off.onclick = function () { list.forEach(function (c) { c.clean = null; }); VE.commit("Original sound"); };
 		var chs = $("vd-i-ch"); if (chs) chs.onchange = function () { if (chs.value === "*") return; list.forEach(function (x) { x.ch = chs.value || null; }); VE.commit(chs.value ? "Sound: " + chs.options[chs.selectedIndex].text : "Sound as recorded"); };
@@ -5720,8 +5785,8 @@
 		var a = c.clean && c.clean.full ? c.clean.a : Math.max(0, c.in - (c.xin || 0) * (c.speed || 1) - 0.25), b = c.clean && c.clean.full ? c.clean.b : Math.min(m.dur, c.out + 0.25);
 		if (c.clean && c.clean.full && (a > c.in - (c.xin || 0) * (c.speed || 1) + 0.01 || b < c.out - 0.01)) { a = Math.max(0, c.in - (c.xin || 0) * (c.speed || 1) - 0.25); b = Math.min(m.dur, c.out + 0.25); }
 		var wetKey = c.clean && c.clean.full && c.clean.a === a && c.clean.b === b ? c.clean.full : null, wet = wetKey ? await VE.cleanPcm(wetKey) : null;
-		var RATE = 48000, n = Math.max(1, Math.round((b - a) * RATE)), mixing = strength < 0.995;
-		if (wet && !mixing) { c.clean = { key: wetKey, full: wetKey, a: a, b: b, model: c.clean.model, strength: strength }; return true; }
+		var RATE = 48000, n = Math.max(1, Math.round((b - a) * RATE)), keep = UI.dnKeep || 0, mixing = strength < 0.995 || keep > 0;
+		if (wet && !mixing) { c.clean = { key: wetKey, full: wetKey, a: a, b: b, model: c.clean.model, strength: strength }; return true; }   // keep 0
 		var pieces = V.dnPieces(n, RATE, VE.CLEAN_PART, 3), np = pieces.length, wetOut = wet ? wet.ch : null, mixOut = null, newWet = !wet;
 		function alloc(src, same) { var o = [], k; if (same) { var x = new Float32Array(n); for (k = 0; k < src.length; k++) o.push(x); } else for (k = 0; k < src.length; k++) o.push(new Float32Array(n)); return o; }
 		function put(out, k, part, p) { var x = part.subarray(p.i0 - p.r0, p.i1 - p.r0); out[k].set(x.length > p.i1 - p.i0 ? x.subarray(0, p.i1 - p.i0) : x, p.i0); }
@@ -5743,7 +5808,7 @@
 			} else wp = wetOut.map(function (w) { return w.subarray(p.r0, p.r1); });
 			if (mixing) {
 				if (!mixOut) mixOut = alloc(wetOut, wetOut.length > 1 && wetOut[1] === wetOut[0]); else if (wetOut.length > 1 && wetOut[1] !== wetOut[0]) unshare(mixOut);
-				for (var k2 = 0; k2 < mixOut.length; k2++) if (k2 === 0 || mixOut[k2] !== mixOut[0]) put(mixOut, k2, V.dnBlend(wp[k2] || wp[0], dry[k2] || dry[0], strength), p);
+				for (var k2 = 0; k2 < mixOut.length; k2++) if (k2 === 0 || mixOut[k2] !== mixOut[0]) put(mixOut, k2, V.dnKeepVoice(V.dnBlend(wp[k2] || wp[0], dry[k2] || dry[0], strength), dry[k2] || dry[0], keep, RATE), p);
 			}
 			dry = null; wp = null;
 			if (onFrac) onFrac((j + 1) / np);
@@ -5755,7 +5820,7 @@
 		if (newWet) { wetKey = V.uid("k"); stEl("saving..."); await keep(wetKey, wetOut); }
 		var key = wetKey;
 		if (mixing) { key = V.uid("k"); stEl("saving..."); await keep(key, mixOut); }
-		c.clean = { key: key, full: wetKey, a: a, b: b, model: (newWet ? (D.lastModel || D.used || UI.dnModel || "auto") : c.clean.model), strength: strength };
+		c.clean = { key: key, full: wetKey, a: a, b: b, model: (newWet ? (D.lastModel || D.used || UI.dnModel || "auto") : c.clean.model), strength: strength, keep: keep || undefined };
 		return true;
 	}
 	// what to tell people when the browser would not keep the cleaned sound
@@ -5816,11 +5881,12 @@
 	// is mixed with the original), and "Apply to the whole clip" makes it the clip's sound.
 	VE.compareSound = function (c) {
 		var m = VE.media(c.media); if (!m || !VE.hasSound(c)) { toast("This clip has no sound to compare."); return; }
-		var RATE = 48000, cl = { len: UI.cmpLen || 10, t0: 0, mode: "b", match: !!UI.cmpMatch, loop: UI.cmpLoop !== false, pos: 0, data: null, tok: 0, str: c.clean ? c.clean.strength : 0, wetTok: 0 };
+		var RATE = 48000, cl = { len: UI.cmpLen || 10, t0: 0, mode: "b", match: !!UI.cmpMatch, loop: UI.cmpLoop !== false, pos: 0, data: null, tok: 0, str: c.clean ? c.clean.strength : 0, keep: c.clean ? (c.clean.keep || 0) : (UI.dnKeep || 0), wetTok: 0 };
 		var ac = null, srcs = [], gB = null, gA = null, gR = null, playAt = 0, playFrom = 0, raf = 0, help = false;
 		function cs() { return c.start; } function ce() { return V.end(c); }
 		function place(t) { var L = Math.min(cl.len, ce() - cs()); cl.t0 = Math.max(cs(), Math.min(ce() - L, t)); cl.t1 = cl.t0 + L; }
 		function curStr() { return c.clean ? c.clean.strength : 0; }
+		function curKeep() { return c.clean ? (c.clean.keep || 0) : 0; }
 		place(VE.t - cl.len / 2);
 		dialog('<h3>Compare the sound: before and after</h3>' +
 			'<div class="vd-cmp-bar"><button type="button" class="vd-btn vd-primary" id="vd-cmp-play" title="Play / pause (Space)">&#9654; Play</button>' +
@@ -5831,6 +5897,7 @@
 			'<button type="button" class="vd-btn vd-sm" id="vd-cmp-prev" title="Earlier part of the clip">&#8249; Earlier</button><button type="button" class="vd-btn vd-sm" id="vd-cmp-next" title="Later part of the clip">Later &#8250;</button></div>' +
 			'<div class="vd-cmp-help" id="vd-cmp-help" hidden><p><b>Match levels</b> turns the <i>After</i> sound up or down so its average loudness equals the original\'s, both in what you hear and in the waveform. Use it to judge only the noise clean-up, without the volume change fooling your ears (louder usually sounds &ldquo;better&rdquo;). It also raises <i>Taken out</i> to the same level so you can hear it clearly. It never changes your video: unticked, you hear exactly what the export will play.</p><p><b>Taken out</b> plays only what the noise removal removed. Hiss, hum and room noise there is good. If you hear words in it, the removal is too strong: lower the strength until the words are gone.</p></div>' +
 			'<div class="vd-cmp-dn" id="vd-cmp-dn"><label for="vd-cmp-str"><b>Noise removal</b></label><input type="range" id="vd-cmp-str" min="0" max="100" step="1" value="' + Math.round(cl.str * 100) + '" aria-describedby="vd-cmp-dnst"><output id="vd-cmp-strout">' + Math.round(cl.str * 100) + '%</output>' +
+			'<label class="vd-cmp-ck" title="For a quiet or far-away voice: while someone speaks, part of the original sound is mixed back so the voice keeps its body. The pauses stay as clean.">Keep a quiet voice <select id="vd-cmp-keep">' + V.KEEP_VOICE.map(function (q) { return '<option value="' + q[0] + '"' + (cl.keep === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>" +
 			'<button type="button" class="vd-btn vd-sm" id="vd-cmp-strdn" title="1% less removal" aria-label="1% less removal">&minus;</button><button type="button" class="vd-btn vd-sm" id="vd-cmp-strup" title="1% more removal" aria-label="1% more removal">+</button>' +
 			'<button type="button" class="vd-btn vd-sm vd-primary" id="vd-cmp-apply" disabled>Apply to the whole clip</button><button type="button" class="vd-btn vd-sm" id="vd-cmp-reset" disabled title="Back to the clip\'s current strength">Reset</button>' +
 			'<span class="vd-sub" id="vd-cmp-dnst" aria-live="polite"></span></div>' +
@@ -5869,7 +5936,7 @@
 			} catch (e) { if (tok === cl.tok) $("vd-cmp-rows").innerHTML = '<p class="vd-sub">Could not read the sound: ' + esc(e && e.message || String(e)) + "</p>"; }
 		}
 		// the slider is still at the clip's own strength: show exactly the stored sound (what the export plays)
-		function needsOnlyStored() { return c.clean && Math.abs(cl.str - c.clean.strength) < 0.0051 && cl.data && cl.data.cleaned; }
+		function needsOnlyStored() { return c.clean && Math.abs(cl.str - c.clean.strength) < 0.0051 && cl.keep === curKeep() && cl.data && cl.data.cleaned; }
 		// the fully cleaned sound of this part (strength 100%), for trying strengths; 2 s of sound before it so the model has settled
 		async function makeWet() {
 			var D0 = cl.data; if (!D0 || D0.wet || D0.making) return;
@@ -5891,7 +5958,7 @@
 		function derive() {
 			var D = cl.data, n = D.n, nch = D.nch, base = D.orig, s = cl.str;
 			if (needsOnlyStored()) base = D.cleaned;
-			else if (s > 0 && D.wet) base = D.wet.map(function (w, k) { return V.dnBlend(w, D.orig[k] || D.orig[0], s); });
+			else if (s > 0 && D.wet) base = D.wet.map(function (w, k) { var o = D.orig[k] || D.orig[0]; return V.dnKeepVoice(V.dnBlend(w, o, s), o, cl.keep, RATE); });
 			else if (s > 0 && D.cleaned && !c.clean) base = D.cleaned;
 			var after = [];
 			for (var k = 0; k < nch; k++) { var src = base[k] || base[0], dst = new Float32Array(n); for (var i = 0; i < n; i++) dst[i] = src[i] * D.gains[i / 480 | 0]; after.push(dst); }
@@ -5905,7 +5972,7 @@
 		function row(id, label, info) { return '<div class="vd-cmp-row"><div class="vd-cmp-lab"><b>' + label + '</b><span>' + info + '</span></div><div class="vd-cmp-cv"><canvas id="' + id + '"></canvas><i class="vd-cmp-ph"></i></div></div>'; }
 		function build() {
 			var D = cl.data; if (!D) return; var eg = D.match !== 1 && cl.match ? " (shown " + (V.db(D.match) > 0 ? "+" : "") + V.db(D.match).toFixed(1) + " dB to match)" : "";
-			var trial = Math.abs(cl.str - curStr()) > 0.0051;
+			var trial = Math.abs(cl.str - curStr()) > 0.0051 || (cl.str > 0 && cl.keep !== curKeep());
 			var h = '<div class="vd-cmp-time" id="vd-cmp-time"></div>' +
 				row("vd-cmp-b", "Before: the original", "Peak " + f1(D.sB.peak) + " · average " + f1(D.sB.rms) + " · background " + f1(D.sB.floor)) +
 				row("vd-cmp-a", trial ? "After: with " + Math.round(cl.str * 100) + "% removal (not applied yet)" : "After: what the export plays", "Peak " + f1(D.sA.peak) + " · average " + f1(D.sA.rms) + " · background " + f1(D.sA.floor) + eg);
@@ -5983,7 +6050,7 @@
 		// strength slider: tries a strength on this part right away; Apply makes it the whole clip's sound
 		var strT = 0;
 		function dnButtons() {
-			var trial = Math.abs(cl.str - curStr()) > 0.0051, ap = $("vd-cmp-apply");
+			var trial = Math.abs(cl.str - curStr()) > 0.0051 || (cl.str > 0 && cl.keep !== curKeep()), ap = $("vd-cmp-apply");
 			$("vd-cmp-strout").textContent = Math.round(cl.str * 100) + "%"; $("vd-cmp-str").value = Math.round(cl.str * 100);
 			ap.disabled = !trial || applying; $("vd-cmp-reset").disabled = !trial || applying;
 			ap.textContent = cl.str <= 0 && c.clean ? "Use the original sound for the whole clip" : "Apply " + Math.round(cl.str * 100) + "% to the whole clip";
@@ -5999,7 +6066,7 @@
 		}
 		var applying = false;
 		async function applyStr() {
-			if (applying) return; applying = true; dnButtons(); var s = cl.str, tp = tabTask("Removing noise");
+			if (applying) return; applying = true; dnButtons(); var s = cl.str, tp = tabTask("Removing noise"); UI.dnKeep = cl.keep; saveUI();
 			try {
 				if (s <= 0) { c.clean = null; VE.commit("Use the original sound"); toast("This clip plays its original sound again."); }
 				else {
@@ -6012,6 +6079,7 @@
 			} catch (e) { tp.fail("Failed"); dnSt("Could not apply: " + (e && e.message || e)); applying = false; dnButtons(); }
 		}
 		$("vd-cmp-str").addEventListener("input", function () { setStr(+this.value); });
+		$("vd-cmp-keep").addEventListener("change", function () { cl.keep = +this.value || 0; setStr(Math.round(cl.str * 100)); });
 		$("vd-cmp-strdn").onclick = function () { setStr(Math.round(cl.str * 100) - 1); };
 		$("vd-cmp-strup").onclick = function () { setStr(Math.round(cl.str * 100) + 1); };
 		$("vd-cmp-reset").onclick = function () { setStr(Math.round(curStr() * 100)); };

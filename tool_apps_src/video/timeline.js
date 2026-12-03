@@ -28,6 +28,8 @@
 	}
 	gtabs.addEventListener("click", function (e) { var b = e.target.closest("[data-glevel]"); if (b) VE.leaveGroup(+b.getAttribute("data-glevel")); });
 	VE.on("scope", function () { renderTabs(); setTimeout(function () { if (T.reveal) T.reveal(VE.t); }, 0); });
+	// a layer with video clips that have sound and show the sound over their pictures: gets the sound-height slider in its header
+	function hasVsnd(p, tr) { var look = V.VLOOKS[tr.vw] ? tr.vw : T.vlook; return look === "ov" && p.clips.some(function (c) { return c.track === tr.id && c.type === "video" && VE.hasSound(c); }); }
 	T.render = function () {
 		renderTabs();
 		var p = VE.P, dur = V.duration(p), total = Math.max(dur + 20, (sc.clientWidth - HEAD) / VE.pps + 5);
@@ -41,7 +43,8 @@
 				'<button type="button" data-tact="mute" aria-pressed="' + !!tr.mute + '" title="' + (tr.mute ? "Unmute" : "Mute") + ' this layer">' + (tr.mute ? "&#128263;" : "&#128266;") + "</button>" +
 				'<button type="button" data-tact="lock" aria-pressed="' + !!tr.lock + '" title="' + (tr.lock ? "Unlock" : "Lock") + ' this layer">' + (tr.lock ? "&#128274;" : "&#128275;") + "</button>" +
 				'<button type="button" data-tact="mag" aria-pressed="' + !!tr.mag + '" title="' + (tr.mag ? "Magnetic layer: clips close up with no gaps (click to turn off)" : "Make this layer magnetic: clips close up to the left with no gaps") + '"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 2h3v6a2 2 0 0 0 4 0V2h3v6a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M3 2h3v2H3zM10 2h3v2h-3z" fill="#f87171"/></svg></button>' +
-				(canDel ? '<button type="button" data-tact="del" title="Delete this empty layer">&times;</button>' : "") + "</span>" + (h >= 70 && hasSnd ? '<span class="vd-tsub">' + (T.wave === "db" ? "dB scale" : "linear scale") + "</span>" : "") + "</div><div class=\"vd-lane\">";
+				(canDel ? '<button type="button" data-tact="del" title="Delete this empty layer">&times;</button>' : "") + "</span>" + (h >= 70 && hasSnd ? '<span class="vd-tsub">' + (T.wave === "db" ? "dB scale" : "linear scale") + "</span>" : "") +
+				(h >= 52 && hasVsnd(p, tr) ? '<label class="vd-twh" title="How much of the video clips the sound covers: drag left for a thinner band (see the pictures better), right to cover the whole clip. Double-click: back to normal."><span aria-hidden="true">&#8597;</span><input type="range" min="15" max="100" step="5" value="' + (tr.wh || 60) + '" data-twh="' + tr.id + '" aria-label="Sound height over the video clips on ' + VE.esc(tr.name) + '"></label>' : "") + "</div><div class=\"vd-lane\">";
 			V.onTrack(p, tr.id).forEach(function (c) {
 				var m = VE.media(c.media), x = c.start * VE.pps, w = Math.max(4, V.dur(c) * VE.pps), label = c.type === "text" ? (c.text && c.text.cap ? "CC  " + (c.text.s || "") : c.text && c.text.tm ? "\u23F1  " + V.titleStr(c, c.start) + (c.text.tm.mode === "down" ? " \u2192 0" : " \u2192") : "T  " + (c.text && c.text.s || "").split("\n")[0]) : V.isGroup(c) ? "\u25A3  " + (c.name || "Group") + " \u00B7 " + c.sub.clips.length + " clip" + (c.sub.clips.length === 1 ? "" : "s") : c.type === "shape" ? "\u25B2  " + ((V.SHAPE_KINDS.filter(function (q) { return q[0] === (c.shape && c.shape.k); })[0] || [0, "Shape"])[1]) + (c.shape && c.shape.k === "badge" ? " " + c.shape.n : "") : m && m.state !== "missing" ? m.name : "⚠ missing file (fix it in Media)";
 				var badges = (c.link ? "🔗 " : "") + (c.grp ? "📎 " : "") + (c.speed && c.speed !== 1 ? c.speed + "×  " : "") + (c.clean && c.clean.key ? "✓ clean  " : "") + (V.afxOn(c) ? "fx  " : "") + (c.mute ? "muted  " : "") + (c.type === "video" && c.noAudio ? "no sound  " : "");
@@ -101,7 +104,7 @@
 			else if (look === "strip" || H < 30) { g.fillStyle = "rgba(2,6,23,0.6)"; g.fillRect(a, H - 18, W, 18); paintWave(g, c, m, a, b, H - 18, 18, false); }
 			else {
 				// over the pictures: a dark fade from the middle down so the waveform reads on any picture, the sound in the lower ~60%
-				var hh = Math.round(H * (H >= 90 ? 0.58 : 0.66)), top = H - hh, gr = g.createLinearGradient(0, top - hh * 0.25, 0, H);
+				var share = tk && tk.wh ? tk.wh / 100 : (H >= 90 ? 0.58 : 0.66), hh = Math.max(12, Math.min(H, Math.round(H * share))), top = H - hh, gr = g.createLinearGradient(0, top - hh * 0.25, 0, H);
 				gr.addColorStop(0, "rgba(2,6,23,0)"); gr.addColorStop(0.35, "rgba(2,6,23,0.5)"); gr.addColorStop(1, "rgba(2,6,23,0.72)");
 				g.fillStyle = gr; g.fillRect(a, top - hh * 0.25, W, hh * 1.25);
 				paintWave(g, c, m, a, b, top, hh, "ov");
@@ -209,6 +212,14 @@
 	sc.addEventListener("scroll", trimPad, { passive: true });
 	function snapPts(ignore) { return V.snapPoints(VE.P, ignore, [VE.t]); }
 	function unlocked(c) { var q = V.track(VE.P, c.track); return !(q && q.lock); }
+	// sound-height slider in a layer header: repaints that layer's clips while dragging, one undo step when let go
+	inner.addEventListener("input", function (e) {
+		var r = e.target.closest && e.target.closest("[data-twh]"); if (!r) return;
+		var tr = V.track(VE.P, r.getAttribute("data-twh")); if (!tr) return; tr.wh = +r.value;
+		var row = r.closest(".vd-trow"); if (row) row.querySelectorAll(".vd-clip").forEach(function (el) { paintClip(el, true); });
+	});
+	inner.addEventListener("change", function (e) { var r = e.target.closest && e.target.closest("[data-twh]"); if (r) VE.commit("Sound height"); });
+	inner.addEventListener("dblclick", function (e) { var r = e.target.closest && e.target.closest("[data-twh]"); if (!r) return; var tr = V.track(VE.P, r.getAttribute("data-twh")); if (tr && tr.wh) { delete tr.wh; VE.commit("Sound height"); } });
 	inner.addEventListener("pointerdown", function (e) {
 		// preventDefault below keeps focus where it was (e.g. the speed box), which would swallow Delete / S / arrows: let go of it
 		var ae = document.activeElement; if (ae && ae !== document.body && !inner.contains(ae) && ae.blur) ae.blur();
@@ -219,7 +230,7 @@
 		if (rg) { var rtr = V.track(VE.P, rg.getAttribute("data-rgrip")); drag = { mode: "rowh", tr: rtr, y0: e.clientY, h0: V.rowH(rtr, VE.P), moved: false }; inner.setPointerCapture(e.pointerId); e.preventDefault(); return; }
 		var th = e.target.closest(".vd-thead");
 		if (th) {   // drag a layer's header up / down to reorder the layers
-			if (e.target.closest("button, .vd-tname") && !e.target.closest(".vd-tgrip")) return;
+			if (e.target.closest("button, .vd-tname, .vd-twh") && !e.target.closest(".vd-tgrip")) return;
 			var hrow = th.closest(".vd-trow"), all = [].slice.call(rows.querySelectorAll(".vd-trow"));
 			drag = { mode: "track", tr: V.track(VE.P, hrow.getAttribute("data-track")), y0: e.clientY, moved: false, row: hrow, all: all, from: all.indexOf(hrow), to: all.indexOf(hrow),
 				rects: all.map(function (r) { var b = r.getBoundingClientRect(); return { top: b.top, h: b.height, kind: V.track(VE.P, r.getAttribute("data-track")).kind }; }) };

@@ -360,6 +360,18 @@ function proj(clips) { const p = V.newProject(); p.clips = clips; return p; }
 	const dry = new Float32Array([1, 1]), wet = new Float32Array([0, 0]);
 	eq(Array.from(V.dnBlend(wet, dry, 1)), [0, 0], "full strength = cleaned"); eq(Array.from(V.dnBlend(wet, dry, 0)), [1, 1], "0 = original");
 	near(V.dnBlend(wet, dry, 0.5)[0], 0.1, 1e-6, "50% keeps -20 dB of the noise");
+	// keep a quiet voice: original mixed back only while someone speaks (the cleaned sound is loud), not in the pauses
+	(function () {
+		var R = 8000, n = R * 3, w = new Float32Array(n), d = new Float32Array(n), i;
+		for (i = 0; i < n; i++) { var sp = i >= R && i < 2 * R; w[i] = sp ? 0.3 * Math.sin(i * 0.3) : 0.0003 * Math.sin(i * 1.7); d[i] = 0.5; }
+		var y = V.dnKeepVoice(w, d, 6, R), g = Math.pow(10, -6 / 20);
+		near(y[Math.round(1.5 * R)] - w[Math.round(1.5 * R)], g * (0.5 - w[Math.round(1.5 * R)]), 1e-5, "keep voice: during speech the original comes back at -6 dB");
+		ok(y[Math.round(0.3 * R)] === w[Math.round(0.3 * R)] && y[Math.round(2.7 * R)] === w[Math.round(2.7 * R)], "keep voice: pauses stay as cleaned");
+		ok(y[Math.round(2.2 * R)] !== w[Math.round(2.2 * R)], "keep voice: held a little after the words end (word tails)");
+		ok(V.dnKeepVoice(w, d, 0, R) === w, "keep voice off = the cleaned sound itself");
+		var tr = V.normalize({ tracks: [{ id: "t1", kind: "v", name: "A", vw: "snd", wh: 35 }, { id: "t2", kind: "v", name: "B", vw: "x", wh: 500 }], clips: [] }).tracks;
+		ok(tr[0].vw === "snd" && tr[0].wh === 35 && tr[1].vw === undefined && tr[1].wh === undefined, "layer look + sound height kept, bad values dropped");
+	})();
 	ok(V.TEXT_DEFAULT.wrap > 0 && V.TEXT_DEFAULT.lh > 1, "titles wrap by default");
 }
 {
