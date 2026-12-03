@@ -10,7 +10,7 @@
 	var V = VE.V, $ = function (id) { return document.getElementById(id); };
 	var HEAD = 150, RULER = 26;
 	var sc = $("vd-tlscroll"), inner = $("vd-tlinner"), rulerC = $("vd-ruler"), rows = $("vd-rows"), ph = $("vd-playhead"), markEl = $("vd-markzone");
-	var T = VE.tl = { snap: true, wave: "db" };
+	var T = VE.tl = { snap: true, wave: "db", vlook: "ov" };
 	function x2t(clientX) { var b = sc.getBoundingClientRect(); return Math.max(0, (clientX - b.left + sc.scrollLeft - HEAD) / VE.pps); }
 	function t2x(t) { return HEAD + t * VE.pps; }
 	T.x2t = x2t;
@@ -83,19 +83,29 @@
 		var tiny = w < 26;   // squeezed far out: plain coloured block (pictures / waveform come back when zoomed in)
 		if (tiny) return;
 		if (V.isGroup(c)) { paintGroup(g, c, a, b, H); return; }
+		var tk = V.track(VE.P, c.track), look = (tk && V.VLOOKS[tk.vw] ? tk.vw : T.vlook) || "ov", snd = VE.hasSound(c) && m && (m.wave || m.peaks);
+		if (c.type !== "video") look = "ov";
 		if (c.type === "video" && m && m.thumbImg && m.thumbTimes) {
-			var th = H - (VE.hasSound(c) ? 18 : 0), tw = Math.max(8, th * m.thumbW / m.thumbH);
+			var th = look === "strip" && snd ? H - 18 : H, tw = Math.max(8, th * m.thumbW / m.thumbH);
+			if (look === "snd" && snd) g.globalAlpha = 0.28;
 			for (var x = Math.floor(a / tw) * tw; x < b; x += tw) {
 				var s = V.srcAt(c, c.start + (x + tw / 2) / VE.pps), idx = nearest(m.thumbTimes, s);
 				g.drawImage(m.thumbImg, idx * m.thumbW, 0, m.thumbW, m.thumbH, x, 0, tw, th);
 			}
+			g.globalAlpha = 1;
 		} else if (c.type === "image" && m && m.bitmap) {
 			var ih = H, iw = ih * m.w / m.h; for (var x2 = Math.floor(a / (iw + 6)) * (iw + 6); x2 < b; x2 += iw + 6) g.drawImage(m.bitmap, x2, 0, iw, ih);
 		}
-		if (VE.hasSound(c) && m && (m.wave || m.peaks)) {
-			var big = c.type === "audio", hh = big ? H : 18, top = big ? 0 : H - 18;
-			if (!big) { g.fillStyle = "rgba(2,6,23,0.6)"; g.fillRect(a, top, W, hh); }
-			paintWave(g, c, m, a, b, top, hh, big);
+		if (snd && look !== "pics") {
+			if (c.type === "audio" || look === "snd") paintWave(g, c, m, a, b, 0, H, true);
+			else if (look === "strip" || H < 30) { g.fillStyle = "rgba(2,6,23,0.6)"; g.fillRect(a, H - 18, W, 18); paintWave(g, c, m, a, b, H - 18, 18, false); }
+			else {
+				// over the pictures: a dark fade from the middle down so the waveform reads on any picture, the sound in the lower ~60%
+				var hh = Math.round(H * (H >= 90 ? 0.58 : 0.66)), top = H - hh, gr = g.createLinearGradient(0, top - hh * 0.25, 0, H);
+				gr.addColorStop(0, "rgba(2,6,23,0)"); gr.addColorStop(0.35, "rgba(2,6,23,0.5)"); gr.addColorStop(1, "rgba(2,6,23,0.72)");
+				g.fillStyle = gr; g.fillRect(a, top - hh * 0.25, W, hh * 1.25);
+				paintWave(g, c, m, a, b, top, hh, "ov");
+			}
 		}
 	}
 	// a group: a small bar per clip inside it, one row per layer inside, coloured by kind (what you would see opening it)
@@ -119,6 +129,7 @@
 	// peak (light) and RMS (solid) of the clip's sound, mirrored; dB scale by default so quiet parts show too. With audio effects on, the
 	// original is drawn faint and the processed sound over it; red ticks where it would clip
 	function paintWave(g, c, m, A, B, top, hh, big) {
+		var ov = big === "ov"; if (ov) big = false;
 		var mode = T.wave, mid = top + hh / 2, half = hh / 2 - 1, vdb = V.db(c.vol == null ? 1 : c.vol), env = V.afxOn(c) ? VE.fxEnv(c) : null, w = m.wave, wr = (m.wave && m.wave.r) || 50, dim = c.mute ? 0.35 : 1;
 		if (!isFinite(vdb)) vdb = -120;
 		if (big && hh >= 56) {
@@ -131,7 +142,7 @@
 			g.restore();
 		}
 		g.fillStyle = "rgba(255,255,255,0.14)"; g.fillRect(A, Math.round(mid), B - A, 1);
-		var cols = env ? ["rgba(255,255,255,0.16)", "rgba(110,231,183,0.75)", "#d1fae5"] : big ? [null, "rgba(110,231,183,0.62)", "#a7f3d0"] : [null, "rgba(125,211,252,0.55)", "#7dd3fc"];
+		var cols = env ? ["rgba(255,255,255,0.16)", "rgba(110,231,183,0.75)", "#d1fae5"] : ov ? [null, "rgba(186,230,253,0.55)", "rgba(240,249,255,0.88)"] : big ? [null, "rgba(110,231,183,0.62)", "#a7f3d0"] : [null, "rgba(125,211,252,0.55)", "#7dd3fc"];
 		// zoomed in past the stored 200-a-second levels: work each pixel out from the decoded sound itself, so it stays sharp
 		var fine = Math.abs(V.srcAt(c, c.start + (A + 1) / VE.pps) - V.srcAt(c, c.start + A / VE.pps)) < 1 / 160;
 		for (var px = A; px < B; px++) {
@@ -150,7 +161,7 @@
 			if (env) { var oh = V.waveY(pk, mode) * half * dim; g.fillStyle = cols[0]; g.fillRect(px, mid - oh, 1, oh * 2); }
 			if (ph > 0.3) { g.fillStyle = cols[1]; g.fillRect(px, mid - ph, 1, ph * 2); }
 			if (rh > 0.3) { g.fillStyle = cols[2]; g.fillRect(px, mid - rh, 1, rh * 2); }
-			if (big && pk + eg > -0.5) { g.fillStyle = "#ef4444"; g.fillRect(px, top, 1, 3); g.fillRect(px, top + hh - 3, 1, 3); }
+			if ((big || ov) && pk + eg > -0.5) { g.fillStyle = "#ef4444"; g.fillRect(px, top, 1, 3); g.fillRect(px, top + hh - 3, 1, 3); }
 		}
 	}
 	function nearest(arr, v) { var lo = 0, hi = arr.length - 1; while (lo < hi) { var mid = (lo + hi) >> 1; if (arr[mid] < v) lo = mid + 1; else hi = mid; } if (lo > 0 && Math.abs(arr[lo - 1] - v) < Math.abs(arr[lo] - v)) lo--; return lo; }

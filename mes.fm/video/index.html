@@ -392,7 +392,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-src {margin:0.5em 0;padding:0.45em 0.55em;border:1px solid var(--vd-line);border-radius:6px;background:rgba(255,255,255,0.03);}
 	#vd .vd-srch {display:block;font-size:0.85em;color:var(--vd-fg);margin-bottom:0.3em;} #vd .vd-srch small {font-weight:400;color:var(--vd-dim);}
 	#vd .vd-f input.vd-tcin {font-family:ui-monospace,Menlo,Consolas,monospace;}
-	#vd .vd-cst {position:absolute;left:4px;bottom:1px;font:600 10px/1.2 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;color:#e2e8f0;opacity:0.9;}
+	#vd .vd-cst {position:absolute;left:4px;bottom:2px;background:rgba(2,6,23,0.7);padding:0 0.3em;border-radius:3px;font:600 10px/1.2 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;color:#e2e8f0;opacity:0.9;}
 	#vd .vd-srclist {margin:0.3em 0 0.4em;padding-left:1.4em;font:0.78em/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--vd-fg);max-height:14em;overflow:auto;word-break:break-word;}
 	#vd .vd-insp h3 {font-size:1.05em;margin:0.1em 0 0.1em;overflow-wrap:anywhere;color:var(--vd-fg);} #vd .vd-sub {font-size:0.8em;color:var(--vd-dim);margin:0.15em 0 0.4em;}
 	#vd .vd-sec {border-top:1px solid var(--vd-line);padding:0.5em 0 0.4em;margin-top:0.4em;} #vd .vd-sec > b {display:block;font-size:0.82em;text-transform:uppercase;letter-spacing:0.04em;color:var(--vd-dim);margin-bottom:0.35em;}
@@ -802,6 +802,18 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* 2026-12-01: Compact (now the default) also slims the top bar */
 	#vd .vd.vd-bar1 .vd-top {padding:0.15em 0.4em;gap:0.3em;}
 	#vd .vd.vd-bar1 .vd-top .vd-btn {min-height:28px;padding-top:0.15em;padding-bottom:0.15em;}
+
+	/* search box (Ctrl+K): commands, effects, media, clips, words in titles / captions */
+	#vd .vd-search {position:relative;flex:1 1 13em;max-width:22em;min-width:9em;}
+	#vd .vd .vd-search input {width:100%;border:1.5px solid var(--vd-acc);border-radius:999px;padding:0.3em 3.6em 0.3em 2em;font-weight:600;}
+	#vd .vd-search input::placeholder {color:var(--vd-fg);opacity:0.7;font-weight:500;} #vd .vd .vd-search input:focus {outline:none;box-shadow:0 0 0 3px rgba(225,29,72,0.4);}
+	#vd .vd-search-i {position:absolute;left:0.65em;top:50%;transform:translateY(-50%);color:var(--vd-fg);opacity:0.85;pointer-events:none;}
+	#vd .vd-search-k {position:absolute;right:0.6em;top:50%;transform:translateY(-50%);font:600 0.68em system-ui, sans-serif;padding:0.1em 0.4em;border:1px solid var(--vd-line);border-radius:0.35em;color:var(--vd-fg);opacity:0.65;pointer-events:none;background:transparent;} #vd .vd-search:focus-within .vd-search-k {display:none;}
+	@media (pointer:coarse) {#vd .vd-search-k {display:none;} #vd .vd .vd-search input {padding-right:0.8em;}}
+	#vd .vd-sres {position:absolute;left:0;top:100%;z-index:60;margin-top:3px;width:max(100%, 26em);max-width:92vw;background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:0.45em;box-shadow:0 10px 30px rgba(0,0,0,0.55);max-height:62vh;overflow:auto;padding:0.25em;} #vd .vd-sres[hidden] {display:none;}
+	#vd .vd-sres-i {display:flex;align-items:center;gap:0.6em;width:100%;text-align:left;background:none;border:0;color:var(--vd-fg);padding:0.4em 0.5em;border-radius:0.3em;cursor:pointer;font:inherit;font-size:0.9em;} #vd .vd-sres-i[aria-selected=true], #vd .vd-sres-i:hover {background:var(--vd-btnh);}
+	#vd .vd-sres-k {flex:none;min-width:5.6em;font-size:0.72em;text-transform:uppercase;letter-spacing:0.04em;color:var(--vd-dim);} #vd .vd-sres-l {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #vd .vd-sres-l mark {background:rgba(250,204,21,0.35);color:inherit;border-radius:2px;} #vd .vd-sres-i kbd {font-size:0.75em;color:var(--vd-dim);} #vd .vd-sres-none {padding:0.6em;color:var(--vd-dim);font-size:0.9em;}
+	@media (max-width:760px) {#vd .vd-search {flex:1 1 100%;max-width:none;order:5;}}
 
 
 	@media print {
@@ -1253,6 +1265,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="vd-btn vd-ico" id="vd-redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">&#8631;</button>
 				<input type="text" class="vd-name" id="vd-name" aria-label="Project name" maxlength="120">
 				<span class="vd-saved" id="vd-saved" aria-live="polite"></span>
+				<div class="vd-search" id="vd-searchw"><svg class="vd-search-i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" id="vd-search" placeholder="Search: noise, fade, title…" title="Find any command, effect, file, clip or words in a title or caption (Ctrl+K)" aria-label="Search commands, effects, media, clips and captions" autocomplete="off"><kbd class="vd-search-k" aria-hidden="true">Ctrl K</kbd><div class="vd-sres" id="vd-sres" role="listbox" hidden></div></div>
 				<label class="vd-cvs" title="Canvas size: the picture size of the video you make"><span>Canvas</span><select id="vd-cvsize" aria-label="Canvas size"></select></label>
 				<span class="vd-cvs vd-bgc"><button type="button" class="vd-btn vd-bgbtn" id="vd-bgbtn" aria-haspopup="true" aria-expanded="false" title="Canvas colour: what shows behind your clips where nothing covers the canvas"><i class="vd-sw" id="vd-bgsw"></i><span class="vd-lbl">Colour</span></button>
 				<div class="vd-bgpop" id="vd-bgpop" role="dialog" aria-label="Canvas colour" hidden><b>Canvas colour</b><div class="vd-bgsws" id="vd-bgsws"></div><label class="vd-bgcus"><span>Any colour</span><input type="color" id="vd-bgcol"></label><small>Shows wherever no clip covers the canvas (also in the exported video).</small></div></span>
@@ -1430,6 +1443,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="vd-btn vd-sm vd-xt" id="vd-addv" title="Add a layer at the top. Any layer can hold video, pictures, titles and sound; higher layers show on top.">+ Layer</button>
 				<button type="button" class="vd-btn vd-sm vd-xt" id="vd-sep" title="Put the sound of the selected video clips on its own clip on the layer below, linked to the video (Ctrl+Shift+A)">Separate video and audio</button>
 				<button type="button" class="vd-btn vd-sm vd-xt" id="vd-wavemode" title="Waveform scale: dB shows quiet parts too, linear shows the spikes in proportion">Waveform: dB</button>
+				<label class="vd-cvs vd-xt" title="How video clips with sound show on the timeline (right-click a layer to set it for one layer only)"><span>Video clips</span><select id="vd-vlook" aria-label="How video clips show on the timeline"><option value="ov">Pictures + sound over them</option><option value="strip">Pictures + thin sound strip</option><option value="pics">Pictures only</option><option value="snd">Sound only (big waveform)</option></select></label>
 				<span class="vd-sp"></span>
 				<label class="vd-chk" title="Snap: clips on the timeline snap to the playhead, marks and each other, and pictures in the preview snap to the frame edges, its middle and the other pictures (pink guide). Hold Alt while dragging to do the opposite."><input type="checkbox" id="vd-snapchk" checked> Snap</label>
 				<button type="button" class="vd-btn vd-ico vd-sm" id="vd-zout" title="Zoom out (-)" aria-label="Zoom out">&minus;</button>
@@ -1554,7 +1568,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/video/js/video.js?v=101" defer></script>
+	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/video/js/video.js?v=102" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -525,6 +525,11 @@
 			it("Delete this layer", "", function () { VE.P.tracks = VE.P.tracks.filter(function (q) { return q !== tr; }); VE.commit("Delete layer"); }, same < 2 || V.onTrack(VE.P, tr.id).length > 0);
 			var ne = V.emptyTracks(VE.P).length;
 			it("Delete empty layers" + (ne ? " (" + ne + ")" : ""), "", VE.deleteEmptyTracks, !ne);
+			if (V.onTrack(VE.P, tr.id).some(function (q) { return q.type === "video"; })) {
+				sep(); var cur = tr.vw || "";
+				it((cur ? "" : "✓ ") + "Video clips: same as the other layers (" + V.VLOOKS[VE.tl.vlook].toLowerCase() + ")", "", function () { delete tr.vw; VE.commit("Layer look"); }, !cur);
+				Object.keys(V.VLOOKS).forEach(function (k) { it((cur === k ? "✓ " : "") + "This layer: " + V.VLOOKS[k].toLowerCase(), "", function () { tr.vw = k; VE.commit("Layer look"); }, cur === k); });
+			}
 		} else {
 			it("Paste at the playhead", K + "V", function () { VE.paste(); }, !cb);
 			var ne2 = V.emptyTracks(VE.P).length;
@@ -2605,6 +2610,13 @@
 	/* ---------- waveform scale ---------- */
 	VE.tl.wave = UI.wave || "db";
 	function waveBtn() { $("vd-wavemode").textContent = "Waveform: " + (VE.tl.wave === "db" ? "dB" : "linear"); }
+	VE.tl.vlook = V.VLOOKS[UI.vlook] ? UI.vlook : "ov"; $("vd-vlook").value = VE.tl.vlook;
+	// one choice for every layer: also drops the per-layer choices (right-click a layer for one layer only)
+	$("vd-vlook").onchange = function () {
+		VE.tl.vlook = UI.vlook = this.value; saveUI(); var any = false;
+		(function clear(tracks) { tracks.forEach(function (t) { if (t.vw) { delete t.vw; any = true; } }); })(VE.P.tracks);
+		if (any) VE.commit("Video clip look"); else VE.tl.render();
+	};
 	$("vd-wavemode").onclick = function () { VE.tl.wave = UI.wave = VE.tl.wave === "db" ? "lin" : "db"; saveUI(); waveBtn(); VE.tl.render(); };
 	waveBtn();
 
@@ -3413,5 +3425,66 @@
 				return chain.then(function () { toast("Added " + got.files.length + " handed-over file" + (got.files.length === 1 ? "" : "s") + "."); });
 			}).catch(function (e) { toast("Could not take the handed-over file: " + (e && e.message || e)); });
 	}
+	/* ---------- search (Ctrl+K), like the Photo Editor's: menu commands, panels, cards (titles, shapes, effects, animations),
+	   files in Media, clips on the timeline and the words of titles / captions. Picking one runs it (a clip: select it, go to it) ---------- */
+	(function () {
+		var inp = $("vd-search"), box = $("vd-sres"), items = [], sel = 0, toks = [];
+		var CATN = { titles: "Title", timers: "Timer", shapes: "Shape", trans: "Transition", afx: "Audio effect", vfx: "Visual effect", anim: "Animation" };
+		function openCat(c) { UI.cat = c; UI.noLeft = false; relayout(); }
+		function goClip(c) { VE.sel = [c.id]; VE.emit("select"); if (P.playing) P.pause(); P.seek(c.start); VE.tl.reveal(c.start); }
+		function build() {
+			var list = [];
+			fm.querySelectorAll("[data-act]").forEach(function (b) { var t = b.cloneNode(true), k = t.querySelector("kbd"); if (k) k.remove(); var l = t.textContent.trim().replace(/…$/, ""); list.push({ k: "File", l: l, sub: k ? k.textContent : "", hay: l, run: function () { b.click(); } }); });
+			editItems().forEach(function (q) { if (q === "-" || q[3]) return; list.push({ k: "Edit", l: q[1].replace(/…$/, ""), sub: q[2] || "", hay: q[1], run: function () { renderEdit(); var b = em.querySelector('[data-ea="' + q[0] + '"]'); if (b) b.click(); } }); });
+			app.querySelectorAll("#vd-rail [data-cat]").forEach(function (b) { var c = b.getAttribute("data-cat"), sp = b.querySelector("span"), l = (sp || b).textContent.trim(); list.push({ k: "Panel", l: l, sub: "", hay: l + " panel library", run: function () { openCat(c); } }); });
+			Object.keys(CATN).forEach(function (cat) { (CARDS[cat] || []).forEach(function (c) { list.push({ k: CATN[cat], l: c.name, sub: c.desc || "", hay: c.name + " " + (c.desc || "") + " " + CATN[cat], run: function () { openCat(cat); applyCard(cat + ":" + c.id); } }); }); });
+			[["vd-win", "Fill window", "W"], ["vd-help", "Keyboard shortcuts", ""], ["vd-wavemode", "Waveform scale (dB / linear)", ""], ["vd-addv", "Add a layer", ""], ["vd-snapchk", "Snap on / off", ""], ["vd-zfit", "Show the whole timeline", ""], ["vd-in", "Mark in", "I"], ["vd-out", "Mark out", "O"]].forEach(function (q) { var b = $(q[0]); if (b) list.push({ k: "View", l: q[1], sub: q[2], hay: q[1] + " " + (b.title || ""), run: function () { b.click(); } }); });
+			Object.keys(V.VLOOKS).forEach(function (k) { list.push({ k: "View", l: "Video clips: " + V.VLOOKS[k].toLowerCase(), sub: "", hay: "waveform sound pictures thumbnails timeline look " + V.VLOOKS[k], run: function () { var s = $("vd-vlook"); s.value = k; s.onchange(); } }); });
+			VE.bin.forEach(function (m) { if (m.state !== "ready") return; list.push({ k: m.kind === "audio" ? "Sound file" : m.kind === "image" ? "Picture" : "Video file", l: m.name, sub: "add at playhead", hay: m.name + " " + (m.origName || "") + " media file", run: function () { var c = VE.tl.placeMedia(m, null, null, VE.t); if (c) { VE.sel = [c.id]; VE.emit("select"); } } }); });
+			VE.P.clips.forEach(function (c) {
+				var m = VE.media(c.media), txt = c.text ? String(c.text.s || "") : "", kind = c.type === "text" ? (c.text && c.text.cap ? "Caption" : "Title") : V.isGroup(c) ? "Group" : c.type === "shape" ? "Shape clip" : c.type === "audio" ? "Sound clip" : c.type === "image" ? "Picture clip" : "Video clip";
+				var l = txt ? txt.replace(/\s+/g, " ") : V.isGroup(c) ? (c.name || "Group") : m ? m.name : kind;
+				list.push({ k: kind, l: l, sub: V.short(c.start), hay: l + " " + kind + " clip " + (c.name || ""), clip: 1, run: function () { goClip(c); } });
+			});
+			var seen = {};   // "Add a title" is in File and Edit: list it once
+			return list.filter(function (x) { if (x.k !== "File" && x.k !== "Edit") return true; var key = x.l.toLowerCase().replace(/…$/, ""); if (seen[key]) return false; seen[key] = 1; return true; });
+		}
+		function norm(x) { return String(x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+		function run() {
+			var q = norm(inp.value.trim()); if (!q) { box.hidden = true; return; } toks = q.split(/\s+/);
+			items = build().map(function (x) {
+				var l = norm(x.l), h = norm(x.hay + " " + x.l), inT = toks.every(function (t) { return l.indexOf(t) >= 0; }), inH = inT || toks.every(function (t) { return h.indexOf(t) >= 0; });
+				return inH ? { x: x, s: (inT ? (l.indexOf(toks[0]) === 0 ? 4 : 3) : 1) - (x.clip ? 0.5 : 0) } : null;
+			}).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 18).map(function (o) { return o.x; });
+			sel = 0; draw();
+		}
+		function hi(text) {
+			var t = String(text), n = norm(t), marks = [];
+			toks.forEach(function (k) { if (!k) return; var i = n.indexOf(k); if (i >= 0) marks.push([i, i + k.length]); });
+			if (!marks.length || n.length !== t.length) return esc(t);
+			marks.sort(function (a, b) { return a[0] - b[0]; }); var out = "", p = 0;
+			marks.forEach(function (m) { if (m[0] < p) return; out += esc(t.slice(p, m[0])) + "<mark>" + esc(t.slice(m[0], m[1])) + "</mark>"; p = m[1]; });
+			return out + esc(t.slice(p));
+		}
+		function draw() {
+			box.hidden = false;
+			box.innerHTML = items.length ? items.map(function (x, i) { return '<button type="button" class="vd-sres-i" role="option" data-si="' + i + '" aria-selected="' + (i === sel) + '"><span class="vd-sres-k">' + esc(x.k) + '</span><span class="vd-sres-l">' + hi(x.l) + "</span>" + (x.sub ? "<kbd>" + esc(x.sub) + "</kbd>" : "") + "</button>"; }).join("")
+				: '<div class="vd-sres-none">Nothing matches. Try “noise”, “fade”, “title”, “export”, a file name or words from a caption.</div>';
+			var cur = box.querySelector('[aria-selected="true"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
+		}
+		function pick(i) { var x = items[i]; if (!x) return; box.hidden = true; inp.value = ""; inp.blur(); x.run(); }
+		box.addEventListener("mousedown", function (e) { var b = e.target.closest("[data-si]"); if (!b) return; e.preventDefault(); pick(+b.getAttribute("data-si")); });
+		inp.addEventListener("input", run); inp.addEventListener("focus", run);
+		inp.addEventListener("keydown", function (e) {
+			e.stopPropagation();
+			if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); draw(); }
+			else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); draw(); }
+			else if (e.key === "Enter") { e.preventDefault(); pick(sel); }
+			else if (e.key === "Escape") { e.preventDefault(); inp.value = ""; box.hidden = true; inp.blur(); }
+		});
+		document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest("#vd-searchw")) box.hidden = true; });
+		document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "k" || e.key === "K") && app.getClientRects().length) { e.preventDefault(); e.stopPropagation(); inp.focus(); inp.select(); } }, true);
+		VE.search = { build: build, open: function (q) { inp.value = q || ""; inp.focus(); run(); } };
+	})();
 	window.MESVideoEditor = VE;   // for testing from the console
 })();
