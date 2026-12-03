@@ -8,15 +8,25 @@ $(document).ready(function(){
 	var CALCULATOR = (function() {
 
 		return {
+			// Arabic-Indic, Persian, Devanagari and full-width digits (and the Arabic / full-width decimal mark, % and minus) -> plain ASCII,
+			// so a phone keyboard on the Arabic, Hindi or Japanese page gives the same answer (2026-12-03)
+			digits: function (s) {
+				return String(s).replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\uFF10-\uFF19]/g, function (c) {
+					var n = c.charCodeAt(0); return String(n - (n >= 0xFF10 ? 0xFF10 : n >= 0x0966 ? 0x0966 : n >= 0x06F0 ? 0x06F0 : 0x0660));
+				}).replace(/[\u066B\uFF0E]/g, '.').replace(/[\u066C\uFF0C]/g, ',').replace(/[\u066A\uFF05]/g, '%').replace(/[\u2212\uFF0D]/g, '-');
+			},
+
 			// text typed into an input -> number. Accepts 1,234.5 / 1.234,5 / 12,5 / $1 200 / 15% / -3; blank or junk -> NaN (no answer until the row is complete)
 			parseNum: function (str) {
-				var t = String(str == null ? '' : str).replace(/[\s$%\u00a0]/g, '');
+				var t = CALCULATOR.digits(str == null ? '' : str).replace(/[\s$%\u00a0]/g, '');
 				if (t === '' || t === '-' || t === '.' || t === ',') return NaN;
 				var lastDot = t.lastIndexOf('.'), lastComma = t.lastIndexOf(',');
 				if (lastDot >= 0 && lastComma >= 0) {                       // both: the later one is the decimal mark
 					if (lastComma > lastDot) t = t.replace(/\./g, '').replace(',', '.'); else t = t.replace(/,/g, '');
 				} else if (lastComma >= 0) {                                 // only commas: 12,5 is a decimal, 1,234 / 1,234,567 are thousands
 					t = (/^-?\d{1,3}(,\d{3})+$/.test(t)) ? t.replace(/,/g, '') : t.replace(',', '.');
+				} else if (DEC === ',' && /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) {   // only dots on a decimal-comma page: 1.200 / 1.200.000 are thousands (0.125 stays a decimal, like "Type it in words")
+					t = t.replace(/\./g, '');
 				}
 				return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
 			},
@@ -397,10 +407,10 @@ $(document).ready(function(){
 		}
 	})();
 
-	// keep digits and the characters people really type into a number: . , - % $ and spaces
+	// keep digits and the characters people really type into a number: . , - % $ and spaces (and the same in other scripts)
 	$(document).on('keypress', '.input', function (e) {
 		var c = e.which; if (c < 32 || e.ctrlKey || e.metaKey || e.altKey) return true;
-		return /[0-9.,\-%$ ]/.test(String.fromCharCode(c));
+		return /[0-9.,\-%$ \u0660-\u066C\u06F0-\u06F9\u0966-\u096F\uFF05\uFF0C\uFF0D\uFF0E\uFF10-\uFF19]/.test(String.fromCharCode(c));   // + Arabic, Persian, Devanagari, full-width
 	});
 	// one delegated handler for every row (rows added with + need no re-binding)
 	$(document).on('input keyup paste propertychange', '.input', function () {
@@ -693,8 +703,10 @@ $(document).ready(function(){
 		function label(eq) {
 			var box = eq.querySelector('.eq-text');
 			if (!box) return T('Percentage of the mixed fraction');
-			var out = '';
-			box.childNodes.forEach(function (n) {
+			var out = '', nodes = Array.prototype.slice.call(box.childNodes);
+			// rows whose sentence says B first keep A, B in the HTML and show them with CSS order (translated pages, data-ord)
+			if (box.hasAttribute('data-ord')) nodes.sort(function (x, y) { return ((x.style && +x.style.order) || 0) - ((y.style && +y.style.order) || 0); });
+			nodes.forEach(function (n) {
 				if (n.nodeType === 3) out += n.textContent;
 				else if (n.tagName === 'INPUT') out += '__';
 				else if (!n.classList.contains('button-icon')) out += n.textContent;

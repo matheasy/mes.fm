@@ -83,18 +83,65 @@ eq('p10b', A.percent('decrease 200 by 10 percent'), { eq: 10, a: 200, b: 10 });
 	['de', '80 um 15 % erhöhen', 9, 80, 15], ['de', '80 plus 15%', 9, 80, 15], ['de', 'erhöhe 250 um 10 Prozent', 9, 250, 10],
 	['de', '80 um 15 % verringern', 10, 80, 15], ['de', '20 % Rabatt auf 60 €', 10, 60, 20], ['de', '80 minus 15%', 10, 80, 15], ['de', '200 abzüglich 10 %', 10, 200, 10]
 ].forEach(function (t) { eq(t[0] + ': ' + t[1], A.percent(t[1], t[0]), { eq: t[2], a: t[3], b: t[4] }); });
-['es', 'pt', 'id', 'fr', 'de'].forEach(function (l) {
+// Hindi, Vietnamese, Turkish, Japanese, Arabic (2026-12-03): local digits, full-width numbers, Turkish suffixes, 割, %15 ...
+[['hi','80 का 15% कितना है',2,15,80],['hi','80 का 15 प्रतिशत कितना है?',2,15,80],['hi','८० का १५% कितना है',2,15,80],['hi','₹1,200 का 12.5% कितना होगा',2,12.5,1200],['hi','कृपया 80 का 15% बताओ',2,15,80],
+ ['hi','20, 80 का कितना प्रतिशत है',1,20,80],['hi','20, 80 का कितने प्रतिशत है?',1,20,80],['hi','80 में 20 कितना प्रतिशत है',1,20,80],['hi','20 का 80 में कितना प्रतिशत है',1,20,80],
+ ['hi','15, किस संख्या का 30% है',3,15,30],['hi','15 कितने का 30% है',3,15,30],['hi','किस संख्या का 30% 15 है',3,15,30],
+ ['hi','50 से 75 तक प्रतिशत बदलाव',4,50,75],['hi','50 से 75 तक कितनी बढ़ोतरी',4,50,75],['hi','80 से 60 तक कमी',4,80,60],['hi','प्रतिशत बदलाव 50 से 75',4,50,75],
+ ['hi','50 और 75 में प्रतिशत अंतर',5,50,75],['hi','10 और 12 में कितना फ़र्क है',5,10,12],
+ ['hi','80 गुणा 15%',7,80,15],['hi','80 भाग 15%',8,80,15],
+ ['hi','80 को 15% बढ़ाएँ',9,80,15],['hi','80 में 15% जोड़ें',9,80,15],['hi','250 पर 10% बढ़ोतरी',9,250,10],['hi','80 + 15%',9,80,15],
+ ['hi','80 को 15% घटाएँ',10,80,15],['hi','60 पर 20% छूट',10,60,20],['hi','20% छूट 60 पर',10,60,20],['hi','200 को 10 प्रतिशत कम करें',10,200,10],
+ ['vi','15% của 80 là bao nhiêu',2,15,80],['vi','15 phần trăm của 80',2,15,80],['vi','12,5% của 1.200.000 ₫ là bao nhiêu?',2,12.5,1200000],['vi','tính 15% của 80',2,15,80],
+ ['vi','20 là bao nhiêu phần trăm của 80',1,20,80],['vi','20 chiếm bao nhiêu % của 80',1,20,80],['vi','bao nhiêu phần trăm của 80 là 20',1,20,80],['vi','20 trên 80 là bao nhiêu phần trăm',1,20,80],
+ ['vi','15 là 30% của số nào',3,15,30],['vi','30% của số nào là 15',3,15,30],
+ ['vi','phần trăm thay đổi từ 50 đến 75',4,50,75],['vi','tăng từ 50 lên 75',4,50,75],['vi','từ 80 xuống 60 giảm bao nhiêu phần trăm',4,80,60],['vi','phan tram thay doi tu 50 den 75',4,50,75],
+ ['vi','chênh lệch phần trăm giữa 50 và 75',5,50,75],['vi','chênh lệch giữa 10 và 12',5,10,12],
+ ['vi','80 nhân 15%',7,80,15],['vi','80 chia 15%',8,80,15],
+ ['vi','tăng 80 thêm 15%',9,80,15],['vi','80 cộng 15%',9,80,15],['vi','cộng thêm 10% vào 250',9,250,10],
+ ['vi','giảm 80 đi 15%',10,80,15],['vi','giảm giá 20% cho 60',10,60,20],['vi','60 giảm giá 20%',10,60,20],['vi','giảm 200 đi 10 phần trăm',10,200,10],
+ ['tr',"80'in yüzde 15'i kaç",2,15,80],['tr',"80'in %15'i kaçtır?",2,15,80],['tr',"1.200 TL'nin yüzde 12,5'i ne kadar",2,12.5,1200],['tr','80 sayısının yüzde 15 kadarı kaçtır',2,15,80],
+ ['tr',"20, 80'in yüzde kaçıdır",1,20,80],['tr',"20 sayısı 80'in yüzde kaçı",1,20,80],['tr',"80'de 20 yüzde kaç eder",1,20,80],['tr','20 80 sayısının yüzde kaçıdır',1,20,80],
+ ['tr',"15 hangi sayının yüzde 30'u",3,15,30],['tr','15, hangi sayının yüzde 30 kadarıdır?',3,15,30],['tr',"yüzde 30'u 15 olan sayı kaç",3,15,30],
+ ['tr',"50'den 75'e yüzde değişim",4,50,75],['tr',"50'den 75'e artış ne kadar",4,50,75],['tr',"80'den 60'a yüzde kaç",4,80,60],['tr','50 değerinden 75 değerine yüzde değişim',4,50,75],
+ ['tr','50 ile 75 arasındaki yüzde fark',5,50,75],['tr','10 ve 12 arasındaki fark nedir',5,10,12],
+ ['tr','80 çarpı yüzde 15',7,80,15],['tr','80 bölü %15',8,80,15],
+ ['tr',"80'e yüzde 15 zam",9,80,15],['tr','80 değerini yüzde 15 artır',9,80,15],['tr','100 + %20 KDV',9,100,20],['tr',"250'ye %10 ekle",9,250,10],
+ ['tr',"60 TL'ye yüzde 20 indirim",10,60,20],['tr','80 değerini yüzde 15 azalt',10,80,15],['tr','80 eksi yüzde 15',10,80,15],['tr','%20 indirimle 60',10,60,20],
+ ['ja','80の15%はいくつ',2,15,80],['ja','８０の１５％はいくつですか？',2,15,80],['ja','1,200円の12.5%はいくら',2,12.5,1200],['ja','80 の 15 パーセントは？',2,15,80],
+ ['ja','20は80の何%',1,20,80],['ja','20は80の何パーセントですか',1,20,80],['ja','80のうち20は何%',1,20,80],['ja','80に対する20の割合',1,20,80],
+ ['ja','15は何の30%',3,15,30],['ja','30%が15になる数は',3,15,30],
+ ['ja','50から75への増減率',4,50,75],['ja','50から75は何%増',4,50,75],['ja','80から60の減少率は？',4,80,60],
+ ['ja','50と75のパーセントの差',5,50,75],['ja','10と12の%差',5,10,12],
+ ['ja','80×15%',7,80,15],['ja','80÷15%',8,80,15],['ja','80割る15%',8,80,15],
+ ['ja','80を15%増やす',9,80,15],['ja','80の15%増し',9,80,15],['ja','250に10%足す',9,250,10],
+ ['ja','60円の20%引き',10,60,20],['ja','80を15%減らす',10,80,15],['ja','3000円の2割引き',10,3000,20],['ja','20%オフで60',10,60,20],
+ ['ar','كم يساوي 15% من 80',2,15,80],['ar','كم يساوي ١٥٪ من ٨٠؟',2,15,80],['ar','ما هي 12.5% من 1,200',2,12.5,1200],['ar','احسب 15 بالمئة من 80',2,15,80],
+ ['ar','كم نسبة 20 من 80',1,20,80],['ar','20 تساوي كم بالمئة من 80',1,20,80],['ar','ما النسبة المئوية لـ20 من 80',1,20,80],
+ ['ar','15 هي 30% من أي عدد',3,15,30],['ar','30% من أي عدد تساوي 15',3,15,30],
+ ['ar','نسبة التغير من 50 إلى 75',4,50,75],['ar','نسبة الزيادة من 50 إلى 75',4,50,75],['ar','من 80 إلى 60',4,80,60],
+ ['ar','الفرق المئوي بين 50 و75',5,50,75],['ar','الفرق بين 10 و 12',5,10,12],
+ ['ar','80 ضرب 15%',7,80,15],['ar','80 قسمة 15%',8,80,15],
+ ['ar','زد 80 بنسبة 15%',9,80,15],['ar','أضف 10% إلى 250',9,250,10],['ar','80 زائد 15%',9,80,15],
+ ['ar','خصم 20% على 60',10,60,20],['ar','أنقص 80 بنسبة 15%',10,80,15],['ar','60 مع خصم 20%',10,60,20],['ar','خصم ٢٠٪ على ٦٠ ريال',10,60,20]
+].forEach(function (t) { eq(t[0] + ': ' + t[1], A.percent(t[1], t[0]), { eq: t[2], a: t[3], b: t[4] }); });
+['es', 'pt', 'id', 'fr', 'de', 'hi', 'vi', 'tr', 'ja', 'ar'].forEach(function (l) {
 	eq(l + ': English still works', A.percent('what is 38 percent of 75', l), { eq: 2, a: 38, b: 75 });
 	eq(l + ': nonsense', A.percent('hola hello 12', l), null);
 });
 eq('en unaffected by the new languages', A.percent('cuanto es el 15% de 80'), null);
+eq('en unaffected by Hindi', A.percent('80 का 15% कितना है'), null);
+eq('ja: 80割る15 is a division, not 800%', A.normLang('80割る15%', 'ja'), '80割る15%');
+eq('hi: Indian thousands 1,20,000', A.normLang('1,20,000', 'hi'), '120000');
+eq('ar: Arabic-Indic digits and decimal mark', A.normLang('١٢٫٥٪', 'ar'), '12.5%');
+eq('tr: suffixes', A.normLang("50'den 75'e", 'tr'), '50 den 75 e');
 eq('fr: qu est-ce que', A.percent("Qu'est-ce que 15 % de 80 ?", 'fr'), { eq: 2, a: 15, b: 80 });
 eq('a dot before three digits is a thousands separator, 0.125 is not', [A.normLang('1.500 y 0.125', 'es'), A.normLang('1 234,5', 'fr'), A.normLang('1 234,5', 'es')], ['1500 y 0.125', '1234.5', '1 234.5']);
 // every example the translated pages show (ASK in build_percentage_translations.py) must be understood
 (function () {
 	var py = require('fs').readFileSync(require('path').join(__dirname, '..', 'build_percentage_translations.py'), 'utf8'), re = /^"(\w\w)": dict\(label=[\s\S]*?examples=\[([^\]]*)\]/gm, m, seen = 0;
 	while ((m = re.exec(py))) { seen++; JSON.parse('[' + m[2] + ']').forEach(function (e) { var r = A.percent(e, m[1]); if (r) pass++; else { fail++; console.log('FAIL page example', m[1], e); } }); }
-	eq('examples found for all five languages', seen, 5);
+	eq('examples found for all ten languages', seen, 10);
 })();
 eq('g sphere', A.graph('graph a sphere with radius 7', 3).rows, ['x^2 + y^2 + z^2 = 49']);
 eq('g sphere centre', A.graph('plot a sphere of radius 2 centered at (1, -2, 3)', 3).rows, ['(x - 1)^2 + (y + 2)^2 + (z - 3)^2 = 4']);

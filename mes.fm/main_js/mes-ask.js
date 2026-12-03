@@ -130,8 +130,8 @@
 		return null;
 	}
 
-	/* ---------- the same ten rows in Spanish, Portuguese, Indonesian, French and German (the translated Percentage Calculator pages) ---------- */
-	// MESAsk.percent(text, 'es' | 'pt' | 'id' | 'fr' | 'de'). Accents are ignored (cuanto = cuánto), decimal commas are read (12,5 = 12.5;
+	/* ---------- the same ten rows in Spanish, Portuguese, Indonesian, French, German, Hindi, Vietnamese, Turkish, Japanese and Arabic ---------- */
+	// MESAsk.percent(text, 'es' | 'pt' | 'id' | 'fr' | 'de' | 'hi' | 'vi' | 'tr' | 'ja' | 'ar'). Accents are ignored (cuanto = cuánto), decimal commas are read (12,5 = 12.5;
 	// 1.234,5 and 1 234 = thousands), "por ciento", "por cento", "persen", "pour cent", "Prozent" mean %. Numbers must be written in digits.
 	// Each rule = [row, 'ab' | 'ba' (which number is A), pattern]; in a pattern # = a number and % = an optional space + "%". First match wins.
 	var LRULES = {
@@ -264,6 +264,121 @@
 			[10, 'ba', '#% von # (?:abziehen|abgezogen)'],
 			[7, 'ab', '# (?:x|\\*|mal) #%'],
 			[8, 'ab', '# (?:/|durch|geteilt durch|dividiert durch) #%']
+		],
+		// Hindi (2026-12-03): nukta dropped (बढ़ाएँ = बढाएं), chandrabindu = anusvara, Devanagari digits read; प्रतिशत / परसेंट / फीसदी = %.
+		hi: [
+			[1, 'ab', '# # (?:का|की|के) (?:कितना|कितनी|कितने)%(?: (?:है|हैं|होता है|होगा|होगी))?'],
+			[1, 'ba', '# (?:में|मे) (?:से )?# (?:कितना|कितनी|कितने)%(?: (?:है|हैं|होता है|होगा))?'],
+			[1, 'ab', '# (?:का|की|के) # (?:में|मे|से) (?:कितना|कितनी|कितने)%(?: (?:है|हैं|होता है|होगा))?'],
+			[3, 'ab', '# (?:किस|कौन सी|कौनसी) (?:संख्या|नंबर|अंक|रकम|राशि) (?:का|की|के) #%(?: (?:है|हैं|होता है|होगा))?'],
+			[3, 'ab', '# (?:कितने|कितनी) (?:का|की|के) #%(?: (?:है|हैं|होता है|होगा))?'],
+			[3, 'ba', '(?:किस|कौन सी|कौनसी) (?:संख्या|नंबर|अंक|रकम|राशि) (?:का|की|के) #% # (?:है|हैं|होता है|होगा)'],
+			[5, 'ab', '# (?:और|व|तथा) # (?:में|के बीच|का|की)(?: कितना| कितनी| क्या)?(?: %)? (?:अंतर|अन्तर|फर्क)(?: (?:कितना|क्या))?(?: (?:है|होगा))?'],
+			[5, 'ab', '%? ?(?:अंतर|अन्तर|फर्क) # (?:और|व|तथा) #(?: (?:में|के बीच))?'],
+			[2, 'ba', '# (?:का|की|के) #%(?: (?:कितना|कितनी|कितने|क्या)(?: (?:है|हैं|होगा|होगी|होता है|होती है))?)?'],
+			[4, 'ab', '# से # (?:तक )?(?:का |की |में )?(?:कितना |कितनी |कितने )?(?:% ?)?(?:बदलाव|परिवर्तन|बढोतरी|बढोत्तरी|वृद्धि|बढत|कमी|गिरावट|घटोतरी)(?: (?:कितना|कितनी|क्या)(?: (?:है|हुआ|हुई))?)?'],
+			[4, 'ab', '(?:% ?)?(?:बदलाव|परिवर्तन|बढोतरी|वृद्धि|कमी|गिरावट) # से #(?: तक)?'],
+			[4, 'ab', '# से #(?: तक)?'],
+			[9, 'ab', '# (?:को|में|पर) #%(?: से)? (?:बढाएं|बढाओ|बढाइए|बढाइये|बढाना|बढा दें|बढा दो|बढाकर|बढने पर|जोडें|जोडो|जोडना|जोड दें)'],
+			[9, 'ab', '# (?:पर|में) #% (?:की )?(?:बढोतरी|वृद्धि|इजाफा|बढत)'],
+			[9, 'ab', '# (?:\\+|प्लस|जमा) #%'],
+			[9, 'ba', '#% (?:जोडें|जोडो|जोड दें) # (?:में|पर)'],
+			[10, 'ab', '# (?:को|में से|से|पर) #%(?: से)? (?:घटाएं|घटाओ|घटाइए|घटाना|घटा दें|घटा दो|घटाकर|घटने पर|कम करें|कम करो|कम करना|कम कर दें)'],
+			[10, 'ab', '# (?:पर|में) #% (?:की )?(?:छूट|डिस्काउंट|कटौती|कमी)'],
+			[10, 'ba', '#% (?:की )?(?:छूट|डिस्काउंट|कटौती) # (?:पर|में)?'],
+			[10, 'ab', '# (?:-|माइनस) #%'],
+			[7, 'ab', '# (?:x|\\*|गुणा|गुणे|गुना) #%'],
+			[8, 'ab', '# (?:/|भाग|बटा|विभाजित) #%']
+		],
+		// Vietnamese: accents dropped (phần trăm = phan tram), đ = d; "phần trăm" = %.
+		vi: [
+			[1, 'ab', '# (?:la|bang|chiem|duoc) (?:bao nhieu|may) ?% (?:cua|so voi|tren|trong) #'],
+			[1, 'ba', '(?:bao nhieu|may) ?% (?:cua|trong) # (?:la|bang) #'],
+			[1, 'ab', '# (?:tren|trong|cua) # (?:la|bang|chiem|duoc) (?:bao nhieu|may) ?%'],
+			[1, 'ab', '(?:ti|ty) le(?: %)? (?:cua )?# (?:so voi|tren|trong) #'],
+			[3, 'ab', '# (?:la|bang|chiem) #% (?:cua )?(?:so nao|bao nhieu|gia tri nao|so bao nhieu|may)'],
+			[3, 'ba', '#% (?:cua )?(?:so nao|bao nhieu|gia tri nao|so bao nhieu) (?:la|bang) #'],
+			[5, 'ab', '(?:su |do )?(?:chenh lech|khac biet|khac nhau)(?: %| ti le| ty le)? (?:giua )?# (?:va|voi) #'],
+			[2, 'ab', '#% (?:cua|trong) #(?: (?:la|bang) (?:bao nhieu|may))?'],
+			[4, 'ab', '(?:% )?(?:thay doi|tang|giam|bien dong|tang truong|tang giam)(?: %| bao nhieu %| bao nhieu)? (?:tu )?# (?:den|len|xuong|thanh|toi|sang) #(?: (?:la )?(?:bao nhieu %|bao nhieu))?'],
+			[4, 'ab', 'tu # (?:den|len|xuong|thanh|toi) #(?: (?:tang|giam|thay doi)(?: bao nhieu)?(?: %)?)?'],
+			[9, 'ab', '(?:tang|cong|nang|cong them) # (?:(?:them|len|len them) )?#%'],
+			[9, 'ab', '# (?:\\+|cong|them|cong them|tang) #%'],
+			[9, 'ba', '(?:cong|them|cong them) #% (?:vao|cho) #'],
+			[10, 'ab', '(?:giam|bot|tru|ha) # (?:(?:di|xuong|bot|di bot) )?#%'],
+			[10, 'ba', '(?:giam gia|giam|chiet khau|khuyen mai|sale|discount) #% (?:cho|tren|cua|tu|o) #'],
+			[10, 'ab', '# (?:giam gia|giam|chiet khau|-|tru|bot|tru di|sale) #%'],
+			[7, 'ab', '# (?:x|\\*|nhan|nhan voi) #%'],
+			[8, 'ab', '# (?:/|chia|chia cho) #%']
+		],
+		// Turkish: ı = i, accents dropped; suffixes after numbers kept only where they matter (80'den -> 80 den, 75'e -> 75 e, 80'de -> 80 de,
+		// 80'in -> 80); "yüzde 15" and "%15" -> 15%.
+		tr: [
+			[1, 'ab', '# (?:sayisi )?# (?:sayisinin |degerinin )?yuzde (?:kac|kaci|kacidir|kac eder|kacini olusturur|kacina esittir)'],
+			[1, 'ba', '# de # yuzde (?:kac|kaci|kacidir)(?: eder| tutar)?'],
+			[1, 'ab', '# (?:sayisi )?# (?:sayisinin |degerinin )?yuzdesi (?:nedir|kac|kactir)'],
+			[3, 'ab', '# (?:hangi|ne) (?:sayinin |degerin |rakamin )?#%(?: kadari| kadaridir)?'],
+			[3, 'ba', '#% # olan (?:sayi|deger|rakam)(?: kac| nedir| kactir)?'],
+			[5, 'ab', '# (?:ile|ve) # (?:arasindaki|arasinda) (?:yuzde |yuzdelik )?fark(?: (?:nedir|kac|ne kadar))?'],
+			[5, 'ab', '(?:yuzde |yuzdelik )?fark # (?:ile|ve) #'],
+			[4, 'ab', '# den # e (?:yuzde )?(?:degisim|degisme|artis|azalis|dusus|degisimi|artisi|azalisi)(?: (?:nedir|kac|ne kadar|kactir|yuzde kac))?'],
+			[4, 'ab', '# (?:degerinden|sayisindan) # (?:degerine|sayisina) (?:yuzde )?(?:degisim|artis|azalis)'],
+			[4, 'ab', '# den # e(?: (?:yuzde kac|kac))?'],
+			[9, 'ab', '# (?:e )?#% (?:zam|artis|ekle|ekleyin|ilave|kdv|kdv ekle)'],
+			[9, 'ab', '# (?:degerini |sayisini |fiyati |fiyatini )?#% (?:artir|artirin|arttir|arttirin|yukselt|zam yap|ekle|artirilmis|arttirilmis|fazlasi)'],
+			[9, 'ab', '# (?:\\+|arti) #%(?: kdv)?'],
+			[10, 'ab', '# (?:e )?#% (?:indirim|iskonto|azalis)'],
+			[10, 'ab', '# (?:degerini |sayisini |fiyatini |fiyati )?#% (?:azalt|azaltin|dusur|dusurun|indir|indirim yap|eksilt|iskonto yap)'],
+			[10, 'ba', '#% indirim(?:le| ile)? #'],
+			[10, 'ab', '# (?:-|eksi) #%'],
+			[2, 'ba', '# (?:sayisinin |degerinin |tutarinin )?#%(?: kadari)?(?: (?:kac|kactir|ne kadar|ne kadardir|kac eder|nedir|eder|kac yapar))?'],
+			[7, 'ab', '# (?:x|\\*|carpi|kere) #%'],
+			[8, 'ab', '# (?:/|bolu) #%']
+		],
+		// Japanese: full-width digits, ％ and spaces normalised away (all spaces removed); パーセント = %; N割 = N×10%.
+		ja: [
+			[1, 'ab', '#(?:は|が)#(?:の|に対して|に対する|のうち)(?:何|なん)%(?:ですか|か|になる|になりますか)?'],
+			[1, 'ba', '#(?:のうち|の中で|中)#(?:は|が)(?:何|なん)%(?:ですか|か)?'],
+			[1, 'ba', '#に対する#の(?:割合|比率|%)(?:は)?(?:何%|いくつ)?'],
+			[3, 'ab', '#(?:は|が)(?:何|なん|いくつ|いくら)の#%(?:ですか|か)?'],
+			[3, 'ab', '#(?:が|は)#%(?:にあたる|に当たる|となる|になる)(?:数|元の数|もとの数|値)(?:は)?(?:いくつ|何)?(?:ですか|か)?'],
+			[3, 'ba', '#%(?:が|は)#(?:になる|である)(?:数|元の数|もとの数|値)(?:は)?(?:いくつ|何|なに)?(?:ですか|か)?'],
+			[5, 'ab', '#と#の?%の?差(?:は)?(?:何%|いくつ)?(?:ですか|か)?'],
+			[5, 'ab', '#と#の(?:差は何%|相対差|割合の差)(?:ですか|か)?'],
+			[4, 'ab', '#から#(?:へ|まで|に)?(?:の)?(?:増減率|変化率|増加率|減少率|上昇率|下落率|伸び率|値上がり率|値下がり率)(?:は)?(?:何%|いくつ)?(?:ですか|か)?'],
+			[4, 'ab', '#から#(?:へ|まで|に)?(?:は|で)?(?:何|なん)%(?:の)?(?:増|減|増加|減少|アップ|ダウン|変化)?(?:ですか|か)?'],
+			[9, 'ab', '#(?:を|に)#%(?:増やす|増やすと|増やした値|増し|増|アップ|上げる|上げると|加える|足す|足すと|値上げ|加算)(?:は|と)?(?:いくつ|いくら)?(?:ですか|か)?'],
+			[9, 'ab', '#の#%(?:増し|増|アップ|上乗せ|値上げ)(?:は)?(?:いくつ|いくら)?(?:ですか|か)?'],
+			[9, 'ab', '#(?:\\+|プラス|たす|足す)#%'],
+			[10, 'ab', '#の#%(?:引き|引|オフ|off|割引|値引き|減|ダウン)(?:は)?(?:いくら|いくつ)?(?:ですか|か)?'],
+			[10, 'ab', '#(?:を|から)#%(?:減らす|減らすと|減らした値|引く|引くと|下げる|下げると|値引き|割引|オフ|ダウン|減)(?:は|と)?(?:いくつ|いくら)?(?:ですか|か)?'],
+			[10, 'ba', '#%(?:オフ|off|引き|割引)(?:の|で)#'],
+			[10, 'ab', '#(?:-|マイナス|ひく|引く)#%'],
+			[2, 'ba', '#の#%(?:は|って)?(?:いくつ|いくら|何|なに|どれくらい|どのくらい)?(?:ですか|か|になる|になりますか)?'],
+			[7, 'ab', '#(?:x|\\*|かける|掛ける)#%(?:は)?(?:いくつ)?'],
+			[8, 'ab', '#(?:/|わる|割る)#%(?:は)?(?:いくつ)?']
+		],
+		// Arabic: harakat, tatweel and hamza seats dropped (أ = ا, ئ = ي), ة = ه, ى = ي; Arabic-Indic digits, ٫ and ٪ read; بالمئة = %; %15 = 15%.
+		ar: [
+			[1, 'ab', '(?:كم|ما) (?:هي )?(?:نسبه|النسبه(?: الميويه)?)(?: العدد)? ?ل?# (?:من|الي|بالنسبه ل|بالنسبه الي|مقارنه ب) ?#'],
+			[1, 'ab', '# (?:تساوي|يساوي|هي|هو|تمثل|يمثل|تشكل|يشكل) (?:كم|اي) (?:%|نسبه)(?: ميويه)? (?:من|ل) ?#'],
+			[1, 'ab', 'كم ?% (?:هي |يمثل |تمثل |يساوي |تساوي )?# (?:من|ل) ?#'],
+			[3, 'ab', '#(?: (?:هي|هو|تساوي|يساوي|تمثل|يمثل))? #% (?:من )?(?:اي عدد|اي رقم|اي قيمه|كم)'],
+			[3, 'ba', '#% (?:من )?(?:اي عدد|اي رقم|اي قيمه|كم) (?:تساوي|يساوي|هي|هو|تعطي) #'],
+			[5, 'ab', '(?:ما |كم )?(?:هو )?(?:ال)?فرق(?: الميوي| النسبي| %| بالنسبه الميويه)? بين # و ?#'],
+			[4, 'ab', '(?:ما |كم )?(?:نسبه |% ?)?(?:ال)?(?:تغير|تغيير|زياده|نقصان|انخفاض|ارتفاع|نمو|تراجع)(?: الميويه| %)? من # (?:الي|ل|حتي) ?#'],
+			[4, 'ab', 'من # (?:الي|حتي) ?#'],
+			[9, 'ab', '(?:زد|زيد|اضف|ارفع|زياده) # (?:(?:بنسبه|بمقدار|ب) ?)?#%'],
+			[9, 'ba', '(?:اضف|زد) #% (?:الي|ل|علي) ?#'],
+			[9, 'ab', '#(?: (?:مع|بعد))? زياده (?:بنسبه |قدرها )?#%'],
+			[9, 'ab', '# (?:\\+|زايد) #%'],
+			[10, 'ba', '(?:خصم|تخفيض|تنزيل|خفض|اطرح|انقص|نقص) #% (?:علي|من|ل) ?#'],
+			[10, 'ab', '(?:انقص|اطرح|خفض|قلل|نقص|خصم) # (?:(?:بنسبه|بمقدار|ب) ?)?#%'],
+			[10, 'ab', '#(?: (?:مع|بعد))? (?:خصم|تخفيض) (?:بنسبه |قدره )?#%'],
+			[10, 'ab', '# (?:-|ناقص) #%'],
+			[2, 'ab', '(?:(?:كم|ما) (?:يساوي|تساوي|هي|هو|يكون|تكون|قيمه) |ما قيمه |احسب )?#% (?:من|ل) ?#'],
+			[7, 'ab', '# (?:x|\\*|ضرب|في|مضروب في|مضروبا في) #%'],
+			[8, 'ab', '# (?:/|قسمه|علي|مقسوم علي|مقسوما علي) #%']
 		]
 	};
 	// words that only make the request polite, per language (removed from the start / end)
@@ -273,21 +388,55 @@
 		id: /^(?:halo |tolong |mohon |hitunglah |hitung |coba hitung |coba |saya ingin tahu |saya mau tahu )+|(?: ya| dong| tolong| terima kasih)$/,
 		fr: /^(?:bonjour |salut |s il (?:te|vous) plait |calcule(?:r|z)? |dis-moi |dites-moi |je veux savoir |je voudrais savoir |peux-tu calculer |pouvez-vous calculer )+|(?: s il (?:te|vous) plait| merci)$/,
 		de: /^(?:hallo |hi |bitte |berechne(?:n)? |rechne |rechnen sie |sag mir |sagen sie mir |ich mochte wissen |ich will wissen |kannst du ausrechnen |kannst du berechnen )+|(?: bitte| danke| aus| ausrechnen| berechnen)$/
+,
+		hi: /^(?:कृपया |बताओ |बताइए |बताइये |बताएं |मुझे बताओ |मुझे बताइए |निकालो |निकालें |गणना करें |हिसाब लगाओ )+|(?: बताओ| बताइए| बताइये| बताएं| निकालो| निकालें| कृपया| धन्यवाद)$/,
+		vi: /^(?:tinh |hay tinh |tinh giup |tinh giup toi |cho hoi |cho toi hoi |cho toi biet |toi muon biet |lam on |xin )+|(?: giup| giup toi| giup minh| nhe| nha| a| vay)$/,
+		tr: /^(?:lutfen |hesapla |hesaplayin |hesaplar misin |soyle |soyler misin |bana soyle |merhaba )+|(?: lutfen| hesapla| hesaplayin| hesaplar misin| tesekkurler| sagol)$/,
+		ja: /^(?:すみません|ちなみに|計算して|教えて)+|(?:を計算して|を計算|を教えて|を求めて|計算して|教えて|求めて|ください|下さい|でしょうか|ですか|か)+$/,
+		ar: /^(?:من فضلك |لو سمحت |احسب لي |احسب |اريد ان اعرف |قل لي |اخبرني )+|(?: من فضلك| لو سمحت| شكرا)$/
 	};
 	// text -> one form: lower case, no accents, digits with a decimal point, every way of saying "percent" as %, no punctuation
+	// other scripts' digits and marks -> ASCII: Arabic-Indic, Persian, Devanagari and full-width digits, ٫ ٬ ٪, full-width ％ ＋ － ／ ？ and spaces
+	function asciiDigits(s) {
+		return String(s).replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\uFF10-\uFF19]/g, function (c) {
+			var n = c.charCodeAt(0); return String(n - (n >= 0xFF10 ? 0xFF10 : n >= 0x0966 ? 0x0966 : n >= 0x06F0 ? 0x06F0 : 0x0660));
+		}).replace(/[\u066B\uFF0E]/g, '.').replace(/\u066C/g, '').replace(/\uFF0C/g, ',').replace(/[\u066A\uFF05]/g, '%').replace(/\uFF0B/g, '+')
+			.replace(/\uFF0D/g, '-').replace(/\uFF0F/g, '/').replace(/\u3000/g, ' ').replace(/\uFF1F/g, '?').replace(/\uFF01/g, '!').replace(/\uFF08/g, '(').replace(/\uFF09/g, ')');
+	}
+	var DOTDEC = { hi: 1, ja: 1, ar: 1 };   // languages written 1,234.5 (a comma between digits is a thousands mark)
 	function normLang(text, lang) {
-		var s = String(text || '').toLowerCase();
+		var s = asciiDigits(text || '').toLowerCase();
+		if (lang === 'tr') s = s.replace(/ı/g, 'i');
 		if (s.normalize) s = s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+		if (lang === 'ja' && s.normalize) s = s.normalize('NFC');                         // NFD split が into か + ゛: put kana back together
+		if (lang === 'vi') s = s.replace(/đ/g, 'd');
+		if (lang === 'hi') s = s.replace(/\u093C/g, '').replace(/\u0901/g, '\u0902');
+		if (lang === 'ar') s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647');
 		s = s.replace(/ß/g, 'ss').replace(/[‘’´`ʼ]/g, "'").replace(/[−–—]/g, '-').replace(/×/g, 'x').replace(/÷/g, '/').replace(/[  ]/g, ' ');
 		s = s.replace(/\b(d|l|qu|j)'\s*/g, '$1e ').replace(/\b(s|jusqu)'\s*/g, '$1 ');     // d'augmentation -> de augmentation, s'il, jusqu'à
-		s = s.replace(/(?:r\$|us\$|rp\.?|\$|€|£)\s*(?=\d)/g, '').replace(/(\d)\s*(?:€|\$|£|eur|euros?|reais|real|rupiah|dolares|dolars?|dollars?)(?![a-z])/g, '$1');
-		// thousands: 1.234 / 1.234.567 / 1'234, and 1 234 in French and German (a dot with exactly three digits after it; 0.125 stays a decimal)
-		for (var i = 0; i < 3; i++) s = s.replace(/(^|[^\d.,])([1-9]\d{0,2}(?:\d{3})*)[.'](\d{3})(?!\d)/g, '$1$2$3').replace(/(^|[^\d.,])(\d{1,3}) (\d{3})(?!\d)/g, function (m, p, a, b) { return lang === 'fr' || lang === 'de' ? p + a + b : m; });
-		s = s.replace(/(\d),(\d)/g, '$1.$2');                                              // 12,5 -> 12.5
+		s = s.replace(/(?:r\$|us\$|rp\.?|\$|€|£|₹|¥)\s*(?=\d)/g, '').replace(/(\d)\s*(?:€|\$|£|eur|euros?|reais|real|rupiah|dolares|dolars?|dollars?)(?![a-z])/g, '$1');
+		if (lang && LRULES[lang] && !/^(es|pt|id|fr|de)$/.test(lang))     // currencies of the 2026-12-03 languages
+			s = s.replace(/(\d)\s*(?:₹|₫|円|rs\.?|rupees?|रुपये|रुपए|रु\.?|dong|vnd|tl|₺|lira|ريالا?|ريالات|درهم|دولار|جنيه)(?![a-z])/g, '$1');
+		if (lang === 'tr') s = s.replace(/(\d)'([a-z]+)/g, function (m, d, suf) {          // 50'den -> 50 den, 75'e -> 75 e, 80'de -> 80 de, 80'in -> 80
+			return d + (/^[dt][ea]n$/.test(suf) ? ' den' : /^[dt][ea]$/.test(suf) ? ' de' : /^y?[ea]$/.test(suf) ? ' e' : '');
+		});
+		if (DOTDEC[lang]) s = s.replace(/(\d),(?=\d)/g, '$1');                            // 1,200 and 1,20,000 are thousands
+		else {
+			// thousands: 1.234 / 1.234.567 / 1'234, and 1 234 in French and German (a dot with exactly three digits after it; 0.125 stays a decimal)
+			for (var i = 0; i < 3; i++) s = s.replace(/(^|[^\d.,])([1-9]\d{0,2}(?:\d{3})*)[.'](\d{3})(?!\d)/g, '$1$2$3').replace(/(^|[^\d.,])(\d{1,3}) (\d{3})(?!\d)/g, function (m, p, a, b) { return lang === 'fr' || lang === 'de' ? p + a + b : m; });
+			s = s.replace(/(\d),(\d)/g, '$1.$2');                                          // 12,5 -> 12.5
+		}
 		s = s.replace(/\bpor ?cientos?\b|\bpor ?cento\b|\bporcentos?\b|\bpour ?cents?\b|\bprozent\b|\bpersen\b|\bpct\b/g, '%');
+		if (lang === 'vi') s = s.replace(/\bphan ?tram\b/g, '%');
+		if (lang === 'hi') s = s.replace(/प्रतिशत|परसेंट|पर्सेंट|फीसदी|फीसद/g, '%');
+		if (lang === 'ja') s = s.replace(/パーセンテージ|パーセント|ﾊﾟｰｾﾝﾄ/g, '%').replace(/(\d+(?:\.\d+)?)割(?!る|っ)/g, function (m, x) { return String(+(x * 10).toFixed(6)) + '%'; });
+		if (lang === 'ar') s = s.replace(/بالميه|بالمايه|في الميه|في المايه/g, '%');
+		if (lang === 'tr') s = s.replace(/\byuzde\s*(-?\d+(?:\.\d+)?)/g, '$1%');
+		if (lang === 'tr' || lang === 'ar') s = s.replace(/(^|[^\d])%\s?(-?\d+(?:\.\d+)?)/g, '$1$2%');     // %15 -> 15%
 		s = s.replace(/\bwieviel\b/g, 'wie viel').replace(/\bberapakah\b/g, 'berapa').replace(/\bque est-ce que\b/g, '').replace(/\bcombien de pour\b/g, 'combien de %');
-		s = s.replace(/[¿¡?!;:"«»“”„()]/g, ' ').replace(/(\D)\.(?=\s|$)/g, '$1 ').replace(/\.$/, '').replace(/,(?=\s|$)/g, ' ');
+		s = s.replace(/[¿¡?!;:"«»“”„()।॥؟،؛、。「」『』]/g, ' ').replace(/(\D)\.(?=\s|$)/g, '$1 ').replace(/\.$/, '').replace(/,(?=\s|$)/g, ' ');
 		s = s.replace(/(\d)\s+%/g, '$1%').replace(/([^\d\s])%/g, '$1 %').replace(/%(?=[^\s])/g, '% ').replace(/\s+/g, ' ').trim();   // 15 % -> 15%, but "quel %" keeps its space
+		if (lang === 'ja') s = s.replace(/\s+/g, '');                                       // Japanese has no spaces between words
 		var o = LOPEN[lang]; if (o) for (var k = 0; k < 3; k++) s = s.replace(o, '').trim();
 		return s;
 	}

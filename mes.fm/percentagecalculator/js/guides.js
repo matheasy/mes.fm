@@ -3,13 +3,21 @@
    .pcg-a / .pcg-b inputs, .pcg-out, .pcg-steps, .pcg-open, and the "your calculations" controls:
    several calculations of the same type, flipped with ‹ ›, + New, × delete, and a compare list. Kept in localStorage
    mes-pcguide:<kind> = {c: current index, l: [[a, b], ...]} (shared by the English and translated pages of that type).
-   "Open in the Percentage Calculator" sends every calculation: <main page>?eq=N&a=..&b=..&a=..&b=.. (js/percentagecalculator.js fills them). */
+   "Open in the Percentage Calculator" sends every calculation: <main page>?eq=N&a=..&b=..&a=..&b=.. (js/percentagecalculator.js fills them).
+   2026-12-03: kinds frac (one input) / markup / points / tip / avgpct (lists) / grade for the English-only guides; a kind may return a third
+   item [a, b] = the numbers sent to the main calculator. PCG_I18N.__loc = the locale for number formatting (Arabic pages: en-US, Western digits).
+   Typed Arabic-Indic, Persian, Devanagari and full-width digits are read too. */
 (function () {
-	var I = window.PCG_I18N || {}, LANG = document.documentElement.lang || 'en';
+	var I = window.PCG_I18N || {}, LANG = I.__loc || document.documentElement.lang || 'en';
 	function T(s, v) { s = I[s] || s; for (var k in (v || {})) s = s.split('{' + k + '}').join(v[k]); return s; }
 	var COMMA = (1.5).toLocaleString(LANG).indexOf(',') >= 0;
+	function digits(s) {
+		return String(s).replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\uFF10-\uFF19]/g, function (c) {
+			var n = c.charCodeAt(0); return String(n - (n >= 0xFF10 ? 0xFF10 : n >= 0x0966 ? 0x0966 : n >= 0x06F0 ? 0x06F0 : 0x0660));
+		}).replace(/[\u066B\uFF0E]/g, '.').replace(/[\u066C\uFF0C]/g, ',').replace(/[\u066A\uFF05]/g, '%').replace(/[\u2212\uFF0D]/g, '-');
+	}
 	function num(v) {
-		var t = String(v == null ? '' : v).replace(/[\s$%  €£]/g, '').replace(/^(Rp|R\$)/i, '');
+		var t = digits(v == null ? '' : v).replace(/[\s$%  €£₹₫¥円]/g, '').replace(/^(Rp|R\$)/i, '').replace(/(TL|₺|ريال|ر\.س)$/i, '');
 		if (!t) return NaN;
 		var d = t.lastIndexOf('.'), c = t.lastIndexOf(',');
 		if (d >= 0 && c >= 0) t = c > d ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
@@ -37,8 +45,51 @@
 		discount: function (a, b) {
 			var save = a * b / 100, r = a - save;
 			return [T('Sale price {n}', { n: f(r) }), T('You save {s}, so {a} − {s} = {r}', { s: f(save), a: f(a), r: f(r) })];
+		},
+		frac: function (a) {
+			var s = String(a), k = s.indexOf('.') < 0 ? 0 : Math.min(6, s.length - s.indexOf('.') - 1), sc = Math.pow(10, k);
+			var n = Math.round(a * sc), d = 100 * sc, g = gcd(Math.abs(n), d); n /= g; d /= g;
+			var mixed = Math.abs(n) > d && d > 1 ? ' (' + (n < 0 ? '−' : '') + Math.floor(Math.abs(n) / d) + ' ' + (Math.abs(n) % d) + '/' + d + ')' : '';
+			return [f(a / 100) + '  =  ' + n + '/' + d + mixed, f(a) + ' ÷ 100 = ' + f(a / 100) + ';  ' + f(a) + '/100 = ' + n + '/' + d, [n, d]];
+		},
+		markup: function (c, p) {
+			if (!c || !p) return null; var pr = p - c;
+			return ['Markup ' + f2(pr / c * 100) + '%  ·  margin ' + f2(pr / p * 100) + '%',
+				'Profit ' + f(p) + ' − ' + f(c) + ' = ' + f(pr) + ';  ' + f(pr) + ' ÷ ' + f(c) + ' × 100 = ' + f2(pr / c * 100) + '%;  ' + f(pr) + ' ÷ ' + f(p) + ' × 100 = ' + f2(pr / p * 100) + '%'];
+		},
+		points: function (o, n) {
+			var d = n - o, sg = d > 0 ? '+' : d < 0 ? '−' : '', pts = Math.abs(d) === 1 ? ' percentage point' : ' percentage points';
+			if (!o) return [sg + f(Math.abs(d)) + pts, f(n) + ' − ' + f(o) + ' = ' + f(d)];
+			return [sg + f(Math.abs(d)) + pts + '  ·  ' + sg + f2(Math.abs(d / o * 100)) + '% change',
+				f(n) + ' − ' + f(o) + ' = ' + f(d) + pts.replace(' percentage', '') + ';  ' + f(d) + ' ÷ ' + f(o) + ' × 100 = ' + f2(d / o * 100) + '%'];
+		},
+		tip: function (b, t) {
+			var tip = b * t / 100;
+			return ['Tip ' + m2(tip) + '  ·  total ' + m2(b + tip), f(b) + ' × ' + f(t) + ' ÷ 100 = ' + m2(tip) + ';  ' + f(b) + ' + ' + m2(tip) + ' = ' + m2(b + tip)];
+		},
+		avgpct: function (ps, ns) {
+			if (!ns.length) ns = ps.map(function () { return 1; });
+			var cs = ps.map(function (p, i) { return p * ns[i] / 100; }), sc = sum(cs), sn = sum(ns);
+			if (!sn) return null;
+			var w = sc / sn * 100, s = sum(ps) / ps.length;
+			return ['Weighted ' + f2(w) + '%  ·  simple ' + f2(s) + '%',
+				'(' + cs.map(f).join(' + ') + ') ÷ (' + ns.map(f).join(' + ') + ') × 100 = ' + f2(w) + '%', [sc, sn]];
+		},
+		grade: function (e, p) {
+			if (!p) return null; var r = e / p * 100;
+			return [f2(r) + '%  (' + (r >= 90 ? 'A' : r >= 80 ? 'B' : r >= 70 ? 'C' : r >= 60 ? 'D' : 'F') + ')', f(e) + ' ÷ ' + f(p) + ' × 100 = ' + f2(r) + '%'];
 		}
 	};
+	KINDS.avgpct.list = true;
+	function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+	function sum(l) { return l.reduce(function (s, x) { return s + x; }, 0); }
+	function f2(x) { return isFinite(x) ? (Math.round(x * 100) / 100).toLocaleString(LANG, { maximumFractionDigits: 2 }) : '–'; }
+	function m2(x) { return '$' + (Math.round(x * 100) / 100).toLocaleString(LANG, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+	// "80, 60" / "80 60" / "80; 60" -> [80, 60]; a comma followed by exactly three digits is a thousands mark (1,200)
+	function list(v) {
+		var t = digits(v == null ? '' : v).trim(); if (!t) return [];
+		return t.split(/[;\s]+|,(?!\d{3}(?:\D|$))/).filter(function (x) { return x !== ''; }).map(num);
+	}
 	function load(k) { try { var d = JSON.parse(localStorage.getItem(k) || 'null'); if (d && Array.isArray(d.l) && d.l.length) return d; } catch (e) {} return null; }
 	function store(k, d) { try { localStorage.setItem(k, JSON.stringify(d)); } catch (e) {} }
 
@@ -48,33 +99,47 @@
 		var ia = box.querySelector('.pcg-a'), ib = box.querySelector('.pcg-b');
 		var out = box.querySelector('.pcg-out'), steps = box.querySelector('.pcg-steps'), open = box.querySelector('.pcg-open');
 		var prev = box.querySelector('.pcg-prev'), next = box.querySelector('.pcg-next'), add = box.querySelector('.pcg-add'), del = box.querySelector('.pcg-del');
-		var pos = box.querySelector('.pcg-pos'), list = box.querySelector('.pcg-list');
-		if (!kind || !ia || !ib) return;
+		var pos = box.querySelector('.pcg-pos'), listEl = box.querySelector('.pcg-list');
+		if (!kind || !ia) return;
+		var one = !ib, rtl = !!box.closest('[dir=rtl]');
+		if (one) ib = { value: '', focus: function () {}, select: function () {}, addEventListener: function () {} };
 		var KEY = 'mes-pcguide:' + kindName;
 		var S = load(KEY) || { c: 0, l: [[ia.value, ib.value]] }, saved = !!load(KEY);
 		if (S.c >= S.l.length || S.c < 0) S.c = 0;
-		function calc(p) { var a = num(p[0]), b = num(p[1]); return (isNaN(a) || isNaN(b)) ? null : { a: a, b: b, r: kind(a, b) }; }
+		function calc(p) {
+			if (kind.list) {
+				var la = list(p[0]), lb = list(p[1]);
+				if (!la.length || la.some(isNaN) || lb.some(isNaN) || (lb.length && lb.length !== la.length)) return null;
+				var rl = kind(la, lb); return rl ? { a: rl[2][0], b: rl[2][1], r: rl } : null;
+			}
+			var a = num(p[0]), b = one ? 0 : num(p[1]);
+			if (isNaN(a) || isNaN(b)) return null;
+			var r = kind(a, b);
+			return r && r[2] ? { a: r[2][0], b: r[2][1], r: r } : { a: a, b: b, r: r };
+		}
 		function save() { if (saved || S.l.length > 1) { saved = true; store(KEY, S); } }
 		function paint() {
 			var cur = S.l[S.c], x = calc(cur);
-			out.textContent = x && x.r ? x.r[0] : (cur[0] && cur[1] ? T('Type two numbers') : '');
+			out.textContent = x && x.r ? x.r[0] : kind.list ? (cur[0] ? T('Give one group size for each percent, or leave the sizes empty') : '')
+				: one ? (cur[0] ? T('Type a number') : '') : (cur[0] && cur[1] ? T('Type two numbers') : '');
 			steps.textContent = x && x.r ? x.r[1] : '';
 			var ok = S.l.map(calc).filter(function (y) { return y && y.r; });
-			var q = ok.map(function (y) { return 'a=' + encodeURIComponent(String(y.a)) + '&b=' + encodeURIComponent(String(y.b)); }).join('&');
+			var q = ok.map(function (y) { return 'a=' + encodeURIComponent(String(+y.a.toPrecision(12))) + '&b=' + encodeURIComponent(String(+y.b.toPrecision(12))); }).join('&');
 			open.href = main + (q ? '?eq=' + eq + '&' + q : '');
 			open.textContent = ok.length > 1 ? T('Open all {n} in the Percentage Calculator →', { n: ok.length }) : T('Open in the Percentage Calculator →');
 			var n = S.l.length;
 			pos.textContent = T('Calculation {i} of {n}', { i: S.c + 1, n: n });
 			prev.disabled = next.disabled = n < 2; del.hidden = n < 2;
-			list.hidden = n < 2; list.innerHTML = '';
+			listEl.hidden = n < 2; listEl.innerHTML = '';
 			if (n > 1) {
-				var h = document.createElement('p'); h.className = 'pcg-list-h'; h.textContent = T('Your calculations'); list.appendChild(h);
+				var h = document.createElement('p'); h.className = 'pcg-list-h'; h.textContent = T('Your calculations'); listEl.appendChild(h);
 				S.l.forEach(function (p, i) {
 					var y = calc(p), b = document.createElement('button');
 					b.type = 'button'; b.className = 'pcg-li'; if (i === S.c) b.setAttribute('aria-current', 'true');
-					b.textContent = (i + 1) + '.  ' + (p[0] || '…') + ' · ' + (p[1] || '…') + '  →  ' + (y && y.r ? y.r[0] : '–');
+					b.textContent = (i + 1) + '.  ' + (p[0] || '…') + (one ? '' : ' · ' + (p[1] || '…')) + '  →  ' + (y && y.r ? y.r[0] : '–');
+					if (rtl) b.dir = 'auto';
 					b.addEventListener('click', function () { go(i); });
-					list.appendChild(b);
+					listEl.appendChild(b);
 				});
 			}
 		}

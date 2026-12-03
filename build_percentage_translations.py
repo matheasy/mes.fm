@@ -221,6 +221,201 @@ LANGS = {
         "Label for calculation {n}": "Beschriftung für Rechnung {n}", "Keep the current numbers under a name": "Aktuelle Zahlen unter einem Namen speichern",
         "Save": "Speichern", "Saved calculations": "Gespeicherte Rechnungen"},
 ),
+"hi": dict(
+    slug="percentage-calculator-hindi", lang="hi", locale="hi_IN", label="हिन्दी", dec=".",
+    title="प्रतिशत कैलकुलेटर", doc_title="प्रतिशत कैलकुलेटर: ऑनलाइन मुफ़्त | MES",
+    desc="मुफ़्त प्रतिशत कैलकुलेटर: किसी संख्या का प्रतिशत, बढ़ोतरी और छूट, प्रतिशत बदलाव और प्रतिशत अंतर, भिन्न और अनुपात आसानी से निकालें।",
+    brand="MES का प्रतिशत कैलकुलेटर", tag="बढ़ोतरी, छूट, अनुपात, भिन्न और भी बहुत कुछ निकालें",
+    intro="हमारा मुफ़्त प्रतिशत कैलकुलेटर हर तरह का प्रतिशत निकालता है: अनुपात, भिन्न, आँकड़े, प्रतिशत बढ़ोतरी या कमी, और प्रतिशत अंतर।",
+    intro2="जैसे ही आप लिखते हैं, जवाब और सूत्र (“?” बटन दबाएँ) अपने-आप निकल आते हैं! दशमलव के लिए बिंदु लिखें (12.5)। देवनागरी अंक (१२.५) भी चलते हैं।",
+    learn='प्रतिशत की बुनियादी बातें सीखें: <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (अंग्रेज़ी में)',
+    share="गणना शेयर करें", answer="उत्तर:", formula="सूत्र:", end="।",
+    eq={1: "{A}, {B} का कितना प्रतिशत है?", 2: "{B} का {A}% कितना है?", 3: "{A}, किस संख्या का {B}% है?",
+        4: "{A} से {B} तक कितनी बढ़ोतरी/कमी?", 5: "{A} और {B} में प्रतिशत अंतर?", 6: "मिश्र भिन्न का प्रतिशत:",
+        7: "{A} x {B} % ?", 8: "{A} / {B} % ?", 9: "{A} को {B}% बढ़ाएँ", 10: "{A} को {B}% घटाएँ"},
+    notes_btn="हमारे कैलकुलेटर के बारे में ज़रूरी बातें",
+    notes="""<h2 class="header2 header2--top">प्रतिशत कैसे निकालें</h2>
+		<p class="sentence">कोई संख्या दूसरी संख्या का कितना प्रतिशत है, यह जानने के लिए पहली संख्या को दूसरी से भाग दें और 100 से गुणा करें: 60 में 15 = 15 / 60 × 100 = 25%। किसी संख्या का प्रतिशत निकालने के लिए संख्या को प्रतिशत से गुणा करें और 100 से भाग दें: 80 का 20% = 80 × 20 / 100 = 16।</p>
+		<h3 class="header3">बढ़ोतरी, छूट और प्रतिशत बदलाव</h3>
+		<p class="sentence">₹400 पर 15% छूट के लिए 400 × (1 − 15 / 100) = ₹340 निकालें। किसी दाम को 10% बढ़ाने के लिए उसे 1.10 से गुणा करें। A से B तक प्रतिशत बदलाव (B − A) / A × 100 है: 50 से 65 तक 30% की बढ़ोतरी है।</p>
+		<h2 class="header2">कीबोर्ड से समय बचाएँ</h2>
+		<p class="sentence">जवाब लिखते-लिखते निकल आते हैं। कंप्यूटर पर “Tab” कुंजी से अगले बॉक्स में और “Shift + Tab” से पिछले बॉक्स में जाएँ, माउस की ज़रूरत नहीं। किसी जवाब पर क्लिक करें तो वह कॉपी हो जाता है।</p>
+		<h2 class="header2">वैज्ञानिक संकेतन</h2>
+		<p class="sentence">अगर जवाब बहुत छोटा या बहुत बड़ा हो, तो बॉक्स में समाने के लिए वह वैज्ञानिक संकेतन में दिख सकता है: एक संख्या गुणा 10 की ऋणात्मक घात (छोटी संख्याएँ) या धनात्मक घात (बड़ी संख्याएँ)। जैसे 0.000027 = 2.7x10<sup>-5</sup> और 270000 = 2.7x10<sup>5</sup>।</p>
+		<h2 class="header2">गणनाओं के सूत्र</h2>
+		<p class="sentence">हर गणना के पास प्रश्नचिह्न <span class="button-icon button-icon--off">?</span> पर क्लिक करें तो आपकी संख्याओं के साथ उसका सूत्र दिखेगा। “+” बटन उसी गणना में एक नई पंक्ति जोड़ता है, और “लेबल” व “सेव करें” से आप अपनी गणनाओं को नाम देकर इस ब्राउज़र में रख सकते हैं।</p>""",
+    js={"Copy failed": "कॉपी नहीं हो सका", "Shared calculations loaded": "शेयर की गई गणनाएँ खुल गईं", "Hide labels": "लेबल छिपाएँ",
+        "Labels": "लेबल", "Open '{n}'": "“{n}” खोलें", "Opened '{n}'": "“{n}” खुल गया", "Delete '{n}'": "“{n}” हटाएँ",
+        "Delete saved calculation {n}": "सेव की गई गणना {n} हटाएँ", "Deleted '{n}' (click here to undo)": "“{n}” हटा दिया (वापस लाने के लिए यहाँ क्लिक करें)",
+        "Type some numbers into a calculation first, then press Save": "पहले किसी गणना में कुछ संख्याएँ लिखें, फिर “सेव करें” दबाएँ",
+        "Name this saved calculation (up to 20 characters):": "इस गणना का नाम (20 अक्षरों तक):",
+        "Replace the existing '{n}'?": "पहले वाला “{n}” बदल दें?", "Saved '{n}'": "“{n}” सेव हो गया", "Cleared": "सब साफ़ हो गया",
+        "Remove this row": "यह पंक्ति हटाएँ", "Copied {n}": "कॉपी हुआ: {n}", "Update Calculations": "गणनाएँ अपडेट करें", "Link copied": "लिंक कॉपी हो गया",
+        "Click to copy": "कॉपी करने के लिए क्लिक करें", "Percentage of the mixed fraction": "मिश्र भिन्न का प्रतिशत", "Drag to reorder": "क्रम बदलने के लिए खींचें",
+        "Reorder this calculation: drag, or use the up and down arrow keys": "इस गणना का क्रम बदलें: खींचें या ऊपर-नीचे तीर कुंजियाँ दबाएँ",
+        "Expand: {n}": "खोलें: {n}", "Expand": "खोलें", "Collapse": "समेटें", "Expand this calculation": "यह गणना खोलें",
+        "Collapse this calculation": "यह गणना समेटें", "Expand all": "सब खोलें", "Collapse all": "सब समेटें",
+        "Empty every calculation": "हर गणना खाली करें", "Clear all": "सब साफ़ करें", "Custom layout": "अपना क्रम",
+        "Reset layout": "मूल क्रम", "Hide icons": "आइकन छिपाएँ", "Label: e.g. Personal taxes, Business, Discount": "लेबल: जैसे टैक्स, कारोबार, छूट",
+        "Label for calculation {n}": "गणना {n} का लेबल", "Keep the current numbers under a name": "अभी की संख्याओं को एक नाम से रखें",
+        "Save": "सेव करें", "Saved calculations": "सेव की गई गणनाएँ"},
+),
+"vi": dict(
+    slug="tinh-phan-tram", lang="vi", locale="vi_VN", label="Tiếng Việt", dec=",",
+    title="Máy Tính Phần Trăm", doc_title="Máy Tính Phần Trăm Online Miễn Phí | MES",
+    desc="Máy tính phần trăm miễn phí: tính phần trăm của một số, tăng giá và giảm giá, phần trăm thay đổi, chênh lệch phần trăm, phân số và tỉ lệ.",
+    brand="Máy Tính Phần Trăm của MES", tag="Tính tăng, giảm, tỉ lệ, phân số và nhiều hơn nữa",
+    intro="Máy tính phần trăm miễn phí của chúng tôi tính mọi loại phần trăm: tỉ lệ, phân số, thống kê, phần trăm tăng hoặc giảm, và chênh lệch phần trăm.",
+    intro2="Kết quả và công thức (bấm nút “?”) được tính ngay khi bạn gõ! Bạn có thể viết số thập phân bằng dấu phẩy (12,5) hoặc dấu chấm (12.5).",
+    learn='Tìm hiểu cơ bản về phần trăm: <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (tiếng Anh)',
+    share="Chia sẻ phép tính", answer="Kết quả:", formula="Công thức:",
+    eq={1: "{A} là bao nhiêu phần trăm của {B}?", 2: "{A} % của {B} là bao nhiêu?", 3: "{A} là {B} % của số nào?",
+        4: "Tăng/giảm bao nhiêu từ {A} đến {B}?", 5: "Chênh lệch phần trăm giữa {A} và {B}?", 6: "Phần trăm của hỗn số:",
+        7: "{A} x {B} %?", 8: "{A} / {B} %?", 9: "Tăng {A} thêm {B} %", 10: "Giảm {A} đi {B} %"},
+    notes_btn="Lưu ý quan trọng về máy tính của chúng tôi",
+    notes="""<h2 class="header2 header2--top">Cách tính phần trăm</h2>
+		<p class="sentence">Để biết một số bằng bao nhiêu phần trăm của số khác, hãy chia số thứ nhất cho số thứ hai rồi nhân với 100: 15 trên 60 là 15 / 60 × 100 = 25 %. Để tính phần trăm của một số, nhân số đó với số phần trăm rồi chia cho 100: 20 % của 80 là 80 × 20 / 100 = 16.</p>
+		<h3 class="header3">Tăng giá, giảm giá và phần trăm thay đổi</h3>
+		<p class="sentence">Để giảm 15 % cho món hàng 400.000 ₫, tính 400.000 × (1 − 15 / 100) = 340.000 ₫. Để tăng giá 10 %, nhân giá với 1,10. Phần trăm thay đổi từ A đến B là (B − A) / A × 100: từ 50 lên 65 là tăng 30 %.</p>
+		<h2 class="header2">Tiết kiệm thời gian với bàn phím</h2>
+		<p class="sentence">Kết quả được tính ngay khi bạn gõ. Trên máy tính, nhấn phím “Tab” để sang ô tiếp theo và “Shift + Tab” để quay lại ô trước, không cần chuột. Bấm vào một kết quả để sao chép.</p>
+		<h2 class="header2">Ký hiệu khoa học</h2>
+		<p class="sentence">Nếu kết quả rất nhỏ hoặc rất lớn, nó có thể hiện ở dạng ký hiệu khoa học cho vừa ô: một số nhân với 10 mũ âm (số nhỏ) hoặc mũ dương (số lớn). Ví dụ: 0,000027 = 2,7x10<sup>-5</sup> và 270000 = 2,7x10<sup>5</sup>.</p>
+		<h2 class="header2">Công thức của các phép tính</h2>
+		<p class="sentence">Bấm vào dấu hỏi <span class="button-icon button-icon--off">?</span> bên cạnh mỗi phép tính để xem công thức với các số của bạn. Nút “+” thêm một dòng mới cho cùng phép tính, còn “Nhãn” và “Lưu” giúp bạn đặt tên và lưu phép tính trong trình duyệt này.</p>""",
+    js={"Copy failed": "Không sao chép được", "Shared calculations loaded": "Đã mở các phép tính được chia sẻ", "Hide labels": "Ẩn nhãn",
+        "Labels": "Nhãn", "Open '{n}'": "Mở “{n}”", "Opened '{n}'": "Đã mở “{n}”", "Delete '{n}'": "Xóa “{n}”",
+        "Delete saved calculation {n}": "Xóa phép tính đã lưu {n}", "Deleted '{n}' (click here to undo)": "Đã xóa “{n}” (bấm vào đây để hoàn tác)",
+        "Type some numbers into a calculation first, then press Save": "Hãy nhập vài số vào một phép tính trước, rồi bấm Lưu",
+        "Name this saved calculation (up to 20 characters):": "Đặt tên cho phép tính này (tối đa 20 ký tự):",
+        "Replace the existing '{n}'?": "Thay thế “{n}”?", "Saved '{n}'": "Đã lưu “{n}”", "Cleared": "Đã xóa hết",
+        "Remove this row": "Xóa dòng này", "Copied {n}": "Đã sao chép: {n}", "Update Calculations": "Cập nhật phép tính", "Link copied": "Đã sao chép liên kết",
+        "Click to copy": "Bấm để sao chép", "Percentage of the mixed fraction": "Phần trăm của hỗn số", "Drag to reorder": "Kéo để sắp xếp",
+        "Reorder this calculation: drag, or use the up and down arrow keys": "Sắp xếp phép tính này: kéo thả, hoặc dùng phím mũi tên lên và xuống",
+        "Expand: {n}": "Mở rộng: {n}", "Expand": "Mở rộng", "Collapse": "Thu gọn", "Expand this calculation": "Mở rộng phép tính này",
+        "Collapse this calculation": "Thu gọn phép tính này", "Expand all": "Mở rộng tất cả", "Collapse all": "Thu gọn tất cả",
+        "Empty every calculation": "Xóa trống mọi phép tính", "Clear all": "Xóa tất cả", "Custom layout": "Tùy chỉnh thứ tự",
+        "Reset layout": "Thứ tự ban đầu", "Hide icons": "Ẩn biểu tượng", "Label: e.g. Personal taxes, Business, Discount": "Nhãn: ví dụ Thuế, Kinh doanh, Giảm giá",
+        "Label for calculation {n}": "Nhãn cho phép tính {n}", "Keep the current numbers under a name": "Lưu các số hiện tại với một cái tên",
+        "Save": "Lưu", "Saved calculations": "Phép tính đã lưu"},
+),
+"tr": dict(
+    slug="yuzde-hesaplama", lang="tr", locale="tr_TR", label="Türkçe", dec=",",
+    title="Yüzde Hesaplama", doc_title="Yüzde Hesaplama Aracı: Ücretsiz ve Online | MES",
+    desc="Ücretsiz yüzde hesaplama aracı: bir sayının yüzdesi, zam ve indirim, yüzde değişim, yüzde fark, kesirler ve oranlar kolayca hesaplanır.",
+    brand="MES Yüzde Hesaplama", tag="Zam, indirim, oran, kesir ve daha fazlasını hesaplayın",
+    intro="Ücretsiz yüzde hesaplama aracımız her türlü yüzdeyi hesaplar: oranlar, kesirler, istatistikler, yüzde artış veya azalış ve yüzde fark.",
+    intro2="Sonuçlar ve formüller (“?” düğmesine basın) siz yazarken otomatik hesaplanır! Ondalık sayıları virgülle (12,5) ya da noktayla (12.5) yazabilirsiniz.",
+    learn='Yüzde hesaplamanın temelleri: <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (İngilizce)',
+    share="Hesaplamaları paylaş", answer="Sonuç:", formula="Formül:",
+    eq={1: "{A}, {B} sayısının yüzde kaçıdır?", 2: "{B} sayısının yüzde {A} kadarı kaçtır?", 3: "{A}, hangi sayının yüzde {B} kadarıdır?",
+        4: "{A} değerinden {B} değerine yüzde değişim?", 5: "{A} ile {B} arasındaki yüzde fark?", 6: "Tam sayılı kesrin yüzdesi:",
+        7: "{A} x %{B} ?", 8: "{A} / %{B} ?", 9: "{A} değerini yüzde {B} artır", 10: "{A} değerini yüzde {B} azalt"},
+    notes_btn="Yüzde hesaplama aracımız hakkında önemli notlar",
+    notes="""<h2 class="header2 header2--top">Yüzde nasıl hesaplanır?</h2>
+		<p class="sentence">Bir sayının diğerinin yüzde kaçı olduğunu bulmak için birinci sayıyı ikinciye bölün ve 100 ile çarpın: 15, 60 sayısının 15 / 60 × 100 = %25'idir. Bir sayının yüzdesini bulmak için sayıyı yüzde değeriyle çarpın ve 100'e bölün: 80'in %20'si 80 × 20 / 100 = 16 eder.</p>
+		<h3 class="header3">Zam, indirim ve yüzde değişim</h3>
+		<p class="sentence">400 TL'lik bir ürüne %15 indirim için 400 × (1 − 15 / 100) = 340 TL hesaplayın. Bir fiyata %10 zam yapmak için fiyatı 1,10 ile çarpın. A'dan B'ye yüzde değişim (B − A) / A × 100 formülüyle bulunur: 50'den 65'e %30 artış vardır.</p>
+		<h2 class="header2">Klavyeyle zaman kazanın</h2>
+		<p class="sentence">Sonuçlar siz yazarken hesaplanır. Bilgisayarda “Tab” tuşuyla sonraki kutuya, “Shift + Tab” ile önceki kutuya geçebilirsiniz; fareye gerek yok. Bir sonuca tıklayınca kopyalanır.</p>
+		<h2 class="header2">Bilimsel gösterim</h2>
+		<p class="sentence">Sonuç çok küçük ya da çok büyükse kutuya sığması için bilimsel gösterimle yazılabilir: bir sayının 10'un negatif (küçük sayılar) veya pozitif (büyük sayılar) kuvvetiyle çarpımı. Örneğin 0,000027 = 2,7x10<sup>-5</sup> ve 270000 = 2,7x10<sup>5</sup>.</p>
+		<h2 class="header2">Hesaplamaların formülleri</h2>
+		<p class="sentence">Her hesaplamanın yanındaki soru işaretine, <span class="button-icon button-icon--off">?</span>, tıklayarak formülü kendi sayılarınızla görün. “+” düğmesi aynı hesaplamaya yeni bir satır ekler; “Etiketler” ve “Kaydet” ile hesaplamalarınıza ad verip bu tarayıcıda saklayabilirsiniz.</p>""",
+    js={"Copy failed": "Kopyalanamadı", "Shared calculations loaded": "Paylaşılan hesaplamalar yüklendi", "Hide labels": "Etiketleri gizle",
+        "Labels": "Etiketler", "Open '{n}'": "Aç: “{n}”", "Opened '{n}'": "Açıldı: “{n}”", "Delete '{n}'": "Sil: “{n}”",
+        "Delete saved calculation {n}": "{n}. kayıtlı hesaplamayı sil", "Deleted '{n}' (click here to undo)": "Silindi: “{n}” (geri almak için buraya tıklayın)",
+        "Type some numbers into a calculation first, then press Save": "Önce bir hesaplamaya birkaç sayı girin, sonra Kaydet'e basın",
+        "Name this saved calculation (up to 20 characters):": "Bu hesaplamaya bir ad verin (en fazla 20 karakter):",
+        "Replace the existing '{n}'?": "“{n}” adlı kayıt değiştirilsin mi?", "Saved '{n}'": "Kaydedildi: “{n}”", "Cleared": "Hepsi temizlendi",
+        "Remove this row": "Bu satırı kaldır", "Copied {n}": "Kopyalandı: {n}", "Update Calculations": "Hesaplamaları güncelle", "Link copied": "Bağlantı kopyalandı",
+        "Click to copy": "Kopyalamak için tıklayın", "Percentage of the mixed fraction": "Tam sayılı kesrin yüzdesi", "Drag to reorder": "Sırayı değiştirmek için sürükleyin",
+        "Reorder this calculation: drag, or use the up and down arrow keys": "Bu hesaplamanın sırasını değiştirin: sürükleyin ya da yukarı ve aşağı ok tuşlarını kullanın",
+        "Expand: {n}": "Aç: {n}", "Expand": "Aç", "Collapse": "Daralt", "Expand this calculation": "Bu hesaplamayı aç",
+        "Collapse this calculation": "Bu hesaplamayı daralt", "Expand all": "Tümünü aç", "Collapse all": "Tümünü daralt",
+        "Empty every calculation": "Tüm hesaplamaları boşalt", "Clear all": "Tümünü temizle", "Custom layout": "Sırayı özelleştir",
+        "Reset layout": "Orijinal sıra", "Hide icons": "Simgeleri gizle", "Label: e.g. Personal taxes, Business, Discount": "Etiket: örn. Vergiler, İş, İndirim",
+        "Label for calculation {n}": "{n}. hesaplamanın etiketi", "Keep the current numbers under a name": "Şu anki sayıları bir adla sakla",
+        "Save": "Kaydet", "Saved calculations": "Kayıtlı hesaplamalar"},
+),
+"ja": dict(
+    slug="percent-keisan", lang="ja", locale="ja_JP", label="日本語", dec=".",
+    title="パーセント計算機", doc_title="パーセント計算機（無料・オンライン）| MES",
+    desc="無料のパーセント計算機。ある数の何%、何パーセントか、値上げや割引、増減率、パーセントの差、分数や割合を、入力するだけでかんたんに計算できます。計算式も表示し、数字はこのブラウザに保存されます。",
+    brand="MESのパーセント計算機", tag="値上げ・割引・割合・分数などをかんたん計算",
+    intro="無料のパーセント計算機で、割合、分数、統計、増加率・減少率、パーセントの差など、あらゆるパーセントを計算できます。",
+    intro2="入力するとすぐに答えと計算式（「?」ボタン）が表示されます。小数はピリオドで入力してください（12.5）。全角の数字でも入力できます。",
+    learn='パーセントの基本：<a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a>（英語）',
+    share="計算を共有", answer="答え：", formula="計算式：", end="。",
+    eq={1: "{A} は {B} の何%？", 2: "{B} の {A}% はいくつ？", 3: "{A} は何の {B}%？",
+        4: "{A} から {B} への増減率は？", 5: "{A} と {B} のパーセントの差は？", 6: "帯分数のパーセント：",
+        7: "{A} × {B}% は？", 8: "{A} ÷ {B}% は？", 9: "{A} を {B}% 増やす", 10: "{A} を {B}% 減らす"},
+    notes_btn="パーセント計算機の使い方と注意点",
+    notes="""<h2 class="header2 header2--top">パーセントの計算方法</h2>
+		<p class="sentence">ある数が別の数の何%かを求めるには、前の数を後の数で割って100を掛けます。60に対する15は 15 / 60 × 100 = 25%です。ある数の何%かを求めるには、その数にパーセントを掛けて100で割ります。80の20%は 80 × 20 / 100 = 16です。</p>
+		<h3 class="header3">値上げ・割引・増減率</h3>
+		<p class="sentence">4,000円の商品を15%引きにするには 4000 × (1 − 15 / 100) = 3,400円と計算します。価格を10%上げるには1.10を掛けます。AからBへの増減率は (B − A) / A × 100 で、50から65なら30%の増加です。</p>
+		<h2 class="header2">キーボードで時間を節約</h2>
+		<p class="sentence">答えは入力と同時に計算されます。パソコンでは「Tab」キーで次の欄へ、「Shift + Tab」で前の欄へマウスなしで移動できます。答えをクリックするとコピーされます。</p>
+		<h2 class="header2">指数表記</h2>
+		<p class="sentence">答えがとても小さい、またはとても大きいときは、欄に収まるよう指数表記になることがあります。10の負のべき（小さい数）や正のべき（大きい数）を掛けた形です。例：0.000027 = 2.7x10<sup>-5</sup>、270000 = 2.7x10<sup>5</sup>。</p>
+		<h2 class="header2">計算式を見る</h2>
+		<p class="sentence">各計算の横にある <span class="button-icon button-icon--off">?</span> をクリックすると、入力した数での計算式が表示されます。「+」ボタンで同じ計算の行を追加でき、「ラベル」と「保存」で計算に名前を付けてこのブラウザに保存できます。</p>""",
+    js={"Copy failed": "コピーできませんでした", "Shared calculations loaded": "共有された計算を読み込みました", "Hide labels": "ラベルを隠す",
+        "Labels": "ラベル", "Open '{n}'": "「{n}」を開く", "Opened '{n}'": "「{n}」を開きました", "Delete '{n}'": "「{n}」を削除",
+        "Delete saved calculation {n}": "保存した計算 {n} を削除", "Deleted '{n}' (click here to undo)": "「{n}」を削除しました（ここをクリックで元に戻す）",
+        "Type some numbers into a calculation first, then press Save": "まず計算に数字を入力してから「保存」を押してください",
+        "Name this saved calculation (up to 20 characters):": "この計算の名前（20文字まで）：",
+        "Replace the existing '{n}'?": "「{n}」を上書きしますか？", "Saved '{n}'": "「{n}」を保存しました", "Cleared": "すべてクリアしました",
+        "Remove this row": "この行を削除", "Copied {n}": "コピーしました：{n}", "Update Calculations": "計算を更新", "Link copied": "リンクをコピーしました",
+        "Click to copy": "クリックでコピー", "Percentage of the mixed fraction": "帯分数のパーセント", "Drag to reorder": "ドラッグで並べ替え",
+        "Reorder this calculation: drag, or use the up and down arrow keys": "この計算を並べ替え：ドラッグするか上下の矢印キーを使います",
+        "Expand: {n}": "開く：{n}", "Expand": "開く", "Collapse": "たたむ", "Expand this calculation": "この計算を開く",
+        "Collapse this calculation": "この計算をたたむ", "Expand all": "すべて開く", "Collapse all": "すべてたたむ",
+        "Empty every calculation": "すべての計算を空にする", "Clear all": "すべてクリア", "Custom layout": "並べ替え",
+        "Reset layout": "元の順番", "Hide icons": "アイコンを隠す", "Label: e.g. Personal taxes, Business, Discount": "ラベル：例 税金、仕事、割引",
+        "Label for calculation {n}": "計算 {n} のラベル", "Keep the current numbers under a name": "今の数字に名前を付けて保存",
+        "Save": "保存", "Saved calculations": "保存した計算"},
+),
+"ar": dict(
+    slug="hasibat-nisba-mawiya", lang="ar", locale="ar_AR", label="العربية", dec=".", rtl=True,
+    title="حاسبة النسبة المئوية", doc_title="حاسبة النسبة المئوية أونلاين مجانًا | MES",
+    desc="حاسبة نسبة مئوية مجانية: احسب نسبة مئوية من عدد، والزيادة والخصم، ونسبة التغير، والفرق المئوي، والكسور والنسب بسهولة.",
+    brand="حاسبة النسبة المئوية من MES", tag="احسب الزيادة والخصم والنسب والكسور والمزيد",
+    intro="تحسب حاسبة النسبة المئوية المجانية كل أنواع النسب: النسب والكسور والإحصاءات ونسبة الزيادة أو النقصان والفرق المئوي.",
+    intro2="تظهر النتائج والصيغ (اضغط زر «?») تلقائيًا أثناء الكتابة! اكتب الكسور العشرية بنقطة (12.5). ويمكنك أيضًا كتابة الأرقام العربية مثل ١٢.٥.",
+    learn='تعلّم أساسيات النسب المئوية: <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (بالإنجليزية)',
+    share="مشاركة الحسابات", answer="النتيجة:", formula="الصيغة:",
+    eq={1: "كم نسبة {A} من {B}؟", 2: "كم يساوي {A}% من {B}؟", 3: "{A} هي {B}% من أي عدد؟",
+        4: "الزيادة/النقصان من {A} إلى {B}؟", 5: "الفرق المئوي بين {A} و {B}؟", 6: "النسبة المئوية للعدد الكسري:",
+        7: "{A} × {B}%؟", 8: "{A} ÷ {B}%؟", 9: "زد {A} بنسبة {B}%", 10: "أنقص {A} بنسبة {B}%"},
+    notes_btn="ملاحظات مهمة عن الحاسبة",
+    notes="""<h2 class="header2 header2--top">كيف تحسب النسبة المئوية</h2>
+		<p class="sentence">لمعرفة نسبة عدد من عدد آخر، اقسم العدد الأول على الثاني ثم اضرب في 100: نسبة 15 من 60 هي <span dir="ltr">15 / 60 × 100 = 25%</span>. ولحساب نسبة مئوية من عدد، اضرب العدد في النسبة ثم اقسم على 100: 20% من 80 هي <span dir="ltr">80 × 20 / 100 = 16</span>.</p>
+		<h3 class="header3">الزيادة والخصم ونسبة التغير</h3>
+		<p class="sentence">لخصم 15% من سعر 400 ريال، احسب <span dir="ltr">400 × (1 − 15 / 100) = 340</span> ريالًا. ولزيادة سعر بنسبة 10%، اضربه في 1.10. ونسبة التغير من A إلى B هي <span dir="ltr">(B − A) / A × 100</span>: من 50 إلى 65 زيادة بنسبة 30%.</p>
+		<h2 class="header2">وفّر الوقت باستخدام لوحة المفاتيح</h2>
+		<p class="sentence">تُحسب النتائج أثناء الكتابة. على الكمبيوتر، انتقل إلى الخانة التالية بمفتاح «Tab» وارجع إلى السابقة بـ«Shift + Tab» دون استخدام الفأرة. انقر على أي نتيجة لنسخها.</p>
+		<h2 class="header2">الترميز العلمي</h2>
+		<p class="sentence">إذا كانت النتيجة صغيرة جدًا أو كبيرة جدًا فقد تظهر بالترميز العلمي لتتسع لها الخانة: عدد مضروب في 10 مرفوعة لأس سالب (للأعداد الصغيرة) أو موجب (للأعداد الكبيرة). مثلًا <span dir="ltr">0.000027 = 2.7x10<sup>-5</sup></span> و<span dir="ltr">270000 = 2.7x10<sup>5</sup></span>.</p>
+		<h2 class="header2">صيغ الحسابات</h2>
+		<p class="sentence">انقر على علامة الاستفهام <span class="button-icon button-icon--off">?</span> بجانب كل حساب لترى صيغته بأعدادك. يضيف زر «+» سطرًا جديدًا للحساب نفسه، ويتيح لك «التسميات» و«حفظ» تسمية حساباتك وحفظها في هذا المتصفح.</p>""",
+    js={"Copy failed": "تعذّر النسخ", "Shared calculations loaded": "تم تحميل الحسابات المشتركة", "Hide labels": "إخفاء التسميات",
+        "Labels": "التسميات", "Open '{n}'": "فتح «{n}»", "Opened '{n}'": "تم فتح «{n}»", "Delete '{n}'": "حذف «{n}»",
+        "Delete saved calculation {n}": "حذف الحساب المحفوظ {n}", "Deleted '{n}' (click here to undo)": "تم حذف «{n}» (انقر هنا للتراجع)",
+        "Type some numbers into a calculation first, then press Save": "اكتب بعض الأعداد في أحد الحسابات أولًا، ثم اضغط «حفظ»",
+        "Name this saved calculation (up to 20 characters):": "اسم هذا الحساب (حتى 20 حرفًا):",
+        "Replace the existing '{n}'?": "استبدال «{n}»؟", "Saved '{n}'": "تم حفظ «{n}»", "Cleared": "تم مسح الكل",
+        "Remove this row": "إزالة هذا السطر", "Copied {n}": "تم النسخ: {n}", "Update Calculations": "تحديث الحسابات", "Link copied": "تم نسخ الرابط",
+        "Click to copy": "انقر للنسخ", "Percentage of the mixed fraction": "النسبة المئوية للعدد الكسري", "Drag to reorder": "اسحب لإعادة الترتيب",
+        "Reorder this calculation: drag, or use the up and down arrow keys": "أعد ترتيب هذا الحساب: اسحبه أو استخدم مفتاحي السهم لأعلى ولأسفل",
+        "Expand: {n}": "عرض: {n}", "Expand": "عرض", "Collapse": "طي", "Expand this calculation": "عرض هذا الحساب",
+        "Collapse this calculation": "طي هذا الحساب", "Expand all": "عرض الكل", "Collapse all": "طي الكل",
+        "Empty every calculation": "إفراغ كل الحسابات", "Clear all": "مسح الكل", "Custom layout": "ترتيب مخصص",
+        "Reset layout": "الترتيب الأصلي", "Hide icons": "إخفاء الأيقونات", "Label: e.g. Personal taxes, Business, Discount": "تسمية: مثل الضرائب، العمل، الخصم",
+        "Label for calculation {n}": "تسمية الحساب {n}", "Keep the current numbers under a name": "احفظ الأعداد الحالية باسم",
+        "Save": "حفظ", "Saved calculations": "الحسابات المحفوظة"},
+),
 }
 # "Type it in words" box per language (2026-10-24): main_js/mes-ask.js reads these phrasings with MESAsk.percent(text, code)
 # (English phrasings work too). Every example here is checked in tool_apps_src/mes-ask-tests.js: keep the two in step.
@@ -245,6 +440,26 @@ ASK = {
     placeholder="z. B. wie viel sind 15 % von 80, 20 sind wie viel Prozent von 80, 80 um 15 % erhöhen",
     examples=["wie viel sind 15 % von 80", "20 sind wie viel Prozent von 80", "15 sind 30 % von wie viel", "Veränderung von 50 auf 75", "80 um 15 % erhöhen", "20 % Rabatt auf 60"],
     unsure="Diese Rechnung kenne ich nicht. Versuchen Sie:", filled="Ausgefüllt: <b>{name}</b> mit {a} und {b}", answer=": Ergebnis <b>{ans}</b>"),
+"hi": dict(label="शब्दों में लिखें", button="भरें",
+    placeholder="जैसे 80 का 15% कितना है, 20, 80 का कितना प्रतिशत है, 80 को 15% बढ़ाएँ",
+    examples=["80 का 15% कितना है", "20, 80 का कितना प्रतिशत है", "15, किस संख्या का 30% है", "50 से 75 तक प्रतिशत बदलाव", "80 को 15% बढ़ाएँ", "60 पर 20% छूट"],
+    unsure="यह कौन-सी गणना है, समझ नहीं आया। ऐसे लिखकर देखें:", filled="<b>{name}</b> में {a} और {b} भर दिए", answer=", उत्तर <b>{ans}</b>"),
+"vi": dict(label="Gõ bằng lời", button="Điền",
+    placeholder="vd. 15% của 80 là bao nhiêu, 20 là bao nhiêu phần trăm của 80, tăng 80 thêm 15%",
+    examples=["15% của 80 là bao nhiêu", "20 là bao nhiêu phần trăm của 80", "15 là 30% của số nào", "phần trăm thay đổi từ 50 đến 75", "tăng 80 thêm 15%", "giảm giá 20% cho 60"],
+    unsure="Chưa nhận ra phép tính này. Hãy thử:", filled="Đã điền <b>{name}</b> với {a} và {b}", answer=": kết quả <b>{ans}</b>"),
+"tr": dict(label="Kelimelerle yazın", button="Doldur",
+    placeholder="örn. 80'in yüzde 15'i kaç, 20, 80'in yüzde kaçı, 80'e yüzde 15 zam",
+    examples=["80'in yüzde 15'i kaç", "20, 80'in yüzde kaçıdır", "15 hangi sayının yüzde 30'u", "50'den 75'e yüzde değişim", "80'e yüzde 15 zam", "60 TL'ye yüzde 20 indirim"],
+    unsure="Bu hesaplamayı tanıyamadım. Şöyle deneyin:", filled="Dolduruldu: <b>{name}</b>, {a} ve {b}", answer=", sonuç <b>{ans}</b>"),
+"ja": dict(label="言葉で入力", button="入力",
+    placeholder="例：80の15%はいくつ、20は80の何%、80を15%増やす",
+    examples=["80の15%はいくつ", "20は80の何%", "15は何の30%", "50から75への増減率", "80を15%増やす", "60円の20%引き"],
+    unsure="どの計算かわかりませんでした。次のように入力してみてください：", filled="<b>{name}</b> に {a} と {b} を入力しました", answer="。答えは <b>{ans}</b>"),
+"ar": dict(label="اكتب سؤالك بالكلمات", button="املأ",
+    placeholder="مثل: كم يساوي 15% من 80، كم نسبة 20 من 80، زد 80 بنسبة 15%",
+    examples=["كم يساوي 15% من 80", "كم نسبة 20 من 80", "15 هي 30% من أي عدد", "نسبة التغير من 50 إلى 75", "زد 80 بنسبة 15%", "خصم 20% على 60"],
+    unsure="لم أتعرف على هذا الحساب. جرّب:", filled="تم ملء <b>{name}</b> بالعددين {a} و{b}", answer="، والنتيجة <b>{ans}</b>"),
 }
 
 # Speaker button next to each Answer (2026-12-01): the sentence read aloud per calculation ({A} {B} {C} = inputs, {R} = answer;
@@ -275,6 +490,31 @@ SAY = {
        5: "Der prozentuale Unterschied zwischen {A} und {B} beträgt {R}.", 6: "{A} und {B} durch {C} sind {R}.",
        7: "{A} mal {B} % sind {R}.", 8: "{A} geteilt durch {B} % sind {R}.",
        9: "{A} um {B} % erhöht ergibt {R}.", 10: "{A} um {B} % verringert ergibt {R}."},
+"hi": {1: "{A}, {B} का {R} है।", 2: "{B} का {A}% {R} है।", 3: "{A}, {R} का {B}% है।",
+       4: "{A} से {B} तक {R} की बढ़ोतरी है।", "4-": "{A} से {B} तक {R} की कमी है।", "40": "{A} से {B} तक कोई बदलाव नहीं है।",
+       5: "{A} और {B} में प्रतिशत अंतर {R} है।", 6: "{A} पूर्णांक {B} बटा {C}, {R} है।",
+       7: "{A} गुणा {B}% {R} है।", 8: "{A} भाग {B}% {R} है।",
+       9: "{A} को {B}% बढ़ाने पर {R} मिलता है।", 10: "{A} को {B}% घटाने पर {R} मिलता है।"},
+"vi": {1: "{A} bằng {R} của {B}.", 2: "{A}% của {B} là {R}.", 3: "{A} là {B}% của {R}.",
+       4: "Từ {A} đến {B} là tăng {R}.", "4-": "Từ {A} đến {B} là giảm {R}.", "40": "Từ {A} đến {B} không thay đổi.",
+       5: "Chênh lệch phần trăm giữa {A} và {B} là {R}.", 6: "{A} và {B} phần {C} bằng {R}.",
+       7: "{A} nhân {B}% bằng {R}.", 8: "{A} chia {B}% bằng {R}.",
+       9: "Tăng {A} thêm {B}% được {R}.", 10: "Giảm {A} đi {B}% được {R}."},
+"tr": {1: "{A}, {B} sayısının {R} kadarıdır.", 2: "{B} sayısının yüzde {A} kadarı {R} eder.", 3: "{A}, {R} sayısının yüzde {B} kadarıdır.",
+       4: "{A} değerinden {B} değerine {R} artış var.", "4-": "{A} değerinden {B} değerine {R} azalış var.", "40": "{A} değerinden {B} değerine değişim yok.",
+       5: "{A} ile {B} arasındaki yüzde fark {R}.", 6: "{A} tam {B} bölü {C}, {R} eder.",
+       7: "{A} çarpı yüzde {B}, {R} eder.", 8: "{A} bölü yüzde {B}, {R} eder.",
+       9: "{A} değeri yüzde {B} artınca {R} olur.", 10: "{A} değeri yüzde {B} azalınca {R} olur."},
+"ja": {1: "{A} は {B} の {R} です。", 2: "{B} の {A}% は {R} です。", 3: "{A} は {R} の {B}% です。",
+       4: "{A} から {B} は {R} の増加です。", "4-": "{A} から {B} は {R} の減少です。", "40": "{A} から {B} は変化なしです。",
+       5: "{A} と {B} のパーセントの差は {R} です。", 6: "{A} と {C} 分の {B} は {R} です。",
+       7: "{A} かける {B}% は {R} です。", 8: "{A} わる {B}% は {R} です。",
+       9: "{A} を {B}% 増やすと {R} です。", 10: "{A} を {B}% 減らすと {R} です。"},
+"ar": {1: "نسبة {A} من {B} هي {R}.", 2: "{A}% من {B} تساوي {R}.", 3: "{A} هي {B}% من {R}.",
+       4: "من {A} إلى {B} زيادة بنسبة {R}.", "4-": "من {A} إلى {B} نقصان بنسبة {R}.", "40": "من {A} إلى {B} لا يوجد تغيير.",
+       5: "الفرق المئوي بين {A} و{B} هو {R}.", 6: "{A} و{B} على {C} تساوي {R}.",
+       7: "{A} ضرب {B}% يساوي {R}.", 8: "{A} قسمة {B}% يساوي {R}.",
+       9: "زيادة {A} بنسبة {B}% تعطي {R}.", 10: "إنقاص {A} بنسبة {B}% يعطي {R}."},
 }
 SAY_JS = {
 "es": {"Read the answer aloud": "Leer el resultado en voz alta", "times ten to the power of {n}": "por diez elevado a {n}", "Speak": "Voz", "Voice": "Voz", "Speed": "Velocidad",
@@ -297,10 +537,36 @@ SAY_JS = {
        "Test": "Testen", "Close": "Schließen", "Automatic (this device)": "Automatisch (dieses Gerät)", "This device": "Dieses Gerät", "Search voices…": "Stimme suchen…",
        "Show the 🔊 buttons next to the answers": "🔊-Schaltflächen neben den Ergebnissen zeigen", "Speak buttons are hidden: click to show them or choose a voice": "Die Vorlese-Schaltflächen sind ausgeblendet: klicken, um sie zu zeigen oder eine Stimme zu wählen",
        "Speak buttons: voice, speed, show or hide": "Vorlese-Schaltflächen: Stimme, Tempo, zeigen oder ausblenden"},
+"hi": {"Read the answer aloud": "उत्तर बोलकर सुनाएँ", "times ten to the power of {n}": "गुणा दस की घात {n}", "Speak": "आवाज़", "Voice": "आवाज़", "Speed": "गति",
+       "Test": "सुनें", "Close": "बंद करें", "Automatic (this device)": "अपने-आप (यह डिवाइस)", "This device": "यह डिवाइस", "Search voices…": "आवाज़ खोजें…",
+       "Show the 🔊 buttons next to the answers": "उत्तरों के पास 🔊 बटन दिखाएँ", "Speak buttons are hidden: click to show them or choose a voice": "बोलने वाले बटन छिपे हैं: उन्हें दिखाने या आवाज़ चुनने के लिए क्लिक करें",
+       "Speak buttons: voice, speed, show or hide": "बोलने वाले बटन: आवाज़, गति, दिखाएँ या छिपाएँ"},
+"vi": {"Read the answer aloud": "Đọc to kết quả", "times ten to the power of {n}": "nhân mười mũ {n}", "Speak": "Đọc", "Voice": "Giọng đọc", "Speed": "Tốc độ",
+       "Test": "Thử", "Close": "Đóng", "Automatic (this device)": "Tự động (thiết bị này)", "This device": "Thiết bị này", "Search voices…": "Tìm giọng đọc…",
+       "Show the 🔊 buttons next to the answers": "Hiện nút 🔊 cạnh các kết quả", "Speak buttons are hidden: click to show them or choose a voice": "Nút đọc đang ẩn: bấm để hiện lại hoặc chọn giọng đọc",
+       "Speak buttons: voice, speed, show or hide": "Nút đọc: giọng, tốc độ, hiện hoặc ẩn"},
+"tr": {"Read the answer aloud": "Sonucu sesli oku", "times ten to the power of {n}": "çarpı on üzeri {n}", "Speak": "Sesli oku", "Voice": "Ses", "Speed": "Hız",
+       "Test": "Dene", "Close": "Kapat", "Automatic (this device)": "Otomatik (bu cihaz)", "This device": "Bu cihaz", "Search voices…": "Ses ara…",
+       "Show the 🔊 buttons next to the answers": "Sonuçların yanında 🔊 düğmelerini göster", "Speak buttons are hidden: click to show them or choose a voice": "Sesli okuma düğmeleri gizli: göstermek ya da ses seçmek için tıklayın",
+       "Speak buttons: voice, speed, show or hide": "Sesli okuma düğmeleri: ses, hız, göster veya gizle"},
+"ja": {"Read the answer aloud": "答えを読み上げる", "times ten to the power of {n}": "かける10の{n}乗", "Speak": "読み上げ", "Voice": "音声", "Speed": "速さ",
+       "Test": "試す", "Close": "閉じる", "Automatic (this device)": "自動（この端末）", "This device": "この端末", "Search voices…": "音声を検索…",
+       "Show the 🔊 buttons next to the answers": "答えの横に 🔊 ボタンを表示", "Speak buttons are hidden: click to show them or choose a voice": "読み上げボタンは非表示です。クリックで表示するか音声を選べます",
+       "Speak buttons: voice, speed, show or hide": "読み上げボタン：音声、速さ、表示・非表示"},
+"ar": {"Read the answer aloud": "قراءة النتيجة بصوت عالٍ", "times ten to the power of {n}": "ضرب عشرة أس {n}", "Speak": "القراءة", "Voice": "الصوت", "Speed": "السرعة",
+       "Test": "تجربة", "Close": "إغلاق", "Automatic (this device)": "تلقائي (هذا الجهاز)", "This device": "هذا الجهاز", "Search voices…": "ابحث عن صوت…",
+       "Show the 🔊 buttons next to the answers": "إظهار أزرار 🔊 بجانب النتائج", "Speak buttons are hidden: click to show them or choose a voice": "أزرار القراءة مخفية: انقر لإظهارها أو لاختيار صوت",
+       "Speak buttons: voice, speed, show or hide": "أزرار القراءة: الصوت، السرعة، الإظهار أو الإخفاء"},
 }
 
 EN = dict(slug="percentagecalculator", lang="en", label="English")
-ORDER = ["en", "es", "pt", "id", "fr", "de"]
+ORDER = ["en", "es", "pt", "id", "fr", "de", "hi", "vi", "tr", "ja", "ar"]
+
+
+# Right-to-left pages (Arabic): the page content reads right to left, numbers stay left to right (typed numbers, answers, formulas).
+RTL_CSS = ("<!-- PC-RTL --><style>.page-title[dir=rtl]{display:block}"
+           "[dir=rtl] .eq-text input.input,[dir=rtl] .mixed-fraction-container input,[dir=rtl] .answer,[dir=rtl] .formula,[dir=rtl] .share-calc-url"
+           "{direction:ltr;unicode-bidi:isolate}[dir=rtl] .pc-ask__in{text-align:right}</style><!-- /PC-RTL -->")
 
 
 def esc(s):
@@ -319,7 +585,8 @@ def head_links(code):
 # "🌐 English ▾" opening a list of the native names, the current one bold + aria-current. Real <a href> links, so crawlers still
 # follow them. These are classic-shell pages without the tool CSS, so the styles travel inside the marker block; the dark rules
 # carry an extra "html" so they beat display-controls.js's derived dark twins. Percentage blue instead of the BMI pink.
-LANG_WORD = {"en": "Language", "es": "Idioma", "pt": "Idioma", "id": "Bahasa", "fr": "Langue", "de": "Sprache"}
+LANG_WORD = {"en": "Language", "es": "Idioma", "pt": "Idioma", "id": "Bahasa", "fr": "Langue", "de": "Sprache",
+             "hi": "भाषा", "vi": "Ngôn ngữ", "tr": "Dil", "ja": "言語", "ar": "اللغة"}
 LANG_CSS = (
     "<style>"
     ".pc-lang{display:flex;justify-content:flex-end;margin:0.6em 0 0;}"
@@ -359,22 +626,42 @@ def put_shared(html, code):
     html = re.sub(r"<!-- PC-HREFLANG -->.*?<!-- /PC-HREFLANG -->", "", html, flags=re.S)
     html = re.sub(r"<!-- PC-LANGS -->.*?<!-- /PC-LANGS -->", "", html, flags=re.S)
     html = html.replace("</title>", "</title>" + head_links(code), 1)
-    i = html.index('<p class="page-description">')
+    i = html.index('<p class="page-description"')
     j = html.index("</p>", i) + len("</p>")
     return html[:j] + switcher(code) + html[j:]
 
 
 def sentence(tpl, inputs):
-    """'¿{A} es qué porcentaje de {B}?' + the two original <input> tags -> spans and inputs in A, B order."""
-    out, rest = [], tpl
-    for key, inp in zip(("{A}", "{B}"), inputs):
-        before, rest = rest.split(key, 1)
-        if before:
-            out.append("<span>%s</span>" % before.replace(" ", "&nbsp;"))
-        out.append(inp)
-    if rest:
-        out.append("<span>%s</span>" % rest.replace(" ", "&nbsp;"))
-    return "".join(out)
+    """'¿{A} es qué porcentaje de {B}?' + the two original <input> tags -> spans and inputs in A, B order.
+    Languages that say B first ("{B} का {A}% कितना है?", "{B} の {A}% はいくつ？") keep the inputs in A, B order in the HTML (the
+    script, share links and saved rows read them by position) and show them in the sentence's order with CSS flex `order`;
+    such a row's .eq-text gets data-ord and the flex style (js/percentagecalculator.js reads data-ord for the collapsed label)."""
+    def span(s):
+        return "<span>%s</span>" % s.replace(" ", "&nbsp;")
+    if tpl.index("{A}") < tpl.index("{B}"):
+        out, rest = [], tpl
+        for key, inp in zip(("{A}", "{B}"), inputs):
+            before, rest = rest.split(key, 1)
+            if before:
+                out.append(span(before))
+            out.append(inp)
+        if rest:
+            out.append(span(rest))
+        return "".join(out), False
+    # B first: pieces in reading order, then written with A's input before B's
+    pre, rest = tpl.split("{B}", 1)
+    mid, post = rest.split("{A}", 1)
+    pieces = [(pre, None), ("", inputs[1]), (mid, None), ("", inputs[0]), (post, None)]
+    items = []
+    for k, (txt, inp) in enumerate(pieces, 1):
+        if inp is not None:
+            items.append((k, inp.replace("<input ", '<input style="order:%d" ' % k, 1)))
+        elif txt:
+            items.append((k, '<span style="order:%d">%s</span>' % (k, txt.replace(" ", "&nbsp;"))))
+    a = [x for x in items if x[0] == 4][0]; b = [x for x in items if x[0] == 2][0]
+    rest = [x for x in items if x[0] not in (2, 4)]
+    html = "".join(x[1] for x in rest[:1]) + a[1] + "".join(x[1] for x in rest[1:]) + b[1]
+    return html, True
 
 
 def ask_html(code):
@@ -391,9 +678,14 @@ def ask_html(code):
 def ask_js(code):
     """The English page's PC-ASK-JS block, with this language's words (and its decimal mark) passed in as data."""
     A, L = ASK[code], LANGS[code]
-    names = {n: re.sub(r"^[¿]|\s*[?]$", "", t.replace("{A}", "A").replace("{B}", "B")) for n, t in L["eq"].items() if n != 6}
-    cfg = dict(lang=code, dec=L["dec"], names=names, unsure=esc(A["unsure"]) + " " + ", ".join("<b>%s</b>" % esc(e) for e in A["examples"]) + ".",
+    names = {n: re.sub(r"^[¿]|\s*[?？؟]$", "", t.replace("{A}", "A").replace("{B}", "B")) for n, t in L["eq"].items() if n != 6}
+    if L.get("rtl"):                                   # "A%" inside an Arabic sentence: keep it A% (not %A)
+        import percentage_guides_i18n as GI
+        names = {n: GI.iso(v) for n, v in names.items()}
+    cfg = dict(lang=code, dec=L["dec"], names=names, unsure=esc(A["unsure"]) + " " + ", ".join("<b>%s</b>" % esc(e) for e in A["examples"]) + L.get("end", "."),
                filled=A["filled"], answer=A["answer"])
+    if L.get("end"):
+        cfg["end"] = L["end"]
     return ('<!-- PC-ASK-JS --><script src="/main_js/mes-ask.js?v=1" defer></script><script>\n'
             '(function () {\n'
             '\tvar C = %s;\n'
@@ -414,7 +706,7 @@ def ask_js(code):
             "\t\t\teq.classList.remove('pc-flash'); void eq.offsetWidth; eq.classList.add('pc-flash');\n"
             "\t\t\ttry { eq.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) {}\n"
             "\t\t\tsetTimeout(function () { var a = eq.querySelector('.answer'), ans = a ? a.textContent.trim() : '';\n"
-            "\t\t\t\tout.innerHTML = C.filled.replace('{name}', esc(C.names[r.eq])).replace('{a}', num(r.a)).replace('{b}', num(r.b)) + (ans ? C.answer.replace('{ans}', esc(ans)) : '') + '.'; }, 120);\n"
+            "\t\t\t\tout.innerHTML = C.filled.replace('{name}', esc(C.names[r.eq])).replace('{a}', num(r.a)).replace('{b}', num(r.b)) + (ans ? C.answer.replace('{ans}', esc(ans)) : '') + (C.end || '.'); }, 120);\n"
             '\t\t}\n'
             "\t\tdocument.getElementById('pc-ask-go').addEventListener('click', fill);\n"
             "\t\tinp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fill(); } });\n"
@@ -479,7 +771,9 @@ def translate(src, code):
             assert len(inputs) == 2, (code, n, inputs)
             plain = re.sub(r"\{[AB]\}", "…", tpl).replace("  ", " ")
             inputs = [re.sub(r'aria-label="[^"]*"', 'aria-label="%s"' % esc(plain + (" (A)" if k == 0 else " (B)")), inp) for k, inp in enumerate(inputs)]
-            new = '<div class="eq-text"><div class="button-icon question-mark-button">?</div>' + sentence(tpl, inputs) + "</div>"
+            body, ordered = sentence(tpl, inputs)
+            new = ('<div class="eq-text" data-ord style="display:flex;flex-wrap:wrap;align-items:center">' if ordered else '<div class="eq-text">') \
+                + '<div class="button-icon question-mark-button">?</div>' + body + "</div>"
             block = block[:x] + new + block[y:]
         block = block.replace('<span class="text--answer">Answer:&nbsp;</span>', '<span class="text--answer">%s&nbsp;</span>' % L["answer"])
         block = block.replace("<span>Formula:&nbsp;&nbsp;", "<span>%s&nbsp;&nbsp;" % L["formula"])
@@ -493,7 +787,8 @@ def translate(src, code):
     # links to this language's guide pages (build_percentage_guides.py / percentage_guides_i18n.py), just above the Important Notes box
     import percentage_guides_i18n as GI
     T = GI.LANGS[code]
-    links = "".join('<a href="/%s/%s">%s</a>' % (L["slug"], T["g"][k]["slug"], esc(T["g"][k]["h1"])) for k in ("of", "whatpct", "change", "diff", "reverse", "discount", "pofp"))
+    bidi = GI.iso if L.get("rtl") else (lambda s: s)
+    links = "".join('<a href="/%s/%s">%s</a>' % (L["slug"], T["g"][k]["slug"], esc(bidi(T["g"][k]["h1"]))) for k in ("of", "whatpct", "change", "diff", "reverse", "discount", "pofp"))
     box = ('<!-- PC-GUIDES --><style>.pcs-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5em,1fr));gap:0.5em;margin:0.5em 0 0.3em}.pcs-rel a{display:block;padding:0.55em 0.8em;border:1px solid #b9cbe0;border-radius:0.4em;color:#1d5a91;font-weight:700;text-decoration:none;line-height:1.3}.pcs-rel a:hover{background:#eef6fd}'
            'html body.dark-mode .pcs-rel a{color:#9fcbf2;border-color:#4a5868}html body.dark-mode .pcs-rel a:hover{background:#2f3b48}</style>'
            '<div class="box-border"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">%s</div></div><!-- /PC-GUIDES -->\n\t' % (T["ui"]["more"], links))
@@ -503,6 +798,15 @@ def translate(src, code):
     cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script>$.getScript("/percentagecalculator/js/percentagecalculator.js',
         '<script>window.PC_I18N = %s;</script><script>$.getScript("/percentagecalculator/js/percentagecalculator.js' % json.dumps(cfg, ensure_ascii=False))
+    if L.get("rtl"):
+        rep('<h1 class="page-title">', '<h1 class="page-title" dir="rtl">')
+        rep('<p class="page-description">', '<p class="page-description" dir="rtl">')
+        rep('<div id="main-content">', '<div id="main-content" dir="rtl">')
+        rep('<div class="hide-div-button button selected">%s</div>\n\t<div class="box-border">' % L["notes_btn"],
+            '<div class="hide-div-button button selected" dir="rtl">%s</div>\n\t<div class="box-border" dir="rtl">' % L["notes_btn"])
+        rep('<div class="box-border"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">' % T["ui"]["more"],
+            '<div class="box-border" dir="rtl"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">' % T["ui"]["more"])
+        rep("</head>", RTL_CSS + "</head>")
     h = put_shared(h, code)
     h = h.replace("<!DOCTYPE html>", "<!DOCTYPE html><!-- GENERATED by build_percentage_translations.py from percentagecalculator/index.html: do not edit by hand -->", 1) \
         if "GENERATED by build_percentage_translations.py" not in h else h

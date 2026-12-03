@@ -98,6 +98,73 @@ def ex_pofp(a, b):
             "%s ÷ 100 × %s%% = %s × %s%% = <b>%s%%</b>." % (fmt(a), fmt(b), fmt(a / 100), fmt(b), fmt(r)), 2, a, b)
 
 
+# ---- the six English-only guides added 2026-12-03 (/edits 489f76e77455): their own small calculators in js/guides.js ----
+from fractions import Fraction
+
+
+def frac_of(p):
+    """37.5 -> Fraction(3, 8): the percent over 100 in lowest terms (decimals scaled to whole numbers first)."""
+    return Fraction(str(p)) / 100
+
+
+def ex_frac(p):
+    q = frac_of(p)
+    mixed = " (%d %d/%d)" % (q.numerator // q.denominator, q.numerator % q.denominator, q.denominator) if q.numerator > q.denominator and q.denominator > 1 else ""
+    return ("What is %s%% as a decimal and a fraction?" % fmt(p),
+            "%s ÷ 100 = <b>%s</b>; %s/100 = <b>%d/%d</b>%s." % (fmt(p), fmt(p / 100), fmt(p), q.numerator, q.denominator, mixed), 1, q.numerator, q.denominator)
+
+
+def p2(x):
+    """A percent rounded to two decimals (33.3333 -> 33.33), as the page's calculators show it."""
+    return fmt(round(x + 1e-12, 2))
+
+
+def ex_markup(c, p):
+    prof = p - c
+    return ("Cost $%s, price $%s?" % (money(c), money(p)),
+            "Profit = %s − %s = $%s; markup = %s ÷ %s × 100 = <b>%s%%</b>; margin = %s ÷ %s × 100 = <b>%s%%</b>." % (
+                fmt(p), fmt(c), money(prof), money(prof), fmt(c), p2(prof / c * 100), money(prof), fmt(p), p2(prof / p * 100)), 4, c, p)
+
+
+def ex_points(o, n):
+    d = n - o
+    sign = "+" if d > 0 else "−"
+    pts = "point" if abs(d) == 1 else "points"
+    return ("From %s%% to %s%%?" % (fmt(o), fmt(n)),
+            "%s − %s = <b>%s%s percentage %s</b>; %s%s ÷ %s × 100 = <b>%s%s%%</b> (the percent change)." % (
+                fmt(n), fmt(o), sign, fmt(abs(d)), pts, "" if d > 0 else "−", fmt(abs(d)), fmt(o), sign, p2(abs(d / o * 100))), 4, o, n)
+
+
+def ex_tip(b, t):
+    tip = b * t / 100
+    return ("%s%% tip on $%s?" % (fmt(t), money(b)),
+            "Tip = %s × %s ÷ 100 = <b>$%s</b>; total = %s + %s = <b>$%s</b>." % (fmt(b), fmt(t), money2(tip), fmt(b), money2(tip), money2(b + tip)), 9, b, t)
+
+
+def money2(x):
+    """Always two decimals (a tip of $15.3 is written $15.30)."""
+    return "{:,.2f}".format(round(x + 1e-9, 2))
+
+
+def ex_avg(ps, ns):
+    counts = [p * n / 100 for p, n in zip(ps, ns)]
+    w = sum(counts) / sum(ns) * 100
+    s = sum(ps) / len(ps)
+    q = " and ".join("%s%% of %s" % (fmt(p), fmt(n)) for p, n in zip(ps, ns))
+    how = "(%s) ÷ (%s) × 100 = <b>%s%%</b> weighted; the simple average is %s%%." % (
+        " + ".join(fmt(c) for c in counts), " + ".join(fmt(n) for n in ns), fmt(w), fmt(s))
+    return (q[0].upper() + q[1:] + "?", how, 1, sum(counts), sum(ns))
+
+
+def letter(p):
+    return "A" if p >= 90 else "B" if p >= 80 else "C" if p >= 70 else "D" if p >= 60 else "F"
+
+
+def ex_grade(e, p):
+    r = e / p * 100
+    return ("%s out of %s?" % (fmt(e), fmt(p)), "%s ÷ %s × 100 = <b>%s%%</b> (%s)." % (fmt(e), fmt(p), p2(r), letter(r)), 1, e, p)
+
+
 GUIDES = [
     dict(
         slug="what-is-x-percent-of-y", kind="of", eq=2, tab="X% of Y",
@@ -227,9 +294,124 @@ GUIDES = [
              ("What is the difference between percent and percentage points?", "If a rate goes from 4% to 5% it rose by 1 percentage point, but by 25 percent (1 ÷ 4 × 100). Our percent increase calculator gives the second number."),
              ("How do stacked discounts relate to this?", "A second 10% off applies to the 80% you still pay after 20% off: 10% of 80% = 8%, so the total discount is 28%.")],
     ),
+    # ---- six English-only guides (2026-12-03): shown in a "More guides" row under the seven calculation tabs ----
+    dict(
+        slug="percent-to-fraction", tab="% to fraction", kind="frac", eq=1, extra=True, one=True,
+        title="Percent to Fraction & Decimal Converter",
+        h1="Percent to Fraction and Decimal",
+        desc="Turn a percent into a decimal (divide by 100) and a fraction in lowest terms: 37.5% = 0.375 = 3/8. Free converter with steps and worked examples.",
+        labels=("Percent (%)", None), default=(37.5, ""), deep=(1, 3, 8),
+        intro="Need 37.5% as a fraction, or 0.08 as a percent? Percents, decimals and fractions are three ways to write the same number. This page converts a percent with the steps shown. To go from a fraction back to a percent, use calculation 1 of our free Percentage Calculator.",
+        answer="<b>Percent to decimal:</b> divide by 100, so 37.5% = 0.375. <b>Percent to fraction:</b> write it over 100 and simplify, so 37.5% = 37.5/100 = 375/1000 = <b>3/8</b>.",
+        formula="X% = X ÷ 100 = X/100 (then simplify)",
+        steps=["Divide the percent by 100 to get the decimal: 37.5% becomes 0.375.",
+               "Write the percent over 100. If it has decimals, multiply the top and the bottom by 10 until both are whole numbers: 37.5/100 = 375/1000.",
+               "Divide the top and the bottom by their greatest common factor (125 here): 375/1000 = 3/8."],
+        examples=[ex_frac(25), ex_frac(37.5), ex_frac(8), ex_frac(150), ex_frac(0.5)],
+        faq=[("How do I convert a decimal to a percent?", "Multiply it by 100: 0.08 = 8% and 1.25 = 125%."),
+             ("How do I convert a fraction to a percent?", "Divide the top by the bottom and multiply by 100: 3/8 = 0.375 = 37.5%. That is calculation 1 on the Percentage Calculator: 3 is what percent of 8?"),
+             ("What is 1/3 as a percent?", "33.333...%, a repeating decimal (1 ÷ 3 = 0.3333...), usually rounded to 33.33%."),
+             ("Why is 0.5% not the same as 0.5?", "0.5% is half of one percent: 0.5 ÷ 100 = 0.005, or 1/200. The number 0.5 on its own is 50%.")],
+        see=[("/percentagecalculator/x-is-what-percent-of-y", "Fraction to percent: X is what % of Y")],
+    ),
+    dict(
+        slug="markup-vs-margin", tab="Markup vs margin", kind="markup", eq=4, extra=True,
+        title="Markup vs Margin Calculator & Formulas",
+        h1="Markup vs Margin Calculator",
+        desc="Markup is profit ÷ cost, margin is profit ÷ price. Enter cost and price to get both: a $60 cost sold for $90 is a 50% markup but a 33.33% margin.",
+        labels=("Cost", "Selling price"), default=(60, 90),
+        intro="Bought for $60, sold for $90: is that 50% or 33%? Both, depending on what you divide by. Markup compares the profit with the cost; margin compares it with the selling price. Mixing the two up is one of the most common pricing mistakes.",
+        answer="<b>Markup = (price − cost) ÷ cost × 100</b> and <b>margin = (price − cost) ÷ price × 100</b>. Example: cost $60, price $90, profit $30: markup = 30 ÷ 60 = <b>50%</b>, margin = 30 ÷ 90 = <b>33.33%</b>.",
+        formula="Markup % = (P − C) ÷ C × 100;   Margin % = (P − C) ÷ P × 100",
+        steps=["Find the profit: price − cost. 90 − 60 = 30.",
+               "Markup: divide the profit by the cost. 30 ÷ 60 × 100 = 50%.",
+               "Margin: divide the profit by the price. 30 ÷ 90 × 100 = 33.33%. The margin is always smaller than the markup, and always under 100%."],
+        examples=[ex_markup(60, 90), ex_markup(40, 50), ex_markup(12.5, 20), ex_markup(200, 260), ex_markup(80, 100)],
+        faq=[("How do I convert markup to margin?", "Margin = markup ÷ (1 + markup). A 50% markup is 0.5 ÷ 1.5 = 33.33% margin."),
+             ("How do I convert margin to markup?", "Markup = margin ÷ (1 − margin). A 25% margin is 0.25 ÷ 0.75 = 33.33% markup."),
+             ("What price gives a 40% margin?", "Divide the cost by (1 − margin): a $60 cost at a 40% margin needs a price of 60 ÷ 0.6 = $100."),
+             ("Is markup the same as percent increase?", "Yes. Markup is the percent increase from cost to price, which is calculation 4 on the Percentage Calculator.")],
+        see=[("/percentagecalculator/percent-increase-calculator", "Percent increase calculator")],
+    ),
+    dict(
+        slug="percentage-points", tab="% points", kind="points", eq=4, extra=True,
+        title="Percentage Points vs Percent Change Calculator",
+        h1="Percentage Points vs Percent Change",
+        desc="A rate going from 4% to 5% rose by 1 percentage point but by 25 percent. Enter two rates to see both, with examples from interest rates, polls and taxes.",
+        labels=("Old rate (%)", "New rate (%)"), default=(4, 5),
+        intro="Interest rates, unemployment, tax rates and poll results are percents already, so a change in them can be told two ways. The change in percentage points is a plain subtraction; the percent change divides by the old rate. News reports mix them up all the time.",
+        answer="<b>Change in percentage points = new rate − old rate</b>. <b>Percent change = (new − old) ÷ old × 100</b>. Example: 4% to 5% is <b>+1 percentage point</b>, which is a <b>25% increase</b> in the rate.",
+        formula="Points = New − Old;   Percent change = (New − Old) ÷ Old × 100",
+        steps=["Subtract the old rate from the new one: 5 − 4 = 1 percentage point.",
+               "Divide that by the old rate: 1 ÷ 4 = 0.25.",
+               "Multiply by 100 for the percent change: 0.25 × 100 = 25%."],
+        examples=[ex_points(4, 5), ex_points(2.5, 3), ex_points(10, 7.5), ex_points(40, 44), ex_points(0.25, 0.5)],
+        faq=[("What is a percentage point?", "The difference between two percentages, found by subtraction. If a pass rate goes from 70% to 75%, it rose by 5 percentage points."),
+             ("Why are the two numbers so different?", "Because the percent change is measured against the old rate. A rise from 1% to 2% is only 1 point, but a 100% increase: the rate doubled."),
+             ("What is a basis point?", "One hundredth of a percentage point. A rate cut of 0.25 points is a cut of 25 basis points."),
+             ("How do I say it correctly?", "Say \"rose by 1 percentage point\" for the subtraction and \"rose by 25%\" for the relative change. \"Rose by 1%\" is ambiguous.")],
+        see=[("/percentagecalculator/percent-of-a-percent", "Percent of a percent")],
+    ),
+    dict(
+        slug="tip-percentage", tab="Tip %", kind="tip", eq=9, extra=True,
+        title="Tip Percentage Calculator: Tip and Total",
+        h1="Tip Percentage Calculator",
+        desc="Tip = bill × tip % ÷ 100 and total = bill × (1 + tip % ÷ 100): an 18% tip on $85 is $15.30, total $100.30. Plus how to find the percent you tipped.",
+        labels=("Bill", "Tip %"), default=(85, 18),
+        intro="How much is an 18% tip on $85? Or what percent did you tip when you left $12 on $60? This page works out the tip and the total. To split the bill between several people as well, use our Tip Calculator.",
+        answer="<b>Tip = bill × tip % ÷ 100</b> and <b>total = bill × (1 + tip % ÷ 100)</b>. Example: an 18% tip on $85 = 85 × 0.18 = <b>$15.30</b>, so the total is <b>$100.30</b>.",
+        formula="Tip = Bill × Tip% ÷ 100;   Total = Bill × (1 + Tip% ÷ 100)",
+        steps=["Turn the tip percent into a decimal: 18% = 0.18.",
+               "Multiply it by the bill: 85 × 0.18 = $15.30.",
+               "Add it to the bill for the total: 85 + 15.30 = $100.30 (or in one step, 85 × 1.18)."],
+        examples=[ex_tip(85, 18), ex_tip(60, 20), ex_tip(42.5, 15), ex_tip(120, 22), ex_tip(23.8, 10)],
+        faq=[("How do I work out a tip in my head?", "Find 10% by moving the decimal point one place left ($85 becomes $8.50), then double it for 20% ($17) or add half of it for 15% ($12.75)."),
+             ("What percent did I tip?", "Divide the tip by the bill and multiply by 100: $12 on $60 = 12 ÷ 60 × 100 = 20%. That is calculation 1 on the Percentage Calculator."),
+             ("Do I tip on the amount before or after tax?", "Customs differ, and many people tip on the amount before tax. The maths is the same either way; only the bill you start from changes."),
+             ("How do I split the bill and the tip?", "Work out the total with the tip, then divide it by the number of people. Our Tip Calculator does both steps.")],
+        see=[("/tip-calculator", "Tip Calculator (split the bill)")],
+    ),
+    dict(
+        slug="average-percentage", tab="Average %", kind="avgpct", eq=1, extra=True,
+        title="Average Percentage: Weighted vs Simple Average",
+        h1="Average Percentage Calculator",
+        desc="Averaging percentages? Weight each one by its group size: 80% of 20 and 60% of 30 average to 68%, not the simple 70%. Free weighted and simple average calculator.",
+        labels=("Percents, e.g. 80, 60", "Group sizes, e.g. 20, 30"), default=("80, 60", "20, 30"), deep=(1, 34, 50),
+        intro="Class A averaged 80%, class B 60%: is the overall average 70%? Only if both classes are the same size. When the groups differ, a simple average of the percents gives the wrong answer; weight each percent by the size of its group. Leave the sizes empty for a simple average.",
+        answer="<b>Weighted average = (p₁ × n₁ + p₂ × n₂ + …) ÷ (n₁ + n₂ + …)</b>. Example: 80% of 20 students and 60% of 30 students give (16 + 18) ÷ 50 = <b>68%</b>. The simple average, (80 + 60) ÷ 2 = 70%, is only right when the groups are the same size.",
+        formula="Weighted average % = (p₁ × n₁ + p₂ × n₂ + …) ÷ (n₁ + n₂ + …)",
+        steps=["Turn each percent into a count: 80% of 20 = 16 and 60% of 30 = 18.",
+               "Add up the counts and add up the group sizes: 16 + 18 = 34 and 20 + 30 = 50.",
+               "Divide and multiply by 100: 34 ÷ 50 × 100 = 68%."],
+        examples=[ex_avg([80, 60], [20, 30]), ex_avg([90, 70, 50], [10, 10, 10]), ex_avg([25, 75], [300, 100]), ex_avg([95, 85], [1, 3]), ex_avg([12.5, 40], [400, 100])],
+        faq=[("When is the simple average right?", "When every percent comes from a group of the same size, such as tests with the same number of points. Then the weights cancel out."),
+             ("How do I average test scores worth different points?", "Add the points you got and divide by the points possible: 45/50 and 80/100 give 125 ÷ 150 = 83.33%, not the simple (90 + 80) ÷ 2 = 85%. Our Weighted Average Calculator does this with any weights."),
+             ("Can I average percentage changes?", "Not with a simple average either. A year of +10% followed by a year of −10% gives 1.1 × 0.9 = 0.99: a 1% loss overall, not 0%."),
+             ("What if I only know the percents, not the sizes?", "Then the exact overall percent can't be found; the simple average is only a rough guess.")],
+        see=[("/weighted-average-calculator", "Weighted Average Calculator")],
+    ),
+    dict(
+        slug="grade-percentage", tab="Grade %", kind="grade", eq=1, extra=True,
+        title="Grade Percentage Calculator: Score to Percent",
+        h1="Grade Percentage Calculator",
+        desc="Turn a score into a percentage: points earned ÷ points possible × 100. 42 out of 50 = 84%, a B. Free calculator with letter grades and worked examples.",
+        labels=("Points earned", "Points possible"), default=(42, 50),
+        intro="Got 42 out of 50, or 17 out of 20? Divide and multiply by 100 to get the percentage, then read off the letter grade. For a course grade with weighted assignments, or what you need on the final, use our Grade Calculator.",
+        answer="<b>Grade % = points earned ÷ points possible × 100</b>. Example: 42 out of 50 = 42 ÷ 50 × 100 = <b>84%</b>, a B on the common US scale.",
+        formula="Grade % = Earned ÷ Possible × 100",
+        steps=["Divide the points you earned by the points possible: 42 ÷ 50 = 0.84.",
+               "Multiply by 100: 0.84 × 100 = 84%.",
+               "Read off the letter: on the common US scale 90% and up is an A, 80-89% a B, 70-79% a C, 60-69% a D and below 60% an F. Schools differ, so check yours."],
+        examples=[ex_grade(42, 50), ex_grade(17, 20), ex_grade(73, 90), ex_grade(28, 40), ex_grade(95, 100)],
+        faq=[("What is 42 out of 50 as a percentage?", "84%, because 42 ÷ 50 = 0.84 and 0.84 × 100 = 84."),
+             ("How many can I miss and still get 90%?", "Multiply the points possible by 0.9: on a 40-point test you need 36, so you can miss 4."),
+             ("How do I combine tests worth different points?", "Add all the points earned and all the points possible, then divide. See our average percentage guide, or the Weighted Average Calculator."),
+             ("What do I need on the final exam?", "That depends on how much the final counts. Our Grade Calculator works it out from your current grade and the final's weight.")],
+        see=[("/gradecalculator", "Grade Calculator (what you need on the final)"), ("/percentagecalculator/average-percentage", "Average percentage guide")],
+    ),
 ]
 
-KIND_JS = {"of", "whatpct", "change", "diff", "reverse", "discount", "pofp"}
+KIND_JS = {"of", "whatpct", "change", "diff", "reverse", "discount", "pofp", "frac", "markup", "points", "tip", "avgpct", "grade"}
 RELATED_TOOLS = [("/tip-calculator", "Tip calculator"), ("/vatcalculator", "VAT calculator"),
                  ("/gradecalculator", "Grade calculator"), ("/compound-interest-calculator", "Compound interest calculator")]
 
@@ -299,8 +481,16 @@ html body.dark-mode .pcg-steps, html body.dark-mode .pcg-note, html body.dark-mo
 html body.dark-mode .pcg-row input {background:#1f1f1f;color:#eee;border-color:#4a5868;}
 html body.dark-mode .pcg-more a {color:#9fcbf2;border-color:#4a5868;}
 html body.dark-mode .pcg-more a:hover {background:#2f3b48;}
-html body.dark-mode .pcg-more a[aria-current] {background:#1479c7;color:#fff;}
+html body.dark-mode .pcg-more a[aria-current] {background:#1479c7;color:#fff !important;}
 html body.dark-mode .pcg-ex {border-color:#3a3a3a;}
+.pcg-tabs--more {align-items:center;margin-top:-0.4em;}
+.pcg-more-l {font-size:0.85em;color:#555;font-weight:700;}
+html body.dark-mode .pcg-more-l {color:#c8c8c8;}
+.page-title[dir=rtl] {display:block;}
+[dir=rtl] .pcg-answer {border-left:0;border-right:0.3em solid #1479c7;}
+[dir=rtl] .pcg-steps-list {margin:0.4em 1.6em 0.4em 0;}
+[dir=rtl] .pcg-li {text-align:right;}
+[dir=rtl] .pcg-row input {direction:ltr;text-align:right;}
 </style>"""
 
 
@@ -322,40 +512,60 @@ EN_UI = dict(crumb_home="Percentage Calculator", calc="Calculator", formula="For
              cta="All ten percentage calculations on one page, with formulas, saved numbers and share links:", cta_btn="Go to the Percentage Calculator",
              tabs_label="Other percentage calculations", prev="Previous calculation", next="Next calculation", add="+ New", add_t="Add another calculation of this type",
              dele="Delete", dele_t="Delete this calculation", langs="Language", title_suffix="Percentage Calculator")
-LANG_NAMES = {"en": "English", "es": "Español", "pt": "Português", "id": "Bahasa Indonesia", "fr": "Français", "de": "Deutsch"}
+LANG_NAMES = {"en": "English", "es": "Español", "pt": "Português", "id": "Bahasa Indonesia", "fr": "Français", "de": "Deutsch",
+              "hi": "हिन्दी", "vi": "Tiếng Việt", "tr": "Türkçe", "ja": "日本語", "ar": "العربية"}
 LANG_ATTR = {"en": "en"}
 for _c, _L in PT.LANGS.items():
     LANG_ATTR[_c] = _L["lang"]
 
 
+iso, noiso = I18N.iso, I18N.noiso
+
+
 def ctx(code):
     """Everything that differs per language."""
     if code == "en":
-        return dict(code="en", main=MAIN, ui=EN_UI, fmt=fmt, cur=lambda x: "$" + fmt(x), js=None)
+        return dict(code="en", main=MAIN, ui=EN_UI, fmt=fmt, cur=lambda x: "$" + fmt(x), js=None, rtl=False)
     L, T = PT.LANGS[code], I18N.LANGS[code]
-    th = " " if code == "fr" else "."
-    sw = lambda t: t.replace(",", "\x00").replace(".", ",").replace("\x00", th)
+    if L["dec"] == ",":
+        th = " " if code == "fr" else "."
+        sw = lambda t: t.replace(",", "\x00").replace(".", ",").replace("\x00", th)
+    else:
+        sw = lambda t: t                      # Hindi, Japanese, Arabic: 1,234.5 like English
     lf = lambda x: sw(fmt(x))
-    return dict(code=code, main="/" + L["slug"], ui=T["ui"], fmt=lf, cur=lambda x: T["cur"].replace("{n}", sw(money(x))), js=T["js"], L=L, T=T)
+    return dict(code=code, main="/" + L["slug"], ui=T["ui"], fmt=lf, cur=lambda x: T["cur"].replace("{n}", sw(money(x))), js=T["js"], L=L, T=T,
+                money=lambda x: sw(money(x)), rtl=bool(T.get("rtl")))
 
 
 def guides_for(code):
-    """The seven guides in this language: same kinds, numbers and order as GUIDES."""
+    """The guides in this language: same kinds, numbers and order as GUIDES (translated pages have the first seven only)."""
     if code == "en":
         return GUIDES
     C = ctx(code); T = C["T"]; f = C["fmt"]; out = []
     for g in GUIDES:
-        k = g["kind"]; t = dict(T["g"][k]); t.update(kind=k, eq=g["eq"], default=g["default"])
+        k = g["kind"]
+        if k not in T["g"]:
+            continue
+        t = dict(T["g"][k]); t.update(kind=k, eq=g["eq"], default=g["default"])
         pairs = T.get("pairs", {}).get(k) or [(x[3], x[4]) for x in g["examples"]]
+        if T.get("pairs", {}).get(k):
+            t["default"] = pairs[0]                    # the calculator starts with this language's own first example (₹800, 800.000 ₫ ...)
         qt, ht = T["ex"][k]; exs = []
         for a, b in pairs:
             r = {"of": k_of, "pofp": k_of, "whatpct": k_whatpct, "change": k_change, "diff": k_diff, "reverse": k_reverse, "discount": k_discount}[k](a, b)
             v = dict(a=f(a), b=f(b), r=f(r), a100=f(a / 100), b100=f(b / 100), ab=f(a / b) if b else "", ratio=f((b - a) / a) if a else "",
                      gap=f(abs(a - b)), avg=f((a + b) / 2), pct=f(abs(r)), word=T["word"][0 if r > 0 else 1],
-                     A=C["cur"](a), S=C["cur"](a * b / 100), R=C["cur"](r))
+                     A=C["cur"](a), S=C["cur"](a * b / 100), R=C["cur"](r), sn=C["money"](a * b / 100), rn=C["money"](r))
             fill = lambda s: re.sub(r"\{(\w+)\}", lambda m: v[m.group(1)], s)
             exs.append((fill(qt), fill(ht), g["eq"], a, b))
         t["examples"] = exs
+        if C["rtl"]:
+            for key in ("intro", "answer", "formula", "h1", "tab"):
+                t[key] = iso(t[key])
+            t["labels"] = tuple(iso(x) for x in t["labels"])
+            t["steps"] = [iso(s) for s in t["steps"]]
+            t["faq"] = [(iso(q), iso(a_)) for q, a_ in t["faq"]]
+            t["examples"] = [(iso(q), iso(h_), eq, a, b) for q, h_, eq, a, b in exs]
         out.append(t)
     return out
 
@@ -374,7 +584,7 @@ def all_codes():
 
 def alternates(kind):
     """hreflang links + the language menu of one guide (same kind in every language)."""
-    urls = {c: page_url(c, next(x for x in guides_for(c) if x["kind"] == kind)) for c in all_codes()}
+    urls = {c: page_url(c, x) for c in all_codes() for x in guides_for(c) if x["kind"] == kind}
     head = "".join('<link rel="alternate" hreflang="%s" href="%s" />' % (LANG_ATTR[c], u) for c, u in urls.items())
     head += '<link rel="alternate" hreflang="x-default" href="%s" />' % urls["en"]
     return head, urls
@@ -394,31 +604,45 @@ def body(C, G, g, urls):
     U, M, f = C["ui"], C["main"], C["fmt"]
     a, b = g["default"]
     la, lb = g["labels"]
+    dv = lambda v: v if isinstance(v, str) else f(v)
+    rtl = ' dir="rtl"' if C.get("rtl") else ""
+    auto = ' dir="auto"' if C.get("rtl") else ""
     langs = " &middot; ".join(('<b>%s</b>' % LANG_NAMES[c]) if c == C["code"] else '<a href="%s" hreflang="%s" lang="%s">%s</a>' % (u.replace(SITE, ""), LANG_ATTR[c], LANG_ATTR[c], LANG_NAMES[c])
                               for c, u in urls.items())
+    main_g = [x for x in G if not x.get("extra")]
+    extra_g = [x for x in G if x.get("extra")]
+    tab = lambda x: '<a class="pcg-tab" href="%s/%s"%s>%s</a>' % (M, x["slug"], ' aria-current="page"' if x["slug"] == g["slug"] else "", e(x["tab"]))
+    prev_glyph, next_glyph = ("&rsaquo;", "&lsaquo;") if C.get("rtl") else ("&lsaquo;", "&rsaquo;")
     out = []
-    out.append('<p class="page-description"><span class="pcg-crumb" style="display:block"><a href="%s">%s</a> &rsaquo; %s</span>%s</p>'
-               % (M, U["crumb_home"], e(g["h1"]), e(g["intro"])))
-    out.append('<p class="pcg-langs" aria-label="%s">&#127760; %s</p>' % (U["langs"], langs))
-    out.append('<div id="main-content">')
+    out.append('<p class="page-description"%s><span class="pcg-crumb" style="display:block"><a href="%s">%s</a> &rsaquo; %s</span>%s</p>'
+               % (rtl, M, U["crumb_home"], e(g["h1"]), e(g["intro"])))
+    if len(urls) > 1:
+        out.append('<p class="pcg-langs" aria-label="%s">&#127760; %s</p>' % (U["langs"], langs))
+    out.append('<div id="main-content"%s>' % rtl)
     out.append('<p class="pcg-answer">%s</p>' % g["answer"])
     out.append('<div class="pcg-calc" data-kind="%s" data-eq="%d" data-main="%s">' % (g["kind"], g["eq"], M))
-    out.append('<nav class="pcg-tabs" aria-label="%s">%s<a class="pcg-tab pcg-tab--all" href="%s">%s</a></nav>' % (U["tabs_label"], "".join(
-        '<a class="pcg-tab" href="%s/%s"%s>%s</a>' % (M, x["slug"], ' aria-current="page"' if x["slug"] == g["slug"] else "", e(x["tab"])) for x in G), M, U["all_tab"]))
+    out.append('<nav class="pcg-tabs" aria-label="%s">%s<a class="pcg-tab pcg-tab--all" href="%s">%s</a></nav>' % (U["tabs_label"], "".join(tab(x) for x in main_g), M, U["all_tab"]))
+    if extra_g:
+        out.append('<nav class="pcg-tabs pcg-tabs--more" aria-label="More percentage guides"><span class="pcg-more-l">More guides:</span>%s</nav>' % "".join(tab(x) for x in extra_g))
     out.append('<div class="pcg-head"><h2 class="header2 header2--top">%s</h2><span class="pcg-arrows">'
-               '<button type="button" class="pcg-arrow pcg-prev" title="%s" aria-label="%s">&lsaquo;</button><span class="pcg-pos"></span>'
-               '<button type="button" class="pcg-arrow pcg-next" title="%s" aria-label="%s">&rsaquo;</button>'
+               '<button type="button" class="pcg-arrow pcg-prev" title="%s" aria-label="%s">%s</button><span class="pcg-pos"></span>'
+               '<button type="button" class="pcg-arrow pcg-next" title="%s" aria-label="%s">%s</button>'
                '<button type="button" class="pcg-btn pcg-add" title="%s">%s</button><button type="button" class="pcg-btn pcg-del" title="%s" hidden>%s</button></span></div>'
-               % (U["calc"], U["prev"], U["prev"], U["next"], U["next"], U["add_t"], U["add"], U["dele_t"], U["dele"]))
-    out.append('<div class="pcg-row"><label>%s<input class="pcg-a" type="text" inputmode="decimal" autocomplete="off" value="%s"></label>'
-               '<label>%s<input class="pcg-b" type="text" inputmode="decimal" autocomplete="off" value="%s"></label></div>' % (e(la), f(a), e(lb), f(b)))
-    out.append('<div class="pcg-out" aria-live="polite"></div><div class="pcg-steps"></div>')
-    out.append('<a class="pcg-open" href="%s">%s</a>' % (deep2(M, g["eq"], a, b), U["open"]))
+               % (U["calc"], U["prev"], U["prev"], prev_glyph, U["next"], U["next"], next_glyph, U["add_t"], U["add"], U["dele_t"], U["dele"]))
+    mode = "text" if g["kind"] == "avgpct" else "decimal"
+    row = '<label>%s<input class="pcg-a" type="text" inputmode="%s" autocomplete="off" value="%s"></label>' % (e(la), mode, dv(a))
+    if lb is not None:
+        row += '<label>%s<input class="pcg-b" type="text" inputmode="%s" autocomplete="off" value="%s"></label>' % (e(lb), mode, dv(b))
+    out.append('<div class="pcg-row">%s</div>' % row)
+    out.append('<div class="pcg-out" aria-live="polite"%s></div><div class="pcg-steps"%s></div>' % (auto, auto))
+    d_eq, d_a, d_b = g.get("deep") or (g["eq"], a, b)
+    out.append('<a class="pcg-open" href="%s">%s</a>' % (deep2(M, d_eq, d_a, d_b), U["open"]))
     out.append('<div class="pcg-list" hidden></div>')
     out.append('<p class="pcg-note">%s</p>' % U["note"].replace("{link}", '<a class="link" href="%s">%s</a>' % (M, U["note_link"])))
     out.append('</div>')
-    out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2><p class="pcg-formula">%s</p><ol class="pcg-steps-list">%s</ol></div>'
-               % (U["formula"], e(g["formula"]), "".join("<li>%s</li>" % e(s) for s in g["steps"])))
+    out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2><p class="pcg-formula">%s</p><ol class="pcg-steps-list">%s</ol>%s</div>'
+               % (U["formula"], e(g["formula"]), "".join("<li>%s</li>" % e(s) for s in g["steps"]),
+                  ('<p class="pcg-note">See also: %s</p>' % " &middot; ".join('<a class="link" href="%s">%s</a>' % (u, e(x)) for u, x in g["see"])) if g.get("see") else ""))
     exs = ['<div class="pcg-ex"><b>%s</b> %s <a href="%s">%s</a></div>' % (e(q), how, deep2(M, eq, xa, xb), U["open_short"]) for q, how, eq, xa, xb in g["examples"]]
     out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2>%s</div>' % (U["examples"], "".join(exs)))
     out.append('<div class="box-border pcg-faq"><h2 class="header2 header2--top">%s</h2>%s</div>'
@@ -445,7 +669,7 @@ def jsonld(C, g, url):
         {"@type": "WebPage", "name": g["title"], "url": url, "inLanguage": LANG_ATTR[C["code"]],
          "isPartOf": {"@type": "WebApplication", "name": U["crumb_home"], "url": SITE + C["main"]}},
     ]
-    return '<script type="application/ld+json">%s</script>' % json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+    return '<script type="application/ld+json">%s</script>' % noiso(json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)).replace("</", "<\\/")
 
 
 def build(shell, code, g):
@@ -481,8 +705,8 @@ def build(shell, code, g):
     js = '<script>window.PCG_I18N = %s;</script>' % json.dumps(C["js"], ensure_ascii=False) if C["js"] else ""
     rep(r"</head>", CSS + alt_head + jsonld(C, g, url) + "</head>")
     rep(r'<h1 class="page-title">.*?</div>(?=\s*<!-- PC \(Responsive/Rectangle\) Matched Content -->)',
-        '<h1 class="page-title">%s</h1>%s' % (e(g["h1"]), body(C, G, g, urls)), 1, re.S)
-    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS -->%s<script src="/percentagecalculator/js/guides.js?v=2" defer></script></body>' % js, 1)
+        '<h1 class="page-title"%s>%s</h1>%s' % (' dir="rtl"' if C.get("rtl") else "", e(g["h1"]), body(C, G, g, urls)), 1, re.S)
+    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS -->%s<script src="/percentagecalculator/js/guides.js?v=3" defer></script></body>' % js, 1)
     assert "guides.js" in h
     h = h.replace("<!DOCTYPE html>", "<!DOCTYPE html><!-- GENERATED by build_percentage_guides.py: do not edit by hand -->", 1)
     return h

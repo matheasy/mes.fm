@@ -108,6 +108,9 @@ def clean(html: str, page_name: str) -> str:
     # language menu (PC-LANGS): the other languages are bundled pages
     for fn, slug in LANG_FILES.items():
         html = html.replace('href="/%s"' % slug, 'href="%s"' % fn)
+    # languages added on the web after this app build (hi / vi / tr / ja / ar, 2026-12-03) are not bundled: drop their menu items
+    # (a "/slug" link would leave the app); bundle one by adding it to LANGS above
+    html = re.sub(r'<li><a href="/[^"]*" hreflang="[^"]*" lang="[^"]*"(?: aria-current="page")?>[^<]*</a></li>', "", html)
 
     # the web's "More like this" side column (add_sidebar.py): ad slot + links to
     # web-only pages, none of which belongs in the app
