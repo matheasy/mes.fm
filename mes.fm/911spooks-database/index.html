@@ -1256,7 +1256,26 @@ body.dark-mode #main-content .sp-db { color:#ddd; }
 .sp-table tbody tr:hover td { background:#f7fafd; }
 .sp-table tr.sp-hl td { background:#e7f2fb; }
 .sp-table tr[hidden] { display:none; }
-.sp-table td.sp-tn { font-weight:600; white-space:nowrap; position:sticky; left:0; background:#fff; z-index:0; }
+.sp-table td.sp-tn { font-weight:600; position:sticky; left:0; background:#fff; z-index:0; min-width:6.5em; max-width:12em; overflow-wrap:anywhere; }
+/* Drag the edge of a heading to change that column's width (saved in localStorage mes-spooks:colw) */
+.sp-table thead th { position:sticky; }
+.sp-table th .sp-rsz { position:absolute; top:0; right:-6px; width:12px; height:100%; cursor:col-resize; touch-action:none; z-index:3; outline:none; }
+.sp-table th .sp-rsz::after { content:""; position:absolute; top:22%; bottom:22%; left:5px; width:2px; border-radius:2px; background:#c4cad2; }
+.sp-table th .sp-rsz:hover::after, .sp-table th .sp-rsz:focus-visible::after, .sp-table th .sp-rsz.is-drag::after { background:#1d6fa5; top:0; bottom:0; }
+.sp-table th:last-child .sp-rsz { right:0; }
+.sp-table.sp-fixed { table-layout:fixed; min-width:0; }
+.sp-table.sp-fixed td, .sp-table.sp-fixed th { max-width:none; min-width:0; overflow-wrap:anywhere; white-space:normal; }
+.sp-table.sp-fixed th button { white-space:normal; }
+.sp-table.sp-fixed td.sp-tp .sp-posts { min-width:0; }
+.sp-table.sp-fixed td.sp-tp .sp-posts summary { white-space:normal; }
+.sp-table.sp-fixed .sp-grp { white-space:normal; display:inline-block; max-width:100%; }
+.sp-thint { font-size:.85em; color:#666; margin:.2em 0 .4em; }
+.sp-thint[hidden] { display:none; }
+.sp-thint button { font:inherit; border:0; background:none; color:#1d6fa5; text-decoration:underline; cursor:pointer; padding:0; }
+body.dark-mode #main-content .sp-thint { color:#aaa; }
+body.dark-mode #main-content .sp-thint button { color:#7cc0f5; }
+body.dark-mode .sp-table th .sp-rsz::after { background:#555; }
+body.dark-mode .sp-table th .sp-rsz:hover::after, body.dark-mode .sp-table th .sp-rsz:focus-visible::after, body.dark-mode .sp-table th .sp-rsz.is-drag::after { background:#7cc0f5; }
 .sp-table td.sp-tn a { color:#1a1a1a; text-decoration:none; }
 .sp-table td.sp-tn a:hover { text-decoration:underline; }
 .sp-table td.sp-tnote { min-width:16em; line-height:1.4; overflow-wrap:anywhere; }
@@ -1265,7 +1284,7 @@ body.dark-mode #main-content .sp-db { color:#ddd; }
 .sp-table td.sp-tp { white-space:nowrap; color:#1d5f91; }
 .sp-table td.sp-tp .sp-posts { margin:0; font-size:1em; white-space:normal; min-width:12em; }
 .sp-table td.sp-tp .sp-posts summary { white-space:nowrap; }
-.sp-table .sp-grp { white-space:nowrap; }
+.sp-table .sp-grp { white-space:normal; }
 .sp-table .sp-none { color:#999; }
 body.dark-mode .sp-twrap { border-color:#3a3a3a; }
 body.dark-mode .sp-table th, body.dark-mode .sp-table td { border-bottom-color:#333; }
@@ -2642,6 +2661,61 @@ var MES_Vars = {
       st.tsort = tsort; save(); tOrder();
     });
     twrap.appendChild(t);
+    colResize(t);
+  }
+  /* Column widths: drag the line at the right edge of a heading (mouse, touch, pen), arrow keys when it has focus
+     (Shift = bigger steps), double-click or Enter = back to the normal widths. Saved in localStorage. */
+  var CW_KEY = 'mes-spooks:colw', MINW = 48;
+  function colResize(t) {
+    var ths = Array.prototype.slice.call(t.querySelectorAll('thead th'));
+    var cg = document.createElement('colgroup'), cols = ths.map(function () { var c = document.createElement('col'); cg.appendChild(c); return c; });
+    t.insertBefore(cg, t.firstChild);
+    var hint = document.createElement('p'); hint.className = 'sp-thint';
+    hint.innerHTML = 'Drag the line between two headings to change a column\u2019s width. <button type="button">Normal widths</button>';
+    twrap.parentNode.insertBefore(hint, twrap);
+    var w = null;
+    try { var sv = JSON.parse(localStorage.getItem(CW_KEY) || 'null'); if (Array.isArray(sv) && sv.length === ths.length && sv.every(function (x) { return x >= MINW && x < 3000; })) w = sv; } catch (e) {}
+    function paint() {
+      t.classList.toggle('sp-fixed', !!w);
+      cols.forEach(function (c, i) { c.style.width = w ? w[i] + 'px' : ''; });
+      t.style.width = w ? w.reduce(function (a, b) { return a + b; }, 0) + 'px' : '';
+      hint.querySelector('button').hidden = !w;
+      ths.forEach(function (th, i) { var h = th.querySelector('.sp-rsz'); h.setAttribute('aria-valuenow', Math.round(w ? w[i] : th.getBoundingClientRect().width)); });
+    }
+    function store() { try { if (w) localStorage.setItem(CW_KEY, JSON.stringify(w)); else localStorage.removeItem(CW_KEY); } catch (e) {} }
+    function measure() { return ths.map(function (th) { return Math.max(MINW, Math.round(th.getBoundingClientRect().width)); }); }
+    function reset() { w = null; store(); paint(); }
+    function setW(i, v) { if (!w) w = measure(); w[i] = Math.max(MINW, Math.min(2000, Math.round(v))); paint(); }
+    hint.querySelector('button').addEventListener('click', reset);
+    ths.forEach(function (th, i) {
+      var h = document.createElement('span'); h.className = 'sp-rsz'; h.tabIndex = 0;
+      h.setAttribute('role', 'separator'); h.setAttribute('aria-orientation', 'vertical');
+      h.setAttribute('aria-label', 'Width of the ' + COLS[i][1] + ' column'); h.setAttribute('aria-valuemin', MINW);
+      h.title = 'Drag to change the width \u00b7 double-click = normal widths';
+      th.appendChild(h);
+      var x0 = 0, w0 = 0, id = null;
+      h.addEventListener('pointerdown', function (e) {
+        if (e.button > 0) return;
+        e.preventDefault(); e.stopPropagation();
+        if (!w) w = measure();
+        x0 = e.clientX; w0 = w[i]; id = e.pointerId; h.classList.add('is-drag');
+        try { h.setPointerCapture(id); } catch (er) {}
+      });
+      h.addEventListener('pointermove', function (e) { if (id !== e.pointerId) return; setW(i, w0 + e.clientX - x0); });
+      function end(e) { if (id !== e.pointerId) return; id = null; h.classList.remove('is-drag'); store(); }
+      h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+      h.addEventListener('click', function (e) { e.stopPropagation(); });
+      h.addEventListener('dblclick', function (e) { e.preventDefault(); e.stopPropagation(); reset(); });
+      h.addEventListener('keydown', function (e) {
+        var st = e.shiftKey ? 40 : 10, cur = w ? w[i] : th.getBoundingClientRect().width;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setW(i, cur - st); store(); }
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setW(i, cur + st); store(); }
+        else if (e.key === 'Enter' || e.key === 'Home') reset();
+        else return;
+        e.preventDefault();
+      });
+    });
+    paint();
   }
   function tOrder() {
     if (!tbody) return;
@@ -2675,6 +2749,7 @@ var MES_Vars = {
     grid.classList.toggle('sp-compact', v === 'compact');
     if (v === 'table') { buildTable(); tOrder(); }
     grid.hidden = v === 'table'; twrap.hidden = v !== 'table';
+    var th0 = document.querySelector('.sp-thint'); if (th0) th0.hidden = v !== 'table';
     Array.prototype.forEach.call(views.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-v') === v ? 'true' : 'false'); });
   }
   views.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; st.view = b.getAttribute('data-v'); save(); setView(st.view); });
