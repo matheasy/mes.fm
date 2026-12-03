@@ -34,7 +34,7 @@
 		PD.hist.reset(PD.snapshot()); render();
 		if (!PD.S.bmAsked && !PD.bmOn() && out.length >= 3) PD.toast("This PDF has " + out.length + " bookmarks: tap 🔖 to see them", 3500);
 	}
-	PD.on("open", function () { selId = null; made = null; if (busy) busy.stop = true; render(); var d = PD.doc; readOutline(d).then(function () { if (PD.doc === d && !bms().length && d.pages.length >= 12) made = "This PDF has no bookmarks. Make them from its table of contents or headings:"; render(); }); });
+	PD.on("open", function () { selId = null; made = null; if (busy) busy.stop = true; render(); var d = PD.doc; if (!d || d._keep) return; readOutline(d).then(function () { if (PD.doc === d && !bms().length && d.pages.length >= 12) made = "This PDF has no bookmarks. Make them from its table of contents or headings:"; render(); }); });
 	PD.on("history", render); PD.on("layout", function () { if (PD.bmOn()) markCur(); }); PD.on("cur", markCur);
 
 	/* ---------- making them ---------- */

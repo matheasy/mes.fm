@@ -1,5 +1,6 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu pd" id="pd">
+		<div class="pd-doctabs" id="pd-doctabs" role="tablist" aria-label="Open PDFs" hidden></div>
 		<div class="pd-top">
 			<div class="pd-top-l">
 				<button type="button" class="pd-btn" id="pd-open" title="Open a PDF (Ctrl+O)"><span class="pd-ico" aria-hidden="true">&#128194;</span><span class="pd-lbl"> Open PDF</span></button>
@@ -54,7 +55,7 @@
 		</div>
 		<div class="pd-status"><span id="pd-st-doc">No file</span><span id="pd-st-sel"></span><span class="pd-hint" id="pd-hint"></span></div>
 		<div class="pd-grip" id="pd-grip" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag to make the editor taller or shorter (double-click: back to normal)"></div>
-		<input type="file" id="pd-file" accept="application/pdf,.pdf" hidden>
+		<input type="file" id="pd-file" accept="application/pdf,.pdf" multiple hidden>
 		<input type="file" id="pd-addfile" accept="application/pdf,.pdf" hidden>
 		<input type="file" id="pd-imgfile" accept="image/*" hidden>
 		<textarea id="pd-textedit" class="pd-textedit" spellcheck="false" aria-label="Edit text" hidden></textarea>

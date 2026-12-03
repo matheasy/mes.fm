@@ -62,6 +62,6 @@
 	PD.on("rendered", function (p) { if (PD.tool === "form") build(p); });
 	// tell the person when a PDF has fillable fields
 	PD.on("open", function () {
-		(async function () { var n = 0, d = PD.doc; if (!d) return; for (var i = 0; i < Math.min(d.pages.length, 40); i++) { n += (await PD.fields(d.pages[i])).length; if (n) break; } if (PD.doc === d && n) { PD.toast("This PDF has fillable fields. Choose the Fill form tool to type into them.", 5000); var b = $("pd-tools").querySelector('[data-t="form"]'); if (b) { b.style.outline = "2px solid var(--pd-on)"; setTimeout(function () { b.style.outline = ""; }, 6000); } } })();
+		(async function () { var n = 0, d = PD.doc; if (!d || PD.switching) return; for (var i = 0; i < Math.min(d.pages.length, 40); i++) { n += (await PD.fields(d.pages[i])).length; if (n) break; } if (PD.doc === d && n) { PD.toast("This PDF has fillable fields. Choose the Fill form tool to type into them.", 5000); var b = $("pd-tools").querySelector('[data-t="form"]'); if (b) { b.style.outline = "2px solid var(--pd-on)"; setTimeout(function () { b.style.outline = ""; }, 6000); } } })();
 	});
 })();
