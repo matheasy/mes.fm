@@ -486,7 +486,7 @@
 	PE.shapeTarget = shapeTarget;
 	/* redraw a shape layer from its settings, keeping it where it is on the picture (also when it was moved, scaled or turned) */
 	PE.shapeRender = function (L) {
-		var s = L.shape; if (!s) return; var o = s.o, box = shapeBox(s.kind, s.a, s.b, o, s.sq), c = mk(Math.max(1, box.w), Math.max(1, box.h)), x = c.getContext("2d");
+		var s = L.shape; if (!s) return; if (s.kind === "redact") { PE.redactRender(L); return; } var o = s.o, box = shapeBox(s.kind, s.a, s.b, o, s.sq), c = mk(Math.max(1, box.w), Math.max(1, box.h)), x = c.getContext("2d");
 		x.translate(-box.x, -box.y); drawShape(x, s.kind, s.a, s.b, o, s.sq, s.fg, s.bg);
 		var ow = L.canvas.width, oh = L.canvas.height, dx = (box.x + box.w / 2 - ow / 2) * L.sx, dy = (box.y + box.h / 2 - oh / 2) * L.sy, cs = Math.cos(L.rot), sn = Math.sin(L.rot);
 		L.cx += cs * dx - sn * dy; L.cy += sn * dx + cs * dy;
@@ -496,11 +496,59 @@
 		L.canvas = c; L.rev++; PE.invalidate(); PE.invalidateOverlay();
 	};
 	PE.on("opts", function (id) { if (id !== "shape") return; var o = PE.opt.shape; if (shapeTarget()) { o.fgc = o.bgc = null; return; } if (o.fgc && o.fgc !== PE.fg) PE.setFg(o.fgc); if (o.bgc && o.bgc !== PE.bg) PE.setBg(o.bgc); o.fgc = o.bgc = null; });
-	function redact(box, r, o) {
-		var x0 = Math.max(0, Math.floor(r.x)), y0 = Math.max(0, Math.floor(r.y)), x1 = Math.min(PE.doc.w, Math.ceil(r.x + r.w)), y1 = Math.min(PE.doc.h, Math.ceil(r.y + r.h)), w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return;
-		var flat = PE.flatten(), c = mk(w, h), x = c.getContext("2d"); x.drawImage(flat, x0, y0, w, h, 0, 0, w, h);
-		if (o.redact === "solid") { x.fillStyle = PE.fg; x.fillRect(0, 0, w, h); } else { var id = x.getImageData(0, 0, w, h); if (o.redact === "blur") P.gaussianBlur(id.data, w, h, o.amount); else P.pixelate(id.data, w, h, Math.max(2, o.amount)); x.putImageData(id, 0, 0); }
-		if (PE.sel) PE.restrictToSel(x, x0, y0, w, h);
-		var L = PE.makeLayer({ canvas: c, x: x0, y: y0, name: o.redact === "solid" ? "Hidden area" : o.redact === "blur" ? "Blurred area" : "Pixelated area" }); PE.addLayer(L, PE.doc.layers.length); PE.commit("Hide area");
+	/* Blur / hide part of the picture (the "redact" shape kind and the Blur / Hide Area tool): the area is copied from the merged picture, blurred,
+	   pixelated or covered, and put on its own layer on top. The layer remembers how it was made (L.shape kind "redact"), so choosing another style
+	   or strength while it is selected redraws it from what is under it now. */
+	function redactName(m) { return m === "solid" ? "Hidden area" : m === "blur" ? "Blurred area" : "Pixelated area"; }
+	function redactPaint(x, w, h, o, color) {
+		if (o.redact === "solid") { x.fillStyle = color || PE.fg; x.fillRect(0, 0, w, h); return; }
+		var id = x.getImageData(0, 0, w, h); if (o.redact === "blur") { P.gaussianBlur(id.data, w, h, o.amount); P.gaussianBlur(id.data, w, h, o.amount); } else P.pixelate(id.data, w, h, Math.max(2, o.amount)); x.putImageData(id, 0, 0);
 	}
+	function redact(box, r, o, color) {
+		var x0 = Math.max(0, Math.floor(r.x)), y0 = Math.max(0, Math.floor(r.y)), x1 = Math.min(PE.doc.w, Math.ceil(r.x + r.w)), y1 = Math.min(PE.doc.h, Math.ceil(r.y + r.h)), w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return null;
+		var flat = PE.flatten(), c = mk(w, h), x = c.getContext("2d"); x.drawImage(flat, x0, y0, w, h, 0, 0, w, h);
+		color = color || PE.fg; redactPaint(x, w, h, o, color);
+		var masked = !!PE.sel; if (masked) PE.restrictToSel(x, x0, y0, w, h);
+		var L = PE.makeLayer({ canvas: c, x: x0, y: y0, name: redactName(o.redact) });
+		if (!masked) L.shape = { v: 1, kind: "redact", a: { x: 0, y: 0 }, b: { x: w, y: h }, sq: false, fg: color, bg: PE.bg, o: { redact: o.redact, amount: o.amount } };
+		PE.addLayer(L, PE.doc.layers.length); PE.setActive && PE.setActive(L.id); PE.commit(o.redact === "solid" ? "Hide area" : o.redact === "blur" ? "Blur area" : "Pixelate area"); return L;
+	}
+	/* redraw a blur / hide layer where it sits now (after a style or strength change, or after it was moved) */
+	PE.redactRender = function (L) {
+		var s = L.shape; if (!s || s.kind !== "redact") return; var w = L.canvas.width, h = L.canvas.height;
+		if (L.rot || Math.abs(L.sx - 1) > 1e-6 || Math.abs(L.sy - 1) > 1e-6) { PE.bake(L); if (!L.canvas) return; w = L.canvas.width; h = L.canvas.height; L.shape = s; }
+		var og = PE.origin ? PE.origin(L) : { x: L.cx - w / 2, y: L.cy - h / 2 }, x0 = Math.round(og.x), y0 = Math.round(og.y);
+		var vis = L.visible; L.visible = false; var flat; try { flat = PE.flatten(); } finally { L.visible = vis; }
+		var c = mk(w, h), x = c.getContext("2d"); x.drawImage(flat, -x0, -y0); redactPaint(x, w, h, s.o, s.fg);
+		L.canvas = c; L.name = redactName(s.o.redact); L.rev++; PE.invalidate(); PE.emit("layers");
+	};
+	var bh = null;
+	PE.defTool({ id: "blur", name: "Blur / Hide Area", key: "p", icon: "▦", opts: { redact: "blur", amount: 24, color: "#000000" },
+		ui: [{ type: "note", when: function () { return !!blurTarget(); }, label: "✎ Changing the selected blurred area. Drag on the picture to blur another part." },
+			{ k: "redact", label: "Hide with", type: "seg", options: [["blur", "Blur"], ["pixelate", "Pixelate"], ["solid", "Solid colour"]], help: "Blur makes text unreadable but soft. Pixelate turns it into big squares (mosaic). Solid colour covers it completely: the safest for passwords, addresses and other private details." },
+			{ k: "amount", label: "Strength", type: "range", min: 4, max: 60, step: 1, hideFor: ["solid"], help: "How strongly the area is blurred or how big the squares are. If you can still read the text, turn it up." },
+			{ k: "color", label: "Colour", type: "color", showFor: ["solid"] }],
+		hint: "Drag a box over the text or face you want to hide: it is blurred at once (Ctrl+Z undoes it). Each area is its own layer: click it later to change the style or strength, drag it with the Move tool, or delete it.",
+		optsTarget: function () { var L = blurTarget(); return L ? L.shape.o : null; },
+		optGet: function (k) { var L = blurTarget(); if (k === "kind") return L ? L.shape.o.redact : PE.opt.blur.redact; if (!L) return undefined; if (k === "color") return L.shape.fg; return L.shape.o[k]; },
+		onopt: function (k, v) { var L = blurTarget(); if (!L) return; delete L.shape.o.color; delete L.shape.o.kind; if (k === "color") L.shape.fg = v; PE.redactRender(L); PE.later("blur", function () { PE.commit("Change blurred area"); }, 500); },
+		down: function (e) { bh = { a: e, b: e, sq: false }; },
+		move: function (e) { if (bh) { bh.b = e; bh.sq = e.shift; PE.invalidateOverlay(); } },
+		up: function (e) {
+			var s = bh; bh = null; if (!s) return; var a = s.a, b = s.b;
+			if (Math.hypot(b.x - a.x, b.y - a.y) < 4) { var hit = PE.layerAt(a.x, a.y); if (hit && hit.shape && hit.shape.kind === "redact") { PE.setActive(hit.id); PE.emit("opts", "blur"); PE.toast("Selected \u201c" + hit.name + "\u201d: change the style or strength in the bar above"); } else PE.toast("Drag a box over the part you want to blur"); return; }
+			var o = PE.opt.blur, r = norm(a, b, s.sq), L = redact(null, r, { redact: o.redact, amount: o.amount }, o.color);
+			if (L) PE.emit("opts", "blur");
+		},
+		overlay: function (x) {
+			var v = PE.view; x.save(); x.setTransform(v.dpr * v.zoom, 0, 0, v.dpr * v.zoom, v.dpr * v.px, v.dpr * v.py);
+			var T = blurTarget(); if (T && !bh) { var og = PE.origin ? PE.origin(T) : { x: T.cx - T.canvas.width / 2, y: T.cy - T.canvas.height / 2 }; x.setLineDash([5 / v.zoom, 4 / v.zoom]); x.lineWidth = 1.5 / v.zoom; x.strokeStyle = "#7c3aed"; x.strokeRect(og.x, og.y, T.canvas.width * T.sx, T.canvas.height * T.sy); }
+			if (bh) { var r = norm(bh.a, bh.b, bh.sq); x.setLineDash([6 / v.zoom, 5 / v.zoom]); x.lineWidth = 1.5 / v.zoom; x.strokeStyle = "#ff3d3d"; x.fillStyle = "rgba(255,61,61,0.15)"; x.fillRect(r.x, r.y, r.w, r.h); x.strokeRect(r.x, r.y, r.w, r.h); }
+			x.restore();
+		}, cancel: function () { bh = null; } });
+	function blurTarget() { var L = PE.doc && PE.active(); return L && L.shape && L.shape.kind === "redact" && !L.locked ? L : null; }
+	PE.blurTarget = blurTarget;
+	/* open the blur tool from a menu / button / the Simple rail, with a word of help */
+	PE.startBlur = function (mode) { if (mode) PE.opt.blur.redact = mode; PE.setTool("blur"); PE.emit("opts", "blur"); if (!PE.doc) { PE.toast("Open a picture first, then drag a box over the part to blur"); return; } if (PE.sel && PE.selBounds()) { blurSelection(); return; } PE.toast("Drag a box over the text or face you want to hide"); };
+	function blurSelection() { var b = PE.selBounds(), o = PE.opt.blur; redact(null, b, { redact: o.redact, amount: o.amount }, o.color); }
 })();

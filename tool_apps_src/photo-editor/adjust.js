@@ -134,7 +134,7 @@
 	var run0 = PE.runAdjust; PE.runAdjust = function (id) { if (id === "quick") { PE.showAdjust(true); return; } return run0.apply(this, arguments); };
 
 	/* ---------- Simple mode ---------- */
-	var RAIL = [["uploads", "Uploads", "🖼"], ["sizes", "Sizes", "⤢"], ["text", "Text", "@text"], ["elements", "Elements", "@shape"], ["draw", "Draw", "@brush"], ["crop", "Crop", "@crop"], ["adjust", "Adjust", "◐"]];
+	var RAIL = [["uploads", "Uploads", "🖼"], ["sizes", "Sizes", "⤢"], ["text", "Text", "@text"], ["elements", "Elements", "@shape"], ["draw", "Draw", "@brush"], ["crop", "Crop", "@crop"], ["blur", "Blur / hide", "@blur"], ["adjust", "Adjust", "◐"]];
 	function ico(g) { return g.charAt(0) === "@" && PE.toolIcon ? PE.toolIcon(g.slice(1), "") : esc(g); }
 	/* small line drawings for the Elements tiles (no emoji font needed: Windows 7 has none) */
 	var SV = function (b) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + "</svg>"; };
@@ -200,6 +200,10 @@
 			body.appendChild(btn("Rotate / straighten…", "pe-drawer-wide", null, function () { if (PE.doc) PE.dlgStraighten(); }));
 			body.appendChild(btn("Resize the picture…", "pe-drawer-wide", null, function () { if (PE.doc) PE.dlgImageSize(); }));
 			body.appendChild(btn("Remove the background (AI)…", "pe-drawer-wide", null, function () { if (PE.aiRemoveBackground) PE.aiRemoveBackground(); }));
+		} else if (id === "blur") {
+			body.appendChild(el("p", "pe-drawer-p", "Hide text, a face, a name or a number: pick a style, then drag a box over it on the picture."));
+			[["blur", "Blur it"], ["pixelate", "Pixelate (mosaic)"], ["solid", "Cover with a solid colour"]].forEach(function (m, i) { body.appendChild(btn(m[1], (i ? "" : "pe-btn--primary ") + "pe-drawer-wide", null, function () { PE.startBlur(m[0]); })); });
+			body.appendChild(el("p", "pe-drawer-p", "Strength is in the bar above the picture. Each blurred area is its own layer: click it later to change it. Ctrl+Z undoes."));
 		} else if (id === "adjust") { PE.showAdjust(true); }
 		placeAdjust(); window.dispatchEvent(new Event("resize"));
 	}
@@ -223,7 +227,9 @@
 		var ab = el("button", "pe-ib pe-ib--txt", '◐<span> Adjust</span>'); ab.type = "button"; ab.id = "pe-adjbtn"; ab.setAttribute("aria-pressed", "false"); ab.title = "Quick adjust: brightness, contrast, colour sliders and one-click filters";
 		ab.addEventListener("click", function () { if (simple()) { openDrawer(railSel === "adjust" ? "" : "adjust"); return; } PE.showAdjust(); });
 		var sb = el("button", "pe-ib pe-ib--txt", "✨<span> Simple</span>"); sb.type = "button"; sb.id = "pe-simplebtn"; sb.setAttribute("aria-pressed", "false"); sb.title = "Simple mode: a big picture and a few easy tools (like Canva)"; sb.addEventListener("click", function () { setSimple(!simple()); });
-		tr.insertBefore(sb, save || null); tr.insertBefore(ab, sb);
+		var bb = el("button", "pe-ib pe-ib--txt", '▦<span> Blur / hide</span>'); bb.type = "button"; bb.id = "pe-blurbtn"; bb.title = "Blur, pixelate or cover part of the picture (text, faces, names): drag a box over it";
+		bb.addEventListener("click", function () { if (simple()) { openDrawer(railSel === "blur" ? "" : "blur"); return; } PE.startBlur(); });
+		tr.insertBefore(sb, save || null); tr.insertBefore(ab, sb); tr.insertBefore(bb, ab);
 	}
 
 	/* ---------- hand-over to / from the Compressor and the Image Converter ---------- */

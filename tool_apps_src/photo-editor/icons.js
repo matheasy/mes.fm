@@ -31,6 +31,7 @@
 		text: D("M5 5h14M12 5v14M9 19h6"),
 		equation: D("M18 5H6.5l6 7-6 7H18"),
 		shape: R(3, 6, 18, 12, 1.5),
+		blurarea: R(3, 5, 18, 14, 1.5) + D("M8 5v14M13 5v14M18 5v14M3 10h18M3 15h18", ' stroke-width="1" opacity=".7"'),
 		undo: D("M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"),
 		redo: D("M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"),
 		expand: D("M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"),
@@ -70,10 +71,10 @@
 		sparkle: D("M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5zM19 16v4M17 18h4")
 	};
 	// character -> icon (VS16 after an emoji is dropped with it)
-	var GLYPH = { "✥": "move", "⬚": "marquee", "➰": "lasso", "✨": "sparkle", "⛶": "fullscreen", "🖌": "brush", "👆": "smudge", "◌": "eraser", "🧽": "objerase", "💧": "retouch", "🪣": "bucket", "◐": "halfleft", "💉": "eyedropper", "✋": "hand", "🔍": "search", "🔎": "search", "▭": "shape",
+	var GLYPH = { "▦": "blurarea", "✥": "move", "⬚": "marquee", "➰": "lasso", "✨": "sparkle", "⛶": "fullscreen", "🖌": "brush", "👆": "smudge", "◌": "eraser", "🧽": "objerase", "💧": "retouch", "🪣": "bucket", "◐": "halfleft", "💉": "eyedropper", "✋": "hand", "🔍": "search", "🔎": "search", "▭": "shape",
 		"↶": "undo", "↷": "redo", "⤢": "expand", "⤡": "shrink", "💾": "save", "⧉": "copy", "🔗": "link", "⬇": "download", "📥": "download", "📁": "folder", "📂": "folderopen", "✎": "pencil", "✏": "pencil", "🗑": "trash", "🔒": "lock", "🔓": "unlock", "◑": "mask", "⇄": "swap", "⚙": "gear", "📌": "pin",
 		"✕": "close", "✖": "close", "✓": "check", "✔": "check", "👁": "eye", "⇕": "tall", "⇩": "mergedown", "■": "square", "＋": "plus", "⚠": "warn", "🖼": "picture", "📄": "page", "✂": "scissors", "↺": "rotl", "⟲": "rotl", "⟳": "rotr", "↻": "rotr", "▸": "chevr", "▶": "chevr", "▾": "chevd", "▼": "chevd", "▲": "chevu" };
-	var TOOL = { move: "move", marquee: "marquee", lasso: "lasso", wand: "wand", crop: "crop", layercrop: "layercrop", brush: "brush", smudge: "smudge", eraser: "eraser", clone: "clone", retouch: "retouch", objerase: "objerase", bucket: "bucket", gradient: "gradient", eyedropper: "eyedropper", hand: "hand", zoom: "zoom", text: "text", equation: "equation", shape: "shape" };
+	var TOOL = { move: "move", marquee: "marquee", lasso: "lasso", wand: "wand", crop: "crop", layercrop: "layercrop", brush: "brush", smudge: "smudge", eraser: "eraser", clone: "clone", retouch: "retouch", objerase: "objerase", bucket: "bucket", gradient: "gradient", eyedropper: "eyedropper", hand: "hand", zoom: "zoom", text: "text", equation: "equation", shape: "shape", blur: "blurarea" };
 	var RE = new RegExp("(" + Object.keys(GLYPH).map(function (g) { return g.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")️?", "g");
 	PE.icon = function (name, cls) { var b = ICONS[name]; if (!b) return ""; return '<svg class="pe-ico' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + b + "</svg>"; };
 	PE.toolIcon = function (id, fallback) { var n = TOOL[id]; return n ? PE.icon(n) : '<span class="pe-ico-t">' + PE.esc(fallback || "?") + "</span>"; };
