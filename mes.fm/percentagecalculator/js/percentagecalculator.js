@@ -467,7 +467,7 @@ $(document).ready(function(){
 		var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9.5v5a1 1 0 0 0 1 1h3l4 3.5a.6.6 0 0 0 1-.45V5.45a.6.6 0 0 0-1-.45L8 8.5H5a1 1 0 0 0-1 1zm12.1-2.6a1 1 0 0 0-.2 1.4 6.2 6.2 0 0 1 0 7.4 1 1 0 1 0 1.6 1.2 8.2 8.2 0 0 0 0-9.8 1 1 0 0 0-1.4-.2zm-2.4 2.4a1 1 0 0 0-.1 1.4 2.3 2.3 0 0 1 0 2.6 1 1 0 0 0 1.6 1.2 4.3 4.3 0 0 0 0-5 1 1 0 0 0-1.5-.2z"/></svg>';
 		var css = document.createElement('style');
 		css.textContent = '.pc-say{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:2.1em;height:2.1em;margin-left:0.35em;padding:0;border:1px solid #9aa7b4;border-radius:50%;background:#fff;color:#2a6db0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-			'.pc-say.is-wait{animation:pcsaywait 1s ease-in-out infinite}@keyframes pcsaywait{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){.pc-say.is-wait{animation:none}}.pc-say:hover{background:#eaf3fb}.pc-say:focus-visible{outline:3px solid #2a6db0;outline-offset:2px}.pc-say.is-on{background:#2a6db0;border-color:#2a6db0;color:#fff}' +
+			'.pc-say.is-wait{position:relative}.pc-say.is-wait::before{content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--mw-c,#6d4fd0) calc(var(--mw-p,0)*1turn),rgba(124,92,214,.22) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}.pc-say.is-wait[data-left]::after{content:attr(data-left);position:absolute;top:-0.75em;right:-0.85em;min-width:1.6em;padding:0.05em 0.35em;border-radius:1em;background:#6d4fd0;color:#fff;font:700 11px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none;white-space:nowrap}body.dark-mode .pc-say.is-wait{--mw-c:#cbbcff}body.dark-mode .pc-say.is-wait[data-left]::after{background:#b9a6ff;color:#111}.pc-say:hover{background:#eaf3fb}.pc-say:focus-visible{outline:3px solid #2a6db0;outline-offset:2px}.pc-say.is-on{background:#2a6db0;border-color:#2a6db0;color:#fff}' +
 			'.answer:empty+.pc-say{visibility:hidden}body.pc-nosay .pc-say{display:none}' +
 			'.pc-vpop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.5em 0.8em;align-items:center;margin:0 0 0.8em auto;max-width:30em;padding:0.8em 0.9em;border:1px solid #cbcbcb;border-radius:0.6em;background:#f7f9fb;font-size:0.95em}.pc-vpop[hidden]{display:none}' +
 			'.pc-vpop label{font-weight:700;color:#333}.pc-vpop label.pc-vshow{grid-column:1/-1;font-weight:400;display:flex;gap:0.5em;align-items:center;cursor:pointer}.pc-vsel{min-width:0;position:relative}.pc-vsel select{max-width:100%}.pc-vpop select,.pc-vpop .mes-sel-btn{min-width:0;width:100%;font:inherit;padding:0.35em 0.4em;border:1px solid #9aa7b4;border-radius:0.4em;background:#fff;color:#222}.pc-vpop input[type=range]{width:100%}' +
@@ -556,6 +556,33 @@ $(document).ready(function(){
 				.replace(/(\d*)\.(\d+)/g, function (m, a, b) { return (a || '0') + ' point ' + b.split('').map(function (d) { return ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][d]; }).join(' '); })
 				.replace(/\s*%/g, ' percent');
 		}
+		/* natural voice: the sentence is made before it plays (a few seconds on a computer without a fast GPU). The button shows a ring
+		   filling up and the seconds left, from this browser's own past speed (localStorage mes-speak:kms = ms per letter, learned). */
+		var KMS = 'mes-speak:kms', kms = 80;
+		try { var k0 = +localStorage.getItem(KMS); if (k0 > 2 && k0 < 2000) kms = k0; } catch (e) {}
+		function waitStart(btn, text) {
+			if (btn && btn.__mw) btn.__mw(false);
+			var t0 = performance.now(), est = 300 + kms * text.length, raf = 0, n = text.length;
+			if (btn) {
+				btn.classList.add('is-wait'); btn.style.setProperty('--mw-p', '0');
+				var tick = function () {
+					var el = performance.now() - t0, p = el / est, left = Math.ceil((est - el) / 1000);
+					p = p < 0.9 ? p : 0.9 + 0.09 * (1 - Math.exp(-(p - 0.9) * 3));   // never reaches the end before the sound starts
+					btn.style.setProperty('--mw-p', p.toFixed(3));
+					btn.setAttribute('data-left', left >= 1 ? left + 's' : '…');
+					raf = btn.classList.contains('is-wait') ? requestAnimationFrame(tick) : 0;
+				};
+				tick();
+			}
+			var fin = function (ok) {
+				var cur = btn && btn.__mw === fin; cancelAnimationFrame(raf); if (cur) btn.__mw = null;
+				if (cur) { btn.classList.remove('is-wait'); btn.removeAttribute('data-left'); btn.style.removeProperty('--mw-p'); }
+				var el = performance.now() - t0;
+				if (ok && n > 8 && el > 150) { kms = Math.max(3, Math.min(1500, kms * 0.5 + ((el - 300) / n) * 0.5)); try { localStorage.setItem(KMS, String(Math.round(kms))); } catch (e) {} }
+			};
+			if (btn) btn.__mw = fin;
+			return fin;
+		}
 		var on = null, audio = null, tok = 0;
 		function stop() { tok++; try { syn.cancel(); } catch (e) {} if (audio) { try { audio.pause(); } catch (e) {} audio = null; } if (on) on.classList.remove('is-on', 'is-wait'); on = null; }
 		function done(btn, t) { if (t === tok && on === btn) { btn.classList.remove('is-on', 'is-wait'); on = null; } }
@@ -568,14 +595,14 @@ $(document).ready(function(){
 			stop(); var t = tok; on = btn; if (btn) btn.classList.add('is-on');
 			if (/^ai:/.test(pref.v)) {
 				if (!ai) { aiLoad().catch(function () {}); if (!speak.told) { speak.told = 1; CALCULATOR.toast(T('Getting the natural voice ready (one-time download). This device\'s voice speaks until then.')); } return sayDevice(text, btn, t); }
-				if (btn) btn.classList.add('is-wait');
+				var fin = waitStart(btn, aiText(text));
 				ai.speak(aiText(text), { engine: 'kokoro', voice: pref.v.slice(3), speed: 1 }).then(function (r) {
-					if (t !== tok) return; if (btn) btn.classList.remove('is-wait');
+					fin(t === tok); if (t !== tok) return;
 					var url = URL.createObjectURL(new Blob([ai.wav(r.audio, r.sr)], { type: 'audio/wav' }));
 					audio = new Audio(url); audio.playbackRate = pref.r; try { audio.preservesPitch = true; } catch (e) {}
 					audio.onended = audio.onerror = function () { URL.revokeObjectURL(url); done(btn, t); };
 					audio.play().catch(function () { URL.revokeObjectURL(url); done(btn, t); });
-				}, function () { if (t === tok) sayDevice(text, btn, t); });
+				}, function () { fin(false); if (t === tok) sayDevice(text, btn, t); });
 				return;
 			}
 			sayDevice(text, btn, t);

@@ -87,6 +87,33 @@
 		return aiP;
 	}
 
+	/* natural voice: the sentence is made before it plays (a few seconds on a computer without a fast GPU). The button shows a ring
+	   filling up and the seconds left, from this browser"s own past speed (localStorage mes-speak:kms = ms per letter, learned). */
+	var KMS = "mes-speak:kms", kms = 80;
+	try { var k0 = +localStorage.getItem(KMS); if (k0 > 2 && k0 < 2000) kms = k0; } catch (e) {}
+	function waitStart(btn, text) {
+		if (btn && btn.__mw) btn.__mw(false);
+		var t0 = performance.now(), est = 300 + kms * text.length, raf = 0, n = text.length;
+		if (btn) {
+			btn.classList.add("is-wait"); btn.style.setProperty("--mw-p", "0");
+			var tick = function () {
+				var el = performance.now() - t0, p = el / est, left = Math.ceil((est - el) / 1000);
+				p = p < 0.9 ? p : 0.9 + 0.09 * (1 - Math.exp(-(p - 0.9) * 3));   // never reaches the end before the sound starts
+				btn.style.setProperty("--mw-p", p.toFixed(3));
+				btn.setAttribute("data-left", left >= 1 ? left + "s" : "…");
+				raf = btn.classList.contains("is-wait") ? requestAnimationFrame(tick) : 0;
+			};
+			tick();
+		}
+		var fin = function (ok) {
+			var cur = btn && btn.__mw === fin; cancelAnimationFrame(raf); if (cur) btn.__mw = null;
+			if (cur) { btn.classList.remove("is-wait"); btn.removeAttribute("data-left"); btn.style.removeProperty("--mw-p"); }
+			var el = performance.now() - t0;
+			if (ok && n > 8 && el > 150) { kms = Math.max(3, Math.min(1500, kms * 0.5 + ((el - 300) / n) * 0.5)); try { localStorage.setItem(KMS, String(Math.round(kms))); } catch (e) {} }
+		};
+		if (btn) btn.__mw = fin;
+		return fin;
+	}
 	var on = null, audio = null, tok = 0, told = false;
 	function stop() { tok++; try { syn.cancel(); } catch (e) {} if (audio) { try { audio.pause(); } catch (e) {} audio = null; } if (on) on.classList.remove("is-on", "is-wait"); on = null; }
 	function done(btn, t) { if (t === tok && on === btn) { btn.classList.remove("is-on", "is-wait"); on = null; } }
@@ -103,14 +130,14 @@
 		stop(); if (!text) return; var t = tok; on = btn || null; if (btn) btn.classList.add("is-on");
 		if (/^ai:/.test(pref.v)) {
 			if (!ai) { aiLoad().catch(function () {}); if (!told) { told = true; toast(T("first")); } return sayDevice(text, btn, t); }
-			if (btn) btn.classList.add("is-wait");
+			var fin = waitStart(btn, aiText(text));
 			ai.speak(aiText(text), { engine: "kokoro", voice: pref.v.slice(3), speed: 1 }).then(function (r) {
-				if (t !== tok) return; if (btn) btn.classList.remove("is-wait");
+				fin(t === tok); if (t !== tok) return;
 				var url = URL.createObjectURL(new Blob([ai.wav(r.audio, r.sr)], { type: "audio/wav" }));
 				audio = new Audio(url); audio.playbackRate = pref.r; try { audio.preservesPitch = true; } catch (e) {}
 				audio.onended = audio.onerror = function () { URL.revokeObjectURL(url); done(btn, t); };
 				audio.play().catch(function () { URL.revokeObjectURL(url); done(btn, t); });
-			}, function () { if (t === tok) sayDevice(text, btn, t); });
+			}, function () { fin(false); if (t === tok) sayDevice(text, btn, t); });
 			return;
 		}
 		sayDevice(text, btn, t);
@@ -125,7 +152,7 @@
 			".mes-sp-btn--inline{position:static;margin-left:0.4em;vertical-align:middle}" +
 			"[dir=rtl] .mes-sp-btn{right:auto;left:0.45em}[dir=rtl] .mes-sp-host .tu-stat__label{padding-right:0;padding-left:2.2em}[dir=rtl] .mes-sp-host:not(.tu-stat){padding-right:0;padding-left:2.6em}[dir=rtl] .mes-sp-pop{margin:0 auto 0.8em 0}" +
 			".mes-sp-btn:hover{background:#eaf3fb}.mes-sp-btn:focus-visible{outline:3px solid #2a6db0;outline-offset:2px}.mes-sp-btn.is-on{background:#2a6db0;border-color:#2a6db0;color:#fff}" +
-			".mes-sp-btn.is-wait{animation:messpwait 1s ease-in-out infinite}@keyframes messpwait{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){.mes-sp-btn.is-wait{animation:none}}" +
+			".mes-sp-btn.is-wait{position:absolute}.mes-sp-btn--inline.is-wait{position:relative}.mes-sp-btn.is-wait::before{content:\"\";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--mw-c,#6d4fd0) calc(var(--mw-p,0)*1turn),rgba(124,92,214,.22) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}.mes-sp-btn.is-wait[data-left]::after{content:attr(data-left);position:absolute;top:-0.75em;right:-0.85em;min-width:1.6em;padding:0.05em 0.35em;border-radius:1em;background:#6d4fd0;color:#fff;font:700 11px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none;white-space:nowrap}body.dark-mode .mes-sp-btn.is-wait{--mw-c:#cbbcff}body.dark-mode .mes-sp-btn.is-wait[data-left]::after{background:#b9a6ff;color:#111}" +
 			".mes-sp-off .mes-sp-btn{display:none}.mes-sp-off .mes-sp-host .tu-stat__label{padding-right:0}" +
 			".mes-sp-bar{display:flex;justify-content:flex-end;margin:0.3em 0 0.35em}.mes-sp-menu{border:0;background:none;padding:0.2em 0;font:inherit;font-size:0.9em;color:#1a6fb8;cursor:pointer;text-decoration:underline;white-space:nowrap}" +
 			".mes-sp-pop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.5em 0.8em;align-items:center;margin:0 0 0.8em auto;max-width:30em;padding:0.8em 0.9em;border:1px solid #cbd3dc;border-radius:0.6em;background:#f7f9fb;font-size:0.95em;text-align:start}.mes-sp-pop[hidden]{display:none}" +
