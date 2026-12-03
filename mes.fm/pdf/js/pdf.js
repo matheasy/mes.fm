@@ -258,10 +258,10 @@
 	var M = window.PDM, PD = window.PD = { M: M, doc: null, zoom: 1, tool: "select", sel: null, cur: 0, dirty: false, images: {}, S: { thumbs: true, win: null }, hooks: {}, clip: null };
 	var $ = PD.$ = function (id) { return document.getElementById(id); };
 	var KEY = "mes-pdf-editor:v1";
-	try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) { if (sv.thumbs === false) PD.S.thumbs = false; if (sv.win === false) PD.S.win = false; PD.S.prefs = sv.prefs || {}; if (sv.dark) PD.S.dark = true; if (sv.thumbsM) PD.S.thumbsM = true; if (sv.h) PD.S.h = sv.h; if (sv.hM) PD.S.hM = sv.hM; if (sv.bm) PD.S.bm = true; if (sv.bmM) PD.S.bmM = true; } } catch (e) {}
+	try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) { if (sv.thumbs === false) PD.S.thumbs = false; if (sv.win === false) PD.S.win = false; PD.S.prefs = sv.prefs || {}; if (sv.dark) PD.S.dark = true; if (sv.thumbsM) PD.S.thumbsM = true; if (sv.h) PD.S.h = sv.h; if (sv.hM) PD.S.hM = sv.hM; if (sv.bm) PD.S.bm = true; if (sv.bmM) PD.S.bmM = true; if (sv.read === true || sv.read === false) PD.S.read = sv.read; } } catch (e) {}
 	PD.S.prefs = PD.S.prefs || {};
 	PD.thumbsOn = function () { var r = document.getElementById("pd"); return r && r.classList.contains("pd-compact") ? !!PD.S.thumbsM : PD.S.thumbs !== false; };
-	PD.saveS = function () { try { localStorage.setItem(KEY, JSON.stringify({ thumbs: PD.S.thumbs, win: PD.S.win, dark: !!PD.S.dark, prefs: PD.S.prefs, thumbsM: !!PD.S.thumbsM, h: PD.S.h || 0, hM: PD.S.hM || 0, bm: !!PD.S.bm, bmM: !!PD.S.bmM })); } catch (e) {} };
+	PD.saveS = function () { try { localStorage.setItem(KEY, JSON.stringify({ thumbs: PD.S.thumbs, win: PD.S.win, dark: !!PD.S.dark, prefs: PD.S.prefs, thumbsM: !!PD.S.thumbsM, h: PD.S.h || 0, hM: PD.S.hM || 0, bm: !!PD.S.bm, bmM: !!PD.S.bmM, read: PD.S.read })); } catch (e) {} };
 	PD.on = function (n, f) { (PD.hooks[n] = PD.hooks[n] || []).push(f); }; PD.emit = function (n, a) { (PD.hooks[n] || []).forEach(function (f) { try { f(a); } catch (e) { console.error(e); } }); };
 	PD.toast = function (msg, ms) { var t = $("pd-toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(PD.toast._t); PD.toast._t = setTimeout(function () { t.classList.remove("show"); }, ms || 2200); };
 	PD.hint = function (s) { $("pd-hint").textContent = s || ""; };
@@ -292,8 +292,8 @@
 		var task = window.pdfjsLib.getDocument({ data: bytes.slice(0) });
 		task.onPassword = function (update, reason) { askPassword(reason).then(function (pw) { if (pw == null) task.destroy(); else update(pw); }); };
 		var pdf = await task.promise, n = pdf.numPages, proxies = [];
-		if (n > 800) PD.toast("This PDF has " + n + " pages; it may feel slow.", 4000);
-		for (var i = 1; i <= n; i++) proxies.push(await pdf.getPage(i));
+		// pages are asked for 48 at a time (one by one took seconds on a 1,000-page book)
+		for (var i = 1; i <= n; i += 48) { var batch = []; for (var j = i; j < Math.min(n + 1, i + 48); j++) batch.push(pdf.getPage(j)); (await Promise.all(batch)).forEach(function (pg) { proxies.push(pg); }); if (n > 200) PD.busy(true, "Opening... page " + proxies.length + " of " + n); }
 		var s = { bytes: bytes, name: name, pdf: pdf, proxies: proxies, locked: false, libDoc: null };
 		return s;
 	};
@@ -400,7 +400,7 @@
 	PD.layout = function (fresh, zoomOnly) {
 		pagesEl = $("pd-pages"); var d = PD.doc; $("pd-empty").hidden = !!d; if (!d) { pagesEl.innerHTML = ""; return; }
 		if (fresh) { PD.zoom = 1; var z = PD.fitWidth(); PD.zoom = z || 1; $("pd-zoom").textContent = Math.round(PD.zoom * 100) + "%"; }
-		if (io) io.disconnect(); io = new IntersectionObserver(function (es) { es.forEach(function (e) { var p = PD.page(e.target.dataset.id); if (p) { if (e.isIntersecting) { p._vis = true; renderPage(p); } else { p._vis = false; } } }); if (!zoomOnly) {} }, { root: $("pd-view"), rootMargin: "700px 0px" });
+		if (io) io.disconnect(); io = new IntersectionObserver(function (es) { es.forEach(function (e) { var p = PD.page(e.target.dataset.id); if (p) { if (e.isIntersecting) { p._vis = true; sizeOverlay(p, true); clearTimeout(p._rt); p._rt = setTimeout(function () { renderPage(p); }, 60); } else { p._vis = false; clearTimeout(p._rt); if (renderTasks[p.id]) { try { renderTasks[p.id].cancel(); } catch (x) {} delete renderTasks[p.id]; } } } }); trimPages(); }, { root: $("pd-view"), rootMargin: "700px 0px" });
 		var existing = {}; [].forEach.call(pagesEl.children, function (el) { existing[el.dataset.id] = el; }); var frag = document.createDocumentFragment();
 		d.pages.forEach(function (p, i) {
 			var vp = PD.vp(p), el = existing[p.id]; delete existing[p.id];
@@ -413,18 +413,37 @@
 		PD.emit("layout");
 	};
 	function zkey(p) { return PD.zoom.toFixed(3) + "|" + (p.rot0 + p.rot) + "|" + dpr(); }
-	function sizeCanvas(p) { var el = PD.pageEl(p); if (!el) return; var vp = PD.vp(p), k = dpr(); [".pd-c", ".pd-o"].forEach(function (s) { var c = el.querySelector(s); c.style.width = Math.round(vp.width) + "px"; c.style.height = Math.round(vp.height) + "px"; if (s === ".pd-o") { c.width = Math.round(vp.width * k); c.height = Math.round(vp.height * k); } }); }
-	async function renderPage(p) {
-		var el = PD.pageEl(p); if (!el) return; var key = zkey(p); if (p._rendered && p._rkey === key) return; var cv = el.querySelector(".pd-c"), k = dpr(), vp = PD.vp(p);
+	// only pages near the view get real canvas memory: a 1,000-page book at 200% would otherwise ask for many GB
+	function sizeCanvas(p) { var el = PD.pageEl(p); if (!el) return; var vp = PD.vp(p); [".pd-c", ".pd-o"].forEach(function (s) { var c = el.querySelector(s); c.style.width = Math.round(vp.width) + "px"; c.style.height = Math.round(vp.height) + "px"; }); sizeOverlay(p); }
+	function sizeOverlay(p, paint) { var el = PD.pageEl(p); if (!el) return; var c = el.querySelector(".pd-o"); if (!p._vis) { if (c.width) { c.width = 0; c.height = 0; } return; } var vp = PD.vp(p), k = dpr(), w = Math.round(vp.width * k), h = Math.round(vp.height * k); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; if (paint) paintOverlay(p); } }
+	var KEEP = 8;   // drawn pages kept off screen, newest first
+	var drawn = [];
+	function trimPages() {
+		if (!PD.doc) { drawn = []; return; } drawn = drawn.filter(function (p) { return PD.doc.pages.indexOf(p) >= 0; }); PD.doc.pages.forEach(function (p) { if (p._rendered && drawn.indexOf(p) < 0) drawn.unshift(p); }); var off = drawn.filter(function (p) { return !p._vis; });
+		off.slice(0, Math.max(0, off.length - KEEP)).forEach(function (p) { var el = PD.pageEl(p); if (renderTasks[p.id]) { try { renderTasks[p.id].cancel(); } catch (e) {} } if (el) { var c = el.querySelector(".pd-c"); c.width = 0; c.height = 0; sizeOverlay(p); } p._rendered = false; drawn.splice(drawn.indexOf(p), 1); });
+	}
+	async function renderPage(p, ahead) {
+		var el = PD.pageEl(p); if (!el || !(p._vis || ahead)) return; var key = zkey(p); if (p._rendered && p._rkey === key) return; var cv = el.querySelector(".pd-c"), k = dpr(), vp = PD.vp(p);
 		if (renderTasks[p.id]) { try { renderTasks[p.id].cancel(); } catch (e) {} }
 		var w = Math.round(vp.width * k), h = Math.round(vp.height * k), off = document.createElement("canvas"); off.width = w; off.height = h; var ctx = off.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
 		if (!p.blank) {
 			try { var pv = p.proxy.getViewport({ scale: PD.zoom * k, rotation: (p.rot0 + p.rot) % 360 }), task = p.proxy.render({ canvasContext: ctx, viewport: pv }); renderTasks[p.id] = task; await task.promise; }
 			catch (e) { if (e && e.name === "RenderingCancelledException") return; console.error(e); }
 		}
-		if (!PD.doc || PD.pageEl(p) !== el) return; cv.width = w; cv.height = h; cv.style.width = Math.round(vp.width) + "px"; cv.style.height = Math.round(vp.height) + "px"; cv.getContext("2d").drawImage(off, 0, 0); p._rendered = true; p._rkey = key; paintOverlay(p); PD.emit("rendered", p);
+		if (!PD.doc || PD.pageEl(p) !== el) return; cv.width = w; cv.height = h; cv.style.width = Math.round(vp.width) + "px"; cv.style.height = Math.round(vp.height) + "px"; cv.getContext("2d").drawImage(off, 0, 0); p._rendered = true; p._rkey = key; var di = drawn.indexOf(p); if (di >= 0) drawn.splice(di, 1); drawn.push(p); sizeOverlay(p); paintOverlay(p); trimPages(); PD.emit("rendered", p);
 	}
 	PD.renderPage = renderPage;
+	/* reading ahead: once the pages in view are drawn, the next two (and the one before) are drawn too while the worker is idle,
+	   so turning the page is instant. Some PDFs (book scans re-saved with a dozen fonts per page) take pdf.js seconds per page. */
+	var aheadT, aheadRun = 0;
+	function readAhead() {
+		clearTimeout(aheadT); aheadT = setTimeout(async function () {
+			if (!PD.doc) return; var run = ++aheadRun, i0 = PD.cur, list = [i0 + 1, i0 + 2, i0 - 1, i0 + 3];
+			if (PD.doc.pages.some(function (p) { return p._vis && !p._rendered && !p.blank; })) return;   // pages in view come first
+			for (var j = 0; j < list.length; j++) { var p = PD.doc.pages[list[j]]; if (run !== aheadRun || !PD.doc) return; if (!p || p.blank || (p._rendered && p._rkey === zkey(p))) continue; await renderPage(p, true); }
+		}, 250);
+	}
+	PD.on("rendered", readAhead); PD.on("cur", readAhead);
 	// the page's own colour near a point, for the whiteout under edited text
 	PD.sampleColor = function (p, x, y, w, h) {
 		var el = PD.pageEl(p); if (!el || !p._rendered) return "#ffffff"; var cv = el.querySelector(".pd-c"), vp = PD.vp(p), k = cv.width / vp.width, a = vp.toView(x, y), b = vp.toView(x + w, y + h), ctx = cv.getContext("2d"), pts = [[Math.min(a[0], b[0]) - 3, Math.min(a[1], b[1]) - 3], [Math.max(a[0], b[0]) + 3, Math.min(a[1], b[1]) - 3], [Math.min(a[0], b[0]) - 3, Math.max(a[1], b[1]) + 3], [Math.max(a[0], b[0]) + 3, Math.max(a[1], b[1]) + 3]], r = 0, g = 0, bl = 0, n = 0;
@@ -449,7 +468,7 @@
 		ctx.restore();
 	}
 	function paintOverlay(p) {
-		var el = PD.pageEl(p); if (!el) return; var cv = el.querySelector(".pd-o"), k = cv.width / (parseFloat(cv.style.width) || 1) || dpr(), ctx = cv.getContext("2d"), vp = PD.vp(p);
+		var el = PD.pageEl(p); if (!el) return; var cv = el.querySelector(".pd-o"); if (!cv.width) return; var k = cv.width / (parseFloat(cv.style.width) || 1) || dpr(), ctx = cv.getContext("2d"), vp = PD.vp(p);
 		ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, 0, 0);
 		PD.paintAll(ctx, vp, p.annots, { skipForm: PD.tool === "form" }); if (p._live) PD.paintAnnot(ctx, vp, p._live);
 		var a = PD.sel && PD.sel.page === p.id ? PD.selAnnot() : null;
@@ -470,7 +489,8 @@
 		[].forEach.call(pagesEl.children, function (el, i) { var r = el.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - mid); if (r.top <= mid && r.bottom >= mid) { bd = -1; best = i; } else if (bd >= 0 && d < bd) { bd = d; best = i; } });
 		if (best !== PD.cur) { PD.cur = best; [].forEach.call(pagesEl.children, function (el, i) { el.classList.toggle("is-cur", i === best); }); PD.emit("cur"); }
 	};
-	PD.goPage = function (i) { var el = pagesEl && pagesEl.children[i]; if (el) { el.scrollIntoView({ block: "start", behavior: "smooth" }); PD.cur = i; PD.emit("cur"); } };
+	// a far jump goes straight there (a smooth scroll past hundreds of pages started drawing each of them)
+	PD.goPage = function (i) { var el = pagesEl && pagesEl.children[i]; if (el) { el.scrollIntoView({ block: "start", behavior: Math.abs(i - PD.cur) > 3 ? "auto" : "smooth" }); PD.cur = i; PD.emit("cur"); } };
 
 	/* ---------- annotation helpers ---------- */
 	PD.addAnnot = function (p, a, noSelect) { a.id = a.id || M.newId("a"); p.annots.push(a); if (!noSelect) PD.sel = { page: p.id, id: a.id }; PD.repaint(p); return a; };
@@ -798,10 +818,14 @@
 		}).catch(function () {});
 	}
 	function buildThumbs() {
-		var box = $("pd-thumbs"); box.classList.toggle("is-off", !PD.thumbsOn() || !PD.doc); if (!PD.doc) { box.innerHTML = ""; return; } if (!PD.thumbsOn()) return;
+		var box = $("pd-thumbs"); box.classList.toggle("is-off", !PD.thumbsOn() || !PD.doc); if (!PD.doc) { box.innerHTML = ""; thSig = ""; return; } if (!PD.thumbsOn()) { thSig = ""; return; }
+		var sig = PD.doc.pages.map(function (p) { return p.id + ":" + p.rot; }).join(","); if (sig === thSig && box.querySelector(".pd-th")) return; thSig = sig;
 		box.innerHTML = PD.doc.pages.map(function (p, i) { return '<div class="pd-th' + (i === PD.cur ? " is-cur" : "") + '" draggable="true" data-i="' + i + '"><canvas></canvas><div class="pd-th-n">' + (i + 1) + '</div><div class="pd-th-act"><button type="button" data-a="rl" title="Rotate left" aria-label="Rotate page ' + (i + 1) + ' left">↶</button><button type="button" data-a="rr" title="Rotate right" aria-label="Rotate page ' + (i + 1) + ' right">↷</button><button type="button" data-a="dup" title="Duplicate page" aria-label="Duplicate page ' + (i + 1) + '">⧉</button><button type="button" data-a="blank" title="Add a blank page after this one" aria-label="Add a blank page after page ' + (i + 1) + '">+</button><button type="button" data-a="del" title="Delete page" aria-label="Delete page ' + (i + 1) + '">✕</button></div></div>'; }).join("") + '<div class="pd-thumbs-add"><button type="button" data-a="addblank">+ Blank page</button><button type="button" data-a="addpdf">+ Pages from a PDF</button></div>';
-		[].forEach.call(box.querySelectorAll(".pd-th"), function (th, i) { thumbRender(PD.doc.pages[i], th.querySelector("canvas")); });
+		// small pictures are drawn only when they scroll into the list (drawing all of a 1,000-page book first held up the pages themselves)
+		if (thIO) thIO.disconnect(); thIO = new IntersectionObserver(function (es) { es.forEach(function (e) { var th = e.target, p = PD.doc && PD.doc.pages[+th.dataset.i]; th._vis = e.isIntersecting; if (e.isIntersecting && p && !th._done) { th._done = true; thumbRender(p, th.querySelector("canvas")); } }); }, { root: box, rootMargin: "400px 0px" });
+		[].forEach.call(box.querySelectorAll(".pd-th"), function (th, i) { var vp = PD.vp(PD.doc.pages[i], 120 / PD.vp(PD.doc.pages[i], 1).width), c = th.querySelector("canvas"); c.style.aspectRatio = vp.width + " / " + vp.height; thIO.observe(th); });
 	}
+	var thIO, thSig = "";
 	function pageOp(op, i) {
 		var d = PD.doc, p = d.pages[i]; PD.endEdit();
 		if (op === "rl" || op === "rr") { p.rot = (p.rot + (op === "rl" ? 270 : 90)) % 360; p._rendered = false; }
@@ -820,7 +844,7 @@
 	}
 	var thumbT; PD.on("layout", function () { clearTimeout(thumbT); thumbT = setTimeout(buildThumbs, 120); }); PD.on("cur", function () { [].forEach.call($("pd-thumbs").querySelectorAll(".pd-th"), function (x, i) { x.classList.toggle("is-cur", i === PD.cur); }); var cur = $("pd-thumbs").querySelector(".is-cur"); if (cur && PD.thumbsOn()) { var box = $("pd-thumbs"); if (cur.offsetTop < box.scrollTop || cur.offsetTop + cur.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = cur.offsetTop - 20; } });
 	PD.refreshThumb = function (p) { var i = PD.doc.pages.indexOf(p), th = $("pd-thumbs").querySelectorAll(".pd-th")[i]; if (th) thumbRender(p, th.querySelector("canvas")); };
-	var tt; PD.on("history", function () { clearTimeout(tt); tt = setTimeout(function () { if (PD.doc && PD.thumbsOn()) { [].forEach.call($("pd-thumbs").querySelectorAll(".pd-th"), function (th, i) { if (PD.doc.pages[i]) thumbRender(PD.doc.pages[i], th.querySelector("canvas")); }); } }, 600); });
+	var tt; PD.on("history", function () { clearTimeout(tt); tt = setTimeout(function () { if (PD.doc && PD.thumbsOn()) { [].forEach.call($("pd-thumbs").querySelectorAll(".pd-th"), function (th, i) { if (!PD.doc.pages[i]) return; if (th._vis) thumbRender(PD.doc.pages[i], th.querySelector("canvas")); else th._done = false; }); } }, 600); });
 	PD.init = { buildTools: buildTools, bindPointer: bindPointer, bindThumbs: bindThumbs };
 })();
 
@@ -1491,6 +1515,27 @@
 	function winLabel(on) { var b = $("pd-winbtn"); b.innerHTML = on ? '<span aria-hidden="true">&#10005;</span><span class="pd-lbl"> Exit full window</span>' : '<span aria-hidden="true">&#10530;</span><span class="pd-lbl"> Full window</span>'; b.title = on ? "Back to the normal page (F or Esc)" : "Fill the browser window (F)"; }
 	function toggleWin(auto) { var on = !root.classList.contains("pd-win"); root.classList.toggle("pd-win", on); document.documentElement.classList.toggle("pd-win-on", on); $("pd-winbtn").setAttribute("aria-pressed", String(on)); winLabel(on); if (!auto) { PD.S.win = on; PD.saveS(); } if (PD.doc) setTimeout(refit, 80); }
 	$("pd-winbtn").onclick = function () { toggleWin(); }; winLabel(false);
+	/* Read mode: the editing tools go away and only the pages are left. A PDF of more than 150 pages opens in it unless you have
+	   chosen otherwise (the button's last choice is remembered). Picking a tool, or pressing M or the button, goes back to editing. */
+	var BIG = 150;
+	function readMode(on, save) {
+		root.classList.toggle("pd-readmode", on); $("pd-readbtn").setAttribute("aria-pressed", String(on)); $("pd-readbtn").querySelector(".pd-lbl").textContent = on ? " Edit" : " Read mode";
+		$("pd-readbtn").title = on ? "Back to editing: show the tools (M)" : "Read mode: hide the editing tools and just read. Big PDFs open in it (M)";
+		if (on && PD.tool !== "select") PD.setTool("select"); if (save) { PD.S.read = on; PD.saveS(); } if (PD.doc) setTimeout(refit, 60);
+	}
+	PD.readMode = readMode; PD.isReading = function () { return root.classList.contains("pd-readmode"); };
+	$("pd-readbtn").onclick = function () { readMode(!PD.isReading(), true); };
+	// the browser's own viewer (PDFium in Chrome / Brave / Edge, pdf.js in Firefox) draws some big PDFs much faster; it gets the file as opened, without edits made here
+	$("pd-nativebtn").onclick = function () {
+		var d = PD.doc, s = d && d.srcs[0]; if (!s) return PD.toast("Open a PDF first");
+		if (PD.dirty && !window.confirm("The browser's viewer shows the PDF as it was opened, without the changes made here. Open it?")) return;
+		var url = URL.createObjectURL(new Blob([s.bytes], { type: "application/pdf" })), w = window.open(url + "#page=" + ((d.pages[PD.cur] && d.pages[PD.cur].src === 0 ? d.pages[PD.cur].index : 0) + 1), "_blank");
+		if (!w) PD.toast("Your browser blocked the new tab. Allow pop-ups for mes.fm, or press Download PDF and open the file.", 6000);
+		setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+	};
+	PD.on("open", function () { var n = PD.doc ? PD.doc.pages.length : 0, on = PD.S.read === true || (PD.S.read == null && n > BIG); readMode(on); if (on && PD.S.read == null) PD.toast("A big PDF: opened in Read mode. Press Edit (top right) for the tools.", 5000); });
+	// choosing a tool any other way (keyboard, a sign button...) leaves Read mode
+	var setTool0 = PD.setTool; PD.setTool = function (id) { setTool0(id); if (id !== "select" && PD.isReading()) readMode(false); };
 	/* Dark pages (saved with the other settings) */
 	function darkPages(on, save) { root.classList.toggle("pd-darkpg", on); var b = $("pd-darkbtn"); b.setAttribute("aria-pressed", String(on)); b.innerHTML = on ? "&#9680; Light pages" : "&#9680; Dark pages"; if (save) { PD.S.dark = on; PD.saveS(); } }
 	$("pd-darkbtn").onclick = function () { darkPages(!root.classList.contains("pd-darkpg"), true); }; darkPages(!!PD.S.dark);
@@ -1507,8 +1552,8 @@
 		if (e.key === "Delete" || e.key === "Backspace") { if (PD.selAnnot()) { e.preventDefault(); PD.removeSel(); } return; }
 		if (e.key === "Escape") { if (PD.selAnnot()) PD.select(null, null); else if (PD.tool !== "select") PD.setTool("select"); else if (root.classList.contains("pd-win")) toggleWin(); return; }
 		var step = e.shiftKey ? 10 : 1, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]; if (mv && PD.nudge(mv[0], mv[1])) { e.preventDefault(); return; }
-		if (k === "+" || k === "=") { PD.setZoom(PD.zoom * 1.2); return; } if (k === "-") { PD.setZoom(PD.zoom / 1.2); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; }
-		PD.TOOLS.forEach(function (tl) { if (tl.key === k && PD.doc) PD.setTool(tl.id); });
+		if (k === "+" || k === "=") { PD.setZoom(PD.zoom * 1.2); return; } if (k === "-") { PD.setZoom(PD.zoom / 1.2); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; } if (k === "m") { readMode(!PD.isReading(), true); return; }
+		if (!PD.isReading()) PD.TOOLS.forEach(function (tl) { if (tl.key === k && PD.doc) PD.setTool(tl.id); });
 	});
 	/* the width mode (Standard / Wide / Theatre), the sidebar and Full window all change the room: keep a fit-to-width zoom fitted */
 	if (window.ResizeObserver) { var ro, last = 0; new ResizeObserver(function () { var w = view.clientWidth; if (Math.abs(w - last) < 4) return; last = w; clearTimeout(ro); ro = setTimeout(refit, 150); }).observe(view); }

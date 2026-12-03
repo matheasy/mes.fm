@@ -81,7 +81,12 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 .pd-compact .pd-ib {min-width:2.3em;height:2.3em;padding:0 0.25em;} .pd-compact .pd-zoom {min-width:3.3em;height:2.3em;font-size:0.92em;} .pd-compact .pd-vsep {display:none;}
 .pd-compact .pd-opts {flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-height:0;padding:0.25em 0.45em;gap:0.6em;white-space:nowrap;scrollbar-width:thin;}
 .pd-compact .pd-opts > * {flex:none;}
-.pd-compact .pd-opts:has(> .pd-note:only-child), .pd-compact .pd-opts:empty {display:none;}
+/* the options row shows only when there is something to set (a tool's options or the selected item's); a lone hint lives in the status bar */
+.pd-opts:has(> .pd-note:only-child), .pd-opts:empty {display:none;}
+/* Read mode: no tool column, no options, no undo: just the pages (big PDFs open in it) */
+#pd.pd-readmode .pd-tools, #pd.pd-readmode .pd-opts, #pd.pd-readmode #pd-undo, #pd.pd-readmode #pd-redo {display:none;}
+#pd #pd-nativebtn {display:none;} #pd.pd-readmode #pd-nativebtn {display:inline-flex;}
+#pd #pd-readbtn[aria-pressed=true] {background:var(--pd-on);color:#fff;border-color:var(--pd-on);}
 .pd-compact .pd-tool {font-size:0.72em;padding:0.25em 0.15em;gap:0;} .pd-compact .pd-tool .pd-ti {font-size:1.45em;}
 .pd-compact .pd-status {padding:0.15em 0.6em;font-size:0.85em;gap:0.8em;} .pd-compact .pd-hint {display:none;}
 .pd-compact .pd-empty-in {gap:0.7em;} .pd-compact .pd-empty-t {font-size:1.35em;}

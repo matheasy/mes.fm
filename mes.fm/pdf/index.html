@@ -388,7 +388,12 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 .pd-compact .pd-ib {min-width:2.3em;height:2.3em;padding:0 0.25em;} .pd-compact .pd-zoom {min-width:3.3em;height:2.3em;font-size:0.92em;} .pd-compact .pd-vsep {display:none;}
 .pd-compact .pd-opts {flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-height:0;padding:0.25em 0.45em;gap:0.6em;white-space:nowrap;scrollbar-width:thin;}
 .pd-compact .pd-opts > * {flex:none;}
-.pd-compact .pd-opts:has(> .pd-note:only-child), .pd-compact .pd-opts:empty {display:none;}
+/* the options row shows only when there is something to set (a tool's options or the selected item's); a lone hint lives in the status bar */
+.pd-opts:has(> .pd-note:only-child), .pd-opts:empty {display:none;}
+/* Read mode: no tool column, no options, no undo: just the pages (big PDFs open in it) */
+#pd.pd-readmode .pd-tools, #pd.pd-readmode .pd-opts, #pd.pd-readmode #pd-undo, #pd.pd-readmode #pd-redo {display:none;}
+#pd #pd-nativebtn {display:none;} #pd.pd-readmode #pd-nativebtn {display:inline-flex;}
+#pd #pd-readbtn[aria-pressed=true] {background:var(--pd-on);color:#fff;border-color:var(--pd-on);}
 .pd-compact .pd-tool {font-size:0.72em;padding:0.25em 0.15em;gap:0;} .pd-compact .pd-tool .pd-ti {font-size:1.45em;}
 .pd-compact .pd-status {padding:0.15em 0.6em;font-size:0.85em;gap:0.8em;} .pd-compact .pd-hint {display:none;}
 .pd-compact .pd-empty-in {gap:0.7em;} .pd-compact .pd-empty-t {font-size:1.35em;}
@@ -799,6 +804,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="pd-zoom" id="pd-zoom" title="Click to fit the page width">100%</button>
 				<button type="button" class="pd-ib" id="pd-zin" title="Zoom in" aria-label="Zoom in">+</button>
 				<span class="pd-vsep"></span>
+				<button type="button" class="pd-ib pd-ib--txt" id="pd-readbtn" aria-pressed="false" title="Read mode: hide the editing tools and just read. Big PDFs open in it (M)"><span aria-hidden="true">&#128214;</span><span class="pd-lbl"> Read mode</span></button>
+				<button type="button" class="pd-ib pd-ib--txt" id="pd-nativebtn" title="Open this PDF in your browser's own PDF viewer, in a new tab. Often the fastest way to read a very big PDF (no editing there)"><span aria-hidden="true">&#9889;</span><span class="pd-lbl"> Browser viewer</span></button>
 				<button type="button" class="pd-ib pd-ib--txt pd-x" id="pd-thumbbtn" aria-pressed="true" title="Show or hide the page list">Pages</button>
 				<button type="button" class="pd-ib pd-ib--txt" id="pd-bmbtn" aria-pressed="false" title="Bookmarks: jump to a chapter, read the PDF's own bookmarks or make them automatically (B)"><span aria-hidden="true">&#128278;</span><span class="pd-lbl"> Bookmarks</span></button>
 				<button type="button" class="pd-ib pd-ib--txt pd-x" id="pd-darkbtn" aria-pressed="false" title="Dark pages: show the PDF pages light-on-dark, easier on the eyes at night. Your downloads and prints are not changed (D)">&#9680; Dark pages</button>
@@ -938,7 +945,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:1
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=20" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=23" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

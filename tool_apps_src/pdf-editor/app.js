@@ -79,6 +79,27 @@
 	function winLabel(on) { var b = $("pd-winbtn"); b.innerHTML = on ? '<span aria-hidden="true">&#10005;</span><span class="pd-lbl"> Exit full window</span>' : '<span aria-hidden="true">&#10530;</span><span class="pd-lbl"> Full window</span>'; b.title = on ? "Back to the normal page (F or Esc)" : "Fill the browser window (F)"; }
 	function toggleWin(auto) { var on = !root.classList.contains("pd-win"); root.classList.toggle("pd-win", on); document.documentElement.classList.toggle("pd-win-on", on); $("pd-winbtn").setAttribute("aria-pressed", String(on)); winLabel(on); if (!auto) { PD.S.win = on; PD.saveS(); } if (PD.doc) setTimeout(refit, 80); }
 	$("pd-winbtn").onclick = function () { toggleWin(); }; winLabel(false);
+	/* Read mode: the editing tools go away and only the pages are left. A PDF of more than 150 pages opens in it unless you have
+	   chosen otherwise (the button's last choice is remembered). Picking a tool, or pressing M or the button, goes back to editing. */
+	var BIG = 150;
+	function readMode(on, save) {
+		root.classList.toggle("pd-readmode", on); $("pd-readbtn").setAttribute("aria-pressed", String(on)); $("pd-readbtn").querySelector(".pd-lbl").textContent = on ? " Edit" : " Read mode";
+		$("pd-readbtn").title = on ? "Back to editing: show the tools (M)" : "Read mode: hide the editing tools and just read. Big PDFs open in it (M)";
+		if (on && PD.tool !== "select") PD.setTool("select"); if (save) { PD.S.read = on; PD.saveS(); } if (PD.doc) setTimeout(refit, 60);
+	}
+	PD.readMode = readMode; PD.isReading = function () { return root.classList.contains("pd-readmode"); };
+	$("pd-readbtn").onclick = function () { readMode(!PD.isReading(), true); };
+	// the browser's own viewer (PDFium in Chrome / Brave / Edge, pdf.js in Firefox) draws some big PDFs much faster; it gets the file as opened, without edits made here
+	$("pd-nativebtn").onclick = function () {
+		var d = PD.doc, s = d && d.srcs[0]; if (!s) return PD.toast("Open a PDF first");
+		if (PD.dirty && !window.confirm("The browser's viewer shows the PDF as it was opened, without the changes made here. Open it?")) return;
+		var url = URL.createObjectURL(new Blob([s.bytes], { type: "application/pdf" })), w = window.open(url + "#page=" + ((d.pages[PD.cur] && d.pages[PD.cur].src === 0 ? d.pages[PD.cur].index : 0) + 1), "_blank");
+		if (!w) PD.toast("Your browser blocked the new tab. Allow pop-ups for mes.fm, or press Download PDF and open the file.", 6000);
+		setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+	};
+	PD.on("open", function () { var n = PD.doc ? PD.doc.pages.length : 0, on = PD.S.read === true || (PD.S.read == null && n > BIG); readMode(on); if (on && PD.S.read == null) PD.toast("A big PDF: opened in Read mode. Press Edit (top right) for the tools.", 5000); });
+	// choosing a tool any other way (keyboard, a sign button...) leaves Read mode
+	var setTool0 = PD.setTool; PD.setTool = function (id) { setTool0(id); if (id !== "select" && PD.isReading()) readMode(false); };
 	/* Dark pages (saved with the other settings) */
 	function darkPages(on, save) { root.classList.toggle("pd-darkpg", on); var b = $("pd-darkbtn"); b.setAttribute("aria-pressed", String(on)); b.innerHTML = on ? "&#9680; Light pages" : "&#9680; Dark pages"; if (save) { PD.S.dark = on; PD.saveS(); } }
 	$("pd-darkbtn").onclick = function () { darkPages(!root.classList.contains("pd-darkpg"), true); }; darkPages(!!PD.S.dark);
@@ -95,8 +116,8 @@
 		if (e.key === "Delete" || e.key === "Backspace") { if (PD.selAnnot()) { e.preventDefault(); PD.removeSel(); } return; }
 		if (e.key === "Escape") { if (PD.selAnnot()) PD.select(null, null); else if (PD.tool !== "select") PD.setTool("select"); else if (root.classList.contains("pd-win")) toggleWin(); return; }
 		var step = e.shiftKey ? 10 : 1, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]; if (mv && PD.nudge(mv[0], mv[1])) { e.preventDefault(); return; }
-		if (k === "+" || k === "=") { PD.setZoom(PD.zoom * 1.2); return; } if (k === "-") { PD.setZoom(PD.zoom / 1.2); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; }
-		PD.TOOLS.forEach(function (tl) { if (tl.key === k && PD.doc) PD.setTool(tl.id); });
+		if (k === "+" || k === "=") { PD.setZoom(PD.zoom * 1.2); return; } if (k === "-") { PD.setZoom(PD.zoom / 1.2); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; } if (k === "m") { readMode(!PD.isReading(), true); return; }
+		if (!PD.isReading()) PD.TOOLS.forEach(function (tl) { if (tl.key === k && PD.doc) PD.setTool(tl.id); });
 	});
 	/* the width mode (Standard / Wide / Theatre), the sidebar and Full window all change the room: keep a fit-to-width zoom fitted */
 	if (window.ResizeObserver) { var ro, last = 0; new ResizeObserver(function () { var w = view.clientWidth; if (Math.abs(w - last) < 4) return; last = w; clearTimeout(ro); ro = setTimeout(refit, 150); }).observe(view); }
