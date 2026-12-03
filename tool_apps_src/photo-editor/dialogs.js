@@ -66,13 +66,13 @@
 		var peekOff = function () { box.classList.remove("pe-dlg--peek"); document.removeEventListener("pointerup", peekOff, true); document.removeEventListener("pointercancel", peekOff, true); };
 		if (o.float || o.clear) body.addEventListener("pointerdown", function (e) { if (e.target.tagName === "INPUT" && e.target.type === "range") { box.classList.add("pe-dlg--peek"); document.addEventListener("pointerup", peekOff, true); document.addEventListener("pointercancel", peekOff, true); } });
 		var onResize = function () { clampBox(); }; window.addEventListener("resize", onResize);
-		var m = { el: box, body: body, float: !!o.float, close: function (silent) { if (openModal !== m) return; openModal = null; back.remove(); window.removeEventListener("resize", onResize); document.removeEventListener("keydown", keyH, true); if (o.onClose) o.onClose(silent); } };
+		var m = { el: box, body: body, float: !!o.float, close: function (silent) { if (openModal !== m) return; openModal = null; back.remove(); PE.invalidateOverlay && PE.invalidateOverlay(); window.removeEventListener("resize", onResize); document.removeEventListener("keydown", keyH, true); if (o.onClose) o.onClose(silent); } };
 		function keyH(e) {
 			if (o.float && !box.contains(e.target) && e.key !== "Escape") return;   // a floating window only takes Enter while you are in it
 			if (e.key === "Escape") { if (e.target.closest && e.target.closest(".pe-cpop")) return; e.stopPropagation(); m.close(); } else if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "BUTTON" && o.buttons) { var p = o.buttons.filter(function (b) { return b.primary; })[0]; if (p) { e.preventDefault(); e.stopPropagation(); p.act(m); } }
 		}
 		document.addEventListener("keydown", keyH, true); x.addEventListener("click", function () { m.close(); }); back.addEventListener("mousedown", function (e) { if (e.target === back && !o.sticky && !o.clear && !o.float) m.close(); });
-		openModal = m; var f = body.querySelector("input,select,button"); if (f && !o.noFocus) setTimeout(function () { f.focus(); }, 30); return m;
+		openModal = m; PE.invalidateOverlay && PE.invalidateOverlay(); var f = body.querySelector("input,select,button"); if (f && !o.noFocus) setTimeout(function () { f.focus(); }, 30); return m;
 	};
 	PE.modalOpen = function () { return !!openModal; };
 	/* round 12: painting, erasing, fills, filters or Delete on a TEXT layer: ask, instead of quietly turning it into a picture (its words could no longer be

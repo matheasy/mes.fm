@@ -119,7 +119,7 @@
 		}, 120);
 	}
 	PE.showAdjust = function (on) {
-		build(); if (on == null) on = box.hidden; box.hidden = !on; var tb = $("pe-adjbtn"); if (tb) tb.setAttribute("aria-pressed", on ? "true" : "false");
+		build(); if (on == null) on = box.hidden; box.hidden = !on; PE.quickAdjOpen = !!on; PE.invalidateOverlay(); var tb = $("pe-adjbtn"); if (tb) tb.setAttribute("aria-pressed", on ? "true" : "false");
 		if (!on) setBefore(false); else { var sh = $("pe-sshow"); if (sh && !sh.hidden && !simple()) sh.click();   /* the panels were hidden: show them */ thumbsKey = ""; sync(); }
 		sset({ adjOpen: !!on }); if (simple()) placeAdjust();
 	};

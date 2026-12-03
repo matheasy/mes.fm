@@ -85,7 +85,7 @@
 		var c = PE.els.over, v = PE.view; if (!c || !v.w) return; var W = Math.round(v.w * v.dpr), Hh = Math.round(v.h * v.dpr);
 		if (c.width !== W || c.height !== Hh) { c.width = W; c.height = Hh; }
 		var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, Hh); if (!PE.doc) return;
-		if (PE.sel) { var a = buildAnts(); if (a) { if (/^(marquee|lasso|wand)$/.test(PE.toolId) || PE.selTint) x.drawImage(a.tint, 0, 0); x.drawImage(phase ? a.b : a.a, 0, 0); } }
+		if (PE.sel && !PE.selHidden) { var a = buildAnts(); if (a) { var to = PE.opt[PE.toolId]; if ((/^(marquee|lasso|wand)$/.test(PE.toolId) || PE.selTint) && !(to && to.tint === false) && !(PE.modalOpen && PE.modalOpen()) && !PE.quickAdjOpen) x.drawImage(a.tint, 0, 0); x.drawImage(phase ? a.b : a.a, 0, 0); } }   // 2026-12-03: the blue wash hid the real colours (subscriber): never while an adjustment window is open, and "Blue tint" turns it off
 		x.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
 		var t = PE.tool(); if (t && t.overlay) t.overlay(x, v);
 		if (PE.guides && PE.guides.length) {   // snap guides: magenta = the canvas (edges, centre), cyan = another layer
@@ -418,8 +418,8 @@
 	function selMode(e) { var o = PE.opt[PE.toolId].mode || "new"; return e.shift && e.alt ? "int" : e.shift ? "add" : e.alt ? "sub" : o; }
 	var selDrag = null;
 	function rectOf(a, b, e, square) { var x0 = a.x, y0 = a.y, x1 = b.x, y1 = b.y; if (square) { var d = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); x1 = x0 + Math.sign(x1 - x0 || 1) * d; y1 = y0 + Math.sign(y1 - y0 || 1) * d; } if (e && e.alt && false) { x0 = 2 * a.x - x1; y0 = 2 * a.y - y1; } return { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) }; }
-	PE.defTool({ id: "marquee", name: "Rectangular / Elliptical Select", key: "m", icon: "⬚", opts: { shape: "rect", mode: "new", feather: 0 },
-		ui: [{ k: "shape", label: "Shape", type: "seg", options: [["rect", "Rectangle"], ["ellipse", "Ellipse"]] }, { k: "mode", label: "Mode", type: "seg", options: [["new", "New"], ["add", "Add"], ["sub", "Subtract"], ["int", "Intersect"]] }, { k: "feather", label: "Feather", type: "range", min: 0, max: 100, step: 1, unit: "px" }],
+	PE.defTool({ id: "marquee", name: "Rectangular / Elliptical Select", key: "m", icon: "⬚", opts: { shape: "rect", mode: "new", feather: 0, tint: true },
+		ui: [{ k: "shape", label: "Shape", type: "seg", options: [["rect", "Rectangle"], ["ellipse", "Ellipse"]] }, { k: "mode", label: "Mode", type: "seg", options: [["new", "New"], ["add", "Add"], ["sub", "Subtract"], ["int", "Intersect"]] }, { k: "feather", label: "Feather", type: "range", min: 0, max: 100, step: 1, unit: "px" }, { k: "tint", label: "Blue tint", type: "check", help: "A light blue wash over what is selected, so you can see the selection. Turn it off to see the real colours (it is always hidden while an Adjust or Filter window is open). The dotted edge stays." }],
 		hint: "Drag to select. Shift = square / add, Alt = subtract. Drag inside an existing selection to move it. Click to deselect.",
 		down: function (e) {
 			var inside = PE.sel && PE.opt.marquee.mode === "new" && !e.shift && !e.alt && PE.selMask()[Math.max(0, Math.min(PE.doc.h - 1, Math.floor(e.y))) * PE.doc.w + Math.max(0, Math.min(PE.doc.w - 1, Math.floor(e.x)))] > 127;
@@ -438,8 +438,8 @@
 		cancel: function () { selDrag = null; } });
 	var lasso = null;
 	function lassoDone(mode) { var pts = lasso.pts; lasso = null; if (pts.length < 3) { PE.invalidateOverlay(); return; } PE.selShape(function (x) { x.beginPath(); pts.forEach(function (p, i) { i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y); }); x.closePath(); x.fill(); }, mode); if (PE.opt.lasso.feather > 0) PE.selFeather(PE.opt.lasso.feather); PE.commit("Lasso select"); PE.invalidateOverlay(); }
-	PE.defTool({ id: "lasso", name: "Lasso / Polygon Select", key: "l", icon: "➰", opts: { style: "free", mode: "new", feather: 0 },
-		ui: [{ k: "style", label: "Style", type: "seg", options: [["free", "Freehand"], ["poly", "Polygon"]] }, { k: "mode", label: "Mode", type: "seg", options: [["new", "New"], ["add", "Add"], ["sub", "Subtract"], ["int", "Intersect"]] }, { k: "feather", label: "Feather", type: "range", min: 0, max: 100, step: 1, unit: "px" }],
+	PE.defTool({ id: "lasso", name: "Lasso / Polygon Select", key: "l", icon: "➰", opts: { style: "free", mode: "new", feather: 0, tint: true },
+		ui: [{ k: "style", label: "Style", type: "seg", options: [["free", "Freehand"], ["poly", "Polygon"]] }, { k: "mode", label: "Mode", type: "seg", options: [["new", "New"], ["add", "Add"], ["sub", "Subtract"], ["int", "Intersect"]] }, { k: "feather", label: "Feather", type: "range", min: 0, max: 100, step: 1, unit: "px" }, { k: "tint", label: "Blue tint", type: "check", help: "A light blue wash over what is selected, so you can see the selection. Turn it off to see the real colours (it is always hidden while an Adjust or Filter window is open). The dotted edge stays." }],
 		hint: "Freehand: drag around the area. Polygon: click each corner, double-click or press Enter to close.",
 		down: function (e) {
 			var o = PE.opt.lasso;
@@ -458,11 +458,12 @@
 	function wandEff() { var o = PE.opt.wand; return o.pro ? o : { tol: o.tol, contiguous: true, merged: false, mode: "new", smooth: true, pick: "top", what: "color", clean: true }; }
 	PE.wandEff = wandEff;
 	function wandPro(u) { u.show = "pro"; return u; }
-	PE.defTool({ id: "wand", name: "Magic Wand (select by colour)", key: "w", icon: "✨", opts: { tol: 32, contiguous: true, merged: false, mode: "new", smooth: true, pick: true, what: "color", clean: true, pro: false },
+	PE.defTool({ id: "wand", name: "Magic Wand (select by colour)", key: "w", icon: "✨", opts: { tol: 32, contiguous: true, merged: false, mode: "new", smooth: true, pick: true, what: "color", clean: true, pro: false, tint: true },
 		ui: [{ k: "tol", label: "Tolerance", type: "range", min: 0, max: 255, step: 1, help: "How close a colour has to be to the one you click to be selected too. Low: only that exact colour. Higher: shades of it as well (a green screen with uneven light needs about 40-80). If the selection leaks into your picture, lower it." },
 			{ type: "button", label: "⌫ Delete selected", when: function () { return !!PE.sel; }, title: "Remove the selected pixels from the layer (Delete key)", act: function () { PE.clearSelection(); } },
 			{ type: "button", label: "⇄ Invert", when: function () { return !!PE.sel; }, title: "Select the opposite part (Ctrl+Shift+I)", act: function () { PE.selInvert(); PE.commit("Invert selection"); PE.emit("opts", "wand"); } },
 			{ type: "button", label: "🎨 Remove a colour…", title: "Like Camtasia's Remove a Color: make one colour see-through everywhere on the layer (inside shapes too), with a soft edge, and see it live", act: function () { PE.removeColorDialog(PE.wandColor); } },
+			{ k: "tint", label: "Blue tint", type: "check", help: "A light blue wash over what is selected, so you can see the selection. Turn it off to see the real colours (it is always hidden while an Adjust or Filter window is open). The dotted edge stays." },
 			{ k: "pro", label: "More options", type: "check", help: "Off (simple): click a colour and it is selected, only the part joined to where you clicked, on the layer you see there. Delete removes it and cleans a green-screen tint off the edges. Shift-click adds more, Alt-click takes some away. On: every setting (select everything else, all layers, add / subtract mode ...) for experts." },
 			wandPro({ k: "what", label: "Select", type: "seg", options: [["color", "The colour I click"], ["rest", "Everything else"]], help: "The colour I click (like GIMP and Photoshop): clicking the white background selects the white, and Delete removes it. Everything else: clicking the white selects everything that is NOT white (the drawing), ready to copy (Ctrl+C) and paste as a new layer." }),
 			wandPro({ k: "contiguous", label: "Contiguous", type: "check", help: "On: only the area joined to where you click (the background outside a logo, not the same colour inside its letters). Off: that colour everywhere on the layer." }),

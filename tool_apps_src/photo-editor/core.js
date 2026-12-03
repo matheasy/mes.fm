@@ -543,7 +543,9 @@
 		x.putImageData(id, 0, 0); PE.selCombine(n, mode || "new");
 	};
 	PE.selAll = function () { PE.selShape(function (x) { x.fillRect(0, 0, PE.doc.w, PE.doc.h); }, "new"); };
-	PE.selClear = function () { if (PE.sel) { PE.sel = null; PE.emit("sel"); PE.invalidateOverlay(); } };
+	PE.selClear = function () { if (PE.sel) { PE.lastSel = { c: clone(PE.sel.c), ell: PE.sel.ell || null, w: PE.doc.w, h: PE.doc.h }; PE.sel = null; PE.emit("sel"); PE.invalidateOverlay(); } };
+	/* 2026-12-03: bring back the selection that was last deselected (Photoshop's Select > Reselect, Ctrl+Shift+D) */
+	PE.selReselect = function () { var r = PE.lastSel, d = PE.doc; if (!d || !r || r.w !== d.w || r.h !== d.h) { PE.toast && PE.toast("Nothing to reselect: make a selection, deselect it, then this brings it back"); return false; } PE.selCombine(r.c, "new"); if (PE.sel) PE.sel.ell = r.ell; PE.commit("Reselect"); return true; };
 	PE.selInvert = function () { var d = PE.doc; if (!PE.sel) { PE.selAll(); return; } var m = P.invertMask(PE.selMask()); PE.selFromMask(m, "new"); };
 	PE.selGrow = function (r, grow) { if (!PE.sel) return; var d = PE.doc; PE.selFromMask(P.growShrinkMask(PE.selMask(), d.w, d.h, r, grow), "new"); };
 	PE.selFeather = function (r) { if (!PE.sel) return; var d = PE.doc; PE.selFromMask(P.featherMask(PE.selMask(), d.w, d.h, r), "new"); };
