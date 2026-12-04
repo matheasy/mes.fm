@@ -655,8 +655,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Fuel Cost Calculator: Trip Gas Cost and Fuel Economy</h1>                                        <p class="page-description">Free fuel cost calculator: the gas cost of a trip from distance, fuel economy (L/100 km, mpg US or UK, km/L) and price per litre or gallon, round trips and cost per person, fuel economy from a fill-up, and an electric car comparison.</p>                                    	<div id="main-content" data-tool data-text-scale>
-	<div class="tu" id="fc">
-		<div class="tu-card">
+	<div class="tu" id="fc" data-calc-dash>
+		<div data-dash="in" class="tu-card">
 			<div class="tu-row">
 				<div class="tu-field" style="flex:2 1 12em;"><label for="fc-d">Trip distance</label><input id="fc-d" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 350"></div>
 				<div class="tu-field" style="flex:0 0 auto;"><span class="tu-label" id="fc-du-l">Distance in</span><div class="tu-seg" id="fc-du" role="group" aria-labelledby="fc-du-l"><button type="button" data-u="km" aria-pressed="true">km</button><button type="button" data-u="mi" aria-pressed="false">miles</button></div></div>
@@ -755,6 +755,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p>Related: <a href="/unit-conversion">Unit Conversion</a> &middot; <a href="/percentagecalculator">Percentage Calculator</a> &middot; <a href="/time-calculator">Time Calculator</a> &middot; <a href="/calculator">Calculator</a></p>
 		</div>
 	</div>
+<script src="/main_js/calc-dash.js" defer></script>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
                                     <div id="comments-box" class="hide">

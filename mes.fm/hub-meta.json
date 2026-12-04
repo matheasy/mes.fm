@@ -23,7 +23,7 @@
 },
 "/age-calculator":{
 "added":"2026-10-23",
-"updated":"2026-10-23",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/ai":{
@@ -128,7 +128,7 @@
 },
 "/body-surface-area-calculator":{
 "added":"2026-10-15",
-"updated":"2026-11-01",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/brick-builder":{
@@ -163,7 +163,7 @@
 },
 "/calories-burned-calculator":{
 "added":"2026-10-14",
-"updated":"2026-11-12",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/car-sandbox":{
@@ -193,7 +193,7 @@
 },
 "/compound-interest-calculator":{
 "added":"2026-10-23",
-"updated":"2026-10-23",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/compress":{
@@ -273,7 +273,7 @@
 },
 "/days-between-dates-calculator":{
 "added":"2026-10-01",
-"updated":"2026-11-01",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/debt-clock":{
@@ -423,7 +423,7 @@
 },
 "/fuel-cost-calculator":{
 "added":"2026-10-23",
-"updated":"2026-10-23",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/gallery":{
@@ -493,7 +493,7 @@
 },
 "/heart-rate-zone-calculator":{
 "added":"2026-10-14",
-"updated":"2026-11-04",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/heart-simulator":{
@@ -603,7 +603,7 @@
 },
 "/loan-calculator":{
 "added":"2026-10-23",
-"updated":"2026-10-23",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/luders-bands":{
@@ -643,7 +643,7 @@
 },
 "/matrix-calculator":{
 "added":"2026-10-19",
-"updated":"2026-11-11",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/maxwell-vortices":{
@@ -683,7 +683,7 @@
 },
 "/mortgagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-01",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/narration":{
@@ -723,7 +723,7 @@
 },
 "/one-rep-max-calculator":{
 "added":"2026-10-15",
-"updated":"2026-11-04",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/orbit-simulator":{
@@ -738,7 +738,7 @@
 },
 "/pace-calculator":{
 "added":"2026-10-14",
-"updated":"2026-11-04",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/party":{
@@ -763,7 +763,7 @@
 },
 "/percentagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-03",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/period-calculator":{
@@ -813,7 +813,7 @@
 },
 "/pregnancy-calorie-calculator":{
 "added":"2026-10-15",
-"updated":"2026-10-21",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/pregnancy-test-calculator":{
@@ -838,7 +838,7 @@
 },
 "/protein-intake-calculator":{
 "added":"2026-10-14",
-"updated":"2026-11-04",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/quantum":{
@@ -908,7 +908,7 @@
 },
 "/reynolds-number-calculator":{
 "added":"2026-10-09",
-"updated":"2026-10-14",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/screen-recorder":{
@@ -968,7 +968,7 @@
 },
 "/sleep-calculator":{
 "added":"2026-10-14",
-"updated":"2026-11-04",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/solar-system-today":{
@@ -1033,7 +1033,7 @@
 },
 "/sum-of-integers-calculator":{
 "added":"2026-10-09",
-"updated":"2026-10-14",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/symbols":{
@@ -1138,7 +1138,7 @@
 },
 "/vatcalculator":{
 "added":"2026-08-31",
-"updated":"2026-12-02",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/video":{
@@ -1158,7 +1158,7 @@
 },
 "/waist-to-hip-ratio-calculator":{
 "added":"2026-10-14",
-"updated":"2026-11-04",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/watch":{
@@ -1168,7 +1168,7 @@
 },
 "/water-intake-calculator":{
 "added":"2026-10-14",
-"updated":"2026-11-04",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/weeks-pregnant-calculator":{
@@ -1203,7 +1203,7 @@
 },
 "/youtubemoney":{
 "added":"2026-08-31",
-"updated":"2026-11-13",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/zodiac":{

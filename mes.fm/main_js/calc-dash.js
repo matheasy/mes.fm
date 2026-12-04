@@ -76,7 +76,7 @@
     if (el.classList.contains('tu-seo') || /(^| )mes-sf/.test(el.className) || el.querySelector(':scope > .tu-seo') || el.classList.contains('tu-toast') || el.classList.contains('mcd-bar') || /^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(el.tagName)) return 'skip';
     if (/-lang$/.test(id) || /(^| )[a-z]+-lang( |$)/.test(el.className)) return 'lang';
     if (/-notice$/.test(id) || el.getAttribute('role') === 'tablist') return 'top';
-    if (/-(setup|opts)$/.test(id) || el.classList.contains('kb-in')) return 'in';
+    if (/-(setup|opts|options|inputs)$/.test(id) || el.classList.contains('kb-in') || el.classList.contains('mx-in')) return 'in';
     return 'out';
   }
   function items(root) {
@@ -95,6 +95,8 @@
     if (!root || root.__mcd) return;
     var q = { root: root, moved: [], active: false };
     root.__mcd = q; all.push(q);
+    // ▲ ▼ buttons in the number boxes (main_js/num-step.js)
+    if (!root.hasAttribute('data-no-step')) { root.setAttribute('data-num-step', ''); if (!window.MESNumStep && !document.getElementById('mes-numstep-js')) { var ns = document.createElement('script'); ns.id = 'mes-numstep-js'; ns.src = '/main_js/num-step.js?v=1'; ns.async = true; document.head.appendChild(ns); } }
     var bar = document.createElement('div'); bar.className = 'mcd-bar';
     bar.innerHTML = '<span class="mcd-lab">View:</span>' +
       '<button type="button" class="mcd-b mcd-on" title="Inputs beside the results, like a dashboard (needs a wide page: Wide or Theatre)">▦ Dashboard</button>' +

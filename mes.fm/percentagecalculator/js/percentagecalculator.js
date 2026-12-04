@@ -1095,6 +1095,12 @@ $(document).ready(function(){
 			'#main-content.pc-fill{position:fixed;inset:0;z-index:2147483000;margin:0;overflow:auto;box-sizing:border-box;padding:10px max(16px,2vw) 48px;background:#f4f5f7;-webkit-overflow-scrolling:touch}' +
 			'body.dark-mode #main-content.pc-fill{background:#1a1a1a}html.pc-fill-on,html.pc-fill-on body{overflow:hidden}' +
 			'html.pc-fill-on ins.adsbygoogle[data-anchor-status],html.pc-fill-on ins.adsbygoogle[data-vignette-loaded],html.pc-fill-on .google-auto-placed{display:none !important}' +
+			'.pc-toolbar>.pc-lang--bar{margin:0!important;align-self:center}' +
+			'.pc-share-bar{display:inline-flex;align-items:center;gap:0.35em;align-self:center;padding:0.28em 0.8em;border:1.5px solid #1479c7;border-radius:999px;color:#1479c7;font-weight:600;font-size:0.92em;cursor:pointer;user-select:none;white-space:nowrap;background:transparent}' +
+			'.pc-share-bar:hover{background:rgba(20,121,199,0.1)}.pc-share-bar:focus-visible{outline:2px solid #1479c7;outline-offset:2px}.pc-share-ico{width:1.05em;height:1.05em;flex:none}' +
+			'body.dark-mode .pc-share-bar{color:#8cc4f2;border-color:#8cc4f2}body.dark-mode .pc-share-bar:hover{background:rgba(140,196,242,0.12)}' +
+			'body.dark-mode .pc-share-row .scissors-icon{filter:invert(1)}.pc-share-row .scissors-icon{cursor:pointer}' +
+			'.pc-share-row:not(.hide){display:flex!important;justify-content:flex-end;align-items:center;gap:0.4em;margin:0 0 0.6em}' +
 			'#main-content.pc-fill .pc-toolbar{position:sticky;top:-10px;z-index:5;margin-top:0;padding:0.45em 0;background:inherit}';
 		document.head.appendChild(st);
 		var VKEY = 'mes-percentagecalculator:view', V = CALCULATOR.readJ(VKEY, {}) || {};
@@ -1154,6 +1160,22 @@ $(document).ready(function(){
 		}
 		if (!window.Capacitor) $(bar).append($('<span class="pc-toolbar-view"></span>').append($vb));   // the app is always one column on a phone
 		if ($fb) $(bar).prepend($fb);
+		// 2026-12-04: the language menu (PC-LANGS, under the intro) sits on this line too, before Fill window: saves a row
+		(function () { var lg = document.querySelector('nav.pc-lang'); if (lg && !bar.contains(lg)) { lg.classList.add('pc-lang--bar'); bar.insertBefore(lg, bar.firstChild); } })();
+		// and "Share Calculations": a small 🔗 pill on this line too; its link box opens in a row right under the toolbar
+		(function () {
+			var sb = document.getElementById('share-calc-button'), box = document.getElementById('share-calc-url-container');
+			if (!sb || bar.contains(sb)) return;
+			var ICO = '<svg class="pc-share-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5M14 10a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+			var paint = function () { var t = sb.textContent.trim(); sb.innerHTML = ICO + '<span></span>'; sb.lastChild.textContent = t; sb.title = t + ' (' + T('Link copied') + ')'; };
+			sb.classList.remove('button', 'button--share-calc'); sb.classList.add('pc-share-bar');
+			sb.setAttribute('role', 'button'); sb.setAttribute('tabindex', '0');
+			paint();
+			$(sb).on('click', function () { setTimeout(paint, 0); });
+			sb.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sb.click(); } });
+			var lg = bar.querySelector('.pc-lang--bar'); bar.insertBefore(sb, lg ? lg.nextSibling : bar.firstChild);
+			if (box) { box.classList.add('pc-share-row'); bar.parentNode.insertBefore(box, bar.nextSibling); }
+		})();
 
 		/* ---- 2026-12-04: per-calculation width + "Show big" ----
 		   ↔ on a calculation (only while they sit side by side) cycles its width: normal -> 2 columns -> the whole row (saved in V.w by id).

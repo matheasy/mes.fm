@@ -824,6 +824,13 @@
         var s = document.createElement("script"); s.id = "mes-hgrip-js"; s.src = "/main_js/height-grip.js?v=2"; s.async = true; document.head.appendChild(s);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gripLoader); else gripLoader();
+    /* <input list=...> boxes: a choice list that always shows every choice (Chrome's own filters by the text already typed; main_js/pick-list.js). */
+    function pickListLoader() {
+        if (window.MESPickList || !document.querySelector("input[list]") || document.getElementById("mes-picklist-js")) return;
+        var s = document.createElement("script"); s.id = "mes-picklist-js"; s.src = "/main_js/pick-list.js?v=1"; s.async = true; document.head.appendChild(s);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pickListLoader); else pickListLoader();
+    window.addEventListener("load", function () { setTimeout(pickListLoader, 1500); });
     /* "read the result aloud" buttons + voice menu on calculator result boxes: any element with data-mes-speak="<key>" (main_js/speak-answer.js). */
     function sayAnswerLoader() {
         if (window.MESSpeak || !window.speechSynthesis || !document.querySelector("[data-mes-speak]") || document.getElementById("mes-speak-js")) return;
