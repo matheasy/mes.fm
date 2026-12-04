@@ -1637,13 +1637,13 @@
 			dry = null; wp = null;
 			if (onFrac) onFrac((j + 1) / np);
 		}
-		async function keep(key, ch) {
+		async function storeCh(key, ch) {
 			VE.cleanCache[key] = { start: a, rate: RATE, ch: ch };
 			try { await VE.cleanStore(key, a, RATE, ch); } catch (e) { dnStoreErr = e; }   // still works until the tab is closed
 		}
-		if (newWet) { wetKey = V.uid("k"); stEl("saving..."); await keep(wetKey, wetOut); }
+		if (newWet) { wetKey = V.uid("k"); stEl("saving..."); await storeCh(wetKey, wetOut); }
 		var key = wetKey;
-		if (mixing) { key = V.uid("k"); stEl("saving..."); await keep(key, mixOut); }
+		if (mixing) { key = V.uid("k"); stEl("saving..."); await storeCh(key, mixOut); }
 		c.clean = { key: key, full: wetKey, a: a, b: b, model: (newWet ? (D.lastModel || D.used || UI.dnModel || "auto") : c.clean.model), strength: strength, keep: keep || undefined };
 		return true;
 	}
