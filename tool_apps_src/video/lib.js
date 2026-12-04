@@ -846,7 +846,7 @@
 	// "Keep a quiet voice": while someone speaks, part of the original sound is mixed back (db = how far below the cleaned sound, 0 = off),
 	// so a quiet or distant voice the AI thinned out comes back; the pauses stay as clean as before. Speech = 10 ms frames of the cleaned
 	// sound more than 10 dB over its own quiet level (10th percentile), held 60 ms before and 300 ms after, with 30 ms ramps.
-	V.KEEP_VOICE = [[0, "Off"], [20, "A little"], [12, "Some"], [6, "A lot"]];
+	V.KEEP_VOICE = [[0, "No (fully cleaned)"], [20, "A little"], [12, "Some"], [6, "A lot"]];
 	V.dnSpeech = function (wet, rate) {
 		var F = Math.max(1, Math.round(rate / 100)), nf = Math.ceil(wet.length / F), e = new Float32Array(nf), f, i;
 		for (f = 0; f < nf; f++) { var a = f * F, b = Math.min(wet.length, a + F), q = 0; for (i = a; i < b; i++) q += wet[i] * wet[i]; e[f] = 10 * Math.log10(q / Math.max(1, b - a) + 1e-12); }
