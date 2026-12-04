@@ -59,6 +59,9 @@
   }
   function want(inp) {
     if (inp.__ns || inp.readOnly || inp.disabled || inp.closest('[data-no-step]') || inp.closest('.pck-w')) return false;
+    // a box that already has its own − / + buttons beside it (tip calculator's number of people) keeps just those
+    var pb = inp.previousElementSibling, nb = inp.nextElementSibling;
+    if ((pb && pb.tagName === 'BUTTON') || (nb && nb.tagName === 'BUTTON')) return false;
     if (inp.type === 'number') return true;
     if (inp.type !== 'text' && inp.type !== 'tel' && inp.type !== '') return false;
     var m = inp.getAttribute('inputmode');

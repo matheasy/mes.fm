@@ -783,21 +783,21 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Tip Calculator and Bill Splitter</h1>                                        <p class="page-description">Free tip calculator and bill splitter: tip by percent or amount, before or after tax, split evenly or by what each person ordered, round up to whole amounts, and tipping customs for the US, Canada, UK, Europe, Australia and more.</p>                                    	<div id="main-content" data-tool data-text-scale>
-	<div class="tu" id="tp">
-		<div class="tp-top">
+	<div class="tu" id="tp" data-calc-dash data-dash-cols="2" data-dash-iw="27em">
+		<div data-dash="top" class="tp-top">
 			<div class="tu-seg tp-mode" id="tp-mode" role="group" aria-label="How to split"><button type="button" data-m="even" aria-pressed="true">Split evenly</button><button type="button" data-m="uneven" aria-pressed="false">Uneven split</button></div>
 			<label class="tp-curlab" for="tp-cur">Currency <select id="tp-cur" class="tu-select"></select></label>
 		</div>
 
 		<!-- even split: the bill -->
-		<div class="tu-card tp-card" data-only="even">
+		<div data-dash="in" class="tu-card tp-card" data-only="even">
 			<label class="tp-biglab" for="tp-bill">Bill amount</label>
 			<div class="tp-money"><span class="tp-sym" aria-hidden="true"></span><input id="tp-bill" class="tu-input tp-billin" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="tp-billhint"></div>
 			<p class="tu-note" id="tp-billhint" style="margin:0.4em 0 0;">The total on the receipt. Type 45.60 or 45,60.</p>
 		</div>
 
 		<!-- uneven split: who had what -->
-		<div class="tu-card tp-card" data-only="uneven" hidden>
+		<div data-dash="in" class="tu-card tp-card" data-only="uneven" hidden>
 			<h3 style="margin-top:0;">Who had what</h3>
 			<p class="tu-note" style="margin-top:0;">Menu prices before tax. Several items? Separate them with <b>+</b>, e.g. <i>12.50 + 4 + 3.25</i>.</p>
 			<div id="tp-people"></div>
@@ -814,7 +814,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 
 		<!-- tip -->
-		<div class="tu-card tp-card">
+		<div data-dash="in" class="tu-card tp-card">
 			<div class="tp-head"><span class="tp-biglab" id="tp-tiplab">Tip</span>
 				<div class="tu-seg" id="tp-tipm" role="group" aria-label="Tip as"><button type="button" data-v="pct" aria-pressed="true">Percent</button><button type="button" data-v="amt" aria-pressed="false">Amount</button></div></div>
 			<div id="tp-pctbox">
@@ -839,7 +839,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 
 		<!-- people + rounding -->
-		<div class="tu-card tp-card">
+		<div data-dash="in" class="tu-card tp-card">
 			<div data-only="even">
 				<span class="tp-biglab" id="tp-plab">Number of people</span>
 				<div class="tp-stepper" role="group" aria-labelledby="tp-plab">
@@ -909,6 +909,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p>Related: <a href="/percentagecalculator">Percentage Calculator</a> &middot; <a href="/percentagecalculator/what-is-x-percent-of-y">percent of a number calculator</a> &middot; <a href="/percentagecalculator/discount-calculator">discount calculator</a> &middot; <a href="/vatcalculator">VAT Calculator</a> &middot; <a href="/calculator">Calculator</a></p>
 		</div>
 	</div>
+<script src="/main_js/calc-dash.js" defer></script>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
                                     <div id="comments-box" class="hide">

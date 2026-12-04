@@ -674,15 +674,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Volume, Area and Surface Area Calculator: Cylinder, Sphere, Cone, Box and More</h1>                                        <p class="page-description">Free volume, area, surface area and perimeter calculator for 27 shapes: cube, box, cylinder, cone, sphere, pyramid, torus, circle, triangle, trapezoid and more. Shows every formula, converts to litres, gallons and acres, and works backwards from a target volume.</p>                                    	<div id="main-content" data-tool data-text-scale>
-	<div class="tu" id="sh">
-		<div class="tu-card">
+	<div class="tu" id="sh" data-calc-dash data-dash-iw="26em">
+		<div data-dash="top" class="tu-card">
 			<div class="tu-row" style="align-items:flex-end;">
 				<div class="tu-field tu-field--sm" style="flex-basis:12em;"><span class="tu-label" id="sh-dim-l">Type</span><div class="tu-seg" id="sh-dim" role="group" aria-labelledby="sh-dim-l"><button type="button" data-d="3" aria-pressed="true">3D solids</button><button type="button" data-d="2" aria-pressed="false">2D shapes</button></div></div>
 				<div class="tu-field tu-field--sm" style="flex-basis:17em;min-width:12em;"><label for="sh-unit">Length unit</label><select id="sh-unit" class="tu-select"></select></div>
 			</div>
 			<div class="tu-chips" id="sh-shapes" role="group" aria-label="Shape"></div>
 		</div>
-		<div class="sh-main">
+		<div data-dash="flow" class="sh-main">
 			<div class="tu-card sh-in">
 				<h2 id="sh-title" style="margin-top:0;"></h2>
 				<div id="sh-fields"></div>
@@ -732,6 +732,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p>Related: <a href="/geometry">Geometry &amp; Angle Lab</a> &middot; <a href="/trigonometry">Trigonometry Calculator</a> &middot; <a href="/calculator">Calculator</a> &middot; <a href="/unit-conversion">Unit Conversion</a></p>
 		</div>
 	</div>
+<script src="/main_js/calc-dash.js" defer></script>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
                                     <div id="comments-box" class="hide">

@@ -666,19 +666,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Unit Conversion Calculator</h1>                                        <p class="page-description">Free unit converter with search: type “10 miles to km” or pick a category to convert length, mass, temperature, area, volume, speed, time, pressure, energy, power, data and more.</p>                                    	<div id="main-content" data-tool data-text-scale>
-	<div class="tu" id="uc">
-		<div class="tu-card">
+	<div class="tu" id="uc" data-calc-dash data-dash-cols="1" data-dash-iw="30em">
+		<div data-dash="top" class="tu-card">
 			<label class="tu-label" for="uc-q">Search or type a conversion</label>
 			<input id="uc-q" class="tu-input tu-input--big" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Try &ldquo;10 miles to km&rdquo;, &ldquo;$3.72 per kg to per lb&rdquo; or &ldquo;$5.49 for 2 lb vs $3.99 for 750 g&rdquo;" style="margin-top:0.35em;">
 			<div id="uc-quick" class="uc-quick" hidden aria-live="polite"></div>
 			<div id="uc-matches" class="tu-chips" hidden></div>
 		</div>
 
-		<h2>Categories</h2>
+		<h2 data-dash="top">Categories</h2>
 		<div class="uc-cats" id="uc-cats" role="tablist" aria-label="Conversion categories"></div>
 		<p class="tu-note" id="uc-nomatch" hidden>No category matches that search &mdash; try a unit name such as &ldquo;kg&rdquo;, &ldquo;gallon&rdquo; or &ldquo;knots&rdquo;.</p>
 
-		<div class="tu-card" id="uc-panel" style="margin-top:1em;">
+		<div class="tu-card" id="uc-panel" data-dash="in" style="margin-top:1em;">
 			<h3 id="uc-title" style="margin-top:0;">Length converter</h3>
 			<div class="uc-conv">
 				<div class="tu-field"><label for="uc-val">Value</label><input id="uc-val" class="tu-input tu-input--big" type="text" inputmode="decimal" value="1" autocomplete="off"></div>
@@ -724,6 +724,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p><a href="https://1drv.ms/x/s!As32ynv0LoaIitQGxsm3eL9utxlPRw">Excel spreadsheet version</a> &middot; <a href="/calculators">More MES calculators</a></p>
 		</div>
 	</div>
+<script src="/main_js/calc-dash.js" defer></script>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
                                     <div id="comments-box" class="hide">

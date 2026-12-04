@@ -828,7 +828,7 @@
 },
 "/primes":{
 "added":"2026-11-10",
-"updated":"2026-11-21",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/pronounce":{
@@ -938,7 +938,7 @@
 },
 "/shapes-calculator":{
 "added":"2026-10-18",
-"updated":"2026-11-12",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/share":{
@@ -1008,7 +1008,7 @@
 },
 "/statistics-calculator":{
 "added":"2026-10-23",
-"updated":"2026-10-23",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/stats":{
@@ -1088,7 +1088,7 @@
 },
 "/tip-calculator":{
 "added":"2026-10-23",
-"updated":"2026-12-02",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/tracking":{
@@ -1128,7 +1128,7 @@
 },
 "/unit-conversion":{
 "added":"2026-07-13",
-"updated":"2026-11-12",
+"updated":"2026-12-04",
 "type":"Calculator"
 },
 "/upscale":{

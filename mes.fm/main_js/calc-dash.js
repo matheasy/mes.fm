@@ -31,6 +31,16 @@
     '.mcd-grid.mcd-r{grid-template-columns:minmax(0,1fr) var(--mcd-iw,23em)}.mcd-grid.mcd-r>.mcd-in{order:2}' +
     '.mcd-grid.mcd-hi{grid-template-columns:minmax(0,1fr)!important}.mcd-grid.mcd-hi>.mcd-in,.mcd-grid.mcd-hi>.mcd-grip{display:none}' +
     '.mcd-top{grid-column:1/-1;min-width:0}.mcd-top>*{margin-top:0}' +
+    '.mcd-wide{grid-column:1/-1;min-width:0}.mcd-wide:empty,.mcd-top:empty{display:none}' +
+    '.mcd-grid.mcd-noin{grid-template-columns:minmax(0,1fr)!important}.mcd-noin>.mcd-in,.mcd-noin>.mcd-grip{display:none!important}' +
+    '.mcd-split.mcd-sp2:not([hidden]){display:grid;grid-template-columns:var(--mcd-iw,23em) minmax(0,1fr);gap:1.2em;align-items:start}' +
+    '.mcd-split.mcd-sp2>:first-child{grid-column:1;grid-row:1/span 30;position:sticky;top:var(--mcd-top,70px);max-height:calc(100vh - var(--mcd-top,70px) - 12px);overflow:auto;overscroll-behavior:contain;margin:0!important;scrollbar-width:thin}' +
+    '.mcd-split.mcd-sp2>:not(:first-child){grid-column:2;min-width:0}' +
+    '.mcd-r .mcd-split.mcd-sp2:not([hidden]){grid-template-columns:minmax(0,1fr) var(--mcd-iw,23em)}.mcd-r .mcd-split.mcd-sp2>:first-child{grid-column:2}.mcd-r .mcd-split.mcd-sp2>:not(:first-child){grid-column:1}' +
+    '.mcd-hi .mcd-split.mcd-sp2:not([hidden]){grid-template-columns:minmax(0,1fr)!important}.mcd-hi .mcd-split.mcd-sp2>:first-child{display:none}.mcd-hi .mcd-split.mcd-sp2>:not(:first-child){grid-column:1}' +
+    /* tools with tab panels: in Fill window the whole card scrolls (each panel has its own inputs) */
+    '.mes-pfill.mcd-on.mcd-scroll{overflow:auto!important;--mcd-top:52px}.mes-pfill.mcd-on.mcd-scroll>.mcd-grid{flex:none;grid-template-rows:none;align-items:start}' +
+    '.mes-pfill.mcd-on.mcd-scroll>.mcd-grid>.mcd-outs{overflow:visible;height:auto}.mes-pfill.mcd-on.mcd-scroll>.mcd-grid>.mcd-in{position:sticky;height:auto;max-height:calc(100vh - 64px)}' +
     '.mcd-in{min-width:0;position:sticky;top:var(--mcd-top,70px);max-height:calc(100vh - var(--mcd-top,70px) - 12px);overflow:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin}' +
     '.mcd-in>*{margin-top:0!important;margin-bottom:1em!important}.mcd-in>*:last-child{margin-bottom:0!important}' +
     '.mcd-in .tu-row{flex-wrap:wrap}.mcd-in .tu-field{min-width:0}' +
@@ -44,6 +54,7 @@
     '.mcd-out .tu-stats:not([hidden]){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:.6em}' +
     '.mcd-out .tu-card,.mcd-out .tu-stats{margin-top:0;margin-bottom:1em}' +
     '.mcd-out .tu-table-wrap{overflow-x:auto}' +
+    '.mcd-out .tu-stat__v,.mcd-out .tu-stat b{overflow-wrap:break-word}' +
     /* grip between the columns: drag to change the input column width */
     '.mcd-grip{position:absolute;top:0;bottom:0;width:14px;margin-left:-7px;cursor:col-resize;touch-action:none;background:transparent;border:0;padding:0;z-index:5}' +
     '.mcd-grip::after{content:"";position:sticky;display:block;top:45%;margin:0 auto;width:4px;height:48px;border-radius:3px;background:rgba(128,128,128,.4)}' +
@@ -59,7 +70,7 @@
     '.mes-pfill.mcd-on>.mcd-bar{position:sticky;top:0;z-index:6;margin-bottom:.6em}' +
     '.mes-pfill.mcd-on{overflow:hidden!important}' +
     /* narrow windows (a phone held upright): one column, the page simply scrolls */
-    '@media (max-width:700px){.mcd-grid,.mcd-grid.mcd-r{grid-template-columns:minmax(0,1fr)!important}.mcd-grid.mcd-r>.mcd-in{order:0}.mcd-grip{display:none!important}' +
+    '@media (max-width:700px){.mcd-split.mcd-sp2:not([hidden]){display:block}.mcd-split.mcd-sp2>:first-child{position:static;max-height:none;overflow:visible;margin-bottom:1em!important}.mcd-grid,.mcd-grid.mcd-r{grid-template-columns:minmax(0,1fr)!important}.mcd-grid.mcd-r>.mcd-in{order:0}.mcd-grip{display:none!important}' +
       '.mcd-in{position:static;max-height:none;overflow:visible}.mes-pfill.mcd-on{overflow:auto!important}.mes-pfill.mcd-on>.mcd-grid{display:block}' +
       '.mes-pfill.mcd-on>.mcd-grid>.mcd-outs{overflow:visible;height:auto}.mes-pfill.mcd-on>.mcd-grid>.mcd-in{height:auto}.mes-pfill.mcd-on>.mcd-grid>.mcd-in{margin-bottom:1em}' +
       '.mcd-bar .mes-pbtns{margin-left:0}.mcd-bar .mcd-lab,.mcd-bar .mcd-cols,.mcd-bar .mcd-flip,.mcd-bar .mcd-hi{display:none!important}}' +
@@ -76,7 +87,8 @@
     if (el.classList.contains('tu-seo') || /(^| )mes-sf/.test(el.className) || el.querySelector(':scope > .tu-seo') || el.classList.contains('tu-toast') || el.classList.contains('mcd-bar') || /^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(el.tagName)) return 'skip';
     if (/-lang$/.test(id) || /(^| )[a-z]+-lang( |$)/.test(el.className)) return 'lang';
     if (/-notice$/.test(id) || el.getAttribute('role') === 'tablist') return 'top';
-    if (/-(setup|opts|options|inputs)$/.test(id) || el.classList.contains('kb-in') || el.classList.contains('mx-in')) return 'in';
+    if (el.getAttribute('role') === 'tabpanel' || /(^| )[a-z]{2}-(pane|panel)( |$)/.test(el.className)) return 'split';
+    if (/-(setup|opts|options|inputs)$/.test(id) || /(^| )[a-z]{2}-in( |$)/.test(el.className)) return 'in';
     return 'out';
   }
   function items(root) {
@@ -114,6 +126,7 @@
     // grid parts (made once, filled on demand)
     q.grid = document.createElement('div'); q.grid.className = 'mcd-grid';
     q.top = document.createElement('div'); q.top.className = 'mcd-top';
+    q.wide = document.createElement('div'); q.wide.className = 'mcd-wide';
     q.inp = document.createElement('div'); q.inp.className = 'mcd-in'; q.inp.setAttribute('aria-label', 'Inputs');
     q.outs = document.createElement('div'); q.outs.className = 'mcd-outs';
     q.out = document.createElement('div'); q.out.className = 'mcd-out';
@@ -121,7 +134,7 @@
     q.grip = document.createElement('button'); q.grip.type = 'button'; q.grip.className = 'mcd-grip';
     q.grip.title = 'Drag to make the inputs wider or narrower (double-click: standard width, arrow keys work too)';
     q.grip.setAttribute('role', 'separator'); q.grip.setAttribute('aria-orientation', 'vertical'); q.grip.setAttribute('aria-label', 'Input column width');
-    q.grid.appendChild(q.top); q.grid.appendChild(q.inp); q.grid.appendChild(q.grip); q.grid.appendChild(q.outs);
+    q.grid.appendChild(q.top); q.grid.appendChild(q.wide); q.grid.appendChild(q.inp); q.grid.appendChild(q.grip); q.grid.appendChild(q.outs);
     wireGrip(q);
     function go() {
       q.panel = window.MESPanel.add(root, { bar: bar, title: (document.querySelector('h1') || {}).textContent || 'Calculator',
@@ -162,7 +175,8 @@
     if (!want) return;
     q.grid.classList.toggle('mcd-r', !!S.r);
     q.grid.classList.toggle('mcd-hi', !!S.hi);
-    if (S.cols) { q.out.setAttribute('data-cols', S.cols); q.out.style.setProperty('--mcd-cc', S.cols); }
+    var cc = S.cols || +q.root.getAttribute('data-dash-cols') || 0; // a page can ask for its own default (data-dash-cols)
+    if (cc) { q.out.setAttribute('data-cols', cc); q.out.style.setProperty('--mcd-cc', cc); }
     else { q.out.removeAttribute('data-cols'); q.out.style.removeProperty('--mcd-cc'); }
     var gw = q.grid.clientWidth || q.root.clientWidth;
     if (S.w) { var w = Math.round(Math.max(240, Math.min(gw * 0.6, S.w))); q.grid.style.setProperty('--mcd-iw', w + 'px'); q.grid.style.setProperty('--mcd-iw0', w + 'px'); }
@@ -199,15 +213,28 @@
     });
   }
   function on(q) {
-    var list = items(q.root), first = null;
+    var list = items(q.root), first = null; q.hasIn = false; q.split = false;
+    // tab panels are only split when the tool has no input column of its own (compound interest keeps its inputs on the left)
+    var anyIn = list.some(function (it) { return it.r === 'in'; });
+    list.forEach(function (it) { if (it.r === 'split' && anyIn) it.r = 'out'; });
     list.forEach(function (it) {
       if (it.r === 'flowbox' || it.r === 'lang') return;
       var ph = document.createComment('mcd');
       it.el.parentNode.insertBefore(ph, it.el);
       if (!first && it.el.parentNode === q.root) first = ph;
       q.moved.push({ el: it.el, ph: ph });
+      if (it.r === 'split') {
+        // a tab panel: its first card = the inputs, the rest = results in columns beside it (only when it has both)
+        it.el.classList.add('mcd-split'); q.split = true;
+        var kids = Array.prototype.filter.call(it.el.children, function (c) { return !/^(SCRIPT|STYLE|TEMPLATE)$/.test(c.tagName); });
+        if (kids.length > 1) { it.el.classList.add('mcd-sp2'); kids.slice(1).forEach(function (c) { if (!c.classList.contains('mcd-out')) { c.classList.add('mcd-out', 'mcd-tmp'); } }); }
+        q.wide.appendChild(it.el); return;
+      }
+      if (it.r === 'in') q.hasIn = true;
       (it.r === 'in' ? q.inp : it.r === 'top' ? q.top : q.out).appendChild(it.el);
     });
+    q.grid.classList.toggle('mcd-noin', !q.hasIn);
+    q.root.classList.toggle('mcd-scroll', !!q.split);
     // the grid goes where the first moved part was (a flow wrapper's children: where that wrapper is)
     list.forEach(function (it) { if (it.r === 'flowbox') it.el.setAttribute('data-mcd-empty', ''); });
     var at = first || q.bar.nextSibling;
@@ -219,6 +246,9 @@
   function off(q) {
     for (var i = q.moved.length - 1; i >= 0; i--) { var m = q.moved[i]; if (m.ph.parentNode) { m.ph.parentNode.insertBefore(m.el, m.ph); m.ph.remove(); } }
     q.moved = [];
+    q.root.querySelectorAll('.mcd-tmp').forEach(function (c) { c.classList.remove('mcd-out', 'mcd-tmp'); });
+    q.root.querySelectorAll('.mcd-split').forEach(function (c) { c.classList.remove('mcd-split', 'mcd-sp2'); });
+    q.root.classList.remove('mcd-scroll');
     q.root.querySelectorAll('[data-mcd-empty]').forEach(function (el) { el.hidden = false; el.removeAttribute('data-mcd-empty'); });
     if (q.grid.parentNode) q.grid.remove();
     q.root.classList.remove('mcd-on'); q.active = false;
