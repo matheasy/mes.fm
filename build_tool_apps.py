@@ -1253,7 +1253,7 @@ APPS = {
     "pdf": dict(title="MES PDF Editor", page_title="Free PDF Editor: Sign, Fill, Annotate, Redact and Edit PDFs Online",
                 tag="Sign, fill in, annotate and redact PDFs in your browser.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                 desc="Free online PDF editor and signer: add a typed, drawn or uploaded signature, fill in forms, draw and highlight, add comments, edit text, black out private details, and rotate, delete or reorder pages. Private: your PDF never leaves your browser.",
-                js_v="26", src="pdf-editor", tab=1, nav_extra=PDF_NAV_INFO, menu_extra=PDF_NAV_MENU, home="/pdf-tools", js_parts=["core.js", "tools.js", "form.js", "sign.js", "outline.js", "export.js", "find.js", "textsel.js", "tabs.js"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/find-bar.js?v=1"]),
+                js_v="27", src="pdf-editor", tab=1, nav_extra=PDF_NAV_INFO, menu_extra=PDF_NAV_MENU, home="/pdf-tools", js_parts=["core.js", "tools.js", "form.js", "sign.js", "outline.js", "export.js", "find.js", "textsel.js", "tabs.js"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/find-bar.js?v=1"]),
     # PDF Tools family (2026-10-15): one script (tool_apps_src/pdf-tools/app.js, helpers lib.js = PT, tests tool_apps_src/pdf-tools-tests.js) and one content template; data-mode on #pt picks merge / split / organize / images / toimg / compress, vars.SEO = seo/<mode>.html. Same brand as the PDF editor (slug pdf). pdf.js + pdf-lib from cdnjs on first use; ZIPs use MESImg (lib_from image-converter).
     "merge-pdf": dict(title="Merge PDF", page_title="Merge PDF: Combine PDF Files Online for Free", tag="Combine PDFs into one file.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                     desc="Free online PDF merger: combine two or more PDF files into a single document, put them in any order, and pick which pages to use from each. Private: your files never leave your browser. No sign-up, no watermark.",
@@ -1619,7 +1619,7 @@ APPS = {
     "things-i-use": dict(no_sidebar=True, title="Things I Use", page_title="Things I Use: Products MES Recommends",
                 tag="Things I actually use and like.", accent="#c2410c", dark="#9a3412", tint="#fff1e6",
                 desc="The products MES uses every day: five-finger toe socks, cocoa powder, the gyroscopes from the MES Experiments videos, a Samsung curved monitor, a standing desk and more, each with a short note on why. Amazon.ca and Amazon.com links.",
-                js_v="1", head_extra=PAGE3_HEAD),
+                js_v="2", head_extra=PAGE3_HEAD),
     "ratings": dict(no_sidebar=True, title="MES Ratings", page_title="MES Ratings: Top Rated Pages and Feedback",
                 tag="Top rated pages, by the people who use them.", accent="#b45309", dark="#8a3f07", tint="#fdf0dd",
                 desc="The top rated, most rated and recently rated mes.fm calculators, tools and tutorials, from the Rate this page stars at the bottom of every page. Fair Bayesian ranking, filter by section, and send us feedback through the contact form.",

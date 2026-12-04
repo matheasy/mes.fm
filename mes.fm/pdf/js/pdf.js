@@ -1591,9 +1591,26 @@
 	PD.open = wrapOpen(PD.open); PD.newBlank = wrapOpen(PD.newBlank);
 
 	/* ---------- the strip ---------- */
-	var strip;
+	var strip, tabTog, tabsOff = false;
+	try { tabsOff = localStorage.getItem("mes-pdf-editor:tabsoff") === "1"; } catch (e) {}
+	// narrow editor (pd-compact): the tabs get their own full-width row under the top bar (they were squeezed to nothing beside the
+	// buttons), and a "▤ N" button in the top row shows / hides that row to save height (choice kept in localStorage)
+	function place() {
+		if (!strip) return; var root = $("pd"), compact = root.classList.contains("pd-compact"), top = root.querySelector(".pd-top");
+		if (compact) { if (strip.previousElementSibling !== top) top.parentNode.insertBefore(strip, top.nextSibling); strip.classList.add("pd-dtrow"); }
+		else { var nm = $("pd-name"); if (nm && strip.previousElementSibling !== nm) nm.parentNode.insertBefore(strip, nm.nextSibling); strip.classList.remove("pd-dtrow"); }
+		var on = tabs.length > 0;
+		root.classList.toggle("pd-tabsoff", compact && on && tabsOff);
+		if (tabTog) {
+			tabTog.hidden = !(compact && on);
+			tabTog.setAttribute("aria-pressed", String(!tabsOff));
+			tabTog.innerHTML = '<span aria-hidden="true">&#9636;</span> ' + tabs.length + '<span class="pd-tt-c" aria-hidden="true">' + (tabsOff ? " &#9662;" : " &#9652;") + "</span>";
+			tabTog.title = (tabsOff ? "Show" : "Hide") + " the row of open PDFs (" + tabs.length + " open)";
+			tabTog.setAttribute("aria-label", tabTog.title);
+		}
+	}
 	function render() {
-		if (!strip) return; var root = $("pd"), on = tabs.length > 0; strip.hidden = !on; root.classList.toggle("pd-hastabs", on);
+		if (!strip) return; var root = $("pd"), on = tabs.length > 0; strip.hidden = !on; root.classList.toggle("pd-hastabs", on); place();
 		strip.innerHTML = tabs.map(function (T) {
 			var me = T === act, nm = M.esc(T.name || "PDF"), dirty = me ? PD.dirty : T.dirty;
 			return '<div class="pd-dt' + (me ? " is-on" : "") + '" role="tab" tabindex="' + (me ? 0 : -1) + '" aria-selected="' + me + '" draggable="true" data-id="' + T.id + '" title="' + nm + (T.noKeep ? " (too big to keep after a refresh)" : "") + '"><span class="pd-dt-n">' + nm + '</span>' + (dirty ? '<span class="pd-dt-d" aria-label="unsaved edits" title="Unsaved edits">●</span>' : "") + '<button type="button" class="pd-dt-x" data-x="' + T.id + '" aria-label="Close ' + nm + '" title="Close">✕</button></div>';
@@ -1603,6 +1620,10 @@
 	function byId(id) { return tabs.filter(function (T) { return T.id === id; })[0]; }
 	function wire() {
 		strip = $("pd-doctabs"); if (!strip) return;
+		tabTog = document.createElement("button"); tabTog.type = "button"; tabTog.id = "pd-tabtog"; tabTog.className = "pd-ib pd-ib--txt"; tabTog.hidden = true;
+		var nm0 = $("pd-name"); nm0.parentNode.insertBefore(tabTog, nm0);
+		tabTog.addEventListener("click", function () { tabsOff = !tabsOff; try { localStorage.setItem("mes-pdf-editor:tabsoff", tabsOff ? "1" : "0"); } catch (e) {} place(); if (PD.layout) PD.layout(); });
+		if (window.MutationObserver) { var c0 = null; new MutationObserver(function () { var c = $("pd").classList.contains("pd-compact"); if (c !== c0) { c0 = c; place(); } }).observe($("pd"), { attributes: true, attributeFilter: ["class"] }); }
 		strip.addEventListener("click", function (e) { var x = e.target.closest("[data-x]"); if (x) { e.stopPropagation(); var T = byId(x.dataset.x); if (T) close(T); return; } if (e.target.closest("#pd-dt-add")) { $("pd-file").click(); return; } var t = e.target.closest(".pd-dt"); if (t) { var T2 = byId(t.dataset.id); if (T2) activate(T2); } });
 		strip.addEventListener("auxclick", function (e) { if (e.button !== 1) return; var t = e.target.closest(".pd-dt"), T = t && byId(t.dataset.id); if (T) { e.preventDefault(); close(T); } });
 		strip.addEventListener("mousedown", function (e) { if (e.button === 1 && e.target.closest(".pd-dt")) e.preventDefault(); });
