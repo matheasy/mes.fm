@@ -53,6 +53,8 @@ export const config = {
     '/polls-stats',
     '/polls-stats/:path*',
     '/api/polls-admin',
+    // owner-only: take bot views of one page out of /stats for a run of days
+    '/api/stats-purge',
     // the private list of fixes and new-app ideas (replaces two Telegram groups) and its data
     '/edits',
     '/edits/:path*',
