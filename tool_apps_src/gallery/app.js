@@ -1133,7 +1133,8 @@
 		var m = V.media; if (!m || m.tagName !== 'VIDEO' || !vw) return;
 		var d = m.duration || 0, t = m.currentTime || 0, f = d ? t / d : 0;
 		vq('mgv-pp').textContent = m.paused ? '▶︎' : '❚❚';
-		vq('mgv-bigplay').hidden = !m.paused || m.ended && !m.loop && V.slide;
+		if (!m.paused) V.noBig = false;
+		vq('mgv-bigplay').hidden = !m.paused || m.ended && !m.loop && V.slide || V.noBig || !!crop;
 		vq('mgv-time').textContent = G.fmtTime(t) + ' / ' + G.fmtTime(d);
 		var sk = vq('mgv-seek'); sk.style.setProperty('--f', f.toFixed(5));
 		try { var b = m.buffered; if (b.length) sk.style.setProperty('--b', Math.min(1, b.end(b.length - 1) / (d || 1)).toFixed(4)); } catch (e) {}
@@ -1261,6 +1262,8 @@
 		var name = shotName(!!box), size = c.width + '×' + c.height;
 		var blobP = new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(); }, 'image/png'); });
 		var copyP = P.shotCopy && navigator.clipboard && window.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]).then(function () { return true; }, function () { return false; }) : Promise.resolve(null);
+		// no big play icon over the frame after a screenshot (it stays hidden until the video plays again)
+		V.noBig = true; vq('mgv-bigplay').hidden = true;
 		var fl = vq('mgv-flash'); fl.classList.remove('mgv-on'); void fl.offsetWidth; fl.classList.add('mgv-on');
 		Promise.all([blobP, copyP]).then(function (a) {
 			var saved = false;
@@ -1272,7 +1275,7 @@
 	var crop = null;
 	function cropStart() {
 		var m = V.media; if (!m || m.tagName !== 'VIDEO' || !m.videoWidth) { osd('The video has no picture yet'); return; }
-		closePops(); crop = { play: !m.paused };
+		closePops(); crop = { play: !m.paused }; V.noBig = true; vq('mgv-bigplay').hidden = true;
 		m.pause();
 		var ov = vq('mgv-crop'); ov.hidden = false; vq('mgv-cropbox').hidden = true;
 	}

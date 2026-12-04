@@ -405,7 +405,7 @@ APPS = {
                     tag="Your photos and videos, beautifully, nothing uploaded.", accent="#7c3aed", dark="#5b21b6", tint="#ede7fd",
                     desc="Free photo and video viewer in your browser: open a folder (with subfolders) and see thousands of pictures and videos in rows, squares, masonry or a list, grouped by day, month, folder or type. Big viewer with zoom, slideshow, rotation, favourites and star ratings, and video speed controls from 0.25x to 4x with frame steps and A-B loops. Nothing is uploaded.",
                     meta_desc="Free photo and video viewer for your own folders: fast thumbnails, rows / masonry / list, slideshow, zoom, video speed 0.25x-4x and A-B loops. Nothing is uploaded.",
-                    js_v="6", lib_from=["exif-viewer"],
+                    js_v="7", lib_from=["exif-viewer"],
                     head_extra='<link rel="manifest" href="/gallery/manifest.webmanifest"><meta name="theme-color" content="#5b21b6">', **_photo_nav("gallery")),
     "exif-viewer": dict(title="MES EXIF Viewer", page_title="EXIF Viewer: Photo Metadata, GPS Location and AI Flags",
                         tag="See the hidden data in a photo.", accent="#0f766e", dark="#0a5750", tint="#dcf2ef",
@@ -1605,6 +1605,12 @@ APPS = {
                 tag="No ads on mes.fm for 1 HBD a month, paid on Hive.", accent="#8a6508", dark="#6b4e06", tint="#fbf3dc",
                 desc="Turn off every ad on mes.fm for 1 HBD a month: log in with Hive Keychain, subscribe with a Hive recurrent transfer or pay once, or pay about 1 USD of XRP a month or 12 USD of Bitcoin a year, and the site shows no ads in your browser. No account, no card, checked on the blockchain.",
                 js_v="4", no_ads=True, pre_js=["/main_js/hive.js?v=2"], head_extra=PAGE3_HEAD),
+    # MES Things I Use (2026-12-03, mes.fm/things-i-use): products the owner uses, short notes, Amazon Associates links. ONE data table = PRODUCTS + TAG
+    # at the top of tool_apps_src/things-i-use/app.js (empty TAG = plain Amazon links; paste exact SiteStripe links into ca / us). Standard | Wide | Theatre, no sidebar.
+    "things-i-use": dict(no_sidebar=True, title="Things I Use", page_title="Things I Use: Products MES Recommends",
+                tag="Things I actually use and like.", accent="#c2410c", dark="#9a3412", tint="#fff1e6",
+                desc="The products MES uses every day: five-finger toe socks, cocoa powder, the gyroscopes from the MES Experiments videos, a Samsung curved monitor, a standing desk and more, each with a short note on why. Amazon.ca and Amazon.com links.",
+                js_v="1", head_extra=PAGE3_HEAD),
     "ratings": dict(no_sidebar=True, title="MES Ratings", page_title="MES Ratings: Top Rated Pages and Feedback",
                 tag="Top rated pages, by the people who use them.", accent="#b45309", dark="#8a3f07", tint="#fdf0dd",
                 desc="The top rated, most rated and recently rated mes.fm calculators, tools and tutorials, from the Rate this page stars at the bottom of every page. Fair Bayesian ranking, filter by section, and send us feedback through the contact form.",
