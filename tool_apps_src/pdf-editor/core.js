@@ -139,9 +139,18 @@
 	var pagesEl, io, renderTasks = {};
 	PD.pageEl = function (p) { return pagesEl.querySelector('.pd-page[data-id="' + p.id + '"]'); };
 	PD.fitWidth = function () { var v = $("pd-view"), p = PD.doc && PD.doc.pages[Math.max(0, PD.cur)]; if (!p) return; var q = (p.rot0 + p.rot) % 180 === 90, w = q ? p.H : p.W; return Math.max(0.2, Math.min(4, (v.clientWidth - 40) / w)); };
-	PD.setZoom = function (z, keepCenter) {
-		z = Math.max(0.2, Math.min(5, z)); if (Math.abs(z - PD.zoom) < 0.001) return; var v = $("pd-view"), ratio = z / PD.zoom, cy = v.scrollTop + v.clientHeight / 2, cx = v.scrollLeft + v.clientWidth / 2; PD.zoom = z; PD.layout(false, true);
-		v.scrollTop = cy * ratio - v.clientHeight / 2; v.scrollLeft = cx * ratio - v.clientWidth / 2; $("pd-zoom").textContent = Math.round(z * 100) + "%";
+	// zoom about a point (the middle of the view, or the mouse for Ctrl+wheel): remember which page is under it and where on that page,
+	// then put the same spot back under the same point. (Scaling scrollTop by the zoom ratio drifted pages away: the gaps between pages
+	// do not grow with the zoom, so in a long PDF every zoom step jumped further.)
+	PD.setZoom = function (z, at) {
+		z = Math.max(0.2, Math.min(5, z)); if (Math.abs(z - PD.zoom) < 0.001) return; var v = $("pd-view"), vr = v.getBoundingClientRect();
+		var ax = at && at.x != null ? at.x - vr.left : v.clientWidth / 2, ay = at && at.y != null ? at.y - vr.top : v.clientHeight / 2;
+		var kids = $("pd-pages").children, hit = null, fx = 0.5, fy = 0, best = Infinity;
+		for (var i = 0; i < kids.length; i++) { var r = kids[i].getBoundingClientRect(), y = vr.top + ay; var dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0; if (dy < best) { best = dy; hit = kids[i]; fy = r.height ? (y - r.top) / r.height : 0; fx = r.width ? (vr.left + ax - r.left) / r.width : 0.5; if (!dy) break; } else if (r.top > y) break; }
+		var id = hit && hit.dataset.id; PD.zoom = z; PD.layout(false, true);
+		var el = id && $("pd-pages").querySelector('.pd-page[data-id="' + id + '"]');
+		if (el) { var r2 = el.getBoundingClientRect(), vr2 = v.getBoundingClientRect(); v.scrollTop += (r2.top + fy * r2.height) - (vr2.top + ay); v.scrollLeft += (r2.left + fx * r2.width) - (vr2.left + ax); }
+		$("pd-zoom").textContent = Math.round(z * 100) + "%";
 	};
 	PD.layout = function (fresh, zoomOnly) {
 		pagesEl = $("pd-pages"); var d = PD.doc; $("pd-empty").hidden = !!d; if (!d) { pagesEl.innerHTML = ""; return; }
