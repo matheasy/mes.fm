@@ -214,7 +214,8 @@
 	.tu .cp-hb-when {flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.3;}
 	.tu .cp-hb-when b {font-weight:600;font-size:0.95em;}
 	.tu .cp-hb-when small {font-size:0.78em;color:#6b7480;}
-	.tu .cp-hb-acts {display:flex;gap:0.3em;flex:0 0 auto;}
+	.tu .cp-hb-acts {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0.3em;flex:0 1 auto;}
+	.tu .cp-hb-note {margin:0.4em 0 0.2em;font-size:0.88em;opacity:0.85;}
 	.tu .cp-hb-acts .tu-btn {padding:0.3em 0.6em;font-size:0.85em;}
 	body.dark-mode #cp .cp-hb-row, body.dark-mode #cp .cp-hb-bar {border-color:#3a3a3a;}
 	body.dark-mode #cp .cp-hb-row.is-on {background:#2b2711;}

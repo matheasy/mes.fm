@@ -1493,12 +1493,12 @@
 		var n = Object.keys(hivePick).filter(function (k) { return hivePick[k]; }).length, all = n === hiveList.length;
 		box.innerHTML = tog + '<div class="cp-hb-bar"><label class="cp-hb-all"><input type="checkbox" data-hp="all"' + (all ? " checked" : "") + '> Select all</label>' +
 			'<button type="button" class="tu-btn tu-btn--ghost cp-hb-hide" data-h="forgetsel"' + (n ? "" : " disabled") + ' title="Hide the ticked backups from this list (the data stays on the blockchain)">Hide selected' + (n ? " (" + n + ")" : "") + '</button></div>' +
-			'<ul class="cp-hb">' + hiveList.map(function (e, i) {
+			'<p class="cp-hb-note">These buttons bring a backup <b>onto this device</b>; they never change the backup. To back up the texts you have now, press <b>Save to Hive</b> (each save is a new backup: Hive backups can\'t be edited).</p><ul class="cp-hb">' + hiveList.map(function (e, i) {
 				var meta = HS().lockLabel(e) + " · " + esc(kb(e.bytes)) + (e.complete ? "" : " · incomplete");
 				return '<li class="cp-hb-row' + (hivePick[e.s] ? " is-on" : "") + '"><input type="checkbox" class="cp-hb-ck" data-hp="' + i + '"' + (hivePick[e.s] ? " checked" : "") + ' aria-label="Select the backup of ' + esc(when(e.time)) + '">' +
 					'<span class="cp-hb-when" title="' + esc(when(e.time)) + (e.encrypted ? " · encrypted" : " · not encrypted: public") + '"><b>' + esc(shortWhen(e.time)) + (i === 0 ? ' <span class="cp-hive-new">newest</span>' : "") + "</b>" +
 					'<small>' + meta + (e.trx ? ' · <a href="' + HS().explorer(e.trx) + '" target="_blank" rel="noopener" class="cp-hive-tx" title="See this backup on the blockchain">chain ↗</a>' : "") + "</small></span>" +
-					(e.complete ? '<span class="cp-hb-acts"><button type="button" class="tu-btn tu-btn--primary" data-h="merge" data-i="' + i + '" title="Add the texts you don\'t have yet; keeps yours">Add</button><button type="button" class="tu-btn" data-h="replace" data-i="' + i + '" title="Replace everything here with this backup">Replace</button></span>' : "") + "</li>";
+					(e.complete ? '<span class="cp-hb-acts"><button type="button" class="tu-btn tu-btn--primary" data-h="merge" data-i="' + i + '" title="Copy the texts in this backup that are not on this device yet. Your own texts stay. Nothing on Hive changes.">⬇ Get missing texts</button><button type="button" class="tu-btn" data-h="replace" data-i="' + i + '" title="Throw away the texts on this device and use this backup instead. Nothing on Hive changes.">Replace mine</button></span>' : "") + "</li>";
 			}).join("") + "</ul>";
 	}
 	$("cp-hive-list").addEventListener("change", function (e) {
@@ -1521,8 +1521,8 @@
 				hmsg("Loaded " + n + (n === 1 ? " text" : " texts") + " from the backup.", "ok");
 			} else {
 				var r = CTLib.merge(state, data, uid); save(); render();
-				toast(r.added ? "Added " + r.added + " from Hive" : "Nothing new in that backup", r.added ? function () { state = JSON.parse(snap); save(); render(); } : null);
-				hmsg(r.added ? "Added " + r.added + (r.added === 1 ? " text" : " texts") + (r.boards ? " and " + r.boards + (r.boards === 1 ? " board" : " boards") : "") + " you didn't have. Your own texts were kept." : "You already have every text in that backup.", "ok");
+				toast(r.added ? "Got " + r.added + " from Hive" : "This device already has all of them", r.added ? function () { state = JSON.parse(snap); save(); render(); } : null);
+				hmsg(r.added ? "Copied " + r.added + (r.added === 1 ? " text" : " texts") + (r.boards ? " and " + r.boards + (r.boards === 1 ? " board" : " boards") : "") + " you didn't have. Your own texts were kept." : "Nothing to get: every text in that backup is already on this device, so nothing changed. (This button copies FROM a backup; to back up what you have now, press Save to Hive.)", "ok");
 			}
 		}).catch(function (x) { hmsg(errText(x), "err"); }).then(function () { busy(false); });
 	}
