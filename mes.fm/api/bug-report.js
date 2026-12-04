@@ -11,6 +11,10 @@
 // The item: {id, k: "bugs", t: what, st: "todo", note: "Page / Screenshot / Email / Browser", src: "bug-report", c, u, d: 0}
 // in the edits:items hash (field = id, value = JSON), exactly like /api/edits writes it (cleaned by _edits-lib.js).
 //
+// Content reports (2026-12-04, Google Play's AI-Generated Content policy): POST {kind: "content", app, reason, what?, t, hp}
+//   from the MES Upscale / MES AI pages and apps ("⚑ Report" on a result). app = one of CONTENT_APPS, reason = one of REASONS,
+//   what = optional note (<= 1000). The picture / text itself is never sent. Also accepted from the apps' Capacitor origins
+//   (capacitor://localhost, https://localhost; CORS headers for those only). Same limits, no same-text check.
 // Abuse limits: JSON only, <= 4 KB, Origin https://mes.fm in production, 5 reports per salted IP hash per hour and 15 a day,
 // 150 reports a day site-wide, the same text from anyone only once a day, and nothing once the list is near its 5,000 cap.
 // IPs are only ever kept as a salted SHA-256 (same salt rule as api/rating.js).
@@ -22,6 +26,9 @@ const MIN_MS = 4000;
 const PER_HOUR = 5, PER_DAY = 15, ALL_DAY = 150;
 const LIST_CAP = 4800;
 const ORIGINS = /^https:\/\/(www\.)?mes\.fm$/;
+const APP_ORIGINS = /^(capacitor:\/\/localhost|https:\/\/localhost)$/;
+const CONTENT_APPS = { upscale: 'MES Upscale (website)', 'upscale-app': 'MES Upscale app', ai: 'MES AI (website)', 'ai-app': 'MES AI app' };
+const REASONS = { offensive: 'Offensive or hateful', sexual: 'Sexual content', violent: 'Violence or gore', harmful: 'Harmful or dangerous', person: 'Shows a real person wrongly', broken: 'Wrong or broken result', other: 'Something else' };
 const URL_RE = /^https:\/\/(www\.)?mes\.fm(\/[^\s<>"']{0,300})?$/;
 const SHOT_RE = /^https?:\/\/[^\s<>"']{3,490}$/i;
 const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
@@ -65,6 +72,24 @@ function check(body) {
   return { what, email, url, shot };
 }
 
+/** Check a content report; returns {error} or {app, reason, what} */
+function checkContent(body) {
+  const app = one(body.app, 20), reason = one(body.reason, 20);
+  if (!Object.prototype.hasOwnProperty.call(CONTENT_APPS, app)) return { error: 'unknown app' };
+  if (!Object.prototype.hasOwnProperty.call(REASONS, reason)) return { error: 'pick a reason' };
+  const what = E.cleanText(body.what || '', 1000);
+  if (what && hasSlur(what)) return { error: 'please keep it polite' };
+  if (linkCount(what) > 3) return { error: 'too many links' };
+  return { app, reason, what };
+}
+function makeContentItem(r, ua, now, id) {
+  const note = ['App: ' + CONTENT_APPS[r.app], 'Reason: ' + REASONS[r.reason]];
+  if (r.what) note.push('Note: ' + r.what);
+  if (ua) note.push('Browser: ' + one(ua, 300));
+  note.push('Sent with the ⚑ Report button on a result (the picture itself is not sent)');
+  return E.cleanItem({ id, k: 'bugs', t: '⚑ Content report: ' + CONTENT_APPS[r.app] + ': ' + REASONS[r.reason], st: 'todo', note: note.join('\n'), src: 'content-report', c: now, u: now }, now);
+}
+
 /** The /edits item for a checked report */
 function makeItem(r, ua, now, id) {
   const note = ['Page: ' + r.url];
@@ -80,24 +105,27 @@ module.exports = async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Robots-Tag', 'noindex');
   if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) { res.status(503).json({ error: 'not set up' }); return; }
+  const aorigin = String(req.headers.origin || ''), fromApp = APP_ORIGINS.test(aorigin);
+  if (fromApp) { res.setHeader('Access-Control-Allow-Origin', aorigin); res.setHeader('Vary', 'Origin'); res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Max-Age', '86400'); }
+  if (req.method === 'OPTIONS') { res.statusCode = fromApp ? 204 : 405; res.end(); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'method not allowed' }); return; }
   try {
     const ct = String(req.headers['content-type'] || '');
     if (!/^application\/json\b/i.test(ct)) { res.status(415).json({ error: 'json only' }); return; }
-    const origin = String(req.headers.origin || '');
-    if (process.env.VERCEL_ENV === 'production' && !ORIGINS.test(origin)) { res.status(403).json({ error: 'not allowed' }); return; }
     let body = req.body;
     if (typeof body === 'string') { if (body.length > 4096) body = null; else { try { body = JSON.parse(body); } catch (e) { body = null; } } }
     if (!body || typeof body !== 'object' || Array.isArray(body) || JSON.stringify(body).length > 4096) { res.status(400).json({ error: 'bad request' }); return; }
+    const content = body.kind === 'content';
+    if (process.env.VERCEL_ENV === 'production' && !ORIGINS.test(aorigin) && !(content && fromApp)) { res.status(403).json({ error: 'not allowed' }); return; }
     if (body.hp) { res.status(200).json({ ok: true }); return; }          // honeypot: pretend it worked, store nothing
     if (!(Number(body.t) >= MIN_MS)) { res.status(400).json({ error: 'too fast' }); return; }
-    const r = check(body);
+    const r = content ? checkContent(body) : check(body);
     if (r.error) { res.status(400).json({ error: r.error }); return; }
 
     const ipH = sha(salt() + '|' + clientIp(req)).slice(0, 32);
     const now = Date.now(), hour = Math.floor(now / 3600000), day = Math.floor(now / 86400000);
     const kH = `bug:rl:${ipH}:${hour}`, kD = `bug:rd:${ipH}:${day}`, kAll = `bug:all:${day}`;
-    const dup = 'bug:dup:' + sha(r.what.toLowerCase().replace(/\s+/g, ' ')).slice(0, 32);
+    const dup = 'bug:dup:' + sha((content ? ipH + '|' + Math.random() + '|' : '') + r.what.toLowerCase().replace(/\s+/g, ' ')).slice(0, 32);
     const [cH, cD, cAll, seen, len] = await redis([['INCR', kH], ['INCR', kD], ['INCR', kAll], ['GET', dup], ['HLEN', KEY]]);
     await redis([['EXPIRE', kH, 4000], ['EXPIRE', kD, 90000], ['EXPIRE', kAll, 90000]]);
     if ((cH && cH.result > PER_HOUR) || (cD && cD.result > PER_DAY)) { res.status(429).json({ error: 'too many reports from your network, please try again later' }); return; }
@@ -105,7 +133,7 @@ module.exports = async (req, res) => {
     if (seen && seen.result) { res.status(200).json({ ok: true, id: String(seen.result), dup: true }); return; }
     if ((Number(len && len.result) || 0) >= LIST_CAP) { res.status(503).json({ error: 'the list is full right now: please use the contact form' }); return; }
 
-    const item = makeItem(r, String(req.headers['user-agent'] || ''), now, E.randId());
+    const item = (content ? makeContentItem : makeItem)(r, String(req.headers['user-agent'] || ''), now, E.randId());
     await redis([['HSET', KEY, item.id, JSON.stringify(item)], ['SET', dup, item.id, 'EX', 86400]]);
     res.status(200).json({ ok: true, id: item.id });
   } catch (e) {
@@ -113,4 +141,4 @@ module.exports = async (req, res) => {
   }
 };
 
-module.exports._test = { check, makeItem, hasSlur, linkCount };
+module.exports._test = { check, checkContent, makeContentItem, makeItem, hasSlur, linkCount };

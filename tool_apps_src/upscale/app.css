@@ -76,3 +76,29 @@
 	html body.dark-mode #up .up-drop {background:#1f1f22;border-color:#5b4a8a;color:#e6e6e6;}
 	html body.dark-mode #up .up-drop:hover, html body.dark-mode #up .up-drop.is-over, html body.dark-mode #up .up-drop:focus-visible {background:#2a2140;border-color:#a78bfa;}
 	html body.dark-mode #up .up-drop-s {color:#b0b6bf;}
+
+	/* ⚑ Report dialog: appended to <body>, above the compare viewer */
+	.up-rep {position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:1em;}
+	.up-rep-box {background:#fff;color:#1f2328;border-radius:0.7em;max-width:26em;width:100%;padding:1em 1.2em;box-shadow:0 10px 40px rgba(0,0,0,0.35);max-height:92vh;overflow:auto;font-size:0.95em;}
+	.up-rep-box h3 {margin:0 0 0.2em;font-size:1.15em;color:#1f2328;}
+	.up-rep-box p {margin:0.4em 0;color:#1f2328;}
+	.up-rep-s {font-size:0.85em;color:#5b6570 !important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.up-rep-rs {display:flex;flex-direction:column;gap:0.25em;margin:0.3em 0 0.6em;}
+	.up-rep-rs label, .up-rep-k {display:flex;align-items:center;gap:0.45em;cursor:pointer;color:#1f2328;}
+	.up-rep-n {display:block;color:#1f2328;}
+	.up-rep-n textarea {display:block;width:100%;box-sizing:border-box;margin-top:0.3em;font:inherit;padding:0.4em;border:1px solid #c3c9d2;border-radius:0.4em;background:#fff;color:#1f2328;}
+	.up-rep-k {margin:0.5em 0;}
+	.up-rep-hp {position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+	.up-rep-p {font-size:0.82em;color:#5b6570 !important;}
+	.up-rep-b {display:flex;justify-content:flex-end;gap:0.5em;margin-top:0.6em;}
+	.up-rep-b button {cursor:pointer;border:1px solid #c3c9d2;background:#fff;color:#334;border-radius:0.4em;padding:0.45em 0.9em;font:inherit;}
+	.up-rep-b .up-rep-go {background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:600;}
+	.up-rep-b .up-rep-go:disabled {opacity:0.6;}
+	.up-rep-st {font-size:0.85em;color:#b91c1c !important;min-height:1em;}
+	html body.dark-mode .up-rep-box {background:#232326;color:#e6e6e6;}
+	html body.dark-mode .up-rep-box h3, html body.dark-mode .up-rep-box p, html body.dark-mode .up-rep-rs label, html body.dark-mode .up-rep-k, html body.dark-mode .up-rep-n {color:#e6e6e6;}
+	html body.dark-mode .up-rep-s, html body.dark-mode .up-rep-p {color:#b0b6bf !important;}
+	html body.dark-mode .up-rep-n textarea {background:#1a1a1c;border-color:#444;color:#e6e6e6;}
+	html body.dark-mode .up-rep-b button {background:#2b2b2b;border-color:#444;color:#ddd;}
+	html body.dark-mode .up-rep-b .up-rep-go {background:#6d28d9;border-color:#6d28d9;color:#fff;}
+	html body.dark-mode .up-rep-st {color:#f87171 !important;}

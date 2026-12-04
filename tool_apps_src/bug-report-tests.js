@@ -74,3 +74,14 @@ const items = () => Object.values(hashes.get("edits:items") || {}).map((s) => JS
   console.log(f ? f + " of " + n + " FAILED" : "all " + n + " passed");
   process.exit(f ? 1 : 0);
 })();
+
+// content reports (⚑ Report on an AI result, 2026-12-04)
+{
+  const C = require("../mes.fm/api/bug-report.js")._test;
+  const ok = (c, m) => { if (!c) { console.error("FAIL " + m); process.exitCode = 1; } else console.log("ok " + m); };
+  ok(C.checkContent({ app: "upscale-app", reason: "sexual" }).reason === "sexual", "content report without a note passes");
+  ok(!!C.checkContent({ app: "evil", reason: "sexual" }).error, "unknown app refused");
+  ok(!!C.checkContent({ app: "upscale", reason: "nope" }).error, "unknown reason refused");
+  const it = C.makeContentItem({ app: "upscale-app", reason: "offensive", what: "bad face" }, "UA", 1e12, "abc123abc123");
+  ok(it.k === "bugs" && /Content report/.test(it.t) && /Note: bad face/.test(it.note), "content item shape");
+}

@@ -334,6 +334,7 @@ var MESImg = (function () {
 		if (it.status !== "busy") li.querySelector(".up-ibar i").style.width = it.status === "done" ? "100%" : "0";
 		var done = it.status === "done" && it.out;
 		btn += done ? '<button type="button" data-a="cmp" class="up-b-p">Compare</button><button type="button" data-a="dl">⬇ Save</button><button type="button" data-a="ed" title="Open the result in the MES Photo Editor">Edit</button>' : "";
+		btn += done ? '<button type="button" data-a="rep" title="Report an offensive or harmful result">⚑ Report</button>' : "";
 		btn += it.status === "wait" || (done && it.out.key !== settingsKey()) ? '<button type="button" data-a="go">' + (done ? "↻ Again" : "✨ Upscale") + "</button>" : "";
 		btn += it.status !== "busy" ? '<button type="button" data-a="rm" aria-label="Remove">✕</button>' : "";
 		li.querySelector(".up-btns").innerHTML = btn;
@@ -344,7 +345,38 @@ var MESImg = (function () {
 		else if (a === "dl") download(it.out.blob, it.out.name);
 		else if (a === "cmp") openCmp(it);
 		else if (a === "go") runQueue([it]);
+		else if (a === "rep") openReport(it);
 		else if (a === "ed") { if (I && I.handoffSend) I.handoffSend("/photo", [{ blob: it.out.blob, name: it.out.name }], function (u) { toast("Allow pop-ups for mes.fm, or open " + u); }).catch(function () { toast("Could not hand it over: save it and open it in the Photo Editor"); }); }
+	}
+	/* ---------- report a result (Google Play AI-Generated Content policy: report offensive output without leaving the app) ---------- */
+	var REP_API = /(^|\.)mes\.fm$/.test(location.hostname) ? "/api/bug-report" : "https://mes.fm/api/bug-report";
+	var REP_APP = /(^|\.)mes\.fm$/.test(location.hostname) ? "upscale" : "upscale-app";
+	var REP_REASONS = [["offensive", "Offensive or hateful"], ["sexual", "Sexual content"], ["violent", "Violence or gore"], ["harmful", "Harmful or dangerous"], ["person", "Shows a real person wrongly"], ["broken", "Wrong or broken result"], ["other", "Something else"]];
+	function openReport(it) {
+		var old = document.getElementById("up-rep"); if (old) old.remove();
+		var d = document.createElement("div"); d.id = "up-rep"; d.className = "up-rep"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "up-rep-h");
+		d.innerHTML = '<form class="up-rep-box"><h3 id="up-rep-h">⚑ Report this result</h3><p class="up-rep-s">' + esc(it && it.out ? it.out.name : "") + '</p><p>What is wrong with it?</p><div class="up-rep-rs">' +
+			REP_REASONS.map(function (r, i) { return '<label><input type="radio" name="up-rep-r" value="' + r[0] + '"' + (i ? "" : " checked") + "> " + r[1] + "</label>"; }).join("") +
+			'</div><label class="up-rep-n">Anything to add? (optional)<textarea maxlength="1000" rows="3"></textarea></label><label class="up-rep-k"><input type="checkbox" checked> Remove this result from my list</label>' +
+			'<input type="text" name="hp" tabindex="-1" autocomplete="off" class="up-rep-hp" aria-hidden="true"><p class="up-rep-p">Only your reason and note are sent to Math Easy Solutions. The picture stays on your device.</p>' +
+			'<div class="up-rep-b"><button type="button" class="up-rep-c">Cancel</button><button type="submit" class="up-rep-go">Send report</button></div><p class="up-rep-st" aria-live="polite"></p></form>';
+		document.body.appendChild(d);
+		var f = d.querySelector("form"), st = d.querySelector(".up-rep-st"), go = d.querySelector(".up-rep-go");
+		function close() { d.remove(); document.removeEventListener("keydown", key, true); }
+		function key(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
+		document.addEventListener("keydown", key, true);
+		d.querySelector(".up-rep-c").onclick = close; d.addEventListener("click", function (e) { if (e.target === d) close(); });
+		go.focus();
+		f.onsubmit = function (e) {
+			e.preventDefault(); go.disabled = true; st.textContent = "Sending…";
+			var body = { kind: "content", app: REP_APP, reason: (f.querySelector("input[name=up-rep-r]:checked") || {}).value || "other", what: f.querySelector("textarea").value, t: Math.round(performance.now()), hp: f.querySelector(".up-rep-hp").value };
+			var rm = f.querySelector(".up-rep-k input").checked;
+			var send = location.protocol === "http:" ? Promise.resolve({ ok: true }) : fetch(REP_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.error || "error"); return j; }); });
+			send.then(function () {
+				close(); toast("Thank you: your report was sent");
+				if (rm && it) { if (C.it === it) closeCmp(); act(it, "rm"); }
+			}).catch(function (err) { go.disabled = false; st.textContent = "Could not send it (" + (err && err.message || "no connection") + "). You can also email contact@mes.fm."; });
+		};
 	}
 	function download(blob, name) { var a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
 	function summary() {
@@ -478,7 +510,7 @@ var MESImg = (function () {
 			if (b.hasAttribute("data-z")) { var z = b.getAttribute("data-z"); if (z === "fit") { C.fit = true; layoutCmp(); } else { var cvw = cv.width, cvh = cv.height; zoomAt(+z / C.z, cvw / 2, cvh / 2); } drawCmp(); }
 			if (b.hasAttribute("data-m")) { C.mode = b.getAttribute("data-m"); C.fit = true; layoutCmp(); drawCmp(); }
 		});
-		$("up-cmp-x").onclick = closeCmp; $("up-cmp-dl").onclick = function () { if (C.it) download(C.it.out.blob, C.it.out.name); };
+		$("up-cmp-x").onclick = closeCmp; $("up-cmp-rep").onclick = function () { if (C.it) openReport(C.it); }; $("up-cmp-dl").onclick = function () { if (C.it) download(C.it.out.blob, C.it.out.name); };
 		document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("up-cmp").hidden) closeCmp(); });
 		window.addEventListener("resize", function () { if (!$("up-cmp").hidden) { layoutCmp(); drawCmp(); } });
 	})();
