@@ -21,11 +21,11 @@
     '.mcd-bar .mcd-lab{font-size:.82em;font-weight:700;opacity:.75;margin-right:.1em}' +
     '.mcd-b{font:inherit;font-size:.82em;line-height:1.2;padding:.3em .75em;border-radius:999px;border:1px solid #b9c2cc;background:transparent;color:inherit;cursor:pointer;white-space:nowrap}' +
     '.mcd-b:hover{background:rgba(128,128,128,.12)}.mcd-b[aria-pressed="true"]{background:#1d6fd1;border-color:#1d6fd1;color:#fff}' +
-    '.mcd-b[hidden],.mcd-sel[hidden]{display:none!important}' +
+    '.mcd-b[hidden],.mcd-sel[hidden],.mcd-lab[hidden]{display:none!important}' +
     '.mcd-sel{font:inherit;font-size:.82em;line-height:1.2;padding:.28em .5em;border-radius:999px;border:1px solid #b9c2cc;background:#fff;color:#1f2933;cursor:pointer}' +
     'body.dark-mode .mcd-b{border-color:#555;color:#e3e7ec}body.dark-mode .mcd-b[aria-pressed="true"]{background:#6ea8fe;border-color:#6ea8fe;color:#111}' +
     'body.dark-mode .mcd-sel{background:#26292e;color:#e3e7ec;border-color:#555}' +
-    '.mcd-bar .mes-pbtns{margin-left:auto}' +
+    '.mcd-bar .mes-pbtns{margin-left:0}.mcd-bar>.mcd-langin{margin:0 0 0 auto!important;float:none!important;position:relative;font-size:.9em}.mcd-bar>.mcd-langin~.mes-pbtns{margin-left:0}.mcd-bar:not(:has(.mcd-langin))>.mes-pbtns{margin-left:auto}' +
     /* the grid */
     '.mcd-grid{display:grid;grid-template-columns:var(--mcd-iw,23em) minmax(0,1fr);gap:1.2em;align-items:start;position:relative}' +
     '.mcd-grid.mcd-r{grid-template-columns:minmax(0,1fr) var(--mcd-iw,23em)}.mcd-grid.mcd-r>.mcd-in{order:2}' +
@@ -74,7 +74,8 @@
     if (d) return d;
     var id = el.id || '';
     if (el.classList.contains('tu-seo') || /(^| )mes-sf/.test(el.className) || el.querySelector(':scope > .tu-seo') || el.classList.contains('tu-toast') || el.classList.contains('mcd-bar') || /^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(el.tagName)) return 'skip';
-    if (/-(notice|lang)$/.test(id) || /(^| )[a-z]+-lang( |$)/.test(el.className) || el.getAttribute('role') === 'tablist') return 'top';
+    if (/-lang$/.test(id) || /(^| )[a-z]+-lang( |$)/.test(el.className)) return 'lang';
+    if (/-notice$/.test(id) || el.getAttribute('role') === 'tablist') return 'top';
     if (/-(setup|opts)$/.test(id) || el.classList.contains('kb-in')) return 'in';
     return 'out';
   }
@@ -102,6 +103,7 @@
       '<button type="button" class="mcd-b mcd-hi" title="Hide the inputs: the results get the whole width">◧ Inputs</button>';
     root.insertBefore(bar, root.firstChild);
     q.bar = bar;
+    // the language menu sits on the bar's line, just before the panel buttons (saves a row; never moved back)
     q.bOn = bar.querySelector('.mcd-on'); q.bCols = bar.querySelector('.mcd-cols'); q.bFlip = bar.querySelector('.mcd-flip'); q.bHi = bar.querySelector('.mcd-hi');
     q.bOn.addEventListener('click', function () { S.on = !S.on; save(); all.forEach(update); });
     q.bCols.addEventListener('change', function () { S.cols = +q.bCols.value || 0; save(); all.forEach(update); });
@@ -139,12 +141,17 @@
   }
 
   function filled(q) { return q.root.classList.contains('mes-pfill'); }
+  function langIn(q) {
+    items(q.root).forEach(function (it) { if (it.r === 'lang') { it.el.classList.add('mcd-langin'); q.bar.insertBefore(it.el, q.bar.querySelector('.mes-pbtns')); } });
+  }
   function update(q) {
+    langIn(q);
     var fill = filled(q), wide = (q.root.clientWidth || 0) >= MIN_PAGE;
     var want = fill || (S.on && wide);
     q.bOn.setAttribute('aria-pressed', want ? 'true' : 'false');
     q.bOn.hidden = fill || !wide;           // the in-page switch only where the page is wide enough
     q.bCols.hidden = q.bFlip.hidden = q.bHi.hidden = !want;
+    q.bar.querySelector('.mcd-lab').hidden = q.bOn.hidden && !want;
     q.bCols.value = String(S.cols || 0);
     q.bFlip.setAttribute('aria-pressed', S.r ? 'true' : 'false');
     q.bHi.setAttribute('aria-pressed', S.hi ? 'true' : 'false');
@@ -192,7 +199,7 @@
   function on(q) {
     var list = items(q.root), first = null;
     list.forEach(function (it) {
-      if (it.r === 'flowbox') return;
+      if (it.r === 'flowbox' || it.r === 'lang') return;
       var ph = document.createComment('mcd');
       it.el.parentNode.insertBefore(ph, it.el);
       if (!first && it.el.parentNode === q.root) first = ph;
