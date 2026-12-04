@@ -14,7 +14,7 @@
    them, including the search links, so the page earns even before exact links are pasted. */
 (function () {
 	"use strict";
-	var TAG = { ca: "", us: "" };
+	var TAG = { ca: "mes01b-20", us: "" };
 	var PRODUCTS = [
 		{ id: "toe-socks", name: "Five-finger toe socks", cat: "Clothes", ic: "🧦",
 		  note: "Each toe gets its own pocket, so the toes spread out and don't rub. I wear them every day.",
