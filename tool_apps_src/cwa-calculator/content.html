@@ -1,0 +1,101 @@
+	<div class="tu" id="cw">
+		<div id="cw-notice" class="tu-card tu-card--tint" hidden style="margin-bottom:1em;"></div>
+
+		<div class="tu-card" id="cw-setup">
+			<div class="tu-row" style="align-items:flex-end;">
+				<div class="tu-field" style="flex:2 1 14em;">
+					<label for="cw-title">Name (optional)</label>
+					<input id="cw-title" class="tu-input" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Year 2, Semester 1">
+				</div>
+				<div class="tu-field" style="flex:2 1 15em;">
+					<label for="cw-scheme">Grade bands</label>
+					<select id="cw-scheme" class="tu-select"></select>
+				</div>
+				<div class="tu-field tu-field--sm" style="flex:1 1 6em;">
+					<label for="cw-dec">Decimals</label>
+					<select id="cw-dec" class="tu-select"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select>
+				</div>
+			</div>
+			<details class="cw-prior" id="cw-priorbox">
+				<summary>Add your CWA so far <small>(from earlier semesters)</small></summary>
+				<div class="tu-row" style="margin-top:0.6em;">
+					<div class="tu-field tu-field--sm" style="flex-basis:10em;"><label for="cw-pw">Current CWA / WAM</label><input id="cw-pw" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 71.4"></div>
+					<div class="tu-field tu-field--sm" style="flex-basis:10em;"><label for="cw-pc">Credit points so far</label><input id="cw-pc" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 48"></div>
+				</div>
+			</details>
+			<p class="tu-note" style="margin:0.8em 0 0.2em;">One course per row: the mark out of 100 and its credit points (units of credit, credits or ECTS). Leave the mark empty for a course you have not finished yet: the planner below counts it as still to come.</p>
+			<div id="cw-rows"></div>
+			<div class="cw-btns">
+				<button type="button" class="tu-btn tu-btn--primary" id="cw-add">+ Add a course</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="cw-paste">Paste from a spreadsheet</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="cw-clear">Clear</button>
+			</div>
+			<div id="cw-pastebox" hidden style="margin-top:0.8em;">
+				<label for="cw-pastetext" class="tu-label">Paste one course per line: name (optional), mark, credit points. Tabs, commas or spaces between them.</label>
+				<textarea id="cw-pastetext" class="tu-input" rows="5" placeholder="Calculus&#9;85&#9;6&#10;Physics&#9;72&#9;6"></textarea>
+				<div class="cw-btns"><button type="button" class="tu-btn tu-btn--primary" id="cw-pastego">Use these rows</button><button type="button" class="tu-btn tu-btn--ghost" id="cw-pastecancel">Cancel</button></div>
+			</div>
+		</div>
+
+		<div id="cw-empty" class="tu-card tu-card--tint" style="margin-top:1em;"><span>Enter a mark and its credit points to see your CWA &mdash; or try an example: </span><span class="tu-chips" id="cw-examples" style="display:inline-flex;margin:0;vertical-align:middle;"></span></div>
+
+		<div id="cw-out" hidden>
+			<div class="tu-stats" id="cw-hero" data-mes-speak="cwa" aria-live="polite"></div>
+			<div class="tu-card">
+				<div class="tu-label">Your CWA on the grade bands</div>
+				<div id="cw-meter"></div>
+				<p class="tu-note" id="cw-schemenote"></p>
+			</div>
+			<div class="tu-card">
+				<div class="tu-label">Your courses <small class="cw-sub">(bar width = credit points, so wider courses count for more)</small></div>
+				<div id="cw-chart"></div>
+				<p class="cw-best" id="cw-best"></p>
+			</div>
+			<div class="tu-card" id="cw-steps-card">
+				<div class="tu-label">How it is worked out</div>
+				<div class="tu-table-wrap"><table class="tu-table" id="cw-table"></table></div>
+				<p class="cw-formula" id="cw-formula"></p>
+			</div>
+		</div>
+
+		<div class="tu-card" id="cw-plan">
+			<div class="tu-label">What marks do I need?</div>
+			<div class="tu-row" style="align-items:flex-end;">
+				<div class="tu-field tu-field--sm" style="flex-basis:10em;"><label for="cw-target">Target CWA</label><input id="cw-target" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 75"></div>
+				<div class="tu-field tu-field--sm" style="flex-basis:12em;"><label for="cw-rem">Credit points still to come</label><input id="cw-rem" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 24"></div>
+			</div>
+			<div class="tu-chips" id="cw-tchips" style="margin-top:0.5em;"></div>
+			<div id="cw-planout"></div>
+		</div>
+
+		<div class="cw-btns">
+			<button type="button" class="tu-btn tu-btn--primary" id="cw-link">Copy link to my courses</button>
+			<button type="button" class="tu-btn tu-btn--ghost" id="cw-copy">Copy result</button>
+			<button type="button" class="tu-btn tu-btn--ghost" id="cw-csv">Copy as a spreadsheet table</button>
+			<button type="button" class="tu-btn tu-btn--ghost cw-print">Print</button>
+		</div>
+		<p class="tu-note" id="cw-store-note"></p>
+
+		<div class="tu-seo">
+			<h2>What is a CWA?</h2>
+			<p><strong>CWA</strong> stands for <strong>Credit Weighted Average</strong>: the average of your course marks (out of 100), where every course counts in proportion to its credit points. Many Australian universities call the same number your <strong>WAM</strong> (Weighted Average Mark), others call it CWA; universities in Ghana such as KNUST use the CWA for degree classes, and some UK universities use a credit-weighted average for the final degree classification.</p>
+			<h3>How to calculate your CWA</h3>
+			<p>Multiply each mark by the course's credit points, add those up, and divide by the total credit points:</p>
+			<p class="cw-eq">CWA = (mark<sub>1</sub> &times; credits<sub>1</sub> + mark<sub>2</sub> &times; credits<sub>2</sub> + &hellip;) &divide; (credits<sub>1</sub> + credits<sub>2</sub> + &hellip;)</p>
+			<p>For example, marks of 85, 72 and 64 in courses worth 6, 6 and 12 credit points give (85&times;6 + 72&times;6 + 64&times;12) &divide; 24 = 1,710 &divide; 24 = <b>71.25</b>. The plain average of the three marks is 73.67: the 12-point course pulls the CWA down because it counts twice as much as each 6-point course.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Is CWA the same as GPA?</dt>
+				<dd>No. A GPA turns each mark into grade points (for example 7 for HD on a 7-point scale, or 4.0 for an A) before averaging. A CWA averages the marks themselves, so it keeps more detail: 85 and 99 are both HD, but they give very different CWAs. For a GPA use the <a href="/gpacalculator">GPA Calculator</a>.</dd>
+				<dt>What counts as a good CWA?</dt>
+				<dd>On the common Australian bands 75 or more is a Distinction average and 85 or more a High Distinction average. Honours entry often asks for a CWA / WAM of about 65 to 75, and many scholarships and graduate programs look for 75+. In the UK 70+ is a First; in Ghana 70+ is First Class.</dd>
+				<dt>Do failed courses count?</dt>
+				<dd>Usually yes: a failed course stays in your CWA with its mark, even after you repeat it (the repeat is added as another course). Some universities leave out courses taken as pass / fail, or with withdrawn or incomplete results. Check your university's rules.</dd>
+				<dt>What does "what marks do I need" mean?</dt>
+				<dd>Enter the CWA you want and how many credit points you still have to take. The calculator shows the average mark you would need across those courses, and the same for the bottom of every grade band. If the number is over 100 the target cannot be reached with those credits; if it is 0 or less you have already made it.</dd>
+				<dt>Are my marks saved?</dt>
+				<dd>They are kept in this browser only. <em>Copy link to my courses</em> makes a link that carries the whole list to another device; nothing is uploaded.</dd>
+			</dl>
+			<p>Related: <a href="/gpacalculator">GPA Calculator</a> &middot; <a href="/weighted-average-calculator">Weighted Average Calculator</a> &middot; <a href="/gradecalculator">Final Grade Calculator</a></p>
+		</div>
+	</div>
