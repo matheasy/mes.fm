@@ -153,6 +153,9 @@
 		if (cs.display === 'block' || cs.display === 'flex') w.classList.add('pck-blk');
 		if (input.style.order) { w.style.order = input.style.order; input.style.order = ''; }   // translated pages that show B before A (flex order)
 		if (cs.width && /%$/.test(input.style.width || '')) w.style.width = input.style.width;
+		// the box's own side margins move to the wrapper, or the buttons (placed at the wrapper's edge) hang outside the box
+		// (the mixed fraction's whole-number box has margin-right: 0.5em)
+		['Left', 'Right'].forEach(function (side) { var m = cs['margin' + side]; if (m && parseFloat(m)) { w.style['margin' + side] = m; input.style['margin' + side] = '0'; } });
 		input.parentNode.insertBefore(w, input);
 		w.appendChild(input);
 		input.classList.add('pck-in');
