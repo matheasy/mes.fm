@@ -111,18 +111,28 @@
 		html += '<div class="pd-bm-list" role="tree">';
 		if (!list.length) html += '<div class="pd-bm-empty">No bookmarks yet. <b>&#10024; Make bookmarks</b> finds the table of contents or the headings; <b>+ Add</b> marks the page you are on.</div>';
 		list.forEach(function (b, i) {
-			var pi = pageIndex(b.pg), sel = b.id === selId;
-			html += '<div class="pd-bmr' + (sel ? " is-sel" : "") + (pi < 0 ? " is-gone" : "") + '" data-id="' + b.id + '" data-lv="' + b.lv + '" role="treeitem" aria-level="' + (b.lv + 1) + '"><button type="button" class="pd-bmr-t" data-a="go" style="padding-left:' + (0.55 + b.lv * 1.1) + 'em" title="' + (pi < 0 ? "Its page was deleted" : "Go to page " + (pi + 1)) + '"><span class="pd-bmr-n">' + esc(b.t) + '</span><span class="pd-bmr-p">' + (pi < 0 ? "&ndash;" : pi + 1) + "</span></button>";
-			if (sel) html += '<div class="pd-bmr-tools" style="padding-left:' + (0.55 + b.lv * 1.1) + 'em"><button type="button" data-a="ren" title="Rename" aria-label="Rename">&#9998;</button><button type="button" data-a="out" title="Move left (one level up)" aria-label="Move left" ' + (b.lv ? "" : "disabled") + '>&#8676;</button><button type="button" data-a="in" title="Move right (under the one above)" aria-label="Move right" ' + (i && b.lv <= list[i - 1].lv ? "" : "disabled") + '>&#8677;</button><button type="button" data-a="up" title="Move up" aria-label="Move up" ' + (i ? "" : "disabled") + '>&#8593;</button><button type="button" data-a="down" title="Move down" aria-label="Move down" ' + (i < list.length - 1 ? "" : "disabled") + '>&#8595;</button><button type="button" data-a="here" title="Point it at the page you are on now">Set page</button><button type="button" data-a="del" title="Delete" aria-label="Delete">&#10005;</button></div>';
+			var pi = pageIndex(b.pg), sel = b.id === selId, ed = b.id === editId;
+			html += '<div class="pd-bmr' + (sel ? " is-sel" : "") + (ed ? " is-edit" : "") + (pi < 0 ? " is-gone" : "") + '" data-id="' + b.id + '" data-lv="' + b.lv + '" role="treeitem" aria-level="' + (b.lv + 1) + '"><button type="button" class="pd-bmr-t" data-a="go" style="padding-left:' + (0.55 + b.lv * 1.1) + 'em" title="' + (pi < 0 ? "Its page was deleted" : "Go to page " + (pi + 1)) + '"><span class="pd-bmr-n">' + esc(b.t) + '</span><span class="pd-bmr-p">' + (pi < 0 ? "&ndash;" : pi + 1) + "</span></button>" + (busy ? "" : '<button type="button" class="pd-bmr-e" data-a="edit" title="Edit this bookmark: rename, move, set page, delete" aria-label="Edit ' + esc(b.t) + '" aria-expanded="' + (b.id === editId) + '">&#9998;</button>');
+			if (ed) html += '<div class="pd-bmr-tools" style="padding-left:' + (0.55 + b.lv * 1.1) + 'em"><button type="button" data-a="ren" title="Rename" aria-label="Rename">&#9998;</button><button type="button" data-a="out" title="Move left (one level up)" aria-label="Move left" ' + (b.lv ? "" : "disabled") + '>&#8676;</button><button type="button" data-a="in" title="Move right (under the one above)" aria-label="Move right" ' + (i && b.lv <= list[i - 1].lv ? "" : "disabled") + '>&#8677;</button><button type="button" data-a="up" title="Move up" aria-label="Move up" ' + (i ? "" : "disabled") + '>&#8593;</button><button type="button" data-a="down" title="Move down" aria-label="Move down" ' + (i < list.length - 1 ? "" : "disabled") + '>&#8595;</button><button type="button" data-a="here" title="Point it at the page you are on now">Set page</button><button type="button" data-a="del" class="pd-bmr-del" title="Delete this bookmark (Undo brings it back)" aria-label="Delete">&#128465;</button><button type="button" data-a="edone" class="pd-bmr-done" title="Close the edit buttons">Done</button></div>';
 			html += "</div>";
 		});
 		var ae = document.activeElement, had = ae && ae.classList && ae.classList.contains("pd-bm-q"), ss = had ? ae.selectionStart : 0;
+		var ol = panel.querySelector(".pd-bm-list"), keep = ol ? ol.scrollTop : 0;
 		panel.innerHTML = html + "</div>"; markCur(); filter();
+		var nl = panel.querySelector(".pd-bm-list"); if (nl) nl.scrollTop = keep;
 		if (had) { var q2 = panel.querySelector(".pd-bm-q"); if (q2) { q2.focus(); try { q2.setSelectionRange(ss, ss); } catch (x) {} } }
-		var s = panel.querySelector(".pd-bmr.is-sel"); if (s && s.scrollIntoViewIfNeeded) s.scrollIntoViewIfNeeded(false);
+		if (revealNext) { revealNext = false; reveal(); }
+	}
+	// scroll the bookmark list (only the list, never the page) so the clicked bookmark, else the one for the page you are on, is in view
+	var revealNext = false;
+	function reveal(center) {
+		var l = panel.querySelector(".pd-bm-list"), r = panel.querySelector(".pd-bmr.is-sel:not([hidden])") || panel.querySelector(".pd-bmr.is-cur:not([hidden])"); if (!l || !r) return;
+		var lt = l.getBoundingClientRect(), rt = r.getBoundingClientRect(), top = rt.top - lt.top + l.scrollTop;
+		if (center) l.scrollTop = Math.max(0, top - (l.clientHeight - rt.height) / 2);
+		else if (rt.top < lt.top) l.scrollTop = top - 8; else if (rt.bottom > lt.bottom) l.scrollTop = top + rt.height - l.clientHeight + 8;
 	}
 	/* ---------- search: every word must be in the title (capitals and accents ignored); the chapters above a match stay as context ---------- */
-	var query = "";
+	var query = "", editId = null;
 	function norm(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 	function mark(t, words) {
 		var n = norm(t), hit = new Array(t.length + 1).fill(false); if (n.length !== t.length) return esc(t);
@@ -142,7 +152,7 @@
 	panel.addEventListener("keydown", function (e) {
 		var t = e.target;
 		if (t.classList && t.classList.contains("pd-bm-q")) {
-			if (e.key === "Escape" && query) { e.preventDefault(); t.value = query = ""; filter(); return; }
+			if (e.key === "Escape" && query) { e.preventDefault(); t.value = query = ""; filter(); reveal(true); return; }
 			if (e.key === "Enter" || e.key === "ArrowDown") { var first = panel.querySelector(".pd-bmr:not([hidden]):not(.is-ctx) .pd-bmr-t"); if (first) { e.preventDefault(); if (e.key === "Enter") first.click(); else first.focus(); } return; }
 		}
 		if ((e.key === "ArrowDown" || e.key === "ArrowUp") && t.classList && t.classList.contains("pd-bmr-t")) {
@@ -167,13 +177,20 @@
 	panel.addEventListener("click", function (e) {
 		var b0 = e.target.closest("button"); if (!b0) return; var a = b0.dataset.a, row = b0.closest(".pd-bmr"), list = bms(), i = row ? list.findIndex(function (x) { return x.id === row.dataset.id; }) : -1, b = list[i];
 		if (a === "close") return show(false); if (a === "make") return make(false); if (a === "ocr") return make(true); if (a === "stop") { if (busy) busy.stop = true; return; }
-		if (a === "qclear") { query = ""; var qi = panel.querySelector(".pd-bm-q"); if (qi) { qi.value = ""; qi.focus(); } filter(); return; }
+		if (a === "qclear") { query = ""; var qi = panel.querySelector(".pd-bm-q"); if (qi) { qi.value = ""; qi.focus(); } filter(); reveal(true); return; }
 		if (a === "clear") { if (window.confirm("Delete ALL " + list.length + " bookmarks in this PDF?\n(To clear the search instead, press the \u2715 in the search box.)")) { PD.doc.bms = []; selId = null; changed(""); } return; }
-		if (a === "add") { var p = PD.doc.pages[PD.cur], nb = { id: M.newId("b"), t: "Page " + (PD.cur + 1), pg: p.id, y: null, lv: 0 }, at = list.length; for (var k = 0; k < list.length; k++) if (pageIndex(list[k].pg) > PD.cur) { at = k; break; } if (at > 0) nb.lv = Math.min(list[at - 1].lv, 5); list.splice(at, 0, nb); selId = nb.id; changed(); rename(nb); return; }
+		if (a === "add") { var p = PD.doc.pages[PD.cur], nb = { id: M.newId("b"), t: "Page " + (PD.cur + 1), pg: p.id, y: null, lv: 0 }, at = list.length; for (var k = 0; k < list.length; k++) if (pageIndex(list[k].pg) > PD.cur) { at = k; break; } if (at > 0) nb.lv = Math.min(list[at - 1].lv, 5); list.splice(at, 0, nb); selId = nb.id; editId = nb.id; revealNext = true; changed(); rename(nb); return; }
 		if (!b) return;
-		if (a === "go") { selId = b.id; render(); goTo(b); return; }
+		if (a === "go") {
+			selId = b.id;
+			if (editId && editId !== b.id) { editId = null; render(); }
+			else [].forEach.call(panel.querySelectorAll(".pd-bmr"), function (r) { r.classList.toggle("is-sel", r.dataset.id === b.id); });
+			goTo(b); return;
+		}
+		if (a === "edit") { editId = editId === b.id ? null : b.id; selId = b.id; revealNext = true; render(); return; }
+		if (a === "edone") { editId = null; render(); return; }
 		if (a === "ren") return rename(b);
-		if (a === "del") { list.splice(i, 1); selId = null; return changed(); }
+		if (a === "del") { list.splice(i, 1); selId = null; editId = null; PD.toast("Bookmark deleted (Ctrl+Z brings it back)"); return changed(); }
 		if (a === "out") { b.lv = Math.max(0, b.lv - 1); return changed(); } if (a === "in") { if (i) b.lv = Math.min(list[i - 1].lv + 1, b.lv + 1, 5); return changed(); }
 		if (a === "up" && i > 0) { list.splice(i - 1, 0, list.splice(i, 1)[0]); return changed(); } if (a === "down" && i < list.length - 1) { list.splice(i + 1, 0, list.splice(i, 1)[0]); return changed(); }
 		if (a === "here") { b.pg = curPageId(); b.y = null; PD.toast("Now goes to page " + (PD.cur + 1)); return changed(); }
