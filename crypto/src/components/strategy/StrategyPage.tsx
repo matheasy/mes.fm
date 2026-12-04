@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
 import FreshNote from '@/components/FreshNote';
+import ChoresPanel from '@/components/strategy/Chores';
 import { useStoredThenLive } from '@/hooks/useStoredThenLive';
 import { fetchApiResult } from '@/lib/apiFetcher';
 import { BASE_PATH } from '@/lib/basePath';
@@ -347,6 +348,9 @@ export default function StrategyPage() {
         )}
         <FreshNote savedAt={sov.savedAt ?? cash.savedAt} updating={sov.updating || cash.updating} error={sov.error ?? cash.error} />
       </div>
+
+      {/* first-Friday chores: claim rewards etc. */}
+      <ChoresPanel server={store.data?.chores} loaded={store.data !== undefined || !!store.error} />
 
       {/* mix */}
       {plan && tNow && (
