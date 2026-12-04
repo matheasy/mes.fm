@@ -1619,7 +1619,7 @@ APPS = {
     "things-i-use": dict(no_sidebar=True, title="Things I Use", page_title="Things I Use: Products MES Recommends",
                 tag="Things I actually use and like.", accent="#c2410c", dark="#9a3412", tint="#fff1e6",
                 desc="The products MES uses every day: five-finger toe socks, cocoa powder, the gyroscopes from the MES Experiments videos, a Samsung curved monitor, a standing desk and more, each with a short note on why. Amazon.ca and Amazon.com links.",
-                js_v="8", head_extra=PAGE3_HEAD),
+                js_v="9", head_extra=PAGE3_HEAD),
     "ratings": dict(no_sidebar=True, title="MES Ratings", page_title="MES Ratings: Top Rated Pages and Feedback",
                 tag="Top rated pages, by the people who use them.", accent="#b45309", dark="#8a3f07", tint="#fdf0dd",
                 desc="The top rated, most rated and recently rated mes.fm calculators, tools and tutorials, from the Rate this page stars at the bottom of every page. Fair Bayesian ranking, filter by section, and send us feedback through the contact form.",
