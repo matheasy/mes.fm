@@ -569,6 +569,20 @@ RTL_CSS = ("<!-- PC-RTL --><style>.page-title[dir=rtl]{display:block}"
            "{direction:ltr;unicode-bidi:isolate}[dir=rtl] .pc-ask__in{text-align:right}</style><!-- /PC-RTL -->")
 
 
+# Charts under each calculation (2026-12-03): toolbar button + handle tooltip + the word under the percentage-difference chart.
+CHART_JS = {
+"es": {"Hide charts": "Ocultar gráficos", "Show charts": "Mostrar gráficos", "Show or hide a chart under each calculation": "Mostrar u ocultar un gráfico bajo cada cálculo", "Drag to change": "Arrastra para cambiar", "average": "promedio"},
+"pt": {"Hide charts": "Ocultar gráficos", "Show charts": "Mostrar gráficos", "Show or hide a chart under each calculation": "Mostrar ou ocultar um gráfico sob cada cálculo", "Drag to change": "Arraste para mudar", "average": "média"},
+"id": {"Hide charts": "Sembunyikan grafik", "Show charts": "Tampilkan grafik", "Show or hide a chart under each calculation": "Tampilkan atau sembunyikan grafik di bawah setiap perhitungan", "Drag to change": "Seret untuk mengubah", "average": "rata-rata"},
+"fr": {"Hide charts": "Masquer les graphiques", "Show charts": "Afficher les graphiques", "Show or hide a chart under each calculation": "Afficher ou masquer un graphique sous chaque calcul", "Drag to change": "Faites glisser pour modifier", "average": "moyenne"},
+"de": {"Hide charts": "Diagramme ausblenden", "Show charts": "Diagramme einblenden", "Show or hide a chart under each calculation": "Ein Diagramm unter jeder Rechnung ein- oder ausblenden", "Drag to change": "Zum Ändern ziehen", "average": "Mittelwert"},
+"hi": {"Hide charts": "चार्ट छिपाएँ", "Show charts": "चार्ट दिखाएँ", "Show or hide a chart under each calculation": "हर गणना के नीचे चार्ट दिखाएँ या छिपाएँ", "Drag to change": "बदलने के लिए खींचें", "average": "औसत"},
+"vi": {"Hide charts": "Ẩn biểu đồ", "Show charts": "Hiện biểu đồ", "Show or hide a chart under each calculation": "Hiện hoặc ẩn biểu đồ dưới mỗi phép tính", "Drag to change": "Kéo để thay đổi", "average": "trung bình"},
+"tr": {"Hide charts": "Grafikleri gizle", "Show charts": "Grafikleri göster", "Show or hide a chart under each calculation": "Her hesaplamanın altındaki grafiği göster veya gizle", "Drag to change": "Değiştirmek için sürükleyin", "average": "ortalama"},
+"ja": {"Hide charts": "グラフを隠す", "Show charts": "グラフを表示", "Show or hide a chart under each calculation": "各計算の下のグラフを表示・非表示", "Drag to change": "ドラッグして変更", "average": "平均"},
+"ar": {"Hide charts": "إخفاء الرسوم البيانية", "Show charts": "إظهار الرسوم البيانية", "Show or hide a chart under each calculation": "إظهار أو إخفاء رسم بياني تحت كل حساب", "Drag to change": "اسحب للتغيير", "average": "المتوسط"},
+}
+
 def esc(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
 
@@ -795,7 +809,7 @@ def translate(src, code):
     a = h.index('<div class="hide-div-button button selected">%s</div>' % L["notes_btn"])
     h = h[:a] + box + h[a:]
     # strings for js/percentagecalculator.js (must exist before it loads)
-    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
+    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script>$.getScript("/percentagecalculator/js/percentagecalculator.js',
         '<script>window.PC_I18N = %s;</script><script>$.getScript("/percentagecalculator/js/percentagecalculator.js' % json.dumps(cfg, ensure_ascii=False))
     if L.get("rtl"):
