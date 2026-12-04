@@ -17,6 +17,7 @@ import { BUCKET_LABEL, BUCKET_LINK, BUCKETS, DEFAULT_SETTINGS, holdingsFrom, ind
 import {
   DEFAULT3,
   coinRows,
+  hbdSplit,
   makePlan,
   normalize3,
   normTargets3,
@@ -246,6 +247,13 @@ export default function StrategyPage() {
   }, [taxes.data]);
   const cadRate = cash.data?.cadRate ?? sov.data?.cadRate ?? null;
   const tax = useMemo(() => (plan ? taxLines(plan.actions, acb, cadRate) : {}), [plan, acb, cadRate]);
+  const hbd = useMemo(() => {
+    const it = cash.data?.items.find((i) => i.key === 'HBD');
+    if (!it?.lines?.length) return null;
+    const price = it.amount ? it.valueUsd / it.amount : 1;
+    const needUsd = (plan?.actions ?? []).filter((a) => a.from === 'cash').reduce((x, a) => x + a.usd, 0);
+    return { ...hbdSplit(it.lines.map((l) => ({ label: l.label, amount: l.amount ?? 0 })), s, price > 0 ? needUsd / price : 0), price };
+  }, [cash.data, plan, s]);
 
   const sch = now ? schedule(now) : null;
   const thisMonthLog = sch ? log.filter((e) => e.date >= sch.thisMoveDay) : [];
@@ -404,6 +412,41 @@ export default function StrategyPage() {
         </div>
       )}
 
+      {/* HBD: liquid vs savings */}
+      {hbd && hbd.total > 0 && (
+        <div className="panel flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="stat-label">Cash · HBD liquid vs savings</p>
+            <p className="text-xs text-gray-500">Savings earn the HBD interest but take 3 days to withdraw.</p>
+          </div>
+          <div className="flex h-3 overflow-hidden rounded bg-bg-border/50" title="Liquid | Savings">
+            <div style={{ width: `${(hbd.liquid / hbd.total) * 100}%`, background: '#38bdf8' }} />
+            <div style={{ width: `${(hbd.savings / hbd.total) * 100}%`, background: '#22c55e' }} />
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <Stat label="Liquid" value={`${qty(hbd.liquid)} HBD`} sub={pct(hbd.liquid / hbd.total, 0)} />
+            <Stat label="Savings" value={`${qty(hbd.savings)} HBD`} sub={pct(hbd.savings / hbd.total, 0)} />
+            <Stat label="Keep liquid" value={`${qty(hbd.target)} HBD`} sub={`${s.hbdLiquidPct}% or ${s.hbdLiquidMin} min${hbd.planNeed > 1 ? ` + ${qty(hbd.planNeed)} for moves` : ''}`} />
+            <Stat
+              label="To do"
+              value={hbd.move > 0 ? `→ savings ${qty(hbd.move)}` : hbd.move < 0 ? `withdraw ${qty(-hbd.move)}` : 'Nothing'}
+              sub={hbd.move > 0 ? 'Transfer to Savings' : hbd.move < 0 ? 'ready in 3 days' : 'inside the range'}
+              tone={hbd.move === 0 ? 'gain' : undefined}
+            />
+          </div>
+          <p className="text-xs text-gray-500">
+            {hbd.move > 0
+              ? `Liquid HBD is well above what you keep on hand: put about ${qty(hbd.move)} HBD into savings (PeakD wallet → HBD ▾ → Transfer to Savings).`
+              : hbd.move < 0
+                ? hbd.planNeed > 1
+                  ? `This month's moves use about ${qty(hbd.planNeed)} HBD: start a savings withdrawal of ${qty(-hbd.move)} HBD now so it is free in 3 days.`
+                  : `Liquid HBD is low: withdraw about ${qty(-hbd.move)} HBD from savings (3 days).`
+                : 'The split is fine. Small gaps are ignored so it never asks you to move a few HBD.'}{' '}
+            Change the split in Settings → Cash.
+          </p>
+        </div>
+      )}
+
       <div className="grid gap-5 lg:grid-cols-2">
         {/* coins */}
         {coins.length > 0 && (
@@ -550,6 +593,18 @@ export default function StrategyPage() {
             <label className="flex items-center gap-2 text-sm text-gray-300">
               <input type="checkbox" checked={s.harvest} onChange={(e) => update({ harvest: e.target.checked })} /> Liquidity profit → Store of Value on move day
             </label>
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-semibold text-gray-200">Cash: HBD kept liquid</p>
+            <label className="flex items-center justify-between gap-2 text-sm text-gray-300">
+              % of all HBD
+              <input className={inp} type="number" min={0} max={100} value={s.hbdLiquidPct} onChange={(e) => update({ hbdLiquidPct: Number(e.target.value) })} />
+            </label>
+            <label className="flex items-center justify-between gap-2 text-sm text-gray-300">
+              but at least (HBD)
+              <input className={inp} type="number" min={0} step={10} value={s.hbdLiquidMin} onChange={(e) => update({ hbdLiquidMin: Number(e.target.value) })} />
+            </label>
+            <p className="text-xs text-gray-500">The rest goes in 3-day savings for the interest. Moves out of Cash on move day are added on top.</p>
           </div>
           <div className="flex flex-col gap-2">
             <p className="text-sm font-semibold text-gray-200">Coin caps (% of everything)</p>

@@ -39,6 +39,10 @@ export interface Settings3 {
   mix: Record<Bucket, Record<string, number>>;
   /** never sold by the plan */
   keep: string[];
+  /** Cash: HBD to keep liquid (the rest in 3-day savings, which earns the HBD interest) = the bigger of this % of all HBD ... */
+  hbdLiquidPct: number;
+  /** ... and this many HBD */
+  hbdLiquidMin: number;
 }
 
 export const DEFAULT3: Settings3 = {
@@ -57,6 +61,8 @@ export const DEFAULT3: Settings3 = {
   caps: { XRP: 45, HIVE: 30 },
   mix: { cash: { HBD: 100 }, lp: {}, tokens: {}, sov: {} },
   keep: ['TGLD', 'SURGE', 'ACE', 'BTC/HBD pool'],
+  hbdLiquidPct: 10,
+  hbdLiquidMin: 150,
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -93,6 +99,8 @@ export function normalize3(raw: unknown): Settings3 {
       tokens: symMap(mixIn?.tokens, 1000),
       sov: symMap(mixIn?.sov, 1000),
     },
+    hbdLiquidPct: num(r.hbdLiquidPct, d.hbdLiquidPct, 0, 100),
+    hbdLiquidMin: num(r.hbdLiquidMin, d.hbdLiquidMin, 0, 1e7),
     keep: Array.isArray(r.keep) ? r.keep.filter((s): s is string => typeof s === 'string').map((s) => s.slice(0, 30)).slice(0, 40) : [...d.keep],
   };
 }
@@ -613,4 +621,44 @@ export function review(rows: HistRow[], startDay: string, log: LogEntry[], targe
     movedUsd: inQ.reduce((x, e) => x + e.usd, 0),
     maxOffPts: maxOff,
   };
+}
+
+/* ------------------------------------------------------------------ HBD liquid vs savings */
+
+export interface HbdLine {
+  label: string;
+  amount: number;
+}
+export interface HbdSplit {
+  liquid: number;
+  savings: number;
+  total: number;
+  /** HBD to keep liquid by the settings (+ what this month's plan sells from Cash) */
+  target: number;
+  /** what the plan sells from Cash this month (HBD) */
+  planNeed: number;
+  /** + = put this much into savings, - = start a savings withdrawal of this much, 0 = fine */
+  move: number;
+}
+
+/** Liquid HBD vs HBD in savings, and what to move so the liquid part matches the setting.
+ * Small gaps (under 25 HBD or a quarter of the target) are left alone so it never nags over a few HBD. */
+export function hbdSplit(lines: HbdLine[], s: Settings3, planNeedHbd = 0): HbdSplit {
+  let liquid = 0;
+  let savings = 0;
+  for (const l of lines) {
+    if (!(l.amount > 0)) continue;
+    if (/saving/i.test(l.label)) savings += l.amount;
+    else liquid += l.amount;
+  }
+  const total = liquid + savings;
+  const keep = Math.max(s.hbdLiquidMin, (total * s.hbdLiquidPct) / 100);
+  const planNeed = Math.max(0, planNeedHbd);
+  const target = Math.min(total, keep + planNeed);
+  const gap = liquid - target;
+  const slack = Math.max(25, target * 0.25);
+  let move = 0;
+  if (gap > slack) move = Math.floor(gap);
+  else if (gap < -slack || liquid < planNeed) move = -Math.ceil(Math.min(savings, target - liquid));
+  return { liquid, savings, total, target, planNeed, move };
 }
