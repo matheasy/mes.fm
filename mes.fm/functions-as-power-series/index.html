@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I go over further into infinite sequences and series; and in particular expand upon my earlier video on power series. This time I show how...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/functions-as-power-series" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/functions-as-power-series">
+  <meta property="og:title" content="Infinite Sequences and Series: Representations of Functions as Power Series">
+  <meta property="og:description" content="In this video I go over further into infinite sequences and series; and in particular expand upon my earlier video on power series. This time I show how...">
+  <meta property="og:image" content="https://cdn.steemitimages.com/DQme6zU4cRko8D4gAEcXmEyg2KJarRhGr7wWLp1YQZbJAZ5/Functions%20as%20Power%20Series.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Infinite Sequences and Series: Representations of Functions as Power Series">
+  <meta name="twitter:description" content="In this video I go over further into infinite sequences and series; and in particular expand upon my earlier video on power series. This time I show how...">
+  <meta name="twitter:image" content="https://cdn.steemitimages.com/DQme6zU4cRko8D4gAEcXmEyg2KJarRhGr7wWLp1YQZbJAZ5/Functions%20as%20Power%20Series.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Infinite Sequences and Series: Representations of Functions as Power Series | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/infinite-sequences-and-series-representations-of-functions-as-power-series">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-sequences-and-series-representations-of-functions-as-power-series">Infinite Sequences and Series: Representations of Functions as Power Series</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#representation-of-functions-as-power-series">Representation of Functions as Power Series</a>
+      <a class="toc-sub" href="#equation-1">Equation 1</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#differentiation-and-integration-of-power-series">Differentiation and Integration of Power Series</a>
+      <a class="toc-sub" href="#theorem-1-term-by-term-differentiation-and-integration">Theorem 1: Term by Term Differentiation and Integration</a>
+      <a class="toc-sub" href="#example-4">EXAMPLE 4</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a class="toc-sub" href="#example-7-gregory-s-series">Example 7: Gregory&#x27;s Series</a>
+      <a class="toc-sub" href="#example-8">Example 8:</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+      <a class="toc-sub" href="#exercise-2">Exercise 2</a>
+      <a href="#exercise-3-proof-of-theorem-1">Exercise 3: Proof of Theorem 1</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Infinite Sequences and Series: Representations of Functions as Power Series</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>January 1, 2020</span>
+      <span>40 votes</span>
+      <span>0 comments</span>
+      <span>1 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-sequences-and-series-representations-of-functions-as-power-series">Infinite Sequences and Series: Representations of Functions as Power Series</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#representation-of-functions-as-power-series">Representation of Functions as Power Series</a>
+      <a class="toc-sub" href="#equation-1">Equation 1</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#differentiation-and-integration-of-power-series">Differentiation and Integration of Power Series</a>
+      <a class="toc-sub" href="#theorem-1-term-by-term-differentiation-and-integration">Theorem 1: Term by Term Differentiation and Integration</a>
+      <a class="toc-sub" href="#example-4">EXAMPLE 4</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a class="toc-sub" href="#example-7-gregory-s-series">Example 7: Gregory&#x27;s Series</a>
+      <a class="toc-sub" href="#example-8">Example 8:</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+      <a class="toc-sub" href="#exercise-2">Exercise 2</a>
+      <a href="#exercise-3-proof-of-theorem-1">Exercise 3: Proof of Theorem 1</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://cdn.steemitimages.com/DQme6zU4cRko8D4gAEcXmEyg2KJarRhGr7wWLp1YQZbJAZ5/Functions%20as%20Power%20Series.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/jvbhghkj" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p>In this video I go over further into infinite sequences and series; and in particular expand upon my earlier video on power series. This time I show how we can represent many functions as power series as well as go over a theorem that allows for differentiation and integration of power series term by term. This theorem, as well as this overall concept of representing functions as power series is one of the most important concepts in all of science because it allows for much easier computation of many different functions. In fact many computers and calculators use this technique behind the scenes since they are often much easier to deal with than trying to find exact integrals or derivatives which many times are not simple. </p>
+<p>In this video, and at the second half of this video, I also go over an extensive 2 hour long proof of the theorem for term-by-term differentiation and integration of power series. Although this proof is extensive, after searching all over online for the proof, I believe my proof may in fact be the most clear and understandable. Let me know if it helps!</p>
+<p>The topics covered in this video are listed below with their time stamps.</p>
+<ol>
+<li>@ 2:24 - Representation of Functions as Power Series<ul>
+<li>@ 3:17 - Equation 1</li>
+<li>@ 10:48 - Example 1</li>
+<li>@ 26:35 - Example 2</li>
+<li>@ 30:16 - Example 3</li>
+</ul>
+</li>
+<li><ul>
+<li>@ 37:06 - Differentiation and Integration of Power Series</li>
+<li>@ 38:09 - Theorem 1: Term by Term Differentiation and Integration</li>
+<li>@ 50:50 - Example 4</li>
+<li>@ 54:18 - Example 5</li>
+<li>@ 58:36 - Example 6</li>
+<li>@ 1:11:02 - Example 7: Gregory&#39;s Series<ul>
+<li>@ 1:25:59 - Leibniz Formula for π</li>
+</ul>
+</li>
+<li>@ 1:30:30 - Example 8</li>
+</ul>
+</li>
+<li>Exercises<ul>
+<li>@ 2:11:57 - Exercise 1</li>
+<li>@ 1:55:34 - Exercise 2</li>
+<li>@ 2:26:11 - Exercise 3: Proof of Theorem 1<ul>
+<li>@ 2:32:29 - Lemma<ul>
+<li>@ 2:34:58 - Lemma Derivative Proof</li>
+<li>@ 3:01:16 - Lemma Integral Proof</li>
+</ul>
+</li>
+<li>@ 3:08:59 - Theorem 1 Using z = (x - a)<ul>
+<li>@ 3:12:41 - Theorem 1a Derivative Proof<ul>
+<li>@ 3:24:59 - Brief Overview of the Binomial Theorem</li>
+</ul>
+</li>
+<li>@ 3:57:33 - Theorem 1b Integral Proof</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<hr>
+<p>Watch Video On:</p>
+<ul>
+<li>3Speak: <a href="https://3speak.tv/watch?v=mes/jvbhghkj">https://3speak.tv/watch?v=mes/jvbhghkj</a></li>
+<li>Odysee: <a href="https://odysee.com/@mes:8/infinite-sequences-series-Functions-as-Power-Series:7">https://odysee.com/@mes:8/infinite-sequences-series-Functions-as-Power-Series:7</a></li>
+<li>BitChute: <a href="https://www.bitchute.com/video/EhQ94s5Tyn2j/">https://www.bitchute.com/video/EhQ94s5Tyn2j/</a></li>
+<li>Rumble: <a href="https://rumble.com/v1v8evo-infinite-sequences-and-series-representations-of-functions-as-power-series.html">https://rumble.com/v1v8evo-infinite-sequences-and-series-representations-of-functions-as-power-series.html</a></li>
+<li>DTube: <a href="https://d.tube/#!/v/mes/yzz6ok4rbfy">https://d.tube/#!/v/mes/yzz6ok4rbfy</a></li>
+<li>YouTube: <a href="https://youtu.be/yPeZ6-28zY8">https://youtu.be/yPeZ6-28zY8</a></li>
+</ul>
+<p>Download Video Notes: <a href="https://1drv.ms/b/s!As32ynv0LoaIh_17muwohTwCBpQ45Q?e=pldHwj">https://1drv.ms/b/s!As32ynv0LoaIh_17muwohTwCBpQ45Q?e=pldHwj</a></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="view-video-notes-below">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('view-video-notes-below-list')"><center>View Video Notes Below! <span id="arrowIcon-view-video-notes-below-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="view-video-notes-below-list" class="chapter-toggle-list"><hr>
+<blockquote>
+<p>Download These Notes: Link is in Video Description.
+View These Notes as an Article: <a href="https://peakd.com/@mes">https://peakd.com/@mes</a>
+Subscribe via Email: <a href="http://mes.fm/subscribe">http://mes.fm/subscribe</a>
+Donate! :) <a href="https://mes.fm/donate">https://mes.fm/donate</a> </p>
+<p>Reuse of My Videos:</p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.</li>
+</ul>
+<p>Fight Back Against Censorship:</p>
+<ul>
+<li>Bookmark sites/channels/accounts and check periodically</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p>Join my private Discord Chat Room: <a href="https://mes.fm/chatroom">https://mes.fm/chatroom</a></p>
+<p>Check out my Reddit and Voat Math Forums:</p>
+<ul>
+<li>Reddit: <a href="https://reddit.com/r/AMAZINGMathStuff">https://reddit.com/r/AMAZINGMathStuff</a></li>
+<li>Voat: <a href="https://voat.co/v/AMAZINGMathStuff">https://voat.co/v/AMAZINGMathStuff</a></li>
+</ul>
+<p>Buy &quot;Where Did The Towers Go?&quot; by Dr. Judy Wood: <a href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a>
+Follow along my epic video series:</p>
+<ul>
+<li>#MESScience: <a href="https://mes.fm/science-playlist">https://mes.fm/science-playlist</a></li>
+<li>#MESExperiments: <a href="https://peakd.com/mesexperiments/@mes/list">https://peakd.com/mesexperiments/@mes/list</a></li>
+<li>#AntiGravity: <a href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></li>
+</ul>
+<p>-- See Part 6 for my Self Appointed PhD and #MESDuality Breakthrough Concept!</p>
+<ul>
+<li>#FreeEnergy: <a href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a></li>
+</ul>
+<hr>
+<p>NOTE #1: If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (If Available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed. (#Try2xSpeed)
+-- Try 4X+ Speed by Browser Extensions or Modifying Source Code.
+-- <strong>Browser Extension Recommendation: <a href="https://mes.fm/videospeed-extension">https://mes.fm/videospeed-extension</a></strong>
+-- See my tutorial to learn more: <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website</a></li>
+<li>Download and Read Notes.</li>
+<li>Read notes on Steemit #GetOnSteem</li>
+<li>Watch the video in parts.</li>
+</ul>
+<p>NOTE #2: If video volume is too low at any part of the video:</p>
+<ul>
+<li>Download this Browser Extension Recommendation: <a href="https://mes.fm/volume-extension">https://mes.fm/volume-extension</a></li>
+</ul>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="infinite-sequences-and-series-representations-of-functions-as-power-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('infinite-sequences-and-series-representations-of-functions-as-power-series-list')"><center>Infinite Sequences and Series: Representations of Functions as Power Series <span id="arrowIcon-infinite-sequences-and-series-representations-of-functions-as-power-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="infinite-sequences-and-series-representations-of-functions-as-power-series-list" class="chapter-toggle-list"><p><img src="https://cdn.steemitimages.com/DQme6zU4cRko8D4gAEcXmEyg2KJarRhGr7wWLp1YQZbJAZ5/Functions%20as%20Power%20Series.jpeg" alt="Functions as Power Series.jpeg"></p>
+<p><strong>Calculus Book Reference</strong></p>
+<p>Note that I mainly follow along the following calculus book:</p>
+<ul>
+<li>Calculus: Early Transcendentals Sixth Edition by James Stewart</li>
+</ul>
+<div class="chapter-toggle chapter-sub" id="topics-to-cover">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('topics-to-cover-list')">Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><ol>
+<li>Representation of Functions as Power Series<ul>
+<li>Equation 1</li>
+<li>Example 1</li>
+<li>Example 2</li>
+<li>Example 3</li>
+</ul>
+</li>
+<li>Differentiation and Integration of Power Series<ul>
+<li>Theorem 1: Term by Term Differentiation and Integration</li>
+<li>Example 4</li>
+<li>Example 5</li>
+<li>Example 6</li>
+<li>Example 7: Gregory&#39;s Series<ul>
+<li>Leibniz Formula for π</li>
+</ul>
+</li>
+<li>Example 8</li>
+</ul>
+</li>
+<li>Exercises<ul>
+<li>Exercise 1</li>
+<li>Exercise 2</li>
+<li>Exercise 3: Proof of Theorem 1<ul>
+<li>Lemma<ul>
+<li>Lemma Derivative Proof</li>
+<li>Lemma Integral Proof</li>
+</ul>
+</li>
+<li>Theorem 1a Derivative Proof<ul>
+<li>Brief Overview of the Binomial Theorem</li>
+</ul>
+</li>
+<li>Theorem 1b Integral Proof</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="representation-of-functions-as-power-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('representation-of-functions-as-power-series-list')"><center>Representation of Functions as Power Series <span id="arrowIcon-representation-of-functions-as-power-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="representation-of-functions-as-power-series-list" class="chapter-toggle-list"><p>In this section we learn how to represent certain types of functions as sums of power series by manipulating geometric series or by differentiating or integrating such a series.</p>
+<p>You might wonder why we would ever want to express a known function as a sum of infinitely many terms.</p>
+<p>We will see later that this strategy is useful for integrating functions that don&#39;t have elementary antiderivatives, for solving differential equations, and for approximating functions by polynomials.</p>
+<p>Scientists do this to simplify the expressions they deal with; computer scientists do this to represent functions on calculators and computers.</p>
+<p>We start with an equation that we have seen before:</p>
+<div class="chapter-toggle chapter-sub" id="equation-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('equation-1-list')">Equation 1 <span id="arrowIcon-equation-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="equation-1-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://cdn.steemitimages.com/DQmU9iYo2K7NsJfR4vjYPAY94gbAAGeKRyZ7FiWxRgSqMst/image.png" alt=""></p>
+<p>We first encountered this equation in Example 5 of my earlier video on Infinite Series and shown below, where we obtained it by observing that it is a geometric series with a = 1 and r = x.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<blockquote>
+<p>Retrieved: 27 July 2019
+Archive: <a href="http://archive.fo/FGAyJ">http://archive.fo/FGAyJ</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZoRcKgboGnN3UabJg3gav364yvrvCdV1ZoG1rewEkueP/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTH7D5Dn8sPeH3WhfZJdfg2WLiaBodqrVs8xwiFVh8tng/image.png" alt="">	</p>
+<p>But here our point of view is different.</p>
+<p>We now regard Equation 1 as expressing the function f(x) = 1/(1 - x) as a sum of a power series.</p>
+<hr>
+<p>Because the sum of a series is the limit of the sequence of partial sums, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdDm3kt2bPZ7BszQ3JHq26zLA34Up25biYWeZhRbGnNX8/image.png" alt=""></p>
+<p>where:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaTZCU1eRoECn4amgX3SUozxHvBKf3DvokW3CKQzquzZc/image.png" alt=""></p>
+<p>is the n-th partial sum.</p>
+<p>A geometric illustration of Equation 1 and some partial sums is shown in the following figure.</p>
+<p><a href="https://www.desmos.com/calculator/9awpqmhxfd">https://www.desmos.com/calculator/9awpqmhxfd</a></p>
+<blockquote>
+<p>Retrieved: 19 December 2019
+Archive: <a href="https://archive.ph/VaGiu">https://archive.ph/VaGiu</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmb9crHHvYxSRRDG2HDuVjbzDhJXzB1YfyVfw54dkuhf8t/image.png" alt="">	</p>
+<p>Notice that as n increases, s<sub>n</sub>(x) becomes a better approximation to f(x) for -1 &lt; x &lt; 1.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-list')">Example 1 <span id="arrowIcon-example-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-list" class="chapter-toggle-list"><p>Express 1/(1 + x<sup>2</sup>) as the sum of a power series and find the interval of convergence.</p>
+<p><strong>Solution:</strong></p>
+<p>Replacing x by -x<sup>2</sup> in Equation 1, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQma7XpkLjYxYxiduQnMsFXgs2X1SEQN2BRyjqr7Rs1YQjJ/image.png" alt=""></p>
+<p>Because this is a geometric series, it converges when:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRPiFSJhdbKNWCauvbksiBV1kbWEHcF63TvaPsssvf1gh/image.png" alt=""></p>
+<p>Therefore the interval of convergence is (-1, 1).</p>
+<p>Of course, we could have determined the Radius (or interval) of Convergence by applying the Ratio Test, but that much work is unnecessary here.</p>
+<p>Nonetheless, we will solve it again using the Ratio Test so here is a quick recap on the Radius of Convergence, the Interval of Convergence and the Ratio Test:</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-power-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-power-series</a></p>
+<blockquote>
+<p>Retrieved: 19 December 2019
+Archive: <a href="https://archive.ph/kAeuV">https://archive.ph/kAeuV</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmY8cMhimCJJimeDPwWAst6FvszY3TYPHh5wdq4bvQWtr5/image.png" alt=""></p>
+</blockquote>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests</a></p>
+<blockquote>
+<p>Retrieved: 17 September 2019
+Archive: <a href="http://archive.fo/ANfgj">http://archive.fo/ANfgj</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbcsDSKdAc6wfz8KjY4RiiyD2BFxfs2wmD57xsKiC7Ufz/image.png" alt="">	</p>
+<p>Thus, using the ratio test we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbWrUt8ms1yBnFs3RZvgYJRLvgjXS5BkdDqB56wLwt1cc/image.png" alt=""></p>
+<p>Thus, by the Ratio Test, the given power series converges when x<sup>2</sup> &lt; 1, or |x|&lt; 1; thus the interval of convergence could be (-1, 1), [-1, 1), (-1, 1], or [-1, 1]; i.e. we have to check the endpoints. </p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXDYEDC7qwhbc1hFmk7XCinEpwi4F9A1nXAEibpPLTtxE/image.png" alt=""></p>
+<p>Therefore, the interval of convergence is (-1, 1).</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-list')">Example 2 <span id="arrowIcon-example-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-list" class="chapter-toggle-list"><p>Find a power series representation for 1/(x + 2).</p>
+<p><strong>Solution:</strong></p>
+<p>In order to put this function in the form of the left side of Equation 1 we first factor a 2 from the denominator:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmR9tocW5JX6uwGonhPopi3z862LYYgSrnTXFSoxBmVvGf/image.png" alt=""></p>
+<p>This (geometric) series converges when:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYehPLoNPUjc3F8SwwaQ5bBBUJ6qb3Lg5c6njpRne48Bx/image.png" alt=""></p>
+<p>So the interval of convergence is (-2, 2).</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-list')">Example 3 <span id="arrowIcon-example-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-list" class="chapter-toggle-list"><p>Find a power series representation of x<sup>3</sup>/(x + 2).</p>
+<p><strong>Solution:</strong></p>
+<p>Since this function is just x<sup>3</sup> times the function in Example 2, all we have to do is multiply that series by x<sup>3</sup>:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXBrLPhiT533Fhd9oR8kuDkV5mrVRDHkvo4GvRHQ3S1Ta/image.png" alt=""></p>
+<p>Since the first term has a x<sup>3</sup>, then another way of writing this series is as follows:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNmBuPFAQj4EcmBbbuXZYbHRvob4tSC2ctmsyHC1ZNcVN/image.png" alt=""></p>
+<p>As in Example 2, the interval of convergence is (-2, 2) since we are merely multiplying it by a constant when we set x to be any value (in the interval of convergence).</p>
+<hr>
+<p>Note that it&#39;s legitimate to move x<sup>3</sup> across the sigma sign because it doesn&#39;t depend on n; as in the following theorem (part i) from my earlier video but with c = x<sup>3</sup>.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaUP9V6VEHKmh1ekYPWkdPiGNSPCbVqDJNsqGTjsntayk/image.png" alt="">	</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="differentiation-and-integration-of-power-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('differentiation-and-integration-of-power-series-list')"><center>Differentiation and Integration of Power Series <span id="arrowIcon-differentiation-and-integration-of-power-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="differentiation-and-integration-of-power-series-list" class="chapter-toggle-list"><p>The sum of a power series is a function:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcWtaZWjoCaZHKvVjTSLbs5NogqKKiCEud2pHZrcQ52Rc/image.png" alt=""></p>
+<p>whose domain is the interval of convergence of the series.</p>
+<p>We would like to be able to differentiate and integrate such functions, and the following theorem (which I prove at the end of this video in Exercise 3) says that we can do so by differentiating or integrating each individual term in the series, just as we would for a polynomial.</p>
+<p>This is called term-by-term differentiation and integration.</p>
+<div class="chapter-toggle chapter-sub" id="theorem-1-term-by-term-differentiation-and-integration">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('theorem-1-term-by-term-differentiation-and-integration-list')">Theorem 1: Term by Term Differentiation and Integration <span id="arrowIcon-theorem-1-term-by-term-differentiation-and-integration-list" class="arrow-icon">&#9660;</span></h2>
+<div id="theorem-1-term-by-term-differentiation-and-integration-list" class="chapter-toggle-list"><p>If the power series ∑ c<sub>n</sub>(x - a)<sup>n</sup> has a radius of convergence R &gt; 0, then the function f defined by:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVfQJi4YnAPWsZN6qq5owGZfZ2s9ceZX8gEoLMdxo1uVQ/image.png" alt=""></p>
+<p>is differentiable (and therefore continuous) on the interval (a - R, a + R) and:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVfQJi4YnAPWsZN6qq5owGZfZ2s9ceZX8gEoLMdxo1uVQ/image.png" alt=""></p>
+<p>The radii of convergence of the power series in Equations (i) and (ii) are both R.</p>
+<hr>
+<p>In part (ii), the integral of the first term c<sub>0</sub> is rewritten so that all the terms have the same form:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmc3cR2Ytx6cFs1LfkZM5rDivWLrEfa64TkdiK1RNGtDfj/image.png" alt=""></p>
+<p>Also note that each term when integrated has its own integration constant but the summation of them all is just a constant itself, so we will just leave it as C.</p>
+<hr>
+<p><strong>NOTE 1</strong></p>
+<p>Equations (i) and (ii) in Theorem 1 can be rewritten in the form:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUXsCCuvXH4J1zg1f8NJyQ2H51QpTmxXdLygQUK5mBfiZ/image.png" alt=""></p>
+<p>We know that, for finite sums, the derivative of a sum is the sum of the derivatives and the integral of a sum is the sum of integrals.</p>
+<p>Equations (iii) and (iv) assert that the same is true for infinite sums, provided we are dealing with power series.</p>
+<p>For other types of series of functions the situation is not as simple; see Exercise 1 at the end of this video.</p>
+<hr>
+<p><strong>NOTE 2</strong></p>
+<p>Although Theorem 1 says that the radius of convergence remains the same when a power series is differentiated or integrated, this does not means that the interval of convergence remains the same.</p>
+<p>It may happen that the original series converges at an endpoint, whereas the differentiated series diverges there; see Exercise 2 at the end of this video.</p>
+<hr>
+<p><strong>NOTE 3</strong></p>
+<p>The idea of differentiating a power series term by term is the basis for a powerful method for solving differential equations; which I will look to discuss this method in future videos.</p>
+<hr>
+<p>Also note from my earlier video that if a function is differentiable then it is continuous:</p>
+<p><a href="https://youtu.be/l4Kzzppb_88">https://youtu.be/l4Kzzppb_88</a></p>
+<blockquote>
+<p>Retrieved: 22 December 2019
+Archive: <a href="https://archive.ph/wip/w483w">https://archive.ph/wip/w483w</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdq8uTE3xKGQv8u7ZmSHVDMNXtiF7U5UfV78gzGUuVnb9/image.png" alt="">	</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-list')">EXAMPLE 4 <span id="arrowIcon-example-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-list" class="chapter-toggle-list"><p>In my earlier video (shown below), we saw that the Bessel function:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZidMUCx8PBj69FWfQMDYzKmFU1S71JKcEYTUSPfBabS2/image.png" alt=""></p>
+<p>is defined for all x.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-power-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-power-series</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbZcHZxqFVxyExJikTdn2UeMToEw6VmH9z22HtKxMuJKk/image.png" alt="">	</p>
+<p>Thus, by Theorem 1, J<sub>0</sub> is differentiable for all x and its derivative is found by term-by-term differentiation as follows:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTMRcHhzeFBr9M27UC4RRXn2vpedU7J22K5rn9VenWL5k/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-5">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-5-list')">Example 5 <span id="arrowIcon-example-5-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-5-list" class="chapter-toggle-list"><p>Express 1/(1 - x)<sup>2</sup> as a power series by differentiating Equation 1. What is the radius of convergence?</p>
+<p><strong>Solution:</strong></p>
+<p>Differentiating each side of the equation:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPK8iX1zTBD6DeGkHpzqdAzNh2qRF52YhNs95oCQe7Tt8/image.png" alt=""></p>
+<p>we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmagUtkz1FjNMJEDoPTrCRcVdEaUiPPpte5q5MgC5FzUrD/image.png" alt=""></p>
+<p>If we wish, we can replace n by n + 1 and write the answer as:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmd65FFdGRkquBRL4ZMhfGwGhnavrJ94wqJALR6v8rqZ4H/image.png" alt=""></p>
+<p>According to Theorem 1, the radius of convergence of the differentiated series is the same as the radius of convergence of the original series, namely, R = 1.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-6">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-6-list')">Example 6 <span id="arrowIcon-example-6-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-6-list" class="chapter-toggle-list"><p>Find a power series representation of ln(1 - x) and its radius of convergence.</p>
+<p><strong>Solution:</strong></p>
+<p>We notice that, except for a factor of -1, the derivative of this function is 1/(1 - x).</p>
+<p>Recall the derivative of ln(x) from my earlier video:</p>
+<p><a href="https://youtu.be/5e6MisvvMPE">https://youtu.be/5e6MisvvMPE</a></p>
+<blockquote>
+<p>Retrieved: 20 December 2019
+Archive: <a href="https://archive.ph/wip/Qj7ux">https://archive.ph/wip/Qj7ux</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYbZPTBw2EiN7v9DAcXVJUUW1TKdzfVEvCemkFdFo59Bg/image.png" alt="">	</p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmamAzmPF9Z7Huqd658xDsTWA5W14dPTdryGwgDabRLK6f/image.png" alt=""></p>
+<p>So we integrate both sides of Equation 1:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeWxtfGKh21hJj8G4rSaSBv1okk7UeYF1FSubjD5cz6CS/image.png" alt=""></p>
+<p>To determine the value of C we put x = 0 in this equation and obtain:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVDon9kDqikTo181tjAQEGNa7CtnhXmettznwemTVano6/image.png" alt=""></p>
+<p>Thus, moving the negative sign over to the other side, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmULsbSUFVQ8AzJr4pqzBKcKdfux8BATA264jrDAmthJaf/image.png" alt=""></p>
+<p>The radius of convergence is the same as for the original series: R = 1.</p>
+<hr>
+<p>Notice what happens if we put x = 1/2 in the result of Example 6.</p>
+<p>Since:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSUJ4JNK2mydk6QEMz2r6yDAZviGjiioXFQQUfSBehC1o/image.png" alt=""></p>
+<p>we see that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmd3iXkRh3ST7gT6sJcyEK3haLuvbsqcSspfhNzKorkVcG/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-7-gregory-s-series">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-7-gregory-s-series-list')">Example 7: Gregory&#39;s Series <span id="arrowIcon-example-7-gregory-s-series-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-7-gregory-s-series-list" class="chapter-toggle-list"><p>Find a power series representation for f(x) = tan<sup>-1</sup>x</p>
+<p><strong>Solution:</strong></p>
+<p>We observe that f&#39;(x) = 1/(1 + x<sup>2</sup>), proved in my earlier video shown below, and find the required series by integrating the power series for 1/(1 + x<sup>2</sup>) found in Example 1.</p>
+<p><a href="http://youtu.be/q9jdOiQ7pZY">http://youtu.be/q9jdOiQ7pZY</a></p>
+<blockquote>
+<p>Retrieved: 20 December 2019
+Archive: <a href="https://archive.ph/c5VBV">https://archive.ph/c5VBV</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXSquWnj5mc2xGC431vj2oQHTQaHXMiBg1S6n4Kztx1ka/image.png" alt="">	</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYVY5KGmp9gBNvukWmvX83ZQy5vnnoK8UeqZ4h3Brja9a/image.png" alt="">	
+	
+Thus, from Example 1:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUL3WqAEBaBXdVB4r75ZYRt2H5Qe8RtcwTzE46vaqVNiK/image.png" alt=""></p>
+<p>To find C we put x = 0 and obtain C = tan<sup>-1</sup>0 = 0.</p>
+<p>Therefore:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaScyq5cMLQSfdaaCrhHtDhiGJ4f2VRi7iqZ4vtDECoxB/image.png" alt=""></p>
+<p>Since the radius of convergence of the series for 1/(1 + x<sup>2</sup>) is 1, the radius of convergence of this series for tan<sup>-1</sup>x is also 1.</p>
+<hr>
+<h3>Gregory&#39;s Series</h3>
+<p>The power series for tan<sup>-1</sup> x obtained in Example 7 is called Gregory&#39;s series after the Scottish mathematician James Gregory (1638 - 1675), who had anticipated some of Newton&#39;s discoveries.</p>
+<p>We have shown that Gregory&#39;s series is valid when -1 &lt; x &lt; 1, but it turns out that it is also valid when x ± 1; my calculus book doesn&#39;t prove this so I have proved it below.</p>
+<p>Note that I first tried proving this using the Ratio, Root, and Integral Tests but the results were inconclusive.</p>
+<p>The Alternating Series Test, referenced below from my earlier video, however, proved fruitful.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests</a></p>
+<blockquote>
+<p>Retrieved: 26 August 2019
+Archive: <a href="http://archive.fo/9neM8">http://archive.fo/9neM8</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPijrK27ModMjLtT1Lt7U71EGMSydpNYD1zdnMDsu3FFn/image.png" alt="">	</p>
+</blockquote>
+<p>Consider the case where x = 1:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmW8ZQNhwbaNNdkT3YUFgqMN41SJYcKemcPKK7dsqvatU8/image.png" alt=""></p>
+<p>Thus the series converges by the A.S.T.</p>
+<p>For x = - 1:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmczFTSX4QKSNVHF9p6BipEKy9mBK9DtfKKQFb2wzfaZpS/image.png" alt=""></p>
+<p>This is the same series but the signs are changed hence bn remains the same and the series converges by the A.S.T.</p>
+<h3>Leibniz formula for π</h3>
+<p>Notice that when x = 1 the series becomes:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcKp4QjyCrHoXrwPyTccHs3KUJTTVFMFYmnCwwu9Zi3RW/image.png" alt=""></p>
+<p>This beautiful result is known as the Leibniz formula for π.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-8">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-8-list')">Example 8: <span id="arrowIcon-example-8-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-8-list" class="chapter-toggle-list"><p>(a) Evaluate the following integral as a power series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmc2HnZYeiLvDukEDah4soaUbGpoECS2Bx9QhMVcb9kKLH/image.png" alt=""></p>
+<p>(b) Use part (a) to approximate the following definite integral correct to within 10-7:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTJVjviUv6LwBrhYmeJmhkc952hhyBG4fhiiZqbK8UraQ/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>(a) The first step is to express the integrand, 1/(1 + x<sup>7</sup>), as the sum of a power series.</p>
+<p>As in Example 1, we start with Equation 1 and replace x by -x<sup>7</sup>:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmR4BDJtCi1vDXU1ShPKyCyXiL6Mgb9B92RoEPwMsWUFLj/image.png" alt=""></p>
+<p>Now we integrate term by term:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTEe6bJiCkUfjezdoY11xLZ1sbmGr8Kq8gMATthpX3t5f/image.png" alt=""></p>
+<p>By Theorem 1, this series converges for:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmd3QbRAYGL8CGWEsHddzzVzh7CoRmiXbS1XW8DpRoTq2W/image.png" alt=""></p>
+<p>(b) In applying the Fundamental Theorem of Calculus (referenced below from my earlier videos), it doesn&#39;t matter which anti-derivative we use, so let&#39;s use the antiderivative from part (a) with C = 0:</p>
+<p><a href="https://youtu.be/3o8Q6UJzJyk">https://youtu.be/3o8Q6UJzJyk</a></p>
+<blockquote>
+<p>Retrieved: 20 December 2019
+Archive: <a href="https://archive.ph/wip/Bd7wE">https://archive.ph/wip/Bd7wE</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdSdWV8s2GzhkGtcktGMexHt75GsTW4R7ARH25FymrCGs/image.png" alt="">	</p>
+</blockquote>
+<p><a href="https://youtu.be/yuIl-BPQHss">https://youtu.be/yuIl-BPQHss</a></p>
+<blockquote>
+<p>Retrieved: 20 December 2019
+Archive: <a href="https://archive.ph/wip/AbsvX">https://archive.ph/wip/AbsvX</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdSdWV8s2GzhkGtcktGMexHt75GsTW4R7ARH25FymrCGs/image.png" alt="">	</p>
+<p>Therefore:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRjrbhqbm8G8JXXVKunE19TZWJhoK5d3ewtj7CZNXprcq/image.png" alt=""></p>
+<p>This infinite series is the exact value of the definite integral, but since it is an alternating series, we can approximate the sum using the Alternating Series Estimation Theorem; and referenced below also from my earlier video. </p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPijrK27ModMjLtT1Lt7U71EGMSydpNYD1zdnMDsu3FFn/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXFtimA7MKto7TDj1k8EusJiRu6YoRDFi9W9VausPaJAB/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQk4H9gHi6uCdYggxgpaAJsBQjKJuu3iwoP7BEciqqvaW/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmb9GGX4x2a6G1JtVBL4oPgCc44VJLj1Z4w7Ln3maodExC/image.png" alt="">	</p>
+<p>If we stop adding after the term with n = 3, the error is smaller than the term with n = 4:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQLXL1eQGGSCCsmo9d7uTvwSDjeho1yfxPCz3dkqtCNSM/image.png" alt=""></p>
+<p><a href="https://duckduckgo.com/?q=1%2F(29*2%5E29)&t=h_&ia=calculator">https://duckduckgo.com/?q=1%2F(29*2%5E29)&amp;t=h_&amp;ia=calculator</a></p>
+<blockquote>
+<p>Retrieved: 19 December 2019
+Archive: <a href="https://archive.ph/DEcpS">https://archive.ph/DEcpS</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmV3FvrCrX16JZKB3GSd8saSVmAQ8LtzZnHScHtHN4ZU5D/image.png" alt="">	</p>
+</blockquote>
+<p>So we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaWYkZZFvNGRiUbFCSnVyoMVqpNdtP9gZwJUMwikuj3Eq/image.png" alt=""></p>
+<p><strong>Calculation Check:</strong></p>
+<ul>
+<li>1/2 - 1/(8·2^8) + 1/(15·2^15) - 1/(22·2^22) = 0.4995</li>
+</ul>
+<hr>
+<p>This example demonstrates one way in which power series representations are useful.</p>
+<p>Integrating 1/(1 + x<sup>7</sup>) by hand is incredibly difficult.</p>
+<p>Different computer algebra systems (CAS) return different forms of the answer, but they are all extremely complicated; a few examples of CAS computations are shown below.</p>
+<p><a href="https://www.integral-calculator.com/">https://www.integral-calculator.com/</a></p>
+<blockquote>
+<p>Retrieved: 19 December 2019
+Archive: Not Available</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmV1qahd2uY3Ca2aS7kYkxwFRWGksbwRYLXBGE6rJEM6ps/image.png" alt="">	
+	
+Yeah…. I&#39;ll stick to power series for these integrals LOL</p>
+</blockquote>
+<p><a href="https://www.wolframalpha.com/input/?i=1%2F%281%2Bx%5E7%29">https://www.wolframalpha.com/input/?i=1%2F%281%2Bx%5E7%29</a></p>
+<blockquote>
+<p>Retrieved: 19 December 2019
+Archive: <a href="https://archive.ph/v04Nz">https://archive.ph/v04Nz</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSVbwDh2xgQ66rkdxsetmzDULn6W3XNjoVdRwXS5Gwgxn/image.png" alt="">	
+	
+The infinite series answer that we obtained in Example 8 (a) is actually much easier to deal with than the finite answer provided by a Computer Algebra System (CAS).</p>
+</blockquote>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercises">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercises-list')"><center>Exercises <span id="arrowIcon-exercises-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercises-list" class="chapter-toggle-list">
+<div class="chapter-toggle chapter-sub" id="exercise-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-1-list')">Exercise 1 <span id="arrowIcon-exercise-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-1-list" class="chapter-toggle-list"><p>Let f<sub>n</sub>(x) = (sin nx)/n<sup>2</sup>, show that the series ∑ f<sub>n</sub>(x) converges for all values of x but the series of derivatives ∑ f’<sub>n</sub>(x) diverges when x = 2kπ, where k is an integer. </p>
+<p>For what values of x does the series ∑ f&#39;‘<sub>n</sub>(x) converge?</p>
+<p><strong>Solution:</strong></p>
+<p>Note that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXmWGD7LNKZoNTGuiVGSeqvqGmvqNN3SqwjsiJKnTdPUM/image.png" alt=""></p>
+<p>Since ∑ 1/n<sup>2</sup> is a convergent p-series with p = 2 &gt; 1, then by applying the Comparison Test, then ∑ f<sub>n</sub>(x) is absolutely convergent, and therefore convergent for all values of x; the following references highlight the relevant portions of my earlier videos.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums</a></p>
+<blockquote>
+<p>Retrieved: 26 August 2019
+Archive: <a href="http://archive.fo/vapHa">http://archive.fo/vapHa</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSKza4dsbAvVoUg85fn1fENJu1U6evAD6cNg6x3tNo1N7/image.png" alt="">	</p>
+</blockquote>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-comparison-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-comparison-tests</a></p>
+<blockquote>
+<p>Retrieved: 26 August 2019
+Archive: <a href="http://archive.fo/f0SM5">http://archive.fo/f0SM5</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSKza4dsbAvVoUg85fn1fENJu1U6evAD6cNg6x3tNo1N7/image.png" alt="">	</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests</a></p>
+<blockquote>
+<p>Retrieved: 17 September 2019
+Archive: <a href="http://archive.fo/ANfgj">http://archive.fo/ANfgj</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdDWL5QMv6Zgg12jBsJdTFG55xLqy3JEHXrqjTuSzXkCF/image.png" alt="">	
+	</p>
+<blockquote>
+<p>The follow theorem follows from the Comparison Test (note that the reverse may not be true):</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdocDNSLHsXW1vA29KcszgiyTF9A1jh3FsvpLacVVFdNh/image.png" alt="">	</p>
+</blockquote>
+<p>Taking the derivative of f<sub>n</sub>(x) we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZMHtRJHAyydNcBjGTAW8Bzkb5TADXsMVheUg6GbifLpL/image.png" alt=""></p>
+<p>Thus when x = 2kπ [k an integer], we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTQUG4sCTiqesJuqHEaqr1SVVpih3DJJ8xzTFuHr2cS25/image.png" alt=""></p>
+<p>Note that 2knπ are just integer multiples of 2π, that is cos(2knπ) = 1.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPi1LdV2gneA2Jv6zaevVXLrZoeyVs1qxJfyfM4YLaU2k/image.png" alt=""></p>
+<p>Thus, at x = 2kπ, i.e. at any integer multiple of 2π, the series ∑ f’<sub>n</sub>(x) becomes the divergent harmonic series (p = 1) and thus diverges:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVNZMbExcH6FbsfRTJpKL1NSBiFmFD1hMjttHueYdZmg7/image.png" alt=""></p>
+<p>The second derivative is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRJPQRnQq2HCds42kVnfftwsRySc5xAiQwqHFrzvCtXa5/image.png" alt=""></p>
+<p>And this converges only if sin nx = 0, or x = kπ [k an integer]; that is any integer multiple of π.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmci4io3D6FWT6tKQbo9cCX5h6KgwGFVaqqme5V7ffKnRE/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-2-list')">Exercise 2 <span id="arrowIcon-exercise-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-2-list" class="chapter-toggle-list"><p>Let:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQfAYUzVffXZXbmsNsx3HipHTyPxARf7KmgeVZHiWNrVD/image.png" alt=""></p>
+<p>Find the intervals of convergence for f, f&#39;, and f&#39;&#39;.</p>
+<p><strong>Solution:</strong></p>
+<p>This looks like a series we can apply the Ratio Test to:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdxKYWyK6Ye4ixVmJk83ozXutt6hzwdQeNH8FwpUWrM12/image.png" alt=""></p>
+<p>When x = ±1, then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXEQJuamj83U1R6RNLvfvQa1n7nTSwUCQw3QJrNPcXijz/image.png" alt=""></p>
+<p>which is a convergent p-series (p = 2 &gt; 1), hence f is absolutely convergent and therefore convergent at x = ±1, so the interval of convergence for f is [-1, 1].</p>
+<p>By Theorem 1, the radii of convergence of f&#39; and f&#39;&#39; are both 1, so we need only check the endpoints.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdZ48QrEPNQWSygSZisznfcnsQRUi3nrGdfhhf34KVGbx/image.png" alt=""></p>
+<p>This series diverges for x = 1 (harmonic p = 1 series) and converges for x = -1 via the Alternating Series Test; which I covered in Example 1 in my earlier video.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXVQZF7v2RGRSxgALgxnz4kohsre9ynrY7SBUTyqddCCa/image.png" alt="">
+	
+Thus the interval of convergence for f&#39; is [-1, 1). </p>
+<p>For the second derivative, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRZC8wTEJLQt4WL8CuYmGr4Gwi4xMuQ14K8s3aKGn35hG/image.png" alt=""></p>
+<p>Recall the Test for Divergence from my earlier video:</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXcafny11SnJVk2ChF1xfkApDGYQcWLZrF6qGimW51h31/image.png" alt="">	</p>
+<p>Thus, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ6t3T7HbAzjTxY9nMKzT6WxF5gPpgurimevqpToSTgrC/image.png" alt=""></p>
+<p>Since at x = ±1, the term x<sup>n-1</sup> alternates between +1 and -1 thus the Test for Divergence requires that the term n/(n + 1) must approach 0.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWgjUgjuBb2FR1qmuKRz6Bayq9AsiA6QKnkzPrFn9CXiD/image.png" alt=""></p>
+<p>Thus, by the Test for Divergence the second derivative f&#39;&#39; diverges at both 1 and -1, so its interval of convergence is (-1, 1).</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercise-3-proof-of-theorem-1">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercise-3-proof-of-theorem-1-list')"><center>Exercise 3: Proof of Theorem 1 <span id="arrowIcon-exercise-3-proof-of-theorem-1-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercise-3-proof-of-theorem-1-list" class="chapter-toggle-list"><p>Recall Theorem 1 from earlier in this video.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfDpFkVV8ud7qYubWWsAFJ2MzJAHuR6qWCLHU4BbXixrY/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRHuqeHXSxAs9USHxMXgvSKsXp9ecWsiUqYrMmAYFKi2w/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZ2fCGLq1pMiELw2G3pALRA44qrBZcZ6eALZMqQ3qPtLt/image.png" alt="">	</p>
+<p>My calculus textbook didn&#39;t have the proof for this theorem but I have found one online from the University of Alberta, Canada, website.</p>
+<p><a href="http://www.math.ualberta.ca/~isaac/math309/ss17/diff.pdf">http://www.math.ualberta.ca/~isaac/math309/ss17/diff.pdf</a></p>
+<blockquote>
+<p>Retrieved: 21 December 2019
+Archive: <a href="https://web.archive.org/web/20191221204509/http://www.math.ualberta.ca/~isaac/math309/ss17/diff.pdf">https://web.archive.org/web/20191221204509/http://www.math.ualberta.ca/~isaac/math309/ss17/diff.pdf</a>
+MES Local PDF Archive: <a href="https://1drv.ms/b/s!As32ynv0LoaIh_x2xF7SaAzpxq_x6Q?e=IaBrGC">https://1drv.ms/b/s!As32ynv0LoaIh_x2xF7SaAzpxq_x6Q?e=IaBrGC</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTQadr1wAN8aBwK6cUWkjaMaZ6Y9Mv1ndsQqrRGze6TnE/image.png" alt="">	</p>
+</blockquote>
+<p><strong>Theorem 1 Proof:</strong></p>
+<p>In this proof we will show that a power series ∑<sup>∞</sup><sub>n=0</sub> a<sub>n</sub>z<sub>n</sub> can be differentiated or integrated term by term inside its circle of convergence.</p>
+<blockquote>
+<p><strong>MES Note:</strong> This proof involves deriving for the variable z but we can merely replace it with (x - a) to match the theorem used in my calculus book.</p>
+</blockquote>
+<p>First we need the following lemma (intermediate argument).</p>
+<hr>
+<h3>Lemma:</h3>
+<p>If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNgJVT2Am79PFnauSqVHmJH4xrpcfcrkzhU9zCvFFqiP7/image.png" alt=""></p>
+<p>has a radius of convergence R &gt; 0, then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmW3CNLGh4QE4sETDcBK23KAzamDM7YZGfUcTHq2imqyK6/image.png" alt=""></p>
+<p>also have a radius of convergence R.</p>
+<hr>
+<h4>Lemma Derivative Proof:</h4>
+<p>Let&#39;s first look at the derivative part of the lemma.</p>
+<p>Let z ϵ C with |z| &lt; R and choose r with |z| &lt; r &lt; R:</p>
+<blockquote>
+<p><strong>MES Note:</strong> C is the set of all real and complex numbers; i.e. all numbers. The absolute value of a complex number is just a positive number so it is contained within |z| &lt; R.</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYNrhr9L2zUw2kRREfhaQw9NPy4JbxSuYMYhGaRY5nV8j/image.png" alt=""></p>
+<p>Since r &gt; |z|, then the only terms that can be negative, and hence require the absolute value sign, are z and a<sub>n</sub>; thus:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRsCYgdMg1rKjkXHExwBiVYRs7GgXt3kPeQVRqGGnUEzt/image.png" alt=""></p>
+<p>However, </p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmd6E1Qwj1qvwrbnRSsvZkniCHch49oZmHazKCASqBVdJt/image.png" alt=""></p>
+<p>And since |z| &lt; r, then |z/r| = |z|/r &lt; 1, and thus ln|z/r| &lt; 0.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcKeSMZSYiHtaLyfiU3bs5RoM9x8WewWfdDZbCD1Bp9Z9/image.png" alt=""></p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYfXTcJzupmWhvQ3djjiRWVFTVAe1ekJ7JKGUQDXYjm6h/image.png" alt=""></p>
+<p>Since this is indeterminate, we can apply L&#39;Hospital&#39;s Rule; referenced below.</p>
+<p><a href="https://youtu.be/FhFWfVUBXC4">https://youtu.be/FhFWfVUBXC4</a></p>
+<blockquote>
+<p>Retrieved: 23 December 2019
+Archive: <a href="https://archive.ph/wip/SKgVf">https://archive.ph/wip/SKgVf</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ91GrFYQh8tv2yA7t5Ra19n3M9wgfkHNKnNVq6ybGpmh/image.png" alt="">	</p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbZpzNwCTgbLTNth99TEuwWdwHgC4xq3BD2bQRXsRwcgC/image.png" alt=""></p>
+<p>To summarize, since |z| &lt; r, then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXk59iVgu29YmRcqLoHTFEm2YFBEJbb7NwuSynd89wQif/image.png" alt=""></p>
+<p>Since this limit is approaching zero, there exists an integer n<sub>0</sub> such that for all n ≥ n<sub>0</sub>:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRSehoUiCJWmL71LkFBx6pnsh1CzR4473YZnd2au6sUZy/image.png" alt=""></p>
+<p>And thus:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYZsX6YuV6KzeqUh9AYquD7toAcia5MN1QeuVGfaUaPCd/image.png" alt=""></p>
+<p>Since we are given that ∑<sup>∞</sup><sub>n=0</sub> |a<sub>n</sub>|r<sup>n</sup> converges because r &lt; R, thus by the Comparison Test, ∑<sup>∞</sup><sub>n=1</sub> na<sub>n</sub>z<sup>n-1</sup> converges absolutely (and hence converges) for all z ϵ C with |z| &lt; R.</p>
+<p>Case Where |z| &gt; R</p>
+<p>On the other hand, if z ϵ C with |z| &gt; R, we can choose a positive number r such that we have R &lt; r &lt; |z|, and if ∑<sup>∞</sup><sub>n=1</sub> na<sub>n</sub>z<sup>n-1</sup> converges (from the above derivation), then r &lt; |z| implies that ∑<sup>∞</sup><sub>n=1</sub> n|a<sub>n</sub>|r<sup>n-1</sup> converges.
+	
+However, </p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUwC2VjQYAkr3dFqfuRMfaZdP7vxfsxoXUXrfZk1UPMnb/image.png" alt=""></p>
+<p>Since 1/r is just a constant, this implies that ∑<sup>∞</sup><sub>n=0</sub> |a<sub>n</sub>|r<sup>n</sup> converges, which in turn implies that ∑<sup>∞</sup><sub>n=0</sub> a<sub>n</sub>r<sup>n</sup> converges.</p>
+<p>This is a contradiction since r &gt; R.</p>
+<p>Therefore, ∑<sup>∞</sup><sub>n=0</sub> na<sub>n</sub>z<sup>n-1</sup> diverges for all z ϵ C with |z| &gt; R. </p>
+<p>Thus we have shown that if ∑<sup>∞</sup><sub>n=0</sub> a<sub>n</sub>z<sub>n</sub> has a radius of convergence R &gt; 0, then ∑<sup>∞</sup><sub>n=0</sub> na<sub>n</sub>z<sup>n-1</sup> converges for |z| &lt; R, and diverges for |z| &gt; R, that is, the radius of convergence of this power series is also R.</p>
+<h4>Lemma Integral Proof:</h4>
+<p>Now let R&#39; &gt; 0 be the radius of convergence of ∑<sup>∞</sup><sub>n=0</sub> a<sub>n</sub>z<sup>n+1</sup>/(n+1), then from the above, the series ∑<sup>∞</sup><sub>n=0</sub> a<sub>n</sub>z<sub>n</sub> also has a radius of convergence R&#39;, and therefore R&#39; = R.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWDS3ACqt2fTR2K6k8LbiBYBPdXTCfesXQtJvq74dNomg/image.png" alt=""></p>
+<p>And now the promised result, with nary (or not) a mention of uniform convergence.</p>
+<hr>
+<h3>Theorem 1 Using z = (x - a)</h3>
+<p>Note that the theorem the PDF proof uses involves the term z but we can make it in the form shown in my calculus book by merely replacing it with z = (x - a).</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTKrvfuB1fGXjPQkFNDqT2AFaA1f7gPADecDu9GbRSVBz/image.png" alt=""></p>
+<p>Note also that the integral part is from 0 to z which thus is a definite integral and merely results in removing the constant of integration present in the form of this theorem from my calculus book.</p>
+<hr>
+<h3>Theorem 1a Derivative Proof:</h3>
+<p>(a) Let z ϵ C with |z| &lt; R, and choose H &gt; 0 so that |z| + H &lt; R (z and H are fixed).</p>
+<p>Now let  h ϵ C be such that 0 &lt; |h| ≤ H and define:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPwiMsJuZvY5awr2NwtFKSjjcHBMko6yFq8cy31cTk7MR/image.png" alt=""></p>
+<p>First, recall the definition of a derivative as a function.</p>
+<p><a href="https://youtu.be/0rjGMpM06Eg">https://youtu.be/0rjGMpM06Eg</a>
+	</p>
+<blockquote>
+<p>Retrieved: 22 December 2019
+Archive: <a href="https://archive.ph/jVuBK">https://archive.ph/jVuBK</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmURRKyGz3nsmy8ecqCZZnqGCwG31HKfbvboJpcfk6aTBw/image.png" alt="">	</p>
+<p>Now, we can do some algebra to get this derivative form:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSy9TGmgL99WCLm9sN4irAiKg3DKLf1ssc35hipXodKC4/image.png" alt=""></p>
+<p>Therefore; and taking the absolute values of both sides, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRrr6wARxBSZTcc1Sm6aV69nRsdRkYvc18wYAawERD37w/image.png" alt=""></p>
+<h4>Brief Overview of the Binomial Theorem</h4>
+<p>This proof utilizes the Binomial Theorem in Summation Form (hence have two summations) to simplify the (z + h)<sup>n</sup> term. This theorem is beyond what I have covered so far in my videos, so for now I will just list a brief overview and formulation below.</p>
+<p><a href="https://en.wikipedia.org/wiki/Binomial_theorem">https://en.wikipedia.org/wiki/Binomial_theorem</a>
+	</p>
+<blockquote>
+<p>Retrieved: 26 December 2019
+Archive: <a href="https://archive.ph/7hDUV">https://archive.ph/7hDUV</a></p>
+<p>Binomial theorem</p>
+<p>In elementary algebra, the binomial theorem (or binomial expansion) describes the algebraic expansion of powers of a binomial. According to the theorem, it is possible to expand the polynomial (x + y)<sup>n</sup> into a sum involving terms of the form ax<sup>b</sup>y<sup>c</sup>, where the exponents b and c are nonnegative integers with b + c = n, and the coefficient a of each term is a specific positive integer depending on n and b. For example (for n = 4),
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmVNPNJunaVtR6c3HDVyQETLGZtMPLJg2gdiwmjsLDYRED/image.png" alt="">	</p>
+<p>The coefficient a in the term of ax<sup>b</sup>y<sup>c</sup> is known as the binomial coefficient:
+<img loading="lazy" src="https://cdn.steemitimages.com/DQme2AjmFao4bKD3bC5NXk1TEU1z3FWqmmZgZqLofFoJQyy/image.png" alt="">	</p>
+<p>(the two have the same value). These coefficients for varying n and b can be arranged to form Pascal&#39;s triangle. These numbers also arise in combinatorics, where (<sup>n</sup><sub>b</sub>) gives the number of different combinations of b elements that can be chosen from an n-element set. Therefore (<sup>n</sup><sub>b</sub>) is often pronounced as &quot;n choose b&quot;.
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmPgDNmNNhw7KFMpahTW7CrmV96gLHVE9vJvTPZYML6ZCR/image.png" alt="">	
+The binomial coefficient (<sup>n</sup><sub>b</sub>) appears as the bth entry in the nth row of Pascal&#39;s triangle (counting starts at 0). Each entry is the sum of the two above it.</p>
+<p>…
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmPvLNscHTadpjT2p6SUm5sUxhPPUUzDpFiLMUabJKgNqt/image.png" alt=""></p>
+<p>…
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmSAFUNLYksVhc6Kq5XM3gTaSnxjvRZS4sQaoGeU2KKkT6/image.png" alt="">	</p>
+<p>…
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmQe5LKgEjDLmXixk4i5yv1iMYSX5XjLGRnzf5M8vTqRXJ/image.png" alt="">	</p>
+<blockquote>
+<p><strong>MES Note:</strong> Note the symmetry in the formula and terms.</p>
+<p>Note also the basic procedure of utilizing double summations:</p>
+</blockquote>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQma26G6hhJAjrfMdHVm6J9iqpdoRaDbMBjwUQXF7ksRDaA/image.png" alt=""></p>
+<p>To simplify our earlier expression, first note the following pattern of the first two terms for any value of n:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNwj9uB9SU52gFChw5t6bU9eeoxsgfGjQxCGVHpYJprq9/image.png" alt=""></p>
+<p>The first two terms are always:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUmEvMFGLerEFeogsaBc5fSgigrx1KXDBNu6senfUyvv9/image.png" alt=""></p>
+<p>Thus starting from our earlier expression, we can now get to where the PDF proof magically jumps to:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTMaD2NkHT7W95DwGyuYwE4SuAmUcQPyUPMgpSjaabH7a/image.png" alt=""></p>
+<p>And simplifying further and factoring out a |h| we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYgrs9nRxGqcEYxh6hX1XsZitarPw4hTFx7iJjuWLzDY6/image.png" alt=""></p>
+<p>Now recall that we defined h ϵ C be such that 0 &lt; |h| ≤ H, thus we can continue further:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcwKi17idHkqugGgbVq59fw7pmp3cvghv2aYB65Vr78E2/image.png" alt=""></p>
+<p>Therefore, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdQ5f6F4cgyzD3pcVCzawraAvKXBh6mfdnCVGnGWrwT98/image.png" alt=""></p>
+<p>Letting h → 0, then for |z| &lt; R we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYPCkfJD1NqM4Y3Ap6W5PNqXf7sHXYEQG5zydP2rKVd6q/image.png" alt=""></p>
+<hr>
+<h3>Theorem 1b Integral Proof:</h3>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTKrvfuB1fGXjPQkFNDqT2AFaA1f7gPADecDu9GbRSVBz/image.png" alt=""></p>
+<p>(b) Now let:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbg5dMAzsHrzogN1KNznVrBQFBHnLxoTkeQJb4nwobP9r/image.png" alt=""></p>
+<p>and define:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmafYAEiAX9i7Ak2w3eodnRT7vQ34wsiS6x8zSbnZGx5DD/image.png" alt=""></p>
+<p>Then, from part (a), f is a function locally given by a convergent power series and therefore differentiable in the domain |z| &lt; R, and so is continuous there, thus its antiderivative and therefore its integral exists via the Fundamental Theorem of Calculus.</p>
+<blockquote>
+<p><strong>MES Note:</strong> A function that is locally given by a convergent power series and therefore differentiable is called an &quot;analytic function&quot;.</p>
+</blockquote>
+<p><a href="https://youtu.be/3o8Q6UJzJyk">https://youtu.be/3o8Q6UJzJyk</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdSdWV8s2GzhkGtcktGMexHt75GsTW4R7ARH25FymrCGs/image.png" alt=""></p>
+<p><a href="https://youtu.be/yuIl-BPQHss">https://youtu.be/yuIl-BPQHss</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXoiNi9fyh5qXQRpjQa2v895L72buqj454gXSYjSUEQZS/image.png" alt="">	</p>
+<p>And this antiderivative of f is just F since F&#39; = f, as per part (a) of this theorem: </p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfHNR2gZQYRd6VmJzjbhnjMwtapAaiYLwK1DdLagNTvDo/image.png" alt=""></p>
+<p>Thus F is an antiderivative of f in the domain |z| &lt; R.</p>
+<p>Therefore, if |z| &lt; R and P is any contour or path joining 0 and z which lies entirely inside the circle of convergence, then we can take the integral:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXTyeJFfhHLeNncYhvm9EfgLodGyetv7pe2cKf4Zi3L8z/image.png" alt=""></p>
+<hr>
+<p><strong>PDF Proof Note:</strong></p>
+<p>If the power series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdFqrFamRp1VJdjpBWUfuqGD5ihoDtB2L85BkWsrTFRYZ/image.png" alt=""></p>
+<p>has radius of convergence R &gt; 0, then f&#39;(z) exists for all z with |z| &lt; R, that is, any power series is an analytic function inside its circle of convergence.</p>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (January 1, 2020) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/jvbhghkj', YT_ID = 'yPeZ6-28zY8';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

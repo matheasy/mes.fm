@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I go over further into infinite sequences and series, and this time look at the many applications of Taylor polynomials. When I was still a...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/taylor-polynomials" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/taylor-polynomials">
+  <meta property="og:title" content="Infinite Sequences and Series: Applications of Taylor Polynomials">
+  <meta property="og:description" content="In this video I go over further into infinite sequences and series, and this time look at the many applications of Taylor polynomials. When I was still a...">
+  <meta property="og:image" content="https://files.peakd.com/file/peakd-hive/mes/23u5vnYV2nmev6TT74jxXSApbMzK1avZEfASBCegSGZNw4SbwSqWYsNWWjLrrpprfK5W1.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Infinite Sequences and Series: Applications of Taylor Polynomials">
+  <meta name="twitter:description" content="In this video I go over further into infinite sequences and series, and this time look at the many applications of Taylor polynomials. When I was still a...">
+  <meta name="twitter:image" content="https://files.peakd.com/file/peakd-hive/mes/23u5vnYV2nmev6TT74jxXSApbMzK1avZEfASBCegSGZNw4SbwSqWYsNWWjLrrpprfK5W1.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Infinite Sequences and Series: Applications of Taylor Polynomials | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/infinite-sequences-and-series-applications-of-taylor-polynomials">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-sequences-and-series-applications-of-taylor-polynomials">Infinite Sequences and Series: Applications of Taylor Polynomials</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#introduction">Introduction</a>
+      <a class="toc-sub" href="#recap-on-power-series-and-taylor-polynomials">Recap on Power Series and Taylor Polynomials</a>
+      <a href="#approximating-functions-by-polynomials">Approximating Functions by Polynomials</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a href="#applications-to-physics">Applications to Physics</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1-taylor-derivatives">Exercise 1: Taylor Derivatives</a>
+      <a class="toc-sub" href="#exercise-2-optical-physics">Exercise 2: Optical Physics</a>
+      <a class="toc-sub" href="#exercise-3-electric-dipoles">Exercise 3: Electric Dipoles</a>
+      <a class="toc-sub" href="#exercise-4-water-waves">Exercise 4: Water Waves</a>
+      <a class="toc-sub" href="#exercise-5-pendulum-period">Exercise 5: Pendulum Period</a>
+      <a class="toc-sub" href="#exercise-6-surveying">Exercise 6: Surveying</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Infinite Sequences and Series: Applications of Taylor Polynomials</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>December 14, 2020</span>
+      <span>24 votes</span>
+      <span>1 comments</span>
+      <span>1 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/hive-128780/@mes/infinite-sequences-and-series-applications-of-taylor-polynomials" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-sequences-and-series-applications-of-taylor-polynomials">Infinite Sequences and Series: Applications of Taylor Polynomials</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#introduction">Introduction</a>
+      <a class="toc-sub" href="#recap-on-power-series-and-taylor-polynomials">Recap on Power Series and Taylor Polynomials</a>
+      <a href="#approximating-functions-by-polynomials">Approximating Functions by Polynomials</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a href="#applications-to-physics">Applications to Physics</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1-taylor-derivatives">Exercise 1: Taylor Derivatives</a>
+      <a class="toc-sub" href="#exercise-2-optical-physics">Exercise 2: Optical Physics</a>
+      <a class="toc-sub" href="#exercise-3-electric-dipoles">Exercise 3: Electric Dipoles</a>
+      <a class="toc-sub" href="#exercise-4-water-waves">Exercise 4: Water Waves</a>
+      <a class="toc-sub" href="#exercise-5-pendulum-period">Exercise 5: Pendulum Period</a>
+      <a class="toc-sub" href="#exercise-6-surveying">Exercise 6: Surveying</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0F76sIU8xm09oqBTq1mlry3" target="_blank" rel="noopener">sections playlist</a> &middot; <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EXHAJ3vRg0T_kKEyPah1Lz" target="_blank" rel="noopener">Infinite Sequences and Series playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-recap" data-l-youtube="https://youtu.be/xajyzNArX68" data-l-telegram="https://t.me/meslinks/26332" href="https://mes.fm/taylor-polynomials-recap">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tSzR6hh5KvLMtA6fEEdS6TNTWtR86aL3td5XNP8xc2neSbuy826mHCb3GmTkGHY2wLd.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Recap on Power Series, Taylor Polynomials, and Taylor&#x27;s Inequality</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-approximating-functions" data-l-youtube="https://youtu.be/woT9NoaFM_Y" data-l-telegram="https://t.me/meslinks/26353" href="https://mes.fm/taylor-polynomials-approximating-functions">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23twAKVLD2HB3XczK1snaXgmWVyiU3HBsSKWTbfqRFUefn4giTQ2oSkzLLSaFRfsTpKvZ.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Approximating Functions by Taylor Polynomials</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-cube-root" data-l-youtube="https://youtu.be/0616gOyjbyQ" data-l-telegram="https://t.me/meslinks/26363" href="https://mes.fm/taylor-polynomials-cube-root">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23t8CSPFDbsyPJa44AZn9y3YpEjHqFwXMbkCdUffq8M7krq2bwybZxPAzCtTrSR6F1HWL.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 1: Approximating Cube Root Function by a 2nd Degree Taylor Polynomial</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-sin-x-error" data-l-youtube="https://youtu.be/FYD8E-kxpnk" data-l-telegram="https://t.me/meslinks/26389" href="https://mes.fm/taylor-polynomials-sin-x-error">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tHb6kpjFGrzWsp4WHsWhRbvb76NgYATEU2pm7iGZqBQnjgdgJSiRtEjkxpAno7BNnAp.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 2: Approximating sin(x) with Taylor Polynomials and Calculating its Error</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-relativity-kinetic-energy" data-l-youtube="https://youtu.be/OQrJllLdbp0" data-l-telegram="https://t.me/meslinks/26424" href="https://mes.fm/taylor-polynomials-relativity-kinetic-energy">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tSz8J2Ee2TV2dzDZ7D7G3LBgRJ52JLiNwU8WdZBqBwcGviwA68hWMwrC4Nxy7MUohDi.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 3: Einstein&#x27;s Theory of Special Relativity vs. Classical Theory for Kinetic Energy</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-optical-refraction" data-l-youtube="https://youtu.be/Y80dBUrTCh8" data-l-telegram="https://t.me/meslinks/26430" href="https://mes.fm/taylor-polynomials-optical-refraction">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23y9H5qAPVa1go9ozZMTJBC43AppvmqrBG5GbhgEVcednFnsuozrt25QPWjzD6SzocZm4.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Approximating Optical Refraction using Taylor Polynomials</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-taylor-derivatives" data-l-youtube="https://youtu.be/UqWf2PE1OeE" data-l-telegram="https://t.me/meslinks/26446" href="https://mes.fm/taylor-polynomials-taylor-derivatives">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23t8D1dSfvnoEcbM1oHTbeQaYZnC3bPsAeXWLem4Ub58AFR3n58nczA64pJmbwPd8eJGs.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 1: Taylor Derivatives Equal the Function&#x27;s Derivatives at x = a</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-optics-formulas" data-l-youtube="https://youtu.be/leZ0QK_n07k" data-l-telegram="https://t.me/meslinks/26501" href="https://mes.fm/taylor-polynomials-optics-formulas">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23xpW3bZQfES5TUUYXzDZYAgMPkQAWUYoB5mMdyVZsc9W1VXGX8o3bj2g8SQe82yG2ZDe.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 2: Deriving the 1st Order and 3rd Order Optics Formulas</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-electric-dipole" data-l-youtube="https://youtu.be/RSkkBiOjXnw" data-l-telegram="https://t.me/meslinks/26611" href="https://mes.fm/taylor-polynomials-electric-dipole">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tcNhnr4wYvtuXt8kzAFH1vXdhpMcsWQfysyLAf1WrJyTKecMQ4ofebjrnUnHjQt6SNS.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 3: Approximating Electric Field of Electric Dipoles using Binomial Series</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-shallow-water-wave" data-l-youtube="https://youtu.be/Q_IXu-V8vng" data-l-telegram="https://t.me/meslinks/26642" href="https://mes.fm/taylor-polynomials-shallow-water-wave">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/244V2ksz8pUyuWkc5esaQjcFYHUrXCERqqoSB8Bm1URiDnKkmjtReopbTs4eJCgUH8goR.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 4: Approximating the Velocity of a Shallow Water Wave using Maclaurin Series</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-pendulum-period" data-l-youtube="https://youtu.be/_6XvO2pRMW0" data-l-telegram="https://t.me/meslinks/26666" href="https://mes.fm/taylor-polynomials-pendulum-period">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tSz3RGZePk6QDpsit33GZybRhtnWQqMb41gFFwa8FSLaohgEhazKX4h891myghVmLYf.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 5: Approximating the Period of a Pendulum using the Binomial and Geometric Series</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-earth-curvature-surveying" data-l-youtube="https://youtu.be/T0nNsO_qA84" data-l-telegram="https://t.me/meslinks/26681" href="https://mes.fm/taylor-polynomials-earth-curvature-surveying">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23xyrLzs9nHW2RVJrrjiMVF6j7CPv1MUbnSSHgd3a1wiXgbYdjBhZL4WuGKXRyWnrVfEQ.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 6: Surveying: Elevation Correction due to Earth&#x27;s Curvature using Taylor Polynomials</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-recap" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-recap" data-l-youtube="https://youtu.be/xajyzNArX68" data-l-telegram="https://t.me/meslinks/26332">Recap on Power Series, Taylor Polynomials, and Taylor&#x27;s Inequality<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-recap" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/xajyzNArX68" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26332" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hh5KvLMtA6fEEdS6TNTWtR86aL3td5XNP8xc2neSbuy826mHCb3GmTkGHY2wLd.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-approximating-functions" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-approximating-functions" data-l-youtube="https://youtu.be/woT9NoaFM_Y" data-l-telegram="https://t.me/meslinks/26353">Approximating Functions by Taylor Polynomials<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-approximating-functions" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/woT9NoaFM_Y" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26353" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23twAKVLD2HB3XczK1snaXgmWVyiU3HBsSKWTbfqRFUefn4giTQ2oSkzLLSaFRfsTpKvZ.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-cube-root" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-cube-root" data-l-youtube="https://youtu.be/0616gOyjbyQ" data-l-telegram="https://t.me/meslinks/26363">Example 1: Approximating Cube Root Function by a 2nd Degree Taylor Polynomial<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-cube-root" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/0616gOyjbyQ" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26363" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSPFDbsyPJa44AZn9y3YpEjHqFwXMbkCdUffq8M7krq2bwybZxPAzCtTrSR6F1HWL.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-sin-x-error" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-sin-x-error" data-l-youtube="https://youtu.be/FYD8E-kxpnk" data-l-telegram="https://t.me/meslinks/26389">Example 2: Approximating sin(x) with Taylor Polynomials and Calculating its Error<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-sin-x-error" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/FYD8E-kxpnk" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26389" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kpjFGrzWsp4WHsWhRbvb76NgYATEU2pm7iGZqBQnjgdgJSiRtEjkxpAno7BNnAp.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-relativity-kinetic-energy" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-relativity-kinetic-energy" data-l-youtube="https://youtu.be/OQrJllLdbp0" data-l-telegram="https://t.me/meslinks/26424">Example 3: Einstein&#x27;s Theory of Special Relativity vs. Classical Theory for Kinetic Energy<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-relativity-kinetic-energy" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/OQrJllLdbp0" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26424" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tSz8J2Ee2TV2dzDZ7D7G3LBgRJ52JLiNwU8WdZBqBwcGviwA68hWMwrC4Nxy7MUohDi.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-optical-refraction" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-optical-refraction" data-l-youtube="https://youtu.be/Y80dBUrTCh8" data-l-telegram="https://t.me/meslinks/26430">Approximating Optical Refraction using Taylor Polynomials<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-optical-refraction" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/Y80dBUrTCh8" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26430" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23y9H5qAPVa1go9ozZMTJBC43AppvmqrBG5GbhgEVcednFnsuozrt25QPWjzD6SzocZm4.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-taylor-derivatives" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-taylor-derivatives" data-l-youtube="https://youtu.be/UqWf2PE1OeE" data-l-telegram="https://t.me/meslinks/26446">Exercise 1: Taylor Derivatives Equal the Function&#x27;s Derivatives at x = a<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-taylor-derivatives" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/UqWf2PE1OeE" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26446" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23t8D1dSfvnoEcbM1oHTbeQaYZnC3bPsAeXWLem4Ub58AFR3n58nczA64pJmbwPd8eJGs.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-optics-formulas" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-optics-formulas" data-l-youtube="https://youtu.be/leZ0QK_n07k" data-l-telegram="https://t.me/meslinks/26501">Exercise 2: Deriving the 1st Order and 3rd Order Optics Formulas<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-optics-formulas" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/leZ0QK_n07k" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26501" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23xpW3bZQfES5TUUYXzDZYAgMPkQAWUYoB5mMdyVZsc9W1VXGX8o3bj2g8SQe82yG2ZDe.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-electric-dipole" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-electric-dipole" data-l-youtube="https://youtu.be/RSkkBiOjXnw" data-l-telegram="https://t.me/meslinks/26611">Exercise 3: Approximating Electric Field of Electric Dipoles using Binomial Series<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-electric-dipole" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/RSkkBiOjXnw" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26611" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tcNhnr4wYvtuXt8kzAFH1vXdhpMcsWQfysyLAf1WrJyTKecMQ4ofebjrnUnHjQt6SNS.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-shallow-water-wave" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-shallow-water-wave" data-l-youtube="https://youtu.be/Q_IXu-V8vng" data-l-telegram="https://t.me/meslinks/26642">Exercise 4: Approximating the Velocity of a Shallow Water Wave using Maclaurin Series<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-shallow-water-wave" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/Q_IXu-V8vng" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26642" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/244V2ksz8pUyuWkc5esaQjcFYHUrXCERqqoSB8Bm1URiDnKkmjtReopbTs4eJCgUH8goR.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-pendulum-period" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-pendulum-period" data-l-youtube="https://youtu.be/_6XvO2pRMW0" data-l-telegram="https://t.me/meslinks/26666">Exercise 5: Approximating the Period of a Pendulum using the Binomial and Geometric Series<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-pendulum-period" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/_6XvO2pRMW0" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26666" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tSz3RGZePk6QDpsit33GZybRhtnWQqMb41gFFwa8FSLaohgEhazKX4h891myghVmLYf.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/taylor-polynomials-earth-curvature-surveying" data-lp-def="mes" data-l-mes="https://mes.fm/taylor-polynomials-earth-curvature-surveying" data-l-youtube="https://youtu.be/T0nNsO_qA84" data-l-telegram="https://t.me/meslinks/26681">Exercise 6: Surveying: Elevation Correction due to Earth&#x27;s Curvature using Taylor Polynomials<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/taylor-polynomials-earth-curvature-surveying" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/T0nNsO_qA84" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26681" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23xyrLzs9nHW2RVJrrjiMVF6j7CPv1MUbnSSHgd3a1wiXgbYdjBhZL4WuGKXRyWnrVfEQ.jpg" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://files.peakd.com/file/peakd-hive/mes/23u5vnYV2nmev6TT74jxXSApbMzK1avZEfASBCegSGZNw4SbwSqWYsNWWjLrrpprfK5W1.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/gucinser" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p>▶️<a href="https://3speak.tv/watch?v=mes/gucinser">Watch on 3Speak</a> - <a href="https://odysee.com/@mes:8/1033-Appliations-of-Taylor-Polynomials:9">Odysee</a> - <a href="https://www.bitchute.com/video/szxFhvDiahLL/">BitChute</a> - <a href="https://rumble.com/v1q7a12-infinite-sequences-and-series-applications-of-taylor-polynomials.html">Rumble</a> - <a href="https://youtu.be/Tuh3Ht4XwYI">YouTube</a> - <a href="https://1drv.ms/b/s!As32ynv0LoaIiMQFpSc5JN-fpBUyHw">PDF notes</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0F76sIU8xm09oqBTq1mlry3">Sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EXHAJ3vRg0T_kKEyPah1Lz">Sequences and Series playlist</a></p>
+<p>In this video I go over further into infinite sequences and series, and this time look at the many applications of Taylor polynomials. When I was still a student in university, it was this particular concept of Taylor polynomials and their applications to all aspects of physics that got me interested in creating my Math Easy Solutions channel. And in this video I explore Taylor polynomials in approximating functions which can then be extended to most functions in physics. </p>
+<p>The accuracy of our approximations can be determined using the Alternating Series Estimation theorem, Taylor&#39;s Inequality, and through graphical or even brute force calculation methods. The particular science and physics applications that I cover in this video include optics, electromagnetism, water waves, pendulums, and surveying.</p>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23u5vnYV2nmev6TT74jxXSApbMzK1avZEfASBCegSGZNw4SbwSqWYsNWWjLrrpprfK5W1.jpeg" alt="Appliations of Taylor Polynomials.jpeg"></p>
+<h3>Timestamps</h3>
+<ul>
+<li>Intro: 0:00</li>
+<li>@ 1:04 - Topics to Cover</li>
+</ul>
+<ol>
+<li>@ 2:18 - Introduction<ul>
+<li>@ 2:48 - Recap on Power Series and Taylor Polynomials</li>
+</ul>
+</li>
+<li>@ 8:22 - Approximating Functions by Polynomials<ul>
+<li>@ 30:37 - Example 1: <strong>f(x) = x<sup>1/3</sup></strong></li>
+<li>Example 2: <strong>f(x) = sin x</strong><ul>
+<li>@ 53:48 - Using Alternating Series Estimation Theorem</li>
+<li>@ 1:14:22 - Using Taylor&#39;s Inequality</li>
+<li>@ 1:21:11 - Using Graphical Methods</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>@ 1:32:04 - Applications to Physics<ul>
+<li>@ 1:32:38 - Example 3: Einstein&#39;s Theory of Special Relativity</li>
+<li>@ 2:02:16 - Optical Physics</li>
+</ul>
+</li>
+<li>@ 2:21:25 - Exercises<ul>
+<li>@ 2:21:42 - Exercise 1: Taylor Derivatives</li>
+<li>@ 2:30:50 - Exercise 2: Optical Physics</li>
+<li>@ 3:19:35 - Exercise 3: Electric Dipoles</li>
+<li>@ 3:33:36 - Exercise 4: Water Waves</li>
+<li>@ 4:09:52 - Exercise 5: Pendulum Period</li>
+<li>@ 4:52:04 - Exercise 6: Surveying</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0F76sIU8xm09oqBTq1mlry3">Video sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EXHAJ3vRg0T_kKEyPah1Lz">Infinite Sequences and Series</a></h3>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="view-video-notes-below">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('view-video-notes-below-list')"><center>View Video Notes Below! <span id="arrowIcon-view-video-notes-below-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="view-video-notes-below-list" class="chapter-toggle-list"><hr>
+<blockquote>
+<p><a href="https://www.youtube.com/channel/UCUUBq1GPBvvGNz7dpgO14Ow/join">Become a MES Super Fan</a> - <a href="https://mes.fm/donate">Donate</a> - <a href="http://mes.fm/subscribe">Subscribe via email</a> - <a href="https://mes.fm/store">MES merchandise</a> </p>
+<ul>
+<li><a href="https://mes.fm/links">MES Links webpage</a> - <a href="https://t.me/meslinks">MES Links Telegram</a> - <a href="https://mes.fm/truth">MES Truth</a></li>
+</ul>
+<p><strong>Reuse of my videos:</strong></p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.<blockquote>
+<p><strong>Fight back against censorship:</strong></p>
+</blockquote>
+</li>
+<li>Bookmark sites/channels/accounts and check periodically.</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p><strong>Recommended Books:</strong> <a href="https://mes.fm/judywoodbook">&quot;Where Did the Towers Go?&quot;</a> by Dr. Judy Wood </p>
+<p><strong>Join my forums:</strong> <a href="https://peakd.com/c/hive-128780">Hive community</a> - <a href="https://reddit.com/r/AMAZINGMathStuff">Reddit</a> - <a href="https://mes.fm/chatroom">Discord</a></p>
+<p><strong>Follow along my epic video series:</strong> <a href="https://mes.fm/science-playlist">MES Science</a> - <a href="https://peakd.com/mesexperiments/@mes/list">MES Experiments</a> - <a href="https://peakd.com/antigravity/@mes/series">Anti-Gravity</a> (<a href="https://peakd.com/antigravity/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept">MES Duality</a>) - <a href="https://mes.fm/freeenergy-playlist">Free Energy</a> - <a href="https://peakd.com/pg/@mes/videos">PG</a></p>
+<hr>
+<p><strong>NOTE 1:</strong> If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">MES tutorial</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain $HIVE</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p><strong>Browser extension recommendations:</strong> <a href="https://mes.fm/videospeed-extension">Increase video speed</a> - <a href="https://mes.fm/volume-extension">Increase video audio</a> - <a href="https://mes.fm/speech-extension">Text to speech</a> (<a href="https://mes.fm/speech-android">Android app</a>) – <a href="https://chrome.google.com/webstore/detail/archive-page/gcaimhkfmliahedmeklebabdgagipbia">Archive webpages</a></p>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="infinite-sequences-and-series-applications-of-taylor-polynomials">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('infinite-sequences-and-series-applications-of-taylor-polynomials-list')"><center>Infinite Sequences and Series: Applications of Taylor Polynomials <span id="arrowIcon-infinite-sequences-and-series-applications-of-taylor-polynomials-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="infinite-sequences-and-series-applications-of-taylor-polynomials-list" class="chapter-toggle-list"><div class="chapter-toggle chapter-sub" id="calculus-book-reference">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('calculus-book-reference-list')">Calculus Book Reference <span id="arrowIcon-calculus-book-reference-list" class="arrow-icon">&#9660;</span></h2>
+<div id="calculus-book-reference-list" class="chapter-toggle-list"><p>Note that I mainly follow along the following calculus book:</p>
+<blockquote>
+<p><strong>Calculus: Early Transcendentals Sixth Edition by James Stewart</strong></p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="topics-to-cover">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('topics-to-cover-list')">Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><ol>
+<li>Introduction<ul>
+<li>Recap on Power Series and Taylor Polynomials</li>
+</ul>
+</li>
+<li>Approximating Functions by Polynomials<ul>
+<li>Example 1: <strong>f(x) = x<sup>1/3</sup></strong></li>
+<li>Example 2: <strong>f(x) = sin x</strong><ul>
+<li>Using Alternating Series Estimation Theorem</li>
+<li>Using Taylor&#39;s Inequality</li>
+<li>Using Graphical Methods</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Applications to Physics<ul>
+<li>Example 3: Einstein&#39;s Theory of Special Relativity</li>
+<li>Optical Physics</li>
+</ul>
+</li>
+<li>Exercises<ul>
+<li>Exercise 1: Taylor Derivatives</li>
+<li>Exercise 2: Optical Physics</li>
+<li>Exercise 3: Electric Dipoles</li>
+<li>Exercise 4: Water Waves</li>
+<li>Exercise 5: Pendulum Period</li>
+<li>Exercise 6: Surveying</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="introduction">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('introduction-list')"><center>Introduction <span id="arrowIcon-introduction-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="introduction-list" class="chapter-toggle-list"><p>In this section we explore two types of applications of Taylor polynomials.</p>
+<p>First we look at how they are used to approximate functions -- computer scientists like them because polynomials are the simplest of functions.</p>
+<p>Then we investigate how physicists and engineers use them in such fields as relativity, optics, blackbody radiation, electric dipoles, the velocity of water waves, and building highways across a desert.</p>
+<div class="chapter-toggle chapter-sub" id="recap-on-power-series-and-taylor-polynomials">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('recap-on-power-series-and-taylor-polynomials-list')">Recap on Power Series and Taylor Polynomials <span id="arrowIcon-recap-on-power-series-and-taylor-polynomials-list" class="arrow-icon">&#9660;</span></h2>
+<div id="recap-on-power-series-and-taylor-polynomials-list" class="chapter-toggle-list"><p>Here is a recap of power series, which are a specific type of series.</p>
+<blockquote>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-power-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-power-series</a>
+Retrieved: 6 August 2020
+Archive: <a href="https://archive.vn/mpruy">https://archive.vn/mpruy</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/9PEOW1YL-image.png" alt="image.png">
+		
+Power series centered at <strong>a</strong>:</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/zZH46DrE-image.png" alt="image.png">
+		</p>
+<blockquote>
+<p>The convention <strong>(x - a)<sup>0</sup> = 1</strong> is used even when <strong>x = a</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/YW4qQVHt-image.png" alt="image.png">
+	
+Note that <strong>R</strong> is the radius of convergence; <strong>R = a</strong> for <strong>(i)</strong> and <strong>R = ∞</strong> for <strong>(ii)</strong>.</p>
+<p>When <strong>|x - a| = R</strong>, i.e. at the endpoints of the interval of convergence <strong>x = a ± R</strong>, then the series may converge or may diverge. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/sW57d88g-image.png" alt="image.png">
+	
+Recall that the Taylor series is just a power series in which the coefficients are determined from the function&#39;s derivatives.</p>
+</blockquote>
+<blockquote>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-taylor-and-maclaurin-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-taylor-and-maclaurin-series</a>
+Retrieved: 24 September 2020
+Archive: <a href="https://archive.is/w3n31">https://archive.is/w3n31</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/5W8TxGCK-image.png" alt="image.png"></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/k6RzuDII-image.png" alt="image.png">
+		
+The Maclaurin series is a just a specific type of Taylor series with <strong>a = 0</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/xBPobtOU-image.png" alt="image.png"></p>
+<p>A function is equal to its Taylor series when the remainder approaches <strong>0</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/ncHEAhD4-image.png" alt="image.png"></p>
+<p>Taylor&#39;s Inequality is used to evaluate the remainder:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/VenT13SX-image.png" alt="image.png"></p>
+<p>Here are several common functions and their Maclaurin series:
+	</p>
+<blockquote>
+<p><strong>Table 1:</strong></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/4pPcPYMK-image.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="approximating-functions-by-polynomials">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('approximating-functions-by-polynomials-list')"><center>Approximating Functions by Polynomials <span id="arrowIcon-approximating-functions-by-polynomials-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="approximating-functions-by-polynomials-list" class="chapter-toggle-list"><p>Suppose that <strong>f(x)</strong> is equal to the sum of its Taylor series at <strong>a</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/lXU7xugx-image.png" alt="image.png"></p>
+<p>In my earlier video, referenced in the <strong>Recap</strong> section above, we introduced the notation <strong>T<sub>n</sub>(x)</strong> for the <strong>n</strong>-th partial sum of this series and called it the <strong>n</strong>-th degree Taylor polynomial of <strong>f</strong> at <strong>a</strong>.</p>
+<p>Thus:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/9PPZ5pxt-image.png" alt="image.png"></p>
+<p>Since f is the sum of its Taylor series, we know that <strong>T<sub>n</sub>(x) → f(x)</strong> as <strong>n → ∞</strong> and so <strong>T<sub>n</sub></strong> can be used as an approximation to <strong>f</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/yv7PIvHb-image.png" alt="image.png"></p>
+<p>Notice that the first-degree Taylor polynomial:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2BshemFv-image.png" alt="image.png"></p>
+<p>is the same as the linearization or linear approximation of f at a that we discussed in my earlier video, referenced below.</p>
+<p><a href="https://youtu.be/bXEK8bkWTtM">https://youtu.be/bXEK8bkWTtM</a></p>
+<blockquote>
+<p>Retrieved: 28 November 2020
+Video notes archive: <a href="https://archive.vn/QYUsw">https://archive.vn/QYUsw</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Ow04eVeV-image.png" alt="image.png"></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/q1XqvlCG-image.png" alt="image.png">
+	
+Notice also that <strong>T<sub>1</sub></strong> and its derivative have the same values at a that <strong>f</strong> and <strong>f&#39;</strong> have.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/xHarVG4X-image.png" alt="image.png"></p>
+<p>In general, it can be shown that the derivatives of <strong>T<sub>n</sub></strong> at a agree with those of <strong>f</strong> up to and including derivatives of order <strong>n</strong>, see <strong>Exercise 1</strong> at the end of this video.</p>
+<p>To illustrate these ideas let&#39;s take a look at the graphs of <strong>y = e<sub>x</sub></strong> and its first few Taylor polynomials centered at <strong>x = a = 0</strong>, thus <strong>y = e<sup>0</sup> = 1</strong> and the point becomes <strong>(0, 1)</strong>.</p>
+<p>First, recall the Maclaurin series for <strong>e<sup>x</sup></strong> and the corresponding first three partial sums:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/gkt80222-image.png" alt="image.png"></p>
+<p>Using the same Desmos graph from my earlier video on Taylor polynomials, we can see that the higher degree Taylor or Maclaurin polynomials are more in line with the <strong>e<sup>x</sup></strong>.</p>
+<blockquote>
+<p><a href="https://www.desmos.com/calculator/vqtlbufbnn">https://www.desmos.com/calculator/vqtlbufbnn</a>
+Retrieved: 17 January 2020
+Archive: <a href="https://archive.ph/wip/EA87o">https://archive.ph/wip/EA87o</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/JaklCVVL-image.png" alt="image.png">
+	
+The graph of <strong>T<sub>1</sub></strong> is the tangent line to <strong>y = e<sup>x</sup></strong> at <strong>(0, 1)</strong>; this tangent line is the best linear approximation to <strong>e<sup>x</sup></strong> near <strong>(0, 1)</strong>.</p>
+<p>The graph of <strong>T<sub>2</sub></strong> is the parabola <strong>y = 1 + x + x<sup>2</sup>/2</strong>, and the graph of <strong>T<sub>3</sub></strong> is the cubic curve <strong>y = 1 + x + x<sup>2</sup>/2 + x<sup>3</sup>/6</strong>, which is a closer fit to the exponential curve <strong>y = e<sup>x</sup></strong> than <strong>T<sub>2</sub></strong>.</p>
+<p>The next Taylor polynomial <strong>T<sub>4</sub></strong> would be an even better approximation, and so on.</p>
+<p>The values in the table below give a numerical demonstration of the convergence of the Taylor polynomials <strong>T<sub>n</sub>(x)</strong> to the function <strong>y = e<sup>x</sup></strong>.</p>
+<blockquote>
+<p><a href="https://1drv.ms/x/s!As32ynv0LoaIiMQd31Z5qwO1xuXqpA?e=zGdg1x">https://1drv.ms/x/s!As32ynv0LoaIiMQd31Z5qwO1xuXqpA?e=zGdg1x</a>
+Retrieved: 28 November 2020
+Archive: Not available</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/k54NkzIn-image.png" alt="image.png">
+	
+We see that when <strong>x = 0.2</strong> the convergence is very rapid, but when <strong>x = 3</strong> it is somewhat slower.</p>
+<p>In fact, the farther <strong>x</strong> is from <strong>0</strong>, the more slowly <strong>T<sub>n</sub>(x)</strong> converges to <strong>e<sup>x</sup></strong>.</p>
+<p>When using a Taylor polynomial <strong>T<sub>n</sub></strong> to approximate a function <strong>f</strong>, we have to ask the questions:</p>
+<blockquote>
+<p>How good an approximation is it?</p>
+<p>How large should we take n to be in order to achieve a desired accuracy?</p>
+<p>To answer these question we need to look at the absolute value of the remainder:</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/3Gc8GJxu-image.png" alt="image.png"></p>
+<p>There are three possible methods for estimating the size of the error:</p>
+<ol>
+<li>If a graphing device is available, we can use it to graph <strong>|R<sub>n</sub>(x)|</strong> and thereby estimate the error.</li>
+<li>If the series happens to be an alternating series, we can use the Alternating Series Estimation Theorem.</li>
+<li>In all cases we can use Taylor&#39;s Inequality, which says that:</li>
+</ol>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Oj72WQ8R-image.png" alt="image.png">
+	
+Recall the Alternating Series Test and Estimation Theorem from my earlier video.</p>
+<blockquote>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests</a>
+Retrieved: 29 November 2020
+Archive: <a href="https://archive.vn/wip/iFUns">https://archive.vn/wip/iFUns</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/WsxhNiKJ-image.png" alt="image.png">
+	
+<img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2oyIDp54-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/rFftI5mY-image.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="example-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-list')">Example 1 <span id="arrowIcon-example-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-list" class="chapter-toggle-list"><p><strong>(a)</strong> Approximate the following function by a Taylor polynomial of degree <strong>2</strong> at <strong>a = 8</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/F2QV8zOp-image.png" alt="image.png">
+	
+<strong>(b)</strong> How accurate is this approximation when <strong>7 ≤ x ≤ 9</strong>?</p>
+<p><strong>Solution:</strong></p>
+<p><strong>(a)</strong> Let&#39;s obtain the first <strong>3</strong> derivatives of <strong>f</strong> at <strong>a</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/GsHgtnPw-image.png" alt="image.png">
+	
+Thus the second-degree Taylor polynomial is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/5fdqgmul-image.png" alt="image.png"></p>
+<p>The desired approximation is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/4dy0CLM3-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> Note that the Taylor series is not alternating when <strong>x &lt; 8</strong>, so we can&#39;t use the Alternating Series Estimation Theorem in this example.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/uBGAMuJu-image.png" alt="image.png"></p>
+<p>But we can use Taylor&#39;s Inequality with <strong>n = 2</strong> and <strong>a = 8</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/SVy0iUpE-image.png" alt="image.png"></p>
+<p>Because <strong>x ≥ 7</strong>, we have <strong>x<sup>8</sup>/3 ≥ 7<sup>8</sup>/3</strong> and so:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/NcTccGft-image.png" alt="image.png"></p>
+<blockquote>
+<p><strong>Calculation Check: 10/27 * 1/7^(8/3) = 0.0021</strong>  </p>
+</blockquote>
+<p>Therefore we can take <strong>M = 0.0021</strong>.</p>
+<p>Also, our given interval obtains:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Kq3aVGtQ-image.png" alt="image.png"></p>
+<p>Then Taylor&#39;s Inequality gives:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/0CBCmvSB-image.png" alt="image.png"></p>
+<blockquote>
+<p><strong>Calculation Check: 0.0021/6 = 0.0004</strong> </p>
+</blockquote>
+<p>Thus, if 7 ≤ x ≤ 9, the approximation in part (a) is accurate to within 0.0004.</p>
+<hr>
+<p>Let&#39;s use graphing device to check the calculation in <strong>Example 1</strong>.</p>
+<p>The figure below shows that the graphs of <strong>f(x)</strong> and <strong>T<sub>2</sub>(x)</strong> are very close to each other when <strong>x</strong> is near <strong>8</strong>.</p>
+<blockquote>
+<p><a href="https://www.desmos.com/calculator/grpvrbzkqp">https://www.desmos.com/calculator/grpvrbzkqp</a>
+Retrieved: 30 November 2020
+Archive: <a href="https://archive.vn/wip/wNgvO">https://archive.vn/wip/wNgvO</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/4cjthcni-image.png" alt="image.png">
+	
+We can also graph the remainder computed from the expression:
+	
+<img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/13v1QNev-image.png" alt="image.png">
+	
+<a href="https://www.desmos.com/calculator/wvdwj2uval">https://www.desmos.com/calculator/wvdwj2uval</a>
+Retrieved: 30 November 2020
+Archive: <a href="https://archive.vn/IvJLB">https://archive.vn/IvJLB</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/DHBnFeL7-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/wg5OgbCZ-image.png" alt="image.png">
+	
+We see from the graph that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/QbQd8VMK-image.png" alt="image.png"></p>
+<p>Thus the error estimate from graphical methods is slightly better than the error estimate from Taylor&#39;s Inequality in this case.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-list')">Example 2 <span id="arrowIcon-example-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-list" class="chapter-toggle-list"><p><strong>(a)</strong> What is the maximum error possible in using the approximation below?</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/GT4z6q4F-image.png" alt="image.png"></p>
+<p>Use this approximation to find <strong>sin 12°</strong> correct to six decimal places.</p>
+<p><strong>(b)</strong> For what values of <strong>x</strong> is this approximation accurate to within <strong>0.00005</strong>?</p>
+<p><strong>Solution:</strong></p>
+<p>Recall the Maclaurin series for <strong>sin x</strong> listed in the earlier <strong>Table 1</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/8YdLuep8-image.png" alt="image.png"></p>
+<p>Note that this series is alternating for all nonzero values of <strong>x</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Ucfhv1TE-image.png" alt="image.png"></p>
+<p>The successive terms decrease in size because <strong>|x| &lt; 1</strong> and their limit approaches <strong>0</strong>, so we can use the Alternating Series Estimation Theorem.</p>
+<p>The error in approximating <strong>sin x</strong> by the first three terms of its Maclaurin series is at most:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/8DAq0ywI-image.png" alt="image.png"></p>
+<blockquote>
+<p><strong>Calculation Check: 7! = 5,040</strong> </p>
+</blockquote>
+<p>If <strong>-0.3 ≤ x ≤ 0.3</strong>, then <strong>|x| ≤ 0.3</strong>, so the error is smaller than:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/atZ8XvpE-image.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p><a href="https://duckduckgo.com/?q=0.3%5E7%2F5040&t=h_&ia=calculator">https://duckduckgo.com/?q=0.3%5E7%2F5040&amp;t=h_&amp;ia=calculator</a>
+Retrieved: 30 November 2020
+Archive: <a href="https://archive.vn/wip/YU0NA">https://archive.vn/wip/YU0NA</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/piI5zCWI-image.png" alt="image.png"></p>
+</blockquote>
+<blockquote>
+<p><strong>MES Note:</strong> Most calculators use the notation, for example, <strong>e-8</strong> as being <strong>10<sup>-8</sup></strong>.</p>
+<p>To find <strong>sin 12°</strong> we first convert to radians.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Cv2TigGj-image.png" alt="image.png">
+	
+<strong>Calculation Check:</strong>
+	</p>
+<ul>
+<li><strong>Pi/15 - (pi/15)^3 * 1/3! + (pi/15)^5 * 1/5! = 0.207911694322979</strong>  </li>
+<li><strong>Sin(12) = 0.207911690817759</strong></li>
+</ul>
+<p>Thus, correct to six decimal places, since our estimated error is within <strong>8</strong> decimal places, we have <strong>sin 12° ≈ 0.207912</strong>.</p>
+<p><strong>(b)</strong> The error will be smaller than <strong>0.00005</strong> if:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/jaGnHQGY-image.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong> </p>
+<ul>
+<li><strong>0.252^(1/7) = 0.8213</strong> </li>
+<li><strong>0.00005 * 5040 = 0.252</strong></li>
+</ul>
+<p>So the given approximation is accurate to within <strong>0.00005</strong> when <strong>|x| &lt; 0.82</strong>.</p>
+<hr>
+<h3>What If We Use Taylor&#39;s Inequality to Solve Example 2?</h3>
+<p>Solving for the derivatives of <strong>sin x</strong> we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/9riuQ7JO-image.png" alt="image.png"></p>
+<p>Since cosine and sine functions oscillate between <strong>-1</strong> and <strong>1</strong>, we can apply Taylor&#39;s Inequality accordingly:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/FPBSDuIk-image.png" alt="image.png"></p>
+<p>This is the same as before, thus we get the same estimates as with the Alternating Series Estimation Theorem.</p>
+<hr>
+<h3>What About Graphical Methods?</h3>
+<p>We can graph the following Remainder function:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/BdlicsBz-image.png" alt="image.png"></p>
+<p>We can graph the Remainder and compare it to the maximum error determined in <strong>Example 2 (a)</strong>.</p>
+<blockquote>
+<p><a href="https://www.desmos.com/calculator/yphi6wpizp">https://www.desmos.com/calculator/yphi6wpizp</a>
+Retrieved: 30 November 2020
+Archive: <a href="https://archive.vn/uBfTI">https://archive.vn/uBfTI</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/H0q7fa32-image.png" alt="image.png"></p>
+<p>We can see from it that <strong>|R<sub>6</sub>(x)| &lt; 4.3 x 10<sup>-8</sup></strong> when <strong>|x| ≤ 0.3</strong>.
+	
+This is the same estimate that we obtained in <strong>Example 2 (a)</strong>.</p>
+<p>For part <strong>(b)</strong> we want <strong>|R<sub>6</sub>(x)| &lt; 0.00005</strong>, so we graph both <strong>y = |R<sub>6</sub>(x)|</strong> and  <strong>y = 0.00005</strong> in the figure below.</p>
+<blockquote>
+<p><a href="https://www.desmos.com/calculator/5uuyhdlp1y">https://www.desmos.com/calculator/5uuyhdlp1y</a>
+Retrieved: 20 November 2020
+Archive: <a href="https://archive.vn/wip/HfFPF">https://archive.vn/wip/HfFPF</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/BT9C3ZvR-image.png" alt="image.png">
+	
+Plotting <strong>x = ± 0.82</strong> we can find that the inequality is satisfied when <strong>|x| &lt; 0.82</strong>.</p>
+<p>Again this is the same estimate that we obtained in the solution to <strong>Example 2 (b)</strong>.</p>
+<hr>
+<p>If we had been asked to approximate <strong>sin 72°</strong> instead of <strong>sin 12°</strong> in <strong>Example 2</strong>, it would have been wise to use the Taylor polynomials at <strong>a = π/3</strong> (instead of <strong>a = 0</strong>) because they are better approximations to <strong>sin x</strong> for values of <strong>x</strong> close to <strong>π/3</strong>.</p>
+<p>Notice that <strong>72°</strong> is close to <strong>60°</strong> (or <strong>π/3</strong> radians) and the derivatives of <strong>sin x</strong> are easy to compute at <strong>π/3</strong>.</p>
+<hr>
+<p>We can graph the following Maclaurin polynomial approximations for <strong>sin x</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/xwRefgLu-image.png" alt="image.png"></p>
+<blockquote>
+<p><a href="https://www.desmos.com/calculator/8pl3nc2zha">https://www.desmos.com/calculator/8pl3nc2zha</a>
+Retrieved: 8 December 2020
+Archive: <a href="https://archive.vn/lwL83">https://archive.vn/lwL83</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/t7Yf92N6-image.png" alt="image.png">
+	
+You can see that as <strong>n</strong> increases, <strong>T<sub>n</sub>(x)</strong> is a good approximation to <strong>sin x</strong> on a larger and larger interval.</p>
+<p>One use of the type of calculation done in <strong>Examples 1</strong> and <strong>2</strong> occurs in calculators and computers.</p>
+<p>For instance, when you press the <strong>sin</strong> or <strong>e<sup>x</sup></strong> keys on your calculator, or when a computer programmer uses a subroutine for a trigonometric or exponential or Bessel function, in many machines a polynomial approximation is calculated.</p>
+<p>The polynomial is often a Taylor polynomial that has been modified so that the error is spread more evenly throughout an interval.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="applications-to-physics">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('applications-to-physics-list')"><center>Applications to Physics <span id="arrowIcon-applications-to-physics-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="applications-to-physics-list" class="chapter-toggle-list"><p>Taylor polynomials are also used frequently in physics.</p>
+<p>In order to gain insight into an equation, a physicist often simplifies a function by considering only the first two or three terms in its Taylor series.</p>
+<p>In other words, the physicist uses a Taylor polynomial as an approximation to the function.</p>
+<p>Taylor&#39;s Inequality can then be used to gauge the accuracy of the approximation.</p>
+<p>The following example shows one way in which this idea is used in special relativity.</p>
+<div class="chapter-toggle chapter-sub" id="example-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-list')">Example 3 <span id="arrowIcon-example-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-list" class="chapter-toggle-list"><p>In Einstein&#39;s theory of special relativity the mass of an object moving with velocity <strong>v</strong> is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/g6am43aD-image.png" alt="image.png"></p>
+<blockquote>
+<p>Where <strong>m<sub>0</sub></strong> is the mass of the object when at rest and <strong>c</strong> is the speed of light.</p>
+</blockquote>
+<p>The kinetic energy of the object is the difference between its total energy and its energy at rest:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/vktLVcAE-image.png" alt="image.png"></p>
+<p><strong>(a)</strong> Show that when v is very small compared with c, this expression for K agrees with classical Newtonian physics:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/mPeFhLLt-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> Use Taylor&#39;s Inequality to estimate the difference in these expressions for <strong>K</strong> when <strong>|v| ≤ 100 m/s</strong>.</p>
+<p><strong>Solution:</strong> </p>
+<p><strong>(a)</strong> Using the expressions given for <strong>K</strong> and <strong>m</strong>, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/7C38rtDw-image.png" alt="image.png"></p>
+<p>With <strong>x = -v<sup>2</sup>/c<sup>2</sup></strong>, the Maclaurin series for <strong>(1 + x)<sup>-1/2</sup></strong> is most easily computed as a binomial series with <strong>k = -1/2</strong>.</p>
+<p>Notice that <strong>|x| &lt; 1</strong> because <strong>v &lt; c</strong>.</p>
+<p>Therefore we have: </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Yk2aN3BA-image.png" alt="image.png"></p>
+<p>If <strong>v</strong> is much smaller than <strong>c</strong>, then all terms after the first are very small when compared with the first term.</p>
+<p>If we omit them, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/6FkZbaSS-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> We can use Taylor&#39;s Inequality to estimate the Remainder <strong>R<sub>1</sub>(x)</strong> as follows, since our above derivation for <strong>K</strong> involved just the first two terms of the Maclaurin series (that is <strong>n = 1</strong>):</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/uzmMLYHD-image.png" alt="image.png"></p>
+<p>Since we are given that <strong>|v| ≤ 100 m/s</strong>, so we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Y1Oyzxqu-image.png" alt="image.png"></p>
+<p>Thus, with <strong>c = 3 x 10<sup>8</sup> m/s</strong>, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/mrJE0g0y-image.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p><a href="https://tinyurl.com/calculationcheck1">https://tinyurl.com/calculationcheck1</a>
+Retrieved: 1 December 2020
+Archive: <a href="https://archive.vn/iaq3L">https://archive.vn/iaq3L</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EbTJkOwe-image.png" alt="image.png"></p>
+<p>So when <strong>|v| ≤ 100 m/s</strong>, the magnitude of the error in using the Newtonian expression for kinetic energy is at most <strong>(4.2 x 10<sup>-10</sup>) · m<sub>0</sub></strong>.</p>
+<hr>
+<p>The upper curve in the figure below is the graph of the expression for the kinetic energy <strong>K</strong> of an object with velocity <strong>v</strong> in special relativity.</p>
+<p>The lower curve shows the function used for <strong>K</strong> in classical Newtonian physics.</p>
+<p>When <strong>v</strong> is much smaller than the speed of light, the curves are practically identical.</p>
+<blockquote>
+<p><a href="https://www.desmos.com/calculator/qhskha70eg">https://www.desmos.com/calculator/qhskha70eg</a>
+Retrieved: 9 December 2020
+Archive: <a href="https://archive.vn/wip/INXCS">https://archive.vn/wip/INXCS</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/omkpi56d-image.png" alt="image.png">
+	
+Note also how the mass formula of a moving object rises to infinity as the speed approaches the speed of light.
+	</p>
+<blockquote>
+<p><a href="https://www.desmos.com/calculator/0limsnshiy">https://www.desmos.com/calculator/0limsnshiy</a>
+Retrieved: 9 December 2020
+Archive: <a href="https://archive.vn/wip/36oIJ">https://archive.vn/wip/36oIJ</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/sacbnGBt-image.png" alt="image.png"></p>
+<hr>
+<h3>Optical Physics</h3>
+<p>Another application to physics occurs in optics.</p>
+<p>The figure below depicts a wave from the point source S meeting a spherical interface of radius <strong>R</strong> centered at <strong>C</strong>.</p>
+<p>The ray <strong>SA</strong> is refracted (or passes through the spherical interface) toward <strong>P</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/jf8Km22T-image.png" alt="image.png">
+	
+Using Fermat&#39;s principle that light travels so as to minimize the time taken, the author of the image Eugene Hecht derives the equation:</p>
+<p><strong>Equation 1:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/pExYlj8u-image.png" alt="image.png"></p>
+<p>Where <strong>n<sub>1</sub></strong> and <strong>n<sub>2</sub></strong> are indices of refraction and <strong>L<sub>0</sub></strong>, <strong>L<sub>i</sub></strong>, <strong>s<sub>0</sub></strong>, and <strong>s<sub>i</sub></strong> are the distances indicated in the figure.</p>
+<p>Note that the index of refraction is the ratio of the speed of light in a vacuum over the speed of light in the medium, that is <strong>n = c/v</strong>.</p>
+<p>By the Law of Cosines, referenced from my earlier video below, we can determine the lengths <strong>L<sub>0</sub></strong> and <strong>L<sub>i</sub></strong> from the triangles <strong>ACS</strong> and <strong>ACP</strong>.</p>
+<blockquote>
+<p><a href="https://youtu.be/wOCYb3Ku6yw">https://youtu.be/wOCYb3Ku6yw</a>
+Retrieved: 1 December 2020
+Video notes archive: <a href="https://archive.vn/wip/QfLTc">https://archive.vn/wip/QfLTc</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/1GIwK7uu-image.png" alt="image.png">
+	
+Thus we can derive the following <strong>Equation 2</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/579GVqfD-image.png" alt="image.png"></p>
+<p>The above <strong>Equation 2</strong> makes the earlier <strong>Equation 1</strong> cumbersome to work with, which is why Carl Friedrich Gauss, in <strong>1841</strong>, simplified it by using the linear approximation <strong>cos φ ≈ 1</strong> for small values of <strong>φ</strong>.</p>
+<blockquote>
+<p>Note that this amounts to using the Taylor polynomial of degree <strong>1</strong> since the odd powers equal to <strong>0</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/0lDPi62f-image.png" alt="image.png">
+	
+With this approximation <strong>Equation 1</strong> becomes the following simpler equation, which we are asked to show in <strong>Exercise 2 (a)</strong> later in this video.</p>
+</blockquote>
+<p><strong>Equation 3:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/oMqWngeA-image.png" alt="image.png"></p>
+<p>The resulting optical theory is known as <strong>Gaussian optics</strong>, or <strong>first-order optics</strong>, and has become the basic theoretical tool used to design lenses.</p>
+<p>A more accurate theory is obtained by approximating <strong>cos φ</strong> by its Taylor polynomial of degree <strong>3</strong> (which is the same as the Taylor polynomial of degree <strong>2</strong>).</p>
+<p>This takes into account rays for which <strong>φ</strong> is not so small, that is, rays that strike the surface at greater distances h above the axis.</p>
+<p>In <strong>Exercise 2 (b)</strong> we are asked to use this approximation to derive the more accurate equation:</p>
+<p><strong>Equation 4:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/WhcBW28Y-image.png" alt="image.png"></p>
+<p>The resulting optical theory is known as <strong>third-order optics</strong>.</p>
+<hr>
+<p>Other applications of Taylor polynomials to physics and engineering  are explored in <strong>Exercises</strong> that follow and in an Applied Project in a later video.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercises">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercises-list')"><center>Exercises <span id="arrowIcon-exercises-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercises-list" class="chapter-toggle-list">
+<div class="chapter-toggle chapter-sub" id="exercise-1-taylor-derivatives">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-1-taylor-derivatives-list')">Exercise 1: Taylor Derivatives <span id="arrowIcon-exercise-1-taylor-derivatives-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-1-taylor-derivatives-list" class="chapter-toggle-list"><p>Show that <strong>T<sub>n</sub></strong> and <strong>f</strong> have the same derivatives at <strong>a</strong> up to order <strong>n</strong>.</p>
+<p><strong>Solution:</strong></p>
+<p>We can see that the Taylor polynomial and all of its derivatives cancel out all the terms, except the first term, at <strong>x = a</strong> thus equating to <strong>f</strong> and its derivatives.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDtnimmjeKeTS5RfDU46VD5y6CLnn6vPZd1ScNeyUaPPMxU2wp8942mBGEHPJG.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/LIomtzMn-image.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-2-optical-physics">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-2-optical-physics-list')">Exercise 2: Optical Physics <span id="arrowIcon-exercise-2-optical-physics-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-2-optical-physics-list" class="chapter-toggle-list"><p><strong>(a)</strong> Derive <strong>Equation 3</strong> for Gaussian optics from <strong>Equation 1</strong> by approximating <strong>cos φ</strong> in <strong>Equation 2</strong> by its first-degree Taylor polynomial.</p>
+<p><strong>(b)</strong> Show that if <strong>cos φ</strong> is replaced by its third-degree Taylor polynomial in <strong>Equation 2</strong>, then <strong>Equation 1</strong> becomes <strong>Equation 4</strong> for third-order optics.</p>
+<blockquote>
+<p><strong>Hint:</strong> </p>
+<p>Use the first two terms in the binomial series for <strong>L<sup>-1</sup><sub>0</sub></strong> and <strong>L<sup>-1</sup><sub>i</sub></strong>.</p>
+<p>Also, use <strong>φ ≈ sin φ</strong>.</p>
+</blockquote>
+<p><strong>Solution:</strong> </p>
+<p><strong>(a)</strong> Inserting <strong>Equation 2</strong> with <strong>cos φ ≈ 1</strong>, that is approximating it with its first order Taylor polynomial, into <strong>Equation 1</strong> we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/BBZvl0vy-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/ehZbBCUx-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> Now let&#39;s use the third degree Taylor polynomial for <strong>cos φ</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/qJgoDq3t-image.png" alt="image.png"></p>
+<p>Anticipating that we will use the binomial series expansion from the hint given, we can write our expressions for <strong>L<sub>0</sub></strong> and <strong>L<sub>i</sub></strong> as follows:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/0SaPRa06-image.png" alt="image.png"></p>
+<p>We can now approximate <strong>L<sup>-1</sup><sub>0</sub></strong> and <strong>L<sup>-1</sup><sub>i</sub></strong> by the first two terms in their binomial series.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/MDXhP919-image.png" alt="image.png"></p>
+<p>Thus, <strong>Equation 1</strong> becomes:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/e2TSk7ev-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/vAaiDRA9-image.png" alt="image.png"></p>
+<p>To apply the second hint that we were given, that is to use the approximation <strong>φ ≈ sin φ</strong>, we first need to look at the refraction figure again.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/D9aaYV0U-image.png" alt="image.png"></p>
+<p>Plugging this into our derived formula above gives us the desired <strong>Equation 4</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/16YJ8inB-image.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-3-electric-dipoles">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-3-electric-dipoles-list')">Exercise 3: Electric Dipoles <span id="arrowIcon-exercise-3-electric-dipoles-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-3-electric-dipoles-list" class="chapter-toggle-list"><p>An electric dipole consists of two electric charges of equal magnitude and opposite sign.</p>
+<p>If the charges are <strong>q</strong> and <strong>-q</strong> and are located at a distance <strong>d</strong> from each other, then the electric field <strong>E</strong> at the point <strong>P</strong> in the figure is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/5A2Vwlps-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/15mgsTC2-image.png" alt="image.png"></p>
+<p>By expanding this expression for <strong>E</strong> as a series in powers of <strong>d/D</strong>, show that <strong>E</strong> is approximately proportional to <strong>1/D<sup>3</sup></strong> when <strong>P</strong> is far away from the dipole.</p>
+<p><strong>Solution:</strong></p>
+<p>We can rewrite the electric field equation to be able to use the binomial series:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/dspohXv8-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/bKCF0dxX-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/RgMjRUh3-image.png" alt="image.png"></p>
+<p>Thus when <strong>D &gt;&gt; d</strong>, that is when <strong>P</strong> is far away from the dipole, then <strong>E</strong> is proportional to <strong>1/D<sup>3</sup></strong>.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-4-water-waves">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-4-water-waves-list')">Exercise 4: Water Waves <span id="arrowIcon-exercise-4-water-waves-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-4-water-waves-list" class="chapter-toggle-list"><p>If a water wave with length <strong>L</strong> moves with velocity <strong>v</strong> across a body of water with depth <strong>d</strong>, as in the figure below, then:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/oHnrqlQy-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/QqrNqHh2-image.png" alt="image.png"></p>
+<p><strong>(a)</strong> If the water is deep, show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/wdJZ4dCr-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> If the water is shallow, use the Maclaurin series for tanh to show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/xpNx5LZA-image.png" alt="image.png"></p>
+<p>Thus in shallow water the velocity of a wave tends to be independent of the length of the wave.
+	
+<strong>(c)</strong> Use the Alternating Estimation Theorem to show that if <strong>L &gt; 10 d</strong>, then the estimate <strong>v<sup>2</sup> ≈ g d</strong> is accurate to within <strong>0.014 g L</strong>.
+	
+<strong>Solution:</strong></p>
+<p><strong>(a)</strong> If the water is deep, then <strong>2πd/L</strong> is large, and we know from my earlier video referenced below that <strong>tanh x → 1</strong> as <strong>x → ∞</strong>.</p>
+<blockquote>
+<p><a href="https://youtu.be/EmJKuQBEdlc">https://youtu.be/EmJKuQBEdlc</a>
+Retrieved: 23 September 2020
+Notes archive: <a href="https://archive.vn/wip/6Yin5">https://archive.vn/wip/6Yin5</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/tlt5DJMs-image.png" alt="image.png">
+	
+<img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Ap7oSO28-image.png" alt="image.png"></p>
+<p>Thus we can use the following approximation for when the water is deep.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/iDw6Tju3-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> The Maclaurin series requires the derivatives at <strong>x = 0</strong>, which we can determine for <strong>tanh</strong> by first recalling the derivatives (and identities) of hyperbolic functions from my earlier video.</p>
+<blockquote>
+<p><a href="https://www.youtube.com/playlist?list=PL328F7D902A09B019">https://www.youtube.com/playlist?list=PL328F7D902A09B019</a>
+Retrieved: 4 December 2020
+Archive: <a href="https://archive.vn/wip/lIC7V">https://archive.vn/wip/lIC7V</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/7dArQIY7-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/T2siWHvV-image.png" alt="image.png"></p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/WS9gFZ4b-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/x4VtBDSP-image.png" alt="image.png"></p>
+<p>Thus, from the derivatives the first term in the Maclaurin series of <strong>tanh x</strong> is <strong>x</strong>, so if the water is shallow, we can use the following approximation:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/D0BrYgUs-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/trD8WEZG-image.png" alt="image.png"></p>
+<p><strong>(c) MES Note:</strong> Although the exercise implies that the Maclaurin series for <strong>tanh x</strong> is alternating I couldn&#39;t obtain a formal proof and I am not sure what my calculus book Solutions Manual means by their sentence:</p>
+<blockquote>
+<p>&quot;Since <strong>tanh x</strong> is an odd function, its Maclaurin series is alternating…&quot;</p>
+<p>I will look into this in the future!
+	
+Recall the Alternating Series Estimation Theorem:
+	
+<a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests</a>	</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Tx9lxUPp-image.png" alt="image.png">
+	
+Thus our estimation for <strong>tanh x</strong> has a remainder less than the first neglected term of the series.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/uFplhqKz-image.png" alt="image.png"></p>
+<p>We can now estimate the accuracy of our approximation <strong>v<sup>2</sup> ≈ g d</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/tklJ5u2b-image.png" alt="image.png"></p>
+<blockquote>
+<p><strong>Calculation Check: pi^3 / (2 * pi * 375) = 0.0131594725347858</strong> </p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-5-pendulum-period">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-5-pendulum-period-list')">Exercise 5: Pendulum Period <span id="arrowIcon-exercise-5-pendulum-period-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-5-pendulum-period-list" class="chapter-toggle-list"><p>The period of a pendulum with length <strong>L</strong> that makes a maximum angle <strong>θ<sub>0</sub></strong> with the vertical is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/N4mGdbrE-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/51WTyQey-image.png" alt="image.png"></p>
+<p><strong>(a)</strong> Expand the integrand as a binomial series to show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/9OsikmKG-image.png" alt="image.png"></p>
+<p>Use the following formula in the derivation (which I may or may not prove in a later video):</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/5XBOiIz9-image.png" alt="image.png"></p>
+<p>If <strong>θ<sub>0</sub></strong> is not too large, the approximation <strong>T ≈ 2π (L/g)<sup>1/2</sup></strong>, obtained by using only the first term in the series, is often used.</p>
+<p>A better approximation is obtained by using two terms:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/9kQK2zYd-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> Notice that all terms in the series after the first one have coefficients that are at most <strong>1/4</strong>.</p>
+<p>Use this fact to compare this series with a geometric series and show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/VREc8rco-image.png" alt="image.png"></p>
+<p><strong>(c)</strong> Use the inequalities in part <strong>(b)</strong> to estimate the period of a pendulum with <strong>L = 1</strong> meter and <strong>θ<sub>0</sub> = 10°</strong>.</p>
+<p>How does it compare with the estimate <strong>T ≈ 2π (L/g)1/2</strong>?</p>
+<p>What if <strong>θ<sub>0</sub> = 42°</strong>?</p>
+<p><strong>Solution:</strong></p>
+<p><strong>(a)</strong> Let&#39;s first write this out in the usual binomial series form:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/L08H49Mn-image.png" alt="image.png"></p>
+<p>Now we can use our given formula for the integral of <strong>sin<sup>2n</sup>(x)</strong> and evaluate the integral term by term from <strong>0</strong> to <strong>π/2</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2aPXh62d-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> The first of the two inequalities is true because all of the terms in the series are positive.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/1KeNEFe8-image.png" alt="image.png"></p>
+<p>For the second inequality, first recall the geometric series from my earlier video:</p>
+<blockquote>
+<p><a href="https://peakd.com/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a>
+Retrieved: 6 August 2020
+Archive: <a href="https://archive.vn/wip/Tr7ji">https://archive.vn/wip/Tr7ji</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/lQFJivIe-image.png" alt="image.png"></p>
+<p>We can compare our Taylor series with the following geometric series:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/LHhqrY7h-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/1unqaYUo-image.png" alt="image.png"></p>
+<p><strong>(c)</strong> We substitute <strong>L = 1</strong>, <strong>g = 9.8</strong>, and <strong>k = sin(θ<sub>0</sub>/2) = sin(10/2) = 0.08716</strong>, and the inequality from part <strong>(b)</strong> becomes: </p>
+<blockquote>
+<p><strong>2 * pi * sqrt(1/9.8) * (1 + 1/4 * 0.08716^2) = 2.01090</strong></p>
+<p><strong>2 * pi * sqrt(1/9.8) * (4-3 * 0.08716^2)/(4-4 * 0.08716^2) = 2.01093</strong></p>
+<p><strong>2.01090 ≤ T ≤ 2.01093</strong></p>
+<p>So, <strong>T ≈ 2.0109</strong></p>
+</blockquote>
+<p>The estimate <strong>T ≈ 2 * pi * sqrt(1/9.8) = 2.0071</strong> differs by:</p>
+<blockquote>
+<p><strong>(2.0109 - 2.0071)/2.0071 * 100 = 0.1893 % ≈ 0.2 %</strong></p>
+</blockquote>
+<p>If <strong>θ<sub>0</sub> = 42°</strong>, then <strong>k = sin(42/2) = 0.35837</strong> and the inequality becomes:</p>
+<blockquote>
+<p><strong>2 * pi * sqrt(1/9.8) * (1 + 1/4 * 0.35837^2) = 2.07153</strong></p>
+<p><strong>2 * pi * sqrt(1/9.8) * (4-3 * 0.35837^2)/(4-4 * 0.35837^2) = 2.08103</strong> </p>
+<p><strong>2.07153 ≤ T ≤ 2.08103</strong></p>
+<p>So, <strong>T ≈ (2.07153 + 2.08103)/2 = 2.0763</strong>.</p>
+<p>The one-term estimate is the same, T ≈ 2.0071, and the discrepancy between the two estimates increases to:</p>
+</blockquote>
+<blockquote>
+<p><strong>(2.0763 - 2.0071)/2.0071 * 100 = 3.4478 % ≈ 3.4 %</strong></p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-6-surveying">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-6-surveying-list')">Exercise 6: Surveying <span id="arrowIcon-exercise-6-surveying-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-6-surveying-list" class="chapter-toggle-list"><p>If a surveyor measures differences in elevation when making plans for a highway across a desert, corrections must be made for the curvature of the Earth.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/9xVN6efH-image.png" alt="image.png"></p>
+<p><strong>(a)</strong> If <strong>R</strong> is the radius of the Earth and <strong>L</strong> is the length of the highway, show that the correction is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/j0DhOHXg-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> Use a Taylor polynomial to show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/cXwQT3Eh-image.png" alt="image.png"></p>
+<p><strong>(c)</strong> Compare the corrections given by the formulas in parts <strong>(a)</strong> and <strong>(b)</strong> for a highway that is <strong>100 km</strong> long and take the radius of the Earth to be <strong>6370 km</strong>.</p>
+<p><strong>Solution:</strong></p>
+<p><strong>(a) L</strong> is the length of the arc subtended by the angle <strong>θ</strong>, so <strong>L = R θ</strong> by definition where <strong>θ</strong> is measured in radians.</p>
+<p>Thus we can determine the correction <strong>C</strong> as follows:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/a2h2I8ZF-image.png" alt="image.png"></p>
+<p><strong>(b)</strong> First we&#39;ll find a Taylor polynomial <strong>T<sub>4</sub>(x)</strong> for <strong>f(x) = sec x</strong> at <strong>x = 0</strong>, that is to approximate small angle changes along the Earth.</p>
+<p>Recall the basic trigonometric derivatives from my earlier videos:</p>
+<blockquote>
+<p><a href="https://peakd.com/hive-128780/@mes/trigonometry-derivative-of-sec-x-proof">https://peakd.com/hive-128780/@mes/trigonometry-derivative-of-sec-x-proof</a>
+Retrieved: 5 December 2020
+Archive: <a href="https://archive.vn/wip/w06Ae">https://archive.vn/wip/w06Ae</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/BM4XBbWg-image.png" alt="image.png"></p>
+<p>Now to determine the derivatives for the Taylor series:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/WC1nFu40-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Y2XivbcR-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/KffoIhYb-image.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/DclUEj4O-image.png" alt="image.png"></p>
+<p>Now we can plug our approximation into the result from part <strong>(a)</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/CyGytjyl-image.png" alt="image.png"></p>
+<p><strong>(c)</strong> Taking <strong>L = 100 km</strong> and <strong>R = 6370 km</strong>, the formula in part <strong>(a)</strong> says that:</p>
+<blockquote>
+<p><strong>MES Note:</strong> The built-in OneNote calculator is in <strong>degrees</strong> by default and there isn&#39;t a <strong>secant</strong> function but there is a <strong>cosine</strong> function.</p>
+<p><strong>C = 6370 * 1/cos(100/6370 * 180/pi) - 6370 = 0.785 009 965 44 km</strong></p>
+</blockquote>
+<p>The formula in part <strong>(b)</strong> says that:
+	</p>
+<blockquote>
+<p><strong>C ≈ 1/2 * 100^2/6370 + 5/24 * 100^4/6370^3 = 0.785 009 957 36 km</strong></p>
+<p>The difference between these two results is:</p>
+</blockquote>
+<blockquote>
+<p><strong>0.78500996544 - 0.78500995736 = 8.08E-9 km = 0.000 000 008 08 km</strong></p>
+<p>This is an error of only <strong>0.000 008 08 m</strong> or <strong>0.00808 mm</strong>!</p>
+</blockquote>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/hive-128780/@mes/infinite-sequences-and-series-applications-of-taylor-polynomials" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (December 14, 2020) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/gucinser', YT_ID = 'Tuh3Ht4XwYI';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 02 Dec 2026 05:31:02 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 04 Dec 2026 03:34:52 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>CWA / WAM Calculator</title>
+    <link>https://mes.fm/cwa-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/cwa-calculator</guid>
+    <pubDate>Fri, 04 Dec 2026 03:34:52 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Credit weighted average (WAM) of your marks and credit points, grade bands and the marks you need next.</description>
+    <media:thumbnail url="https://mes.fm/img/cwa-calculator-logo.png"/>
+  </item>
   <item>
     <title>David Hughes fake 9/11 response with fake AI images</title>
     <link>https://mes.fm/david-hughes-ai-ambulance</link>
@@ -722,15 +731,6 @@
     <category>YouTube</category>
     <description>Review of Mechanics of Materials: Strain, Stress, Shear, Thermal Expansion</description>
     <media:thumbnail url="https://i.ytimg.com/vi/IgncLmqQRQc/hqdefault.jpg"/>
-  </item>
-  <item>
-    <title>Tic-Tac-Toe</title>
-    <link>https://mes.fm/tic-tac-toe</link>
-    <guid isPermaLink="true">https://mes.fm/tic-tac-toe</guid>
-    <pubDate>Sat, 07 Nov 2026 02:46:26 GMT</pubDate>
-    <category>Tools</category>
-    <description>Classic, ultimate, 3D, gomoku, Notakto and more, against the computer, a friend or someone online.</description>
-    <media:thumbnail url="https://mes.fm/img/tic-tac-toe-logo.png"/>
   </item>
 </channel>
 </rss>

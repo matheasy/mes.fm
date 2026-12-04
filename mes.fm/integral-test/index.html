@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video, I go over further into Infinite Sequences and Series and this time look at The Integral Test and Estimating Sums. Often times it is not...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/integral-test" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/integral-test">
+  <meta property="og:title" content="The Integral Test and Estimate of Sums">
+  <meta property="og:description" content="In this video, I go over further into Infinite Sequences and Series and this time look at The Integral Test and Estimating Sums. Often times it is not...">
+  <meta property="og:image" content="https://cdn.steemitimages.com/DQmNvQkR5NzCrZyRTbNPWUxjuDep93hAi9EY6jPDMyGDFuw/The%20Integral%20Test%20and%20Estimates%20of%20Sums.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="The Integral Test and Estimate of Sums">
+  <meta name="twitter:description" content="In this video, I go over further into Infinite Sequences and Series and this time look at The Integral Test and Estimating Sums. Often times it is not...">
+  <meta name="twitter:image" content="https://cdn.steemitimages.com/DQmNvQkR5NzCrZyRTbNPWUxjuDep93hAi9EY6jPDMyGDFuw/The%20Integral%20Test%20and%20Estimates%20of%20Sums.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>The Integral Test and Estimate of Sums | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#the-integral-test-and-estimate-of-sums">The Integral Test and Estimate of Sums</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#introduction-to-the-integral-test-and-estimate-of-sums">Introduction to The Integral Test and Estimate of Sums</a>
+      <a href="#the-integral-test">The Integral Test</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2-p-series">Example 2: P-Series</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a href="#estimating-the-sum-of-a-series">Estimating the Sum of a Series</a>
+      <a class="toc-sub" href="#theorem-2-remainder-estimate-for-the-integral-test">Theorem 2: Remainder Estimate for the Integral Test</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a class="toc-sub" href="#theorem-3">Theorem 3</a>
+      <a class="toc-sub" href="#example-6">Example 6:</a>
+      <a href="#proof-of-the-integral-test">Proof of the Integral Test</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>The Integral Test and Estimate of Sums</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>July 18, 2019</span>
+      <span>19 votes</span>
+      <span>2 comments</span>
+      <span>0 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#the-integral-test-and-estimate-of-sums">The Integral Test and Estimate of Sums</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#introduction-to-the-integral-test-and-estimate-of-sums">Introduction to The Integral Test and Estimate of Sums</a>
+      <a href="#the-integral-test">The Integral Test</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2-p-series">Example 2: P-Series</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a href="#estimating-the-sum-of-a-series">Estimating the Sum of a Series</a>
+      <a class="toc-sub" href="#theorem-2-remainder-estimate-for-the-integral-test">Theorem 2: Remainder Estimate for the Integral Test</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a class="toc-sub" href="#theorem-3">Theorem 3</a>
+      <a class="toc-sub" href="#example-6">Example 6:</a>
+      <a href="#proof-of-the-integral-test">Proof of the Integral Test</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLTXCLnbwZspA" target="_blank" rel="noopener">sections playlist</a> &middot; <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EXHAJ3vRg0T_kKEyPah1Lz" target="_blank" rel="noopener">Infinite Sequences and Series playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-introduction" data-l-3speak="https://3speak.tv/watch?v=mes/introduction-to-the-integra-690" data-l-youtube="https://youtu.be/w9ybsAmqv_g" data-l-telegram="https://t.me/meslinks/35284" href="https://mes.fm/integral-test-introduction">
+  <span class="link-card-thumb" style="background-image:url('https://images.hive.blog/DQmWwgYVksSPfELpZp6vxqKrXuooopHDrMVkyB4uRSHs2ps/image')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Introduction to the Integral Test and Estimating Sums of Infinite Series</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-convergence" data-l-3speak="https://3speak.tv/watch?v=mes/the-integral-test--example-744" data-l-youtube="https://youtu.be/JVWNsQI5ABI" data-l-telegram="https://t.me/meslinks/35290" href="https://mes.fm/integral-test-convergence">
+  <span class="link-card-thumb" style="background-image:url('https://images.hive.blog/DQmc3mbrp5bJdDxuzvQpgnndeQPLZ6mchyzx2BqAWTGXLh7/image')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">The Integral Test + Example on Convergence of a Series</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-p-series" data-l-3speak="https://3speak.tv/watch?v=mes/the-p-series--1np-is-conver-363" data-l-youtube="https://youtu.be/64ltC272FSQ" data-l-telegram="https://t.me/meslinks/35304" href="https://mes.fm/integral-test-p-series">
+  <span class="link-card-thumb" style="background-image:url('https://images.hive.blog/DQmZXzMK1vbjCaRiB9eLaDNXwsSP3MrsKL7pgzmgVtvk6vT/image')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">The p-Series ∑ 1/n^p is convergent if p is greater than 1</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-ln-n-over-n" data-l-3speak="https://3speak.tv/watch?v=mes/example-4-series-with-terms-999" data-l-youtube="https://youtu.be/gixwd86FKXU" data-l-telegram="https://t.me/meslinks/35324" href="https://mes.fm/integral-test-ln-n-over-n">
+  <span class="link-card-thumb" style="background-image:url('https://images.3speak.tv/images/1786125636627-c8f559f7b77abeea.webp')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 4: Series with terms (ln n)/n diverges by the Integral Test</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-remainder-estimate" data-l-3speak="https://3speak.tv/watch?v=mes/remainder-estimate-for-the-261" data-l-youtube="https://youtu.be/c-meHMrNVJQ" data-l-telegram="https://t.me/meslinks/35342" href="https://mes.fm/integral-test-remainder-estimate">
+  <span class="link-card-thumb" style="background-image:url('https://images.3speak.tv/images/1786394303630-bb09265bb6713cca.webp')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Remainder Estimate for the Integral Test + Example</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/integral-test-introduction" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-introduction" data-l-3speak="https://3speak.tv/watch?v=mes/introduction-to-the-integra-690" data-l-youtube="https://youtu.be/w9ybsAmqv_g" data-l-telegram="https://t.me/meslinks/35284">Introduction to the Integral Test and Estimating Sums of Infinite Series<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/integral-test-introduction" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/introduction-to-the-integra-690" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/w9ybsAmqv_g" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/35284" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://images.hive.blog/DQmWwgYVksSPfELpZp6vxqKrXuooopHDrMVkyB4uRSHs2ps/image" alt="">
+<h2><a class="lp-a" href="https://mes.fm/integral-test-convergence" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-convergence" data-l-3speak="https://3speak.tv/watch?v=mes/the-integral-test--example-744" data-l-youtube="https://youtu.be/JVWNsQI5ABI" data-l-telegram="https://t.me/meslinks/35290">The Integral Test + Example on Convergence of a Series<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/integral-test-convergence" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/the-integral-test--example-744" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/JVWNsQI5ABI" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/35290" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://images.hive.blog/DQmc3mbrp5bJdDxuzvQpgnndeQPLZ6mchyzx2BqAWTGXLh7/image" alt="">
+<h2><a class="lp-a" href="https://mes.fm/integral-test-p-series" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-p-series" data-l-3speak="https://3speak.tv/watch?v=mes/the-p-series--1np-is-conver-363" data-l-youtube="https://youtu.be/64ltC272FSQ" data-l-telegram="https://t.me/meslinks/35304">The p-Series ∑ 1/n^p is convergent if p is greater than 1<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/integral-test-p-series" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/the-p-series--1np-is-conver-363" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/64ltC272FSQ" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/35304" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://images.hive.blog/DQmZXzMK1vbjCaRiB9eLaDNXwsSP3MrsKL7pgzmgVtvk6vT/image" alt="">
+<h2><a class="lp-a" href="https://mes.fm/integral-test-ln-n-over-n" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-ln-n-over-n" data-l-3speak="https://3speak.tv/watch?v=mes/example-4-series-with-terms-999" data-l-youtube="https://youtu.be/gixwd86FKXU" data-l-telegram="https://t.me/meslinks/35324">Example 4: Series with terms (ln n)/n diverges by the Integral Test<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/integral-test-ln-n-over-n" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/example-4-series-with-terms-999" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/gixwd86FKXU" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/35324" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://images.3speak.tv/images/1786125636627-c8f559f7b77abeea.webp" alt="">
+<h2><a class="lp-a" href="https://mes.fm/integral-test-remainder-estimate" data-lp-def="mes" data-l-mes="https://mes.fm/integral-test-remainder-estimate" data-l-3speak="https://3speak.tv/watch?v=mes/remainder-estimate-for-the-261" data-l-youtube="https://youtu.be/c-meHMrNVJQ" data-l-telegram="https://t.me/meslinks/35342">Remainder Estimate for the Integral Test + Example<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/integral-test-remainder-estimate" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/remainder-estimate-for-the-261" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/c-meHMrNVJQ" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/35342" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://images.3speak.tv/images/1786394303630-bb09265bb6713cca.webp" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://cdn.steemitimages.com/DQmNvQkR5NzCrZyRTbNPWUxjuDep93hAi9EY6jPDMyGDFuw/The%20Integral%20Test%20and%20Estimates%20of%20Sums.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://youtu.be/geCSM3vm6eI" target="_blank" rel="noopener">View on YouTube &nearr;</a></div>
+<p>In this video, I go over further into Infinite Sequences and Series and this time look at The Integral Test and Estimating Sums. Often times it is not easy or even possible to formulate a simple function for the n-th partial sum, thus making it very difficult to directly compute the total sum of the series. Thus, other methods are required to first determine if a given series will converge or diverge but without having to do deal directly with the series. I go over one such method, The Integral Test, which geometrically shows that if a series can be written as a function of x and it is decreasing and continuous as x gets large, then the divergence or convergence of the integral of the function itself (i.e. the area under the curve) correlates to the divergence or convergence of the series. A similar approach is shown for estimating the value of a convergent sum and involves considering the minimum and maximum bounds of the remainder in terms of the area or integral of the function as well. This is another in-depth dive into infinite sequences and series so hope you enjoy!</p>
+<p>▶️ Watch on 3Speak - <a href="https://youtu.be/geCSM3vm6eI">YouTube</a> -  <a href="https://odysee.com/@mes:8/infinite-sequences-and-series-the:9">Odysee</a> - <a href="https://www.bitchute.com/video/4e41L1QWqvI5/">BitChute</a> - <a href="https://rumble.com/v1znbb8-infinite-sequences-and-series-the-integral-test-and-estimate-of-sums.html">Rumble</a> - <a href="https://1drv.ms/b/s!As32ynv0LoaIh-81BgKD2GACAGwsDA">PDF Notes</a> - <a href="https://1drv.ms/x/s!As32ynv0LoaIh-wyl_SMrkmlNx1E2Q">Excel File</a> - <a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums">Notes</a> - <a href="https://www.youtube.com/playlist?list=PLTXCLnbwZspA">Playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EXHAJ3vRg0T_kKEyPah1Lz">Sequences and Series</a> - <a href="https://mes.fm/links">MES Links</a></p>
+<p><img src="https://cdn.steemitimages.com/DQmNvQkR5NzCrZyRTbNPWUxjuDep93hAi9EY6jPDMyGDFuw/The%20Integral%20Test%20and%20Estimates%20of%20Sums.jpeg" alt="The Integral Test and Estimates of Sums.jpeg"></p>
+<p>#math #calculus #series #integraltest #education</p>
+<h3>Timestamps</h3>
+<p>The topics and sections covered in this video are listed below with their timestamps:</p>
+<ol>
+<li>@ 1:30 - Introduction to The Integral Test and Estimate of Sums</li>
+<li>@ 22:20 - The Integral Test<ul>
+<li>@ 27:39 - Example 1</li>
+<li>@ 37:20 - Example 2: P-Series<ul>
+<li>@44:06 - Theorem 1: P-Series</li>
+</ul>
+</li>
+<li>@44:35 - Example 3</li>
+<li>@ 46:56 - Example 4</li>
+</ul>
+</li>
+<li>@ 1:00:27 - Estimating the Sum of a Series<ul>
+<li>@ 1:06:46 - Theorem 2: Remainder Estimate for the Integral Test</li>
+<li>@1:08:58 - Example 5</li>
+<li>@1:20:12 - Theorem 3</li>
+<li>@ 1:21:59 - Example 6</li>
+</ul>
+</li>
+<li>@ 1:29:31 - Proof of the Integral Test</li>
+</ol>
+<hr>
+<h3>View Video Notes Below!</h3>
+<hr>
+<blockquote>
+<ul>
+<li><a href="https://mes.fm/links">MES Links</a> - <a href="https://mes.fm/donate">Donate</a> - <a href="https://t.me/meslinks">Telegram</a> -  <a href="https://www.youtube.com/@mestruth">MES Truth</a> - <a href="https://peakd.com/hive-181335/@mes/tdvxnmej">Hive blockchain tutorial</a> - <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">Video playback speed tutorial</a> - <a href="http://wheredidthetowersgo.com">Where Did the Towers Go? by Dr. Judy Wood</a> + MANY more links…</li>
+<li><strong>Reuse of my videos:</strong> Feel free to make use of / re-upload / monetize my videos as long as you provide a <strong>link</strong> to the original video.</li>
+<li><strong>Fight back against censorship:</strong> Bookmark sites/channels/accounts and check periodically. - <a href="https://chrome.google.com/webstore/detail/archive-page/gcaimhkfmliahedmeklebabdgagipbia">Archive webpages</a> - <a href="https://dhenz14.github.io/archive/index.html">ArcHive</a></li>
+</ul>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="the-integral-test-and-estimate-of-sums">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('the-integral-test-and-estimate-of-sums-list')"><center>The Integral Test and Estimate of Sums <span id="arrowIcon-the-integral-test-and-estimate-of-sums-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="the-integral-test-and-estimate-of-sums-list" class="chapter-toggle-list"><div class="chapter-toggle chapter-sub" id="topics-to-cover">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('topics-to-cover-list')">Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><ol>
+<li>Introduction to The Integral Test and Estimate of Sums</li>
+<li>The Integral Test<ul>
+<li>Example 1</li>
+<li>Example 2: P-Series<ul>
+<li>Theorem 1: P-Series</li>
+</ul>
+</li>
+<li>Example 3</li>
+<li>Example 4</li>
+</ul>
+</li>
+<li>Estimating the Sum of a Series<ul>
+<li>Theorem 2: Remainder Estimate for the Integral Test</li>
+<li>Example 5</li>
+<li>Theorem 3</li>
+<li>Example 6</li>
+</ul>
+</li>
+<li>Proof of the Integral Test</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="introduction-to-the-integral-test-and-estimate-of-sums">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('introduction-to-the-integral-test-and-estimate-of-sums-list')"><center>Introduction to The Integral Test and Estimate of Sums <span id="arrowIcon-introduction-to-the-integral-test-and-estimate-of-sums-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="introduction-to-the-integral-test-and-estimate-of-sums-list" class="chapter-toggle-list"><p>In general, it is difficult to find the exact sum of a series.</p>
+<p>We were able to accomplish this for geometric series and the series ∑1/[n(n+1)] because in each of those cases we could find a simple formula for the n-th partial sum s<sub>n</sub>. </p>
+<p>But usually it isn&#39;t easy to compute lim <sub>n→∞</sub> s<sub>n</sub>.</p>
+<p>Therefore, in the next few sections, we develop several tests that enable us to determine whether a series is convergent or divergent without explicitly finding its sum.</p>
+<p>In some cases, however, our methods will enable us to find good estimates of the sum.</p>
+<p>Our first test involves improper integrals.</p>
+<p>We begin by investigating the series whose terms are the reciprocals (i.e. multiplicative inverse; for example: 1/2 is a reciprocal of 2 since 1/2*2 = 1) of the squares of the positive integers: </p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPh8pXFXqGd9oRgTAyN2yqtVfDoW7S4We7rmx8JKkjmG7/image.png" alt=""></p>
+<p>There&#39;s no simple formula for the sum s<sub>n</sub> of the first n terms, but the computer-generated table of values given below suggests that the partial sums are approaching a number near 1.64 as n→∞ and so it looks as if the series is convergent.</p>
+<p><strong>MES Note:</strong> The Excel file in the link below will be used throughout this document so make sure to download it and play around with it!</p>
+<p><a href="https://1drv.ms/x/s!As32ynv0LoaIh-wyZOENWgjV1cKeLA">https://1drv.ms/x/s!As32ynv0LoaIh-wyZOENWgjV1cKeLA</a></p>
+<blockquote>
+<p>Retrieved: 25 June 2019
+Archive: Not Available</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcG6AnQ9Zvf6ZNYnQ3phnDf9sywwztevKd3FzQnAwTyom/image.png" alt="">	
+	
+We can confirm this impression with a geometric argument.</p>
+</blockquote>
+<p>The figure below shows that the curve y = 1/x<sup>2</sup> and rectangles that lie below the curve.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUWQLwK2h7bzVpV7QE27VL7eQVMC26MwZ74ENGQm1W5Yq/image.png" alt=""></p>
+<p>The base of each rectangle is an interval of length 1; the height is equal to the value of the function y = 1/x<sup>2</sup> at the right endpoint of the interval.</p>
+<p>So the sum of the areas of the rectangles is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmV4G8Xz3vVS1GWkpjoXTK1Aigh9uprSSyPP4Di1wVg4B5/image.png" alt=""></p>
+<p>If we exclude the first rectangle (since f(x) goes to ∞ as x → 0), the total area of the remaining rectangles is smaller than the area under the curve y = 1/x<sup>2</sup> for x ≥ 1, which is the value of the integral ∫<sup>∞</sup><sub>1</sub> 1/x<sup>2</sup> dx.</p>
+<p>Recall in my earlier video on improper integrals that this improper integral is convergent and has a value 1: </p>
+<p><a href="https://peakd.com/mathematics/@mes/improper-integrals-type-1-infinite-intervals">https://peakd.com/mathematics/@mes/improper-integrals-type-1-infinite-intervals</a></p>
+<blockquote>
+<p>Retrieved: 25 June 2019
+Archive: <a href="http://archive.fo/HznuB">http://archive.fo/HznuB</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNYfCaUqbw2fZDSRd2tUheakK47paWEsu9qchXNsBsRgm/image.png" alt="">	</p>
+<p>So the picture shows that all the partial sums (including the first rectangle) are less than:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXJkQeFq3q12FfTRmvTTUStntkWsc99sHj8hCDoQ4UjH4/image.png" alt=""></p>
+<p>Thus the partial sums are bounded.</p>
+<p>We also know that the partial sums are increasing (because all the terms are positive).</p>
+<p>Therefore the partial sums converge (by the Monotonic Sequence Theorem) and so the series is convergent.</p>
+<p>Thus the sum of the series (the limit of the partial sums) is also less than 2:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPWKUgF5VexVXhjkCK5ErQ2KncSkJyt4P2rVkq8Rq5qDe/image.png" alt=""></p>
+<p>Recall the Monotonic Sequence Theorem from my earlier video on Infinite Sequences.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-limits-squeeze-theorem-fibonacci-sequence-and-golden-ratio-more">https://peakd.com/mathematics/@mes/infinite-sequences-limits-squeeze-theorem-fibonacci-sequence-and-golden-ratio-more</a></p>
+<blockquote>
+<p>Retrieved: 25 June 2019
+Archive: Not Available</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYgx4zgYGjMrsVZGDz787a5wd6WBY6u32qrudbLcX9yoe/image.png" alt="">	</p>
+</blockquote>
+<blockquote>
+<p>Essentially, if a sequence is always increases (or decreasing), hence monotonic, and is bounded above (or below) then it will approach a number or limit L ≤ M (or L ≥ m if the sequence is decreasing).</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmab68shNnScAXi8L6MHA27HGUKpU3mRu7eCDnZ1xkittW/image.png" alt="">
+		
+Note that the exact sum of this series was found by the Swiss mathematician Leonhard Euler (1707-1783) to be π<sup>2</sup>/6, but the proof of this fact is quite difficult so I will have to prove it in a later video.</p>
+<hr>
+<p>Now let&#39;s look at the series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYmYtm5AR2PjTBBxEMXrZVtdZ9WstP4XUNDzXZuY3DzbJ/image.png" alt=""></p>
+<p>The table of values of s<sub>n</sub> suggests that the partial sums aren&#39;t approaching a finite number, so we suspect that the given series may be divergent.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYFPQjb7aw5jiCbjr3Zrvzn51kGnLeF5Xt7o7WtGu1H3G/image.png" alt="">	</p>
+<p>Again we use a picture for confirmation.</p>
+<p>The below figure shows the curve y = 1/x<sup>1/2</sup>, but this time we use rectangles whose tops lie above the curve.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSm6tSLF1Qjpzr95jNChf6zhgEBTn2WA6rb1iM6gy7Hcd/image.png" alt=""></p>
+<p>The base of each rectangle is an interval of length 1.</p>
+<p>The height is equal to the value of the function y = 1/x<sup>1/2</sup> at the left endpoint of the interval.</p>
+<p>So the sum of the areas of all the rectangles is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQtJ184ms4JnQnHjSwuWzGWjqShKJRbx9sTAZ2UAw4SnV/image.png" alt=""></p>
+<p>This total area is greater than the area under the curve y = 1/x<sup>1/2</sup> for x ≥ 1, which is equal to the integral:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmS5CEMgTcU9JZE98mXPgvokWdRe4xgDhBHuZezV8VZEZ4/image.png" alt=""></p>
+<p>But we know from my earlier video that this improper integral is divergent.</p>
+<p><a href="https://peakd.com/mathematics/@mes/improper-integrals-example-4-1-x-p">https://peakd.com/mathematics/@mes/improper-integrals-example-4-1-x-p</a></p>
+<blockquote>
+<p>Retrieved: 14 July 2019
+Archive: <a href="http://archive.fo/YHnXJ">http://archive.fo/YHnXJ</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTFfwC3qs8Yk7UKjvqkzkLiRShSmyao9ZKGZPQuZsyman/image.png" alt="">	
+	
+In other words, the area under the curve is infinite.</p>
+</blockquote>
+<p>So the sum of the series must be infinite; that is, the series is divergent.</p>
+<p>The same sort of geometric reasoning that we used for these two series can be used to prove the following test; the proof is given at the end of this section.</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="the-integral-test">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('the-integral-test-list')"><center>The Integral Test <span id="arrowIcon-the-integral-test-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="the-integral-test-list" class="chapter-toggle-list"><p>Suppose f is a continuous, positive, decreasing function on [1, ∞) and let an = f(n).</p>
+<p>Then the series ∑<sup>∞</sup><sub>n=1</sub> a<sub>n</sub> is convergent if and only if the improper integral:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTo9LNVPQepTvUeCXTZ7jKK22bRZqyPWwjzKj9PEEQyRd/image.png" alt=""></p>
+<p>is convergent.</p>
+<p>In other words:</p>
+<p>(i) If ∫<sub>1</sub><sup>∞</sup> f(x) dx is convergent, then ∑<sup>∞</sup><sub>n=1</sub> a<sub>n</sub> is convergent.
+	
+(ii) If ∫<sub>1</sub><sup>∞</sup> f(x) dx is divergent, then ∑<sup>∞</sup><sub>n=1</sub> a<sub>n</sub> is divergent. </p>
+<hr>
+<p>Note that when we use the Integral Test, it is not necessary to start the series or the integral at n = 1. </p>
+<p>For instance, in testing the series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcHk5iQKGQRwbMoRkSJaKh4dZrGbBC2U7rJDhbNyWe2SW/image.png" alt=""></p>
+<p>Also, it is not necessary that f be always decreasing.</p>
+<p>What is important is that f be ultimately decreasing, that is, decreasing for x larger than some number N.</p>
+<p>Then ∑<sup>∞</sup><sub>n=N</sub> a<sub>n</sub> is convergent, so ∑<sup>∞</sup><sub>n=1</sub> a<sub>n</sub> is convergent by Note 4 in my previous video on Infinite Series.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<blockquote>
+<p>Retrieved: 14 July 2019
+Archive: Not Available</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaNmHuXU47kxVk64jRqqvmBU2RUkdYWb22M3icPQ2tooU/image.png" alt="">	
+	</p>
+</blockquote>
+<div class="chapter-toggle chapter-sub" id="example-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-list')">Example 1 <span id="arrowIcon-example-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-list" class="chapter-toggle-list"><p>Test the following series for convergence or divergence.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNMwMKWtN6q3FuFYyr9iScg9Rwd5v6qtjkgE4Bg6ELcJ1/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>The function f(x) = 1/(x<sup>2</sup> + 1) is continuous, positive, and decreasing on [1, ∞) so we use the Integral Test:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcyzyGT916KM5Buhf9zUroSTPZQj7efxMA4cxCBTfM3Da/image.png" alt=""></p>
+<p>Recall that the derivative of tan<sup>-1</sup>x from my earlier video:</p>
+<p><a href="https://youtu.be/q9jdOiQ7pZY">https://youtu.be/q9jdOiQ7pZY</a></p>
+<blockquote>
+<p>Retrieved: 16 July 2019
+Archive: <a href="http://archive.fo/c5VBV">http://archive.fo/c5VBV</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbZUygt2LvF8PEhD9uVbTSXixDSHAgT4cEESvqWJbdQ4r/image.png" alt=""></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWJZog8NCQDC2U9S6XhCzkkRRZ1GdYKUuUrpcVQ4i5S3h/image.png" alt=""></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSyCaT2TiwxHB46ab9xcJki4QE94ewpa7npBYaQ1hRRSt/image.png" alt=""></p>
+<p>Thus ∫<sub>1</sub><sup>∞</sup> 1/(x<sup>2</sup> + 1) dx is a convergent integral and so, by the Integral Test, the series ∑ 1/(n<sup>2</sup> + 1) is convergent.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2-p-series">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-p-series-list')">Example 2: P-Series <span id="arrowIcon-example-2-p-series-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-p-series-list" class="chapter-toggle-list"><p>For what values of p is the following series convergent?</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXtExEX41caRVai3Dh9wxPn1gyzqxBgsqW6Etafh3ncv8/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWTXPA6DPc52i2qqESTQ3nyBtLYHCvHa8Qb9T9Fift6LV/image.png" alt=""></p>
+<p>In either case, lim <sub>n→∞</sub> (1/n<sup>p</sup>) ≠ 0, so the given series diverges by the Test for Divergence also from my earlier video on Infinite Series.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQma6uLTgiTDZyXQvkwLsutJtY5ytTqF3g3tGFD8qSsSoic/image.png" alt="">	
+	
+If p &gt; 0, then the function f(x) = 1/x<sup>p</sup> is clearly continuous, positive, and decreasing on [1, ∞). </p>
+<p>Recall again from my earlier video on improper integrals which I mentioned above that:</p>
+<p><a href="https://peakd.com/mathematics/@mes/improper-integrals-example-4-1-x-p">https://peakd.com/mathematics/@mes/improper-integrals-example-4-1-x-p</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeKPrrBupcL8Rru6ebqYtrXxC1UQgFAs7HaWGb9FnmgfB/image.png" alt="">	</p>
+<p>It follows from the Integral Test that the series ∑ 1/n<sup>p</sup> converges if p &gt; 1 and diverges if 0 &lt; p ≤ 1.</p>
+<p>Note that for p = 1, this series is the Harmonic Series and which I discussed in my previous Infinite Series video as well.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQXHuunhBMx39jnvxFkf1rrHKnpDUEPtevpdNRwg5YKK5/image.png" alt="">	</p>
+<p>Note that in order to use the Integral Test we need to be able to evaluate ∫<sub>1</sub><sup>∞</sup> f(x) dx and therefore we have to be able to find an antiderivative of f.</p>
+<p>Frequently this is difficult or impossible, so we need other tests for convergence too.</p>
+<p>The series in Example 2 is called the p-series.</p>
+<p>It is important in the rest of this and later videos so we summarize the results of Example 2 for future reference as follows:</p>
+<hr>
+<h3>Theorem 1: P-Series</h3>
+<p>The p-series ∑<sup>∞</sup><sub>n=1</sub> 1/n<sup>p</sup> is convergent if p &gt; 1 and divergent if p ≤ 1.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-list')">Example 3 <span id="arrowIcon-example-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-list" class="chapter-toggle-list"><p>(a) The series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdn29SRVAKZyyrMrE5tpsDyy4qEK5zV5FNC1QyejqTCkB/image.png" alt="">
+	
+is convergent because it is a p-series with p = 3 &gt; 1.</p>
+<p>(b) The series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfAyhmVMexqqedveNschwkgCa8khXgb5YadZyCfXwAX26/image.png" alt=""></p>
+<p>is divergent because it is a p-series with p = 1/3 &lt; 1.</p>
+<hr>
+<p>Note: We should not infer from the Integral Test that the sum of the series is equal to the value of the integral.</p>
+<p>In fact:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcsbVoUuZ67YSmEAkwm5uXVzkK7kYKEAKx6hg8ZVJhvmz/image.png" alt=""></p>
+<p>Therefore, in general:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfPpzvdYbyPwa3xX34hSFcBmA71MpwJ2gCGqdaZabRXyz/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-list')">Example 4 <span id="arrowIcon-example-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-list" class="chapter-toggle-list"><p>Determine whether the following series converges or diverges:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmS1uPfrbWVvsQZf8feHhAxmfsBMpjXAkSp3EBkJCeSdhq/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>The function f(x) = (ln x)/x is positive and continuous for x &gt; 1 because the logarithm function is continuous.</p>
+<p>But it is not obvious whether or not f is decreasing, so we compute its derivative:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdayXDs2KfHqAvPECytiEaVTGwLRCezoU3d3rEfid54M7/image.png" alt=""></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRKmBoXybkkyrw2Ezav79ZxJgsfAHsAsaaLxB2eseE5hP/image.png" alt=""></p>
+<p>It follows that f is decreasing when x &gt; e and so we can apply the Integral Test:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWL5A2wZV2vPKHsaQKemL25mR1QLLiKzaMT8AQHCvCn4Z/image.png" alt=""></p>
+<p>Since this improper integral is divergent, the series ∑ (ln n)/n is also divergent by the Integral Test.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="estimating-the-sum-of-a-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('estimating-the-sum-of-a-series-list')"><center>Estimating the Sum of a Series <span id="arrowIcon-estimating-the-sum-of-a-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="estimating-the-sum-of-a-series-list" class="chapter-toggle-list"><p>Suppose we have been able to use the Integral Test to show that a series ∑a<sub>n</sub> is convergent and we now want to find an approximation to the sum s of the series.</p>
+<p>Of course, any partial sum s<sub>n</sub> is an approximation to s because lim <sub>n→∞</sub> s<sub>n</sub> = s.</p>
+<p>But how good is such an approximation?</p>
+<p>To find out, we need to estimate the size of the remainder:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQma5PYT8ycZtbTewGvjDtw6fH46K4AFBKGJQYm7U444kZx/image.png" alt=""></p>
+<p>The remainder R<sub>n</sub> is the error made when s<sub>n</sub>, the sum of the first n terms, is used as an approximation to the total sum.</p>
+<p>We use the same notation and ideas as in the Integral Test, assuming that f is decreasing on [n, ∞).</p>
+<p>Comparing the areas of the rectangles with the area under y = f(x) for x &gt; n in the figure below, we see that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfPwd6WPLrv5569Buur2nwvvNPUxUAjfNCxo1Fx7zTYQB/image.png" alt=""></p>
+<p>Similarly, we see from the following figure that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTExrL9yGAerYToiFuYovyTPJf7sRAhvLDz31mCCWUKDn/image.png" alt=""></p>
+<p>So we have proved the following error estimate:</p>
+<div class="chapter-toggle chapter-sub" id="theorem-2-remainder-estimate-for-the-integral-test">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('theorem-2-remainder-estimate-for-the-integral-test-list')">Theorem 2: Remainder Estimate for the Integral Test <span id="arrowIcon-theorem-2-remainder-estimate-for-the-integral-test-list" class="arrow-icon">&#9660;</span></h2>
+<div id="theorem-2-remainder-estimate-for-the-integral-test-list" class="chapter-toggle-list"><p>Suppose f(k) = a<sub>k</sub> , where f is a continuous, positive, decreasing function for x ≥ n and ∑ a<sub>n</sub> is convergent.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZHffg9xcVnKdU5RfbtXrWpr4doDAEwiSrtJFMPnzLw4z/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-5">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-5-list')"><strong>Example 5</strong> <span id="arrowIcon-example-5-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-5-list" class="chapter-toggle-list"><p>(a) Approximate the sum of the series ∑ 1/n<sup>3</sup> by using the sum of the first 10 terms.</p>
+<p>Estimate the error involved in this approximation.</p>
+<p>(b) How many terms are required to ensure that the sum is accurate to within 0.0005?</p>
+<p><strong>Solution:</strong></p>
+<p>In both parts (a) and (b) we need to know  ∫<sub>n</sub><sup>∞</sup> f(x) dx. </p>
+<p>With f(x) = 1/x<sup>3</sup>, which satisfies the conditions of the Integral Test, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXvo8BVQz9eV1fyUab1Son1H6urtP37wpFtnR8xe8Aw1q/image.png" alt=""></p>
+<p>Calculation Check: s<sub>10</sub> = 1/1^3 + 1/2^3 + 1/3^3 + 1/4^3 + 1/5^3 + 1/6^3 + 1/7^3 + 1/8^3 + 1/9^3 + 1/10^3 = 1.1975.</p>
+<p>According to the remainder estimate in Theorem 2, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmX4mWHcakQzfbRD3F49qeUp2hFiJ88WaRQG5YaEcnv17B/image.png" alt=""></p>
+<p>So the size of the error is at most 1/200 = 0.005.</p>
+<p>(b) Accuracy to within 0.0005 means that we have to find a value of n such that R<sub>n</sub> ≤ 0.0005.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXpCs3oqtZCLuaWscXjZ9z4WPRXw1QswNueDZFYJgmSnL/image.png" alt=""></p>
+<p>Solving this inequality, we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXEu1vUoyfzqQQtU3i3iTV8Ui5yxa1Ussc3jSvSozvWBP/image.png" alt=""></p>
+<p>Calculation Check: 1000^(1/2) = 31.6228. </p>
+<p>We need 32 terms to ensure accuracy to within 0.0005.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="theorem-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('theorem-3-list')">Theorem 3 <span id="arrowIcon-theorem-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="theorem-3-list" class="chapter-toggle-list"><p>If we add s<sub>n</sub> to each side of the inequalities in Theorem 2, we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQEXawZWaB4tqFfrW8hCgT5Hk9NGf4wP4YanLFw3dmYXu/image.png" alt=""></p>
+<hr>
+<p>The inequalities in Theorem 3 give a lower bound and an upper bound for s.</p>
+<p>They provide a more accurate approximation to the sum of the series than the partial sum s<sub>n</sub> does.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-6">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-6-list')">Example 6: <span id="arrowIcon-example-6-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-6-list" class="chapter-toggle-list"><p>Use Theorem 3 with n = 10 to estimate the sum of the following series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRkMho8WXt1UUH81HoTrRGxALNXnQoVdKDRM8Zxj8kz5N/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>The inequalities in Theorem 3 become:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUTvMyQjLqv5qDD9tgXFgTEQKR6hT2xCXAkf41T1JVcim/image.png" alt=""></p>
+<p>From Example 5 we know that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ5AHuiHhvWgsoLVSx9e8nFeEtSxBMWrUbWfYPSAgp1qQ/image.png" alt=""></p>
+<p>Using s<sub>10</sub> ≈ 1.197532 (note the extra 32 is just a more fine tuned calculation my calculus book uses which my OneNote automatic calculator cuts off), we get:</p>
+<p>1.201664 ≤ s ≤ 1.202532</p>
+<p>Calculation Check: </p>
+<ul>
+<li>1.197532 + 1/(2*11^2) = 1.201664 </li>
+<li>1.197532 + 1/(2*10^2) = 1.202532</li>
+</ul>
+<p>If we approximate s by the midpoint of this interval, then the error is at most half the length of the interval.</p>
+<p>The interval length is: 1.202532 - 1.201664 = 0.000868.</p>
+<p>The midpoint or average value is (1.201664+1.202532)/2 = 1.202098 ≈ 1.2021.</p>
+<p>Thus, the max error is half the interval length: 0.000868/2 = 0.000434 &lt; 0.0005.</p>
+<p>So:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWBoAofPu2RxRtvMkgjd7LJUDJFpu4Cbcz5wHc8F5SwsQ/image.png" alt=""></p>
+<p>If we compare Example 6 with Example 5, we see that the improved estimate in Theorem 3 can be much better than the estimate s ≈ s<sub>n</sub>.</p>
+<p>To make the error smaller than 0.0005 we had to use 32 terms in Example 5 but only 10 terms in Example 6.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="proof-of-the-integral-test">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('proof-of-the-integral-test-list')"><center>Proof of the Integral Test <span id="arrowIcon-proof-of-the-integral-test-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="proof-of-the-integral-test-list" class="chapter-toggle-list"><p>We have already seen the basic idea behind the proof of the Integral Test in earlier figures for the series ∑ 1/n<sup>2</sup> and ∑ 1/n<sup>1/2</sup>. </p>
+<p>For a general series ∑ a<sub>n</sub>, look at the following figures.</p>
+<p>The area of the first rectangle in Figure 1 is the value of f at the right endpoint of [1, 2], that is, f(2) = a<sub>2</sub>.</p>
+<p>So, comparing the areas of the rectangles with the area under y = f(x) from 1 to n, we see that:</p>
+<p><strong>Figure 1: Rectangles below f(x)</strong></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeEz9VWD8Q1NH5g2vv8hxirxYRuCVBJrttcoHLBqbs3L6/image.png" alt=""></p>
+<p>Notice that this inequality depends on the fact that f is decreasing.</p>
+<p>Likewise Figure 2 shows that:</p>
+<p><strong>Figure 2: Rectangles above f(x)</strong></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaLSG2pnxUPv8ynHMS5Vw7Y3hUfEWRDXdBqWbX6xetGfy/image.png" alt=""></p>
+<p>Thus we have two scenarios:</p>
+<p>(i) If  ∫<sub>1</sub><sup>∞</sup> f(x) dx is convergent, then Figure 1 gives:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUQW5X3u1Ex6JmdjmtEkigfMDLP3TAdYa3KrTK3vKbe45/image.png" alt=""></p>
+<p>Since s<sub>n</sub> ≤ M for all n, the sequence {s<sub>n</sub>} is bounded above.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZfgQAorDKW9zPDpe7C5D6GstELNYswiX1CnDAo7JUv5E/image.png" alt=""></p>
+<p>Thus {s<sub>n</sub>} is an increasing bounded sequence and so it is convergent by the Monotonic Sequence Theorem, mentioned earlier above from my Infinite Sequences video.</p>
+<p>This means that ∑ a<sub>n</sub> is convergent.</p>
+<p>(ii) If ∫<sub>1</sub><sup>∞</sup> f(x) dx is divergent, then ∫<sub>1</sub><sup>n</sup> f(x) dx → ∞ as n→∞ because f(x) ≥ 0.</p>
+<p>But Figure 2 gives:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmP5kcvo9EWiRpkKizxyTVyiL6KHB5uwzZTfVwQx21kgA8/image.png" alt=""></p>
+<p>This implies that s<sub>n</sub> → ∞ and so ∑ a<sub>n</sub> diverges.</p>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (July 18, 2019) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = '', YT_ID = 'geCSM3vm6eI';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

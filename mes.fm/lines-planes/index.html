@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I go over equations of lines and planes in 3D coordinates. This section is part of my calculus book chapter titled Vectors and the Geometry...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/lines-planes" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/lines-planes">
+  <meta property="og:title" content="Vectors and the Geometry of Space: Equations of Lines and Planes">
+  <meta property="og:description" content="In this video I go over equations of lines and planes in 3D coordinates. This section is part of my calculus book chapter titled Vectors and the Geometry...">
+  <meta property="og:image" content="https://files.peakd.com/file/peakd-hive/mes/23wr9nrYJqFNc63AfLqHNfuTpWPQGhSRwL8wU1TVSpvtjM4Xq3fja1UuW1t1YAki1ZuJi.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Vectors and the Geometry of Space: Equations of Lines and Planes">
+  <meta name="twitter:description" content="In this video I go over equations of lines and planes in 3D coordinates. This section is part of my calculus book chapter titled Vectors and the Geometry...">
+  <meta name="twitter:image" content="https://files.peakd.com/file/peakd-hive/mes/23wr9nrYJqFNc63AfLqHNfuTpWPQGhSRwL8wU1TVSpvtjM4Xq3fja1UuW1t1YAki1ZuJi.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Vectors and the Geometry of Space: Equations of Lines and Planes | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/equations-of-lines-and-planes">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#vectors-and-the-geometry-of-space-equations-of-lines-and-planes">Vectors and the Geometry of Space: Equations of Lines and Planes</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#sections-in-calculus-book-chapter">Sections in Calculus Book Chapter</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#lines">Lines</a>
+      <a class="toc-sub" href="#vector-equation-of-a-line">Vector Equation of a Line</a>
+      <a class="toc-sub" href="#parametric-equations-of-a-line">Parametric Equations of a Line</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#direction-numbers">Direction Numbers</a>
+      <a class="toc-sub" href="#symmetric-equations-of-a-line">Symmetric Equations of a Line</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#equation-of-a-line-segment">Equation of a Line Segment</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#planes">Planes</a>
+      <a class="toc-sub" href="#vector-equation-of-a-plane">Vector Equation of a Plane</a>
+      <a class="toc-sub" href="#scalar-equation-of-a-plane">Scalar Equation of a Plane</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#linear-equation-of-a-plane">Linear Equation of a Plane</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a class="toc-sub" href="#parallel-planes">Parallel Planes</a>
+      <a class="toc-sub" href="#example-7">Example 7</a>
+      <a class="toc-sub" href="#note-1-two-linear-equations-can-represent-a-line">Note 1: Two Linear Equations Can Represent a Line</a>
+      <a class="toc-sub" href="#note-2-line-of-intersection-from-two-parametric-planes">Note 2: Line of Intersection from Two Parametric Planes</a>
+      <a class="toc-sub" href="#example-8-distance-from-a-point-to-a-plane">Example 8: Distance from a Point to a Plane</a>
+      <a class="toc-sub" href="#example-9">Example 9</a>
+      <a class="toc-sub" href="#example-10">Example 10</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Vectors and the Geometry of Space: Equations of Lines and Planes</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>July 8, 2023</span>
+      <span>41 votes</span>
+      <span>3 comments</span>
+      <span>1 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/hive-128780/@mes/equations-of-lines-and-planes" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#vectors-and-the-geometry-of-space-equations-of-lines-and-planes">Vectors and the Geometry of Space: Equations of Lines and Planes</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#sections-in-calculus-book-chapter">Sections in Calculus Book Chapter</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#lines">Lines</a>
+      <a class="toc-sub" href="#vector-equation-of-a-line">Vector Equation of a Line</a>
+      <a class="toc-sub" href="#parametric-equations-of-a-line">Parametric Equations of a Line</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#direction-numbers">Direction Numbers</a>
+      <a class="toc-sub" href="#symmetric-equations-of-a-line">Symmetric Equations of a Line</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#equation-of-a-line-segment">Equation of a Line Segment</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#planes">Planes</a>
+      <a class="toc-sub" href="#vector-equation-of-a-plane">Vector Equation of a Plane</a>
+      <a class="toc-sub" href="#scalar-equation-of-a-plane">Scalar Equation of a Plane</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#linear-equation-of-a-plane">Linear Equation of a Plane</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a class="toc-sub" href="#parallel-planes">Parallel Planes</a>
+      <a class="toc-sub" href="#example-7">Example 7</a>
+      <a class="toc-sub" href="#note-1-two-linear-equations-can-represent-a-line">Note 1: Two Linear Equations Can Represent a Line</a>
+      <a class="toc-sub" href="#note-2-line-of-intersection-from-two-parametric-planes">Note 2: Line of Intersection from Two Parametric Planes</a>
+      <a class="toc-sub" href="#example-8-distance-from-a-point-to-a-plane">Example 8: Distance from a Point to a Plane</a>
+      <a class="toc-sub" href="#example-9">Example 9</a>
+      <a class="toc-sub" href="#example-10">Example 10</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV" target="_blank" rel="noopener">sections playlist</a> &middot; <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ" target="_blank" rel="noopener">Vectors and the Geometry of Space playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-vector-equation-of-a-line" data-l-youtube="https://youtu.be/Ke_oJlPI1Dc" href="https://mes.fm/lines-planes-vector-equation-of-a-line">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmmNARarE44qe28SMymfSzTp23QthjECLE6JfWKHWJgX4hynUGnusjqY96nGz9Lrdem.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Vector Equation of a Line</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-parametric-equations" data-l-youtube="https://youtu.be/9kovN6E0hDA" href="https://mes.fm/lines-planes-parametric-equations">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tHbFNg2TPrDR9VkDoWtzGZWDNM7d4G49eQpvFAUrr1DSYuUc4hNiW2qsx48tQRNqUaF.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Parametric Equations of a Line</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-symmetric-equations" data-l-youtube="https://youtu.be/HO-He_1viT0" href="https://mes.fm/lines-planes-symmetric-equations">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23uRKsyidFABZsXrR5NvUQ1Kkek46LDk7oMHx2nvVcPaSyXif4HYtUXf8kpzfRYNF8LS4.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Direction Numbers and Symmetric Equations of a Line</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-line-segment" data-l-youtube="https://youtu.be/WG8C-5aonjY" href="https://mes.fm/lines-planes-line-segment">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmmNARb2a3eTmYzNWxei7zfxwsbFsWZ234UHugq9pzBy2sSKPDEgFius1AyVqouAsk9.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Vector Equation of a Line Segment</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-skew-lines" data-l-youtube="https://youtu.be/-f_MqlF6G84" href="https://mes.fm/lines-planes-skew-lines">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23twA7QQtW2KpX5pjA7vaAuTxUMFc9LkStnQbyVgVbsH6D6zrAMDPzTPBfUST3tQCm3ho.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example on Skew Lines: Lines that Aren&#x27;t Parallel and Don&#x27;t Intersect</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-equations-of-a-plane" data-l-youtube="https://youtu.be/vlfJns9lvcQ" href="https://mes.fm/lines-planes-equations-of-a-plane">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23vsopcjrBEfqnJg3fQ1ax23Be1vqhETKivX7GEjTtcEJC8Kn1cLH5TcEiPwxMva2pYfb.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Vector and Scalar Equations of a Plane</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-linear-equation" data-l-youtube="https://youtu.be/dhhlgzGIfp0" href="https://mes.fm/lines-planes-linear-equation">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wgmQzr352yL2kAZvMoFsQKXDfEfRJCFfqRvV1BF7mGHqurtwdvNzx4hg3uXcmf9NfP9.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Linear Equation of a Plane + Examples</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-parallel-planes" data-l-youtube="https://youtu.be/v6G93-FayTI" href="https://mes.fm/lines-planes-parallel-planes">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23ynmSeBCqDuMJ4Sj54hTB7n136s3pwwgHiCcE4YLw1PSNzNyAERczZvXt1n8wMhKLLRr.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Parallel and Non-Parallel Planes + Example</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-intersecting-planes" data-l-youtube="https://youtu.be/Peb9ePpzLlg" href="https://mes.fm/lines-planes-intersecting-planes">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23viPF2TFVDBzrckh7XC2ihBdnGFxNQQ7sEhig3j7c1zLYzPq4fh92EzMWeitKDzziYBi.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Intersection of Planes Forms a Line</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-point-to-plane" data-l-youtube="https://youtu.be/ZxSAc32uIqU" href="https://mes.fm/lines-planes-point-to-plane">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wMwUrsdJH3gfgyqHHjUVe5NoBkm5HTyyytSyJcCLyYrCMYA4VaxiNdwZuvbXn6XbBe8.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Distance From a Point to a Plane + Proof</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-parallel-planes-distance" data-l-youtube="https://youtu.be/9B8bUqX5YHg" href="https://mes.fm/lines-planes-parallel-planes-distance">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23viPAbNmthkttXcidz4DHXs7DE2MQkznSzykADJWCtmCyrAx2egJwLrdcDdyEisvHT54.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Distance Between Two Parallel Planes</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-skew-lines-distance" data-l-youtube="https://youtu.be/X3fpOF1bXEw" href="https://mes.fm/lines-planes-skew-lines-distance">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wCbRt7Vva8MgWkVx5YNjVSaMs9GMtQcBSnkicTsnYuhatiYEjQyy5D6DNfjfwMQvHBj.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Distance Between Two Skew Lines</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-plane-proof" data-l-youtube="https://youtu.be/0Akd7Q5iATw" href="https://mes.fm/lines-planes-plane-proof">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23u6WzD2L1gxBbVC7gsozUagDgDd4gkk6rQjNaJ31X5sXg53kw9dj9x1PVqTgxwP41uzx.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 1: If a, b, and c are not all zero then ax + by + cz + d = 0 is a plane</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-vector-equation-of-a-line" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-vector-equation-of-a-line" data-l-youtube="https://youtu.be/Ke_oJlPI1Dc">Vector Equation of a Line<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-vector-equation-of-a-line" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/Ke_oJlPI1Dc" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmmNARarE44qe28SMymfSzTp23QthjECLE6JfWKHWJgX4hynUGnusjqY96nGz9Lrdem.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-parametric-equations" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-parametric-equations" data-l-youtube="https://youtu.be/9kovN6E0hDA">Parametric Equations of a Line<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-parametric-equations" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/9kovN6E0hDA" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tHbFNg2TPrDR9VkDoWtzGZWDNM7d4G49eQpvFAUrr1DSYuUc4hNiW2qsx48tQRNqUaF.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-symmetric-equations" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-symmetric-equations" data-l-youtube="https://youtu.be/HO-He_1viT0">Direction Numbers and Symmetric Equations of a Line<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-symmetric-equations" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/HO-He_1viT0" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23uRKsyidFABZsXrR5NvUQ1Kkek46LDk7oMHx2nvVcPaSyXif4HYtUXf8kpzfRYNF8LS4.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-line-segment" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-line-segment" data-l-youtube="https://youtu.be/WG8C-5aonjY">Vector Equation of a Line Segment<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-line-segment" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/WG8C-5aonjY" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmmNARb2a3eTmYzNWxei7zfxwsbFsWZ234UHugq9pzBy2sSKPDEgFius1AyVqouAsk9.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-skew-lines" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-skew-lines" data-l-youtube="https://youtu.be/-f_MqlF6G84">Example on Skew Lines: Lines that Aren&#x27;t Parallel and Don&#x27;t Intersect<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-skew-lines" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/-f_MqlF6G84" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23twA7QQtW2KpX5pjA7vaAuTxUMFc9LkStnQbyVgVbsH6D6zrAMDPzTPBfUST3tQCm3ho.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-equations-of-a-plane" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-equations-of-a-plane" data-l-youtube="https://youtu.be/vlfJns9lvcQ">Vector and Scalar Equations of a Plane<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-equations-of-a-plane" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/vlfJns9lvcQ" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23vsopcjrBEfqnJg3fQ1ax23Be1vqhETKivX7GEjTtcEJC8Kn1cLH5TcEiPwxMva2pYfb.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-linear-equation" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-linear-equation" data-l-youtube="https://youtu.be/dhhlgzGIfp0">Linear Equation of a Plane + Examples<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-linear-equation" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/dhhlgzGIfp0" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wgmQzr352yL2kAZvMoFsQKXDfEfRJCFfqRvV1BF7mGHqurtwdvNzx4hg3uXcmf9NfP9.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-parallel-planes" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-parallel-planes" data-l-youtube="https://youtu.be/v6G93-FayTI">Parallel and Non-Parallel Planes + Example<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-parallel-planes" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/v6G93-FayTI" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23ynmSeBCqDuMJ4Sj54hTB7n136s3pwwgHiCcE4YLw1PSNzNyAERczZvXt1n8wMhKLLRr.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-intersecting-planes" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-intersecting-planes" data-l-youtube="https://youtu.be/Peb9ePpzLlg">Intersection of Planes Forms a Line<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-intersecting-planes" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/Peb9ePpzLlg" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23viPF2TFVDBzrckh7XC2ihBdnGFxNQQ7sEhig3j7c1zLYzPq4fh92EzMWeitKDzziYBi.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-point-to-plane" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-point-to-plane" data-l-youtube="https://youtu.be/ZxSAc32uIqU">Distance From a Point to a Plane + Proof<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-point-to-plane" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/ZxSAc32uIqU" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wMwUrsdJH3gfgyqHHjUVe5NoBkm5HTyyytSyJcCLyYrCMYA4VaxiNdwZuvbXn6XbBe8.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-parallel-planes-distance" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-parallel-planes-distance" data-l-youtube="https://youtu.be/9B8bUqX5YHg">Distance Between Two Parallel Planes<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-parallel-planes-distance" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/9B8bUqX5YHg" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23viPAbNmthkttXcidz4DHXs7DE2MQkznSzykADJWCtmCyrAx2egJwLrdcDdyEisvHT54.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-skew-lines-distance" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-skew-lines-distance" data-l-youtube="https://youtu.be/X3fpOF1bXEw">Distance Between Two Skew Lines<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-skew-lines-distance" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/X3fpOF1bXEw" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wCbRt7Vva8MgWkVx5YNjVSaMs9GMtQcBSnkicTsnYuhatiYEjQyy5D6DNfjfwMQvHBj.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/lines-planes-plane-proof" data-lp-def="mes" data-l-mes="https://mes.fm/lines-planes-plane-proof" data-l-youtube="https://youtu.be/0Akd7Q5iATw">Exercise 1: If a, b, and c are not all zero then ax + by + cz + d = 0 is a plane<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/lines-planes-plane-proof" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/0Akd7Q5iATw" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23u6WzD2L1gxBbVC7gsozUagDgDd4gkk6rQjNaJ31X5sXg53kw9dj9x1PVqTgxwP41uzx.jpg" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://files.peakd.com/file/peakd-hive/mes/23wr9nrYJqFNc63AfLqHNfuTpWPQGhSRwL8wU1TVSpvtjM4Xq3fja1UuW1t1YAki1ZuJi.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/foplfhmg" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p><a href="https://3speak.tv/watch?v=mes/foplfhmg">3Speak</a> - <a href="https://odysee.com/@mes:8/equations-of-lines-and-planes:0">Odysee</a> - <a href="https://www.bitchute.com/video/MaPM0ikte39D/">BitChute</a> - <a href="https://rumble.com/v2ywjz0-vectors-and-the-geometry-of-space-equations-of-lines-and-planes.html">Rumble</a> - <a href="https://youtu.be/qWQz6qPhXR8">YouTube</a> - <a href="https://1drv.ms/b/s!As32ynv0LoaIiecyXiOIVbA_nizjLQ">PDF Notes</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV">Sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ">Vectors and the Geometry of Space playlist</a></p>
+<p>In this video I go over equations of lines and planes in 3D coordinates. This section is part of my calculus book chapter titled Vectors and the Geometry of Space. In 2D coordinates, a line can be described by a point on the line and its slope or direction. Similarly, a line in 3D coordinates can be described by a point on the line and a vector parallel to it which thus serves as the direction. A plane in 3D coordinates is described by a point on the plane and a vector perpendicular to the plane. The plane equation utilizes the fact that the dot product of two perpendicular vectors is equal to zero. Furthermore, the cross product is also used in determining the perpendicular vector, termed a normal vector. I go through several related concepts, such as scalar and vector equations of lines, segments of lines, and linear equations of planes, as well as many examples to give a thorough examination of 3D lines and planes.</p>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23wr9nrYJqFNc63AfLqHNfuTpWPQGhSRwL8wU1TVSpvtjM4Xq3fja1UuW1t1YAki1ZuJi.jpeg" alt="Equations of Lines and Planes.jpeg"></p>
+<p>The topics covered as well as their timestamps are listed below. </p>
+<ul>
+<li>Introduction: 0:00</li>
+<li>Calculus Book Reference: 1:13</li>
+<li>Sections in Calculus Book Chapter: 1:27</li>
+<li>Topics to Cover: 2:28</li>
+</ul>
+<ol>
+<li>Lines: 3:42<ul>
+<li>Vector Equation of a Line: 5:00</li>
+<li>Parametric Equations of a Line: 12:50</li>
+<li>Example 1: 17:22<ul>
+<li>Solution to 1(a): 17:49</li>
+<li>Solution to 1(b): 25:55</li>
+</ul>
+</li>
+<li>Direction Numbers: 28:08</li>
+<li>Symmetric Equations of a Line: 31:49</li>
+<li>Example 2: 37:29<ul>
+<li>Solution to 2(a): 37:54</li>
+<li>Solution to 2(b): 43:43</li>
+<li>Note on Example 2: 48:38</li>
+</ul>
+</li>
+<li>Equation of a Line Segment: 50:24</li>
+<li>Example 3: 1:04:16</li>
+</ul>
+</li>
+<li>Planes: 1:15:15<ul>
+<li>Vector Equation of a Plane: 1:15:32</li>
+<li>Scalar Equation of a Plane: 1:21:13</li>
+<li>Example 4: 1:23:14</li>
+<li>Linear Equation of a Plane: 1:29:40</li>
+<li>Example 5: 1:32:58</li>
+<li>Example 6: 1:42:27</li>
+<li>Parallel Planes: 1:48:18</li>
+<li>Example 7: 1:52:34<ul>
+<li>Solution to 7(a): 1:52:58</li>
+<li>Solution to 7(b): 1:58:13</li>
+</ul>
+</li>
+<li>Note 1: Two Linear Equations Can Represent a Line: 2:08:20</li>
+<li>Note 2: Line of Intersection from Two Parametric Planes: 2:16:18</li>
+<li>Example 8: Distance from a Point to a Plane: 2:19:55</li>
+<li>Example 9: 2:30:45</li>
+<li>Example 10: 2:38:04</li>
+<li>Exercise 1: 2:55:19</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3>View Video Notes Below!</h3>
+<hr>
+<blockquote>
+<p>Download these notes: Link is in video description.
+View these notes as an article: <a href="https://peakd.com/@mes">https://peakd.com/@mes</a>
+Subscribe via email: <a href="http://mes.fm/subscribe">http://mes.fm/subscribe</a>
+Donate! :) <a href="https://mes.fm/donate">https://mes.fm/donate</a>
+Buy MES merchandise! <a href="https://mes.fm/store">https://mes.fm/store</a> 
+More links: <a href="https://linktr.ee/matheasy">https://linktr.ee/matheasy</a>
+<strong>Follow my research in real-time on my MES Links Telegram:</strong> <a href="https://t.me/meslinks">https://t.me/meslinks</a>
+Subscribe to MES Truth: <a href="https://mes.fm/truth">https://mes.fm/truth</a></p>
+<p>Reuse of my videos:</p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.</li>
+</ul>
+<p>Fight back against censorship:</p>
+<ul>
+<li>Bookmark sites/channels/accounts and check periodically</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p>Recommended Books:</p>
+<ul>
+<li>&quot;Where Did the Towers Go?&quot; by Dr. Judy Wood: <a href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a></li>
+</ul>
+<p>Join my forums!</p>
+<ul>
+<li>Hive community: <a href="https://peakd.com/c/hive-128780">https://peakd.com/c/hive-128780</a></li>
+<li>Reddit: <a href="https://reddit.com/r/AMAZINGMathStuff">https://reddit.com/r/AMAZINGMathStuff</a></li>
+<li>Discord: <a href="https://mes.fm/chatroom">https://mes.fm/chatroom</a></li>
+</ul>
+<p>Follow along my epic video series:</p>
+<ul>
+<li>#MESScience: <a href="https://mes.fm/science-playlist">https://mes.fm/science-playlist</a></li>
+<li>#MESExperiments: <a href="https://peakd.com/mesexperiments/@mes/list">https://peakd.com/mesexperiments/@mes/list</a></li>
+<li>#AntiGravity: <a href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></li>
+</ul>
+<p>-- See Part 6 for my Self Appointed PhD and #MESDuality breakthrough concept!</p>
+<ul>
+<li>#FreeEnergy: <a href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a></li>
+<li>#PG (YouTube-deleted series): <a href="https://peakd.com/pg/@mes/videos">https://peakd.com/pg/@mes/videos</a></li>
+</ul>
+<hr>
+<p>NOTE #1: If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- MES tutorial: <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain $HIVE</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p>Browser extension recommendations: </p>
+<ul>
+<li>Increase video speed: <a href="https://mes.fm/videospeed-extension">https://mes.fm/videospeed-extension</a></li>
+<li>Increase video audio: <a href="https://mes.fm/volume-extension">https://mes.fm/volume-extension</a></li>
+<li>Text to speech: <a href="https://mes.fm/speech-extension">https://mes.fm/speech-extension</a>
+--Android app: <a href="https://mes.fm/speech-android">https://mes.fm/speech-android</a></li>
+</ul>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="vectors-and-the-geometry-of-space-equations-of-lines-and-planes">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('vectors-and-the-geometry-of-space-equations-of-lines-and-planes-list')"><center>Vectors and the Geometry of Space: Equations of Lines and Planes <span id="arrowIcon-vectors-and-the-geometry-of-space-equations-of-lines-and-planes-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="vectors-and-the-geometry-of-space-equations-of-lines-and-planes-list" class="chapter-toggle-list"><div class="chapter-toggle chapter-sub" id="calculus-book-reference">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('calculus-book-reference-list')">Calculus Book Reference <span id="arrowIcon-calculus-book-reference-list" class="arrow-icon">&#9660;</span></h2>
+<div id="calculus-book-reference-list" class="chapter-toggle-list"><p>Note that I mainly follow along the following calculus book:</p>
+<ul>
+<li><strong>Calculus: Early Transcendentals 7th Edition by James Stewart</strong></li>
+<li><strong>Note:</strong> In the earlier videos I used the 6th edition.</li>
+</ul>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="sections-in-calculus-book-chapter">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('sections-in-calculus-book-chapter-list')">Sections in Calculus Book Chapter <span id="arrowIcon-sections-in-calculus-book-chapter-list" class="arrow-icon">&#9660;</span></h2>
+<div id="sections-in-calculus-book-chapter-list" class="chapter-toggle-list"><p>I have made a list of the sections in this particular chapter with links to the Hive post of the videos I have already finished.</p>
+<p>Note that I have started splitting each long video into sections and made a playlist for each. </p>
+<p><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ">Vectors and the Geometry of Space</a></p>
+<ol>
+<li><a href="https://peakd.com/hive-128780/@mes/vector-space-and-geometry-3d-coordinate-systems">3-D Coordinate Systems</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-vectors">Vectors</a><ul>
+<li><a href="https://peakd.com/hive-128780/@mes/complex-numbers-as-rotation-matrices">Complex Numbers as Rotation Matrices</a><ul>
+<li><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0E6x0dZEAx77Kqv7LLxYdbx">Playlist</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-dot-product">The Dot Product</a><ul>
+<li><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GbHgvpTY1mx61nTNO-Msl8">Playlist</a></li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product">The Cross Product</a><ul>
+<li><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FuRJ8rg-YVQvfPoPOwhuRW">Playlist</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/discovery-project-geometry-of-a-tetrahedron">Discovery Project: The Geometry of a Tetrahedron</a><ul>
+<li><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GoEi9wxl8nTFcfw1ay-_1T">Playlist</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong><a href="https://peakd.com/hive-128780/@mes/equations-of-lines-and-planes">Equations of Lines and Planes</a> (Current Video)</strong><ul>
+<li><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV">Playlist</a></li>
+<li>Laboratory Project: Putting 3D in Perspective</li>
+</ul>
+</li>
+<li>Cylinders and Quadric Surfaces</li>
+<li>Review<ul>
+<li>True-False Quiz</li>
+</ul>
+</li>
+<li>Problems Plus</li>
+</ol>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="topics-to-cover">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('topics-to-cover-list')">Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><p>Note that the timestamps will be included in the video description for each topic listed below.</p>
+<ol>
+<li>Lines<ul>
+<li>Vector Equation of a Line</li>
+<li>Parametric Equations of a Line</li>
+<li>Example 1<ul>
+<li>Solution to 1(a)</li>
+<li>Solution to 1(b)</li>
+</ul>
+</li>
+<li>Direction Numbers</li>
+<li>Symmetric Equations of a Line</li>
+<li>Example 2<ul>
+<li>Solution to 2(a)</li>
+<li>Solution to 2(b)</li>
+<li>Note on Example 2</li>
+</ul>
+</li>
+<li>Equation of a Line Segment</li>
+<li>Example 3</li>
+</ul>
+</li>
+<li>Planes<ul>
+<li>Vector Equation of a Plane</li>
+<li>Scalar Equation of a Plane</li>
+<li>Example 4</li>
+<li>Linear Equation of a Plane</li>
+<li>Example 5</li>
+<li>Example 6</li>
+<li>Parallel Planes</li>
+<li>Example 7<ul>
+<li>Solution to 7(a)</li>
+<li>Solution to 7(b)</li>
+</ul>
+</li>
+<li>Note 1: Two Linear Equations Can Represent a Line</li>
+<li>Note 2: Line of Intersection from Two Parametric Planes</li>
+<li>Example 8: Distance from a Point to a Plane</li>
+<li>Example 9</li>
+<li>Example 10</li>
+<li>Exercise 1</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="lines">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('lines-list')"><center>Lines <span id="arrowIcon-lines-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="lines-list" class="chapter-toggle-list"><p>A line in the xy-plane is determined when a point on the line and the direction of the line (its slope or angle of inclination) are given.</p>
+<p>The equation of the line can be written using the point-slope form.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySLek7JTXJLh8DL887ZA1sK3t1PLnDgMFo17dE9TaByc8G9cMEpPKNtNT1gpVn.png" alt="image.png"></p>
+<p>Likewise, a line L in three-dimensional space is determined when we know a point P<sub>0</sub>(x<sub>0</sub>, y<sub>0</sub>, z<sub>0</sub>) on L and the direction of L.</p>
+<div class="chapter-toggle chapter-sub" id="vector-equation-of-a-line">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('vector-equation-of-a-line-list')">Vector Equation of a Line <span id="arrowIcon-vector-equation-of-a-line-list" class="arrow-icon">&#9660;</span></h2>
+<div id="vector-equation-of-a-line-list" class="chapter-toggle-list"><p>In three dimensions the direction of a line is conveniently described by a vector, so we let <strong>v</strong> be a vector parallel to L.</p>
+<p>Let P(x, y, z) be an arbitrary point on L and let <strong>r<sub>0</sub></strong> and <strong>r</strong> be the position vectors of P<sub>0</sub> and P (that is, they have representations <strong>OP<sub>0</sub></strong> and <strong>OP</strong>).</p>
+<p>If <strong>a</strong> is the vector with representation <strong>P<sub>0</sub>P</strong>, as in the figure below, then the Triangle Law for vector addition gives <strong>r</strong> = <strong>r<sub>0</sub></strong> + <strong>a</strong>.</p>
+<p>But, since <strong>a</strong> and <strong>v</strong> are parallel vectors, there is a scalar t such that <strong>a</strong> = t<strong>v</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8UCCo4642hCma91Z2a8j5vxVhwB9dVkGS3dkwLRre3yn4GwaXz6jggWhfzNBb3.png" alt="image.png"></p>
+<p>The above equation is called a <strong>vector equation</strong> of L.</p>
+<p>Each value of the parameter t gives the position vector <strong>r</strong> of a point on L.</p>
+<p>In other words, as t varies, the line is traced out by the tip of the vector <strong>r</strong>.</p>
+<p>As the figure below indicates, positive values of t correspond to points on L that lie on one side of P<sub>0</sub>, whereas negative values of t correspond to points that lie on the other side of P<sub>0</sub>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySTDoGoKsr6Sb59YiDxqihM93qTF7HizpQHkwU34a91xYFMcp6u4TqZaJUTxuD.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="parametric-equations-of-a-line">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('parametric-equations-of-a-line-list')">Parametric Equations of a Line <span id="arrowIcon-parametric-equations-of-a-line-list" class="arrow-icon">&#9660;</span></h2>
+<div id="parametric-equations-of-a-line-list" class="chapter-toggle-list"><p>If the vector <strong>v</strong> that gives the direction of the line L is written in component form as <strong>v</strong> = &lt;a, b, c&gt;, then we have t<strong>v</strong> = &lt;ta, tb, tc&gt;.</p>
+<p>We can also write <strong>r</strong> = &lt;x, y, z&gt; and <strong>r<sub>0</sub></strong> = &lt;x<sub>0</sub>, y<sub>0</sub>, z<sub>0</sub>&gt;, so the earlier vector equation becomes:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGprCZVa6duD7sghPf2mJBE1R7PaP65i7ZZcjr8kfoASAF2iWzs4PicRBifNUJ.png" alt="image.png"></p>
+<p>Two vectors are equal if and only if their corresponding components are equal.</p>
+<p>Therefore we have the three scalar equations.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MYfHchGrkqLhPizu4RYoJyHv3VewjWhzue7YSGT7E5Jw4LxKnwman1oZR3KxWFm.png" alt="image.png"></p>
+<p>These equations are called <strong>parametric equations</strong> of the line L through the point P<sub>0</sub>(x<sub>0</sub>, y<sub>0</sub>, z<sub>0</sub>) and parallel to the vector <strong>v</strong> = &lt;a, b, c&gt;.</p>
+<p>Each value of the parameter t gives a point (x, y, z) on L.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-list')">Example 1 <span id="arrowIcon-example-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-list" class="chapter-toggle-list"><p>(a) Find a vector equation and parametric equations for the line that passes through the point (5, 1, 3) and is parallel to the vector <strong>i</strong> + 4<strong>j</strong> - 2<strong>k</strong>.</p>
+<p>(b) Find two other points on the line.</p>
+<h3>Solution to 1(a)</h3>
+<p>Let&#39;s graph out what we are given.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGdpYz2eWEYfnYFH4keNzzn7jtamW2mXCsZpR6wm3hfe5NZExvkAAbSNUAwg6e.png" alt="image.png"></p>
+<p>So the vector equation becomes:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCR4aKmRBoMymMRQjKk7sQJPaLPDgnTFzuK7QZBfWdBxRqz4yFX9CNnXDuYocv.png" alt="image.png"></p>
+<p>The parametric equations are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoAgyeefrqNcFGfjit6QASWZHh65mwGZeXUSsb2nvo1B8wNYdtyaCQX3PH1xoqhde1J.png" alt="image.png"></p>
+<p>Let&#39;s double check the graph using the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/wszwnpme">https://www.geogebra.org/calculator/wszwnpme</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySHhPjWj91Q1pMZd4x4h26XZxXFzYB4bh8HjYmHWZW2UssXUM1QPJzKjABEyM5.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGpXnXuxfdX1VzUBFPMc3ziA66Vw4uqFkXx2SrQRzRmXmbjG93MEfMyG2MxPbn.png" alt="image.png"></p>
+<h3>Solution to 1(b)</h3>
+<p>Choosing the parameter value t = 1 gives:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCsU3mfY8g7J179yYaKqj3ctF8ED38BUqekApDn3XZx7VNN9jasP4AdQDgoPZj.png" alt="image.png"></p>
+<p>Thus (6, 5, 1) is a point on the line.</p>
+<p>Similarly, choosing t = -1 gives the point (4, -3, 5).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hh7GnEhpCJt5TsEVKA6k3LUgzSTGMs7Zq2fLSeCsGAHzZtLvDe4zZRAEJDkda2.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="direction-numbers">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('direction-numbers-list')">Direction Numbers <span id="arrowIcon-direction-numbers-list" class="arrow-icon">&#9660;</span></h2>
+<div id="direction-numbers-list" class="chapter-toggle-list"><p>The vector equation and parametric equations of a line are not unique.</p>
+<p>If we change a point or the parameter or choose a different parallel vector, then the equations change.</p>
+<p>For instance, if, instead of (5, 1, 3), we choose the point (6, 5, 1) in Example 1, then the parametric equation of the line become:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRKxJ231B8ErMiW1vRSvjuo5VAspyWmiCXZGrCpzURM6zkctnnjj7baee4AHU56DjDc.png" alt="image.png"></p>
+<p>Or, if we stay with the point (5, 1, 3) but choose the parallel vector 2i + 8j - 4k, we arrive at the equations: </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTFGe95ASFonWQ3PJiuZFMQ44wckAzX9bPcGVTQot6iEHfnCQ7JguhWj37n4E3Mvcs.png" alt="image.png"></p>
+<p>In general, if a vector <strong>v</strong> = &lt;a, b, c&gt; is used to describe the direction of a line L, then the numbers a, b, and c are called <strong>direction numbers</strong> of L.</p>
+<p>Since any vector parallel to <strong>v</strong> could also be used, we see that any three numbers proportional to a, b, and c could also be used as a set of direction numbers for L.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="symmetric-equations-of-a-line">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('symmetric-equations-of-a-line-list')">Symmetric Equations of a Line <span id="arrowIcon-symmetric-equations-of-a-line-list" class="arrow-icon">&#9660;</span></h2>
+<div id="symmetric-equations-of-a-line-list" class="chapter-toggle-list"><p>Another way of describing a line L is to eliminate the parameter t from the parametric equations.</p>
+<p>If none of a, b, or c is 0, we can solve each of these equations for t, equate the results, and obtain:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySGjccQASKXTPcrAnj5opgumwS855Zn3rTGzYpE2xj1X83gmjLSiR5QA52dfc2.png" alt="image.png"></p>
+<p>These equations are called <strong>symmetric equations</strong> of L.</p>
+<p>Notice that the numbers a, b, and c that appear in the denominators of the equation above are direction numbers of L, that is, components of a vector parallel to L.</p>
+<p>If one of a, b, or c is 0, we can still eliminate t.</p>
+<p>For instance, if a = 0, we could write the equations of L as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCNV38eSdDiDviQZHZ1x5AbFLxdg3btSdKZMEEWT1xYeyTt1MtQXH8xctQFp16.png" alt="image.png"></p>
+<p>This means that L lies in the vertical plane x = x<sub>0</sub>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxr5U7kBdeiQC4qZZJRWs2MUuD1vWfgjtAvNyNjDnu4U7BnCapgUFDervFTYATkCuVf.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-list')">Example 2 <span id="arrowIcon-example-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-list" class="chapter-toggle-list"><p>(a) Find parametric equations and symmetric equations of the line that passes through the points A(2, 4, -3) and B(3, -1, 1).</p>
+<p>(b) At what points does this line intersect the xy-plane?</p>
+<h3>Solution 2(a)</h3>
+<p>Let&#39;s first graph out the line:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGso25wzHTkuiDiVhu2Sc9zmuQ8UamGHoaUJxFtv5xE5DpANGuVjXce5APdkmL.png" alt="image.png"></p>
+<p>We are not explicitly given a vector parallel to the line, but observe that the vector <strong>v</strong> with representation <strong>AB</strong> is parallel to the line and:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hh2P6ubm8QY9vyDrqHfri3d8rzNZzwhTHj2nMrKgczaC3sxtSRZGmegnf1Q1rt.png" alt="image.png"></p>
+<p>Thus the direction numbers are a = 1, b = -5, and c = 4.</p>
+<p>Taking the point A = (2, 4, -3) as P<sub>0</sub>, we see that the parametric equations are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAQDSEMuj7wjMu828yg3rXN8fk2Jw9yPwNQB79ML3N3iEgSih3sf91vtsMXjt5bAgn.png" alt="image.png"></p>
+<p>And the symmetric equations are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S6U3zkTDJL4gjx4wVUmN5WCxrgeCfHuvP1KooMx35HAS2qhreVQJtS1yp8r8WrtS.png" alt="image.png"></p>
+<h3>Solution to (b)</h3>
+<p>The line intersects the xy-plane when z = 0, so we put z = 0 in the symmetric equations and obtain:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxpXQpjAkc3QQqQgJfMNRRRSgLgQ41QiayqPfQfCUaHBBTXv7p3gDw6RPzHF64zAByw.png" alt="image.png"></p>
+<p>Thus the line intersects the xy-plane at the point P = (11/4, 1/4, 0).</p>
+<p>Let&#39;s double check the graph using the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/cwrevexn">https://www.geogebra.org/calculator/cwrevexn</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kphj6icptYAYY9E7ggd1sK82PcRF1xXFbJVhPXu5or1uh4qBu9KaX4nZTEMrteW.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGghwcFtw3JDeBk7qiLeKLSdZchP7XpGK4GHX8zGAjRAXfXuKiHj8WKLxqntJ3.png" alt="image.png"></p>
+<h3>Note on Example 2</h3>
+<p>In general, the procedure of Example 2 shows that direction numbers of the line L through the points P<sub>0</sub>(x<sub>0</sub>, y<sub>0</sub>, z<sub>0</sub>) and P<sub>1</sub>(x<sub>1</sub>, y<sub>1</sub>, z<sub>1</sub>) are x<sub>1</sub> - x<sub>0</sub>, y<sub>1</sub> - y<sub>0</sub>, and z<sub>1</sub> - z<sub>0</sub> and so symmetric equations of L are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmm5sZEx95oFyuCm633AFBawivvWavToiJ2bD3Nj974Acr5QXor5DXdMxDzchv6wvVz.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="equation-of-a-line-segment">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('equation-of-a-line-segment-list')">Equation of a Line Segment <span id="arrowIcon-equation-of-a-line-segment-list" class="arrow-icon">&#9660;</span></h2>
+<div id="equation-of-a-line-segment-list" class="chapter-toggle-list"><p>Often, we need a description, not of an entire line, but of just a line segment.</p>
+<p>How, for instance, could we describe the line segment AB in Example 2?</p>
+<p>If we put t = 0 in the parametric equations in Example 2(a), we get the point A = (2, 4, -3).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4Js77WtFoVqM7MN6A7kAMEDdFP8vEgAPGxfgGzUBW5QsoH9EfME8Tm2CmyqcpbJpG.png" alt="image.png"></p>
+<p>And if we put t = 1, we get the point B = (3, -1, 1).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySEA6bzS1Z3KWjoyJ23Toegv3JRTYjhoZ6Pn9gyynZV4mTUJbp8HzYQWSBhBCD.png" alt="image.png"></p>
+<p>So the line segment AB is described by the vector equation:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRKjMsJFauHN8u5AAMmJ7F8pohrd42Rw6ocp1jJy76shcidBB2SsBJcUEiucpPkcheE.png" alt="image.png"></p>
+<p>In general, we know from the earlier vector equation through the (tip of the) vector <strong>r<sub>0</sub></strong> in the direction of a vector <strong>v</strong> is <strong>r</strong> = <strong>r<sub>0</sub></strong> + t<strong>v</strong>.</p>
+<p>If the line also passes through (the tip of) <strong>r<sub>1</sub></strong>, then we can take <strong>v</strong> = <strong>r<sub>1</sub></strong> - <strong>r<sub>0</sub></strong> and so its vector equation is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWX9gzy17XgqNtyTvyi8i2i5AF7SjKxecFWTwp2CwwzSiXZayJcUZS2nNLon85muE.png" alt="image.png"></p>
+<p>The line segment from <strong>r<sub>0</sub></strong> to <strong>r<sub>1</sub></strong> is given by the parameter 0 ≤ t ≤ 1. </p>
+<p>Thus we can summarize as follows:</p>
+<hr>
+<p>The line segment from <strong>r<sub>0</sub></strong> to <strong>r<sub>1</sub></strong> is given by the vector equation:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFw4zHnWxyjtNNpYgQNGz1Taxe4Hnn2dBL7obXGxcdoW9Ck9kLMXpkituVx174veSQu.png" alt="image.png"></p>
+<p>Notice that if we plug in t = 0 or t = 1, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hgw7badtrgJrFwJPBj5YXr7hMrMtPY889yUkHC6fuLwhu6th9ei91FN8GrN9Fb.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-list')">Example 3 <span id="arrowIcon-example-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-list" class="chapter-toggle-list"><p>Show that the lines L<sub>1</sub> and L<sub>2</sub> with parametric equations, shown below, are <strong>skew lines</strong>; that is, they do not intersect and are not parallel (and therefore do not lie in the same plane). </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ykeZb2o5xQSdrDzswqAZBojfB7s1JPXm8E3CHubWJJc3YRa6ao4qK1dHSAQQ6G.png" alt="image.png"></p>
+<p><strong>Solution:</strong></p>
+<p>The lines are not parallel because the corresponding direction vectors &lt;1, 3, -1&gt; and &lt;2, 1, 4&gt; are not parallel. (Their components are not proportional or scalar multiples of each other). </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BJ5b2dyP8kLi3HL4wYhC646q1pBH4P7XWdwEbJS9C3FHcAQqdGbogGqxHhYz2Wvu.png" alt="image.png"></p>
+<p>If L<sub>1</sub> and L<sub>2</sub> had a point of intersection, there would be values of t and s such that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySEA5tUqnYP8gqpXcUHUbFUhixkVxGz31o1ozAkxrWvS6pkBq8YBMc6tnMzo2j.png" alt="image.png"></p>
+<p>If we solve the first two equations, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySTDnSRuhDVowjVuEhQ5SbaYzWyY39tLJZACmbwqwiW7Ng7varnZanVcv5JUf1.png" alt="image.png"></p>
+<p>But if we plug these values into the third equation, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JkCmxfZTNgDaQ9NpDcbBDSHDaUeqXDNaWC7AA2yNgX1ad5M51YwQTcEevB5MypdY.png" alt="image.png"></p>
+<p>Therefore there are no values of t and s that satisfy the three equations, so L<sub>1</sub> and L<sub>2</sub> do not intersect.</p>
+<p>Thus L<sub>1</sub> and L<sub>1</sub> are skew lines.</p>
+<p>Here is a graph of the lines using the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/jwvg86zk">https://www.geogebra.org/calculator/jwvg86zk</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzLNbh82vVkjSgdCXwa4sy7XQUeeLiwhaN6A84PgpottEDRkJDMqax5heJTSKnSyi2.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcPAu8nAvCr8Cvibws6nMfFJHdV3EvDK4hHivoeiA4UJidBZq79kfp1FHDjTveMSqr4.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAVdtFVThge1bJxMY7M2Gubv5cWFTtpnLTw5bY6acVmYAEo9FEN6KhKjv2YfJJeBiE.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="planes">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('planes-list')"><center>Planes <span id="arrowIcon-planes-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="planes-list" class="chapter-toggle-list"><p>Although a line in space is determined by a point and a direction, a plane in space is more difficult to describe.</p>
+<div class="chapter-toggle chapter-sub" id="vector-equation-of-a-plane">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('vector-equation-of-a-plane-list')">Vector Equation of a Plane <span id="arrowIcon-vector-equation-of-a-plane-list" class="arrow-icon">&#9660;</span></h2>
+<div id="vector-equation-of-a-plane-list" class="chapter-toggle-list"><p>A single vector parallel to a plane is not enough to convey the &quot;direction&quot; of the plane, but a vector perpendicular to the plane does completely specify its direction.</p>
+<p>Thus a plane in space is determined by a point P<sub>0</sub>(x<sub>0</sub>, y<sub>0</sub>, z<sub>0</sub>) in the plane and a vector <strong>n</strong> that is orthogonal to the plane.</p>
+<p>This orthogonal vector <strong>n</strong> is called a <strong>normal vector</strong>.</p>
+<p>Let P(x, y, z) be an arbitrary point in the plane, and let <strong>r<sub>0</sub></strong> and <strong>r</strong> be the position vectors of P<sub>0</sub> and P.</p>
+<p>Then the vector <strong>r</strong> - <strong>r<sub>0</sub></strong> is represented by <strong>P<sub>0</sub>P</strong> as shown in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ykuEM7g6LXfhy8w3DH2U8RUvot4CnidR7qa6LmtxNqePYRq295sENnzq4vB2gh.png" alt="image.png"></p>
+<p>The normal vector <strong>n</strong> is orthogonal to every vector in the given plane.</p>
+<p>In particular, <strong>n</strong> is orthogonal to <strong>r</strong> - <strong>r<sub>0</sub></strong>, and using the fact that the dot product is zero for perpendicular vectors, so we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxp9BHhEx2HMbJbPsnWFEAoA9XG5gP3GyEDu612hN7zwFMegTGTeCZL1UZsGNMuPbsk.png" alt="image.png"></p>
+<p>The above equation can be rewritten as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSz8J2EzZy9rbFe971vNVv2trq4uGjQxE74xajs4EGRVHFHLtZMbFya9soHSESZHVMF.png" alt="image.png"></p>
+<p>Either equation above is called a <strong>vector equation of the plane</strong>.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="scalar-equation-of-a-plane">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('scalar-equation-of-a-plane-list')">Scalar Equation of a Plane <span id="arrowIcon-scalar-equation-of-a-plane-list" class="arrow-icon">&#9660;</span></h2>
+<div id="scalar-equation-of-a-plane-list" class="chapter-toggle-list"><p>To obtain a scalar equation for the plane, we write <strong>n</strong> = &lt;a, b, c&gt;, <strong>r</strong> = &lt;x, y, z&gt;, and <strong>r<sub>0</sub></strong> = &lt;x<sub>0</sub>, y<sub>0</sub>, z<sub>0</sub>&gt;.</p>
+<p>Then the vector equation becomes:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw9kF8m5URg7XWrZYRTESLH2eYF6YR4Fz5bjFE3b6cvm4UqbndsBRNKed67jxFYVWZG.png" alt="image.png"></p>
+<p>The above equation is called the <strong>scalar equation of the plane through</strong> P<sub>0</sub>(x<sub>0</sub>, y<sub>0</sub>, z<sub>0</sub>) <strong>with normal vector n</strong> = &lt;a, b, c&gt;.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-list')">Example 4 <span id="arrowIcon-example-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-list" class="chapter-toggle-list"><p>Find an equation of the plane through the point (2, 4, -1) with normal vector <strong>n</strong> = &lt;2, 3, 4&gt;.</p>
+<p>Find the intercepts and sketch the plane.</p>
+<p><strong>Solution:</strong></p>
+<p>Putting in <strong>n</strong> = &lt;a, b, c&gt; = &lt;2, 3, 4&gt; and P<sub>0</sub> = (x<sub>0</sub>, y<sub>0</sub>, z<sub>0</sub>) = (2, 4, -1) into the scalar equation of the plane, we obtain:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbg12BeQKHHBdBwCAHAPujveWiKF4Yk71ehc3JFQ2KDbMj9rc2yYTxtFbcudkxZPSc.png" alt="image.png"></p>
+<p>To find the x-intercept we set y = z = 0 in this equation and obtain x = 6.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCWxscfU6kQtNmSt9oLb2oieyPbb8a717PbLQGKh8XutNrP1aNYxdUf9Cbm9rR.png" alt="image.png"></p>
+<p>Similarly, the y-intercept is 4 and the z-intercept is 3.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDvja1Cnwi76ceRLtDoLbBDZS3RtX8gEqBe8nWUn8aLr8gKc5PnPUpFc4bsQCT.png" alt="image.png"></p>
+<p>This enables us to sketch the portion of the plane that lies in the first octant. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHdQDGn4ZhbwFGrTnB4474irmegY7v3zHct5QhyUYmfDrUEmxSj5WxFnMxDm5VyZjx4.png" alt="image.png"></p>
+<p>Let&#39;s graph this using the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/yrgywmbr">https://www.geogebra.org/calculator/yrgywmbr</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSPFBxuJd8qiojL1HZo6WYKQEi9cbJbuB8Gj5JHj3fYsvm1YbQCfNfRPvuMeeReqY.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmjJ76UaGCVvDSKLSmTVoneWSuP6WhG9fuZZNi1CWytEUT3e4FQdouoj21Kes4GtRmH.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="linear-equation-of-a-plane">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('linear-equation-of-a-plane-list')">Linear Equation of a Plane <span id="arrowIcon-linear-equation-of-a-plane-list" class="arrow-icon">&#9660;</span></h2>
+<div id="linear-equation-of-a-plane-list" class="chapter-toggle-list"><p>By collecting terms in the scalar equation of the plane we can rewrite the equation of a plane as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvvzzPxLit4GYZgqHseXjo6ZrxDAj6oQgS33oaux68tR4oxutrmGZJu1CrGGqZ.png" alt="image.png"></p>
+<p>The above equation is called a <strong>linear equation</strong> in x, y, and z.</p>
+<p>Conversely, it can be shown that if a, b, and c are not all 0, then the linear equation represents a plane with normal vector &lt;a, b, c&gt; (see <strong>Exercise 1</strong> at the end of the video).</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-5">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-5-list')">Example 5 <span id="arrowIcon-example-5-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-5-list" class="chapter-toggle-list"><p>Find an equation of the plane that passes through the points P(1, 3, 2), Q(3, -1, 6), and R(5, 2, 0).</p>
+<p><strong>Solution:</strong></p>
+<p>The vectors <strong>a</strong> and <strong>b</strong> corresponding to <strong>PQ</strong> and <strong>PR</strong> are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hgkmciR4PZiiVayByxrbwnKHsSdVB62RN1USLN6vBo4wmyykmoCFPbW2QDjhnb.png" alt="image.png"></p>
+<p>Since both <strong>a</strong> and <strong>b</strong> lie in the plane, their <a href="https://youtu.be/rdityjLg7bI">cross product</a> <strong>a</strong> x <strong>b</strong> is orthogonal to the plane and can be taken as the normal vector, thus:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48GjQCZGnp4TBAvVXb3ESx6x9Yjjk4dmtY6MnixXtDVJ9YsbuiCzCyfWx8mZHq88vY.png" alt="image.png"></p>
+<p>With the point P(1, 3, 2) and the normal vector <strong>n</strong>, an equation of the plane is: </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySUpqT7s93P9PsBmJWU2jBXqB89ZP4niMzXhq9CgnipADo14KKRTw3HTANJYbG.png" alt="image.png"></p>
+<p>Let&#39;s graph this plane using the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/mm6t7n4q">https://www.geogebra.org/calculator/mm6t7n4q</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MsrmvuNPM8KRpJVs4aUL7r29TnqmquDNiadGVqKtoDzPjjdEg3b54JJjWzDix3n.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EpA7s947Emic4cDBCEiC8BATiSvjNX1eAdZdhhsu2ZtqgapW2iK5wSdTCXeTGCXzSUh.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-6">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-6-list')">Example 6 <span id="arrowIcon-example-6-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-6-list" class="chapter-toggle-list"><p>Find the point at which the line with parametric equations x = 2 + 3t, y = -4t, z = 5 + t intersects the plane 4x + 5y - 2z = 18.</p>
+<p><strong>Solution:</strong></p>
+<p>We substitute the expression for x, y, and z from the parametric equations into the equation of the plane:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvxwppucYLodYJTHbHhwboeuFCqwDxoq41wok9f7GDJAd4jU5KW6a9m1ikwt2E.png" alt="image.png"></p>
+<p>Therefor the point of intersection occurs when the parameter value is t = -2.</p>
+<p>Plugging this value into the parametric equations of a line we get the point of intersection to be (-4, 8, 3).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvidaSQ9RmjmtMsgZPGdkp6EmAAbLiF8BqRrit1CSMA6hamchgsxgNgXZ5r9KN.png" alt="image.png"></p>
+<p>Let&#39;s graph this using the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/raqsvnad">https://www.geogebra.org/calculator/raqsvnad</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D1dSh6jx61ZESh8SR8vaBsrWP1P7xnFFwSwGXPhnnPLDsnRLS9tMTz8dMb1WkZ3i2.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wXNPMJdD5T8A699wnrz7xeH3K98KXqeLNDbYbQUG3T4YJs5ciDVfs6JQGUdBayd76EW.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="parallel-planes">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('parallel-planes-list')">Parallel Planes <span id="arrowIcon-parallel-planes-list" class="arrow-icon">&#9660;</span></h2>
+<div id="parallel-planes-list" class="chapter-toggle-list"><p>Two planes are parallel if their normal vectors are parallel.</p>
+<p>For instance, the planes x + 2y - 3z = 4 and 2x + 4y - 6z = 3 are parallel because their normal vectors <strong>n<sub>1</sub></strong> = &lt;1, 2, -3&gt; and <strong>n<sub>2</sub></strong> = &lt;2, 4, -6&gt; and <strong>n<sub>2</sub></strong> = 2<strong>n<sub>1</sub></strong>.</p>
+<p>If two planes are not parallel, then they intersect in a straight line and the angle between the two planes is defined as the acute angle between their normal vectors, as shown in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S9Q1Sbk8RqJruQMRjawMUbdMujrt7XTEsvwjYJsUGmicof7PoE9osd2TZ1XyeFdz.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-7">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-7-list')">Example 7 <span id="arrowIcon-example-7-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-7-list" class="chapter-toggle-list"><p>(a) Find the angle between the planes: x + y + z = 1 and x - 2y + 3z = 1.</p>
+<p>(b) Find symmetric equations for the line of intersection L of these two planes.</p>
+<h3>Solution to 7(a)</h3>
+<p>The normal vectors of these planes are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YdYs1UnavMScDZtvo5NhMdvLz6knBHzUfBeVjrzTRM3sYPbLZHHupdt9zMpfCu6F6.png" alt="image.png"></p>
+<p>And so, if θ is the angle between the planes, we can apply the equation for the geometric interpretation of the dot product and get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySj96tfdgqszUzfA3P36CWrGVtgbMH6yEYsLYPR1EJ7BwYa8cEt9H2nCn2LxAw.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>acos(2/sqrt(42)) = 72.02471619019111  </p>
+<p>Let&#39;s graph out the planes and double check our work using the GeoGebra 3D graphing calculator:</p>
+</blockquote>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/kttfn3pk">https://www.geogebra.org/calculator/kttfn3pk</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MYf9URrowRvSTRZcHToV3x8Ay1HB669ndRC4bWEBm3KEJvVXr3a4ge5NnWBzGjq.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23x1YNUhPxgbRzRnqjjnjNs8mTsL6hh7LXuAnbyN9yfjHmxfQFoR4Fbz1ii2nCRy52VsB.png" alt="image.png"></p>
+<h3>Solution to 7(b)</h3>
+<p>We first need to find a point on L.</p>
+<p>For instance, we can find the point where the line intersects the xy-plane by setting z = 0 in the equations of both planes.</p>
+<p>This gives the equations x + y = 1 and x - 2y = 1, whose solution is x = 1, y = 0.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw9kF8ky17FCaAyQEJXuqTDczNPDXpc2o4bTKQudjs61rgFeMXTshd1tegLqmkpcfaP.png" alt="image.png"></p>
+<p>So the point (1, 0, 0) lies on L, since this point satisfies the equations of both planes.</p>
+<p>Now we observe that, since L lies in both planes, it is perpendicular to both of the normal vectors.</p>
+<p>Thus a vector <strong>v</strong> parallel to L is given by the cross product, since the cross product gives a perpendicular vector:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kphi8qGuXwmf1tUB9zmf26NCLzqpHWQKsk6CZzEjUfupnFvg6DK7qEjtWNhseP2.png" alt="image.png"></p>
+<p>And so the symmetric equations of L can be written as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySWQBMuqjMi9XBxzQRZjJpFppFt2MnKAVHvs2MDnfth456CkALJwnLRc6xVaNY.png" alt="image.png"></p>
+<p>Let&#39;s graph out the line of intersection using the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/kttfn3pk">https://www.geogebra.org/calculator/kttfn3pk</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S6U3zfRUqDaNpPsxiJxSg9K566rgavUKDWSZT84TNXd7uyNDiwQ99ZZRTu6qByRv.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23yU2hmBHyqpnY2buNDn36V8jmtA8KRDDWn7tCjsV2sJfZPaKFr21mMxnZTP5JZeJdxYa.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="note-1-two-linear-equations-can-represent-a-line">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('note-1-two-linear-equations-can-represent-a-line-list')">Note 1: Two Linear Equations Can Represent a Line <span id="arrowIcon-note-1-two-linear-equations-can-represent-a-line-list" class="arrow-icon">&#9660;</span></h2>
+<div id="note-1-two-linear-equations-can-represent-a-line-list" class="chapter-toggle-list"><p>Since a linear equation in x, y, and z represents a plane and two nonparallel planes intersect in a line, it follows that two linear equations can represent a line.</p>
+<p>The points (x, y, z) that satisfy both a<sub>1</sub>x + b<sub>1</sub>y + c<sub>1</sub>z + d<sub>1</sub> = 0 and a<sub>2</sub>x + b<sub>2</sub>y + c<sub>2</sub>z + d<sub>2</sub> = 0 lie on both of these planes, and so the pair of linear equations represents the line of intersection of the planes (if they are not parallel).</p>
+<p>For instance, in Example 7 the line L was given as the line of intersection of the planes x + y + z = 1 and x - 2y + 3z = 1.</p>
+<p>The symmetric equations that we found for L could be written as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kphqavTEPwfkQmPsfT1rF2nMjCXV3Yg2aAApuu1GSi3TVWkqVhu2SFU3J54hAWo.png" alt="image.png"></p>
+<p>These equations again are a pair of linear equations.</p>
+<p>They exhibit L as the line of the intersection of the planes (x - 1)/5 = y/(-2) and y/2 = z/3 as in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/241ttYXcEeUTq2B7tY4q3hDk27AQ1dg2uzSYcnbHrgob8u7wFwXHMxkKW5UFkiXPskkMx.png" alt="image.png">
+	
+The above figure shows that the line L in Example 7 can also be regarded as the line of intersection of planes from its symmetric equations. 
+	
+We can graph out the 4 equations of the planes (two from Example 7 and two from the symmetric equations) and show that they all intersect at the same common line! #Amazing
+	</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/kttfn3pk">https://www.geogebra.org/calculator/kttfn3pk</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgeG7nj2mYbZu4a4GzmbTEsUTUqmFMzN64MkPXTTSNP56qg63nAPpWJTf6coSZEC.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23yJdXdY5vfczAqBUYJ2W7NGP4uBrgyyZeBVNsTqSzVtJUEPmYuMkQdnwKMa4HJf1YBEt.png" alt="image.png">
+	
+In general, when we write the equations of a line in symmetric form:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YQciGwZnFgq49MxiqFaie2KHkX6wfBf7YToGh8a5eKFBdEesiMMFKAUQLQvXTrau6.png" alt="image.png"></p>
+<p>Then we can regard the line as the line of intersection of the two planes:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YdYs1WAanKxYv8NeJS8mA1ynnseGTC3kHNs53h2BU9eD2GHshYCo6A5Tb7Wf6Y85j.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="note-2-line-of-intersection-from-two-parametric-planes">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('note-2-line-of-intersection-from-two-parametric-planes-list')">Note 2: Line of Intersection from Two Parametric Planes <span id="arrowIcon-note-2-line-of-intersection-from-two-parametric-planes-list" class="arrow-icon">&#9660;</span></h2>
+<div id="note-2-line-of-intersection-from-two-parametric-planes-list" class="chapter-toggle-list"><p>Note that another way to find the line of intersection is to solve the equation of the planes for two of the variables in terms of the third, which can be taken as the parameter.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySZipVUscZHYEKJYRMde5xezjXbRGUS4aFHxtppNxYJcARUHtENofoeB5Rs4gg.png" alt="image.png"></p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/kttfn3pk">https://www.geogebra.org/calculator/kttfn3pk</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvXW8BiHKZ6ZTVU4BVbM7QkuEGVuNK7tYB5krY5d8dygd2aDjmQiNCe8FMDMUc.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/241trU7JNbGkKnnWTs8XN9pb2Uea4evJFosFDT39YiTSRf2g6g66NCaLt4UpQZTE9sFrr.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-8-distance-from-a-point-to-a-plane">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-8-distance-from-a-point-to-a-plane-list')">Example 8: Distance from a Point to a Plane <span id="arrowIcon-example-8-distance-from-a-point-to-a-plane-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-8-distance-from-a-point-to-a-plane-list" class="chapter-toggle-list"><p>Find a formula for the distance D from a point P<sub>1</sub>(x<sub>1</sub>, y<sub>1</sub>, z<sub>1</sub>) to the plane ax + by + cz + d = 0.</p>
+<p><strong>Solution:</strong></p>
+<p>Let P<sub>0</sub>(x<sub>0</sub>, y<sub>0</sub>, z<sub>0</sub>) be any point in the given plane and let <strong>b</strong> be the vector corresponding to <strong>P<sub>0</sub>P<sub>1</sub></strong>, then:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YQciGjCNDScSTEhXE9GjYaR1XZar8VYkaGY8rabBAZaBP7jQwCfFsrtg1GYrB1fGh.png" alt="image.png"></p>
+<p>From the figure below you can see that the distance D from P<sub>1</sub> to the plane is equal to the absolute value of the scalar projection of <strong>b</strong> onto the normal vector <strong>n</strong> = &lt;a, b, c&gt;.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JkCmxZSAvDaqiGud3Y5iZnobbPirYYPSkUysb3jHnejeQPPqLN3ee7RUw31EaBnb.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNRVyjBwq9hwHSe1Wxu98UqXQ5pkfyqX6obVVJtC4suYNmX1Brmrdjgo3hWRBvFtpb.png" alt="image.png"></p>
+<p>Since P<sub>0</sub> lies in the plane, its coordinates satisfy the equation of the plane and so we have ax<sub>0</sub> + by<sub>0</sub> + cz<sub>0</sub> + d = 0.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoeMEyVrxZcRtqP64mGSEjdKyu2dJAapgRBFERHA5Dr2Hsd76XnXM6geJN4MyMEpVtF.png" alt="image.png"></p>
+<p>Thus the formula for D can be written as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6SCG4UgqfuJJAWbuTvRwyjQQ9XDtKTivBoScKfMNdwUpPkn1ijSmgeUkWYmoMSY7H.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-9">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-9-list')">Example 9 <span id="arrowIcon-example-9-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-9-list" class="chapter-toggle-list"><p>Find the distance between the parallel planes 10x + 2y - 2z = 5 and 5x + y - z = 1.</p>
+<p><strong>Solution:</strong></p>
+<p>First we note that the planes are parallel because their normal vectors &lt;10, 2, -2&gt; and &lt;5, 1, -1&gt; are parallel, that is they are multiples of each other.</p>
+<p>To find the distance D between the planes, we choose any point on one plane and calculate its distance to the other plane.</p>
+<p>In particular, if we put y = z = 0 in the equation of the first plane, we get 10x = 5 and so (1/2, 0, 0) is a point in this plane.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmjqriHA9RAogkqrErrwngCRfoZpz2ZdHqE7Bu2nP34ghc9JvV9gGXz5ZqnbcuKnkt.png" alt="image.png"></p>
+<p>Thus by the distance formula the distance between (1/2, 0, 0) and the plane 5x + y - z - 1 = 0 is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S6U3zeup5jCHQeULc5xM4UhQjEWvX3deCbgbSTJjRtnz7aWYbwP1ZXcSm9mXo8je.png" alt="image.png"></p>
+<p>So the distance between the planes is √(3/6) = sqrt(3)/6 = 0.288675134594813.</p>
+<p>Let&#39;s graph the two planes and calculate its distance using the amazing GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/zmwhau8b">https://www.geogebra.org/calculator/zmwhau8b</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kpgUxGGxDUkTjKYTfnkiKGQxDvEDsYo2c889To5tBSCLKJaqNJB2ZwmvBkzHtmV.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/245J6SPZNK9R5enYUvqfxt5bMKSqpjT5z3fUrUZmNr7ib4of77YVUxfFiiBmQv9R66xNV.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHdXrMnRK1ii37jd6A7zukPHGKbK49s6Gs6g3kzPn9L8zH5iN2nwkWHsWDM78GZYaac.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-10">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-10-list')">Example 10 <span id="arrowIcon-example-10-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-10-list" class="chapter-toggle-list"><p>In Example 3 we showed that the following lines are skew:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ykh98Hw2td3ThgraaZqzT7y8gmkNrCYPSmWMnYLDfqfsbS8qHgA3k6PHm6xamr.png" alt="image.png"></p>
+<p>Find the distance between them.</p>
+<p><strong>Solution:</strong></p>
+<p>Since the two lines L<sub>1</sub> and L<sub>2</sub> are skew, they can be viewed as lying on two parallel planes P<sub>1</sub> and P<sub>2</sub>.</p>
+<p>The distance between L<sub>1</sub> and L<sub>2</sub> is the same as the distance between P<sub>1</sub> and P<sub>2</sub>, which can be computed as in Example 9.</p>
+<p>The common normal vector to both planes must be orthogonal to both <strong>v<sub>1</sub></strong> = &lt;1, 3, -1&gt; (the direction of L<sub>1</sub>) and <strong>v<sub>2</sub></strong> = &lt;2, 1, 4&gt; (the direction of L<sub>2</sub>).</p>
+<p>So a normal vector is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S9Q1ScL1Zr1wPAc4LLDbYVpWJmwxdUEGaoUuHVPncQyusgvzu9mZtd6h6CqweVJq.png" alt="image.png"></p>
+<p>If we put s = 0 in the equations of L<sub>2</sub>, we get the point (0, 3, -3) on L<sub>2</sub> and so an equation for P<sub>2</sub> is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDqqtJdHy5CBuH2QehX3PDspHdVQ7zzYWuWisg4cfV9rejcixDJWabnRavjtET.png" alt="image.png"></p>
+<p>If we now set t = 0 in the equations for L<sub>1</sub>, we get the point (1, -2, 4) on P<sub>1</sub>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YdYs1TDmZ2LRG9pVQ5t6zzTpiCC5JzqcBE4NqddxoM1wGUZxD3s3ajWT4AEfZc5pB.png" alt="image.png"></p>
+<p>So the distance between L<sub>1</sub> and L<sub>2</sub> is the same as the distance from (1, -2, 4) to 13x -6y - 5z + 3 = 0.</p>
+<p>Thus by the distance formula, the distance is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hh3wvukkrKDstekx3Yfec15PH6xR6kT4KTXFscXgRaCKN72C9SsSHG2satx99F.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>13 - 6·(-2) - 5·(4) + 3 = 8 
+13^2 + 6^2 + 5^2 = 230 
+8/sqrt(230) = 0.52750437871663 </p>
+</blockquote>
+<p>Let&#39;s graph and double check our calculations using the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/kccatfbp">https://www.geogebra.org/calculator/kccatfbp</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySLepP7B9qE4MG2iybJ6X2rBF2ySSdMDV8eqdoHXyUCeUiVqGYxTMhCyc3Q6oj.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAVeHp3CZGDVomRhxX6nHSZjdP4o9SFJ8dPdGZo2AbLHy1nep2ju1pCaTosEhssc1W.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EqFwPk1EnDSdbPjfhn15QEQzi1m9i1HbR8U12VrP8kfyqYV8CdWWQ1BS4TFRBzECnYo.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EqFwPk1EnDSdbPjfhn15QEQzi1m9i1HbR8U12VrP8kfyqYV8CdWWQ1BS4TFRBzECnYo.png" alt="image.png"></p>
+<p>Note that in GeoGebra the distance formula required that I know the equation of both planes, and in which I solved the first plane as follows:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxQSgTw4KMymDrRhyVSsHMPMWjpHWRFmAUtWU4ABZF41bY7JcGDxCGUJ1W9saG.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-1-list')">Exercise 1 <span id="arrowIcon-exercise-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-1-list" class="chapter-toggle-list"><p>If a, b, and c are not all 0, show that the equation ax + by + cz + d = 0 represents a plane and &lt;a, b, c&gt; is a normal vector to the plane.</p>
+<p><strong>Hint:</strong> Suppose a ≠ 0 and rewrite the equation in the form:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRKjMsJHAFSjbmK2XaMGh3Xaq3bBJxQiQEmDR8447TU6e9w8piRFpAFWjujJHwx8mFG.png" alt="image.png"></p>
+<p><strong>Solution:</strong></p>
+<p>Since a, b, and c are not all 0, then we can assume that one of them is not 0. </p>
+<p>If a ≠ 0, then we can write the equation as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo8ZYbEvjsFCtZhUNi1LK8jfdZ9uSZnpBpNqMewWWxiBev7iXxruHzxFcteFc9YhEGD.png" alt="image.png"></p>
+<p>We can rewrite this as a dot product.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4Yx2vuL5DPbUnxVHHPoExC1vaS8Mf1nxPZMnJDenpyRtxEx27ZyJMb9kQ2awZ2Y.png" alt="image.png"></p>
+<p>Thus we have shown that the given equation can be written as a vector equation of a plane with normal vector <strong>n</strong> = &lt;a, b, c&gt; and <strong>r</strong> - <strong>r<sub>0</sub></strong> representing a vector on the plane.</p>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/hive-128780/@mes/equations-of-lines-and-planes" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (July 8, 2023) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/foplfhmg', YT_ID = 'qWQz6qPhXR8';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

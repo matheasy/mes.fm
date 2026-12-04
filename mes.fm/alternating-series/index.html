@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I go over further into the wonderful world of Infinite Sequences and Series and this time look at Alternating Series; which are series that...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/alternating-series" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/alternating-series">
+  <meta property="og:title" content="Infinite Sequences and Series: Alternating Tests">
+  <meta property="og:description" content="In this video I go over further into the wonderful world of Infinite Sequences and Series and this time look at Alternating Series; which are series that...">
+  <meta property="og:image" content="https://cdn.steemitimages.com/DQmU6oD6PSTnN5hC1zA5PMCu44vEXVbdKkRS3sjLJ38afGE/Alternating%20Series.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Infinite Sequences and Series: Alternating Tests">
+  <meta name="twitter:description" content="In this video I go over further into the wonderful world of Infinite Sequences and Series and this time look at Alternating Series; which are series that...">
+  <meta name="twitter:image" content="https://cdn.steemitimages.com/DQmU6oD6PSTnN5hC1zA5PMCu44vEXVbdKkRS3sjLJ38afGE/Alternating%20Series.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Infinite Sequences and Series: Alternating Tests | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/infinite-sequences-and-series-alternating-tests">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-series-and-sequences-alternating-tests">Infinite Series and Sequences: Alternating Tests</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#introduction-to-alternating-series">Introduction to Alternating Series</a>
+      <a href="#the-alternating-series-test">The Alternating Series Test</a>
+      <a class="toc-sub" href="#proof-of-the-alternating-series-test">Proof of the Alternating Series Test</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#estimating-sums">Estimating Sums</a>
+      <a class="toc-sub" href="#alternating-series-estimation-theorem">Alternating Series Estimation Theorem</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#important-note">IMPORTANT NOTE</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+      <a class="toc-sub" href="#exercise-2">Exercise 2</a>
+      <a class="toc-sub" href="#exercise-3">Exercise 3</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Infinite Sequences and Series: Alternating Tests</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>August 16, 2019</span>
+      <span>11 votes</span>
+      <span>0 comments</span>
+      <span>0 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-series-and-sequences-alternating-tests">Infinite Series and Sequences: Alternating Tests</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#introduction-to-alternating-series">Introduction to Alternating Series</a>
+      <a href="#the-alternating-series-test">The Alternating Series Test</a>
+      <a class="toc-sub" href="#proof-of-the-alternating-series-test">Proof of the Alternating Series Test</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#estimating-sums">Estimating Sums</a>
+      <a class="toc-sub" href="#alternating-series-estimation-theorem">Alternating Series Estimation Theorem</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#important-note">IMPORTANT NOTE</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+      <a class="toc-sub" href="#exercise-2">Exercise 2</a>
+      <a class="toc-sub" href="#exercise-3">Exercise 3</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://cdn.steemitimages.com/DQmU6oD6PSTnN5hC1zA5PMCu44vEXVbdKkRS3sjLJ38afGE/Alternating%20Series.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/opttuads" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p>In this video I go over further into the wonderful world of Infinite Sequences and Series and this time look at Alternating Series; which are series that alternate from positive and negative terms. When dealing with alternating positive and negative terms it is important to develop specific theorems and methodologies in order to better analyze whether they converge or diverge. Often times it is best to view the odd and even terms of the series separately since they would have the same signs when grouped together. I go over this and much more throughout the video so make sure to follow along!</p>
+<p>The topics and their timestamps in the video are listed below:</p>
+<ol>
+<li>@ 1:28 - Introduction to Alternating Series</li>
+<li>@ 6:06 - The Alternating Series Test<ul>
+<li>@ 14:00 - Proof of the Alternating Series Test</li>
+<li>@ 27:50 - Example 1</li>
+<li>@ 32:03 - Example 2</li>
+<li>@ 36:28 - Example 3</li>
+</ul>
+</li>
+<li>@ 53:43 - Estimating Sums<ul>
+<li>@ 55:05 - Alternating Series Estimation Theorem</li>
+<li>@ 59:27 - Example 4</li>
+<li>@ 1:11:26 - Important Note</li>
+</ul>
+</li>
+<li>Exercises<ul>
+<li>@ 1:11:52 - Exercise 1</li>
+<li>@ 1:48:22 - Exercise 2<ul>
+<li>@ 2:08:50 - Proof of the Multiplication Rule for Logarithms</li>
+</ul>
+</li>
+<li>@2:14:05 - Exercise 3</li>
+</ul>
+</li>
+</ol>
+<hr>
+<p>Watch Video On:</p>
+<ul>
+<li>3Speak: <a href="https://3speak.tv/watch?v=mes/opttuads">https://3speak.tv/watch?v=mes/opttuads</a></li>
+<li>Odysee: <a href="https://odysee.com/@mes:8/sequences-and-series-Alternating-Series:0">https://odysee.com/@mes:8/sequences-and-series-Alternating-Series:0</a></li>
+<li>BitChute: <a href="https://www.bitchute.com/video/7i6LKGqD2Bre/">https://www.bitchute.com/video/7i6LKGqD2Bre/</a></li>
+<li>Rumble: <a href="https://rumble.com/v1ybgby-infinite-sequences-and-series-alternating-tests.html">https://rumble.com/v1ybgby-infinite-sequences-and-series-alternating-tests.html</a></li>
+<li>DTube: <a href="https://d.tube/#!/v/mes/QmYDaBC1CNwZj1VYWdMToEyp28EoY7gwUu977pEKJPZ5Ld">https://d.tube/#!/v/mes/QmYDaBC1CNwZj1VYWdMToEyp28EoY7gwUu977pEKJPZ5Ld</a></li>
+<li>YouTube: <a href="https://youtu.be/z4Z3ObcCsXs">https://youtu.be/z4Z3ObcCsXs</a></li>
+</ul>
+<p>Download Video Notes: <a href="https://1drv.ms/b/s!As32ynv0LoaIh_IqKIuB648PDvj1bQ?e=zqe5ZE">https://1drv.ms/b/s!As32ynv0LoaIh_IqKIuB648PDvj1bQ?e=zqe5ZE</a></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="view-video-notes-below">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('view-video-notes-below-list')"><center>View Video Notes Below! <span id="arrowIcon-view-video-notes-below-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="view-video-notes-below-list" class="chapter-toggle-list"><hr>
+<blockquote>
+<p>Download These Notes: Link is in Video Description.
+View These Notes as an Article: <a href="https://peakd.com/@mes">https://peakd.com/@mes</a>
+Subscribe via Email: <a href="http://mes.fm/subscribe">http://mes.fm/subscribe</a>
+Donate! :) <a href="https://mes.fm/donate">https://mes.fm/donate</a> </p>
+<p>Reuse of My Videos:</p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.</li>
+</ul>
+<p>Fight Back Against Censorship:</p>
+<ul>
+<li>Bookmark sites/channels/accounts and check periodically</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p>Join my private Discord Chat Room: <a href="https://mes.fm/chatroom">https://mes.fm/chatroom</a></p>
+<p>Check out my Reddit and Voat Math Forums:</p>
+<ul>
+<li>Reddit: <a href="https://reddit.com/r/AMAZINGMathStuff">https://reddit.com/r/AMAZINGMathStuff</a></li>
+<li>Voat: <a href="https://voat.co/v/AMAZINGMathStuff">https://voat.co/v/AMAZINGMathStuff</a></li>
+</ul>
+<p>Buy &quot;Where Did The Towers Go?&quot; by Dr. Judy Wood: <a href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a>
+Follow My #FreeEnergy Video Series: <a href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a>
+Watch my #AntiGravity Video Series: <a href="https://mes.fm/antigravity-playlist">https://mes.fm/antigravity-playlist</a></p>
+<ul>
+<li>See Part 6 for my Self Appointed PhD and #MESDuality Breakthrough Concept!</li>
+</ul>
+<p>Follow My #MESExperiments Video Series: <a href="https://mes.fm/experiments-playlist%3E">https://mes.fm/experiments-playlist&gt;</a></p>
+<hr>
+<p>NOTE #1: If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (If Available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed. (#Try2xSpeed)
+-- Try 4X+ Speed by Browser Extensions, HookTube.com, Modifying Source Code.
+-- <strong>Browser Extension Recommendation: <a href="https://mes.fm/videospeed-extension">https://mes.fm/videospeed-extension</a></strong></li>
+<li>Download and Read Notes.</li>
+<li>Read notes on Steemit #GetOnSteem</li>
+<li>Watch the video in parts.</li>
+</ul>
+<p>NOTE #2: If video volume is too low at any part of the video:</p>
+<ul>
+<li>Download this Browser Extension Recommendation: <a href="https://mes.fm/volume-extension">https://mes.fm/volume-extension</a></li>
+</ul>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="infinite-series-and-sequences-alternating-tests">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('infinite-series-and-sequences-alternating-tests-list')"><center>Infinite Series and Sequences: Alternating Tests <span id="arrowIcon-infinite-series-and-sequences-alternating-tests-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="infinite-series-and-sequences-alternating-tests-list" class="chapter-toggle-list"><p><img src="https://cdn.steemitimages.com/DQmU6oD6PSTnN5hC1zA5PMCu44vEXVbdKkRS3sjLJ38afGE/Alternating%20Series.jpeg" alt="Alternating Series.jpeg"></p>
+<div class="chapter-toggle chapter-sub" id="calculus-book-reference">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('calculus-book-reference-list')">Calculus Book Reference <span id="arrowIcon-calculus-book-reference-list" class="arrow-icon">&#9660;</span></h2>
+<div id="calculus-book-reference-list" class="chapter-toggle-list"><p>Note that I mainly follow along the following calculus book:</p>
+<ul>
+<li>Calculus: Early Transcendentals Sixth Edition by James Stewart</li>
+</ul>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="topics-to-cover">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('topics-to-cover-list')">Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><ol>
+<li>Introduction to Alternating Series</li>
+<li>The Alternating Series Test<ul>
+<li>Proof of the Alternating Series Test</li>
+<li>Example 1</li>
+<li>Example 2</li>
+<li>Example 3</li>
+</ul>
+</li>
+<li>Estimating Sums<ul>
+<li>Alternating Series Estimation Theorem</li>
+<li>Example 4</li>
+<li>Important Note</li>
+</ul>
+</li>
+<li>Exercises<ul>
+<li>Exercise 1</li>
+<li>Exercise 2<ul>
+<li>Proof of the Multiplication Rule for Logarithms</li>
+</ul>
+</li>
+<li>Exercise 3</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="introduction-to-alternating-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('introduction-to-alternating-series-list')"><center>Introduction to Alternating Series <span id="arrowIcon-introduction-to-alternating-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="introduction-to-alternating-series-list" class="chapter-toggle-list"><p>The convergence tests that we have looked at so far apply only to series with positive terms.</p>
+<p>In this section and the next we learn how to deal with series whose terms are not necessarily positive.</p>
+<p>Of particular importance are alternating series, whose terms alternate in sign.</p>
+<p>An alternating series is a series whose terms are alternately positive and negative.</p>
+<p>Here are two examples:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmetd7fSgdPEEJoFdvhqwwp95NmwaipzoRNMSy735nh72D/image.png" alt=""></p>
+<p>We see from these examples that that n-th term of an alternating series is of the form:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdbcB7tiC4MfHsSqmHKFtPGujAKjkY5ifC8t7xeNxn5kv/image.png" alt=""></p>
+<p>where b<sub>n</sub> is a positive number. (In fact, b<sub>n</sub> = |a<sub>n</sub>|).</p>
+<p>The following test says that if the terms of an alternating series decrease toward 0 in absolute value, then the series converges.</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="the-alternating-series-test">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('the-alternating-series-test-list')"><center>The Alternating Series Test <span id="arrowIcon-the-alternating-series-test-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="the-alternating-series-test-list" class="chapter-toggle-list"><p>If the alternating series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZDNhsU7FWscgZWgRYVrayrbkbAVxs93UcZUdkxxQnhmH/image.png" alt=""></p>
+<p>satisfies:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmboLy4s67Q9AHQjXT13gxVkQXGyzbQasZx86FS3bvqoDP/image.png" alt=""></p>
+<p>then the series is convergent.</p>
+<hr>
+<p>Before giving the proof let&#39;s look at the following figure, which gives a picture of the idea behind the proof.</p>
+<p>We first plot the partial sum s<sub>1</sub> = b<sub>1</sub> on a number line.</p>
+<p>To find s<sub>2</sub> we subtract b<sub>2</sub>, so s<sub>2</sub> is to the left of s<sub>1</sub>.</p>
+<p>Then to find s<sub>3</sub> we add b<sub>3</sub>, so s<sub>3</sub> is to the right of s<sub>2</sub>.</p>
+<p>But, since b<sub>3</sub> &lt; b<sub>2</sub>, s<sub>3</sub> is to the left of s<sub>1</sub>.</p>
+<p>Continuing in this manner, we see that the partial sums oscillate back and for.</p>
+<p>Since b<sub>n&gt;</sub> → 0, the successive steps are becoming smaller and smaller.</p>
+<p>The even partial sums s<sub>2</sub>, s<sub>4</sub>, s<sub>6</sub>, … are increasing and the odd partial sums s<sub>1</sub>, s<sub>3</sub>, s<sub>5</sub>, … are decreasing.</p>
+<p>Thus it seems plausible that both are converging to some number s, which is the sum of the series.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmScB8H7keCW3cFn8PBGdfCmFxDcyYbocnEnxe2KYRR8Ss/image.png" alt=""></p>
+<p>Therefore we consider the even and odd partial sums separately in the following proof.</p>
+<div class="chapter-toggle chapter-sub" id="proof-of-the-alternating-series-test">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('proof-of-the-alternating-series-test-list')">Proof of the Alternating Series Test <span id="arrowIcon-proof-of-the-alternating-series-test-list" class="arrow-icon">&#9660;</span></h2>
+<div id="proof-of-the-alternating-series-test-list" class="chapter-toggle-list"><p>We first consider the even partial sums:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVTSQxQ4fxAZDVk4pbiCijaP7jKKiNZpDf5bNu177BYZx/image.png" alt=""></p>
+<p>But we can also write:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmf29d9B2fvbzkGpeyjhZfc8BXx6UeamStBnWDSoaDtkji/image.png" alt=""></p>
+<p>Every term in brackets is positive, so s<sub>2n</sub> ≤ b<sub>1</sub> for all n.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYcUtAJMiMEBaBECGwSxuWJexYibZgJPeLTDbQWAuvG3c/image.png" alt=""></p>
+<p>Therefore the sequence {s<sub>2n</sub>} of even partial sums is increasing and bounded above.</p>
+<p>It is therefore convergent by the Monotonic Sequence Theorem.</p>
+<p>Recall the Monotonic Sequence Theorem from my earlier video on Infinite Sequences.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-limits-squeeze-theorem-fibonacci-sequence-and-golden-ratio-more">https://peakd.com/mathematics/@mes/infinite-sequences-limits-squeeze-theorem-fibonacci-sequence-and-golden-ratio-more</a></p>
+<blockquote>
+<p>Retrieved: 1 August 2019
+Archive: <a href="http://archive.fo/i5ZhH">http://archive.fo/i5ZhH</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYN1AvEonmemrXN9GVGG8vvanLGuekJTc14oWQ4QtmjQ1/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmXfdyJ78Pa7Ug6UFV7od4cFE3hxECbUgN3X6gtE4y9DEy/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmZAJVQAN1RNDxq1uPmePDiswgi1xEwoBpnTTKYVvDhQPm/image.png" alt="">	</p>
+</blockquote>
+<blockquote>
+<p>Essentially, if a sequence is always increasing (or decreasing), hence monotonic, and is bounded above (or below) then it will approach a number or limit L ≤ M (or L ≥ m if the sequence is decreasing).</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmab68shNnScAXi8L6MHA27HGUKpU3mRu7eCDnZ1xkittW/image.png" alt="">	</p>
+<p>Let&#39;s call its limit s, that is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmV9if2ZxrXErgPKM5YRUStRgfdQujvSpRZjK8otGSvW8c/image.png" alt=""></p>
+<p>Now we compute the limit of the odd partial sums:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbid7eZiHTqPkKWrKCsYYrEttJUTGGbrDNd3RBq8mjY9t/image.png" alt=""></p>
+<p>Since both the even and odd partial sums converge to s, we have lim<sub>n→∞</sub> s<sub>n</sub> = s (see Exercise 1a at the end of this video) and so the series is convergent.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-list')">Example 1 <span id="arrowIcon-example-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-list" class="chapter-toggle-list"><p>The alternating harmonic series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZRVJwVzcpnmcdnP8oiViTSZscjuBMrqZx2KePCzzanFP/image.png" alt=""></p>
+<p>satisfies:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeVHB1P2zVbfPukymTUDQczX94iiAPzwE4yXeVkwWTxsr/image.png" alt=""></p>
+<p>so the series is convergent by the Alternating Series Test.</p>
+<p>The following figure illustrates Example 1 by showing the graphs of the terms a<sub>n</sub>= (-1)<sup>n-1</sup>/n and the partial sums s<sub>n</sub>.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVwbm8QaErWvkuwVVEaQ3EFUZq65r8tmgGAYhgVZyHqwr/image.png" alt="">	</p>
+<p>Notice how the values of s<sub>n</sub> zigzag across the limiting value, which appears to be about 0.7.</p>
+<p>In fact, it can be proved that the exact sum of the series is ln 2 ≈ 0.693 (See Exercise 2 at the end of this video).</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-list')">Example 2 <span id="arrowIcon-example-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-list" class="chapter-toggle-list"><p>The following series is alternating:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcEMsxbVc2BYwfo8Fj5ewKBsb2k4ScHwPoCCWnEaassNK/image.png" alt=""></p>
+<p>but:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQPT4px8yoVaNDHw5gk7C82qy8rNQvx2v9q2YhfgQonhk/image.png" alt=""></p>
+<p>so condition (ii) is not satisfied.</p>
+<p>Instead, we look at the limit of the n-th term of the series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTvdxBqP3vb5rcf7qMGN1iYgCyCLVNjvjAeJ7FEKeyxjV/image.png" alt=""></p>
+<p>This limit does not exist, so the series diverges by the Test for Divergence from my earlier video on Infinite Series:</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<blockquote>
+<p>Retrieved: 27 July 2019
+Retrieved: <a href="http://archive.fo/FGAyJ">http://archive.fo/FGAyJ</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmceX6bYSvRLgsSNkX91JGepJY9aeF5xRy3ZhVJh8ra2Nx/image.png" alt="">	</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-list')">Example 3 <span id="arrowIcon-example-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-list" class="chapter-toggle-list"><p>Test the following series for convergence or divergence:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTPo8rJKu62H7CDPQkbJ2Ns8tcALFfNtr4d45hWfHjtNK/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>The given series is alternating so we try to verify conditions (i) and (ii) of the Alternating Series Test.</p>
+<p>Unlike the situation in Example 1, it is not obvious that the sequence given by b<sub>n</sub> = n<sup>2</sup>/(n<sup>3</sup> + 1) is decreasing.</p>
+<p>However, if we consider the related function f(x) = x<sup>2</sup>/(x<sup>3</sup> + 1), we find that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVpqQF444psNFv9hk9W8Wjnsg4B8TfxkDfycF7uxK49uV/image.png" alt=""></p>
+<p>Since we are considering only positive x, we see that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmek1ZEdvMFg9f2RX4MQquUu1MiHtz645gCuRDftFk7YYd/image.png" alt=""></p>
+<p>Thus f is decreasing on the interval (21/3, ∞).</p>
+<p>This means that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVjbLW3uwC8P8PRMGpToGJuuFWPsMrz8GyFUMEUW3VBx2/image.png" alt=""></p>
+<p>Calculation Check: 2^(1/3) = 1.2599. </p>
+<p>And therefore:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbQ471gpVudChm74pxx9hfYgQtcFn41KGsuN6zorKKRJc/image.png" alt=""></p>
+<p>The inequality b<sub>2</sub> &lt; b<sub>1</sub> can be verified directly but all that really matters is that the sequence {b<sub>n</sub>} is eventually decreasing.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmR6kqrebr53J7njcbLTGUxY7CLeR5tnKWNWVe5gJfXa6a/image.png" alt=""></p>
+<p><strong>Alternative Derivation:</strong></p>
+<p>Instead of verifying condition (i) of the Alternating Series Test by computing a derivative, we could verify that b<sub>n+1</sub> &lt; b<sub>n</sub> directly by using the technique of cross-multiplying as in Example 12 of my earlier video on Infinite Sequences, and shown below for reference:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeQmMcYfsGXNCnL5qMs8wGydpWTzgE9mxXZkG5ADu6hZy/image.png" alt=""></p>
+<p>Condition (ii) is readily verified:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbSiamZ4vQyn7Y3h4EqYG8KyKJjZFQ5qPxRQ2b93SzmEB/image.png" alt=""></p>
+<p>Thus the given series is convergent by the Alternating Series Test.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="estimating-sums">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('estimating-sums-list')"><center>Estimating Sums <span id="arrowIcon-estimating-sums-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="estimating-sums-list" class="chapter-toggle-list"><p>A partial sum s<sub>n</sub> of any convergent series can be used as an approximation to the total sum s, but this is not of much use unless we can estimate the accuracy of the approximation.</p>
+<p>The error involved in using s ≈ s<sub>n</sub> is the remainder R<sub>n</sub> = s - s<sub>n</sub>. </p>
+<p>The next theorem says that for series that satisfy the conditions of the Alternating Series Test, the size of the error is smaller than b<sub>n+1</sub>, which is the absolute value of the first neglected term.</p>
+<div class="chapter-toggle chapter-sub" id="alternating-series-estimation-theorem">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('alternating-series-estimation-theorem-list')">Alternating Series Estimation Theorem <span id="arrowIcon-alternating-series-estimation-theorem-list" class="arrow-icon">&#9660;</span></h2>
+<div id="alternating-series-estimation-theorem-list" class="chapter-toggle-list"><p>If s = ∑ (-1)<sup>n-1</sup> b<sub>n</sub> is the sum of an alternating series that satisfies:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmapTt36mem5A9YpKLAgNKPB3Gy2fAahWgQtvjpJANqMhy/image.png" alt=""></p>
+<p>then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWeZyEHuvEowV584MK17o3a6kN5ZHSb6GYsWHXbsrBGmx/image.png" alt=""></p>
+<hr>
+<p><strong>Proof:</strong></p>
+<p>You can see geometrically why the Alternating Series Estimation Theorem is true by looking at the earlier figure I covered, and which I have shown below but from a screenshot of the exact figure from my Calculus book.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQme9AGJpJ9cENDM5iKwTzWVg1hPpA2MgxikNddp7tPuXdw/image.png" alt=""></p>
+<p>Notice that s - s<sub>4</sub> &lt; b<sub>5</sub>, |s - s<sub>5</sub>| &lt; b<sub>6</sub>, and so on.</p>
+<p>Notice also that s lies between any two consecutive partial sums, s<sub>n</sub> and s<sub>n+1</sub>.</p>
+<p>It follows that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVJqjRvrKboCJhNF7ZwcBt2stD6kdkkpS9tyvp6xhGoiS/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-list')">Example 4 <span id="arrowIcon-example-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-list" class="chapter-toggle-list"><p>Find the sum of the following series correct to three decimal places.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcRrP5gfK5zg46dSEcaAQBqxxqWatzvccZL1AmYCAb9Cv/image.png" alt=""></p>
+<p>Note that by definition: 0! = 1.</p>
+<p><strong>Solution:</strong></p>
+<p>We first observe that the series is convergent by the Alternating Series Test because:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZHvwdH67ff83qu3UQAcsHwGp7P75XPnZh3jS94DYZwbV/image.png" alt=""></p>
+<p>To get a feel for how many terms we need to use in our approximation, let&#39;s write out the first few terms of the series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcWyVUTcMeEWeugYaywhUyeA2Apn35qKcuhRTQRdAVakG/image.png" alt=""></p>
+<p>Notice that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTHUdrQ5fTK9tHSsNtjeV3tLQFyUXtEa1ASwwzgNqAT2a/image.png" alt=""></p>
+<p>Calculation Check: 1 - 1 + 1/2 - 1/6 + 1/24 - 1/120 + 1/720 = 0.368056.</p>
+<p>By the Alternating Series Estimation Theorem we know that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYfsArua4qaV3WQ8XrPBLF52Ex8c5UfidtMfdBtFkFiGy/image.png" alt=""></p>
+<p>This error of less than 0.0002 does not affect the third decimal place, so we have s ≈ 0.368 correct to three decimal places.</p>
+<p>In later videos, I will show that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZmYuHdWgmVcpi29ohyFu5ft4q4Ekmv6yoKszpeJqa3aJ/image.png" alt=""></p>
+<p>So what we have obtained in Example 4 is actually an approximation to the number e<sup>-1</sup>. #Amazing</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="important-note">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('important-note-list')">IMPORTANT NOTE <span id="arrowIcon-important-note-list" class="arrow-icon">&#9660;</span></h2>
+<div id="important-note-list" class="chapter-toggle-list"><p>The rule that the error (in using s<sub>n</sub> to approximate s) is smaller than the first neglected term is, in general, valid only for alternating series that satisfy the conditions of the Alternating Series Estimation Theorem.</p>
+<p><strong><em>The rule does not apply to other types of series.</strong></em></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercises">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercises-list')"><center>Exercises <span id="arrowIcon-exercises-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercises-list" class="chapter-toggle-list"><p>Here are 3 very in-depth exercises that explore further alternating series as well as sequences and series in general.</p>
+<div class="chapter-toggle chapter-sub" id="exercise-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-1-list')">Exercise 1 <span id="arrowIcon-exercise-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-1-list" class="chapter-toggle-list"><p>(a) Show that if lim<sub>n→∞</sub> a<sub>2n</sub> = L and lim<sub>n→∞</sub> a<sub>2n+1</sub> = L, then {an} is convergent and lim<sub>n→∞</sub> a<sub>n</sub>= L.</p>
+<p>(b) If a<sub>1</sub> = 1 and:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSWHfr8QPLPVwL9t2P2AyDRdfWaj2kFd8kfR65ZfMx3Jz/image.png" alt=""></p>
+<p>find the first eight terms of the sequence {a<sub>n</sub>}.</p>
+<p>Then use part (a) to show that lim<sub>n→∞</sub> a<sub>n</sub>= 21/2.</p>
+<p>This gives the continued fraction expansion:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbj2ZDt6J9RrLzXxup1k5qEHV56oCiZRSTsCjBKrkyZUi/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>Note that this exercise was originally part of an early section but it is useful to include it in this video for the derivation of the Alternating Series Test.</p>
+<p>(a)</p>
+<p>Let ε &gt; 0.</p>
+<p>Since lim<sub>n→∞</sub> a<sub>2n</sub> = L, there exists N<sub>1</sub> such that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbBQsVHxiadxzzMph6A9hC2CafJmWVLrasU8yQD2JrLvJ/image.png" alt=""></p>
+<p>Similarly, since lim<sub>n→∞</sub> a<sub>2n+1</sub> = L, there exists N<sub>2</sub> such that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVdeYpvNDTt7Z9jwCULnRrUA1S1qhnFn1ETRVcgDkFHhK/image.png" alt=""></p>
+<p>If n is even, then n = 2m where m &gt; N<sub>1</sub>, so:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPtWsV3DdX5ummK7kk5hRfHMCm9rsj86ygw54MU6GRvNx/image.png" alt=""></p>
+<p>If n is odd, then n = 2m + 1, where m &gt; N<sub>2</sub>, so:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYoszsGTC9Hyd9pmgENNpN8F3UVMtL2WA4T8Xit5T1bve/image.png" alt=""></p>
+<p>Thus, effectively all we are doing is varying slightly the terms of the definition of a limit which depends on being arbitrarily close to the limit L as the number of terms n is made arbitrarily large.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcDnL1MfPvueRuTnqAuNYizh3fnVVwrzB3JxfCVNr3pXi/image.png" alt=""></p>
+<p>Calculation Check:</p>
+<ul>
+<li>a<sub>1</sub> = 1</li>
+<li>a<sub>2</sub>  = 1 + 1/(1+1) = 1.5 <ul>
+<li>3/2 = 1.5</li>
+</ul>
+</li>
+<li>a<sub>3</sub>  = 1 + 1/(1+3/2) = 1.4<ul>
+<li>7/5 = 1.4</li>
+</ul>
+</li>
+<li>a<sub>4</sub>  = 1 + 1/(1+7/5) = 1.4167 <ul>
+<li>17/12 = 1.4167</li>
+</ul>
+</li>
+<li>a<sub>5</sub>  = 1 + 1/(1+17/12) = 1.4138 <ul>
+<li>41/29 = 1.4138</li>
+</ul>
+</li>
+<li>a<sub>6</sub>  = 1 + 1/(1+41/29) = 1.4143 <ul>
+<li>99/70 = 1.4143</li>
+</ul>
+</li>
+<li>a<sub>7</sub>  = 1 + 1/(1+99/70) = 1.4142 <ul>
+<li>239/169 = 1.414201</li>
+</ul>
+</li>
+<li>a<sub> 8</sub>  = 1 + 1/(239/169) = 1.7071 <ul>
+<li>577/408 = 1.414216</li>
+</ul>
+</li>
+</ul>
+<p>Notice that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmduZcHWr9inQhwFV3YQP4D5ewdKnJwmLGRApdX9NPwiJn/image.png" alt=""></p>
+<p>It appears that the odd terms are increasing and the even terms are decreasing.</p>
+<p>Let&#39;s use Mathematical Induction to show that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWFnX92e4VzKAoZDAY2qE3UMSrxZyg6S3RaFPbUcuF8QQ/image.png" alt=""></p>
+<p>Recall from my earlier video on Mathematical Induction:</p>
+<p><a href="https://youtu.be/WdIr_onvUtE">https://youtu.be/WdIr_onvUtE</a></p>
+<blockquote>
+<p>Retrieved: 2 July 2019
+Retrieved: <a href="http://archive.fo/4lslc">http://archive.fo/4lslc</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfZNynypuCX6iAmZjHA3Cn7d9pTdWM6YMq4PSfXTPrX9n/image.png" alt="">	</p>
+</blockquote>
+<p>Suppose that:
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmSTTm81fEUC2zGVFxUxscn5FzzAQoBmGzm1FMYJZY5bHX/image.png" alt="">
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmdMavNNGwKNBr4eAkqcatsFQ26EdFwHpmDKGYF88ie1Vh/image.png" alt="">	</p>
+<p>We have thus shown, by induction, that the odd terms are increasing and the even terms are decreasing.</p>
+<p>Also all the terms lie between 1 and 2 (i.e. we are adding a positive fraction less than 1 to 1), so both {a<sub>n</sub>} (odds) and {b<sub>n</sub>} (evens) are bounded monotonic sequences are therefore convergent by the Monotonic Sequence Theorem.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcqpdJW4oCMVzuMedZ4EiuPcMiZqytS3axCp4m4TCCtpH/image.png" alt=""></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXU1FXrxgn4JiyA66sqZPwffXbRNjjzTXLiLUS5xTnw1e/image.png" alt=""></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYYgdYewEshhbAQfg887fcnsV1AuZ4AAY27TPUVL1k4Nt/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-2-list')">Exercise 2 <span id="arrowIcon-exercise-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-2-list" class="chapter-toggle-list"><p>Use the following steps to show that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTjEcyHncjJxk4zHwGiC1DVFcvdhxWMcdGHC99rzepyPc/image.png" alt=""></p>
+<p>Let h<sub>n</sub> and s<sub>n</sub> be partial sums of the harmonic and alternating harmonic series.</p>
+<p>(a) Show that s<sub>2n</sub> = h<sub>2n</sub> - h<sub>n</sub>.
+(b) From Exercise 3 later in this video, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmboohw8h581v1iXBBihBQV3iGK4PXuqE49WLKnnfXswcy/image.png" alt=""></p>
+<p>And therefore:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcTK4Up3WmEMrVTUpBAPgYH47HWwetxZZCEmkiqQ8ntYJ/image.png" alt=""></p>
+<p>Use these facts together with part (a) to show that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUcx9ynesFhBsiR4YRWcZxZZBSXnTT3n56iLJ344x5YDt/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>We will prove this also by Mathematical Induction.</p>
+<p>Let P(n) be the proposition that s<sub>2n</sub> = h<sub>2n<sub> - h<sub>n</sub>.</p>
+<p>P(1) is the statement s<sub>2</sub> = h<sub>2</sub> - h<sub>1</sub>, which is true since:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcFg78SfTkGm8kofPdhYsNYXN8Tdwh5iVb6Da5Y3osJVo/image.png" alt=""></p>
+<p>So suppose that P(n) is true.</p>
+<p>We will show that P(n+1) must be true as a consequence:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVXVrzzrD1C5Vk8SUDDZq8EUKxvJf8BGS54HKF4Ln3QrX/image.png" alt=""></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXysikgMXFhDV6NwbZWHGAwfvsgKkv1duJdAHU1eF7eoh/image.png" alt=""></p>
+<h3>Proof of the Multiplication Rule for Logarithms</h3>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdXbHUdXKkeACpondPYKGD2GxEAtFjMea1VQaEStRU2Ar/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-3-list')">Exercise 3 <span id="arrowIcon-exercise-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-3-list" class="chapter-toggle-list"><p>Use the following steps to show that the sequence has a limit:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaPiPFkFWVrdcc4MqRmnUswtYrYoJ1NXk658uDFSJvEP4/image.png" alt=""></p>
+<p>Note that the value of the limit is denoted by γ and is called Euler&#39;s constant.</p>
+<p>(a) Draw a picture like the figure below from my earlier video on the Integral Test with f(x) = 1/x and interpret tn as an area (or use the inequality also shown in my earlier video and shown below) to show that t<sub>n</sub> &gt; 0 for all n.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums</a></p>
+<blockquote>
+<p>Retrieved: 28 July 2019
+Retrieved: <a href="http://archive.fo/3YMxr">http://archive.fo/3YMxr</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfMhbeiYc5nsZRgP8Hcyzu7feVU7jBPGdXspQYkG71e9e/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmcWQ2G4YtU4zveqSpExK2VRaBeLNm8oQmG5eVTo3Tt3zB/image.png" alt="">	</p>
+<p>(b) Interpret:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXRdKJv8hZdiHvi9opstzwJmBPSGZCj8Fo7z4XnAE1U4Q/image.png" alt=""></p>
+<p>as a difference of areas to show that t<sub>n</sub> - t<sub>n+1</sub> &gt; 0.</p>
+<p>Therefore, {t<sub>n</sub>} is a decreasing sequence.</p>
+<p>(c) Use the Monotonic Sequence Theorem to show that {t<sub>n</sub>} is convergent.</p>
+<p><strong>Solution:</strong></p>
+<p>Note that this is also an exercise from an earlier section in my calculus book but it is fitting to include it in this video.</p>
+<p>The sum of the areas of the n rectangles in the graph below is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeCpoMcuqdh3Seu97eCwT4Yb6ehHZNMTE3sVicndpKiWL/image.png" alt=""></p>
+<p>And the integral or area below the curve is less than the area of rectangles because the rectangles extend above the curve y = 1/x, so:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQma8cGa1qoSkhe5J5fSzpFak4SrzVTLEqMzVdiwG5eE3V2/image.png" alt=""></p>
+<p>(b) Note that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaKwDohvWFfDFVcKdyykBQEsBJQWK7gE7mmDMsVcb58aR/image.png" alt=""></p>
+<p>The area under f(x) = 1/x between x = n and x = n + 1 is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXhZyD6PftR86Lxd3ipLtXgH7niciT1vwhmqLnTATKha8/image.png" alt=""></p>
+<p>Thus clearly the area below the curve is greater than the inscribed rectangle in the figure above (which is 1/(n+1)), so:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmY98tgcoAyWLZMgx92dF9dntbNLXVZJTFsk2F4rpzEY1D/image.png" alt=""></p>
+<p>Thus t<sub>n</sub> &gt; t<sub>n+1</sub> and so {t<sub>n</sub>} is a decreasing sequence.</p>
+<p>(c) We have shown that {t<sub>n</sub>} is decreasing and t<sub>n</sub> &gt; 0 for all n.</p>
+<p>Thus, 0 &lt; t<sub>n</sub> ≤ t<sub>1</sub> = 1, so {t<sub>n</sub>} is a bounded monotonic sequence, and hence converges by the Monotonic Sequence Theorem.</p>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (August 16, 2019) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/opttuads', YT_ID = 'z4Z3ObcCsXs';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

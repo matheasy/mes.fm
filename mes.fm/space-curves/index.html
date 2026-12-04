@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I deep dive nearly 5 hours into vector functions and space curves. A vector function has a domain (or input) of real numbers and a range (or...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/space-curves" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/space-curves">
+  <meta property="og:title" content="Vector Functions and Space Curves">
+  <meta property="og:description" content="In this video I deep dive nearly 5 hours into vector functions and space curves. A vector function has a domain (or input) of real numbers and a range (or...">
+  <meta property="og:image" content="https://files.peakd.com/file/peakd-hive/mes/23twA2Y16xtcqTpvsVBPwnPu5oU2tqAinF7TxtAKvn7pDbpRNF9aCrf3R2EDxVi9XSVvz.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Vector Functions and Space Curves">
+  <meta name="twitter:description" content="In this video I deep dive nearly 5 hours into vector functions and space curves. A vector function has a domain (or input) of real numbers and a range (or...">
+  <meta name="twitter:image" content="https://files.peakd.com/file/peakd-hive/mes/23twA2Y16xtcqTpvsVBPwnPu5oU2tqAinF7TxtAKvn7pDbpRNF9aCrf3R2EDxVi9XSVvz.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Vector Functions and Space Curves | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/omhbcxkw">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#timestamps">Timestamps</a>
+      <a href="#topics-to-cover">Topics to Cover</a>
+      <a href="#vector-functions">Vector Functions</a>
+      <a href="#vector-functions-and-space-curves">Vector Functions and Space Curves</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a href="#limit-of-a-vector-function">Limit of a Vector Function</a>
+      <a class="toc-sub" href="#definition-1">Definition 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#plane-curves">Plane Curves</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#dna-helix">DNA Helix</a>
+      <a href="#example-5">Example 5</a>
+      <a href="#example-6">Example 6</a>
+      <a href="#using-computers-to-draw-space-curves">Using Computers to Draw Space Curves</a>
+      <a class="toc-sub" href="#example-7-twisted-cubic">Example 7: Twisted Cubic</a>
+      <a class="toc-sub" href="#visualizing-space-curves-on-surfaces">Visualizing Space Curves on Surfaces</a>
+      <a href="#charged-particle-moving-in-an-electromagnetic-field">Charged Particle Moving in an Electromagnetic Field</a>
+      <a class="toc-sub" href="#the-physics-of-charged-particles-in-electromagnetic-fields">The Physics of Charged Particles in Electromagnetic Fields</a>
+      <a href="#exercises">Exercises</a>
+      <a href="#exercise-1-precise-definition-of-a-vector-function-limit">Exercise 1: Precise Definition of a Vector Function Limit</a>
+      <a class="toc-sub" href="#recap-on-limits">Recap on Limits:</a>
+      <a class="toc-sub" href="#solution-1">Solution 1</a>
+      <a class="toc-sub" href="#solution-2">Solution 2</a>
+      <a class="toc-sub" href="#visualizing-the-precise-definition-of-a-vector-function-limit">Visualizing the Precise Definition of a Vector Function Limit</a>
+      <a href="#exercise-2-properties-of-vector-function-limits">Exercise 2: Properties of Vector Function Limits</a>
+      <a class="toc-sub" href="#solution-to-a">Solution to (a)</a>
+      <a class="toc-sub" href="#solution-to-b">Solution to (b)</a>
+      <a class="toc-sub" href="#solution-to-c">Solution to (c)</a>
+      <a class="toc-sub" href="#solution-to-d">Solution to (d)</a>
+      <a href="#exercise-3-trefoil-knot">Exercise 3: Trefoil Knot</a>
+      <a href="#exercise-4-the-trochoid">Exercise 4: The Trochoid</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Vector Functions and Space Curves</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>May 21, 2025</span>
+      <span>47 votes</span>
+      <span>8 comments</span>
+      <span>2 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/hive-128780/@mes/omhbcxkw" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#timestamps">Timestamps</a>
+      <a href="#topics-to-cover">Topics to Cover</a>
+      <a href="#vector-functions">Vector Functions</a>
+      <a href="#vector-functions-and-space-curves">Vector Functions and Space Curves</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a href="#limit-of-a-vector-function">Limit of a Vector Function</a>
+      <a class="toc-sub" href="#definition-1">Definition 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#plane-curves">Plane Curves</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#dna-helix">DNA Helix</a>
+      <a href="#example-5">Example 5</a>
+      <a href="#example-6">Example 6</a>
+      <a href="#using-computers-to-draw-space-curves">Using Computers to Draw Space Curves</a>
+      <a class="toc-sub" href="#example-7-twisted-cubic">Example 7: Twisted Cubic</a>
+      <a class="toc-sub" href="#visualizing-space-curves-on-surfaces">Visualizing Space Curves on Surfaces</a>
+      <a href="#charged-particle-moving-in-an-electromagnetic-field">Charged Particle Moving in an Electromagnetic Field</a>
+      <a class="toc-sub" href="#the-physics-of-charged-particles-in-electromagnetic-fields">The Physics of Charged Particles in Electromagnetic Fields</a>
+      <a href="#exercises">Exercises</a>
+      <a href="#exercise-1-precise-definition-of-a-vector-function-limit">Exercise 1: Precise Definition of a Vector Function Limit</a>
+      <a class="toc-sub" href="#recap-on-limits">Recap on Limits:</a>
+      <a class="toc-sub" href="#solution-1">Solution 1</a>
+      <a class="toc-sub" href="#solution-2">Solution 2</a>
+      <a class="toc-sub" href="#visualizing-the-precise-definition-of-a-vector-function-limit">Visualizing the Precise Definition of a Vector Function Limit</a>
+      <a href="#exercise-2-properties-of-vector-function-limits">Exercise 2: Properties of Vector Function Limits</a>
+      <a class="toc-sub" href="#solution-to-a">Solution to (a)</a>
+      <a class="toc-sub" href="#solution-to-b">Solution to (b)</a>
+      <a class="toc-sub" href="#solution-to-c">Solution to (c)</a>
+      <a class="toc-sub" href="#solution-to-d">Solution to (d)</a>
+      <a href="#exercise-3-trefoil-knot">Exercise 3: Trefoil Knot</a>
+      <a href="#exercise-4-the-trochoid">Exercise 4: The Trochoid</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GwdMY-E9_4LsmYmO-IxcoX" target="_blank" rel="noopener">sections playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-introduction" data-l-youtube="https://youtu.be/O7bGX857LSg" data-l-telegram="https://t.me/meslinks/29979" href="https://mes.fm/space-curves-introduction">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23viRctaJHD2TbHsWE7HXSSHwx3m46pnLpsnwMEjdy5g1UR5bsmXLxsWzG6vESFZiX5jF.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Introduction to Vector Functions</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-limit-vector-function" data-l-youtube="https://youtu.be/z48K6YRJ3Jc" data-l-telegram="https://t.me/meslinks/29989" href="https://mes.fm/space-curves-limit-vector-function">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tcM1tnjqDHDtxhfZuLW6QiaHtQQBf5YbmhDmrCkRUvGSSY5kY1hvL7wUzpvNdiQ6LFs.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Limit of a Vector Function</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-tracing-tip" data-l-youtube="https://youtu.be/DHJnsmyG1LQ" data-l-telegram="https://t.me/meslinks/30038" href="https://mes.fm/space-curves-tracing-tip">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23twAKV14ifZ7b7tSiRhQheo8tM4U1f4EmciTznkPLLGS2Q8fya4fNrgZjgjPwNHKcHYT.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Space Curves: Tracing out the Tip of a Continuous Vector Function</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-dna-helix" data-l-youtube="https://youtu.be/S94nUYS8Imc" data-l-telegram="https://t.me/meslinks/30124" href="https://mes.fm/space-curves-dna-helix">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wgjD9hu84YdNRBvm8aqia76LuUUYzhyPtZDVZ3msC4z6UQFhyqJTVhXkrUaUSxX6k2d.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Plane Curves as Vector Functions and the Structure of a DNA Helix</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-line-segment" data-l-youtube="https://youtu.be/dSIfPYi3q4U" data-l-telegram="https://t.me/meslinks/30242" href="https://mes.fm/space-curves-line-segment">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tHbg12Bs7Kj6JGNKK6xC8BHmjiaKM75tusdwMKEZ2giMY82cfrBtJe38uiFdTy5Wwi7.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 5: Vector and Parametric Equations of a Line Segment</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-cylinder-plane-intersection" data-l-youtube="https://youtu.be/HWfTTc8WvDg" data-l-telegram="https://t.me/meslinks/30268" href="https://mes.fm/space-curves-cylinder-plane-intersection">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23xpTyTJJzRVtQshk4bjefuUjyBSRTwBQvhNbzpEBSkD27SERtgGbhmznwcRA542Xu8cU.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 6: Curve of Intersection of a Cylinder and Plane</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-geogebra" data-l-youtube="https://youtu.be/aBuDScugCXA" data-l-telegram="https://t.me/meslinks/30367" data-l-telegram="https://t.me/meslinks/30367" href="https://mes.fm/space-curves-geogebra">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/244yEtHtorEG2beVSDGBiWnnjYcdpDLfqRHCjmYweVVW5dKQtZbBH7EyZz2fwYvwrzcJd.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 7: Using Computers (GeoGebra) to Draw Space Curves</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-charged-particles" data-l-youtube="https://youtu.be/48quQVxKZQ8" data-l-telegram="https://t.me/meslinks/30386" href="https://mes.fm/space-curves-charged-particles">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23yJZevWoj5eLwqZDXQRUExtjbcSeuKMNHkuQRhzk6EszD6jpwniw5UNrw2rEscX4C23u.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Charged Particles Moving in Electromagnetic Fields</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-precise-limit-definition" data-l-youtube="https://youtu.be/mVJ4wviwDs8" data-l-telegram="https://t.me/meslinks/30436" href="https://mes.fm/space-curves-precise-limit-definition">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23t8Cb16X9c4UhLrV3CkmPC41LPLAdFGbGnf3L6ffRrLpVQVoqEVuzS3UUTkQsK9Ej8BK.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 1: Precise Definition of a Vector Function Limit</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-limit-properties" data-l-youtube="https://youtu.be/y5e8Xhdt39Q" data-l-telegram="https://t.me/meslinks/30538" href="https://mes.fm/space-curves-limit-properties">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tHbFNg2XJxMhyB3MAytLPbVnBZMksWK1XcWZmiR5zQFRB8jGJU8eTRESjTZLZQq6qX2.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 2: Properties of Vector Function Limits</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-trefoil-knot" data-l-youtube="https://youtu.be/2_Zp2N35lYQ" data-l-telegram="https://t.me/meslinks/30587" href="https://mes.fm/space-curves-trefoil-knot">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23uRHrsbdwfkdFRjH7FwbS3i3QRqKMbbpSpKEtQSr2csAUgJGE73PCCZi6wEDBJSzi9G5.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 3: Manually Graphing the Projection of the Trefoil Knot onto the xy-Plane</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-trochoid" data-l-youtube="https://youtu.be/AbC3V1M7Voo" data-l-telegram="https://t.me/meslinks/30610" href="https://mes.fm/space-curves-trochoid">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tSyujvNJah4mpaZUDHSey9oecvdGUXoWzuBdJgor3VWHgE1ec8zdjjpUgnNX8wc1Zhf.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Exercise 4: Parametric Equations of a Trochoid</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-introduction" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-introduction" data-l-youtube="https://youtu.be/O7bGX857LSg" data-l-telegram="https://t.me/meslinks/29979">Introduction to Vector Functions<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-introduction" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/O7bGX857LSg" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/29979" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-27e2ayr7f" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23viRctaJHD2TbHsWE7HXSSHwx3m46pnLpsnwMEjdy5g1UR5bsmXLxsWzG6vESFZiX5jF.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-limit-vector-function" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-limit-vector-function" data-l-youtube="https://youtu.be/z48K6YRJ3Jc" data-l-telegram="https://t.me/meslinks/29989">Limit of a Vector Function<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-limit-vector-function" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/z48K6YRJ3Jc" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/29989" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2yvgfrbsp" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tcM1tnjqDHDtxhfZuLW6QiaHtQQBf5YbmhDmrCkRUvGSSY5kY1hvL7wUzpvNdiQ6LFs.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-tracing-tip" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-tracing-tip" data-l-youtube="https://youtu.be/DHJnsmyG1LQ" data-l-telegram="https://t.me/meslinks/30038">Space Curves: Tracing out the Tip of a Continuous Vector Function<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-tracing-tip" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/DHJnsmyG1LQ" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30038" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-ykedcgxi" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23twAKV14ifZ7b7tSiRhQheo8tM4U1f4EmciTznkPLLGS2Q8fya4fNrgZjgjPwNHKcHYT.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-dna-helix" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-dna-helix" data-l-youtube="https://youtu.be/S94nUYS8Imc" data-l-telegram="https://t.me/meslinks/30124">Plane Curves as Vector Functions and the Structure of a DNA Helix<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-dna-helix" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/S94nUYS8Imc" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30124" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wgjD9hu84YdNRBvm8aqia76LuUUYzhyPtZDVZ3msC4z6UQFhyqJTVhXkrUaUSxX6k2d.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-line-segment" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-line-segment" data-l-youtube="https://youtu.be/dSIfPYi3q4U" data-l-telegram="https://t.me/meslinks/30242">Example 5: Vector and Parametric Equations of a Line Segment<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-line-segment" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/dSIfPYi3q4U" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30242" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2jappkdx3" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tHbg12Bs7Kj6JGNKK6xC8BHmjiaKM75tusdwMKEZ2giMY82cfrBtJe38uiFdTy5Wwi7.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-cylinder-plane-intersection" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-cylinder-plane-intersection" data-l-youtube="https://youtu.be/HWfTTc8WvDg" data-l-telegram="https://t.me/meslinks/30268">Example 6: Curve of Intersection of a Cylinder and Plane<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-cylinder-plane-intersection" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/HWfTTc8WvDg" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30268" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-skxajmlt" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23xpTyTJJzRVtQshk4bjefuUjyBSRTwBQvhNbzpEBSkD27SERtgGbhmznwcRA542Xu8cU.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-geogebra" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-geogebra" data-l-youtube="https://youtu.be/aBuDScugCXA" data-l-telegram="https://t.me/meslinks/30367" data-l-telegram="https://t.me/meslinks/30367">Example 7: Using Computers (GeoGebra) to Draw Space Curves<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-geogebra" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/aBuDScugCXA" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30367" target="_blank" rel="noopener">Telegram</a> - <a href="https://t.me/meslinks/30367" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/244yEtHtorEG2beVSDGBiWnnjYcdpDLfqRHCjmYweVVW5dKQtZbBH7EyZz2fwYvwrzcJd.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-charged-particles" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-charged-particles" data-l-youtube="https://youtu.be/48quQVxKZQ8" data-l-telegram="https://t.me/meslinks/30386">Charged Particles Moving in Electromagnetic Fields<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-charged-particles" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/48quQVxKZQ8" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30386" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-wuxwwzrw" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23yJZevWoj5eLwqZDXQRUExtjbcSeuKMNHkuQRhzk6EszD6jpwniw5UNrw2rEscX4C23u.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-precise-limit-definition" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-precise-limit-definition" data-l-youtube="https://youtu.be/mVJ4wviwDs8" data-l-telegram="https://t.me/meslinks/30436">Exercise 1: Precise Definition of a Vector Function Limit<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-precise-limit-definition" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/mVJ4wviwDs8" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30436" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2bsgqbqqj" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23t8Cb16X9c4UhLrV3CkmPC41LPLAdFGbGnf3L6ffRrLpVQVoqEVuzS3UUTkQsK9Ej8BK.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-limit-properties" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-limit-properties" data-l-youtube="https://youtu.be/y5e8Xhdt39Q" data-l-telegram="https://t.me/meslinks/30538">Exercise 2: Properties of Vector Function Limits<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-limit-properties" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/y5e8Xhdt39Q" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30538" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-mes-22p6podo4" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tHbFNg2XJxMhyB3MAytLPbVnBZMksWK1XcWZmiR5zQFRB8jGJU8eTRESjTZLZQq6qX2.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-trefoil-knot" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-trefoil-knot" data-l-youtube="https://youtu.be/2_Zp2N35lYQ" data-l-telegram="https://t.me/meslinks/30587">Exercise 3: Manually Graphing the Projection of the Trefoil Knot onto the xy-Plane<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-trefoil-knot" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/2_Zp2N35lYQ" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30587" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-mes-22p6podo4" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23uRHrsbdwfkdFRjH7FwbS3i3QRqKMbbpSpKEtQSr2csAUgJGE73PCCZi6wEDBJSzi9G5.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/space-curves-trochoid" data-lp-def="mes" data-l-mes="https://mes.fm/space-curves-trochoid" data-l-youtube="https://youtu.be/AbC3V1M7Voo" data-l-telegram="https://t.me/meslinks/30610">Exercise 4: Parametric Equations of a Trochoid<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/space-curves-trochoid" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/AbC3V1M7Voo" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/30610" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2y6of6khw" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tSyujvNJah4mpaZUDHSey9oecvdGUXoWzuBdJgor3VWHgE1ec8zdjjpUgnNX8wc1Zhf.jpg" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://files.peakd.com/file/peakd-hive/mes/23twA2Y16xtcqTpvsVBPwnPu5oU2tqAinF7TxtAKvn7pDbpRNF9aCrf3R2EDxVi9XSVvz.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/omhbcxkw" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<center>
+
+
+<p>▶️ <a href="https://3speak.tv/watch?v=mes/omhbcxkw">Watch on 3Speak</a> - <a href="https://odysee.com/@mes:8/Vector-Functions-Space-Curves:1">Odysee</a> - <a href="https://old.bitchute.com/video/7mSf3vVgPcMU/">BitChute</a> - <a href="https://rumble.com/v6tpj9r-vector-functions-and-space-curves.html">Rumble</a> - <a href="https://youtu.be/Qi2hVnKN-5c">YouTube</a> - <a href="https://1drv.ms/b/c/88862ef47bcaf6cd/EftibeFLloBPlVZwO6-DkXsB2UmaWm_0IBBQ6U-TWkM83g">PDF Notes</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-vbej3cyq">Summary</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GwdMY-E9_4LsmYmO-IxcoX">Sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0HQl7xTQBS_O8Te8PcpNm4U">Vector Functions playlist</a></p>
+</center>
+
+<hr>
+<p>In this video I deep dive nearly 5 hours into vector functions and space curves. A vector function has a domain (or input) of real numbers and a range (or outputs) of vectors. Compare this with the real-valued functions that we are used to, which have inputs of real numbers (typically x) and the outputs are also real numbers (typically y = f(x)). </p>
+<p>Vector functions can be written as there component parts, which are made up of real-valued functions. In this chapter I focus on vector functions with 3 component parts because they can be plotted in three dimensional parts. Obtaining the parametric equations of such vector functions obtains a space curve. That is, a curve that can be plotted in 3D space. I also dive into the limits of vector functions, and show how to plot space curves with 3D graphing calculators such as GeoGebra. Buckle up!</p>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23twA2Y16xtcqTpvsVBPwnPu5oU2tqAinF7TxtAKvn7pDbpRNF9aCrf3R2EDxVi9XSVvz.jpeg" alt="Vector Functions.jpeg"></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="timestamps">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('timestamps-list')"><center>Timestamps <span id="arrowIcon-timestamps-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="timestamps-list" class="chapter-toggle-list"><ul>
+<li>Introduction: 0:00</li>
+<li>Calculus Book Reference: 0:48</li>
+<li>Calculus Book Chapter: 1:08</li>
+<li>Topics to Cover: 1:40</li>
+<li>Vector Functions: 2:37</li>
+<li>Vector Functions and Space Curves: 4:04<ul>
+<li>Example 1: 8:03</li>
+</ul>
+</li>
+<li>Limit of a Vector Function: Definition 1: 13:08<ul>
+<li>Example 2: 17:04</li>
+</ul>
+</li>
+<li>Space Curves: 23:33<ul>
+<li>Example 3: 29:07</li>
+</ul>
+</li>
+<li>Plane Curves: 33:15<ul>
+<li>Example 4: 36:00</li>
+<li>DNA Helix: 44:03</li>
+</ul>
+</li>
+<li>Example 5: 48:10</li>
+<li>Example 6: 1:00:20</li>
+<li>Using Computers to Draw Space Curves: 1:19:21<ul>
+<li>Example 7: Twisted Cubic: 1:22:37</li>
+<li>Visualizing Space Curves on Surfaces: 1:27:59</li>
+</ul>
+</li>
+<li>Charged Particle Moving in an Electromagnetic Field: 1:32:40<ul>
+<li>The Physics of Charged Particles in Electromagnetic Fields: 1:44:32</li>
+</ul>
+</li>
+<li>Exercises</li>
+<li>Exercise 1: Precise Definition of a Vector Function Limit: 2:14:20<ul>
+<li>Recap on Real-Valued Function Limits: 2:15:48</li>
+<li>Solution 1: 2:19:40</li>
+<li>Solution 2: 2:36:54</li>
+<li>Visualizing the Precise Definition of a Vector Function Limit: 2:46:14</li>
+</ul>
+</li>
+<li>Exercise 2: Properties of Vector Function Limits: 2:54:25<ul>
+<li>Solution: 2:55:44</li>
+<li>Solution to (a): 2:57:03</li>
+<li>Solution to (b): Constant multiple limit: 3:06:21</li>
+<li>Solution to (c): Dot Product limit: 3:10:35</li>
+<li>Solution to (d): Cross Product limit: 3:17:11</li>
+</ul>
+</li>
+<li>Exercise 3: Trefoil Knot: 3:28:51</li>
+<li>Exercise 4: Trochoid: 4:21:00</li>
+<li>Outro: 4:45:23</li>
+</ul>
+<hr>
+<h3>View Video Notes Below!</h3>
+<hr>
+<blockquote>
+<p><a href="https://www.youtube.com/channel/UCUUBq1GPBvvGNz7dpgO14Ow/join">Become a MES Super Fan</a> - <a href="https://mes.fm/donate">Donate</a> - <a href="http://mes.fm/subscribe">Subscribe via email</a> - <a href="https://mes.fm/store">MES merchandise</a> </p>
+<ul>
+<li><a href="https://mes.fm/links">MES Links webpage</a> - <a href="https://t.me/meslinks">MES Links Telegram</a> - <a href="https://mes.fm/truth">MES Truth</a></li>
+</ul>
+<p><strong>Reuse of my videos:</strong></p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.<blockquote>
+<p><strong>Fight back against censorship:</strong></p>
+</blockquote>
+</li>
+<li>Bookmark sites/channels/accounts and check periodically.</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p><strong>Recommended Books:</strong> <a href="https://mes.fm/judywoodbook">&quot;Where Did the Towers Go?&quot;</a> by Dr. Judy Wood </p>
+<p><strong>Join my forums:</strong> <a href="https://peakd.com/c/hive-128780">Hive community</a> - <a href="https://reddit.com/r/AMAZINGMathStuff">Reddit</a> - <a href="https://mes.fm/chatroom">Discord</a></p>
+<p><strong>Follow along my epic video series:</strong> <a href="https://mes.fm/science-playlist">MES Science</a> - <a href="https://peakd.com/mesexperiments/@mes/list">MES Experiments</a> - <a href="https://peakd.com/antigravity/@mes/series">Anti-Gravity</a> (<a href="https://peakd.com/antigravity/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept">MES Duality</a>) - <a href="https://mes.fm/freeenergy-playlist">Free Energy</a> - <a href="https://peakd.com/pg/@mes/videos">PG</a></p>
+<hr>
+<p><strong>NOTE 1:</strong> If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">MES tutorial</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain $HIVE</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p><strong>Browser extension recommendations:</strong> <a href="https://mes.fm/videospeed-extension">Increase video speed</a> - <a href="https://mes.fm/volume-extension">Increase video audio</a> - <a href="https://mes.fm/speech-extension">Text to speech</a> (<a href="https://mes.fm/speech-android">Android app</a>) – <a href="https://chrome.google.com/webstore/detail/archive-page/gcaimhkfmliahedmeklebabdgagipbia">Archive webpages</a></p>
+</blockquote>
+<hr>
+<h3>Calculus Book Reference</h3>
+<p>Note that I mainly follow along the book:</p>
+<ul>
+<li><strong>Calculus: Early Transcendentals 7th Edition by James Stewart</strong>: <a href="https://patemath.weebly.com/uploads/5/2/5/8/52589185/james-stewart-calculus-early-transcendentals-7th-edition-2012-1-20ng7to-1ck11on.pdf">Link</a><ul>
+<li>I used the following solution manual for this chapter: <a href="https://web.ma.utexas.edu/users/shirley/a408d/hwlist/1hw/Addendum/Stewart's%20Calculus,%209th%20ed,%20Soln's%20Manuals/Solution%20Manual,%20ch's%2010-16/Stewart_CalcET9e_SAG__CH13.pdf">Link</a></li>
+</ul>
+</li>
+<li><strong>Note</strong>: In some earlier videos I used the <a href="https://theswissbay.ch/pdf/Gentoomen%20Library/Maths/Calculus/Calculus%20-%20Early%20Transcendentals%206e.pdf">6th edition</a>.</li>
+</ul>
+<hr>
+<h3>Calculus Book Chapter</h3>
+<p>The Hive notes and sections playlist for each video of this chapter are listed below:</p>
+<p><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0HQl7xTQBS_O8Te8PcpNm4U"><strong>Vector Functions</strong> ▶️</a></p>
+<ol>
+<li><a href="https://peakd.com/hive-128780/@mes/vector-functions-space-curves">Vector Functions and Space Curves</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GwdMY-E9_4LsmYmO-IxcoX">▶️</a></li>
+<li>Derivatives and Integrals of Vector Functions</li>
+<li>Arc Length and Curvature</li>
+<li>Motion in Space: Velocity and Acceleration<ul>
+<li>Applied Project: Kepler&#39;s Laws</li>
+</ul>
+</li>
+<li>Review<ul>
+<li>Concept Check</li>
+<li>True-False Quiz</li>
+</ul>
+</li>
+<li>Problems Plus</li>
+</ol>
+<p>This links are also on MES Links: <a href="https://mes.fm/links">https://mes.fm/links</a></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="topics-to-cover">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('topics-to-cover-list')"><center>Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><p>Note that the timestamps will be included in the video description for each topic listed below.</p>
+<ul>
+<li>Vector Functions</li>
+<li>Vector Functions and Space Curves<ul>
+<li>Example 1</li>
+</ul>
+</li>
+<li>Limit of a Vector Function: Definition 1<ul>
+<li>Example 2</li>
+</ul>
+</li>
+<li>Space Curves<ul>
+<li>Example 3</li>
+</ul>
+</li>
+<li>Plane Curves<ul>
+<li>Example 4</li>
+<li>DNA Helix</li>
+</ul>
+</li>
+<li>Example 5</li>
+<li>Example 6</li>
+<li>Using Computers to Draw Space Curves<ul>
+<li>Example 7: Twisted Cubic</li>
+<li>Visualizing Space Curves on Surfaces</li>
+</ul>
+</li>
+<li>Charged Particle Moving in an Electromagnetic Field<ul>
+<li>The Physics of Charged Particles in Electromagnetic Fields</li>
+</ul>
+</li>
+<li>Exercises</li>
+<li>Exercise 1: Precise Definition of a Vector Function Limit<ul>
+<li>Recap on Real-Valued Function Limits</li>
+<li>Solution 1</li>
+<li>Solution 2</li>
+<li>Visualizing the Precise Definition of a Vector Function Limit</li>
+</ul>
+</li>
+<li>Exercise 2: Properties of Vector Function Limits</li>
+<li>Exercise 3: Trefoil Knot</li>
+<li>Exercise 4: Trochoid</li>
+</ul>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="vector-functions">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('vector-functions-list')"><center>Vector Functions <span id="arrowIcon-vector-functions-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="vector-functions-list" class="chapter-toggle-list"><p>The functions that we have been using so far have been real-valued functions.</p>
+<p>We now study functions whose values are vectors because such functions are needed to describe curves and surfaces in space.</p>
+<p>We will also use vector-valued functions to describe the motion of objects through space. </p>
+<p>In particular, we will use them to derive Kepler&#39;s laws of planetary motion.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wqXqbbT8ryTD47egq9cRDBBBQribMyZM6xABa8c4TCGE1jX5zczcieVAUnBtWjNEiZ6.png" alt="image.png">
+Kepler&#39;s First Law says that the planets revolve around the sun in elliptical orbits.
+	
+In a later video, we will see how the material of this chapter is used in one of the great achievements of calculus: proving Kepler&#39;s Laws.</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="vector-functions-and-space-curves">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('vector-functions-and-space-curves-list')"><center>Vector Functions and Space Curves <span id="arrowIcon-vector-functions-and-space-curves-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="vector-functions-and-space-curves-list" class="chapter-toggle-list"><p>In general, a function is a rule that assigns to each element in the domain an element in the range.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySHhPHKx35F8ozfghLPihRgkj3vu7BKExZXoo6gQ71vBinTAGb4HKCqi7srQUL.png" alt="image.png"></p>
+<p>A <strong>vector-valued function</strong>, or <strong>vector function</strong>, is simply a function whose domain is a set of real numbers and whose range is a set of vectors.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S9Q1ScYe8mqqqUzyrAAkiByjYZfcEb7JwPkrvz2FP6YktdkKcpor6HrEgoBBeFGo.png" alt="image.png"></p>
+<p>We are most interested in vector functions r whose values are three-dimensional vectors.</p>
+<p>This means that for every number t in the domain r there is a unique vector in V<sub>3</sub> denoted by <strong>r</strong>(t). </p>
+<p>If f(t), g(t), and h(t) are the components of the vector <strong>r</strong>(t), then f, g, and h are real-valued functions called the <strong>component functions</strong> of r and we write:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6SF51cGNpZ5gySgAphF9rdin1Yh5RV25h7CQx5ymgkEFtRddtxJNDLTcuDzd6d41T.png" alt="image.png">
+	
+We use the letter t to denote the independent variable because it represents time in most applications of vector functions.</p>
+<div class="chapter-toggle chapter-sub" id="example-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-list')">Example 1 <span id="arrowIcon-example-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTgJnsH1WgtWmoQbtjdvf4KSJk8DCJnattfTLaD7wXgswaSyTSiA1vdEbvoqKF4xkb.png" alt="image.png">
+	
+then the component functions are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFw4zHnhm3hxbwxk9eMhgHXS8tRmzrmXHX7WGroPpYTLkucrau1idxZEAEheTG65osV.png" alt="image.png"></p>
+<p>By our usual convention, the domain of <strong>r</strong> consists of all values of t for which the expression for <strong>r</strong>(t) is defined.</p>
+<p>The expressions t<sup>3</sup>, ln(3-t), and t<sup>1/2</sup> are all defined when 3 - t &gt; 0 and t ≥ 0.</p>
+<p>Therefore the domain of <strong>r</strong> is the interval [0, 3).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySYywe8aRVRQRvpMoQVhETJ4qruDatagVdGLQs7ip9rsgoXdSSXwDR5wQ8puw1.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="limit-of-a-vector-function">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('limit-of-a-vector-function-list')"><center>Limit of a Vector Function <span id="arrowIcon-limit-of-a-vector-function-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="limit-of-a-vector-function-list" class="chapter-toggle-list"><p>The limit of a vector function r is defined by taking the limits of its component functions as follows.</p>
+<div class="chapter-toggle chapter-sub" id="definition-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('definition-1-list')">Definition 1 <span id="arrowIcon-definition-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="definition-1-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSPFCA2mkJ96hiwu2rP1rbhzHZJ7urP7DeMyEfrCPsjtbSdprG79Y3g75MzMuFF5b.png" alt="image.png"></p>
+<p>Provided the limits of the component functions exist.</p>
+<p><strong>Note:</strong> If lim<sub>t→a</sub><strong>r</strong>(t) = <strong>L</strong>, this definition is equivalent to saying that the length and direction of the vector <strong>r</strong>(t) approach the length and direction of the vector <strong>L</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmm5srPfpwLr5sdPrCtnXWZQzGFfNtehAz8kWfzoqwB1BygdHqS5jfoncyiFAuTLpnE.png" alt="image.png"></p>
+<p>Equivalently, we could have used an ε-δ definition (see <strong>Exercise 1</strong>).</p>
+<p>Limits of vector functions obey the same rules as limits of real-valued functions (see <strong>Exercise 2</strong>).</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-list')">Example 2 <span id="arrowIcon-example-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-list" class="chapter-toggle-list"><p>Find lim<sub>t→0</sub><strong>r</strong>(t), where:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EocDqnGNuwXWMsjVdhx7DaeizXxiufFdhtjrSebpL9zfoq2RjRMvFiP1D3vhZRU7two.png" alt="image.png"></p>
+<p><strong>Solution:</strong></p>
+<p>According to <strong>Definition 1</strong>, the limit of <strong>r</strong> is the vector whose components are the limits of the component functions of <strong>r</strong>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6SF51cNMnx7XAbNCJsW9DWSQE4i15qNF5w6FeDwowZGKFfCJ34NojaHVExqXkz6p6.png" alt="image.png"></p>
+<p>Recap on L&#39;Hospital&#39;s Rule from my <a href="https://youtu.be/FhFWfVUBXC4">earlier video</a>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP58Bdobuem6c4ZDqpovs4Q3FmyWBnxE9rrEVx5rwYApxp8njCA6BAiuVCQLHQUkQE.png" alt="image.png"></p>
+<hr>
+<h3>Space Curves</h3>
+<p>A vector function <strong>r</strong> is <strong>continuous at</strong> a if:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EocDqnGNsT7VGj7cS7sfAujGwUZiiZ8eUuvP7wLTi2g5apuDjJzqzTnm2ZRXfk5RQyR.png" alt="image.png"></p>
+<p>In view of Definition 1, we see that r is continuous at a if and only if its component functions f, g, and h are continuous at a.</p>
+<p>There is a close connection between continuous vector functions and space curves.</p>
+<p>Suppose that f, g, and h are continuous real-valued functions on an interval I.</p>
+<p>Then the set C of all points (x, y, z) in space, where:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoEwkAwNro8ESwADNgrUsCWi1rRFbFeQ1cF79nf9p7BsiHRjKh3gaCG79FRZFmycnEc.png" alt="image.png"></p>
+<p>and t varies through the interval I, is called a <strong>space curve</strong>.</p>
+<p>The equations above are called <strong>parametric equations of C</strong> and t is called a <strong>parameter</strong>.</p>
+<p>We can think of C as being traced out by a moving particle whose position at time t is ( f(t), g(t), h(t) ). </p>
+<p>If we now consider the vector function <strong>r</strong>(t) = &lt; f(t), g(t), h(t) &gt;, then r(t) is the position vector of the point P( f(t), g(t), h(t) ) on C.</p>
+<p>Thus any continuous vector function r defines a space curve C that is traced out by the tip of a moving vector <strong>r</strong>(t), as shown in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvaTUaLgeknoL8NaiNEbrzChEjXABr5TVeBGs1CCoF2piP7d9pTpJr9Khh7yCM.png" alt="image.png">
+C is traced out by the tip of a moving position vector <strong>r</strong>(t).</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-list')">Example 3 <span id="arrowIcon-example-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-list" class="chapter-toggle-list"><p>Describe the curve defined by the vector function:</p>
+<p><strong>r</strong>(t) = &lt; 1 + t, 2 + 5t, -1 + 6t &gt;
+	
+<strong>Solution:</strong></p>
+<p>The corresponding parametric equations are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFwpPSqgmMd4qmHakFhm2qBVWXfMzSagraoCBw7sYvtL3a55v67Fg2A9HUeaA42K8pK.png" alt="image.png"></p>
+<p>which we recognize from my <a href="https://www.youtube.com/watch?v=9kovN6E0hDA&list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV&index=3&t=372s">earlier video</a> as parametric equations of a line passing through the point (1, 2, -1) and parallel to the vector &lt;1, 5, 6&gt;.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbFNg2TPrDR5Monc4GF3FkQ3o5XXZbCxbxaRmQyCn7fVMrUrzzWJPtGRxiJitjk67n.png" alt="image.png"></p>
+<p>Alternatively, we could observe that the function can be written as <strong>r</strong> = <strong>r</strong><sub>0</sub> + tv, where <strong>r</strong><sub>0</sub> = &lt;1, 2, -1&gt; and <strong>v</strong> = &lt;1, 5, 6&gt;, and this is the vector equation of a line as given by the above image and my other <a href="https://www.youtube.com/watch?v=Ke_oJlPI1Dc&list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV&index=2">earlier video</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmNARarE44qe28SMymfSzTp23QthjECLE6JfWKHWJgX4hynUGnusjqY96g6SubfWX7.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="plane-curves">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('plane-curves-list')"><center>Plane Curves <span id="arrowIcon-plane-curves-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="plane-curves-list" class="chapter-toggle-list"><p>Plane curves can be also be represented in vector notation.</p>
+<p>For instance, the curve given by the parametric equations x = t<sup>2</sup> - 2t and y = t + 1 (see my <a href="https://youtu.be/0k7QyWa9-HA">earlier video</a> could also be described by the vector equation:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFwHvSXDR2hjeoMvUaJEGscdug7FVK7gXDNwXqBS1XUzvgE3G8fNLoDzb1EwcQKQzRQ.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4Js72B2FS3UnQFP9gs9TMJsACgKLnAtqB1fZPH6sqSdaEE6xwhCUh7J4Ujy76JUtg.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySRsaPd6khgbNhQv4ptyZF4cEByj8VZpFCQ6wnSjuN2MLNYvRva9i3RGWRfUFW.png" alt="image.png"></p>
+<p>Recall from my <a href="https://www.youtube.com/watch?v=JgeVv7xrlYI&list=PLai3U8-WIK0EiRECLVkBCcFhSpbSz8XIw&index=8">earlier video</a> that <strong>i</strong>, <strong>j</strong>, and <strong>k</strong> are standard basis vectors in 3D.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNhnr6XHx12DRuFoRAEJaEKuXpdj4pqM1XgtM7pCirEHupbJnabPWdVnYHyhsS5Joe.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="example-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-list')">Example 4 <span id="arrowIcon-example-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-list" class="chapter-toggle-list"><p>Sketch the curve whose vector equation is:</p>
+<p><strong>r</strong>(t) = cos t <strong>i</strong> + sin t <strong>j</strong> + t <strong>k</strong>
+	
+<strong>Solution:</strong></p>
+<p>The parametric equations for this curve are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoEwkAwNro8ESwADQoRz8npCoRhSxZRzdmYJvi8shyJCbFLgrqhkPFxHkV9JWhpE2LA.png" alt="image.png"></p>
+<p>Since:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsrLgNPTJ7k7ZZPKF2HCKHoLB1FmFxwML9dUBN3jD7kc6zPFMWDH4zKtjmRbcdLgp27.png" alt="image.png"></p>
+<p>Then the curve must lie on the circular cylinder x<sup>2</sup> + y<sup>2</sup> = 1.</p>
+<p>The point (x, y, z) lies directly above the point (x, y, 0), which moves counterclockwise around the circle x<sup>2</sup> + y<sup>2</sup> = 1 in the xy-plane.</p>
+<p>The projection of the curve onto the xy-plane has vector equation:
+	
+<strong>r</strong>(t) = &lt;cos t, sin t, 0&gt;
+	
+See my <a href="https://youtu.be/SBkzZDlqTTE">earlier video</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWX9gv6CS9wRivLNY9DHfFViwd4jejvBpaRPFnee19Kq9sYDxPFcQCdgJWtHwbSSU.png" alt="image.png"></p>
+<p>Since z = t, the curve spirals upward around the cylinder as t increases.</p>
+<p>The curve, shown in the figure below, is called a <strong>helix</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxAP22ufoDi1f7kNpYjK6NDZyiF4c3jycWHaA2MFYgNNEwahhknjCvrtxs1JmN.png" alt="image.png"></p>
+<p>Here is a better illustration from my calculus book.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243qaC8TeWmnJ8uK4UzC4tzx84eqod3DyxdoKDUuYjD81oeBVPBuTzcwDKksdK7qLVE2M.png" alt="image.png"></p>
+<p>Here is the graph in GeoGebra&#39;s 3D graphing calculator.</p>
+<blockquote>
+<p>[<a href="https://www.geogebra.org/3d/ukqwffru%5Dhttps://www.geogebra.org/3d/ukqwffru">https://www.geogebra.org/3d/ukqwffru]https://www.geogebra.org/3d/ukqwffru</a>)</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmjqSSZacGBHiK3occVby9kPZ27ymFDvJKUhsveJAyisBrNmC9AkQfLtLeGCGKVz5h.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244Kn59ZCzFAFueQgMoNmmvLLwUQfqUbqCk6WdBEn8DNwrzbiX12uSgDhTYmYCmgxzGq4.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="dna-helix">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('dna-helix-list')">DNA Helix <span id="arrowIcon-dna-helix-list" class="arrow-icon">&#9660;</span></h2>
+<div id="dna-helix-list" class="chapter-toggle-list"><p>The corkscrew shape in <strong>Example 4</strong> is familiar from its occurrence in coiled springs.</p>
+<p>It also occurs in the model of DNA (deoxyribonucleic acid, the genetical material of living cells).</p>
+<p>In 1953 James Watson and Francis Crick showed that the structure of the DNA molecule is that of two linked, parallel helixes that are intertwined as in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wCbJ9oaw1XbNMBQW3npnf7yqbt4dTRgB9hnSdAGrSPxTEo4FUW9vm2P78Q9FFwVaCMi.png" alt="image.png">
+A double helix
+	
+Here is more info on DNA and RNA from my earlier videos.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wMx6a9D3BU1csg9eAjEU8B8yqT73euJb3C6ZmuNo1V6QV8wFKjnMumJbYbuyZmZMNSh.png" alt="image.png">
+<a href="https://youtu.be/FYqLvrKZKsQ">DNA is contained</a> in the nucleus every cell of the body.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRHrvLvcG7SW7ozPaK3kk2sAXkRdZG97gwhauogGi53Yb3UT2zTcovqHw7kL1LFbFy2.png" alt="image.png">
+<a href="https://youtu.be/0ClPODHkF_w">Central dogma of molecular</a> biology states that information flows from DNA to/from RNA to protein and never from protein.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="example-5">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('example-5-list')"><center>Example 5 <span id="arrowIcon-example-5-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="example-5-list" class="chapter-toggle-list"><p>Find a vector equation and parametric equations for the line segment that joins P(1, 3, -2) to the point Q(2, -1, 3).</p>
+<p><strong>Solution:</strong></p>
+<p>In my <a href="https://www.youtube.com/watch?v=WG8C-5aonjY&list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV&index=5">earlier video</a>, we found a vector equation for the line segment that joins the tip of the vector <strong>r</strong><sub>0</sub> to the tip of the vector r<sub>1</sub>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmNARb2a3eTmYzNWxei7zfxwsbFsWZ234bs6wTCGMrD8joYXcNGvnVCqYrDzNT1Lsx.png" alt="image.png"></p>
+<p>In our case, the vector equation of the line segment from P to Q is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDRkY8TcLN2ontnSga9hb69nQvgxVwK8jU5ooDf3QtaDnGEFFBCttRaCQrutvv.png" alt="image.png"></p>
+<p>The corresponding parametric equations are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFw4zHngP3kwzu9WzpdjbF6Lo8PRmpczgpZQvcysuLURf7xvoaGTefTKfgxy619DRQn.png" alt="image.png"></p>
+<p>The line segment PQ is graphed below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWX9hB1b2Sy3UY4nYDUW8MPWURSRVK5kqfsodVURAVdK4RwNx2f1hDv6PZx2DFmtb.png" alt="image.png"></p>
+<p>Here is the graph in GeoGebra&#39;s 3D graphing calculator.</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/uh9jnevt">https://www.geogebra.org/calculator/uh9jnevt</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSPYK3dxN2Aqa3uJvA5xqMJnkgop1pidvLawtDbSekNCpQRWwV1G4NXn8tjoTEiqe.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGfMnUkJZH4SB1zNMKecCH594jpfdrXKdCGGyaP76Zy5gqUFckpjbHLvZXG35D.png" alt="image.png"></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="example-6">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('example-6-list')"><center>Example 6 <span id="arrowIcon-example-6-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="example-6-list" class="chapter-toggle-list"><p>Find a vector that represents the curve of intersection of the cylinder x<sup>2</sup> + y<sup>2</sup> = 1 and the plane y + z = 2.</p>
+<p><strong>Solution:</strong></p>
+<p>The figure below shows how the plane and the cylinder intersect.</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/v7ecchdb">https://www.geogebra.org/calculator/v7ecchdb</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCUge8Pudrok4bVXEuyBHE2osRmf8LpRTWRaKcZbWnz3C3X96cydM8Lw5huyn3.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243Bu6aESXhcEa8KoaxtQWVQo7aFy89rpdp415HbJjx2Kcrv6tYCw6Wu6vdv2gjGDRptm.png" alt="image.png"></p>
+<p>The figure below shows the curve of intersection C, which is an ellipse.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvTxpBtXgVFfcKW66TJqFBvqmeVCG1jY2kdAnktuVDzaRaPrsg2dJ1fSSTxTCf.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JkCmxg12RwzVqXEEBqhZJ8FZ5Nj3H8vKkMnQkdWkF8tJXnHgb9KmZ3SGZEfs5tZB.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGgzx3BoRpYhJ7MspgkBvxgSvS6aoBXQGnTGEYwDKqjiLX8eSqX6JDBMj8nPaQ.png" alt="image.png"></p>
+<p>Here is a better illustration from my calculus book.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xytaA7zVZCfoUMmvVJzbZrgvmHijPUrxPtAhQQPtraZJ6ejeEZCqXm8Zpmaxetyi4ho.png" alt="image.png"></p>
+<p>The projection of C onto the xy-plane is the circle x<sup>2</sup> + y<sup>2</sup> = 1, z = 0.</p>
+<p>So we know from my <a href="https://youtu.be/SBkzZDlqTTE">earlier video</a> that we can write:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ykqvezrPX9SqTLr24njeFU8J8XWaXmcbDRuevvnZ2YjWWHQNY8dg8yXLrCjJdy.png" alt="image.png"></p>
+<p>From the equation of the plane, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viT2LVQWZdZhiem4DBfzenU9Z4zBKuH3TUCN3ByQ7UK595UdfbudzGxrbhgQdndGLC2.png" alt="image.png"></p>
+<p>So we can write parametric equations for C as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viT2LVQZWTWcBhMMFasAre5ZPuJt41AokMFXu9bauJgacSZueakaoSs8KPQc968NhKm.png" alt="image.png"></p>
+<p>The corresponding vector equation is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNRVyjScYzZodqpxhnC1fzTjUzCTTDyut26wkXD5aCSa7ewWZp8QdZC15wAgTFVGFm.png" alt="image.png"></p>
+<p>This equation is called a <strong>parametrization</strong> of the curve C.</p>
+<p>The arrows in the earlier figure indicate the direction in which C is traced as the parameter t increases.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8EjqhFsM3C5RtpTfiXs2Z5eP6VXR3wx7ZvdBGZZkFiGKG1MVFLHgAucoG4fpKXinpb.png" alt="image.png"></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="using-computers-to-draw-space-curves">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('using-computers-to-draw-space-curves-list')"><center>Using Computers to Draw Space Curves <span id="arrowIcon-using-computers-to-draw-space-curves-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="using-computers-to-draw-space-curves-list" class="chapter-toggle-list"><p>Space curves are inherently more difficult to draw by hand than plane curves; for an accurate representation we need to use technology.</p>
+<p>For instance, the figure below shows a computer generated graph of the curve with parametric equations:</p>
+<blockquote>
+<p>x = (4 + sin 20t) cos t
+y = (4 + sin 20t) sin t
+z = cos 20t</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFyNQ2R74t65GJpZvw9kAsRmdTpcqVLSCuHffnDdV3CPUmzNAYBt3GAnY15airH7LFE.png" alt="image.png">
+A toroidal spiral</p>
+<p>It&#39;s called a <strong>toroidal spiral</strong> because it lies on a torus.</p>
+<p>Another interesting curve, the <strong>trefoil knot</strong>, with equations:</p>
+<blockquote>
+<p>x = (2 + cos 1.5t) cos t
+y = (2 + cos 1.5t) sin t
+z = sin 1.5t</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHdY1dz1gBTfMYukZkk1xCQUiQoSvnqJnPQP9WcLPxs7ynoCvaqUh4wG9AeHbpfUvwH.png" alt="image.png">
+A trefoil knot
+	
+Here are the graphs in GeoGebra:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/gyfv87f2">https://www.geogebra.org/calculator/gyfv87f2</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twA2WUF4RWRi8ynQALvGrrvs2zKX4d9SzyTNQF46fVC9jSDK46CpuChHPgHydofmhod.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23x1aKG8pxQ7F3CPy5E5Xo8KFtkGY9kf2nnVCgUpHMsNSGFTZDRq3dSLXL6nbqNXsheox.png" alt="image.png"></p>
+<p>Even when a computer is used to draw a space curve, optical illusions make it difficult to get a good impression of what the curve really looks like. </p>
+<p>This is especially true in the trefoil knot above (see <strong>Exercise 3</strong>).</p>
+<p>The next example shows how to cope with this problem.</p>
+<div class="chapter-toggle chapter-sub" id="example-7-twisted-cubic">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-7-twisted-cubic-list')">Example 7: Twisted Cubic <span id="arrowIcon-example-7-twisted-cubic-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-7-twisted-cubic-list" class="chapter-toggle-list"><p>Use a computer to draw the curve with vector equation r(t) = &lt;t, t<sup>2</sup>, t<sup>3</sup>&gt;.</p>
+<p>This curve is a called a <strong>twisted cubic</strong>.</p>
+<p><strong>Solution:</strong></p>
+<p>We start by using the computer to plot the curves with parametric equations:</p>
+<p>x = t, y = t<sup>2</sup>, z = t<sup>3</sup> for - 2 ≤ t ≤ 2.
+	
+The result is shown in the figure below, but it&#39;s hard to see the true nature of the curve from the graph alone.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWX9iSC7FfwEPEyeuGWVC899Sg29H9xmQ9xgUfRy5bci1kGFTCTqtoMW6o6jc6Wat.png" alt="image.png"></p>
+<p>Most three-dimensional computer graphing programs allow the user to enclose a curve or surface in a box instead of displaying the coordinate axes.</p>
+<p>When we look at the same curve in a box, as in the figure below, we have a much clearer picture of the curve.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ym4gYx6tw881dA7mcxdJp25g3D6x8kviPQui89sg2u1LyDDPxyBfeBa3TZmtq8.png" alt="image.png">
+	
+We can see that it climbs from a lower corner of the box to the upper corner nearest us, and it twists as it climbs.</p>
+<p>We can get an even better idea of the curve when we view it from different vantage points.</p>
+<p>The figure below shows the result of rotating the box to give another viewpoint.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBmzfJ9pSuarU7LquhE358tuPCiFRxG14dFUwoVDPYPTVzYN7inquwMTAG5K8J58s.png" alt="image.png"></p>
+<p>The figures below shows the views we get when we look directly at a face of the box.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8EjqQEY9mkMx97MeCp4Ncbo4PTui1iCaXtj5n8n3faYsy3PSkuoLUSwnNRtngZeLfw.png" alt="image.png">
+Top view</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8EjqQExYQw1S3rcC29Zam2FoAg4vpP5MB7R1ngFxhB17xK3qasBDvCVdhhC2CCkqjR.png" alt="image.png">
+Side view</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BTunhMeXQ7pQiN4bobcepy9sUdsUtFqgQHqTuESMuQJwe3t5Xe1pbsZX1qPUmaKp.png" alt="image.png">
+Front view
+	
+In particular, the top view shows the view from directly above the box.</p>
+<p>It is the projection of the curve on the xy-plane, namely, the parabola y = x<sup>2</sup>.</p>
+<p>The side view shows the projection on the xz-plane, the cubic curve z = x<sup>3</sup>.</p>
+<p>It&#39;s now obvious why the given curve is called a twisted cubic.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBmzfPjaJYARcBXiZ8p4hQUhmiUATv7eoVizSrech76Hi7rgwfGFCvo2jkepC65Tg.png" alt="image.png">
+Views of the twisted cubic</p>
+<p>Here is the graph in GeoGebra.</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/vxv5heat">https://www.geogebra.org/calculator/vxv5heat</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsrLgNPTJ7pDi2wUry9XWF6Cm2cb3NHfrp4Vfa1FKmk2ZxP1dckisSKmpzjFciFVK24.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4KDWWrXPvgYpbAquPXjujakdNSF3aL96rnA7uv2rhqYHcncaxFohkYrTfDn1LPCtw.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8EjqjQz2YzoU6TESiM2yeN4mSE6WU54EfxQ9X4crd2ug8Eicvr6iPWeet191Rh7HMi.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHdQDGn4Zi2MqTpkWhtrmrieq3RBpCE4dGeQL465HtvQPBK2ayqjW3aFeDibacd98Go.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZJERhUJYRCytGWy6pQHFMRudjtQFDPWXNKVzwEbh7461D4LwDp1dzkvgNGJQrM.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="visualizing-space-curves-on-surfaces">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('visualizing-space-curves-on-surfaces-list')">Visualizing Space Curves on Surfaces <span id="arrowIcon-visualizing-space-curves-on-surfaces-list" class="arrow-icon">&#9660;</span></h2>
+<div id="visualizing-space-curves-on-surfaces-list" class="chapter-toggle-list"><p>Another method of visualizing a space curve is to draw it on a surface.</p>
+<p>For instance, the twisted cubic in <strong>Example 7</strong> lies on the parabolic cylinder y = x<sup>2</sup>.</p>
+<p>We can see this when we eliminate the parameter t from the first two parametric equations, x = t and y = t<sup>2</sup>.</p>
+<p>The figure below shows the cylinder and the twisted cubic, and we see that the curve moves upward from the origin along the surface of the cylinder.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243MN95oc6smjzxhQJbMy2Wo9gyWZcjWDBxZRf5o7MNmQCzjR2Jyyvu1utj4Z7mB5pe6u.png" alt="image.png"></p>
+<p>We also used this method in <strong>Example 4</strong> to visualize the helix lying on the circular cylinder.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243qaC8TeWmnJ8uK4UzC4tzx84eqod3DyxdoKDUuYjD81oeBVPBuTzcwDKksdK7qLVE2M.png" alt="image.png">
+	
+A third method for visualizing the twisted cubic is to realize that it also lies on the cylinder z = x<sup>3</sup>.</p>
+<p>So it can be viewed as the curve of intersection of the cylinders y = x<sup>2</sup> and z = x<sup>3</sup>, as in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2432aSZCkmCzUAb48biP1Uvq88Fe66AjRbJKpLWYU5VhASXrQkZku8fcm4YWu4BuuGBMm.png" alt="image.png"></p>
+<p>Let&#39;s graph this in GeoGebra.</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/calculator/vxv5heat">https://www.geogebra.org/calculator/vxv5heat</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48GFSeYQQ85ZzvvTgt6nKPP4EFJUDTHhc9gnXcBoLWjq8or54TAibZfskTy3kbXqBo.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2458fFVahyit4EFZR8aSktLArUBWJb1jneHaumB18V7aPZFSswXs5ZKe882XqAzV77DPh.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EqSYoECX6vx1L3GRdH1HNPFCgYyVkVjQFBYixyjeXi8EvBJniSyCvWGGsCyioFNDEo2.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243ML4TTbGm1Ja6xreHYyECGBNAG3xhsVeVDJCjZ4ULcYsJMqW1FUF25RAbLTpFVWWnqi.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="charged-particle-moving-in-an-electromagnetic-field">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('charged-particle-moving-in-an-electromagnetic-field-list')"><center>Charged Particle Moving in an Electromagnetic Field <span id="arrowIcon-charged-particle-moving-in-an-electromagnetic-field-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="charged-particle-moving-in-an-electromagnetic-field-list" class="chapter-toggle-list"><p>We have seen that an interesting space curve, the helix, occurs in the model of DNA.</p>
+<p>Another notable example of a space curve in science is the trajectory of a positively charged particle in orthogonally oriented electric and magnetic fields <strong>E</strong> and <strong>B</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo8ZVfHUnT3szMCM7f6EnPjnMgMJSEpqUCM8hG67JAkuc5Q8pTC6pJiWckeaKi8PXsf.png" alt="image.png"></p>
+<p>Motion of a charged particle in orthogonally oriented electric and magnetic fields</p>
+<p>Depending on the initial velocity given the particle at the origin, the path of the particle is either <strong>(a)</strong> a space curve whose projection on the horizontal plane is the cycloid we studied in my <a href="https://youtu.be/XmHpIZqeRKk">earlier video</a> or <strong>(b)</strong> a curve whose projection is the trochoid (see <strong>Exercise 4</strong>).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAVdXk2sGmDg1w2cdyA9ai2MxFnQTAv64hbWiKdTgwvW3t7D3gYsU1zrE7KepVSWg8.png" alt="image.png">
+	
+The cycloid is formed by tracing the position of a point on a circle as it rolls.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxon1LW6RLtevjTERJviZLQmWRknQqLWT3z77NqJUF2eyw6A1HEeZCjzvGcrUFDVhxp.png" alt="image.png">
+<a href="https://mathworld.wolfram.com/Trochoid.html">The trochoid</a> is formed by tracing any point inside, on (hence a cycloid), or outside a circle as it rolls.
+	
+<strong>Note:</strong> Some computer algebra systems provide us with a clearer picture of a space curve by enclosing it in a tube.</p>
+<p>Such a plot enables us to see whether one part of a curve passes in front of or behind another part of the curve.</p>
+<p>The figure below shows the curve of <strong>(b)</strong> as rendered by the <strong>tubeplot</strong> command in <strong>Maple</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGrUr6i2dp1ACLXfxsuPwZv5CztPUNHjbxbwv3Yjfayh5YHSpsBSkVYSwM8aHS.png" alt="image.png">
+	
+Here are the graphs in GeoGebra: <a href="https://www.geogebra.org/calculator/rmhpa57e">https://www.geogebra.org/calculator/rmhpa57e</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4Jqsn8GoK2KtEe1tqCYWUA8Dc1SsWdcwitcdFQobEgpix2Pxd6i1kRGztJdLKrpLX.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTgJNenpVgDY6XUKBS6jCNVBeUA2k7FzsoKMAEh7BDCv2EApGH1hu6Uh5QrYrHSUCf.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeRoGPLQwBEAwe3iD6Ee1N6b4jbCqHTBFRe5ou96B9LCkuk4oqgVkkBBs4NGbtgGU.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw9kFRue5hGQ4Kyd9GDJXh3mo6MX2BMyhxf53E5KHsAH1JMMMZ5pQy7RkkofvFFsXKu.png" alt="image.png"></p>
+<p>Since there is no Tube command in GeoGebra, I used the Surface command (via <a href="https://x.com/i/grok/share/IX3lwQmHjrdNfPlW7x4T9qU1V">Grok AI</a>) to generate a circular cross section of the curves.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JkCmxaEhcn1XHdRwYKeDfmkfqvoDSFhf9WV8vB8oqkp9N3KWuHe2cKrC42qL8dck.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw9kF8kwfF8Ec4oWokdKR6VwW1rWPP3xtFCiFvC2A24KskQSungcZ3AN9BEj3Uy5xgf.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmm5sZGe1zCDD5oJQ3TW4jPUGWTgPCMDAviJv4XVPm5axRWhPK4ysNuGNmATN3pQFvw.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="the-physics-of-charged-particles-in-electromagnetic-fields">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('the-physics-of-charged-particles-in-electromagnetic-fields-list')">The Physics of Charged Particles in Electromagnetic Fields <span id="arrowIcon-the-physics-of-charged-particles-in-electromagnetic-fields-list" class="arrow-icon">&#9660;</span></h2>
+<div id="the-physics-of-charged-particles-in-electromagnetic-fields-list" class="chapter-toggle-list"><p>For further details concerning the physics involved and animations of the trajectories of particles, see the following websites: </p>
+<ul>
+<li><a href="https://www.phy.ntnu.edu.tw/java/emField/emField.html">https://www.phy.ntnu.edu.tw/java/emField/emField.html</a><ul>
+<li>Note that to run this website, you&#39;ll need to run Java Applets, which you can with this Browser extension: <a href="https://cheerpj.com/cheerpj-applet-runner/">https://cheerpj.com/cheerpj-applet-runner/</a></li>
+</ul>
+</li>
+<li><a href="https://www.physics.ucla.edu/plasma-exp/Beam/">https://www.physics.ucla.edu/plasma-exp/Beam/</a></li>
+</ul>
+<p>Here is a quick review of those websites and more.</p>
+<blockquote>
+<p><a href="https://www.phy.ntnu.edu.tw/java/emField/emField.html">https://www.phy.ntnu.edu.tw/java/emField/emField.html</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EopwjoyUpnoYZwZAuAndzoga1Sn8zjp1S9bzDNHGux73TiFhGR4EHGiPnmszD6S5ZNa.png" alt="image.png"></p>
+<blockquote>
+<p><a href="https://www.physics.ucla.edu/plasma-exp/Beam/">https://www.physics.ucla.edu/plasma-exp/Beam/</a></p>
+<p><strong>Single Particle Motion in Electric and Magnetic Fields</strong></p>
+<p>The following photographs were made in the Physics 180E undergraduate laboratory course in plasma physics by <a href="http://www.physics.ucla.edu/faculty/ladder/stenzel.html">Professor Reiner L. Stenzel</a>. They are designed to demonstrate the single particle motion in electric and magnetic fields. A weak electron beam of typically 100 eV, 1-10 mA is injected from an oxide-coated cathode into a low pressure (0.2 mTorr) argon gas. The beam partially ionizes the gas. The background plasma has a potential close to that of the grounded chamber wall. The beam electrons are accelerated by an electric field mainly concentrated in the cathode sheath. The trajectory of the beam electrons is visible due to light excitation when the beam electrons collide with argon atoms. No visible light is produced when the electron energy is below typically 10 eV. Several basic phenomena can be inferred from the following pictures. These were taken with a Rolleiflex camera, 400 ASA, black and white film, with up to one minute exposure time.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wMUMZ93FSVygbwRka9QM6jrBZhKqaBg5uv3s4HjdAwYUTTEaDEhPNj31oJCoDJPWdu6.png" alt="image.png"></p>
+<blockquote>
+<p>Fig. 1. A 100 eV electron beam is injected into a neutral gas without applying external electric or magnetic fields. The beam light starts very close to the cathode indicating that the electrons acquire their full energy in a very thin cathode sheath. Thus, the self-produced plasma acts as an anode. The initial beam convergence indicates concave equipotential surfaces near the cathode, presumably due to a radial density gradient. The beam scatters by collisions and beam-plasma instabilities.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wBxn8bab2Vm7B6TN4T2qHgiJEWZTXS68voyY4b2fNzcwNAwDXpitMWf92f6jYFvhbj8.png" alt="image.png">
+	</p>
+<blockquote>
+<p>Fig. 2 The beam is injected against a negatively biased grid. When the bias voltage is slightly larger than the cathode voltage most of the beam is reflected but a few electrons are transmitted. Note that the equipotential surface near the grid is not plane but convex. This causes an angular spread of the reflected electrons. Electrons in the center of the beam are normal to the sheath and can pass the grid when their energy exceeds the potential energy of the sheath.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w2ajp9vkhULUBEboroFPrdVqbUL8ckA6LSu7xCR9u7TEW9fhnzFJdaZJLymneKquBp5.png" alt="image.png"></p>
+<blockquote>
+<p>Fig. 3. Beam injection against a very negatively biased grid which reflects all electrons. Note dark sheath near grid where the electron energy is decreased below 10 eV. The electrons stagnate in the dark sheath and form a convex equipotential surface. This causes the reflected beam to be highly divergent.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tH1WN1DayvMRCUmwb8Z1qCL7mPRs2cawtFzUUWgEY4fU5xB4UB2kmRRgw9RanMdms5K.png" alt="image.png"></p>
+<blockquote>
+<p>Fig. 4. A 100 eV electron beam injected perpendicular to a dc magnetic field. The sense of the cyclotron orbit implies that the magnetic field points into the plane. From the beam energy and the cyclotron radius the field strength can be calculated. Note that the beam light weakens with propagation distance</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tvYJoBdR1yBSYEVRiX6AYGZiGq4TGw6cwM3Rk83xvxMfhcx4WtEGTsVXeGVgdZT5ump.png" alt="image.png">
+	</p>
+<blockquote>
+<p>Fig. 5. A low energy beam is injected across a magnetic field as in Fig. 1 <strong>[Fig. 4?]</strong>. The cyclotron radius is decreased. Note the dark gap between the cathode and beam onset. In this sheath region the electrons still have insufficient energy for light excitation.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoEiMU5VDdtm8mZSFaAsACUGBU15UVoCSa6nqqsMYN9CzaAuy5TE8hKF6yvJJY2oV4s.png" alt="image.png"></p>
+<blockquote>
+<p>Fig. 6. A low energy beam is injected against a decelerating electric field. As the beam energy falls below 10 eV the light emission stops. The beam and current continue to flow through the dark region.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u5xjLchKkwru6MqDvvw8fjYbA5NqfdY9K9X5veQBqJx9JEdX5tSUU9GTdDxWtTzpbKW.png" alt="image.png"></p>
+<blockquote>
+<p>Fig. 7. At high neutral pressures the injected electron beam rapidly spreads. The electron mean free path can be inferred from the beam decay.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t7B7ZXeHHEd7Aj2Z2E6oZeiq1DWBCNq9SQi9sizys8hMQ4VE2s95z9AhziDYXctzyFq.png" alt="image.png"></p>
+<blockquote>
+<p>Fig. 8. Electron motion in crossed electric and magnetic fields. The trajectory is a cycloid <strong>[Trochoid]</strong>, i.e., a superposition of a circular motion and a constant drift to the right. The cyclotron orbit implies a magnetic field direction into the plane and the <strong>E</strong>×<strong>B</strong> drift implies that the electric field points downward. From the known beam energy the field strengths can be obtained from cyclotron radius and guiding center drift.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23swe5Qq1U6K6pFcaqNWiKyiJi4cbN6Zxb65Qtcum6WSmwv2XGS3pgwWJyQPECYQuVbF5.png" alt="image.png">
+	</p>
+<blockquote>
+<p>Fig. 9. Mirror reflection of a weak electron beam in a nonuniform magnetic field. The beam is injected oblique to the field lines which converge to the right. Due to the adiabatic invariants (energy and magnetic moment) the parallel energy is converted into perpendicular energy at which point the particles reflect. Alternatively, the parallel motion is decelerated by the repelling force of an increasing magnetic field.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tkpRy6yAjiUeEbjSPGpteLybVZh9ej38VyqXe8P1ty6nnyn9nT8osV2NgjSbXSG8c61.png" alt="image.png"></p>
+<blockquote>
+<p>Fig. 10. Mirror reflection of a stronger electron beam in a magnetic field which converges to the right. Note that the guiding center (axis of spiral) of the reflected beam does not coincide with that of the incident. This is due to the gradient and curvature drift in a nonuniform field.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tGVUhhnkUJsxcc4oVtmctSF3aQDVE4mMxahMFwFmg2BfCFNAnbvc6FLTH5BhYn3K7yA.png" alt="image.png"></p>
+<blockquote>
+<p>Fig 11. Multiple reflections of an oblique electron beam in a mirror magnetic field. The cyclotron motion is the fastest periodic motion, followed by the slower bounce motion between the mirror points. Gradient and curvature drifts cause a third, slowest rotation azimuthally around the mirror axis. This is the classical charged particle motion in the ionosphere in Earth&#39;s magnetic dipole field. Collisions and other scattering processes diffuse the beam.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t77FXby67bQqr3bg4ErnhWgu9bQegBUgRoqUtsJTCKgsiGNQYbyYMxpKqWhvv2KkRHi.png" alt="image.png"></p>
+<blockquote>
+<p>Fig.12. Electron beam injected into a nonuniform magnetic field with a null line. The beam meanders along a magnetic null line pointing diagonally down to the right. Note the reversal of the cyclotron rotation as the magnetic field reverses to either side of the neutral line. Such meandering and figure-eight trajectories have been studied theoretically in the problem of magnetic reconnection occurring in the magnetosphere and on the sun.</p>
+</blockquote>
+<p>Here is an amazing <strong>Charged Particle in a Magnetic Field 3D</strong> calculator Tom Walsh made in GeoGebra: <a href="https://www.geogebra.org/m/qajRP2O4">https://www.geogebra.org/m/qajRP2O4</a></p>
+<blockquote>
+<p>Note that the charged particle is plotted with all axes in space, and none in time as with the cycloid / trochoid graphs.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xAw7CRJg2qhsVn8aWSzSoXmzCsF91ufpiR7Fc1d55L8QXUpr1PaHt8D5nB26xvnn9Sw.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wXNPKyg3T2Po5Zd4SHwFeN9poKVQNbrSanSHu7gvgZFndTPDEH5uHx3ZKBKWoEFG5oG.png" alt="image.png"></p>
+<p>Note that a moving charged particle experiences a <a href="https://en.wikipedia.org/wiki/Lorentz_force">Lorentz force</a> from a magnetic field according to the right hand rule: <a href="https://youtu.be/lCzYRoymWbE">https://youtu.be/lCzYRoymWbE</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo44ERNEA9WAk1Exzxa5wWCchtBjgx64PHjfqfnbHEioe9kSzrxJFD77TeTXxMgB5dy.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoEhmVUuqBDwYAaHWZZLgajvbPq683xpcRFQei8iTaNerdFSvYkjUh2B2d6Ak3VY1AP.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tGVQwQpJPYq5kP4o22Yao3NDheEZYcrD1hYnjnhRzwbGw47zyq4XXRhFcUfob1DZvLp.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tv4ZrMW1boRaPBtYPqdNN5MrWhmJUtKUVkhSZPJZdHPxDU67wfaKsmxRL9nmtjxnxP9.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243WVojs5G9FZKivftK3A52QSxaAAvGggmXzs5snyRuiZEAw7QrjyTAvp4GT81FxnFSgg.png" alt="image.png"></p>
+<blockquote>
+<p>Right hand rule <a href="https://youtu.be/LAnRTNwrFMo">video</a>.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23ynjoD66Dd4you8gSgMygYhD5AXKpRoyrAbtQYAjafvyLzCsLBQmMVDn3TgXTspjpqu5.png" alt="image.png"></p>
+<blockquote>
+<p>Trajectory of a particle with a positive or negative charge q under the influence of a magnetic field B, which is directed perpendicularly out of the screen</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t79PtvbqS3jiRYsfnzMjezeGp3uPRPnyLB56dukC6C8BbpuS6NSe9Wc1sptbcrEo4tD.png" alt="image.png"></p>
+<blockquote>
+<p>Beam of electrons moving in a circle, due to the presence of a magnetic field. Purple light revealing the electron&#39;s path in this <a href="https://en.wikipedia.org/wiki/Teltron_tube">Teltron tube</a> is created by the electrons colliding with gas molecules.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNnfFrxcCnvEKnVBFcWz6TJ5cmFywB7DbktZPCCq7hP7DigJHHNVUrxngDo6GinjK4.png" alt="image.png"></p>
+<blockquote>
+<p>Charged particle drifts in a homogeneous magnetic field. (A) No disturbing force. (B) With an electric field, <strong>E</strong>. (C) With an independent force, <strong>F</strong> (e.g. gravity). (D) In an inhomogeneous magnetic field, grad <strong>H</strong>.</p>
+<p><strong>MES Note:</strong> Is gravity just a magnetic field gradient?!</p>
+</blockquote>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercises">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercises-list')"><center>Exercises <span id="arrowIcon-exercises-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercises-list" class="chapter-toggle-list">
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercise-1-precise-definition-of-a-vector-function-limit">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercise-1-precise-definition-of-a-vector-function-limit-list')"><center>Exercise 1: Precise Definition of a Vector Function Limit <span id="arrowIcon-exercise-1-precise-definition-of-a-vector-function-limit-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercise-1-precise-definition-of-a-vector-function-limit-list" class="chapter-toggle-list"><p>Show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YQciGgF6Yvv9wDGmorm1sYP2pHLvbCU7RxQwWvTp19t5rkgWE4Tdo6UcXyyHSp87d.png" alt="image.png"></p>
+<p>if and only if for every ε &gt; 0 there is a number δ &gt; 0 such that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRKjMsJTxKiycxKxQQM9UqrQ6aP9FiXsAGb7fu847qfRBzcLZfXb8N8HZXXqCLTpDJN.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="recap-on-limits">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('recap-on-limits-list')">Recap on Limits: <span id="arrowIcon-recap-on-limits-list" class="arrow-icon">&#9660;</span></h2>
+<div id="recap-on-limits-list" class="chapter-toggle-list"><p>Recall the precise definition of a real-valued function from my <a href="http://youtu.be/zOWuWE4M2rk">earlier video</a>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzQhN14QQogNfbVzm3CmP11fYYfmaVuNKof27BKhPt5utkrE7iEEZfHPHyopiGyX57.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wgo9CmhY3PugiiBrhZNagjr2ziyxnLtoDv3z4MkLbvsckMm2DUe1KSqUGwVbEnubBHy.png" alt="image.png">
+	</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-1-list')">Solution 1 <span id="arrowIcon-solution-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-1-list" class="chapter-toggle-list"><p>Let <strong>r</strong>(t) be a vector defined on some open interval containing t = a, except possibly at a itself.</p>
+<p>Let <strong>b</strong> be a vector in R<sup>3</sup>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxozwpQmJsBqUUQ4VDBQzHZJr77XVW15vdLCtw5sYm6JU6EiHT6UTtgGZXEXesNyZQW.png" alt="image.png"></p>
+<p>But these are limits of real-valued functions, so by the definition of limits, for every ε &gt; 0 there exists δ<sub>1</sub> &gt; 0, δ<sub>2</sub> &gt; 0, and δ<sub>3</sub> &gt; 0 such that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kpiAYHEX1o5sch8frwATorjYyRyZ5H3yoUtUyW8dPrCrdWqsD67P85g38q8FB86.png" alt="image.png"></p>
+<p>Letting δ = minimum of {δ<sub>1</sub>, δ<sub>2</sub>, δ<sub>3</sub>}, then:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzLNbhdLVHxPPU6AT4uybG3QyRzL8x21E43cc22N5D9qLFNeaqNTBCQqWszJ1HqUd5.png" alt="image.png"></p>
+<p>Thus for every ε &gt; 0 there exists δ &gt; 0 such that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EocDhBJmJneM8q7peYxbpMKfD5ax4HQ22xMhE59nJTo6asSCG49uBNE2mJjQWBYqn3n.png" alt="image.png"></p>
+<p>This proves our limit.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YQciGhbLHhXhuwiCHpMYBsmVGDBvdY8w2aNDXTNNuNQx1djkRCowEmp6H5CdV8YHV.png" alt="image.png"></p>
+<p>Note that I used the distance formula in 3D from my <a href="https://youtu.be/Y9-7SjOxwZw">earlier video</a>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNnfFqYQ9ekxYn72GxEwZpRSjLgokcKdBSfwwCBiTLGMJUvA3f9yDzRnxkqUTrAzb9.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-2-list')">Solution 2 <span id="arrowIcon-solution-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-2-list" class="chapter-toggle-list"><p>Conversely, suppose for every ε &gt; 0, there exists δ &gt; 0 such that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbg12BNAEB1qpyRM6FTc2MZfXExzwp2hn2xCHwHRUUtPBRtAXmb96bjjWXypDwbQmM.png" alt="image.png"></p>
+<p>But each term on the left side of the above inequality is positive, thus:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JpogEgER3VCnVoXro7QjtrNXXJA1EpHdqYpZgZQ38PRVNnHrorqyaXFstjTviXP6.png" alt="image.png"></p>
+<p>And by definition of limits of real-valued functions, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTgJnse9a9PHLjdawYBzn3YCDdzoJn3dpySnVZ1HTMejD79fsKqJUy3aMR8NkMczv7.png" alt="image.png"></p>
+<p>But by <strong>Definition 1</strong>, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kphj6akG1g4Ah65k1EoWKYNrPDZFb7QHD5fFTh9L7tXS7BHy6V5RDoaXcpbJUtY.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="visualizing-the-precise-definition-of-a-vector-function-limit">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('visualizing-the-precise-definition-of-a-vector-function-limit-list')">Visualizing the Precise Definition of a Vector Function Limit <span id="arrowIcon-visualizing-the-precise-definition-of-a-vector-function-limit-list" class="arrow-icon">&#9660;</span></h2>
+<div id="visualizing-the-precise-definition-of-a-vector-function-limit-list" class="chapter-toggle-list"><p>We can visualize the definition in 3D in just the same way as we did in 2D.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wXQhQ53HdhfXSnnn72qXtrzGvbWbC3YCUHJ69n7jEqEkAzpvfLScPhrazb8JiJkx5cK.png" alt="image.png"></p>
+<p>This means that as we shrink the interval of the parameter t (by picking a smaller δ) then the difference between <strong>r</strong> and <strong>b</strong> get smaller (ε gets smaller), and we can keep doing this indefinitely.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercise-2-properties-of-vector-function-limits">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercise-2-properties-of-vector-function-limits-list')"><center>Exercise 2: Properties of Vector Function Limits <span id="arrowIcon-exercise-2-properties-of-vector-function-limits-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercise-2-properties-of-vector-function-limits-list" class="chapter-toggle-list"><p>Suppose <strong>u</strong> and <strong>v</strong> are vector functions that possess limits as t → a and let c be a constant.</p>
+<p>Prove the following properties:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BJ5b2d2kpHExUiGBaBnwyYrWer5rXkPhpmXRwfpb4rHn2GwDE7Gke8WVSNit5Zjr.png" alt="image.png"></p>
+<p><strong>Solution:</strong> </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6SF51cHiNU3b8tQtoDh2q4GQtW9Z2R5PERMKJPzAdizgr46Tjp79iUrm9f3HHEvYu.png" alt="image.png"></p>
+<p>In each part of this problem, the basic procedure is to use <strong>Definition 1</strong> and then analyze the individual component functions using the limit properties we have already developed for real-valued functions.</p>
+<div class="chapter-toggle chapter-sub" id="solution-to-a">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-a-list')">Solution to (a) <span id="arrowIcon-solution-to-a-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-a-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kpiAYHfmJs5ibYeFBzPRuCCDZzbgpnaA555CGN6kFkNPsqrgoPVaPUnrxXC92Pd.png" alt="image.png"></p>
+<p>The limits of these component functions must each exist since the vector functions both possess limits as t → a (i.e. if the limits of the vector functions exist, then so does their component functions).</p>
+<p>Then adding the two vectors and using the addition property of limits for real-valued functions, we have that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSPFC8RjZybjnYTfDLTK3dPZjpySAPi422vgv1WpxPT8HPcN1b9FwXu7Th4ZLXeBT.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-b">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-b-list')">Solution to (b) <span id="arrowIcon-solution-to-b-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-b-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySGjdy1bZgjjLGYkKa2hJN8DJU8R1zvjoUkRe1KQNPWrRTnqRT6rgEUREL63Us.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-c">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-c-list')">Solution to (c) <span id="arrowIcon-solution-to-c-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-c-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbkj8B289nnJFiFyh2p634V65UxbqUowQehZ4RLGTKwNtPWAaAaTGwpR2AYVW7puaH.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-d">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-d-list')">Solution to (d) <span id="arrowIcon-solution-to-d-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-d-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbg12Bs9Ep2w3yv4sxnGUwsFZKh3TVY2jcL8LXYNDy6tt2heZsZAZUNZ2zNJ47KrVi.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxDR5L15tW3fJBrbKVrqjmVEQVSWLwsus6gNnAkeWzPWH9tNFUXjMqPpPTA1uJ.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercise-3-trefoil-knot">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercise-3-trefoil-knot-list')"><center>Exercise 3: Trefoil Knot <span id="arrowIcon-exercise-3-trefoil-knot-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercise-3-trefoil-knot-list" class="chapter-toggle-list"><p>The view of the trefoil knot shown earlier (and copied below) is accurate but it doesn&#39;t reveal the whole story.</p>
+<blockquote>
+<p>x = (2 + cos 1.5t) cos t
+y = (2 + cos 1.5t) sin t
+z = sin 1.5t</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHdY1dz1gBTfMYukZkk1xCQUiQoSvnqJnPQP9WcLPxs7ynoCvaqUh4wG9AeHbpfUvwH.png" alt="image.png">
+	</p>
+<blockquote>
+<p>A trefoil knot</p>
+</blockquote>
+<p>Use the following parametric equations to sketch the curve by hand as viewed from above, with gaps indicating where the curve passes over itself.</p>
+<blockquote>
+<p>x = (2 + cos 1.5t) cos t
+y = (2 + cos 1.5t) sin t
+z = sin 1.5t</p>
+</blockquote>
+<p>Start by showing that the projection of the curve onto the xy-plane has polar coordinates r = 2 + cos 1.5t and θ = t, so r varies between 1 and 3.</p>
+<p>Then show that z has maximum and minimum values when the projection is halfway between r = 1 and r = 3.</p>
+<p>When you have finished your sketch, use a computer to draw the curve with viewpoint directly above and compare with your sketch.</p>
+<p>Then use the computer to draw the curve from several other viewpoints.</p>
+<p>You can get a better impression of the curve if you plot a tube with radius 0.2 around the curve.</p>
+<blockquote>
+<p>Use the <strong>tubeplot</strong> command in <strong>Maple</strong> or the <strong>tubecurve</strong> or <strong>Tube</strong> command in <strong>Mathematica</strong>.</p>
+<p><strong>Solution:</strong></p>
+</blockquote>
+<p>The projection of the curve onto the xy-plane is given by the parametric equations: </p>
+<blockquote>
+<p>x = (2 + cos 1.5t) cos t
+y = (2 + cos 1.5t) sin t
+z = 0</p>
+</blockquote>
+<p>We can convert to polar coordinates by finding the distance r from the origin:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDdU2BSSQ5BYwxzXQMgs5qU4XXsxjquWbr1nh4sXH7HBRBFvxkYdUwF8CjQsnc.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hgkmdEf6TpMNXP6pKYrejoEoGmLP4oUzLAJDuQqVYS6kWAirsDRgq3VeTjZSRV.png" alt="image.png"></p>
+<p>At θ = 0, we have r = 3, and r decreases to 1 as θ increases to 2π/3.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MYfCPssB41FaJxoJtLsAHkZnQoz7A5dTAeFvRxBJ6GtSV2wqWZHq2xVjZg8QMKS.png" alt="image.png"></p>
+<p>For 2π/3 ≤ θ ≤ 4π/3, r increases to 3; r decreases to 1 again at θ = 2π, increases to 3 at θ = 8π/3, decreases to 1 at θ = 10π/3, and completes the closed curve by increasing to 3 at θ = 4π.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxpRyy9PFFRWWzXadBi9BLyU3EHH4RV4xQFpx9TdSce7Yjo8Wei8EAEkciYCX3SicdT.png" alt="image.png"></p>
+<p>We sketch an approximate graph as shown in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo8ZfVaUyERGGYKbp1M6FYXhX28pcp55iwYpkQ1yKhVNvvcbQeLAfMpEYRPur4o4Lhs.png" alt="image.png"></p>
+<p>Here is a better sketch from the Solution Manual.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCej8Lhhp8bXs7YiYKEhYgiAYNDjmjncPRg36j66TUCtBzvfjmhzkgZjZDLpnm.png" alt="image.png"></p>
+<p>We can determine how the curve passes over itself by investigating the maximum and minimum values for z for 0 ≤ t ≤ 4π.</p>
+<p>Since z = sin 1.5t, z is maximized where sin 1.5t = 1, thus:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MYfN9KjpYSMJKsYRm1J5G8vFypED3SnBsJHpeWvjT55tpwGFcmgaQKWQtKCUVY9.png" alt="image.png"></p>
+<p>z is minimized where sin 1.5t = -1, thus:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRL1eje5M6xutcBvUEz9MPmAWiUV1i3j3mGt8wRrbzLyW8z5ieZ3aQiCQbFdENBLe6R.png" alt="image.png"></p>
+<p>Note that these are precisely the values (both the minimum and maximum) for which cos 1.5t = 0:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRLAvwRJyFn9DBeVPwLw8HoP9DJSP3fS4XQ116NaH53AawmZkPwJwcoyYrt1D67BFUD.png" alt="image.png"></p>
+<p>On the graph of the projection, these six points appear to be at the three self-intersections we see.</p>
+<p>Comparing the maximum and minimum values of z at these intersections we can determine where the curve passes over itself, as indicated in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxQShWyQeP1UhPsudMiwgsUAHrzU3n9UQLP6vS2T8MGis2iNNabFa5ALafoWtc.png" alt="image.png"></p>
+<p>Here is a better sketch from my Calculus book solution manual: </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNRVyjdbzMyzB4ENKkkmhmxYoDUt2PCBSPfMqpSi397rtQMR75bJoy8gu64cu9Y29f.png" alt="image.png"></p>
+<p>We show a computer-drawn graph of the curve from above, as well as views from the front and from the right side.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4Jqsn8Goj3B5EiRLqbBn8s9W8yj6CRkjeoEJEcRLKArHZ7RGjS3FFKvMSqwNWjAU4.png" alt="image.png"></p>
+<p>The top view graph shows a more accurate representation of the projection of the trefoil knot onto the xy-plane (the axes are rotated 90°).</p>
+<p>Notice the indentations the graph exhibits at the points corresponding to r = 1.</p>
+<p>Finally, we graph several additional viewpoints of the trefoil knot, along with two plots showing a tube of radius 0.2 around the curve.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo8ZeGF6PBw9L2RgwWDBkN3msLxPKtXyn6cm1B2TVv113Y55822EXp5iMRLwS1mLzVH.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wr9sHVae1MagpUpPyL8Dg5NRrFskGTBVnSKEoUXwqGnRzZszJmUUEjXFTokRGBhPDaU.png" alt="image.png"></p>
+<p>Here is the trefoil knot plotted in GeoGebra: <a href="https://www.geogebra.org/calculator/ckmexx42">https://www.geogebra.org/calculator/ckmexx42</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcM1tnjWPQvP9orNZzxDiGJpqtmTPcFvy26LdYxtxYoPJZpMGuzh2LzNi998rUArBJX.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmJohyrJqun9ytzTBf64akjr4kYzu5nfmcwZdDxpxpkZwa8MyzWRKZpFfuAjBTdQx4.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8SZyjRJakMAmcs6DdfBdD7pfRa6h1hHzJR3BKM5A62C4J522ugLnHKwRSpEqka.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoCpLyhtnMSwYddo4QXwSm49PhDJv3r2SiZhTZ35VmCgan99jA1jbx7N2V5YE1eYVM4.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YdYXpqsgtnZWL3UncRBC6jpxgftLz6ZnRKa5A2RSWq7VU1VtDP3k7d8JSDSsoEr52.png" alt="image.png"></p>
+<p>Note that GeoGebra doesn&#39;t have a Tube command, so I had to create a surface (via <a href="https://x.com/i/grok/share/TPVALzOLEOm5h4GLZhx6OuBK5">Grok AI</a>) that has a circular cross section around the Trefoil Knot curve.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D1dSffWEddnVzxMuZfzkgBSaWLtfX1tbLjhe2QZM5pshzG4DEFpDEGZgyrkUqCbDD.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wgoGpxcwtQ4TS6ypue4vA1ynjqgcABoaZDRUwZuEAPHwXRKYQMFQw6fA6mivWEsyA6E.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xytt6NQjhA3ye6HAMDpKGJcQGhcvZUrfhST4uA8uoCERuatsMCv24mHVDPyhHsn3Gb4.png" alt="image.png"></p>
+<p>Here is the same plot in Desmos&#39; new 3D Graphing calculator: <a href="https://www.desmos.com/3d/dn5bonsvwf">https://www.desmos.com/3d/dn5bonsvwf</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmJoNnKb2ThttXxc2eUzsbEgBzHtPPgvxuuysM9icWX6t88KKyXXkpkTbH6ZfGD739.png" alt="image.png"></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercise-4-the-trochoid">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercise-4-the-trochoid-list')"><center>Exercise 4: The Trochoid <span id="arrowIcon-exercise-4-the-trochoid-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercise-4-the-trochoid-list" class="chapter-toggle-list"><blockquote>
+<p><strong>Note:</strong> This exercise is from an earlier chapter on Parametric Equations and Polar Coordinates, but I had not done a video on this particular exercise.</p>
+</blockquote>
+<p>Let P be a point at a distance d from the center of a circle of radius r.</p>
+<p>The curve traced out by P as the circle rolls along a straight line is called a <a href="https://en.wikipedia.org/wiki/Trochoid">trochoid</a>.</p>
+<p>Think of the motion of a point on a <a href="https://ar.inspiredpencil.com/pictures-2023/bicycle-wheel-spokes">spoke of a bicycle wheel</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/AKCJe5qodWf41QXHRei49jFxKaYrJmCZd4oxBfBQJoCz9tFu7xxP8NJYLwhho6C.png" alt="image.png">
+	
+The cycloid is the special case of a trochoid with d = r.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxon1LW6RLtevjTERJviZLQmWRknQqLWT3z77NqJUF2eyw6A1HEeZCjzvGcrUFDVhxp.png" alt="image.png"></p>
+<p><a href="https://mathworld.wolfram.com/Trochoid.html">The trochoid</a> is formed by tracing any point inside, on (hence a cycloid), or outside a circle as it rolls.
+	
+Using the same parameter θ as for the cycloid and, assuming the line is the x-axis and θ = 0 when P is at one of its lowest points, show that parametric equations of the trochoid are:</p>
+<blockquote>
+<p>x = r θ - d sin θ
+y = r - d cos θ</p>
+<p>Sketch the trochoid for the cases d &lt; r and d &gt; r.</p>
+</blockquote>
+<p><strong>Solution:</strong></p>
+<p>Recall from <a href="https://youtu.be/XmHpIZqeRKk">my earlier video</a> on the cycloid.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAVdXibddfUgSgiBEirrDBAyhVQt3eNiKLCs7TZ2LpscVCWZEUz7X3iVCgDXT4TdU5.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgyTmbMCwGsPs2b1UZZcAt1jnMvkMHyY7XqgfMD7r4c9EGC3t9MWRJtJzKuLbPEk.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTFGe96jGWYDWsYt6sHEHJ8DKrM22JPu3ST4hwgziPmGkSArvPrLGeaLYkjFsqa2UA.png" alt="image.png"></p>
+<p>The first two diagrams below depict a <strong>curtate trochoid</strong> (d &lt; r) for π &lt; θ &lt; 3π/2:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySLek7JV5LRxUoaWyx4jEc5z2URUnPQhTHmgMW9q8x51ShN43Jb9fbfhgm4C1L.png" alt="image.png"></p>
+<p>As for the cycloid, the center C of the circle has coordinates (rθ, r) since there is no slipping as the circle rotates (the distance traveled is just the arc length that has rolled on the ground).</p>
+<p>The coordinates of Q and P are thus:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySccKetwMXpeHriwK424mApctQ2E7t24WU4aTz3fQNteirCKq6hWawuZ63KfSZ.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmm5sZFNEQqkQFQ6k2kr53bDPNHSCuHx82juLb8zFGgnmKwDBUNDyEfD5yQVSTz72EW.png" alt="image.png"></p>
+<p>When d = r, these parametric equations of a trochoid agree with those of a cycloid.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw9kF8mBNWe3733VC3pNLoeVo17jYhQ2GV7RzZQcviApiMFenHPm11hFUfHyqEcsnHe.png" alt="image.png"></p>
+<p>A <strong>prolate trochoid</strong> (d &gt; r) is graphed below: </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxF26cuuEW6B7hCSKHxQdVFtqm1pxYiCTKt6JZweBvKTxr1Yc6PbrAEEtDgrcV.png" alt="image.png"></p>
+<p>Here are graphs of the trochoid using the Desmos 2D graphing calculator. <a href="https://www.desmos.com/calculator/zrw9kc2tmb">https://www.desmos.com/calculator/zrw9kc2tmb</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twABpCvxQ2XVVGBBiRsgdzCen8Aa1qNzUphxJTaykedwEHXZkRgWqwTC1RRR9fwi8Me.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmm5sZFHeLrgVKf6PtJsKg1qyhCAonbxLQHn1Q3DPRuoBiVh3Fte2qSqqRVWA8kPMzz.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hiKUKf678DX2JHM1ifHDzQpCwiK1RMxpxgzEDqaZZZFRaXnDqgiY1ES8FacZZW.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hiKWF9YEFNUCRrpSkJAtDHhRS3iB17RBkn6QpND42gDxED6xycJ64LtQgbUCSu.png" alt="image.png"></p>
+<p>And here is an amazing Trochoid animator someone made on Desmos: <a href="https://www.desmos.com/calculator/1orvf2yhrk">https://www.desmos.com/calculator/1orvf2yhrk</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Enz3wpJzVcm9rd2y17QFNjhDTWZxDcQs3GLZQU1rNgbm86EWrE497Y9oPfrNkbvYj4d.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSPFBxuJiwgaaKzKjpwbwkUVTGcDckn5kfHnEtMb7me3ZcpcQiR85be5oXqfWbAPM.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNRVKJVmL4RPDTLt6aq9RXvhSw2s9ZTJnVkcFSfSnoMoyaQ8HuvsnvB2LRKGdFPZcy.png" alt="image.png"></p>
+<p>#EpicStuff!</p>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/hive-128780/@mes/omhbcxkw" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (May 21, 2025) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/omhbcxkw', YT_ID = 'Qi2hVnKN-5c';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

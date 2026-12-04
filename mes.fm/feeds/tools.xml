@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 01 Dec 2026 05:36:59 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 04 Dec 2026 03:34:52 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>CWA / WAM Calculator</title>
+    <link>https://mes.fm/cwa-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/cwa-calculator</guid>
+    <pubDate>Fri, 04 Dec 2026 03:34:52 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Credit weighted average (WAM) of your marks and credit points, grade bands and the marks you need next.</description>
+    <media:thumbnail url="https://mes.fm/img/cwa-calculator-logo.png"/>
+  </item>
   <item>
     <title>How Your Hand Works</title>
     <link>https://mes.fm/hand-anatomy</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Classic levels, daily board, no-guess boards and hexagons; best times saved, optionally on Hive.</description>
     <media:thumbnail url="https://mes.fm/img/minesweeper-logo.png"/>
-  </item>
-  <item>
-    <title>Maps: Projections, Globe &amp; Capitals</title>
-    <link>https://mes.fm/maps</link>
-    <guid isPermaLink="true">https://mes.fm/maps</guid>
-    <pubDate>Sat, 07 Nov 2026 19:42:47 GMT</pubDate>
-    <category>Tools</category>
-    <description>Morph between 28 map projections, spin a globe with day and night, explore countries, capitals and states, drag countries to their true size, measure great circles and play a geography quiz.</description>
-    <media:thumbnail url="https://mes.fm/img/maps-logo.png"/>
   </item>
 </channel>
 </rss>

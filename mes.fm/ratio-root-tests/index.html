@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I explore further into Infinite Sequences and Series and this time consider series that have involve the absolute values of a sequence. This...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/ratio-root-tests" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/ratio-root-tests">
+  <meta property="og:title" content="Infinite Sequences and Series: Absolute Convergence and the Ratio/Root Tests">
+  <meta property="og:description" content="In this video I explore further into Infinite Sequences and Series and this time consider series that have involve the absolute values of a sequence. This...">
+  <meta property="og:image" content="https://cdn.steemitimages.com/DQmQ7XD8SAjA2jzPPAP9eu9PfckWvzcF5hEnsMEfgU5VEQZ/Absolute%20Convergence.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Infinite Sequences and Series: Absolute Convergence and the Ratio/Root Tests">
+  <meta name="twitter:description" content="In this video I explore further into Infinite Sequences and Series and this time consider series that have involve the absolute values of a sequence. This...">
+  <meta name="twitter:image" content="https://cdn.steemitimages.com/DQmQ7XD8SAjA2jzPPAP9eu9PfckWvzcF5hEnsMEfgU5VEQZ/Absolute%20Convergence.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Infinite Sequences and Series: Absolute Convergence and the Ratio/Root Tests | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-sequences-and-series-absolute-convergence-and-the-ratio-and-root-tests">Infinite Sequences and Series: Absolute Convergence and the Ratio and Root Tests</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#absolute-convergence">Absolute Convergence</a>
+      <a class="toc-sub" href="#definition-1">Definition 1</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a href="#conditional-convergence">Conditional Convergence</a>
+      <a class="toc-sub" href="#definition-2">Definition 2</a>
+      <a class="toc-sub" href="#theorem-1">Theorem 1</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#the-ratio-test">The Ratio Test</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#note-on-estimating-sums">Note on Estimating Sums</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a class="toc-sub" href="#note-on-the-ratio-test">Note on the Ratio Test</a>
+      <a href="#the-root-test">The Root Test</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a href="#rearrangements">Rearrangements</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+      <a class="toc-sub" href="#exercise-2-proof-of-the-root-test">Exercise 2: Proof of the Root Test</a>
+      <a class="toc-sub" href="#exercise-3">Exercise 3</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Infinite Sequences and Series: Absolute Convergence and the Ratio/Root Tests</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>August 30, 2019</span>
+      <span>32 votes</span>
+      <span>0 comments</span>
+      <span>0 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-sequences-and-series-absolute-convergence-and-the-ratio-and-root-tests">Infinite Sequences and Series: Absolute Convergence and the Ratio and Root Tests</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#absolute-convergence">Absolute Convergence</a>
+      <a class="toc-sub" href="#definition-1">Definition 1</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a href="#conditional-convergence">Conditional Convergence</a>
+      <a class="toc-sub" href="#definition-2">Definition 2</a>
+      <a class="toc-sub" href="#theorem-1">Theorem 1</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a href="#the-ratio-test">The Ratio Test</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#note-on-estimating-sums">Note on Estimating Sums</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a class="toc-sub" href="#note-on-the-ratio-test">Note on the Ratio Test</a>
+      <a href="#the-root-test">The Root Test</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a href="#rearrangements">Rearrangements</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+      <a class="toc-sub" href="#exercise-2-proof-of-the-root-test">Exercise 2: Proof of the Root Test</a>
+      <a class="toc-sub" href="#exercise-3">Exercise 3</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://cdn.steemitimages.com/DQmQ7XD8SAjA2jzPPAP9eu9PfckWvzcF5hEnsMEfgU5VEQZ/Absolute%20Convergence.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/koaskori" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p>In this video I explore further into Infinite Sequences and Series and this time consider series that have involve the absolute values of a sequence. This involves the concept of “absolute convergence” which I show that it implies convergence in general; although the reverse is not always the case. In this case, the very interesting concept of “conditional convergence” arises which allows for the convergence of a series simply by re-arranging the terms such that the positive and negative terms cancel out; which is only possible if a series is not absolutely convergent. I also go over two specific tests to determine absolute convergence and they are the ratio and root test which are as their names describe. Half of this video is spent on 4 exercises at the end of the video and are a great way to reinforce the concepts introduced in this video.</p>
+<p>The topics and their timestamps in the video are listed below:</p>
+<ol>
+<li>@ 1:59 - Absolute Convergence<ul>
+<li>@ 2:43 - Definition 1</li>
+<li>@ 3:46 - Example 1</li>
+<li>@ 5:53 - Example 2</li>
+</ul>
+</li>
+<li>Conditional Convergence<ul>
+<li>@ 9:22 - Definition 2</li>
+<li>@ 9:54 - Theorem 1</li>
+<li>@ 14:34 - Example 3</li>
+</ul>
+</li>
+<li>@ 20:46 - The Ratio Test<ul>
+<li>@ 44:48 - Example 4</li>
+<li>@ 50:37 - Note on Estimating Sums</li>
+<li>@ 51:21 - Example 5</li>
+<li>@ 58:51 - Note on the Ratio Test</li>
+</ul>
+</li>
+<li>@ 1:01:25 - The Root Test<ul>
+<li>@ 1:05:15 - Example 6</li>
+</ul>
+</li>
+<li>@ 1:08:46 - Rearrangements</li>
+<li>Exercises<ul>
+<li>@ 1:24:52 - Exercise 1</li>
+<li>@ 1:47:01 - Exercise 2: Proof of the Root Test</li>
+<li>@ 2:12:30 - Exercise 3</li>
+<li>@ 2:28:40 - Exercise 4</li>
+</ul>
+</li>
+</ol>
+<p>Please note the following list of corrections which I realized during the making of the video:</p>
+<ul>
+<li>@ 21:50 – Forgot to include the other condition of part (ii) of the Root Test: lim<sub>n→∞</sub> |a<sub>n+1</sub>/a<sub>n</sub>| = ∞. Note that in the video I corrected this @ 36:02 during the proof of part (ii).</li>
+<li>@ 2:42:42 - Should’ve written |s<sub>9</sub> – r| = |1 – 5| = 4 &lt; |a<sub>9</sub>| and also should&#39;ve shown that we can ensure this to be the case regardless of the value of a<sub>9</sub>.</li>
+</ul>
+<hr>
+<p>Watch Video On:</p>
+<ul>
+<li>3Speak: <a href="https://3speak.tv/watch?v=mes/koaskori">https://3speak.tv/watch?v=mes/koaskori</a></li>
+<li>Odysee: <a href="https://odysee.com/@mes:8/sequences-and-series-Absolute-Convergence-ratio-root-tests:8">https://odysee.com/@mes:8/sequences-and-series-Absolute-Convergence-ratio-root-tests:8</a></li>
+<li>BitChute: <a href="https://www.bitchute.com/video/LR66CS0EMIOg/">https://www.bitchute.com/video/LR66CS0EMIOg/</a></li>
+<li>Rumble: <a href="https://rumble.com/v1ybd1c-infinite-sequences-and-series-absolute-convergence-and-the-ratioroot-tests.html">https://rumble.com/v1ybd1c-infinite-sequences-and-series-absolute-convergence-and-the-ratioroot-tests.html</a></li>
+<li>DTube: <a href="https://d.tube/#!/v/mes/QmVrfvYJoKrTdhkWwKERdYQyZKMkk2FpxkkcufeyBdvSPH">https://d.tube/#!/v/mes/QmVrfvYJoKrTdhkWwKERdYQyZKMkk2FpxkkcufeyBdvSPH</a></li>
+<li>YouTube: <a href="https://youtu.be/3V7yXjayNB8">https://youtu.be/3V7yXjayNB8</a></li>
+</ul>
+<p>Download Video Notes: <a href="https://1drv.ms/b/s!As32ynv0LoaIh_NXBMhbCTS1dvztYg?e=EZPQ9u">https://1drv.ms/b/s!As32ynv0LoaIh_NXBMhbCTS1dvztYg?e=EZPQ9u</a></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="view-video-notes-below">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('view-video-notes-below-list')"><center>View Video Notes Below! <span id="arrowIcon-view-video-notes-below-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="view-video-notes-below-list" class="chapter-toggle-list"><hr>
+<blockquote>
+<p>Download These Notes: Link is in Video Description.
+View These Notes as an Article: <a href="https://peakd.com/@mes">https://peakd.com/@mes</a>
+Subscribe via Email: <a href="http://mes.fm/subscribe">http://mes.fm/subscribe</a>
+Donate! :) <a href="https://mes.fm/donate">https://mes.fm/donate</a> </p>
+<p>Reuse of My Videos:</p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.</li>
+</ul>
+<p>Fight Back Against Censorship:</p>
+<ul>
+<li>Bookmark sites/channels/accounts and check periodically</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p>Join my private Discord Chat Room: <a href="https://mes.fm/chatroom">https://mes.fm/chatroom</a></p>
+<p>Check out my Reddit and Voat Math Forums:</p>
+<ul>
+<li>Reddit: <a href="https://reddit.com/r/AMAZINGMathStuff">https://reddit.com/r/AMAZINGMathStuff</a></li>
+<li>Voat: <a href="https://voat.co/v/AMAZINGMathStuff">https://voat.co/v/AMAZINGMathStuff</a></li>
+</ul>
+<p>Buy &quot;Where Did The Towers Go?&quot; by Dr. Judy Wood: <a href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a>
+Follow My #FreeEnergy Video Series: <a href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a>
+Watch my #AntiGravity Video Series: <a href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></p>
+<ul>
+<li>See Part 6 for my Self Appointed PhD and #MESDuality Breakthrough Concept!</li>
+</ul>
+<p>Follow My #MESExperiments Video Series: <a href="https://peakd.com/mesexperiments/@mes/list">https://peakd.com/mesexperiments/@mes/list</a></p>
+<hr>
+<p>NOTE #1: If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (If Available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed. (#Try2xSpeed)
+-- Try 4X+ Speed by Browser Extensions or Modifying Source Code.
+-- <strong>Browser Extension Recommendation: <a href="https://mes.fm/videospeed-extension">https://mes.fm/videospeed-extension</a></strong>
+-- See my tutorial to learn more: <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website</a></li>
+<li>Download and Read Notes.</li>
+<li>Read notes on Steemit #GetOnSteem</li>
+<li>Watch the video in parts.</li>
+</ul>
+<p>NOTE #2: If video volume is too low at any part of the video:</p>
+<ul>
+<li>Download this Browser Extension Recommendation: <a href="https://mes.fm/volume-extension">https://mes.fm/volume-extension</a></li>
+</ul>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="infinite-sequences-and-series-absolute-convergence-and-the-ratio-and-root-tests">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('infinite-sequences-and-series-absolute-convergence-and-the-ratio-and-root-tests-list')"><center>Infinite Sequences and Series: Absolute Convergence and the Ratio and Root Tests <span id="arrowIcon-infinite-sequences-and-series-absolute-convergence-and-the-ratio-and-root-tests-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="infinite-sequences-and-series-absolute-convergence-and-the-ratio-and-root-tests-list" class="chapter-toggle-list"><p><img src="https://cdn.steemitimages.com/DQmQ7XD8SAjA2jzPPAP9eu9PfckWvzcF5hEnsMEfgU5VEQZ/Absolute%20Convergence.jpeg" alt="Absolute Convergence.jpeg"></p>
+<div class="chapter-toggle chapter-sub" id="calculus-book-reference">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('calculus-book-reference-list')">Calculus Book Reference <span id="arrowIcon-calculus-book-reference-list" class="arrow-icon">&#9660;</span></h2>
+<div id="calculus-book-reference-list" class="chapter-toggle-list"><p>Note that I mainly follow along the following calculus book:</p>
+<ul>
+<li>Calculus: Early Transcendentals Sixth Edition by James Stewart</li>
+</ul>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="topics-to-cover">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('topics-to-cover-list')">Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><ol>
+<li>Absolute Convergence<ul>
+<li>Definition 1</li>
+<li>Example 1</li>
+<li>Example 2</li>
+</ul>
+</li>
+<li>Conditional Convergence<ul>
+<li>Definition 2</li>
+<li>Theorem 1</li>
+<li>Example 3</li>
+</ul>
+</li>
+<li>The Ratio Test<ul>
+<li>Example 4</li>
+<li>Note on Estimating Sums</li>
+<li>Example 5</li>
+<li>Note on the Ratio Test</li>
+</ul>
+</li>
+<li>The Root Test<ul>
+<li>Example 6</li>
+</ul>
+</li>
+<li>Rearrangements</li>
+<li>Exercises<ul>
+<li>Exercise 1</li>
+<li>Exercise 2: Proof of the Root Test</li>
+<li>Exercise 3</li>
+<li>Exercise 4</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="absolute-convergence">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('absolute-convergence-list')"><center>Absolute Convergence <span id="arrowIcon-absolute-convergence-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="absolute-convergence-list" class="chapter-toggle-list"><p>Given any series ∑ a<sub>n</sub>, we can consider the corresponding series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcLgPLVR6KBDVEiqdAhLQj3LSzf5UaMSH9hrER93EBXES/image.png" alt=""></p>
+<p>whose terms are the absolute values of the terms of the original series.</p>
+<div class="chapter-toggle chapter-sub" id="definition-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('definition-1-list')">Definition 1 <span id="arrowIcon-definition-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="definition-1-list" class="chapter-toggle-list"><p>A series ∑ a<sub>n</sub> is called absolutely convergent if the series of absolute values ∑ |a<sub>n</sub>| is convergent.</p>
+<hr>
+<p>Notice that if ∑ a<sub>n</sub> is a series with positive terms, then |a<sub>n</sub>| = a<sub>n</sub> and so absolute convergence is the same as convergence in this case.</p>
+<p>Also note that in my earlier videos I went over convergence tests for series with positive terms and for alternating series.</p>
+<p>But what if the signs of the terms switch back and forth irregularly?</p>
+<p>We will see in Example 3 later in this video that the idea of absolute convergence sometimes helps in such cases.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-list')">Example 1 <span id="arrowIcon-example-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-list" class="chapter-toggle-list"><p>The series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWJF9p4umA8JZ3Uh9HSXG6kHHwXrsyeRSnRdjk2eqhqbG/image.png" alt=""></p>
+<p>is absolutely convergent because:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZG6JpLBsJhS5fQYTiS7r6DBoL3gaPHAeFyoE9dTGoPdt/image.png" alt=""></p>
+<p>is a convergent p-series (p = 2). </p>
+<p>Recall the p-series from my earlier video.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums</a></p>
+<blockquote>
+<p>Retrieved: 26 August 2019
+Archive: <a href="http://archive.fo/vapHa">http://archive.fo/vapHa</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfBRzenfXxDVcj3sk8RS3tMFdihPwuYkbDwd8gqhwZuZ7/image.png" alt="">	
+	</p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-list')">Example 2 <span id="arrowIcon-example-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-list" class="chapter-toggle-list"><p>We know, from my earlier video, that the alternating harmonic series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPey4LtXaEZHwYkYMxRiMw4Yn4fGyucJn5uV9Aq1g3ddx/image.png" alt=""></p>
+<p>is convergent.</p>
+<p>Recall from my earlier video on alternating series.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests</a></p>
+<blockquote>
+<p>Retrieved: 26 August 2019
+Archive: <a href="http://archive.fo/9neM8">http://archive.fo/9neM8</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcZ1ssXbyp4JZAL7Px6Wg8BcoYgVRmcRSexy5PKqZiy6D/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmVx9WrZznWAJGcVMcfcTD8j2QPpfTHX7AxWreurTLeP8g/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmZT48bzWqYo1n6RpLGa6iFnrQgCzepcsZpLjHVHsBSSiH/image.png" alt="">	
+	
+Although the alternating harmonic series is convergent, it not absolutely convergent because the corresponding series of absolute values is:</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQoiWSRBrBY6JBTK4g6FvgHtaaFG4akSPZimtHK3zBFCd/image.png" alt=""></p>
+<p>which is the harmonic series (p-series with p = 1) and is therefore divergent.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="conditional-convergence">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('conditional-convergence-list')"><center>Conditional Convergence <span id="arrowIcon-conditional-convergence-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="conditional-convergence-list" class="chapter-toggle-list"><div class="chapter-toggle chapter-sub" id="definition-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('definition-2-list')">Definition 2 <span id="arrowIcon-definition-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="definition-2-list" class="chapter-toggle-list"><p>A series ∑ a<sub>n</sub> is called conditionally convergent if it is convergent but not absolutely convergent.</p>
+<hr>
+<p>Example 2 shows that the alternating harmonic series is conditionally convergent.</p>
+<p>Thus it is possible for a series to be convergent but not absolutely convergent.</p>
+<p>However, the next theorem shows that absolute convergence implies convergence.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="theorem-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('theorem-1-list')">Theorem 1 <span id="arrowIcon-theorem-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="theorem-1-list" class="chapter-toggle-list"><p>If a series ∑ a<sub>n</sub> is absolutely convergent, then it is convergent.</p>
+<hr>
+<p><strong>Proof:</strong></p>
+<p>Observe that the inequality:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmP2s2VTrf5sjMQ3U3o86jhbKC8PCCsLL8hKVFkKBCrxN9/image.png" alt=""></p>
+<p>is true because |a<sub>n</sub>| is either a<sub>n</sub> or -a<sub>n</sub>.</p>
+<p>If ∑ a<sub>n</sub> is absolutely convergent then ∑ |a<sub>n</sub>| is convergent, so ∑ 2|a<sub>n</sub>| is convergent.</p>
+<p>Therefore, by the Comparison Test, ∑ (a<sub>n</sub> + |a<sub>n</sub>|) is convergent.</p>
+<p>Recall the Comparison Test from my earlier video.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-comparison-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-comparison-tests</a></p>
+<blockquote>
+<p>Retrieved: 26 August 2019
+Archive: <a href="http://archive.fo/f0SM5">http://archive.fo/f0SM5</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSPVtx9MVzW4q1QRL6dmiVxASu9g3jEwg5Hs2S8TB1H7h/image.png" alt="">	
+	
+Then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTDAJ4FmPsdV88yeE2yu5tPDw5vNf58DTs2waki949ys2/image.png" alt=""></p>
+<p>is the difference of two convergent series and is therefore convergent.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-list')">Example 3 <span id="arrowIcon-example-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-list" class="chapter-toggle-list"><p>Determine whether the series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaGVkzsvDE6RqMy2tnUUJDa35EgNcgQeVgQS9XcASBxry/image.png" alt=""></p>
+<p>is convergent or divergent.</p>
+<p><strong>Solution:</strong></p>
+<p>This series has both positive and negative terms, but it is not alternating.</p>
+<p>The first term is positive, the next three are negative, and the following three are positive: The signs change irregularly.</p>
+<p><strong>Calculation Check:</strong></p>
+<ul>
+<li>Note that my Calculus Book used Radians and my OneNote uses Degrees so I need to convert degrees to radians: half a circle is 180 degrees = π radians)</li>
+<li>cos(1*180/pi)/1^2 = 0.54030230586814 </li>
+<li>cos(2*180/pi)/2^2 = -0.104036709136786 </li>
+<li>cos(3*180/pi)/3^2 = -0.109999166288938 </li>
+<li>cos(4*180/pi)/4^2 = -0.0408527263039757 </li>
+<li>cos(5*180/pi)/5^2) = 0.011346487418529 </li>
+<li>cos(6*180/pi) = 0.960170286650366 </li>
+<li>cos(7*180/pi) = 0.753902254343305 </li>
+<li>cos(8*180/pi) = -0.145500033808614</li>
+</ul>
+<p>We can apply the Comparison Test to the series of absolute values:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaKXTRzH4oyaPsD3KWW9B6JAFKAgVZF8w88GyqKenggzY/image.png" alt=""></p>
+<p>Since |cos n| ≤ 1 for all n, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmf8QZzNVp8wVhsYScpnWKGJLznviuZjY5TRTUGgnYQPrr/image.png" alt=""></p>
+<p>We know that ∑ 1/n<sup>2</sup> is convergent (p-series with p = 2) and therefore ∑ |cos n|/n<sup>2</sup> is convergent by the Comparison Test.</p>
+<p>Thus the given series ∑ (cos n)/n<sup>2</sup> is absolutely convergent and therefore convergent by Theorem 1.</p>
+<p>The figure below shows the graphs of the terms a<sub>n</sub> and partial sums s<sub>n</sub> of the series in Example 3. </p>
+<p>Notice that the series is not alternating but has positive and negative terms.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYsvioowbkAxZhgAaJic8Vf9Fz4vjs2Jq4eFH2NaVHuHW/image.png" alt="">	</p>
+<hr>
+<p>The following test is very useful in determining whether a given series is absolutely convergent.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="the-ratio-test">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('the-ratio-test-list')"><center>The Ratio Test <span id="arrowIcon-the-ratio-test-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="the-ratio-test-list" class="chapter-toggle-list"><p>(i) If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVPvgs9yARi2tPQbxFydbG1rAYzJMrma2LHgq4CR43hvv/image.png" alt=""></p>
+<p>then the series ∑<sup>∞</sup><sub>n=1</sub> a<sub>n</sub> is absolutely convergent (and therefore convergent).</p>
+<p>(ii) If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVNEAdsM2YP6jx1gDVnoRRfaQ4dorFU849Pqu8Fyq1zg3/image.png" alt=""></p>
+<p>then the series ∑<sup>∞</sup><sub>n=1</sub> a<sub>n</sub> is divergent.</p>
+<p>(iii) If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSf15VtzNa6mxfKaZUrYccfacMuPEqfr7FVHQtJYFNAGB/image.png" alt=""></p>
+<p>then the Ratio Test is inconclusive; that is no conclusion can be drawn about the convergence or divergence of ∑ a<sub>n</sub>.</p>
+<p><strong>Proof:</strong></p>
+<p>(i) The idea is to compare the given series with a convergent geometric series.</p>
+<p>Recall the geometric series from my earlier video on Infinite Series.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<blockquote>
+<p>Retrieved: 27 July 2019
+Archive: <a href="http://archive.fo/FGAyJ">http://archive.fo/FGAyJ</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmY9LdMSXgGjHT3JbKzceJdaxp6o6iUij6WkpZAWvAYyZP/image.png" alt="">	</p>
+<p>Since L &lt; 1, we can choose a number r such that L &lt; r &lt; 1.</p>
+<p>Since:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmafvnZpaNLggTvQUTp11sKcvmeruqdHNPQoAxKHBYV9bd/image.png" alt=""></p>
+<p>the ratio |a<sub>n+1</sub>/ a<sub>n</sub>| will eventually be less than r; that is, there exists an integer N such that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ6jm4hmJi7JEY1MN8BHkmSPMwTUCUjtbLEdTsJekD2d4/image.png" alt=""></p>
+<p>Or, equivalently, </p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbF15LyP3nisyVuEaz4yV45SYGtnBeVFmHRahA3KZeFcP/image.png" alt=""></p>
+<p>Putting n successively equal to N, N + 1, N + 2, … in the above inequality, we obtain:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSKYfett1djQ553CBZurEz791Z4yhmH5ks1MZw3FA1yrE/image.png" alt=""></p>
+<p>Now the series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWfAm1WD6HFNZXQBwX3CJ5j637xLtwHcU6jBdQDzi1wKd/image.png" alt=""></p>
+<p>is convergent because it is a geometric series with 0 &lt; r &lt; 1.</p>
+<p>So the general inequality above, together with the Comparison Test, shows that the series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXjuPnaYwhy58XTt6LLVEUQCyAuDHd6xQq8aDT9GuUSi5/image.png" alt=""></p>
+<p>is also convergent.</p>
+<p>It follows that the series ∑<sup>∞</sup><sub>n=1</sub> |a<sub>n</sub>| is convergent.</p>
+<p>Recall that a finite number of terms doesn&#39;t affect convergence.</p>
+<p>Therefore ∑ a<sub>n</sub> is absolutely convergent (and therefore convergent).</p>
+<p>(ii) If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVWf9t1qwQfMytfVnLRLuFexdkxGTSKjRsd8znXadXMmq/image.png" alt=""></p>
+<p>then the ratio |a<sub>n+1</sub>/ a<sub>n</sub>| will eventually be greater than 1; that is, there exists an integer N such that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVszi19nfsHxnJGpXiLy33ntAHCmoYpBq6SZ6oKCRZBAp/image.png" alt=""></p>
+<p>This means that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdLtQJXHpS6CFVn6oN149VN4gb4z5UcsTRgSpP9SrTMQw/image.png" alt=""></p>
+<p>and so:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZqMiuQTpvAZbsnLFd5CBEsk6nDhgbga73CL4yXGLgPCz/image.png" alt=""></p>
+<p>Therefore ∑ a<sub>n</sub> diverges by the Test for Divergence.</p>
+<p>Recall the Test for Divergence also from my earlier video on Infinite Series.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmceX6bYSvRLgsSNkX91JGepJY9aeF5xRy3ZhVJh8ra2Nx/image.png" alt="">	
+	
+Note: Part (iii) of the Ratio Test says that if:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmazYaSwBjE1vWvgLMF7SNnue3JAQMbxmYc9QuFW2yHHXK/image.png" alt=""></p>
+<p>then the test gives no information.</p>
+<p>For instance, for the convergent series ∑ 1/n<sup>2</sup> we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmf1TErpf6v3BHAQ9U6Xp3TfcQYNQRwQemsHGKd4NxmHv6/image.png" alt=""></p>
+<p>whereas for the divergent series ∑ 1/n we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVoMc5LKWkEaERR1e44wrJ38zGdNeVf94NHH1Wiva9azX/image.png" alt=""></p>
+<p>Therefore, if lim<sub>n→∞</sub> |a<sub>n+1</sub>/ a<sub>n</sub>| = 1 the series ∑ a<sub>n</sub> might converge or it might diverge.</p>
+<p>In this case the Ratio Test fails and we must use some other test.</p>
+<div class="chapter-toggle chapter-sub" id="example-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-list')">Example 4 <span id="arrowIcon-example-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-list" class="chapter-toggle-list"><p>Test the following series for absolute convergence:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVSKyuvnH7ZLvBQkCYHTQKXR6Ky4srf7pMgqoVoKs7WZk/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>We use the Ratio Test with:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmREzeREL4s8xhap1TSijBwfuHV4rxUiiN21CJFE73DjLU/image.png" alt=""></p>
+<p>Thus, by the Ratio Test, the given series is absolutely convergent and therefore convergent.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="note-on-estimating-sums">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('note-on-estimating-sums-list')">Note on Estimating Sums <span id="arrowIcon-note-on-estimating-sums-list" class="arrow-icon">&#9660;</span></h2>
+<div id="note-on-estimating-sums-list" class="chapter-toggle-list"><p>In my earlier videos we used various methods for estimating the sum of a series - the method depended on which test was used to prove convergence.</p>
+<p>What about series for which the Ratio Test works?</p>
+<p>There are two possibilities: </p>
+<p>If the series happens to be an alternating series, as in Example 4, then it is best to use the methods of my earlier video on alternating series.</p>
+<p>If the terms are all positive, then we can use the special methods explained in Exercise 1 later in this video.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-5">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-5-list')">Example 5 <span id="arrowIcon-example-5-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-5-list" class="chapter-toggle-list"><p>Test the convergence of the series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVVhUdbcDWXUSp69CxLMHxUPLLmxNt53kzL7MyJHU2MLY/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>Since the terms a<sub>n</sub> = n<sup>n</sub> / n! are positive, we don&#39;t need the absolute value signs.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmetP1YeU2WHgGqDbXpsFS5YbdLMHbu8vtFYoN7ov7ADwG/image.png" alt=""></p>
+<p>Recall from my earlier video that this is in fact the number e written as a limit.</p>
+<p><a href="http://youtu.be/NDb80lP3Tr4">http://youtu.be/NDb80lP3Tr4</a></p>
+<blockquote>
+<p>Retrieved: 26 August 2019
+Archive: <a href="http://archive.fo/sJyuL">http://archive.fo/sJyuL</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYUixgXN7NuJcift92HT14izpVoXNQRwWH7LJjWQAhgpD/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmVEyPFCP6wLzBHhMhZwDX7QgFzwiHxfBsGgbTmtqDjmgT/image.png" alt="">	</p>
+</blockquote>
+<p>The Theorem 2.5.8 mentioned in the above proof is shown in my other earlier video. #EarlierVideos</p>
+<p><a href="https://youtu.be/ymYg0VQbwtY">https://youtu.be/ymYg0VQbwtY</a></p>
+<blockquote>
+<p>Retrieved: 26 August 2019
+Archive: <a href="http://archive.fo/035sm">http://archive.fo/035sm</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZDkiTiRakJRimSYjhFYJ5THoVL8XzfW9nYygBFmtsvwR/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmcQarQdBTQAqsTUwzArRSHju8iY68HRvCN92DP6niyZ5V/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmf3kzVs9HwpJi3r7GuEYZyLbdrkd46xJZTs1Po8waLE9K/image.png" alt="">
+	
+Since e &gt; 1, the given series is divergent by the Ratio Test.</p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="note-on-the-ratio-test">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('note-on-the-ratio-test-list')">Note on the Ratio Test <span id="arrowIcon-note-on-the-ratio-test-list" class="arrow-icon">&#9660;</span></h2>
+<div id="note-on-the-ratio-test-list" class="chapter-toggle-list"><p>Although the Ratio Test works in Example 5, an easier method is to use the Test for Divergence.</p>
+<p>Since:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYTqxcsMGCLFdxo3SPPAfUE7hGf4jmkuu7BMFRkZv72XF/image.png" alt=""></p>
+<p>It follows that a<sub>n</sub> does not approach 0 as n → ∞.</p>
+<p>Therefore the given series is divergent by the Test for Divergence.</p>
+<hr>
+<p>The following test is convenient to apply when n-th powers occur.</p>
+<p>Its proof is similar to the proof of the Ratio Test and shown in Exercise 2 later in this video.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="the-root-test">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('the-root-test-list')"><center>The Root Test <span id="arrowIcon-the-root-test-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="the-root-test-list" class="chapter-toggle-list"><p>(i) If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmX3voEGwJ1rUrnTRgW1jbVFukB7F6MhGdvFPn3xpur1Vp/image.png" alt=""></p>
+<p>then the series ∑<sup>∞</sup><sub>n=1</sub> a<sub>n</sub> is absolutely convergent (and therefore convergent).</p>
+<p>(ii) If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXHvg1juCxhFTF1Ntwp5mAr5T948D51edjYmoUEme2cuk/image.png" alt=""></p>
+<p>then the series ∑<sup>∞</sup><sub>n=1</sub> a<sub>n</sub> is divergent.</p>
+<p>(iii) If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcsfnYDWixGbnNaSXvMJixxdZK3ae2pRFf79SvtKwhdyw/image.png" alt=""></p>
+<p>then the Root Test is inconclusive.</p>
+<hr>
+<p>If lim<sub>n→∞</sub> |a<sub>n</sub>|1/n then part (iii) of the Root Test says that the test gives no information.</p>
+<p>The series ∑ a<sub>n</sub>  could converge or diverge.</p>
+<p>If L = 1 in the Ratio Test, don&#39;t try the Root Test because L will again be 1. </p>
+<p>And if L = 1 in the Root Test, don&#39;t try the Ratio Test because it will fail too.</p>
+<div class="chapter-toggle chapter-sub" id="example-6">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-6-list')">Example 6 <span id="arrowIcon-example-6-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-6-list" class="chapter-toggle-list"><p>Test the convergence of the series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUEWV1sQ5ERQjtNZmREwQL6PA8kmApieyWHRxgiDwWpS9/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXvxgoGmPUJENAWj8d3xs94cBGFyVQW8TjtwwhfNEGBWQ/image.png" alt=""></p>
+<p>Thus the given series converges by the Root Test.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="rearrangements">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('rearrangements-list')"><center>Rearrangements <span id="arrowIcon-rearrangements-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="rearrangements-list" class="chapter-toggle-list"><p>The question of whether a given convergent series is absolutely convergent or conditionally convergent has a bearing on the question of whether infinite sums behave like finite sums.</p>
+<p>If we rearrange the order of the terms in a finite sum, then of course the value remains unchanged.</p>
+<p>But this is not always the case for an infinite series.</p>
+<p>By a rearrangement of an infinite series ∑ a<sub>n</sub> we mean a series obtained by simply changing the order of the terms.</p>
+<p>For instance, rearrangement of ∑ a<sub>n</sub>  could start as follows:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaKhAPJ6JtLMNGJ5PXZDmNBdSKXCxuj7dZHNAHTXZixzh/image.png" alt=""></p>
+<p>It turns out that:</p>
+<blockquote>
+<p>If ∑ a<sub>n</sub>  is an absolutely convergent series with sum s, then any rearrangement of ∑ a<sub>n</sub> has the same sum s.</p>
+</blockquote>
+<p>However, any conditionally convergent series can be rearranged to give a different sum.</p>
+<p>To illustrate this fact let&#39;s consider the alternating harmonic series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQma6FMkicTSxYNQU2SPZDVsFGjPfm2c43oHus7BtYTkN6E/image.png" alt=""></p>
+<p>Recall that this summation is proved in my earlier video on alternating tests.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests</a>
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmcD9YaHkhv47uwhUGFUsUouaVoEVjotvnj5ZMyAAR9DhM/image.png" alt="">	</p>
+<p>If we multiply this series by 1/2, we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQGoBC5yinf8oBJy2P5zbSgEiH2cizskTzL8xkNWJBMPX/image.png" alt=""></p>
+<p>Inserting zeros between the terms of the series, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVt8S9TBKnCpksUh67LamPKjMaTnxEkSNTR67foUAHVAk/image.png" alt=""></p>
+<p>Note that adding these zeroes does not affect the sum of the series; each term in the sequence of partial sums is repeated, but the limit is the same.</p>
+<p>Now we add the series 1 and 2 using the theorem also from my earlier video on infinite series.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTZzpxKESHrX7EZgtRK5QdaC4zhjpQkHzDtrtjCt1WZUH/image.png" alt="">	</p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUcFBkDaZMLrgQBYtJqLYAFUVdh7SUk5MFAndiqYtNWpi/image.png" alt=""></p>
+<p>Notice that the above series contains the terms as in series 1, but rearranged so that one negative term occurs after each pair of positive terms.</p>
+<p>The sums of these series, however, are different.</p>
+<p>In fact, Riemann proved that:</p>
+<blockquote>
+<p>If ∑ a<sub>n</sub> is a conditionally convergent series and r is any real number whatsoever, then there is a rearrangement of ∑ a<sub>n</sub> that has a sum equal to r.</p>
+</blockquote>
+<p>A proof of this fact is outline in Exercise 4.</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercises">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercises-list')"><center>Exercises <span id="arrowIcon-exercises-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercises-list" class="chapter-toggle-list">
+<div class="chapter-toggle chapter-sub" id="exercise-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-1-list')">Exercise 1 <span id="arrowIcon-exercise-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-1-list" class="chapter-toggle-list"><p>Let ∑ a<sub>n</sub> be a series with positive terms and let r<sup>n</sub> = a<sub>n+1</sub>/ a<sub>n</sub>.</p>
+<p>Suppose that lim<sub>n→∞</sub> r<sup>n</sub> = L &lt; 1, so ∑ a<sub>n</sub> converges by the Ratio Test.</p>
+<p>As usual, we let Rn be the remainder after n terms, that is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZoeUg5pN6XsvaxJ7Qn5fAn6Guot9zDnhwPjymVoT6jQj/image.png" alt=""></p>
+<p>(a) If {r<sup>n</sub>} is a decreasing sequence and r<sup>n+1</sub> &lt; 1, show, by summing a geometric series, that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXTYxkZgpzTqg71QW7vugAKz4GHMFT6vTEMpHw7onMSMf/image.png" alt=""></p>
+<p>(b) If {r<sup>n</sub>} is an increasing sequence, show that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbceArhTcJD95tjySbnRzJX5cGBsT96X8FvRg3CeoTZes/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>(a) The remainder is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUNtNYBX5id2aCHHSdG1JMN6ypNjgSQ9DgmE9VWfucSug/image.png" alt=""></p>
+<p>Since {r<sup>n</sub>} is decreasing we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXES5Y3ADEqkSjuZZ2SxaPS1NFeoQ6zP8vyhChpYMAjQH/image.png" alt=""></p>
+<p>Since r<sup>n+1</sub> &lt; 1 thus we have that Rn is less than a convergent Geometric Series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNPtiyGDRiw4kgmxFgzWVkz2viDFY6DoBqpV1D5YACYNX/image.png" alt=""></p>
+<p>(b) Note that since {r<sup>n</sub>} is increasing and given that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUWPJbqbreVgAUDiLdUeHozE1WJ6comp19iRKBE5hhkU7/image.png" alt=""></p>
+<p>So, starting with Equation 1 from (a), we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNePb7CQpq2GhL7ztBNnW7y4U65jU2pBG7cP4M3kdBhX6/image.png" alt=""></p>
+<p>And since L &lt; 1 we have that the Remainder again is less than a Geometric Series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ3SgBZcrHBTvcScYt2AuM5VsJC9uJS4Kf7NkKHjnj1Rd/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-2-proof-of-the-root-test">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-2-proof-of-the-root-test-list')">Exercise 2: Proof of the Root Test <span id="arrowIcon-exercise-2-proof-of-the-root-test-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-2-proof-of-the-root-test-list" class="chapter-toggle-list"><p>Prove the Root Test.</p>
+<p>Hint for part (i): Take any number r such that L &lt; r &lt; 1 and use the fact that there is an integer N such that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaagsLatTsGwCgWX2kMwYdJkzMJ5LwzqK3AokZr2PJKZK/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>Recall the Root Test from earlier in this video:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYRJFW7hzJxLUG3qKrapShxMAwGDWBZP7MenLgJRNvWUv/image.png" alt="">	</p>
+<p>(i) Following the hint, we get that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTAk7DDmQEExRLFAjvcRbtugUXVhKkn3BLypAEWnuqtRG/image.png" alt=""></p>
+<p>Since 0 ≤ L &lt; 1 and L &lt; r &lt; 1, we have 0 &lt; r &lt; 1 and thus the following geometric series converges:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRFkW5ikYtZwHrnscjtM9i2ZpsBvWiqGZ2Pbcsk2Rbzwg/image.png" alt=""></p>
+<p>Since |a<sub>n</sub>| &lt; r<sup>n</sub> for n ≥ N, by the Comparison Test:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdCSt3JYjsM9KmJj9VR78JXSWjSpji9QiRTb4bDXuYLpF/image.png" alt=""></p>
+<p>And since convergence does not depend on a finite number of terms, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmf7sPbNaZV8ZjFcnGqbv4c1pc2DPrVwy7wjVbUh35Gixv/image.png" alt=""></p>
+<p>And thus:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeHPrMQaVkeHaZQLeJhVCwF7mhx4Eh11VXxo9Dg6DBsHe/image.png" alt=""></p>
+<p>(ii) Since:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmS54LawA5BmivTvtxiqsGx4a7zpzHZvrtLdQ4wVABRBYt/image.png" alt=""></p>
+<p>then there is an integer N such that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRVfRKFeoBgbCSECg8JPj6YKtXRoRmV4SiHUrM2WY5sGL/image.png" alt=""></p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYBW13khMJ1WthF3oXHT3t2NidTuBjAAFWM1YB8zKwAWw/image.png" alt=""></p>
+<p>(iii) Consider the following two series:</p>
+<p>Divergent harmonic p-series (p = 1):</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSEu69nv7Biixa8ezJ6nvyRoDAsqDvGaK57Dz3eVD2Myf/image.png" alt=""></p>
+<p>If this limit exists then we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTw3PE26j3sWX3vJqWNsFxEs6kw1TjvkdtXafdtx5Aobw/image.png" alt=""></p>
+<p>Similarly for the convergent p-series (p = 2):</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRwMtS5mr6ddq4DZVHutKitLoKBHkkBwexoxoPd1uKUwH/image.png" alt=""></p>
+<p>For each, sum:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTan8mFJMB3D9oYrqg8Fa2SxYFKL1TrHchJimdqRrtvDQ/image.png" alt=""></p>
+<p>so the Root Test is inconclusive.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-3-list')">Exercise 3 <span id="arrowIcon-exercise-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-3-list" class="chapter-toggle-list"><p>Given any series ∑ a<sub>n</sub>, we define a series ∑ a<sup>+</sup><sub>n</sub> whose terms are all the positive terms of ∑ a<sub>n</sub> and a series ∑ a<sup>-</sup><sub>n</sub> whose terms are all the negative terms of ∑ a<sub>n</sub>.</p>
+<p>To be specific, we let:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSXQa4L4mrBsCyEBCvCYbanCxvVSJQt4VTMCA4djkjWxe/image.png" alt=""></p>
+<p>Notice that if a<sub>n</sub> &gt; 0, then a<sup>+</sup><sub>n</sub> = a<sub>n</sub> and a<sup>-</sup><sub>n</sub> = 0, whereas if a<sub>n</sub> &lt; 0, then a<sup>-</sup><sub>n</sub> = a<sub>n</sub> and a<sup>+</sup><sub>n</sub> = 0. (Pretty ingenious when you think about it.)</p>
+<p>(a) If ∑ a<sub>n</sub> is absolutely convergent, show that both of the series ∑ a<sup>+</sup><sub>n</sub> and ∑ a<sup>-</sup><sub>n</sub> are convergent.</p>
+<p>(b) If ∑ a<sub>n</sub> is conditionally convergent, show that both of the series ∑ a<sup>+</sup><sub>n</sub> and ∑ a<sup>-</sup><sub>n</sub> are divergent.</p>
+<p><strong>Solution:</strong></p>
+<p>(a) Since ∑ a<sub>n</sub> is absolutely convergent, and since:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmc8BB56pZMmxgA2XLEmyvtVQ5qxh1WDu5uhDoHqbYaVjx/image.png" alt=""></p>
+<p>we thus conclude by the Comparison Test that both ∑ a<sup>+</sup><sub>n</sub> and ∑ a<sup>-</sup><sub>n</sub> must be absolutely convergent.</p>
+<p>Note: We can also solve Part (a) as follows:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSV2sxXN9JJ12wP5P27XF5rXorLqrEn5YCkitroNfxe6t/image.png" alt=""></p>
+<p>(b) We will show by contradiction that both ∑ a<sup>+</sup><sub>n</sub> and ∑ a<sup>-</sup><sub>n</sub> must diverge.</p>
+<p>For suppose that ∑ a<sup>+</sup><sub>n</sub> converged.</p>
+<p>Then so would the following series converge:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdCjLie6ZiipkS1UFEZTnbJJZaFUqhpERsQSE1Jetxkw7/image.png" alt=""></p>
+<p>Note that ∑ |a<sub>n</sub>| diverges because ∑ a<sub>n</sub> is only conditionally convergent.</p>
+<p>Hence, ∑ a<sup>+</sup><sub>n</sub> can&#39;t converge.</p>
+<p>Similarly, neither can ∑ a<sup>-</sup><sub>n</sub>.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmT8ALjXJAAu8WLHY76tYY7XRQSKKSqcdscYkrChmXCzoH/image.png" alt=""></p>
+<hr>
+<p>Exercise 4</p>
+<p>Prove that if ∑ a<sub>n</sub> is a conditionally convergent series and r is any real number, then there is a rearrangement of ∑ a<sub>n</sub> whose sum is r.</p>
+<p>Hints: </p>
+<p>(1) Use the notation of Exercise 3.</p>
+<p>(2) Take just enough positive terms a<sup>+</sup><sub>n</sub> so that their sum is greater than r.</p>
+<p>(3) Then add just enough negative terms a<sup>-</sup><sub>n</sub> so that the cumulative sum is less than r.</p>
+<p>(4) Continue in this manner and use the following theorem also from my earlier video:</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSncPJS8978dGmV8hvXUas9P8f7bhDXt45YfnRDqKKCDw/image.png" alt="">	
+	
+<strong>Solution:</strong></p>
+<p>Let ∑ b<sub>n</sub> be the rearranged series constructed in the hint.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZRjiAc2u39aj51VrWDWwaCcKeF8vJeepu6cpfpmsHQH2/image.png" alt=""></p>
+<p>Note that this series can be constructed this way by virtue of the result from Exercise 3b which states that if ∑ a<sub>n</sub> is conditionally convergent than both ∑ a<sup>+</sup><sub>n</sub> and ∑ a<sup>-</sup><sub>n</sub> are divergent; hence we can keep adding their terms to obtain as large of a number we want since there is no limit.</p>
+<p>This series ∑ b<sub>n</sub> will have partial sums s<sub>n</sub> that oscillate in value back and forth across r.</p>
+<p>Since ∑ a<sub>n</sub> is convergent, we can apply the given theorem from my earlier video:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZoMRjZiU9DsUxs4mxsmde1LiaFhBtVCx2Y77AGFvyMAc/image.png" alt=""></p>
+<p>We can ensure that our construction of ∑ b<sub>n</sub> has oscillations |s<sub>n</sub> - r| that are always less than |a<sub>n</sub>|, for example:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYGtnH6eCP4gJbpnHTUxToN8ScR88kVa3wknZ87sZeh2V/image.png" alt=""></p>
+<p>Thus we have that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmR3U4WRBU87niRV8XSasBobRvBNTch9rVDM58LeDHmW5s/image.png" alt=""></p>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (August 30, 2019) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/koaskori', YT_ID = '3V7yXjayNB8';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

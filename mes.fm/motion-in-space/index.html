@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video, I go over further into vector functions, and this time look at motion in space in terms of the velocity, acceleration, and position of...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/motion-in-space" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/motion-in-space">
+  <meta property="og:title" content="Motion in Space: Velocity and Acceleration">
+  <meta property="og:description" content="In this video, I go over further into vector functions, and this time look at motion in space in terms of the velocity, acceleration, and position of...">
+  <meta property="og:image" content="https://files.peakd.com/file/peakd-hive/mes/23tmmf7kivxaAFF8pc6U9v7rMGfqtFKtJ9bBWeJGbsTVSGbUw6ehx5TDBRLyCvGDhgM5d.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Motion in Space: Velocity and Acceleration">
+  <meta name="twitter:description" content="In this video, I go over further into vector functions, and this time look at motion in space in terms of the velocity, acceleration, and position of...">
+  <meta name="twitter:image" content="https://files.peakd.com/file/peakd-hive/mes/23tmmf7kivxaAFF8pc6U9v7rMGfqtFKtJ9bBWeJGbsTVSGbUw6ehx5TDBRLyCvGDhgM5d.png">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Motion in Space: Velocity and Acceleration | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/e443f9d3">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#topics-to-cover">Topics to Cover</a>
+      <a href="#motion-in-space-velocity-and-acceleration">Motion in Space: Velocity and Acceleration</a>
+      <a class="toc-sub" href="#example-1-moving-particle-in-2d">Example 1: Moving Particle in 2D</a>
+      <a class="toc-sub" href="#example-2-moving-particle-in-3d">Example 2: Moving Particle in 3D</a>
+      <a href="#integrating-acceleration-and-velocity-vectors">Integrating Acceleration and Velocity Vectors</a>
+      <a class="toc-sub" href="#example-3-integrating-to-get-velocity-and-position-vectors">Example 3: Integrating to get Velocity and Position Vectors</a>
+      <a class="toc-sub" href="#summary-vector-integrals-to-recover-velocity-and-position">Summary: Vector Integrals to Recover Velocity and Position</a>
+      <a href="#isaac-newton-s-second-law-of-motion">Isaac Newton&#x27;s Second Law of Motion</a>
+      <a class="toc-sub" href="#example-4-centripetal-force">Example 4: Centripetal Force</a>
+      <a class="toc-sub" href="#example-5-horizontal-distance-of-a-projectile">Example 5: Horizontal Distance of a Projectile</a>
+      <a class="toc-sub" href="#example-6-impact-speed-of-projectile">Example 6: Impact Speed of Projectile</a>
+      <a href="#tangential-and-normal-components-of-acceleration">Tangential and Normal Components of Acceleration</a>
+      <a class="toc-sub" href="#acceleration-vector-in-terms-of-derivatives-of-the-position-vector">Acceleration Vector in terms of Derivatives of the Position Vector</a>
+      <a class="toc-sub" href="#example-7-tangential-and-normal-components-of-acceleration">Example 7: Tangential and Normal Components of Acceleration</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Motion in Space: Velocity and Acceleration</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>April 17, 2026</span>
+      <span>45 votes</span>
+      <span>2 comments</span>
+      <span>3 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/hive-128780/@mes/e443f9d3" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#topics-to-cover">Topics to Cover</a>
+      <a href="#motion-in-space-velocity-and-acceleration">Motion in Space: Velocity and Acceleration</a>
+      <a class="toc-sub" href="#example-1-moving-particle-in-2d">Example 1: Moving Particle in 2D</a>
+      <a class="toc-sub" href="#example-2-moving-particle-in-3d">Example 2: Moving Particle in 3D</a>
+      <a href="#integrating-acceleration-and-velocity-vectors">Integrating Acceleration and Velocity Vectors</a>
+      <a class="toc-sub" href="#example-3-integrating-to-get-velocity-and-position-vectors">Example 3: Integrating to get Velocity and Position Vectors</a>
+      <a class="toc-sub" href="#summary-vector-integrals-to-recover-velocity-and-position">Summary: Vector Integrals to Recover Velocity and Position</a>
+      <a href="#isaac-newton-s-second-law-of-motion">Isaac Newton&#x27;s Second Law of Motion</a>
+      <a class="toc-sub" href="#example-4-centripetal-force">Example 4: Centripetal Force</a>
+      <a class="toc-sub" href="#example-5-horizontal-distance-of-a-projectile">Example 5: Horizontal Distance of a Projectile</a>
+      <a class="toc-sub" href="#example-6-impact-speed-of-projectile">Example 6: Impact Speed of Projectile</a>
+      <a href="#tangential-and-normal-components-of-acceleration">Tangential and Normal Components of Acceleration</a>
+      <a class="toc-sub" href="#acceleration-vector-in-terms-of-derivatives-of-the-position-vector">Acceleration Vector in terms of Derivatives of the Position Vector</a>
+      <a class="toc-sub" href="#example-7-tangential-and-normal-components-of-acceleration">Example 7: Tangential and Normal Components of Acceleration</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0Hxo8aPU3ezG0tcLvgJnxLB" target="_blank" rel="noopener">sections playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-velocity-acceleration" data-l-3speak="https://3speak.tv/watch?v=mes/cf69f664" data-l-youtube="https://youtu.be/DgvYe5m6s4A" href="https://mes.fm/motion-in-space-velocity-acceleration">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tSz8J2Eg34G4fhZcP4e8durc1vXXcEBMsk4nV4L9Ptxbi3N13QyAeGp5rjvkx8BDKef.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Velocity and Acceleration as Derivatives of the Position Vector + Example of an Object moving in 2D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-object-in-3d" data-l-3speak="https://3speak.tv/watch?v=mes/e8759ef8" data-l-youtube="https://youtu.be/wBwga4ZSfe8" data-l-telegram="https://t.me/meslinks/34437" href="https://mes.fm/motion-in-space-object-in-3d">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmjgGNFmZiSySRBqcTgVXRWEAtzEc7fCxXP4VdBWmVzFucqfNTGTK7ACRtsgGV14BbK.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 2: Velocity and Acceleration of an Object moving in 3D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-integrating-acceleration" data-l-3speak="https://3speak.tv/watch?v=mes/3c6407ef" data-l-youtube="https://youtu.be/D2PfVKwe-2Y" data-l-telegram="https://t.me/meslinks/34511" href="https://mes.fm/motion-in-space-integrating-acceleration">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tw8LdwmVniWEf1RvGT9hT6LfQriTCmt3EBKCF35GSupaSM3RYrWwnUBkw6z428QsJWE.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 3: Integrating Acceleration and Velocity Vectors to get the Position Vector</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-centripetal-force" data-l-3speak="https://3speak.tv/watch?v=mes/a95ab284" data-l-youtube="https://youtu.be/RtE4xOISV_Q" data-l-telegram="https://t.me/meslinks/34534" href="https://mes.fm/motion-in-space-centripetal-force">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23uFufP6pVP96f1RseUDBhAfhdBTUUrjzreMtamX8t62d7vq3ZB7AHgATofpUWTWKVWMg.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 4: Newton&#x27;s Second Law of Motion and Centripetal Force</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-projectile-distance" data-l-3speak="https://3speak.tv/watch?v=mes/8dbed9fa" data-l-youtube="https://youtu.be/usBTdTWAugs" data-l-telegram="https://t.me/meslinks/34567" href="https://mes.fm/motion-in-space-projectile-distance">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tHbTvSizQKuNxbuH2uYQVt3FaSx6jg1qq34yCkh6mGF9RjSajeTQSiydkdm7EbLkU9v.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 5: Horizontal Distance Traveled by a Projectile</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-impact-speed" data-l-3speak="https://3speak.tv/watch?v=mes/ae000ba6" data-l-youtube="https://youtu.be/TJnsTTMJehY" data-l-telegram="https://t.me/meslinks/34641" href="https://mes.fm/motion-in-space-impact-speed">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmmNARbCjD4tP91eeZvDdoh2vvEWvoGr6V2AaWDkHGcW3fDem6Km4v6AgiiJpyWfZkf.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Example 6: Impact Speed of a Projectile Hitting the Ground</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-tangential-normal" data-l-3speak="https://3speak.tv/watch?v=mes/5ce9a8c6" data-l-youtube="https://youtu.be/a4-ceBYLRX4" data-l-telegram="https://t.me/meslinks/34661" href="https://mes.fm/motion-in-space-tangential-normal">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmmNARbCjBq2MP5joKii5ZXauu5tw5vyhytnQgptVJpRqWuqMJBG9snbxK1HkEURftn.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Tangential and Normal Components of Acceleration</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-tangential-normal-formulas" data-l-3speak="https://3speak.tv/watch?v=mes/e0b98544" data-l-youtube="https://youtu.be/Dq3ewJEFt5k" data-l-telegram="https://t.me/meslinks/34675" href="https://mes.fm/motion-in-space-tangential-normal-formulas">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmmN8tjSjz2gJZYegG5gN25FV3Ry28F5hZEkzyamDucquBG4BQXCJTJZRAyFQhDSXpV.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Tangential and Normal Components of Acceleration as Derivatives of Position Vector + Example</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/motion-in-space-velocity-acceleration" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-velocity-acceleration" data-l-3speak="https://3speak.tv/watch?v=mes/cf69f664" data-l-youtube="https://youtu.be/DgvYe5m6s4A">Velocity and Acceleration as Derivatives of the Position Vector + Example of an Object moving in 2D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/motion-in-space-velocity-acceleration" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/cf69f664" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/DgvYe5m6s4A" target="_blank" rel="noopener">YouTube</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2fwsls6vw" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tSz8J2Eg34G4fhZcP4e8durc1vXXcEBMsk4nV4L9Ptxbi3N13QyAeGp5rjvkx8BDKef.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/motion-in-space-object-in-3d" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-object-in-3d" data-l-3speak="https://3speak.tv/watch?v=mes/e8759ef8" data-l-youtube="https://youtu.be/wBwga4ZSfe8" data-l-telegram="https://t.me/meslinks/34437">Example 2: Velocity and Acceleration of an Object moving in 3D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/motion-in-space-object-in-3d" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/e8759ef8" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/wBwga4ZSfe8" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34437" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2eess8dpa" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmjgGNFmZiSySRBqcTgVXRWEAtzEc7fCxXP4VdBWmVzFucqfNTGTK7ACRtsgGV14BbK.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/motion-in-space-integrating-acceleration" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-integrating-acceleration" data-l-3speak="https://3speak.tv/watch?v=mes/3c6407ef" data-l-youtube="https://youtu.be/D2PfVKwe-2Y" data-l-telegram="https://t.me/meslinks/34511">Example 3: Integrating Acceleration and Velocity Vectors to get the Position Vector<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/motion-in-space-integrating-acceleration" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/3c6407ef" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/D2PfVKwe-2Y" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34511" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-33jkscf1l" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tw8LdwmVniWEf1RvGT9hT6LfQriTCmt3EBKCF35GSupaSM3RYrWwnUBkw6z428QsJWE.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/motion-in-space-centripetal-force" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-centripetal-force" data-l-3speak="https://3speak.tv/watch?v=mes/a95ab284" data-l-youtube="https://youtu.be/RtE4xOISV_Q" data-l-telegram="https://t.me/meslinks/34534">Example 4: Newton&#x27;s Second Law of Motion and Centripetal Force<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/motion-in-space-centripetal-force" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/a95ab284" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/RtE4xOISV_Q" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34534" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2rb5fqugb" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23uFufP6pVP96f1RseUDBhAfhdBTUUrjzreMtamX8t62d7vq3ZB7AHgATofpUWTWKVWMg.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/motion-in-space-projectile-distance" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-projectile-distance" data-l-3speak="https://3speak.tv/watch?v=mes/8dbed9fa" data-l-youtube="https://youtu.be/usBTdTWAugs" data-l-telegram="https://t.me/meslinks/34567">Example 5: Horizontal Distance Traveled by a Projectile<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/motion-in-space-projectile-distance" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/8dbed9fa" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/usBTdTWAugs" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34567" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-ise7bvlp" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tHbTvSizQKuNxbuH2uYQVt3FaSx6jg1qq34yCkh6mGF9RjSajeTQSiydkdm7EbLkU9v.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/motion-in-space-impact-speed" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-impact-speed" data-l-3speak="https://3speak.tv/watch?v=mes/ae000ba6" data-l-youtube="https://youtu.be/TJnsTTMJehY" data-l-telegram="https://t.me/meslinks/34641">Example 6: Impact Speed of a Projectile Hitting the Ground<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/motion-in-space-impact-speed" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/ae000ba6" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/TJnsTTMJehY" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34641" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2bhxwpddd" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmmNARbCjD4tP91eeZvDdoh2vvEWvoGr6V2AaWDkHGcW3fDem6Km4v6AgiiJpyWfZkf.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/motion-in-space-tangential-normal" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-tangential-normal" data-l-3speak="https://3speak.tv/watch?v=mes/5ce9a8c6" data-l-youtube="https://youtu.be/a4-ceBYLRX4" data-l-telegram="https://t.me/meslinks/34661">Tangential and Normal Components of Acceleration<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/motion-in-space-tangential-normal" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/5ce9a8c6" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/a4-ceBYLRX4" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34661" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2rxhjzfsm" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmmNARbCjBq2MP5joKii5ZXauu5tw5vyhytnQgptVJpRqWuqMJBG9snbxK1HkEURftn.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/motion-in-space-tangential-normal-formulas" data-lp-def="mes" data-l-mes="https://mes.fm/motion-in-space-tangential-normal-formulas" data-l-3speak="https://3speak.tv/watch?v=mes/e0b98544" data-l-youtube="https://youtu.be/Dq3ewJEFt5k" data-l-telegram="https://t.me/meslinks/34675">Tangential and Normal Components of Acceleration as Derivatives of Position Vector + Example<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/motion-in-space-tangential-normal-formulas" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/e0b98544" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/Dq3ewJEFt5k" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34675" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-2kqnx3nxa" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmmN8tjSjz2gJZYegG5gN25FV3Ry28F5hZEkzyamDucquBG4BQXCJTJZRAyFQhDSXpV.png" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://files.peakd.com/file/peakd-hive/mes/23tmmf7kivxaAFF8pc6U9v7rMGfqtFKtJ9bBWeJGbsTVSGbUw6ehx5TDBRLyCvGDhgM5d.png"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/e443f9d3" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p>▶️ <a href="https://3speak.tv/watch?v=mes/e443f9d3">Watch on 3Speak</a> - <a href="https://odysee.com/@mes:8/Motion-in-Space-Velocity-Acceleration:3">Odysee</a> - <a href="https://www.bitchute.com/video/CPs50MTtvaeZ/">BitChute</a> - <a href="https://rumble.com/v78ndae-motion-in-space-velocity-and-acceleration.html">Rumble</a> - <a href="https://t.me/meslinks/34385">Telegram</a> - <a href="https://youtu.be/c9wE-BMvaY4">YouTube</a> - <a href="https://1drv.ms/b/c/88862ef47bcaf6cd/IQDQ6cRoDbwpQIVaxkNMuZ_uAeUUOamXdKOXCFLp_yhOZQs">PDF Notes</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-374plp6cw">Summary</a> -  <a href="https://peakd.com/hive-128780/@mes/e443f9d3">Notes</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0Hxo8aPU3ezG0tcLvgJnxLB">Sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0HQl7xTQBS_O8Te8PcpNm4U">Vector Functions playlist</a> - <a href="https://mes.fm/links">MES Links</a></p>
+<hr>
+<p>In this video, I go over further into vector functions, and this time look at motion in space in terms of the velocity, acceleration, and position of objects moving in 2D or 3D space. Using the fact that the rate of change of the position of an object is the velocity, and likewise that the rate of change of velocity is the acceleration, I show we can write the velocity and acceleration of an object just in terms of the derivatives of the position vector. Likewise, going backwards via vector integrals, we can obtain the velocity from the acceleration vector, and the position from the velocity vector. I also do an example on centripetal force, which is derived from Isaac Newton&#39;s 2nd law of motion, F = m⋅a, and arises for circular motion. In a future video, I will show how these equations are used in the famous Kepler&#39;s Laws of planetary motion!</p>
+<p>#math #vectors #calculus #space #physics  </p>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23tmmf7kivxaAFF8pc6U9v7rMGfqtFKtJ9bBWeJGbsTVSGbUw6ehx5TDBRLyCvGDhgM5d.png" alt="Motion in Space.png"></p>
+<h3>Timestamps</h3>
+<ul>
+<li>Intro – 0:00</li>
+<li>Calculus Book reference – 1:00</li>
+<li>Calculus book chapter – 1:25</li>
+<li>Topics to cover – 2:29</li>
+<li>Motion in Space: Velocity and Acceleration – 3:25<ul>
+<li>Example 1: Moving Particle in 2D – 14:37</li>
+<li>Example 2: Moving Particle in 3D – 27:16</li>
+</ul>
+</li>
+<li>Integrating Acceleration and Velocity Vectors – 41:29<ul>
+<li>Example 3: Integrating to get Velocity and Position Vectors – 43:10</li>
+<li>Summary: Vector Integrals to Recover Velocity and Position – 1:00:30</li>
+</ul>
+</li>
+<li>Isaac Newton&#39;s Second Law of Motion – 1:02:19<ul>
+<li>Example 4: Centripetal Force – 1:03:09</li>
+<li>Example 5: Horizontal Distance of Projectile – 1:20:23</li>
+<li>Example 6: Impact Speed of Projectile – 1:43:33</li>
+</ul>
+</li>
+<li>Tangential and Normal Components of Acceleration – 2:07:03<ul>
+<li>Acceleration Vector in terms of Derivatives of the Position Vector – 2:25:03</li>
+<li>Example 7: Tangential and Normal Components of Acceleration – 2:44:00</li>
+</ul>
+</li>
+<li>Outro – 2:55:27</li>
+</ul>
+<hr>
+<h3>View Video Notes Below!</h3>
+<hr>
+<blockquote>
+<p><a href="https://www.youtube.com/channel/UCUUBq1GPBvvGNz7dpgO14Ow/join">Become a MES Super Fan</a> - <a href="https://mes.fm/donate">Donate</a> - <a href="http://mes.fm/subscribe">Subscribe via email</a> - <a href="https://mes.fm/store">MES merchandise</a> </p>
+<ul>
+<li><a href="https://mes.fm/links">MES Links webpage</a> - <a href="https://t.me/meslinks">MES Links Telegram</a> - <a href="https://mes.fm/truth">MES Truth</a></li>
+</ul>
+<p><strong>Reuse of my videos:</strong></p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.<blockquote>
+<p><strong>Fight back against censorship:</strong></p>
+</blockquote>
+</li>
+<li>Bookmark sites/channels/accounts and check periodically.</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p><strong>Recommended Books:</strong> <a href="https://mes.fm/judywoodbook">&quot;Where Did the Towers Go?&quot;</a> by Dr. Judy Wood </p>
+<p><strong>Join my forums:</strong> <a href="https://peakd.com/c/hive-128780">Hive community</a> - <a href="https://reddit.com/r/AMAZINGMathStuff">Reddit</a> - <a href="https://mes.fm/chatroom">Discord</a></p>
+<p><strong>Follow along my epic video series:</strong> <a href="https://mes.fm/science-playlist">MES Science</a> - <a href="https://peakd.com/mesexperiments/@mes/list">MES Experiments</a> - <a href="https://peakd.com/antigravity/@mes/series">Anti-Gravity</a> (<a href="https://peakd.com/antigravity/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept">MES Duality</a>) - <a href="https://mes.fm/freeenergy-playlist">Free Energy</a> - <a href="https://peakd.com/pg/@mes/videos">PG</a></p>
+<hr>
+<p><strong>NOTE 1:</strong> If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">MES tutorial</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain $HIVE</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p><strong>Browser extension recommendations:</strong> <a href="https://mes.fm/videospeed-extension">Increase video speed</a> - <a href="https://mes.fm/volume-extension">Increase video audio</a> - <a href="https://mes.fm/speech-extension">Text to speech</a> (<a href="https://mes.fm/speech-android">Android app</a>) – <a href="https://chrome.google.com/webstore/detail/archive-page/gcaimhkfmliahedmeklebabdgagipbia">Archive webpages</a></p>
+</blockquote>
+<hr>
+<h3>Calculus Book Reference</h3>
+<p>Note that I mainly follow along the book:</p>
+<ul>
+<li><strong>Calculus: Early Transcendentals 7th Edition by James Stewart</strong>: <a href="https://web.archive.org/web/20250216211115/https://patemath.weebly.com/uploads/5/2/5/8/52589185/james-stewart-calculus-early-transcendentals-7th-edition-2012-1-20ng7to-1ck11on.pdf">Link</a><ul>
+<li>I used the following solution manual for this chapter: <a href="https://web.ma.utexas.edu/users/shirley/a408d/hwlist/1hw/Addendum/Stewart's%20Calculus,%209th%20ed,%20Soln's%20Manuals/Solution%20Manual,%20ch's%2010-16/Stewart_CalcET9e_SAG__CH13.pdf">Link</a></li>
+</ul>
+</li>
+<li><strong>Note</strong>: In some earlier videos I used the <a href="https://theswissbay.ch/pdf/Gentoomen%20Library/Maths/Calculus/Calculus%20-%20Early%20Transcendentals%206e.pdf">6th edition</a>.</li>
+</ul>
+<hr>
+<h3>Calculus Book Chapter</h3>
+<p>The Hive notes and sections playlist for each video of this chapter are listed below:</p>
+<p><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0HQl7xTQBS_O8Te8PcpNm4U"><strong>Vector Functions</strong> ▶️</a></p>
+<ol>
+<li><a href="https://peakd.com/hive-128780/@mes/vector-functions-space-curves">Vector Functions and Space Curves</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GwdMY-E9_4LsmYmO-IxcoX">▶️</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/hfsetrue">Derivatives and Integrals of Vector Functions</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FgQ3jBd9IFaWOakOWbHous">▶️</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/koxharrd">Arc Length and Curvature</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0Gd5OieYiZMaSKw1QfyHbiG">▶️</a></li>
+<li>Motion in Space: Velocity and Acceleration - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0Hxo8aPU3ezG0tcLvgJnxLB">▶️</a> – CURRENT VIDEO<ul>
+<li>Applied Project: Kepler&#39;s Laws</li>
+</ul>
+</li>
+<li>Review<ul>
+<li>Concept Check</li>
+<li>True-False Quiz</li>
+</ul>
+</li>
+<li>Problems Plus</li>
+</ol>
+<p>This links are also on MES Links: <a href="https://mes.fm/links">https://mes.fm/links</a></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="topics-to-cover">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('topics-to-cover-list')"><center>Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><p>Note that the timestamps will be included in the video description for each topic listed below.</p>
+<ul>
+<li>Motion in Space: Velocity and Acceleration<ul>
+<li>Example 1: Moving Particle in 2D</li>
+<li>Example 2: Moving Particle in 3D</li>
+</ul>
+</li>
+<li>Integrating Acceleration and Velocity Vectors<ul>
+<li>Example 3: Integrating to get Velocity and Position Vectors</li>
+<li>Summary: Vector Integrals to Recover Velocity and Position</li>
+</ul>
+</li>
+<li>Isaac Newton&#39;s Second Law of Motion<ul>
+<li>Example 4: Centripetal Force</li>
+<li>Example 5: Horizontal Distance of Projectile</li>
+<li>Example 6: Impact Speed of Projectile</li>
+</ul>
+</li>
+<li>Tangential and Normal Components of Acceleration<ul>
+<li>Acceleration Vector in terms of Derivatives of the Position Vector</li>
+<li>Example 7: Tangential and Normal Components of Acceleration</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="motion-in-space-velocity-and-acceleration">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('motion-in-space-velocity-and-acceleration-list')"><center>Motion in Space: Velocity and Acceleration <span id="arrowIcon-motion-in-space-velocity-and-acceleration-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="motion-in-space-velocity-and-acceleration-list" class="chapter-toggle-list"><p>In this section we show how the ideas of tangent and normal vectors and curvature can be used in physics to study the motion of an object, including its velocity and acceleration, along a space curve. </p>
+<p>In particular, we follow in the footsteps of Newton by using these methods to derive Kepler’s First Law of planetary motion.</p>
+<p>Suppose a particle moves through space so that its position vector at time t is <strong>r</strong>(t). </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGcWBswJ5ddMSAwdTkycBrhnMSBdp192SkSXbrkE5ptPcNZNdtwWn62EcUf7YU.png" alt="image.png"></p>
+<p>Notice from the figure above that, for small values of h, the vector</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoKCbRTNvPJ8XmMSgxYzTLTc2JFoyTPdpzqbib5LGV9tobhp4rJhpHg2vm8MDJfTzhE.png" alt="image.png">
+	
+approximates the direction of the particle moving along the curve r(t).</p>
+<p>Its magnitude measures the size of the displacement vector per unit time. </p>
+<p>The above vector gives the average velocity over a time interval of length h and its limit is the <strong>velocity</strong> vector v(t) at time t:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNhnr5PD5sXtgQQovEyW1f2Kvs4qbVgPXx1J9FDqiUwczHFMXRYEkzGt4Am9qoNFZ3.png" alt="image.png"></p>
+<p>Thus the velocity vector is also the tangent vector and points in the direction of the tangent line.</p>
+<p>The <strong>speed</strong> of the particle at time t is the magnitude of the velocity vector, that is, |<strong>v</strong>(t)|.</p>
+<p>This is appropriate because, from the above equation, and from the equation from <a href="https://peakd.com/hive-128780/@mes/koxharrd">my earlier video</a> on the arc length function, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmNARbCjC7eEkiFZuepz5npzzk7ffhuK8orgQei5MFZCm153bw6VGjvKf1V3qbEhhD.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRLJc4mhX6fBMvMFKXFDJ25Fc3JhkT6TjGsiWJTvRBpNDSwtp4cUXWuwjX5DpwooVju.png" alt="image.png">
+	
+As in the case of one-dimensional motion, the <strong>acceleration</strong> of the particle is defined as the derivative of the velocity:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHZh9diRf3GPt4XPN4yHB8uWtkwp5bb5tPeRvaz7gvsnDVstNXWFtFKbvJFBZXnpnqN.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="example-1-moving-particle-in-2d">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-moving-particle-in-2d-list')">Example 1: Moving Particle in 2D <span id="arrowIcon-example-1-moving-particle-in-2d-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-moving-particle-in-2d-list" class="chapter-toggle-list"><p>The position vector of an object moving in a plane is given by r(t) = t<sub>3</sub> <strong>i</strong> + t<sub>2</sub> <strong>j</strong>.</p>
+<p>Find its velocity, speed, and acceleration when t = 1 and illustrate geometrically.</p>
+<p><strong>Solution:</strong></p>
+<p>The velocity and acceleration at time t are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MYfApXKZE1eQ4UbuVSsq2U86argcn8Vr2ZY2J9TAjtXJvC2YEdYP4wkixCvLtRn.png" alt="image.png"></p>
+<p>and the speed is obtained from the formula for the length or magnitude of a vector, which I showed in <a href="https://peakd.com/hive-128780/@mes/vector-space-and-geometry-3d-coordinate-systems">my earlier video</a>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNhnr5SXvH7AdTQMGhvNy1CkXNddUPk1JPzuBBJMA47xt1WcVgTE4NdoaZhmrkhjHS.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmf7kj9j35USEirrRKpVDK3JN9Yjka3kzwTQcyH5yH4oN777DuQ2oXhnn5W44w9N3G.png" alt="image.png"></p>
+<p>When t = 1, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4Jqsn8EbcbQNFHCBj8muBA43aJP1e8yAH4gUCNpyRWWokAmnhngSXDzkid3xeojvU.png" alt="image.png"></p>
+<p>These velocity and acceleration vectors are shown in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFwixbFoiKx8w3pMC9qRMw3gudFFXg1qAnD24R7o2Aq6S7KoGZqZA3uH1MBhaKq6tWk.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ykrH51h5KuM7LK5s6eLWGyCjSyQyhk4ntTeoefaz1a9LrzeUdRb5AzWhzfMqbV.png" alt="image.png"></p>
+<p>Let&#39;s also graph in the GeoGebra 2D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/graphing/zfgd5he3">https://www.geogebra.org/graphing/zfgd5he3</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MsrzJcQHyVSofxGAJ9PvX5FBuUrZ9qcoZcpV4NhaAssbmCrZPykcUrzHwHtW3q3.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2-moving-particle-in-3d">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-moving-particle-in-3d-list')">Example 2: Moving Particle in 3D <span id="arrowIcon-example-2-moving-particle-in-3d-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-moving-particle-in-3d-list" class="chapter-toggle-list"><p>Find the velocity, acceleration, and speed of a particle with position vector:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wCdT2J4wmx5zhQZ73KtFF5LQFyCkhnsebFRzjHQFMngpnBnoS4TLZ3hJok9swy1DAD6.png" alt="image.png"></p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSPFBuN2YpkUaK7NZsPfeq6ep2ZNmStsUc6337ocnH7btKzsCTAuTTAJjFuDnWSNL.png" alt="image.png"></p>
+<p>The figure below shows the path of the particle with the velocity and acceleration vectors when t = 1. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDvja1CbA21xdvASgVLDPJhepHbBJq1ot2iF8pF6N4VHpj56BVAfnJhdGsg13f.png" alt="image.png"></p>
+<p>Let&#39;s also graph in the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/3d/h7epqemu">https://www.geogebra.org/3d/h7epqemu</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxon1fgCi3bNs65zUyHSGHqyzibfo5xYLR4cBzjtJWrSz8aAUegUvARJcEf1jtJBywW.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243qYQbxEy2D1EuvW4Hu3PBndAufA8pJbVSF2NHFHTWio4zdW1JERxwsQ1Wsvgmk3G5NC.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="integrating-acceleration-and-velocity-vectors">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('integrating-acceleration-and-velocity-vectors-list')"><center>Integrating Acceleration and Velocity Vectors <span id="arrowIcon-integrating-acceleration-and-velocity-vectors-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="integrating-acceleration-and-velocity-vectors-list" class="chapter-toggle-list"><p>The vector integrals that were introduced in <a href="https://peakd.com/hive-128780/@mes/hfsetrue">my earlier video</a> can be used to find position vectors when velocity or acceleration vectors are known, as in the next example.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YmnLJ5HuZDAcQHVJWJDN9Rhawm5J4BxarxVsqej96Z5ZXFod7EnwEBZnMbTYNEMrH.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSxMXDEFBAL1ekJ7M9nbmGnwUAhzawzveKZmi743VWi1JRVWiFHdsifTHc9J1zHNRZh.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="example-3-integrating-to-get-velocity-and-position-vectors">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-integrating-to-get-velocity-and-position-vectors-list')">Example 3: Integrating to get Velocity and Position Vectors <span id="arrowIcon-example-3-integrating-to-get-velocity-and-position-vectors-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-integrating-to-get-velocity-and-position-vectors-list" class="chapter-toggle-list"><p>A moving particle starts at an initial position <strong>r</strong>(0) = &lt; 1, 0, 0&gt; with an initial velocity of <strong>v</strong>(0) = <strong>i</strong> - <strong>j</strong> + <strong>k</strong>.</p>
+<p>Its acceleration is <strong>a</strong>(t) = 4t <strong>i</strong> + 6t <strong>j</strong> + <strong>k</strong>.</p>
+<p>Find its velocity and position at time t.</p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JkCmxfFL8uv3W3gnN5boXucJDnoVDnUXvxmQkngsAMVXZqPsF5sCLrkhUkbJVJ4u.png" alt="image.png"></p>
+<p>To determine the value of the constant vector <strong>C</strong>, we plug in our given value for <strong>v</strong>(0).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kphwoNfooAtB54YGHjuhLQCDsUXnpWQNmAPkMri45mddPw6UnowxBjpkUHZB7M4.png" alt="image.png"></p>
+<p>Likewise, using our given value for <strong>r</strong>(0) to solve for the integration constant vector.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoCpPqkvnS3PKW3YHo45e16fkA4pRMQAW9jYtxJSoDSn3iifntV9mP5wuCK6FEcGCm8.png" alt="image.png"></p>
+<p>The expression for <strong>r</strong>(t) that we obtained in Example 3 was used to plot the path of the particle in the figure below for 0 ≤ t ≤ 3.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48GFRz44YBMygs6Xf5W7yhu6J2ibH8kCQxx54uCXJoEsD7MGjtR2PGpR1NxWZ6pBxZ.png" alt="image.png"></p>
+<p>Let&#39;s also graph in the GeoGebra 3D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/3d/pbrywwev">https://www.geogebra.org/3d/pbrywwev</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxozwpQmJrDfg4rnAx8Yz2MHkZqfUNXPmZ2tGkNFCHFgFGxGVkj3a4aRpv23vyfeYZp.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EpEP8ifDdAcNdxgMkEqfHVfFkY8mEXMkZkSrwcaq5YfPa9wjhzLRVKSHMkC9FkTNP5U.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="summary-vector-integrals-to-recover-velocity-and-position">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('summary-vector-integrals-to-recover-velocity-and-position-list')">Summary: Vector Integrals to Recover Velocity and Position <span id="arrowIcon-summary-vector-integrals-to-recover-velocity-and-position-list" class="arrow-icon">&#9660;</span></h2>
+<div id="summary-vector-integrals-to-recover-velocity-and-position-list" class="chapter-toggle-list"><p>In general, vector integrals allow us to recover velocity when acceleration is known and position when velocity is known:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxpRyy9UBpdmtFxsDN5ypWu38p6S6uEEPkmnxc5ENonBNbnf5gdnrMgxbPWpQNZZC7V.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="isaac-newton-s-second-law-of-motion">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('isaac-newton-s-second-law-of-motion-list')"><center>Isaac Newton&#39;s Second Law of Motion <span id="arrowIcon-isaac-newton-s-second-law-of-motion-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="isaac-newton-s-second-law-of-motion-list" class="chapter-toggle-list"><p>If the force that acts on a particle is known, then the acceleration can be found from Newton’s Second Law of Motion. </p>
+<p>The vector version of this law states that if, at any time t, a force <strong>F</strong>(t) acts on an object of mass m producing an acceleration <strong>a</strong>(t) , then</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w3EneiZKNAWzw6DTdw2dGFwnhfJ7dcfxHKGUfbsEvpwXmVXLsrdfYdCdAuimf3pKBsg.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="example-4-centripetal-force">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-centripetal-force-list')">Example 4: Centripetal Force <span id="arrowIcon-example-4-centripetal-force-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-centripetal-force-list" class="chapter-toggle-list"><p>An object with mass m that moves in a circular path with constant angular speed ω has position vector r(t) = a cos ωt i + a sin ωt j.</p>
+<p>Find the force acting on the object and show that it is directed toward the origin.</p>
+<p><strong>Solution:</strong></p>
+<p>To find the force, we first need to know the acceleration:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48HhLb6LoU2eGmbi7fKu3pQgmiPadeAefrms6ZTib3nLNj3GqjfX6P8JodPGzY91jc.png" alt="image.png"></p>
+<p>Therefore Newton’s Second Law gives the force as</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6SDzuimCKXvFJyrwox61GTey2h9uWukjbBBfpbNcbqEAqEEpjLZcfPFVCXFzTSbSX.png" alt="image.png"></p>
+<p>This shows that the force acts in the direction opposite to the radius vector <strong>r</strong>(t) and therefore points toward the origin (see the figure below).</p>
+<p>Such a force is called a <strong>centripetal</strong> (center-seeking) force.</p>
+<p>The angular speed of the object moving with position P is ω = dθ / dt, where θ is the angle shown below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S6TyeM8rmnw5QnMuDVmAooU1x3xQk2u7vMpnBZsoMw5npzdGrJsP6uH2Mrfzf4wF.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8VepRaXx4bQad4HYXWbj1GoFA8nQ6j8ApZdJ5LvAGUBAzsoNjQMhaXGGVombAM.png" alt="image.png"></p>
+<p>Let&#39;s also graph in the GeoGebra 2D graphing calculator:</p>
+<blockquote>
+<p><a href="https://www.geogebra.org/graphing/q7vx6myn">https://www.geogebra.org/graphing/q7vx6myn</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MYf9SWdEdeKyEdX1rMqLg59ZXPuyLk67FxHm3x1GdYLqoWceoGWzw36XsPG1otk.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgyTzDatdDVsqMkN6UpGz9ze6dCbWGr1BMPv8skxjv9PRPP2jKQT4Ho8trvqeEJG.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-5-horizontal-distance-of-a-projectile">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-5-horizontal-distance-of-a-projectile-list')">Example 5: Horizontal Distance of a Projectile <span id="arrowIcon-example-5-horizontal-distance-of-a-projectile-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-5-horizontal-distance-of-a-projectile-list" class="chapter-toggle-list"><p>A projectile is fired with angle of elevation α and initial velocity <strong>v</strong><sub>0</sub> as in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ykpw4JvevkduDBXp6vpSAPhs6SUngvDBfevqRe1fSh52okymaybtMGHKMdDrhc.png" alt="image.png"></p>
+<p>Assuming that air resistance is negligible and the only external force is due to gravity, find the position function <strong>r</strong>(t) of the projectile.</p>
+<p>What value of α maximizes the range (the horizontal distance traveled)?</p>
+<p><strong>Solution:</strong></p>
+<p>We set up the axes so that the projectile starts at the origin. </p>
+<p>Since the force due to gravity acts downward, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvaTUaLkPYpx6wCss8iyxe7661gzmTpa8y7JwYSFUQephSD9vaJDt9H8Vvq5Wt.png" alt="image.png"></p>
+<p>Integrating again, we obtain:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDhzej1YngdyvuXNgX5QWNtWiWeEy3bbdfqVetskyh5PcEc8oxQPBnUZB5DvEX.png" alt="image.png"></p>
+<p>Thus the position vector of the projectile is given by:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YQciGtcxrvH1j61Gc4yVmbyiUf3MJ5fp5bEGWWVT69kJ1mTcic758BgYfLtwxWemN.png" alt="image.png"></p>
+<p>If we write |<strong>v</strong><sub>0</sub>| = v<sub>0</sub> (the initial speed of the projectile), then:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kphj6bK6Jh54VgnGcTnaoHoBmNtfd66HKBP3rpt39WTANhaheBJ55K8MGfuYWek.png" alt="image.png"></p>
+<p>Thus the position vector of the projectile becomes:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8U2niU2wwTi8GRyrdGzSh7gTK3W9LiMf2DQ7rHsy3o1b725Dp79oGJogN8b2MT.png" alt="image.png"></p>
+<p>The parametric equations of the trajectory are therefore:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CoYsDW8H9azy9eFGb7tC1AH38JVYFRK6yWJysTq3MFttVCz2BjNNFcWhqxZ8rFPhW.png" alt="image.png"></p>
+<blockquote>
+<p>If you eliminate t from the above equations, you will see that y is a quadratic function of x. </p>
+<p>So the path of the projectile is part of a parabola.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbg12BWe5BxF3nvYYinDg9T9vYpd9au51XacDaEZQWmhRhqV99E5goUjA1y7c5jvfa.png" alt="image.png"></p>
+<p>The horizontal distance d is the value of x when y = 0.</p>
+<p>Setting y = 0, we obtain:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hgesJNMf9vKkFxbqrufseWtESGjZPantqBgMn8S2G7BPcW4EWGKxA4HsDoLy7e.png" alt="image.png"></p>
+<p>This second value of t then gives:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kphn3wRCRDhZkgdzhMSC7zZPeRAmb5vXgB5PUJNqfMg8QEe2G7vzNvhxsspSWvv.png" alt="image.png"></p>
+<p>Recall the sine double angle identity from my <a href="https://peakd.com/hive-128780/@mes/trigonometric-identity-sin2x-2sinxcosx">earlier video</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzLPGGVX2UpJuemNabdELamHHuPGMLyn9TYJKjanMea8d6FzgaTkU6noeoFn7kfaTA.png" alt="image.png"></p>
+<p>Clearly, d has its maximum value when sin 2α = 1, that is, α = π/4.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MYfApXEnGD84zRT7GReFufRQCTv4AWdJ6hTU9gWtb8FPWC2qLdVJnvM8GNke8Ft.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-6-impact-speed-of-projectile">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-6-impact-speed-of-projectile-list')">Example 6: Impact Speed of Projectile <span id="arrowIcon-example-6-impact-speed-of-projectile-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-6-impact-speed-of-projectile-list" class="chapter-toggle-list"><p>A projectile is fired with muzzle speed 150 m/s and angle of elevation 45° from a position 10 m above ground level.</p>
+<p>Where does the projectile hit the ground, and with what speed?</p>
+<p><strong>Solution:</strong></p>
+<p>If we place the origin at ground level, then the initial position of the projectile has coordinates (0, 10) and so we need to adjust the earlier parametric equations of trajectory by adding 10 to the expression for y.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kpi8bSBmgm6zZptMm1dDD2pbDHrjLainYgKKe3KGNLmB9StLQtu2pr3sr26BLDH.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFu87tVNjJBAK3brYKNyiJBqHS6duBcj3Qux2vCte3pGFFDPgHXDRj27fg6Q1Ee7PQ6.png" alt="image.png"></p>
+<p>Impact with the ground occurs when y = 0, which we can solve via the quadratic formula from my <a href="https://youtu.be/H46ILjs10_c">earlier video</a>, and using only the positive value of t, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw7oNjTynsjyB9SdiLehjfFwEkux8jHYJjpyJpbwVX3x89ZUEAbZ8GkMKJUABmkrjZx.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo8ZdC9Cq7i69o5ohbBnzRnKchkEk3MdXSVDw9LXZHdhdHYQaGsKp8i1B37kArrA8t4.png" alt="image.png"></p>
+<p>So, the projectile hits the ground about 2,306 m away.</p>
+<p><strong>Calculation check:</strong></p>
+<blockquote>
+<p>75^2 * 2 = 11,250 
+4 * 4.9 * 10 = 196<br>11,250 + 196 = 11,446 
+Sqrt(11,446) = 106.9859803899558 
+75 * sqrt(2) = 106.0660171779821 
+(75 * sqrt(2) + sqrt(11,446))/9.8 = <strong>21.7399997518304</strong>   </p>
+<p>75 * sqrt(2) * 21.74 = <strong>2,305.875213449331</strong> </p>
+</blockquote>
+<p>The velocity of the projectile is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmXSdNeeRgY2Y78TR7yE3cL7xyHxjAAhDLqQQtfxaLM4xXyhwyEmgk7izJMj3eHef4.png" alt="image.png"></p>
+<p>So its speed at impact is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNs53rnF2C2u3EQqjWrUnFMH4cUBRruqCj4uJTWWjYiVDWvYLdWhc75ZK1dSQJ4wH2.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>Sqrt((75 * sqrt(2))^2 + (75*sqrt(2) - 9.8 * 21.74)^2) = <strong>150.6519184092692</strong>  </p>
+</blockquote>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="tangential-and-normal-components-of-acceleration">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('tangential-and-normal-components-of-acceleration-list')"><center>Tangential and Normal Components of Acceleration <span id="arrowIcon-tangential-and-normal-components-of-acceleration-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="tangential-and-normal-components-of-acceleration-list" class="chapter-toggle-list"><p>When we study the motion of a particle, it is often useful to resolve the acceleration into two components, one in the direction of the tangent and the other in the direction of the normal.</p>
+<p>Recall the Unit Tangent, Unit Normal, and Unit Binormal vectors from <a href="https://peakd.com/hive-128780/@mes/koxharrd">my earlier video</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmjgGNHCoLCJouAqYtGBbRymmtAkdk8tuVnN1wEaoMBESAZ1rvQn67qRingZPxT7j5a.png" alt="image.png"></p>
+<p>If we write <em>v</em> = |<strong>v</strong>| for the speed of the particle, then the unit tangent vector <strong>T</strong> is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YmnLJ3M4B7HJV1u9rHmEks7mPJXTPFgatPLAis4pxHyVg6vwykdkpiLpUUyN7HVz8.png" alt="image.png"></p>
+<p>If we differentiate both sides of this equation with respect to t, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YZEZbimfboNMu4NvU3fHw9aQS5XuaoFftpHUEgeqS8DMEProU9JyAaZLfvaJ4mzk8.png" alt="image.png"></p>
+<p>If we use the expression for the curvature given by <a href="https://peakd.com/hive-128780/@mes/koxharrd">my earlier video</a>, then we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNs53reUiBFGPosSuYT5nEi2uEF3wcVBCWbVgH9sK2HdqUeQQVUdvbkSWA8AcmRZt7.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoCpRacAr48jwcm6nAjrriiehtMgbj8CixnZWPPai4TTJ4Pi5XraGY1yfyy97WWCiKx.png" alt="image.png"></p>
+<p>The unit normal vector was defined as <strong>N</strong> = <strong>T</strong>&#39;/|<strong>T</strong>&#39;|, so we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzChUMEng62vHPqs9BL4yDbRibF9M8vUCU9gXGfApuj2RqfN5Za5uCRynVogUdGFUP.png" alt="image.png"></p>
+<p>Writing a<sub>T</sub> and a<sub>N</sub> for the tangential and normal components of acceleration, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8TkYdk24CGwEoykqf8mbpjJupP2tpToRsBTdfr5itRFuA9PxagC9gnmZqrRiag.png" alt="image.png"></p>
+<p>This resolution is illustrated in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BTut2qaoS9gwxcbrCJejphiFWxMewZVy29TaR9xTc9H2ur7UEUDxweF5tNZAqyGY.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="acceleration-vector-in-terms-of-derivatives-of-the-position-vector">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('acceleration-vector-in-terms-of-derivatives-of-the-position-vector-list')">Acceleration Vector in terms of Derivatives of the Position Vector <span id="arrowIcon-acceleration-vector-in-terms-of-derivatives-of-the-position-vector-list" class="arrow-icon">&#9660;</span></h2>
+<div id="acceleration-vector-in-terms-of-derivatives-of-the-position-vector-list" class="chapter-toggle-list"><p>Let’s look at what the acceleration vector components formula says. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTbagso5EJ24opfpjEJjQ71Bkyv4dKXbuprnaHoUqxh8T6vTr5tLcrrUMBW9AJHJdf.png" alt="image.png"></p>
+<p>The first thing to notice is that the binormal vector <strong>B</strong> is absent. </p>
+<p>No matter how an object moves through space, its acceleration always lies in the plane of <strong>T</strong> and <strong>N</strong> (the osculating plane, which I covered in <a href="https://peakd.com/@mes/koxharrd">my earlier video</a>).</p>
+<blockquote>
+<p>Recall that <strong>T</strong> gives the direction of motion and <strong>N</strong> points in the direction the curve is turning.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xf6xdgJtKyAo43EPkveXJpNMS2Dq9RtLTdW4UDeyTdScRR5ajCftJRrTBj4ZV8Po5HR.png" alt="image.png">
+	
+Next we notice that the tangential component of acceleration is <em>v</em>&#39;, the rate of change of speed, and the normal component of acceleration κ<em>v</em><sup>2</sub>, the curvature times the square of the speed. </p>
+<p>This makes sense if we think of a passenger in a car—a sharp turn in a road means a large value of the curvature, so the component of the acceleration perpendicular to the motion is large and the passenger is thrown against a car door.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmm5sZF4djrBTSK3ZPDTjf8caeW4jXw8fGbYHBN6LwRGUPHgQR6T3NMrRhMmiRUaaBr.png" alt="image.png"></p>
+<p>High speed around the turn has the same effect; in fact, if you double your speed, a<sub>N</sub> is increased by a factor of 4.</p>
+<p>Although we have expressions for the tangential and normal components of acceleration, it’s desirable to have expressions that depend only on <strong>r</strong>, <strong>r</strong>&#39;, <strong>r</strong>&#39;&#39;.</p>
+<p>To do this end we take the dot product of <strong>v</strong> = *v<strong>*T</strong> with a as given by the acceleration vector components equation, and simplify using the geometric equation of the dot product from my <a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-dot-product">earlier video</a>, as well as the properties of the dot product.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNzkBD4anL24PBv4Fr4gfAa2wXd3KUefp61Kh7SSa1eAqhCogcnoxW3kFE962yUL1b.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNa7q4MJBpagMgvL22vzsLnTbRkNhWNmZ77XipKDCjjy6TaHyBfoR9DSqa6J5eSrgp.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6SF51cHiNgk4S14dwDccCbiPpsSkD2JeYDePh9ockAQTm8DGuRqzmKU1WTTXCuasj.png" alt="image.png"></p>
+<p>Using the formula for curvature given by the earlier video thumbnail above, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoCpRacAqUFoBpBYd8jcPjuspBiQCUaUCfBc5nj7C1xiRXTn67RWtHJUMboRYgFVSC5.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-7-tangential-and-normal-components-of-acceleration">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-7-tangential-and-normal-components-of-acceleration-list')">Example 7: Tangential and Normal Components of Acceleration <span id="arrowIcon-example-7-tangential-and-normal-components-of-acceleration-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-7-tangential-and-normal-components-of-acceleration-list" class="chapter-toggle-list"><p>A particle moves with position function <strong>r</strong>(t) = &lt;t<sup>2</sup>, t<sup>2</sup>, t<sup>3</sup>&gt;.</p>
+<p>Find the tangential and normal components of acceleration.</p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbkj8Aw1o4tmzPVueAu51XQ8JBEs5v5K1rVtSaEDzNYMeMgiqGAW77ByncBiwYeR5u.png" alt="image.png"></p>
+<p>Therefore the earlier formula for the tangential component of acceleration gives:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twABpCtXNTJRT8gjLwE3xkwQRX3PdJfHzY6LeL6FdGxScNws3pTCL3PmMTh6RaiJKGX.png" alt="image.png"></p>
+<p>The equation for the normal component of acceleration gives:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzLNbhTBLJY1FEkESQssEBbPjAtgEcuJqY1XVnMznpWa7he4UCi9LVDd3h9S1Q2pMv.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/hive-128780/@mes/e443f9d3" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (April 17, 2026) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/e443f9d3', YT_ID = 'c9wE-BMvaY4';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

@@ -44,8 +44,14 @@ MATH = re.compile(r"^(math|math-qa.*|problems-plus-.*|cubic-formula.*|quadratic-
                   r"vector-functions.*|sequences-series|spherical-harmonics|projectile-hits-target|mathiew)$")
 HUTCHISON = {"highlights", "hutchison-articles", "cold-fusion-lenr"}
 PART_OF = [("Math Q/A", "math"), ("Cubic Formula", "math"), ("Vector Functions", "math"), ("9/11", "911"),
-           ("Hutchison", "hutchison"), ("Livestreams", "livestreams"), ("MES Tools", "tools")]
+           ("Hutchison", "hutchison"), ("Livestreams", "livestreams"), ("MES Tools", "tools"),
+           # build_math_article_mirrors.py pages (their "Part of" box names the article or its hub)
+           ("Sequences", "math"), ("Series", "math"), ("Vector", "math"), ("Spherical Harmonics", "math"), ("Kepler", "math"),
+           ("Motion in Space", "math"), ("Rotation Matri", "math"), ("Tetrahedron", "math"), ("3D in Perspective", "math"),
+           ("Radiation from the Stars", "math"), ("Elusive Limit", "math")]
 SITE_NAMES = {"Math Easy Solutions", "MES", "MES.fm", "mes.fm"}
+# the article pages of build_math_article_mirrors.py (Jump-to shell: no "Part of" box)
+MATH_MIRRORS = {a["slug"] for a in json.load(open(Path(__file__).resolve().parent / "math_mirrors_src" / "articles.json"))}
 GENERIC_IMG = re.compile(r"^https?://mes\.fm/img/(logo-big|logo-mark|logo)\.(png|jpe?g)$")   # the site-wide MES logo
 
 
@@ -91,7 +97,7 @@ def category(path, doc):
         return "fun"
     if top == "puzzles":
         return "puzzles"
-    if MATH.match(top):
+    if MATH.match(top) or top in MATH_MIRRORS:
         return "math"
     if top.startswith("911") or top in ("1109-keo-meteor-music", "bg", "youtube-mestruth"):
         return "911"

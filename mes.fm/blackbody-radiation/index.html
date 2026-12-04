@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I go over another Applied Project and titled “Radiation from the Stars”. This is an interesting project from my calculus book at the end of...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/blackbody-radiation" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/blackbody-radiation">
+  <meta property="og:title" content="Applied Project: Radiation from the Stars (Blackbody Radiation)">
+  <meta property="og:description" content="In this video I go over another Applied Project and titled “Radiation from the Stars”. This is an interesting project from my calculus book at the end of...">
+  <meta property="og:image" content="https://files.peakd.com/file/peakd-hive/mes/23xyvZwzEmngAJah5EGaYxK2wByvL2MowZckpx5tpYRRkSYqaE2M54a5WMgBKbzwKqXxL.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Applied Project: Radiation from the Stars (Blackbody Radiation)">
+  <meta name="twitter:description" content="In this video I go over another Applied Project and titled “Radiation from the Stars”. This is an interesting project from my calculus book at the end of...">
+  <meta name="twitter:image" content="https://files.peakd.com/file/peakd-hive/mes/23xyvZwzEmngAJah5EGaYxK2wByvL2MowZckpx5tpYRRkSYqaE2M54a5WMgBKbzwKqXxL.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Applied Project: Radiation from the Stars (Blackbody Radiation) | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/applied-project-radiation-from-the-stars">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#mes-note-sharpen-your-mind-with-mathematics">MES Note: Sharpen Your Mind with Mathematics</a>
+      <a href="#calculus-book-reference">Calculus Book Reference</a>
+      <a href="#topics-to-cover">Topics to Cover</a>
+      <a href="#note-on-applied-projects">Note on Applied Projects</a>
+      <a href="#applied-project-radiation-from-the-stars">Applied Project: Radiation from the Stars</a>
+      <a class="toc-sub" href="#question-1">Question 1</a>
+      <a class="toc-sub" href="#question-2">Question 2</a>
+      <a class="toc-sub" href="#question-3">Question 3</a>
+      <a class="toc-sub" href="#question-4">Question 4</a>
+      <a class="toc-sub" href="#question-5">Question 5</a>
+      <a href="#solutions">Solutions</a>
+      <a class="toc-sub" href="#solutions-to-question-1">Solutions to Question 1</a>
+      <a class="toc-sub" href="#solution-to-question-2">Solution to Question 2</a>
+      <a class="toc-sub" href="#solution-to-question-3">Solution to Question 3</a>
+      <a class="toc-sub" href="#solution-to-question-4">Solution to Question 4</a>
+      <a class="toc-sub" href="#solution-to-question-5">Solution to Question 5</a>
+      <a href="#quick-review-of-planck-s-law">Quick Review of Planck&#x27;s Law</a>
+      <a class="toc-sub" href="#mes-note-on-planck-s-constant">MES Note on Planck&#x27;s Constant</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Applied Project: Radiation from the Stars (Blackbody Radiation)</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>May 26, 2021</span>
+      <span>21 votes</span>
+      <span>1 comments</span>
+      <span>1 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/hive-128780/@mes/applied-project-radiation-from-the-stars" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#mes-note-sharpen-your-mind-with-mathematics">MES Note: Sharpen Your Mind with Mathematics</a>
+      <a href="#calculus-book-reference">Calculus Book Reference</a>
+      <a href="#topics-to-cover">Topics to Cover</a>
+      <a href="#note-on-applied-projects">Note on Applied Projects</a>
+      <a href="#applied-project-radiation-from-the-stars">Applied Project: Radiation from the Stars</a>
+      <a class="toc-sub" href="#question-1">Question 1</a>
+      <a class="toc-sub" href="#question-2">Question 2</a>
+      <a class="toc-sub" href="#question-3">Question 3</a>
+      <a class="toc-sub" href="#question-4">Question 4</a>
+      <a class="toc-sub" href="#question-5">Question 5</a>
+      <a href="#solutions">Solutions</a>
+      <a class="toc-sub" href="#solutions-to-question-1">Solutions to Question 1</a>
+      <a class="toc-sub" href="#solution-to-question-2">Solution to Question 2</a>
+      <a class="toc-sub" href="#solution-to-question-3">Solution to Question 3</a>
+      <a class="toc-sub" href="#solution-to-question-4">Solution to Question 4</a>
+      <a class="toc-sub" href="#solution-to-question-5">Solution to Question 5</a>
+      <a href="#quick-review-of-planck-s-law">Quick Review of Planck&#x27;s Law</a>
+      <a class="toc-sub" href="#mes-note-on-planck-s-constant">MES Note on Planck&#x27;s Constant</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0H9KtXz4yi98pGrnnbSSYUb" target="_blank" rel="noopener">sections playlist</a> &middot; <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EXHAJ3vRg0T_kKEyPah1Lz" target="_blank" rel="noopener">Infinite Sequences and Series playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-plancks-law-uv-catastrophe" data-l-youtube="https://youtu.be/YIl2SmTWZZo" data-l-telegram="https://t.me/meslinks/24624" href="https://mes.fm/blackbody-plancks-law-uv-catastrophe">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23vsNEVXbgwshdENAPk9fimbuLHPNSA8fztVjmgEQ9nNRJa5PaQ2iiZz3rGqJZk4qECqb.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Blackbody Radiation: Rayleigh-Jeans Law, Planck&#x27;s Law, and the Ultraviolet Catastrophe</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-plancks-law-limits" data-l-youtube="https://youtu.be/8gcdHAhVVG0" data-l-telegram="https://t.me/meslinks/24716" href="https://mes.fm/blackbody-plancks-law-limits">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23xyXRUAPWKRy5xt3NzRcLDmXYT8yHKXfPEJzU29YpafPAPcQh28U3hmGo9B6Zo35zBXS.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Blackbody Radiation Question 1: Limit of Planck&#x27;s Law is 0 as Wavelength Approaches 0 or ∞</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-large-wavelengths" data-l-youtube="https://youtu.be/p2a4QGnzlm0" data-l-telegram="https://t.me/meslinks/24728" href="https://mes.fm/blackbody-large-wavelengths">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/242YLgfTQwrTuFCV1AdUFAneiuUsGbh5XoFzaFmgpNEBgCGp6kGCGQSqBujUFgXSz7goi.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Blackbody Radiation Question 2: Planck&#x27;s Law Approximates Rayleigh-Jeans Law at Large Wavelengths</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-the-sun" data-l-youtube="https://youtu.be/SL3z_KJ7yPw" data-l-telegram="https://t.me/meslinks/24742" href="https://mes.fm/blackbody-the-sun">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23u6X11XEMqQ9k11EYrNYzb5fqqVeKkYhHLSa9aq5b3Rbz6PdZKbNN7Vet6HtYM4G2PWM.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Blackbody Radiation Questions 3,4: Comparing Planck&#x27;s Law to Rayleigh-Jeans Law for the Sun</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-different-stars" data-l-youtube="https://youtu.be/gUavPWMSaaI" data-l-telegram="https://t.me/meslinks/25780" href="https://mes.fm/blackbody-different-stars">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23w3CrCupHZt9xG6acxTeCvTDtqW8jek28evvvEgYBibofRE1ZmDUNuNmtNHfRamwgj29.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Blackbody Radiation Question 5: Comparing Planck&#x27;s Law for Different Stars</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-plancks-law-history" data-l-youtube="https://youtu.be/ItKjlvF9gic" data-l-telegram="https://t.me/meslinks/24807" href="https://mes.fm/blackbody-plancks-law-history">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23zGye2ZAakUQSR7HKZsHGjAg9QZSeje6qpMiZHrKoPdQruNV16Jp1jeBWaZsFBtpFwmc.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Historical Review of Planck&#x27;s Law for Blackbody Radiation</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-plancks-constant" data-l-youtube="https://youtu.be/UFg4wzaQGT8" data-l-telegram="https://t.me/meslinks/24820" href="https://mes.fm/blackbody-plancks-constant">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23zGuoJCkBLms4UsoQRZzkZ5VSwYGqnrTMiaTC7q3gD615g1aFDhyqWEqgxuxhoTQx2FY.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Planck&#x27;s Constant as Quantum of Energy via FractalWoman&#x27;s Modified Unit Analysis</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/blackbody-plancks-law-uv-catastrophe" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-plancks-law-uv-catastrophe" data-l-youtube="https://youtu.be/YIl2SmTWZZo" data-l-telegram="https://t.me/meslinks/24624">Blackbody Radiation: Rayleigh-Jeans Law, Planck&#x27;s Law, and the Ultraviolet Catastrophe<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/blackbody-plancks-law-uv-catastrophe" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/YIl2SmTWZZo" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/24624" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23vsNEVXbgwshdENAPk9fimbuLHPNSA8fztVjmgEQ9nNRJa5PaQ2iiZz3rGqJZk4qECqb.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/blackbody-plancks-law-limits" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-plancks-law-limits" data-l-youtube="https://youtu.be/8gcdHAhVVG0" data-l-telegram="https://t.me/meslinks/24716">Blackbody Radiation Question 1: Limit of Planck&#x27;s Law is 0 as Wavelength Approaches 0 or ∞<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/blackbody-plancks-law-limits" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/8gcdHAhVVG0" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/24716" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23xyXRUAPWKRy5xt3NzRcLDmXYT8yHKXfPEJzU29YpafPAPcQh28U3hmGo9B6Zo35zBXS.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/blackbody-large-wavelengths" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-large-wavelengths" data-l-youtube="https://youtu.be/p2a4QGnzlm0" data-l-telegram="https://t.me/meslinks/24728">Blackbody Radiation Question 2: Planck&#x27;s Law Approximates Rayleigh-Jeans Law at Large Wavelengths<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/blackbody-large-wavelengths" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/p2a4QGnzlm0" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/24728" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/242YLgfTQwrTuFCV1AdUFAneiuUsGbh5XoFzaFmgpNEBgCGp6kGCGQSqBujUFgXSz7goi.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/blackbody-the-sun" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-the-sun" data-l-youtube="https://youtu.be/SL3z_KJ7yPw" data-l-telegram="https://t.me/meslinks/24742">Blackbody Radiation Questions 3,4: Comparing Planck&#x27;s Law to Rayleigh-Jeans Law for the Sun<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/blackbody-the-sun" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/SL3z_KJ7yPw" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/24742" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23u6X11XEMqQ9k11EYrNYzb5fqqVeKkYhHLSa9aq5b3Rbz6PdZKbNN7Vet6HtYM4G2PWM.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/blackbody-different-stars" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-different-stars" data-l-youtube="https://youtu.be/gUavPWMSaaI" data-l-telegram="https://t.me/meslinks/25780">Blackbody Radiation Question 5: Comparing Planck&#x27;s Law for Different Stars<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/blackbody-different-stars" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/gUavPWMSaaI" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/25780" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23w3CrCupHZt9xG6acxTeCvTDtqW8jek28evvvEgYBibofRE1ZmDUNuNmtNHfRamwgj29.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/blackbody-plancks-law-history" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-plancks-law-history" data-l-youtube="https://youtu.be/ItKjlvF9gic" data-l-telegram="https://t.me/meslinks/24807">Historical Review of Planck&#x27;s Law for Blackbody Radiation<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/blackbody-plancks-law-history" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/ItKjlvF9gic" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/24807" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23zGye2ZAakUQSR7HKZsHGjAg9QZSeje6qpMiZHrKoPdQruNV16Jp1jeBWaZsFBtpFwmc.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/blackbody-plancks-constant" data-lp-def="mes" data-l-mes="https://mes.fm/blackbody-plancks-constant" data-l-youtube="https://youtu.be/UFg4wzaQGT8" data-l-telegram="https://t.me/meslinks/24820">Planck&#x27;s Constant as Quantum of Energy via FractalWoman&#x27;s Modified Unit Analysis<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/blackbody-plancks-constant" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/UFg4wzaQGT8" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/24820" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23zGuoJCkBLms4UsoQRZzkZ5VSwYGqnrTMiaTC7q3gD615g1aFDhyqWEqgxuxhoTQx2FY.jpg" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://files.peakd.com/file/peakd-hive/mes/23xyvZwzEmngAJah5EGaYxK2wByvL2MowZckpx5tpYRRkSYqaE2M54a5WMgBKbzwKqXxL.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/kwtzldbz" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p>▶️<a href="https://3speak.tv/watch?v=mes/kwtzldbz">Watch on 3Speak</a> - <a href="https://odysee.com/@mes:8/applied-project-radiation-from-the-stars:b">Odysee</a> - <a href="https://www.bitchute.com/video/0jxExqvVMHVw/">BitChute</a> - <a href="https://rumble.com/v1q6zwc-applied-project-radiation-from-the-stars-blackbody-radiation.html">Rumble</a> - <a href="https://youtu.be/oJpwidXu9Ps">YouTube</a> - <a href="https://1drv.ms/b/s!As32ynv0LoaIiOJaisYNZ0Zxezu87Q">PDF notes</a> - <a href="https://1drv.ms/x/s!As32ynv0LoaIiOJYlASx_wQiNRglYw">Excel file</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0H9KtXz4yi98pGrnnbSSYUb">Sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EXHAJ3vRg0T_kKEyPah1Lz">Sequences and Series playlist</a></p>
+<p>In this video I go over another Applied Project and titled “Radiation from the Stars”. This is an interesting project from my calculus book at the end of the section on Infinite Sequences and Series. The project involves blackbody radiation and comparing the classical model with the newer quantum mechanics model.</p>
+<p>Blackbody radiation is the heat radiation of a simplified ideal object that absorbs all incoming radiation and emits radiation that is dependent only on temperature of the object and not the frequency of the incoming radiation. Objects such as a furnace blast, matte black, and superheated objects like the Sun behave as blackbody radiators.</p>
+<p>In the 19th century, John William Strutt aka “Lord Rayleigh” and James Jeans had derived a theoretical model for the radiation spectrum of a blackbody, but this diverged significantly from known experimental findings, in particular at low wavelengths or high frequency light. This resulted in what is known as the Ultraviolet Catastrophe. </p>
+<p>In 1900, Max Planck looked to resolve this by postulating that light can only exist in discrete packets or quanta and not at any arbitrary value. This quantization of light produced experimentally accurate results for blackbody radiation and ushered in the start of “Quantum Mechanics”.</p>
+<p>In this particular Applied Project, I go over Planck’s Law, determine its limits, and show that at high wavelengths the law converges to Rayleigh-Jeans Law.</p>
+<p>Later in the video I make a note regarding Planck’s Constant and a potentially better interpretation of the quantization of energy from the YouTuber Lori Gardi aka Fractal Woman. I had initially written up a more extensive derivation of Planck’s Law in this video, but I have since removed it to do as a separate video in the future. Nonetheless, I have included the following links for further research:</p>
+<ul>
+<li>Derivation of Planck’s Law by “Physics Explained”: <a href="https://youtu.be/rCfPQLVzus4">https://youtu.be/rCfPQLVzus4</a></li>
+<li>Interpretation of Plank’s Constant by “Fractal Woman”: <a href="https://peakd.com/hive-128780/@mes/cycles-planck-s-constant-and-the-true-nature-of-light">https://peakd.com/hive-128780/@mes/cycles-planck-s-constant-and-the-true-nature-of-light</a></li>
+</ul>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23xyvZwzEmngAJah5EGaYxK2wByvL2MowZckpx5tpYRRkSYqaE2M54a5WMgBKbzwKqXxL.jpeg" alt="Applied Project Radiation from the Stars.jpeg"></p>
+<h3>Timestamps</h3>
+<ul>
+<li>@ 0:00 – Intro</li>
+<li>@ 1:34 - MES Note: Sharpen Your Mind with Mathematics</li>
+<li>@ 3:31 - Calculus Book Reference </li>
+<li>@ 3:45 - Topics to Cover</li>
+</ul>
+<ol>
+<li>@ 4:16 - Note on Applied Projects</li>
+<li>@ 4:37 - Applied Project: Radiation from the Stars<ul>
+<li>@ - 13:23 - 5 Questions</li>
+</ul>
+</li>
+<li>Solutions<ul>
+<li>@ 15:44 - Solution to Question 1</li>
+<li>@ 40:33 - Solution to Question 2</li>
+<li>@ 51:00 - Solution to Question 3</li>
+<li>@ 56:04 - Solution to Question 4</li>
+<li>@ 56:44 - Solution to Question 5</li>
+</ul>
+</li>
+<li>@ 1:02:08 - Quick Review of Planck&#39;s Law<ul>
+<li>@ 1:11:28 - MES Note on Planck&#39;s Constant</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3>View Video Notes Below!</h3>
+<hr>
+<blockquote>
+<p><a href="https://www.youtube.com/channel/UCUUBq1GPBvvGNz7dpgO14Ow/join">Become a MES Super Fan</a> - <a href="https://mes.fm/donate">Donate</a> - <a href="http://mes.fm/subscribe">Subscribe via email</a> - <a href="https://mes.fm/store">MES merchandise</a> </p>
+<ul>
+<li><a href="https://mes.fm/links">MES Links webpage</a> - <a href="https://t.me/meslinks">MES Links Telegram</a> - <a href="https://mes.fm/truth">MES Truth</a></li>
+</ul>
+<p><strong>Reuse of my videos:</strong></p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.<blockquote>
+<p><strong>Fight back against censorship:</strong></p>
+</blockquote>
+</li>
+<li>Bookmark sites/channels/accounts and check periodically.</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p><strong>Recommended Books:</strong> <a href="https://mes.fm/judywoodbook">&quot;Where Did the Towers Go?&quot;</a> by Dr. Judy Wood </p>
+<p><strong>Join my forums:</strong> <a href="https://peakd.com/c/hive-128780">Hive community</a> - <a href="https://reddit.com/r/AMAZINGMathStuff">Reddit</a> - <a href="https://mes.fm/chatroom">Discord</a></p>
+<p><strong>Follow along my epic video series:</strong> <a href="https://mes.fm/science-playlist">MES Science</a> - <a href="https://peakd.com/mesexperiments/@mes/list">MES Experiments</a> - <a href="https://peakd.com/antigravity/@mes/series">Anti-Gravity</a> (<a href="https://peakd.com/antigravity/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept">MES Duality</a>) - <a href="https://mes.fm/freeenergy-playlist">Free Energy</a> - <a href="https://peakd.com/pg/@mes/videos">PG</a></p>
+<hr>
+<p><strong>NOTE 1:</strong> If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">MES tutorial</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain $HIVE</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p><strong>Browser extension recommendations:</strong> <a href="https://mes.fm/videospeed-extension">Increase video speed</a> - <a href="https://mes.fm/volume-extension">Increase video audio</a> - <a href="https://mes.fm/speech-extension">Text to speech</a> (<a href="https://mes.fm/speech-android">Android app</a>) – <a href="https://chrome.google.com/webstore/detail/archive-page/gcaimhkfmliahedmeklebabdgagipbia">Archive webpages</a></p>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="mes-note-sharpen-your-mind-with-mathematics">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('mes-note-sharpen-your-mind-with-mathematics-list')"><center>MES Note: Sharpen Your Mind with Mathematics <span id="arrowIcon-mes-note-sharpen-your-mind-with-mathematics-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="mes-note-sharpen-your-mind-with-mathematics-list" class="chapter-toggle-list"><p>In my last video, I gave an update about my progress for MES Science 3, which will now be on Microbiology and Genetics. </p>
+<p>I have spent 5+ months researching all things COVID-19 and biology in general but at the expense of making my usual math videos; thus I am taking a quick break to get in a math video!</p>
+<p>I have always viewed mathematics as one of, if not <strong>the best</strong>, tools to help sharpen the mind and was the driving force in deciding to create Math Easy Solutions.</p>
+<p>Mathematics has several key aspects that make it applicable to all areas of life:</p>
+<ol>
+<li>Assumptions and principles are clearly defined.</li>
+<li>Logical progression of steps when making derivations.</li>
+<li>Results in exact or quantifiable answers. </li>
+<li>Different answers can be modeled by changing assumptions/principles.<ul>
+<li>This is a usual technique of corporate / government <strong>deception</strong>.</li>
+</ul>
+</li>
+<li>Can individually validate the derivation of others.</li>
+<li>Validated derivations can be used in other derivations.</li>
+<li>Can brute-force validate derivations with a computer.</li>
+</ol>
+<p>These aspects could be categorized as the term &quot;logic&quot;, which is severely lacking in the world right now.</p>
+<p>With this in mind, let&#39;s dive in!</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="calculus-book-reference">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('calculus-book-reference-list')"><center>Calculus Book Reference <span id="arrowIcon-calculus-book-reference-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="calculus-book-reference-list" class="chapter-toggle-list"><p>Note that I mainly follow along the following calculus book:</p>
+<blockquote>
+<p><strong>Calculus: Early Transcendentals Sixth Edition by James Stewart</strong></p>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="topics-to-cover">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('topics-to-cover-list')"><center>Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><ol>
+<li>Note on Applied Projects</li>
+<li>Applied Project: Radiation from the Stars<ul>
+<li>5 Questions</li>
+</ul>
+</li>
+<li>Solutions<ul>
+<li>Solution to Question 1</li>
+<li>Solution to Question 2</li>
+<li>Solution to Question 3</li>
+<li>Solution to Question 4</li>
+<li>Solution to Question 5</li>
+</ul>
+</li>
+<li>Quick Review of Planck&#39;s Law<ul>
+<li>MES Note on Planck&#39;s Constant</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="note-on-applied-projects">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('note-on-applied-projects-list')"><center>Note on Applied Projects <span id="arrowIcon-note-on-applied-projects-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="note-on-applied-projects-list" class="chapter-toggle-list"><p>Recall that Applied Projects are interesting math projects at the end of some sections of my calculus book.</p>
+<p>In this particular project, they are at the end of the chapter on <strong>Infinite Sequences and Series</strong>.</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="applied-project-radiation-from-the-stars">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('applied-project-radiation-from-the-stars-list')"><center>Applied Project: Radiation from the Stars <span id="arrowIcon-applied-project-radiation-from-the-stars-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="applied-project-radiation-from-the-stars-list" class="chapter-toggle-list"><p>Any object emits radiation when heated.</p>
+<p>A <strong>blackbody</strong> is a system that absorbs all the radiation that falls on it.</p>
+<p>For instance, a matte black surface or a large cavity with a small hole in its wall (like a blast furnace) is a blackbody and emits blackbody radiation.</p>
+<blockquote>
+<p><strong>MES Note:</strong> Essentially a blackbody absorbs all incoming light and emits outgoing light that is not dependent on the type of incoming light. </p>
+<p>The outgoing light is dependent only on its temperature and a good approximation is a small hole inside a hollow object.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6WzCh88tqUXFaXg5oWsKyTcEvKcjEF5kYnWimmJPtmRqFVWtDc88zS6Pq4Q6mbwhkx.png" alt="image.png"></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EpEP4tuxgeUC2wU2yVjB1Uw4mPtYwEpTUnTqb3GUvKRgDKnQTuvAUg4YBqu8pWS61HE.png" alt="image.png">
+	
+<img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EpJdtG7cc933q65CzadJTy5jr2WZaoQpyJzxDD8Bsgqag9uDsYktxZ8P2NVQPsBpMV6.png" alt="image.png">
+		</p>
+<blockquote>
+<p>Note that blackbody radiation doesn&#39;t depend on the shape of the object, just the temperature.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u5VDpSKvH5Smq7JDbDZxahDcgyUMY51jKfnLzWSs9XnzjnGPr6U3Jg7ET3JU1dcNj9v.png" alt="image.png"></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243ze5d982QxwUxb9iNcrmXA39DqYERSwX8YFA4G435Rw9J31pKwmzDCosG4w7ypDGPba.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uQnVJqLTGzhaH9Q58JGQE2xqbYugrhy4sCMdpfxicQZxGCvf1MTav2rCApCDRve7osz.png" alt="image.png">
+	</p>
+<blockquote>
+<p>Note that the temperature of the Sun is 5700 K which has a spectral peak mainly in the visible light range.</p>
+<p>Even the radiation from the sun is close to being blackbody radiation; that is the radiation emitted is almost entirely a result of heat.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tRtVqM3rDDd5UEHjzyEM2KdghqwhxLyA3wkgudoiX3pV6fhAj96rE3tKzyZqVdPZ1j2.png" alt="image.png">
+		</p>
+<blockquote>
+<p><strong>MES Note:</strong> Frequency and wavelength are related to each other:</p>
+<p>Wavelength = periodic distance between waves or cycles.</p>
+<p>Frequency = waves or cycles per second.</p>
+<p>For light or radiation, the shorter the wavelength the higher the frequency (and energy) as per the following expression: <strong>f = c/λ</strong>.</p>
+<p>Proposed in the late <strong>19th</strong> century, Rayleigh-Jeans Law expresses the energy density of blackbody radiation of wavelength <strong>λ</strong> as:</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wCdT2J5A9NcGaGVa3ts9vDoqDqX5aCHjWz7wfxHzrEpeKsd5VdinpbfdGHSGLUr76Gk.png" alt="image.png"></p>
+<p>Where: 
+	</p>
+<ul>
+<li><strong>λ</strong> is measured in meters</li>
+<li><strong>T</strong> is the temperature in kelvins <strong>(K)</strong></li>
+<li><strong>k</strong> is Boltzmann&#39;s constant.</li>
+</ul>
+<blockquote>
+<p><strong>MES Note:</strong> Boltzmann&#39;s constant is a proportionality factor that relates kinetic energy of particles in a gas with the thermodynamic temperature of the gas; that is, temperature is defined based on the average kinetic energy of a collection of non-interactively moving particles. Boltzmann&#39;s constant is also applied to electromagnetic waves.</p>
+<p>The kelvin <strong>(K)</strong> is the base unit of temperature in the International System of Units (SI); water freezes at <strong>273.15 K</strong> (<strong>0°C</strong> or <strong>32°F</strong>) and boils at <strong>373.15 K</strong> (<strong>100°C</strong> or <strong>212°F</strong>). </p>
+<blockquote>
+<p><strong>(Water boiling - Water Freezing) = 100 K or 100°C or 180°F</strong></p>
+</blockquote>
+<p><strong>0 K</strong> or absolute zero is assumed as the lowest motion of ideal gases, which are based on a simplified model of point particles (having no spacial dimension) and don&#39;t have interparticle interactions such as attraction or repulsion. </p>
+</blockquote>
+<p>The Rayleigh-Jeans Law agrees with experimental measurements for long wavelengths but disagrees drastically for short wavelengths.</p>
+<p>The law predicts that <strong>f(λ) → ∞</strong> as <strong>λ → 0<sup>+</sup></strong> but experiments have shown that <strong>f(λ) → 0</strong>. </p>
+<p>This fact is known as the <strong>ultraviolet catastrophe</strong>.</p>
+<p>In <strong>1900</strong> Max Planck found a better model (known now as Planck&#39;s Law) for blackbody radiation:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTbagsqektG8jEb2idtUNePAAxAABCEZeGmanQk386MeSTqypvSpmHFEamv4tV1jRn.png" alt="image.png"></p>
+<p>Where: </p>
+<ul>
+<li><strong>λ</strong> is measured in meters <strong>(m)</strong></li>
+<li><strong>T</strong> is the temperature in kelvins <strong>(K)</strong></li>
+<li><strong>h</strong> is Planck&#39;s constant = <strong>6.6262 x 10-34 J∙s</strong></li>
+<li><strong>k</strong> is Boltzmann&#39;s constant = <strong>1.3807 x 10-23 J/K</strong></li>
+<li><strong>c</strong> is speed of light = <strong>2.997925 x 108 m/s</strong></li>
+</ul>
+<blockquote>
+<p><strong>MES Note:</strong> Planck&#39;s constant is the &quot;quantum of action&quot; and is multiplied by a photon&#39;s frequency to obtain its energy.</p>
+</blockquote>
+<div class="chapter-toggle chapter-sub" id="question-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('question-1-list')">Question 1 <span id="arrowIcon-question-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="question-1-list" class="chapter-toggle-list"><p>Use l&#39;Hospital&#39;s Rule to show that Planck&#39;s Law results in the following:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoKCeEQWajjFXHJVDtv1cvZZFdU7Nkb7nGZS8REG9EoG9yzSK1ytBh3sWSY9uFHMyCg.png" alt="image.png"></p>
+<p>So this law models blackbody radiation better than the Rayleigh-Jeans Law for short wavelengths.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="question-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('question-2-list')">Question 2 <span id="arrowIcon-question-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="question-2-list" class="chapter-toggle-list"><p>Use Taylor polynomials to show that, for large wavelengths, Planck&#39;s Law gives approximately the same values as the Rayleigh-Jeans Law.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="question-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('question-3-list')">Question 3 <span id="arrowIcon-question-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="question-3-list" class="chapter-toggle-list"><p>Graph <strong>f</strong> as given by both laws on the same screen and comment on the similarities and differences.</p>
+<p>Use <strong>T = 5700 K</strong> (the temperature of the sun).</p>
+<p>You may want to change from meters to the more convenient unit of micrometers: <strong>1 µm = 10<sup>-6</sup> m</strong>.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="question-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('question-4-list')">Question 4 <span id="arrowIcon-question-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="question-4-list" class="chapter-toggle-list"><p>Use your graph in Problem 3 to estimate the value of <strong>λ</strong> for which <strong>f(λ)</strong> is a maximum under Planck&#39;s Law.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="question-5">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('question-5-list')">Question 5 <span id="arrowIcon-question-5-list" class="arrow-icon">&#9660;</span></h2>
+<div id="question-5-list" class="chapter-toggle-list"><p>Investigate how the graph of <strong>f</strong> changes as <strong>T</strong> varies (using Planck&#39;s Law).</p>
+<p>In particular, graph <strong>f</strong> for the stars Betelgeuse (<strong>T = 3400 K</strong>), Procyon (<strong>T = 6400 K</strong>), and Sirius (<strong>T = 9200 K</strong>) as well as the sun.</p>
+<p>How does the total radiation emitted (the area under the curve) vary with <strong>T</strong>?</p>
+<p>Use the graph to comment on why Sirius is known as the blue star and Betelgeuse as the red star.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="solutions">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('solutions-list')"><center>Solutions <span id="arrowIcon-solutions-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="solutions-list" class="chapter-toggle-list">
+<div class="chapter-toggle chapter-sub" id="solutions-to-question-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solutions-to-question-1-list')">Solutions to Question 1 <span id="arrowIcon-solutions-to-question-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solutions-to-question-1-list" class="chapter-toggle-list"><p>Recall l&#39;Hospital&#39;s rule from my earlier video:</p>
+<blockquote>
+<p><a href="https://youtu.be/FhFWfVUBXC4">https://youtu.be/FhFWfVUBXC4</a>
+Retrieved: 3 October 2020
+Video notes archive: <a href="https://archive.vn/qiZ5r">https://archive.vn/qiZ5r</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmjqSSV6TFXMDN2df1PDrnJqvvTBw2mPnqpkRgES6xgnswdxyLDpTuCogN7CXFqECt.png" alt="image.png"></p>
+<p>Let&#39;s take a look at the following limits, while grouping the constants together to simplify the equation.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySj96tffY14xSv4RJRLh2me7AHsd5oXeNGSfANc4nzwq8gdQN3Stq6sVasmUTN.png" alt="image.png"></p>
+<p>In both cases, we can use l&#39;Hospital&#39;s Rule.</p>
+<p>Let&#39;s do the limit at infinity first.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxKBDReqN9dWMGBRJJBwe2V28ZvFBRETAmrvjE6V6G2JmMZkbbY74yadzrNwUx.png" alt="image.png"></p>
+<p>The limit at zero (from the right or positive side) requires several iterations of the l&#39;Hospital&#39;s Rule.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFwixbFk5wbg9RBXM4E7CGSMF3CgAMBWf4Y6tWoA1pKqdecy8CeTZdsqnCQ8VAUkBVW.png" alt="image.png"></p>
+<p>This is still indeterminate, but note that each time we use l&#39;Hospital&#39;s Rule, we gain a factor of <strong>λ</strong> in the numerator, as well as a constant factor, and the denominator is unchanged.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDvjZvKfRt8mva5zZxBbJcL3mNnwP6aCW5TQdRhHoqq1gNy7wp3KTQWhEaBQkk.png" alt="image.png"></p>
+<p>If we use the l&#39;Hospital&#39;s Rule three more times, the exponent of <strong>λ</strong> in the numerator will become <strong>0</strong>.</p>
+<p>That is, for some constant <strong>{k<sub>i</sub>}</strong>, all constant, then:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kpiAYJUF3eroQbDtsS2Wd39nLBWUioCkvZXp4j2baARkVEwDpYujtqc6gqyd9uW.png" alt="image.png"></p>
+<p>This confirms question 1.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-question-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-question-2-list')">Solution to Question 2 <span id="arrowIcon-solution-to-question-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-question-2-list" class="chapter-toggle-list"><p>We can approximate Planck&#39;s Law by expanding the exponential function using a Taylor polynomial. </p>
+<p>First a quick recap on Taylor series from my earlier video.</p>
+<blockquote>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-taylor-and-maclaurin-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-taylor-and-maclaurin-series</a>
+Retrieved: 24 September 2020
+Archive: <a href="https://archive.is/w3n31">https://archive.is/w3n31</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz2ns36BuHsxtJpeard21yu6tpJsmrphqb3Dgopkfq3HADp3tHnUQ4sFM6odkpPN4.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmJohyxQ3Y5v4YKRJYe2DYGkK2nw1YpuavkETnzyoM4sk48dXKEFEVLDvhrR4pMNEG.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeQhkT5HBPyJ9EkRHmNY4TMpbutABQiMikUVwH6G1HHL1oFbL2J9p5FRSasHnhVFz.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKfYinXzTYt2kQpA1uG9GNXtjqrvonzSgPtYVhFMYsb6fY5pCxT5tLtytyuRdRQvg.png" alt="image.png">
+	
+From the table above, we can use the following Taylor series:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YdYs1HoAuYjHVpu91M3gXTuYP4FaSL83X856d3b9rMnLxu1khBHA9QyX4LFNgx4Hr.png" alt="image.png"></p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNRVyjScaMBGjkWbBDBDUBxhiqnFkBaHtMxUmKMtkQAQ1jovR3AUqkp1Sk9BZTGQS8.png" alt="image.png"></p>
+<p>This is exactly Rayleigh-Jeans Law!</p>
+<p>Thus, since <strong>λ</strong> is large and the terms of the Taylor series are very small compared with the first (non-zero) term, approximating Planck&#39;s Law using just the first Taylor polynomial, <strong>T<sub>1</sub></strong>, yields Rayleigh-Jeans Law.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-question-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-question-3-list')">Solution to Question 3 <span id="arrowIcon-solution-to-question-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-question-3-list" class="chapter-toggle-list"><p>To convert to <strong>µm</strong>, we multiply <strong>λ(m) * 106 (µm/m) = λ(µm)</strong>.</p>
+<blockquote>
+<p><a href="https://1drv.ms/x/s!As32ynv0LoaIiOJYlASx_wQiNRglYw?e=P9zfdM">https://1drv.ms/x/s!As32ynv0LoaIiOJYlASx_wQiNRglYw?e=P9zfdM</a>
+Retrieved: 16 May 2021
+Archive: Not available</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQFDCA1kufvBiePgiHwo7NzvK7ThH99bqAKiCRxMtV4YqLS7fNHZ5KGuDoXvHw2.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQF2rBkXKUYrSnu132VxqaiUdyUvg666AL4Wtfg4ke5CvZavLJ7GRXkZNZU1VxG.png" alt="image.png"></p>
+<p>The first figure shows that the two laws are similar for large λ.</p>
+<p>The second figure shows that the two laws are very different for short wavelengths. </p>
+<p>Planck&#39;s Law gives a maximum at <strong>λ ≈ 0.5 µm</strong> while the Rayleigh-Jeans Law gives no maximum or minimum.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-question-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-question-4-list')">Solution to Question 4 <span id="arrowIcon-solution-to-question-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-question-4-list" class="chapter-toggle-list"><p>From the graph in Question 3, <strong>f(λ)</strong> has a maximum under Planck&#39;s Law at <strong>λ ≈ 0.5 µm</strong>.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-question-5">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-question-5-list')">Solution to Question 5 <span id="arrowIcon-solution-to-question-5-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-question-5-list" class="chapter-toggle-list"><p>Using Planck&#39;s Law we can investigate how the graph of f changes for different temperatures of stars:</p>
+<ul>
+<li>Betelgeuse: <strong>3400 K</strong></li>
+<li>Sun: <strong>5700 K</strong></li>
+<li>Procyon: <strong>6400 K</strong></li>
+<li>Sirius: <strong>9200 K</strong></li>
+</ul>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4DmqzoAbt4nyTmiRt9NFJsFCrt6TQ9BopUuvJFuT35zn4Tb9SEWGgW529YkNoqv.png" alt="image.png"></p>
+<p>Here is a zoomed in look at Betelgeuse.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBmzfPm4AxF9zDoFuzCYbmgzAALsgnRBAXEivEmuEtN5nGpsm6nLdGk2jFX4SA956.png" alt="image.png">
+		
+As <strong>T</strong> gets larger, the total area under the curve increases, as we would expect: the hotter the star, the more energy it emits.</p>
+<p>Also, as <strong>T</strong> increases, the <strong>λ</strong>-value of the maximum decreases (shifted to the left), so the higher the temperature, the shorter the peak wavelength (and consequently the average wavelength) of light emitted.</p>
+<p>This is why Sirius is a blue star and Betelgeuse is a red star: most of Sirius&#39;s light is of a fairly short wavelength; that is, a higher frequency, toward the blue end of the spectrum, whereas most of Betelgeuse&#39;s light is of a lower frequency, toward the red end of the spectrum.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23yTzFe8EPUmPXUtVH1iKo2Ccd7L5WL8SPwUHSbymvi7LxVQ3SwcyMxsmiMKfekptHFEk.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="quick-review-of-planck-s-law">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('quick-review-of-planck-s-law-list')"><center>Quick Review of Planck&#39;s Law <span id="arrowIcon-quick-review-of-planck-s-law-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="quick-review-of-planck-s-law-list" class="chapter-toggle-list"><p>For more context, let&#39;s go over a quick review of Planck&#39;s Law.</p>
+<blockquote>
+<p><a href="https://en.wikipedia.org/wiki/Planck%27s_law">https://en.wikipedia.org/wiki/Planck%27s_law</a>
+Retrieved: 18 May 2021
+Archive: <a href="https://archive.ph/wip/dbFi1">https://archive.ph/wip/dbFi1</a></p>
+<p><strong>Planck&#39;s law</strong></p>
+<p><strong>Planck&#39;s law</strong> describes the spectral density of electromagnetic radiation emitted by a black body in <strong>thermal equilibrium</strong> at a given temperature T, when there is <strong>no net flow</strong> of matter or energy between the body and its environment.[1]</p>
+<p>At the end of the 19th century, physicists were unable to explain why the observed spectrum of black-body radiation, which by then had been accurately measured, diverged significantly at higher frequencies from that predicted by existing theories. In 1900, Max Planck heuristically <strong>[trial and error method]</strong> derived a formula for the observed spectrum by assuming that a hypothetical electrically charged oscillator in a cavity that contained black-body radiation could only change its energy in a <strong>minimal increment</strong>, E, that was proportional to the frequency of its associated electromagnetic wave. This resolved the problem of the ultraviolet catastrophe predicted by classical physics. This discovery was a pioneering insight of modern physics and is of fundamental importance to quantum theory.</p>
+<p><strong>The Law</strong></p>
+<p>Every physical body spontaneously and continuously emits electromagnetic radiation and the spectral radiance <strong>[wavelength/frequency spectrum of emitted radiation]</strong> of a body, B, describes the spectral emissive power per unit area, per unit solid angle <strong>[angle of projection]</strong> for particular radiation frequencies. The relationship given by Planck&#39;s radiation law, given below, shows that with increasing temperature, the total radiated energy of a body increases and the peak of the emitted spectrum <strong>shifts to shorter wavelengths</strong>.[2] According to this, the spectral radiance of a body for frequency ν at absolute temperature T is given by</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6Z4b1jf4pM2vBczS2HWRhcMiVzdAdrW67ygJWtHc5kXHtoRwHS3fBD3ju3PTmDjrPv.png" alt="image.png">
+	</p>
+<blockquote>
+<p>where k<sub>B</sub> is the Boltzmann constant, h is the Planck constant, and c is the speed of light in the medium, whether material or vacuum.[3][4][5]</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YmnLyqp5vZ57VcJ4FmBygEMgoh4JBXJc4V11mKKXm3bhDjEqi6h6gc1LGReuADzmz.png" alt="image.png">
+	
+Planck&#39;s law accurately describes black-body radiation. Shown here are a family of curves for different temperatures. The classical (black) curve diverges from observed intensity at high frequencies (short wavelengths).</p>
+<p>Note that the solid angle has units of &quot;steradians&quot; and is the angle of the projection of a specific area on the surface of a sphere. </p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wCbc1JtQuwiGQGRDa3M1UotsPoPtLTWfKNx7oFE1UkLPDVAhLubyB5czEsXkMnkH7Mv.png" alt="image.png"></p>
+<p>This is used to quantify the amount of radiation projected from a heat source.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoAgxTv9Fzb7NGTgFuKfqZ5b3Rch928B9ftyGmokZ6TzUPqjYRjgmne7FfydGqDa8k4.png" alt="image.png">
+	
+Note that the equation used by the above Wikipedia article is not the exact same as the one my calculus book used, but we see the version used from the following Rayleigh-Jeans Law Wiki article.</p>
+<blockquote>
+<p><a href="https://en.wikipedia.org/wiki/Rayleigh%E2%80%93Jeans_law">https://en.wikipedia.org/wiki/Rayleigh%E2%80%93Jeans_law</a>
+Retrieved: 18 May 2021
+Archive: <a href="https://archive.ph/wip/DvoIw">https://archive.ph/wip/DvoIw</a></p>
+<p><strong>Rayleigh-Jeans law</strong></p>
+<p>In physics, the <strong>Rayleigh–Jeans Law</strong> is an approximation to the spectral radiance of electromagnetic radiation as a function of wavelength from a black body at a given temperature through classical arguments. For wavelength <strong>λ</strong>, it is:</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wCdNcqxUqNDxNVzdZ7kXxgDtJS57hGxsZa5mgBrqTCsSuTKw2Dt8Px3jr4LCTH234Ri.png" alt="image.png">
+	</p>
+<blockquote>
+<p>where <strong>B<sub>λ</sub></strong> is the spectral radiance, the power emitted per unit emitting area, per steradian, per unit wavelength; <strong>c</strong> is the speed of light; <strong>k<sub>B</sub></strong> is the Boltzmann constant; and <strong>T</strong> is the temperature in kelvins. For frequency <strong>v</strong>, the expression is instead</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48RQen9CPwyXJZfJ5k3aEpo8quQemsftDt1jEEuHMEHwgbzGuzXEeZyDoSWdLnoEdA.png" alt="image.png">
+	
+The Rayleigh–Jeans law agrees with experimental results at large wavelengths (low frequencies) but strongly disagrees at short wavelengths (high frequencies). This inconsistency between observations and the predictions of classical physics is commonly known as the ultraviolet catastrophe.[1][2] Its resolution in 1900 with the derivation by Max Planck of Planck&#39;s law, which gives the correct radiation at all frequencies, was a foundational aspect of the development of quantum mechanics in the early 20th century.</p>
+<p>…</p>
+<p>In other cases, Planck&#39;s law is written as </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wXQuSaT3hjaU5UM193yDUV3VVmwtVQKcRwweHezHMtPA69CYGccHkqT2R6T7w43tZic.png" alt="image.png">
+		
+for energy per unit volume <strong>(energy density)</strong>. In this form, the Planck function and associated Rayleigh–Jeans limits are given by</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFwixbFRG61ftWFPuCAEtzW3fUxJCriETuu17SpfqUKQ4TjDK8f5qcBJggbcb8RC65r.png" alt="image.png">
+		</p>
+<blockquote>
+<p><strong>MES Note:</strong> These are the equations used by my calculus book in this applied project.</p>
+</blockquote>
+<p>or</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFwixbFRG5szcnKiGvHMKDuJxxKD4ifsjh7DAmixkTgwNJbHJAYVLdfCkpYqPj3TCkk.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="mes-note-on-planck-s-constant">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('mes-note-on-planck-s-constant-list')">MES Note on Planck&#39;s Constant <span id="arrowIcon-mes-note-on-planck-s-constant-list" class="arrow-icon">&#9660;</span></h2>
+<div id="mes-note-on-planck-s-constant-list" class="chapter-toggle-list"><p>Planck&#39;s Law was able to better predict Blackbody Radiation by modeling energy as discrete packets called &quot;quanta&quot;, which ushered in the start of Quantum Mechanics.</p>
+<p>I had initially written up additional information on Planck&#39;s Law and its derivation but I have since removed it as it was too far off topic from this straightforward Applied Project.</p>
+<p>My initial reasoning was to compare the mainstream interpretation of Planck&#39;s constant of being a &quot;quantum of action&quot; with Lori Gardi&#39;s interpretation that it is in fact the quantum of &quot;energy&quot;. </p>
+<p>The following links I recommend as reference for further research.</p>
+<ul>
+<li>Derivation of Planck&#39;s Law by Physics Explained: <a href="https://youtu.be/rCfPQLVzus4">https://youtu.be/rCfPQLVzus4</a></li>
+<li>Cycles and Planck&#39;s Constant by Lori Gardi aka Fractal Woman: <a href="https://peakd.com/hive-128780/@mes/cycles-planck-s-constant-and-the-true-nature-of-light">https://peakd.com/hive-128780/@mes/cycles-planck-s-constant-and-the-true-nature-of-light</a><ul>
+<li>Modified Unit Analysis: <a href="https://peakd.com/hive-128780/@mes/fractal-woman-s-modified-unit-analysis-and-particle-frequency">https://peakd.com/hive-128780/@mes/fractal-woman-s-modified-unit-analysis-and-particle-frequency</a></li>
+</ul>
+</li>
+</ul>
+<p>The derivation of Planck&#39;s Law involves quantizing Energy as an integer number <strong>(n)</strong> multiplied by Planck&#39;s Constant <strong>(h)</strong> multiplied by frequency <strong>(f)</strong>.
+	
+<img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tbGjan5pL9RtXtLstrNJgkGexMN6AcSd73jY3LKNKSPpB1oPZgHuhZ64xyBTjZy6jHN.png" alt="image.png"></p>
+<p>The use of the frequency term in the quantized energy equation is interpreted as &quot;wave-particle duality photons&quot; with different discrete energies.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2424KGyjdXrWM9uW1TwhztGy6Z2saytMc6AQmDLggo8iwHGL6LHPprT6RTguWSDTDY5Bz.png" alt="image.png">
+	
+<img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wg96UFFrfJxCWrudVWS9mgk1t6VkPNvVGfTB6wXavrgNXpQokdfNs9sMQHKwxneKMet.png" alt="image.png">
+	
+The physics investigator Lori Gardi argues that since the frequency term has units of &quot;cycles / second&quot; then the conventional quantized energy equation is actually for a single second or unit of time. </p>
+<p>This means that instead of quantized energies for each frequency, light may be viewed as being made up of a single quantized energy, Planck&#39;s Constant.</p>
+<p>Thus, the more quantized energy units per unit time corresponds to a higher total energy.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S6U3zeKvkktqV2ojQXuGVgpCqEScDp3Bn88NecD1UCFTiAGRj1U1K5XLjiEHfKCG.png" alt="image.png"></p>
+<p>In this interpretation, the frequency is an emergent or more abstract concept made up many quanta of energy. </p>
+<p>I will be exploring this further so stay tuned!</p>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/hive-128780/@mes/applied-project-radiation-from-the-stars" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (May 26, 2021) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/kwtzldbz', YT_ID = 'oJpwidXu9Ps';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

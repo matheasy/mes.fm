@@ -2822,5 +2822,702 @@
         "href": "https://mes.fm/math"
       }
     ]
+  },
+  "https://mes.fm/infinite-sequences": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/yGr6Lk0g-Infinite20Sequences.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/qqyideze"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/mcefMmb9_rA"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/Infinite-Sequences:e"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/A8rlBnUHZFWv/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v20tpw2-infinite-sequences-limits-squeeze-theorem-fibonacci-sequence-and-golden-rat.html"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-sequences-limits-squeeze-theorem-fibonacci-sequence-and-golden-ratio-more"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/logistic-sequences": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmSSqFkRvmUxMaz1nwPbMunaXTzHtw8TfKqavKWuJbud7a/Laboratory%20Project%20Logistic%20Sequences.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/jaeagukv"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/OqP7Gmv96Ec"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/laboratory-project-logistic-sequences:0"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/cdcfELetKCUN/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v20tlra-laboratory-project-logistic-sequences.html"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/laboratory-project-logistic-sequences"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/infinite-series": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmQdvWsD465L5NE55PmEQQyacRniVmA11fC1dKsMpMYpkR/Infinite%20Series.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/udbkpeeh"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/mgbbAdTcUG8"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/Infinite-Series-Definition-Examples-Geometric-More:0"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/vQVZLk3jy52L/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v20tlmu-infinite-series-definition-examples-geometric-series-harmonic-series-telesc.html"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/integral-test": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmNvQkR5NzCrZyRTbNPWUxjuDep93hAi9EY6jPDMyGDFuw/The%20Integral%20Test%20and%20Estimates%20of%20Sums.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-integral-test-and-estimate-of-sums"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/comparison-tests": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmbSUbPAqc4xemnAbzpQJeQx9v66xS1wNN966mSFqnKKDp/The%20Comparison%20Tests.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-sequences-and-series-the-comparison-tests"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/alternating-series": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmU6oD6PSTnN5hC1zA5PMCu44vEXVbdKkRS3sjLJ38afGE/Alternating%20Series.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/ratio-root-tests": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmQ7XD8SAjA2jzPPAP9eu9PfckWvzcF5hEnsMEfgU5VEQZ/Absolute%20Convergence.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/testing-series": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmXAWFMQW3h1E1ZkinTDKXsMLmkCQSDo1LhsFme6c2iyUU/Strategy%20for%20Series.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-sequences-and-series-strategy-for-testing-series"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/power-series": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmTn4sZbo9huGdjGhKHnRLEf6tWasydcX4bBTtjyFQYptp/Power%20Series.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-sequences-and-series-power-series"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/functions-as-power-series": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQme6zU4cRko8D4gAEcXmEyg2KJarRhGr7wWLp1YQZbJAZ5/Functions%20as%20Power%20Series.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/taylor-maclaurin": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmWvczbQayzpM29mcDx379HUcYQmDaiERteUHbARkkqGc6/Taylor%20and%20Maclaurin%20Series.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/mathematics/@mes/infinite-sequences-and-series-taylor-and-maclaurin-series"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/taylor-remainder": {
+    "image": "https://images.hive.blog/1200x630/https:/cdn.steemitimages.com/DQmanrdSZ5cTmeHKtBn97SLKKuAYs3f4WaqXHDD1KbSDNdr/Taylor%20Series%20Remainder%20Term.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/@mes/infinite-sequences-and-series-formulas-for-the-remainder-term-in-taylor-series"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/multiply-divide-power-series": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/pObrnd4v-Multiplication20and20Division20of20Power20Series.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/infinite-sequences-and-series-multiplication-and-division-of-power-series"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/kummer-raabe-tests": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/aid1oEzK-Kummer20Raabe20Binomial20Series20Convergence.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/cfcjcodb"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/1031-Kummer-Raade-Binomiol-Series-Convergence:2"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/lsmOLZgcIHva/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v1rcb60-infinite-sequences-and-series-kummers-test-raabes-test-and-convergence-of-b.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/LOiRMhv6z8I"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/kummer-s-test-raabe-s-test-and-convergence-of-binomial-series"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/elusive-limit": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/W6vIJF02-Laboratory20Project20An20Elusive20Limit.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/mpbajmmt"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/laboratory-project-an-elusive-limit:2"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/PLEhi1Tr1GNG/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v1rc6d8-laboratory-project-an-elusive-limit.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/pwcubhBludE"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/laboratory-project-an-elusive-limit"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/taylor-polynomials": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23u5vnYV2nmev6TT74jxXSApbMzK1avZEfASBCegSGZNw4SbwSqWYsNWWjLrrpprfK5W1.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/gucinser"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/1033-Appliations-of-Taylor-Polynomials:9"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/szxFhvDiahLL/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v1q7a12-infinite-sequences-and-series-applications-of-taylor-polynomials.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/Tuh3Ht4XwYI"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/infinite-sequences-and-series-applications-of-taylor-polynomials"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/blackbody-radiation": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23xyvZwzEmngAJah5EGaYxK2wByvL2MowZckpx5tpYRRkSYqaE2M54a5WMgBKbzwKqXxL.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/kwtzldbz"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/applied-project-radiation-from-the-stars:b"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/0jxExqvVMHVw/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v1q6zwc-applied-project-radiation-from-the-stars-blackbody-radiation.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/oJpwidXu9Ps"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/applied-project-radiation-from-the-stars"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/sequences-series-review": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23twAKVLEcemvbKz43bGd4YrAWAUPAKwz2i5dp7XCdN72esnG6XEm35H2xEvxTMYPYsjF.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/infinite-sequences-and-series-review-and-true-false-quiz"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/sequences-series-problems-plus": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23wrA5N6Q5FX947db7aGunJpCAaVZnPMWRbfnTWGEYY6176qqgR52f2cqCNdJXCNrbEdj.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/infinite-sequences-and-series-problems-plus"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/3d-coordinates": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23z7bC64o1TcF1G445p3dPi2xRaYuRA7SCnW48zFyfVbXWY9UFAEcBvzsjxN9ZLcNmaHV.jpg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/vector-space-and-geometry-3d-coordinate-systems"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/vector-basics": {
+    "image": "https://images.hive.blog/1200x630/https:/snipboard.io/2YPoXV.jpg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-vectors"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/rotation-matrices": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23twA7QknK6cdrSeC4PVyzCXDonrhb3uavjJ3qiwMHHfG2azSWeP9LLtBgsmz2YtKsZyd.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/complex-numbers-as-rotation-matrices"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/dot-product": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23tcP5UHCYrRzMwqZuqgSgCKwzN3chiBwFzsPe9sXXyh3Y5QGQkLk4RCazyW9iKnyp31b.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-dot-product"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/cross-product": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23wgoZnRipYa1SKGoZsn5yPX8UE2S2e5y2CchJHBYDMSTuRNiAEVRmM3xbtKMPUeza4F8.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/tetrahedron": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23wCbb2sbLNyoVuXx3Cy197xPK9VFoBXLUkf2QG1t3xvw9cUAy8e8gwcwEdi1uEAb5zjF.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/discovery-project-geometry-of-a-tetrahedron"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/lines-planes": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23wr9nrYJqFNc63AfLqHNfuTpWPQGhSRwL8wU1TVSpvtjM4Xq3fja1UuW1t1YAki1ZuJi.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/equations-of-lines-and-planes"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/3d-perspective": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23tcNa7q2ZWVgjnvrELxS1DnZAhG4qcaGV4Lz38oQbe3Wj6UKdJYo1hWktVAN2bcgCL8R.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/iesdwkis"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/Laboratory-Project-Putting-3D-in-Perspective:0"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/iOOd0GF7ijSC/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v3q97gl-laboratory-project-putting-3d-in-perspective.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/3txedAqdtkQ"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/laboratory-project-putting-3d-in-perspective"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/quadric-surfaces": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23xf4omKKUCp5Dr1yr6TsvK614ZwWCXbBXkHMLTsPGh1iv6dbbdm98fpzb9psDAonhZox.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/fzsjbngl"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/Cylinders-and-Quadric-Surfaces:1"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/H4CY92XZojQQ/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v4jaf73-vectors-and-the-geometry-of-space-cylinders-and-quadric-surfaces.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/k4EyLr4uOUA"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/cylinders-and-quadric-surfaces"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/vectors-review": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23vsrFwwAkY5PgSZ7oH3byKBhmjjcbiAdJ7pBXuBvK97cJSMoiK2odHTP7yKVk3s2uZQE.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/gqwfwnst"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/Vectors-Geometry-Review:1"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/xjUs0mQfZFdk/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v52c4v7-vectors-and-the-geometry-of-space-review-of-chapter.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/VMKb69uDVt0"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-review"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/vectors-true-false-quiz": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23vsqqLYVW31oWxCuTr4WGukQNR5ygKYwCjbCPgDotyT6raUMEBpEfxSbqe2ukUSVFGnQ.jpeg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/vectors-geometry-true-false-quiz"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/vectors-problems-plus": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23u6UDcUEmsFnbSdPFNoPBs8WNJJUtmwfxp5qHQdTDnKLwQpq2XTAX2TS1w1XwNVrDd8E.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/jlgigkdl"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/Vectors-Geometry-Problems-Plus:a"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/fdhjh9vmakKc/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v5gzvcp-vectors-and-the-geometry-of-space-problems-plus.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/4x6uh1zQ-M0"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/jlgigkdl"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/space-curves": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23twA2Y16xtcqTpvsVBPwnPu5oU2tqAinF7TxtAKvn7pDbpRNF9aCrf3R2EDxVi9XSVvz.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/omhbcxkw"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/Vector-Functions-Space-Curves:1"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://old.bitchute.com/video/7mSf3vVgPcMU/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v6tpj9r-vector-functions-and-space-curves.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/Qi2hVnKN-5c"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/omhbcxkw"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/vector-derivatives": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23u6YmnLJ5HuZJsL9zGeFu5w3sKts3CN9TX19cRH8EFFWKFT6a4pFvLrpdr63Dy4jN1G8.jpeg",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/hfsetrue"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/Derivatives-Integrals-Vector-Functions:a2b69774b13c4074c7b0c90ec3d2a140f9b5a7d8"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/5x5OQBPdmiSY"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v6yvl36-derivatives-and-integrals-of-vector-functions.html"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/YT4QJczx8KI"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/hfsetrue"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/arc-length": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23tSzLNbhGqM5G1zjeEEjXjdXVRxbgKNQ5zbjpR8jR9sPua8uHX337jc1FZeRecYcQyug.png",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/koxharrd"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/Arc-Length-Curvature:0"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/sPjEJluGS7ZF/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v73ep28-vector-functions-arc-length-and-curvature.html"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/32875"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/i9ForOVH5Bk"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/koxharrd"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/motion-in-space": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23tmmf7kivxaAFF8pc6U9v7rMGfqtFKtJ9bBWeJGbsTVSGbUw6ehx5TDBRLyCvGDhgM5d.png",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mes/e443f9d3"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/Motion-in-Space-Velocity-Acceleration:3"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/CPs50MTtvaeZ/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v78ndae-motion-in-space-velocity-and-acceleration.html"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/34385"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/c9wE-BMvaY4"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/e443f9d3"
+      }
+    ],
+    "namedLinks": []
+  },
+  "https://mes.fm/keplers-laws": {
+    "image": "https://mes.fm/orbit-simulator/img/logo-big.png",
+    "watchLinks": [],
+    "namedLinks": []
+  },
+  "https://mes.fm/vector-functions-review": {
+    "image": "https://images.hive.blog/1200x630/https:/files.peakd.com/file/peakd-hive/mes/23tcNnfbkHj6RCZV1KJSU2Ye6EvxtM3CF3avYDfPsVfJ1L7SNmaYLxc2jGqej5CJBYtdv.png",
+    "watchLinks": [
+      {
+        "label": "3Speak",
+        "href": "https://play.3speak.tv/embed?v=mes/2e9u7kyv"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/Vector-Functions-Review-Quiz:00623b6d1fc96e2bd6f7cc5adf79a76c05b34239"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/video/rn9b9lR9jKUY/"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v7coxec-review-of-vector-functions-chapter-concept-check-and-true-false-quiz.html"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35175"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://youtu.be/qQkC5yM7syM"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-128780/@mes/review-of-vector-functions-138"
+      }
+    ],
+    "namedLinks": []
   }
 }

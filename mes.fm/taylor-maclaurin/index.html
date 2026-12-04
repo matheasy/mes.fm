@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I go over further into the wonderful world of sequences and series, and this time go over Taylor and Maclaurin series. These series are...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/taylor-maclaurin" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/taylor-maclaurin">
+  <meta property="og:title" content="Infinite Sequences and Series: Taylor and Maclaurin Series">
+  <meta property="og:description" content="In this video I go over further into the wonderful world of sequences and series, and this time go over Taylor and Maclaurin series. These series are...">
+  <meta property="og:image" content="https://cdn.steemitimages.com/DQmWvczbQayzpM29mcDx379HUcYQmDaiERteUHbARkkqGc6/Taylor%20and%20Maclaurin%20Series.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Infinite Sequences and Series: Taylor and Maclaurin Series">
+  <meta name="twitter:description" content="In this video I go over further into the wonderful world of sequences and series, and this time go over Taylor and Maclaurin series. These series are...">
+  <meta name="twitter:image" content="https://cdn.steemitimages.com/DQmWvczbQayzpM29mcDx379HUcYQmDaiERteUHbARkkqGc6/Taylor%20and%20Maclaurin%20Series.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Infinite Sequences and Series: Taylor and Maclaurin Series | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/infinite-sequences-and-series-taylor-and-maclaurin-series">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-sequences-and-series-taylor-and-maclaurin-series">Infinite Sequences and Series: Taylor and Maclaurin Series</a>
+      <a class="toc-sub" href="#mes-note-on-taylor-and-maclaurin-series">MES Note on Taylor and Maclaurin Series</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#introduction-to-taylor-and-maclaurin-series">Introduction to Taylor and Maclaurin Series</a>
+      <a class="toc-sub" href="#theorem-1">Theorem 1</a>
+      <a class="toc-sub" href="#taylor-series">Taylor Series</a>
+      <a class="toc-sub" href="#maclaurin-series">Maclaurin Series</a>
+      <a class="toc-sub" href="#historical-note-on-taylor-and-maclaurin">Historical Note on Taylor and Maclaurin</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a href="#when-is-a-function-equal-to-the-sum-of-its-taylor-series">When Is a Function Equal to the Sum of Its Taylor Series?</a>
+      <a class="toc-sub" href="#taylor-polynomials">Taylor Polynomials</a>
+      <a class="toc-sub" href="#theorem-2">Theorem 2</a>
+      <a class="toc-sub" href="#taylor-s-inequality">Taylor&#x27;s Inequality</a>
+      <a class="toc-sub" href="#equation-1">Equation 1</a>
+      <a class="toc-sub" href="#note-on-alternatives-to-taylor-s-inequality">Note on Alternatives to Taylor&#x27;s Inequality</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#historical-note-on-calculating-the-number-e">Historical Note on Calculating the Number e</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#example-5-cos-x">Example 5: cos x</a>
+      <a class="toc-sub" href="#historical-note-on-maclaurin-series">Historical Note on Maclaurin Series</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a class="toc-sub" href="#example-7">Example 7</a>
+      <a class="toc-sub" href="#note-on-power-series">Note on Power Series</a>
+      <a href="#comparing-taylor-and-maclaurin-series">Comparing Taylor and Maclaurin Series</a>
+      <a href="#example-8-1-x-k">Example 8: (1 + x)k</a>
+      <a class="toc-sub" href="#the-binomial-series">The Binomial Series</a>
+      <a class="toc-sub" href="#example-9">Example 9</a>
+      <a href="#table-1-important-maclaurin-series-and-their-radii-of-convergence">Table 1: Important Maclaurin Series and Their Radii of Convergence</a>
+      <a href="#integrating-functions-that-don-t-have-elementary-antiderivatives">Integrating Functions that Don&#x27;t Have Elementary Antiderivatives</a>
+      <a class="toc-sub" href="#example-10">Example 10</a>
+      <a href="#example-11-evaluating-limits">Example 11: Evaluating Limits</a>
+      <a href="#multiplication-and-division-of-power-series">Multiplication and Division of Power Series</a>
+      <a class="toc-sub" href="#example-12">Example 12</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1-a-function-not-equal-to-its-maclaurin-series">Exercise 1: A Function Not Equal to its Maclaurin Series</a>
+      <a class="toc-sub" href="#exercise-2">Exercise 2</a>
+      <a class="toc-sub" href="#exercise-3">Exercise 3</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Infinite Sequences and Series: Taylor and Maclaurin Series</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>February 6, 2020</span>
+      <span>271 votes</span>
+      <span>1 comments</span>
+      <span>0 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-taylor-and-maclaurin-series" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#infinite-sequences-and-series-taylor-and-maclaurin-series">Infinite Sequences and Series: Taylor and Maclaurin Series</a>
+      <a class="toc-sub" href="#mes-note-on-taylor-and-maclaurin-series">MES Note on Taylor and Maclaurin Series</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#introduction-to-taylor-and-maclaurin-series">Introduction to Taylor and Maclaurin Series</a>
+      <a class="toc-sub" href="#theorem-1">Theorem 1</a>
+      <a class="toc-sub" href="#taylor-series">Taylor Series</a>
+      <a class="toc-sub" href="#maclaurin-series">Maclaurin Series</a>
+      <a class="toc-sub" href="#historical-note-on-taylor-and-maclaurin">Historical Note on Taylor and Maclaurin</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a href="#when-is-a-function-equal-to-the-sum-of-its-taylor-series">When Is a Function Equal to the Sum of Its Taylor Series?</a>
+      <a class="toc-sub" href="#taylor-polynomials">Taylor Polynomials</a>
+      <a class="toc-sub" href="#theorem-2">Theorem 2</a>
+      <a class="toc-sub" href="#taylor-s-inequality">Taylor&#x27;s Inequality</a>
+      <a class="toc-sub" href="#equation-1">Equation 1</a>
+      <a class="toc-sub" href="#note-on-alternatives-to-taylor-s-inequality">Note on Alternatives to Taylor&#x27;s Inequality</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a class="toc-sub" href="#historical-note-on-calculating-the-number-e">Historical Note on Calculating the Number e</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a class="toc-sub" href="#example-5-cos-x">Example 5: cos x</a>
+      <a class="toc-sub" href="#historical-note-on-maclaurin-series">Historical Note on Maclaurin Series</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a class="toc-sub" href="#example-7">Example 7</a>
+      <a class="toc-sub" href="#note-on-power-series">Note on Power Series</a>
+      <a href="#comparing-taylor-and-maclaurin-series">Comparing Taylor and Maclaurin Series</a>
+      <a href="#example-8-1-x-k">Example 8: (1 + x)k</a>
+      <a class="toc-sub" href="#the-binomial-series">The Binomial Series</a>
+      <a class="toc-sub" href="#example-9">Example 9</a>
+      <a href="#table-1-important-maclaurin-series-and-their-radii-of-convergence">Table 1: Important Maclaurin Series and Their Radii of Convergence</a>
+      <a href="#integrating-functions-that-don-t-have-elementary-antiderivatives">Integrating Functions that Don&#x27;t Have Elementary Antiderivatives</a>
+      <a class="toc-sub" href="#example-10">Example 10</a>
+      <a href="#example-11-evaluating-limits">Example 11: Evaluating Limits</a>
+      <a href="#multiplication-and-division-of-power-series">Multiplication and Division of Power Series</a>
+      <a class="toc-sub" href="#example-12">Example 12</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1-a-function-not-equal-to-its-maclaurin-series">Exercise 1: A Function Not Equal to its Maclaurin Series</a>
+      <a class="toc-sub" href="#exercise-2">Exercise 2</a>
+      <a class="toc-sub" href="#exercise-3">Exercise 3</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://cdn.steemitimages.com/DQmWvczbQayzpM29mcDx379HUcYQmDaiERteUHbARkkqGc6/Taylor%20and%20Maclaurin%20Series.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/rmxeqngx" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p>In this video I go over further into the wonderful world of sequences and series, and this time go over Taylor and Maclaurin series. These series are precise and ingenious ways of approximating many functions by only knowing all of the function’s derivatives at a specific value; in the case of the Maclaurin series it is as x = 0. These series can also be used to integrate functions that don’t have elementary antiderivatives and thus are utilized in many computers and calculators as the basis behind many types of calculations. </p>
+<p>Interestingly, it was this very concept of Taylor and Maclaurin series that first gave me the idea of creating a YouTube channel to better learn and organize my learning of mathematics and beyond. Taylor and Maclaurin series, as well as infinite series in general, require the coming together of many mathematical concepts and thus I had then realized while still in University that I need to fully refine my mathematical knowledge. And this particular video is the perfect illustration of such a culmination of so many various mathematical concepts.</p>
+<p>The topics covered in this video are listed below with their time stamps.</p>
+<p>@ 1:14 – MES Note on Taylor and Maclaurin Series</p>
+<ol>
+<li>@ 5:16 - Introduction to Taylor and Maclaurin Series<ul>
+<li>@ 21:38 - Theorem 1</li>
+<li>@ 22:41 - Taylor Series</li>
+<li>@ 24:43 - Maclaurin Series</li>
+<li>@ 26:25 - Historical Note on Taylor and Maclaurin</li>
+<li>@ 27:37 - Example 1</li>
+</ul>
+</li>
+<li>@ 35:00 - When is a Function Equal to the Sum of Its Taylor Series?<ul>
+<li>@ 36:18 - Taylor Polynomials</li>
+<li>@ 49:01 - Theorem 2</li>
+<li>@ 49:49 - Taylor&#39;s Inequality<ul>
+<li>@ 51:36 - Proof for n = 1</li>
+</ul>
+</li>
+<li>@ 1:14:09 - Equation 1</li>
+<li>@ 1:15:03 - Note on Alternatives to Taylor&#39;s Inequality</li>
+<li>@ 1:17:41 - Example 2: e<sup>x</sup></li>
+<li>@ 1:30:11 - Historical Note on Calculating the Number e</li>
+<li>@ 1:31:15 - Example 3</li>
+<li>@ 1:35:04 - Example 4: sin x</li>
+<li>@ 1:48:33 - Example 5: cos x</li>
+<li>@ 1:55:31 - Historical Note on Maclaurin Series</li>
+<li>@ 1:56:23 - Example 6: x cos x</li>
+<li>@ 1:58:04 - Example 7</li>
+<li>@ 2:11:23 - Note on Power Series</li>
+</ul>
+</li>
+<li>@ 2:12:30 - Comparing Taylor and Maclaurin Series</li>
+<li>@ 2:15:44 - Example 8: (1 + x)<sup>k</sup><ul>
+<li>@ 2:32:26 - The Binomial Series</li>
+<li>@ 2:45:43 - Example 9</li>
+</ul>
+</li>
+<li>@ 2:59:09 - Table 1: Important Maclaurin Series and Their Radii of Convergence</li>
+<li>@ 3:04:12 - Integrating Functions that Don&#39;t Have Elementary Antiderivatives<ul>
+<li>@ 3:09:35 - Example 10: e<sup>-x<sup>2</sup></sup></li>
+</ul>
+</li>
+<li>@ 3:28:43 - Example 11: Evaluating Limits</li>
+<li>@ 3:38:26 - Multiplication and Division of Power Series<ul>
+<li>@ 3:39:33 - Example 12</li>
+</ul>
+</li>
+<li>Exercises<ul>
+<li>@ 3:57:28 - Exercise 1: A Function Not Equal to its Maclaurin Series</li>
+<li>@ 4:17:05 - Exercise 2: Proof of Taylor&#39;s Inequality for n = 2</li>
+<li>@ 4:37:01 - Exercise 3: Proof of Binomial Series</li>
+</ul>
+</li>
+</ol>
+<hr>
+<p>Watch Video On:</p>
+<ul>
+<li>3Speak: <a href="https://3speak.tv/watch?v=mes/rmxeqngx">https://3speak.tv/watch?v=mes/rmxeqngx</a></li>
+<li>Odysee: <a href="https://odysee.com/@mes:8/sequences-series-Taylor-and-Maclaurin-Series:e">https://odysee.com/@mes:8/sequences-series-Taylor-and-Maclaurin-Series:e</a></li>
+<li>BitChute: <a href="https://www.bitchute.com/video/wES3GmRJW9Oy/">https://www.bitchute.com/video/wES3GmRJW9Oy/</a></li>
+<li>Rumble: <a href="https://rumble.com/v1v8brg-infinite-sequences-and-series-taylor-and-maclaurin-series.html">https://rumble.com/v1v8brg-infinite-sequences-and-series-taylor-and-maclaurin-series.html</a></li>
+<li>DTube: <a href="https://d.tube/#!/v/mes/QmXvYQtN9Sp7awtLkt1vfAVRzhmfexnVLSkb88a461MuL6">https://d.tube/#!/v/mes/QmXvYQtN9Sp7awtLkt1vfAVRzhmfexnVLSkb88a461MuL6</a></li>
+<li>YouTube: <a href="https://youtu.be/G_w2BMWUhnw">https://youtu.be/G_w2BMWUhnw</a></li>
+</ul>
+<p>Download Video Notes: <a href="https://1drv.ms/b/s!As32ynv0LoaIiIFz-mgCcPKh_6t2Sg?e=vhxEFP">https://1drv.ms/b/s!As32ynv0LoaIiIFz-mgCcPKh_6t2Sg?e=vhxEFP</a></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="view-video-notes-below">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('view-video-notes-below-list')"><center>View Video Notes Below! <span id="arrowIcon-view-video-notes-below-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="view-video-notes-below-list" class="chapter-toggle-list"><hr>
+<blockquote>
+<p>Download These Notes: Link is in Video Description.
+View These Notes as an Article: <a href="https://peakd.com/@mes">https://peakd.com/@mes</a>
+Subscribe via Email: <a href="http://mes.fm/subscribe">http://mes.fm/subscribe</a>
+Donate! :) <a href="https://mes.fm/donate">https://mes.fm/donate</a> </p>
+<p>Reuse of My Videos:</p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.</li>
+</ul>
+<p>Fight Back Against Censorship:</p>
+<ul>
+<li>Bookmark sites/channels/accounts and check periodically</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p>Join my private Discord Chat Room: <a href="https://mes.fm/chatroom">https://mes.fm/chatroom</a></p>
+<p>Check out my Reddit and Voat Math Forums:</p>
+<ul>
+<li>Reddit: <a href="https://reddit.com/r/AMAZINGMathStuff">https://reddit.com/r/AMAZINGMathStuff</a></li>
+<li>Voat: <a href="https://voat.co/v/AMAZINGMathStuff">https://voat.co/v/AMAZINGMathStuff</a></li>
+</ul>
+<p>Buy &quot;Where Did The Towers Go?&quot; by Dr. Judy Wood: <a href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a>
+Follow along my epic video series:</p>
+<ul>
+<li>#MESScience: <a href="https://mes.fm/science-playlist">https://mes.fm/science-playlist</a></li>
+<li>#MESExperiments: <a href="https://peakd.com/mesexperiments/@mes/list">https://peakd.com/mesexperiments/@mes/list</a></li>
+<li>#AntiGravity: <a href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></li>
+</ul>
+<p>-- See Part 6 for my Self Appointed PhD and #MESDuality Breakthrough Concept!</p>
+<ul>
+<li>#FreeEnergy: <a href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a></li>
+</ul>
+<hr>
+<p>NOTE #1: If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (If Available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed. (#Try2xSpeed)
+-- Try 4X+ Speed by Browser Extensions or Modifying Source Code.
+-- <strong>Browser Extension Recommendation: <a href="https://mes.fm/videospeed-extension">https://mes.fm/videospeed-extension</a></strong>
+-- See my tutorial to learn more: <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website</a></li>
+<li>Download and Read Notes.</li>
+<li>Read notes on Steemit #GetOnSteem</li>
+<li>Watch the video in parts.</li>
+</ul>
+<p>NOTE #2: If video volume is too low at any part of the video:</p>
+<ul>
+<li>Download this Browser Extension Recommendation: <a href="https://mes.fm/volume-extension">https://mes.fm/volume-extension</a></li>
+</ul>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="infinite-sequences-and-series-taylor-and-maclaurin-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('infinite-sequences-and-series-taylor-and-maclaurin-series-list')"><center>Infinite Sequences and Series: Taylor and Maclaurin Series <span id="arrowIcon-infinite-sequences-and-series-taylor-and-maclaurin-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="infinite-sequences-and-series-taylor-and-maclaurin-series-list" class="chapter-toggle-list"><p><img src="https://cdn.steemitimages.com/DQmWvczbQayzpM29mcDx379HUcYQmDaiERteUHbARkkqGc6/Taylor%20and%20Maclaurin%20Series.jpeg" alt="Taylor and Maclaurin Series.jpeg"></p>
+<div class="chapter-toggle chapter-sub" id="mes-note-on-taylor-and-maclaurin-series">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('mes-note-on-taylor-and-maclaurin-series-list')">MES Note on Taylor and Maclaurin Series <span id="arrowIcon-mes-note-on-taylor-and-maclaurin-series-list" class="arrow-icon">&#9660;</span></h2>
+<div id="mes-note-on-taylor-and-maclaurin-series-list" class="chapter-toggle-list"><p>When I first learned of Taylor and Maclaurin series while still in university, it was the first time that I realized that I needed to figure out a way to make it easy to learn and, more importantly, retain knowledge regarding mathematics. </p>
+<p>Although it wasn&#39;t until a few years later that I finally decided to create a YouTube channel to help myself continually learn and build upon mathematics, the initial spark that led to Math Easy Solutions was my first encounter with Taylor and Maclaurin series.</p>
+<p>And this video comes full circle as I break down Taylor and Maclaurin series in-depth while utilizing and referencing many of my previous videos; thus effectively demonstrating why I created this channel in the first place. #LearnHowToLearn </p>
+<p><strong>Calculus Book Reference</strong></p>
+<p>Note that I mainly follow along the following calculus book:</p>
+<ul>
+<li>Calculus: Early Transcendentals Sixth Edition by James Stewart</li>
+</ul>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="topics-to-cover">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('topics-to-cover-list')">Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><ol>
+<li>Introduction to Taylor and Maclaurin Series<ul>
+<li>Theorem 1</li>
+<li>Taylor Series</li>
+<li>Maclaurin Series</li>
+<li>Historical Note on Taylor and Maclaurin</li>
+<li>Example 1</li>
+</ul>
+</li>
+<li>When is a Function Equal to the Sum of Its Taylor Series?<ul>
+<li>Taylor Polynomials</li>
+<li>Theorem 2</li>
+<li>Taylor&#39;s Inequality<ul>
+<li>Proof for n = 1</li>
+</ul>
+</li>
+<li>Equation 1</li>
+<li>Note on Alternatives to Taylor&#39;s Inequality</li>
+<li>Example 2: e<sup>x</sup></li>
+<li>Historical Note on Calculating the Number e</li>
+<li>Example 3</li>
+<li>Example 4: sin x</li>
+<li>Example 5: cos x</li>
+<li>Historical Note on Maclaurin Series</li>
+<li>Example 6: x cos x</li>
+<li>Example 7</li>
+<li>Note on Power Series</li>
+</ul>
+</li>
+<li>Comparing Taylor and Maclaurin Series</li>
+<li>Example 8: (1 + x)<sup>k</sup><ul>
+<li>The Binomial Series</li>
+<li>Example 9</li>
+</ul>
+</li>
+<li>Table 1: Important Maclaurin Series and Their Radii of Convergence</li>
+<li>Integrating Functions that Don&#39;t Have Elementary Antiderivatives<ul>
+<li>Example 10: e<sup>-x<sup>2</sup></sup></li>
+</ul>
+</li>
+<li>Example 11: Evaluating Limits</li>
+<li>Multiplication and Division of Power Series<ul>
+<li>Example 12</li>
+</ul>
+</li>
+<li>Exercises<ul>
+<li>Exercise 1: A Function Not Equal to its Maclaurin Series</li>
+<li>Exercise 2: Proof of Taylor&#39;s Inequality for n = 2</li>
+<li>Exercise 3: Proof of Binomial Series</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="introduction-to-taylor-and-maclaurin-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('introduction-to-taylor-and-maclaurin-series-list')"><center>Introduction to Taylor and Maclaurin Series <span id="arrowIcon-introduction-to-taylor-and-maclaurin-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="introduction-to-taylor-and-maclaurin-series-list" class="chapter-toggle-list"><p>In the preceding video we were able to find power series representations for a certain restricted class of functions.</p>
+<p>Here we investigate more general problems:</p>
+<blockquote>
+<p>Which functions have power series representations?</p>
+<p>How can we find such representations?</p>
+<p>We start by supposing that f is any function that can be represented by a power series:</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWJMDyyfEyfGebaBZFjE63FqS3nmPCt8biQwdH4uLFTZs/image.png" alt=""></p>
+<p>where R is the radius of convergence, and referenced below from my earlier video.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-power-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-power-series</a></p>
+<blockquote>
+<p>Retrieved: 19 December 2019
+Archive: <a href="https://archive.ph/kAeuV">https://archive.ph/kAeuV</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmY8cMhimCJJimeDPwWAst6FvszY3TYPHh5wdq4bvQWtr5/image.png" alt="">	</p>
+</blockquote>
+<p>Let&#39;s try to determine what the coefficients c<sub>n</sub> must be in terms of f.</p>
+<p>To begin, notice that if we put x = a in the above equation, then all terms after the first one are 0 and we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTA5wG8di1c7fZAiQuDA4bQLs2K39V1e6kXjNNJuot8hb/image.png" alt=""></p>
+<p>By Theorem 1 from my earlier video and shown below, we can differentiate the series in f(x) term by term:</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series</a></p>
+<blockquote>
+<p>Retrieved: 22 January 2020
+Archive: <a href="https://archive.ph/P6xfY">https://archive.ph/P6xfY</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfDpFkVV8ud7qYubWWsAFJ2MzJAHuR6qWCLHU4BbXixrY/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmRHuqeHXSxAs9USHxMXgvSKsXp9ecWsiUqYrMmAYFKi2w/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmZ2fCGLq1pMiELw2G3pALRA44qrBZcZ6eALZMqQ3qPtLt/image.png" alt="">	</p>
+<p>Thus, differentiating f(x) term by term, we obtain:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmch2qBUF1oYJQeb2iERXCC39wThMRzqvrDGTB6YKY7GBz/image.png" alt=""></p>
+<p>and substitution of x = a in f&#39;(x) gives:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWT7hxXcfW3aUjzVJr4C7MN12As1gDjuYuhksqhBbNTot/image.png" alt=""></p>
+<p>Now we differentiate f&#39;(x) and obtain:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRasBfDfG2gd4RprYNpp59mZzRRHgDP3YESP9q1J1TK8q/image.png" alt=""></p>
+<p>Again we put x = a in f&#39;&#39;(x). The result is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdLM4w8zdASbcdvacAmH5AATFD2aCsXzU98wtZxG2Bo9j/image.png" alt=""></p>
+<p>Let&#39;s apply the procedure one more time.</p>
+<p>Differentiation of the f&#39;&#39;(x) series gives:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTMwjQgEWkRhHHDYze4maehxyp4nkPQcAZTH4XeGt2G8q/image.png" alt=""></p>
+<p>and substitution of x = a in f&#39;&#39;&#39;(x) gives:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmX8iU3Kz4oSUeBpj3LruHw9NXQidtpdV7s5SRARJwzgaQ/image.png" alt=""></p>
+<p>By now you can see the pattern.</p>
+<p>If we continue to differentiate and substitute x = a, we obtain:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUCezqCpq2VGmXsoUYDmH9KKTYJP7rZfLBMU2JXLKcxpY/image.png" alt=""></p>
+<p>Solving this equation for the n-th coefficient c<sub>n</sub>, we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXUPUVMNRS2xtkddkBsEZbpi4upygwTyMwn59gM4myvNe/image.png" alt=""></p>
+<p>This formula remains valid even for n = 0 if we adopt the conventions that 0! = 1 and f(0) = f.</p>
+<p>Thus we have proved the following theorem.</p>
+<div class="chapter-toggle chapter-sub" id="theorem-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('theorem-1-list')">Theorem 1 <span id="arrowIcon-theorem-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="theorem-1-list" class="chapter-toggle-list"><p>If f has a power series representation (expansion) at a, that is, if:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmP8nEk4BzWnGY1gh5oqKcZcXXVoZ7WNTmutowPj1zZHzG/image.png" alt=""></p>
+<p>then its coefficients are given by the formula:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNSWM4m7Amd1JwzbtQJgV2nHiR4LPrSz8WL8w9tckAwwS/image.png" alt=""></p>
+<hr>
+<p>Substituting this formula for c<sub>n</sub> back into the series, we see that if f has a power series expansion at a, then it must be of the following form:</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="taylor-series">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('taylor-series-list')">Taylor Series <span id="arrowIcon-taylor-series-list" class="arrow-icon">&#9660;</span></h2>
+<div id="taylor-series-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://cdn.steemitimages.com/DQmW7uRPGD736SW524XYF6UZQUHQfHPstmmuPpBKihaEeEF/image.png" alt=""></p>
+<p>This series is called the Taylor series of the function f at a (or about a or centered at a).</p>
+<hr>
+<p>For the special case a = 0 the Taylor series becomes:</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="maclaurin-series">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('maclaurin-series-list')">Maclaurin Series <span id="arrowIcon-maclaurin-series-list" class="arrow-icon">&#9660;</span></h2>
+<div id="maclaurin-series-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZSvsaaAzm1v3t7bYFtuoKEHCWoS1dzeMAbENu3HBXQA8/image.png" alt=""></p>
+<p>This case arises frequently enough that it is given the special name Maclaurin series.</p>
+<hr>
+<p><strong>NOTE:</strong></p>
+<p>We have shown that if f can be represented as a power series about a, then f is equal to the sum of its Taylor series.</p>
+<p>But there exist functions that are not equal to the sum of their Taylor series.</p>
+<p>An example of such a function is given in Exercise 1 at the end of this video.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="historical-note-on-taylor-and-maclaurin">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('historical-note-on-taylor-and-maclaurin-list')">Historical Note on Taylor and Maclaurin <span id="arrowIcon-historical-note-on-taylor-and-maclaurin-list" class="arrow-icon">&#9660;</span></h2>
+<div id="historical-note-on-taylor-and-maclaurin-list" class="chapter-toggle-list"><p>The Taylor series is named after the English mathematician Brook Taylor (1685 - 1731) and the Maclaurin series is named in honor of the Scottish mathematician Colin Maclaurin (1698 - 1746) despite the fact that the Maclaurin series is really just a special case of the Taylor series.</p>
+<p>But the idea of representing particular functions as sums of power series goes back to Newton, and the general Taylor series was known to the Scottish mathematician James Gregory in 1668 and to the Swiss mathematician John Bernoulli in the 1690s.</p>
+<p>Taylor was apparently unaware of the work of Gregory and Bernoulli when he published his discoveries on series in 1715 in his book Methodus incrementorum directa et inversa.</p>
+<p>Maclaurin series are named after Colin Maclaurin because he popularized them in his calculus textbook Treatise of Fluxions published in 1742.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-list')">Example 1 <span id="arrowIcon-example-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-list" class="chapter-toggle-list"><p>Find the Maclaurin series of the function f(x) = e<sup>x</sup> and its radius of convergence.</p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbADw9Mvt1PFBfgF4ds7TATD9Knssg2SG3PcBogj7cQyS/image.png" alt=""></p>
+<p>Therefore the Taylor series for f at 0 (that is, the Maclaurin series) is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZcxqwSx7wTehMCwBiwXeF2XJ7UF94RYJMV8A1bV2Mzry/image.png" alt=""></p>
+<p>To find the radius of convergence, we can use the Ratio Test, referenced below from my earlier video.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests</a></p>
+<blockquote>
+<p>Retrieved: 17 September 2019
+Archive: <a href="http://archive.fo/ANfgj">http://archive.fo/ANfgj</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbcsDSKdAc6wfz8KjY4RiiyD2BFxfs2wmD57xsKiC7Ufz/image.png" alt="">	</p>
+<p>Thus we let:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPwtCTiBHTHxfLjmoqVpnv2W8BDAiLQ23TuQg4dWoTpFC/image.png" alt=""></p>
+<p>So, by the Ratio Test, the series converges for all x and the radius of convergence is R = ∞.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="when-is-a-function-equal-to-the-sum-of-its-taylor-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('when-is-a-function-equal-to-the-sum-of-its-taylor-series-list')"><center>When Is a Function Equal to the Sum of Its Taylor Series? <span id="arrowIcon-when-is-a-function-equal-to-the-sum-of-its-taylor-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="when-is-a-function-equal-to-the-sum-of-its-taylor-series-list" class="chapter-toggle-list"><p>The conclusion we can draw from Theorem 1 and Example 1 is that if e<sup>x</sup> has a power series expansion at 0, then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdUR6BCVRQw9yYA6sFK9oW5NesjqN9kLxLLuDwokBF3vZ/image.png" alt=""></p>
+<p>So how can we determine whether e<sup>x</sup> does have a power series representation?</p>
+<p>Let&#39;s investigate the more general question: </p>
+<blockquote>
+<p>Under what circumstances is a function equal to the sum of its Taylor series?</p>
+<p>In other words, if f has derivatives of all orders, when is it true that:</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ8cQ1W2fCZKmAh5DrBhrbxUieEQ8Bkt5okV1zqzKKsde/image.png" alt=""></p>
+<hr>
+<p>As with any convergent series, this means that f(x) is the limit of the sequence of partial sums.</p>
+<div class="chapter-toggle chapter-sub" id="taylor-polynomials">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('taylor-polynomials-list')">Taylor Polynomials <span id="arrowIcon-taylor-polynomials-list" class="arrow-icon">&#9660;</span></h2>
+<div id="taylor-polynomials-list" class="chapter-toggle-list"><p>In the case of the Taylor series, the partial sums are:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQQaDg9Di9e1cGzvVoGGTmA9hN3wsnhUiQV26pg4ztyvp/image.png" alt=""></p>
+<p>Notice that T<sub>n</sub> is a polynomial of degree n called the n-th degree Taylor polynomial of f at a.</p>
+<p>Polynomials and their terminology are referenced from my earlier video below.</p>
+<p><a href="https://youtu.be/IHIh7Y0kStE">https://youtu.be/IHIh7Y0kStE</a></p>
+<blockquote>
+<p>Retrieved: 17 January 2020
+Archive: <a href="https://archive.ph/wip/WdFYE">https://archive.ph/wip/WdFYE</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQSiKmuwUxJ6eJjzSh5mdKY66RnVUQRy4exfhV9mRozrX/image.png" alt="">	
+	
+For instance, for the exponential function f(x) = e<sup>x</sup>, the result of Example 1 shows that the Taylor polynomials at 0 (or Maclaurin polynomials) with n = 1, 2, and 3 are:</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaa8LRFCYqteRnk2awjsPbiAP52sJrG3naHoYWy6ovFsB/image.png" alt=""></p>
+<p>The graphs of the exponential function and these three Taylor polynomials are drawn in the figure below.</p>
+<p>As n increases, T<sub>n</sub>(x) appears to approach e<sup>x</sup> in the below figure. </p>
+<p>This suggests that e<sup>x</sup> is equal to the sum of its Taylor series.</p>
+<p><a href="https://www.desmos.com/calculator/vqtlbufbnn">https://www.desmos.com/calculator/vqtlbufbnn</a></p>
+<blockquote>
+<p>Retrieved: 17 January 2020
+Archive: <a href="https://archive.ph/wip/EA87o">https://archive.ph/wip/EA87o</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQPb6w8w5k3XJFDQy9WZQeJq5NyHHtUYkHoMA63jTPGNi/image.png" alt="">	</p>
+<p>In general, f(x) is the sum of its Taylor series if:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeQ4qYc4raREGBZ1YwEXDZaoxifFwixH3YQWuPN5gJ6JB/image.png" alt=""></p>
+<p>If we let:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYD9tbLTaLVWk7yRYjnAggWkudqdv1VaBqXrT3pi7n4bu/image.png" alt=""></p>
+<p>then R<sub>n</sub>(x) is called the remainder of the Taylor series.</p>
+<p>If we can somehow show that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmV2LnorebqRLtoA6RQp4pPb1kpqEE41FLZ5LYWsTiE4Am/image.png" alt=""></p>
+<p>then it follows that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVnns7h4PhwXxUZQVYoAScJA11d8SYsPuQ5JAPHQCjyp6/image.png" alt=""></p>
+<hr>
+<p>We have therefore proved the following theorem.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="theorem-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('theorem-2-list')">Theorem 2 <span id="arrowIcon-theorem-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="theorem-2-list" class="chapter-toggle-list"><p>If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeXXFa2i3iSQgJMMmfyXUjT6GPdi5Dbqt8kqi3WCfxEP1/image.png" alt=""></p>
+<p>where T<sub>n</sub> is the n-th degree Taylor polynomial of f at a and:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmT8953LDiLfnHuaS55aNqajKPybiXvjbh7gmmVjNdjeNA/image.png" alt=""></p>
+<p>then f is equal to the sum of its Taylor series on the interval: |x - a| &lt; R.</p>
+<hr>
+<p>In trying to show that lim<sub>n→∞</sub> R<sub>n</sub>(x) = 0 for a specific function f, we usually use the following fact:</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="taylor-s-inequality">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('taylor-s-inequality-list')">Taylor&#39;s Inequality <span id="arrowIcon-taylor-s-inequality-list" class="arrow-icon">&#9660;</span></h2>
+<div id="taylor-s-inequality-list" class="chapter-toggle-list"><p>If:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbTSae3TNE35eerUdwRMHP4rJiC9nKqNkZYSuMXeJWvhv/image.png" alt=""></p>
+<p>then the remainder R<sub>n</sub>(x) of the Taylor series satisfies the inequality:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWCMXSbqnrWAiLETNrbCiink9CoL6TtZLP8oZaFuXyJ3a/image.png" alt=""></p>
+<hr>
+<h3>Proof of Taylor&#39;s Inequality for n = 1</h3>
+<p>To see why this is true for n = 1, we assume that |f&#39;&#39;(x)| ≤ M, which gives us the following two cases to consider:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUP8BAAE5HYrERyQiFB1Vk8xUrDGbgWm6b4UqjARxBXhX/image.png" alt=""></p>
+<p>Likewise the interval |x - a| ≤ d also has the following two cases:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYDyXeaU6xHCfBGi17RCo8ycu1daUGoXmZMTjzHJbmxAs/image.png" alt=""></p>
+<p>Thus, for f&#39;&#39;(x) ≤ M and a ≤ x ≤ a + d, we have the integral inequality:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdwMXAj8D2SR3ZAtMFRkCT2hDHS1L1wpnmRkgL9FAjvfd/image.png" alt=""></p>
+<p>An antiderivative of f&#39;&#39; is f&#39;, so we can apply Part 2 of the Fundamental Theorem of Calculus referenced below.</p>
+<p><a href="https://youtu.be/3o8Q6UJzJyk">https://youtu.be/3o8Q6UJzJyk</a></p>
+<blockquote>
+<p>Retrieved: 20 December 2019
+Archive: <a href="https://archive.ph/wip/Bd7wE">https://archive.ph/wip/Bd7wE</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdSdWV8s2GzhkGtcktGMexHt75GsTW4R7ARH25FymrCGs/image.png" alt="">	</p>
+</blockquote>
+<p><a href="https://youtu.be/yuIl-BPQHss">https://youtu.be/yuIl-BPQHss</a></p>
+<blockquote>
+<p>Retrieved: 20 December 2019
+Archive: <a href="https://archive.ph/wip/AbsvX">https://archive.ph/wip/AbsvX</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXoiNi9fyh5qXQRpjQa2v895L72buqj454gXSYjSUEQZS/image.png" alt="">	</p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmb6ySdwmN3MQWuMVU2yv9KYin4HvQ8xb3viFgK8rgHKyT/image.png" alt=""></p>
+<p>Repeating this process we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWtaSfoZkRj2zXeZeKu4ERos4z4HvFWpGVDhxF24HG3NT/image.png" alt=""></p>
+<p>But:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmc87TXrtoduCvNgf5tUWtCLBfUGokx85NrivtejoeHTGt/image.png" alt=""></p>
+<p>A similar argument, using f&#39;&#39;(x) ≥ -M, shows that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQWpLn3D71UivauouQyNs8T6Pi2yDnZjeHi9ovad8BwHg/image.png" alt=""></p>
+<p>This is because we can just replace the f&#39;&#39;(x) with -f&#39;&#39;(x) in the earlier derivation.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdepPMm9CKeFRJPufj42A2jyiF6Pi2dRbopeQUBeY47x2/image.png" alt=""></p>
+<p>Thus:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUwFnM9KAzyGjUfScHSqyMLViw3Q67o3Wgq3jfkgYCZqE/image.png" alt=""></p>
+<p>Although we have assumed that x ≥ a, similar calculations show that this inequality is also true for x ≤ a. </p>
+<p>This will just cause the integral to change signs and thus everything that follows will be the same but the signs changed; hence why this theorem is for the absolute value.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWtH3X3sNCKgQ8VUTrNu3kwD2zokkF3uWmCULRKWMSMMt/image.png" alt=""></p>
+<p>This proves Taylor&#39;s Inequality for the case where n = 1.</p>
+<p>The result for any n is proved in a similar way by integrating n + 1 times.</p>
+<p>See Exercise 2 at the end of this video for the case n = 2.</p>
+<hr>
+<p><strong>NOTE:</strong></p>
+<p>In later videos we will explore the use of Taylor&#39;s Inequality in approximating functions.</p>
+<p>Our immediate use of it is in conjunction with Theorem 2.</p>
+<p>In applying Theorem 2 and Taylor&#39;s Inequality it is often helpful to make use of the following fact:</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="equation-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('equation-1-list')">Equation 1 <span id="arrowIcon-equation-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="equation-1-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZLnABgx3Q84fmEtQQzzVXYYkCu6hxaibUeCMrF3fVCkX/image.png" alt=""></p>
+<p>This is true because we know from Example 1 that the series ∑ x<sup>n</sup>/n! converges for all x and so its n-th term approaches 0.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="note-on-alternatives-to-taylor-s-inequality">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('note-on-alternatives-to-taylor-s-inequality-list')">Note on Alternatives to Taylor&#39;s Inequality <span id="arrowIcon-note-on-alternatives-to-taylor-s-inequality-list" class="arrow-icon">&#9660;</span></h2>
+<div id="note-on-alternatives-to-taylor-s-inequality-list" class="chapter-toggle-list"><p>As alternatives to Taylor&#39;s Inequality, we have the following formulas for the remainder term.</p>
+<p>If f<sup>(n+1)</sup> is continuous on an interval I and x ϵ I, then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTcw6mvJmd66dgoFkzDicg1wjYRtHhfUixVnbATBwudTn/image.png" alt=""></p>
+<p>This is called the integral form of the remainder term.</p>
+<p>Another formula, called Lagrange&#39;s form of the remainder term, states that there is a number z between x and a such that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTp6TSecyXGZ1BWp9sdmVMBgdpQthYLioS24WbZV5ge8d/image.png" alt=""></p>
+<p>This version is an extension of the Mean Value theorem (which is the case n = 0).</p>
+<p>I will go over the proofs of these &quot;alternative&quot; theorems for the remainder term in later videos.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-list')">Example 2 <span id="arrowIcon-example-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-list" class="chapter-toggle-list"><p>Prove that e<sup>x</sup> is equal to the sum of its Maclaurin series.</p>
+<p><strong>Solution:</strong></p>
+<p>If f(x) = e<sup>x</sup>, then as in Example 1, f<sup>(n+1)</sup>(x) = e<sup>x</sup> for all n.</p>
+<p>If d is any positive number and |x - a| = |x - 0| = |x| ≤ d, then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSmr8pR9ME6wyKvgh1kwxkuFEhGfyn2QPttiZvgrapKDo/image.png" alt=""></p>
+<p>Since, e<sup>x</sup> is an increasing or exponential function that increases with increasing x.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPcJYcqHL5WKZTYfaqBu4ybe3KVW5fAn1fuqjWR8Rmdba/image.png" alt=""></p>
+<p>So Taylor&#39;s Inequality, with a = 0 and M = e<sup>d</sup>, says that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbBrTnAhFF8oCSiZGsLHB4c526shFvp3x2joNWP7paAqP/image.png" alt=""></p>
+<p>Notice that the same constant M = e<sup>d</sup> works for every value of n.</p>
+<p>But, from Equation 1, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUHZmeD3YShF6aL1MhhTTfw6mu9C4qsKc96aGzbBn2G2P/image.png" alt=""></p>
+<p>First recall from my earlier videos on the Squeeze Theorem in both conventional and sequences formulations.</p>
+<p><a href="https://youtu.be/vzJ7SEBLuWo">https://youtu.be/vzJ7SEBLuWo</a></p>
+<blockquote>
+<p>Retrieved: 21 January 2020
+Archive: <a href="https://archive.ph/wip/IyP35">https://archive.ph/wip/IyP35</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWwp8yp9xjGDjbUCq7iPQhjDxE4Myuk5W2v68AcvyKBSo/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmTED6tERTZv1ggNxdCaPR6FEGs45628CJdid4WVzUrD87/image.png" alt="">	</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-limits-squeeze-theorem-fibonacci-sequence-and-golden-ratio-more">https://peakd.com/mathematics/@mes/infinite-sequences-limits-squeeze-theorem-fibonacci-sequence-and-golden-ratio-more</a></p>
+<blockquote>
+<p>Retrieved: 21 January 2020
+Archive: <a href="https://archive.ph/wip/kJR4R">https://archive.ph/wip/kJR4R</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYJMK2ETjYPurtSMhXbR8UQ2gSA3f6B8yQborKVbNmxK6/image.png" alt="">	</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSmuTKqvoF5vH7hHnHUMij5FhiUr2yYtc7bahbV72yEnX/image.png" alt="">	</p>
+<p>The sequence {b<sub>n</sub>} is squeezed between the sequences {a<sub>n</sub>} and {c<sub>n</sub>}.</p>
+<p>Thus, it follows from the Squeeze Theorem:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSJq2YYU6FV9F4c2VxWLHcohtLBCKMhEav4tWNBAkW25U/image.png" alt=""></p>
+<p>By Theorem 2, e<sup>x</sup> is equal to the sum of its Maclaurin series, that is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNjbPA95K8xresAZXvMP6rBwFuF6WzG9bXxHQ9itm4FYL/image.png" alt=""></p>
+<p>In particular, if we put x = 1 in the above series, we obtain the following expression for the number e as a sum of an infinite series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdk5cvgRtQrAcGeSUoo3eFHmLz7CyyNJ54hNCfEepCuj9/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="historical-note-on-calculating-the-number-e">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('historical-note-on-calculating-the-number-e-list')">Historical Note on Calculating the Number e <span id="arrowIcon-historical-note-on-calculating-the-number-e-list" class="arrow-icon">&#9660;</span></h2>
+<div id="historical-note-on-calculating-the-number-e-list" class="chapter-toggle-list"><p>In 1748 Leonard Euler used the above to find the value of e correct to 23 digits.</p>
+<p>In 2003 Shigeru Kondo, again using the series in above equation computed e to more than 50 billion decimal places.</p>
+<p>The special techniques employed to speed up the computation are explained on the web page: <a href="http://numbers.computation.free.fr/Constants/constants.html">http://numbers.computation.free.fr/Constants/constants.html</a></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-list')">Example 3 <span id="arrowIcon-example-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-list" class="chapter-toggle-list"><p>Find the Taylor series for f(x) = e<sup>x</sup> at a = 2.</p>
+<p><strong>Solution:</strong></p>
+<p>We have f<sup>(n)</sup>(2) = e<sup>2</sup> and so, putting a = 2 in the definition of Taylor series, we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUSMMok26Uu6nm8EfJV5ppDACkJ2BqYYroxhezJ5T7CYP/image.png" alt=""></p>
+<p>Again it can be verified, as in Example 1 since we are just replacing x<sup>n</sup> with (x - 2)<sup>n</sup> in the Ratio Test, that the radius of convergence is R = ∞. </p>
+<p>Also as in Example 2 we can verify that lim<sub>n→∞</sub> R<sub>n</sub>(x) = 0, which is again just replacing x<sup>n</sup> with (x - 2)<sup>n</sup>, so:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQWmSaxA4UdHXm7Ep8roArXeQNvAdQtbGkcpLkhyFTr5L/image.png" alt=""></p>
+<hr>
+<p>We have two power series expansions for e<sup>x</sup>, the Maclaurin series in Example 2 and the Taylor series in Example 3.</p>
+<p>The first is better if we are interested in values of x near 0 and the second is better if x is near 2 (i.e. the terms of the series converge to 0 faster when x is near a).</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-list')">Example 4 <span id="arrowIcon-example-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-list" class="chapter-toggle-list"><p>Find the Maclaurin series for sin x and prove that it represents sin x for all x.</p>
+<p><strong>Solution:</strong></p>
+<p>We arrange our computation in two columns as follows:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfU5vL5hkWkokKTPEyLNjqH2XboDnd5u8ujkPZR8adg6q/image.png" alt=""></p>
+<p>Since the derivatives repeat in a cycle of four, we can write the Maclaurin series as follows:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmakas5MTFvQACXSkeGLFccDXETviWf3rdc7s4FoGgLJz3/image.png" alt=""></p>
+<p>Since f<sup>(n+1)</sup> is ± sin x or ± cos x, we know that |f<sup>(n+1)</sup>(x)| ≤ 1 for all x.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTCR8PqrHDN2r8BouDfLPwejPaGujXwm1ZjwyuE5mAQfi/image.png" alt=""></p>
+<p>So we can take M = 1 in Taylor&#39;s Inequality:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXSq8xSCvdEwVqMUdH7cAhwepSGKgpzDUJFCLLhE7m7RS/image.png" alt=""></p>
+<p>By Equation 1 the right side of this inequality approaches 0 as n → ∞, so |R<sub>n</sub>(x)|→ 0 by the Squeeze Theorem.</p>
+<p>It follows that R<sub>n</sub>(x) → 0 as n → ∞, so sin x is equal to the sum of its Maclaurin series by Theorem 2.</p>
+<p>We state the result of Example 4 for future reference.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcsFwo1731KoEDk3uLQKddPjRBJj8qwyogjGxqVXRit7v/image.png" alt=""></p>
+<hr>
+<p>The following figure shows the graph of sin x together with its Taylor (or Maclaurin) polynomials:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSNwTDwC761agN1BJ4jMGLMFg4LvfCqAGNkxN5QEa5TxW/image.png" alt=""></p>
+<p>Notice that, as n increases, T<sub>n</sub>(x) becomes a better approximation to sin x.</p>
+<p><a href="https://www.desmos.com/calculator/wqhxcieee4">https://www.desmos.com/calculator/wqhxcieee4</a></p>
+<blockquote>
+<p>Retrieved: 22 January 2020
+Archive: <a href="https://archive.ph/5CdBa">https://archive.ph/5CdBa</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNgCT8HYeEvhtGY31cvJjwyp5HX5Na8pETCLMNNx1kczJ/image.png" alt="">	</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-5-cos-x">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-5-cos-x-list')">Example 5: cos x <span id="arrowIcon-example-5-cos-x-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-5-cos-x-list" class="chapter-toggle-list"><p>Find the Maclaurin series for cos x.</p>
+<p><strong>Solution:</strong></p>
+<p>We could proceed directly as in Example 4 but it&#39;s easier to differentiate the Maclaurin series for sin x we just derived from Example 4:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTDgg71waXcnr1zo4MbSXcS2xJoXPjH136K8eoHQ4amu2/image.png" alt=""></p>
+<p>Since the Maclaurin series for sin x converges for all x, from my earlier referenced Theorem 1 from my earlier video tells us that the differentiated series for cos x also converges for all x; i.e. the radius of convergence is the same during term by term differentiation (or integration).</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmfDpFkVV8ud7qYubWWsAFJ2MzJAHuR6qWCLHU4BbXixrY/image.png" alt="">	
+	
+Thus:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZoqtkxeeSzbSBaWNtXMWzuWbDXAd7bDu4oaVJKqFfF49/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="historical-note-on-maclaurin-series">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('historical-note-on-maclaurin-series-list')">Historical Note on Maclaurin Series <span id="arrowIcon-historical-note-on-maclaurin-series-list" class="arrow-icon">&#9660;</span></h2>
+<div id="historical-note-on-maclaurin-series-list" class="chapter-toggle-list"><p>The Maclaurin series for e<sup>x</sup>, sin x, and cos x that we found in Examples 2, 4, and 5 were discovered, using different methods, by Newton.</p>
+<p>These equations are remarkable because they say we know everything about each of these functions if we know all its derivatives at the single number 0.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-6">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-6-list')">Example 6 <span id="arrowIcon-example-6-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-6-list" class="chapter-toggle-list"><p>Find the Maclaurin series for the function f(x) = x cos x.</p>
+<p><strong>Solution:</strong></p>
+<p>Instead of computing derivatives and substituting the f<sup>(n)</sup>(0) terms into the Maclaurin series equation, it&#39;s easier to multiply the series for cos x (which we just solved for in Example 5) by x:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmV71yWrF44WAvPiUojibGCFXM7wDr69zPZqFBUVuPKJrF/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-7">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-7-list')">Example 7 <span id="arrowIcon-example-7-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-7-list" class="chapter-toggle-list"><p>Represent f(x) = sin x as the sum of its Taylor series centered at π/3.</p>
+<p><strong>Solution:</strong></p>
+<p>First, recall some exact trigonometric ratios:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmd5a2dSj2dMGgaQs5YKhJkgycaZpr45CUXEsmdT2VE2Ah/image.png" alt=""></p>
+<p>Arranging our work in columns, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVq66TP7F7iG41gVvoYyE9QnTHRiB4BorBv9BcKCa7gSW/image.png" alt=""></p>
+<p>and this pattern repeats indefinitely.</p>
+<p>Therefore the Taylor series at π/3 is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYo1KWGch4TZQM75Et7tK18gWy1rQ8KTuRnEzCQ7UZA3k/image.png" alt=""></p>
+<p>The proof that this series represents sin x for all x is very similar to that in Example 4.</p>
+<blockquote>
+<p>Just replace x by x - π/3 in the Taylor Inequality.</p>
+<p>We can write the series in sigma notation if we separate the terms that contain 31/2:</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTM2yp4oPbB5ksUX5qu5Fus5PaFPFDJ2Gdkxas1s7Jt9N/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="note-on-power-series">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('note-on-power-series-list')">Note on Power Series <span id="arrowIcon-note-on-power-series-list" class="arrow-icon">&#9660;</span></h2>
+<div id="note-on-power-series-list" class="chapter-toggle-list"><p>The power series that we obtained by indirect methods in Examples 5 and 6, and in my earlier video on representing functions as power series, are indeed the Taylor or Maclaurin series of the given functions because Theorem 1 asserts that, no matter how a power series representation f(x) = ∑ c<sub>n</sub>(x - a)<sup>n</sup> is obtained, it is always true that c<sub>n</sub> = f<sup>(n)</sup>(a)/n!.</p>
+<p>In other words, the coefficients are uniquely determined.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="comparing-taylor-and-maclaurin-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('comparing-taylor-and-maclaurin-series-list')"><center>Comparing Taylor and Maclaurin Series <span id="arrowIcon-comparing-taylor-and-maclaurin-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="comparing-taylor-and-maclaurin-series-list" class="chapter-toggle-list"><p>We have obtained two different series representations for sin x, the Maclaurin series in Example 4 and the Taylor series in Example 7.</p>
+<p>It is best to use the Maclaurin series for values of x near 0 and the Taylor series for x near π/3.</p>
+<p>Notice that the third polynomial T<sub>3</sub> in the figure below is a good approximation to sin x near π/3 but not as good as near 0.</p>
+<p><a href="https://www.desmos.com/calculator/vtebjpkndk">https://www.desmos.com/calculator/vtebjpkndk</a></p>
+<blockquote>
+<p>Retrieved: 24 January 2020
+Archive: <a href="https://archive.ph/wip/r0nsM">https://archive.ph/wip/r0nsM</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUBz4XfqaYNJ2HTfTEmtggRkBWcVPKzQwhSWwALqQfXjx/image.png" alt="">	
+	
+Compare this with the third Maclaurin Polynomial T<sub>3</sub> in the early Maclaurin series, where the opposite is true.</p>
+</blockquote>
+<p><a href="https://www.desmos.com/calculator/wqhxcieee4">https://www.desmos.com/calculator/wqhxcieee4</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaoWPYzkH1Pify1afeVK3P4JKQLZGHoakHqgMbxNZkwtz/image.png" alt="">	</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="example-8-1-x-k">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('example-8-1-x-k-list')"><center>Example 8: (1 + x)<sup>k</sup> <span id="arrowIcon-example-8-1-x-k-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="example-8-1-x-k-list" class="chapter-toggle-list"><p>Find the Maclaurin series for f(x) = (1 + x)<sup>k</sup>, where k is any real number.</p>
+<p><strong>Solution:</strong></p>
+<p>Arranging our work in columns, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcCJTQoatEJvjkbcrzNMAxQo14EmjQTBB9VVEpWsb6gK9/image.png" alt=""></p>
+<p>Therefore the Maclaurin series of f(x) = (1 + x)<sup>k</sup> is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXi1aVGRwTWHZpD7gw28YgrDroTYyv5YscbWBbESxMVdR/image.png" alt=""></p>
+<p>This series is called the binomial series.</p>
+<p>If its n-th term is a<sub>n</sub>, then applying the Ratio Test we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZgVF98s57fue3vagyn3yssBPpeLDWjaZg3iiQ45ePz2Q/image.png" alt=""></p>
+<p>Thus, by the Ratio Test, the binomial series converges if |x| &lt; 1 and diverges if |x| &gt; 1.</p>
+<p>The traditional notation for the coefficients in the binomial series is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNUhqo6o8dVjoJwnycfD7Ax4dj3cFQ5a94ucHHu2mfrMz/image.png" alt=""></p>
+<p>And these numbers are called the binomial coefficients. </p>
+<p>Recall from my earlier video in which I went over a factorial expression for the binomial coefficients.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRDWh1WUJzbJ7pWqCXEwWZKQnncdbPHdAAobk6mTiFUqg/image.png" alt="">	</p>
+<blockquote>
+<p>Where: <strong>n</strong> and <strong>k</strong> are both positive integers.</p>
+</blockquote>
+<p>To get this factorial expression into our traditional notation we just need to switch the variables and do some factorial manipulations.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/BI47MMeE-image.png" alt="image.png"></p>
+<hr>
+<p>The following theorem states that (1 + x)<sup>k</sup> is equal to the sum of its Maclaurin series.</p>
+<p>It is possible to prove this by showing that the remainder term R<sub>n</sub>(x) approaches 0, but that turns out to be quite difficult. </p>
+<p>The proof outlined in Exercise 3 at the end of this video is much easier.</p>
+<div class="chapter-toggle chapter-sub" id="the-binomial-series">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('the-binomial-series-list')">The Binomial Series <span id="arrowIcon-the-binomial-series-list" class="arrow-icon">&#9660;</span></h2>
+<div id="the-binomial-series-list" class="chapter-toggle-list"><p>If k is any real number and |x| &lt; 1, then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdGD1PqoG12oQYjgRyaxiETKLg7Ds3xpiifPB4f2JTnsg/image.png" alt=""></p>
+<hr>
+<p>Although the binomial series always converges when |x| &lt; 1, the question of whether or not it converges at the endpoints ±1, (since the Ratio Test is inconclusive when the limit is equal to 1; in our case when |x| = 1) depends on the value of k.</p>
+<p>It turns out that the series converges at 1 if -1 &lt; k ≤ 0 and at both endpoints if k ≥ 0; I will look to prove this in another video as the proof is beyond what I have covered thus far.</p>
+<p>Notice that if k is a positive integer and n &gt; k, then the expression for (<sup>k</sup><sub>n</sub>) contains a factor (k - k), so (<sup>k</sup><sub>n</sub>) = 0 for n &gt; k.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPPYMxxymPRioqAnZ4QntNUKLareyNqPThhq1AiD5fP4Y/image.png" alt=""></p>
+<p>This means that the series terminates (i.e. remaining infinite terms are 0) and reduces to the ordinary Binomial Theorem when k is a positive integer, and the last non-zero term is at n = k.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPsb2sGuXbu9t3HNcWNZmAGEnWcELpRz8bWe8yJiSJFFE/image.png" alt=""></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-9">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-9-list')">Example 9 <span id="arrowIcon-example-9-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-9-list" class="chapter-toggle-list"><p>Find the Maclaurin series for the following function and its radius of convergence.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmURQ3HRP76HWWymbH4bhwzrbuQcAnAE2hmxKDTwSf5TFj/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>We write f(x) in a form where we can use the binomial series:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQugVsrEQStfCVooqAxDzgMAtmiMzCSsWdxKMVYpm5feX/image.png" alt=""></p>
+<p>Using the binomial series with k = -1/2 and with x replaced by -x/4, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmeEwA92hSEin53jq8wk7YYfXcmB36FAgUtLFHNSYZfR4j/image.png" alt=""></p>
+<p>We know from the Binomial series (and derived from the Ratio Test) that this series converges when |-x/4| &lt; 1, that is, |x| &lt; 4, so the radius of convergence is R = 4.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUvnUZqwPu1FuV6KJYP5ZfnPjx1LR7A9jySJJBEMDuF2z/image.png" alt=""></p>
+<hr>
+<p>We collect in the following table, for future reference, some important Maclaurin series that we have derived in this video and in my earlier videos.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="table-1-important-maclaurin-series-and-their-radii-of-convergence">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('table-1-important-maclaurin-series-and-their-radii-of-convergence-list')"><center>Table 1: Important Maclaurin Series and Their Radii of Convergence <span id="arrowIcon-table-1-important-maclaurin-series-and-their-radii-of-convergence-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="table-1-important-maclaurin-series-and-their-radii-of-convergence-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTWq12R9BvuKuUgfWLNcZUdTW5Hxeg3Z13awo4U1PWaE8/image.png" alt=""></p>
+<p>Note that the series for 1/(1 - x) and tan<sup>-1</sup>(x) were derived from my earlier videos referenced below.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<blockquote>
+<p>Retrieved: 27 July 2019
+Archive: <a href="http://archive.fo/FGAyJ">http://archive.fo/FGAyJ</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZoRcKgboGnN3UabJg3gav364yvrvCdV1ZoG1rewEkueP/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTH7D5Dn8sPeH3WhfZJdfg2WLiaBodqrVs8xwiFVh8tng/image.png" alt="">	</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-representations-of-functions-as-power-series</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmemnJSuqBB2SYJwbXX4ZzxZhsfwJ6qSBxryYdCx2jRsYe/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmf2jFyPtuvjbdt4tnZWpjNtqCsrzXRpi7Lyh4rvsz66X8/image.png" alt="">	</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="integrating-functions-that-don-t-have-elementary-antiderivatives">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('integrating-functions-that-don-t-have-elementary-antiderivatives-list')"><center>Integrating Functions that Don&#39;t Have Elementary Antiderivatives <span id="arrowIcon-integrating-functions-that-don-t-have-elementary-antiderivatives-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="integrating-functions-that-don-t-have-elementary-antiderivatives-list" class="chapter-toggle-list"><p>One reason that Taylor series are important is that they enable us to integrate functions that we couldn&#39;t previously handle.</p>
+<p>In fact, in the introduction to this chapter (in my first video on Infinite Sequences and Series) we mentioned that Newton often integrated functions by first expressing them as power series and integrating the series term by term.</p>
+<p>The function:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZPV6vn4aiPM5cSyiSFLQPXqUx1ZsxMnGkE8zcbPKP5xb/image.png" alt=""></p>
+<p>can&#39;t be integrated by techniques discussed so far because its antiderivative is not an elementary function; as discussed in my earlier video which, interestingly enough, references this very same video you are watching! #VideoCeption</p>
+<p><a href="https://peakd.com/mathematics/@mes/can-we-integrate-all-continuous-functions">https://peakd.com/mathematics/@mes/can-we-integrate-all-continuous-functions</a>.</p>
+<blockquote>
+<p>Retrieved: 27 January 2020
+Archive: <a href="https://archive.ph/wip/lpu9G">https://archive.ph/wip/lpu9G</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZ5AsX8hqNp8EZshR7cnnsxRwq534YM4MKAmyCAHXnQq6/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQma24HNgd8pRq8nW1fRjNyCrVKzCZsTvwUoEmr5EF2YtKe/image.png" alt="">	</p>
+<p>In the following example we use Newton&#39;s idea to integrate this function.</p>
+<div class="chapter-toggle chapter-sub" id="example-10">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-10-list')">Example 10 <span id="arrowIcon-example-10-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-10-list" class="chapter-toggle-list"><p>(a) Evaluate the following integral as an infinite series.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmU26NvNQzHrqzjkXWS1uUDm1VUJbYT1HRLSiwuRCU9hfm/image.png" alt=""></p>
+<p>(b) Evaluate the following definite integral correct to within an error of 0.001.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSc4w21LiWJwEsHxAepi9f1V7pPx22u16hqheWgqLsEoN/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>First we find the Maclaurin series for f(x) = e<sup>-x<sup>2</sup></sup>.</p>
+<p>Although it&#39;s possible to use the direct method, let&#39;s find it simply by replacing x with -x<sup>2</sup> in the series for e<sup>x</sup> given in Table 1 and derived earlier in Example 2.</p>
+<p>Thus, for all values of x,</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmf7xL6kmiNeE24GyeHLQ15W4gknK8CcahjCRLre5612UL/image.png" alt=""></p>
+<p>Now we integrate term by term:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRBZnxm9U4DSPSzGZUAamwZVPB5Mjp8hJSkzks8TDqgaW/image.png" alt=""></p>
+<p>This series converges for all x because the original series for e<sup>-x<sup>2</sup></sup> converges for all x.</p>
+<p>(b) The Fundamental Theorem of Calculus gives:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXcdorUFnRPJXpeDGKEgK8ujuULmEqpW4SQxg7VVMdVfa/image.png" alt=""></p>
+<blockquote>
+<p>Note that we took C = 0 in the antiderivative from part (a).</p>
+</blockquote>
+<p><strong>Calculations Check:</strong></p>
+<ul>
+<li>1 - 1/3 + 1/10 - 1/42 + 1/216 = 0.7475  </li>
+<li>1/216 = 0.0046 </li>
+<li>1/200 = 0.005</li>
+</ul>
+<p>To determine the accuracy of this estimation, we can use the Alternating Series Estimation Theorem referenced from my earlier below. </p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests">https://peakd.com/mathematics/@mes/infinite-sequences-and-series-alternating-tests</a></p>
+<blockquote>
+<p>Retrieved: 26 August 2019
+Archive: <a href="http://archive.fo/9neM8">http://archive.fo/9neM8</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPijrK27ModMjLtT1Lt7U71EGMSydpNYD1zdnMDsu3FFn/image.png" alt="">	</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXFtimA7MKto7TDj1k8EusJiRu6YoRDFi9W9VausPaJAB/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQk4H9gHi6uCdYggxgpaAJsBQjKJuu3iwoP7BEciqqvaW/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmb9GGX4x2a6G1JtVBL4oPgCc44VJLj1Z4w7Ln3maodExC/image.png" alt="">	
+	
+Thus the error, or Remainder, involved in this approximation is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTquu6qR3VENzhC2psRwicFy24pUf1VRa7kCtxQHjQHpC/image.png" alt=""></p>
+<p><strong>Calculations Check:</strong></p>
+<ul>
+<li>11*5! = 1,320  </li>
+<li>1/(11*5!) = 0.0008 </li>
+<li>1/1320 = 0.0008  </li>
+<li>1/1000 = 0.001</li>
+</ul>
+<hr>
+<p>Another use of Taylor series is illustrated in the next example.</p>
+<p>The limit could be found with L&#39;Hospital&#39;s Rule, since it is an indeterminate limit of the form 0/0, but instead we use a series.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="example-11-evaluating-limits">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('example-11-evaluating-limits-list')"><center>Example 11: Evaluating Limits <span id="arrowIcon-example-11-evaluating-limits-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="example-11-evaluating-limits-list" class="chapter-toggle-list"><p>Evaluate the following limit:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmR46dv7NocihuCFnr2bbkPqmgERh7mcHDeXf8S58sqqM3/image.png" alt=""></p>
+<p><strong>Solution:</strong> </p>
+<p>Using the Maclaurin series for e<sup>x</sup>, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPxVrmk6ypCjbPzgUja2NxUBk1Ks22XcDrR7y3wbctqBJ/image.png" alt=""></p>
+<p>Note that some computer algebra systems compute limits in this way.</p>
+<p>Note also that we can take the limit of power series because they are continuous functions (since they are differentiable) as per my earlier video referenced below.</p>
+<p><a href="https://youtu.be/l4Kzzppb_88">https://youtu.be/l4Kzzppb_88</a></p>
+<blockquote>
+<p>Retrieved: 22 December 2019
+Archive: <a href="https://archive.ph/wip/w483w">https://archive.ph/wip/w483w</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdq8uTE3xKGQv8u7ZmSHVDMNXtiF7U5UfV78gzGUuVnb9/image.png" alt="">	</p>
+<p>As a double check we can find the limit by using L&#39;Hospital&#39;s rule, referenced below.</p>
+<p><a href="https://youtu.be/FhFWfVUBXC4">https://youtu.be/FhFWfVUBXC4</a></p>
+<blockquote>
+<p>Retrieved: 23 December 2019
+Archive: <a href="https://archive.ph/wip/SKgVf">https://archive.ph/wip/SKgVf</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ91GrFYQh8tv2yA7t5Ra19n3M9wgfkHNKnNVq6ybGpmh/image.png" alt="">	</p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmc9xaDD8XhjujU77TNK8uMm5UzPKF6k3RqjTibcXiApsh/image.png" alt=""></p>
+<p>Applying L&#39;Hospital&#39;s Rule again:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPgyYP85a2uCmM4ChvPG8y1n3iSmi1N7QKNQM3v5fcZmx/image.png" alt=""></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="multiplication-and-division-of-power-series">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('multiplication-and-division-of-power-series-list')"><center>Multiplication and Division of Power Series <span id="arrowIcon-multiplication-and-division-of-power-series-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="multiplication-and-division-of-power-series-list" class="chapter-toggle-list"><p>If power series are added or subtracted, they behave like polynomials, as shown in my earlier video referenced below.</p>
+<p><a href="https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more">https://peakd.com/mathematics/@mes/infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaUP9V6VEHKmh1ekYPWkdPiGNSPCbVqDJNsqGTjsntayk/image.png" alt="">	</p>
+<p>In fact, as the following example illustrates, they can also be multiplied and divided like polynomials.</p>
+<p>We find only the first few terms because the calculations for later terms become tedious and the initial terms are the most important ones.</p>
+<div class="chapter-toggle chapter-sub" id="example-12">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-12-list')">Example 12 <span id="arrowIcon-example-12-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-12-list" class="chapter-toggle-list"><p>Find the first three nonzero terms in the Maclaurin series for:</p>
+<p>(a) e<sup>x</sup> sin x</p>
+<p>(b) tan x.</p>
+<p><strong>Solution:</strong></p>
+<p>(a) Using the Maclaurin series for e<sup>x</sup> and sin x in Table 1, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmX4xtMwWEtmvrR48uS1DELFGADsec7des4cwBi6qCVsmP/image.png" alt=""></p>
+<p>We multiply these expressions, collecting like terms just as for polynomials:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRuHu2eaZa3E8E3RP5rfRhkEHu6JbYWiBFSmg17QaXq55/image.png" alt=""></p>
+<p>(b) Using the Maclaurin series in Table 1, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdSsw4CpoZA56i6nyBUdhnBCdNYTudUtxo6FKVnCExyn4/image.png" alt=""></p>
+<p>We use a procedure like long division:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmV6Q3yJwsBkFFi7pmgC9sngNMu8gDEzpZgUkzPPFnWDhf/image.png" alt=""></p>
+<hr>
+<p>Although we have not attempted to justify the formal manipulations used in Example 12, they are legitimate.</p>
+<p>There is a theorem (which I will cover in a later video) which states if both f(x) = ∑ c<sub>n</sub>x<sup>n</sup> and g(x) = ∑ b<sub>n</sub> x<sup>n</sup> converge for |x| &lt; R and the series are multiplied as if they were polynomials, then the resulting series also converges for |x| &lt; R and represents f(x)g(x).</p>
+<p>For division we require b<sub>0</sub> ≠ 0; the resulting series converges for sufficiently small |x|.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercises">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercises-list')"><center>Exercises <span id="arrowIcon-exercises-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercises-list" class="chapter-toggle-list">
+<div class="chapter-toggle chapter-sub" id="exercise-1-a-function-not-equal-to-its-maclaurin-series">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-1-a-function-not-equal-to-its-maclaurin-series-list')">Exercise 1: A Function Not Equal to its Maclaurin Series <span id="arrowIcon-exercise-1-a-function-not-equal-to-its-maclaurin-series-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-1-a-function-not-equal-to-its-maclaurin-series-list" class="chapter-toggle-list"><p>(a) Show that the function defined by:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPYcNCuePrDsRp6ddE18FZujrotwphTYLVQQpMGYt7mTL/image.png" alt=""></p>
+<p>is not equal to its Maclaurin series.</p>
+<p>(b) Graph the function in part (a) and comment on its behavior near the origin.</p>
+<p><strong>Solution:</strong></p>
+<p>(a) Since the Maclaurin series is centered about 0, and the function f(x) consists of two distinct functions at x = 0 and x ≠ 0, to find the derivative f&#39;(0) we first recall that the derivative is defined as a limit where, in this case, x → 0.</p>
+<p>The definition of a derivative as a function is referenced below from my earlier video.</p>
+<p><a href="https://youtu.be/0rjGMpM06Eg">https://youtu.be/0rjGMpM06Eg</a>
+	</p>
+<blockquote>
+<p>Retrieved: 22 December 2019
+Archive: <a href="https://archive.ph/jVuBK">https://archive.ph/jVuBK</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmURRKyGz3nsmy8ecqCZZnqGCwG31HKfbvboJpcfk6aTBw/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSsM8tRvXatNSGdMdueWqEE3abYxdqowDjEs4BiPMbbgt/image.png" alt="">	</p>
+<p>Thus with a = 0, we have:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNVtW2xvKHREPQTn7oBDRVxqQMLAVmJkSNP4LXYymzS17/image.png" alt=""></p>
+<p>Since this is indeterminate, we can apply L&#39;Hospital&#39;s Rule:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVXNYxUBDJ8X1vMfDB95eJBq9SGH5hbLWMtMqC7rEW1ue/image.png" alt=""></p>
+<p>Similarly we can use the definition of the derivative and l&#39;Hospital&#39;s Rule to show that f&#39;&#39;(0) = 0, f<sup>(3)</sup>(0) = 0, … , f<sup>(n)</sup>(0) = 0.</p>
+<p>For reference here is the derivation for f&#39;&#39;(0) = 0.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ73bJ5eZJ8drb37VkxU219D1STTNaJgxkP5V9HyfwnSb/image.png" alt=""></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQdoighAixEpftntHFUje6ZDTbHmbbiAJyvUQDH1f2nyc/image.png" alt=""></p>
+<p>Thus the Maclaurin series for f consists entirely of zero terms.</p>
+<p>But since f(x) ≠ 0 except for x = 0, we see that f cannot equal its Maclaurin series expect at x = 0.</p>
+<p>(b) The graph of the function is shown below.</p>
+<p><a href="https://www.desmos.com/calculator/73ko0v3cxr">https://www.desmos.com/calculator/73ko0v3cxr</a></p>
+<blockquote>
+<p>Retrieved: 4 February 2020
+Archive: <a href="https://archive.ph/9gzi8">https://archive.ph/9gzi8</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWTN2MCPLRDPx9MZLJEUxY4ygun7QRzXEBpLgN4pSpaU4/image.png" alt="">	</p>
+</blockquote>
+<p>Zooming in even closer we get the following graph.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcyJ7q4BBBNiHitkDY2pQ53s6vH9t8tm2ZFnjg6pMQfJC/image.png" alt="">	
+	
+From the graph, it seems that the function is extremely flat at the origin.</p>
+<p>In fact, it could be said to be &quot;infinitely flat&quot; at x = 0, since all of its derivatives are 0 there.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-2-list')">Exercise 2 <span id="arrowIcon-exercise-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-2-list" class="chapter-toggle-list"><p>Prove Taylor&#39;s Inequality for n = 2, that is, prove that if:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQBufnKAFQ7NiHVaE3L7vWY7FZrGUMvoeokCp5YFjsdJ9/image.png" alt=""></p>
+<p>then:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYmFiWLi6LMZEVizHxZPgLcsJwsmGfUnTW5aKVGYqGLot/image.png" alt=""></p>
+<p><strong>Solution:</strong></p>
+<p>Assume that |f&#39;&#39;&#39;(x)| ≤ M for |x - a| ≤ d, and in particular we have the following cases, as in the earlier derivation for n = 1:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXREE51tNdPbnz2KkM2YZPcKfamWPu5omwi3cKH98DEeY/image.png" alt=""></p>
+<p>Thus, for f&#39;&#39;&#39;(x) ≤ M and a ≤ x ≤ a + d, we have the integral inequality:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSaMQrR9dDE8w5YRmhPikFoLphFLKEoPXMPqsdQmymaX5/image.png" alt=""></p>
+<p>Repeating the process we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSr6dHiaVazBWrK926GRqDbqmFFkL3PLq557ek2xcfX2i/image.png" alt=""></p>
+<p>Repeating the process one more time we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZCtuuRbFkA8opW6RSMFoWHdhySsgh44Hj5sQiEimCc1H/image.png" alt=""></p>
+<p>But:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWKdwd9rShr1AKBHfo1MHgcpxw1UY1cgUg51ctpXeHG5d/image.png" alt=""></p>
+<p>A similar argument, using f&#39;&#39;&#39;(x) ≥ - M shows that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXKNvbjXuijmgVkMvZiy3ARk5TKZ9aSNCGfjHVYNPTVJf/image.png" alt=""></p>
+<p>Thus:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPhszGWbyaSGZAdjhzYogWNJKh5tAs9kSUso7yT4Fh8iM/image.png" alt=""></p>
+<p>Although we derived for the case x ≥ a, similar calculations show that this inequality is also true if x ≤ a.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-3-list')">Exercise 3 <span id="arrowIcon-exercise-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-3-list" class="chapter-toggle-list"><p>Use the following steps to prove the Binomial Series, that is to prove (1 + x)<sup>k</sup> is equal to its Maclaurin series, with |x| &lt; 1:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbdZWQgn9MwhyrzVLgkh631a2LkNwUA9ccPT3t29wyAma/image.png" alt=""></p>
+<p>(a) Let:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUWnyY47Zh1qAGEmT8zHYjfYcSTHi2knMrzZ2ri7F7izo/image.png" alt=""></p>
+<p>Differentiate this series to show that:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmamVHmeqUFY9VStmdn4doLC8YEF42GV9fKAdBEXY5KqFS/image.png" alt=""></p>
+<p>(b) Let h(x) = (1 + x)<sup>-k</sup> g(x) and show that h&#39;(x) = 0.</p>
+<p>(c) Deduce that g(x) = (1 + x)<sup>k</sup>.</p>
+<p><strong>Solution:</strong></p>
+<p>(a) Differentiating the power series we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYPDpYDjp42rabMXGtFJpEcNxbwakKLY1SnGgQzs7W6x6/image.png" alt=""></p>
+<p>Now to get it in the form asked of us, we can multiply both sides by (1 + x).</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNf22eKpbGKQkSAsrHqFf2Zp2THqd9Vt719cvuPgidh1H/image.png" alt=""></p>
+<p>To get both sides with a x<sup>n</sup> power, we can replace n with n + 1 in the first series (and start with n = 0 in the second series which merely means a 0 term).</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmepMMbUuaizq3Je1oH8YXnm1jipezFqfqqAkzn7AiRwaz/image.png" alt=""></p>
+<p>Expanding the binomial expression we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZyeELZxYv6KeTbDvt8aVoMpjL8mHwQCAupYhhiG6ipPo/image.png" alt=""></p>
+<p>Factoring out the like terms and combining into one series we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVECC3mjG56GFzkShhXybhz7L1gDJ9jp51htjpGX7nKby/image.png" alt=""></p>
+<p>Recall from Example 8 that the binomial series converges for |x| &lt; 1 thus the derivative of a binomial series, which is a just a power series, also converges for |x| &lt; 1, that is for - 1 &lt; x &lt; 1.</p>
+<p>Thus:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSe6hqXT4S34cpkgtXwuLQUuZkrbkGB8uXHj3vWYP1D5q/image.png" alt=""></p>
+<p>Note that at the endpoints x = ± 1, convergence depends on the k value. </p>
+<p>(b) Taking the derivative of h(x) we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVdkvs23F4xjcCuAFd7FyCEuxxcgErtouRrjj1WkuLDGU/image.png" alt=""></p>
+<p>(c) From part (b) we see that h(x) must be constant for x ϵ (-1 , 1), or |x| &lt; 1, since the rate of change, or derivative, is equal to 0, that is: h&#39;(x) = 0.</p>
+<p>This means that we can choose any value of |x| &lt; 1 and h(x) will be the same, thus simply choosing x = 0, we get:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWXC7mcystx31vtiJmHKcZtdni8U9QYBGPcM4N2QwW6FS/image.png" alt=""></p>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/mathematics/@mes/infinite-sequences-and-series-taylor-and-maclaurin-series" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (February 6, 2020) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/rmxeqngx', YT_ID = 'G_w2BMWUhnw';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

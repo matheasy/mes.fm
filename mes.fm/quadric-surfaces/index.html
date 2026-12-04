@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I explore the wonderful world of cylinders and quadric surfaces. Cylinders are defined as a 3D surface that consists of all lines (called...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/quadric-surfaces" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/quadric-surfaces">
+  <meta property="og:title" content="Vectors and the Geometry of Space: Cylinders and Quadric Surfaces">
+  <meta property="og:description" content="In this video I explore the wonderful world of cylinders and quadric surfaces. Cylinders are defined as a 3D surface that consists of all lines (called...">
+  <meta property="og:image" content="https://files.peakd.com/file/peakd-hive/mes/23xf4omKKUCp5Dr1yr6TsvK614ZwWCXbBXkHMLTsPGh1iv6dbbdm98fpzb9psDAonhZox.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Vectors and the Geometry of Space: Cylinders and Quadric Surfaces">
+  <meta name="twitter:description" content="In this video I explore the wonderful world of cylinders and quadric surfaces. Cylinders are defined as a 3D surface that consists of all lines (called...">
+  <meta name="twitter:image" content="https://files.peakd.com/file/peakd-hive/mes/23xf4omKKUCp5Dr1yr6TsvK614ZwWCXbBXkHMLTsPGh1iv6dbbdm98fpzb9psDAonhZox.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Vectors and the Geometry of Space: Cylinders and Quadric Surfaces | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/cylinders-and-quadric-surfaces">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#vectors-and-the-geometry-of-space-cylinders-and-quadric-surfaces">Vectors and the Geometry of Space: Cylinders and Quadric Surfaces</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#sections-in-calculus-book-chapter">Sections in Calculus Book Chapter</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#cylinders-and-quadric-surfaces">Cylinders and Quadric Surfaces</a>
+      <a href="#cylinders">Cylinders</a>
+      <a class="toc-sub" href="#example-1-parabolic-cylinder">Example 1: Parabolic Cylinder</a>
+      <a class="toc-sub" href="#example-2-circular-cylinders">Example 2: Circular Cylinders</a>
+      <a class="toc-sub" href="#note-3d-surfaces-vs-2d-traces">Note: 3D Surfaces vs 2D Traces</a>
+      <a href="#quadric-surfaces">Quadric Surfaces</a>
+      <a class="toc-sub" href="#example-3-ellipsoid">Example 3: Ellipsoid</a>
+      <a class="toc-sub" href="#example-4-elliptic-paraboloid">Example 4: Elliptic Paraboloid</a>
+      <a class="toc-sub" href="#example-5-hyperbolic-paraboloid">Example 5: Hyperbolic Paraboloid</a>
+      <a class="toc-sub" href="#example-6-hyperboloid-of-one-sheet">Example 6: Hyperboloid of One Sheet</a>
+      <a class="toc-sub" href="#computer-drawn-graphs-of-quadric-surfaces">Computer-Drawn Graphs of Quadric Surfaces</a>
+      <a class="toc-sub" href="#example-7-hyperboloid-of-two-sheets">Example 7: Hyperboloid of Two Sheets</a>
+      <a class="toc-sub" href="#example-8-elliptic-paraboloid">Example 8: Elliptic Paraboloid</a>
+      <a class="toc-sub" href="#applications-of-quadric-surfaces">Applications of Quadric Surfaces</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1-modeling-earth-as-an-ellipsoid">Exercise 1: Modeling Earth as an Ellipsoid</a>
+      <a class="toc-sub" href="#exercise-2-hyperbolic-paraboloid-generated-from-lines">Exercise 2: Hyperbolic Paraboloid Generated from Lines</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Vectors and the Geometry of Space: Cylinders and Quadric Surfaces</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>March 14, 2024</span>
+      <span>312 votes</span>
+      <span>4 comments</span>
+      <span>1 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/hive-128780/@mes/cylinders-and-quadric-surfaces" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#vectors-and-the-geometry-of-space-cylinders-and-quadric-surfaces">Vectors and the Geometry of Space: Cylinders and Quadric Surfaces</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#sections-in-calculus-book-chapter">Sections in Calculus Book Chapter</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#cylinders-and-quadric-surfaces">Cylinders and Quadric Surfaces</a>
+      <a href="#cylinders">Cylinders</a>
+      <a class="toc-sub" href="#example-1-parabolic-cylinder">Example 1: Parabolic Cylinder</a>
+      <a class="toc-sub" href="#example-2-circular-cylinders">Example 2: Circular Cylinders</a>
+      <a class="toc-sub" href="#note-3d-surfaces-vs-2d-traces">Note: 3D Surfaces vs 2D Traces</a>
+      <a href="#quadric-surfaces">Quadric Surfaces</a>
+      <a class="toc-sub" href="#example-3-ellipsoid">Example 3: Ellipsoid</a>
+      <a class="toc-sub" href="#example-4-elliptic-paraboloid">Example 4: Elliptic Paraboloid</a>
+      <a class="toc-sub" href="#example-5-hyperbolic-paraboloid">Example 5: Hyperbolic Paraboloid</a>
+      <a class="toc-sub" href="#example-6-hyperboloid-of-one-sheet">Example 6: Hyperboloid of One Sheet</a>
+      <a class="toc-sub" href="#computer-drawn-graphs-of-quadric-surfaces">Computer-Drawn Graphs of Quadric Surfaces</a>
+      <a class="toc-sub" href="#example-7-hyperboloid-of-two-sheets">Example 7: Hyperboloid of Two Sheets</a>
+      <a class="toc-sub" href="#example-8-elliptic-paraboloid">Example 8: Elliptic Paraboloid</a>
+      <a class="toc-sub" href="#applications-of-quadric-surfaces">Applications of Quadric Surfaces</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1-modeling-earth-as-an-ellipsoid">Exercise 1: Modeling Earth as an Ellipsoid</a>
+      <a class="toc-sub" href="#exercise-2-hyperbolic-paraboloid-generated-from-lines">Exercise 2: Hyperbolic Paraboloid Generated from Lines</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EfmYwT81SebJnU1Ny8Fc5u" target="_blank" rel="noopener">sections playlist</a> &middot; <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ" target="_blank" rel="noopener">Vectors and the Geometry of Space playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-parabolic-cylinder" data-l-youtube="https://youtu.be/V4UIlFWkisk" data-l-telegram="https://t.me/meslinks/23680" href="https://mes.fm/quadric-surfaces-parabolic-cylinder">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23yxEFbyLHWvdgaTbHCbNwePF4mLVviyiUaDk9a7KZC2qSV1Lm2SzzwLaTRtouuVz1fWw.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Graphing a Parabolic Cylinder in 3D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-circular-cylinders" data-l-youtube="https://youtu.be/x_d0Pj7kjug" data-l-telegram="https://t.me/meslinks/23687" href="https://mes.fm/quadric-surfaces-circular-cylinders">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23w3AA83oWutoSLmYUkwsysh1Eh1EWod4hdd3aWjgWCLdS4dYwY8wJ1pK2gR66h5ximQh.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Graphing Circular Cylinders in 3D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-conic-sections" data-l-youtube="https://youtu.be/NdTilhAFsXw" data-l-telegram="https://t.me/meslinks/23704" href="https://mes.fm/quadric-surfaces-conic-sections">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23xpTtj9yZ1fQyH8WDJjYK9Mzz1SGBxkrgDUQrGtMhrDegbYhd2wCoKBW69f4xiKy8rJD.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Intro to Quadric Surfaces and Recap on Conic Sections</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-ellipsoid" data-l-youtube="https://youtu.be/30yEp-lSwM0" data-l-telegram="https://t.me/meslinks/23721" href="https://mes.fm/quadric-surfaces-ellipsoid">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23yJbbngxAMXXrF8NSrQPco5hZNFAa4P1aFHk76A8nrasGsxVoVgd8LGqvNmjJMEW2MEB.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Graphing an Ellipsoid in 3D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-elliptic-paraboloid" data-l-youtube="https://youtu.be/qIsgOTZSwwY" data-l-telegram="https://t.me/meslinks/23768" href="https://mes.fm/quadric-surfaces-elliptic-paraboloid">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23ydRHPzf13Sd5NgyL3VoB5f2y4TjUDTpufzJvkDMkB7uKGp9gCpNypaEkuTx9rDG2vDr.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Graphing an Elliptic Paraboloid in 3D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-hyperbolic-paraboloid" data-l-youtube="https://youtu.be/rDazyk-5fi8" data-l-telegram="https://t.me/meslinks/23781" href="https://mes.fm/quadric-surfaces-hyperbolic-paraboloid">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23zbitmK4HbL6diwcrkc5BCm1uXqN6knf4msG58HT6CXXkb8MnepcDArM2LCwH9HKpkbm.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Graphing a Hyperbolic Paraboloid in 3D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-hyperboloid-one-sheet" data-l-youtube="https://youtu.be/a5SxZACKsoM" data-l-telegram="https://t.me/meslinks/23807" href="https://mes.fm/quadric-surfaces-hyperboloid-one-sheet">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wgm8WPZ1dpfV67my27ukX7w9hmFx7pogGpq9hji6ZoaZWTfY62Qr2ZGWydN4aAMyaFs.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Graphing a Hyperboloid of One Sheet in 3D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-table" data-l-youtube="https://youtu.be/IJ0rl3jt_f4" data-l-telegram="https://t.me/meslinks/23824" href="https://mes.fm/quadric-surfaces-table">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wXLPg5f5AQvkZCHef7bTyEJMe2N1JuNngrd5o1ZHuVtJ1fb5SAo8PY5yHcNikC79btb.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Table of Computer Drawn Quadric Surfaces</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-hyperboloid-two-sheets" data-l-youtube="https://youtu.be/MCSeF52Kn20" data-l-telegram="https://t.me/meslinks/23871" href="https://mes.fm/quadric-surfaces-hyperboloid-two-sheets">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wMx2CEfxoPa8TPZaDAthxi4AJXXBStTXtP2SMQBxiRvqbgPTpoxcJZUCoqKXCYgZtZz.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Graphing a Hyperboloid of Two Sheets in 3D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-shifted-paraboloid" data-l-youtube="https://youtu.be/d5FrR07zAHQ" data-l-telegram="https://t.me/meslinks/23897" href="https://mes.fm/quadric-surfaces-shifted-paraboloid">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23zSNPBj4hSvkxok2NoG9uXRjgBThdHr3iE2YzmCuVC95TfwozKAJW4auoDNCS8Ttyf7M.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Graphing a Shifted Elliptic Paraboloid in 3D</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-applications" data-l-youtube="https://youtu.be/ceWkMHHr5gw" data-l-telegram="https://t.me/meslinks/23915" href="https://mes.fm/quadric-surfaces-applications">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23xyfXUqvmnFArQYPrvRcZwiBcYgS58AJYSf8bYpdrJNv3b65VfrAS6R2TBUMA6hGSbmD.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Applications of Quadric Surfaces: Telescopes, Car Headlights, Microphones, Nuclear Power Plants</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-earth-ellipsoid" data-l-youtube="https://youtu.be/N2HEZAjE54s" data-l-telegram="https://t.me/meslinks/24022" href="https://mes.fm/quadric-surfaces-earth-ellipsoid">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/2432U4oirCvV1QdGtdNYqQg55zricAgoCUFXi4oV8jHxjJgXgqqxhKhL4EPvUXZEZdW2d.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Modeling Earth as an Ellipsoid</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-straight-lines" data-l-youtube="https://youtu.be/-nxmXc1GD-U" data-l-telegram="https://t.me/meslinks/24031" href="https://mes.fm/quadric-surfaces-straight-lines">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/243WqDoZoPfwdatEo7K2Nb7QStB3J4ze5X2VseEVvXxjvatfR6XiTW6u4QQFMu3x2gKSg.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">A Hyperbolic Paraboloid Can Be Generated by Straight lines</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-parabolic-cylinder" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-parabolic-cylinder" data-l-youtube="https://youtu.be/V4UIlFWkisk" data-l-telegram="https://t.me/meslinks/23680">Graphing a Parabolic Cylinder in 3D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-parabolic-cylinder" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/V4UIlFWkisk" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23680" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23yxEFbyLHWvdgaTbHCbNwePF4mLVviyiUaDk9a7KZC2qSV1Lm2SzzwLaTRtouuVz1fWw.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-circular-cylinders" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-circular-cylinders" data-l-youtube="https://youtu.be/x_d0Pj7kjug" data-l-telegram="https://t.me/meslinks/23687">Graphing Circular Cylinders in 3D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-circular-cylinders" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/x_d0Pj7kjug" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23687" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23w3AA83oWutoSLmYUkwsysh1Eh1EWod4hdd3aWjgWCLdS4dYwY8wJ1pK2gR66h5ximQh.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-conic-sections" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-conic-sections" data-l-youtube="https://youtu.be/NdTilhAFsXw" data-l-telegram="https://t.me/meslinks/23704">Intro to Quadric Surfaces and Recap on Conic Sections<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-conic-sections" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/NdTilhAFsXw" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23704" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23xpTtj9yZ1fQyH8WDJjYK9Mzz1SGBxkrgDUQrGtMhrDegbYhd2wCoKBW69f4xiKy8rJD.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-ellipsoid" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-ellipsoid" data-l-youtube="https://youtu.be/30yEp-lSwM0" data-l-telegram="https://t.me/meslinks/23721">Graphing an Ellipsoid in 3D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-ellipsoid" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/30yEp-lSwM0" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23721" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23yJbbngxAMXXrF8NSrQPco5hZNFAa4P1aFHk76A8nrasGsxVoVgd8LGqvNmjJMEW2MEB.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-elliptic-paraboloid" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-elliptic-paraboloid" data-l-youtube="https://youtu.be/qIsgOTZSwwY" data-l-telegram="https://t.me/meslinks/23768">Graphing an Elliptic Paraboloid in 3D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-elliptic-paraboloid" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/qIsgOTZSwwY" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23768" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23ydRHPzf13Sd5NgyL3VoB5f2y4TjUDTpufzJvkDMkB7uKGp9gCpNypaEkuTx9rDG2vDr.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-hyperbolic-paraboloid" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-hyperbolic-paraboloid" data-l-youtube="https://youtu.be/rDazyk-5fi8" data-l-telegram="https://t.me/meslinks/23781">Graphing a Hyperbolic Paraboloid in 3D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-hyperbolic-paraboloid" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/rDazyk-5fi8" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23781" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23zbitmK4HbL6diwcrkc5BCm1uXqN6knf4msG58HT6CXXkb8MnepcDArM2LCwH9HKpkbm.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-hyperboloid-one-sheet" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-hyperboloid-one-sheet" data-l-youtube="https://youtu.be/a5SxZACKsoM" data-l-telegram="https://t.me/meslinks/23807">Graphing a Hyperboloid of One Sheet in 3D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-hyperboloid-one-sheet" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/a5SxZACKsoM" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23807" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wgm8WPZ1dpfV67my27ukX7w9hmFx7pogGpq9hji6ZoaZWTfY62Qr2ZGWydN4aAMyaFs.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-table" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-table" data-l-youtube="https://youtu.be/IJ0rl3jt_f4" data-l-telegram="https://t.me/meslinks/23824">Table of Computer Drawn Quadric Surfaces<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-table" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/IJ0rl3jt_f4" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23824" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wXLPg5f5AQvkZCHef7bTyEJMe2N1JuNngrd5o1ZHuVtJ1fb5SAo8PY5yHcNikC79btb.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-hyperboloid-two-sheets" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-hyperboloid-two-sheets" data-l-youtube="https://youtu.be/MCSeF52Kn20" data-l-telegram="https://t.me/meslinks/23871">Graphing a Hyperboloid of Two Sheets in 3D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-hyperboloid-two-sheets" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/MCSeF52Kn20" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23871" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wMx2CEfxoPa8TPZaDAthxi4AJXXBStTXtP2SMQBxiRvqbgPTpoxcJZUCoqKXCYgZtZz.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-shifted-paraboloid" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-shifted-paraboloid" data-l-youtube="https://youtu.be/d5FrR07zAHQ" data-l-telegram="https://t.me/meslinks/23897">Graphing a Shifted Elliptic Paraboloid in 3D<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-shifted-paraboloid" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/d5FrR07zAHQ" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23897" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23zSNPBj4hSvkxok2NoG9uXRjgBThdHr3iE2YzmCuVC95TfwozKAJW4auoDNCS8Ttyf7M.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-applications" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-applications" data-l-youtube="https://youtu.be/ceWkMHHr5gw" data-l-telegram="https://t.me/meslinks/23915">Applications of Quadric Surfaces: Telescopes, Car Headlights, Microphones, Nuclear Power Plants<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-applications" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/ceWkMHHr5gw" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/23915" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23xyfXUqvmnFArQYPrvRcZwiBcYgS58AJYSf8bYpdrJNv3b65VfrAS6R2TBUMA6hGSbmD.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-earth-ellipsoid" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-earth-ellipsoid" data-l-youtube="https://youtu.be/N2HEZAjE54s" data-l-telegram="https://t.me/meslinks/24022">Modeling Earth as an Ellipsoid<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-earth-ellipsoid" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/N2HEZAjE54s" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/24022" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/2432U4oirCvV1QdGtdNYqQg55zricAgoCUFXi4oV8jHxjJgXgqqxhKhL4EPvUXZEZdW2d.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/quadric-surfaces-straight-lines" data-lp-def="mes" data-l-mes="https://mes.fm/quadric-surfaces-straight-lines" data-l-youtube="https://youtu.be/-nxmXc1GD-U" data-l-telegram="https://t.me/meslinks/24031">A Hyperbolic Paraboloid Can Be Generated by Straight lines<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/quadric-surfaces-straight-lines" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/-nxmXc1GD-U" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/24031" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/243WqDoZoPfwdatEo7K2Nb7QStB3J4ze5X2VseEVvXxjvatfR6XiTW6u4QQFMu3x2gKSg.jpg" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://files.peakd.com/file/peakd-hive/mes/23xf4omKKUCp5Dr1yr6TsvK614ZwWCXbBXkHMLTsPGh1iv6dbbdm98fpzb9psDAonhZox.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/fzsjbngl" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p>▶️<a href="https://3speak.tv/watch?v=mes/fzsjbngl">Watch on 3Speak</a> - <a href="https://odysee.com/@mes:8/Cylinders-and-Quadric-Surfaces:1">Odysee</a> - <a href="https://www.bitchute.com/video/H4CY92XZojQQ/">BitChute</a> - <a href="https://rumble.com/v4jaf73-vectors-and-the-geometry-of-space-cylinders-and-quadric-surfaces.html">Rumble</a> - <a href="">DTube</a> - <a href="https://youtu.be/k4EyLr4uOUA">YouTube</a> - <a href="https://1drv.ms/b/s!As32ynv0LoaIiuEh0Jh0kNq5HCbRSg">PDF notes</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EfmYwT81SebJnU1Ny8Fc5u">Sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ">Vectors and the Geometry of Space playlist</a></p>
+<p>In this video I explore the wonderful world of cylinders and quadric surfaces. Cylinders are defined as a 3D surface that consists of all lines (called rulings) that are parallel to a given line and pass through a given plane curve. Quadric surfaces are the graphs of a second-degree equation in three variables x, y, and z. Unlike quadric surfaces, cylinders have 1 of the x, y, or z variables missing from its equation. This makes the cylinder extend outwards along the missing variable. I also go over some exercises and show that the Earth can be more accurately modeled as an ellipsoid, which is a type of quadric surface. This section is part of the Vectors and Geometry of Space chapter in my Calculus book.</p>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23xf4omKKUCp5Dr1yr6TsvK614ZwWCXbBXkHMLTsPGh1iv6dbbdm98fpzb9psDAonhZox.jpeg" alt="Cylinders and Quadric Surfaces.jpeg"></p>
+<p>The topics covered as well as their timestamps are listed below. </p>
+<ul>
+<li>Intro: 0:00 </li>
+<li>Calculus Book Reference: 0:50</li>
+<li>Sections in Calculus Book Chapter: 1:03</li>
+<li>Topics to Cover: 1:49</li>
+</ul>
+<ol>
+<li>Cylinders and Quadric Surfaces: 3:22</li>
+<li>Cylinders: 5:10<ul>
+<li>Example 1: Parabolic Cylinder: 5:28</li>
+<li>Example 2: Circular Cylinders: 10:31<ul>
+<li>(a) Vertical Cylinder: 10:44</li>
+<li>(b) Horizontal Cylinder: 14:45</li>
+</ul>
+</li>
+<li>Note: 3D Surfaces vs 2D Traces: 17:40</li>
+</ul>
+</li>
+<li>Quadric Surfaces: 18:54<ul>
+<li>Example 3: Ellipsoid: 24:23</li>
+<li>Example 4: Elliptic Paraboloid: 37:25</li>
+<li>Example 5: Hyperbolic Paraboloid: 45:01</li>
+<li>Example 6: Hyperboloid of One Sheet: 1:06:03</li>
+<li>Computer-Drawn Graphs of Quadric Surfaces: 1:12:19<ul>
+<li>Table 1: Graphs of Quadric Surfaces: 1:12:57</li>
+</ul>
+</li>
+<li>Example 7: Hyperboloid of Two Sheets: 1:18:13</li>
+<li>Example 8: Elliptic Paraboloid: 1:29:36</li>
+<li>Applications of Quadric Surfaces: 1:41:25</li>
+</ul>
+</li>
+<li>Exercises <ul>
+<li>Exercise 1: Modeling Earth as an Ellipsoid: 1:46:54<ul>
+<li>(a) Earth&#39;s Ellipsoid Equation: 1:48:06</li>
+<li>(b) Parallels or Circular Lines of Equal Latitude: 1:53:24</li>
+<li>(c) Meridians or Elliptical Lines of Equal Longitude: 1:58:56</li>
+</ul>
+</li>
+<li>Exercise 2: Hyperbolic Paraboloid Generated from Lines: 2:05:51</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li>Outro: 2:21:43</li>
+</ul>
+<hr>
+<h3>Playlists</h3>
+<p><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EfmYwT81SebJnU1Ny8Fc5u">Video sections</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EfmYwT81SebJnU1Ny8Fc5u">Vectors and the Geometry of Space</a></p>
+<hr>
+<h3>View Video Notes Below!</h3>
+<hr>
+<blockquote>
+<p><a href="https://www.youtube.com/channel/UCUUBq1GPBvvGNz7dpgO14Ow/join">Become a MES Super Fan</a> - <a href="https://mes.fm/donate">Donate</a> - <a href="http://mes.fm/subscribe">Subscribe via email</a> - <a href="https://mes.fm/store">MES merchandise</a> </p>
+<ul>
+<li><a href="https://mes.fm/links">MES Links webpage</a> - <a href="https://t.me/meslinks">MES Links Telegram</a> - <a href="https://mes.fm/truth">MES Truth</a></li>
+</ul>
+<p><strong>Reuse of my videos:</strong></p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.<blockquote>
+<p><strong>Fight back against censorship:</strong></p>
+</blockquote>
+</li>
+<li>Bookmark sites/channels/accounts and check periodically.</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p><strong>Recommended Books:</strong> <a href="https://mes.fm/judywoodbook">&quot;Where Did the Towers Go?&quot;</a> by Dr. Judy Wood </p>
+<p><strong>Join my forums:</strong> <a href="https://peakd.com/c/hive-128780">Hive community</a> - <a href="https://reddit.com/r/AMAZINGMathStuff">Reddit</a> - <a href="https://mes.fm/chatroom">Discord</a></p>
+<p><strong>Follow along my epic video series:</strong> <a href="https://mes.fm/science-playlist">MES Science</a> - <a href="https://peakd.com/mesexperiments/@mes/list">MES Experiments</a> - <a href="https://peakd.com/antigravity/@mes/series">Anti-Gravity</a> (<a href="https://peakd.com/antigravity/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept">MES Duality</a>) - <a href="https://mes.fm/freeenergy-playlist">Free Energy</a> - <a href="https://peakd.com/pg/@mes/videos">PG</a></p>
+<hr>
+<p><strong>NOTE 1:</strong> If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">MES tutorial</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain $HIVE</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p><strong>Browser extension recommendations:</strong> <a href="https://mes.fm/videospeed-extension">Increase video speed</a> - <a href="https://mes.fm/volume-extension">Increase video audio</a> - <a href="https://mes.fm/speech-extension">Text to speech</a> (<a href="https://mes.fm/speech-android">Android app</a>) – <a href="https://chrome.google.com/webstore/detail/archive-page/gcaimhkfmliahedmeklebabdgagipbia">Archive webpages</a></p>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="vectors-and-the-geometry-of-space-cylinders-and-quadric-surfaces">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('vectors-and-the-geometry-of-space-cylinders-and-quadric-surfaces-list')"><center>Vectors and the Geometry of Space: Cylinders and Quadric Surfaces <span id="arrowIcon-vectors-and-the-geometry-of-space-cylinders-and-quadric-surfaces-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="vectors-and-the-geometry-of-space-cylinders-and-quadric-surfaces-list" class="chapter-toggle-list"><div class="chapter-toggle chapter-sub" id="calculus-book-reference">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('calculus-book-reference-list')">Calculus Book Reference <span id="arrowIcon-calculus-book-reference-list" class="arrow-icon">&#9660;</span></h2>
+<div id="calculus-book-reference-list" class="chapter-toggle-list"><p>Note that I mainly follow along the following calculus book:</p>
+<ul>
+<li><strong>Calculus: Early Transcendentals 7th Edition by James Stewart</strong></li>
+<li><strong>Note:</strong> In the earlier videos I used the 6th edition.</li>
+</ul>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="sections-in-calculus-book-chapter">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('sections-in-calculus-book-chapter-list')">Sections in Calculus Book Chapter <span id="arrowIcon-sections-in-calculus-book-chapter-list" class="arrow-icon">&#9660;</span></h2>
+<div id="sections-in-calculus-book-chapter-list" class="chapter-toggle-list"><p>I have made a list of the sections in this particular chapter with links to the Hive post of the videos I have already finished.</p>
+<p>Note that I have started splitting each long video into sections and made a playlist for each. </p>
+<ol>
+<li><a href="https://peakd.com/hive-128780/@mes/vector-space-and-geometry-3d-coordinate-systems">3-D Coordinate Systems</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-vectors">Vectors</a><ul>
+<li><a href="https://peakd.com/hive-128780/@mes/complex-numbers-as-rotation-matrices">Complex Numbers as Rotation Matrices</a> (<a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0E6x0dZEAx77Kqv7LLxYdbx">Playlist</a>)</li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-dot-product">The Dot Product</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GbHgvpTY1mx61nTNO-Msl8">Playlist</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product">The Cross Product</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FuRJ8rg-YVQvfPoPOwhuRW">Playlist</a><ul>
+<li><a href="https://peakd.com/hive-128780/@mes/discovery-project-geometry-of-a-tetrahedron">Discovery Project: The Geometry of a Tetrahedron</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GoEi9wxl8nTFcfw1ay-_1T">Playlist</a></li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/equations-of-lines-and-planes">Equations of Lines and Planes</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV">Playlist</a><ul>
+<li><strong><a href="https://peakd.com/hive-128780/@mes/laboratory-project-putting-3d-in-perspective">Laboratory Project: Putting 3D in Perspective</a></strong> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0ElsrMs_IBprUoHocIwyAmK">Playlist</a></li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/cylinders-and-quadric-surfaces">Cylinders and Quadric Surfaces</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EfmYwT81SebJnU1Ny8Fc5u">playlist</a> - <strong>Current Video</strong></li>
+<li>Review<ul>
+<li>True-False Quiz</li>
+</ul>
+</li>
+<li>Problems Plus</li>
+</ol>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="topics-to-cover">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('topics-to-cover-list')">Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><p>Note that the timestamps will be included in the video description for each topic listed below.</p>
+<ol>
+<li>Cylinders and Quadric Surfaces</li>
+<li>Cylinders<ul>
+<li>Example 1: Parabolic Cylinder</li>
+<li>Example 2: Circular Cylinders<ul>
+<li>(a) Vertical Cylinder</li>
+<li>(b) Horizontal Cylinder</li>
+</ul>
+</li>
+<li>Note: 3D Surfaces vs 2D Traces</li>
+</ul>
+</li>
+<li>Quadric Surfaces<ul>
+<li>Example 3: Ellipsoid</li>
+<li>Example 4: Elliptic Paraboloid</li>
+<li>Example 5: Hyperbolic Paraboloid</li>
+<li>Example 6: Hyperboloid of One Sheet</li>
+<li>Computer-Drawn Graphs of Quadric Surfaces<ul>
+<li>Table 1: Graphs of Quadric Surfaces</li>
+</ul>
+</li>
+<li>Example 7: Hyperboloid of Two Sheets</li>
+<li>Example 8: Elliptic Paraboloid</li>
+<li>Applications of Quadric Surfaces</li>
+</ul>
+</li>
+<li>Exercises<ul>
+<li>Exercise 1: Modeling Earth as an Ellipsoid<ul>
+<li>(a) Earth&#39;s Ellipsoid Equation</li>
+<li>(b) Parallels or Circular Lines of Equal Latitude</li>
+<li>(c) Meridians or Elliptical Lines of Equal Longitude</li>
+</ul>
+</li>
+<li>Exercise 2: Hyperbolic Paraboloid Generated from Lines</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="cylinders-and-quadric-surfaces">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('cylinders-and-quadric-surfaces-list')"><center>Cylinders and Quadric Surfaces <span id="arrowIcon-cylinders-and-quadric-surfaces-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="cylinders-and-quadric-surfaces-list" class="chapter-toggle-list"><p>We have already looked at two special types of surfaces: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV">planes</a> and <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GiAJeLMzhOsrMliibfce5m">spheres</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsopd5CR8tZKtXNaTdpUcLS4932KWuSrAtDvJBbAYgVdKb9KEujs9t693ERgPUYX147.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wgmCw1exdyk24n59SAsNZMHpwGZRmJfJV1swdJrnRfi9NSajgxUkkbmBGFtjb5cAaEy.png" alt="image.png"></p>
+<p>Here we investigate two other types of surfaces: cylinders and quadric surfaces.</p>
+<p>In order to sketch the graph of a surface it is useful to determine the curves of intersection of the surface with planes parallel to the coordinate planes.</p>
+<p>These curves are called <strong>traces</strong> (or cross-sections) of the surface.</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="cylinders">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('cylinders-list')"><center>Cylinders <span id="arrowIcon-cylinders-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="cylinders-list" class="chapter-toggle-list"><p>A <strong>cylinder</strong> is a surface that consists of all lines (called <strong>rulings</strong>) that are parallel to a given line and pass through a given plane curve.</p>
+<div class="chapter-toggle chapter-sub" id="example-1-parabolic-cylinder">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-parabolic-cylinder-list')">Example 1: Parabolic Cylinder <span id="arrowIcon-example-1-parabolic-cylinder-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-parabolic-cylinder-list" class="chapter-toggle-list"><p>Sketch the graph of the surface z = x<sup>2</sup>.</p>
+<p><strong>Solution:</strong></p>
+<p>Notice that the equation of the graph, z = x<sup>2</sup>, doesn&#39;t involve y.</p>
+<p>This means that any vertical plane with equation y = k (parallel to the xz-plane) intersects the graph in a curve with equation z = x<sup>2</sup>.</p>
+<p>So these vertical traces are parabolas. </p>
+<p>The figure below shows how the graph is formed by taking the parabola z = x<sup>2</sup> in the xz-plane and moving it in the direction of the y-axis.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcPAtjCktzkZrzwWcK1h3xSTzZqt3faRkGjy9vQBXvvF4s6bZQF8Uwddi3HPJHfoMSQ.png" alt="image.png"></p>
+<p>Here is the graph in GeoGebra&#39;s 3D graphing calculator: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23zmBWwChsGLbx5pKnUZjfuVDPNJZQTbEaP1FPgjQF3XcoebpRZBpXjCmSKQFWgrMGmMA.png" alt="image.png"></p>
+<p>The graph is a surface, called a <strong>parabolic cylinder</strong>, made up of infinitely shifted copies of the same parabola.</p>
+<p>Here the rulings of the cylinder are parallel to the y-axis.</p>
+<p>We noticed that the variable y is missing from the equation of the cylinder in <strong>Example 1</strong>.</p>
+<p>This is typical of a surface whose rulings are parallel to one of the coordinate axes.</p>
+<p>If one of the variables x, y, or z is missing from the equation of a surface, then the surface is a cylinder.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2-circular-cylinders">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-circular-cylinders-list')">Example 2: Circular Cylinders <span id="arrowIcon-example-2-circular-cylinders-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-circular-cylinders-list" class="chapter-toggle-list"><p>Identify and sketch the surfaces:</p>
+<p><strong>(a)</strong> x<sup>2</sup> + y<sup>2</sup> = 1</p>
+<p><strong>(b)</strong> y<sup>2</sup> + z<sup>2</sup> = 1</p>
+<h3>Solution to (a): Vertical Cylinder</h3>
+<p>Since z is missing and the equations x<sup>2</sup> + y<sup>2</sup> = 1, z = k represent a circle with radius 1 in the plane z = k, the surface x<sup>2</sup> + y<sup>2</sup> = 1 is a circular cylinder whose axis is the z-axis.</p>
+<p>Here the rulings are vertical lines.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGQU9bKdTiraYFLTJ649Z3hspXGHGg84nfUvCk1GqgENDaUiM66kwr5cicrvCC.png" alt="image.png"></p>
+<p>Graphing in GeoGebra.
+<a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2424HHMZzfPpRRA5MEsURRaXXRWD3W47jMRh2oYDfCSpKtGwUszUQWhzFgBBd1SUU1DfS.png" alt="image.png"></p>
+<h3>Solution to (b): Horizontal Cylinder</h3>
+<p>In this case x is missing and the surface is a circular cylinder whose axis is the x-axis.</p>
+<p>It is obtained by taking the circle y<sup>2</sup> + z<sup>2</sup> = 1, x = 0 in the yz-plane and moving it parallel to the x-axis.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcPAu8nagtpy3SzSwHwsKTdumwxwWFJLEVgkN3Xu4ZkzbLrSws3vhuYbddTnJb3zuyk.png" alt="image.png"></p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EpnJ5tCeZm8GQZbGgWo52WhJtYRiTbczLkQTvDp1qVpW7vWdRKCuqACFmgvgsfQTkPW.png" alt="image.png">
+	</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="note-3d-surfaces-vs-2d-traces">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('note-3d-surfaces-vs-2d-traces-list')">Note: 3D Surfaces vs 2D Traces <span id="arrowIcon-note-3d-surfaces-vs-2d-traces-list" class="arrow-icon">&#9660;</span></h2>
+<div id="note-3d-surfaces-vs-2d-traces-list" class="chapter-toggle-list"><p>When you are dealing with surfaces, it is important to recognize that an equation like x<sup>2</sup> + y<sup>2</sup> = 1 represents a cylinder and not a circle.</p>
+<p>The trace of a cylinder x<sup>2</sup> + y<sup>2</sup> = 1 in the xy-plane is the circle with equations x<sup>2</sup> + y<sup>2</sup> = 1, z = 0.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="quadric-surfaces">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('quadric-surfaces-list')"><center>Quadric Surfaces <span id="arrowIcon-quadric-surfaces-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="quadric-surfaces-list" class="chapter-toggle-list"><p>A <strong>quadric surface</strong> is the graph of a second-degree equation in three variables x, y, and z.</p>
+<p>The most general such equation is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48QSkK4hn8g2yyzU4ZYXaya2UdB5v65NAVT6BiwefGoy2isGUQtW6AaU7cNr43TbNB.png" alt="image.png"></p>
+<p>where A, B, C, … , J are constants, but by translation and rotation (and completing the square) it can be brought into one of the two standard forms:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNs53rwf5e7gmCHo5PfJshjemuSqTzVoDqeeg6k6yGUQ32NCmhn8tLDZuT98kQM2yt.png" alt="image.png"></p>
+<p>Quadric surfaces are the counterparts in three dimensions of the <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FEUsuxP3KS5DRbidSSGBPL">conic sections</a> in the plane.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSx4EzBA42FdYximTRiD4rJD1eznPDqmELoyvc3dbMYBDM7T86ypP7NGks9vaRgJPLg.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BJ5b2Zi1YTquymQJpZigfAnS7xhw4muhJsZjgWzKJ7FJ8FN8QJKzy9SifTgoUk6B.png" alt="image.png">
+<a href="https://amsi.org.au/ESA_Senior_Years/SeniorTopic2/2a/2a_3links.html">Image</a>: Equations of conic sections</p>
+<div class="chapter-toggle chapter-sub" id="example-3-ellipsoid">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-ellipsoid-list')">Example 3: Ellipsoid <span id="arrowIcon-example-3-ellipsoid-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-ellipsoid-list" class="chapter-toggle-list"><p>Use traces to sketch the quadric surface with equation:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmJohyxQ3ESPqpMUp8bQBCuZHDukuzo3G47sainjA3Ya396DwL2ogT6G8zcFyzfLcT.png" alt="image.png"></p>
+<p><strong>Solution:</strong></p>
+<p>By substituting z = 0, we find the trace in the xy-plane is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmqGiHyiwTeTtT9iLoGa2EBKsjjgTCUM5RzFF9UWFzhsSLjarJ8LwvP311oY3kKgFH.png" alt="image.png"></p>
+<p>which we recognize as an equation of an ellipse.</p>
+<p>In general, the horizontal trace in the plane z = k is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySYyvqekx3D3SYZmj6xX4uQzmBVNmLZaAAsx8PBcKvyVTRBR31XQes67qMRTsx.png" alt="image.png"></p>
+<p>which is an ellipse, provided that k<sup>2</sup> &lt; 4, that is, - 2 &lt; k &lt; 2. This is so that the right side isn&#39;t negative (or zero) since the left side is always positive.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxQSgzjJzEJGLrGxxtqxoe7B5ehpjQw3KGeopihbFEjW1yEaB1KG8aSMPipL7v.png" alt="image.png"></p>
+<p>Similarly, the vertical traces are also ellipses:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BTut2oCySAct7C67LHy64R3RY5M4tSw4mko9od7ZB1kj3QoSn1z4k5hRjxUbDJhX.png" alt="image.png"></p>
+<p>The figure below shows how drawing some traces indicates the shape of the surface.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvYt89JhL3aFjX67HM7auYRqEGxc8NSZkxYMdhzgSg679Yoz9Cf4bHs8bMNDJY.png" alt="image.png"></p>
+<p>Here is a better image from my Calculus book.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Epxv5Yj3WwWNZCcNdaTrfnrnJCGXfk89AGTJNG6SRLqqLxsraM4C1pjFLjnDafALEEQ.png" alt="image.png"></p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFw4yxb1brqLZvnXZLqK4VvWWbBmDeussNrsSpp9NNVQXKpMuNEvGuaDSdfVHrQXq4x.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/245csUFE9LLseZboEbx9SN5o9cWL9m4GaBptVR35HAcPH3hKLPgFGLcd9kfa61XVMBCDb.png" alt="image.png">
+	
+It&#39;s called an <strong>ellipsoid</strong> because all of its traces are ellipses.</p>
+<p>Notice that it is symmetric with respect to each coordinate plane; this is a reflection of the fact that its equation involves only even powers of x, y, and z.  </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ym6DkA3tshjSPeiXi3qV8rUMDCDBZXFhEYrU5HdMnn9GcMcorYZYxCRpV82hDw.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-4-elliptic-paraboloid">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-elliptic-paraboloid-list')">Example 4: Elliptic Paraboloid <span id="arrowIcon-example-4-elliptic-paraboloid-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-elliptic-paraboloid-list" class="chapter-toggle-list"><p>Use traces to sketch the surface z = 4x<sup>2</sup> + y<sup>2</sup>.</p>
+<p><strong>Solution:</strong></p>
+<p>If we put x = 0, we get z = y<sup>2</sup>, so the yz-plane intersects the surface in a parabola.</p>
+<p>If we put x = k (a constant), we get z = y<sup>2</sup> + 4k<sup>2</sup>.</p>
+<p>This means that if we slice the graph with any plane parallel to the yz-plane, we obtain a parabola that opens upward.</p>
+<p>Similarly, if y = k, the trace is z = 4x<sup>2</sup> + k<sup>2</sup>, which is again a parabola that opens upwards.</p>
+<p>If we put z = k, we get the horizontal traces 4x<sup>2</sup> + y<sup>2</sup> = k, which we recognize as a family of ellipses.</p>
+<p>Knowing the shapes of the traces, we can sketch the graph below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySQGkWacHrWu6xULH4LAuzPf4xqT9Zjdn5WyhYcEnbuxSUCWT6YSkaiFTLSZVv.png" alt="image.png"></p>
+<p>Here is a more clear image from my Calculus book.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/242DffK4gsnggmnzBH7wjwZMRiRRBm6Nw8LzxcKjvWoQQ967ejxomiCSHVYSgaBU7CF32.png" alt="image.png"></p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoeM9J6Zn5siRkNK7nXqpFLpNffdwcFzHdNNseJsnZrKfeznXVvSCA5oByn5UGMMsNS.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243g9K8jvLzHAWYaDj6b3hmqNzFVsVKajsZRKtaTWocbokhs2GsBP8egv2Hxxs2vaUnKc.png" alt="image.png"></p>
+<p>Because of the elliptical and parabolic traces, the quadric surface z = 4x<sup>2</sup> + y<sup>2</sup> is called an <strong>elliptic paraboloid</strong>.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-5-hyperbolic-paraboloid">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-5-hyperbolic-paraboloid-list')">Example 5: Hyperbolic Paraboloid <span id="arrowIcon-example-5-hyperbolic-paraboloid-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-5-hyperbolic-paraboloid-list" class="chapter-toggle-list"><p>Sketch the surface z = y<sup>2</sup> - x<sup>2</sup>.</p>
+<p><strong>Solution:</strong></p>
+<p>The traces in the vertical planes x = k are the parabolas z = y<sup>2</sup> - k<sup>2</sup>, which open upward.</p>
+<p>The traces in y = k are the parabolas z = -x<sup>2</sup> + k<sup>2</sup>, which open downward.</p>
+<p>The horizontal traces are y<sup>2</sup> - x<sup>2</sup> = k, a family of hyperbolas. </p>
+<p>We can draw the family of traces below and show how the traces appear when placed in their correct planes.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4Js72B21J6H6c8JnvrMsFz27e4gFF3gi1Zqt7yzhWbj73zzTw53mGeghoD45PwbQe.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8TxcaKyxjK8uCxbKX5dkV4HZjXKpQJ36522di1RF8AkUzFrUhmUWVXp73RnUCb.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNRVyjMyU93mdzL51fmNDjbFKN7SRktaenc9zv7UhgXU1BLwUwYaLVF9thA1LGMsMu.png" alt="image.png"></p>
+<p>For clarity, here are the graphs from my calculus book.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48QvbjPyLWLcqn7C8AgfRMifQ1RkVfeFzp3eVCWqxYt8YGetqtNWrmnegp9pnxX352.png" alt="image.png"></p>
+<p>If we fit together the traces, we can form the surface z = y<sup>2</sup> - x<sup>2</sup>, a <strong>hyperbolic paraboloid</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQFMQVYGa2ofQXzUyf52f4fbuPH1M5EmemGBQK7Y9paSSsCWWB7ZNBDU6iWBXQ5.png" alt="image.png"></p>
+<p>For clarity, here is the graph from my calculus book.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EnWMQfMcZWYBqFwzPeqV2hZoXYU51mH1Jv3iPSxEPFJxkZ1Msuo1LEoamqSc6ZLuS8x.png" alt="image.png"></p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w3EZzNRdAeYtbTL48LrPa14XUCpE3EqzYDqPyuDmSb43X9T5JNwRYNYWvK5m9yeCgJ9.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23zbjAeFyBNQ5LXqmsyLZS7ec3pCtH8dJK5z7ziKzi7uVD7eRgjgcnjSyc3sHwm1wBcM2.png" alt="image.png"></p>
+<p>Notice that the shape of the surface near the origin resembles that of a saddle.</p>
+<p>This surface will be investigated further in a future video when we discuss saddle points.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-6-hyperboloid-of-one-sheet">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-6-hyperboloid-of-one-sheet-list')">Example 6: Hyperboloid of One Sheet <span id="arrowIcon-example-6-hyperboloid-of-one-sheet-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-6-hyperboloid-of-one-sheet-list" class="chapter-toggle-list"><p>Sketch the surface:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw9yBHVe5DtBsqMXhiuMHTFRGUoDaDUtKjg7t16Cnvg6TgLfuEMNiKFA5qbGKKFXdRN.png" alt="image.png"></p>
+<p><strong>Solution:</strong> </p>
+<p>The trace in any horizontal plane z = k is the ellipse:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8UCCmpSnfhDKpTzdZ3QLLXuZzdZ97f8NaqsxunfBRU6Caz9MZfpPBWhANqueVd.png" alt="image.png"></p>
+<p>but the traces in the xz and yz-planes are the hyperbolas:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BTut2rtU4dK9Gor1jpGSHy3wXmGSqhaHhs3xaiHkEmU4PTpMETPdS5W5EPHDexE2.png" alt="image.png"></p>
+<p>This surface is called a <strong>hyperboloid of one sheet</strong> and is sketched below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6SGJLzxhbpC12iKuejbCy3qJg5pszMBRWXgzbTMUWZLRx5hoBTWyRnjmW8iBqGSRS.png" alt="image.png"></p>
+<p>Here is the same image from my Calculus book:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244yGtTCA5ETEK1LpTdi3AQcZYsCaZfAjRoNpHE5BM4v1jfFQXK5W5gZF3NEesYdVN94c.png" alt="image.png"></p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wCd1Stk8hhBMqQdKA2c7PiRxZtLjgw6m2QRXm8f3AA8S4dk2YjBwMVyLy3EZ4rGt99o.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/245TWxLDvQGESqHxUFcE6mfSC6XXKRKbX45UsBghvw9b51j2JtyYd6WgQ7idEyiwMaCho.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="computer-drawn-graphs-of-quadric-surfaces">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('computer-drawn-graphs-of-quadric-surfaces-list')">Computer-Drawn Graphs of Quadric Surfaces <span id="arrowIcon-computer-drawn-graphs-of-quadric-surfaces-list" class="arrow-icon">&#9660;</span></h2>
+<div id="computer-drawn-graphs-of-quadric-surfaces-list" class="chapter-toggle-list"><p>The idea of using traces to draw a surface is employed in three-dimensional graphing software for computers.</p>
+<p>In most such software, traces in the vertical planes x = k and y = k are drawn for equally spaced values of k, and parts of the graph are eliminated using <a href="https://youtu.be/JS1bbyvdhsA">hidden line removal</a>.</p>
+<p><strong>Table 1</strong> shows computer drawn graphs of the six basic types of quadric surfaces in standard form.</p>
+<p>All surfaces are symmetric with respect to the z-axis.</p>
+<p>If a quadric surface is symmetric about a different axis, its equation changes accordingly.</p>
+<h3>Table 1: Graphs of quadric surfaces</h3>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNhmKCANXKUGAbX3y12vEgiNzn21dMFJGXF2DK9uWvqdmQ5jJbfbN3LgZ8kDwaH4Xo.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFufP6nfN8hKTsUQCeKizHbty3imKj38EEf1b5XBrLSundYEmosbNAtMTKSuZieYb8K.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-7-hyperboloid-of-two-sheets">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-7-hyperboloid-of-two-sheets-list')">Example 7: Hyperboloid of Two Sheets <span id="arrowIcon-example-7-hyperboloid-of-two-sheets-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-7-hyperboloid-of-two-sheets-list" class="chapter-toggle-list"><p>Identify and sketch the surface 4x<sup>2</sup> - y<sup>2</sup> + 2z<sup>2</sup> + 4 = 0.</p>
+<p><strong>Solution:</strong></p>
+<p>Dividing by -4, we first put the equation in standard form:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxS1XX8Ke9ov8xLTnxXNXmQXRdWsJJGVg5pEDMf6nYppWJ4QW9BSMNA6JNTNoH.png" alt="image.png"></p>
+<p>Comparing this equation with <strong>Table 1</strong>, we see it represents a hyperboloid of two sheets, the only difference being that in this case the axis of the hyperboloid is the y-axis.</p>
+<p>The traces in the xy and yz-planes are the hyperbolas:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQF2rAS8qjACrWeSc9VUKfjx6rkeERR9nqfQ2cvZdkLucB6UG1R4R7r4ecjUSVH.png" alt="image.png"></p>
+<p>The surface has no trace in the xz-plane, but traces in the vertical planes y = k for |k| &gt; 2 are the ellipses:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySEA6mtXy9cUqFYuJd2ovzZ1igYBSye58An7fRgFzKw2LuWfRAh8oWBy3GbNyD.png" alt="image.png"></p>
+<p>The above equation can be written as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySRsZLapMB5hxmCcKruSPo3yxS3YTkmvjQHFUywGFpa8E3TxnVQ1MXKi1CnN34.png" alt="image.png"></p>
+<p>These traces are used to make the sketch below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGrR1cQHoLfsZPTcN2LCFtKDj6KVmAA13ok2i6mWMBfgsBJYwgm9uJHB7crWcU.png" alt="image.png"></p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wCd1Stk3kBWZyUeMkGVePeVjdQpZBhnXKCv2Y37LTusf5W7dYCTr7HufTZNsLFf55Pi.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243gDg6DwMiWPPfdnYir7Wz3tWgFfj2Riy4GQsGdWifWLMqSrGwrkiiC8xQu36n5jGczb.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-8-elliptic-paraboloid">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-8-elliptic-paraboloid-list')">Example 8: Elliptic Paraboloid <span id="arrowIcon-example-8-elliptic-paraboloid-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-8-elliptic-paraboloid-list" class="chapter-toggle-list"><p>Classify the quadric surface x<sup>2</sup> + 2z<sup>2</sup> - 6x - y + 10 = 0.</p>
+<p><strong>Solution:</strong></p>
+<p>By completing the square we can rewrite the equation as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JhGpWefvB5zXNeqqGKbdqtUvmEFJk8ogTgTyMVy83gBr7YV5WrSv22rUF7Re44aB.png" alt="image.png"></p>
+<p>Comparing this equation with <strong>Table 1</strong>, we see that it represents an elliptic paraboloid.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wN1x7fo7vGC6G7mbZ6vXHwinLkdQKR9KPSiMoZDg4V27o7nzkuwU6gH4sK9PGaTUkE3.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmm5sZFRBFBmLPRjU818rQAyeKdZaWjZ7rLAgXGMCGjehi1TixVdeLoDCX6WDKHPZM2.png" alt="image.png"></p>
+<p>Here, however, the axis of the paraboloid is parallel to the y-axis, and it has been shifted so that its vertex is the point (3, 1, 0).</p>
+<p>The traces in the plane y = k (k &gt; 1) are the ellipses:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoEwkAwNro8Mrt4cZzN5sknJhi3bWW9YTC69PGLuDHyemvQM9phajN3Wk8pqCjxKfbR.png" alt="image.png"></p>
+<p>The traces in the xy-plane and the x = 3 plane are the parabolas with equations:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGrR2ZebX6EBkcAvNJUbQqHov9PdSY7mtFT4a1R3EQCjUtVjxbD3F4FEEdDt7n.png" alt="image.png"></p>
+<p>The paraboloid is sketched in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGkKbAkmEdJNaG8fvephWoh3i16Wfwy6SRVwE8VFzVSUY3nMXt6wdbCNjzcHbx.png" alt="image.png"></p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eoibtkvs7BK9izh6QWK9c6xw3iss95fQnqm2CrhZ52V7ste6xRWsbY4TnStKvpLz3vq.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xVkwtLvTze3uUuSgf5vhxSoaXDFc3p43yZN4qiHYw4YdJBCoLZXbTcsDS7y8VAX513a.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="applications-of-quadric-surfaces">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('applications-of-quadric-surfaces-list')">Applications of Quadric Surfaces <span id="arrowIcon-applications-of-quadric-surfaces-list" class="arrow-icon">&#9660;</span></h2>
+<div id="applications-of-quadric-surfaces-list" class="chapter-toggle-list"><p>Examples of quadric surfaces can be found in the world around us.</p>
+<p>In fact, the world itself is a good example.</p>
+<p>Although the Earth is commonly modeled as a sphere, a more accurate model is an ellipsoid because the Earth&#39;s rotation has caused a flattening at the poles (See <strong>Exercise 1</strong>).</p>
+<p>Circular paraboloids, obtained by rotating a parabola about its axis, are used to collect and reflect light, sound, and radio and television signals.</p>
+<p>In a radio telescope, for instance, signals from distant stars that strike the bowl are all reflected to the receiver at the focus and are therefore amplified. (The idea is explained in my <a href="https://youtu.be/Frd94l5Lfjs">earlier video</a> which is briefly explained below).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeRoJ2Ge5WVANhLi7emhnrurmqyZ4Nwx75NSvEw7E7BWq7ewwQi93W8XCx6inGgiM.png" alt="image.png">
+<a href="https://peakd.com/mathematics/@mes/video-notes-conic-sections-parabolas-example-2-paraboloid-headlights-and-telescopes-problems-plus">Image</a>: The angles from the focus to any point on a parabola equal each other: <strong>α = β</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EqSaPVmgrT4Q1Agai3HcSsKqjwHHvrgxx531DhtPPLVJPLa7WC1FKLdyCzvtAjLFYxu.png" alt="image.png">
+Paraboloids are used as the shape of some automobile headlights and mirrors for telescopes.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t81sGT1ZyG6q5rN7nWUZR7AxJSb1qbHELtp7x1dreCKrp6Ch2syhob5MWLnN1JPCjAE.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6Z4aaoEVy6zaxDaspH1uKosFs8xkK2NqpBYj6bVdAgZp922U1VAbtEoCPtQ5Yw3MDW.png" alt="image.png">
+The primary mirror is parabolic, reflecting the parallel rays to the focus. The secondary (flat) mirror redirects this towards the eyepiece.
+	
+The same principle applies to microphones and satellite dishes in the shape of paraboloids.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23ynmW3roWYJRBsLi7pRVRyxLt1hdK863CeEutiH5uEQgKTdszwi7ML9zvuPduqM5ioyP.png" alt="image.png">
+<a href="https://www.bhphotovideo.com/explora/pro-audio/buying-guide/the-ps-and-qs-of-parabolic-microphones">Image</a>: Parabolic microphone</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo8ZdC9CsRBmV5ZQ6b2Sd6tcpp3FDBqgXA5B75whWcuhUJFiDJNooGgjrHhuFMPzxYf.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244xwHrN4XGWyvfGpfgm5aagLQ2MdEe5AcXRKWV6KzGcxHPMSrjPbnhciZnRupxtp48fJ.png" alt="image.png">
+A satellite dish reflects signals to the focus of a paraboloid.</p>
+<p>Cooling towers for nuclear reactors are usually designed in the shape of hyperboloids of one sheet for reasons of structural stability.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243M9Wpx8dTrFqZPPsgJW1ZQpTpvW3bcQiWTAVZW9BtEhYA8LyaRUc5XjCwUAFyAmB8dZ.png" alt="image.png">
+Nuclear reactors have cooling towers in the shape of hyperboloids.
+	
+<a href="https://youtu.be/FciC17mNu_I">Pairs of hyperboloids</a> are used to transmit rotational motion between skew axes. (The cogs of the gears are the generating lines of the hyperboloids. See <strong>Exercise 2</strong>).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xyrRpSdFP8cpVpUf6XPvFuwBTNVp3sBgwXhMfevCwkNVtE53EgRVSwPzbQkzmXaGX6v.png" alt="image.png">
+Hyperboloids produce gear transmission.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercises">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercises-list')"><center>Exercises <span id="arrowIcon-exercises-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercises-list" class="chapter-toggle-list">
+<div class="chapter-toggle chapter-sub" id="exercise-1-modeling-earth-as-an-ellipsoid">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-1-modeling-earth-as-an-ellipsoid-list')">Exercise 1: Modeling Earth as an Ellipsoid <span id="arrowIcon-exercise-1-modeling-earth-as-an-ellipsoid-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-1-modeling-earth-as-an-ellipsoid-list" class="chapter-toggle-list"><p>Traditionally, the Earth&#39;s surface has been modeled as a sphere, but the World Geodetic System of 1984 (WGS-84) uses an ellipsoid as a more accurate model.</p>
+<p>It places the center of the Earth at the origin and the North Pole on the positive z-axis.</p>
+<p>The distance from the center to the poles is 6356.523 km and the distance to a point on the equator is 6378.137 km.</p>
+<p><strong>(a)</strong> Find an equation of the Earth&#39;s surface as used by WGS-84.</p>
+<p><strong>(b)</strong> Curves of equal latitude are traces in the planes z = k.</p>
+<p>What is the shape of these curves?</p>
+<p><strong>(c)</strong> Meridians (curves of equal longitude) are traces in the planes of the form y = mx.  </p>
+<p>What is the shape of these meridians?</p>
+<h3>Solution to (a): Earth&#39;s Ellipsoid Equation</h3>
+<p>Recall the equation of an ellipsoid:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoEwn37dr8X9jURG7GZh2hzhEycwWLMSPdj7KZRpADnG7AZKgWZyLHmMa2MyZAfCL4d.png" alt="image.png"></p>
+<p>Let&#39;s draw the shape of the Earth in 3D.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySRsZsP58b1pJaX5MPqvm3R5ZPZSE5VQCLDBg43yRTJNsP2Hza7Pap1DB3Uh9i.png" alt="image.png"></p>
+<p>Recall that the parameters a, b, and c of an ellipsoid represent the distance from the center to the edge of the ellipsoid along the x, y, and z axis, respectively.</p>
+<p>Thus the equation of the ellipsoid is as follows:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAQDSE9YJquJUKEcUrAqFrjfRNocKsSbRkgiwwu6hKUwikijm9G7LrNt9fq7wMFQhy.png" alt="image.png"></p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a>
+	</p>
+<blockquote>
+<p>Note that we have to zoom out a lot to see the Earth.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BM1YUXvirhuL4JqEpeiQxyLMTeQNW6mE8hCGxJu6aE9nPbtxVDSFAA92PyLQLfRg.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sUa8k11hSDA6WvDWxgj6mbFmPdRosRGypxUpw79BtA8WB9WRLosm6nTD2Gpw3gxiSJb.png" alt="image.png"></p>
+<h3>Solution to (b): Parallels or Circular Lines of Equal Latitude</h3>
+<p>Note that <a href="https://en.wikipedia.org/wiki/Latitude#/media/File:Latitude_and_longitude_graticule_on_a_sphere.svg">latitude</a> is the vertical angle (φ) and longitude is the horizontal angle (λ) from the center of the Earth.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/AK82DLi7p5vxKeEHiKd3PUwoxMMpWDKuNCABjJdLhH7w5U7fqyjZMegZWzqYA21.png" alt="image.png"></p>
+<p>We can determine the curves of equal latitude by setting z = k and finding the traces.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw9yBHVfPNphF8nJDGHNbuKQkpzi2ZW46Y9iTrthwshTdoBQ2DQzWkTfohAJppP3weR.png" alt="image.png"></p>
+<p>These traces are horizontal circles since the horizonal radii are identical.</p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wXQzAGAhJNjdghUGjDxK3bPXvZkY7QnLuNaDoMDzjaD88tXfu1krnd3ZMHL3VXSRS3j.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244AF4LkBzRBdjnU4MDkMkkWkNVRMyqznePABsbodM1E9Mgz7v8RPpEBRHP6qeD5fXV1q.png" alt="image.png"></p>
+<p>To graph the 2D circles, we need to use the GeoGebra 2D graphing calculator: <a href="https://www.geogebra.org/calculator/hte4yr46">https://www.geogebra.org/calculator/hte4yr46</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YmnLysPSCb8zU1MMZVUjg3ri1v9zJDKweAmPzb9fur6d2oFub37o7dhPNBZuhoqhq.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSNv1i7HLKoTGCtmhzPXTjRPnWmjgjQPzTKdKCGt5Z3efNALMhcTRHErZ7HNTHUhP.png" alt="image.png"></p>
+<p>Note that changing the k value makes the circles smaller or bigger as they would appear in 3D viewing vertically away from the poles.</p>
+<h3>Solution to (c): Meridians or Elliptical Lines of Equal Longitude</h3>
+<p>The meridians or lines of equal longitude can be determined by setting y = mx and finding the traces.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbYKtqCg6Wkoh3wotSten9SMfibdfBNiSzh5rZT1EntbXeXVATfFnLNhFazaTtApzK.png" alt="image.png"></p>
+<p>These traces are vertical ellipses since the horizontal and vertical radii are different.</p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wXQzAGAhJNjdghUGjDxK3bPXvZkY7QnLuNaDoMDzjaD88tXfu1krnd3ZMHL3VXSRS3j.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw9kF8kppzjeTiUWY8c9CMUos3wXQuzA9ebNyWcaSPazgBwTuWes4yxCZc3ubHKdVTa.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/242s5ZfpXMRnz8QnW6hzBkwLqqiEmJFX1CKfGTwzWUCvinWshQvSY3fYbfvvCMVabhYpv.png" alt="image.png"></p>
+<p>Note that we have to graph with Desmos 2D graphing calculator to obtain the 2D traces (note also that I had to change z to a y for Desmos): <a href="https://www.geogebra.org/calculator/hte4yr46">https://www.geogebra.org/calculator/hte4yr46</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmXSdNSDrAtTSVU4toNPM3oKiFuSGRgtRyQHieaxUU2bFJptPHv1arYdKT8eai6q9X.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244ABDBEtFMECRvR5zkvPt7sne1TL6TbciMsS5zSqE4Uokras9DeT2Z1zSVg6AmHocTD2.png" alt="image.png"></p>
+<p>Note also that changing the m value makes vertical ellipses as one would see it looking horizontally at the Earth towards the equator.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-2-hyperbolic-paraboloid-generated-from-lines">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-2-hyperbolic-paraboloid-generated-from-lines-list')">Exercise 2: Hyperbolic Paraboloid Generated from Lines <span id="arrowIcon-exercise-2-hyperbolic-paraboloid-generated-from-lines-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-2-hyperbolic-paraboloid-generated-from-lines-list" class="chapter-toggle-list"><p>Show that if the point (a, b, c) lies on the hyperbolic paraboloid </p>
+<p>z = y<sup>2</sup> - x<sup>2</sup>
+	
+then the lines with parametric equations:</p>
+<p>x = a + t , y = b + t, z = c + 2(b - a)t 
+	
+and
+	
+x = a + t, y = b - t, z = c - 2(b + a)t
+	
+both lie entirely on this paraboloid.</p>
+<blockquote>
+<p>This shows that the hyperbolic paraboloid is what is called a <strong>ruled surface</strong>; that is, it can generated by the motion of a straight line.</p>
+<p>In fact this exercise shows that through each point of the hyperbolic paraboloid there are two generating lines.</p>
+<p>The only other quadric surfaces that are ruled surfaces are cylinders, cones, and hyperboloids of one sheet.</p>
+</blockquote>
+<p><strong>Solution:</strong></p>
+<p>Recall the equation for a hyperbolic paraboloid. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EowMxEoz7KSwTmBQGGnn4VzD4U7NWpEUAKFEmZ11yMkz2mbqfSaxV9UQb2ApBNmF2TS.png" alt="image.png"></p>
+<p>Recall the <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV">Parametric Equations of a Line</a>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CoYsD43TxDw1K4pnLaySbUYuMocgGLTsdeFy3gFLCGsb3BpQaXQR3JQEfqMMALMdz.png" alt="image.png"></p>
+<p>Let&#39;s plug in the first set of parametric equations of a line into the given equation of a hyperbolic paraboloid.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BM1YUZn9utHFjm7kCn3yqNDXsbcp27mN2PwY5oZ4yqvZuqB1Y77hWaMzzLyKtXSm.png" alt="image.png"></p>
+<p>Since the point (a, b, c) is on the hyperbolic paraboloid, then the line is also on it.</p>
+<p>Similarly for the other set of parametric equations of a line, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BM1YUZnA2jgUyXvMVbGDrH4tT6CY3kye6kv2dSeU1s292abthvQwLDEwcGzriupR.png" alt="image.png"></p>
+<p>Thus we have two sets of lines on the hyperbolic paraboloid. </p>
+<p>Writing the lines in vector form, we can then plot them with GeoGebra.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCNV34YGi9DnSzAdV6z3Z2AMTTEaVrLAaccRCxpnmXbC2ncKogsuZ7JJEUyVuo.png" alt="image.png"></p>
+<p>Graphing in GeoGebra: <a href="https://www.geogebra.org/3d/tabys4ec">https://www.geogebra.org/3d/tabys4ec</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JkCmxc5n46Dw7PY1KTeuUd2zM8xp6WXLFzSBtRQXSDVd1w5RWXgyj3yDWKxHeKRK.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2424CRja8y42rPo2UTCXncv2VHgpPDYE6k5Czdzz6n7dUJuQVodbeYDUokGCHf9626k1p.png" alt="image.png">
+	
+Epic stuff!</p>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/hive-128780/@mes/cylinders-and-quadric-surfaces" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (March 14, 2024) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/fzsjbngl', YT_ID = 'k4EyLr4uOUA';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

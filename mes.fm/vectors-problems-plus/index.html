@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I go over the end-of-chapter Problems Plus advanced math problems for the Vectors and Geometry of Space chapter. There are 8 problems in...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/vectors-problems-plus" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/vectors-problems-plus">
+  <meta property="og:title" content="Vectors and the Geometry of Space: Problems Plus">
+  <meta property="og:description" content="In this video I go over the end-of-chapter Problems Plus advanced math problems for the Vectors and Geometry of Space chapter. There are 8 problems in...">
+  <meta property="og:image" content="https://files.peakd.com/file/peakd-hive/mes/23u6UDcUEmsFnbSdPFNoPBs8WNJJUtmwfxp5qHQdTDnKLwQpq2XTAX2TS1w1XwNVrDd8E.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Vectors and the Geometry of Space: Problems Plus">
+  <meta name="twitter:description" content="In this video I go over the end-of-chapter Problems Plus advanced math problems for the Vectors and Geometry of Space chapter. There are 8 problems in...">
+  <meta name="twitter:image" content="https://files.peakd.com/file/peakd-hive/mes/23u6UDcUEmsFnbSdPFNoPBs8WNJJUtmwfxp5qHQdTDnKLwQpq2XTAX2TS1w1XwNVrDd8E.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Vectors and the Geometry of Space: Problems Plus | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/jlgigkdl">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#vectors-and-the-geometry-of-space-review">Vectors and the Geometry of Space: Review</a>
+      <a class="toc-sub" href="#concept-check-review">Concept Check: Review</a>
+      <a href="#problems-plus">Problems Plus</a>
+      <a href="#problem-1-tightly-packed-balls-in-a-box">Problem 1: Tightly packed balls in a box</a>
+      <a class="toc-sub" href="#solution-solving-the-2d-case-first">Solution: Solving the 2D Case First</a>
+      <a class="toc-sub" href="#solving-the-3d-case">Solving the 3D Case</a>
+      <a href="#problem-2-volume-around-a-solid-box">Problem 2: Volume around a solid box</a>
+      <a class="toc-sub" href="#solution-solve-the-2d-case-first">Solution: Solve the 2D Case First</a>
+      <a class="toc-sub" href="#solving-the-3d-case-2">Solving the 3D Case</a>
+      <a href="#problem-3-intersecting-planes">Problem 3: Intersecting Planes</a>
+      <a class="toc-sub" href="#solution-to-a">Solution to (a):</a>
+      <a class="toc-sub" href="#solution-to-b">Solution to (b)</a>
+      <a class="toc-sub" href="#solution-to-c">Solution to (c)</a>
+      <a href="#problem-4-plane-flying-in-wind">Problem 4: Plane flying in wind</a>
+      <a class="toc-sub" href="#solution-to-a-2">Solution to (a)</a>
+      <a class="toc-sub" href="#solution-to-b-2">Solution to (b)</a>
+      <a href="#problem-5-sum-of-vector-projections">Problem 5: Sum of vector projections</a>
+      <a href="#problem-6-largest-sphere-in-a-sphere">Problem 6: Largest sphere in a sphere</a>
+      <a href="#problem-7-block-on-an-inclined-plane">Problem 7: Block on an inclined plane</a>
+      <a class="toc-sub" href="#solution-to-a-3">Solution to (a)</a>
+      <a class="toc-sub" href="#solution-to-b-3">Solution to (b)</a>
+      <a class="toc-sub" href="#solution-to-c-2">Solution to (c)</a>
+      <a class="toc-sub" href="#solution-to-d">Solution to (d)</a>
+      <a href="#problem-8-volume-of-a-solid-from-its-shadows">Problem 8: Volume of a solid from its shadows</a>
+      <a class="toc-sub" href="#solution-to-a-4">Solution to (a)</a>
+      <a class="toc-sub" href="#solution-to-b-4">Solution to (b)</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Vectors and the Geometry of Space: Problems Plus</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>October 1, 2024</span>
+      <span>41 votes</span>
+      <span>3 comments</span>
+      <span>1 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/hive-128780/@mes/jlgigkdl" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#vectors-and-the-geometry-of-space-review">Vectors and the Geometry of Space: Review</a>
+      <a class="toc-sub" href="#concept-check-review">Concept Check: Review</a>
+      <a href="#problems-plus">Problems Plus</a>
+      <a href="#problem-1-tightly-packed-balls-in-a-box">Problem 1: Tightly packed balls in a box</a>
+      <a class="toc-sub" href="#solution-solving-the-2d-case-first">Solution: Solving the 2D Case First</a>
+      <a class="toc-sub" href="#solving-the-3d-case">Solving the 3D Case</a>
+      <a href="#problem-2-volume-around-a-solid-box">Problem 2: Volume around a solid box</a>
+      <a class="toc-sub" href="#solution-solve-the-2d-case-first">Solution: Solve the 2D Case First</a>
+      <a class="toc-sub" href="#solving-the-3d-case-2">Solving the 3D Case</a>
+      <a href="#problem-3-intersecting-planes">Problem 3: Intersecting Planes</a>
+      <a class="toc-sub" href="#solution-to-a">Solution to (a):</a>
+      <a class="toc-sub" href="#solution-to-b">Solution to (b)</a>
+      <a class="toc-sub" href="#solution-to-c">Solution to (c)</a>
+      <a href="#problem-4-plane-flying-in-wind">Problem 4: Plane flying in wind</a>
+      <a class="toc-sub" href="#solution-to-a-2">Solution to (a)</a>
+      <a class="toc-sub" href="#solution-to-b-2">Solution to (b)</a>
+      <a href="#problem-5-sum-of-vector-projections">Problem 5: Sum of vector projections</a>
+      <a href="#problem-6-largest-sphere-in-a-sphere">Problem 6: Largest sphere in a sphere</a>
+      <a href="#problem-7-block-on-an-inclined-plane">Problem 7: Block on an inclined plane</a>
+      <a class="toc-sub" href="#solution-to-a-3">Solution to (a)</a>
+      <a class="toc-sub" href="#solution-to-b-3">Solution to (b)</a>
+      <a class="toc-sub" href="#solution-to-c-2">Solution to (c)</a>
+      <a class="toc-sub" href="#solution-to-d">Solution to (d)</a>
+      <a href="#problem-8-volume-of-a-solid-from-its-shadows">Problem 8: Volume of a solid from its shadows</a>
+      <a class="toc-sub" href="#solution-to-a-4">Solution to (a)</a>
+      <a class="toc-sub" href="#solution-to-b-4">Solution to (b)</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0G_7Jd6ZORHFQMk8jbwmkos" target="_blank" rel="noopener">sections playlist</a> &middot; <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ" target="_blank" rel="noopener">Vectors and the Geometry of Space playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-1-packed-balls" data-l-youtube="https://youtu.be/Rs8YkurKjCM" data-l-telegram="https://t.me/meslinks/26867" href="https://mes.fm/problems-plus-1-packed-balls">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wgkzMqNzxBuVtn3R6erCXQ2XoanyK4MopzBZFU9hSKPiSi2nMCY7zhEXXzY4KzzJcH3.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Problems Plus 1: Tightly Packed Balls in a Box (and Tightly Packed Circles in a Square)</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-2-volume-around-box" data-l-youtube="https://youtu.be/bNZyuUB0D4w" data-l-telegram="https://t.me/meslinks/26892" href="https://mes.fm/problems-plus-2-volume-around-box">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tSzCeC7moqmo39mfn3amLzyJ4bJZpVh7ASnYS4GfrGBDZFPC25XZu9uDMAnGSJag42y.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Problems Plus 2: Volume Around a Box (and Area Around a Rectangle)</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-3-intersecting-planes" data-l-youtube="https://youtu.be/jj3wYCYhhq8" data-l-telegram="https://t.me/meslinks/26905" href="https://mes.fm/problems-plus-3-intersecting-planes">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/242YQccQQBg53kN4eu2niMQLaUKcvh1yMVz2QjjH99TSaP7741VZ9VZtNa6b3Bah2oYV4.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Problems Plus 3: Line and Surface of Two Intersecting Planes</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-4-plane-flying-wind" data-l-youtube="https://youtu.be/Up-l6Nt_w08" data-l-telegram="https://t.me/meslinks/26916" href="https://mes.fm/problems-plus-4-plane-flying-wind">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23uRJKuf55ZzMnAKBQaWDf2eKKafLt6m3RuEz9Qdoaz5TrRrkyRXx8GXxDsqRq4TCrEn9.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Problems Plus 4: Plane Flying in Wind</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-5-sum-of-projections" data-l-youtube="https://youtu.be/rKt2qVLCMiM" data-l-telegram="https://t.me/meslinks/26937" href="https://mes.fm/problems-plus-5-sum-of-projections">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tHbYKtq86JsQzFDYZzhJoFyPWqbvHBNS49NsFPoXjFD6UQ5UhZ49ZZiMVXN3ZSeJNjZ.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Problems Plus 5: Infinite Sum of Vector Projections is a Geometric Series</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-6-largest-sphere" data-l-youtube="https://youtu.be/uefSE-rXFw4" data-l-telegram="https://t.me/meslinks/26952" href="https://mes.fm/problems-plus-6-largest-sphere">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23x1Wk38HavvExVdGdoBLF18wm22P1cbSrbXFW72GgWKdTMW54cdH52nkWwWYVgMwAJtx.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Problems Plus 6: Largest Sphere in a Sphere</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-7-inclined-plane" data-l-youtube="https://youtu.be/0ZJPy-Egfpk" data-l-telegram="https://t.me/meslinks/27017" href="https://mes.fm/problems-plus-7-inclined-plane">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tSxMgBzVmdaYqCKFQzTcSH7zUEQhWdsRhSSC61UawWZeEpVtZYyK6MgnqaUHEpRXF2u.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Problems Plus 7: The Physics of a Block on an Inclined Plane</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-8-solid-from-shadows" data-l-youtube="https://youtu.be/S-MGdEU9DF0" data-l-telegram="https://t.me/meslinks/27052" href="https://mes.fm/problems-plus-8-solid-from-shadows">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/241topEyGkm55s4iYMTrtpd96yxDMPi1YogcB4NKqn93pwdreoDZ4TejpZuouLLwRTCAE.jpg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Problems Plus 8: Volume of a Solid from its Shadows</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/problems-plus-1-packed-balls" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-1-packed-balls" data-l-youtube="https://youtu.be/Rs8YkurKjCM" data-l-telegram="https://t.me/meslinks/26867">Problems Plus 1: Tightly Packed Balls in a Box (and Tightly Packed Circles in a Square)<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/problems-plus-1-packed-balls" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/Rs8YkurKjCM" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26867" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wgkzMqNzxBuVtn3R6erCXQ2XoanyK4MopzBZFU9hSKPiSi2nMCY7zhEXXzY4KzzJcH3.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/problems-plus-2-volume-around-box" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-2-volume-around-box" data-l-youtube="https://youtu.be/bNZyuUB0D4w" data-l-telegram="https://t.me/meslinks/26892">Problems Plus 2: Volume Around a Box (and Area Around a Rectangle)<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/problems-plus-2-volume-around-box" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/bNZyuUB0D4w" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26892" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tSzCeC7moqmo39mfn3amLzyJ4bJZpVh7ASnYS4GfrGBDZFPC25XZu9uDMAnGSJag42y.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/problems-plus-3-intersecting-planes" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-3-intersecting-planes" data-l-youtube="https://youtu.be/jj3wYCYhhq8" data-l-telegram="https://t.me/meslinks/26905">Problems Plus 3: Line and Surface of Two Intersecting Planes<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/problems-plus-3-intersecting-planes" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/jj3wYCYhhq8" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26905" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/242YQccQQBg53kN4eu2niMQLaUKcvh1yMVz2QjjH99TSaP7741VZ9VZtNa6b3Bah2oYV4.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/problems-plus-4-plane-flying-wind" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-4-plane-flying-wind" data-l-youtube="https://youtu.be/Up-l6Nt_w08" data-l-telegram="https://t.me/meslinks/26916">Problems Plus 4: Plane Flying in Wind<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/problems-plus-4-plane-flying-wind" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/Up-l6Nt_w08" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26916" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23uRJKuf55ZzMnAKBQaWDf2eKKafLt6m3RuEz9Qdoaz5TrRrkyRXx8GXxDsqRq4TCrEn9.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/problems-plus-5-sum-of-projections" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-5-sum-of-projections" data-l-youtube="https://youtu.be/rKt2qVLCMiM" data-l-telegram="https://t.me/meslinks/26937">Problems Plus 5: Infinite Sum of Vector Projections is a Geometric Series<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/problems-plus-5-sum-of-projections" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/rKt2qVLCMiM" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26937" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tHbYKtq86JsQzFDYZzhJoFyPWqbvHBNS49NsFPoXjFD6UQ5UhZ49ZZiMVXN3ZSeJNjZ.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/problems-plus-6-largest-sphere" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-6-largest-sphere" data-l-youtube="https://youtu.be/uefSE-rXFw4" data-l-telegram="https://t.me/meslinks/26952">Problems Plus 6: Largest Sphere in a Sphere<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/problems-plus-6-largest-sphere" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/uefSE-rXFw4" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/26952" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23x1Wk38HavvExVdGdoBLF18wm22P1cbSrbXFW72GgWKdTMW54cdH52nkWwWYVgMwAJtx.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/problems-plus-7-inclined-plane" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-7-inclined-plane" data-l-youtube="https://youtu.be/0ZJPy-Egfpk" data-l-telegram="https://t.me/meslinks/27017">Problems Plus 7: The Physics of a Block on an Inclined Plane<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/problems-plus-7-inclined-plane" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/0ZJPy-Egfpk" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/27017" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tSxMgBzVmdaYqCKFQzTcSH7zUEQhWdsRhSSC61UawWZeEpVtZYyK6MgnqaUHEpRXF2u.jpg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/problems-plus-8-solid-from-shadows" data-lp-def="mes" data-l-mes="https://mes.fm/problems-plus-8-solid-from-shadows" data-l-youtube="https://youtu.be/S-MGdEU9DF0" data-l-telegram="https://t.me/meslinks/27052">Problems Plus 8: Volume of a Solid from its Shadows<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/problems-plus-8-solid-from-shadows" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/S-MGdEU9DF0" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/27052" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/241topEyGkm55s4iYMTrtpd96yxDMPi1YogcB4NKqn93pwdreoDZ4TejpZuouLLwRTCAE.jpg" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://files.peakd.com/file/peakd-hive/mes/23u6UDcUEmsFnbSdPFNoPBs8WNJJUtmwfxp5qHQdTDnKLwQpq2XTAX2TS1w1XwNVrDd8E.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/jlgigkdl" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<center>
+
+
+<p>▶️ <a href="https://3speak.tv/watch?v=mes/jlgigkdl">Watch on 3Speak</a> - <a href="https://odysee.com/@mes:8/Vectors-Geometry-Problems-Plus:a">Odysee</a> - <a href="https://www.bitchute.com/video/fdhjh9vmakKc/">BitChute</a> - <a href="https://rumble.com/v5gzvcp-vectors-and-the-geometry-of-space-problems-plus.html">Rumble</a> - <a href="https://youtu.be/4x6uh1zQ-M0">YouTube</a> - <a href="https://1drv.ms/b/s!As32ynv0LoaIi6hk12JdmqCKF95B_g">PDF notes</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0G_7Jd6ZORHFQMk8jbwmkos">Sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ">Vectors and the Geometry of Space playlist</a></p>
+</center>
+
+<hr>
+<p>In this video I go over the end-of-chapter Problems Plus advanced math problems for the Vectors and Geometry of Space chapter. There are 8 problems in total and cover 3D geometry, surfaces, vectors, vector projections, and applications to physics and airplane dynamics. It&#39;s 4 hours of advanced math so buckle up!</p>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23u6UDcUEmsFnbSdPFNoPBs8WNJJUtmwfxp5qHQdTDnKLwQpq2XTAX2TS1w1XwNVrDd8E.jpeg" alt="Vectors Geometry Problems Plus.jpeg"></p>
+<h3>Timestamps</h3>
+<ul>
+<li>Intro: 0:00 </li>
+<li>Calculus Book Reference: 0:56</li>
+<li>Sections in Calculus Book Chapter: 1:10</li>
+<li>Topics to Cover: 2:02</li>
+<li>Review: Concept Check: 19 Questions: 2:19</li>
+</ul>
+<ol>
+<li>Problem 1: Tightly packed balls in a box: 2:22<ul>
+<li>Hint: Use analogy problem solving strategy: 3:32</li>
+<li>Solution: Solving the 2D case first: 4:51</li>
+<li>Solving the 3D case: 9:32</li>
+</ul>
+</li>
+<li>Problem 2: Volume around a box: 18:25<ul>
+<li>Solution: Solving the 2D case first: 19:07</li>
+<li>Solving the 3D case: 22:19</li>
+</ul>
+</li>
+<li>Problem 3: Intersecting planes: 33:57<ul>
+<li>Solution to (a): Symmetric equations for the line: 34:56</li>
+<li>Solution to (b): Curve of intersection as c varies: 1:02:13</li>
+<li>Solution to (c): Volume of hyperboloid surface: 1:23:25</li>
+</ul>
+</li>
+<li>Problem 4: Playing flying in wind: 1:27:32<ul>
+<li>Solution to (a): Wind velocity: 1:28:30</li>
+<li>Solution to (b): Modified plane velocity: 1:39:21</li>
+</ul>
+</li>
+<li>Problem 5: Sum of vector projections: 1:50:46<ul>
+<li>Recap on the Geometric series: 2:10:31</li>
+</ul>
+</li>
+<li>Problem 6: Largest sphere in a sphere: 2:13:27</li>
+<li>Problem 7: Block on an inclined plane: 2:41:46<ul>
+<li>Solution to (a): Coefficient of static friction: 2:46:29</li>
+<li>Solution to (b): Applying a minimal horizontal force: 2:51:16</li>
+<li>Solution to (c): Minimal horizontal force formula: 3:05:16</li>
+<li>Solution to (d): Maximum horizontal force: 3:15:47</li>
+</ul>
+</li>
+<li>Problem 8: Volume of a solid from its shadows: 3:35:32<ul>
+<li>Solution to (a): Volume of largest such solid: 3:37:24</li>
+<li>Solution to (b): No smallest  volume: 4:08:26</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li>Outro: 4:11:21</li>
+</ul>
+<hr>
+<h3><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0G_7Jd6ZORHFQMk8jbwmkos">Video sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EfmYwT81SebJnU1Ny8Fc5u">Vectors and the Geometry of Space playlist</a></h3>
+<hr>
+<h3>View Video Notes Below!</h3>
+<hr>
+<blockquote>
+<p><a href="https://www.youtube.com/channel/UCUUBq1GPBvvGNz7dpgO14Ow/join">Become a MES Super Fan</a> - <a href="https://mes.fm/donate">Donate</a> - <a href="http://mes.fm/subscribe">Subscribe via email</a> - <a href="https://mes.fm/store">MES merchandise</a> </p>
+<ul>
+<li><a href="https://mes.fm/links">MES Links webpage</a> - <a href="https://t.me/meslinks">MES Links Telegram</a> - <a href="https://mes.fm/truth">MES Truth</a></li>
+</ul>
+<p><strong>Reuse of my videos:</strong></p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.<blockquote>
+<p><strong>Fight back against censorship:</strong></p>
+</blockquote>
+</li>
+<li>Bookmark sites/channels/accounts and check periodically.</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p><strong>Recommended Books:</strong> <a href="https://mes.fm/judywoodbook">&quot;Where Did the Towers Go?&quot;</a> by Dr. Judy Wood </p>
+<p><strong>Join my forums:</strong> <a href="https://peakd.com/c/hive-128780">Hive community</a> - <a href="https://reddit.com/r/AMAZINGMathStuff">Reddit</a> - <a href="https://mes.fm/chatroom">Discord</a></p>
+<p><strong>Follow along my epic video series:</strong> <a href="https://mes.fm/science-playlist">MES Science</a> - <a href="https://peakd.com/mesexperiments/@mes/list">MES Experiments</a> - <a href="https://peakd.com/antigravity/@mes/series">Anti-Gravity</a> (<a href="https://peakd.com/antigravity/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept">MES Duality</a>) - <a href="https://mes.fm/freeenergy-playlist">Free Energy</a> - <a href="https://peakd.com/pg/@mes/videos">PG</a></p>
+<hr>
+<p><strong>NOTE 1:</strong> If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">MES tutorial</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain $HIVE</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p><strong>Browser extension recommendations:</strong> <a href="https://mes.fm/videospeed-extension">Increase video speed</a> - <a href="https://mes.fm/volume-extension">Increase video audio</a> - <a href="https://mes.fm/speech-extension">Text to speech</a> (<a href="https://mes.fm/speech-android">Android app</a>) – <a href="https://chrome.google.com/webstore/detail/archive-page/gcaimhkfmliahedmeklebabdgagipbia">Archive webpages</a></p>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="vectors-and-the-geometry-of-space-review">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('vectors-and-the-geometry-of-space-review-list')"><center>Vectors and the Geometry of Space: Review <span id="arrowIcon-vectors-and-the-geometry-of-space-review-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="vectors-and-the-geometry-of-space-review-list" class="chapter-toggle-list"><div class="chapter-toggle chapter-sub" id="concept-check-review">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('concept-check-review-list')">Concept Check: Review <span id="arrowIcon-concept-check-review-list" class="arrow-icon">&#9660;</span></h2>
+<div id="concept-check-review-list" class="chapter-toggle-list"><hr>
+<h3>Sections in Calculus Book Chapter</h3>
+<p>I have made a list of the sections in this particular chapter with links to the Hive post of the videos I have already finished.</p>
+<p>Note that I have started splitting each long video into sections and made a playlist for each. </p>
+<p><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ"><strong>Vectors and the Geometry of Space</strong></a></p>
+<ol>
+<li><a href="https://peakd.com/hive-128780/@mes/vector-space-and-geometry-3d-coordinate-systems">3-D Coordinate Systems</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-vectors">Vectors</a><ul>
+<li><a href="https://peakd.com/hive-128780/@mes/complex-numbers-as-rotation-matrices">Complex Numbers as Rotation Matrices</a> (<a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0E6x0dZEAx77Kqv7LLxYdbx">Playlist</a>)</li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-dot-product">The Dot Product</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GbHgvpTY1mx61nTNO-Msl8">Playlist</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product">The Cross Product</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FuRJ8rg-YVQvfPoPOwhuRW">Playlist</a><ul>
+<li><a href="https://peakd.com/hive-128780/@mes/discovery-project-geometry-of-a-tetrahedron">Discovery Project: The Geometry of a Tetrahedron</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GoEi9wxl8nTFcfw1ay-_1T">Playlist</a></li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/equations-of-lines-and-planes">Equations of Lines and Planes</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FO3u0IupqllNNkZTsffpIV">Playlist</a><ul>
+<li><strong><a href="https://peakd.com/hive-128780/@mes/laboratory-project-putting-3d-in-perspective">Laboratory Project: Putting 3D in Perspective</a></strong> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0ElsrMs_IBprUoHocIwyAmK">Playlist</a></li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/cylinders-and-quadric-surfaces">Cylinders and Quadric Surfaces</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EfmYwT81SebJnU1Ny8Fc5u">playlist</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-review">Review</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0EMiATrjv8HH3fPwKVsgU6P">playlist</a><ul>
+<li>True-False Quiz</li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-geometry-of-space-problems-plus">Problems Plus</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0G_7Jd6ZORHFQMk8jbwmkos">▶️</a></li>
+</ol>
+<hr>
+<h3>Topics to Cover</h3>
+<p>Note that the timestamps will be included in the video description for each topic listed below.</p>
+<ol>
+<li>Problem 1: Tightly packed balls in a box</li>
+<li>Problem 2: Volume around a solid box</li>
+<li>Problem 3: Intersecting Planes</li>
+<li>Problem 4: Plane flying in wind</li>
+<li>Problem 5: Sum of vector projections</li>
+<li>Problem 6: Largest sphere in a sphere</li>
+<li>Problem 7: Block on an inclined plane</li>
+<li>Problem 8: Volume of a solid from its shadows</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="problems-plus">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('problems-plus-list')"><center>Problems Plus <span id="arrowIcon-problems-plus-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="problems-plus-list" class="chapter-toggle-list">
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="problem-1-tightly-packed-balls-in-a-box">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('problem-1-tightly-packed-balls-in-a-box-list')"><center>Problem 1: Tightly packed balls in a box <span id="arrowIcon-problem-1-tightly-packed-balls-in-a-box-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="problem-1-tightly-packed-balls-in-a-box-list" class="chapter-toggle-list"><p>Each edge of a cubical box has length 1 m.</p>
+<p>The box contains nine spherical balls with the same radius r.</p>
+<p>The center of one ball is at the center of the cube and it touches the other eight balls.</p>
+<p>Each of the other eight balls touches three sides of the box.</p>
+<p>Thus the balls are tightly packed in the box, as in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23y9B9m5a26xfLAkF6oCNCiS8o1NxU3Np5ESLojoX8f22P6wdxs8a7dsmCJv1pdu8HCT4.png" alt="image.png"></p>
+<p>Find r.</p>
+<p><strong>Hint:</strong> If you have trouble with this problem, read about the problem-solving strategy: </p>
+<blockquote>
+<p><strong>Use Analogy</strong></p>
+<p>Try to think of an analogous problem, that is, a similar problem, a related problem, but one that is easier than the original problem.</p>
+<p>If you can solve the similar, simpler problem, then it might give you the clues you need to solve the original, more difficult problem.</p>
+<p>For instance, if a problem involves very large numbers, you could first try a similar problem with smaller numbers.</p>
+<p><strong>Or if the problem involves three-dimensional geometry, you could look for a similar problem in two-dimensional geometry.</strong></p>
+<p>Or if the problem starts with is a general one, you could first try a special case.</p>
+</blockquote>
+<div class="chapter-toggle chapter-sub" id="solution-solving-the-2d-case-first">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-solving-the-2d-case-first-list')">Solution: Solving the 2D Case First <span id="arrowIcon-solution-solving-the-2d-case-first-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-solving-the-2d-case-first-list" class="chapter-toggle-list"><p>Since three-dimensional situations are often difficult to visualize and work with, let us first try to find an analogous problem in two dimensions.</p>
+<p>The analogue of a cube is a square and the analogue of a sphere is a circle.</p>
+<p>Thus a similar problem in two dimensions is the following: </p>
+<blockquote>
+<p>If five circles with the same radius r are contained in a square of side 1 m so that the circles touch each other and four of the circles touch two sides of the square, find r.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxp9BHhjw1cdLKQVcnsE6sbaRdTkVSVenyZfwnL7pR5Kc6tjpGxFWBtYtav2eDwgYKJ.png" alt="image.png"></p>
+<p>The diagonal of the square can be determined by the Pythagorean theorem:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxQSgnMV9RcZDWWK9GeK9VidsmuJ245zDSX6uBxeEH5FVYc1JidXYJoaak8LgB.png" alt="image.png"></p>
+<p>Let&#39;s write the diagonal of the square as a function of r and x, where x is the diagonal of a smaller square of side r, and solve for r.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbTvSipsqLrniLqmDaeEbx98P2rLFMRDDuRFA1TBi8vaEd9pMMzd3HxwNiwbfRc1rL.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solving-the-3d-case">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solving-the-3d-case-list')">Solving the 3D Case <span id="arrowIcon-solving-the-3d-case-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solving-the-3d-case-list" class="chapter-toggle-list"><p>Let&#39;s use these ideas to solve the original three-dimensional problem.</p>
+<p>The diagonal of the cube can be determined using the <a href="https://youtu.be/Y9-7SjOxwZw">distance formula in 3D</a>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNzjWqYRxdW4348JE5SrNaUTaWegdzGMW1DcVbM2Fc1f2z2nwPFjEGsMT5ASFTpeeb.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ykrH43ejQUbY81H3jb7k6GmX3NyQGqboQ49Zf7THA5VPqsCyfcuZ4tSBGJawYm.png" alt="image.png"></p>
+<p>Let&#39;s write the diagonal of the cube as a function of r and x, where x is the diagonal of a smaller cube with edge r, and solve for r.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JkChcKGmrYb5YxwhrB4XfGNbmCsTThbC8bZnNjxX1Fu5VsvWNXG91okFZ5GMaJvt.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8U1DP3HMVhmjGcfYrV3jsZa3FVbrUjYbWrjUuPHopiRCu1kpSbS9G5F8HVGjtL.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="problem-2-volume-around-a-solid-box">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('problem-2-volume-around-a-solid-box-list')"><center>Problem 2: Volume around a solid box <span id="arrowIcon-problem-2-volume-around-a-solid-box-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="problem-2-volume-around-a-solid-box-list" class="chapter-toggle-list"><p>Let B be a solid box with length L, width W, and height H.</p>
+<p>Let S be the set of all points that are a distance at most 1 from some point on B.</p>
+<p>Express the volume of S in terms of L, W, and H.</p>
+<div class="chapter-toggle chapter-sub" id="solution-solve-the-2d-case-first">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-solve-the-2d-case-first-list')">Solution: Solve the 2D Case First <span id="arrowIcon-solution-solve-the-2d-case-first-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-solve-the-2d-case-first-list" class="chapter-toggle-list"><p>Let&#39;s try an analogous problem in two dimensions first.</p>
+<p>Consider a rectangle with length L and width W and find the area of S in terms of L and W.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbg12BZshnkPynirdkYEa55ZKrs87ySFkVUNWdduN1w2jEYmDcEGq3dr1XLsLhT8up.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solving-the-3d-case-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solving-the-3d-case-2-list')">Solving the 3D Case <span id="arrowIcon-solving-the-3d-case-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solving-the-3d-case-2-list" class="chapter-toggle-list"><p>Now in three dimensions, the volume of S is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAKV131Wcx2TxZe7G45nvu4xY9H47Y8RY1TB6YMvxcKoWfaKaLcrL7aXkkrG9mDVBb.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxTN7EXuKHFLQqCNpgcYvkmeorWk7pwpYQ5MvWtTibz1dAegSVT1BgUAudiCyG.png" alt="image.png"></p>
+<p>Note the <a href="https://youtu.be/DAnLdsanyyQ">equation of a sphere</a> is 4/3∙πr<sup>3</sup>.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="problem-3-intersecting-planes">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('problem-3-intersecting-planes-list')"><center>Problem 3: Intersecting Planes <span id="arrowIcon-problem-3-intersecting-planes-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="problem-3-intersecting-planes-list" class="chapter-toggle-list"><p>Let L be the line of intersection of the planes:</p>
+<blockquote>
+<p>cx + y + z = c</p>
+<p>x - cy + cz = -1</p>
+<p>where c is a real number.</p>
+<p><strong>(a)</strong> Find the symmetric equations for L.</p>
+</blockquote>
+<p><strong>(b)</strong> As the number c varies, the line L sweeps out a surface S.</p>
+<p>Find an equation for the curve of intersection of S with the horizontal plane z = t (the trace of S in the plane z = t).</p>
+<p><strong>(c)</strong> Find the volume of the solid bounded by S and the planes z = 0 and z = 1.</p>
+<div class="chapter-toggle chapter-sub" id="solution-to-a">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-a-list')">Solution to (a): <span id="arrowIcon-solution-to-a-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-a-list" class="chapter-toggle-list"><p>We can find the line of intersection L as in my <a href="https://youtu.be/v6G93-FayTI?t=258">earlier example</a>.</p>
+<p>Observe that the point (-1, c, c) lies on both planes.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQEyHdorxmYXoivi8emvpLohohkLebEyUw99G65igBkYLBC4XYowk743PGeWS5F.png" alt="image.png"></p>
+<p>Recall also that the normal vectors of each plane is included in their linear equations, as per <a href="https://youtu.be/dhhlgzGIfp0">my earlier video</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wgmQzr352yL2kAaaEEgEiZp31mrsmauFEUYHZPvpzhHZ3GzcjPkFEkwNYqh5cZJBZV1.png" alt="image.png"></p>
+<p>Now since L lies in both planes, it is perpendicular to both the normal vectors n<sub>1</sub> and n<sub>2</sub>, thus parallel to their <a href="https://youtu.be/rdityjLg7bI">cross product</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wXQmeLYyXbWLCw7nf8uMLChc7aftiAW1JeLYmYU36QsdPTo2wGL3dVhXBu6D8arUavP.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4KDWWrdc3yTM2gYNcpsCu56CQHFy2srkK41h9U9acrffkWZEtJQzk91sesaDNcnRS.png" alt="image.png"></p>
+<p>Thus we can obtain the <a href="https://youtu.be/HO-He_1viT0">symmetric equations</a> of L:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRKsyidFABRzi6t8PD7VqMuWFCi8npbPDFP3mkXF1K6TdTjijyiZtwmbcyZyb5m4WqC.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48GFSeZPa2LmLJ8aXQx2UF44oD8ypnDmNKNYW5G162xJtPcLGdmriWVgxmm7vPnPKo.png" alt="image.png"></p>
+<p>If c = 0, then the two planes are given by the equations:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDvjZHLMXmLCeXgt3s9xXffuNufs2FZaJFZTuojvHSxbXm6e45da7oRfWXCftP.png" alt="image.png"></p>
+<p>If c = -1, then the two planes are given by the equations.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDRkY8TcLN2ontnTS6t4X2GKvu2FXg9NXB3ibwPToWoB6yfJQvBReGujGdZYNf.png" alt="image.png"></p>
+<blockquote>
+<p>Note that the solution manual made a typo in this part, and is wrong.</p>
+</blockquote>
+<p>If c = 1, then the two planes are given by the equations:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDsQhLjbt2pxUVc9MAZikUb9juxVa6qojkfRxLxynwFymwFEb3hvH1oN6dUk6s.png" alt="image.png"></p>
+<blockquote>
+<p>Note that the solution manual made a typo in this part as well.</p>
+<p>We can double check our work by graphing in the GeoGebra 3D graphing calculator: 
+<a href="https://www.geogebra.org/calculator/qq2rx3zd">https://www.geogebra.org/calculator/qq2rx3zd</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvXW8CZDTwnBstdyEja5C5jb1KgpKQGkzZqx7YwEGisvGthf47Y1FV6wXcZyRb.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23zbgirS3xuCNvwc3QeDcHSr4Es5ek2CHKzNDjGzWNzUNFgxgDtWonJU4Jq4FZZfLgysi.png" alt="image.png">
+	</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-b">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-b-list')">Solution to (b) <span id="arrowIcon-solution-to-b-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-b-list" class="chapter-toggle-list"><p>Let&#39;s visualize the question.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8UDamwoFzNmmH6vMUZwUWWjLBCRphLFq1iNAJ9Rdd3KFonqdJs7f6UJEsBe3oU.png" alt="image.png"></p>
+<p>If we set z = t in the symmetric equations and solve for x and y separately we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySNdxDH4btdo4YMRejfbvNPu6nox45sQAEUwWLMspZbZYY7weaJFMQinmX4Uyb.png" alt="image.png"></p>
+<p>To eliminate c from these equations, we can work with the squares x<sup>2</sup> and y<sup>2</sup>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JkCmxc67YMQPVXKjCzqKSN8fweu8rSCkA3nyurpPXtgys8yUKXTYV4MX1k9k1HMm.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySfpFzAbFcUZdDdaUCyiUUorf9xVtwnkBiuUaQRTAV4uEQH5KJkcp4ehN7Qe7B.png" alt="image.png"></p>
+<p>We can graph this out in GeoGebra: <a href="https://www.geogebra.org/calculator/qq2rx3zd">https://www.geogebra.org/calculator/qq2rx3zd</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSPFBxuKWT9cbywXyHGrZnMvyoZnnoV8CdEWpFj9sSsy2JiZv9f8XP1SMn6Jc2DDP.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDXxAegTTec7mW1gyMq4x6yJWbyGRb5fPupiZupKTyDZai9CHH9MhMg4FvfDBr.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/245waVJ8e7kFAE75kx6SxxKHmwb2TGGAfJ8cpyq59DY3g17CbT55Vd8K6iUB1UVMgDPm7.png" alt="image.png">
+	
+Note the surface S(x<sup>2</sup> + y<sup>2</sup> - z<sup>2</sup> = 1), is a hyperboloid of one sheet. 
+	</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-c">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-c-list')">Solution to (c) <span id="arrowIcon-solution-to-c-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-c-list" class="chapter-toggle-list"><p>Since we know the cross section of the hyperboloid of one sheet surface S is a circle and its radius, we can determine the volume of S between the planes z = 0 and z = 1.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvXW8UEeAAfPEmob35cvgvZi5nVfVC7GM8HSTeLbQoRafMhDrikd1558CLyPD3.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="problem-4-plane-flying-in-wind">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('problem-4-plane-flying-in-wind-list')"><center>Problem 4: Plane flying in wind <span id="arrowIcon-problem-4-plane-flying-in-wind-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="problem-4-plane-flying-in-wind-list" class="chapter-toggle-list"><p>A plane is capable of flying at a speed of 180 km/h in still air.</p>
+<p>The pilot takes off from an airfield and heads due north according to the plane&#39;s compass.</p>
+<p>After 30 minutes of flight time, the pilot notices that, due to the wind, the plane has actually traveled 80 km at an angle 5° east of North.</p>
+<p><strong>(a)</strong> What is the wind velocity?</p>
+<p><strong>(b)</strong> In what direction should the pilot have headed to reach the intended destination?</p>
+<div class="chapter-toggle chapter-sub" id="solution-to-a-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-a-2-list')">Solution to (a) <span id="arrowIcon-solution-to-a-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-a-2-list" class="chapter-toggle-list"><p>We consider velocity vectors for the plane and the wind.</p>
+<p>Let vi be the initial, intended velocity for the plane and vg the actual velocity relative to the ground.</p>
+<p>If <strong>w</strong> is the velocity of the wind, <strong>v<sub>g</sub></strong> is the resultant, that is, the vector sum <strong>v<sub>i</sub> + w</strong> as shown in the figure.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmJohyiTMwU34q3GG72kZaGeXkN92LB9qVmHycaRtcqFGJ9rY8XxEFovztaLkp5rxn.png" alt="image.png"></p>
+<p>We know that <strong>v<sub>i</sub></strong> = 180 <strong>j</strong> (due North), and since the plane flew 80 km in 1/2 hour, |<strong>v<sub>g</sub></strong>| = 160 km/h. </p>
+<p>Thus we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hgkmd8s6dcaJQ3VGQyp8J41ABdTmxXvY9bC8Sbx7M5fkvJTUbkkM8stxhzBWWq.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>160 * cos(85) = 13.9449188396253 
+160 * sin(85) = 159.3911516946793 </p>
+<p>Now we can solve for the wind velocity.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxVLMtq6rJwMLfMktziXhiLJZT2Mi7uUoX4RoaJTSbu8TfE2eocXX8AFQoA64n.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>sqrt(13.9^2 + (-20.6)^2) = 24.85095571602831 
+159.4 - 180 = -20.6 </p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-b-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-b-2-list')">Solution to (b) <span id="arrowIcon-solution-to-b-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-b-2-list" class="chapter-toggle-list"><p>Let v be the velocity the pilot should have taken.</p>
+<p>The pilot would need to head a little west of north to compensate for the wind, so let θ be the angle <strong>v</strong> makes with the north direction.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDsQhmywHqVZt6bzKkdyYLPqFRjMNCL2C8vBY3iAxqeD3ZLHLTNVkyV33535na.png" alt="image.png"></p>
+<p>With the effect of the wind, the actual velocity (with respect to the ground) will be <strong>v + w</strong>, which we want to be due north.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDsQiq2FnWvUMNbPvysJgYvhfNiWF7GncnTc7327BemuXerxnegPX1ZbRsNmzq.png" alt="image.png"></p>
+<p>Thus the pilot should have headed about 4.4° west of north.</p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>-160/180 * cos(85) = -0.0774717713312517 
+acos(-160/180*cos(85)) - 90 = 4.443257756886709 </p>
+<p>180 * sin(4.4+90)+160 * sin(85)-180 = 158.860647095525  </p>
+<p>The final ground speed is approximately 158.9 km/h, which is a bit slower than the previous 160 km/h because this time we are heading more head on against the wind.</p>
+</blockquote>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="problem-5-sum-of-vector-projections">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('problem-5-sum-of-vector-projections-list')"><center>Problem 5: Sum of vector projections <span id="arrowIcon-problem-5-sum-of-vector-projections-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="problem-5-sum-of-vector-projections-list" class="chapter-toggle-list"><p>Suppose <strong>v<sub>1</sub></strong> and <strong>v<sub>2</sub></strong> are vectors with |<strong>v<sub>1</sub></strong>| = 2, |v<sub>2</sub>| = 3, and <strong>v<sub>1</sub></strong>∙<strong>v<sub>2</sub></strong> = 5.</p>
+<p>Let <strong>v<sub>3</sub></strong> = proj<strong><sub>v<sub>1</sub></sub>v<sub>2</sub></strong>, <strong>v<sub>4</sub></strong> = proj<strong><sub>v<sub>2</sub></sub>v<sub>3</sub></strong>, <strong>v<sub>5</sub></strong> = proj<strong><sub>v<sub>3</sub></sub>v<sub>4</sub></strong>, and so on.</p>
+<p>Compute ∑<sup>∞</sup><sub>n=1</sub> |<strong>v<sub>n</sub></strong>|</p>
+<p><strong>Solution:</strong></p>
+<p>Recall the <a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-dot-product">Dot Product</a> and <a href="https://youtu.be/_XcDo2FNRe0">vector projections</a>:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNzkBD4anL24PBv4Fr4gfAa2wXd3KUefp61Kh7SSa1eAqhCogcnoxW3kDR2LBsG6pL.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MYfUegTdNkdD6XzuPrqy7tkmAsBCVcLJrFAirNKGwcKCcffugYZvXNqFonhzLoS.png" alt="image.png"></p>
+<p>Let&#39;s calculate out the projections and try to find a pattern.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNRVyjBwq9hy8c1wEU7pavYfoSTBRpiAPo56brVDCBPZz6XL5pSJoZ3kXkTavcuECo.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySEA6mtaDALHYLknDumJgUUuTXzEp44F5grm6RV6eNDVtA9WZJ4eLqXJTSbsHr.png" alt="image.png"></p>
+<p>Recall the Sum of the <a href="https://youtu.be/J_BA_lrb_0s">Geometric Series</a> formula I used.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YmnLHkRYkmoV4q4qGePurUKpDxKihdmhCyMautfF9urxykDW4kGKMqhZSP34jYmUG.png" alt="image.png">
+	</p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="problem-6-largest-sphere-in-a-sphere">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('problem-6-largest-sphere-in-a-sphere-list')"><center>Problem 6: Largest sphere in a sphere <span id="arrowIcon-problem-6-largest-sphere-in-a-sphere-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="problem-6-largest-sphere-in-a-sphere-list" class="chapter-toggle-list"><p>Find an equation of the largest sphere that passes through the point Q(-1, 1, 4) and is such that each of the points (x, y, z) inside the sphere satisfies the condition:</p>
+<blockquote>
+<p>x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup> &lt; 136 + 2(x + 2y + 3z)</p>
+</blockquote>
+<p><strong>Solution:</strong></p>
+<p>Let&#39;s <a href="https://youtu.be/5uxV6-f_qc0">complete all the squares</a> first.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8U1DP3HLbPdabP8qeVTYZvc9ZKpuMK4BzwWeeF6ZR3mHbEL5XrvjFertqcD2SS.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDtniFXm3KLpeb1yacSM1xQb2D4tpEL6fF86gBvhFMCBQwxNfSYtFnvvRpeu2v.png" alt="image.png"></p>
+<p>This is a sphere which describes the set of all points (x, y, z) whose distance from the point P(1, 2, 3) is less than 5(61/2).</p>
+<p>The distance from P to Q(-1, 1, 4) is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsr8H93cNq7Zrmk1dQpua1A2833iaJsm3r6dHjGPmTbaoQmGK73JHfdMc85PdhqL2Uj.png" alt="image.png"></p>
+<p>Thus the largest possible sphere that passes through Q and satisfies the stated conditions extends 5(6<sup>1/2</sup>) units in the opposite direction, giving a diameter of 6(6<sup>1/2</sup>), as in the diagram below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxANzysNVNtMWMAVuy5Q7RRjXbPJdFx11KyauHPUH8AfgW6ZBsUkszy2aNWfYY.png" alt="image.png"></p>
+<p>Thus the radius of the desired sphere is 3(6<sup>1/2</sup>), and its center is 3(6<sup>1/2</sup>) units from Q in the direction of P.</p>
+<p>We can use a unit vector in this direction, but first recall <a href="https://youtu.be/OwwaSGTMJkM">unit vectors</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbg12CtFLXaosx4CmR8fRHEPHR5HQQzwmsPsqp3oc6iqxnbfHWte9SsSo9ktGSHo25.png" alt="image.png"></p>
+<p>Thus a unit vector in the direction from Q to P is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kphi8qGuXwmZgk7WE7H61LRmytBrGWh76fVeWwBzGhDwD8nf6vRNMQrvtyUXRQk.png" alt="image.png"></p>
+<p>This is the largest sphere under the conditions of the question.</p>
+<p>We can graph this using GeoGebra: <a href="https://www.geogebra.org/3d/dtdpukqs">https://www.geogebra.org/3d/dtdpukqs</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kpjALJrHw2Qt28fC84cZjgzxpZfyGu3CyXDCxKGfD4inZ2swP9ExQwwvDx3Qp6F.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244op9QZkmufUhaiyuF9XwLssVwSvQuFbZ55dPY5kXGQ2uVFeU2cei4ypgn5xfzEoTrJg.png" alt="image.png"></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="problem-7-block-on-an-inclined-plane">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('problem-7-block-on-an-inclined-plane-list')"><center>Problem 7: Block on an inclined plane <span id="arrowIcon-problem-7-block-on-an-inclined-plane-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="problem-7-block-on-an-inclined-plane-list" class="chapter-toggle-list"><p>Suppose a block of mass m is placed on an inclined plane, as shown in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6ZA1TkG7U9scoNhZjNcfJCG11XaSTzCnyhVKxKwfJoWMDXsVw5LsEaUEdpQNFM1x9R.png" alt="image.png"></p>
+<p>The block&#39;s descent down the plane is slowed by friction; if θ is not too large, friction will prevent the block from moving at all.</p>
+<p>The forces acting on the block are the weight <strong>W</strong>, where |<strong>W</strong>| = mg (g is the acceleration due to gravity); the normal force N (the normal component of the reactionary force of the plane on the block), where |<strong>N</strong>| = n; and the force <strong>F</strong> due to friction, which acts parallel to the inclined plane, opposing the direction of the motion.</p>
+<p>If the block is at rest and θ is increased, |<strong>F</strong>| must also increase until ultimately |<strong>F</strong>| reaches its maximum, beyond which the block begins to slide.</p>
+<p>At this angle θ<sub>s</sub>, it has been observed that |<strong>F</strong>| is proportional to n.</p>
+<p>Thus, when |<strong>F</strong>| is maximal, we can say that |<strong>F</strong>| = µ<sub>s</sub>n, where µ<sub>s</sub> is called the coefficient of static friction and depends on the materials that are in contact.</p>
+<p><strong>(a)</strong> Observe that <strong>N</strong> + <strong>F</strong> + <strong>W</strong> = 0 and deduce that µs = tan(θ<sub>s</sub>).</p>
+<p><strong>(b)</strong> Suppose that, for θ &gt; θ<sub>s</sub>, an additional outside force <strong>H</strong> is applied to the block, horizontally from the left, and let |<strong>H</strong>| = h.</p>
+<p>If h is small, the block may still slide down the plane; if h is large enough, the block will move up the plane.</p>
+<p>Let h<sub>min</sub> be the smallest value of h that allows the block to remain motionless (so that |<strong>F</strong>| is maximal).</p>
+<p>By choosing the coordinate axes so that F lies along the x-axis, resolve each force into components parallel and perpendicular to the inclined plane and show that:</p>
+<blockquote>
+<p>h<sub>min</sub>sinθ + mg∙cosθ = n   and   h<sub>min</sub>cosθ + µ<sub>s</sub>n = mg∙sinθ </p>
+</blockquote>
+<p><strong>(c)</strong> Show that:</p>
+<blockquote>
+<p>h<sub>min</sub> = mg∙tan(θ - θ<sub>s</sub>)</p>
+<p>Does this equation seem reasonable?</p>
+</blockquote>
+<p>Does it make sense for θ = θ<sub>s</sub>? As θ → 90°? Explain.</p>
+<p><strong>(d)</strong> Let hmax be the largest value of h that allows the block to remain motionless. </p>
+<blockquote>
+<p>In which direction is <strong>F</strong> heading?</p>
+</blockquote>
+<p>Show that:
+	</p>
+<blockquote>
+<p>h<sub>max</sub> = mg∙tan(θ + θ<sub>s</sub>)</p>
+<p>Does this equation seem reasonable? Explain.</p>
+</blockquote>
+<div class="chapter-toggle chapter-sub" id="solution-to-a-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-a-3-list')">Solution to (a) <span id="arrowIcon-solution-to-a-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-a-3-list" class="chapter-toggle-list"><p>When θ = θ<sub>s</sub>, the block is not moving, so the sum of the forces on the block must be 0, thus: <strong>N</strong> + <strong>F</strong> + <strong>W</strong> = 0.</p>
+<p>This relationship is illustrated geometrically in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySNc2hzEvpdQVKqahR1FyVJ3iQVbo9qVL2P7GSUqmymrURwDZDJMGdq4Cc6NjZ.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-b-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-b-3-list')">Solution to (b) <span id="arrowIcon-solution-to-b-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-b-3-list" class="chapter-toggle-list"><p>We place the block at the origin and sketch the force vectors acting on the block including the additional horizontal force <strong>H</strong>, with initial points at the origin.</p>
+<p>We then rotate this system so that <strong>F</strong> lies along the positive x-axis and the inclined plane is parallel to the x-axis, as in the following figure.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGrR1B9vjrfvWgGq9LArradgwRB8XhNPYP9K6UfcdVEPekm4aw11nq4aM63nrM.png" alt="image.png"></p>
+<p>|<strong>F</strong>| is maximal, so |<strong>F</strong>| = µ<sub>s</sub>n for θ &gt; θ<sub>s</sub>.</p>
+<p>Then the vectors, in terms of components parallel and perpendicular to the inclined plane, are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDgRJZf3PEhXT6FdYZJbgRYdfwahcaC2QwjH3tsQnTpwypPFLpPZWE4PX7CbMB.png" alt="image.png"></p>
+<p>Equating components, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNzkBCw8JS4LR1V46CjgX2g9sevqKNeDTbD1quuYY4KgJHw4KuQJjnDZhvr2iFfxLg.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-c-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-c-2-list')">Solution to (c) <span id="arrowIcon-solution-to-c-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-c-2-list" class="chapter-toggle-list"><p>Since Equation 2 is solved for n, we can substitute it into Equation 1.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCqXCPTx6nBURShLnjBCDnEBKmDi9kCaXyVWmbMvfebbVjZ5dyfspoqS9XFs9F.png" alt="image.png"></p>
+<p>Note the <a href="https://peakd.com/mathematics/@mes/video-notes-trigonometric-identity-tan-x-y-proof">trigonometric identity</a> I used:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmj919xYYxEZUPtdj8rwmSMmkyNP2GB83HsXvsM4D3d4eWJb7mqwEXZP9zWMudGMNji.png" alt="image.png">
+	
+Note that for θ = θ<sub>s</sub>, h<sub>min</sub> = mg tan 0 = 0, which makes sense since the block is at rest for θ<sub>s</sub>, thus no additional force H is necessary to prevent it from moving.</p>
+<p>As θ increases, the factor tan(θ - θ<sub>s</sub>), and hence the value of h<sub>min</sub>, increases slowly for small values of θ - θ<sub>s</sub> but much more rapidly as θ - θ<sub>s</sub> becomes significant.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHdQDGmoF2V6NVnLM42rwftbM7g8eKEKMvHiT4cmyme8Amckh3TXpkckFXhkLLH9Pb8.png" alt="image.png"></p>
+<p>This seems reasonable, as the steeper the inclined plane, the less the horizontal components of the various forces affect the movement of the block, so we need a much larger magnitude of horizontal force to keep the block motionless.</p>
+<p>If we allow θ → 90°, corresponding to the inclined plane being placed vertically, the value of hmin is quite large; this is to be expected, as it takes a great amount of horizontal force to keep an object from moving vertically.</p>
+<p>In fact, without friction (so θ<sub>s</sub> = 0), we would have θ → 90° and thus  h<sub>min</sub> → ∞, and it would be impossible to keep the block from slipping.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-d">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-d-list')">Solution to (d) <span id="arrowIcon-solution-to-d-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-d-list" class="chapter-toggle-list"><p>Since h<sub>max</sub> is the largest value of h that keeps the block from slipping, the force of friction is keeping the block from moving up the inclined plane; thus, <strong>F</strong> is directed down the plane.</p>
+<p>Our system of forces is similar to that in part <strong>(b)</strong>, then, except that we have the friction force F = -(µ<sub>s</sub>n)i.</p>
+<blockquote>
+<p>Note that |<strong>F</strong>| is again maximal.</p>
+<p>Following our procedure in parts <strong>(b)</strong> and <strong>(c)</strong>, we can equate components:</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDepFkVGyPyY66fMrsiZvJiMyft76mv5p3EJ54CtGQcPVFxUDT3CVa97b45S1Y.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S6U3zk96Q7eCu8wQvpWYrEKKcpPDE2ji4tdFu1GbryXU5BRPgJauEs8tDUVMz4aP.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48HhJe3iCLyAUTMrM3r71d33arjtj78fphCSPTPTUMME7dwxPmKN6Y8PYTnSvHhHuA.png" alt="image.png"></p>
+<p>We would expect h<sub>max</sub> to increase as θ increases, with similar behavior as we established for h<sub>min</sub>, but with h<sub>max</sub> values larger than h<sub>min</sub>.</p>
+<p>We can see this is the case if we graph h<sub>max</sub> as a function of θ, as the curve is the graph of h<sub>min</sub> translated 2θ<sub>s</sub> to the left, so the equation does seem reasonable.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8TycLrxrm3VScJ88ov5T1EJps78TVNXNswhQvp4RMuxCVMYMkGe8UZdyNCPiYh.png" alt="image.png"></p>
+<p>Notice that the equation predicts h<sub>max</sub> → ∞ as θ → (90° - θ<sub>s</sub>).</p>
+<p>In fact, as h<sub>max</sub> increases, the normal force increases as well.</p>
+<p>When (90° - θ<sub>s</sub>) ≤ θ ≤ 90° , the horizontal force is completely counteracted by the sum of the normal and friction forces, so no part of the horizontal force contributes to moving the block up the plane no matter how large its magnitude. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CSPFC1rfnSdNLoCX5V2kLyWrSh8rx7udE3mWF6BEmv3wtZuNfubUAoDJuYYFE5EXg.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="problem-8-volume-of-a-solid-from-its-shadows">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('problem-8-volume-of-a-solid-from-its-shadows-list')"><center>Problem 8: Volume of a solid from its shadows <span id="arrowIcon-problem-8-volume-of-a-solid-from-its-shadows-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="problem-8-volume-of-a-solid-from-its-shadows-list" class="chapter-toggle-list"><p>A solid has the following properties.</p>
+<blockquote>
+<p>When illuminated by rays parallel to the z-axis, its shadow is a circular disk.</p>
+<p>If the rays are parallel to the y-axis, its shadow is a square.</p>
+<p>If the rays are parallel to the x-axis, its shadow is an isosceles triangle. </p>
+<p>In <strong>Exercise 44 in Section 12.1</strong> (of my Calculus Book) you were asked to describe and sketch an example of such a solid, but there are many such solids.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw8KpnQivqN9QnMwAB5nExHx9dkPs1ByWk5j3rSQWhKRf5AupDxRk3mVow834m4Xn4P.png" alt="image.png"></p>
+<p>Assume the projection onto the xz-plane is a square whose sides have length 1.</p>
+<p><strong>(a)</strong> What is the volume of the largest such solid?</p>
+<p><strong>(b)</strong> Is there a smallest volume?</p>
+<div class="chapter-toggle chapter-sub" id="solution-to-a-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-a-4-list')">Solution to (a) <span id="arrowIcon-solution-to-a-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-a-4-list" class="chapter-toggle-list"><p>Let&#39;s first draw our shadows.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxANzysKcX6CbT9C3tnXMbdwD98i3rde2iZh37sL3ki8fUt1iSXvHUkomjKrs9.png" alt="image.png"></p>
+<p>The largest possible solid with these shadows is achieved by starting with a circular cylinder of diameter 1 with axis being the z-axis and with a height of 1.</p>
+<p>This is the largest solid that creates a square shadow with side length 1 in the y-direction and a circular disk shadow in the z-direction. </p>
+<p>For convenience, we place the base of the cylinder on the xy-plane so that it intersects the x and y-axes at ±1/2.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySRsZsP4EH5y6YPR7FUgagFh2FkpN78sy5vDLQe7kierjneTufne7d2ty8cnJD.png" alt="image.png"></p>
+<p>We then remove as little as possible from the solid that leaves an isosceles triangle shadow in the x-direction.</p>
+<p>This is achieved by cutting the solid with planes parallel to the x-axis that intersect the z-axis at 1 and the y-axis at ±1/2, as in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWX9h6BTN7VNf1aw77cmaefQse16td8j8uRHopFk3JFjXZSE6ovWGe9zRX5nyHQzU.png" alt="image.png"></p>
+<p>To compute the volume of this solid, we can take vertical slices parallel to the xz-plane.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2432afZWZLpvzqkMRqG9XdYCuM161nhmddYVjQUFFdCFYQD461cfxRdsPMsWaNcBfySQC.png" alt="image.png"></p>
+<p>The equation of the base of the solid is the circle with radius 1/2, thus we can obtain the length of a cross section of the solid to the right of the origin. </p>
+<p>We can also obtain the height as a function of y and thus the area of the cross section.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48FmV6ZWMoNFYjL1dW2k7XLZu6Nat9PqmNjA1xTA1rVtDEm8vwXV26CbGwQDHaoedW.png" alt="image.png"></p>
+<p>We can now solve the volume of the solid by taking an integral, and multiplying by 2 because of symmetry:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48FmUS4BLB56WPVmjcpwBNNmopRPV31Xe1cUD3PLVq53zcGGXWRYNHRAom4zTBeB7x.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvidaSQ9RmbxbKfecP1vzhcNcNKi74zYTJqjWTMADVVEfgR8GRFvyhH2YkKDLM.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p><a href="https://www.integral-calculator.com/#expr=4sqrt%281%2F4-y%5E2%29&intvar=y&lbound=0&ubound=1%2F2">https://www.integral-calculator.com/#expr=4sqrt%281%2F4-y%5E2%29&amp;intvar=y&amp;lbound=0&amp;ubound=1%2F2</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw5xw6BsbdRnMo7x13fJYKHrEMSDR8bzjU2pVRtSHDecw6KMRQ7fyXzQP3cK3Uvuu5o.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmXPM5TZgRa5LNcrU5Lw8Zx3tnn1BeBcwWFE3VR84SDg37FWvcizcx7KacmyKYns5z.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EogUZFqsQ9ffxcMuKLDDxM46Aam2Frd9ANqXHoqUk1TsCRsbrkmY8qKQi8mrWbHbxAZ.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EogUZFqsQ9ffxcMuKLDDxM46Aam2Frd9ANqXHoqUk1TsCRsbrkmY8qKQi8mrWbHbxAZ.png" alt="image.png"></p>
+<blockquote>
+<p><a href="https://www.integral-calculator.com/#expr=8ysqrt%281%2F4-y%5E2%29&intvar=y&lbound=0&ubound=1%2F2">https://www.integral-calculator.com/#expr=8ysqrt%281%2F4-y%5E2%29&amp;intvar=y&amp;lbound=0&amp;ubound=1%2F2</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw5xw6BrFcyK8ArFc8UeaHGmcT1Sz6jd2LcthBNokX77MLKpKPxt4XVWLhmTTjNZaj2.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YyraUf2aZnMuGRwKtdoWVG7me5669c9E99eLbgXRFgChk2T7pkxh5cUcfduuyHUXZ.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wCdHiZLGUkumndd9NTJty2mP38aPc64RtbzF2YBSsjDgco9D6XQrpjiizutTRM4KYwZ.png" alt="image.png">
+	</p>
+<blockquote>
+<p>pi/4 - 1/3 = 0.452064830064115  </p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-b-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-b-4-list')">Solution to (b) <span id="arrowIcon-solution-to-b-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-b-4-list" class="chapter-toggle-list"><p>There is not a smallest volume.</p>
+<p>We can remove portions of the solid from part (a) to create smaller and smaller volumes as long as we leave the &quot;skeleton&quot; shown in the figure intact (which has no volume at all and is not a solid).</p>
+<p>Thus we can create solids with arbitrarily small volume.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EpENeSBhKfEbZW5bL4hFEf7DtdSUiQM3HZ4oPsYJcSN7t68wdbbzAYobNqNgFt7eUW1.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/hive-128780/@mes/jlgigkdl" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (October 1, 2024) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/jlgigkdl', YT_ID = '4x6uh1zQ-M0';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

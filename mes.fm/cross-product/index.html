@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video I go over further into Vectors and the Geometry of Space and this time cover the Cross Product. The cross product is a very useful concept...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/cross-product" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/cross-product">
+  <meta property="og:title" content="Vectors and the Geometry of Space: The Cross Product">
+  <meta property="og:description" content="In this video I go over further into Vectors and the Geometry of Space and this time cover the Cross Product. The cross product is a very useful concept...">
+  <meta property="og:image" content="https://files.peakd.com/file/peakd-hive/mes/23wgoZnRipYa1SKGoZsn5yPX8UE2S2e5y2CchJHBYDMSTuRNiAEVRmM3xbtKMPUeza4F8.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Vectors and the Geometry of Space: The Cross Product">
+  <meta name="twitter:description" content="In this video I go over further into Vectors and the Geometry of Space and this time cover the Cross Product. The cross product is a very useful concept...">
+  <meta name="twitter:image" content="https://files.peakd.com/file/peakd-hive/mes/23wgoZnRipYa1SKGoZsn5yPX8UE2S2e5y2CchJHBYDMSTuRNiAEVRmM3xbtKMPUeza4F8.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Vectors and the Geometry of Space: The Cross Product | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/vectors-and-the-geometry-of-space-the-cross-product">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#vectors-and-the-geometry-of-space-the-cross-product">Vectors and the Geometry of Space: The Cross Product</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#sections-in-calculus-book-chapter">Sections in Calculus Book Chapter</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#the-cross-product">The Cross Product</a>
+      <a class="toc-sub" href="#definition">Definition</a>
+      <a class="toc-sub" href="#historical-note-sir-william-rowan-hamilton">Historical Note: Sir William Rowan Hamilton</a>
+      <a href="#determinants">Determinants</a>
+      <a class="toc-sub" href="#cross-product-in-determinant-form">Cross Product in Determinant Form</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a href="#cross-product-orthogonality-proof">Cross Product Orthogonality Proof</a>
+      <a class="toc-sub" href="#theorem-1">Theorem 1</a>
+      <a href="#right-hand-rule">Right-Hand Rule</a>
+      <a href="#cross-product-length">Cross Product Length</a>
+      <a class="toc-sub" href="#theorem-2">Theorem 2</a>
+      <a href="#corollary">Corollary</a>
+      <a href="#geometric-characterization-of-theorem-2">Geometric Characterization of Theorem 2</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a href="#properties-of-the-cross-product">Properties of the Cross Product</a>
+      <a class="toc-sub" href="#theorem-3">Theorem 3</a>
+      <a class="toc-sub" href="#proof-of-property-5">Proof of Property 5</a>
+      <a href="#triple-products">Triple Products</a>
+      <a class="toc-sub" href="#formula-of-a-parallelepiped">Formula of a Parallelepiped</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a href="#torque">Torque</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+      <a class="toc-sub" href="#exercise-2">Exercise 2</a>
+      <a class="toc-sub" href="#exercise-3">Exercise 3</a>
+      <a class="toc-sub" href="#exercise-4">Exercise 4</a>
+      <a class="toc-sub" href="#exercise-5-vector-triple-product">Exercise 5: Vector Triple Product</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Vectors and the Geometry of Space: The Cross Product</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>January 31, 2023</span>
+      <span>208 votes</span>
+      <span>4 comments</span>
+      <span>1 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#view-video-notes-below">View Video Notes Below!</a>
+      <a href="#vectors-and-the-geometry-of-space-the-cross-product">Vectors and the Geometry of Space: The Cross Product</a>
+      <a class="toc-sub" href="#calculus-book-reference">Calculus Book Reference</a>
+      <a class="toc-sub" href="#sections-in-calculus-book-chapter">Sections in Calculus Book Chapter</a>
+      <a class="toc-sub" href="#topics-to-cover">Topics to Cover</a>
+      <a href="#the-cross-product">The Cross Product</a>
+      <a class="toc-sub" href="#definition">Definition</a>
+      <a class="toc-sub" href="#historical-note-sir-william-rowan-hamilton">Historical Note: Sir William Rowan Hamilton</a>
+      <a href="#determinants">Determinants</a>
+      <a class="toc-sub" href="#cross-product-in-determinant-form">Cross Product in Determinant Form</a>
+      <a class="toc-sub" href="#example-1">Example 1</a>
+      <a class="toc-sub" href="#example-2">Example 2</a>
+      <a href="#cross-product-orthogonality-proof">Cross Product Orthogonality Proof</a>
+      <a class="toc-sub" href="#theorem-1">Theorem 1</a>
+      <a href="#right-hand-rule">Right-Hand Rule</a>
+      <a href="#cross-product-length">Cross Product Length</a>
+      <a class="toc-sub" href="#theorem-2">Theorem 2</a>
+      <a href="#corollary">Corollary</a>
+      <a href="#geometric-characterization-of-theorem-2">Geometric Characterization of Theorem 2</a>
+      <a class="toc-sub" href="#example-3">Example 3</a>
+      <a class="toc-sub" href="#example-4">Example 4</a>
+      <a href="#properties-of-the-cross-product">Properties of the Cross Product</a>
+      <a class="toc-sub" href="#theorem-3">Theorem 3</a>
+      <a class="toc-sub" href="#proof-of-property-5">Proof of Property 5</a>
+      <a href="#triple-products">Triple Products</a>
+      <a class="toc-sub" href="#formula-of-a-parallelepiped">Formula of a Parallelepiped</a>
+      <a class="toc-sub" href="#example-5">Example 5</a>
+      <a href="#torque">Torque</a>
+      <a class="toc-sub" href="#example-6">Example 6</a>
+      <a href="#exercises">Exercises</a>
+      <a class="toc-sub" href="#exercise-1">Exercise 1</a>
+      <a class="toc-sub" href="#exercise-2">Exercise 2</a>
+      <a class="toc-sub" href="#exercise-3">Exercise 3</a>
+      <a class="toc-sub" href="#exercise-4">Exercise 4</a>
+      <a class="toc-sub" href="#exercise-5-vector-triple-product">Exercise 5: Vector Triple Product</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FuRJ8rg-YVQvfPoPOwhuRW" target="_blank" rel="noopener">sections playlist</a> &middot; <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ" target="_blank" rel="noopener">Vectors and the Geometry of Space playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-definition-derivation" data-l-youtube="https://youtu.be/BvfcBoFZUkY" href="https://mes.fm/cross-product-definition-derivation">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/242YT7J8xiy8y8qRJxtjRWWEe4rsT7i5odNxMYfCViGvZ6criDQH267ucHm8Ztj2W9qMz.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">The Cross Product: Definition and Derivation</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-determinant-form" data-l-youtube="https://youtu.be/rdityjLg7bI" href="https://mes.fm/cross-product-determinant-form">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tcNnfbkni6XysjqAEybWmEPYK5E1QaL6yWXGjvUUeGHCkrbuQfDARLUZ4SEvdBBJ12a.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">The Cross Product in Determinant Form</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-right-hand-rule" data-l-youtube="https://youtu.be/wdYSNvT2nsg" href="https://mes.fm/cross-product-right-hand-rule">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wN22yn7Ftjcc9xEY3NN4TSLja2kipQnUELkBQor6NJRqixdk3VxrWXMu58mmY4gKQzt.jpeg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">The Cross Product: Orthogonality Proof + The Right Hand Rule</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-length-proof" data-l-youtube="https://youtu.be/wb7-AWNFdts" href="https://mes.fm/cross-product-length-proof">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tcNnfbkngFC3boArzatGq6xTFtytvoFvjVBzYjtRV8hMENVULSfR4RzP7hRpJybL7S8.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">The Length of a Cross Product: Proof</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-parallel-vectors" data-l-youtube="https://youtu.be/MyJB7qNsBWo" href="https://mes.fm/cross-product-parallel-vectors">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmmNARcTogkJSF5mtDQUJ29QjwgfMewiQwaXVz2CEJDRoezxvFswTCA7K6rEw2wYMRS.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Corollary: Two Vectors are Parallel If and Only If Their Cross Product is Zero</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-parallelogram-area" data-l-youtube="https://youtu.be/Y_B36uIHwOQ" href="https://mes.fm/cross-product-parallelogram-area">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23twA7QknH9ruxGoDrVKwD2mV941Gh8RbyC3HrVa8iZRxz3YQ6qYknmbe7s7apUjVapFr.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">The Cross Product Length is the Area of a Parallelogram + Examples</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-properties" data-l-youtube="https://youtu.be/xkvUi7t1tao" href="https://mes.fm/cross-product-properties">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmmT3BxHQSuaJmnB5646oz8n58Jo7EA8ogcZZCRz6rHjcCq9akygAEuDZxP9LKZmmBJ.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Properties of the Cross Product</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-triple-products" data-l-youtube="https://youtu.be/a3-_N9CRPR0" href="https://mes.fm/cross-product-triple-products">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23twA7QmUKXSMaYJZwXRubqFYeT1pU27S5EVa72THxuXT3heCccpcPwagc8RyaM1aeXxm.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">The Cross Product: Triple Products</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-torque" data-l-youtube="https://youtu.be/BMo27JcdxNM" href="https://mes.fm/cross-product-torque">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23wCbbsESuizGQry7C5KGCkPemr6Pai8gHuTdDRw1xKvDCcvVUAvdxyTDyJY2G1BSiGVx.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Application of the Cross Product: Torque</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-property-exercises" data-l-youtube="https://youtu.be/xkvUi7t1tao" href="https://mes.fm/cross-product-property-exercises">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23twA7QkmxbZJ7BdrTwuogNH92vYSA5fXqd5q2xFJ9jciAHzsxGeuC3QxKKhqXGshqjB9.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Properties of the Cross Product: Exercises 1 to 4</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-vector-triple-product" data-l-youtube="https://youtu.be/KKRMlFaNtes" href="https://mes.fm/cross-product-vector-triple-product">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tSzChUM4dawR13Z7go8AXozyh7d4YMNrgU5Hg2PzMowQ2Hn1wSksv4vfpJeSydpLA1z.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Properties of the Cross Product: Vector Triple Product</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-definition-derivation" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-definition-derivation" data-l-youtube="https://youtu.be/BvfcBoFZUkY">The Cross Product: Definition and Derivation<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-definition-derivation" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/BvfcBoFZUkY" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/242YT7J8xiy8y8qRJxtjRWWEe4rsT7i5odNxMYfCViGvZ6criDQH267ucHm8Ztj2W9qMz.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-determinant-form" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-determinant-form" data-l-youtube="https://youtu.be/rdityjLg7bI">The Cross Product in Determinant Form<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-determinant-form" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/rdityjLg7bI" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tcNnfbkni6XysjqAEybWmEPYK5E1QaL6yWXGjvUUeGHCkrbuQfDARLUZ4SEvdBBJ12a.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-right-hand-rule" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-right-hand-rule" data-l-youtube="https://youtu.be/wdYSNvT2nsg">The Cross Product: Orthogonality Proof + The Right Hand Rule<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-right-hand-rule" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/wdYSNvT2nsg" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wN22yn7Ftjcc9xEY3NN4TSLja2kipQnUELkBQor6NJRqixdk3VxrWXMu58mmY4gKQzt.jpeg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-length-proof" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-length-proof" data-l-youtube="https://youtu.be/wb7-AWNFdts">The Length of a Cross Product: Proof<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-length-proof" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/wb7-AWNFdts" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tcNnfbkngFC3boArzatGq6xTFtytvoFvjVBzYjtRV8hMENVULSfR4RzP7hRpJybL7S8.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-parallel-vectors" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-parallel-vectors" data-l-youtube="https://youtu.be/MyJB7qNsBWo">Corollary: Two Vectors are Parallel If and Only If Their Cross Product is Zero<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-parallel-vectors" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/MyJB7qNsBWo" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmmNARcTogkJSF5mtDQUJ29QjwgfMewiQwaXVz2CEJDRoezxvFswTCA7K6rEw2wYMRS.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-parallelogram-area" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-parallelogram-area" data-l-youtube="https://youtu.be/Y_B36uIHwOQ">The Cross Product Length is the Area of a Parallelogram + Examples<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-parallelogram-area" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/Y_B36uIHwOQ" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23twA7QknH9ruxGoDrVKwD2mV941Gh8RbyC3HrVa8iZRxz3YQ6qYknmbe7s7apUjVapFr.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-properties" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-properties" data-l-youtube="https://youtu.be/xkvUi7t1tao">Properties of the Cross Product<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-properties" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/xkvUi7t1tao" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmmT3BxHQSuaJmnB5646oz8n58Jo7EA8ogcZZCRz6rHjcCq9akygAEuDZxP9LKZmmBJ.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-triple-products" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-triple-products" data-l-youtube="https://youtu.be/a3-_N9CRPR0">The Cross Product: Triple Products<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-triple-products" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/a3-_N9CRPR0" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23twA7QmUKXSMaYJZwXRubqFYeT1pU27S5EVa72THxuXT3heCccpcPwagc8RyaM1aeXxm.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-torque" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-torque" data-l-youtube="https://youtu.be/BMo27JcdxNM">Application of the Cross Product: Torque<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-torque" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/BMo27JcdxNM" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23wCbbsESuizGQry7C5KGCkPemr6Pai8gHuTdDRw1xKvDCcvVUAvdxyTDyJY2G1BSiGVx.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-property-exercises" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-property-exercises" data-l-youtube="https://youtu.be/xkvUi7t1tao">Properties of the Cross Product: Exercises 1 to 4<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-property-exercises" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/xkvUi7t1tao" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23twA7QkmxbZJ7BdrTwuogNH92vYSA5fXqd5q2xFJ9jciAHzsxGeuC3QxKKhqXGshqjB9.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/cross-product-vector-triple-product" data-lp-def="mes" data-l-mes="https://mes.fm/cross-product-vector-triple-product" data-l-youtube="https://youtu.be/KKRMlFaNtes">Properties of the Cross Product: Vector Triple Product<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/cross-product-vector-triple-product" target="_blank" rel="noopener">Notes</a> - <a href="https://youtu.be/KKRMlFaNtes" target="_blank" rel="noopener">YouTube</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tSzChUM4dawR13Z7go8AXozyh7d4YMNrgU5Hg2PzMowQ2Hn1wSksv4vfpJeSydpLA1z.png" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://files.peakd.com/file/peakd-hive/mes/23wgoZnRipYa1SKGoZsn5yPX8UE2S2e5y2CchJHBYDMSTuRNiAEVRmM3xbtKMPUeza4F8.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/xtohtteq" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p><a href="https://3speak.tv/watch?v=mes/xtohtteq">3Speak</a> - <a href="https://odysee.com/@mes:8/Vectors-and-Geometry-of-Space-The-Cross-Product:7">Odysee</a> - <a href="https://www.bitchute.com/video/UhJcmiGMlJUK/">BitChute</a> - <a href="https://rumble.com/v27t30y-vectors-and-the-geometry-of-space-the-cross-product.html">Rumble</a> - <a href="https://youtu.be/k8GRt95i-Gc">YouTube</a> - <a href="https://1drv.ms/b/s!As32ynv0LoaIibgZigZNP44ZJ0n3vg">PDF Notes</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FuRJ8rg-YVQvfPoPOwhuRW">Sections playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FjJpwnxwdrOR7L8Ul8VZoZ">Vectors and the Geometry of Space playlist</a></p>
+<p>In this video I go over further into Vectors and the Geometry of Space and this time cover the Cross Product. The cross product is a very useful concept and is defined such that it produces a vector that is perpendicular to 2 other vectors. This property is very useful in physics, especially when dealing with rotation and torque.</p>
+<p>While the definition of the cross product involves a lot of algebra, I show that it can be made easier to both remember and calculate by writing it in determinant form. Furthermore, I show that the length of the cross product is equal to the parallelogram formed from 2 vectors. I also go over several other theorems and topics that follow from the cross product, such as the vector triple product and a number of properties of the cross product. This is a great in-depth introduction and examination of the cross product so make sure to watch this whole video!</p>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23wgoZnRipYa1SKGoZsn5yPX8UE2S2e5y2CchJHBYDMSTuRNiAEVRmM3xbtKMPUeza4F8.jpeg" alt="Cross Product.jpeg"></p>
+<p>The topics covered as well as their timestamps are listed below. </p>
+<ul>
+<li>Introduction: 0:00</li>
+<li>Calculus Book Reference: 0:44</li>
+<li>Sections in Calculus Book Chapter: 1:06</li>
+<li>Topics to Cover: 1:38</li>
+</ul>
+<ol>
+<li>The Cross Product: 3:01<ul>
+<li>Definition: 15:36</li>
+<li>Historical Note: Sir William Rowan Hamilton: 16:55</li>
+</ul>
+</li>
+<li>Determinants: 18:01<ul>
+<li>Cross Product in Determinant Form: 24:48</li>
+<li>Example 1: 30:27</li>
+<li>Example 2: 33:38</li>
+</ul>
+</li>
+<li>Cross Product Orthogonality Proof: 36:50<ul>
+<li>Theorem 1: 37:19</li>
+</ul>
+</li>
+<li>Right-Hand Rule: 43:07</li>
+<li>Cross Product Length: 44:58<ul>
+<li>Theorem 2: 45:23</li>
+</ul>
+</li>
+<li>Corollary: 1:11:47</li>
+<li>Geometric Interpretation of Theorem 2: 1:15:19<ul>
+<li>Example 3: 1:19:46</li>
+<li>Example 4: 1:31:44</li>
+</ul>
+</li>
+<li>Properties of the Cross Product: 1:35:03<ul>
+<li>Theorem 3: 1:45:36</li>
+<li>Proof of Property 5: 1:47:33</li>
+</ul>
+</li>
+<li>Triple Products: 1:53:09<ul>
+<li>Formula of a Parallelepiped: 2:01:08</li>
+<li>Example 5: 2:02:05</li>
+</ul>
+</li>
+<li>Torque: 2:07:00<ul>
+<li>Example 6: 2:10:31</li>
+</ul>
+</li>
+<li>Exercises: 2:14:42<ul>
+<li>Exercise 1: 2:15:20</li>
+<li>Exercise 2: 2:18:23</li>
+<li>Exercise 3: 2:22:12</li>
+<li>Exercise 4: 2:28:16</li>
+<li>Exercise 5: Vector Triple Product: 2:34:08</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="view-video-notes-below">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('view-video-notes-below-list')"><center>View Video Notes Below! <span id="arrowIcon-view-video-notes-below-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="view-video-notes-below-list" class="chapter-toggle-list"><hr>
+<blockquote>
+<p>Download these notes: Link is in video description.
+View these notes as an article: <a href="https://peakd.com/@mes">https://peakd.com/@mes</a>
+Subscribe via email: <a href="http://mes.fm/subscribe">http://mes.fm/subscribe</a>
+Donate! :) <a href="https://mes.fm/donate">https://mes.fm/donate</a>
+Buy MES merchandise! <a href="https://mes.fm/store">https://mes.fm/store</a> 
+More links: <a href="https://linktr.ee/matheasy">https://linktr.ee/matheasy</a>
+<strong>Follow my research in real-time on my MES Links Telegram:</strong> <a href="https://t.me/meslinks">https://t.me/meslinks</a>
+Subscribe to MES Truth: <a href="https://mes.fm/truth">https://mes.fm/truth</a></p>
+<p>Reuse of my videos:</p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.</li>
+</ul>
+<p>Fight back against censorship:</p>
+<ul>
+<li>Bookmark sites/channels/accounts and check periodically</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p>Recommended Books:</p>
+<ul>
+<li>&quot;Where Did the Towers Go?&quot; by Dr. Judy Wood: <a href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a></li>
+</ul>
+<p>Join my forums!</p>
+<ul>
+<li>Hive community: <a href="https://peakd.com/c/hive-128780">https://peakd.com/c/hive-128780</a></li>
+<li>Reddit: <a href="https://reddit.com/r/AMAZINGMathStuff">https://reddit.com/r/AMAZINGMathStuff</a></li>
+<li>Discord: <a href="https://mes.fm/chatroom">https://mes.fm/chatroom</a></li>
+</ul>
+<p>Follow along my epic video series:</p>
+<ul>
+<li>#MESScience: <a href="https://mes.fm/science-playlist">https://mes.fm/science-playlist</a></li>
+<li>#MESExperiments: <a href="https://peakd.com/mesexperiments/@mes/list">https://peakd.com/mesexperiments/@mes/list</a></li>
+<li>#AntiGravity: <a href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></li>
+</ul>
+<p>-- See Part 6 for my Self Appointed PhD and #MESDuality breakthrough concept!</p>
+<ul>
+<li>#FreeEnergy: <a href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a></li>
+<li>#PG (YouTube-deleted series): <a href="https://peakd.com/pg/@mes/videos">https://peakd.com/pg/@mes/videos</a></li>
+</ul>
+<hr>
+<p>NOTE #1: If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- MES tutorial: <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain #Hive</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p>Browser extension recommendations: </p>
+<ul>
+<li>Increase video speed: <a href="https://mes.fm/videospeed-extension">https://mes.fm/videospeed-extension</a></li>
+<li>Increase video audio: <a href="https://mes.fm/volume-extension">https://mes.fm/volume-extension</a></li>
+<li>Text to speech: <a href="https://mes.fm/speech-extension">https://mes.fm/speech-extension</a>
+--Android app: <a href="https://mes.fm/speech-android">https://mes.fm/speech-android</a></li>
+</ul>
+</blockquote>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="vectors-and-the-geometry-of-space-the-cross-product">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('vectors-and-the-geometry-of-space-the-cross-product-list')"><center>Vectors and the Geometry of Space: The Cross Product <span id="arrowIcon-vectors-and-the-geometry-of-space-the-cross-product-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="vectors-and-the-geometry-of-space-the-cross-product-list" class="chapter-toggle-list"><div class="chapter-toggle chapter-sub" id="calculus-book-reference">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('calculus-book-reference-list')">Calculus Book Reference <span id="arrowIcon-calculus-book-reference-list" class="arrow-icon">&#9660;</span></h2>
+<div id="calculus-book-reference-list" class="chapter-toggle-list"><p>Note that I mainly follow along the following calculus book:</p>
+<ul>
+<li><strong>Calculus: Early Transcendentals 7th Edition by James Stewart</strong></li>
+<li><strong>Note:</strong> In the earlier videos I used the 6th edition.</li>
+</ul>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="sections-in-calculus-book-chapter">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('sections-in-calculus-book-chapter-list')">Sections in Calculus Book Chapter <span id="arrowIcon-sections-in-calculus-book-chapter-list" class="arrow-icon">&#9660;</span></h2>
+<div id="sections-in-calculus-book-chapter-list" class="chapter-toggle-list"><p>I have made a list of the sections in this particular chapter with links to the Hive post of the videos I have already finished.</p>
+<p><strong>Vectors and the Geometry of Space</strong></p>
+<ol>
+<li><a href="https://peakd.com/hive-128780/@mes/vector-space-and-geometry-3d-coordinate-systems">3-D Coordinate Systems</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-vectors">Vectors</a><ul>
+<li><a href="https://peakd.com/hive-128780/@mes/complex-numbers-as-rotation-matrices">Complex Numbers as Rotation Matrices</a></li>
+</ul>
+</li>
+<li><a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-dot-product">The Dot Product</a></li>
+<li><strong>The Cross Product (Current Video)</strong><ul>
+<li>Discovery Project: The Geometry of a Tetrahedron</li>
+</ul>
+</li>
+<li>Equations of Lines and Planes<ul>
+<li>Laboratory Project: Putting 3D in Perspective</li>
+</ul>
+</li>
+<li>Cylinders and Quadric Surfaces</li>
+<li>Review<ul>
+<li>True-False Quiz</li>
+</ul>
+</li>
+<li>Problems Plus</li>
+</ol>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="topics-to-cover">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('topics-to-cover-list')">Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><p>Note that the timestamps will be included in the video description for each topic listed below.</p>
+<ol>
+<li>The Cross Product<ul>
+<li>Definition</li>
+<li>Historical Note: Sir William Rowan Hamilton</li>
+</ul>
+</li>
+<li>Determinants<ul>
+<li>Cross Product in Determinant Form</li>
+<li>Example 1</li>
+<li>Example 2</li>
+</ul>
+</li>
+<li>Cross Product Orthogonality Proof<ul>
+<li>Theorem 1</li>
+</ul>
+</li>
+<li>Right-Hand Rule</li>
+<li>Cross Product Length<ul>
+<li>Theorem 2</li>
+</ul>
+</li>
+<li>Corollary</li>
+<li>Geometric Interpretation of Theorem 2<ul>
+<li>Example 3</li>
+<li>Example 4</li>
+</ul>
+</li>
+<li>Properties of the Cross Product<ul>
+<li>Theorem 3</li>
+<li>Proof of Property 5</li>
+</ul>
+</li>
+<li>Triple Products<ul>
+<li>Formula of a Parallelepiped</li>
+<li>Example 5</li>
+</ul>
+</li>
+<li>Torque<ul>
+<li>Example 6</li>
+</ul>
+</li>
+<li>Exercises<ul>
+<li>Exercise 1</li>
+<li>Exercise 2</li>
+<li>Exercise 3</li>
+<li>Exercise 4</li>
+<li>Exercise 5: Vector Triple Product</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="the-cross-product">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('the-cross-product-list')"><center>The Cross Product <span id="arrowIcon-the-cross-product-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="the-cross-product-list" class="chapter-toggle-list"><p>Given two nonzero vectors <strong>a</strong> = &lt;a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>&gt; and <strong>b</strong> = &lt;b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>&gt;, it is very useful to be able to find a nonzero vector <strong>c</strong> that is perpendicular to both <strong>a</strong> and <strong>b</strong>, as we will see in the next section and in future chapters.</p>
+<p>If <strong>c</strong> = &lt;c<sub>1</sub>, c<sub>2</sub>, c<sub>3</sub>&gt; is such a vector, then <strong>a</strong> ⋅ <strong>c</strong>  = 0 and <strong>b</strong> ⋅ <strong>c</strong> = 0 (i.e. the dot product is 0 for perpendicular vectors) and so:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCNV1k9hEAQXaj4cnn5QZKdvd55cob2uKPpDjfZQEgVAgVPVS8mzKy8rL7KrMh.png" alt="image.png"></p>
+<p>To eliminate c<sub>3</sub> we multiply the first equation by b<sub>3</sub> and the second by a<sub>3</sub> and subtract:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmf7kisoik1VZcAyD3aGajHuvitLeBkRDXpM9yxLNez7N8SWYETDD1stZkaV9JmbzK.png" alt="image.png"></p>
+<p>The equation above has the form pc<sub>1</sub> + qc<sub>2</sub> = 0, for which an obvious solution is: </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxTPWwdkyY54kY88xFxTbFVQqmYzYcG7cAz3crQLMvzsd7dq4YmNbmkDa9qFB6.png" alt="image.png"></p>
+<p>Substituting these values into either of the original equations, we then get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDRkY8TcLN2onrxV561t3tPRC33huF962N61a4GU2A8Jc3RihEDdUkYvHpirn7.png" alt="image.png"></p>
+<p>This means that a vector perpendicular to both a and b is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsrLgNPWEwcMd66XSLFhHCy2MECk5tk7WTpCqa1gaT7web3g7TMsu7GLiKHRYwAYTMX.png" alt="image.png"></p>
+<p>The resulting vector is called the <strong>cross product</strong> of <strong>a</strong> and <strong>b</strong> and is denoted by <strong>a</strong> × <strong>b</strong>. </p>
+<div class="chapter-toggle chapter-sub" id="definition">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('definition-list')">Definition <span id="arrowIcon-definition-list" class="arrow-icon">&#9660;</span></h2>
+<div id="definition-list" class="chapter-toggle-list"><p>If <strong>a</strong> = &lt;a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>&gt; and <strong>b</strong> = &lt;b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>&gt;, then the <strong>cross product</strong> of <strong>a</strong> and <strong>b</strong> is the vector:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w3F13wu8xmht6Y7QQfBifqSofALaw7v2ncoXQBDF3HZwhAvJqAZKRgVgDJ9t6yNFxYw.png" alt="image.png"></p>
+<hr>
+<p>Notice that the <strong>cross product</strong> <strong>a</strong> × <strong>b</strong> of two vectors <strong>a</strong> and <strong>b</strong>, unlike the dot product, is a vector.</p>
+<p>For this reason it is also called the <strong>vector product</strong>.</p>
+<p>Note that <strong>a</strong> × <strong>b</strong> is defined only when <strong>a</strong> and <strong>b</strong> are <strong>three-dimensional</strong> vectors.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="historical-note-sir-william-rowan-hamilton">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('historical-note-sir-william-rowan-hamilton-list')">Historical Note: Sir William Rowan Hamilton <span id="arrowIcon-historical-note-sir-william-rowan-hamilton-list" class="arrow-icon">&#9660;</span></h2>
+<div id="historical-note-sir-william-rowan-hamilton-list" class="chapter-toggle-list"><p>The cross product was invented by the Irish mathematician <a href="https://en.wikipedia.org/wiki/William_Rowan_Hamilton">Sir William Rowan Hamilton</a> (3/4 August 1805 to 2 September 1865), who had created a precursor of vectors, called quaternions.</p>
+<p>When he was five years old Hamilton could read Latin, Greek, and Hebrew.</p>
+<p>At the age eight he added French and Italian and when he was ten he could read Arabic and Sanskrit.</p>
+<p>At the age of 21, while still an undergraduate at Trinity College in Dublin, Ireland, Hamilton was appointed Professor of Astronomy at the university and Royal Astronomer of Ireland!</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="determinants">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('determinants-list')"><center>Determinants <span id="arrowIcon-determinants-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="determinants-list" class="chapter-toggle-list"><p>In order to make the Definition easier to remember, we use the notation of determinants.</p>
+<p>A <strong>determinant of order 2</strong> is defined by: </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmJohynyzPF6PUazTEKSTh7LyxeM9i4oSWqL5AJuoXaXpcCjTHtMRpbwu6cCDaMc7o.png" alt="image.png"></p>
+<p>For example:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YdYs1WAaiK3v4zYCvtqCcj4UMtT3VG3YFXQReNuT3WMdvzyQW6z3kED3Aqu8Ca6hz.png" alt="image.png"></p>
+<p>A <strong>determinant of order 3</strong> can be defined in terms of second-order determinants as follows:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8UAdxQ1ETguNGngtZCNC6F7Fy2CKsiUggDmkAsFJjQrtWnhbErsK4ggJq9LEUD.png" alt="image.png"></p>
+<p>Observe that each term on the right side of the above equation involves a number a<sub>i</sub> in the first row of the determinant, and a<sub>i</sub> is multiplied by the second-order determinant obtained from the left side by deleting the row and column in which a<sub>i</sub> appears.</p>
+<p>Notice also the minus sign in the second term.</p>
+<p>For example:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BM1YUdh4pnz5vwbyUCRF7F5B2QQig8VHAtYn3QQUxx2d3kArPZrCK6EruXRNbSej.png" alt="image.png"></p>
+<div class="chapter-toggle chapter-sub" id="cross-product-in-determinant-form">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('cross-product-in-determinant-form-list')">Cross Product in Determinant Form <span id="arrowIcon-cross-product-in-determinant-form-list" class="arrow-icon">&#9660;</span></h2>
+<div id="cross-product-in-determinant-form-list" class="chapter-toggle-list"><p>If we now rewrite the Definition of the Cross Product using second-order determinants and the standard basis vectors <strong>i</strong>, <strong>j</strong>, and <strong>k</strong>, we see that the cross product of the vectors <strong>a</strong> = a<sub>1</sub><strong>i</strong> + a<sub>2</sub><strong>j</strong> + a<sub>3</sub><strong>k</strong> and <strong>b</strong> = b<sub>1</sub><strong>i</strong> + b<sub>2</sub><strong>j</strong> + b<sub>3</sub><strong>k</strong> is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvxwqswwRskLziLQ1n3Ye7rpCzADQyJuifewxf5KuMAfLFwC7WkwfGf4o6THqy.png" alt="image.png"></p>
+<p>In view of the similarity between the above equation and the 3rd-order determinant, we often write:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySj96gHq9CozoxsvTwmckALw7ypZiHWCk3SjQAabyanRYNogPNYfdPn3GZHrCa.png" alt="image.png"></p>
+<p>Although the first row of the symbolic determinant in the above equation consists of vectors, if we expand it as if it were an ordinary determinant of order 3, we will obtain our standard basis / 2nd-order determinant form.</p>
+<p>The symbolical determinant formula is probably the easiest way of remembering and computing cross products.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-1-list')">Example 1 <span id="arrowIcon-example-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-1-list" class="chapter-toggle-list"><p>If <strong>a</strong> = &lt;1, 3, 4&gt; and <strong>b</strong> = &lt; 2, 7, -5&gt;, compute the cross product.</p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySj97QuhpCsgRR8nzb5r3uX1nukUEj4pxP2u5JxYP6h9kHTQWffbPgu7H9umzj.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-2-list')">Example 2 <span id="arrowIcon-example-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-2-list" class="chapter-toggle-list"><p>Show that <strong>a</strong> × <strong>a</strong> = <strong>0</strong> for any vector <strong>a</strong> in V<sub>3</sub>.</p>
+<p><strong>Solution:</strong></p>
+<p>If <strong>a</strong> = &lt;a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>&gt;, then:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JkCmxZSAoNCB6quD98dpeZ9qo2gyQBP4DwXaDp2WXdRbiuGKthUr9tZenpLk5s4G.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="cross-product-orthogonality-proof">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('cross-product-orthogonality-proof-list')"><center>Cross Product Orthogonality Proof <span id="arrowIcon-cross-product-orthogonality-proof-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="cross-product-orthogonality-proof-list" class="chapter-toggle-list"><p>We constructed the cross product <strong>a</strong> × <strong>b</strong> so that it would be perpendicular to both <strong>a</strong> and <strong>b</strong>.</p>
+<p>This is one of the most important properties of a cross product, so let&#39;s emphasize and verify it in the following theorem and give a formal proof.</p>
+<div class="chapter-toggle chapter-sub" id="theorem-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('theorem-1-list')">Theorem 1 <span id="arrowIcon-theorem-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="theorem-1-list" class="chapter-toggle-list"><p>The vector <strong>a</strong> × <strong>b</strong> is orthogonal to both <strong>a</strong> and <strong>b</strong>.</p>
+<p><strong>Proof:</strong></p>
+<p>In order to show that <strong>a</strong> × <strong>b</strong> is orthogonal to <strong>a</strong>, we compute their dot product as follows:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvcSfRVohjaEKhCfR6A3ggbe7AafjT8CjVoQAnRMnYboFNqXqAev6VzFN8xZjE.png" alt="image.png"></p>
+<p>A similar computation shows that (<strong>a</strong> × <strong>b</strong>) ⋅ <strong>b</strong> = 0.</p>
+<p>Therefore <strong>a</strong> × <strong>b</strong> is orthogonal to both <strong>a</strong> and <strong>b</strong>.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="right-hand-rule">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('right-hand-rule-list')"><center>Right-Hand Rule <span id="arrowIcon-right-hand-rule-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="right-hand-rule-list" class="chapter-toggle-list"><p>If <strong>a</strong> and <strong>b</strong> are represented by directed line segments with the same initial point (as in the figure below), then the above theorem says that the cross product <strong>a</strong> × <strong>b</strong> points in a direction perpendicular to the plane through <strong>a</strong> and <strong>b</strong>.</p>
+<p>It turns out that the direction of <strong>a</strong> × <strong>b</strong> is given by the <strong>right-hand rule</strong>:</p>
+<blockquote>
+<p>If the fingers of your right hand curl in the direction of a rotation (through an angle less than 180°) from <strong>a</strong> to <strong>b</strong>, then your thumb points in the direction of <strong>a</strong> × <strong>b</strong>.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xB1H6kgR7GNsTwefCExMaT1WNeCiNWH5d56gV7CBTrSBmn7WBp4HLr79o7Fd4oFsxrn.png" alt="image.png"></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="cross-product-length">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('cross-product-length-list')"><center>Cross Product Length <span id="arrowIcon-cross-product-length-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="cross-product-length-list" class="chapter-toggle-list"><p>Now that we know the direction of the vector <strong>a</strong> × <strong>b</strong>, the remaining thing we need to complete its geometric description is its length |<strong>a</strong> × <strong>b</strong>|.</p>
+<p>This is given by the following theorem.</p>
+<div class="chapter-toggle chapter-sub" id="theorem-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('theorem-2-list')">Theorem 2 <span id="arrowIcon-theorem-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="theorem-2-list" class="chapter-toggle-list"><p>If θ is the angle between <strong>a</strong> and <strong>b</strong> (so 0 ≤ θ ≤ π), then:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsrLgNPTJ7fT8N6XdpfTyhTErdvbcxwYNAuGU7yFe4bCdgSeGaVoSd2L1S4yMN8yVc8.png" alt="image.png"></p>
+<hr>
+<p><strong>Proof:</strong></p>
+<p>From the definitions of the cross product and length of a vector we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySeFRz1cDoMt3eYYioYHwvPWPqSpKBGsCgg4cDSNDz6NYkhQSk7hmfPbPUpoVY.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxVLMTamhTRLgGXxff9P2tmjtLG8B4cLEqiqBfnRiq6m6Q1GFbdrUS6dhggpMx.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ykrH5XwLa68z2CoW4pkAqptk6ExFwDHaFBnaA2he3Qd4ZkbRb1gReS6YjvMQ1A.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxC4qvatRvsSwH66YaXV2dSHNrmzW6xQB8DjFveaKUR8ggzzJ3hBqhsQ71HoNk.png" alt="image.png"></p>
+<hr>
+<p>Since a vector is completely determined by its magnitude and direction, we can now say that the cross product <strong>a</strong> × <strong>b</strong> is the vector that is perpendicular to both <strong>a</strong> and <strong>b</strong>, whose orientation is determined by the right-hand rule, and whose length is |<strong>a</strong>||<strong>b</strong>| sin θ.</p>
+<p>In fact, that is exactly how physicists <em>define</em> <strong>a</strong> × <strong>b</strong>.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="corollary">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('corollary-list')"><center>Corollary <span id="arrowIcon-corollary-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="corollary-list" class="chapter-toggle-list"><p>Two nonzero vectors <strong>a</strong> and <strong>b</strong> are parallel if and only if: </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YyrukeAiu3zMSe5F3xh3D7hgzzjBi3A3xnvRuwMomNzywKMjfdiyzudAG841dGBvc.png" alt="image.png"></p>
+<hr>
+<p><strong>Proof:</strong></p>
+<p>Two nonzero vectors <strong>a</strong> and <strong>b</strong> are parallel if and only if θ = 0 or π.</p>
+<p>In either case sin θ = 0, so |<strong>a</strong> × <strong>b</strong>| = 0 and therefore <strong>a</strong> × <strong>b</strong> = <strong>0</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BTut2rtUGDLG8r3CqoPs5nixen1ezV8TVGD1uiubmJTeX6URmW4LbbaD8RTMvqs6.png" alt="image.png"></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="geometric-characterization-of-theorem-2">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('geometric-characterization-of-theorem-2-list')"><center>Geometric Characterization of Theorem 2 <span id="arrowIcon-geometric-characterization-of-theorem-2-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="geometric-characterization-of-theorem-2-list" class="chapter-toggle-list"><p>The geometric interpretation of Theorem 2 can be seen by looking at the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9ykrH4Uu4pHDTnLScoNAJsxu92Kmg5v6JKJScVsJNd4YLQum9Z96g3LR57BiTtv.png" alt="image.png"></p>
+<p>If <strong>a</strong> and <strong>b</strong> are represented by directed line segments with the same initial point, then they determine a parallelogram with base |<strong>a</strong>|, altitude |<strong>b</strong>| sin θ, and area:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTgJnsZFc2deZECzQWsNmjFK1rty9HyLZGUrDwNBzvdFAFrr723Q6ncni8SQC7M6zc.png" alt="image.png"></p>
+<p>Thus we have the following way of interpreting the magnitude of a cross product.</p>
+<hr>
+<p>The length of the cross product <strong>a</strong> × <strong>b</strong> is equal to the area of the parallelogram determined by <strong>a</strong> and <strong>b</strong>.</p>
+<div class="chapter-toggle chapter-sub" id="example-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-3-list')">Example 3 <span id="arrowIcon-example-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-3-list" class="chapter-toggle-list"><p>Find a vector perpendicular to the plane that passes through the points P(1, 4, 6), Q(-2, 5, -1), and R(1, -1, 1).</p>
+<p>Solution:</p>
+<p>The vector </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xf5BMCqwxPLBQJ4gSNRqnwsHmtV5Y8fEWJzbAep3F4eirpQR6iL6DG1kQPpWnmsreAU.png" alt="image.png"></p>
+<p>is perpendicular to both </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23yJfpdMdWAEN55W3C8qoYK44VGhiVpAzy3hKRwkje4eB3r4arrVFKB9siMiVEG3t9GLB.png" alt="image.png"></p>
+<p>and is therefore perpendicular to the plane through P, Q, and R.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHdXrMkx4fdScH9Zftyb9d2GhtM8BvkF58RQp5XrxTf1vAHofGkSTvV8SkQRzcSP53F.png" alt="image.png"></p>
+<p>Recall from my earlier video on <a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-vectors">Vectors</a> that the position vector <strong>a</strong> of the point P can be written as follows:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YdX6wYhiQ6b96sBFh4UnnRcaAKtshLqgDbsBiiiqLvyjg6KJcWgy9tTeJd6T5kCwc.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8TxJ14J78bpVyi4nWESVStmTCYMQUzuwnSJLshMuQ4omXTAGArZMgLMeqD2i7T.png" alt="image.png"></p>
+<p>Thus from the above formula, we know that the position vectors </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EpCFdwpKffpRfbLdQibBi7AMdeABDHyvY7RXx5nCJQmtZjyyrUCymqQjswGbksSSiUC.png" alt="image.png"></p>
+<p>are:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4JhGpWd8cTbkTp3UqMZUVhQJZqM3mQCGNuzzyUuKu1sgY53LVqqibhJe7Hp27YHaL.png" alt="image.png"></p>
+<p>We compute the cross product of these vectors:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8UCCo468ALcPoGoPaWVDfQQDVyaQeWryYpboqYqWtF6BN72N82oSuW4xfWphLZ.png" alt="image.png"></p>
+<p>So the vector &lt;-40, -15, 15&gt; is perpendicular to the given plane.</p>
+<p>Any nonzero scalar multiple of this vector, such as &lt;-8, -3, 3&gt;, is also perpendicular to the plane.</p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>-40/-8 = 5 
+-15/-3 = 5 
+15 / 3 = 5 </p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-4-list')">Example 4 <span id="arrowIcon-example-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-4-list" class="chapter-toggle-list"><p>Find the area of the triangle with vertices P(1, 4, 6), Q(-2, 5, -1), and R(1, -1, 1).</p>
+<p>Solution: </p>
+<p>In Example 3 we computed</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xpW3aZdTFu7xSsX12yhvfyt8kiZ9gaHyU872TrsUhZLXPWhto5Z5LuASr8FcNmFq32K.png" alt="image.png"></p>
+<p>The area of the parallelogram with adjacent sides PQ and PR is the length of this cross product.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YrBnQB2xv128fjyAb4AVhBpFXxqNRpw4Bjds4qyDKwJwH7pt6wgHepRUwYVES5Qs6.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong> </p>
+<blockquote>
+<p>(-40)^2 + (-15)^2 + 15^2 = 2,050 
+2,050 / 25 = 82 </p>
+<p>2,050<sup>1/2</sup> = (25 * 82)<sup>1/2</sup> = 5 * (82)<sup>1/2</sup></p>
+</blockquote>
+<p>The area of the triangle PQR is half the area of this parallelogram, that is, 5/2 (82)<sup>1/2</sup>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQFMQVYGdZNgwtpk4uPjpMSsZutapL2EDPVRFVSfNMWCWrNJW74iZZ7kJLbxaUU.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="properties-of-the-cross-product">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('properties-of-the-cross-product-list')"><center>Properties of the Cross Product <span id="arrowIcon-properties-of-the-cross-product-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="properties-of-the-cross-product-list" class="chapter-toggle-list"><p>If we apply Theorems 1 and 2 to the standard basis vectors <strong>i</strong>, <strong>j</strong>, and <strong>k</strong> using θ = π/2, (and the right-hand rule) we obtain:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxpXQpjSzuSqsVBd77ApoGbBtoU1SZo8bbCionedwqd5EHc4Ss459yx2aNJUMGTPvpm.png" alt="image.png"></p>
+<p>Observe that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8TkYdk21iJeNc78AVxn78K7ARcNEhrf9Vg6rBX1MgUHVMWurtd7NQ3JxffSG8y.png" alt="image.png"></p>
+<p>Thus the cross product is not commutative.</p>
+<p>Note also that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQFDCAT1GNtXccLFMH2WPXLf56L4yFkBMxPBfxsn5yZvQfHDU5SQnFpZ1FJ1PwD.png" alt="image.png"></p>
+<p>So the associative law for multiplication does not usually hold; that is, in general:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoH56SDQwLJoxZcFwD86RfSAVKLQgBB38bESuD8uYPqfc4qaMXWtGmnDsMnVwYC6oLU.png" alt="image.png"></p>
+<p>However, some of the usual laws of algebra <strong>do</strong> hold for cross products.</p>
+<p>The following theorem summarizes the properties of vector products.</p>
+<div class="chapter-toggle chapter-sub" id="theorem-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('theorem-3-list')">Theorem 3 <span id="arrowIcon-theorem-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="theorem-3-list" class="chapter-toggle-list"><p>If <strong>a</strong>, <strong>b</strong>, and <strong>c</strong> are vectors and c is a scalar, then:</p>
+<ol>
+<li><strong>a</strong> × <strong>b</strong> = -<strong>b</strong> × <strong>a</strong></li>
+<li>(c<strong>a</strong>) × <strong>b</strong> = c(<strong>a</strong> × <strong>b</strong>) = <strong>a</strong> × (c<strong>b</strong>)</li>
+<li><strong>a</strong> × (<strong>b</strong> + <strong>c</strong>) = <strong>a</strong> × <strong>b</strong> + <strong>a</strong> × <strong>c</strong></li>
+<li>(<strong>a</strong> + <strong>b</strong>) × <strong>c</strong> = <strong>a</strong> × <strong>c</strong> + <strong>b</strong> × <strong>c</strong></li>
+<li><strong>a</strong> ⋅ (<strong>b</strong> × <strong>c</strong>) = (<strong>a</strong> × <strong>b</strong>) ⋅ <strong>c</strong></li>
+<li><strong>a</strong> × (<strong>b</strong> × <strong>c</strong>) = (<strong>a</strong> ⋅ <strong>c</strong>)<strong>b</strong> - (<strong>a</strong> ⋅ <strong>b</strong>)<strong>c</strong></li>
+</ol>
+<hr>
+<p>These properties can be proved by writing the vectors in terms of their components and using the definition of a cross product.</p>
+<p>We give the proof of Property 5 and leave the remaining proofs as exercises at the end of this video.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="proof-of-property-5">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('proof-of-property-5-list')">Proof of Property 5 <span id="arrowIcon-proof-of-property-5-list" class="arrow-icon">&#9660;</span></h2>
+<div id="proof-of-property-5-list" class="chapter-toggle-list"><p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BpKHNY8UQ8fbfaRkcoJp9ePLZxsLrxstdeE4ppteiGePreoziuA1ZAoEAmXSUhHV.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="triple-products">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('triple-products-list')"><center>Triple Products <span id="arrowIcon-triple-products-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="triple-products-list" class="chapter-toggle-list"><p>The product <strong>a</strong> ⋅ (<strong>b</strong> × <strong>c</strong>) that occurs in Property 5 is called the scalar triple product of the vectors <strong>a</strong>, <strong>b</strong>, and <strong>c</strong>.</p>
+<p>Notice from the Property 5 Proof that we can write the scalar triple product as a determinant:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tT24arHQJLopmtbiw47oX2jpF2c4qbEeWUa6mBkCQVBRs1PXh6ioJeTGSSw8yvFzxYE.png" alt="image.png"></p>
+<p>The geometric significance of the scalar triple product can be seen by considering the parallelepiped determined by the vectors <strong>a</strong>, <strong>b</strong>, and <strong>c</strong>, as shown in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvaTTvQrQpG75rAJUtsUs1uDv273hnirCDDBXYQf68nGRfxh1Ew6y7CcTF48LJ.png" alt="image.png"></p>
+<p>The area of the base of the parallelogram is A = |<strong>b</strong> × <strong>c</strong>|.</p>
+<p>If θ is the angle between <strong>a</strong> and <strong>b</strong> × <strong>c</strong>, then the height h = |<strong>a</strong>||cos θ|.</p>
+<p>Note that we must use |cos θ| instead of cos θ in case θ &gt; π/2.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4Yx8qDKnguB37JQiDFiDvyHmJetA8MTXxVozy2N5UrY4VBB1jZ6sQLSQHRxEUwv.png" alt="image.png"></p>
+<p>Therefore the volume of the parallelepiped is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmjqridfJtBDUtXWf5PEVXV1RixtaS5PS9gw9HXuHTLrmPRsnjDH1mi89o3eiUxoMA.png" alt="image.png"></p>
+<p>Thus we have proved the following formula:</p>
+<div class="chapter-toggle chapter-sub" id="formula-of-a-parallelepiped">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('formula-of-a-parallelepiped-list')">Formula of a Parallelepiped <span id="arrowIcon-formula-of-a-parallelepiped-list" class="arrow-icon">&#9660;</span></h2>
+<div id="formula-of-a-parallelepiped-list" class="chapter-toggle-list"><p>The volume of the parallelepiped determined by the vectors <strong>a</strong>, <strong>b</strong>, and <strong>c</strong>, is the magnitude of their scalar triple product:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoH5F3B2ZU2BAZP9XREX2dLnCv4M9aJGUJmvcZDZndcLij2Aar5v43L56gVZN7WQy9S.png" alt="image.png"></p>
+<hr>
+<p>If we use the above formula and discover that the volume of the parallelepiped determined by <strong>a</strong>, <strong>b</strong>, and <strong>c</strong> is 0, then the vectors must lie in the same plane; that is, they are <strong>coplanar</strong>.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="example-5">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-5-list')">Example 5 <span id="arrowIcon-example-5-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-5-list" class="chapter-toggle-list"><p>Use the scalar triple product to show that the vectors <strong>a</strong> = &lt;1, 4, -7&gt;, <strong>b</strong> = &lt;2, -1, 4&gt;, and <strong>c</strong> = &lt;0, -9, 18&gt; are coplanar.</p>
+<p><strong>Solution:</strong></p>
+<p>We use the determinant formula to compute their scalar triple product.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo4Js77WuCRvvYdS4Rn7w4oMqs9r35EF1RguboaGiM7vtZqB7C47Ke46BSSFdcJWdfG.png" alt="image.png"></p>
+<p>Therefore, the volume of the parallelepiped determined by <strong>a</strong>, <strong>b</strong>, and <strong>c</strong> is 0.</p>
+<p>This means that <strong>a</strong>, <strong>b</strong>, and <strong>c</strong> are coplanar.</p>
+<hr>
+<p>The product <strong>a</strong> × (<strong>b</strong> × <strong>c</strong>) that occurs in Property 6 is called the <strong>vector triple product</strong> of <strong>a</strong>, <strong>b</strong>, and <strong>c</strong>.</p>
+<p>Property 6 will be used to derive Kepler&#39;s First Law of planetary motion in my future video.</p>
+<p>Its proof is shown in Exercise 5 at the end of this video.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="torque">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('torque-list')"><center>Torque <span id="arrowIcon-torque-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="torque-list" class="chapter-toggle-list"><p>The idea of a cross product occurs often in physics.</p>
+<p>In particular, we consider a force <strong>F</strong> acting on a rigid body at a point given by a position vector <strong>r</strong>.</p>
+<p>For instance, if we tighten a bolt by applying a force to a wrench as in the figure below, we produce a turning effect.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EonrkwcAPpRjpArWbTeQE5d8Cb5bSfWs6QZG6xaHh3QYiAvNAnRFnu2uWP3MbT39NwM.png" alt="image.png"></p>
+<p>The <strong>torque τ</strong> (relative to the origin) is defined to be the cross product of the position and force vectors:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmJohyWjtVN3WJsG5MpcpHQoN6nWBhh8apyij6G8EAtANWBfhvqweSPFHBfpPEu4Lz.png" alt="image.png"></p>
+<p>and measures the tendency of the body to rotate about the origin.</p>
+<p>The direction of the torque vector indicates the axis of rotation.</p>
+<p>According to Theorem 2, the magnitude of the torque vector is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTgJnsH1WmaSNK34TXw5b5z3HFybABD4m4KiNHxuHFeyJvoBrpCboXcUCCw1KXeZJa.png" alt="image.png"></p>
+<p>where θ is the angle between the position and force vectors.</p>
+<p>Observe that the only component of <strong>F</strong> that can cause a rotation is the one perpendicular to <strong>r</strong>, that is, |<strong>F</strong>| sin θ.</p>
+<p>The magnitude of the torque is equal to the area of the parallelogram determined by r and F.</p>
+<div class="chapter-toggle chapter-sub" id="example-6">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('example-6-list')">Example 6 <span id="arrowIcon-example-6-list" class="arrow-icon">&#9660;</span></h2>
+<div id="example-6-list" class="chapter-toggle-list"><p>A bolt is tightened by applying a 40-N force to a 0.25-m wrench as shown in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAKVznLuAxUKKqywqteYFebVsUFQZNDWkCBkFfwa8Ara5ATbLvuhqJZqAfiEShRUWz.png" alt="image.png">	</p>
+<p>Find the magnitude of the torque about the center of the bolt.</p>
+<p><strong>Solution:</strong></p>
+<p>The magnitude of the torque vector is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNeS8UFXd8DhgGf4JdCWsCVTbLBvSNF1aRkmQn35YpAAHezSkBGQcyGFe5HuqeX7M6.png" alt="image.png"></p>
+<p><strong>Calculation check:</strong></p>
+<blockquote>
+<p>10*sin(75) = 9.659258262890683 </p>
+</blockquote>
+<p>If the bolt is right-threaded, then the torque vector itself is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRLJc4n7cRTw4D9JNC5acdxBVMydxCTyMvdWfMQVaxE4BupBX8Xu8TR7cjaf7xLLUiK.png" alt="image.png"></p>
+<p>where <strong>n</strong> is a unit vector directed down into the page, aka right-hand rule with the thumb pointing into the page and fingers curling in a clockwise rotation.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="exercises">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('exercises-list')"><center>Exercises <span id="arrowIcon-exercises-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="exercises-list" class="chapter-toggle-list">
+<div class="chapter-toggle chapter-sub" id="exercise-1">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-1-list')">Exercise 1 <span id="arrowIcon-exercise-1-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-1-list" class="chapter-toggle-list"><p>Prove Property 1 of Theorem 3:</p>
+<p><strong>a</strong> × <strong>b</strong> = -<strong>b</strong> × <strong>a</strong></p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YxDR3yPhDUvDZsDstF59Seu4Z3qoshgTeNptAR7vLawaDLJVm4jLgufqcA9pzo.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-2">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-2-list')">Exercise 2 <span id="arrowIcon-exercise-2-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-2-list" class="chapter-toggle-list"><p>Prove Property 2 of Theorem 3:</p>
+<p>(c<strong>a</strong>) × <strong>b</strong> = c(<strong>a</strong> × <strong>b</strong>) = <strong>a</strong> × (c<strong>b</strong>)</p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S9Q1SfRaAzhoGVeiKAXS14sXuPXc6gXmNDNFmh2pBmc9LZV9g2xDaCJMNeqrRqNb.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-3">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-3-list')">Exercise 3 <span id="arrowIcon-exercise-3-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-3-list" class="chapter-toggle-list"><p>Prove Property 3 of Theorem 3:</p>
+<p><strong>a</strong> × (<strong>b</strong> + <strong>c</strong>) = <strong>a</strong> × <strong>b</strong> + <strong>a</strong> × <strong>c</strong></p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvWYNS3ssmvxXWS6T2sCob9UuuJtvuSwqEhhaTb1v3YWXKE6HJjrr5hhFzNf2C.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-4">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-4-list')">Exercise 4 <span id="arrowIcon-exercise-4-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-4-list" class="chapter-toggle-list"><p>Prove Property 4 of Theorem 3:</p>
+<p>(<strong>a</strong> + <strong>b</strong>) × <strong>c</strong> = <strong>a</strong> × <strong>c</strong> + <strong>b</strong> × <strong>c</strong></p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQFL2VbX7Zz5vy7TBC5mXADsLaA4Tam6P2jUZaJnaX9nBEEbMV176LzXncuyvMS.png" alt="image.png"></p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="exercise-5-vector-triple-product">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('exercise-5-vector-triple-product-list')">Exercise 5: Vector Triple Product <span id="arrowIcon-exercise-5-vector-triple-product-list" class="arrow-icon">&#9660;</span></h2>
+<div id="exercise-5-vector-triple-product-list" class="chapter-toggle-list"><p>Prove Property 6 of Theorem 3:</p>
+<p><strong>a</strong> × (<strong>b</strong> × <strong>c</strong>) = (<strong>a</strong> ⋅ <strong>c</strong>)<strong>b</strong> - (<strong>a</strong> ⋅ <strong>b</strong>)<strong>c</strong></p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQEwGWRGUvYiYPexnYEq8zT15UnMZryXLngigTiY6gSQbBTzFHNaRsVxDFTQqmA.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySGjdy1bZgnMMfEwzePpyhGwqicio6Vn6hSp1UMMmEaWcwbDw6nvUd3qfgKoto.png" alt="image.png"></p>
+</div>
+</div>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (January 31, 2023) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/xtohtteq', YT_ID = 'k8GRt95i-Gc';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>

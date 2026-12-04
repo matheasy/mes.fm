@@ -1,0 +1,534 @@
+[
+ {
+  "slug": "infinite-sequences",
+  "permlink": "infinite-sequences-limits-squeeze-theorem-fibonacci-sequence-and-golden-ratio-more",
+  "hub": "sequences-series",
+  "children": [
+   "infinite-sequences-introduction",
+   "infinite-sequences-definition-notation",
+   "infinite-sequences-limit-sequence",
+   "infinite-sequences-precise-limit-definition",
+   "infinite-sequences-limit-laws",
+   "infinite-sequences-squeeze-theorem",
+   "infinite-sequences-limit-examples",
+   "infinite-sequences-sequence-in-function",
+   "infinite-sequences-graphs",
+   "infinite-sequences-monotonic-sequences",
+   "infinite-sequences-induction-recursive-limit",
+   "infinite-sequences-monotonic-sequence-theorem",
+   "infinite-sequences-golden-ratio-limit",
+   "infinite-sequences-absolute-value-limit",
+   "infinite-sequences-continuous-function",
+   "infinite-sequences-fibonacci-rabbits",
+   "infinite-sequences-fibonacci-history"
+  ]
+ },
+ {
+  "slug": "logistic-sequences",
+  "permlink": "laboratory-project-logistic-sequences",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "infinite-series",
+  "permlink": "infinite-series-definition-examples-geometric-series-harmonics-series-telescoping-sum-more",
+  "hub": "sequences-series",
+  "children": [
+   "infinite-series-definition-notation",
+   "infinite-series-geometric-series-sum",
+   "infinite-series-geometric-series-examples",
+   "infinite-series-repeating-decimal-fraction",
+   "infinite-series-sum-of-x-to-the-n",
+   "infinite-series-telescoping-sum",
+   "infinite-series-harmonic-series",
+   "infinite-series-divergence-test",
+   "infinite-series-adding-series",
+   "infinite-series-curves-y-x-n",
+   "infinite-series-sequence-of-circles"
+  ]
+ },
+ {
+  "slug": "integral-test",
+  "permlink": "infinite-sequences-and-series-the-integral-test-and-estimate-of-sums",
+  "hub": "sequences-series",
+  "children": [
+   "integral-test-introduction",
+   "integral-test-convergence",
+   "integral-test-p-series",
+   "integral-test-ln-n-over-n",
+   "integral-test-remainder-estimate"
+  ]
+ },
+ {
+  "slug": "comparison-tests",
+  "permlink": "infinite-sequences-and-series-the-comparison-tests",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "alternating-series",
+  "permlink": "infinite-sequences-and-series-alternating-tests",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "ratio-root-tests",
+  "permlink": "infinite-sequences-and-series-absolute-convergence-and-the-ratio-root-tests",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "testing-series",
+  "permlink": "infinite-sequences-and-series-strategy-for-testing-series",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "power-series",
+  "permlink": "infinite-sequences-and-series-power-series",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "functions-as-power-series",
+  "permlink": "infinite-sequences-and-series-representations-of-functions-as-power-series",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "taylor-maclaurin",
+  "permlink": "infinite-sequences-and-series-taylor-and-maclaurin-series",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "taylor-remainder",
+  "permlink": "infinite-sequences-and-series-formulas-for-the-remainder-term-in-taylor-series",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "multiply-divide-power-series",
+  "permlink": "infinite-sequences-and-series-multiplication-and-division-of-power-series",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "kummer-raabe-tests",
+  "permlink": "kummer-s-test-raabe-s-test-and-convergence-of-binomial-series",
+  "hub": "sequences-series",
+  "children": []
+ },
+ {
+  "slug": "elusive-limit",
+  "permlink": "laboratory-project-an-elusive-limit",
+  "hub": "sequences-series",
+  "children": [
+   "elusive-limit-calculator-precision",
+   "elusive-limit-lhospitals-rule",
+   "elusive-limit-taylor-series",
+   "elusive-limit-breaking-calculators"
+  ]
+ },
+ {
+  "slug": "taylor-polynomials",
+  "permlink": "infinite-sequences-and-series-applications-of-taylor-polynomials",
+  "hub": "sequences-series",
+  "children": [
+   "taylor-polynomials-recap",
+   "taylor-polynomials-approximating-functions",
+   "taylor-polynomials-cube-root",
+   "taylor-polynomials-sin-x-error",
+   "taylor-polynomials-relativity-kinetic-energy",
+   "taylor-polynomials-optical-refraction",
+   "taylor-polynomials-taylor-derivatives",
+   "taylor-polynomials-optics-formulas",
+   "taylor-polynomials-electric-dipole",
+   "taylor-polynomials-shallow-water-wave",
+   "taylor-polynomials-pendulum-period",
+   "taylor-polynomials-earth-curvature-surveying"
+  ]
+ },
+ {
+  "slug": "blackbody-radiation",
+  "permlink": "applied-project-radiation-from-the-stars",
+  "hub": "sequences-series",
+  "children": [
+   "blackbody-plancks-law-uv-catastrophe",
+   "blackbody-plancks-law-limits",
+   "blackbody-large-wavelengths",
+   "blackbody-the-sun",
+   "blackbody-different-stars",
+   "blackbody-plancks-law-history",
+   "blackbody-plancks-constant"
+  ]
+ },
+ {
+  "slug": "sequences-series-review",
+  "permlink": "infinite-sequences-and-series-review-and-true-false-quiz",
+  "hub": "sequences-series",
+  "children": [
+   "review-1-sequence-vs-series",
+   "review-2-monotonic-sequence-theorem",
+   "review-3-geometric-p-series",
+   "review-4-terms-vs-partial-sums",
+   "review-5-convergence-tests",
+   "review-6-absolute-conditional",
+   "review-7-estimating-sums",
+   "review-8-radius-of-convergence",
+   "review-9-power-series-calculus",
+   "review-10-taylor-maclaurin-series",
+   "review-11-table-maclaurin-series",
+   "review-12-binomial-series",
+   "quiz-1-terms-limit-zero",
+   "quiz-3-infinite-limits",
+   "quiz-4-radius-comparison",
+   "quiz-5-changing-coefficients",
+   "quiz-6-divergence-by-radius",
+   "quiz-7-ratio-test-inconclusive",
+   "quiz-8-ratio-test-convergence",
+   "quiz-9-misuse-comparison-test",
+   "quiz-10-maclaurin-series-1-over-e",
+   "quiz-11-r-to-the-n",
+   "quiz-12-absolutely-divergent",
+   "quiz-13-derivatives-from-coefficients",
+   "quiz-14-two-divergent-series",
+   "quiz-15-divergent-sequences-multiply",
+   "quiz-16-monotonic-sequence-theorem",
+   "quiz-17-absolutely-convergent",
+   "quiz-18-ratio-test",
+   "quiz-19-point-999-equals-1",
+   "quiz-20-subtracting-limits",
+   "quiz-21-adding-finite-terms",
+   "quiz-22-multiplying-terms"
+  ]
+ },
+ {
+  "slug": "sequences-series-problems-plus",
+  "permlink": "infinite-sequences-and-series-problems-plus",
+  "hub": "sequences-series",
+  "children": [
+   "problems-plus-0-taylor-recap",
+   "problems-plus-1-15th-derivative",
+   "problems-plus-2-continuity",
+   "problems-plus-3-trig-identity-series",
+   "problems-plus-4-spiraling-triangle-angle",
+   "problems-plus-5-snowflake-curve",
+   "problems-plus-6-reciprocals-2s-3s",
+   "problems-plus-7-machins-formula-pi",
+   "problems-plus-8-inverse-cotangent-series",
+   "problems-plus-9-geometric-series-derivatives",
+   "problems-plus-10-limits-by-analogy",
+   "problems-plus-11-log-telescoping-sum",
+   "problems-plus-12-stacking-books",
+   "problems-plus-13-string-of-beads",
+   "problems-plus-14-dividing-p-series",
+   "problems-plus-15-circles-in-triangle",
+   "problems-plus-16-e-recursive-series",
+   "problems-plus-17-integral-x-to-the-x",
+   "problems-plus-18-polygonal-spiral",
+   "problems-plus-19-inverse-tan-series",
+   "problems-plus-20-series-equals-ln-2",
+   "problems-plus-21-maclaurin-cosine",
+   "problems-plus-22-spiraling-triangle-series",
+   "problems-plus-23-no-digit-zero",
+   "problems-plus-24-fibonacci-formula",
+   "problems-plus-25-differentiating-power-series",
+   "problems-plus-26-harmonic-not-integer"
+  ]
+ },
+ {
+  "slug": "spherical-harmonics",
+  "permlink": "220d6572",
+  "hub": "spherical-harmonics",
+  "children": []
+ },
+ {
+  "slug": "3d-coordinates",
+  "permlink": "vector-space-and-geometry-3d-coordinate-systems",
+  "hub": "vectors",
+  "children": [
+   "3d-coordinates-introduction",
+   "3d-coordinates-vertical-horizontal-planes",
+   "3d-coordinates-circle-cylinder",
+   "3d-coordinates-y-equals-x-plane",
+   "3d-coordinates-distance-formula",
+   "3d-coordinates-equation-sphere",
+   "3d-coordinates-sphere-examples"
+  ]
+ },
+ {
+  "slug": "vector-basics",
+  "permlink": "vectors-and-the-geometry-of-space-vectors",
+  "hub": "vectors",
+  "children": [
+   "vector-basics-definition-addition",
+   "vector-basics-scalar-multiplication",
+   "vector-basics-components",
+   "vector-basics-length-magnitude",
+   "vector-basics-algebra",
+   "vector-basics-properties",
+   "vector-basics-standard-basis-vectors",
+   "vector-basics-unit-vectors",
+   "vector-basics-forces"
+  ]
+ },
+ {
+  "slug": "rotation-matrices",
+  "permlink": "complex-numbers-as-rotation-matrices",
+  "hub": "vectors",
+  "children": [
+   "rotation-matrices-rotating-a-vector",
+   "rotation-matrices-matrix-multiplication",
+   "rotation-matrices-matrix-addition",
+   "rotation-matrices-rotating-with-matrix",
+   "rotation-matrices-complex-numbers",
+   "rotation-matrices-matrix-equals-complex-number",
+   "rotation-matrices-complex-rotations",
+   "rotation-matrices-eulers-formula"
+  ]
+ },
+ {
+  "slug": "dot-product",
+  "permlink": "vectors-and-the-geometry-of-space-the-dot-product",
+  "hub": "vectors",
+  "children": [
+   "dot-product-definition",
+   "dot-product-properties",
+   "dot-product-geometric-interpretation",
+   "dot-product-perpendicular-vectors",
+   "dot-product-vector-angles",
+   "dot-product-direction-cosines",
+   "dot-product-projections",
+   "dot-product-work"
+  ]
+ },
+ {
+  "slug": "cross-product",
+  "permlink": "vectors-and-the-geometry-of-space-the-cross-product",
+  "hub": "vectors",
+  "children": [
+   "cross-product-definition-derivation",
+   "cross-product-determinant-form",
+   "cross-product-right-hand-rule",
+   "cross-product-length-proof",
+   "cross-product-parallel-vectors",
+   "cross-product-parallelogram-area",
+   "cross-product-properties",
+   "cross-product-triple-products",
+   "cross-product-torque",
+   "cross-product-property-exercises",
+   "cross-product-vector-triple-product"
+  ]
+ },
+ {
+  "slug": "tetrahedron",
+  "permlink": "discovery-project-geometry-of-a-tetrahedron",
+  "hub": "vectors",
+  "children": [
+   "tetrahedron-volume",
+   "tetrahedron-3d-pythagorean-theorem",
+   "tetrahedron-equation-of-a-plane"
+  ]
+ },
+ {
+  "slug": "lines-planes",
+  "permlink": "equations-of-lines-and-planes",
+  "hub": "vectors",
+  "children": [
+   "lines-planes-vector-equation-of-a-line",
+   "lines-planes-parametric-equations",
+   "lines-planes-symmetric-equations",
+   "lines-planes-line-segment",
+   "lines-planes-skew-lines",
+   "lines-planes-equations-of-a-plane",
+   "lines-planes-linear-equation",
+   "lines-planes-parallel-planes",
+   "lines-planes-intersecting-planes",
+   "lines-planes-point-to-plane",
+   "lines-planes-parallel-planes-distance",
+   "lines-planes-skew-lines-distance",
+   "lines-planes-plane-proof"
+  ]
+ },
+ {
+  "slug": "3d-perspective",
+  "permlink": "laboratory-project-putting-3d-in-perspective",
+  "hub": "vectors",
+  "children": [
+   "3d-perspective-clipping",
+   "3d-perspective-projecting-a-line",
+   "3d-perspective-sight-lines",
+   "3d-perspective-projecting-a-rectangle",
+   "3d-perspective-projection-formula"
+  ]
+ },
+ {
+  "slug": "quadric-surfaces",
+  "permlink": "cylinders-and-quadric-surfaces",
+  "hub": "vectors",
+  "children": [
+   "quadric-surfaces-parabolic-cylinder",
+   "quadric-surfaces-circular-cylinders",
+   "quadric-surfaces-conic-sections",
+   "quadric-surfaces-ellipsoid",
+   "quadric-surfaces-elliptic-paraboloid",
+   "quadric-surfaces-hyperbolic-paraboloid",
+   "quadric-surfaces-hyperboloid-one-sheet",
+   "quadric-surfaces-table",
+   "quadric-surfaces-hyperboloid-two-sheets",
+   "quadric-surfaces-shifted-paraboloid",
+   "quadric-surfaces-applications",
+   "quadric-surfaces-earth-ellipsoid",
+   "quadric-surfaces-straight-lines"
+  ]
+ },
+ {
+  "slug": "vectors-review",
+  "permlink": "vectors-and-the-geometry-of-space-review",
+  "hub": "vectors",
+  "children": [
+   "vectors-review-vector-basics",
+   "vectors-review-position-vector",
+   "vectors-review-dot-product",
+   "vectors-review-projections",
+   "vectors-review-cross-product",
+   "vectors-review-area-volume",
+   "vectors-review-normal-vector",
+   "vectors-review-angle-between-planes",
+   "vectors-review-equations-of-a-line",
+   "vectors-review-equations-of-a-plane",
+   "vectors-review-parallel-perpendicular",
+   "vectors-review-collinear-points",
+   "vectors-review-coplanar-points",
+   "vectors-review-point-to-line",
+   "vectors-review-point-to-plane",
+   "vectors-review-distance-between-lines",
+   "vectors-review-traces",
+   "vectors-review-quadric-surfaces"
+  ]
+ },
+ {
+  "slug": "vectors-true-false-quiz",
+  "permlink": "vectors-geometry-true-false-quiz",
+  "hub": "vectors",
+  "children": [
+   "vectors-quiz-1-4-false-statements",
+   "vectors-quiz-5-7-rearranging-vectors",
+   "vectors-quiz-8-9-scalar-multiplication",
+   "quiz-10-12-triple-products",
+   "vectors-quiz-13-14-repeating-vectors",
+   "vectors-quiz-15-16-perpendicular-to-plane",
+   "vectors-quiz-17-18-cylinders",
+   "vectors-quiz-19-21-products-equal-zero",
+   "quiz-22-cauchy-schwarz-inequality"
+  ]
+ },
+ {
+  "slug": "vectors-problems-plus",
+  "permlink": "jlgigkdl",
+  "hub": "vectors",
+  "children": [
+   "problems-plus-1-packed-balls",
+   "problems-plus-2-volume-around-box",
+   "problems-plus-3-intersecting-planes",
+   "problems-plus-4-plane-flying-wind",
+   "problems-plus-5-sum-of-projections",
+   "problems-plus-6-largest-sphere",
+   "problems-plus-7-inclined-plane",
+   "problems-plus-8-solid-from-shadows"
+  ]
+ },
+ {
+  "slug": "space-curves",
+  "permlink": "omhbcxkw",
+  "hub": "vector-functions",
+  "children": [
+   "space-curves-introduction",
+   "space-curves-limit-vector-function",
+   "space-curves-tracing-tip",
+   "space-curves-dna-helix",
+   "space-curves-line-segment",
+   "space-curves-cylinder-plane-intersection",
+   "space-curves-geogebra",
+   "space-curves-charged-particles",
+   "space-curves-precise-limit-definition",
+   "space-curves-limit-properties",
+   "space-curves-trefoil-knot",
+   "space-curves-trochoid"
+  ]
+ },
+ {
+  "slug": "vector-derivatives",
+  "permlink": "hfsetrue",
+  "hub": "vector-functions",
+  "children": [
+   "vector-derivatives-definition",
+   "vector-derivatives-by-components",
+   "vector-derivatives-unit-tangent-vector",
+   "vector-derivatives-sketching-tangent-vector",
+   "vector-derivatives-differentiation-rules",
+   "vector-derivatives-dot-product-rule",
+   "vector-derivatives-constant-length",
+   "vector-derivatives-integrals",
+   "vector-derivatives-tangent-direction",
+   "vector-derivatives-sum-rule",
+   "vector-derivatives-scalar-multiple-rules",
+   "vector-derivatives-cross-product-rule",
+   "vector-derivatives-cross-product-rule-definition",
+   "vector-derivatives-chain-rule"
+  ]
+ },
+ {
+  "slug": "arc-length",
+  "permlink": "koxharrd",
+  "hub": "vector-functions",
+  "children": [
+   "arc-length-helix",
+   "arc-length-function",
+   "arc-length-curvature",
+   "arc-length-curvature-formula",
+   "arc-length-plane-curve-curvature",
+   "arc-length-normal-binormal-vectors",
+   "arc-length-tnb-frame",
+   "arc-length-osculating-circle"
+  ]
+ },
+ {
+  "slug": "motion-in-space",
+  "permlink": "e443f9d3",
+  "hub": "vector-functions",
+  "children": [
+   "motion-in-space-velocity-acceleration",
+   "motion-in-space-object-in-3d",
+   "motion-in-space-integrating-acceleration",
+   "motion-in-space-centripetal-force",
+   "motion-in-space-projectile-distance",
+   "motion-in-space-impact-speed",
+   "motion-in-space-tangential-normal",
+   "motion-in-space-tangential-normal-formulas"
+  ]
+ },
+ {
+  "slug": "keplers-laws",
+  "permlink": "c3b94a80",
+  "hub": "vector-functions",
+  "children": [
+   "keplers-laws-first-law",
+   "keplers-laws-second-law",
+   "keplers-laws-third-law",
+   "keplers-laws-earths-orbit",
+   "keplers-laws-geosynchronous-satellite"
+  ]
+ },
+ {
+  "slug": "vector-functions-review",
+  "permlink": "review-of-vector-functions-138",
+  "hub": "vector-functions",
+  "children": [
+   "vector-functions-review-concept-check",
+   "vector-functions-review-tangent-line",
+   "vector-functions-review-true-false-quiz"
+  ]
+ }
+]

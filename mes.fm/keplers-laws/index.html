@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In this video, I go over Johannes Kepler&#x27;s three laws of planetary motion and derive them using Isaac Newton&#x27;s second law of motion, F = m a, and his law...">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/keplers-laws" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Truth">
+  <meta property="og:url" content="https://mes.fm/keplers-laws">
+  <meta property="og:title" content="Kepler’s Laws of Planetary Motion">
+  <meta property="og:description" content="In this video, I go over Johannes Kepler&#x27;s three laws of planetary motion and derive them using Isaac Newton&#x27;s second law of motion, F = m a, and his law...">
+  <meta property="og:image" content="https://files.peakd.com/file/peakd-hive/mes/23tSzCaMrsFVRSvCnXc3BNh9xvqpnfw5xaXVjzXE6hcQSyGEFcz8rGPErzbVySN28UZWY.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="Kepler’s Laws of Planetary Motion">
+  <meta name="twitter:description" content="In this video, I go over Johannes Kepler&#x27;s three laws of planetary motion and derive them using Isaac Newton&#x27;s second law of motion, F = m a, and his law...">
+  <meta name="twitter:image" content="https://files.peakd.com/file/peakd-hive/mes/23tSzCaMrsFVRSvCnXc3BNh9xvqpnfw5xaXVjzXE6hcQSyGEFcz8rGPErzbVySN28UZWY.jpeg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/favicon.ico?v=1.0" type="image/x-icon" />
+  <title>Kepler’s Laws of Planetary Motion | Math Easy Solutions</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .theme-toggle-btn {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+
+    body.light .theme-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .theme-toggle-btn { background-color: #444444; color: #ffffff; }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0.4em 0 0.2em;
+    }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the Jump To navigation scale. Uses rem so nested
+       lists/quotes don't compound. Playlist cards/rows are excluded. */
+    .post-body :is(p, li, blockquote, td, th):not(#playlist *) { font-size: calc(1rem * var(--ts, 1)); }
+
+    .post-meta {
+      font-size: calc(0.9rem * var(--ts, 1));
+      opacity: 0.85;
+      margin-bottom: 0.6em;
+    }
+
+    .post-meta span:not(:last-child)::after {
+      content: " \00b7 ";
+    }
+
+    .peakd-link {
+      display: inline-block;
+      margin: 0.6em 0 1.4em;
+      font-size: calc(0.9rem * var(--ts, 1));
+      font-style: italic;
+    }
+
+    .post-body {
+      word-wrap: break-word;
+    }
+
+    .post-body h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2.chapter-top {
+      text-align: center;
+      font-size: 1.5em;
+      margin: 1.8em 0 0.8em;
+    }
+
+    .post-body h2 {
+      font-size: 1.3em;
+      margin: 1.9em 0 0.4em;
+    }
+
+    .post-body h3 {
+      font-size: 1.1em;
+      margin: 1.6em 0 0.4em;
+    }
+
+    .post-body p {
+      margin: 0 0 1em;
+    }
+
+    .post-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0.6em 0;
+      cursor: zoom-in;
+    }
+
+    .post-body ul {
+      padding-left: 1.3em;
+    }
+
+    .post-body li {
+      margin: 0 0 0.5em;
+    }
+
+    .post-body blockquote {
+      border-left: 3px solid #277bb6;
+      margin: 1em 0;
+      padding: 0.2em 1em;
+      opacity: 0.9;
+    }
+
+    .post-body table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 1.5em 0;
+    }
+
+    .post-body td,
+    .post-body th {
+      border: 1px solid;
+      border-color: inherit;
+      padding: 6px 10px;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-bottom 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed iframe,
+    .video-embed video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-bottom: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode iframe,
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      position: fixed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      position: static;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .retrieved-note {
+      font-size: calc(0.85rem * var(--ts, 1));
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Every chapter (the leading "Full Video" one plus every Hive-sourced "# "
+       section) is a collapsible dropdown -- see wrapChaptersInToggles() in
+       build.mjs and toggleChapter() below. */
+    .chapter-toggle-header {
+      cursor: pointer;
+    }
+
+    .chapter-toggle-header .arrow-icon {
+      font-size: 0.6em;
+      display: inline-block;
+      vertical-align: middle;
+      transition: transform 0.3s ease;
+    }
+
+    .chapter-toggle-list.hidden {
+      display: none;
+    }
+
+    /* Pinned to the top of the post body, just under the <hr> that follows the
+       article meta -- a collapse/expand-all control anchored to the right edge,
+       above the first ("Full Video") chapter. */
+    .chapters-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.8em 0 0.4em;
+    }
+
+    /* Playlist chapter — Grid View (card-grid, default) / List View toggle for
+       the sibling Problems Plus video pages. See buildPlaylistSection() in
+       build.mjs. Card-grid styling kept in sync with the identical block in
+       mes.fm/911/build.mjs, mes.fm/hutchison/build.mjs, and
+       mes.fm/conspiracy/build.mjs. */
+    .view-toggle {
+      display: flex;
+      gap: 0.5em;
+      margin: 0 0 1em;
+    }
+
+    .view-toggle-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    body.light .view-toggle-btn { background-color: #dddddd; color: #000000; }
+    body.dark .view-toggle-btn { background-color: #444444; color: #ffffff; }
+    body.light .view-toggle-btn.active { background-color: #1a6fb0; color: #ffffff; }
+    body.dark .view-toggle-btn.active { background-color: #6cb6f5; color: #1a1a1a; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 0 0 0.4em;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light .link-card { background-color: #fafafa; color: #000000; }
+    body.dark .link-card { background-color: #232323; color: #ffffff; }
+
+    .link-card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #333333;
+      background-image: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .link-card-body {
+      padding: 0.6rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .link-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    .link-card-readmore {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    body.light .link-card-readmore { color: #1a6fb0; }
+    body.dark .link-card-readmore { color: #6cb6f5; }
+
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* List View -- plain title / links-row / full-thumbnail markup, matching
+       how a Hive-sourced "Thumbnail View" chapter (e.g. mes.fm/hutchison's
+       Cold Fusion section) already renders each entry: <h2> title, a <p> link
+       row, then the full (uncropped) image. */
+    .playlist-list-view {
+      margin: 0 0 0.4em;
+    }
+
+    .playlist-list-view h2 {
+      font-size: 1.15em;
+      margin: 1.4em 0 0.3em;
+    }
+
+    .playlist-list-view h2:first-child {
+      margin-top: 0;
+    }
+
+    .playlist-list-view p {
+      margin: 0 0 0.6em;
+    }
+
+    .playlist-row-thumb {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin: 0 0 1.2em;
+    }
+
+    /* Must come after .card-grid/.playlist-list-view above: same specificity
+       (single class), so source order decides the tie -- this needs to win. */
+    .view-hidden {
+      display: none;
+    }
+
+    /* Table of contents: a fixed side column on wide viewports, collapsing to a
+       <details> dropdown above the article on anything narrower. */
+    .toc-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-sidebar {
+        display: block;
+        position: fixed;
+        top: 90px;
+        left: calc(50% + 410px);
+        width: 210px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        font-size: calc(0.85rem * var(--ts, 1));
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
+      }
+
+      /* toc-sidebar-scrollbar */
+      .toc-sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .toc-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(128, 128, 128, 0.4);
+        border-radius: 3px;
+      }
+
+      .toc-sidebar-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        margin: 0 0 0.7em;
+      }
+
+      .toc-sidebar .toc-title {
+        font-size: 0.75em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        margin: 0;
+      }
+
+      .toc-collapse-all-btn {
+        font-size: 0.8em;
+        opacity: 0.65;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        color: inherit;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+
+      .toc-collapse-all-btn:hover {
+        opacity: 1;
+      }
+
+      .toc-sidebar a {
+        display: block;
+        padding: 0.3em 0;
+        opacity: 0.85;
+        text-decoration: none;
+      }
+
+      .toc-sidebar a:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      /* "## " sub-chapters (e.g. each Problem) nested under their chapter */
+      .toc-sidebar a.toc-sub {
+        padding-left: 1em;
+        font-size: 0.92em;
+      }
+    }
+
+    .toc-mobile {
+      margin: 1.2em 0;
+    }
+
+    @media (min-width: 1300px) {
+      .toc-mobile {
+        display: none;
+      }
+    }
+
+    .toc-mobile { font-size: calc(1rem * var(--ts, 1)); }
+
+    .toc-mobile summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.6em 0.9em;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      border-radius: 6px;
+    }
+
+    .toc-mobile .toc-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+      padding: 0.8em 0.9em 0.2em;
+    }
+
+    .toc-mobile a {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .toc-mobile a:hover {
+      text-decoration: underline;
+    }
+
+    .toc-mobile a.toc-sub {
+      padding-left: 1em;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      body { padding: 0 12px 40px; }
+    }
+  /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+}
+/* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+    /* LIGHTBOX-ZOOM-INSERTED */
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+/* "Open in:" preferred-site switch + per-card site icon (shared/link-pref.mjs, main_js/link-pref.js). */
+.lp-row { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1em; }
+.lp-row > .ls-chips { flex: 1 1 22em; }
+.lp-row--solo { margin: 0 0 0.6em; }
+.lp { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; margin: 0.7em 0 0 auto; font-size: 0.85em; }
+.lp-lbl { color: #555; margin-right: 0.15em; }
+.lp button {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.2em;
+  padding: 0.3em 0.65em; border-radius: 1.2em; border: 1px solid #c3c9d2; background: #fff; color: #333;
+}
+.lp button:hover { border-color: #277bb6; color: #1a6fb0; }
+.lp button:focus-visible { outline: 2px solid #277bb6; outline-offset: 2px; }
+.lp button[aria-pressed="true"] { background: #277bb6; border-color: #277bb6; color: #fff; }
+.lp button.lp-few:not([aria-pressed="true"]) { color: #6a7280; border-style: dashed; }
+.lp-n { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.lp-ic {
+  display: inline-block; flex: none; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--lp-i) center / contain no-repeat; mask: var(--lp-i) center / contain no-repeat;
+}
+/* the pages' CSS reset paints every span / a #333: take the button's / caption's colour instead */
+.lp button span, .lp-a .lp-ic, .lp-a .lp-name { color: inherit; }
+.link-card-readmore .lp-ic { margin-right: 0.3em; }
+.list-row h3 .lp-a { color: inherit; text-decoration: none; }
+.list-row h3 .lp-a:hover { text-decoration: underline; }
+.list-row h3 .lp-ic { width: 0.85em; height: 0.85em; margin-left: 0.35em; vertical-align: -0.05em; opacity: 0.75; }
+.lp-ic[data-s="mes"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1%2012.6%204.6%2010.6%208.6%2017.4%2014.6%201.8H23.2V4.8H16.6L10%2022.4H7.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="youtube"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M23%207.2a3%203%200%200%200-2.1-2.1C19%204.6%2012%204.6%2012%204.6s-7%200-8.9.5A3%203%200%200%200%201%207.2C.5%209.1.5%2012%20.5%2012s0%202.9.5%204.8a3%203%200%200%200%202.1%202.1c1.9.5%208.9.5%208.9.5s7%200%208.9-.5a3%203%200%200%200%202.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.7%2015.4V8.6l5.9%203.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="hive"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M6.8%202.5h10.4L22.5%2012l-5.3%209.5H6.8L1.5%2012zM9%206.5%206.3%2012%209%2017.5h6l2.7-5.5L15%206.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="3speak"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM9.5%207.5v9l7-4.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="rumble"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M5%203.8c0-1.6%201.7-2.5%203-1.6l12.4%208.2c1.2.8%201.2%202.4%200%203.2L8%2021.8c-1.3.9-3-.1-3-1.6zM8.6%208.5v7l5.4-3.5z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="odysee"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M12%201.5a10.5%2010.5%200%201%201%200%2021%2010.5%2010.5%200%200%201%200-21zM12%206a6%206%200%201%200%200%2012%206%206%200%200%200%200-12z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="x"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h5.4l4.2%205.9L17.7%203h3l-6.7%207.7L21.5%2021h-5.4l-4.6-6.4L5.9%2021H3l7.2-8.3z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="bitchute"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M3%203h18v18H3zM8%206.5v11h5.3c2.2%200%203.7-1.2%203.7-3.1%200-1.4-.8-2.4-2.1-2.7%201-.4%201.6-1.3%201.6-2.4%200-1.8-1.4-2.8-3.5-2.8zM10.6%208.6h2.1c.9%200%201.4.4%201.4%201.1s-.5%201.2-1.4%201.2h-2.1zm0%204.2h2.4c1%200%201.5.5%201.5%201.2%200%20.8-.6%201.3-1.5%201.3h-2.4z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="telegram"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M1.5%2011.2%2021.6%203.3c.9-.3%201.7.3%201.4%201.7l-3.4%2016c-.2%201.1-.9%201.4-1.8.9l-5-3.7-2.4%202.3c-.3.3-.5.5-1%20.5l.4-5.1%209.3-8.4c.4-.4-.1-.6-.6-.2L6.9%2014.6%202%2013.1c-1.1-.3-1.1-1.1.5-1.9z'%2F%3E%3C%2Fsvg%3E"); }
+.lp-ic[data-s="twitch"] { --lp-i: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M4%202%202.5%206v14h5v2.5h2.8L13%2020h4l5-5V2zm16%2012-3%203h-4.5L10%2019.5V17H6V4h14zM15%207h2v5h-2zm-5%200h2v5h-2z'%2F%3E%3C%2Fsvg%3E"); }
+body.dark-mode .lp-lbl, body.dark .lp-lbl { color: #bbb; }
+body.dark-mode .list-row h3 .lp-a, body.dark .list-row h3 .lp-a { color: inherit; }
+body.dark-mode .lp button, body.dark .lp button { background: #2a2a2a; color: #ddd; border-color: #555; }
+body.dark-mode .lp button:hover, body.dark .lp button:hover { border-color: #6cb6f5; color: #6cb6f5; }
+body.dark-mode .lp button[aria-pressed="true"], body.dark .lp button[aria-pressed="true"] { background: #6cb6f5; border-color: #6cb6f5; color: #111; }
+body.dark-mode .lp button.lp-few:not([aria-pressed="true"]), body.dark .lp button.lp-few:not([aria-pressed="true"]) { color: #a3abb8; }
+body.dark-mode .lp button:focus-visible, body.dark .lp button:focus-visible { outline-color: #6cb6f5; }
+.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
+.playlist-list-view h2 .lp-a:hover { text-decoration: underline; }
+.playlist-list-view h2 .lp-ic { width: 0.7em; height: 0.7em; margin-left: 0.35em; vertical-align: 0; opacity: 0.75; }
+
+    /* ---- math article mirrors (build_math_article_mirrors.py) ---- */
+    .post-body a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .post-body { overflow-wrap: anywhere; }
+    .post-body table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+<!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE --><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+  <meta name="mes:hive" content="mes/c3b94a80">
+</head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/math" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/logo-mark.png"></a>
+  <a class="compact-nav-title" href="/math" tabindex="-1">MES Math Tutorials</a>
+  <ul class="compact-nav-links">
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+  <nav class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sidebar-header">
+      <div class="toc-title">Jump to</div>
+      <button type="button" class="toc-collapse-all-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+    </div>
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#topics-to-cover">Topics to Cover</a>
+      <a href="#kepler-s-laws-of-planetary-motion">Kepler’s Laws of Planetary Motion</a>
+      <a class="toc-sub" href="#proof-of-kepler-s-first-law-planet-revolves-around-the-sun-in-an-ellipse">Proof of Kepler&#x27;s First Law: Planet revolves around the Sun in an ellipse</a>
+      <a href="#applied-project-kepler-s-laws">Applied Project: Kepler&#x27;s Laws</a>
+      <a class="toc-sub" href="#problem-1-prove-kepler-s-second-law">Problem 1: Prove Kepler&#x27;s Second Law</a>
+      <a class="toc-sub" href="#problem-2-prove-kepler-s-third-law">Problem 2: Prove Kepler&#x27;s Third Law</a>
+      <a class="toc-sub" href="#problem-3-length-of-earth-s-orbit">Problem 3: Length of Earth&#x27;s Orbit</a>
+      <a class="toc-sub" href="#problem-4-geosynchronous-satellite">Problem 4: Geosynchronous Satellite</a>
+      <a href="#solutions-to-the-applied-project">Solutions to the Applied Project</a>
+      <a class="toc-sub" href="#solution-to-problem-1-prove-kepler-s-second-law">Solution to Problem 1: Prove Kepler&#x27;s Second Law</a>
+      <a class="toc-sub" href="#solution-to-problem-2-prove-kepler-s-third-law">Solution to Problem 2: Prove Kepler&#x27;s Third Law</a>
+      <a class="toc-sub" href="#solution-to-problem-3-length-of-earth-s-orbit">Solution to Problem 3: Length of Earth&#x27;s Orbit</a>
+      <a class="toc-sub" href="#solution-to-problem-4-geosynchronous-satellite">Solution to Problem 4: Geosynchronous Satellite</a>
+      <a href="#more-info-on-arthur-c-clarke">More info on Arthur C. Clarke</a>
+  </nav>
+  <div class="container">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/math"><img class="site-brand-logo" src="https://mes.fm/img/logo-mark.png" width="88" height="88" alt="MES Math Tutorials logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/math">MES Math Tutorials</a><p class="site-brand-tag">Free math tutorials by Math Easy Solutions.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/calculators">Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/tools">Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href="/mobile-apps">Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+
+    <h1>Kepler’s Laws of Planetary Motion</h1>
+    <div class="post-meta">
+      <span>By mes</span>
+      <span>May 30, 2026</span>
+      <span>33 votes</span>
+      <span>5 comments</span>
+      <span>1 reblogs</span>
+    </div>
+    <a class="peakd-link" href="https://peakd.com/hive-128780/@mes/c3b94a80" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+
+    <details class="toc-mobile">
+      <summary>Jump to section</summary>
+      <nav class="toc-links" aria-label="Table of contents">
+      <a href="#playlist">Playlist</a>
+      <a href="#overview">Full Video</a>
+      <a href="#topics-to-cover">Topics to Cover</a>
+      <a href="#kepler-s-laws-of-planetary-motion">Kepler’s Laws of Planetary Motion</a>
+      <a class="toc-sub" href="#proof-of-kepler-s-first-law-planet-revolves-around-the-sun-in-an-ellipse">Proof of Kepler&#x27;s First Law: Planet revolves around the Sun in an ellipse</a>
+      <a href="#applied-project-kepler-s-laws">Applied Project: Kepler&#x27;s Laws</a>
+      <a class="toc-sub" href="#problem-1-prove-kepler-s-second-law">Problem 1: Prove Kepler&#x27;s Second Law</a>
+      <a class="toc-sub" href="#problem-2-prove-kepler-s-third-law">Problem 2: Prove Kepler&#x27;s Third Law</a>
+      <a class="toc-sub" href="#problem-3-length-of-earth-s-orbit">Problem 3: Length of Earth&#x27;s Orbit</a>
+      <a class="toc-sub" href="#problem-4-geosynchronous-satellite">Problem 4: Geosynchronous Satellite</a>
+      <a href="#solutions-to-the-applied-project">Solutions to the Applied Project</a>
+      <a class="toc-sub" href="#solution-to-problem-1-prove-kepler-s-second-law">Solution to Problem 1: Prove Kepler&#x27;s Second Law</a>
+      <a class="toc-sub" href="#solution-to-problem-2-prove-kepler-s-third-law">Solution to Problem 2: Prove Kepler&#x27;s Third Law</a>
+      <a class="toc-sub" href="#solution-to-problem-3-length-of-earth-s-orbit">Solution to Problem 3: Length of Earth&#x27;s Orbit</a>
+      <a class="toc-sub" href="#solution-to-problem-4-geosynchronous-satellite">Solution to Problem 4: Geosynchronous Satellite</a>
+      <a href="#more-info-on-arthur-c-clarke">More info on Arthur C. Clarke</a>
+      </nav>
+    </details>
+
+    <hr>
+
+    <div class="post-body">
+<div class="chapters-toolbar">
+<button id="toggleAllChaptersBtn" class="theme-toggle-btn toggle-all-chapters-btn" onclick="toggleAllChapters()">Collapse All</button>
+</div>
+<div class="chapter-toggle" id="playlist">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('playlist-list')"><center>Playlist <span id="arrowIcon-playlist-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="playlist-list" class="chapter-toggle-list">
+<p>Each section of the video has its own page with the matching notes. YouTube: <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FSh63mgXOKLQ41H4dkzbaY" target="_blank" rel="noopener">sections playlist</a></p>
+<div class="view-toggle">
+  <button type="button" class="view-toggle-btn active" id="playlistGridBtn">Grid View</button>
+  <button type="button" class="view-toggle-btn" id="playlistListBtn">List View</button>
+</div>
+<div class="card-grid" id="playlistGrid">
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-first-law" data-l-3speak="https://3speak.tv/watch?v=mes/3speak-1780422283715" data-l-youtube="https://youtu.be/SfC-pGD0xeY" data-l-telegram="https://t.me/meslinks/34894" href="https://mes.fm/keplers-laws-first-law">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmjgGNFmZgxgokjui75fGYCkrfmhnSdYEyaMWKKLSoXRxZQTiYxjKi7T6FXL5nafbbW.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Kepler&#x27;s First Law: Planets Revolve around the Sun in an Ellipse</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-second-law" data-l-3speak="https://3speak.tv/watch?v=mes/3speak-1780422283715" data-l-youtube="https://youtu.be/ndTSuep1Ikc" data-l-telegram="https://t.me/meslinks/34919" href="https://mes.fm/keplers-laws-second-law">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tSyukajrSCEcV7K2agDhgnoAEzQKJwCkcGbVsJUfHMd8VkcjU3YMMvmcRCSMe52vre6.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Kepler&#x27;s Second Law: A Planet&#x27;s Orbit Sweeps out Equal Areas in Equal Times</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-third-law" data-l-3speak="https://3speak.tv/watch?v=mes/3speak-1780703532917" data-l-youtube="https://youtu.be/v50UMfCk2_U" data-l-telegram="https://t.me/meslinks/34925" href="https://mes.fm/keplers-laws-third-law">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tHbFNg42VgxgjoK8aBoQCFw8r9SgSBugMshdnKmn4gX9w18w9dJBwj1EPGDvUQR9V4t.png')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Kepler&#x27;s Third Law: Square of Planet&#x27;s Orbital Period is Proportional to the Cube of its Major Axis</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-earths-orbit" data-l-3speak="https://3speak.tv/watch?v=mes/3speak-1780874616281" data-l-youtube="https://youtu.be/nXxewYQus7I" data-l-telegram="https://t.me/meslinks/34935" href="https://mes.fm/keplers-laws-earths-orbit">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tmmEVQa2DxjypBtd9gwtpYwkCgWHrj7Cw5v5XTmx9xENj5dsz3nQMWSCKqrtdvfaaG4.jpeg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Length of Earth&#x27;s Orbit around the Sun is 299 million km wide</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+<a class="link-card lp-a" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-geosynchronous-satellite" data-l-3speak="https://3speak.tv/watch?v=mes/in-this-video-i-use-the-equ-630" data-l-youtube="https://youtu.be/mo0v65ZC6oU" data-l-telegram="https://t.me/meslinks/34943" href="https://mes.fm/keplers-laws-geosynchronous-satellite">
+  <span class="link-card-thumb" style="background-image:url('https://files.peakd.com/file/peakd-hive/mes/23tGcDEYsiQn7GKzddAitkNpsHBhnVPT7ZR8MNn8RPX9mqHbboYZqBFLX97sY7isZNKq1.jpeg')"></span>
+  <span class="link-card-body">
+    <span class="link-card-title">Geosynchronous Satellite + Arthur C. Clarke&#x27;s connections with 9/11, Ball Lightning, &amp; Cold Fusion</span>
+    <span class="link-card-readmore"><span class="lp-ic" data-s="mes" aria-hidden="true"></span><span class="lp-name">View on MES.fm</span> &rarr;</span>
+  </span>
+</a>
+</div>
+<div class="playlist-list-view view-hidden" id="playlistList">
+<h2><a class="lp-a" href="https://mes.fm/keplers-laws-first-law" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-first-law" data-l-3speak="https://3speak.tv/watch?v=mes/3speak-1780422283715" data-l-youtube="https://youtu.be/SfC-pGD0xeY" data-l-telegram="https://t.me/meslinks/34894">Kepler&#x27;s First Law: Planets Revolve around the Sun in an Ellipse<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/keplers-laws-first-law" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/3speak-1780422283715" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/SfC-pGD0xeY" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34894" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-87cn4rcx" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmjgGNFmZgxgokjui75fGYCkrfmhnSdYEyaMWKKLSoXRxZQTiYxjKi7T6FXL5nafbbW.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/keplers-laws-second-law" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-second-law" data-l-3speak="https://3speak.tv/watch?v=mes/3speak-1780422283715" data-l-youtube="https://youtu.be/ndTSuep1Ikc" data-l-telegram="https://t.me/meslinks/34919">Kepler&#x27;s Second Law: A Planet&#x27;s Orbit Sweeps out Equal Areas in Equal Times<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/keplers-laws-second-law" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/3speak-1780422283715" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/ndTSuep1Ikc" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34919" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-l2sxupni" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tSyukajrSCEcV7K2agDhgnoAEzQKJwCkcGbVsJUfHMd8VkcjU3YMMvmcRCSMe52vre6.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/keplers-laws-third-law" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-third-law" data-l-3speak="https://3speak.tv/watch?v=mes/3speak-1780703532917" data-l-youtube="https://youtu.be/v50UMfCk2_U" data-l-telegram="https://t.me/meslinks/34925">Kepler&#x27;s Third Law: Square of Planet&#x27;s Orbital Period is Proportional to the Cube of its Major Axis<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/keplers-laws-third-law" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/3speak-1780703532917" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/v50UMfCk2_U" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34925" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-zvuw5piw" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tHbFNg42VgxgjoK8aBoQCFw8r9SgSBugMshdnKmn4gX9w18w9dJBwj1EPGDvUQR9V4t.png" alt="">
+<h2><a class="lp-a" href="https://mes.fm/keplers-laws-earths-orbit" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-earths-orbit" data-l-3speak="https://3speak.tv/watch?v=mes/3speak-1780874616281" data-l-youtube="https://youtu.be/nXxewYQus7I" data-l-telegram="https://t.me/meslinks/34935">Length of Earth&#x27;s Orbit around the Sun is 299 million km wide<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/keplers-laws-earths-orbit" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/3speak-1780874616281" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/nXxewYQus7I" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34935" target="_blank" rel="noopener">Telegram</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-24fjadlvb" target="_blank" rel="noopener">Summary</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tmmEVQa2DxjypBtd9gwtpYwkCgWHrj7Cw5v5XTmx9xENj5dsz3nQMWSCKqrtdvfaaG4.jpeg" alt="">
+<h2><a class="lp-a" href="https://mes.fm/keplers-laws-geosynchronous-satellite" data-lp-def="mes" data-l-mes="https://mes.fm/keplers-laws-geosynchronous-satellite" data-l-3speak="https://3speak.tv/watch?v=mes/in-this-video-i-use-the-equ-630" data-l-youtube="https://youtu.be/mo0v65ZC6oU" data-l-telegram="https://t.me/meslinks/34943">Geosynchronous Satellite + Arthur C. Clarke&#x27;s connections with 9/11, Ball Lightning, &amp; Cold Fusion<span class="lp-ic" data-s="mes" aria-hidden="true"></span></a></h2>
+<p><a href="https://mes.fm/keplers-laws-geosynchronous-satellite" target="_blank" rel="noopener">Notes</a> - <a href="https://3speak.tv/watch?v=mes/in-this-video-i-use-the-equ-630" target="_blank" rel="noopener">3Speak</a> - <a href="https://youtu.be/mo0v65ZC6oU" target="_blank" rel="noopener">YouTube</a> - <a href="https://t.me/meslinks/34943" target="_blank" rel="noopener">Telegram</a></p>
+<img loading="lazy" class="playlist-row-thumb" src="https://files.peakd.com/file/peakd-hive/mes/23tGcDEYsiQn7GKzddAitkNpsHBhnVPT7ZR8MNn8RPX9mqHbboYZqBFLX97sY7isZNKq1.jpeg" alt="">
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="overview">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('overview-list')"><center>Full Video <span id="arrowIcon-overview-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="overview-list" class="chapter-toggle-list"><div class="video-embed" id="emVideoEmbed" google-side-rail-overlap="false"><video id="speak-video-1" controls playsinline preload="metadata" poster="https://files.peakd.com/file/peakd-hive/mes/23tSzCaMrsFVRSvCnXc3BNh9xvqpnfw5xaXVjzXE6hcQSyGEFcz8rGPErzbVySN28UZWY.jpeg"></video><button class="theater-toggle-btn wide-toggle-btn" type="button" aria-pressed="false" style="top:46px;">Wide View</button><button class="theater-toggle-btn" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button><a class="video-badge" href="https://3speak.tv/watch?v=mes/c3b94a80" target="_blank" rel="noopener">View on 3Speak &nearr;</a></div>
+<p>▶️ <a href="https://3speak.tv/watch?v=mes/c3b94a80">Watch on 3Speak</a> - <a href="https://odysee.com/Keplers-Laws:7269ff75c593cfe74c9f233cc13360ee54fab660">Odysee</a> - <a href="https://www.bitchute.com/video/Mc2a6XqUBLyA/">BitChute</a> - <a href="https://rumble.com/v7amb6u-keplers-laws-of-planetary-motion.html">Rumble</a> - <a href="https://t.me/meslinks/34878">Telegram</a> - <a href="https://youtu.be/_HIoMlTPD9Y">YouTube</a> - <a href="https://inleo.io/threads/view/mes/re-leothreads-ypaeypzp">Summary</a> - <a href="https://1drv.ms/b/c/88862ef47bcaf6cd/IQBB-MLn7NaERZF19kENFFUjAbBh7ZR_Qg_wQcBx0VB_Cb8">PDF Notes</a> - <a href="https://peakd.com/hive-128780/@mes/c3b94a80">Notes</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FSh63mgXOKLQ41H4dkzbaY">Playlist</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0HQl7xTQBS_O8Te8PcpNm4U">Vector Functions</a> - <a href="https://mes.fm/links">MES Links</a></p>
+<hr>
+<p>In this video, I go over Johannes Kepler&#39;s three laws of planetary motion and derive them using Isaac Newton&#39;s second law of motion, F = m a, and his law on universal gravitation. While observing the Danish astronomer Tycho Brahe&#39;s astronomical observations, Kepler observed recurring patterns in the data, which he formulated as three laws:</p>
+<ol>
+<li>A planet revolves around the sun in an elliptical orbit with the sun at one focus.</li>
+<li>The line joining the sun to a planet sweeps out equal areas in equal times.</li>
+<li>The square of the period of revolution of a planet is proportional to the cube of the length of the major axis of its orbit.</li>
+</ol>
+<p>Isaac Newton later realized that Kepler&#39;s laws are merely the biproduct of his 2nd law of motion and his law on universal gravitation. I use Newton’s laws to derive Kepler&#39;s laws, while making extensive use of vector functions, calculus, and the polar equation of an ellipse.</p>
+<p>Later in the video, I calculate the distance a satellite needs to be from the equator of the Earth to have a geosynchronous orbit, in which the orbit of the satellite around the Earth is in sync with Earth&#39;s rotation. This type of orbit is sometimes referred to as the Arthur C. Clarke orbit, named after the famous author of 2001: A Space Odyssey, who popularized the orbit in a fictional novel in 1945. I also go over some very interesting connections surrounding Arthur C. Clarke, so buckle up! </p>
+<p>#math #vectors #calculus #space #physics  </p>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23tSzCaMrsFVRSvCnXc3BNh9xvqpnfw5xaXVjzXE6hcQSyGEFcz8rGPErzbVySN28UZWY.jpeg" alt="Kepler's Laws.jpeg"></p>
+<h3>Timestamps</h3>
+<ul>
+<li>Intro – 0:00</li>
+<li>Calculus book reference – 1:08</li>
+<li>Calculus Book Chapter – 1:25</li>
+<li>Topics to cover – 2:53</li>
+<li>Kepler’s Laws of Planetary Motion – 3:51<ul>
+<li>Proof of Kepler&#39;s First Law: Planet revolves around the Sun in an ellipse – 6:46</li>
+</ul>
+</li>
+<li>Applied Project: Kepler&#39;s Laws – 1:15:15<ul>
+<li>Problem 1: Prove Kepler&#39;s Second Law – 1:17:26</li>
+<li>Problem 2: Prove Kepler&#39;s Third Law – 1:20:11</li>
+<li>Problem 3: Length of Earth&#39;s Orbit – 1:21:44</li>
+<li>Problem 4: Geosynchronous Satellite – 1:22:29</li>
+</ul>
+</li>
+<li>Solutions to the Applied Project<ul>
+<li>Solution to Problem 1: Prove Kepler&#39;s Second Law – 1:23:49</li>
+<li>Solution to Problem 2: Prove Kepler&#39;s Third Law – 1:52:58</li>
+<li>Solution to Problem 3: Length of Earth&#39;s Orbit – 2:16:28</li>
+<li>Solution to Problem 4: Geosynchronous Satellite – 2:27:05</li>
+</ul>
+</li>
+<li>More info on Arthur C. Clarke – 2:46:05</li>
+<li>Outro – 3:00:00</li>
+</ul>
+<hr>
+<h3>View Video Notes Below!</h3>
+<hr>
+<blockquote>
+<p><a href="https://www.youtube.com/channel/UCUUBq1GPBvvGNz7dpgO14Ow/join">Become a MES Super Fan</a> - <a href="https://mes.fm/donate">Donate</a> - <a href="http://mes.fm/subscribe">Subscribe via email</a> - <a href="https://mes.fm/store">MES merchandise</a> </p>
+<ul>
+<li><a href="https://mes.fm/links">MES Links webpage</a> - <a href="https://t.me/meslinks">MES Links Telegram</a> - <a href="https://mes.fm/truth">MES Truth</a></li>
+</ul>
+<p><strong>Reuse of my videos:</strong></p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.<blockquote>
+<p><strong>Fight back against censorship:</strong></p>
+</blockquote>
+</li>
+<li>Bookmark sites/channels/accounts and check periodically.</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p><strong>Recommended Books:</strong> <a href="https://mes.fm/judywoodbook">&quot;Where Did the Towers Go?&quot;</a> by Dr. Judy Wood </p>
+<p><strong>Join my forums:</strong> <a href="https://peakd.com/c/hive-128780">Hive community</a> - <a href="https://reddit.com/r/AMAZINGMathStuff">Reddit</a> - <a href="https://mes.fm/chatroom">Discord</a></p>
+<p><strong>Follow along my epic video series:</strong> <a href="https://mes.fm/science-playlist">MES Science</a> - <a href="https://peakd.com/mesexperiments/@mes/list">MES Experiments</a> - <a href="https://peakd.com/antigravity/@mes/series">Anti-Gravity</a> (<a href="https://peakd.com/antigravity/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept">MES Duality</a>) - <a href="https://mes.fm/freeenergy-playlist">Free Energy</a> - <a href="https://peakd.com/pg/@mes/videos">PG</a></p>
+<hr>
+<p><strong>NOTE 1:</strong> If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- <a href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">MES tutorial</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain $HIVE</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p><strong>Browser extension recommendations:</strong> <a href="https://mes.fm/videospeed-extension">Increase video speed</a> - <a href="https://mes.fm/volume-extension">Increase video audio</a> - <a href="https://mes.fm/speech-extension">Text to speech</a> (<a href="https://mes.fm/speech-android">Android app</a>) – <a href="https://chrome.google.com/webstore/detail/archive-page/gcaimhkfmliahedmeklebabdgagipbia">Archive webpages</a> (<a href="https://dhenz14.github.io/archive/index.html">ArcHive</a>)</p>
+</blockquote>
+<hr>
+<h3>Calculus Book Reference</h3>
+<p>Note that I mainly follow along the book:</p>
+<ul>
+<li><strong>Calculus: Early Transcendentals 7th Edition by James Stewart</strong>: <a href="https://web.archive.org/web/20250216211115/https://patemath.weebly.com/uploads/5/2/5/8/52589185/james-stewart-calculus-early-transcendentals-7th-edition-2012-1-20ng7to-1ck11on.pdf">Link</a><ul>
+<li>I used the following solution manual for this chapter: <a href="https://web.ma.utexas.edu/users/shirley/a408d/hwlist/1hw/Addendum/Stewart's%20Calculus,%209th%20ed,%20Soln's%20Manuals/Solution%20Manual,%20ch's%2010-16/Stewart_CalcET9e_SAG__CH13.pdf">Link</a></li>
+</ul>
+</li>
+<li><strong>Note</strong>: In some earlier videos I used the <a href="https://theswissbay.ch/pdf/Gentoomen%20Library/Maths/Calculus/Calculus%20-%20Early%20Transcendentals%206e.pdf">6th edition</a>.</li>
+</ul>
+<hr>
+<h3>Calculus Book Chapter</h3>
+<p>The Hive notes and sections playlist for each video of this chapter are listed below:</p>
+<p><a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0HQl7xTQBS_O8Te8PcpNm4U"><strong>Vector Functions</strong> ▶️</a></p>
+<ol>
+<li><a href="https://peakd.com/hive-128780/@mes/vector-functions-space-curves">Vector Functions and Space Curves</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GwdMY-E9_4LsmYmO-IxcoX">▶️</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/hfsetrue">Derivatives and Integrals of Vector Functions</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FgQ3jBd9IFaWOakOWbHous">▶️</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/koxharrd">Arc Length and Curvature</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0Gd5OieYiZMaSKw1QfyHbiG">▶️</a></li>
+<li><a href="https://peakd.com/hive-128780/@mes/e443f9d3">Motion in Space: Velocity and Acceleration</a> - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0Hxo8aPU3ezG0tcLvgJnxLB">▶️</a><ul>
+<li>Applied Project: Kepler&#39;s Laws - <a href="https://www.youtube.com/playlist?list=PLai3U8-WIK0FSh63mgXOKLQ41H4dkzbaY">▶️</a> – <strong>CURRENT VIDEO</strong></li>
+</ul>
+</li>
+<li>Review<ul>
+<li>Concept Check</li>
+<li>True-False Quiz</li>
+</ul>
+</li>
+<li>Problems Plus</li>
+</ol>
+<p>This links are also on MES Links: <a href="https://mes.fm/links">https://mes.fm/links</a></p>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="topics-to-cover">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('topics-to-cover-list')"><center>Topics to Cover <span id="arrowIcon-topics-to-cover-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="topics-to-cover-list" class="chapter-toggle-list"><p>Note that the timestamps will be included in the video description for each topic listed below.</p>
+<ul>
+<li>Kepler’s Laws of Planetary Motion<ul>
+<li>Proof of Kepler&#39;s First Law: Planet revolves around the Sun in an ellipse</li>
+</ul>
+</li>
+<li>Applied Project: Kepler&#39;s Laws<ul>
+<li>Problem 1: Prove Kepler&#39;s Second Law</li>
+<li>Problem 2: Prove Kepler&#39;s Third Law</li>
+<li>Problem 3: Length of Earth&#39;s Orbit</li>
+<li>Problem 4: Geosynchronous Satellite</li>
+</ul>
+</li>
+<li>Solutions to the Applied Project<ul>
+<li>Solutions to Problem 1: Prove Kepler&#39;s Second Law</li>
+<li>Solutions to  Problem 2: Prove Kepler&#39;s Third Law</li>
+<li>Solutions to  Problem 3: Length of Earth&#39;s Orbit</li>
+<li>Solutions to  Problem 4: Geosynchronous Satellite</li>
+</ul>
+</li>
+<li>More info on Arthur C. Clarke</li>
+</ul>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="kepler-s-laws-of-planetary-motion">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('kepler-s-laws-of-planetary-motion-list')"><center>Kepler’s Laws of Planetary Motion <span id="arrowIcon-kepler-s-laws-of-planetary-motion-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="kepler-s-laws-of-planetary-motion-list" class="chapter-toggle-list"><p>We now describe one of the great accomplishments of calculus by showing how the material of this chapter can be used to prove Kepler’s laws of planetary motion. </p>
+<p>After 20 years of studying the astronomical observations of the Danish astronomer Tycho Brahe, the German mathematician and astronomer Johannes Kepler (1571–1630) formulated the following three laws.</p>
+<hr>
+<p><strong>Kepler’s Laws</strong></p>
+<ol>
+<li>A planet revolves around the sun in an elliptical orbit with the sun at one focus.</li>
+<li>The line joining the sun to a planet sweeps out equal areas in equal times.</li>
+<li>The square of the period of revolution of a planet is proportional to the cube of the length of the major axis of its orbit.</li>
+</ol>
+<hr>
+<p>In his book Principia Mathematica of 1687, Sir Isaac Newton was able to show that
+these three laws are consequences of two of his own laws, the Second Law of Motion and the Law of Universal Gravitation.</p>
+<div class="chapter-toggle chapter-sub" id="proof-of-kepler-s-first-law-planet-revolves-around-the-sun-in-an-ellipse">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('proof-of-kepler-s-first-law-planet-revolves-around-the-sun-in-an-ellipse-list')">Proof of Kepler&#39;s First Law: Planet revolves around the Sun in an ellipse <span id="arrowIcon-proof-of-kepler-s-first-law-planet-revolves-around-the-sun-in-an-ellipse-list" class="arrow-icon">&#9660;</span></h2>
+<div id="proof-of-kepler-s-first-law-planet-revolves-around-the-sun-in-an-ellipse-list" class="chapter-toggle-list"><p>In what follows we prove Kepler’s First Law. </p>
+<blockquote>
+<p>A planet revolves around the sun in an elliptical orbit with the sun at one focus.</p>
+</blockquote>
+<p>Recall from my <a href="https://peakd.com/@mes/ellipses-definition-and-proof-of-equation">earlier video</a> where I showed an ellipse is defined as the curve where the sum of the distances from any point on the curve to two fixed points (called foci) is constant.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244AH8L8sn3zgkvxmjfpHZAqZi7hVj3dRvU7w1tJoarLbsFnYcS2F5zqCFURFM75cH4mW.png" alt="image.png">
+	
+Since the gravitational force of the sun on a planet is so much larger than the forces
+exerted by other celestial bodies, we can safely ignore all bodies in the universe except the sun and one planet revolving about it. </p>
+<p>We use a coordinate system with the sun at the origin and we let <strong>r</strong> = <strong>r</strong>(t) be the position vector of the planet. </p>
+<blockquote>
+<p>Equally well, <strong>r</strong> could be the position vector of the moon or a satellite moving around the earth or a comet moving around a star.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6SF51cGNpZ5gcPMbV4pnStcCkCGFbsLy55d4thGCwYdKTWbF6LJUEvq49YUzr8xo3.png" alt="image.png"></p>
+<p>The velocity vector is <strong>v</strong> = <strong>r</strong>&#39; and the acceleration vector is <strong>a</strong> = <strong>r</strong>&#39;&#39;.</p>
+<p>We use the following laws of Newton:</p>
+<blockquote>
+<p>Second Law of Motion:</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6Z4b1jheND3nMiAJX6WZDBeKQ8Lnw3Lqrth6VobuNTmarkfskKUvSemdcVPeZnz6tj.png" alt="image.png"></p>
+<blockquote>
+<p>Law of Gravitation:</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHb6kpi2hLMZJbVnrJLGASzM2oAfXmZrRZs6Uru1rCNCg6dvnJvLydZSqeb2eWtdc3c.png" alt="image.png"></p>
+<p>Where <strong>F</strong> is the gravitational force on the planet, m and M are the masses of the planet and the sun, and G is the gravitational constant.
+	
+We first show that the planet moves in one plane.</p>
+<p>By equating the expressions for F In Newton’s two laws, we find that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbYKtqUbPbpqVvFRGAGTbCfZu5JjKatKgGvsLJixMKAa8QQcvMZBUfLxYzZh1XF8V3.png" alt="image.png"></p>
+<p>Since <strong>a</strong> is a scalar multiple of <strong>r</strong>, then they are parallel to each other.</p>
+<p>Thus by my <a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product">earlier video</a> on the cross product, <strong>r</strong> x <strong>a</strong> = <strong>0</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twA2Y16cRPsc62bQPduJ6eJBDfKN6Sq7uCdX3Ddai7tzued17RGUQKG87fY6Z8Usv73.png" alt="image.png">
+	
+We now use Formula 5 from my <a href="https://peakd.com/hive-128780/@mes/hfsetrue">earlier video</a> on the differentiation rules for vector functions:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmmXSdNGCCS5FEumaVxW7VHH1phMRDRTMf5uRkq2feX1uH5JjpKJx9DZoBAXmBRHcPz.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDsQiJnFk4W3BeLq5AXEDZSTRqjyUqoYsPe9n9LTL4JuakNxFRvSnJ1Ci8Cs4f.png" alt="image.png"></p>
+<p>We assume that <strong>h</strong> ≠ <strong>0</strong>; that is, <strong>r</strong> and <strong>v</strong> are not parallel.</p>
+<p>This means that the vector <strong>r</strong> = <strong>r</strong>(t) is perpendicular to <strong>h</strong> for all values of t, so the planet always lies in the plane through the origin perpendicular to <strong>h</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzLNbh8MVhyXbFqePuWUTM958SSwjSwVjEd8xNvvyxemUhxrN52HQfiqktha7BzzMY.png" alt="image.png"></p>
+<p>Thus the orbit of the planet is a plane curve.</p>
+<p>To prove Kepler’s First Law we rewrite the vector <strong>h</strong> as follows:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hgnKRRY1HKyJxcuCmrs7bgReXWB9zfpDgRXUS949cAifnxocxQRPw8FJw1Y54W.png" alt="image.png"></p>
+<p>Recall my <a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product">earlier video</a> on the properties of the cross product.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YguadorEEbrcBPxRLT2pXE7tvW7E2WCsTTBmZ6eyCjLetQzRgQJU3DwgARS9VXi9Z.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo8ZVfHUoCjzFSnxza4VbE1fbv2GHzEcoVqupcfBVsZqXkBuiaiKgDb2otVt2EUj4MZ.png" alt="image.png"></p>
+<p>Recall the vector triple product from my <a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product">earlier video</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNs53reUrNWogarkaVfTvMSNJqhtr8iuBDhGBtwrStB8UTmTikcTnt2PeXkkBHp9VP.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbkj8BM5WHJ14pWjwC7WkFYCaVaUTxN8G4qgggE2KhRqZMep93PUuGbyFrCueTxQ1W.png" alt="image.png"></p>
+<p>Recall the geometric equation of the dot product from my <a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-dot-product">earlier video</a>, which thus shows that the dot product of perpendicular vectors is equal to zero.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNzkBD4anL24PBv4Fr4gfAa2wXd3KUefp61Kh7SSa1eAqhCogcnoxW3kFE962yUL1b.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6Yguads7qfuMTyXDN4ahYUsBxfQZWak7zBKGWV85q5DLB51TSfLYEv3djJvEndfW1F.png" alt="image.png">
+	
+Recall from my <a href="https://peakd.com/hive-128780/@mes/hfsetrue">earlier video</a> that if a vector has constant magnitude then its derivative is perpendicular, thus their dot product is zero.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xyrCj7DhziXRaZqGtSQ3RN1piSxEoJy8z55RgTqBmfhp35jXHULTWNXFs7mAMkKGsBJ.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BSgYeCHfJV6oNv4mucYGDZJfVEm127gSkGyPc1EDPhy5BDd7S7q9JaxAw19j9jtD.png" alt="image.png"></p>
+<p>Integrating both sides of this equation, we get:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CsxKKiQ8x1G4M6Q4JVVj6admaXVFoABrdXNQrJFrjJCvwBvFMqNyCWXbqPU3GjHRu.png" alt="image.png"></p>
+<p>At this point it is convenient to choose the coordinate axes so that the standard basis vector <strong>k</strong> points in the direction <strong>h</strong>.</p>
+<p>Then the planet moves in the xy-plane.</p>
+<p>Since both <strong>v</strong> x <strong>h</strong> and <strong>u</strong> are perpendicular to <strong>h</strong>, the equation above shows that <strong>c</strong> lies in the xy-plane.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48HDM63pyFgvHHsi5X5zMe7RSioqtkdbC3a4QN7n7WzARWPXFuGwvLvnVen4iCNoh3.png" alt="image.png"></p>
+<p>This means that we can choose the x- and y-axes so that the standard basis vector i lies in the direction of <strong>c</strong>, as shown in the figure below.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHdQDGn4XnVzUzxajD8Sic1eaewUmGcGe7GeLn9PhX2hhYyQBTrQxLMFT3kBGioRP5w.png" alt="image.png"></p>
+<p>If θ is the angle between <strong>c</strong> and <strong>r</strong>, then (r, θ) are polar coordinates of the planet.</p>
+<p>Now if we apply the dot product our equation for <strong>v</strong> x <strong>h</strong> with <strong>r</strong> we can obtain a formula involving both <strong>r</strong> and θ.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP5UHCqXCPTvfZahdpT7DL78RhcxvyAdRsi3NmMZdRXQKrVR562fvp12ZG4z79Bxkg.png" alt="image.png"></p>
+<p>Recall my <a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-dot-product">earlier video</a> on the properties of the dot product.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNa7q4MJBpagMgvL22vzsLnTbRkNhWNmZ77XipKDCjjy6TaHyBfoR9DSqa6J5eSrgp.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hh7GmpFmTDA49mKjjUmdneQxieLoygSqgyZhBwW9NJqRaYiiwfMeTydqacn59n.png" alt="image.png"></p>
+<p>Notice the Scalar Triple Product in the numerator above, which I covered in my <a href="https://peakd.com/hive-128780/@mes/vectors-and-the-geometry-of-space-the-cross-product">earlier video</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twA7QkmrhKDrRtn1rigsVSsmTMn8ZkYQSq2S3ryZa3je53wrDeze6gPthn1yezo5dk3.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twA7Qkn8wXY5JmVBTmrGexU1u2Tx7nunyw8B42QnvQCaKbe2vctW3nwyrCGG5d8G8Cb.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbg12Bgz4mgGj6vsqcLfsnPNu2ViKjmnAdVaa43Y3ijSnJNetumwrBQmSw3QZNBX3S.png" alt="image.png"></p>
+<p>Comparing with my <a href="https://peakd.com/mathematics/@mes/conics-in-polar-coordinates-unified-theorem-ellipse-proof">earlier video</a> on conic sections, we see that the above equation is the polar equation of a conic section with focus at the origin and eccentricity e. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSxLZQ1MwGJra65uhFk2BpZmrrHA1TGYd9JC1CmeHUW97ocx2ayy2BJU5rNXJEve65V.png" alt="image.png">
+	
+We know that the orbit of a planet is a closed curve and so the conic must be an ellipse.</p>
+<p>This completes the derivation of Kepler’s First Law.</p>
+<p>We will guide you through the derivation of the Second and Third Laws in the Applied Project below.</p>
+<p>The proofs of these three laws show that the methods of this chapter provide a powerful tool for describing some of the laws of nature.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="applied-project-kepler-s-laws">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('applied-project-kepler-s-laws-list')"><center>Applied Project: Kepler&#39;s Laws <span id="arrowIcon-applied-project-kepler-s-laws-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="applied-project-kepler-s-laws-list" class="chapter-toggle-list"><p>Johannes Kepler stated the following three laws of planetary motion on the basis of massive amounts of data on the positions of the planets at various times.</p>
+<p><strong>Kepler’s Laws</strong></p>
+<ol>
+<li>A planet revolves around the sun in an elliptical orbit with the sun at one focus.</li>
+<li>The line joining the sun to a planet sweeps out equal areas in equal times.</li>
+<li>The square of the period of revolution of a planet is proportional to the cube of the length of the major axis of its orbit.</li>
+</ol>
+<p>Kepler formulated these laws because they fitted the astronomical data.</p>
+<p>He wasn’t able to see why they were true or how they related to each other.</p>
+<p>But Sir Isaac Newton, in his Principia Mathematica of 1687, showed how to deduce Kepler’s three laws from two of Newton’s own laws, the Second Law of Motion and the Law of Universal Gravitation.</p>
+<p>Earlier in this video, we proved Kepler’s First Law using the calculus of vector functions.</p>
+<p>In this project we guide you through the proofs of Kepler’s Second and Third Laws and explore some of their consequences.</p>
+<div class="chapter-toggle chapter-sub" id="problem-1-prove-kepler-s-second-law">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('problem-1-prove-kepler-s-second-law-list')">Problem 1: Prove Kepler&#39;s Second Law <span id="arrowIcon-problem-1-prove-kepler-s-second-law-list" class="arrow-icon">&#9660;</span></h2>
+<div id="problem-1-prove-kepler-s-second-law-list" class="chapter-toggle-list"><p>Use the following steps to prove Kepler’s Second Law. </p>
+<blockquote>
+<p>The line joining the sun to a planet sweeps out equal areas in equal times.</p>
+</blockquote>
+<p>The notation is the same as in the proof of the First Law.</p>
+<p>In particular, use polar coordinates so that <strong>r</strong> = (r cos θ) <strong>i</strong> + (<strong>r</strong> sin θ) <strong>j</strong>.</p>
+<p>(a) Show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsr3sgw12NqDDbJNgJZzMGXNhN7gKsUK7DfuoTkPexg7rmKMN1Ha2e4Akd8y97YcatD.png" alt="image.png"></p>
+<p>(b) Deduce that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRL6XVKKm97A1X6dTKrVet69DH4Wyj7WmxEdgLryfq3hskPoByckQS4D8UQdn3K2Ttz.png" alt="image.png"></p>
+<p>(c) If A = A(t) is the area swept out by the radius vector <strong>r</strong> = <strong>r</strong>(t) in the time interval [t0, t] as in the figure below, show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFwS9uoLW9FJ2spUPdj7REvFbd7sios16SNgSggUb3EPHWS8UwMF5SgsGKNvTq6EbvH.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTfvrcr4pPX5K24t6HGyHfnaYbKXrdviAEbuFmzzQAhH5tLFnwPnU4BxXBBxdMhVee.png" alt="image.png"></p>
+<p>(d) Deduce that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsrFxGPnLCr8ageN69tjvGsKSFYV68PWCrvoimDNhNYvsMjnv7DjCwk5qVfizUfa4WL.png" alt="image.png"></p>
+<p>This says that the rate at which A is swept out is constant and proves Kepler&#39;s Second Law.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="problem-2-prove-kepler-s-third-law">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('problem-2-prove-kepler-s-third-law-list')">Problem 2: Prove Kepler&#39;s Third Law <span id="arrowIcon-problem-2-prove-kepler-s-third-law-list" class="arrow-icon">&#9660;</span></h2>
+<div id="problem-2-prove-kepler-s-third-law-list" class="chapter-toggle-list"><p>Let T be the period of a planet about the sun; that is, T is the time required for it to travel once around its elliptical orbit. </p>
+<p>Suppose that the lengths of the major and minor axes of the ellipse are 2a and 2b.</p>
+<p>(a) Use part (d) of Problem 1 to show that T = 2πab/h.</p>
+<p>(b) Show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoCpSei4RgUtQCYCQMv7GMkaw8FRpt8P6vdsR2EUJfPjW2ZYqoLafckHndUHApFNnwB.png" alt="image.png"></p>
+<p>(c) Use parts (a) and (b) to show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAKVLEQwJJriTGckqivmdhKGRwdZotBvooGNr7BG2mdqpiJ1nrnzEe7pXC7jNso7Zq.png" alt="image.png"></p>
+<p>Notice that the proportionality constant 4π<sup>2</sup>/(GM) is independent of the planet.</p>
+<p>This proves Kepler&#39;s Third Law.</p>
+<blockquote>
+<p>The square of the period of revolution of a planet is proportional to the cube of the length of the major axis of its orbit.</p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="problem-3-length-of-earth-s-orbit">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('problem-3-length-of-earth-s-orbit-list')">Problem 3: Length of Earth&#39;s Orbit <span id="arrowIcon-problem-3-length-of-earth-s-orbit-list" class="arrow-icon">&#9660;</span></h2>
+<div id="problem-3-length-of-earth-s-orbit-list" class="chapter-toggle-list"><p>The period of the earth’s orbit is approximately 365.25 days.</p>
+<p>Use this fact and Kepler’s Third Law to find the length of the major axis of the earth’s orbit.</p>
+<p>You will need the mass of the sun, M = 1.99 x 10<sup>30</sup> kg, and the gravitational constant, G = 6.67 x 10<sup>-11</sup> N⋅m<sup>2</sup>/kg<sup>2</sup>.</p>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="problem-4-geosynchronous-satellite">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('problem-4-geosynchronous-satellite-list')">Problem 4: Geosynchronous Satellite <span id="arrowIcon-problem-4-geosynchronous-satellite-list" class="arrow-icon">&#9660;</span></h2>
+<div id="problem-4-geosynchronous-satellite-list" class="chapter-toggle-list"><p>It’s possible to place a satellite into orbit about the earth so that it remains fixed above a given location on the equator. </p>
+<p>Compute the altitude that is needed for such a satellite. </p>
+<p>The earth’s mass is 5.98 x 10<sup>24</sup> kg; its radius is 6.37 x 10<sup>6</sup> m.</p>
+<p>This orbit is called the Clarke Geosynchronous Orbit after Arthur C. Clarke, who first proposed the idea in 1945.
+	
+The first such satellite, Syncom II, was launched in July 1963.</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="solutions-to-the-applied-project">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('solutions-to-the-applied-project-list')"><center>Solutions to the Applied Project <span id="arrowIcon-solutions-to-the-applied-project-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="solutions-to-the-applied-project-list" class="chapter-toggle-list">
+<div class="chapter-toggle chapter-sub" id="solution-to-problem-1-prove-kepler-s-second-law">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-problem-1-prove-kepler-s-second-law-list')">Solution to Problem 1: Prove Kepler&#39;s Second Law <span id="arrowIcon-solution-to-problem-1-prove-kepler-s-second-law-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-problem-1-prove-kepler-s-second-law-list" class="chapter-toggle-list"><p>Use the following steps to prove Kepler’s Second Law. </p>
+<blockquote>
+<p>The line joining the sun to a planet sweeps out equal areas in equal times.</p>
+</blockquote>
+<p>The notation is the same as in the proof of the First Law.</p>
+<p>In particular, use polar coordinates so that <strong>r</strong> = (r cos θ) <strong>i</strong> + (<strong>r</strong> sin θ) <strong>j</strong>.</p>
+<p>(a) Show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsr3sgw12NqDDbJNgJZzMGXNhN7gKsUK7DfuoTkPexg7rmKMN1Ha2e4Akd8y97YcatD.png" alt="image.png"></p>
+<p>(b) Deduce that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRL6XVKKm97A1X6dTKrVet69DH4Wyj7WmxEdgLryfq3hskPoByckQS4D8UQdn3K2Ttz.png" alt="image.png"></p>
+<p>(c) If A = A(t) is the area swept out by the radius vector <strong>r</strong> = <strong>r</strong>(t) in the time interval [t0, t] as in the figure below, show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFwS9uoLW9FJ2spUPdj7REvFbd7sios16SNgSggUb3EPHWS8UwMF5SgsGKNvTq6EbvH.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTfvrcr4pPX5K24t6HGyHfnaYbKXrdviAEbuFmzzQAhH5tLFnwPnU4BxXBBxdMhVee.png" alt="image.png"></p>
+<p>(d) Deduce that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsrFxGPnLCr8ageN69tjvGsKSFYV68PWCrvoimDNhNYvsMjnv7DjCwk5qVfizUfa4WL.png" alt="image.png"></p>
+<p>This says that the rate at which A is swept out is constant and proves Kepler&#39;s Second Law.</p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbkj8Atg2JbdTRfeQY1i1TD69SpR1JEviDGn3c9SeN9n4XmbYQizQ7k1S79qc1xFDJ.png" alt="image.png"></p>
+<p><strong>Solution to (a):</strong></p>
+<p>Recall from the proof of Law 1 that <strong>r</strong> x <strong>v</strong> = <strong>h</strong>, therefore we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbkj8Ar6V7UeHnNMcNXwdrXdKPpwrL2ZjXqPc6mV1hLcgzT9p4H6f525F8HjTXXk19.png" alt="image.png"></p>
+<p>Recall the Pythagorean Identity from my <a href="https://peakd.com/hive-128780/@mes/trigonometry-identity-proof-that-sin2x-cos2x-1">earlier video</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YrBnNpMGNzg8c2yXQSx2pZmA28xGmwGAA1djufS3V4Btsqj5AM3vdiJctwDLxAb44.png" alt="image.png"></p>
+<p><strong>Solution to (b):</strong></p>
+<p>Since <strong>h</strong> is a constant vector, we can write it as:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvXW8ioFzfeMzDEEopu43RMworMgSavuZFBEQe7W9BRchgS51yK7357YXzR4UB.png" alt="image.png"></p>
+<p><strong>Solution to (c):</strong></p>
+<p>Recall from my <a href="https://peakd.com/mathematics/@mes/area-of-a-sector-of-a-circle-proof">earlier video</a>(<a href="https://peakd.com/mathematics/@mes/area-of-a-sector-of-a-circle-revisited-using-definite-integrals-only">s</a>) on proving the area of a sector of a circle.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w3EvHmt9Ktzr4ej1D6qf2PpoRH2suwz1runXN6KcThT7z9zJjVEHTVBjyi6ZHRRmAet.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w3EiDdXznRGFkYF4Wc5xmpAKRt7pNixc1TmrRrv6kMidNsTTBnVaaFrKFfBkFvE8LRG.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w3EiDdXznRGFkYF4Wc5xmpAKRt7pNixc1TmrRrv6kMidNsTTBnVaaFrKFfBkFvE8LRG.png" alt="image.png"></p>
+<p>Let&#39;s draw out a thin sector of the ellipse to obtain an integral.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EokjNeA7tXacNVBVAxVTHzRAGXBwo8UuuWkYuBC2GkTdRbupVHsMfgN7uwgNzeLxHZF.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbg12BNACpQKbM4tuAbkZFxozgQEUN2nK5HnjPuGQUTvkzzHrKxtvjSGptEC6KscqR.png" alt="image.png"></p>
+<p>Thus by the Fundamental Theorem of Calculus, we have:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcM15dMbnG6MAWg9RpmpntYFaDR2XaWa6VEUBYCV2pSb97JaxKMFERNXNMrQhRRAwvs.png" alt="image.png"></p>
+<p>Recall my earlier videos on <a href="https://peakd.com/hive-128780/@mes/fundamental-theorem-of-calculus-introduction-and-part-1-of-the-theorem">Part 1</a> and <a href="https://peakd.com/hive-128780/@mes/fundamental-theorem-of-calculus-intro-and-proof-of-part-2-of-the-theorem">Part 2</a> of the <a href="https://peakd.com/hive-128780/@mes/fundamental-theorem-of-calculus-recap-and-summary">Fundamental Theorem of Calculus</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNzhmMwSAv4DjGCyB8dQ3n1EsDNS9ZubTboVTVqGJZkQitsvHVmPTkqoE3VC7KcD2q.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcP54VyrntEbTRtrT83TiE7cH8UbbqGZrnb3ePozUdRxVN6AfBSBxVFcb95fi6UuKZy.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twABh6Smi6xwDL8JS7zScQy2CeJdzJ28ykgm7u5B12C2M7Q5GWa8WpMXCLaZCm9QpAt.png" alt="image.png"></p>
+<p><strong>Solution to (d):</strong></p>
+<p>Our result from <strong>Part (c)</strong> can be written in terms of the magnitude of the constant vector <strong>h</strong> which we solved in <strong>Part (b)</strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbkj8BM5VSvaeE6AGzGSEBwToc768XkJ5HHLyrAb5swuXBw7fdFkMr9DS7yZTHrguD.png" alt="image.png"></p>
+<p>This proves Kepler&#39;s second law.</p>
+<blockquote>
+<p>The line joining the sun to a planet sweeps out equal areas in equal times.</p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-problem-2-prove-kepler-s-third-law">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-problem-2-prove-kepler-s-third-law-list')">Solution to Problem 2: Prove Kepler&#39;s Third Law <span id="arrowIcon-solution-to-problem-2-prove-kepler-s-third-law-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-problem-2-prove-kepler-s-third-law-list" class="chapter-toggle-list"><p>Let T be the period of a planet about the sun; that is, T is the time required for it to travel once around its elliptical orbit. </p>
+<p>Suppose that the lengths of the major and minor axes of the ellipse are 2a and 2b.</p>
+<p>(a) Use part (d) of Problem 1 to show that T = 2πab/h.</p>
+<p>(b) Show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoCpSei4RgUtQCYCQMv7GMkaw8FRpt8P6vdsR2EUJfPjW2ZYqoLafckHndUHApFNnwB.png" alt="image.png"></p>
+<p>(c) Use parts (a) and (b) to show that:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twAKVLEQwJJriTGckqivmdhKGRwdZotBvooGNr7BG2mdqpiJ1nrnzEe7pXC7jNso7Zq.png" alt="image.png"></p>
+<p>Notice that the proportionality constant 4π<sup>2</sup>/(GM) is independent of the planet.</p>
+<p>This proves Kepler&#39;s Third Law.</p>
+<blockquote>
+<p>The square of the period of revolution of a planet is proportional to the cube of the length of the major axis of its orbit.</p>
+<p><strong>Solution to (a):</strong></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6S6U3zfoGPvGHewuiAErPLQ4inUZk2q5S9dJHkgsBmQmnT3KvCV9wsWmZkdnnhJFa.png" alt="image.png"></p>
+<p>Note that A(t = T) is the area of an ellipse, whose formula is given from <a href="https://peakd.com/mathematics/@mes/the-area-of-an-ellipse-and-circle">earlier video</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRL1mHKdp6WSBvxrcvYU2p7VwcdehTesqia8j4kN8fuunR9L9MTnzcQ3bCUuV9mYAaF.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48HDP36TafLpkFCNmt1SnpdsuGTF8q3vr6E4mfJ1gEtS1MBECDT5MSdFZYN3BS4wFd.png" alt="image.png"></p>
+<p><strong>Solution to (b):</strong></p>
+<p>Recall from the earlier proof of Kepler&#39;s first law for the value for e⋅d, which are the eccentricity and directrix of an ellipse in polar coordinates:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzR6hghD586VNnMNnBqoxHsS2qoi8z5gtZmnUn6KyTTqkd5mP5v2Qa6YBJUjp4jFvQ.png" alt="image.png"></p>
+<p>The ellipse we are dealing with is just horizontally shifted from the origin, as I illustrated in my <a href="https://peakd.com/mathematics/@mes/conics-in-polar-coordinates-unified-theorem-ellipse-proof">earlier video</a>, as well as obtaining the values of a and b in terms of e and d.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbr9yknRdxt71zeyTrPW1TqwJXahYfSa1gKTTzJSAUFMDscsJrKgSmTGJ94QNiLjQj.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw9yBHViLeY7HRPAVeyyYqMEYhrjfg15MEHf8PtN1qG6tJyYHG15854wCLH81NsdnC2.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbkj8Ar6VeGv9RKMhFBRtF8RheaNxPacET2yZMxX6Gv5xQLwQcWxCz7QBy3ZuT9DhM.png" alt="image.png"></p>
+<p><strong>Solution to Part (c):</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDsQiq2Khw6yPEpHZ1SNtcfCvsnXdVA5RDiDsTH5LtdGCSzgqkbzWUhZHKY8rg.png" alt="image.png"></p>
+<p>This proves Kepler&#39;s third law (notice that the proportionality constant is independent of the planet):</p>
+<blockquote>
+<p>The square of the period of revolution of a planet is proporotional to the cube of the length of the major axis of its orbit.</p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-problem-3-length-of-earth-s-orbit">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-problem-3-length-of-earth-s-orbit-list')">Solution to Problem 3: Length of Earth&#39;s Orbit <span id="arrowIcon-solution-to-problem-3-length-of-earth-s-orbit-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-problem-3-length-of-earth-s-orbit-list" class="chapter-toggle-list"><p>The period of the earth’s orbit is approximately 365.25 days.</p>
+<p>Use this fact and Kepler’s Third Law to find the length of the major axis of the earth’s orbit.</p>
+<p>You will need the mass of the sun, M = 1.99 x 10<sup>30</sup> kg, and the gravitational constant, G = 6.67 x 10<sup>-11</sup> N⋅m<sup>2</sup>/kg<sup>2</sup>.</p>
+<p><strong>Solution:</strong></p>
+<p>From Problem 2, and converting the period T of the Earth to seconds since the unit <a href="https://en.wikipedia.org/wiki/Newton_(unit)">Newton (N)</a> in the gravitational constant has units of kg⋅m/s<sup>2</sup>, we have.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNzkBD6GErfpNVZFbwW5qJGBNzJNMCdpRPmLz1hAQRvUJ6vsxMYAGxukaAyusPAXNp.png" alt="image.png"></p>
+<p>Thus, the length of the major axis of the Earth&#39;s orbit (that is, 2a) is approximately 2.99 x 10<sup>11</sup> m = 2.99 x 10<sup>8</sup> km.</p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>365.25 * 24 * 60 * 60 = 31,557,600 or 3.1558 x 107</p>
+<p>1/(4 * pi^2) * (6.67 * 10^-11) * (1.99 * 10^30) * (3.1558 * 10^7)^2 = 3.34840604480615E33  or 3.348 x 10<sup>33</sup> m<sup>3</sup>.</p>
+<p>(3.34840604480615E33)^(1/3) = 1.49604976099263E11 or 1.496 x 10<sup>11</sup>.</p>
+<p>1.49604976099263E11*2 = 2.99209952198526E11 or 2.99 x 10<sup>11</sup></p>
+<p>2.99209952198526E11/1000 = 2.99209952198526E8 or 2.99 x 10<sup>8</sup></p>
+</blockquote>
+</div>
+</div>
+<div class="chapter-toggle chapter-sub" id="solution-to-problem-4-geosynchronous-satellite">
+<h2 class="chapter-toggle-header" onclick="toggleChapter('solution-to-problem-4-geosynchronous-satellite-list')">Solution to Problem 4: Geosynchronous Satellite <span id="arrowIcon-solution-to-problem-4-geosynchronous-satellite-list" class="arrow-icon">&#9660;</span></h2>
+<div id="solution-to-problem-4-geosynchronous-satellite-list" class="chapter-toggle-list"><p>It’s possible to place a satellite into orbit about the earth so that it remains fixed above a given location on the equator. </p>
+<p>Compute the altitude that is needed for such a satellite. </p>
+<p>The earth’s mass is 5.98 x 10<sup>24</sup> kg; its radius is 6.37 x 10<sup>6</sup> m.</p>
+<p>This orbit is called the Clarke Geosynchronous Orbit after Arthur C. Clarke, who first proposed the idea in 1945.
+	
+The first such satellite, Syncom II, was launched in July 1963.</p>
+<p><strong>Solution:</strong></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twABpCt4y1Lozw3hDhGneyRmpkdjrf1midsSbPdaRnM3PPVDL8SyeFQHPv9judFKvM6.png" alt="image.png"></p>
+<p>We can adapt the equation from Problem 2(c) with the Earth at the center of the system, so T is the period of the satellite&#39;s orbit about the Earth, M is the mass of the Earth, and a is the length of the semimajor axis of the satellite&#39;s orbit (measured from the Earth&#39;s center).</p>
+<p>Since we want the satellite to remain fixed above a particular point on the Earth&#39;s equator, T must coincide with the period of the Earth&#39;s own rotation, so T = 24 h = 86,400 s.</p>
+<p>The mass of the Earth is M = 5.98 x 10<sup>24</sup> kg, so:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzLNbhJP9S2tqJrH52Y4EWT6bheQCfeRdL5N1uscscZmmxw82D8Laq7NvQvb4p5rY9.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>24 * 60 * 60 = 86,400 </p>
+<p>((6.67 * 10^-11) * (5.98 * 10^24) * (86,400^2)/(4 * pi^2))^(1/3) = 4.22504743050478E7 or 4.23 x 10<sup>7</sup></p>
+</blockquote>
+<p>If we assume a <strong>circular orbit</strong>, the radius of the orbit is a, and since the radius of the Earth is 6.37 x 10<sup>6</sup> m, the required altitude above the Earth&#39;s surface for the satellite is:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSzWXZGrR29CaASy1D2fatPCEJDPsZrCq7aQ4AfSkmaWKQTmdtr1gwqUhkTV2DxHy3p.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23twABpCtFTAebi7B7tHpzhHZar9VqjPvwyS3iny5uwjb5Puo6yeCC7AbEnpqn6qHFv5N.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
+<blockquote>
+<p>4.23 * 10^7 - 6.37 * 10^6 = 3.593E7 or 3.59 x 10<sup>7</sup> </p>
+<p>3.59E7/1000 = 35,900</p>
+<p>Here is <a href="https://en.wikipedia.org/wiki/Geosynchronous_orbit">animation</a> (not to scale) of a geosynchronous satellite orbiting the Earth.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EnymdWZmXeug1YEYBD4zffEuzumDFSeVKELpBkXSa5K7QEUarqxdv3SxSyJgwfseQVh.png" alt="image.png">
+	</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+<div class="chapter-toggle" id="more-info-on-arthur-c-clarke">
+<h2 class="chapter-toggle-header chapter-top" onclick="toggleChapter('more-info-on-arthur-c-clarke-list')"><center>More info on Arthur C. Clarke <span id="arrowIcon-more-info-on-arthur-c-clarke-list" class="arrow-icon">&#9660;</span></center></h2>
+<div id="more-info-on-arthur-c-clarke-list" class="chapter-toggle-list"><p><a href="https://en.wikipedia.org/wiki/Geosynchronous_orbit">According to Wikipedia</a>, Herman Potočnik described both geosynchronous orbits in general in 1929, the first popular literature to mention a geosynchronous orbit was in 1942 by George O. Smith, but Arthur C. Clarke popularised and expanded on the concept in 1945, hence it is sometimes called the Clarke Orbit.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/AJpj9muLiP7yYSTMC3Dmymmc9vo6ABfcCQcjgtUTfkDbQctJMYauPn4wvMyLUQg.png" alt="image.png"></p>
+<p><a href="https://en.wikipedia.org/wiki/Arthur_C._Clarke">Arthur C. Clarke</a> (16 December 1917 – 19 March 2008) is the famous author of the 1968 <a href="https://en.wikipedia.org/wiki/2001:_A_Space_Odyssey_(novel)">novel</a> (turned <a href="https://en.wikipedia.org/wiki/2001:_A_Space_Odyssey">movie</a>): <a href="https://t.me/meslinks/16976">2001: A Space Odyssey</a>. It was written concurrently (at the same time) as Stanley Kubrick&#39;s film version and published one month (June 1968) after the movie was released (April 2, 1968). </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/242NsGxhvNw4A7Y49u7q3QtACzoYnRDwbD2N74CALyVuVGwyWtstMxSmvvRDS2vuyB9TK.png" alt="image.png"></p>
+<p>The 2001: A Space Odyssey movie features a <a href="https://en.wikipedia.org/wiki/Monolith_(Space_Odyssey)">black monolith</a>, which looks just like the <a href="https://inleo.io/@mestruth/911-predictive-programming-millennium-hilton-hotel-monolith-twin-towers-fbv">Millennium Hilton hotel building that stood facing the Twin Towers</a>, and the hotel phone number is (212)-693-<strong>2001</strong>!</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wzxn6jjvhE83U7ysoB7sUQBks3f1UmXgDcNMn1WeXsu6LGW61ErRoPHsQuHFvkaohQk.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoeDsjxpXJtF1G5tsGFcj26rBQSoJ1QL5trfznDUMj8FkwBNTPvukKvfKEsn9Vktd35.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNs53qBFs3SEMjiKtxubZhtPSg9NWVFMjrjLn95NBCc1kZNE6pLu5Soqvkpi25tRFJ.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wgBAuT2w6vMd3DAdPR58qyfQ7HeRYGHo9BGkYkgJXgYfnEtupHaRrp25BZKA63jopN3.png" alt="image.png"></p>
+<p><a href="https://3speak.tv/watch?v=mestruth/afade4d2">https://3speak.tv/watch?v=mestruth/afade4d2</a></p>
+<p>The film was released on April 2, 1968, which is the <a href="https://peakd.com/hive-106474/@mes/coincidences-involving-donald-trumps-birthday">same year as when the World Trade Center (WTC) construction began</a>. The difference between 1968 and 2001 is... <strong><a href="https://t.me/meslinks/31975">33</a></strong>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmjfTCu2J86V7aaSDZnFLHHmWGChA7XCPRtni23zMpjNFEXNYQiU6SSoCPR9hjYrr31.png" alt="image.png"></p>
+<p>And since year 1 is the start of the calendar, it means that 2001 is the start of the new millennium. 😲 </p>
+<p>Furthermore, the <a href="https://peakd.com/hive-113182/@mestruth/livestream-132-chris-shak-911-predictive-postpredictive-programming-erc">2001: A Space Odyssey movie includes a scene</a> on the Moon that looks a lot like the WTC during cleanup after 9/11... 😮</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mestruth/23tbM6FZZTJrHLdDYNVTkxrFzeWLbwrwQM7A8LsoyBSqrPhwFzEnTsC9EJePMAhmX2zYc.jpg" alt="telegram-cloud-photo-size-1-4983259762971577345-y.jpg"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mestruth/EoErWoMiZ6W1dPQ9vChUTVKD51pEM7yAYCngYBd8WM4NrVRPNrYGi1TqfUiwgHBeSCy.jpg" alt="telegram-cloud-photo-size-1-4983259762971577346-y.jpg"></p>
+<p>Arthur C. Clarke also wrote a 1982 sequel titled <a href="https://en.wikipedia.org/wiki/2010:_Odyssey_Two">2010: Odyssey Two</a> which involved aliens telling humans not to land on Jupiter&#39;s moon Europa. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w2ebZj9HX2jjbaR85PfcpSizDhgUREtkA9eg71G7s12bJGNe5b2xCoK7bytrVstPn8R.png" alt="image.png">
+	
+Fast forward to October 14, 2024, and NASA launched the <a href="https://en.wikipedia.org/wiki/Europa_Clipper">Europa Clipper</a> space probe to study Europa, which they view as the best chance to find alien life (single celled marine organisms); it is scheduled to arrive on <a href="https://science.nasa.gov/mission/europa-clipper/">Europa in 2030</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244yAA5KjrevaEL4Km1H6VL3AHHdgwDr2wM5gLNs1vpjsmKKHDn77s63zYk4oa9fEjYZf.png" alt="image.png"></p>
+<p>Even more interestingly, <a href="https://t.me/meslinks/27155">Arthur C. Clarke had recorded interviews in 1966</a> from witnesses that saw a &quot;globular ray&quot; (<a href="https://en.wikipedia.org/wiki/Ball_lightning">ball lightning</a>).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw8Kpn34DvcKy6N2m6qdPZHgbsLjF8c7k2N14UqGwXn57Ar47qARmvkD7qnLojRshzS.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244A93uJjTS86nyba1KrYrZoc2hbUejhdRSmg7Gchg8cieuoHgbxovfwo2VuUpgMKT1FV.png" alt="image.png"></p>
+<p>Here is an incredible video of ball lightning captured in Alberta, Canada last year in 2025!</p>
+<p><a href="https://youtu.be/mmOfwFHBu_o">https://youtu.be/mmOfwFHBu_o</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/2423uVUtn6T1eahUy19pKv6b6PoHj1SoVGhWeXFiAQe9zkpp67gvLSv4FS2a2p7xttzap.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/242NktkN8bkEwoFi6NPcrmJ4b1hJ8jfDeTBR69wZ6qk1bHN5z6WYeHV1w1UDdhJVbxooA.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23z7Huy9ExkWsWRWFJyPmZANHER7ej3yNVJZPpH4m4ETiETmsDb4zEmAhd8EShbSGeqH2.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23ynUGkxr34trjQ5qFMNX7aGzbFA6SHfmGEzbKN28ocYZwUuguRZBJTYpatxuf9iGwngz.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23z7HnHuZBzvwRUUCc5xchChLLSV2VTtmpTjEEj77aQW1DTcSXqorurxtpd74XaHk23PB.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23ynWbDzDSMyobBeZuQRt8xEjMpchdTRhhY9tvJ4SwN7QBYgUg3TAE6LNVgbYXLaUzaSY.png" alt="image.png"></p>
+<p>Furthermore, <a href="https://t.me/meslinks/34464">Arthur C. Clarke also wrote the forward</a> on January 4, 2000 for Charles G. Beaudette&#39;s 2002 book on Cold Fusion!</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRDtz9M9zJVwJwu7RkVa8LWAGgoGywyMAQzBrDZJ9TbRMpwaSMSEHzRQMj58pVkaKYE.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSwkucURkwPK6yyiWRKTbEAGir2AdUChP9VzwXBkpoDp2xq7mTPDoV1YSFaQyZgYgud.png" alt="image.png"></p>
+<p>And a fitting way to end this video on Kepler&#39;s three laws is by going over <a href="https://en.wikipedia.org/wiki/Clarke%27s_three_laws">Arthur C. Clarke&#39;s three laws</a>, the last of which is very profound…</p>
+<ol>
+<li>When a distinguished but elderly scientist states that something is possible, he is almost certainly right. When he states that something is impossible, he is very probably wrong.</li>
+<li>The only way of discovering the limits of the possible is to venture a little way past them into the impossible.</li>
+<li><strong>Any sufficiently advanced technology is indistinguishable from magic.</strong></li>
+</ol>
+</div>
+</div>
+
+    </div>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <a class="source-link" href="https://peakd.com/hive-128780/@mes/c3b94a80" target="_blank" rel="noopener">Originally published on Hive &rarr;</a>
+    <div class="retrieved-note">
+      Vote/comment/reblog counts and article text were fetched from the Hive blockchain
+      at build time (May 30, 2026) and are not live.
+    </div>
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleChapter(listId) {
+      const list = document.getElementById(listId);
+      const arrowIcon = document.getElementById('arrowIcon-' + listId);
+      list.classList.toggle('hidden');
+      arrowIcon.textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // A Jump-to link (or a deep link such as #problem-3-...) can target a
+    // heading inside a collapsed chapter or sub-chapter, which is display:none
+    // and so can't be scrolled to -- expand every collapsed ancestor first.
+    // Runs in the click handler, before the browser performs the anchor jump,
+    // and on hashchange / page load.
+    function revealChapterFor(hash) {
+      if (!hash || hash.length < 2) return;
+      let target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let list;
+      const own = target && target.classList.contains('chapter-toggle') && document.getElementById(target.id + '-list');
+      if (own && own.classList.contains('hidden')) {
+        own.classList.remove('hidden');
+        const ownArrow = document.getElementById('arrowIcon-' + own.id);
+        if (ownArrow) ownArrow.textContent = '▲';
+      }
+      while (target && (list = target.closest('.chapter-toggle-list'))) {
+        if (list.classList.contains('hidden')) {
+          list.classList.remove('hidden');
+          const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+          if (arrowIcon) arrowIcon.textContent = '▲';
+        }
+        target = list.parentElement;
+      }
+    }
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest && e.target.closest('.toc-sidebar a, .toc-mobile a');
+      if (link) revealChapterFor(link.hash);
+    });
+    window.addEventListener('hashchange', function () {
+      revealChapterFor(location.hash);
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    });
+    revealChapterFor(location.hash);
+
+    function toggleAllChapters() {
+      const lists = document.querySelectorAll('.chapter-toggle-list');
+      const buttons = document.querySelectorAll('.toggle-all-chapters-btn');
+      const collapse = lists.length === 0 || !lists[0].classList.contains('hidden');
+      lists.forEach((list) => {
+        list.classList.toggle('hidden', collapse);
+        const arrowIcon = document.getElementById('arrowIcon-' + list.id);
+        if (arrowIcon) arrowIcon.textContent = collapse ? '▼' : '▲';
+      });
+      buttons.forEach((btn) => { btn.textContent = collapse ? 'Expand All' : 'Collapse All'; });
+    }
+
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // playlist-view-toggle: switches the Playlist chapter between Grid View
+    // (thumbnail cards, default) and List View (title + full thumbnail + every
+    // platform link) -- both are pre-rendered at build time in
+    // buildPlaylistSection(), so this just toggles which one is visible.
+    (function () {
+      var gridBtn = document.getElementById('playlistGridBtn');
+      var listBtn = document.getElementById('playlistListBtn');
+      var grid = document.getElementById('playlistGrid');
+      var list = document.getElementById('playlistList');
+      if (!gridBtn || !listBtn || !grid || !list) return;
+
+      gridBtn.addEventListener('click', function () {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        grid.classList.remove('view-hidden');
+        list.classList.add('view-hidden');
+      });
+      listBtn.addEventListener('click', function () {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        list.classList.remove('view-hidden');
+        grid.classList.add('view-hidden');
+      });
+    })();
+  </script>
+
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below, see
+    // main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also moves the
+    // sidebar below). Delegated + per-embed since a page may hold several videos; only one mode per embed.
+    (function () {
+      function refreshBody() {
+        document.body.classList.toggle('video-wide', !!document.querySelector('.video-embed.wide-mode'));
+        document.body.classList.toggle('video-theater', !!document.querySelector('.video-embed.theater-mode'));
+      }
+
+      function modeOf(embed) {
+        if (embed.classList.contains('theater-mode')) return 'theater';
+        if (embed.classList.contains('wide-mode')) return 'wide';
+        return 'default';
+      }
+
+      function setEmbedMode(embed, wideBtn, theaterBtn, mode) {
+        embed.classList.toggle('wide-mode', mode === 'wide');
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        if (wideBtn) {
+          wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+          wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        }
+        if (theaterBtn) {
+          theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+          theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        }
+        refreshBody();
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion zones on
+        // scroll/resize, not on a plain class-driven layout change, so nudge it to recompute
+        // once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      document.addEventListener('click', function (e) {
+        var wideBtn = e.target.closest('.wide-toggle-btn');
+        var theaterBtn = !wideBtn && e.target.closest('.theater-toggle-btn');
+        var toggle = wideBtn || theaterBtn;
+        if (!toggle) return;
+        var embed = toggle.closest('.video-embed');
+        if (!embed) return;
+        var wanted = wideBtn ? 'wide' : 'theater';
+        var embedWideBtn = embed.querySelector('.wide-toggle-btn');
+        var embedTheaterBtn = embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)');
+        setEmbedMode(embed, embedWideBtn, embedTheaterBtn, modeOf(embed) === wanted ? 'default' : wanted);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.video-embed.wide-mode, .video-embed.theater-mode').forEach(function (embed) {
+          setEmbedMode(embed, embed.querySelector('.wide-toggle-btn'), embed.querySelector('.theater-toggle-btn:not(.wide-toggle-btn)'), 'default');
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // a native <video> is playing and the pointer is idle, like YouTube's own
+    // control bar. Only applies to embeds that hold a real <video> (the 3Speak
+    // HLS player) -- YouTube iframes keep their badge.
+    (function () {
+      document.querySelectorAll('.video-embed').forEach(function (embed) {
+        var video = embed.querySelector('video');
+        var toggle = embed.querySelector('.theater-toggle-btn');
+        if (!video || !toggle) return;
+        var hideTimer = null;
+
+        function showControls() {
+          embed.classList.remove('controls-hidden');
+        }
+
+        function scheduleHide() {
+          clearTimeout(hideTimer);
+          if (video.paused || video.ended) return;
+          hideTimer = setTimeout(function () {
+            embed.classList.add('controls-hidden');
+          }, 2000);
+        }
+
+        video.addEventListener('play', scheduleHide);
+        video.addEventListener('pause', showControls);
+        video.addEventListener('ended', showControls);
+        embed.addEventListener('mousemove', function () {
+          showControls();
+          scheduleHide();
+        });
+        embed.addEventListener('mouseleave', scheduleHide);
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/c3b94a80', YT_ID = '_HIoMlTPD9Y';
+      var embed = document.getElementById('emVideoEmbed');
+      var video = document.getElementById('speak-video-1');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any post-body image to pop it out full-viewport, with
+    // prev/next via on-screen arrows and keyboard arrows.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('.post-body img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) {
+        controlsEl.style.display = 'none';
+      }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.addEventListener('click', function () { open(index); });
+      });
+
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.3"></script>
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script><!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/jump-to.js?v=3" data-always defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script><!-- JUMP-ASIDE-JS --><script src="/main_js/jump-aside.js?v=1" defer></script><!-- /JUMP-ASIDE-JS --><script src="/main_js/link-pref.js?v=1" defer></script><script src="/main_js/toc-flip.js?v=6" defer></script></body>
+</html>
