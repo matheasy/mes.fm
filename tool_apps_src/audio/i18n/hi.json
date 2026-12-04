@@ -509,6 +509,26 @@
 		"Recording from: {name}": "इससे रिकॉर्ड हो रहा है: {name}",
 		"Show my microphones…": "मेरे माइक्रोफ़ोन दिखाएँ…",
 		"Switch microphone while recording": "रिकॉर्डिंग के दौरान माइक्रोफ़ोन बदलें",
-		"That microphone is not connected: using the device's default one.": "वह माइक्रोफ़ोन जुड़ा नहीं है: डिवाइस का डिफ़ॉल्ट माइक्रोफ़ोन इस्तेमाल हो रहा है।"
+		"That microphone is not connected: using the device's default one.": "वह माइक्रोफ़ोन जुड़ा नहीं है: डिवाइस का डिफ़ॉल्ट माइक्रोफ़ोन इस्तेमाल हो रहा है।",
+		"Back to the normal key": "सामान्य कुंजी पर लौटें",
+		"Change this key": "यह कुंजी बदलें",
+		"Click a key to change it, then press the new key (Delete = no key, Esc = cancel).": "बदलने के लिए किसी कुंजी पर क्लिक करें, फिर नई कुंजी दबाएँ (Delete = कोई कुंजी नहीं, Esc = रद्द)।",
+		"Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.": "किनारे की ओर स्क्रॉल करने के लिए खींचें। Shift+व्हील या किनारे स्वाइप से भी स्क्रॉल होता है।",
+		"Keyboard shortcuts (?)": "कीबोर्ड शॉर्टकट (?)",
+		"Next marker": "अगला मार्कर",
+		"No key for {what} now": "{what} की अब कोई कुंजी नहीं",
+		"Press a key…": "कोई कुंजी दबाएँ…",
+		"Previous marker": "पिछला मार्कर",
+		"Reset all keys": "सभी कुंजियाँ रीसेट करें",
+		"Scroll left": "बाएँ स्क्रॉल करें",
+		"Scroll left (Shift+wheel)": "बाएँ स्क्रॉल करें (Shift+व्हील)",
+		"Scroll right": "दाएँ स्क्रॉल करें",
+		"Scroll right (Shift+wheel)": "दाएँ स्क्रॉल करें (Shift+व्हील)",
+		"Scroll sideways with Shift+wheel, a sideways trackpad swipe, the bar under the tracks, the middle mouse button (drag) or Page Up / Page Down. Ctrl+wheel or pinch zooms. Drag a clip by its title bar to move it (also to another track).": "किनारे की ओर स्क्रॉल करें: Shift+व्हील, ट्रैकपैड पर किनारे स्वाइप, ट्रैक के नीचे की पट्टी, माउस का बीच वाला बटन (खींचें) या Page Up / Page Down से। Ctrl+व्हील या पिंच से ज़ूम। किसी क्लिप को उसकी शीर्षक पट्टी से खींचकर हिलाएँ (दूसरे ट्रैक पर भी)।",
+		"That key is kept for something else. Pick another one.": "वह कुंजी किसी और काम के लिए है। कोई दूसरी चुनें।",
+		"This key cannot be changed": "यह कुंजी बदली नहीं जा सकती",
+		"no key": "कोई कुंजी नहीं",
+		"{key} now does {what}": "{key} अब यह करती है: {what}",
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} अब यह करती है: {what} (पहले {old} थी, जिसकी अब कोई कुंजी नहीं)"
 	}
 }

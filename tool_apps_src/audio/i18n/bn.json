@@ -509,6 +509,26 @@
 		"Recording from: {name}": "রেকর্ড হচ্ছে: {name}",
 		"Show my microphones…": "আমার মাইক্রোফোনগুলো দেখাও…",
 		"Switch microphone while recording": "রেকর্ড করার সময় মাইক্রোফোন বদলান",
-		"That microphone is not connected: using the device's default one.": "সেই মাইক্রোফোনটি যুক্ত নেই: ডিভাইসের ডিফল্ট মাইক্রোফোন ব্যবহার হচ্ছে।"
+		"That microphone is not connected: using the device's default one.": "সেই মাইক্রোফোনটি যুক্ত নেই: ডিভাইসের ডিফল্ট মাইক্রোফোন ব্যবহার হচ্ছে।",
+		"Back to the normal key": "সাধারণ কী-তে ফিরুন",
+		"Change this key": "এই কী বদলান",
+		"Click a key to change it, then press the new key (Delete = no key, Esc = cancel).": "বদলাতে একটি কী-তে ক্লিক করুন, তারপর নতুন কী চাপুন (Delete = কোনো কী নয়, Esc = বাতিল)।",
+		"Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.": "পাশে স্ক্রল করতে টানুন। Shift+হুইল বা পাশে সোয়াইপ করলেও স্ক্রল হয়।",
+		"Keyboard shortcuts (?)": "কীবোর্ড শর্টকাট (?)",
+		"Next marker": "পরের মার্কার",
+		"No key for {what} now": "{what}-এর এখন কোনো কী নেই",
+		"Press a key…": "একটি কী চাপুন…",
+		"Previous marker": "আগের মার্কার",
+		"Reset all keys": "সব কী রিসেট করুন",
+		"Scroll left": "বাঁয়ে স্ক্রল",
+		"Scroll left (Shift+wheel)": "বাঁয়ে স্ক্রল (Shift+হুইল)",
+		"Scroll right": "ডানে স্ক্রল",
+		"Scroll right (Shift+wheel)": "ডানে স্ক্রল (Shift+হুইল)",
+		"Scroll sideways with Shift+wheel, a sideways trackpad swipe, the bar under the tracks, the middle mouse button (drag) or Page Up / Page Down. Ctrl+wheel or pinch zooms. Drag a clip by its title bar to move it (also to another track).": "পাশে স্ক্রল করুন Shift+হুইল, ট্র্যাকপ্যাডে পাশে সোয়াইপ, ট্র্যাকের নিচের বার, মাউসের মাঝের বোতাম (টেনে) বা Page Up / Page Down দিয়ে। Ctrl+হুইল বা পিঞ্চে জুম। ক্লিপটিকে তার শিরোনাম বার ধরে টেনে সরান (অন্য ট্র্যাকেও)।",
+		"That key is kept for something else. Pick another one.": "ওই কী অন্য কাজের জন্য রাখা। অন্য একটি বেছে নিন।",
+		"This key cannot be changed": "এই কী বদলানো যায় না",
+		"no key": "কোনো কী নেই",
+		"{key} now does {what}": "{key} এখন করে: {what}",
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} এখন করে: {what} (আগে ছিল {old}, যার এখন কোনো কী নেই)"
 	}
 }

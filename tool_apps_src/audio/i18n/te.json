@@ -509,6 +509,26 @@
 		"Recording from: {name}": "దీని నుంచి రికార్డ్ అవుతోంది: {name}",
 		"Show my microphones…": "నా మైక్రోఫోన్‌లు చూపించు…",
 		"Switch microphone while recording": "రికార్డ్ చేస్తుండగా మైక్రోఫోన్ మార్చండి",
-		"That microphone is not connected: using the device's default one.": "ఆ మైక్రోఫోన్ కనెక్ట్ కాలేదు: పరికరం డిఫాల్ట్ మైక్రోఫోన్ వాడుతున్నాం."
+		"That microphone is not connected: using the device's default one.": "ఆ మైక్రోఫోన్ కనెక్ట్ కాలేదు: పరికరం డిఫాల్ట్ మైక్రోఫోన్ వాడుతున్నాం.",
+		"Back to the normal key": "సాధారణ కీకి తిరిగి వెళ్ళు",
+		"Change this key": "ఈ కీని మార్చు",
+		"Click a key to change it, then press the new key (Delete = no key, Esc = cancel).": "మార్చడానికి ఒక కీని క్లిక్ చేసి, కొత్త కీని నొక్కండి (Delete = కీ లేదు, Esc = రద్దు).",
+		"Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.": "పక్కకు స్క్రోల్ చేయడానికి లాగండి. Shift+వీల్ లేదా పక్కకు స్వైప్ కూడా స్క్రోల్ చేస్తుంది.",
+		"Keyboard shortcuts (?)": "కీబోర్డ్ షార్ట్‌కట్‌లు (?)",
+		"Next marker": "తదుపరి మార్కర్",
+		"No key for {what} now": "{what}కి ఇప్పుడు కీ లేదు",
+		"Press a key…": "ఒక కీని నొక్కండి…",
+		"Previous marker": "మునుపటి మార్కర్",
+		"Reset all keys": "అన్ని కీలను రీసెట్ చేయి",
+		"Scroll left": "ఎడమకు స్క్రోల్",
+		"Scroll left (Shift+wheel)": "ఎడమకు స్క్రోల్ (Shift+వీల్)",
+		"Scroll right": "కుడికి స్క్రోల్",
+		"Scroll right (Shift+wheel)": "కుడికి స్క్రోల్ (Shift+వీల్)",
+		"Scroll sideways with Shift+wheel, a sideways trackpad swipe, the bar under the tracks, the middle mouse button (drag) or Page Up / Page Down. Ctrl+wheel or pinch zooms. Drag a clip by its title bar to move it (also to another track).": "పక్కకు స్క్రోల్ చేయండి: Shift+వీల్, ట్రాక్‌ప్యాడ్‌పై పక్కకు స్వైప్, ట్రాక్‌ల కింది బార్, మౌస్ మధ్య బటన్ (లాగండి) లేదా Page Up / Page Down. Ctrl+వీల్ లేదా పించ్ జూమ్ చేస్తుంది. ఒక క్లిప్‌ను దాని టైటిల్ బార్‌తో లాగి కదపండి (వేరే ట్రాక్‌కీ).",
+		"That key is kept for something else. Pick another one.": "ఆ కీ వేరే పనికి ఉంది. ఇంకొకటి ఎంచుకోండి.",
+		"This key cannot be changed": "ఈ కీని మార్చలేరు",
+		"no key": "కీ లేదు",
+		"{key} now does {what}": "{key} ఇప్పుడు చేసేది: {what}",
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} ఇప్పుడు చేసేది: {what} (ఇంతకు ముందు {old}, దానికి ఇప్పుడు కీ లేదు)"
 	}
 }

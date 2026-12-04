@@ -509,6 +509,26 @@
 		"Recording from: {name}": "यातून रेकॉर्ड होत आहे: {name}",
 		"Show my microphones…": "माझे मायक्रोफोन दाखवा…",
 		"Switch microphone while recording": "रेकॉर्डिंग चालू असताना मायक्रोफोन बदला",
-		"That microphone is not connected: using the device's default one.": "तो मायक्रोफोन जोडलेला नाही: डिव्हाइसचा डीफॉल्ट मायक्रोफोन वापरत आहोत."
+		"That microphone is not connected: using the device's default one.": "तो मायक्रोफोन जोडलेला नाही: डिव्हाइसचा डीफॉल्ट मायक्रोफोन वापरत आहोत.",
+		"Back to the normal key": "सामान्य कीवर परत जा",
+		"Change this key": "ही की बदला",
+		"Click a key to change it, then press the new key (Delete = no key, Esc = cancel).": "बदलण्यासाठी एखाद्या कीवर क्लिक करा, मग नवीन की दाबा (Delete = की नाही, Esc = रद्द).",
+		"Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.": "बाजूला स्क्रोल करण्यासाठी ओढा. Shift+व्हील किंवा बाजूला स्वाइप केल्यानेही स्क्रोल होते.",
+		"Keyboard shortcuts (?)": "कीबोर्ड शॉर्टकट (?)",
+		"Next marker": "पुढचा मार्कर",
+		"No key for {what} now": "{what} साठी आता की नाही",
+		"Press a key…": "एखादी की दाबा…",
+		"Previous marker": "मागचा मार्कर",
+		"Reset all keys": "सर्व की रीसेट करा",
+		"Scroll left": "डावीकडे स्क्रोल",
+		"Scroll left (Shift+wheel)": "डावीकडे स्क्रोल (Shift+व्हील)",
+		"Scroll right": "उजवीकडे स्क्रोल",
+		"Scroll right (Shift+wheel)": "उजवीकडे स्क्रोल (Shift+व्हील)",
+		"Scroll sideways with Shift+wheel, a sideways trackpad swipe, the bar under the tracks, the middle mouse button (drag) or Page Up / Page Down. Ctrl+wheel or pinch zooms. Drag a clip by its title bar to move it (also to another track).": "बाजूला स्क्रोल करा: Shift+व्हील, ट्रॅकपॅडवर बाजूला स्वाइप, ट्रॅकखालची पट्टी, माउसचे मधले बटण (ओढा) किंवा Page Up / Page Down. Ctrl+व्हील किंवा पिंचने झूम. क्लिपला तिच्या शीर्षक पट्टीने ओढून हलवा (दुसऱ्या ट्रॅकवरही).",
+		"That key is kept for something else. Pick another one.": "ती की दुसऱ्या कामासाठी आहे. दुसरी निवडा.",
+		"This key cannot be changed": "ही की बदलता येत नाही",
+		"no key": "की नाही",
+		"{key} now does {what}": "{key} आता करते: {what}",
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} आता करते: {what} (आधी {old} होती, तिला आता की नाही)"
 	}
 }

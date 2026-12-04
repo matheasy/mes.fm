@@ -8,6 +8,7 @@
 				<button type="button" class="au-ib" id="au-undo" title="{{tr:Undo (Ctrl+Z)}}" aria-label="{{tr:Undo}}" disabled>↶</button>
 				<button type="button" class="au-ib" id="au-redo" title="{{tr:Redo (Ctrl+Shift+Z)}}" aria-label="{{tr:Redo}}" disabled>↷</button>
 				<button type="button" class="au-ib" id="au-winbtn" aria-pressed="false" title="{{tr:Fill the browser window (F)}}">⤢ <span class="au-txt">&nbsp;{{tr:Fill window}}</span></button>
+				<button type="button" class="au-ib" id="au-keysbtn" title="{{tr:Keyboard shortcuts (?)}}" aria-label="{{tr:Keyboard shortcuts}}">⌨<span class="au-txt">&nbsp;?</span></button>
 				<button type="button" class="au-ib" id="au-fsbtn" title="{{tr:Full screen (Shift+F)}}" aria-label="{{tr:Full screen}}">⛶</button>
 				<button type="button" class="au-btn au-btn--magic" id="au-noisebtn" title="{{tr:Remove background noise with AI (N)}}">{{tr:✨ Remove noise}}</button>
 				<button type="button" class="au-btn au-btn--primary" id="au-export" title="{{tr:Export WAV, MP3 or M4A (Ctrl+E)}}">{{tr:Export}}</button>
@@ -73,7 +74,7 @@
 					<div class="au-rows"><div class="au-heads" id="au-heads"></div><div class="au-lanes" id="au-lanes"><canvas id="au-cv" tabindex="0" role="application" aria-label="{{tr:Tracks: drag to select, drag a clip's title bar to move it}}"></canvas><canvas id="au-over"></canvas></div></div>
 				</div>
 				<div class="au-agrip" id="au-agrip" role="separator" aria-orientation="horizontal" tabindex="0" title="{{tr:Drag to make the track area taller or shorter (double-click: back to normal)}}" aria-label="{{tr:Resize the track area: drag, or use the up and down arrow keys}}"><span></span></div>
-				<div class="au-hbar"><span id="au-vrange">0:00 – 0:00</span><input type="range" id="au-hs" min="0" max="1000" value="0" aria-label="{{tr:Scroll the timeline}}"><span id="au-zoomlab"></span></div>
+				<div class="au-hbar"><span id="au-vrange">0:00 – 0:00</span><button type="button" class="au-hsa" id="au-hsl" title="{{tr:Scroll left (Shift+wheel)}}" aria-label="{{tr:Scroll left}}">◀</button><div class="au-hsb" id="au-hsb" role="scrollbar" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" aria-label="{{tr:Scroll the timeline}}" title="{{tr:Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.}}"><div class="au-hst" id="au-hst"></div></div><button type="button" class="au-hsa" id="au-hsr" title="{{tr:Scroll right (Shift+wheel)}}" aria-label="{{tr:Scroll right}}">▶</button><span id="au-zoomlab"></span></div>
 				<div class="au-empty" id="au-empty">
 					<div class="au-empty-in">
 						<div class="au-empty-t">{{tr:Free online audio editor}}</div>

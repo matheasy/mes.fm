@@ -509,6 +509,26 @@
 		"Recording from: {name}": "இதிலிருந்து பதிவாகிறது: {name}",
 		"Show my microphones…": "என் மைக்ரோஃபோன்களைக் காட்டு…",
 		"Switch microphone while recording": "பதிவின் போது மைக்ரோஃபோனை மாற்று",
-		"That microphone is not connected: using the device's default one.": "அந்த மைக்ரோஃபோன் இணைக்கப்படவில்லை: சாதனத்தின் இயல்பு மைக்ரோஃபோன் பயன்படுத்தப்படுகிறது."
+		"That microphone is not connected: using the device's default one.": "அந்த மைக்ரோஃபோன் இணைக்கப்படவில்லை: சாதனத்தின் இயல்பு மைக்ரோஃபோன் பயன்படுத்தப்படுகிறது.",
+		"Back to the normal key": "இயல்பு விசைக்குத் திரும்பு",
+		"Change this key": "இந்த விசையை மாற்று",
+		"Click a key to change it, then press the new key (Delete = no key, Esc = cancel).": "மாற்ற ஒரு விசையைக் கிளிக் செய்து, புதிய விசையை அழுத்தவும் (Delete = விசை இல்லை, Esc = ரத்து).",
+		"Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.": "பக்கவாட்டில் உருட்ட இழுக்கவும். Shift+சக்கரம் அல்லது பக்கவாட்டு ஸ்வைப்பும் உருட்டும்.",
+		"Keyboard shortcuts (?)": "விசைப்பலகை குறுக்குவழிகள் (?)",
+		"Next marker": "அடுத்த குறியீடு",
+		"No key for {what} now": "{what}-க்கு இப்போது விசை இல்லை",
+		"Press a key…": "ஒரு விசையை அழுத்தவும்…",
+		"Previous marker": "முந்தைய குறியீடு",
+		"Reset all keys": "எல்லா விசைகளையும் மீட்டமை",
+		"Scroll left": "இடப்பக்கம் உருட்டு",
+		"Scroll left (Shift+wheel)": "இடப்பக்கம் உருட்டு (Shift+சக்கரம்)",
+		"Scroll right": "வலப்பக்கம் உருட்டு",
+		"Scroll right (Shift+wheel)": "வலப்பக்கம் உருட்டு (Shift+சக்கரம்)",
+		"Scroll sideways with Shift+wheel, a sideways trackpad swipe, the bar under the tracks, the middle mouse button (drag) or Page Up / Page Down. Ctrl+wheel or pinch zooms. Drag a clip by its title bar to move it (also to another track).": "பக்கவாட்டில் உருட்ட: Shift+சக்கரம், டிராக்பேடில் பக்கவாட்டு ஸ்வைப், டிராக்குகளின் கீழுள்ள பட்டை, மவுஸின் நடு பொத்தான் (இழுத்து) அல்லது Page Up / Page Down. Ctrl+சக்கரம் அல்லது பிஞ்ச் பெரிதாக்கும். ஒரு கிளிப்பை அதன் தலைப்புப் பட்டையால் இழுத்து நகர்த்தவும் (வேறு டிராக்குக்கும்).",
+		"That key is kept for something else. Pick another one.": "அந்த விசை வேறு வேலைக்கு உள்ளது. வேறொன்றைத் தேர்வுசெய்யவும்.",
+		"This key cannot be changed": "இந்த விசையை மாற்ற முடியாது",
+		"no key": "விசை இல்லை",
+		"{key} now does {what}": "{key} இப்போது செய்வது: {what}",
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} இப்போது செய்வது: {what} (முன்பு {old}, அதற்கு இப்போது விசை இல்லை)"
 	}
 }

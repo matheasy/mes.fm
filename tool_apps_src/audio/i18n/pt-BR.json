@@ -509,6 +509,26 @@
 		"Recording from: {name}": "Gravando com: {name}",
 		"Show my microphones…": "Mostrar meus microfones…",
 		"Switch microphone while recording": "Trocar de microfone durante a gravação",
-		"That microphone is not connected: using the device's default one.": "Esse microfone não está conectado: usando o microfone padrão do dispositivo."
+		"That microphone is not connected: using the device's default one.": "Esse microfone não está conectado: usando o microfone padrão do dispositivo.",
+		"Back to the normal key": "Voltar à tecla normal",
+		"Change this key": "Mudar esta tecla",
+		"Click a key to change it, then press the new key (Delete = no key, Esc = cancel).": "Clique numa tecla para mudá-la e pressione a nova (Delete = sem tecla, Esc = cancelar).",
+		"Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.": "Arraste para rolar para os lados. Shift+roda ou deslizar para o lado também rola.",
+		"Keyboard shortcuts (?)": "Atalhos de teclado (?)",
+		"Next marker": "Próximo marcador",
+		"No key for {what} now": "{what} não tem mais tecla",
+		"Press a key…": "Pressione uma tecla…",
+		"Previous marker": "Marcador anterior",
+		"Reset all keys": "Restaurar todas as teclas",
+		"Scroll left": "Rolar para a esquerda",
+		"Scroll left (Shift+wheel)": "Rolar para a esquerda (Shift+roda)",
+		"Scroll right": "Rolar para a direita",
+		"Scroll right (Shift+wheel)": "Rolar para a direita (Shift+roda)",
+		"Scroll sideways with Shift+wheel, a sideways trackpad swipe, the bar under the tracks, the middle mouse button (drag) or Page Up / Page Down. Ctrl+wheel or pinch zooms. Drag a clip by its title bar to move it (also to another track).": "Role para os lados com Shift+roda, deslizando para o lado no trackpad, com a barra abaixo das faixas, com o botão do meio do mouse (arrastar) ou Page Up / Page Down. Ctrl+roda ou pinça dá zoom. Arraste um clipe pela barra de título para movê-lo (também para outra faixa).",
+		"That key is kept for something else. Pick another one.": "Essa tecla já é usada para outra coisa. Escolha outra.",
+		"This key cannot be changed": "Esta tecla não pode ser mudada",
+		"no key": "sem tecla",
+		"{key} now does {what}": "{key} agora faz: {what}",
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} agora faz: {what} (antes era {old}, que agora não tem tecla)"
 	}
 }

@@ -509,6 +509,26 @@
 		"Recording from: {name}": "Merekam dari: {name}",
 		"Show my microphones…": "Tampilkan mikrofon saya…",
 		"Switch microphone while recording": "Ganti mikrofon saat merekam",
-		"That microphone is not connected: using the device's default one.": "Mikrofon itu tidak tersambung: memakai mikrofon bawaan perangkat."
+		"That microphone is not connected: using the device's default one.": "Mikrofon itu tidak tersambung: memakai mikrofon bawaan perangkat.",
+		"Back to the normal key": "Kembali ke tombol biasa",
+		"Change this key": "Ubah tombol ini",
+		"Click a key to change it, then press the new key (Delete = no key, Esc = cancel).": "Klik sebuah tombol untuk mengubahnya, lalu tekan tombol baru (Delete = tanpa tombol, Esc = batal).",
+		"Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.": "Seret untuk menggeser ke samping. Shift+roda atau usap ke samping juga menggeser.",
+		"Keyboard shortcuts (?)": "Pintasan keyboard (?)",
+		"Next marker": "Penanda berikutnya",
+		"No key for {what} now": "{what} sekarang tanpa tombol",
+		"Press a key…": "Tekan sebuah tombol…",
+		"Previous marker": "Penanda sebelumnya",
+		"Reset all keys": "Kembalikan semua tombol",
+		"Scroll left": "Geser ke kiri",
+		"Scroll left (Shift+wheel)": "Geser ke kiri (Shift+roda)",
+		"Scroll right": "Geser ke kanan",
+		"Scroll right (Shift+wheel)": "Geser ke kanan (Shift+roda)",
+		"Scroll sideways with Shift+wheel, a sideways trackpad swipe, the bar under the tracks, the middle mouse button (drag) or Page Up / Page Down. Ctrl+wheel or pinch zooms. Drag a clip by its title bar to move it (also to another track).": "Geser ke samping dengan Shift+roda, usap ke samping di trackpad, bilah di bawah trek, tombol tengah mouse (seret) atau Page Up / Page Down. Ctrl+roda atau cubit untuk zoom. Seret klip lewat bilah judulnya untuk memindahkannya (juga ke trek lain).",
+		"That key is kept for something else. Pick another one.": "Tombol itu sudah dipakai untuk hal lain. Pilih yang lain.",
+		"This key cannot be changed": "Tombol ini tidak bisa diubah",
+		"no key": "tanpa tombol",
+		"{key} now does {what}": "{key} sekarang untuk: {what}",
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} sekarang untuk: {what} (sebelumnya {old}, yang kini tanpa tombol)"
 	}
 }

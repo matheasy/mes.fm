@@ -509,6 +509,26 @@
 		"Recording from: {name}": "اس سے ریکارڈ ہو رہا ہے: {name}",
 		"Show my microphones…": "میرے مائیکروفون دکھائیں…",
 		"Switch microphone while recording": "ریکارڈنگ کے دوران مائیکروفون بدلیں",
-		"That microphone is not connected: using the device's default one.": "وہ مائیکروفون جڑا ہوا نہیں ہے: ڈیوائس کا ڈیفالٹ مائیکروفون استعمال ہو رہا ہے۔"
+		"That microphone is not connected: using the device's default one.": "وہ مائیکروفون جڑا ہوا نہیں ہے: ڈیوائس کا ڈیفالٹ مائیکروفون استعمال ہو رہا ہے۔",
+		"Back to the normal key": "معمول کی کلید پر واپس",
+		"Change this key": "یہ کلید بدلیں",
+		"Click a key to change it, then press the new key (Delete = no key, Esc = cancel).": "بدلنے کے لیے کسی کلید پر کلک کریں، پھر نئی کلید دبائیں (Delete = کوئی کلید نہیں، Esc = منسوخ)۔",
+		"Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.": "ایک طرف اسکرول کرنے کے لیے کھینچیں۔ Shift+وہیل یا ایک طرف سوائپ سے بھی اسکرول ہوتا ہے۔",
+		"Keyboard shortcuts (?)": "کی بورڈ شارٹ کٹ (?)",
+		"Next marker": "اگلا مارکر",
+		"No key for {what} now": "{what} کی اب کوئی کلید نہیں",
+		"Press a key…": "کوئی کلید دبائیں…",
+		"Previous marker": "پچھلا مارکر",
+		"Reset all keys": "تمام کلیدیں ری سیٹ کریں",
+		"Scroll left": "بائیں اسکرول",
+		"Scroll left (Shift+wheel)": "بائیں اسکرول (Shift+وہیل)",
+		"Scroll right": "دائیں اسکرول",
+		"Scroll right (Shift+wheel)": "دائیں اسکرول (Shift+وہیل)",
+		"Scroll sideways with Shift+wheel, a sideways trackpad swipe, the bar under the tracks, the middle mouse button (drag) or Page Up / Page Down. Ctrl+wheel or pinch zooms. Drag a clip by its title bar to move it (also to another track).": "ایک طرف اسکرول کریں: Shift+وہیل، ٹریک پیڈ پر ایک طرف سوائپ، ٹریکس کے نیچے کی پٹی، ماؤس کا درمیانی بٹن (کھینچیں) یا Page Up / Page Down سے۔ Ctrl+وہیل یا پنچ سے زوم۔ کلپ کو اس کی عنوان پٹی سے کھینچ کر ہلائیں (دوسرے ٹریک پر بھی)۔",
+		"That key is kept for something else. Pick another one.": "وہ کلید کسی اور کام کے لیے ہے۔ کوئی اور چنیں۔",
+		"This key cannot be changed": "یہ کلید بدلی نہیں جا سکتی",
+		"no key": "کوئی کلید نہیں",
+		"{key} now does {what}": "{key} اب یہ کرتی ہے: {what}",
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} اب یہ کرتی ہے: {what} (پہلے {old} تھی، جس کی اب کوئی کلید نہیں)"
 	}
 }

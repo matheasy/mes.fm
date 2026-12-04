@@ -389,7 +389,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .au-lanes canvas { display: block; position: absolute; left: 0; top: 0; touch-action: pan-y; }
 #au-over { pointer-events: none; }
 .au-hbar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-top: 1px solid var(--au-line); background: var(--au-panel); }
-.au-hbar input[type=range] { flex: 1 1 auto; }
+.au-hsb { flex: 1 1 auto; position: relative; height: 16px; border-radius: 8px; background: var(--au-bg); border: 1px solid var(--au-line); cursor: pointer; touch-action: none; }
+.au-hsb:focus-visible { outline: 2px solid var(--au-acc); outline-offset: 1px; }
+.au-hst { position: absolute; top: 1px; bottom: 1px; left: 0; width: 100%; min-width: 24px; border-radius: 7px; background: var(--au-btnh); border: 1px solid var(--au-acc); cursor: grab; }
+.au-hst:active, .au-hsb.is-drag .au-hst { cursor: grabbing; background: var(--au-acc); }
+.au-hsb.is-off { opacity: 0.45; cursor: default; }
+.au-hsb.is-off .au-hst { cursor: default; }
+.au-hsa { background: var(--au-btn); border: 1px solid var(--au-line); border-radius: 6px; color: var(--au-ink); width: 26px; height: 22px; padding: 0; font-size: 0.75em; line-height: 1; }
+.au-hsa:hover { background: var(--au-btnh); }
+.au-cv-pan { cursor: grabbing !important; }
 .au-hbar span { color: var(--au-dim); font-size: 0.85em; white-space: nowrap; }
 
 /* empty state */
@@ -454,7 +462,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .au-toast { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 60; background: #0b0d11; border: 1px solid var(--au-acc); border-radius: 8px; padding: 8px 14px; max-width: 90%; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
 .au-toast button { margin-left: 10px; }
 
-.au-help { columns: 2 220px; font-size: 0.88em; }
+.au-help { columns: 2 260px; font-size: 0.88em; }
+.au-help .au-kb { display: inline-flex; gap: 3px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.au-help button.au-kbb { font: 0.9em ui-monospace, Menlo, monospace; background: var(--au-bg); border: 1px solid var(--au-line); border-radius: 4px; padding: 1px 6px; color: var(--au-ink); cursor: pointer; }
+.au-help button.au-kbb:hover { border-color: var(--au-acc); }
+#au .au-help button.au-kbb.is-wait { border-color: var(--au-acc); background: #0c4a6e; color: #fff; }
+#au .au-help button.au-kbb.is-own { border-color: #f59e0b; }
+.au-help button.au-kbr { background: none; border: 0; color: var(--au-dim); cursor: pointer; padding: 0 2px; }
+.au-help .is-fixed kbd { opacity: 0.75; }
+.au-help-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
 .au-help div { break-inside: avoid; display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
 .au-help kbd { font: 0.9em ui-monospace, Menlo, monospace; background: var(--au-bg); border: 1px solid var(--au-line); border-radius: 4px; padding: 0 5px; color: var(--au-ink); }
 
@@ -736,6 +752,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .au-meter{background:#404c63}
 	body.dark-mode .au-busy{background:rgba(63,75,100,0.72)}
 	body.dark-mode .au-toast{background:#404c63}
+	body.dark-mode #au .au-help button.au-kbb.is-own{border-color:#c47e08}
 	body.dark-mode .au-cmpcv{background:#404c63}
 	body.dark-mode .au-lg--b::before{background:#48505b}
 	body.dark-mode #au .au-q[aria-expanded=true],body.dark-mode #au .au-q:hover{color:#eff0f3}
@@ -971,6 +988,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="au-ib" id="au-undo" title="पूर्ववत करा (Ctrl+Z)" aria-label="पूर्ववत करा" disabled>↶</button>
 				<button type="button" class="au-ib" id="au-redo" title="पुन्हा करा (Ctrl+Shift+Z)" aria-label="पुन्हा करा" disabled>↷</button>
 				<button type="button" class="au-ib" id="au-winbtn" aria-pressed="false" title="ब्राउझर विंडो भरा (F)">⤢ <span class="au-txt">&nbsp;विंडो भरा</span></button>
+				<button type="button" class="au-ib" id="au-keysbtn" title="कीबोर्ड शॉर्टकट (?)" aria-label="कीबोर्ड शॉर्टकट">⌨<span class="au-txt">&nbsp;?</span></button>
 				<button type="button" class="au-ib" id="au-fsbtn" title="फुल स्क्रीन (Shift+F)" aria-label="फुल स्क्रीन">⛶</button>
 				<button type="button" class="au-btn au-btn--magic" id="au-noisebtn" title="AI ने बॅकग्राउंड नॉइज काढा (N)">✨ नॉइज काढा</button>
 				<button type="button" class="au-btn au-btn--primary" id="au-export" title="WAV, MP3 किंवा M4A एक्सपोर्ट (Ctrl+E)">एक्सपोर्ट</button>
@@ -1036,7 +1054,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="au-rows"><div class="au-heads" id="au-heads"></div><div class="au-lanes" id="au-lanes"><canvas id="au-cv" tabindex="0" role="application" aria-label="ट्रॅक्स: निवडण्यासाठी ओढा, हलवण्यासाठी क्लिपचा टायटल बार ओढा"></canvas><canvas id="au-over"></canvas></div></div>
 				</div>
 				<div class="au-agrip" id="au-agrip" role="separator" aria-orientation="horizontal" tabindex="0" title="ओढून ट्रॅकची जागा मोठी किंवा लहान करा (डबल-क्लिक: पूर्वीसारखी)" aria-label="ट्रॅकच्या जागेचा आकार बदला: ओढा, किंवा वर-खाली बाण की वापरा"><span></span></div>
-				<div class="au-hbar"><span id="au-vrange">0:00 – 0:00</span><input type="range" id="au-hs" min="0" max="1000" value="0" aria-label="टाइमलाइन स्क्रोल करा"><span id="au-zoomlab"></span></div>
+				<div class="au-hbar"><span id="au-vrange">0:00 – 0:00</span><button type="button" class="au-hsa" id="au-hsl" title="डावीकडे स्क्रोल (Shift+व्हील)" aria-label="डावीकडे स्क्रोल">◀</button><div class="au-hsb" id="au-hsb" role="scrollbar" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" aria-label="टाइमलाइन स्क्रोल करा" title="बाजूला स्क्रोल करण्यासाठी ओढा. Shift+व्हील किंवा बाजूला स्वाइप केल्यानेही स्क्रोल होते."><div class="au-hst" id="au-hst"></div></div><button type="button" class="au-hsa" id="au-hsr" title="उजवीकडे स्क्रोल (Shift+व्हील)" aria-label="उजवीकडे स्क्रोल">▶</button><span id="au-zoomlab"></span></div>
 				<div class="au-empty" id="au-empty">
 					<div class="au-empty-in">
 						<div class="au-empty-t">मोफत ऑनलाइन ऑडिओ एडिटर</div>
@@ -1141,7 +1159,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/audio/js/i18n-mr.js?v=cef88bb1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=14" defer></script>
+	<script src="/audio/js/i18n-mr.js?v=07615262" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=15" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
