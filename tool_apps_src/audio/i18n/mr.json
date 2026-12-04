@@ -529,6 +529,8 @@
 		"This key cannot be changed": "ही की बदलता येत नाही",
 		"no key": "की नाही",
 		"{key} now does {what}": "{key} आता करते: {what}",
-		"{key} now does {what} (it was {old}, which has no key now)": "{key} आता करते: {what} (आधी {old} होती, तिला आता की नाही)"
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} आता करते: {what} (आधी {old} होती, तिला आता की नाही)",
+		"Exit window": "विंडोमधून बाहेर",
+		"Back to the normal page (F)": "सामान्य पानावर परत (F)"
 	}
 }

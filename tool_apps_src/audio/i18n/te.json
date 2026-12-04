@@ -529,6 +529,8 @@
 		"This key cannot be changed": "ఈ కీని మార్చలేరు",
 		"no key": "కీ లేదు",
 		"{key} now does {what}": "{key} ఇప్పుడు చేసేది: {what}",
-		"{key} now does {what} (it was {old}, which has no key now)": "{key} ఇప్పుడు చేసేది: {what} (ఇంతకు ముందు {old}, దానికి ఇప్పుడు కీ లేదు)"
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} ఇప్పుడు చేసేది: {what} (ఇంతకు ముందు {old}, దానికి ఇప్పుడు కీ లేదు)",
+		"Exit window": "విండో నుండి బయటకు",
+		"Back to the normal page (F)": "సాధారణ పేజీకి తిరిగి (F)"
 	}
 }

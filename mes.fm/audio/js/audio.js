@@ -2355,7 +2355,7 @@
 	sq.addEventListener("keydown", function (e) { if (e.key === "ArrowDown") { e.preventDefault(); sIdx = Math.min(sList.length - 1, sIdx + 1); searchRender(); } else if (e.key === "ArrowUp") { e.preventDefault(); sIdx = Math.max(0, sIdx - 1); searchRender(); } else if (e.key === "Enter") { e.preventDefault(); runSearch(sIdx); } else if (e.key === "Escape") { sres.hidden = true; sq.blur(); } });
 
 	/* ---------------- fill window / full screen ---------------- */
-	function toggleWin() { var on = !root.classList.contains("au-win"); if (document.fullscreenElement) document.exitFullscreen(); root.classList.toggle("au-win", on); document.body.classList.toggle("au-noscroll", on); $("au-winbtn").setAttribute("aria-pressed", on); setTimeout(draw, 30); }
+	function toggleWin() { var on = !root.classList.contains("au-win"); if (document.fullscreenElement) document.exitFullscreen(); root.classList.toggle("au-win", on); document.body.classList.toggle("au-noscroll", on); var wb = $("au-winbtn"); wb.setAttribute("aria-pressed", on); wb.title = on ? T("Back to the normal page (F)") : T("Fill the browser window (F)"); wb.innerHTML = (on ? "✕" : "⤢") + ' <span class="au-txt">&nbsp;' + (on ? T("Exit window") : T("Fill window")) + "</span>"; setTimeout(draw, 30); }
 	function toggleFs() { if (document.fullscreenElement) return document.exitFullscreen(); if (root.requestFullscreen) root.requestFullscreen().then(function () { setTimeout(draw, 60); }).catch(function () { toggleWin(); }); else toggleWin(); }
 	document.addEventListener("fullscreenchange", function () { setTimeout(draw, 60); });
 

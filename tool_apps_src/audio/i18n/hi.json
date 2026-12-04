@@ -529,6 +529,8 @@
 		"This key cannot be changed": "यह कुंजी बदली नहीं जा सकती",
 		"no key": "कोई कुंजी नहीं",
 		"{key} now does {what}": "{key} अब यह करती है: {what}",
-		"{key} now does {what} (it was {old}, which has no key now)": "{key} अब यह करती है: {what} (पहले {old} थी, जिसकी अब कोई कुंजी नहीं)"
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} अब यह करती है: {what} (पहले {old} थी, जिसकी अब कोई कुंजी नहीं)",
+		"Exit window": "विंडो से बाहर",
+		"Back to the normal page (F)": "सामान्य पेज पर वापस (F)"
 	}
 }

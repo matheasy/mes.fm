@@ -529,6 +529,8 @@
 		"This key cannot be changed": "এই কী বদলানো যায় না",
 		"no key": "কোনো কী নেই",
 		"{key} now does {what}": "{key} এখন করে: {what}",
-		"{key} now does {what} (it was {old}, which has no key now)": "{key} এখন করে: {what} (আগে ছিল {old}, যার এখন কোনো কী নেই)"
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} এখন করে: {what} (আগে ছিল {old}, যার এখন কোনো কী নেই)",
+		"Exit window": "উইন্ডো থেকে বেরোন",
+		"Back to the normal page (F)": "সাধারণ পেজে ফিরুন (F)"
 	}
 }

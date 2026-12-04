@@ -529,6 +529,8 @@
 		"This key cannot be changed": "Esta tecla não pode ser mudada",
 		"no key": "sem tecla",
 		"{key} now does {what}": "{key} agora faz: {what}",
-		"{key} now does {what} (it was {old}, which has no key now)": "{key} agora faz: {what} (antes era {old}, que agora não tem tecla)"
+		"{key} now does {what} (it was {old}, which has no key now)": "{key} agora faz: {what} (antes era {old}, que agora não tem tecla)",
+		"Exit window": "Sair da janela",
+		"Back to the normal page (F)": "Voltar à página normal (F)"
 	}
 }
