@@ -410,6 +410,48 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode .up-rep-b .up-rep-go {background:#6d28d9;border-color:#6d28d9;color:#fff;}
 	html body.dark-mode .up-rep-st {color:#f87171 !important;}
 
+	/* Sharp text (2026-12-04) */
+	.up-txo {display:inline-flex;flex-wrap:wrap;gap:0.4em 1em;align-items:center;margin:0.4em 0;font-size:0.92em;}
+	.up-txo[hidden] {display:none;}
+	.up-txo select {padding:0.2em 0.4em;}
+	.up-cmp-main {flex:1;min-height:0;display:flex;}
+	.up-cmp-main .up-cmp-stage {flex:1;min-width:0;}
+	.up-txp {width:24em;max-width:45vw;flex:0 0 auto;display:flex;flex-direction:column;gap:0.5em;padding:0.7em;background:#1d1d1f;border-left:1px solid #333;color:#eee;overflow:auto;font-size:0.9em;}
+	.up-txp[hidden] {display:none;}
+	.up-txp-h {display:flex;align-items:center;justify-content:space-between;gap:0.5em;}
+	.up-txp button, .up-txp select {cursor:pointer;border:1px solid #444;background:#2a2a2d;color:#eee;border-radius:0.4em;padding:0.3em 0.6em;font:inherit;font-size:0.95em;}
+	.up-txp button:hover, .up-txp button[aria-pressed=true] {border-color:#a78bfa;background:#3b2f63;color:#fff;}
+	.up-txp-n {margin:0;color:#bbb;line-height:1.4;}
+	.up-txp-tools {display:flex;flex-wrap:wrap;gap:0.4em 0.8em;align-items:center;}
+	.up-txp-tools label {display:inline-flex;gap:0.3em;align-items:center;color:#ddd;}
+	.up-txp-list {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.3em;}
+	.up-txp-list li {display:flex;gap:0.35em;align-items:center;padding:0.25em;border-radius:0.4em;border:1px solid transparent;}
+	.up-txp-list li.is-on {border-color:#a78bfa;background:#2a2340;}
+	.up-txp-list li.is-off input[type=text] {text-decoration:line-through;opacity:0.6;}
+	.up-txp-list .up-tx-n {min-width:1.8em;color:#999;font-size:0.85em;text-align:right;}
+	.up-txp-list input[type=text] {flex:1;min-width:0;padding:0.3em 0.45em;border:1px solid #444;border-radius:0.35em;background:#111;color:#fff;font:inherit;}
+	.up-txp-list input[type=color] {width:1.9em;height:1.9em;padding:0;border:1px solid #444;border-radius:0.3em;background:none;}
+	.up-txp-list .up-tx-c {font-size:0.78em;color:#999;}
+	html body.dark-mode .up-txp {background:#1d1d1f;color:#eee;border-left-color:#333;}
+	html body.dark-mode .up-txp-n {color:#bbb;}
+	html body.dark-mode .up-txp button, html body.dark-mode .up-txp select {border-color:#444;background:#2a2a2d;color:#eee;}
+	html body.dark-mode .up-txp-list input[type=text] {background:#111;color:#fff;border-color:#444;}
+	html body.dark-mode .up-txp-tools label {color:#ddd;}
+	@media (max-width:700px) { .up-cmp-main {flex-direction:column;} .up-txp {width:auto;max-width:none;max-height:42vh;border-left:0;border-top:1px solid #333;} }
+	.up-cmenu {position:fixed;z-index:2147483647;min-width:15em;display:flex;flex-direction:column;padding:0.3em;background:#2a2a2d;border:1px solid #555;border-radius:0.5em;box-shadow:0 8px 28px rgba(0,0,0,.5);}
+	.up-cmenu button {text-align:left;font:inherit;font-size:0.92em;padding:0.5em 0.8em;border:0;border-radius:0.35em;background:none;color:#eee;cursor:pointer;}
+	.up-cmenu button:hover, .up-cmenu button:focus-visible {background:#3b2f63;color:#fff;outline:none;}
+	html body.dark-mode .up-cmenu {background:#2a2a2d;border-color:#555;} html body.dark-mode .up-cmenu button {color:#eee;}
+	.up-txp-list.is-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(8.2em,1fr));gap:0.25em;}
+	.up-txp-list.is-grid li {gap:0.15em;padding:0.15em;border-color:#333;background:#232326;}
+	.up-txp-list.is-grid .up-tx-n {display:none;}
+	.up-txp-list.is-grid input[type=text] {padding:0.2em 0.3em;width:3em;}
+	.up-txp-list.is-grid input[type=color] {width:1.3em;height:1.6em;}
+	.up-txp-list.is-grid button {padding:0.1em 0.35em;}
+	.up-txp-list.is-grid input[type=checkbox] {margin:0 0.1em;}
+	html body.dark-mode .up-txp-list.is-grid li {background:#232326;border-color:#333;}
+	@media (max-width:700px) { .up-txp-list.is-grid {grid-template-columns:repeat(auto-fill,minmax(7.6em,1fr));} }
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -566,6 +608,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .up-rep-b button{border:1px solid #3a424d;background:#1a1a1a;color:#bfbfc8}
 	body.dark-mode .up-rep-b .up-rep-go{border-color:#561fad}
 	body.dark-mode .up-rep-st{color:#ea7171 !important}
+	body.dark-mode .up-txp{background:#4f4f54;border-left:1px solid #4c4c4c}
+	body.dark-mode .up-txp button,body.dark-mode .up-txp select{border:1px solid #4c4c4c;background:#4f4f54}
+	body.dark-mode .up-txp button:hover,body.dark-mode .up-txp button[aria-pressed=true]{border-color:#2f07a5}
+	body.dark-mode .up-txp-n{color:#9e9e9e}
+	body.dark-mode .up-txp-tools label{color:#9e9e9e}
+	body.dark-mode .up-txp-list li.is-on{border-color:#2f07a5;background:#453a6a}
+	body.dark-mode .up-txp-list .up-tx-n{color:#9e9e9e}
+	body.dark-mode .up-txp-list input[type=text]{border:1px solid #4c4c4c;background:#525252}
+	body.dark-mode .up-txp-list input[type=color]{border:1px solid #4c4c4c}
+	body.dark-mode .up-txp-list .up-tx-c{color:#9e9e9e}
+	body.dark-mode .up-txp{border-top:1px solid #4c4c4c}
+	body.dark-mode .up-cmenu{background:#4f4f54;border:1px solid #555555}
+	body.dark-mode .up-txp-list.is-grid li{border-color:#4c4c4c;background:#4e4e55}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -804,6 +859,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="tu-field" id="up-det-f"><span class="tu-label" id="up-det-l">AI detail: <b id="up-det-v">100</b>%</span>
 					<input type="range" id="up-det" min="0" max="100" step="5" value="100" aria-labelledby="up-det-l">
 					<span class="tu-note">Lower it if the result looks too smooth or painted: it mixes in a plain resize.</span></div>
+				<div class="tu-field up-wide" id="up-txt-f"><span class="tu-label" id="up-txt-l">Letters and numbers in the picture</span>
+					<div class="tu-seg up-seg" id="up-txt" role="group" aria-labelledby="up-txt-l">
+						<button type="button" data-v="off" aria-pressed="true">Leave them</button><button type="button" data-v="sharp" aria-pressed="false">🔤 Type them again, sharp</button>
+					</div>
+					<span class="up-txo" id="up-txo" hidden><label>Font <select id="up-font" class="tu-input"><option value="sans">Sans (Arial)</option><option value="serif">Serif (Georgia)</option><option value="narrow">Narrow</option><option value="mono">Typewriter</option></select></label>
+						<label><input type="checkbox" id="up-bold"> Bold</label></span>
+					<span class="tu-note">For maps, charts, scans and screenshots: reads the text, erases the soft letters and types them again crisp at the new size. Fix or add any word afterwards in <b>Compare → 🔤 Text</b>.</span></div>
 				<div class="tu-field"><span class="tu-label" id="up-fmt-l">Save as</span>
 					<div class="tu-seg up-seg" id="up-fmt" role="group" aria-labelledby="up-fmt-l">
 						<button type="button" data-v="png" aria-pressed="true">PNG</button><button type="button" data-v="jpg" aria-pressed="false">JPEG</button><button type="button" data-v="webp" aria-pressed="false">WebP</button>
@@ -851,12 +913,23 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<b class="up-cmp-t" id="up-cmp-t"></b>
 			<span class="up-cmp-z"><button type="button" data-z="fit">Fit</button><button type="button" data-z="1">100%</button><button type="button" data-z="2">200%</button><span id="up-cmp-zv"></span></span>
 			<span class="up-cmp-m"><button type="button" data-m="split" aria-pressed="true">Slider</button><button type="button" data-m="side" aria-pressed="false">Side by side</button></span>
+			<button type="button" class="up-cmp-txt" id="up-cmp-txt" aria-pressed="false" title="Check, fix or add the typed letters and numbers">🔤 Text</button>
 			<button type="button" class="up-cmp-rep" id="up-cmp-rep" title="Report an offensive or harmful result">⚑ Report</button>
+			<button type="button" class="up-cmp-copy" id="up-cmp-copy" title="Copy the upscaled picture (right-click the picture to copy the original)">📋 Copy</button>
 			<button type="button" class="up-cmp-dl" id="up-cmp-dl">⬇ Download</button>
 			<button type="button" class="up-cmp-x" id="up-cmp-x" aria-label="Close">✕</button>
 		</div>
+		<div class="up-cmp-main">
 		<div class="up-cmp-stage" id="up-cmp-stage"><canvas id="up-cmp-cv"></canvas><span class="up-cmp-l">Before (plain resize)</span><span class="up-cmp-r">After</span></div>
-		<div class="up-cmp-tip">Drag the line to compare · wheel or pinch to zoom · drag to move · Esc closes</div>
+		<aside class="up-txp" id="up-txp" hidden aria-label="Text in the picture">
+			<div class="up-txp-h"><b>🔤 Text in the picture</b><button type="button" id="up-txp-x" aria-label="Close the text list">✕</button></div>
+			<p class="up-txp-n" id="up-txp-n"></p>
+			<div class="up-txp-tools"><button type="button" id="up-txp-add" aria-pressed="false">＋ Add text: click the picture</button><button type="button" id="up-txp-ocr">↻ Read again</button></div>
+			<div class="up-txp-tools"><label>Font <select id="up-txp-font"><option value="sans">Sans</option><option value="serif">Serif</option><option value="narrow">Narrow</option><option value="mono">Typewriter</option></select></label><label><input type="checkbox" id="up-txp-bold"> Bold</label><label><input type="checkbox" id="up-txp-box" checked> Show boxes</label><button type="button" id="up-txp-lv" title="Switch between a compact grid and a list"></button></div>
+			<ol class="up-txp-list" id="up-txp-list"></ol>
+		</aside>
+		</div>
+		<div class="up-cmp-tip">Drag the line to compare · wheel or pinch to zoom · drag to move · right-click to copy the picture you clicked · Esc closes</div>
 	</div>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
@@ -925,7 +998,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/upscale/js/upscale.js?v=2" defer></script>
+	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/upscale/js/upscale.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

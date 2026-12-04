@@ -24,6 +24,13 @@
 				<div class="tu-field" id="up-det-f"><span class="tu-label" id="up-det-l">AI detail: <b id="up-det-v">100</b>%</span>
 					<input type="range" id="up-det" min="0" max="100" step="5" value="100" aria-labelledby="up-det-l">
 					<span class="tu-note">Lower it if the result looks too smooth or painted: it mixes in a plain resize.</span></div>
+				<div class="tu-field up-wide" id="up-txt-f"><span class="tu-label" id="up-txt-l">Letters and numbers in the picture</span>
+					<div class="tu-seg up-seg" id="up-txt" role="group" aria-labelledby="up-txt-l">
+						<button type="button" data-v="off" aria-pressed="true">Leave them</button><button type="button" data-v="sharp" aria-pressed="false">🔤 Type them again, sharp</button>
+					</div>
+					<span class="up-txo" id="up-txo" hidden><label>Font <select id="up-font" class="tu-input"><option value="sans">Sans (Arial)</option><option value="serif">Serif (Georgia)</option><option value="narrow">Narrow</option><option value="mono">Typewriter</option></select></label>
+						<label><input type="checkbox" id="up-bold"> Bold</label></span>
+					<span class="tu-note">For maps, charts, scans and screenshots: reads the text, erases the soft letters and types them again crisp at the new size. Fix or add any word afterwards in <b>Compare → 🔤 Text</b>.</span></div>
 				<div class="tu-field"><span class="tu-label" id="up-fmt-l">Save as</span>
 					<div class="tu-seg up-seg" id="up-fmt" role="group" aria-labelledby="up-fmt-l">
 						<button type="button" data-v="png" aria-pressed="true">PNG</button><button type="button" data-v="jpg" aria-pressed="false">JPEG</button><button type="button" data-v="webp" aria-pressed="false">WebP</button>
@@ -71,10 +78,21 @@
 			<b class="up-cmp-t" id="up-cmp-t"></b>
 			<span class="up-cmp-z"><button type="button" data-z="fit">Fit</button><button type="button" data-z="1">100%</button><button type="button" data-z="2">200%</button><span id="up-cmp-zv"></span></span>
 			<span class="up-cmp-m"><button type="button" data-m="split" aria-pressed="true">Slider</button><button type="button" data-m="side" aria-pressed="false">Side by side</button></span>
+			<button type="button" class="up-cmp-txt" id="up-cmp-txt" aria-pressed="false" title="Check, fix or add the typed letters and numbers">🔤 Text</button>
 			<button type="button" class="up-cmp-rep" id="up-cmp-rep" title="Report an offensive or harmful result">⚑ Report</button>
+			<button type="button" class="up-cmp-copy" id="up-cmp-copy" title="Copy the upscaled picture (right-click the picture to copy the original)">📋 Copy</button>
 			<button type="button" class="up-cmp-dl" id="up-cmp-dl">⬇ Download</button>
 			<button type="button" class="up-cmp-x" id="up-cmp-x" aria-label="Close">✕</button>
 		</div>
+		<div class="up-cmp-main">
 		<div class="up-cmp-stage" id="up-cmp-stage"><canvas id="up-cmp-cv"></canvas><span class="up-cmp-l">Before (plain resize)</span><span class="up-cmp-r">After</span></div>
-		<div class="up-cmp-tip">Drag the line to compare · wheel or pinch to zoom · drag to move · Esc closes</div>
+		<aside class="up-txp" id="up-txp" hidden aria-label="Text in the picture">
+			<div class="up-txp-h"><b>🔤 Text in the picture</b><button type="button" id="up-txp-x" aria-label="Close the text list">✕</button></div>
+			<p class="up-txp-n" id="up-txp-n"></p>
+			<div class="up-txp-tools"><button type="button" id="up-txp-add" aria-pressed="false">＋ Add text: click the picture</button><button type="button" id="up-txp-ocr">↻ Read again</button></div>
+			<div class="up-txp-tools"><label>Font <select id="up-txp-font"><option value="sans">Sans</option><option value="serif">Serif</option><option value="narrow">Narrow</option><option value="mono">Typewriter</option></select></label><label><input type="checkbox" id="up-txp-bold"> Bold</label><label><input type="checkbox" id="up-txp-box" checked> Show boxes</label><button type="button" id="up-txp-lv" title="Switch between a compact grid and a list"></button></div>
+			<ol class="up-txp-list" id="up-txp-list"></ol>
+		</aside>
+		</div>
+		<div class="up-cmp-tip">Drag the line to compare · wheel or pinch to zoom · drag to move · right-click to copy the picture you clicked · Esc closes</div>
 	</div>

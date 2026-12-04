@@ -42,4 +42,44 @@ ok(U.countTiles(100, 100, 800, 800, { tile: 256, pad: 16 }) === 2, "count 2 pass
 ok(U.outName("cat.photo.jpg", 4, "png", 0, 0, "scale") === "cat.photo-upscaled-4x.png", "name");
 ok(U.outName("a.png", 7.68, "jpg", 3840, 2160, "width") === "a-upscaled-3840x2160.jpg", "name px");
 ok(U.fmtFactor(2.5) === "2.5x", "factor");
+
+// sharp text
+var L = U.ocrLabels([{ text: "-35", confidence: 80, bbox: { x0: 20, y0: 10, x1: 60, y1: 34 } }, { text: "—", confidence: 90, bbox: { x0: 0, y0: 0, x1: 9, y1: 9 } },
+	{ text: "35", confidence: 40, bbox: { x0: 100, y0: 10, x1: 140, y1: 34 } }, { text: "-35", confidence: 70, bbox: { x0: 21, y0: 11, x1: 59, y1: 33 } }, { text: "25", confidence: 91, bbox: { x0: 200, y0: 300, x1: 230, y1: 322 } }], { k: 2, w: 500, h: 400 });
+ok(L.length === 2 && L[0].t === "-35" && L[0].x === 10 && L[0].h === 12 && L[1].t === "25" && L[0].id === 1, "ocrLabels: filters, dedupes, scales back");
+ok(U.ocrLabels([{ text: "4−10", confidence: 99, bbox: { x0: 0, y0: 0, x1: 30, y1: 12 } }])[0].t === "4-10", "minus sign normalised");
+(function () {   // a dark "letter" on a mid-grey band with a white line next to it: mask = the letter, erased back to grey, the line kept
+	var w = 20, h = 12, d = new Uint8ClampedArray(w * h * 4);
+	for (var i = 0; i < w * h; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 150; d[i * 4 + 3] = 255; }
+	for (var y = 4; y < 8; y++) for (var x = 8; x < 12; x++) { var j = (y * w + x) * 4; d[j] = d[j + 1] = d[j + 2] = 20; }
+	var r = U.inkMask(d, w, h, 6, 3, 8, 6);
+	var cnt = 0; for (var q = 0; q < r.mask.length; q++) cnt += r.mask[q];
+	ok(r.dark && cnt === 16 && r.color[0] === 20, "inkMask finds the 4x4 dark letter and its colour");
+	U.inpaint(d, w, h, U.dilate(r.mask, w, h, 1));
+	var worst = 0; for (var k = 0; k < w * h; k++) worst = Math.max(worst, Math.abs(d[k * 4] - 150));
+	ok(worst < 1, "inpaint fills it from the background");
+})();
+ok(Math.round(U.fitSize({ w: 120, h: 70 }, { w: 30, h: 14 })) === 20, "fitSize by height");
+ok(U.fitSize({ w: 400, h: 70 }, { w: 30, h: 14 }) < 20 * 0.8, "fitSize pulled down when far too wide");
+var pt = U.placeText({ actualBoundingBoxLeft: 0, actualBoundingBoxRight: 20, actualBoundingBoxAscent: 10, actualBoundingBoxDescent: 0 }, { x: 0, y: 0, w: 40, h: 20 });
+ok(pt.x === 10 && pt.y === 15, "placeText centres the ink");
+(function () {   // two 10px "digits" side by side + a minus sign before them + a long line far below -> one word box with the minus
+	var w = 80, h = 60, d = new Uint8ClampedArray(w * h * 4).fill(255);
+	function dot(x, y) { var j = (y * w + x) * 4; d[j] = d[j + 1] = d[j + 2] = 0; }
+	for (var y = 10; y < 20; y++) { dot(20, y); dot(26, y); dot(29, y); dot(35, y); } for (var x = 20; x <= 26; x++) { dot(x, 10); dot(x, 19); } for (x = 29; x <= 35; x++) { dot(x, 10); dot(x, 19); }
+	for (x = 13; x <= 17; x++) dot(x, 15);
+	for (x = 2; x < 78; x++) dot(x, 50);
+	var bx = U.textBoxes(d, w, h, { minH: 6, maxH: 20 });
+	ok(bx.length === 1 && bx[0].x === 13 && bx[0].w === 23 && bx[0].h === 10, "textBoxes: one word, minus joined, line ignored " + JSON.stringify(bx));
+})();
+(function () {
+	var bb = function (i) { return { x0: i * 50, y0: 0, x1: i * 50 + 30, y1: 12 }; };
+	var L = U.ocrLabels([{ text: "25.", confidence: 96 }, { text: "~25", confidence: 90 }, { text: "rd", confidence: 85 }, { text: "a5", confidence: 77 }, { text: "10", confidence: 90 }, { text: "Ocean", confidence: 80 }, { text: "AFRICA", confidence: 93 }].map(function (o, i) { o.bbox = bb(i); return o; }), { w: 1000, h: 500 });
+	ok(L.map(function (l) { return l.t; }).join(" ") === "25 -25 10 AFRICA", "ocrLabels: cleans ends, drops scraps, number pictures keep only sure words: " + L.map(function (l) { return l.t; }).join(" "));
+})();
+(function () {
+	var mkw = function (t, c, x, w, h) { return { text: t, confidence: c, bbox: { x0: x, y0: 100, x1: x + w, y1: 100 + h } }; };
+	var L = U.ocrLabels([mkw("25", 96, 0, 20, 15), mkw("30", 94, 50, 20, 15), mkw("15", 92, 100, 20, 16), mkw("5", 95, 150, 9, 15), mkw("1", 88, 200, 5, 16), mkw("4", 88, 250, 6, 6), mkw("J", 92, 300, 8, 13), mkw("3", 70, 350, 8, 15)], { w: 1000, h: 500 });
+	ok(L.map(function (l) { return l.t; }).join(" ") === "25 30 15 5", "number pictures: odd sizes, thin or unsure single digits dropped: " + L.map(function (l) { return l.t; }).join(" "));
+})();
 console.log(bad ? bad + " of " + n + " failed" : "all " + n + " passed"); process.exit(bad ? 1 : 0);

@@ -6,7 +6,7 @@
 	var U = window.MESUp, I = window.MESImg, $ = function (id) { return document.getElementById(id); };
 	if (!U || !$("up")) return;
 	var ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.all.min.js", CACHE = "mes-upscale-models", MODEL_V = "1";
-	var KEY = "mes-upscale:v1", S = { mode: "photo", scale: "2", w: 3840, det: 100, fmt: "png", q: 92 };
+	var KEY = "mes-upscale:v1", S = { mode: "photo", scale: "2", w: 3840, det: 100, fmt: "png", q: 92, txt: "off", font: "sans", bold: false, tlv: "grid" };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 	var items = [], seq = 0, running = false, stopReq = false, ortP = null, sessions = {}, provider = null;
@@ -90,7 +90,7 @@
 	function hasAlpha(c) { var d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data; for (var i = 3; i < d.length; i += 4) if (d[i] < 250) return true; return false; }
 
 	/* ---------- items ---------- */
-	function settingsKey() { return [S.mode, S.scale === "w" ? "w" + S.w : S.scale, S.det, S.fmt, S.q].join("|"); }
+	function settingsKey() { return [S.mode, S.scale === "w" ? "w" + S.w : S.scale, S.det, S.fmt, S.q, S.txt].join("|"); }
 	function target(it) { return S.scale === "w" ? U.targetSize(it.w, it.h, "width", S.w) : U.targetSize(it.w, it.h, "scale", +S.scale); }
 	function add(files) {
 		var list = [].slice.call(files || []).filter(function (f) { return f && (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name || "")); });
@@ -121,7 +121,7 @@
 		li.classList.toggle("is-busy", it.status === "busy");
 		if (it.status !== "busy") li.querySelector(".up-ibar i").style.width = it.status === "done" ? "100%" : "0";
 		var done = it.status === "done" && it.out;
-		btn += done ? '<button type="button" data-a="cmp" class="up-b-p">Compare</button><button type="button" data-a="dl">⬇ Save</button><button type="button" data-a="ed" title="Open the result in the MES Photo Editor">Edit</button>' : "";
+		btn += done ? '<button type="button" data-a="cmp" class="up-b-p">Compare</button><button type="button" data-a="dl">⬇ Save</button><button type="button" data-a="cp" title="Copy the upscaled picture">📋 Copy</button>' + (it.base ? '<button type="button" data-a="tx" title="Check, fix or add the typed text">🔤 Text (' + (it.labels || []).filter(function (l) { return l.on; }).length + ')</button>' : '') + '<button type="button" data-a="ed" title="Open the result in the MES Photo Editor">Edit</button>' : "";
 		btn += done ? '<button type="button" data-a="rep" title="Report an offensive or harmful result">⚑ Report</button>' : "";
 		btn += it.status === "wait" || (done && it.out.key !== settingsKey()) ? '<button type="button" data-a="go">' + (done ? "↻ Again" : "✨ Upscale") + "</button>" : "";
 		btn += it.status !== "busy" ? '<button type="button" data-a="rm" aria-label="Remove">✕</button>' : "";
@@ -130,8 +130,10 @@
 	}
 	function act(it, a) {
 		if (a === "rm") { if (it.out && it.out.url) URL.revokeObjectURL(it.out.url); if (it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); it.li.remove(); items = items.filter(function (x) { return x !== it; }); summary(); }
-		else if (a === "dl") download(it.out.blob, it.out.name);
+		else if (a === "dl") ensureBlob(it).then(function (b) { download(b, it.out.name); });
 		else if (a === "cmp") openCmp(it);
+		else if (a === "cp") copyPic(it, true);
+		else if (a === "tx") { TP.on = true; openCmp(it); }
 		else if (a === "go") runQueue([it]);
 		else if (a === "rep") openReport(it);
 		else if (a === "ed") { if (I && I.handoffSend) I.handoffSend("/photo", [{ blob: it.out.blob, name: it.out.name }], function (u) { toast("Allow pop-ups for mes.fm, or open " + u); }).catch(function () { toast("Could not hand it over: save it and open it in the Photo Editor"); }); }
@@ -196,13 +198,17 @@
 			});
 		}
 		return p.then(function (c) {
-			var F = I.FORMATS[S.fmt], out = c;
+			if (S.txt !== "sharp") { it.base = null; it.labels = null; return c; }
+			it.base = c; it.f = c.width / it.w;
+			return (it.labels ? Promise.resolve() : readText(it)).then(function () { return compose(it); }, function (e) { console.error(e); toast("Could not read the text: " + (e && e.message || e)); it.labels = []; return c; });
+		}).then(function (c) {
+			var F = I.FORMATS[S.fmt], out = c; it.canvas = c;
 			if (!F.alpha && alpha) { out = mk(c.width, c.height); var o = out.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0, 0, c.width, c.height); o.drawImage(c, 0, 0); }
 			return new Promise(function (res, rej) { out.toBlob(function (b) { b ? res(b) : rej(new Error("Could not save the result (out of memory?)")); }, F.mime, F.lossy ? S.q / 100 : undefined); });
 		}).then(function (blob) {
 			if (it.out && it.out.url) URL.revokeObjectURL(it.out.url);
 			it.out = { blob: blob, W: t.W, H: t.H, name: U.outName(it.name, t.f, I.FORMATS[S.fmt].ext, t.W, t.H, S.scale === "w" ? "width" : "scale"), key: settingsKey(), sec: (performance.now() - t0) / 1000 };
-			it.status = "done";
+			it.status = "done"; it.blobStale = false;
 		});
 	}
 	function runQueue(list) {
@@ -237,16 +243,155 @@
 		});
 	}
 
+	/* ---------- Sharp text (2026-12-04): Tesseract reads the words of the ORIGINAL picture (enlarged 3x for it), the soft letters are erased
+	   from the upscaled picture (inkMask + inpaint in lib.js) and typed again crisp. it.labels = [{id, t, x, y, w, h (original px), conf, on, c (colour), m (added by hand)}] ---------- */
+	var TESS_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js", tessP = null, tessW = null;
+	function tess() {
+		if (tessW) return Promise.resolve(tessW);
+		return tessP = tessP || new Promise(function (res, rej) { if (window.Tesseract) return res(); var s = document.createElement("script"); s.src = TESS_URL; s.onload = function () { res(); }; s.onerror = function () { rej(new Error("Could not load the letter reader (no connection?)")); }; document.head.appendChild(s); })
+			.then(function () { return window.Tesseract.createWorker("eng", 1, { logger: function (m) { if (/loading|initializ/i.test(m.status)) status("Getting the letter reader ready (first time only)… " + Math.round((m.progress || 0) * 100) + "%"); }, errorHandler: function () {} }); })
+			.then(function (w) { tessW = w; return w.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1" }).then(function () { return w; }); });
+	}
+	/* find word boxes ourselves (textPrep + textBoxes: a page-layout pass mixes map labels up with contour lines), then read each box as one line */
+	function readText(it) {
+		status("Looking for letters and numbers…");
+		var k = Math.max(1, Math.min(3, 2400 / Math.max(it.w, it.h))), c = mk(Math.round(it.w * k), Math.round(it.h * k)), x = c.getContext("2d", { willReadFrequently: true });
+		x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(it.bm, 0, 0, c.width, c.height);
+		var id = x.getImageData(0, 0, c.width, c.height); U.textPrep(id.data, c.width, c.height, Math.round(5 * k)); x.putImageData(id, 0, 0);   // coloured bands -> white, strokes -> black
+		var boxes = U.textBoxes(id.data, c.width, c.height, { minH: Math.max(6, Math.round(3.5 * k)) }).slice(0, 400), words = [], crop = mk(4, 4), cx = crop.getContext("2d");
+		return tess().then(function (w) {
+			var i = 0;
+			function next() {
+				if (i >= boxes.length) return;
+				var b = boxes[i++], pad = Math.round(b.h * 0.35), sc = Math.max(1, Math.min(4, 44 / b.h));
+				var sx0 = b.x - pad, sy0 = b.y - pad, sw = b.w + pad * 2, sh = b.h + pad * 2;
+				crop.width = Math.round(sw * sc); crop.height = Math.round(sh * sc);
+				cx.fillStyle = "#fff"; cx.fillRect(0, 0, crop.width, crop.height); cx.imageSmoothingQuality = "high";
+				cx.drawImage(c, sx0, sy0, sw, sh, 0, 0, crop.width, crop.height);
+				status("Reading the text… " + i + " of " + boxes.length);
+				return w.recognize(crop).then(function (r) {
+					var t = (r.data.text || "").trim(), conf = r.data.confidence || 0, x0 = b.x;
+					// (a pixel check for minus signs set apart from the number was tried and dropped: contour lines ending at a label looked the same)
+					if (t) words.push({ text: t, confidence: conf, bbox: { x0: x0, y0: b.y, x1: b.x + b.w, y1: b.y + b.h } });
+				}).then(next);
+			}
+			return next();
+		}).then(function () {
+			it.labels = U.ocrLabels(words, { k: k, w: it.w, h: it.h }).map(function (l) { l.on = true; return l; });
+			it.lseq = it.labels.length;
+		});
+	}
+	var meas = mk(4, 4).getContext("2d");
+	function fontOf(px) { return (S.bold ? "bold " : "") + Math.max(4, px).toFixed(1) + "px " + U.FONTS[S.font]; }
+	function hex(c) { return "#" + c.map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join(""); }
+	/* base picture + erased letters + typed text -> canvas */
+	function compose(it) {
+		var f = it.f, out = mk(it.base.width, it.base.height), ox = out.getContext("2d", { willReadFrequently: true });
+		ox.drawImage(it.base, 0, 0);
+		(it.labels || []).forEach(function (l) {
+			var B = { x: l.x * f, y: l.y * f, w: l.w * f, h: l.h * f };
+			if (!l.m) {   // erase the soft letters (also for words switched off? no: those stay as they were)
+				if (!l.on) return;
+				var pad = Math.max(3, Math.round(B.h * 0.35)), rx = Math.max(0, Math.floor(B.x - pad)), ry = Math.max(0, Math.floor(B.y - pad));
+				var rw = Math.min(out.width, Math.ceil(B.x + B.w + pad)) - rx, rh = Math.min(out.height, Math.ceil(B.y + B.h + pad)) - ry;
+				if (rw < 2 || rh < 2) return;
+				var id = ox.getImageData(rx, ry, rw, rh), ink = U.inkMask(id.data, rw, rh, Math.round(B.x - rx), Math.round(B.y - ry), Math.round(B.w), Math.round(B.h));
+				if (!l.c0) l.c0 = hex(ink.color);
+				U.inpaint(id.data, rw, rh, U.dilate(ink.mask, rw, rh, Math.max(1, Math.round(f * 0.6))));
+				ox.putImageData(id, rx, ry);
+			}
+			if (!l.on || !String(l.t).trim()) return;
+			meas.font = fontOf(100); var m0 = meas.measureText(l.t), mi = { w: (m0.actualBoundingBoxLeft || 0) + (m0.actualBoundingBoxRight || m0.width), h: (m0.actualBoundingBoxAscent || 0) + (m0.actualBoundingBoxDescent || 0) };
+			var sz = l.m ? 100 * B.h / Math.max(1, mi.h) : U.fitSize(mi, B);
+			if (l.m) { meas.font = fontOf(sz); } else meas.font = fontOf(sz);
+			ox.font = fontOf(sz); ox.textAlign = "left"; ox.textBaseline = "alphabetic"; ox.fillStyle = l.c || l.c0 || "#111";
+			var pt = U.placeText(ox.measureText(l.t), B); ox.fillText(l.t, pt.x, pt.y);
+		});
+		return out;
+	}
+	var encT = 0;
+	function recompose(it, now) {
+		if (!it || !it.base) return;
+		it.canvas = compose(it);
+		if (C.it === it) { C.bm = it.canvas; drawCmp(); }
+		it.blobStale = true; clearTimeout(encT); encT = setTimeout(function () { ensureBlob(it); }, now ? 0 : 900);
+		paintTxp();
+	}
+	function ensureBlob(it) {
+		if (!it.blobStale || !it.canvas) return Promise.resolve(it.out.blob);
+		var F = I.FORMATS[S.fmt], c = it.canvas;
+		return new Promise(function (res) { c.toBlob(function (b) { if (b) { it.out.blob = b; it.blobStale = false; drawItem(it); } res(it.out.blob); }, F.mime, F.lossy ? S.q / 100 : undefined); });
+	}
+	var TP = { on: false, add: false, hl: 0 };
+	function paintTxp() {
+		var it = C.it, box = $("up-txp"), btn = $("up-cmp-txt");
+		btn.hidden = !(it && it.base); btn.setAttribute("aria-pressed", TP.on ? "true" : "false");
+		box.hidden = !(TP.on && it && it.base);
+		if (box.hidden) return;
+		$("up-txp-font").value = S.font; $("up-txp-bold").checked = !!S.bold;
+		$("up-txp-add").setAttribute("aria-pressed", TP.add ? "true" : "false");
+		var L = it.labels || [], n = L.filter(function (l) { return l.on; }).length;
+		$("up-txp-n").textContent = L.length ? n + " of " + L.length + " typed again. Fix a word by typing over it, untick one to leave it as it was, or add your own." : "No text found. Use “Add text” to type labels yourself.";
+		var ol = $("up-txp-list"); ol.classList.toggle("is-grid", S.tlv !== "list"); $("up-txp-lv").textContent = S.tlv === "list" ? "▦ Grid" : "☰ List"; var act = document.activeElement, keep = act && act.closest && act.closest("#up-txp-list li") ? act.closest("li").getAttribute("data-id") : null;
+		if (keep && ol.childElementCount === L.length) {   // typing: only update states, keep the focused box
+			[].forEach.call(ol.children, function (li, i) { li.classList.toggle("is-on", +li.getAttribute("data-id") === TP.hl); li.classList.toggle("is-off", !L[i].on); });
+			return;
+		}
+		ol.innerHTML = "";
+		L.forEach(function (l) {
+			var li = document.createElement("li"); li.setAttribute("data-id", l.id); li.classList.toggle("is-on", l.id === TP.hl); li.classList.toggle("is-off", !l.on);
+			li.innerHTML = '<input type="checkbox" title="Type this one again"><span class="up-tx-n"></span><input type="text" aria-label="Text"><input type="color" title="Colour"><button type="button" title="Remove" aria-label="Remove">✕</button>';
+			var ck = li.children[0], tx = li.children[2], col = li.children[3];
+			ck.checked = l.on; li.children[1].textContent = l.m ? "+" : l.id; tx.value = l.t; col.value = l.c || l.c0 || "#111111";
+			li.title = l.m ? "Added by you" : "Read with " + l.conf + "% certainty";
+			ck.onchange = function () { l.on = ck.checked; recompose(it); };
+			tx.oninput = function () { l.t = tx.value; recompose(it); };
+			col.oninput = function () { l.c = col.value; recompose(it); };
+			li.lastChild.onclick = function () { if (l.m) it.labels.splice(it.labels.indexOf(l), 1); else l.on = false; recompose(it); };
+			var hl = function () { TP.hl = l.id; drawCmp(); [].forEach.call(ol.children, function (x) { x.classList.toggle("is-on", x === li); }); };
+			tx.onfocus = hl; li.onmouseenter = hl;
+			ol.appendChild(li);
+		});
+	}
+	function openTxp(on) { TP.on = on; if (!on) TP.add = false; paintTxp(); layoutCmp(); drawCmp(); }
+
+	/* ---------- copy a picture (PNG on the clipboard; the promise is handed over inside the click, so Safari allows it) ---------- */
+	function pngOf(it, after) {
+		if (after) return ensureBlob(it).then(function (b) {
+			if (b.type === "image/png") return b;
+			var c = it.canvas; if (c) return new Promise(function (r) { c.toBlob(r, "image/png"); });
+			return createImageBitmap(b).then(function (bm) { var k = mk(bm.width, bm.height); k.getContext("2d").drawImage(bm, 0, 0); return new Promise(function (r) { k.toBlob(r, "image/png"); }); });
+		});
+		var k = mk(it.w, it.h); k.getContext("2d").drawImage(it.bm, 0, 0); return new Promise(function (r) { k.toBlob(r, "image/png"); });
+	}
+	function copyPic(it, after) {
+		var what = after ? "upscaled picture (" + it.out.W + " × " + it.out.H + ")" : "original picture (" + it.w + " × " + it.h + ")";
+		if (!navigator.clipboard || !window.ClipboardItem) { toast("This browser cannot copy pictures: use Download instead"); return; }
+		navigator.clipboard.write([new ClipboardItem({ "image/png": pngOf(it, after) })]).then(function () { toast("Copied the " + what); }, function (e) { toast("Could not copy (" + (e && e.message || "refused") + "): use Download instead"); });
+	}
+	function cmpMenu(x, y, after) {
+		var old = document.getElementById("up-cmenu"); if (old) old.remove();
+		var it = C.it, m = document.createElement("div"); m.id = "up-cmenu"; m.className = "up-cmenu"; m.setAttribute("role", "menu");
+		var rows = [[after ? "📋 Copy the upscaled picture" : "📋 Copy the original picture", function () { copyPic(it, after); }],
+			[after ? "Copy the original instead" : "Copy the upscaled one instead", function () { copyPic(it, !after); }],
+			[after ? "⬇ Download the upscaled picture" : "⬇ Download the upscaled picture", function () { ensureBlob(it).then(function (b) { download(b, it.out.name); }); }]];
+		rows.forEach(function (r) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r[0]; b.onclick = function () { m.remove(); r[1](); }; m.appendChild(b); });
+		document.body.appendChild(m);
+		m.style.left = Math.min(x, innerWidth - m.offsetWidth - 6) + "px"; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 6) + "px"; m.firstChild.focus();
+		function off(e) { if (e.type === "keydown" ? e.key === "Escape" : !m.contains(e.target)) { if (e.type === "keydown") e.stopPropagation(); m.remove(); document.removeEventListener("pointerdown", off, true); document.removeEventListener("keydown", off, true); } }
+		setTimeout(function () { document.addEventListener("pointerdown", off, true); document.addEventListener("keydown", off, true); }, 0);
+	}
+
 	/* ---------- compare viewer ---------- */
 	var C = { it: null, bm: null, z: 0, fit: true, ox: 0, oy: 0, split: 0.5, mode: "split" };
 	function openCmp(it) {
 		if (!it.out) return;
-		createImageBitmap(it.out.blob).then(function (bm) {
+		(it.canvas ? Promise.resolve(it.canvas) : createImageBitmap(it.out.blob)).then(function (bm) {
 			C.it = it; C.bm = bm; C.fit = true; C.split = 0.5; $("up-cmp-t").textContent = it.out.name + " · " + it.out.W + " × " + it.out.H;
-			$("up-cmp").hidden = false; document.body.classList.add("up-cmping"); layoutCmp(); drawCmp();
+			$("up-cmp").hidden = false; document.body.classList.add("up-cmping"); TP.hl = 0; paintTxp(); layoutCmp(); drawCmp();
 		}, function () { toast("Could not show the result (out of memory?)"); });
 	}
-	function closeCmp() { $("up-cmp").hidden = true; document.body.classList.remove("up-cmping"); if (C.bm && C.bm.close) C.bm.close(); C.bm = null; C.it = null; }
+	function closeCmp() { $("up-cmp").hidden = true; document.body.classList.remove("up-cmping"); if (C.bm && C.bm.close) C.bm.close(); C.bm = null; C.it = null; TP.add = false; }
 	function layoutCmp() {
 		var st = $("up-cmp-stage"), cv = $("up-cmp-cv"), dpr = window.devicePixelRatio || 1;
 		cv.width = Math.round(st.clientWidth * dpr); cv.height = Math.round(st.clientHeight * dpr); cv.style.width = st.clientWidth + "px"; cv.style.height = st.clientHeight + "px";
@@ -268,6 +413,15 @@
 			x.fillStyle = "#fff"; x.fillRect(sx - 1 * dpr, 0, 2 * dpr, H);
 			x.beginPath(); x.arc(sx, H / 2, 16 * dpr, 0, 7); x.fill(); x.fillStyle = "#333"; x.font = (14 * dpr) + "px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("◀▶", sx, H / 2);
 		}
+		if (TP.on && it.labels && $("up-txp-box").checked) {   // the label boxes over the After picture
+			var bx0 = C.mode === "side" ? W / 2 : 0, f = it.f * C.z;
+			x.save(); if (C.mode === "side") { x.beginPath(); x.rect(W / 2, 0, W / 2, H); x.clip(); }
+			it.labels.forEach(function (l) {
+				var hot = l.id === TP.hl; x.lineWidth = (hot ? 2.5 : 1.2) * dpr; x.strokeStyle = !l.on ? "rgba(160,160,160,.7)" : hot ? "#facc15" : l.m ? "rgba(52,211,153,.9)" : "rgba(167,139,250,.9)";
+				x.strokeRect(bx0 + C.ox + l.x * f - 2 * dpr, C.oy + l.y * f - 2 * dpr, l.w * f + 4 * dpr, l.h * f + 4 * dpr);
+			});
+			x.restore();
+		}
 		$("up-cmp-zv").textContent = Math.round(C.z * 100) + "%";
 		document.querySelectorAll("#up-cmp [data-m]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === C.mode ? "true" : "false"); });
 		$("up-cmp").querySelector(".up-cmp-l").textContent = C.mode === "side" ? "Before (plain resize)" : "◀ Before (plain resize)"; $("up-cmp").querySelector(".up-cmp-r").textContent = C.mode === "side" ? "After" : "After ▶";
@@ -280,7 +434,7 @@
 			cv.setPointerCapture(e.pointerId); pts[e.pointerId] = pos(e); var p = pos(e), ids = Object.keys(pts);
 			if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; drag = { pinch: Math.hypot(a.x - b.x, a.y - b.y), z: C.z, ox: C.ox, oy: C.oy, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; return; }
 			var near = C.mode === "split" && Math.abs(p.x - cv.width * C.split) < 26 * (window.devicePixelRatio || 1);
-			drag = near ? { split: true } : { x: p.x, y: p.y, ox: C.ox, oy: C.oy };
+			drag = near && !TP.add ? { split: true } : { x: p.x, y: p.y, ox: C.ox, oy: C.oy, t0: performance.now() };
 		});
 		cv.addEventListener("pointermove", function (e) {
 			var p = pos(e); if (pts[e.pointerId]) pts[e.pointerId] = p;
@@ -289,7 +443,25 @@
 			if (drag.split) { C.split = Math.max(0, Math.min(1, p.x / cv.width)); drawCmp(); return; }
 			C.ox = drag.ox + p.x - drag.x; C.oy = drag.oy + p.y - drag.y; C.fit = false; drawCmp();
 		});
-		function up(e) { delete pts[e.pointerId]; if (!Object.keys(pts).length) drag = null; }
+		function up(e) {
+			var p = pts[e.pointerId]; delete pts[e.pointerId];
+			if (drag && p && drag.t0 != null && Math.hypot(p.x - drag.x, p.y - drag.y) < 6 * (window.devicePixelRatio || 1) && TP.on && C.it && C.it.base) clickPic(p);
+			if (!Object.keys(pts).length) drag = null;
+		}
+		/* a click on the picture with the text list open: add a label there (Add mode) or pick the label under it */
+		function clickPic(p) {
+			var it = C.it, f = it.f * C.z, bx0 = C.mode === "side" ? cv.width / 2 : 0, ox = (p.x - bx0 - C.ox) / f, oy = (p.y - C.oy) / f;
+			if (ox < 0 || oy < 0 || ox > it.w || oy > it.h) return;
+			if (TP.add) {
+				var hs = (it.labels || []).filter(function (l) { return !l.m; }).map(function (l) { return l.h; }).sort(function (a, b) { return a - b; }), h = hs.length ? hs[hs.length >> 1] : Math.max(8, it.h / 40);
+				var l = { id: ++it.lseq, t: "Text", x: ox - h, y: oy - h / 2, w: h * 2, h: h, m: true, on: true, c: "#111111", conf: 100 };
+				it.labels.push(l); TP.add = false; TP.hl = l.id; recompose(it);
+				var li = $("up-txp-list").querySelector('li[data-id="' + l.id + '"] input[type=text]'); if (li) { li.focus(); li.select(); }
+				return;
+			}
+			var hit = (it.labels || []).filter(function (l) { return ox >= l.x - 2 && ox <= l.x + l.w + 2 && oy >= l.y - 2 && oy <= l.y + l.h + 2; })[0];
+			if (hit) { TP.hl = hit.id; drawCmp(); paintTxp(); var inp = $("up-txp-list").querySelector('li[data-id="' + hit.id + '"] input[type=text]'); if (inp) { inp.focus(); inp.scrollIntoView({ block: "nearest" }); } }
+		}
 		cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 		cv.addEventListener("wheel", function (e) { e.preventDefault(); var p = pos(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
 		cv.addEventListener("dblclick", function (e) { var p = pos(e); if (C.fit) zoomAt(1 / C.z, p.x, p.y); else { C.fit = true; layoutCmp(); drawCmp(); } });
@@ -298,7 +470,22 @@
 			if (b.hasAttribute("data-z")) { var z = b.getAttribute("data-z"); if (z === "fit") { C.fit = true; layoutCmp(); } else { var cvw = cv.width, cvh = cv.height; zoomAt(+z / C.z, cvw / 2, cvh / 2); } drawCmp(); }
 			if (b.hasAttribute("data-m")) { C.mode = b.getAttribute("data-m"); C.fit = true; layoutCmp(); drawCmp(); }
 		});
-		$("up-cmp-x").onclick = closeCmp; $("up-cmp-rep").onclick = function () { if (C.it) openReport(C.it); }; $("up-cmp-dl").onclick = function () { if (C.it) download(C.it.out.blob, C.it.out.name); };
+		/* right-click: the browser would copy the whole viewer canvas (both pictures cut at the slider); copy the picture that was clicked instead */
+		cv.addEventListener("contextmenu", function (e) {
+			if (!C.it) return; e.preventDefault();
+			var p = pos(e), after = C.mode === "side" ? p.x >= cv.width / 2 : p.x >= cv.width * C.split;
+			cmpMenu(e.clientX, e.clientY, after);
+		});
+		$("up-cmp-copy").onclick = function () { if (C.it) copyPic(C.it, true); };
+		$("up-cmp-txt").onclick = function () { openTxp(!TP.on); };
+		$("up-txp-x").onclick = function () { openTxp(false); };
+		$("up-txp-add").onclick = function () { TP.add = !TP.add; paintTxp(); toast(TP.add ? "Click the picture where the text goes" : "Adding cancelled"); };
+		$("up-txp-ocr").onclick = function () { var it = C.it; if (!it || !it.base) return; it.labels = null; readText(it).then(function () { status(""); recompose(it); }, function (e) { toast("Could not read the text: " + (e && e.message || e)); }); };
+		$("up-txp-font").onchange = function () { S.font = this.value; $("up-font").value = S.font; save(); recompose(C.it); };
+		$("up-txp-bold").onchange = function () { S.bold = this.checked; $("up-bold").checked = S.bold; save(); recompose(C.it); };
+		$("up-txp-box").onchange = function () { drawCmp(); };
+		$("up-txp-lv").onclick = function () { S.tlv = S.tlv === "list" ? "grid" : "list"; save(); $("up-txp-list").innerHTML = ""; paintTxp(); };
+		$("up-cmp-x").onclick = closeCmp; $("up-cmp-rep").onclick = function () { if (C.it) openReport(C.it); }; $("up-cmp-dl").onclick = function () { var it = C.it; if (it) ensureBlob(it).then(function (b) { download(b, it.out.name); }); };
 		document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("up-cmp").hidden) closeCmp(); });
 		window.addEventListener("resize", function () { if (!$("up-cmp").hidden) { layoutCmp(); drawCmp(); } });
 	})();
@@ -313,9 +500,12 @@
 	function changed() { items.forEach(drawItem); summary(); }
 	function optsUi() {
 		var m = U.MODES[S.mode]; $("up-mode-n").textContent = m.note + (m.ai ? " AI model: " + U.MODELS[m.model].name + "." : "");
-		$("up-det-f").hidden = !m.ai; $("up-w-box").hidden = S.scale !== "w"; $("up-q-box").hidden = !I.FORMATS[S.fmt].lossy;
+		$("up-det-f").hidden = !m.ai; $("up-txo").hidden = S.txt !== "sharp"; $("up-w-box").hidden = S.scale !== "w"; $("up-q-box").hidden = !I.FORMATS[S.fmt].lossy;
 	}
-	seg("up-mode", "mode", optsUi); seg("up-scale", "scale", optsUi); seg("up-fmt", "fmt", optsUi);
+	seg("up-mode", "mode", optsUi); seg("up-scale", "scale", optsUi); seg("up-fmt", "fmt", optsUi); seg("up-txt", "txt", optsUi);
+	$("up-font").value = S.font; $("up-bold").checked = !!S.bold;
+	$("up-font").onchange = function () { S.font = this.value; save(); items.forEach(function (it) { if (it.base) recompose(it); }); };
+	$("up-bold").onchange = function () { S.bold = this.checked; save(); items.forEach(function (it) { if (it.base) recompose(it); }); };
 	$("up-w").value = S.w; $("up-w").addEventListener("change", function () { S.w = U.clampInt(this.value, 16, 16384); this.value = S.w; save(); changed(); });
 	document.querySelectorAll("#up-w-box [data-w]").forEach(function (b) { b.onclick = function () { S.w = +b.getAttribute("data-w"); $("up-w").value = S.w; save(); changed(); }; });
 	$("up-det").value = S.det; $("up-det-v").textContent = S.det; $("up-det").addEventListener("input", function () { S.det = +this.value; $("up-det-v").textContent = S.det; save(); changed(); });
