@@ -18,6 +18,8 @@ import {
   DEFAULT3,
   coinRows,
   hbdSplit,
+  hiveSplit,
+  type HbdSplit,
   makePlan,
   normalize3,
   normTargets3,
@@ -254,6 +256,14 @@ export default function StrategyPage() {
     const needUsd = (plan?.actions ?? []).filter((a) => a.from === 'cash').reduce((x, a) => x + a.usd, 0);
     return { ...hbdSplit(it.lines.map((l) => ({ label: l.label, amount: l.amount ?? 0 })), s, price > 0 ? needUsd / price : 0), price };
   }, [cash.data, plan, s]);
+  const hive = useMemo(() => {
+    const it = tokens.data?.items.find((i) => i.key === 'HIVE');
+    if (!it?.lines?.length) return null;
+    const price = it.amount ? it.valueUsd / it.amount : 0;
+    // HIVE the plan sells this month (from Tokens)
+    const needUsd = (plan?.actions ?? []).filter((a) => a.from === 'tokens').flatMap((a) => a.sells).filter((l) => l.key.toUpperCase() === 'HIVE').reduce((x, l) => x + l.usd, 0);
+    return hiveSplit(it.lines.map((l) => ({ label: l.label, amount: l.amount ?? 0 })), s, price > 0 ? needUsd / price : 0);
+  }, [tokens.data, plan, s]);
 
   const sch = now ? schedule(now) : null;
   const thisMonthLog = sch ? log.filter((e) => e.date >= sch.thisMoveDay) : [];
@@ -412,38 +422,51 @@ export default function StrategyPage() {
         </div>
       )}
 
-      {/* HBD: liquid vs savings */}
-      {hbd && hbd.total > 0 && (
-        <div className="panel flex flex-col gap-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="stat-label">Cash · HBD liquid vs savings</p>
-            <p className="text-xs text-gray-500">Savings earn the HBD interest but take 3 days to withdraw.</p>
-          </div>
-          <div className="flex h-3 overflow-hidden rounded bg-bg-border/50" title="Liquid | Savings">
-            <div style={{ width: `${(hbd.liquid / hbd.total) * 100}%`, background: '#38bdf8' }} />
-            <div style={{ width: `${(hbd.savings / hbd.total) * 100}%`, background: '#22c55e' }} />
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Stat label="Liquid" value={`${qty(hbd.liquid)} HBD`} sub={pct(hbd.liquid / hbd.total, 0)} />
-            <Stat label="Savings" value={`${qty(hbd.savings)} HBD`} sub={pct(hbd.savings / hbd.total, 0)} />
-            <Stat label="Keep liquid" value={`${qty(hbd.target)} HBD`} sub={`${s.hbdLiquidPct}% or ${s.hbdLiquidMin} min${hbd.planNeed > 1 ? ` + ${qty(hbd.planNeed)} for moves` : ''}`} />
-            <Stat
-              label="To do"
-              value={hbd.move > 0 ? `→ savings ${qty(hbd.move)}` : hbd.move < 0 ? `withdraw ${qty(-hbd.move)}` : 'Nothing'}
-              sub={hbd.move > 0 ? 'Transfer to Savings' : hbd.move < 0 ? 'ready in 3 days' : 'inside the range'}
-              tone={hbd.move === 0 ? 'gain' : undefined}
+      {/* liquid vs locked: HBD savings, Hive Power */}
+      {((hbd && hbd.total > 0) || (hive && hive.total > 0)) && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          {hbd && hbd.total > 0 && (
+            <SplitPanel
+              title="Cash · HBD liquid vs savings"
+              sub="Savings earn the HBD interest but take 3 days to withdraw."
+              unit="HBD"
+              lockedName="Savings"
+              x={hbd}
+              rule={`${s.hbdLiquidPct}% or ${s.hbdLiquidMin} min`}
+              toLock="Transfer to Savings"
+              unlock="ready in 3 days"
+              note={
+                hbd.move > 0
+                  ? `Put about ${qty(hbd.move)} HBD into savings (PeakD wallet → HBD ▾ → Transfer to Savings).`
+                  : hbd.move < 0
+                    ? hbd.planNeed > 1
+                      ? `This month's moves use about ${qty(hbd.planNeed)} HBD: start a savings withdrawal of ${qty(-hbd.move)} HBD now so it is free in 3 days.`
+                      : `Liquid HBD is low: withdraw about ${qty(-hbd.move)} HBD from savings (3 days).`
+                    : 'The split is fine.'
+              }
             />
-          </div>
-          <p className="text-xs text-gray-500">
-            {hbd.move > 0
-              ? `Liquid HBD is well above what you keep on hand: put about ${qty(hbd.move)} HBD into savings (PeakD wallet → HBD ▾ → Transfer to Savings).`
-              : hbd.move < 0
-                ? hbd.planNeed > 1
-                  ? `This month's moves use about ${qty(hbd.planNeed)} HBD: start a savings withdrawal of ${qty(-hbd.move)} HBD now so it is free in 3 days.`
-                  : `Liquid HBD is low: withdraw about ${qty(-hbd.move)} HBD from savings (3 days).`
-                : 'The split is fine. Small gaps are ignored so it never asks you to move a few HBD.'}{' '}
-            Change the split in Settings → Cash.
-          </p>
+          )}
+          {hive && hive.total > 0 && (
+            <SplitPanel
+              title="Tokens · HIVE liquid vs Hive Power"
+              sub="Hive Power earns curation and votes, but powering down pays out over 13 weeks."
+              unit="HIVE"
+              lockedName="Hive Power"
+              x={hive}
+              rule={`${s.hiveLiquidPct}% or ${qty(s.hiveLiquidMin)} min`}
+              toLock="Power up"
+              unlock="1/13 a week"
+              note={
+                hive.move > 0
+                  ? `Power up about ${qty(hive.move)} HIVE (PeakD wallet → HIVE ▾ → Stake (Power Up)).`
+                  : hive.move < 0
+                    ? hive.planNeed > 1
+                      ? `This month's moves sell about ${qty(hive.planNeed)} HIVE but liquid HIVE is short by ${qty(-hive.move)}. A power down only frees 1/13 a week, so sell part now and the rest on later Fridays, or sell from another token.`
+                      : `Liquid HIVE is low: a power down of about ${qty(-hive.move * 13)} HP frees ${qty(-hive.move)} HIVE in the first week (it keeps paying weekly for 13 weeks unless you stop it).`
+                    : 'The split is fine.'
+              }
+            />
+          )}
         </div>
       )}
 
@@ -605,6 +628,16 @@ export default function StrategyPage() {
               <input className={inp} type="number" min={0} step={10} value={s.hbdLiquidMin} onChange={(e) => update({ hbdLiquidMin: Number(e.target.value) })} />
             </label>
             <p className="text-xs text-gray-500">The rest goes in 3-day savings for the interest. Moves out of Cash on move day are added on top.</p>
+            <p className="mt-2 text-sm font-semibold text-gray-200">Tokens: HIVE kept liquid</p>
+            <label className="flex items-center justify-between gap-2 text-sm text-gray-300">
+              % of all HIVE
+              <input className={inp} type="number" min={0} max={100} value={s.hiveLiquidPct} onChange={(e) => update({ hiveLiquidPct: Number(e.target.value) })} />
+            </label>
+            <label className="flex items-center justify-between gap-2 text-sm text-gray-300">
+              but at least (HIVE)
+              <input className={inp} type="number" min={0} step={100} value={s.hiveLiquidMin} onChange={(e) => update({ hiveLiquidMin: Number(e.target.value) })} />
+            </label>
+            <p className="text-xs text-gray-500">The rest as Hive Power. HIVE the plan sells this month is added on top.</p>
           </div>
           <div className="flex flex-col gap-2">
             <p className="text-sm font-semibold text-gray-200">Coin caps (% of everything)</p>
@@ -630,6 +663,34 @@ export default function StrategyPage() {
         </div>
         <button type="button" className={`${btn} mt-4`} onClick={() => update(DEFAULT3)}>Reset to defaults</button>
       </details>
+    </div>
+  );
+}
+
+/** liquid vs locked (HBD savings / Hive Power) with one to-do */
+function SplitPanel({ title, sub, unit, lockedName, x, rule, toLock, unlock, note }: { title: string; sub: string; unit: string; lockedName: string; x: HbdSplit; rule: string; toLock: string; unlock: string; note: string }) {
+  return (
+    <div className="panel flex flex-col gap-3">
+      <div>
+        <p className="stat-label">{title}</p>
+        <p className="mt-0.5 text-xs text-gray-500">{sub}</p>
+      </div>
+      <div className="flex h-3 overflow-hidden rounded bg-bg-border/50" title={`Liquid | ${lockedName}`}>
+        <div style={{ width: `${(x.liquid / x.total) * 100}%`, background: '#38bdf8' }} />
+        <div style={{ width: `${(x.savings / x.total) * 100}%`, background: '#22c55e' }} />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label="Liquid" value={`${qty(x.liquid)} ${unit}`} sub={pct(x.liquid / x.total, 0)} />
+        <Stat label={lockedName} value={`${qty(x.savings)} ${unit}`} sub={pct(x.savings / x.total, 0)} />
+        <Stat label="Keep liquid" value={`${qty(x.target)} ${unit}`} sub={`${rule}${x.planNeed > 1 ? ` + ${qty(x.planNeed)} for moves` : ''}`} />
+        <Stat
+          label="To do"
+          value={x.move > 0 ? `${toLock} ${qty(x.move)}` : x.move < 0 ? `free up ${qty(-x.move)}` : 'Nothing'}
+          sub={x.move > 0 ? unit : x.move < 0 ? unlock : 'inside the range'}
+          tone={x.move === 0 ? 'gain' : undefined}
+        />
+      </div>
+      <p className="text-xs text-gray-500">{note} Small gaps are ignored. Change the split in Settings.</p>
     </div>
   );
 }

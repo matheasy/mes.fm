@@ -43,6 +43,10 @@ export interface Settings3 {
   hbdLiquidPct: number;
   /** ... and this many HBD */
   hbdLiquidMin: number;
+  /** Tokens: HIVE to keep liquid (the rest as Hive Power, which takes 13 weekly payments to power down) = bigger of this % of all HIVE ... */
+  hiveLiquidPct: number;
+  /** ... and this many HIVE */
+  hiveLiquidMin: number;
 }
 
 export const DEFAULT3: Settings3 = {
@@ -63,6 +67,8 @@ export const DEFAULT3: Settings3 = {
   keep: ['TGLD', 'SURGE', 'ACE', 'BTC/HBD pool'],
   hbdLiquidPct: 10,
   hbdLiquidMin: 150,
+  hiveLiquidPct: 10,
+  hiveLiquidMin: 2000,
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -101,6 +107,8 @@ export function normalize3(raw: unknown): Settings3 {
     },
     hbdLiquidPct: num(r.hbdLiquidPct, d.hbdLiquidPct, 0, 100),
     hbdLiquidMin: num(r.hbdLiquidMin, d.hbdLiquidMin, 0, 1e7),
+    hiveLiquidPct: num(r.hiveLiquidPct, d.hiveLiquidPct, 0, 100),
+    hiveLiquidMin: num(r.hiveLiquidMin, d.hiveLiquidMin, 0, 1e9),
     keep: Array.isArray(r.keep) ? r.keep.filter((s): s is string => typeof s === 'string').map((s) => s.slice(0, 30)).slice(0, 40) : [...d.keep],
   };
 }
@@ -641,24 +649,32 @@ export interface HbdSplit {
   move: number;
 }
 
-/** Liquid HBD vs HBD in savings, and what to move so the liquid part matches the setting.
- * Small gaps (under 25 HBD or a quarter of the target) are left alone so it never nags over a few HBD. */
-export function hbdSplit(lines: HbdLine[], s: Settings3, planNeedHbd = 0): HbdSplit {
+/** Liquid vs locked (HBD savings, Hive Power) and what to move so the liquid part matches the setting.
+ * Small gaps (under `minSlack` or a quarter of the target) are left alone so it never nags over small amounts. */
+export function lockSplit(lines: HbdLine[], isLocked: (label: string) => boolean, keepPct: number, keepMin: number, planNeedAmt = 0, minSlack = 25): HbdSplit {
   let liquid = 0;
   let savings = 0;
   for (const l of lines) {
     if (!(l.amount > 0)) continue;
-    if (/saving/i.test(l.label)) savings += l.amount;
+    if (isLocked(l.label)) savings += l.amount;
     else liquid += l.amount;
   }
   const total = liquid + savings;
-  const keep = Math.max(s.hbdLiquidMin, (total * s.hbdLiquidPct) / 100);
-  const planNeed = Math.max(0, planNeedHbd);
+  const keep = Math.max(keepMin, (total * keepPct) / 100);
+  const planNeed = Math.max(0, planNeedAmt);
   const target = Math.min(total, keep + planNeed);
   const gap = liquid - target;
-  const slack = Math.max(25, target * 0.25);
+  const slack = Math.max(minSlack, target * 0.25);
   let move = 0;
   if (gap > slack) move = Math.floor(gap);
   else if (gap < -slack || liquid < planNeed) move = -Math.ceil(Math.min(savings, target - liquid));
   return { liquid, savings, total, target, planNeed, move };
 }
+
+/** HBD: liquid vs 3-day savings */
+export const hbdSplit = (lines: HbdLine[], s: Settings3, planNeedHbd = 0): HbdSplit =>
+  lockSplit(lines, (l) => /saving/i.test(l), s.hbdLiquidPct, s.hbdLiquidMin, planNeedHbd, 25);
+
+/** HIVE: liquid vs Hive Power ("Hive Power", "Unclaimed HP" count as powered up) */
+export const hiveSplit = (lines: HbdLine[], s: Settings3, planNeedHive = 0): HbdSplit =>
+  lockSplit(lines, (l) => /power|\bHP\b/i.test(l), s.hiveLiquidPct, s.hiveLiquidMin, planNeedHive, 500);
