@@ -16,24 +16,27 @@
 	"use strict";
 	var TAG = { ca: "mes01b-20", us: "" };
 	var PRODUCTS = [
-		{ id: "toe-socks", name: "Five-finger toe socks", cat: "Clothes", ic: "🧦",
-		  note: "Each toe gets its own pocket, so the toes spread out and don't rub. I wear them every day.",
-		  q: "five finger toe socks" },
-		{ id: "chocolate", name: "Chocolate (cocoa) powder", cat: "Food", ic: "🍫",
-		  note: "Goes in my drinks and smoothies. Pure cocoa, no sugar added, so I choose how sweet it gets.",
-		  q: "unsweetened cocoa powder" },
-		{ id: "gyroscope", name: "Precision gyroscopes", cat: "Science", ic: "🌀",
-		  note: "The spinning tops in the MES Experiments and anti-gravity videos. Great for seeing precession and nutation with your own hands.",
-		  q: "precision gyroscope", mes: ["MES Experiments", "/experiments"] },
-		{ id: "curved-monitor", name: "Samsung curved monitor", cat: "Desk", ic: "🖥️",
-		  note: "A big curved screen: room for the video editor, the browser and notes side by side. It is why every mes.fm tool has a Fill window button.",
-		  q: "samsung curved monitor" },
-		{ id: "standing-desk", name: "Standing desk", cat: "Desk", ic: "🧍",
+		{ id: "toe-socks", name: "Azarxis toe socks (five-finger)", cat: "Clothes", ic: "🧦",
+		  note: "Each toe gets its own pocket, so the toes spread out and don't rub. Thin, breathable cotton.",
+		  q: "azarxis toe socks", ca: "https://www.amazon.ca/dp/B0F8MSMRN1" },
+		{ id: "cocoa", name: "Viva Naturals organic cacao powder", cat: "Food", ic: "🍫",
+		  note: "Unsweetened cacao for drinks and smoothies, so I choose how sweet it gets. I keep buying it again.",
+		  q: "viva naturals organic cacao powder", ca: "https://www.amazon.ca/dp/B00P6TUO5G" },
+		{ id: "gnome-gyroscope", name: "Gnome 7500 rpm super precision gyroscope", cat: "Science", ic: "🌀",
+		  note: "A fast precision gyroscope with gimbals: great for seeing precession and nutation with your own hands, like in the MES Experiments videos.",
+		  q: "gnome 7500 rpm super precision gyroscope", ca: "https://www.amazon.ca/dp/B01N4B2L75", mes: ["MES Experiments", "/experiments"] },
+		{ id: "tedco-gyroscope", name: "Tedco precision gyroscope", cat: "Science", ic: "🌀",
+		  note: "The classic pull-string gyroscope. Cheap, tough and good for first experiments.",
+		  q: "tedco precision gyroscope", ca: "https://www.amazon.ca/dp/B000FGIWHM", mes: ["Gyroscope Simulator", "/gyroscope-simulator"] },
+		{ id: "curved-monitor", name: "Samsung 49\" Odyssey G9 curved monitor", cat: "Desk", ic: "🖥️",
+		  note: "A super-wide curved screen: room for the video editor, the browser and notes side by side. It is why every mes.fm tool has a Fill window button.",
+		  q: "samsung odyssey g9 49", ca: "https://www.amazon.ca/dp/B0CPRL8Z8F" },
+		{ id: "standing-desk", name: "Treesland electric standing desk (150 x 60 cm)", cat: "Desk", ic: "🧍",
 		  note: "Electric sit-stand desk. I switch between sitting and standing during long editing and livestream days.",
-		  q: "electric standing desk" },
-		{ id: "shaver", name: "Electric shaver", cat: "Personal care", ic: "🪒",
-		  note: "Quick and dry, no cuts. Easy to take on trips.",
-		  q: "electric shaver" }
+		  q: "treesland electric standing desk", ca: "https://www.amazon.ca/dp/B0D7QBQ1B3" },
+		{ id: "head-shaver", name: "Mareio wet / dry electric head shaver", cat: "Personal care", ic: "🪒",
+		  note: "Rotary head shaver, wet or dry, charges with USB-C and has a travel lock.",
+		  q: "mareio electric head shaver", ca: "https://www.amazon.ca/dp/B0HGR1B2SK" }
 	];
 
 	var root = document.getElementById("ti");
