@@ -255,6 +255,11 @@
 				for (var kk = 0; kk < Math.min(nch, gc.ch.length); kk++) drawWave(g, gc, kk, gx0, gx1, top + kk * chH, chH, "rgba(148,160,180,0.45)");
 			});
 			for (var k = 0; k < nch; k++) drawWave(g, c, k, cx0, cx1, top + k * chH, chH, t.mute ? "#5b6472" : col);
+			/* stereo: name the two waveforms (top = left channel, bottom = right) at the visible start of the clip */
+			if (nch === 2 && chH >= 18 && cx1 - cx0 > 30) {
+				g.font = "bold 11px system-ui,sans-serif";
+				["L", "R"].forEach(function (lb, k) { var bx = cx0 + 5, by = top + k * chH + 3; g.fillStyle = "rgba(10,14,18,0.75)"; g.fillRect(bx, by, 16, 15); g.fillStyle = "#cfe9ee"; g.fillText(lb, bx + 4, by + 11.5); });
+			}
 		});
 		if (inCmp) { g.font = "bold 11px system-ui,sans-serif"; var lab = cmp.show === "before" ? T("ORIGINAL (playing)") : cmp.show === "noise" ? T("NOISE ONLY (playing) · grey = cleaned") + (cmpMatch ? " · " + T("levels matched") : "") : isClean(cmp.fid) ? T("CLEANED (playing) · grey = original") : T("AFTER (playing) · grey = original"); var tw = g.measureText(lab).width; g.fillStyle = "rgba(11,13,17,0.75)"; g.fillRect(W - tw - 16, y0 + lh - 20, tw + 12, 16); g.fillStyle = cmp.show === "before" ? "#fbbf24" : cmp.show === "noise" ? "#f87171" : "#5eead4"; g.fillText(lab, W - tw - 10, y0 + lh - 8); }
 	}
