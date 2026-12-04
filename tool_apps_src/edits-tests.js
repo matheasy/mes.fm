@@ -204,7 +204,7 @@ t('backup file', () => {
   let r = E.apply(m, { op: 'add', k: 'apps', t: 'Check app status' }, 100); const it = r.body.item; m[it.id] = it;
   r = E.apply(m, { op: 'update', id: it.id, rt: true, qo: 3 }, 110); m[it.id] = r.body.item; assert.strictEqual(m[it.id].rt, true);
   r = E.apply(m, { op: 'update', id: it.id, st: 'done', cid: 'copyaa1', note: 'all fine' }, 200);
-  assert.strictEqual(r.put.length, 2); assert.strictEqual(r.body.item.st, 'todo'); assert.strictEqual(r.body.item.rn, 1); assert.strictEqual(r.body.item.rl, 200); assert.strictEqual(r.body.item.qo, 3);
+  assert.strictEqual(r.put.length, 2); assert.strictEqual(r.body.item.st, 'todo'); assert.strictEqual(r.body.item.rn, 1); assert.strictEqual(r.body.item.rl, 200); assert.strictEqual(r.body.item.qo, undefined);
   assert.strictEqual(r.body.copy.id, 'copyaa1'); assert.strictEqual(r.body.copy.st, 'done'); assert.strictEqual(r.body.copy.of, it.id); assert.strictEqual(r.body.copy.note, 'all fine'); assert.strictEqual(r.body.copy.d, 200);
   m[it.id] = r.body.item; m.copyaa1 = r.body.copy;
   r = E.apply(m, { op: 'update', id: it.id, st: 'doing' }, 250); m[it.id] = r.body.item;

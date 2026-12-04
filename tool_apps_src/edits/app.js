@@ -275,7 +275,7 @@
                     + '<button type="button" class="tu-btn tu-btn--ghost ed-qon" data-a="qoff" title="Take it off the queue">✓ Queued' + (qPos[it.id] ? " #" + qPos[it.id] : "") + "</button>"
                     : '<button type="button" class="tu-btn tu-btn--ghost" data-a="qon" title="Add to the end of the queue">＋ Queue</button>')
                 + (E.previewLinks(it.t + "\n" + (it.note || ""), 1).length ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="pv" title="Show or hide the link previews of this item">' + (pvOn(it) ? "🔗 Hide previews" : "🔗 Previews") + "</button>" : "")
-                + (closed ? "" : '<button type="button" class="tu-btn tu-btn--ghost' + (it.rt ? " ed-qon" : "") + '" data-a="rt" title="' + (it.rt ? "Routine: Done logs a copy and keeps this open. Click to make it a normal item" : "Make this a routine task: Done logs a copy under Done and keeps it open, with a count and last-done date") + '">🔁 ' + (it.rt ? "Routine ✓" : "Routine") + "</button>")
+                + (closed ? "" : '<button type="button" class="tu-btn tu-btn--ghost' + (it.rt ? " ed-qon" : "") + '" data-a="rt" title="' + (it.rt ? "Routine: Done logs a copy and keeps this open (off the queue). Click to make it a normal item" : "Make this a routine task: Done logs a copy under Done and keeps it open, with a count and last-done date") + '">🔁 ' + (it.rt ? "Routine ✓" : "Routine") + "</button>")
                 + '<button type="button" class="tu-btn tu-btn--ghost" data-a="copy" title="Copy the text of this item">📋 Copy</button><button type="button" class="tu-btn tu-btn--ghost" data-a="reply">💬 Reply</button><button type="button" class="tu-btn tu-btn--ghost" data-a="edit">✎ Edit</button>'
                 + moveSelect(it) + '<button type="button" class="tu-btn tu-btn--ghost ed-del" data-a="del" title="Delete">🗑</button></div>';
         }
@@ -626,7 +626,7 @@
                 change({ op: "update", id: id, qo: a2 }).then(function (r) { if (r) change({ op: "update", id: other.id, qo: a1 }); });
             }
         }
-        else if (a === "done" && it.rt) { var oRn = it.rn || 0, oRl = it.rl || 0; change({ op: "update", id: id, st: "done" }).then(function (r) { if (r && r.copy) toast("Logged · done " + r.item.rn + "×", function () { change({ op: "delete", id: r.copy.id }).then(function () { change({ op: "update", id: id, rn: oRn, rl: oRl }); }); }); }); }
+        else if (a === "done" && it.rt) { var oRn = it.rn || 0, oRl = it.rl || 0, oQo = it.qo || 0; change({ op: "update", id: id, st: "done" }).then(function (r) { if (r && r.copy) toast("Logged · done " + r.item.rn + "×", function () { change({ op: "delete", id: r.copy.id }).then(function () { change({ op: "update", id: id, rn: oRn, rl: oRl, qo: oQo }); }); }); }); }
         else if (a === "rt") change({ op: "update", id: id, rt: !it.rt }).then(function (r) { if (r) toast(it.rt ? "Now a normal item" : "Now a routine: Done logs a copy and keeps it open"); });
         else if (a === "done" || a === "doing") change({ op: "update", id: id, st: a }).then(function (r) { if (r && a === "done" && pref.st === "open") toast("Marked done", function () { change({ op: "update", id: id, st: it.st }); }); });
         else if (a === "reopen") change({ op: "update", id: id, st: "todo" });

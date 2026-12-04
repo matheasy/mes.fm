@@ -3,7 +3,7 @@
    Item = { id, k: "fix"|"app"|"mirror"|"other"|<own list slug>, t, st: "todo"|"doing"|"done"|"wont", star, note, rs: [{ t, at, by }], c, u, d, src?, qo? } (c / u / d = ms).
    qo = place in the Queue (any positive number, smaller = sooner; absent = not queued). Finishing an item (done / won't) takes it off the queue.
    o = place in "My order" (any finite number, smaller = higher; absent = by date, newest first).
-   rt = routine (a task done again and again): marking it done leaves it open, adds 1 to rn (times done), sets rl (last done, ms)
+   rt = routine (a task done again and again): marking it done leaves it open (but takes it off the queue), adds 1 to rn (times done), sets rl (last done, ms)
    and logs a done copy { ..., st: "done", src: "routine", of: <routine id> } (id = body.cid when given, so the page's guess matches). */
 (function (root, factory) {
     var E = factory();
@@ -144,6 +144,7 @@
                     var copy = { id: cid, k: it.k, t: it.t, st: "done", star: false, note: body.note != null ? cleanText(body.note, MAX_NOTE) : "", rs: [], c: now, u: now, d: now, src: "routine", of: it.id };
                     it.rn = (it.rn || 0) + 1; it.rl = now;
                     if (it.st === "doing") it.st = "todo";
+                    delete it.qo;   /* owner 2026-12-04: a finished routine leaves the queue; they queue it again by hand */
                     it.u = now;
                     return { status: 200, body: { item: it, copy: copy }, put: [it, copy] };
                 }
