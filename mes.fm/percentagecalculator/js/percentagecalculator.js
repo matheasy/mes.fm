@@ -16,8 +16,14 @@ $(document).ready(function(){
 				}).replace(/[\u066B\uFF0E]/g, '.').replace(/[\u066C\uFF0C]/g, ',').replace(/[\u066A\uFF05]/g, '%').replace(/[\u2212\uFF0D]/g, '-');
 			},
 
-			// text typed into an input -> number. Accepts 1,234.5 / 1.234,5 / 12,5 / $1 200 / 15% / -3; blank or junk -> NaN (no answer until the row is complete)
+			// text typed into an input -> number. Accepts 1,234.5 / 1.234,5 / 12,5 / $1 200 / 15% / -3, and (2026-12-04) a sum such as 13/5 + 4
+			// (js/pc-kit.js, no eval; the box shows an "=" button that swaps the sum for its result); blank or junk -> NaN (no answer until the row is complete)
 			parseNum: function (str) {
+				var v = CALCULATOR.plainNum(str);
+				if (!isNaN(v) || !window.PCKit || !PCKit.isExpr(str)) return v;
+				return PCKit.evalExpr(CALCULATOR.digits(str), CALCULATOR.plainNum);
+			},
+			plainNum: function (str) {
 				var t = CALCULATOR.digits(str == null ? '' : str).replace(/[\s$%\u00a0]/g, '');
 				if (t === '' || t === '-' || t === '.' || t === ',') return NaN;
 				var lastDot = t.lastIndexOf('.'), lastComma = t.lastIndexOf(',');
@@ -407,10 +413,11 @@ $(document).ready(function(){
 		}
 	})();
 
-	// keep digits and the characters people really type into a number: . , - % $ and spaces (and the same in other scripts)
+	// keep digits and the characters people really type into a number: . , - % $ and spaces (and the same in other scripts),
+	// plus + * / x × ÷ ^ ( ) = for a quick sum (2026-12-04; "=" works it out)
 	$(document).on('keypress', '.input', function (e) {
 		var c = e.which; if (c < 32 || e.ctrlKey || e.metaKey || e.altKey) return true;
-		return /[0-9.,\-%$ \u0660-\u066C\u06F0-\u06F9\u0966-\u096F\uFF05\uFF0C\uFF0D\uFF0E\uFF10-\uFF19]/.test(String.fromCharCode(c));   // + Arabic, Persian, Devanagari, full-width
+		return /[0-9.,\-%$ +*\/xX×÷^()\u0660-\u066C\u06F0-\u06F9\u0966-\u096F\uFF05\uFF0C\uFF0D\uFF0E\uFF10-\uFF19]/.test(String.fromCharCode(c));   // + Arabic, Persian, Devanagari, full-width
 	});
 	// one delegated handler for every row (rows added with + need no re-binding)
 	$(document).on('input keyup paste propertychange', '.input', function () {
@@ -687,250 +694,30 @@ $(document).ready(function(){
 	   after bars with the change coloured; percentage difference (5) = the two bars and their average; mixed fraction (6) = squares.
 	   Drag a round handle (or the ring) to change the row's numbers: the value is written into the row's own input box and an "input"
 	   event fires, so the answer, the formula, saved values, share links and Labels / Save all work as if it was typed. Handles are not
-	   Tab stops (Tab still goes input to input). "Hide charts" in the toolbar hides them all (localStorage mes-percentagecalculator:charts = "0"). ---- */
+	   Tab stops (Tab still goes input to input). "Hide charts" in the toolbar hides them all (localStorage mes-percentagecalculator:charts = "0").
+	   2026-12-04: the drawing itself lives in js/pc-kit.js (shared with the guide pages); this part only ties it to the rows. ---- */
 	var PCChart = (function () {
-		if (!window.SVGElement || !document.querySelector) return null;
+		if (!window.PCKit || !window.SVGElement || !document.querySelector) return null;
 		var KEY = 'mes-percentagecalculator:charts';
-		var css = document.createElement('style');
-		css.textContent =
-			'.pc-chart{--pcc-tr:#dfe6ee;--pcc-trs:#aab8c6;--pcc-p:#2f7fd1;--pcc-p2:#185a9e;--pcc-b:#7d8fa3;--pcc-up:#22894b;--pcc-dn:#cc3f3a;--pcc-tx:#2b3540;--pcc-mut:#5b6876;--pcc-hf:#fff;--pcc-av:#7a4fc4;' +
-				'flex:0 0 100%;box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:0.6em;min-width:0;margin-top:0.15em;padding:0.35em 0.5em;border-radius:0.45em;background:rgba(255,255,255,0.55);direction:ltr;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}' +
-			'.pc-chart[hidden],body.pc-nochart .pc-chart{display:none}' +
-			'.pc-chart svg{display:block;overflow:visible;font-family:inherit}.pc-chart .pcc-ring{flex:0 0 auto;width:64px;height:64px;touch-action:none;cursor:pointer}.pc-chart .pcc-bar{flex:1 1 auto;min-width:0;height:64px;touch-action:pan-y;cursor:ew-resize}' +
-			'.pc-chart .pcc-bar.pcc-tall{height:78px}.pc-chart text{fill:var(--pcc-tx);font-size:12.5px}.pc-chart .pcc-m{fill:var(--pcc-mut);font-size:11.5px}.pc-chart .pcc-k{font-weight:700}' +
-			'.pc-chart .pcc-h{fill:var(--pcc-hf);stroke:var(--pcc-p2);stroke-width:2.5}.pc-chart .pcc-hit{fill:transparent;stroke:none}.pc-chart.is-drag .pcc-h{stroke-width:3.5}.pc-chart .pcc-h.is-act{fill:var(--pcc-p)}' +
-			'.pc-chart .pcc-tr{fill:var(--pcc-tr);stroke:var(--pcc-trs);stroke-width:1}.pc-chart .pcc-p{fill:var(--pcc-p)}.pc-chart .pcc-p2{fill:var(--pcc-p2)}.pc-chart .pcc-b{fill:var(--pcc-b)}.pc-chart .pcc-up{fill:var(--pcc-up)}.pc-chart .pcc-dn{fill:var(--pcc-dn);opacity:.55}' +
-			'.pc-chart .pcc-ln{stroke:var(--pcc-mut);stroke-width:1.2;stroke-dasharray:3 3;fill:none}.pc-chart .pcc-avl{stroke:var(--pcc-av);stroke-width:2;stroke-dasharray:4 3;fill:none}.pc-chart .pcc-av{fill:var(--pcc-av)}' +
-			'.pc-chart .pcc-up-t{fill:var(--pcc-up)}.pc-chart .pcc-dn-t{fill:var(--pcc-dn)}.pc-chart .pcc-rt{fill:none;stroke:var(--pcc-tr);stroke-width:9}.pc-chart .pcc-ra{fill:none;stroke:var(--pcc-p);stroke-width:9}.pc-chart .pcc-ro{fill:none;stroke:var(--pcc-p2);stroke-width:4}' +
-			'.pc-chart .pcc-sq{fill:var(--pcc-tr);stroke:var(--pcc-trs);stroke-width:1}.pc-chart .pcc-dv{stroke:var(--pcc-trs);stroke-width:1}.pc-chart .pcc-mark{stroke:var(--pcc-tx);stroke-width:1.5}' +
-			'html body.dark-mode .pc-chart{--pcc-tr:#33404e;--pcc-trs:#56687a;--pcc-p:#5aa9f0;--pcc-p2:#9ccbf6;--pcc-b:#8798ab;--pcc-up:#4fc77f;--pcc-dn:#f07a74;--pcc-tx:#e8eef4;--pcc-mut:#b2bfcc;--pcc-hf:#16202a;--pcc-av:#b99bf2;background:rgba(0,0,0,0.22)}' +
-			'.pc-chartbtn-ico{display:inline-block;width:1em;height:0.9em;margin-right:0.25em;vertical-align:-0.05em}';
-		document.head.appendChild(css);
-
 		var num = function (row) { return $(row).find('.input').map(function () { return CALCULATOR.parseNum($(this).val()); }).get(); };
-		var ok = function (v) { return typeof v === 'number' && isFinite(v); };
 		var eqOf = function (row) { var e = row.closest('.equation'); return e ? parseInt(e.id.replace('equation-', ''), 10) : 0; };
-		function niceMax(m) {
-			if (!(m > 0)) return 1;
-			m *= 1.08; var p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p;
-			return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
-		}
-		var stepFor = function (scale) { return Math.pow(10, Math.round(Math.log10(scale / 100))); };
-		var snap = function (v, s) { return Math.round(v / s) * s; };
-		// a number written back into an input: rounded to the step, no thousands separators, the page's decimal mark
-		function inText(v, s) {
-			var d = Math.max(0, Math.min(6, -Math.floor(Math.log10(s) + 1e-9)));
-			var t = (Math.round(v / s) * s).toFixed(d);
-			if (t.indexOf('.') >= 0) t = t.replace(/0+$/, '').replace(/\.$/, '');
-			if (t === '-0') t = '0';
-			return t.replace('.', DEC);
-		}
-		function lab(v) {
-			var a = Math.abs(v), t;
-			if (a >= 1e9 || (a > 0 && a < 0.001)) t = v.toExponential(2);
-			else if (a >= 0.01) t = String(Math.round(v * 100) / 100);
-			else t = String(Number(v.toPrecision(2)));
-			return t.replace('.', DEC);
-		}
-		var pctLab = function (p) { return lab(Math.round(p * 10) / 10) + '%'; };
-		var pctStep = function (p) { return Math.abs(p) < 10 ? 0.1 : 1; };
 		var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-
-		// what to draw for a row (null = nothing to draw). set*() write the row's inputs.
-		function spec(row) {
-			var n = eqOf(row), v = num(row), A = v[0], B = v[1];
-			function part(o) { return (ok(o.part) && ok(o.whole) && ok(o.pct) && o.part >= 0 && o.whole > 0 && o.pct >= 0) ? (o.kind = 'part', o) : null; }
-			switch (n) {
-				case 1: return part({ part: A, whole: B, pct: A / B * 100, on: 'part', setPct: function (p) { return [[0, p / 100 * B, stepFor(B)]]; }, setVal: function (x, s) { return [[0, x, s]]; } });
-				case 2: return part({ part: A * B / 100, whole: B, pct: A, on: 'part', setPct: function (p) { return [[0, p, pctStep(p)]]; }, setVal: function (x) { var p = x / B * 100; return [[0, p, pctStep(p)]]; } });
-				case 7: return part({ part: A * B / 100, whole: A, pct: B, on: 'part', setPct: function (p) { return [[1, p, pctStep(p)]]; }, setVal: function (x) { var p = x / A * 100; return [[1, p, pctStep(p)]]; } });
-				case 3: case 8: return part({ part: A, whole: A / (B / 100), pct: B, on: 'whole', setPct: function (p) { return p > 0 ? [[1, p, pctStep(p)]] : null; }, setVal: function (x) { if (!(x > 0)) return null; var p = A / x * 100; return [[1, p, pctStep(p)]]; } });
-				case 4: if (!(ok(A) && ok(B) && A > 0 && B >= 0)) return null;
-					return { kind: 'change', a: A, b: B, pct: (B - A) / A * 100, set0: function (x, s) { return x > 0 ? [[0, x, s]] : null; }, set1: function (x, s) { return [[1, x, s]]; } };
-				case 9: case 10: if (!(ok(A) && ok(B) && A > 0)) return null;
-					var R = n === 9 ? A * (1 + B / 100) : A * (1 - B / 100); if (!(R >= 0)) return null;
-					return { kind: 'change', a: A, b: R, pct: n === 9 ? B : -B,
-						set0: function (x, s) { return x > 0 ? [[0, x, s]] : null; },
-						set1: function (x) { var p = n === 9 ? Math.max(0, (x / A - 1) * 100) : Math.min(100, Math.max(0, (1 - x / A) * 100)); return [[1, p, pctStep(p)]]; } };
-				case 5: if (!(ok(A) && ok(B) && A >= 0 && B >= 0 && A + B > 0)) return null;
-					return { kind: 'change', diff: true, a: A, b: B, set0: function (x, s) { return [[0, x, s]]; }, set1: function (x, s) { return [[1, x, s]]; } };
-				case 6: var W = ok(A) ? A : 0, C = v[2];
-					if (!(ok(B) && ok(C) && C > 0 && W >= 0 && B >= 0)) return null;
-					var val = W + B / C; if (val > 12) return null;
-					return { kind: 'mixed', w: W, n: B, d: C, val: val, emptyW: !ok(A) };
-			}
-			return null;
-		}
-
-		function box(row) {
-			var b = null;
-			for (var i = 0; i < row.children.length; i++) if (row.children[i].classList.contains('pc-chart')) { b = row.children[i]; break; }
-			if (!b) {
-				b = document.createElement('div'); b.className = 'pc-chart'; b.hidden = true;
-				b.innerHTML = '<svg class="pcc-ring" viewBox="0 0 64 64" data-drag="ring" role="img"></svg><svg class="pcc-bar" data-drag="bar" role="img"></svg>';
-				row.appendChild(b);
-			}
-			if (ro && !b.__obs) { b.__obs = 1; ro.observe(b); }
-			return b;
-		}
-
-		var arc = function (cx, cy, r, f) {        // ring arc from the top, clockwise, f = 0..1
-			if (f >= 0.9999) return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"';
-			var a = f * 2 * Math.PI, x = cx + r * Math.sin(a), y = cy - r * Math.cos(a);
-			return '<path d="M' + cx + ' ' + (cy - r) + 'A' + r + ' ' + r + ' 0 ' + (f > 0.5 ? 1 : 0) + ' 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + '"';
-		};
-		var handle = function (x, y, k) { return '<circle class="pcc-hit" cx="' + x + '" cy="' + y + '" r="18"/><circle class="pcc-h" data-h="' + k + '" cx="' + x + '" cy="' + y + '" r="8"/>'; };
-		var txt = function (x, y, s, cls, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y + '"' + (cls ? ' class="' + cls + '"' : '') + ' text-anchor="' + (anchor || 'middle') + '">' + esc(s) + '</text>'; };
-		var clampX = function (x, W, half) { return Math.max(half, Math.min(W - half, x)); };
-
-		function render(row) {
-			var b = box(row), s = spec(row), ring = b.firstChild, bar = b.lastChild;
-			b.__s = s;
-			if (!s) { b.hidden = true; ring.innerHTML = bar.innerHTML = ''; return; }
-			b.hidden = false;
-			if (document.body.classList.contains('pc-nochart')) return;
-			var W = bar.getBoundingClientRect().width || 0;
-			if (s.kind !== 'part') W = W || 0;
-			ring.style.display = s.kind === 'part' ? '' : 'none';
-			bar.classList.toggle('pcc-tall', s.kind !== 'part');
-			if (W < 60) { W = b.clientWidth - (s.kind === 'part' ? 80 : 16); if (W < 60) return; }   // hidden (a collapsed calculation): drawn when it shows
-			var drag = row.__pcd, h = '';
-			if (s.kind === 'part') {
-				var f = s.pct / 100;
-				ring.innerHTML = '<circle class="pcc-rt" cx="32" cy="32" r="26"/>' + (f > 0 ? arc(32, 32, 26, Math.min(1, f)) + ' class="pcc-ra"/>' : '') +
-					(f > 1 ? arc(32, 32, 17, (f - 1) % 1 || 1) + ' class="pcc-ro"/>' : '') + txt(32, 36, pctLab(s.pct), 'pcc-k');
-				ring.setAttribute('aria-label', pctLab(s.pct));
-				var sc = drag && drag.scale ? drag.scale : niceMax(Math.max(s.part, s.whole)), x0 = 6, x1 = W - 8, X = function (v) { return x0 + Math.min(1, v / sc) * (x1 - x0); }, y = 30;
-				s.sc = sc; s.x0 = x0; s.x1 = x1;
-				var xp = X(s.part), xw = X(s.whole);
-				h += '<rect class="pcc-tr" x="' + x0 + '" y="' + (y - 8) + '" width="' + Math.max(0, xw - x0).toFixed(1) + '" height="16" rx="3"/>';
-				h += '<rect class="pcc-p" x="' + x0 + '" y="' + (y - 6) + '" width="' + Math.max(0, Math.min(xp, xw) - x0).toFixed(1) + '" height="12" rx="2"/>';
-				if (xp > xw) h += '<rect class="pcc-p2" x="' + xw.toFixed(1) + '" y="' + (y - 6) + '" width="' + (xp - xw).toFixed(1) + '" height="12" rx="2"/>';
-				h += '<line class="pcc-mark" x1="' + xw.toFixed(1) + '" y1="' + (y - 12) + '" x2="' + xw.toFixed(1) + '" y2="' + (y + 12) + '"/>';
-				h += txt(clampX(xp, W, 22), y - 15, lab(s.part), 'pcc-k');
-				h += txt(clampX(xw, W, 34), y + 26, lab(s.whole) + ' = 100%', 'pcc-m');
-				var hx = s.on === 'whole' ? xw : xp;
-				h += handle(hx.toFixed(1), y, 0);
-				bar.setAttribute('aria-label', lab(s.part) + ' / ' + lab(s.whole) + ' = ' + pctLab(s.pct));
-			} else if (s.kind === 'change') {
-				var sc2 = drag && drag.scale ? drag.scale : niceMax(Math.max(s.a, s.b)), a0 = 6, a1 = W - 64, Xc = function (v) { return a0 + Math.min(1, v / sc2) * (a1 - a0); };
-				s.sc = sc2; s.x0 = a0; s.x1 = a1;
-				var xa = Xc(s.a), xb = Xc(s.b), y0 = 14, y1 = 42, up = s.b >= s.a, lo = Math.min(xa, xb), hi = Math.max(xa, xb);
-				h += '<rect class="' + (s.diff ? 'pcc-p' : 'pcc-b') + '" x="' + a0 + '" y="' + (y0 - 7) + '" width="' + Math.max(0, xa - a0).toFixed(1) + '" height="14" rx="2"/>';
-				if (s.diff) {
-					h += '<rect class="pcc-p2" x="' + a0 + '" y="' + (y1 - 7) + '" width="' + Math.max(0, xb - a0).toFixed(1) + '" height="14" rx="2"/>';
-					var av = (s.a + s.b) / 2, xv = Xc(av);
-					h += '<line class="pcc-avl" x1="' + xv.toFixed(1) + '" y1="2" x2="' + xv.toFixed(1) + '" y2="' + (y1 + 10) + '"/>';
-					var pd = Math.abs(s.a - s.b) / av * 100;
-					h += txt(Math.max(4, Math.min(W - 4, xv)), y1 + 26, 'Δ ' + lab(Math.abs(s.a - s.b)) + ' = ' + pctLab(pd) + ' · ' + T('average') + ' ' + lab(av), 'pcc-av', xv < W * 0.35 ? 'start' : xv > W * 0.65 ? 'end' : 'middle');
-				} else {
-					h += '<rect class="pcc-p" x="' + a0 + '" y="' + (y1 - 7) + '" width="' + Math.max(0, lo - a0).toFixed(1) + '" height="14" rx="2"/>';
-					if (hi - lo > 0.5) h += '<rect class="' + (up ? 'pcc-up' : 'pcc-dn') + '" x="' + lo.toFixed(1) + '" y="' + (y1 - 7) + '" width="' + (hi - lo).toFixed(1) + '" height="14" rx="2"/>';
-					h += '<line class="pcc-ln" x1="' + xa.toFixed(1) + '" y1="' + (y0 - 9) + '" x2="' + xa.toFixed(1) + '" y2="' + (y1 + 9) + '"/>';
-					var d = s.b - s.a, sign = d > 0 ? '+' : d < 0 ? '−' : '±';
-					var dt = sign + lab(Math.abs(d)) + ' (' + sign + pctLab(Math.abs(s.pct)) + ')';
-					var mid = (lo + hi) / 2;
-					h += txt(Math.max(4, Math.min(W - 4, mid)), y1 + 26, dt, 'pcc-k ' + (d > 0 ? 'pcc-up-t' : d < 0 ? 'pcc-dn-t' : ''), mid < W * 0.3 ? 'start' : mid > W * 0.7 ? 'end' : 'middle');
+		function chartOf(row) {
+			if (row.__pcc && row.__pcc.el.parentNode === row) return row.__pcc;
+			$(row).children('.pc-chart').remove();   // a copy made by the + button (its listeners don't come with it)
+			var c = row.__pcc = PCKit.chart(row, {
+				T: T, dec: DEC,
+				spec: function () { return PCKit.spec(eqOf(row), num(row)); },
+				hidden: function () { return document.body.classList.contains('pc-nochart'); },
+				write: function (list) {
+					var ins = row.querySelectorAll('.input'), last = null;
+					list.forEach(function (c2) { var el = ins[c2[0]]; if (el && el.value !== c2[1]) { el.value = c2[1]; last = el; } });
+					if (last) last.dispatchEvent(new Event('input', { bubbles: true }));
 				}
-				h += txt(xa + 12, y0 + 4, lab(s.a), 'pcc-k', 'start');
-				h += txt((s.diff ? xb : Math.max(xa, xb)) + 12, y1 + 4, lab(s.b), 'pcc-k', 'start');
-				h += handle(xa.toFixed(1), y0, 0) + handle(xb.toFixed(1), y1, 1);
-				bar.setAttribute('aria-label', lab(s.a) + ' → ' + lab(s.b));
-			} else {
-				var N = drag && drag.N ? drag.N : Math.min(12, Math.max(2, Math.ceil(s.val + 1e-9) + (s.val % 1 === 0 ? 1 : 0)));
-				var gap = 6, sz = Math.max(8, Math.min(46, (W - 4 - gap * (N - 1)) / N)), y2 = 2;
-				s.N = N; s.sz = sz; s.gap = gap; s.x0 = 2;
-				for (var i = 0; i < N; i++) {
-					var x = 2 + i * (sz + gap), fill = Math.max(0, Math.min(1, s.val - i));
-					h += '<rect class="pcc-sq" x="' + x.toFixed(1) + '" y="' + y2 + '" width="' + sz.toFixed(1) + '" height="' + sz.toFixed(1) + '" rx="3"/>';
-					if (fill > 0) h += '<rect class="pcc-p" x="' + x.toFixed(1) + '" y="' + y2 + '" width="' + (sz * fill).toFixed(1) + '" height="' + sz.toFixed(1) + '" rx="2"/>';
-					if (fill < 1 && i === Math.floor(s.val) && s.d > 1 && s.d <= 24 && s.d % 1 === 0 && sz / s.d >= 2.5)
-						for (var k = 1; k < s.d; k++) h += '<line class="pcc-dv" x1="' + (x + sz * k / s.d).toFixed(1) + '" y1="' + y2 + '" x2="' + (x + sz * k / s.d).toFixed(1) + '" y2="' + (y2 + sz) + '"/>';
-				}
-				var hxm = 2 + Math.floor(s.val) * (sz + gap) + sz * (s.val % 1);
-				if (s.val % 1 === 0 && s.val > 0) hxm = 2 + (s.val - 1) * (sz + gap) + sz;
-				h += handle(hxm.toFixed(1), y2 + sz / 2, 0);
-				var full = lab(s.w) + ' + ' + lab(s.n) + '/' + lab(s.d) + ' = ' + lab(s.val) + ' = ' + pctLab(s.val * 100);
-				h += txt(2, y2 + sz + 17, full, 'pcc-m', 'start');
-				bar.setAttribute('aria-label', full);
-			}
-			bar.innerHTML = h;
-			bar.setAttribute('viewBox', '0 0 ' + Math.round(W) + ' ' + (s.kind === 'part' ? 64 : 78));
-			var act = drag && drag.h != null ? bar.querySelector('.pcc-h[data-h="' + drag.h + '"]') : null; if (act) act.classList.add('is-act');
-			bar.title = ring.title = T('Drag to change');
+			});
+			return c;
 		}
-
-		// write [input index, value, step] changes into the row and let the page react as if typed
-		function write(row, list) {
-			if (!list) return;
-			var ins = row.querySelectorAll('.input'), last = null;
-			list.forEach(function (c) { var el = ins[c[0]]; if (!el || !isFinite(c[1])) return; var t = inText(c[1], c[2]); if (el.value !== t) { el.value = t; last = el; } });
-			if (last) last.dispatchEvent(new Event('input', { bubbles: true }));
-		}
-
-		// dragging: mouse / pen act at once; on touch the bar waits for a sideways move, so a page scroll that starts on a chart changes nothing
-		$(document).on('pointerdown', '.pc-chart svg', function (je) {
-			var e = je.originalEvent || je;   // older jQuery leaves pointerId / pointerType off its own event object
-			if (e.pointerType === 'mouse' && e.button !== 0) return;
-			var svg = this, b = svg.parentNode, row = b.parentNode, s = b.__s; if (!s) return;
-			var isRing = svg.getAttribute('data-drag') === 'ring', touch = e.pointerType === 'touch', started = !touch || isRing;
-			var r0 = svg.getBoundingClientRect(), vb = svg.viewBox && svg.viewBox.baseVal, kx = vb && vb.width && r0.width ? vb.width / r0.width : 1;
-			var hIdx = 0;
-			if (!isRing && s.kind === 'change') {
-				var ky = (e.clientY - r0.top) * (vb && vb.height && r0.height ? vb.height / r0.height : 1);
-				var px = (e.clientX - r0.left) * kx, Xc = function (v) { return s.x0 + Math.min(1, v / s.sc) * (s.x1 - s.x0); };
-				hIdx = ky < 28 ? 0 : 1;
-				if (ky >= 22 && ky <= 34) hIdx = Math.abs(px - Xc(s.a)) < Math.abs(px - Xc(s.b)) ? 0 : 1;
-			}
-			var d = row.__pcd = { scale: s.sc, N: s.N, h: isRing ? null : hIdx }, sx = e.clientX, sy = e.clientY, pid = e.pointerId;
-			function apply(ev) {
-				var cur = b.__s; if (!cur) return;
-				if (isRing) {
-					var cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2, ang = Math.atan2(ev.clientX - cx, cy - ev.clientY);
-					if (ang < 0) ang += 2 * Math.PI;
-					if (Math.hypot(ev.clientX - cx, ev.clientY - cy) < r0.width * 0.18) return;   // the middle of the ring has no direction
-					var p = ang / (2 * Math.PI) * 100, prev = d.lastP == null ? Math.min(100, cur.pct) : d.lastP;
-					if (prev >= 70 && p < 30) p = 100; else if (prev <= 30 && p > 70) p = 0;   // no jumping between 100% and 0% across the top
-					d.lastP = p;
-					p = Math.max(0, Math.min(100, p)); p = snap(p, p < 10 ? 0.5 : 1);
-					write(row, cur.setPct(p)); return;
-				}
-				var x = (ev.clientX - r0.left) * kx;
-				if (cur.kind === 'mixed') {
-					var u = (x - cur.x0) / (cur.sz + cur.gap), i = Math.floor(u), fr = Math.min(1, ((x - cur.x0) - i * (cur.sz + cur.gap)) / cur.sz);
-					var v = Math.max(0, Math.min(d.N, i + Math.max(0, fr)));
-					if (v > d.N - 0.15 && d.N < 12) { d.N++; }
-					var w = Math.floor(v), nn = Math.round((v - w) * cur.d); if (nn >= cur.d) { w++; nn = 0; }
-					var ch = [[1, nn, 1]]; if (!(cur.emptyW && w === 0)) ch.unshift([0, w, 1]);
-					write(row, ch); return;
-				}
-				var t = (x - cur.x0) / (cur.x1 - cur.x0);
-				if (t > 0.97) { d.scale *= 1.03; }   // dragging past the end grows the scale
-				var val = Math.max(0, t) * d.scale, st = stepFor(d.scale);
-				val = snap(val, st);
-				if (cur.kind === 'part') write(row, cur.setVal(val, st));
-				else write(row, (d.h === 0 ? cur.set0 : cur.set1)(val, st));
-			}
-			function move(ev) {
-				if (ev.pointerId !== pid) return;
-				if (!started) { if (Math.abs(ev.clientX - sx) < 7 || Math.abs(ev.clientX - sx) < Math.abs(ev.clientY - sy)) return; started = true; b.classList.add('is-drag'); }
-				ev.preventDefault(); apply(ev);
-			}
-			function end(ev) {
-				if (ev && ev.pointerId !== undefined && ev.pointerId !== pid) return;
-				window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', end, true); window.removeEventListener('pointercancel', end, true);
-				b.classList.remove('is-drag'); row.__pcd = null; render(row);
-			}
-			window.addEventListener('pointermove', move, { capture: true, passive: false });
-			window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true);
-			if (started) { e.preventDefault(); b.classList.add('is-drag'); apply(e); }
-		});
-
-		var ro = window.ResizeObserver ? new ResizeObserver(function (list) {
-			list.forEach(function (en) { var row = en.target.parentNode; if (row && !row.__pcd && en.contentRect.width > 0 && Math.abs((en.target.__w || 0) - en.contentRect.width) > 0.5) { en.target.__w = en.contentRect.width; render(row); } });
-		}) : null;
-		if (!ro) $(window).on('resize', function () { clearTimeout(render._t); render._t = setTimeout(renderAll, 150); });
-
+		function render(row) { var c = chartOf(row); if (c) c.render(); }
 		function renderAll() { $('.input-row').each(function () { render(this); }); }
 		var BAR = '<svg class="pc-chartbtn-ico" viewBox="0 0 16 14" aria-hidden="true"><rect x="1" y="7" width="3.2" height="6" fill="currentColor"/><rect x="6.4" y="3" width="3.2" height="10" fill="currentColor"/><rect x="11.8" y="5" width="3.2" height="8" fill="currentColor"/></svg>';
 		function paintBtn() {
@@ -950,7 +737,7 @@ $(document).ready(function(){
 		// every answer update redraws that row's chart (typing, saved values, share links, "Type it in words", the + row, Clear all)
 		var calc0 = CALCULATOR.calcRow;
 		CALCULATOR.calcRow = function (row) { calc0(row); try { render(row); } catch (e) {} };
-		return { render: render, renderAll: renderAll, setHidden: setHidden, paintBtn: paintBtn, hidden: function () { return document.body.classList.contains('pc-nochart'); }, spec: spec };
+		return { render: render, renderAll: renderAll, setHidden: setHidden, paintBtn: paintBtn, hidden: function () { return document.body.classList.contains('pc-nochart'); } };
 	})();
 	window.PCChart = PCChart;
 
@@ -983,8 +770,12 @@ $(document).ready(function(){
 		var KEY = 'pcLayout';
 		var first = document.getElementById('equation-1');
 		if (!first) return { expandAll: function () {} };
-		var parent = first.parentNode;
-		var DEFAULT = $('.equation').get().map(function (e) { return e.id; });
+		// 2026-12-04: the calculations sit in their own box (.pc-eqs), so they can be laid out in columns ("Columns" in the toolbar)
+		var all = $('.equation').get(), parent = document.createElement('div');
+		parent.className = 'pc-eqs pc-cols-a';
+		all[0].parentNode.insertBefore(parent, all[0]);
+		all.forEach(function (e) { parent.appendChild(e); });
+		var DEFAULT = all.map(function (e) { return e.id; });
 		var state = { order: DEFAULT.slice(), collapsed: [] };
 
 		try {
@@ -1007,7 +798,7 @@ $(document).ready(function(){
 			if (box.hasAttribute('data-ord')) nodes.sort(function (x, y) { return ((x.style && +x.style.order) || 0) - ((y.style && +y.style.order) || 0); });
 			nodes.forEach(function (n) {
 				if (n.nodeType === 3) out += n.textContent;
-				else if (n.tagName === 'INPUT') out += '__';
+				else if (n.tagName === 'INPUT' || (n.classList && n.classList.contains('pck-w'))) out += '__';
 				else if (!n.classList.contains('button-icon')) out += n.textContent;
 			});
 			out = out.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1052,10 +843,7 @@ $(document).ready(function(){
 		function isCollapsed(id) { return state.collapsed.indexOf(id) > -1; }
 
 		function paint() {
-			// find a stable node after the block of equations to insert before
-			var eqs = DEFAULT.map(el);
-			var after = eqs.reduce(function (a, e) { return a.compareDocumentPosition(e) & 4 ? e : a; }, eqs[0]).nextSibling;
-			state.order.forEach(function (id) { parent.insertBefore(el(id), after); });
+			state.order.forEach(function (id) { parent.appendChild(el(id)); });
 			state.order.forEach(function (id, i) {
 				var eq = el(id), c = isCollapsed(id);
 				eq.classList.toggle('pc-collapsed', c);
@@ -1076,16 +864,17 @@ $(document).ready(function(){
 		// was to where it now is. A card passed in `skip` (the one being dragged) is positioned by the drag instead.
 		var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		function layoutTop(n) { var t = 0; while (n) { t += n.offsetTop; n = n.offsetParent; } return t; }   // ignores transforms
+		function layoutLeft(n) { var t = 0; while (n) { t += n.offsetLeft; n = n.offsetParent; } return t; }
 		function animatedPaint(skip) {
 			if (reduceMotion) { paint(); return; }
 			var cards = DEFAULT.map(el).filter(function (c) { return c !== skip; });
-			var first = cards.map(function (c) { return c.getBoundingClientRect().top; });
+			var first = cards.map(function (c) { var r = c.getBoundingClientRect(); return [r.left, r.top]; });
 			paint();
 			cards.forEach(function (c) { c.style.transition = 'none'; c.style.transform = ''; });
 			var moves = [];
 			cards.forEach(function (c, i) {
-				var d = first[i] - c.getBoundingClientRect().top;
-				if (Math.abs(d) > 1) { c.style.transform = 'translateY(' + d + 'px)'; moves.push(c); }
+				var r = c.getBoundingClientRect(), dx = first[i][0] - r.left, d = first[i][1] - r.top;
+				if (Math.abs(d) > 1 || Math.abs(dx) > 1) { c.style.transform = 'translate(' + dx + 'px,' + d + 'px)'; moves.push(c); }
 			});
 			if (!moves.length) return;
 			void parent.offsetHeight;   // commit the start positions
@@ -1111,25 +900,32 @@ $(document).ready(function(){
 		function startDrag(eq, grip, e) {
 			if (e.pointerType === 'mouse' && e.button !== 0) return;
 			e.preventDefault();
-			var pid = e.pointerId, lastY = e.clientY, raf = 0, active = true;
+			var pid = e.pointerId, lastY = e.clientY, lastX = e.clientX, raf = 0, active = true;
 			// the card is lifted and follows the pointer; where it was grabbed stays under the finger
-			var grab = e.clientY - eq.getBoundingClientRect().top;
+			var r0 = eq.getBoundingClientRect(), grab = e.clientY - r0.top, grabX = e.clientX - r0.left;
+			var cols = function () { return parent.classList.contains('pc-multi'); };
 			eq.style.transition = 'none'; eq.style.zIndex = 30;
 			eq.classList.add('pc-dragging');
 			parent.classList.add('pc-sorting');
 			follow();
 
+			// layoutTop / layoutLeft are page positions; in Fill window the calculator box scrolls instead of the page
+			function scY() { return main && main.classList.contains('pc-fill') ? main.scrollTop : window.pageYOffset; }
 			function follow() {
-				var dy = (lastY - grab) - (layoutTop(eq) - window.pageYOffset);
-				eq.style.transform = 'translateY(' + dy + 'px) scale(1.015)';
+				var dy = (lastY - grab) - (layoutTop(eq) - scY());
+				var dx = cols() ? (lastX - grabX) - (layoutLeft(eq) - window.pageXOffset) : 0;
+				eq.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.015)';
 			}
 
 			function place() {
 				var others = state.order.filter(function (id) { return id !== eq.id; });
-				var idx = 0, y = lastY + window.pageYOffset;
+				var idx = 0, y = lastY + scY(), x = lastX + window.pageXOffset, multi = cols();
 				others.forEach(function (id) {
-					var o = el(id);   // untransformed layout, so cards still gliding don't confuse the slot choice
-					if (y > layoutTop(o) + o.offsetHeight / 2) idx++;
+					var o = el(id), t = layoutTop(o), l = layoutLeft(o);   // untransformed layout, so cards still gliding don't confuse the slot choice
+					if (!multi) { if (y > t + o.offsetHeight / 2) idx++; return; }
+					// columns: a card comes before the pointer when its row is above it, or it is on the pointer's row and to its left
+					if (y > t + o.offsetHeight) idx++;
+					else if (y >= t && x > l + o.offsetWidth / 2) idx++;
 				});
 				var next = others.slice();
 				next.splice(idx, 0, eq.id);
@@ -1141,12 +937,12 @@ $(document).ready(function(){
 				var edge = 70, speed = 0;
 				if (lastY < edge) speed = -Math.ceil((edge - lastY) / 5);
 				else if (lastY > window.innerHeight - edge) speed = Math.ceil((lastY - (window.innerHeight - edge)) / 5);
-				if (speed) { window.scrollBy(0, speed); place(); } else follow();
+				if (speed) { if (main && main.classList.contains('pc-fill')) main.scrollTop += speed; else window.scrollBy(0, speed); place(); } else follow();
 				raf = requestAnimationFrame(tick);
 			}
 			// Listen on the window, not the handle: re-ordering re-inserts the dragged card into the page, and the
 			// browser drops pointer capture from an element that is moved, which ended the drag after one slot.
-			function onMove(ev) { if (ev.pointerId !== pid) return; lastY = ev.clientY; place(); }
+			function onMove(ev) { if (ev.pointerId !== pid) return; lastY = ev.clientY; lastX = ev.clientX; place(); }
 			function end(ev) {
 				if (!active || (ev && ev.pointerId !== undefined && ev.pointerId !== pid)) return;
 				active = false;
@@ -1187,8 +983,9 @@ $(document).ready(function(){
 		// toolbar
 		var bar = document.createElement('div');
 		bar.className = 'pc-toolbar';
+		var main = document.getElementById('main-content');
 		bar.innerHTML = '<button type="button" id="pc-clear" class="pc-link" title="' + T('Empty every calculation') + '">' + T('Clear all') + '</button><button type="button" id="pc-custom" class="pc-link" aria-pressed="false">' + T('Custom layout') + '</button><button type="button" id="pc-reset" class="pc-link" style="display:none">' + T('Reset layout') + '</button><button type="button" id="pc-collapse-all" class="pc-link">' + T('Collapse all') + '</button>';
-		parent.insertBefore(bar, first);
+		parent.parentNode.insertBefore(bar, parent);
 		// the move arrows and fold chevrons are hidden until "Custom layout" is clicked; the link then reads "Hide icons"
 		document.getElementById('pc-clear').addEventListener('click', function () { CALCULATOR.clearAll(); });
 		document.getElementById('pc-custom').addEventListener('click', function () {
@@ -1244,6 +1041,118 @@ $(document).ready(function(){
 		}
 		CALCULATOR.renderSaves();
 		if (window.PCLayout) window.PCLayout.refreshSummaries();
+	})();
+
+	/* ---- Smart number boxes (2026-12-04, js/pc-kit.js): ▲ ▼ inside every box (+1 / −1, hold to repeat, Shift = 10; on a touch screen − at
+	   the left and + at the right), ArrowUp / ArrowDown, and an "=" button in the box whenever it holds a sum (13/5 + 4) that swaps the sum
+	   for its result (Enter does the same). The row works the sum out as you type anyway. "View" in the toolbar can hide the ▲ ▼. ---- */
+	var SMART = window.PCKit ? {
+		T: T, dec: DEC, plain: CALCULATOR.plainNum, digits: CALCULATOR.digits, num: CALCULATOR.parseNum,
+		fmt: function (v, d) {
+			var t;
+			if (d >= 0) t = v.toFixed(d);
+			else { var a = Math.abs(v); t = a !== 0 && a < 1e-6 ? v.toFixed(10).replace(/0+$/, '') : String(+v.toPrecision(10)); }
+			if (t === '-0') t = '0';
+			return t.replace('.', DEC);
+		}
+	} : null;
+	if (SMART) {
+		var stc = document.createElement('style');   // the boxes get a little wider so the number still has room beside the ▲ ▼
+		stc.textContent = '.equation .pck-w>.input{width:5.7em}.equation .pck-w>.small-input{width:4.6em}.equation .fraction-line{width:4.6em}' +
+			'@media (pointer:coarse){.equation .pck-w>.input{width:6.8em}.equation .pck-w>.small-input{width:6.3em}.equation .fraction-line{width:6.3em}}' +
+			'body.pck-nostep .equation .pck-w>.input{width:4.5em}body.pck-nostep .equation .pck-w>.small-input{width:3.4em}body.pck-nostep .equation .fraction-line{width:3.4em}' +
+			'.equation .pck-w.pck-x>.input{width:7.2em}@media (pointer:coarse){.equation .pck-w.pck-x>.input{width:8.6em}}';
+		document.head.appendChild(stc);
+		$('.equation .input').each(function () { PCKit.smart(this, SMART); });
+		var calc1 = CALCULATOR.calcRow;
+		CALCULATOR.calcRow = function (row) { calc1(row); $(row).find('.input').each(function () { PCKit.refresh(this); }); };
+	}
+
+	/* ---- View (2026-12-04): calculations in columns (Auto = as many as fit, 1-4), the ▲ ▼ buttons on / off, and Fill window: the calculator
+	   covers the whole browser window (Esc or the button goes back). Saved as localStorage mes-percentagecalculator:view = {c: 'a'|'1'..'4', s: 0|1}.
+	   The page's own Standard | Wide | Theatre switch (main_js/aside.js) sets the width; Auto puts two or more columns side by side once there is room. ---- */
+	(function () {
+		var grid = document.querySelector('.pc-eqs'), main = document.getElementById('main-content'), bar = document.querySelector('.pc-toolbar');
+		if (!grid || !main || !bar) return;
+		var st = document.createElement('style');
+		st.textContent =
+			'.pc-eqs{display:grid;grid-template-columns:minmax(0,1fr);column-gap:1em;align-items:start}' +
+			'.pc-eqs.pc-cols-a{grid-template-columns:repeat(auto-fill,minmax(min(100%,27em),1fr))}.pc-eqs.pc-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+			'.pc-eqs.pc-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.pc-eqs.pc-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}' +
+			'@media (max-width:700px){.pc-eqs.pc-eqs{grid-template-columns:minmax(0,1fr)}}' +
+			'.pc-eqs.pc-multi>.equation{container-type:inline-size;min-width:0}' +
+			'@container (max-width:36em){.input-container{flex:0 0 100%;margin-left:0;padding-left:0}}' +
+			'.pc-toolbar-view{display:inline-flex}.pc-vwpop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.55em 0.8em;align-items:center;margin:0 0 0.8em auto;max-width:30em;padding:0.8em 0.9em;border:1px solid #cbcbcb;border-radius:0.6em;background:#f7f9fb;font-size:0.95em}' +
+			'.pc-vwpop[hidden]{display:none}.pc-vw-l{font-weight:700;color:#333}.pc-vw-seg{display:inline-flex;flex-wrap:wrap;gap:0.3em}' +
+			'.pc-vw-c{font:inherit;min-width:2.4em;padding:0.3em 0.7em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}.pc-vw-c[aria-pressed=true]{background:#1479c7;border-color:#1479c7;color:#fff;font-weight:700}' +
+			'.pc-vw-n{grid-column:1/-1;margin:0;font-size:0.88em;color:#555;line-height:1.4}.pc-vw-chk{grid-column:1/-1;display:flex;gap:0.5em;align-items:center;cursor:pointer;color:#333}.pc-vw-x{grid-column:1/-1;justify-self:start}' +
+			'body.dark-mode .pc-vwpop{background:#1c2733;border-color:#3f5568}body.dark-mode .pc-vw-l,body.dark-mode .pc-vw-chk{color:#eef2f6}body.dark-mode .pc-vw-n{color:#b8c4d0}' +
+			'body.dark-mode .pc-vw-c{background:#0f1720;color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-vw-c[aria-pressed=true]{background:#6cb6f5;border-color:#6cb6f5;color:#111}' +
+			'.pc-fill-btn{font:inherit;font-size:0.9em;font-weight:700;padding:0.25em 0.8em;border:0;border-radius:999px;background:#1479c7;color:#fff;cursor:pointer;white-space:nowrap}.pc-fill-btn:hover{background:#0d5ea3}' +
+			'body.dark-mode .pc-fill-btn{background:#6cb6f5;color:#111}' +
+			'#main-content.pc-fill{position:fixed;inset:0;z-index:2147483000;margin:0;overflow:auto;box-sizing:border-box;padding:10px max(16px,2vw) 48px;background:#f4f5f7;-webkit-overflow-scrolling:touch}' +
+			'body.dark-mode #main-content.pc-fill{background:#1a1a1a}html.pc-fill-on,html.pc-fill-on body{overflow:hidden}' +
+			'html.pc-fill-on ins.adsbygoogle[data-anchor-status],html.pc-fill-on ins.adsbygoogle[data-vignette-loaded],html.pc-fill-on .google-auto-placed{display:none !important}' +
+			'#main-content.pc-fill .pc-toolbar{position:sticky;top:-10px;z-index:5;margin-top:0;padding:0.45em 0;background:inherit}';
+		document.head.appendChild(st);
+		var VKEY = 'mes-percentagecalculator:view', V = CALCULATOR.readJ(VKEY, {}) || {};
+		if (!/^(a|1|2|3|4)$/.test(V.c)) V.c = 'a';
+		function applyView() {
+			grid.classList.remove('pc-cols-a', 'pc-cols-1', 'pc-cols-2', 'pc-cols-3', 'pc-cols-4');
+			grid.classList.add('pc-cols-' + V.c);
+			document.body.classList.toggle('pck-nostep', V.s === 0);
+			$('.pc-vw-c').each(function () { this.setAttribute('aria-pressed', this.getAttribute('data-c') === V.c ? 'true' : 'false'); });
+			$('#pc-vw-step').prop('checked', V.s !== 0);
+			multi();
+			if (PCChart) setTimeout(PCChart.renderAll, 0);
+		}
+		// .pc-multi = the calculations really are side by side now (drag-to-reorder then works in two directions)
+		function multi() { var n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length; grid.classList.toggle('pc-multi', n > 1); }
+		if (window.ResizeObserver) new ResizeObserver(function () { multi(); }).observe(grid); else $(window).on('resize', multi);
+		function saveView() { var o = {}; if (V.c !== 'a') o.c = V.c; if (V.s === 0) o.s = 0; if (Object.keys(o).length) CALCULATOR.writeJ(VKEY, o); else try { localStorage.removeItem(VKEY); } catch (e) {} }
+		var pop = null;
+		var $vb = $('<button type="button" id="pc-viewbtn" class="pc-link" aria-expanded="false" aria-haspopup="true"></button>').text(T('Columns') + ' ▾')
+			.attr('title', T('Calculations in columns, and the up / down buttons in the boxes')).on('click', function () {
+				if (!pop) {
+					pop = document.createElement('div'); pop.className = 'pc-vwpop'; pop.hidden = true; pop.setAttribute('role', 'group'); pop.setAttribute('aria-label', T('Columns'));
+					var cs = [['a', T('Auto')], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']];
+					pop.innerHTML = '<span class="pc-vw-l">' + T('Columns') + '</span><span class="pc-vw-seg">' + cs.map(function (c) { return '<button type="button" class="pc-vw-c" data-c="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</span>' +
+						'<p class="pc-vw-n">' + T('Auto puts calculations side by side when the page is wide: choose Wide or Theatre at the top of the page, or Fill window.') + '</p>' +
+						(SMART ? '<label class="pc-vw-chk"><input type="checkbox" id="pc-vw-step"> ' + T('Up / down buttons in the number boxes') + '</label>' : '') +
+						'<button type="button" class="pc-vbtn pc-vbtn--ghost pc-vw-x">' + T('Close') + '</button>';
+					bar.parentNode.insertBefore(pop, bar.nextSibling);
+					$(pop).on('click', '.pc-vw-c', function () { V.c = this.getAttribute('data-c'); saveView(); applyView(); })
+						.on('change', '#pc-vw-step', function () { V.s = this.checked ? 1 : 0; saveView(); applyView(); })
+						.on('click', '.pc-vw-x', function () { pop.hidden = true; $vb.attr('aria-expanded', 'false'); $vb.focus(); });
+				}
+				pop.hidden = !pop.hidden; $vb.attr('aria-expanded', String(!pop.hidden)); applyView();
+			});
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop && !pop.hidden) { pop.hidden = true; $vb.attr('aria-expanded', 'false'); } });
+
+		// Fill window (not in the app: the app already fills the phone)
+		var $fb = null;
+		if (!window.Capacitor) {
+			$fb = $('<button type="button" id="pc-fillbtn" class="pc-fill-btn" data-mes-fill aria-pressed="false"></button>');
+			var paintFill = function () { var on = main.classList.contains('pc-fill'); $fb.text(on ? '✕ ' + T('Exit window') : '⤢ ' + T('Fill window')).attr({ 'aria-pressed': on ? 'true' : 'false', title: on ? T('Back to the page (Esc)') : T('Make the calculator fill the whole browser window') }); };
+			var setFill = function (on) {
+				var y = window.pageYOffset;
+				if (on) { main.__y = y; main.classList.add('pc-fill'); document.documentElement.classList.add('pc-fill-on'); main.scrollTop = 0; }
+				else { main.classList.remove('pc-fill'); document.documentElement.classList.remove('pc-fill-on'); if (main.__y != null) window.scrollTo(0, main.__y); }
+				paintFill();
+				try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+				if (PCChart) setTimeout(PCChart.renderAll, 30);
+			};
+			$fb.on('click', function () { setFill(!main.classList.contains('pc-fill')); });
+			document.addEventListener('keydown', function (e) {
+				if (e.key !== 'Escape' || !main.classList.contains('pc-fill') || e.defaultPrevented) return;
+				if ((pop && !pop.hidden) || document.querySelector('.pc-vpop:not([hidden])')) return;   // Esc closes an open panel first
+				setFill(false);
+			});
+			paintFill();
+		}
+		if (!window.Capacitor) $(bar).append($('<span class="pc-toolbar-view"></span>').append($vb));   // the app is always one column on a phone
+		if ($fb) $(bar).prepend($fb);
+		applyView();
 	})();
 
 	// restore the saved values (or open a shared link) once the layout controls exist

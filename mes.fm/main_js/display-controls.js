@@ -101,6 +101,12 @@
     document.querySelectorAll(".page-description, .page-content .sentence, .page-content .header2, .calc__text, [data-text-scale]" + (scaleMain ? ", #main-content" : "")).forEach(function (el) {
         if (targets.indexOf(el) === -1) targets.push(el);
     });
+    /* 2026-12-04: an element inside another target already grows with it (em), so scaling it too made it grow twice
+       (A+ 200% put .sentence text inside #main-content at 4x: the FAQ paragraphs on the percentage guide pages). */
+    targets = targets.filter(function (el) {
+        for (var p = el.parentElement; p; p = p.parentElement) if (targets.indexOf(p) !== -1) return false;
+        return true;
+    });
     var downBtn = document.getElementById("textSizeDownBtn");
     var upBtn = document.getElementById("textSizeUpBtn");
     var index;

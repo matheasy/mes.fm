@@ -61,6 +61,7 @@ def script_tail(page_name: str, i18n: str = "", ask: str = "") -> str:
         "</script>\n"
         '<script src="vendor/app-migrate.js"></script>\n'
         + i18n.replace("%", "%%") +
+        '<script src="js/pc-kit.js"></script>\n'   # charts + smart number boxes (2026-12-04), needed by calculator.js
         '<script src="js/calculator.js?v=3.3"></script>\n'
         '<script src="vendor/app-nav.js"></script>\n'
         '<script src="vendor/app-features.js"></script>\n'
@@ -298,6 +299,7 @@ def main() -> None:
 
     (WWW / "js").mkdir(exist_ok=True)
     shutil.copy(SRC / "js" / "percentagecalculator.js", WWW / "js" / "calculator.js")
+    shutil.copy(SRC / "js" / "pc-kit.js", WWW / "js" / "pc-kit.js")
     (WWW / "img").mkdir(exist_ok=True)
     # mes.fm "Math Easy Solutions" header badge — checked in under vendor/
     shutil.copy(WWW / "vendor" / "mes-logo-small.png",

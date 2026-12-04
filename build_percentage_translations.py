@@ -583,6 +583,68 @@ CHART_JS = {
 "ar": {"Hide charts": "إخفاء الرسوم البيانية", "Show charts": "إظهار الرسوم البيانية", "Show or hide a chart under each calculation": "إظهار أو إخفاء رسم بياني تحت كل حساب", "Drag to change": "اسحب للتغيير", "average": "المتوسط"},
 }
 
+# 2026-12-04 (js/pc-kit.js + the View / Fill window controls in js/percentagecalculator.js): number-box buttons, columns, Fill window,
+# and the guide pages' chart toggle (build_percentage_guides.py adds these to PCG_I18N too).
+KIT_KEYS = ["Work it out", "Add 1", "Add 1 (hold to keep going)", "Take away 1", "Take away 1 (hold to keep going)", "Columns", "Auto",
+            "Calculations in columns, and the up / down buttons in the boxes",
+            "Auto puts calculations side by side when the page is wide: choose Wide or Theatre at the top of the page, or Fill window.",
+            "Up / down buttons in the number boxes", "Fill window", "Exit window", "Back to the page (Esc)",
+            "Make the calculator fill the whole browser window", "Hide chart", "Show chart", "Drag to change", "average", "Close"]
+_KIT = {
+"es": ["Calcular", "Sumar 1", "Sumar 1 (mantén pulsado para seguir)", "Restar 1", "Restar 1 (mantén pulsado para seguir)", "Columnas", "Auto",
+       "Cálculos en columnas y los botones arriba / abajo en las casillas",
+       "Auto pone los cálculos uno al lado del otro cuando la página es ancha: elige Wide o Theatre arriba de la página, o Llenar ventana.",
+       "Botones arriba / abajo en las casillas", "Llenar ventana", "Salir de la ventana", "Volver a la página (Esc)",
+       "Haz que la calculadora llene toda la ventana del navegador", "Ocultar gráfico", "Mostrar gráfico", "Arrastra para cambiar", "promedio", "Cerrar"],
+"pt": ["Calcular", "Somar 1", "Somar 1 (segure para continuar)", "Subtrair 1", "Subtrair 1 (segure para continuar)", "Colunas", "Auto",
+       "Cálculos em colunas e os botões para cima / para baixo nas caixas",
+       "Auto coloca os cálculos lado a lado quando a página é larga: escolha Wide ou Theatre no topo da página, ou Preencher janela.",
+       "Botões para cima / para baixo nas caixas", "Preencher janela", "Sair da janela", "Voltar à página (Esc)",
+       "Faça a calculadora ocupar toda a janela do navegador", "Ocultar gráfico", "Mostrar gráfico", "Arraste para mudar", "média", "Fechar"],
+"id": ["Hitung", "Tambah 1", "Tambah 1 (tahan untuk terus)", "Kurangi 1", "Kurangi 1 (tahan untuk terus)", "Kolom", "Otomatis",
+       "Perhitungan dalam kolom, dan tombol naik / turun di dalam kotak",
+       "Otomatis menaruh perhitungan berdampingan saat halaman lebar: pilih Wide atau Theatre di atas halaman, atau Isi jendela.",
+       "Tombol naik / turun di kotak angka", "Isi jendela", "Keluar dari jendela", "Kembali ke halaman (Esc)",
+       "Buat kalkulator memenuhi seluruh jendela browser", "Sembunyikan grafik", "Tampilkan grafik", "Seret untuk mengubah", "rata-rata", "Tutup"],
+"fr": ["Calculer", "Ajouter 1", "Ajouter 1 (maintenez pour continuer)", "Retirer 1", "Retirer 1 (maintenez pour continuer)", "Colonnes", "Auto",
+       "Calculs en colonnes et boutons haut / bas dans les cases",
+       "Auto place les calculs côte à côte quand la page est large : choisissez Wide ou Theatre en haut de la page, ou Plein écran fenêtre.",
+       "Boutons haut / bas dans les cases", "Plein écran fenêtre", "Quitter la fenêtre", "Revenir à la page (Échap)",
+       "La calculatrice remplit toute la fenêtre du navigateur", "Masquer le graphique", "Afficher le graphique", "Faites glisser pour modifier", "moyenne", "Fermer"],
+"de": ["Ausrechnen", "1 dazu", "1 dazu (gedrückt halten für mehr)", "1 weniger", "1 weniger (gedrückt halten für mehr)", "Spalten", "Auto",
+       "Rechnungen in Spalten und die Auf- / Ab-Tasten in den Feldern",
+       "Auto stellt die Rechnungen nebeneinander, wenn die Seite breit ist: oben auf der Seite Wide oder Theatre wählen, oder Fenster füllen.",
+       "Auf- / Ab-Tasten in den Zahlenfeldern", "Fenster füllen", "Fenster verlassen", "Zurück zur Seite (Esc)",
+       "Der Rechner füllt das ganze Browserfenster", "Diagramm ausblenden", "Diagramm einblenden", "Zum Ändern ziehen", "Mittelwert", "Schließen"],
+"hi": ["हल करें", "1 जोड़ें", "1 जोड़ें (लगातार के लिए दबाए रखें)", "1 घटाएँ", "1 घटाएँ (लगातार के लिए दबाए रखें)", "कॉलम", "अपने आप",
+       "गणनाएँ कॉलम में, और बॉक्स में ऊपर / नीचे बटन",
+       "पेज चौड़ा होने पर 'अपने आप' गणनाओं को साथ-साथ रखता है: पेज के ऊपर Wide या Theatre चुनें, या पूरी विंडो।",
+       "संख्या बॉक्स में ऊपर / नीचे बटन", "पूरी विंडो", "विंडो से बाहर", "पेज पर वापस (Esc)",
+       "कैलकुलेटर को पूरी ब्राउज़र विंडो में दिखाएँ", "चार्ट छिपाएँ", "चार्ट दिखाएँ", "बदलने के लिए खींचें", "औसत", "बंद करें"],
+"vi": ["Tính", "Cộng 1", "Cộng 1 (giữ để tiếp tục)", "Trừ 1", "Trừ 1 (giữ để tiếp tục)", "Cột", "Tự động",
+       "Các phép tính theo cột, và nút lên / xuống trong ô",
+       "Tự động đặt các phép tính cạnh nhau khi trang rộng: chọn Wide hoặc Theatre ở đầu trang, hoặc Toàn cửa sổ.",
+       "Nút lên / xuống trong ô số", "Toàn cửa sổ", "Thoát cửa sổ", "Quay lại trang (Esc)",
+       "Cho máy tính chiếm toàn bộ cửa sổ trình duyệt", "Ẩn biểu đồ", "Hiện biểu đồ", "Kéo để thay đổi", "trung bình", "Đóng"],
+"tr": ["Hesapla", "1 ekle", "1 ekle (devam etmek için basılı tutun)", "1 çıkar", "1 çıkar (devam etmek için basılı tutun)", "Sütunlar", "Otomatik",
+       "Hesaplamalar sütunlarda ve kutulardaki yukarı / aşağı düğmeleri",
+       "Otomatik, sayfa genişken hesaplamaları yan yana koyar: sayfanın üstünden Wide veya Theatre'ı ya da Pencereyi doldur'u seçin.",
+       "Sayı kutularında yukarı / aşağı düğmeleri", "Pencereyi doldur", "Pencereden çık", "Sayfaya dön (Esc)",
+       "Hesap makinesi tüm tarayıcı penceresini kaplasın", "Grafiği gizle", "Grafiği göster", "Değiştirmek için sürükleyin", "ortalama", "Kapat"],
+"ja": ["計算する", "1増やす", "1増やす（押し続けると連続）", "1減らす", "1減らす（押し続けると連続）", "列", "自動",
+       "計算を列に並べる、入力欄の上下ボタン",
+       "自動：ページが広いときは計算を横に並べます。ページ上部で Wide か Theatre、またはウィンドウ全体を選んでください。",
+       "入力欄の上下ボタン", "ウィンドウ全体", "ウィンドウ表示を終了", "ページに戻る（Esc）",
+       "計算機をブラウザのウィンドウ全体に表示", "グラフを隠す", "グラフを表示", "ドラッグして変更", "平均", "閉じる"],
+"ar": ["احسب", "أضف 1", "أضف 1 (اضغط مطولًا للاستمرار)", "اطرح 1", "اطرح 1 (اضغط مطولًا للاستمرار)", "الأعمدة", "تلقائي",
+       "الحسابات في أعمدة، وأزرار الأعلى / الأسفل في الخانات",
+       "التلقائي يضع الحسابات جنبًا إلى جنب عندما تكون الصفحة عريضة: اختر Wide أو Theatre أعلى الصفحة، أو ملء النافذة.",
+       "أزرار الأعلى / الأسفل في خانات الأرقام", "ملء النافذة", "الخروج من النافذة", "العودة إلى الصفحة (Esc)",
+       "اجعل الآلة الحاسبة تملأ نافذة المتصفح كلها", "إخفاء الرسم", "إظهار الرسم", "اسحب للتغيير", "المتوسط", "إغلاق"],
+}
+KIT_JS = {code: dict(zip(KIT_KEYS, vals)) for code, vals in _KIT.items()}
+assert all(len(v) == len(KIT_KEYS) for v in _KIT.values())
+
 def esc(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
 
@@ -809,7 +871,7 @@ def translate(src, code):
     a = h.index('<div class="hide-div-button button selected">%s</div>' % L["notes_btn"])
     h = h[:a] + box + h[a:]
     # strings for js/percentagecalculator.js (must exist before it loads)
-    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
+    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script>$.getScript("/percentagecalculator/js/percentagecalculator.js',
         '<script>window.PC_I18N = %s;</script><script>$.getScript("/percentagecalculator/js/percentagecalculator.js' % json.dumps(cfg, ensure_ascii=False))
     if L.get("rtl"):
