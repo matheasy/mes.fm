@@ -42,7 +42,9 @@
 	var curHit = null;
 	async function paintAll(scroll) {
 		var hits = bar.hits(), pages = {};
-		hits.forEach(function (h) { pages[h.g] = h.p; });
+		var cg = curHit ? curHit.g : PD.cur;   // only the pages round the current hit get a text layer: a common word in a big book is on every page
+		hits.forEach(function (h) { if (Math.abs(h.g - cg) <= 2) pages[h.g] = h.p; });
+		if (PD.tlKeep) { PD.tlKeep.find = Object.keys(pages).map(function (g) { return pages[g]; }); PD.tlSweep(); }
 		for (var g in pages) await PD.textLayer(pages[g]);
 		var all = [], cur = [];
 		hits.forEach(function (h) { var rs = rangesFor(h); all = all.concat(rs); if (h === curHit) cur = rs; });
@@ -58,7 +60,7 @@
 		var el = PD.pageEl(h.p); if (el && !el.querySelector(".pd-tl")) F.reveal(view, el.getBoundingClientRect());
 		clearTimeout(paintT); paintT = setTimeout(function () { paintAll(true); }, 0);
 	}
-	function clear() { curHit = null; F.unpaint(); }
+	function clear() { curHit = null; F.unpaint(); if (PD.tlKeep) { PD.tlKeep.find = []; PD.tlSweep(); } }
 	var bar = F.bar({ mount: wrap, theme: "dark", groupWord: "pages", placeholder: "Find in this PDF…", search: search, go: go, clear: clear,
 		onOpen: function () { wrap.hidden = false; $("pd-findbtn").setAttribute("aria-pressed", "true"); },
 		onClose: function () { wrap.hidden = true; $("pd-findbtn").setAttribute("aria-pressed", "false"); } });

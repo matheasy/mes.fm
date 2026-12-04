@@ -303,6 +303,7 @@
       return false;
     }
     st.map = map; st.nodes = items.map(function (i) { return i.node; }); st.boxes = items.map(function (i) { return i.box || null; }); st.key = ++keyN; st.panelOver = null;
+    st.hook = !!(hk && hk.items.length && items === hk.items);
     st.selText = mode === 'selection' && hasSel ? sel.toString().trim() : ''; st.words = tk.words; st.starts = tk.sentStarts; st.text = tk.text; st.mode = mode; st.docs = !!pre;
     st.lang = SR.detectLang(tk.text) || (document.documentElement.lang || '').toLowerCase();
     st.idx = 0;
@@ -477,7 +478,21 @@
   var restartTimer = 0;
   function restartSoon() { clearTimeout(restartTimer); restartTimer = setTimeout(function () { if (st.active && st.playing) speakFrom(st.idx); }, 250); }
 
-  function done() {
+  // a page that hands over its text a part at a time (mes.fm/pdf: a few pages) is asked for the next part at the end of this one
+  function moreFromHook() {
+    var src = window.__mesraSource;
+    if (!st.hook || !src || typeof src.more !== 'function') return false;
+    var gen = st.gen, key = st.key;
+    setStatus('Getting the next pages…');
+    Promise.resolve().then(function () { return src.more(); }).then(function (ok) {
+      if (!st.active || gen !== st.gen || key !== st.key) return;
+      if (!ok || !collect('page')) { finish(); return; }
+      setStatus(''); sentIdx = -1; applyText(); speakFrom(st.idx);
+    }, function () { if (st.active && gen === st.gen) finish(); });
+    return true;
+  }
+  function done() { if (!moreFromHook()) finish(); }
+  function finish() {
     st.playing = false; st.idx = st.words ? st.words.length - 1 : 0; clearHighlight(); fillUi();
     if (P.closeWhenDone) stopAll();
   }
@@ -631,6 +646,8 @@
   document.addEventListener('selectionchange', function () { clearTimeout(selCheck.t); selCheck.t = setTimeout(selCheck, 150); });
 
   function stopAll() {
+    if (st.hook && window.__mesraSource && typeof window.__mesraSource.stop === 'function') { try { window.__mesraSource.stop(); } catch (e) { /* ignore */ } }
+    st.hook = false;
     stopSpeech(); clearHighlight(); st.active = false; st.playing = false; st.words = null; st.map = null; restoreText(); st.nodes = null;
     closePip();
     if (ui) { ui.host.remove(); ui = null; }

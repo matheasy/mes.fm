@@ -125,12 +125,18 @@
 	   and scaled with the page, so the word being read is highlighted on the page itself. Reading starts at the page you are on. Text you
 	   added with the tools is not read (only the PDF's own text). The header's speaker button uses the same source (window.__mesraSource). */
 	var measureCtx = document.createElement("canvas").getContext("2d");
+	/* p._lines (pdf.js getTextContent grouped into lines) is kept per page: small, and it saves asking pdf.js again */
+	async function pageLines(p) {
+		if (!p._lines) { if (!p._linesP) p._linesP = p.proxy.getTextContent().then(function (tc) { return M.groupText(tc.items, tc.styles); }, function () { return []; }); p._lines = await p._linesP; p._linesP = null; }
+		return p._lines;
+	}
 	async function textLayer(p) {
 		var el = PD.pageEl(p); if (!el || p.blank || !p.proxy) return 0;
 		var tl = el.querySelector(".pd-tl");
 		if (!tl || tl._key !== (p.rot0 + p.rot)) {
 			if (tl) tl.remove();
-			if (!p._lines) { try { var tc = await p.proxy.getTextContent(); p._lines = M.groupText(tc.items, tc.styles); } catch (e) { p._lines = []; } }
+			await pageLines(p);
+			el = PD.pageEl(p); if (!el) return 0; tl = el.querySelector(".pd-tl"); if (tl && tl._key === (p.rot0 + p.rot)) { tl.style.transform = "scale(" + PD.zoom + ")"; return tl.childNodes.length; } if (tl) tl.remove();
 			var vp = PD.vp(p, 1); tl = document.createElement("div"); tl.className = "pd-tl"; tl._key = p.rot0 + p.rot;
 			tl.style.width = vp.width + "px"; tl.style.height = vp.height + "px"; tl.setAttribute("aria-hidden", "false");
 			var q = (p.rot0 + p.rot) % 180 === 90;
@@ -148,31 +154,80 @@
 		return tl.childNodes.length;
 	}
 	PD.textLayer = textLayer;
+	/* Text layers are only kept where they are needed (2026-12-04: Read aloud on a 1,356-page book built one for every page, 64,000+ spans
+	   that were never removed, and zooming then took over a second): pages that are drawn (Select text), the pages Read aloud is reading
+	   (PD.tlKeep.read) and the pages round the current Find hit (PD.tlKeep.find). Everything else is dropped, a moment after pages change. */
+	PD.tlKeep = { read: [], find: [] };
+	function tlSweep() {
+		if (!PD.doc) return; var keep = PD.tlKeep.read.concat(PD.tlKeep.find);
+		document.querySelectorAll("#pd-pages .pd-tl").forEach(function (tl) {
+			var el = tl.parentNode, p = null; for (var i = 0; i < PD.doc.pages.length; i++) if (PD.pageEl(PD.doc.pages[i]) === el) { p = PD.doc.pages[i]; break; }
+			if (!p || (!p._rendered && keep.indexOf(p) < 0)) tl.remove();
+		});
+	}
+	var sweepT = 0; PD.tlSweep = function () { clearTimeout(sweepT); sweepT = setTimeout(tlSweep, 400); };
+	PD.on("rendered", PD.tlSweep);
 	PD.on("layout", function () { if (PD.doc) PD.doc.pages.forEach(function (p) { var el = PD.pageEl(p), tl = el && el.querySelector(".pd-tl"); if (tl) { if (tl._key !== (p.rot0 + p.rot)) tl.remove(); else tl.style.transform = "scale(" + PD.zoom + ")"; } }); });
-	function readStart() {
+	function startPage() {
 		var p = PD.doc && PD.doc.pages[Math.max(0, PD.cur)], v = $("pd-view").getBoundingClientRect();
 		if (PD.doc) for (var i = 0; i < PD.doc.pages.length; i++) { var el = PD.pageEl(PD.doc.pages[i]); if (el && el.getBoundingClientRect().bottom > v.top + 40) { p = PD.doc.pages[i]; break; } }
-		var el2 = p && PD.pageEl(p), tl = el2 && el2.querySelector(".pd-tl");
-		return tl && PD.doc.pages.indexOf(p) > 0 ? tl : null;
+		return Math.max(0, PD.doc.pages.indexOf(p));
 	}
-	window.__mesraSource = { roots: function () { return PD.doc ? [].slice.call(document.querySelectorAll("#pd-pages .pd-tl")) : []; }, start: readStart };
+	/* Read aloud reads a few pages at a time: the reader asks for more (window.__mesraSource.more) when it reaches the end of what it has,
+	   and the pages it has finished lose their text layer. The next pages' text is fetched from pdf.js in the background while it reads. */
+	var RA_LINES = 90, RA_MAXP = 4, RA_SCAN = 40, ra = null;
+	async function raWindow(from) {
+		var pages = PD.doc.pages, got = [], n = 0, scanned = 0, i = from;
+		while (i < pages.length && got.length < RA_MAXP && scanned < RA_SCAN && (n < RA_LINES || !got.length)) {
+			var p = pages[i++]; scanned++;
+			if (p.blank || !p.proxy) continue;
+			var k = (await pageLines(p)).length; if (!k) continue;
+			got.push(p); n += k;
+		}
+		return { pages: got, next: i };
+	}
+	async function raUse(w) {
+		var old = PD.tlKeep.read; PD.tlKeep.read = w.pages; ra.next = w.next; var n = 0;
+		for (var j = 0; j < w.pages.length; j++) n += await textLayer(w.pages[j]);
+		if (old.length) tlSweep();
+		for (var k = w.next; k < Math.min(PD.doc.pages.length, w.next + RA_MAXP); k++) { var p = PD.doc.pages[k]; if (!p.blank && p.proxy && !p._lines) pageLines(p); }   // read ahead, no DOM
+		return n;
+	}
+	window.__mesraSource = {
+		roots: function () {
+			if (!PD.doc) return [];
+			if (!ra) {   // the header's speaker button: start from the drawn pages from the one in view on (they already have their layer); more follows
+				var from = startPage(), got = [];
+				for (var i = from; i < PD.doc.pages.length && got.length < RA_MAXP; i++) { var pg = PD.doc.pages[i], e = PD.pageEl(pg); if (e && e.querySelector(".pd-tl")) got.push(pg); else if (got.length) break; }
+				ra = { next: got.length ? PD.doc.pages.indexOf(got[got.length - 1]) + 1 : from }; PD.tlKeep.read = got;
+			}
+			return PD.tlKeep.read.map(function (p) { var el = PD.pageEl(p); return el && el.querySelector(".pd-tl"); }).filter(Boolean);
+		},
+		start: function () { return null; },
+		more: async function () {
+			if (!ra || !PD.doc) return false;
+			while (ra.next < PD.doc.pages.length) { var w = await raWindow(ra.next); if (!ra) return false; if (w.pages.length) return (await raUse(w)) > 0; ra.next = w.next; }
+			return false;
+		},
+		stop: function () { ra = null; PD.tlKeep.read = []; PD.tlSweep(); }
+	};
 	var raLoading = false, raBtn = $("pd-read");
 	async function readAloud() {
 		if (!PD.doc) { PD.toast("Open a PDF first"); return; }
 		if (window.MESReadAloud && window.MESReadAloud.isActive && window.MESReadAloud.isActive()) { window.MESReadAloud.toggle(); return; }
 		if (raLoading) return; raLoading = true; raBtn.setAttribute("aria-busy", "true");
-		var n = 0; if (PD.doc.pages.length > 20) PD.toast("Getting the text of " + PD.doc.pages.length + " pages…", 4000);
-		for (var i = 0; i < PD.doc.pages.length; i++) n += await textLayer(PD.doc.pages[i]);
-		if (!n) { raLoading = false; raBtn.removeAttribute("aria-busy"); PD.toast("This PDF has no text to read: it is probably a scan (pictures of pages). mes.fm/image-to-text can read text from a picture.", 6000); return; }
+		ra = { next: 0 }; var n = 0, from = startPage();
+		while (from < PD.doc.pages.length && !n) { var w = await raWindow(from); if (!w.pages.length) { from = w.next; if (w.next >= PD.doc.pages.length) break; continue; } n = await raUse(w); from = w.next; }
+		if (!n) { ra = null; PD.tlKeep.read = []; raLoading = false; raBtn.removeAttribute("aria-busy"); PD.toast(startPage() > 0 ? "No text to read from this page on. Scroll up to read earlier pages." : "This PDF has no text to read: it is probably a scan (pictures of pages). mes.fm/image-to-text can read text from a picture.", 6000); return; }
 		var go = function () { raLoading = false; raBtn.removeAttribute("aria-busy"); if (window.MESReadAloud) window.MESReadAloud.read(); };
 		if (window.MESReadAloud) { go(); return; }
-		var sc = document.createElement("script"); sc.src = "/main_js/site-read-aloud.js?v=1"; sc.onload = go;
+		var sc = document.createElement("script"); sc.src = "/main_js/site-read-aloud.js?v=2"; sc.onload = go;
 		sc.onerror = function () { raLoading = false; raBtn.removeAttribute("aria-busy"); PD.toast("Read aloud could not load. Check your connection and try again."); };
 		document.head.appendChild(sc);
 	}
 	raBtn.onclick = readAloud;
 	document.addEventListener("keydown", function (e) { if (e.altKey && e.shiftKey && e.code === "KeyR" && PD.doc) { e.preventDefault(); readAloud(); } });
-	PD.on("open", function () { if (window.MESReadAloud) window.MESReadAloud.stop(); });
+	PD.on("open", function () { if (window.MESReadAloud) window.MESReadAloud.stop(); ra = null; PD.tlKeep.read = []; PD.tlKeep.find = []; });
 
 	/* ---------- ☁ Cloud: open from / keep saved to OneDrive, Dropbox, Google Drive or a synced folder (/main_js/cloud-files.js) ----------
 	   A save writes the same PDF as Download (annotations drawn into the pages; comments as PDF notes). Black cover boxes always make a

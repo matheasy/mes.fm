@@ -753,7 +753,7 @@
 },
 "/pdf":{
 "added":"2026-10-15",
-"updated":"2026-12-03",
+"updated":"2026-12-04",
 "type":"Tool"
 },
 "/pdf-tools":{
@@ -878,7 +878,7 @@
 },
 "/read-aloud":{
 "added":"2026-10-11",
-"updated":"2026-11-19",
+"updated":"2026-12-04",
 "type":"Browser extension"
 },
 "/redshift-simulator":{
