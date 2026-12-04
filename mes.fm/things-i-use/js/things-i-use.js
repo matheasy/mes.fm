@@ -34,6 +34,9 @@
 		{ id: "standing-desk", name: "Treesland electric standing desk (150 x 60 cm)", cat: "Desk", ic: "🧍",
 		  note: "Electric sit-stand desk. I switch between sitting and standing during long editing and livestream days.",
 		  q: "treesland electric standing desk", ca: "https://www.amazon.ca/dp/B0D7QBQ1B3" },
+		{ id: "mic-boom-arm", name: "Aveek overhead mic boom arm", cat: "Desk", ic: "🎙️",
+		  note: "Holds the microphone above the desk for livestreams and voice-overs, then swings out of the way. Clamps on the desk, fits 3/8\" and 5/8\" mics.",
+		  q: "aveek overhead mic boom arm", ca: "https://www.amazon.ca/dp/B0C5LLP8YF", mes: ["MES Livestreams", "/livestreams"] },
 		{ id: "head-shaver", name: "Mareio wet / dry electric head shaver", cat: "Personal care", ic: "🪒",
 		  note: "Rotary head shaver, wet or dry, charges with USB-C and has a travel lock.",
 		  q: "mareio electric head shaver", ca: "https://www.amazon.ca/dp/B0HGR1B2SK" }
