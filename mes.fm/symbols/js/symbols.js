@@ -197,6 +197,13 @@
 		{
 			name: "Sets & Logic",
 			items: [
+				{ c: "ℝ", n: "real numbers", k: "R reals blackboard bold double struck set", l: "\\mathbb{R}" },
+				{ c: "ℕ", n: "natural numbers", k: "N naturals blackboard bold double struck set", l: "\\mathbb{N}" },
+				{ c: "ℤ", n: "integers", k: "Z blackboard bold double struck set", l: "\\mathbb{Z}" },
+				{ c: "ℚ", n: "rational numbers", k: "Q rationals blackboard bold double struck set", l: "\\mathbb{Q}" },
+				{ c: "ℂ", n: "complex numbers", k: "C blackboard bold double struck set", l: "\\mathbb{C}" },
+				{ c: "ℙ", n: "prime numbers", k: "P primes probability blackboard bold double struck", l: "\\mathbb{P}" },
+				{ c: "ℍ", n: "quaternions", k: "H blackboard bold double struck", l: "\\mathbb{H}" },
 				{ c: "∈", n: "element of", k: "belongs to", l: "\\in" },
 				{ c: "∉", n: "not an element of", l: "\\notin" },
 				{ c: "∋", n: "contains as member", l: "\\ni" },
