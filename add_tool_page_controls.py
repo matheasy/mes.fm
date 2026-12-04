@@ -160,6 +160,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("exif-viewer", "EXIF Viewer"),
     ("contraction-timer", "Contraction Timer"),
     ("bmr-calculator", "BMR Calculator"),
+    ("cwa-calculator", "CWA / WAM Calculator"),   # also built by build_tool_apps.py
     ("primes", "Prime Numbers"),   # also built by build_tool_apps.py
     ("cryptography", "Cryptography Lab"),   # also built by build_tool_apps.py
     ("quantum-cryptography", "Cryptography Lab", "/cryptography"),
@@ -239,6 +240,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("fav", "MES Favourites"),
     ("ratings", "MES Ratings"),
     ("premium", "MES Premium"),
+    ("things-i-use", "Things I Use"),
     ("kids", "MES Kids"),   # MES Kids hub + activities (ad-free; built by build_tool_apps.py)
     ("kids-flashcards", "MES Kids", "/kids"),
     ("kids-animal-sounds", "MES Kids", "/kids"),

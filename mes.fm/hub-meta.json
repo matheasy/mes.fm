@@ -251,6 +251,11 @@
 "updated":"2026-11-24",
 "type":"Tool"
 },
+"/cwa-calculator":{
+"added":"2026-12-03",
+"updated":"2026-12-03",
+"type":"Calculator"
+},
 "/dark-mode":{
 "added":"2026-10-11",
 "updated":"2026-11-08",

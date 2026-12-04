@@ -1,0 +1,30 @@
+	/* MES Things I Use */
+	#ti .ti-lead {font-size:1.08em;margin:0 0 0.6em;}
+	#ti .ti-disc {background:var(--tint);border-left:4px solid var(--accent);padding:0.6em 0.9em;border-radius:0.4em;margin:0 0 1em;font-size:0.95em;}
+	#ti .ti-bar {display:flex;flex-wrap:wrap;gap:0.7em;align-items:center;margin:0 0 0.7em;}
+	#ti .ti-q {flex:1 1 14em;min-width:0;font-size:1em;padding:0.55em 0.8em;border:1px solid #c9d0d8;border-radius:0.5em;background:#fff;color:#1e2733;}
+	#ti .ti-store {display:inline-flex;align-items:center;gap:0.3em;flex-wrap:wrap;}
+	#ti .ti-lbl {font-weight:600;margin-right:0.2em;}
+	#ti .ti-store button, #ti .ti-chip {font:inherit;padding:0.4em 0.85em;border:1px solid #c9d0d8;border-radius:999px;background:#fff;color:#1e2733;cursor:pointer;}
+	#ti .ti-store button[aria-pressed="true"], #ti .ti-chip[aria-pressed="true"] {background:#9a3412;border-color:#9a3412;color:#fff;}
+	#ti .ti-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0 0 1em;}
+	#ti .ti-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:1em;}
+	#ti .ti-card {display:flex;flex-direction:column;gap:0.4em;padding:1.1em;border:1px solid #dfe4ea;border-radius:0.8em;background:#fff;color:#1e2733;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+	#ti .ti-ic {display:flex;align-items:center;justify-content:center;width:2.4em;height:2.4em;font-size:2em;border-radius:0.4em;background:var(--tint);}
+	#ti .ti-img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0.5em;}
+	#ti .ti-cat {font-size:0.82em;font-weight:700;letter-spacing:0.03em;color:#9a3412;}
+	#ti .ti-name {font-size:1.2em;margin:0;line-height:1.25;color:inherit;}
+	#ti .ti-note {margin:0;flex:1;color:#3d4756;}
+	#ti .ti-mes {margin:0;}
+	#ti .ti-buy {align-self:flex-start;margin-top:0.3em;padding:0.55em 1em;border-radius:0.5em;background:#9a3412;color:#fff !important;font-weight:700;text-decoration:none !important;}
+	#ti .ti-buy:hover, #ti .ti-buy:focus-visible {background:#7c2a0e;}
+	#ti .ti-none, #ti .ti-more {margin:1em 0 0;}
+	html.page-theatre #ti .ti-grid {grid-template-columns:repeat(auto-fill,minmax(17em,1fr));}
+	body.dark-mode #ti.ti .ti-card {background:#262a2e;border-color:#3a3f45;color:#ececec;}
+	body.dark-mode #ti.ti .ti-note {color:#c3c9d1;}
+	body.dark-mode #ti.ti .ti-cat {color:#fdba74;}
+	body.dark-mode #ti.ti .ti-disc {background:#3a2a20;color:#f1e6dc;}
+	body.dark-mode #ti.ti .ti-ic {background:#3a2a20;}
+	body.dark-mode #ti.ti .ti-q, body.dark-mode #ti.ti .ti-store button, body.dark-mode #ti.ti .ti-chip {background:#1f2226;border-color:#454b52;color:#ececec;}
+	body.dark-mode #ti.ti .ti-store button[aria-pressed="true"], body.dark-mode #ti.ti .ti-chip[aria-pressed="true"] {background:#c2410c;border-color:#c2410c;color:#fff;}
+	body.dark-mode #ti.ti .ti-buy {background:#c2410c;}

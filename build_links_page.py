@@ -123,6 +123,7 @@ SECTIONS = [
       R('Puzzles', 'https://mes.fm/puzzles', 'Math and logic puzzles with solutions.'),
       R('Memes', 'https://mes.fm/memes', 'Math and school memes.'),
       R('Mathiew (personal)', 'https://mes.fm/mathiew', 'Personal links and posts by Mathiew Estepho.'),
+      R('Things I Use', 'https://mes.fm/things-i-use', 'Products I use and like, with short notes and Amazon links.'),
     ]),
     ('Find your way around', [
       R('Site Search', 'https://mes.fm/search', 'Search every page on mes.fm.'),
