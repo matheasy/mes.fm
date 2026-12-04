@@ -132,3 +132,7 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 	#in .in-xc-v, #in .in-xc-l {font-size:0.86em;}
 	#in .in-xc-e {font-size:0.85em;color:var(--in-bad);margin-top:0.3em;}
 	.in-xchart {height:220px;}
+
+/* range / app / platform buttons carried into a card while it fills the window (carryFilters, 2026-12-04) */
+#in .in-fcarry {display:flex; flex-wrap:wrap; gap:.4em .8em; align-items:center; margin:.2em 0 .6em;}
+#in .in-fcarry .in-filters {margin:0;}

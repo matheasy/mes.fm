@@ -440,6 +440,10 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 	#in .in-xc-e {font-size:0.85em;color:var(--in-bad);margin-top:0.3em;}
 	.in-xchart {height:220px;}
 
+/* range / app / platform buttons carried into a card while it fills the window (carryFilters, 2026-12-04) */
+#in .in-fcarry {display:flex; flex-wrap:wrap; gap:.4em .8em; align-items:center; margin:.2em 0 .6em;}
+#in .in-fcarry .in-filters {margin:0;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -775,7 +779,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/installs/js/installs.js?v=7" defer></script>
+	<script src="/installs/js/installs.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

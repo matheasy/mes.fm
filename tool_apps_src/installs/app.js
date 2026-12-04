@@ -361,8 +361,32 @@
     document.querySelectorAll('#in .in-sec').forEach(function (sec) {
       var head = sec.querySelector('.in-head'); if (!head) return;
       var bar = head.querySelector('.in-hbtns') || head.appendChild(Object.assign(document.createElement('span'), { className: 'in-hbtns' }));
-      window.MESPanel.add(sec, { bar: bar, onChange: function () { if (SUM && sec.id === 'in-daysec') drawChart(); } });
+      window.MESPanel.add(sec, { bar: bar, onChange: function () { carryFilters(); if (SUM && sec.id === 'in-daysec') drawChart(); } });
     });
+    document.addEventListener('fullscreenchange', carryFilters);
+    document.addEventListener('webkitfullscreenchange', carryFilters);
+  }
+
+  /* 2026-12-04: the range / app / platform buttons go with the card while it fills the window or screen, so the range
+     can be changed without leaving Fill window. The same elements move (their handlers stay); they go back on close. */
+  var FHOME = null;
+  function carryFilters() {
+    var box = $('in-fcarry');
+    if (!FHOME) FHOME = { range: $('in-range'), rangeNext: $('in-range').nextSibling, filters: document.querySelector('#in .in-filters') };
+    var fs = document.fullscreenElement || document.webkitFullscreenElement;
+    var open = document.querySelector('#in .in-sec.mes-pfill') || (fs && fs.classList && fs.classList.contains('in-sec') ? fs : null);
+    if (open) {
+      if (!box) { box = document.createElement('div'); box.id = 'in-fcarry'; box.className = 'in-fcarry'; }
+      var head = open.querySelector('.in-head');
+      if (box.parentNode !== open) open.insertBefore(box, head ? head.nextSibling : open.firstChild);
+      if (FHOME.range.parentNode !== box) { box.appendChild(FHOME.range); box.appendChild(FHOME.filters); }
+    } else if (box) {
+      FHOME.range.parentNode.removeChild(FHOME.range);
+      var top = document.querySelector('#in .in-top');
+      top.insertBefore(FHOME.range, top.firstChild);
+      top.parentNode.insertBefore(FHOME.filters, top.nextSibling);
+      box.parentNode && box.parentNode.removeChild(box);
+    }
   }
 
   wire(); load(); panels();

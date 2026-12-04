@@ -19,7 +19,13 @@
     { k: 'copytext', name: 'Copy Text', bundle: 'fm.mes.copytext', ios: '6836608312', android: 'fm.mes.copytext', title: /copy text/i, web: '/copy-text' },
     { k: 'audio', name: 'Audio Editor', bundle: 'fm.mes.audio', ios: '6837411404', android: 'fm.mes.audio', title: /audio/i, web: '/audio' },
     { k: 'dimvolume', name: 'Dim & Volume', bundle: 'fm.mes.dimvolume', ios: '6836920574', android: 'fm.mes.dimvolume', title: /dim/i, web: '/mobile-apps#dim-volume' },
-    { k: 'openlimits', name: 'Open Limits', bundle: 'fm.mes.openlimits', ios: null, android: 'fm.mes.openlimits', title: /open limits/i, web: '/mobile-apps#open-limits' }
+    { k: 'openlimits', name: 'Open Limits', bundle: 'fm.mes.openlimits', ios: '6835241493', android: 'fm.mes.openlimits', title: /open limits/i, web: '/mobile-apps#open-limits' },
+    { k: 'upscale', name: 'Upscale', bundle: 'fm.mes.upscale', ios: '6838918132', android: 'fm.mes.upscale', title: /upscale/i, web: '/upscale' },
+    { k: 'ai', name: 'MES AI', bundle: 'fm.mes.ai', ios: '6838930248', android: 'fm.mes.ai', title: /mes ai/i, web: '/ai' },
+    { k: 'pdf', name: 'PDF', bundle: 'fm.mes.pdf', ios: '6840862916', android: 'fm.mes.pdf', title: /\bpdf\b/i, web: '/pdf' },
+    { k: 'loudness', name: 'Loudness', bundle: 'fm.mes.loudness', ios: '6841188103', android: 'fm.mes.loudness', title: /loudness/i, web: '/youtube-audio' },
+    { k: 'kids', name: 'Kids', bundle: 'fm.mes.kids', ios: '6841188586', android: 'fm.mes.kids', title: /mes kids/i, web: '/kids' },
+    { k: 'car', name: 'Car Sandbox', bundle: 'fm.mes.carsandbox', ios: '6841189194', android: 'fm.mes.carsandbox', title: /car sandbox/i, web: '/car-sandbox' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 
@@ -636,8 +642,32 @@
     document.querySelectorAll('#in .in-sec').forEach(function (sec) {
       var head = sec.querySelector('.in-head'); if (!head) return;
       var bar = head.querySelector('.in-hbtns') || head.appendChild(Object.assign(document.createElement('span'), { className: 'in-hbtns' }));
-      window.MESPanel.add(sec, { bar: bar, onChange: function () { if (SUM && sec.id === 'in-daysec') drawChart(); } });
+      window.MESPanel.add(sec, { bar: bar, onChange: function () { carryFilters(); if (SUM && sec.id === 'in-daysec') drawChart(); } });
     });
+    document.addEventListener('fullscreenchange', carryFilters);
+    document.addEventListener('webkitfullscreenchange', carryFilters);
+  }
+
+  /* 2026-12-04: the range / app / platform buttons go with the card while it fills the window or screen, so the range
+     can be changed without leaving Fill window. The same elements move (their handlers stay); they go back on close. */
+  var FHOME = null;
+  function carryFilters() {
+    var box = $('in-fcarry');
+    if (!FHOME) FHOME = { range: $('in-range'), rangeNext: $('in-range').nextSibling, filters: document.querySelector('#in .in-filters') };
+    var fs = document.fullscreenElement || document.webkitFullscreenElement;
+    var open = document.querySelector('#in .in-sec.mes-pfill') || (fs && fs.classList && fs.classList.contains('in-sec') ? fs : null);
+    if (open) {
+      if (!box) { box = document.createElement('div'); box.id = 'in-fcarry'; box.className = 'in-fcarry'; }
+      var head = open.querySelector('.in-head');
+      if (box.parentNode !== open) open.insertBefore(box, head ? head.nextSibling : open.firstChild);
+      if (FHOME.range.parentNode !== box) { box.appendChild(FHOME.range); box.appendChild(FHOME.filters); }
+    } else if (box) {
+      FHOME.range.parentNode.removeChild(FHOME.range);
+      var top = document.querySelector('#in .in-top');
+      top.insertBefore(FHOME.range, top.firstChild);
+      top.parentNode.insertBefore(FHOME.filters, top.nextSibling);
+      box.parentNode && box.parentNode.removeChild(box);
+    }
   }
 
   wire(); load(); panels();

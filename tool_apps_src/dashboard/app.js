@@ -305,7 +305,7 @@
     if (b.hasAttribute('data-goto')) { var c = root.querySelector('.db-card[data-p="' + b.getAttribute('data-goto') + '"]'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var li = b.closest('.db-it');
     if (li && b.hasAttribute('data-read')) { e.preventDefault(); markRead(li.getAttribute('data-key')); return; }
-    if (li && b.hasAttribute('data-open')) { st.read[li.getAttribute('data-key')] = 1; save(); setTimeout(function () { renderInbox(); renderChanges(); renderTiles(); }, 50); }
+    // Open ↗ no longer marks an item read (owner, 2026-12-04): only "Mark read" / "Mark all read" do.
   });
   $('db-inbox').addEventListener('click', function (e) { if (e.target.closest('a')) return; var li = e.target.closest('.db-it'); if (li) li.classList.toggle('is-open'); });
   $('db-unread').addEventListener('change', function () { st.f.unread = this.checked; save(); renderInbox(); });
