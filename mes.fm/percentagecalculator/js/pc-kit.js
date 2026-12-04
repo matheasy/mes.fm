@@ -226,6 +226,7 @@
 		'.pc-chart .pcc-tr{fill:var(--pcc-tr);stroke:var(--pcc-trs);stroke-width:1}.pc-chart .pcc-p{fill:var(--pcc-p)}.pc-chart .pcc-p2{fill:var(--pcc-p2)}.pc-chart .pcc-b{fill:var(--pcc-b)}.pc-chart .pcc-up{fill:var(--pcc-up)}.pc-chart .pcc-dn{fill:var(--pcc-dn);opacity:.55}' +
 		'.pc-chart .pcc-ln{stroke:var(--pcc-mut);stroke-width:1.2;stroke-dasharray:3 3;fill:none}.pc-chart .pcc-avl{stroke:var(--pcc-av);stroke-width:2;stroke-dasharray:4 3;fill:none}.pc-chart .pcc-av{fill:var(--pcc-av)}' +
 		'.pc-chart .pcc-up-t{fill:var(--pcc-up)}.pc-chart .pcc-dn-t{fill:var(--pcc-dn)}.pc-chart .pcc-rt{fill:none;stroke:var(--pcc-tr);stroke-width:9}.pc-chart .pcc-ra{fill:none;stroke:var(--pcc-p);stroke-width:9}.pc-chart .pcc-ro{fill:none;stroke:var(--pcc-p2);stroke-width:5;stroke-linecap:round}.pc-chart .pcc-rot{fill:none;stroke:var(--pcc-tr);stroke-width:5;opacity:.7}' +
+		'.pc-chart .pcc-lap{stroke:var(--pcc-hf);stroke-width:2;opacity:.85}.pc-chart .pcc-lapt{font-size:10.5px}' +
 		'.pc-chart .pcc-sq{fill:var(--pcc-tr);stroke:var(--pcc-trs);stroke-width:1}.pc-chart .pcc-dv{stroke:var(--pcc-trs);stroke-width:1}.pc-chart .pcc-mark{stroke:var(--pcc-tx);stroke-width:1.5}' +
 		'html body.dark-mode .pc-chart{--pcc-tr:#33404e;--pcc-trs:#56687a;--pcc-p:#5aa9f0;--pcc-p2:#9ccbf6;--pcc-b:#8798ab;--pcc-up:#4fc77f;--pcc-dn:#f07a74;--pcc-tx:#e8eef4;--pcc-mut:#b2bfcc;--pcc-hf:#16202a;--pcc-av:#b99bf2;background:rgba(0,0,0,0.22)}' +
 		'.pc-chartbtn-ico{display:inline-block;width:1em;height:0.9em;margin-right:0.25em;vertical-align:-0.05em}';
@@ -282,6 +283,7 @@
 	};
 	var handle = function (x, y, k, two) { return '<circle class="pcc-hit" cx="' + x + '" cy="' + y + '" r="16"/><circle class="' + (two ? 'pcc-h2' : 'pcc-h') + '" data-h="' + k + '" cx="' + x + '" cy="' + y + '" r="' + (two ? 6.5 : 8) + '"/>'; };
 	var txt = function (x, y, s, cls, anchor, extra) { return '<text x="' + x.toFixed(1) + '" y="' + y + '"' + (cls ? ' class="' + cls + '"' : '') + ' text-anchor="' + (anchor || 'middle') + '"' + (extra || '') + '>' + esc(s) + '</text>'; };
+	var MAXLAP = 9, LAPGAP = 6.5;   // up to 1000% drawn as laps round the pie
 	var clampX = function (x, W, half) { return Math.max(half, Math.min(W - half, x)); };
 
 	function chart(host, o) {
@@ -314,17 +316,30 @@
 			if (!s) { b.hidden = true; ring.innerHTML = bar.innerHTML = ''; return; }
 			b.hidden = false;
 			if (o.hidden && o.hidden()) return;
-			var W = bar.getBoundingClientRect().width || 0;
 			ring.style.display = s.kind === 'part' ? '' : 'none';
 			bar.classList.toggle('pcc-tall', s.kind !== 'part');
-			if (W < 60) { W = b.clientWidth - (s.kind === 'part' ? 86 : 16); if (W < 60) return; }   // hidden (a collapsed calculation): drawn when it shows
+			/* 2026-12-04: the picture grows with the room it has (k = 1 on a phone or a narrow column, up to o.maxScale() in a wide box,
+			   Fill window or the big view), so it never looks lost in a wide calculator; everything inside scales together */
+			var bw = b.clientWidth, km = o.maxScale ? +o.maxScale() || 1.5 : 1.5, k = Math.max(1, Math.min(km, bw / 520));
+			var f0 = s.kind === 'part' ? s.pct / 100 : 0, laps = f0 > 1 ? Math.min(MAXLAP, Math.ceil(f0 - 1e-9) - 1) : 0;
+			var Rv = laps ? Math.max(35, 32.5 + (laps - 1) * LAPGAP + 3.5) : 35, ringPx = s.kind === 'part' ? Math.round(2 * Rv * k) : 0;
+			ring.style.width = ring.style.height = ringPx ? ringPx + 'px' : '';
+			bar.style.height = Math.round((s.kind === 'part' ? 66 : 78) * k) + 'px';
+			var W = (bar.getBoundingClientRect().width || 0) / k;
+			if (W < 60) { W = (bw - (s.kind === 'part' ? ringPx + 16 : 16)) / k; if (W < 60) return; }   // hidden (a collapsed calculation): drawn when it shows
 			var h = '';
 			if (s.kind === 'part') {
 				/* the pie: up to 100% fills the thick ring; the part above 100% is a thinner ring AROUND it (one lap = another 100%),
 				   so the label in the middle never sits on it */
+				/* 2026-12-04: every further 100% is one more lap, a ring outside the last (up to MAXLAP rings; the picture grows to fit them) */
 				var f = s.pct / 100, L = pctLab(s.pct), fs = Math.max(7.5, Math.min(12.5, 34 / (L.length * 0.6)));
 				var rh = '<circle class="pcc-rt" cx="32" cy="32" r="24"/>' + (f > 0 ? arc(32, 32, 24, Math.min(1, f)) + ' class="pcc-ra"/>' : '');
-				if (f > 1) rh += '<circle class="pcc-rot" cx="32" cy="32" r="32.5"/>' + arc(32, 32, 32.5, Math.min(1, f - 1)) + ' class="pcc-ro"/>';
+				for (var j = 1; j <= laps; j++) {
+					var rj = 32.5 + (j - 1) * LAPGAP, fj = j < laps ? 1 : (f0 > MAXLAP + 1 ? 1 : f - j);
+					if (j === laps && fj < 1) rh += '<circle class="pcc-rot" cx="32" cy="32" r="' + rj + '"/>';
+					rh += fj >= 1 ? '<circle class="pcc-ro pcc-full" cx="32" cy="32" r="' + rj + '"/>' : arc(32, 32, rj, fj) + ' class="pcc-ro"/>';
+				}
+				ring.setAttribute('viewBox', (32 - Rv) + ' ' + (32 - Rv) + ' ' + (2 * Rv) + ' ' + (2 * Rv));
 				rh += txt(32, 32 + fs * 0.36, L, 'pcc-k', 'middle', ' style="font-size:' + fs.toFixed(1) + 'px"');
 				ring.innerHTML = rh;
 				ring.setAttribute('aria-label', L);
@@ -335,6 +350,15 @@
 				h += '<rect class="pcc-p" x="' + x0 + '" y="' + (y - 6) + '" width="' + Math.max(0, Math.min(xp, xw) - x0).toFixed(1) + '" height="12" rx="2"/>';
 				if (xp > xw) h += '<rect class="pcc-p2" x="' + xw.toFixed(1) + '" y="' + (y - 6) + '" width="' + (xp - xw).toFixed(1) + '" height="12" rx="2"/>';
 				h += '<line class="pcc-mark" x1="' + xw.toFixed(1) + '" y1="' + (y - 11) + '" x2="' + xw.toFixed(1) + '" y2="' + (y + 10) + '"/>';
+				// past 100%: a tick at every further 100% of the whole (200%, 300% ...), so the laps can be counted on the bar too
+				if (s.part > s.whole && s.whole > 0) {
+					var nt = Math.floor(Math.min(s.part, sc) / s.whole), every = Math.max(1, Math.ceil((nt - 1) / 12));
+					for (var m = 2; m <= nt; m += every) {
+						var xm = X(m * s.whole); if (xm - xw < 14) continue;
+						h += '<line class="pcc-lap" x1="' + xm.toFixed(1) + '" y1="' + (y - 6) + '" x2="' + xm.toFixed(1) + '" y2="' + (y + 6) + '"/>';
+						if ((xm - xw) / (m - 1) >= 34 && Math.abs(xm - xp) > 22) h += txt(xm, y + 21, m * 100 + '%', 'pcc-m pcc-lapt');
+					}
+				}
 				h += txt(clampX(xp, W, 22), y - 14, lab(s.part), 'pcc-k');
 				h += txt(clampX(xw, W, 34), y + 36, lab(s.whole) + ' = 100%', 'pcc-m');
 				// two handles: the part on the bar, the whole (100%) under its mark
@@ -420,10 +444,12 @@
 					var cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2, ang = Math.atan2(ev.clientX - cx, cy - ev.clientY);
 					if (ang < 0) ang += 2 * Math.PI;
 					if (Math.hypot(ev.clientX - cx, ev.clientY - cy) < r0.width * 0.18) return;   // the middle of the ring has no direction
-					var p = ang / (2 * Math.PI) * 100, prev = d.lastP == null ? Math.min(100, c.pct) : d.lastP;
-					if (prev >= 70 && p < 30) p = 100; else if (prev <= 30 && p > 70) p = 0;   // no jumping between 100% and 0% across the top
+					/* 2026-12-04: keep turning past the top for 200%, 300% ... (the nearest lap to where it was); back past 0% stops at 0% */
+					var a = ang / (2 * Math.PI) * 100, prev = d.lastP == null ? c.pct : d.lastP;
+					var p = a + 100 * Math.round((prev - a) / 100);
+					p = Math.max(0, Math.min(100 * (MAXLAP + 1), p));
 					d.lastP = p;
-					p = Math.max(0, Math.min(100, p)); p = snap(p, p < 10 ? 0.5 : 1);
+					p = snap(p, p < 10 ? 0.5 : 1);
 					write(c.setPct(p)); return;
 				}
 				var x = (ev.clientX - r0.left) * kx;

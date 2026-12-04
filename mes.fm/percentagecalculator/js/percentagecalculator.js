@@ -707,6 +707,8 @@ $(document).ready(function(){
 			$(row).children('.pc-chart').remove();   // a copy made by the + button (its listeners don't come with it)
 			var c = row.__pcc = PCKit.chart(row, {
 				T: T, dec: DEC,
+				// the picture grows with its box: up to 2.6x in the big view, 1.7x in Fill window, 1.5x on the page
+				maxScale: function () { var e = row.closest('.equation'); return e && e.classList.contains('pc-bigeq') ? 2.6 : document.documentElement.classList.contains('pc-fill-on') ? 1.7 : 1.5; },
 				spec: function () { return PCKit.spec(eqOf(row), num(row)); },
 				hidden: function () { return document.body.classList.contains('pc-nochart'); },
 				write: function (list) {
@@ -1109,7 +1111,7 @@ $(document).ready(function(){
 		// .pc-multi = the calculations really are side by side now (drag-to-reorder then works in two directions)
 		function multi() { var n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length; grid.classList.toggle('pc-multi', n > 1); }
 		if (window.ResizeObserver) new ResizeObserver(function () { multi(); }).observe(grid); else $(window).on('resize', multi);
-		function saveView() { var o = {}; if (V.c !== 'a') o.c = V.c; if (V.s === 0) o.s = 0; if (Object.keys(o).length) CALCULATOR.writeJ(VKEY, o); else try { localStorage.removeItem(VKEY); } catch (e) {} }
+		function saveView() { var o = {}; if (V.c !== 'a') o.c = V.c; if (V.s === 0) o.s = 0; if (V.w && Object.keys(V.w).length) o.w = V.w; if (Object.keys(o).length) CALCULATOR.writeJ(VKEY, o); else try { localStorage.removeItem(VKEY); } catch (e) {} }
 		var pop = null;
 		var $vb = $('<button type="button" id="pc-viewbtn" class="pc-link" aria-expanded="false" aria-haspopup="true"></button>').text(T('Columns') + ' ▾')
 			.attr('title', T('Calculations in columns, and the up / down buttons in the boxes')).on('click', function () {
@@ -1152,6 +1154,125 @@ $(document).ready(function(){
 		}
 		if (!window.Capacitor) $(bar).append($('<span class="pc-toolbar-view"></span>').append($vb));   // the app is always one column on a phone
 		if ($fb) $(bar).prepend($fb);
+
+		/* ---- 2026-12-04: per-calculation width + "Show big" ----
+		   ↔ on a calculation (only while they sit side by side) cycles its width: normal -> 2 columns -> the whole row (saved in V.w by id).
+		   ⤢ shows that ONE calculation big (bigger text and chart) with every calculation as a tab under it: click a tab, ‹ ›, or the
+		   arrow keys (outside a number box) to go through them; Esc / ✕ goes back. Good for presentations, with or without Fill window. */
+		if (!window.Capacitor) (function () {
+			var css2 = document.createElement('style');
+			css2.textContent =
+				'.pc-eqx{position:absolute;top:0.5em;right:0.3em;z-index:3;display:flex;flex-direction:column;gap:0.15em}.pc-customizing .pc-eqx{top:2.3em}' +
+				'.pc-eqs>.equation:not(.pc-collapsed) .input-row{padding-right:2.3em}' +
+				'.pc-eqx .pc-tool{width:1.7em;height:1.7em;font-size:0.95em;font-weight:700}.pc-eqx .pc-wbtn{display:none}.pc-eqs.pc-multi:not(.pc-big) .pc-eqx .pc-wbtn{display:flex}' +
+				'.pc-collapsed .pc-eqx{display:none}' +
+				'.pc-eqs.pc-multi>.equation.pc-span-w{grid-column:span 2}.pc-eqs.pc-multi>.equation.pc-span-f{grid-column:1/-1}' +
+				'.pc-eqs.pc-big{grid-template-columns:minmax(0,1fr) !important}.pc-eqs.pc-big>.equation:not(.pc-bigeq){display:none}' +
+				'.pc-eqs.pc-big>.pc-bigeq{grid-column:1/-1;font-size:1.32em}.pc-eqs.pc-big>.pc-bigeq .input-row{padding:1em 1.4em}' +
+				'.pc-eqs.pc-big>.pc-bigeq .pc-eqx{font-size:0.8em}' +
+				'.pc-bighead{display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;margin:0 0 0.7em}.pc-bighead[hidden],.pc-bigtabs[hidden]{display:none}' +
+				'.pc-bighead b{font-size:1.05em;margin-right:auto}.pc-bigbtn{font:inherit;font-size:0.92em;padding:0.3em 0.85em;border:1px solid #1479c7;border-radius:999px;background:#fff;color:#1479c7;cursor:pointer;white-space:nowrap}' +
+				'.pc-bigbtn:hover{background:#eef6fc}.pc-bigbtn--x{background:#1479c7;color:#fff}.pc-bigbtn--x:hover{background:#0d5ea3}' +
+				'.pc-bigtabs{display:flex;gap:0.6em;overflow-x:auto;padding:0.3em 0.1em 0.8em;margin:0.2em 0 1em;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}' +
+				'.pc-btab{flex:0 0 auto;width:15em;max-width:70vw;scroll-snap-align:start;text-align:left;font:inherit;font-size:0.9em;line-height:1.35;padding:0.6em 0.75em;border:1px solid #cbcbcb;border-radius:0.6em;background:#fff;color:#333;cursor:pointer}' +
+				'.pc-btab:hover{border-color:#1479c7}.pc-btab[aria-current=true]{border:2px solid #1479c7;background:#eef6fc}.pc-btab .pc-btn-n{display:block;font-size:0.8em;font-weight:700;color:#1479c7;margin-bottom:0.15em}' +
+				'.pc-btab .pc-btn-a{display:block;margin-top:0.3em;font-weight:700;font-size:1.1em;color:#0d5ea3}.pc-btab .pc-btn-a:empty{display:none}' +
+				'body.dark-mode .pc-bigbtn{background:#0f1720;color:#9cc8f0;border-color:#6cb6f5}body.dark-mode .pc-bigbtn:hover{background:#1c2733}body.dark-mode .pc-bigbtn--x{background:#6cb6f5;color:#111}' +
+				'body.dark-mode .pc-btab{background:#1f2429;color:#e4e4e4;border-color:#444}body.dark-mode .pc-btab:hover{border-color:#6cb6f5}body.dark-mode .pc-btab[aria-current=true]{border-color:#6cb6f5;background:#1c2733}' +
+				'body.dark-mode .pc-btab .pc-btn-n{color:#9cc8f0}body.dark-mode .pc-btab .pc-btn-a{color:#cfe6fb}body.dark-mode .pc-bighead b{color:#eef2f6}' +
+				'@media (max-width:700px){.pc-eqs.pc-big>.pc-bigeq{font-size:1.12em}.pc-eqs.pc-big>.pc-bigeq .input-row{padding:0.8em}}';
+			document.head.appendChild(css2);
+			if (!V.w || typeof V.w !== 'object') V.w = {};
+			var W_ICO = '↔', BIG_ICO = '⤢', bigId = null;
+			var eqs = function () { return Array.prototype.filter.call(grid.children, function (e) { return e.classList && e.classList.contains('equation'); }); };
+			function paintW(eq) {
+				var w = V.w[eq.id] || '';
+				eq.classList.toggle('pc-span-w', w === 'w'); eq.classList.toggle('pc-span-f', w === 'f');
+				var b = eq.querySelector('.pc-wbtn');
+				if (b) b.title = w === 'f' ? T('Width: the whole row (click for normal)') : w === 'w' ? T('Width: 2 columns (click for the whole row)') : T('Width: normal (click for 2 columns)');
+			}
+			eqs().forEach(function (eq) {
+				var x = document.createElement('div'); x.className = 'pc-eqx';
+				x.innerHTML = '<button type="button" class="pc-tool pc-wbtn" aria-label="' + T('Width of this calculation') + '">' + W_ICO + '</button>' +
+					'<button type="button" class="pc-tool pc-bigbtn-eq" title="' + T('Show this calculation big') + '" aria-label="' + T('Show this calculation big') + '">' + BIG_ICO + '</button>';
+				eq.appendChild(x);
+				x.querySelector('.pc-wbtn').addEventListener('click', function () {
+					var w = V.w[eq.id] || ''; w = w === '' ? 'w' : w === 'w' ? 'f' : '';
+					if (w) V.w[eq.id] = w; else delete V.w[eq.id];
+					saveW(); paintW(eq); if (PCChart) setTimeout(PCChart.renderAll, 0);
+				});
+				x.querySelector('.pc-bigbtn-eq').addEventListener('click', function () { if (bigId === eq.id) setBig(null); else setBig(eq.id); });
+				paintW(eq);
+			});
+			var saveW = saveView;
+
+			var head = document.createElement('div'); head.className = 'pc-bighead'; head.hidden = true;
+			head.innerHTML = '<b class="pc-bigtitle"></b><button type="button" class="pc-bigbtn pc-bigprev">‹ ' + T('Previous') + '</button>' +
+				'<button type="button" class="pc-bigbtn pc-bignext">' + T('Next') + ' ›</button><button type="button" class="pc-bigbtn pc-bigbtn--x pc-bigclose">✕ ' + T('Close big view') + '</button>';
+			var tabs = document.createElement('div'); tabs.className = 'pc-bigtabs'; tabs.hidden = true; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', T('Calculations'));
+			grid.parentNode.insertBefore(head, grid); grid.parentNode.insertBefore(tabs, grid.nextSibling);
+			head.querySelector('.pc-bigprev').addEventListener('click', function () { step(-1); });
+			head.querySelector('.pc-bignext').addEventListener('click', function () { step(1); });
+			head.querySelector('.pc-bigclose').addEventListener('click', function () { setBig(null); });
+			// the sentence with the typed numbers in place of the boxes, and the first answer
+			function sentence(eq) {
+				var row = eq.querySelector('.input-row'), box = row && row.querySelector('.eq-text'); if (!box) return '';
+				var out = '', walk = function (n) {
+					Array.prototype.forEach.call(n.childNodes, function (c) {
+						if (c.nodeType === 3) out += c.textContent;
+						else if (c.tagName === 'INPUT') out += ' ' + (c.value.trim() || '__') + ' ';
+						else if (c.classList && (c.classList.contains('button-icon') || c.classList.contains('pck-b') || c.classList.contains('pck-st') || c.classList.contains('pck-eq'))) return;
+						else walk(c);
+					});
+				};
+				walk(box);
+				return out.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+			}
+			function paintTabs() {
+				var list = eqs(); tabs.innerHTML = '';
+				list.forEach(function (eq, i) {
+					var t = document.createElement('button'); t.type = 'button'; t.className = 'pc-btab'; t.setAttribute('role', 'tab');
+					t.setAttribute('aria-current', eq.id === bigId ? 'true' : 'false');
+					var lab = CALCULATOR.getLabel ? CALCULATOR.getLabel(eq.id) : '';
+					var ans = eq.querySelector('.answer');
+					t.innerHTML = '<span class="pc-btn-n"></span><span class="pc-btn-s"></span><span class="pc-btn-a"></span>';
+					t.querySelector('.pc-btn-n').textContent = (i + 1) + (lab ? ' · ' + lab : '');
+					t.querySelector('.pc-btn-s').textContent = sentence(eq);
+					t.querySelector('.pc-btn-a').textContent = ans ? ans.textContent.trim() : '';
+					t.addEventListener('click', function () { setBig(eq.id); });
+					tabs.appendChild(t);
+				});
+				var i0 = list.map(function (e) { return e.id; }).indexOf(bigId);
+				head.querySelector('.pc-bigtitle').textContent = T('Big view') + ' · ' + (i0 + 1) + ' / ' + list.length;
+				var cur = tabs.children[i0];
+				if (cur && cur.scrollIntoView) { var l = cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2; tabs.scrollTo ? tabs.scrollTo({ left: Math.max(0, l), behavior: 'smooth' }) : (tabs.scrollLeft = l); }
+			}
+			function step(d) { var ids = eqs().map(function (e) { return e.id; }), i = ids.indexOf(bigId); if (i < 0) return; setBig(ids[(i + d + ids.length) % ids.length]); }
+			function setBig(id) {
+				eqs().forEach(function (e) { e.classList.toggle('pc-bigeq', e.id === id); });
+				var was = bigId; bigId = id;
+				grid.classList.toggle('pc-big', !!id); head.hidden = tabs.hidden = !id;
+				if (id) {
+					var eq = document.getElementById(id);
+					if (eq.classList.contains('pc-collapsed')) { var tg = eq.querySelector('.pc-toggle'); if (tg) tg.click(); }
+					paintTabs();
+					if (!was) try { head.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+				}
+				multi();
+				if (PCChart) setTimeout(PCChart.renderAll, 0);
+			}
+			var tTab = 0;
+			document.addEventListener('input', function (e) { if (bigId && grid.contains(e.target)) { clearTimeout(tTab); tTab = setTimeout(paintTabs, 250); } }, true);
+			document.addEventListener('keydown', function (e) {
+				if (!bigId || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+				var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+				if (e.key === 'Escape') { if (document.querySelector('.pc-vpop:not([hidden])') || (pop && !pop.hidden)) return; e.preventDefault(); e.stopImmediatePropagation(); setBig(null); }
+				else if (!typing && (e.key === 'ArrowRight' || e.key === 'PageDown')) { e.preventDefault(); step(1); }
+				else if (!typing && (e.key === 'ArrowLeft' || e.key === 'PageUp')) { e.preventDefault(); step(-1); }
+			}, true);
+			window.PCBig = { set: setBig, step: step, current: function () { return bigId; } };
+		})();
+
 		applyView();
 	})();
 

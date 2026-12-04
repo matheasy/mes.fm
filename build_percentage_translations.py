@@ -645,6 +645,24 @@ _KIT = {
 KIT_JS = {code: dict(zip(KIT_KEYS, vals)) for code, vals in _KIT.items()}
 assert all(len(v) == len(KIT_KEYS) for v in _KIT.values())
 
+# 2026-12-04: per-calculation width + big view (js/percentagecalculator.js)
+BIG_KEYS = ["Width: the whole row (click for normal)", "Width: 2 columns (click for the whole row)", "Width: normal (click for 2 columns)",
+            "Width of this calculation", "Show this calculation big", "Previous", "Next", "Close big view", "Calculations", "Big view"]
+_BIG = {
+"es": ["Ancho: toda la fila (clic para normal)", "Ancho: 2 columnas (clic para toda la fila)", "Ancho: normal (clic para 2 columnas)", "Ancho de este cálculo", "Ver este cálculo en grande", "Anterior", "Siguiente", "Cerrar vista grande", "Cálculos", "Vista grande"],
+"pt": ["Largura: a linha toda (clique para normal)", "Largura: 2 colunas (clique para a linha toda)", "Largura: normal (clique para 2 colunas)", "Largura deste cálculo", "Ver este cálculo em tamanho grande", "Anterior", "Próximo", "Fechar visão grande", "Cálculos", "Visão grande"],
+"id": ["Lebar: satu baris penuh (klik untuk normal)", "Lebar: 2 kolom (klik untuk satu baris)", "Lebar: normal (klik untuk 2 kolom)", "Lebar perhitungan ini", "Tampilkan perhitungan ini besar", "Sebelumnya", "Berikutnya", "Tutup tampilan besar", "Perhitungan", "Tampilan besar"],
+"fr": ["Largeur : toute la ligne (clic pour normal)", "Largeur : 2 colonnes (clic pour toute la ligne)", "Largeur : normale (clic pour 2 colonnes)", "Largeur de ce calcul", "Afficher ce calcul en grand", "Précédent", "Suivant", "Fermer la vue en grand", "Calculs", "Vue en grand"],
+"de": ["Breite: ganze Zeile (Klick für normal)", "Breite: 2 Spalten (Klick für ganze Zeile)", "Breite: normal (Klick für 2 Spalten)", "Breite dieser Rechnung", "Diese Rechnung groß zeigen", "Zurück", "Weiter", "Große Ansicht schließen", "Rechnungen", "Große Ansicht"],
+"hi": ["चौड़ाई: पूरी पंक्ति (सामान्य के लिए क्लिक करें)", "चौड़ाई: 2 कॉलम (पूरी पंक्ति के लिए क्लिक करें)", "चौड़ाई: सामान्य (2 कॉलम के लिए क्लिक करें)", "इस गणना की चौड़ाई", "इस गणना को बड़ा दिखाएँ", "पिछला", "अगला", "बड़ा दृश्य बंद करें", "गणनाएँ", "बड़ा दृश्य"],
+"vi": ["Độ rộng: cả hàng (bấm để về bình thường)", "Độ rộng: 2 cột (bấm để cả hàng)", "Độ rộng: bình thường (bấm để 2 cột)", "Độ rộng của phép tính này", "Xem phép tính này cỡ lớn", "Trước", "Tiếp", "Đóng chế độ xem lớn", "Các phép tính", "Xem lớn"],
+"tr": ["Genişlik: tüm satır (normal için tıklayın)", "Genişlik: 2 sütun (tüm satır için tıklayın)", "Genişlik: normal (2 sütun için tıklayın)", "Bu hesaplamanın genişliği", "Bu hesaplamayı büyük göster", "Önceki", "Sonraki", "Büyük görünümü kapat", "Hesaplamalar", "Büyük görünüm"],
+"ja": ["幅：行全体（クリックで標準）", "幅：2列分（クリックで行全体）", "幅：標準（クリックで2列分）", "この計算の幅", "この計算を大きく表示", "前へ", "次へ", "大きな表示を閉じる", "計算", "大きな表示"],
+"ar": ["العرض: الصف كله (انقر للعادي)", "العرض: عمودان (انقر للصف كله)", "العرض: عادي (انقر لعمودين)", "عرض هذا الحساب", "اعرض هذا الحساب بحجم كبير", "السابق", "التالي", "إغلاق العرض الكبير", "الحسابات", "عرض كبير"],
+}
+BIG_JS = {code: dict(zip(BIG_KEYS, vals)) for code, vals in _BIG.items()}
+assert all(len(v) == len(BIG_KEYS) for v in _BIG.values())
+
 def esc(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
 
@@ -871,7 +889,7 @@ def translate(src, code):
     a = h.index('<div class="hide-div-button button selected">%s</div>' % L["notes_btn"])
     h = h[:a] + box + h[a:]
     # strings for js/percentagecalculator.js (must exist before it loads)
-    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
+    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg.update(BIG_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script>$.getScript("/percentagecalculator/js/percentagecalculator.js',
         '<script>window.PC_I18N = %s;</script><script>$.getScript("/percentagecalculator/js/percentagecalculator.js' % json.dumps(cfg, ensure_ascii=False))
     if L.get("rtl"):

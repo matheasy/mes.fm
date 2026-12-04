@@ -170,6 +170,7 @@
 			steps.parentNode.insertBefore(host, steps.nextSibling);
 			chartObj = K.chart(host, {
 				T: T, dec: DEC,
+				maxScale: function () { return box.classList.contains('pcg-filled') ? 2.6 : 1.8; },   // bigger picture in a wide box / Fill window
 				hidden: function () { return document.body.classList.contains('pc-nochart'); },
 				spec: function () {
 					var p = S.l[S.c], a = SMART.num(p[0]), b = one ? 0 : SMART.num(p[1]);
