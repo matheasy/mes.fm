@@ -395,7 +395,7 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	#pe #pe-more {display:none;font-weight:700;letter-spacing:0.05em;}
 	#pe.pe-compact #pe-more {display:inline-flex;}
 	#pe.pe-compact #pe-share, #pe.pe-compact #mcl-btn-photo, #pe.pe-compact #pe-fsbtn, #pe.pe-compact #pe-simplebtn, #pe.pe-compact .pe-projst-f {display:none;}
-	#pe.pe-compact .pe-top {flex-wrap:nowrap;}
+	#pe.pe-compact .pe-top {flex-wrap:wrap;row-gap:0.25em;}
 	#pe.pe-compact .pe-menubar {flex-wrap:nowrap;flex:none;}
 	#pe.pe-compact .pe-top .pe-tabs {background:none;border:0;padding:0;min-height:0;flex:0 1 auto;min-width:3em;align-self:stretch;align-items:center;}
 	#pe.pe-compact .pe-top .pe-tab {border-bottom:1px solid var(--pe-line);border-radius:0.45em;}
@@ -403,6 +403,13 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	#pe.pe-compact .pe-top .pe-tab-add {margin-bottom:0;padding:0.2em 0.6em;}
 	#pe.pe-compact .pe-search {flex:0 0 15em;min-width:15em;transition:flex-basis 0.15s;}
 	#pe.pe-compact .pe-search:focus-within {flex-basis:24em;}
-	#pe.pe-compact .pe-top-r {flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;}
+	#pe.pe-compact .pe-top-r {flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:0.25em;overflow:visible;}
 	#pe.pe-compact .pe-top-r > * {flex:none;}
-	@media (max-width:1100px) { #pe.pe-compact .pe-top {flex-wrap:wrap;} #pe.pe-compact .pe-top-r {flex:1 1 100%;} }
+	@media (max-width:1100px) { #pe.pe-compact .pe-top-r {flex:1 1 100%;justify-content:flex-start;} }
+	/* 2026-12-05: tabs have their own row (wrapping, no sideways scroll) with "▴ Hide tabs"; hidden = a "▾ <tab name>" button in the top row */
+	#pe .pe-tabl {flex-wrap:wrap;overflow:visible;row-gap:0.2em;}
+	#pe .pe-tab-hide {margin-left:auto;flex:none;width:auto;text-transform:none;background:none;border:1px solid transparent;color:var(--pe-dim);border-radius:0.35em;padding:0 0.7em;margin-bottom:0.25em;font-size:0.85em;cursor:pointer;white-space:nowrap;}
+	#pe .pe-tab-hide:hover {background:var(--pe-hover);color:var(--pe-text);}
+	#pe.pe-notabs .pe-tabs {display:none;}
+	#pe #pe-tabsshow {max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;border:1px solid var(--pe-on);}
+	#pe #pe-tabsshow[hidden], #pe:not(.pe-notabs) #pe-tabsshow {display:none;}

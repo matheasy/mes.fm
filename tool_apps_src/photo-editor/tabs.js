@@ -115,6 +115,10 @@
 		var add = el("button", "pe-tab-add", "＋"); add.type = "button"; add.title = "New image or open another picture / project in a new tab"; add.setAttribute("aria-label", "New tab");
 		add.addEventListener("click", function () { var r = add.getBoundingClientRect(); PE.popMenu([{ label: "New image…", act: function () { PE.dlgNew(); } }, { label: "Open picture / PSD / project…", act: function () { PE.pickOpen(); } }, { label: "Open recent…", act: function () { PE.dlgRecent(); } }, "-", { label: "New image from the copied layers", dis: !hasLayerClip(), act: pasteAsNewDoc }], r.left, r.bottom + 2); });
 		strip.appendChild(add);
+		var hide = el("button", "pe-tab-hide", "▴ Hide tabs"); hide.type = "button"; hide.title = "Hide this row of tabs. The tab button in the top row brings it back"; hide.setAttribute("data-noico", "");
+		hide.addEventListener("click", function () { if (PE.setTabsRow) PE.setTabsRow(false); });
+		strip.appendChild(hide);
+		if (PE.onTabsDrawn) PE.onTabsDrawn();
 		if (focused) { var fb = strip.querySelector('[data-tab="' + focused + '"]'); if (fb) fb.focus(); }
 		var on = strip.querySelector(".pe-tab.is-on"); if (on && on.scrollIntoView && list.scrollWidth > list.clientWidth) { var lr = list.getBoundingClientRect(), orr = on.getBoundingClientRect(); if (orr.left < lr.left || orr.right > lr.right) list.scrollLeft += orr.left - lr.left - 20; }
 	}
