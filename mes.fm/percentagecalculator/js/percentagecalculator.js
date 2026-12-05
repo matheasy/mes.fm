@@ -1461,6 +1461,7 @@ $(document).ready(function(){
 			'.pc-mine-form code{color:#1d3d5c}body.dark-mode .pc-mine-form code{color:#e6ecf2}.pc-mine-ideas{margin:0 0 0.8em}.pc-mine-isl{display:flex;align-items:center;gap:0.5em;font-weight:700;font-size:0.92em;margin:0 0 0.45em}.pc-mine-isearch{flex:1;min-width:0;font:inherit;font-weight:400;padding:0.35em 0.6em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1e2733}' +
 			'.pc-mine-ilist{display:flex;flex-wrap:wrap;gap:0.35em;max-height:1.5em;overflow:hidden;padding:1px}.pc-mine-ilist.pc-mine-open,.pc-mine-ilist.pc-mine-searching{max-height:12em;overflow:auto}' +
 			'.pc-mine-irow{display:flex;align-items:flex-start;gap:0.6em}.pc-mine-irow .pc-mine-ilist{flex:1 1 auto;min-width:0}' +
+			'.pc-mine-ilist .pc-mine-imore{border:0 !important;background:none !important;padding:0 0.2em !important}' +
 			'.pc-mine-imore{flex:0 0 auto;white-space:nowrap;line-height:1.75;font:inherit;font-size:0.86em;margin-top:1px;padding:0;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer}.pc-mine-imore[hidden]{display:none}body.dark-mode .pc-mine-imore{color:#8cc4f2}' +
 			'.pc-mine-ilist button{font:inherit;font-size:0.86em;padding:0.22em 0.7em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}.pc-mine-ilist button[hidden]{display:none}.pc-mine-ilist button[data-o]{border-style:dashed}' +
 			'.pc-mine-ilist button.pc-mine-hit{border:1.5px solid #1479c7;background:#e7f2fc;font-weight:700}.pc-mine-inone{font-size:0.88em;color:#666;margin-top:0.3em}.pc-mine-inone[hidden]{display:none}' +
@@ -1679,6 +1680,9 @@ $(document).ready(function(){
 			var moreBtn = function () {
 				var L0 = form.querySelector('.pc-mine-ilist'), mb = form.querySelector('.pc-mine-imore'); if (!L0 || !mb) return;
 				var open = L0.classList.contains('pc-mine-open');
+				// folded: the button sits at the end of the one line; open: it follows the last idea, so the ideas get the whole width
+				var wantIn = open || L0.classList.contains('pc-mine-searching');
+				if (wantIn && mb.parentNode !== L0) { mb.style.order = '999'; L0.appendChild(mb); } else if (!wantIn && mb.parentNode === L0) { mb.style.order = ''; L0.parentNode.appendChild(mb); }
 				mb.hidden = L0.classList.contains('pc-mine-searching') || (!open && L0.scrollHeight <= L0.clientHeight + 2);
 				mb.textContent = open ? T('Fewer ideas') + ' ▴' : T('More ideas') + ' ▾'; mb.setAttribute('aria-expanded', open ? 'true' : 'false');
 			};
@@ -1689,12 +1693,12 @@ $(document).ready(function(){
 				if (fromForm) typed = [q('t').value.replace(/\{[A-F]\}/g, ' '), q('w0').value, q('w1').value, q('w2').value, q('lab').value, q('lab2').value].join(' ');
 				var words = typed.toLowerCase().split(/[^\p{L}\p{N}%]+/u).filter(function (w) { return w.length > 1 && !STOP.test(w); });
 				var any = 0;
-				L0.querySelectorAll('button').forEach(function (b) {
+				L0.querySelectorAll('[data-s],[data-o]').forEach(function (b) {
 					var t0 = ideaText(b), hit = !words.length || (fromForm ? words.some(function (w) { return t0.indexOf(w) >= 0; }) : words.every(function (w) { return t0.indexOf(w) >= 0; }));
 					b.hidden = !hit && !(fromForm && !words.length); b.classList.toggle('pc-mine-hit', fromForm && !!words.length && hit); if (!b.hidden) any++;
 				});
-				if (fromForm && words.length && !any) L0.querySelectorAll('button').forEach(function (b) { b.hidden = false; });   // nothing fits the typed words: show them all
-				L0.querySelectorAll('button').forEach(function (b) { b.style.order = b.classList.contains('pc-mine-hit') ? '-1' : ''; });   // matches first, so they show on the one line
+				if (fromForm && words.length && !any) L0.querySelectorAll('[data-s],[data-o]').forEach(function (b) { b.hidden = false; });   // nothing fits the typed words: show them all
+				L0.querySelectorAll('[data-s],[data-o]').forEach(function (b) { b.style.order = b.classList.contains('pc-mine-hit') ? '-1' : ''; });   // matches first, so they show on the one line
 				form.querySelector('.pc-mine-inone').hidden = fromForm || any > 0;
 				L0.classList.toggle('pc-mine-searching', !fromForm);   // a search shows every match
 				moreBtn();
