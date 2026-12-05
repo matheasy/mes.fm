@@ -1361,7 +1361,10 @@ $(document).ready(function(){
 
 	/* ---- 2026-12-05: "My own calculations" (owner's idea): build a calculation from your own words + two boxes + one of the formulas below,
 	   e.g. "Bill [  ] with a tip of [  ] %  ->  Total with tip". They sit under "Type it in words", work like the other rows (sums, ▲ ▼),
-	   and are kept in this browser only (localStorage 'mes-percentagecalculator:mine'), never in share links or the ten calculations' saved state. */
+	   and are kept in this browser only (localStorage 'mes-percentagecalculator:mine'), never in share links or the ten calculations' saved state.
+	   2026-12-05 (b): a chart under the ones that match a standard calculation (same chart, drag to change), and "My own sentence and
+	   formula": any sentence with boxes {A}..{F} and a formula in A..F (e.g. "{A} and {B}/{C} is what % of {D}?" with (A + B/C) / D * 100),
+	   worked out by PCKit.evalExpr (no eval). Card data: simple {w:[3 words], f, lab, a, b}; own {f:'own', t, x, u, lab, v:{A..F}}. */
 	(function () {
 		var anchor = document.getElementById('pc-ask') || document.getElementById('share-calc-button');
 		if (!anchor) return;
@@ -1378,6 +1381,31 @@ $(document).ready(function(){
 			diff: ['% difference between A and B', function (a, b) { return Math.abs(a - b) / ((a + b) / 2) * 100; }, '%'],
 			ratio: ['A ÷ B', function (a, b) { return a / b; }, '']
 		};
+		var CH = { isPct: 1, pctOf: 7, whole: 3, change: 4, diff: 5, add: 9, sub: 10 };   // formula -> standard calculation whose chart fits (inputs A, B in the same order)
+		var LET = ['A', 'B', 'C', 'D', 'E', 'F'];
+		// an own formula -> a function of the box values, or an error message
+		function compile(x) {
+			var f = String(x || '').replace(/[a-f]/g, function (c) { return c.toUpperCase(); }).replace(/[×xX✕·]/g, '*').replace(/[÷]/g, '/').replace(/[−–]/g, '-').replace(/\s+/g, '');
+			if (!f) return { err: T('Type a formula.') };
+			if (/[^A-F0-9.+\-*/^()]/.test(f)) return { err: T('Use only the letters A to F, numbers and + − × ÷ ^ ( ).') };
+			f = f.replace(/([0-9A-F)])(?=[A-F(])/g, '$1*');   // 2A, AB, A(B+C) = multiply
+			var used = LET.filter(function (L) { return f.indexOf(L) >= 0; });
+			if (!used.length) return { err: T('Use at least one box letter (A to F) in the formula.') };
+			var run = function (vals) {
+				var e = f.replace(/[A-F]/g, function (L) { var v = vals[L]; return isFinite(v) ? '(' + (Math.abs(v) < 1e21 ? (v < 0 ? '-' : '') + Math.abs(v).toFixed(12) : 'x') + ')' : 'x'; });
+				return PCKit.evalExpr(e, Number);
+			};
+			var test = {}; used.forEach(function (L, k) { test[L] = k + 2; });
+			if (isNaN(run(test))) return { err: T('This formula cannot be worked out: check the brackets and signs.') };
+			return { run: run, used: used };
+		}
+		function boxesOf(t) { var m = String(t || '').match(/\{[A-F]\}/g) || []; return m.map(function (x) { return x.charAt(1); }).filter(function (L, i, a) { return a.indexOf(L) === i; }); }
+		var OWN_STARTS = [   // [name, sentence, formula, unit, answer label]
+			['Mixed number as a %', '{A} and {B}/{C} is what % of {D}?', '(A + B/C) / D * 100', '%', 'Answer'],
+			['Weighted grade', '{A}% worth {B}% plus {C}% worth {D}%', '(A*B + C*D) / (B + D)', '%', 'Grade'],
+			['Average of three', 'Average of {A}, {B} and {C}', '(A + B + C) / 3', '', 'Average'],
+			['Price with tax and tip', 'Bill {A} with {B}% tax and {C}% tip', 'A * (1 + B/100) * (1 + C/100)', '', 'Total']
+		];
 		var STARTS = [   // quick starts: [name, words before A, between, after B, formula, answer label]
 			['Sales tax', 'Price', 'plus tax of', '%', 'add', 'Total'],
 			['Tip', 'Bill', 'with a tip of', '%', 'add', 'Total with tip'],
@@ -1390,7 +1418,7 @@ $(document).ready(function(){
 		var list = [];
 		try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { list = []; }
 		if (!Array.isArray(list)) list = [];
-		list = list.filter(function (c) { return c && F[c.f] && Array.isArray(c.w); }).slice(0, 40);
+		list = list.filter(function (c) { return c && ((F[c.f] && Array.isArray(c.w)) || (c.f === 'own' && typeof c.t === 'string' && typeof c.x === 'string')); }).slice(0, 40);
 		var save = function () { try { if (list.length) localStorage.setItem(KEY, JSON.stringify(list)); else localStorage.removeItem(KEY); } catch (e) {} };
 		var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 		var clip = function (t, n) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, n); };
@@ -1413,48 +1441,106 @@ $(document).ready(function(){
 			'body.dark-mode .pc-mine-card,body.dark-mode .pc-mine-form{background:#1f2429;color:#e6ecf2;border-color:#3f5568}body.dark-mode .pc-mine-in,body.dark-mode .pc-mine-grid input,body.dark-mode .pc-mine-grid select,body.dark-mode .pc-mine-chips button{background:#0f1720;color:#eef2f6;border-color:#3f5568}' +
 			'body.dark-mode .pc-mine-ans b{color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-mine-tools button{background:#0f1720;color:#9cc8f0;border-color:#3f5568}body.dark-mode .pc-mine-add{color:#9cc8f0;border-color:#6cb6f5}' +
 			'body.dark-mode .pc-mine-prev{background:rgba(110,180,240,.12)}body.dark-mode .pc-mine-prev i{color:#b8c4d0;border-color:#6f8aa5}body.dark-mode .pc-mine-btns button{background:#6cb6f5;border-color:#6cb6f5;color:#111}body.dark-mode .pc-mine-btns .pc-mine-ghost{background:transparent;color:#9cc8f0}' +
-			'body.dark-mode .pc-mine-undo button{color:#8cc4f2}';
+			'body.dark-mode .pc-mine-undo button{color:#8cc4f2}' +
+			'.pc-mine-kind{display:flex;flex-wrap:wrap;gap:0.4em;margin:0 0 0.7em}.pc-mine-kind button{font:inherit;font-size:0.9em;padding:0.35em 0.9em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}.pc-mine-kind button[aria-checked=true]{background:#1479c7;border-color:#1479c7;color:#fff;font-weight:700}' +
+			'.pc-mine-two[hidden],.pc-mine-own[hidden]{display:none}.pc-mine-help{margin:0 0 0.6em;font-size:0.9em;line-height:1.45}.pc-mine-help code,.pc-mine-form code{padding:0 0.25em;border-radius:0.25em;background:rgba(20,121,199,.12)}' +
+			'.pc-eqs.pc-big .pc-mine-card{display:none}.pc-mine-list.pc-mine-ingrid{display:contents}.pc-mine-ingrid .pc-mine-card{margin:0 0 1.2em;border-color:#1479c7;border-radius:0.5em}' +
+			'.pc-mine-pos{font:inherit;font-size:0.88em;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer;padding:0.3em 0.2em}.pc-mine-pos[hidden]{display:none}body.dark-mode .pc-mine-pos{color:#8cc4f2}' +
+			'.pc-mine-err{color:#b3261e;font-size:0.9em;margin:0 0 0.5em}.pc-mine-err:empty{display:none}.pc-mine-card .pc-chart{line-height:normal}' +
+			'body.dark-mode .pc-mine-kind button{background:#0f1720;color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-mine-kind button[aria-checked=true]{background:#6cb6f5;border-color:#6cb6f5;color:#111}body.dark-mode .pc-mine-err{color:#ff9b8f}body.dark-mode .pc-mine-help code{background:rgba(110,180,240,.2)}';
 		document.head.appendChild(css);
 
 		var box = document.createElement('div'); box.className = 'pc-mine'; box.id = 'pc-mine';
 		box.innerHTML = '<div class="pc-mine-list"></div><div class="pc-mine-undo" hidden></div>' +
-			'<div class="pc-mine-top"><button type="button" class="pc-mine-add">＋ ' + esc(T('Make my own calculation')) + '</button></div>' +
+			'<div class="pc-mine-top"><button type="button" class="pc-mine-add">＋ ' + esc(T('Make my own calculation')) + '</button><button type="button" class="pc-mine-pos" hidden></button></div>' +
 			'<div class="pc-mine-form" hidden></div>';
 		anchor.parentNode.insertBefore(box, anchor.nextSibling);
 		var $list = box.querySelector('.pc-mine-list'), form = box.querySelector('.pc-mine-form'), undo = box.querySelector('.pc-mine-undo');
+		// where the cards show: here at the top (default) or at the end of the ten calculations, in their columns ('mes-percentagecalculator:minepos' = "list")
+		var PKEY = 'mes-percentagecalculator:minepos', posBtn = box.querySelector('.pc-mine-pos'), grid0 = document.querySelector('.pc-eqs');
+		var inList = false; try { inList = localStorage.getItem(PKEY) === 'list'; } catch (e) {}
+		function place() {
+			var on = inList && !!grid0;
+			if (on) { if ($list.parentNode !== grid0) grid0.appendChild($list); }
+			else if ($list.parentNode !== box) box.insertBefore($list, box.firstChild);
+			$list.classList.toggle('pc-mine-ingrid', on);
+			posBtn.hidden = !list.length || !grid0;
+			posBtn.textContent = on ? '⇡ ' + T('Show my calculations up here') : '⇣ ' + T('Show my calculations with the others');
+			if (on) $list.querySelectorAll('.pc-mine-card').forEach(function (cd) { if (cd.__pcc) cd.__pcc.render(); });
+		}
+		posBtn.addEventListener('click', function () {
+			inList = !inList;
+			try { if (inList) localStorage.setItem(PKEY, 'list'); else localStorage.removeItem(PKEY); } catch (e) {}
+			place();
+			var first = $list.querySelector('.pc-mine-card'); if (first) try { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+		});
 
 		function answer(c) {
-			var a = CALCULATOR.parseNum(c.a || ''), b = CALCULATOR.parseNum(c.b || '');
-			if (isNaN(a) || isNaN(b)) return '';
-			var v = F[c.f][1](a, b);
+			var v, unit;
+			if (c.f === 'own') {
+				var k = compile(c.x); if (!k.run) return '';
+				var vals = {}, miss = false;
+				k.used.forEach(function (L) { var n = CALCULATOR.parseNum((c.v && c.v[L]) || ''); if (isNaN(n)) miss = true; vals[L] = n; });
+				if (miss) return '';
+				v = k.run(vals); unit = c.u === '%' ? '%' : '';
+			} else {
+				var a = CALCULATOR.parseNum(c.a || ''), b = CALCULATOR.parseNum(c.b || '');
+				if (isNaN(a) || isNaN(b)) return '';
+				v = F[c.f][1](a, b); unit = F[c.f][2];
+			}
 			if (!isFinite(v)) return '';
 			var t = String(CALCULATOR.preciseAnswer(v));
 			if (DEC !== '.') t = t.replace(/(\d)\.(\d)/g, '$1' + DEC + '$2');
-			return t + F[c.f][2];
+			return t + unit;
+		}
+		// the chart (only for the two-box kinds that match a standard calculation); hidden with the toolbar's Hide charts
+		function chartFor(card, c) {
+			if (!window.PCKit || !PCKit.chart || c.f === 'own' || !CH[c.f]) return;
+			if (!card.__pcc) card.__pcc = PCKit.chart(card, {
+				T: T, dec: DEC, maxScale: function () { return 1.3; },
+				spec: function () { var ins = card.querySelectorAll('.pc-mine-in'); return PCKit.spec(CH[c.f], [CALCULATOR.parseNum(ins[0].value), CALCULATOR.parseNum(ins[1].value)]); },
+				hidden: function () { return document.body.classList.contains('pc-nochart'); },
+				write: function (l) {
+					var ins = card.querySelectorAll('.pc-mine-in'), last = null;
+					l.forEach(function (c2) { var el = ins[c2[0]]; if (el && el.value !== c2[1]) { el.value = c2[1]; last = el; } });
+					if (last) last.dispatchEvent(new Event('input', { bubbles: true }));
+				}
+			});
+			if (card.__pcc) card.__pcc.render();
 		}
 		var tSave = 0;
 		function paint() {
 			$list.innerHTML = '';
 			list.forEach(function (c, i) {
 				var d = document.createElement('div'); d.className = 'pc-mine-card'; d.setAttribute('data-i', i);
-				d.innerHTML = '<span class="pc-mine-w">' + esc(c.w[0]) + ' </span><input class="pc-mine-in" data-k="a" type="text" inputmode="decimal" autocomplete="off">' +
-					'<span class="pc-mine-w"> ' + esc(c.w[1]) + ' </span><input class="pc-mine-in" data-k="b" type="text" inputmode="decimal" autocomplete="off">' +
-					'<span class="pc-mine-w"> ' + esc(c.w[2]) + '</span><span class="pc-mine-ans">' + esc(c.lab || T('Answer')) + ': <b aria-live="polite"></b></span>' +
+				var BOX = function (k) { return '<input class="pc-mine-in" data-k="' + k + '" type="text" inputmode="decimal" autocomplete="off">'; };
+				var body = c.f === 'own'
+					? String(c.t).split(/(\{[A-F]\})/).map(function (part) { var m = /^\{([A-F])\}$/.exec(part); return m ? BOX(m[1]) : '<span class="pc-mine-w">' + esc(part) + '</span>'; }).join('')
+					: '<span class="pc-mine-w">' + esc(c.w[0]) + ' </span>' + BOX('a') + '<span class="pc-mine-w"> ' + esc(c.w[1]) + ' </span>' + BOX('b') + '<span class="pc-mine-w"> ' + esc(c.w[2]) + '</span>';
+				d.innerHTML = body + '<span class="pc-mine-ans">' + esc(c.lab || T('Answer')) + ': <b aria-live="polite"></b></span>' +
 					'<span class="pc-mine-tools"><button type="button" class="pc-mine-edit" title="' + esc(T('Change this calculation')) + '" aria-label="' + esc(T('Change this calculation')) + '">✎</button>' +
 					'<button type="button" class="pc-mine-del" title="' + esc(T('Remove this calculation')) + '" aria-label="' + esc(T('Remove this calculation')) + '">✕</button></span>';
 				var ins = d.querySelectorAll('.pc-mine-in');
-				ins[0].value = c.a || ''; ins[1].value = c.b || '';
-				ins[0].setAttribute('aria-label', clip((c.w[0] || '') + ' A', 60)); ins[1].setAttribute('aria-label', clip((c.w[1] || '') + ' B', 60));
+				Array.prototype.forEach.call(ins, function (el) {
+					var k = el.getAttribute('data-k');
+					if (c.f === 'own') { el.value = (c.v && c.v[k]) || ''; el.setAttribute('aria-label', TF('Box {n}', k)); }
+					else { el.value = c[k] || ''; el.setAttribute('aria-label', clip((k === 'a' ? c.w[0] : c.w[1]) + ' ' + k.toUpperCase(), 60)); }
+				});
 				d.querySelector('b').innerHTML = answer(c);
 				$list.appendChild(d);
 				if (SMART) Array.prototype.forEach.call(ins, function (el) { PCKit.smart(el, SMART); });
+				chartFor(d, c);
 			});
+			place();
 		}
 		$list.addEventListener('input', function (e) {
 			var el = e.target; if (!el.classList || !el.classList.contains('pc-mine-in')) return;
 			var card = el.closest('.pc-mine-card'), c = list[+card.getAttribute('data-i')]; if (!c) return;
-			c[el.getAttribute('data-k')] = el.value.slice(0, 60);
+			var k = el.getAttribute('data-k'), val = el.value.slice(0, 60);
+			if (c.f === 'own') { if (!c.v) c.v = {}; c.v[k] = val; card.querySelectorAll('.pc-mine-in[data-k="' + k + '"]').forEach(function (o) { if (o !== el) o.value = val; }); }
+			else c[k] = val;
 			card.querySelector('b').innerHTML = answer(c);
+			if (card.__pcc) card.__pcc.render();
 			clearTimeout(tSave); tSave = setTimeout(save, 400);
 		});
 		$list.addEventListener('click', function (e) {
@@ -1470,35 +1556,81 @@ $(document).ready(function(){
 
 		function openForm(idx) {
 			var c = idx == null ? { w: ['', '', ''], f: 'add', lab: '' } : list[idx];
+			var own = c.f === 'own';
 			var opts = Object.keys(F).map(function (k) { return '<option value="' + k + '"' + (k === c.f ? ' selected' : '') + '>' + esc(T(F[k][0])) + '</option>'; }).join('');
+			var chips = function (arr, attr) { return arr.map(function (st, k) { return '<button type="button" ' + attr + '="' + k + '">' + esc(T(st[0])) + '</button>'; }).join(''); };
 			form.innerHTML = '<h3>' + esc(idx == null ? T('Make my own calculation') : T('Change this calculation')) + '</h3>' +
-				(idx == null ? '<div class="pc-mine-chips" role="group" aria-label="' + esc(T('Start from')) + '">' + STARTS.map(function (s, k) { return '<button type="button" data-s="' + k + '">' + esc(T(s[0])) + '</button>'; }).join('') + '</div>' : '') +
+				'<div class="pc-mine-kind" role="radiogroup" aria-label="' + esc(T('Kind of calculation')) + '">' +
+				'<button type="button" data-kind="two" role="radio">' + esc(T('Two boxes and a formula from the list')) + '</button>' +
+				'<button type="button" data-kind="own" role="radio">' + esc(T('My own sentence and formula')) + '</button></div>' +
+				'<div class="pc-mine-two">' +
+				(idx == null ? '<div class="pc-mine-chips" role="group" aria-label="' + esc(T('Start from')) + '">' + chips(STARTS, 'data-s') + '</div>' : '') +
 				'<div class="pc-mine-grid"><label>' + esc(T('Words before box A')) + '<input data-f="w0" maxlength="40"></label><label>' + esc(T('Words between the boxes')) + '<input data-f="w1" maxlength="40"></label>' +
 				'<label>' + esc(T('Words after box B')) + '<input data-f="w2" maxlength="40"></label><label>' + esc(T('Name of the answer')) + '<input data-f="lab" maxlength="30" placeholder="' + esc(T('Answer')) + '"></label>' +
-				'<label class="pc-mine-wide">' + esc(T('What it works out')) + '<select data-f="f">' + opts + '</select></label></div>' +
-				'<div class="pc-mine-prev" aria-live="polite"></div>' +
+				'<label class="pc-mine-wide">' + esc(T('What it works out')) + '<select data-f="f">' + opts + '</select></label></div></div>' +
+				'<div class="pc-mine-own">' +
+				(idx == null ? '<div class="pc-mine-chips" role="group" aria-label="' + esc(T('Start from')) + '">' + chips(OWN_STARTS, 'data-o') + '</div>' : '') +
+				'<p class="pc-mine-help">' + T('Write the sentence with a box where you want one: <code>{A}</code> to <code>{F}</code>. Then write the formula with the same letters, for example <code>(A + B/C) / D * 100</code>. A box can hold a fraction or a sum too, like <code>3/4</code>.') + '</p>' +
+				'<div class="pc-mine-grid"><label class="pc-mine-wide">' + esc(T('Sentence')) + '<input data-f="t" maxlength="160" placeholder="{A} and {B}/{C} is what % of {D}?"></label>' +
+				'<label class="pc-mine-wide">' + esc(T('Formula')) + '<input data-f="x" maxlength="120" placeholder="(A + B/C) / D * 100" spellcheck="false"></label>' +
+				'<label>' + esc(T('Name of the answer')) + '<input data-f="lab2" maxlength="30" placeholder="' + esc(T('Answer')) + '"></label>' +
+				'<label>' + esc(T('Answer ends with')) + '<select data-f="u"><option value="">' + esc(T('nothing')) + '</option><option value="%">%</option></select></label></div></div>' +
+				'<div class="pc-mine-prev" aria-live="polite"></div><div class="pc-mine-err" role="alert"></div>' +
 				'<div class="pc-mine-btns"><button type="button" class="pc-mine-ok">' + esc(idx == null ? T('Add it') : T('Save')) + '</button><button type="button" class="pc-mine-ghost pc-mine-cancel">' + esc(T('Cancel')) + '</button></div>';
 			var q = function (n) { return form.querySelector('[data-f="' + n + '"]'); };
-			q('w0').value = c.w[0] || ''; q('w1').value = c.w[1] || ''; q('w2').value = c.w[2] || ''; q('lab').value = c.lab || '';
+			if (own) { q('t').value = c.t || ''; q('x').value = c.x || ''; q('lab2').value = c.lab || ''; q('u').value = c.u === '%' ? '%' : ''; }
+			else { q('w0').value = c.w[0] || ''; q('w1').value = c.w[1] || ''; q('w2').value = c.w[2] || ''; q('lab').value = c.lab || ''; }
+			var kind = own ? 'own' : 'two';
+			var setKind = function (k) {
+				kind = k;
+				form.querySelectorAll('[data-kind]').forEach(function (bt) { bt.setAttribute('aria-checked', bt.getAttribute('data-kind') === k ? 'true' : 'false'); });
+				form.querySelector('.pc-mine-two').hidden = k !== 'two'; form.querySelector('.pc-mine-own').hidden = k !== 'own';
+				prev();
+			};
+			// own: the boxes in the sentence and in the formula must match
+			var checkOwn = function () {
+				var k = compile(q('x').value); if (k.err) return k.err;
+				var inS = boxesOf(q('t').value);
+				if (!inS.length) return T('Put at least one box in the sentence, for example {A}.');
+				var miss = k.used.filter(function (L) { return inS.indexOf(L) < 0; });
+				if (miss.length) return TF('The formula uses {n}, but the sentence has no box for it.', miss.join(', '));
+				return '';
+			};
 			var prev = function () {
-				var P = form.querySelector('.pc-mine-prev');
-				P.innerHTML = esc(q('w0').value) + ' <i>A</i> ' + esc(q('w1').value) + ' <i>B</i> ' + esc(q('w2').value) + ' &rarr; <b>' + esc(q('lab').value || T('Answer')) + '</b>';
+				var P = form.querySelector('.pc-mine-prev'), E = form.querySelector('.pc-mine-err');
+				if (kind === 'own') {
+					P.innerHTML = String(q('t').value).split(/(\{[A-F]\})/).map(function (part) { var m = /^\{([A-F])\}$/.exec(part); return m ? '<i>' + m[1] + '</i>' : esc(part); }).join('') +
+						' &rarr; <b>' + esc(q('lab2').value || T('Answer')) + '</b>';
+					E.textContent = (q('t').value || q('x').value) ? checkOwn() : '';
+				} else {
+					P.innerHTML = esc(q('w0').value) + ' <i>A</i> ' + esc(q('w1').value) + ' <i>B</i> ' + esc(q('w2').value) + ' &rarr; <b>' + esc(q('lab').value || T('Answer')) + '</b>';
+					E.textContent = '';
+				}
 			};
 			form.oninput = prev; form.onchange = prev;
 			form.onclick = function (e) {
+				var kb = e.target.closest && e.target.closest('[data-kind]'); if (kb) { setKind(kb.getAttribute('data-kind')); return; }
 				var ch = e.target.closest && e.target.closest('[data-s]');
 				if (ch) { var s = STARTS[+ch.getAttribute('data-s')]; q('w0').value = T(s[1]); q('w1').value = T(s[2]); q('w2').value = T(s[3]); q('f').value = s[4]; q('lab').value = T(s[5]); prev(); return; }
+				var oc = e.target.closest && e.target.closest('[data-o]');
+				if (oc) { var o = OWN_STARTS[+oc.getAttribute('data-o')]; q('t').value = T(o[1]); q('x').value = o[2]; q('u').value = o[3]; q('lab2').value = T(o[4]); prev(); return; }
 				if (e.target.closest('.pc-mine-cancel')) { form.hidden = true; box.querySelector('.pc-mine-add').focus(); return; }
 				if (e.target.closest('.pc-mine-ok')) {
-					var n = { w: [clip(q('w0').value, 40), clip(q('w1').value, 40), clip(q('w2').value, 40)], f: F[q('f').value] ? q('f').value : 'add', lab: clip(q('lab').value, 30) };
-					if (idx == null) { n.a = ''; n.b = ''; list.push(n); } else { n.a = c.a; n.b = c.b; list[idx] = n; }
+					var n;
+					if (kind === 'own') {
+						var err = checkOwn(); if (err) { form.querySelector('.pc-mine-err').textContent = err; q(/formula|letters|brackets|Type a formula/i.test(err) ? 'x' : 't').focus(); return; }
+						n = { f: 'own', t: clip(q('t').value, 160), x: clip(q('x').value, 120), u: q('u').value === '%' ? '%' : '', lab: clip(q('lab2').value, 30), v: (own && c.v) || {} };
+					} else {
+						n = { w: [clip(q('w0').value, 40), clip(q('w1').value, 40), clip(q('w2').value, 40)], f: F[q('f').value] ? q('f').value : 'add', lab: clip(q('lab').value, 30), a: own ? '' : (c.a || ''), b: own ? '' : (c.b || '') };
+					}
+					if (idx == null) list.push(n); else list[idx] = n;
 					save(); paint(); form.hidden = true;
 					var card = $list.querySelector('[data-i="' + (idx == null ? list.length - 1 : idx) + '"]'), first = card && card.querySelector('.pc-mine-in');
 					if (first && idx == null) { try { first.focus({ preventScroll: true }); } catch (x) { first.focus(); } }
 				}
 			};
-			form.hidden = false; prev();
-			try { q('w0').focus({ preventScroll: true }); } catch (x) {}
+			form.hidden = false; setKind(kind);
+			try { q(kind === 'own' ? 't' : 'w0').focus({ preventScroll: true }); } catch (x) {}
 		}
 		box.querySelector('.pc-mine-add').addEventListener('click', function () { if (!form.hidden) { form.hidden = true; return; } openForm(null); });
 		paint();
