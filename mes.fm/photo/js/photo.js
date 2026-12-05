@@ -6618,7 +6618,7 @@ var MESPixel = (function () {
 		var n = strip.querySelectorAll(".pe-tab").length, cur = strip.querySelector(".pe-tab.is-on .pe-tab-n");
 		b.hidden = strip.hidden || !n;
 		b.textContent = "▾ " + (cur ? cur.textContent : "Tabs") + (n > 1 ? " (+" + (n - 1) + ")" : "");
-		b.title = "Show the row of tabs" + (n > 1 ? " (" + n + " pictures / projects open)" : "");
+		b.title = "Switch tab, open a new one, or show the row of tabs" + (n > 1 ? " (" + n + " open)" : "");
 	}
 	PE.onTabsDrawn = label;
 	function click(id) { var e = $(id); if (e) e.click(); }
@@ -6641,7 +6641,12 @@ var MESPixel = (function () {
 		c.addEventListener("click", function () { set(true); });
 		tr.insertBefore(m, exp || null); tr.appendChild(c);
 		var ts = document.createElement("button"); ts.type = "button"; ts.className = "pe-ib pe-ib--txt"; ts.id = "pe-tabsshow"; ts.hidden = true; ts.setAttribute("data-noico", "");
-		ts.addEventListener("click", function () { PE.setTabsRow(true); });
+		ts.addEventListener("click", function () {   // a menu of the open tabs: pick one straight away, or bring the row back
+			var r = ts.getBoundingClientRect(), list = PE.tabs ? PE.tabs() : [], cur = PE.tabCurrent ? PE.tabCurrent() : null;
+			var items = list.map(function (t) { return { label: (t === cur ? "✓ " : "\u2003 ") + PE.tabName(t), act: function () { if (t !== cur) PE.switchTab(t); } }; });
+			items.push("-", { label: "＋ New image…", act: function () { PE.dlgNew(); } }, { label: "Open picture / PSD / project…", act: function () { PE.pickOpen(); } }, "-", { label: "▾ Show the row of tabs", act: function () { PE.setTabsRow(true); } });
+			PE.popMenu(items, r.left, r.bottom + 2);
+		});
 		var top = document.querySelector("#pe .pe-top"); if (top) top.insertBefore(ts, $("pe-searchw"));
 		applyTabs(tabsOn());
 		var cp = $("pe-copy"); if (cp && exp) tr.insertBefore(cp, exp);   // Copy always sits right before Export (shown in both header styles)
