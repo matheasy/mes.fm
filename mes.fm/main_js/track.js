@@ -34,6 +34,7 @@
     referrer: document.referrer || '',
     ad: paid
   });
+  function send() {
   // Do Google Ads visitors come back? The first ad click remembers its landing page and day in this browser only
   // (localStorage 'mes-adv', never a cookie, forgotten after 180 days); a later non-ad visit on another day reports
   // "came back" against that landing page and day. /stats shows totals only (api/track.js, api/ads-returns.js).
@@ -54,4 +55,18 @@
     } else localStorage.removeItem('mes-adv');
   } catch (e) {}
   navigator.sendBeacon('https://mes.fm/api/track', data);
+  }
+  // A visit with no referrer on a computer (mouse) counts only once a real person moves the mouse, clicks, scrolls the wheel or
+  // presses a key. Added 2026-12-05: the /zodiac scraper came back with navigator.webdriver hidden (~50 "desktop, direct" views a
+  // day from a dozen countries, never any input). Phones, tablets and visits from links / searches count straight away as before.
+  var gate = !ref && !paid && window.matchMedia && matchMedia('(pointer: fine)').matches && !matchMedia('(any-pointer: coarse)').matches;
+  if (!gate) { send(); return; }
+  var EV = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'], done = false;
+  var go = function (e) {
+    if (done || (e && e.isTrusted === false)) return;
+    done = true;
+    EV.forEach(function (n) { removeEventListener(n, go, true); });
+    send();
+  };
+  EV.forEach(function (n) { addEventListener(n, go, { capture: true, passive: true }); });
 })();
