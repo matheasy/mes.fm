@@ -144,12 +144,21 @@
 		input.style.width = Math.max(base, Math.min(need, max)) + 'px';
 		if (was !== input.style.width && input.parentNode) input.parentNode.style.maxWidth = '100%';
 	}
+	/* 2026-12-05: 100,000 then ▲ gives 100,001 (was 100001): the thousands separator the person typed is kept (not the decimal mark) */
+	function groupSep(t, dec) {
+		var m = String(t).match(/\d([,.\u00a0\u202f '’])\d{3}(?!\d)/);
+		return m && m[1] !== dec ? m[1] : '';
+	}
+	function regroup(out, sep) {
+		if (!sep) return out;
+		return String(out).replace(/^(-?)(\d+)/, function (m, sg, i) { return sg + i.replace(/\B(?=(\d{3})+(?!\d))/g, sep); });
+	}
 	function stepBy(input, k) {
 		var c = cfgOf(input), t = input.value.trim(), v = t === '' ? 0 : c.num(t);
 		if (!isFinite(v)) return false;
 		var d = isExpr(t) ? 0 : decimals(t, c.dec);
 		var nv = Math.round((v + k) * 1e9) / 1e9;
-		input.value = c.fmt(nv, d);
+		input.value = regroup(c.fmt(nv, d), isExpr(t) ? '' : groupSep(t, c.dec || '.'));
 		fire(input); refresh(input);
 		return true;
 	}

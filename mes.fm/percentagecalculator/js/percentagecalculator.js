@@ -1404,8 +1404,18 @@ $(document).ready(function(){
 			['Mixed number as a %', '{A} and {B}/{C} is what % of {D}?', '(A + B/C) / D * 100', '%', 'Answer'],
 			['Weighted grade', '{A}% worth {B}% plus {C}% worth {D}%', '(A*B + C*D) / (B + D)', '%', 'Grade'],
 			['Average of three', 'Average of {A}, {B} and {C}', '(A + B + C) / 3', '', 'Average'],
-			['Price with tax and tip', 'Bill {A} with {B}% tax and {C}% tip', 'A * (1 + B/100) * (1 + C/100)', '', 'Total']
+			['Price with tax and tip', 'Bill {A} with {B}% tax and {C}% tip', 'A * (1 + B/100) * (1 + C/100)', '', 'Total', [50, 12, 15]],
+			// 2026-12-05 (c): more ideas, so people see what it can do
+			['Split the bill', 'Bill {A} with a {B}% tip shared by {C} people', 'A * (1 + B/100) / C', '', 'Each pays', [120, 15, 4]],
+			['Two discounts', 'Price {A} with {B}% off, then {C}% off', 'A * (1 - B/100) * (1 - C/100)', '', 'Sale price', [80, 20, 10]],
+			['Share of a total', '{A} is what % of {A} + {B} + {C}?', 'A / (A + B + C) * 100', '%', 'Share', [30, 50, 20]],
+			['Profit margin', 'Sold for {A}, cost {B}', '(A - B) / A * 100', '%', 'Margin', [25, 15]],
+			['Markup', 'Cost {A}, sold for {B}', '(B - A) / A * 100', '%', 'Markup', [15, 25]],
+			['Savings goal', 'Saved {A} of {B}', 'A / B * 100', '%', 'Done', [750, 2000]],
+			['Growth over years', '{A} growing {B}% a year for {C} years', 'A * (1 + B/100) ^ C', '', 'Total', [1000, 5, 10]],
+			['Test with bonus marks', '{A} right out of {B}, plus {C} bonus marks', '(A + C) / B * 100', '%', 'Score', [42, 50, 3]]
 		];
+		OWN_STARTS[0][5] = [1, 3, 4, 3]; OWN_STARTS[1][5] = [88, 60, 75, 40]; OWN_STARTS[2][5] = [70, 85, 91];
 		var STARTS = [   // quick starts: [name, words before A, between, after B, formula, answer label]
 			['Sales tax', 'Price', 'plus tax of', '%', 'add', 'Total'],
 			['Tip', 'Bill', 'with a tip of', '%', 'add', 'Total with tip'],
@@ -1413,7 +1423,9 @@ $(document).ready(function(){
 			['Tax amount', 'Tax on', 'at', '%', 'pctOf', 'Tax'],
 			['Price before tax', 'Price', 'includes', '% tax', 'orig', 'Before tax'],
 			['Test score', 'Score', 'out of', '', 'isPct', 'Grade'],
-			['Pay rise', 'Pay went from', 'to', '', 'change', 'Raise']
+			['Pay rise', 'Pay went from', 'to', '', 'change', 'Raise'],
+			['Commission', 'Sales of', 'with a commission of', '%', 'pctOf', 'Commission'],
+			['Price drop', 'Price went from', 'to', '', 'change', 'Change']
 		];
 		var list = [];
 		try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { list = []; }
@@ -1446,6 +1458,12 @@ $(document).ready(function(){
 			'.pc-mine-two[hidden],.pc-mine-own[hidden]{display:none}.pc-mine-help{margin:0 0 0.6em;font-size:0.9em;line-height:1.45}.pc-mine-help code,.pc-mine-form code{padding:0 0.25em;border-radius:0.25em;background:rgba(20,121,199,.12)}' +
 			'.pc-eqs.pc-big .pc-mine-card{display:none}.pc-mine-list.pc-mine-ingrid{display:contents}.pc-mine-ingrid .pc-mine-card{margin:0 0 1.2em;border-color:#1479c7;border-radius:0.5em}' +
 			'.pc-mine-pos{font:inherit;font-size:0.88em;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer;padding:0.3em 0.2em}.pc-mine-pos[hidden]{display:none}body.dark-mode .pc-mine-pos{color:#8cc4f2}' +
+			'.pc-mine-form code{color:#1d3d5c}body.dark-mode .pc-mine-form code{color:#e6ecf2}.pc-mine-ideas{margin:0 0 0.8em}.pc-mine-isl{display:flex;align-items:center;gap:0.5em;font-weight:700;font-size:0.92em;margin:0 0 0.45em}.pc-mine-isearch{flex:1;min-width:0;font:inherit;font-weight:400;padding:0.35em 0.6em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1e2733}' +
+			'.pc-mine-ilist{display:flex;flex-wrap:wrap;gap:0.35em;max-height:9.5em;overflow:auto}.pc-mine-ilist button{font:inherit;font-size:0.86em;padding:0.22em 0.7em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}.pc-mine-ilist button[hidden]{display:none}.pc-mine-ilist button[data-o]{border-style:dashed}' +
+			'.pc-mine-ilist button.pc-mine-hit{border:1.5px solid #1479c7;background:#e7f2fc;font-weight:700}.pc-mine-inone{font-size:0.88em;color:#666;margin-top:0.3em}.pc-mine-inone[hidden]{display:none}' +
+			'.pc-mine-keys{display:flex;flex-wrap:wrap;gap:0.25em;margin-top:-0.2em}.pc-mine-keys button{font:inherit;font-size:0.85em;min-width:2em;padding:0.15em 0.5em;border:1px solid #c5d3e0;border-radius:0.35em;background:#fff;color:#1d5a91;cursor:pointer}' +
+			'.pc-mine-ingrid .pc-mine-form,.pc-eqs>.pc-mine-form{grid-column:1/-1}.pc-mine-form.pc-mine-under{margin-top:-0.4em}.pc-mine-prev small{color:#555}' +
+			'body.dark-mode .pc-mine-isearch,body.dark-mode .pc-mine-ilist button,body.dark-mode .pc-mine-keys button{background:#0f1720;color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-mine-ilist button.pc-mine-hit{background:#173b5c;border-color:#6cb6f5}body.dark-mode .pc-mine-inone,body.dark-mode .pc-mine-prev small{color:#b8c4d0}' +
 			'.pc-mine-err{color:#b3261e;font-size:0.9em;margin:0 0 0.5em}.pc-mine-err:empty{display:none}.pc-mine-card .pc-chart{line-height:normal}' +
 			'body.dark-mode .pc-mine-kind button{background:#0f1720;color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-mine-kind button[aria-checked=true]{background:#6cb6f5;border-color:#6cb6f5;color:#111}body.dark-mode .pc-mine-err{color:#ff9b8f}body.dark-mode .pc-mine-help code{background:rgba(110,180,240,.2)}';
 		document.head.appendChild(css);
@@ -1494,7 +1512,52 @@ $(document).ready(function(){
 			return t + unit;
 		}
 		// the chart (only for the two-box kinds that match a standard calculation); hidden with the toolbar's Hide charts
+		// own formula: the value of box L that makes the answer equal target (secant steps, then a widening bracket + bisection); NaN = none found
+		function solveBox(c, L, target) {
+			var k = compile(c.x); if (!k.run) return NaN;
+			var vals = {}; k.used.forEach(function (M) { vals[M] = CALCULATOR.parseNum((c.v && c.v[M]) || ''); });
+			var f = function (x) { vals[L] = x; return k.run(vals) - target; };
+			var x0 = isFinite(vals[L]) ? vals[L] : 1, x1 = x0 === 0 ? 1 : x0 * 1.01, f0 = f(x0), f1 = f(x1), tol = 1e-9 * Math.max(1, Math.abs(target));
+			for (var i = 0; i < 60 && isFinite(f0) && isFinite(f1); i++) {
+				if (Math.abs(f1) < tol) return x1;
+				if (f1 === f0) break;
+				var x2 = x1 - f1 * (x1 - x0) / (f1 - f0); x0 = x1; f0 = f1; x1 = x2; f1 = f(x1);
+			}
+			if (isFinite(f1) && Math.abs(f1) < 1e-6 * Math.max(1, Math.abs(target))) return x1;
+			return NaN;
+		}
+		function ownSpec(card, c) {
+			if (c.u !== '%') return null;
+			var k = compile(c.x); if (!k.run) return null;
+			var vals = {}; k.used.forEach(function (M) { vals[M] = CALCULATOR.parseNum((c.v && c.v[M]) || ''); });
+			var a = k.run(vals);
+			if (!(a >= 0 && a <= 1000)) return null;
+			var L = boxesOf(c.t).filter(function (M) { return k.used.indexOf(M) >= 0; })[0];
+			if (!L) return null;
+			var ins = card.querySelectorAll('.pc-mine-in'), idx = -1;
+			Array.prototype.forEach.call(ins, function (el, j) { if (idx < 0 && el.getAttribute('data-k') === L) idx = j; });
+			var set = function (p) {
+				var x = solveBox(c, L, p); if (!isFinite(x)) return null;
+				var m = Math.abs(x), st = m >= 100 ? 1 : m >= 1 ? 0.01 : 0.0001;
+				return [[idx, x, st]];
+			};
+			return { kind: 'part', part: a, whole: 100, pct: a, setPct: set, setPart: set, setWhole: function () { return null; } };
+		}
 		function chartFor(card, c) {
+			if (window.PCKit && PCKit.chart && c.f === 'own' && c.u === '%') {
+				if (!card.__pcc) card.__pcc = PCKit.chart(card, {
+					T: T, dec: DEC, maxScale: function () { return 1.3; },
+					spec: function () { return ownSpec(card, c); },
+					hidden: function () { return document.body.classList.contains('pc-nochart'); },
+					write: function (l) {
+						var ins = card.querySelectorAll('.pc-mine-in'), last = null;
+						l.forEach(function (c2) { var el = ins[c2[0]]; if (el && el.value !== c2[1]) { el.value = c2[1]; last = el; } });
+						if (last) last.dispatchEvent(new Event('input', { bubbles: true }));
+					}
+				});
+				if (card.__pcc) card.__pcc.render();
+				return;
+			}
 			if (!window.PCKit || !PCKit.chart || c.f === 'own' || !CH[c.f]) return;
 			if (!card.__pcc) card.__pcc = PCKit.chart(card, {
 				T: T, dec: DEC, maxScale: function () { return 1.3; },
@@ -1510,6 +1573,7 @@ $(document).ready(function(){
 		}
 		var tSave = 0;
 		function paint() {
+			if (form.parentNode !== box) box.appendChild(form);   // the form may sit under a card being changed: never wiped with the list
 			$list.innerHTML = '';
 			list.forEach(function (c, i) {
 				var d = document.createElement('div'); d.className = 'pc-mine-card'; d.setAttribute('data-i', i);
@@ -1563,16 +1627,18 @@ $(document).ready(function(){
 				'<div class="pc-mine-kind" role="radiogroup" aria-label="' + esc(T('Kind of calculation')) + '">' +
 				'<button type="button" data-kind="two" role="radio">' + esc(T('Two boxes and a formula from the list')) + '</button>' +
 				'<button type="button" data-kind="own" role="radio">' + esc(T('My own sentence and formula')) + '</button></div>' +
+				(idx == null ? '<div class="pc-mine-ideas"><label class="pc-mine-isl">💡 ' + esc(T('Ideas')) + ' <input type="search" class="pc-mine-isearch" placeholder="' + esc(T('Search ideas: tax, tip, grade, discount, profit…')) + '" autocomplete="off"></label>' +
+					'<div class="pc-mine-ilist" role="group" aria-label="' + esc(T('Ideas')) + '">' + chips(STARTS, 'data-s') + chips(OWN_STARTS, 'data-o') + '</div><div class="pc-mine-inone" hidden>' + esc(T('No idea matches: start from an empty form, or try another word.')) + '</div></div>' : '') +
 				'<div class="pc-mine-two">' +
-				(idx == null ? '<div class="pc-mine-chips" role="group" aria-label="' + esc(T('Start from')) + '">' + chips(STARTS, 'data-s') + '</div>' : '') +
 				'<div class="pc-mine-grid"><label>' + esc(T('Words before box A')) + '<input data-f="w0" maxlength="40"></label><label>' + esc(T('Words between the boxes')) + '<input data-f="w1" maxlength="40"></label>' +
 				'<label>' + esc(T('Words after box B')) + '<input data-f="w2" maxlength="40"></label><label>' + esc(T('Name of the answer')) + '<input data-f="lab" maxlength="30" placeholder="' + esc(T('Answer')) + '"></label>' +
 				'<label class="pc-mine-wide">' + esc(T('What it works out')) + '<select data-f="f">' + opts + '</select></label></div></div>' +
 				'<div class="pc-mine-own">' +
-				(idx == null ? '<div class="pc-mine-chips" role="group" aria-label="' + esc(T('Start from')) + '">' + chips(OWN_STARTS, 'data-o') + '</div>' : '') +
 				'<p class="pc-mine-help">' + T('Write the sentence with a box where you want one: <code>{A}</code> to <code>{F}</code>. Then write the formula with the same letters, for example <code>(A + B/C) / D * 100</code>. A box can hold a fraction or a sum too, like <code>3/4</code>.') + '</p>' +
 				'<div class="pc-mine-grid"><label class="pc-mine-wide">' + esc(T('Sentence')) + '<input data-f="t" maxlength="160" placeholder="{A} and {B}/{C} is what % of {D}?"></label>' +
+				'<div class="pc-mine-wide pc-mine-keys"><button type="button" data-box="1">＋ ' + esc(T('Add a box here')) + '</button></div>' +
 				'<label class="pc-mine-wide">' + esc(T('Formula')) + '<input data-f="x" maxlength="120" placeholder="(A + B/C) / D * 100" spellcheck="false"></label>' +
+				'<div class="pc-mine-wide pc-mine-keys" aria-label="' + esc(T('Formula')) + '">' + ['A', 'B', 'C', 'D', 'E', 'F', '+', '−', '×', '÷', '(', ')', '^', '100'].map(function (k) { return '<button type="button" data-key="' + k + '">' + k + '</button>'; }).join('') + '</div>' +
 				'<label>' + esc(T('Name of the answer')) + '<input data-f="lab2" maxlength="30" placeholder="' + esc(T('Answer')) + '"></label>' +
 				'<label>' + esc(T('Answer ends with')) + '<select data-f="u"><option value="">' + esc(T('nothing')) + '</option><option value="%">%</option></select></label></div></div>' +
 				'<div class="pc-mine-prev" aria-live="polite"></div><div class="pc-mine-err" role="alert"></div>' +
@@ -1580,7 +1646,33 @@ $(document).ready(function(){
 			var q = function (n) { return form.querySelector('[data-f="' + n + '"]'); };
 			if (own) { q('t').value = c.t || ''; q('x').value = c.x || ''; q('lab2').value = c.lab || ''; q('u').value = c.u === '%' ? '%' : ''; }
 			else { q('w0').value = c.w[0] || ''; q('w1').value = c.w[1] || ''; q('w2').value = c.w[2] || ''; q('lab').value = c.lab || ''; }
-			var kind = own ? 'own' : 'two';
+			var kind = own ? 'own' : 'two', exVals = null;
+			// insert text at the caret of an input
+			var ins0 = function (el, t) {
+				var a = el.selectionStart == null ? el.value.length : el.selectionStart, b = el.selectionEnd == null ? a : el.selectionEnd;
+				el.value = el.value.slice(0, a) + t + el.value.slice(b); el.focus();
+				try { el.setSelectionRange(a + t.length, a + t.length); } catch (x) {}
+				prev();
+			};
+			// the ideas: filtered by the search box, or (while it is empty) by the words typed in the form
+			var ideaText = function (b) {
+				var s0 = b.hasAttribute('data-s') ? STARTS[+b.getAttribute('data-s')] : OWN_STARTS[+b.getAttribute('data-o')];
+				return (s0[0] + ' ' + T(s0[0]) + ' ' + T(s0[1]) + ' ' + (b.hasAttribute('data-s') ? T(s0[2]) + ' ' + T(s0[3]) + ' ' + T(s0[5]) : T(s0[4]))).toLowerCase();
+			};
+			var STOP = /^(the|a|an|of|is|and|to|with|what|for|by|on|at|in|de|la|le|el|und|der|die|das|des|du|di|da|e|y|et|o)$/;
+			var filterIdeas = function () {
+				var L0 = form.querySelector('.pc-mine-ilist'); if (!L0) return;
+				var sb = form.querySelector('.pc-mine-isearch'), typed = sb.value.trim(), fromForm = !typed;
+				if (fromForm) typed = [q('t').value.replace(/\{[A-F]\}/g, ' '), q('w0').value, q('w1').value, q('w2').value, q('lab').value, q('lab2').value].join(' ');
+				var words = typed.toLowerCase().split(/[^\p{L}\p{N}%]+/u).filter(function (w) { return w.length > 1 && !STOP.test(w); });
+				var any = 0;
+				L0.querySelectorAll('button').forEach(function (b) {
+					var t0 = ideaText(b), hit = !words.length || (fromForm ? words.some(function (w) { return t0.indexOf(w) >= 0; }) : words.every(function (w) { return t0.indexOf(w) >= 0; }));
+					b.hidden = !hit && !(fromForm && !words.length); b.classList.toggle('pc-mine-hit', fromForm && !!words.length && hit); if (!b.hidden) any++;
+				});
+				if (fromForm && words.length && !any) L0.querySelectorAll('button').forEach(function (b) { b.hidden = false; });   // nothing fits the typed words: show them all
+				form.querySelector('.pc-mine-inone').hidden = fromForm || any > 0;
+			};
 			var setKind = function (k) {
 				kind = k;
 				form.querySelectorAll('[data-kind]').forEach(function (bt) { bt.setAttribute('aria-checked', bt.getAttribute('data-kind') === k ? 'true' : 'false'); });
@@ -1602,24 +1694,37 @@ $(document).ready(function(){
 					P.innerHTML = String(q('t').value).split(/(\{[A-F]\})/).map(function (part) { var m = /^\{([A-F])\}$/.exec(part); return m ? '<i>' + m[1] + '</i>' : esc(part); }).join('') +
 						' &rarr; <b>' + esc(q('lab2').value || T('Answer')) + '</b>';
 					E.textContent = (q('t').value || q('x').value) ? checkOwn() : '';
+					if (!E.textContent && q('x').value) {   // a worked example with the idea's numbers (or 10, 20, 5, 4, 3, 2)
+						var kk = compile(q('x').value), ex = {}, dflt = [10, 20, 5, 4, 3, 2];
+						kk.used.forEach(function (L, j) { ex[L] = exVals && exVals[LET.indexOf(L)] != null ? exVals[LET.indexOf(L)] : dflt[j]; });
+						var r = kk.run(ex);
+						if (isFinite(r)) P.innerHTML += '<br><small>' + esc(T('Example')) + ': ' + kk.used.map(function (L) { return L + ' = ' + String(ex[L]).replace('.', DEC); }).join(', ') +
+							' &rarr; ' + esc(String(CALCULATOR.preciseAnswer(r)).replace(/(\d)\.(\d)/g, '$1' + DEC + '$2') + (q('u').value === '%' ? '%' : '')) +
+							(q('u').value === '%' ? ' · ' + esc(T('answers that end with % get a chart')) : '') + '</small>';
+					}
 				} else {
 					P.innerHTML = esc(q('w0').value) + ' <i>A</i> ' + esc(q('w1').value) + ' <i>B</i> ' + esc(q('w2').value) + ' &rarr; <b>' + esc(q('lab').value || T('Answer')) + '</b>';
 					E.textContent = '';
 				}
 			};
-			form.oninput = prev; form.onchange = prev;
+			form.oninput = function (e) { if (!e.target.classList.contains('pc-mine-isearch')) prev(); filterIdeas(); }; form.onchange = prev;
 			form.onclick = function (e) {
 				var kb = e.target.closest && e.target.closest('[data-kind]'); if (kb) { setKind(kb.getAttribute('data-kind')); return; }
 				var ch = e.target.closest && e.target.closest('[data-s]');
-				if (ch) { var s = STARTS[+ch.getAttribute('data-s')]; q('w0').value = T(s[1]); q('w1').value = T(s[2]); q('w2').value = T(s[3]); q('f').value = s[4]; q('lab').value = T(s[5]); prev(); return; }
+				if (ch) { var s = STARTS[+ch.getAttribute('data-s')]; setKind('two'); q('w0').value = T(s[1]); q('w1').value = T(s[2]); q('w2').value = T(s[3]); q('f').value = s[4]; q('lab').value = T(s[5]); prev(); return; }
 				var oc = e.target.closest && e.target.closest('[data-o]');
-				if (oc) { var o = OWN_STARTS[+oc.getAttribute('data-o')]; q('t').value = T(o[1]); q('x').value = o[2]; q('u').value = o[3]; q('lab2').value = T(o[4]); prev(); return; }
+				if (oc) { var o = OWN_STARTS[+oc.getAttribute('data-o')]; setKind('own'); exVals = o[5] || null; q('t').value = T(o[1]); q('x').value = o[2]; q('u').value = o[3]; q('lab2').value = T(o[4]); prev(); return; }
+				var bx = e.target.closest && e.target.closest('[data-box]');
+				if (bx) { var used0 = boxesOf(q('t').value), nx = LET.filter(function (L) { return used0.indexOf(L) < 0; })[0]; if (nx) ins0(q('t'), '{' + nx + '}'); return; }
+				var ky = e.target.closest && e.target.closest('[data-key]');
+				if (ky) { var kv = ky.getAttribute('data-key'); ins0(q('x'), /^[A-F0-9]+$/.test(kv) ? kv : ' ' + kv + ' '); return; }
 				if (e.target.closest('.pc-mine-cancel')) { form.hidden = true; box.querySelector('.pc-mine-add').focus(); return; }
 				if (e.target.closest('.pc-mine-ok')) {
 					var n;
 					if (kind === 'own') {
 						var err = checkOwn(); if (err) { form.querySelector('.pc-mine-err').textContent = err; q(/formula|letters|brackets|Type a formula/i.test(err) ? 'x' : 't').focus(); return; }
 						n = { f: 'own', t: clip(q('t').value, 160), x: clip(q('x').value, 120), u: q('u').value === '%' ? '%' : '', lab: clip(q('lab2').value, 30), v: (own && c.v) || {} };
+						if (idx == null && exVals) boxesOf(n.t).forEach(function (L) { var j = LET.indexOf(L); if (exVals[j] != null && !n.v[L]) n.v[L] = String(exVals[j]).replace('.', DEC); });
 					} else {
 						n = { w: [clip(q('w0').value, 40), clip(q('w1').value, 40), clip(q('w2').value, 40)], f: F[q('f').value] ? q('f').value : 'add', lab: clip(q('lab').value, 30), a: own ? '' : (c.a || ''), b: own ? '' : (c.b || '') };
 					}
@@ -1629,8 +1734,13 @@ $(document).ready(function(){
 					if (first && idx == null) { try { first.focus({ preventScroll: true }); } catch (x) { first.focus(); } }
 				}
 			};
-			form.hidden = false; setKind(kind);
+			// 2026-12-05: ✎ opens the form right under that calculation (it used to open at the top, out of sight) and scrolls to it
+			var at = idx == null ? null : $list.querySelector('[data-i="' + idx + '"]');
+			if (at) at.parentNode.insertBefore(form, at.nextSibling); else if (form.parentNode !== box) box.appendChild(form);
+			form.classList.toggle('pc-mine-under', !!at);
+			form.hidden = false; setKind(kind); filterIdeas();
 			try { q(kind === 'own' ? 't' : 'w0').focus({ preventScroll: true }); } catch (x) {}
+			try { form.scrollIntoView({ behavior: 'smooth', block: at ? 'center' : 'nearest' }); } catch (x) { form.scrollIntoView(); }
 		}
 		box.querySelector('.pc-mine-add').addEventListener('click', function () { if (!form.hidden) { form.hidden = true; return; } openForm(null); });
 		paint();

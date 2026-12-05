@@ -28,12 +28,14 @@
   function parse(t) {
     t = String(t || '').trim().replace(/[\s$€£¥%]/g, '');
     if (!t) return { v: 0, d: 0, dec: '.', empty: true };
-    var dec = '.';
+    var dec = '.', g = '';
+    if (/\d[.,]\d{3}(?!\d)/.test(t) && /^-?\d{1,3}([.,]\d{3})+/.test(t)) g = 'y';   // typed with thousands separators: keep them (2026-12-05)
     if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t) || (/,\d{1,2}$/.test(t) && t.indexOf('.') < 0)) { dec = ','; t = t.replace(/\./g, '').replace(',', '.'); }
     else t = t.replace(/,/g, '');
     if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
     var k = t.indexOf('.');
-    return { v: parseFloat(t), d: k < 0 ? 0 : t.length - k - 1, dec: dec };
+    var d = k < 0 ? 0 : t.length - k - 1;
+    return { v: parseFloat(t), d: d, dec: dec, grp: g ? (dec === ',' ? '.' : ',') : '' };
   }
   function nice(x) { var p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
   function stepOf(inp, p) {
@@ -44,7 +46,12 @@
     if (p.d > 0) return Math.pow(10, -Math.min(p.d, 1));
     return 1;
   }
-  function fmt(v, d, dec) { var s = (Math.round(v * 1e9) / 1e9).toFixed(Math.max(0, Math.min(6, d))); return dec === ',' ? s.replace('.', ',') : s; }
+  function fmt(v, d, dec, grp) {
+    var s = (Math.round(v * 1e9) / 1e9).toFixed(Math.max(0, Math.min(6, d)));
+    if (grp) s = s.replace(/^(-?)(\d+)/, function (m, sg, i) { return sg + i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u0001'); });
+    if (dec === ',') s = s.replace('.', ',');
+    return grp ? s.replace(/\u0001/g, grp) : s;
+  }
   function bump(inp, dir, mult) {
     var p = parse(inp.value); if (!p) return false;
     var s = stepOf(inp, p) * (mult || 1), nv = p.v + dir * s;
@@ -53,7 +60,7 @@
     if (min !== null && min !== '' && nv < +min) nv = +min; else if ((min === null || min === '') && nv < 0 && p.v >= 0) nv = 0;
     if (max !== null && max !== '' && nv > +max) nv = +max;
     var d = Math.max(p.d, s < 1 ? Math.ceil(-Math.log10(s) - 1e-9) : 0);
-    inp.value = fmt(nv, d, p.dec);
+    inp.value = fmt(nv, d, p.dec, inp.type === 'number' ? '' : p.grp);
     inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
     return true;
   }
