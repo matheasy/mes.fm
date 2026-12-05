@@ -445,7 +445,7 @@
         if (!quiet) paintSync();
         return call("GET").then(function (j) {
             online = true; items = Array.isArray(j.items) ? j.items : []; if (j.meta) meta = E.cleanMeta(j.meta); loadedAt = Date.now(); saveCache();
-            if (Object.keys(open).length || drag) pendingRender = true; else render();
+            if (Object.keys(open).length || drag || tabDrag) pendingRender = true; else render();
             paintSync();
         }).catch(function (e) {
             online = false; paintSync();
@@ -811,13 +811,33 @@
         return { l: q.left - tx, t: q.top - ty, w: q.width, h: q.height };
     }
     function followTab(d, x, y) { var r = tabBox(d.b); d.b.style.transform = "translate(" + (x - d.ox - r.l) + "px," + (y - d.oy - r.t) + "px)"; }
+    /* Mouse / pen: drag at once. Finger: press and hold ~0.35 s first (the tab lifts and the phone buzzes), then drag; a quick swipe
+       still scrolls the page and a tap still opens the tab. Once lifted, touchmove is cancelled so the page can't scroll away and
+       end the drag (the tabs wrap onto several rows, so moving one means moving up / down too, which pan-y gave to the page). */
+    function liftTab(d) { d.on = true; d.b.classList.add("ed-tabdrag"); try { d.b.setPointerCapture(d.id); } catch (er) {} }
     $("ed-tablist").addEventListener("pointerdown", function (e) {
         var b = e.target.closest(".ed-tab[data-k]"); if (!b || e.button > 0) return;
-        var r = tabBox(b); tabDrag = { b: b, x: e.clientX, y: e.clientY, ox: e.clientX - r.l, oy: e.clientY - r.t, on: false, id: e.pointerId };
+        if (tabDrag && tabDrag.hold) clearTimeout(tabDrag.hold);
+        var r = tabBox(b), touch = e.pointerType === "touch";
+        var d = tabDrag = { b: b, x: e.clientX, y: e.clientY, ox: e.clientX - r.l, oy: e.clientY - r.t, on: false, id: e.pointerId, touch: touch };
+        if (touch) {
+            b.classList.add("ed-tabhold");
+            d.hold = setTimeout(function () {
+                d.hold = 0; b.classList.remove("ed-tabhold"); if (tabDrag !== d) return;
+                liftTab(d); followTab(d, d.x, d.y); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
+            }, 350);
+        }
     });
+    function dropHold(d) { if (d.hold) { clearTimeout(d.hold); d.hold = 0; } d.b.classList.remove("ed-tabhold"); }
+    document.addEventListener("touchmove", function (e) { if (tabDrag && tabDrag.on && tabDrag.touch && e.cancelable) e.preventDefault(); }, { passive: false });
+    $("ed-tablist").addEventListener("contextmenu", function (e) { if (tabDrag && tabDrag.touch && e.target.closest(".ed-tab[data-k]")) e.preventDefault(); });
     document.addEventListener("pointermove", function (e) {
         var d = tabDrag; if (!d || e.pointerId !== d.id) return;
-        if (!d.on) { if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) < 8) return; d.on = true; d.b.classList.add("ed-tabdrag"); try { d.b.setPointerCapture(e.pointerId); } catch (er) {} }
+        if (!d.on) {
+            var mv = Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y);
+            if (d.touch) { if (mv > 10) { dropHold(d); tabDrag = null; } return; }   // moved before the hold: it's a swipe / scroll
+            if (mv < 8) return; liftTab(d);
+        }
         e.preventDefault();
         var box = $("ed-tablist"), tabs = [].slice.call(box.querySelectorAll(".ed-tab[data-k]")), best = null, bd = 1e9, cx = e.clientX - d.ox + d.b.offsetWidth / 2, cy = e.clientY - d.oy + d.b.offsetHeight / 2;
         tabs.forEach(function (t) { if (t === d.b) return; var r = tabBox(t); var dist = Math.hypot(cx - (r.l + r.w / 2), (cy - (r.t + r.h / 2)) * 2); if (dist < bd) { bd = dist; best = t; } });
@@ -837,7 +857,10 @@
         followTab(d, e.clientX, e.clientY);
     }, { passive: false });
     function endTabDrag(e) {
-        var d = tabDrag; if (!d || (e && e.pointerId !== d.id)) return; tabDrag = null;
+        var d = tabDrag; if (!d || (e && e.pointerId !== d.id)) return; tabDrag = null; dropHold(d);
+        if (d.on && e && e.type === "pointercancel") {   // the browser took the gesture: put the tab back where it was
+            d.b.classList.remove("ed-tabdrag"); d.b.style.transform = ""; $("ed-tablist").__html = null; render(); return;
+        }
         if (d.on) {
             d.b.classList.remove("ed-tabdrag"); d.b.style.transition = "transform .16s ease"; d.b.style.transform = "";
             setTimeout(function () { d.b.style.transition = ""; }, 200);
@@ -846,6 +869,7 @@
             meta.pins = dom.filter(function (k) { return meta.pins.indexOf(k) >= 0; });
             if (meta.mode === "az") { meta.mode = "custom"; saveMeta("Switched to your own order: tab order saved."); } else if (meta.pins.length) saveMeta("Tab order saved."); else toast("Tab order saved (in this browser).");
         }
+        if (pendingRender && !drag && !Object.keys(open).length) load(true);
     }
     document.addEventListener("pointerup", endTabDrag); document.addEventListener("pointercancel", endTabDrag);
     $("ed-tablist").addEventListener("keydown", function (e) {
@@ -862,7 +886,7 @@
     function paintTabs(kinds, c) {
         var box = $("ed-tablist"), many = kinds.length + 2 > 9, find = $("ed-tfind"), q = many ? E.kindSlug(find.value).replace(/-/g, "") : "";
         $("ed-tfwrap").hidden = !many;
-        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode === "az" ? "Lists are A-Z (switch to My order to drag)" : "Drag to change the order (or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span></button>"; };
+        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode === "az" ? "Lists are A-Z (switch to My order to drag)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span></button>"; };
         var ICON = { fix: "🔧 ", app: "💡 ", mirror: "🪞 ", other: "🗒 " };
         var keys = E.sortTabs(kinds.concat(["all", "queue"]), meta, lsJson(ORDER_KEY, []));
         if (q) keys = keys.filter(function (k) { var n = k === "all" ? "all" : k === "queue" ? "queue" : KN(k); return k === pref.k || E.kindSlug(n).replace(/-/g, "").indexOf(q) >= 0 || k.replace(/[-\/]/g, "").indexOf(q) >= 0; });

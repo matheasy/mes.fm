@@ -115,7 +115,8 @@ html body.dark-mode #ed .ed-qnote {color:#c9cfd6;}
 
 /* Lists, drag to sort, columns, Show more, picture editing (2026-11-18) */
 #ed .ed-tablist {display:contents;}
-#ed .ed-tab[data-k] {touch-action:pan-y; user-select:none; -webkit-user-select:none;}
+#ed .ed-tab[data-k] {touch-action:pan-x pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;}
+#ed .ed-tab.ed-tabhold {transform:scale(1.06); transition:transform .3s ease .08s; box-shadow:0 0 0 3px color-mix(in srgb, var(--ed-acc) 35%, transparent);}
 #ed .ed-tab.ed-tabdrag {position:relative; z-index:5; outline:2px dashed var(--ed-acc); outline-offset:2px; box-shadow:0 8px 20px rgba(0,0,0,0.25); cursor:grabbing; touch-action:none; transition:none !important;}
 #ed .ed-tabnew {border-style:dashed; color:var(--ed-mute);}
 #ed .ed-kind.k-mirror {background:#e6f4f1; color:#11695b;}
