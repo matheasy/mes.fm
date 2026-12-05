@@ -84,21 +84,21 @@
 	var CSS_SMART =
 		'.pck-w{position:relative;display:inline-block;vertical-align:middle;max-width:100%;line-height:normal}' +
 		'.pck-w.pck-blk{display:block;width:fit-content;max-width:100%}' +
-		'.pck-w>input.pck-in{padding-right:1.45em !important}' +
-		'.pck-w.pck-x>input.pck-in{padding-right:3.05em !important}' +
+		'.pck-w>input.pck-in{padding-right:1.45em !important;max-width:100%}' +
+		'.pck-w.pck-x>input.pck-in{padding-right:3.6em !important}' +
 		'.pck-st{position:absolute;top:1px;bottom:1px;right:1px;width:1.25em;display:flex;flex-direction:column;border-left:1px solid rgba(127,140,155,.35);border-radius:0 0.35em 0.35em 0;overflow:hidden}' +
 		'.pck-b{font-size:inherit;flex:1 1 50%;display:flex;align-items:center;justify-content:center;min-height:0;margin:0;padding:0;border:0;background:transparent;color:#3d6f9e;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
 		'.pck-b svg{width:0.62em;height:0.45em;display:block}' +
 		'.pck-b:hover{background:rgba(20,121,199,.13);color:#0d5ea3}.pck-b:active,.pck-b.is-on{background:rgba(20,121,199,.26)}' +
-		'.pck-eq{position:absolute;top:50%;right:1.5em;transform:translateY(-50%);display:none;align-items:center;justify-content:center;min-width:1.45em;height:1.45em;padding:0 0.2em;margin:0;border:0;border-radius:0.35em;background:#1479c7;color:#fff;font:700 0.85em/1 system-ui,Arial,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.25)}' +
+		'.pck-eq{position:absolute;top:50%;right:2.2em;transform:translateY(-50%);display:none;align-items:center;justify-content:center;min-width:1.45em;height:1.45em;padding:0 0.2em;margin:0;border:0;border-radius:0.35em;background:#1479c7;color:#fff;font:700 0.85em/1 system-ui,Arial,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.25)}' +
 		'.pck-w.pck-x .pck-eq{display:flex}.pck-eq:hover{background:#0d5ea3}.pck-eq:focus-visible,.pck-b:focus-visible{outline:2px solid #1479c7;outline-offset:1px}' +
 		'body.dark-mode .pck-b{color:#9cc8f0}body.dark-mode .pck-b:hover{background:rgba(110,180,240,.18);color:#cfe6fb}body.dark-mode .pck-b:active,body.dark-mode .pck-b.is-on{background:rgba(110,180,240,.32)}' +
 		'body.dark-mode .pck-eq{background:#6cb6f5;color:#111}body.dark-mode .pck-eq:hover{background:#9ccbf6}body.dark-mode .pck-st{border-left-color:rgba(160,175,190,.3)}' +
 		'body.pck-nostep .pck-st{display:none}body.pck-nostep .pck-w>input.pck-in{padding-right:0.3em !important}body.pck-nostep .pck-w.pck-x>input.pck-in{padding-right:1.8em !important}body.pck-nostep .pck-eq{right:0.2em}' +
 		/* touch screens: − on the left, + on the right, the whole height of the box, wide enough for a thumb */
-		'@media (pointer:coarse){.pck-w>input.pck-in{padding-left:1.75em !important;padding-right:1.75em !important}.pck-w.pck-x>input.pck-in{padding-right:3.35em !important}' +
+		'@media (pointer:coarse){.pck-w>input.pck-in{padding-left:1.75em !important;padding-right:1.75em !important}.pck-w.pck-x>input.pck-in{padding-right:4em !important}' +
 		'.pck-st{display:contents}.pck-b{position:absolute;top:1px;bottom:1px;width:1.6em;flex:none}.pck-up{right:1px;border-left:1px solid rgba(127,140,155,.35);border-radius:0 0.35em 0.35em 0}.pck-dn{left:1px;border-right:1px solid rgba(127,140,155,.35);border-radius:0.35em 0 0 0.35em}' +
-		'.pck-b svg{width:0.78em;height:0.55em}.pck-eq{right:1.75em}' +
+		'.pck-b svg{width:0.78em;height:0.55em}.pck-eq{right:2.6em}' +
 		'body.pck-nostep .pck-b{display:none}body.pck-nostep .pck-w>input.pck-in{padding-left:0.3em !important}}';
 	var cssDone = false;
 	function css(id, text) { var st = document.createElement('style'); st.id = id; st.textContent = text; document.head.appendChild(st); }
@@ -125,6 +125,24 @@
 		var c = cfgOf(input), t = input.value, ex = false;
 		if (t && isExpr(t) && isNaN(c.plain ? c.plain(t) : NaN)) { var v = evalExpr(c.digits ? c.digits(t) : t, c.plain || c.num); ex = isFinite(v); if (ex) w.querySelector('.pck-eq').title = c.T('Work it out') + ': ' + c.fmt(v, -1); }
 		w.classList.toggle('pck-x', ex);
+		fit(input);
+	}
+	// the box grows wider while the number in it does not fit (2026-12-05: long numbers were cut off), never past its row
+	var mctx = null;
+	function fit(input) {
+		if (!HAS_DOM || !input.isConnected) return;
+		var was = input.style.width;
+		input.style.width = '';
+		var base = input.offsetWidth, t = input.value;
+		if (!t || !base) return;
+		var cs = root.getComputedStyle(input);
+		if (!mctx) mctx = document.createElement('canvas').getContext('2d');
+		mctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+		var need = Math.ceil(mctx.measureText(t).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth) + 6);
+		if (need <= base) return;
+		var row = input.parentNode && input.parentNode.parentNode, max = row && row.clientWidth ? row.clientWidth - 4 : need;
+		input.style.width = Math.max(base, Math.min(need, max)) + 'px';
+		if (was !== input.style.width && input.parentNode) input.parentNode.style.maxWidth = '100%';
 	}
 	function stepBy(input, k) {
 		var c = cfgOf(input), t = input.value.trim(), v = t === '' ? 0 : c.num(t);
@@ -195,6 +213,16 @@
 		my.t = setTimeout(rep, 420);
 	}, true);
 	['pointerup', 'pointercancel', 'blur'].forEach(function (ev) { window.addEventListener(ev, stopHold, true); });
+	// a phone must not raise its keyboard when ▲ ▼ are tapped (that is the point of them): cancel the tap's own focus / click
+	// (touch adjustment could also hand the tap to the box right under the small button), and blur the box if it got focus anyway
+	var tapFocus = null;
+	document.addEventListener('touchstart', function (e) { var b = e.target.closest && e.target.closest('.pck-b'); if (b) tapFocus = document.activeElement; }, { capture: true, passive: true });
+	document.addEventListener('touchend', function (e) {
+		var b = e.target.closest && e.target.closest('.pck-b'); if (!b) return;
+		if (e.cancelable) e.preventDefault();
+		var w = b.closest('.pck-w'), input = w && w.querySelector('input'), before = tapFocus;
+		setTimeout(function () { if (input && document.activeElement === input && before !== input) input.blur(); }, 0);
+	}, { capture: true, passive: false });
 	document.addEventListener('pointerout', function (e) { if (hold && e.target === hold.b && !hold.b.contains(e.relatedTarget)) stopHold(); }, true);
 	document.addEventListener('click', function (e) {
 		var q = e.target.closest && e.target.closest('.pck-eq'); if (!q) return;
@@ -492,6 +520,6 @@
 		return { render: render, el: b, dragging: function () { return !!drag; } };
 	}
 
-	root.PCKit = { evalExpr: evalExpr, isExpr: isExpr, smart: smart, refresh: refresh, step: stepBy, solve: solve, chart: chart, spec: spec, niceMax: niceMax };
+	root.PCKit = { evalExpr: evalExpr, isExpr: isExpr, smart: smart, refresh: refresh, fit: fit, step: stepBy, solve: solve, chart: chart, spec: spec, niceMax: niceMax };
 	if (typeof module !== 'undefined' && module.exports) module.exports = root.PCKit;
 })(typeof window !== 'undefined' ? window : this);

@@ -102,6 +102,15 @@
     (function rep() { my.t = setTimeout(function () { if (hold !== my) return; n++; bump(inp, dir, n > 30 ? mult * 10 : mult); rep(); }, n === 0 ? 420 : n < 6 ? 140 : n < 20 ? 75 : 45); })();
   }, true);
   ['pointerup', 'pointercancel', 'blur'].forEach(function (ev) { window.addEventListener(ev, stop, true); });
+  // tapping ▲ ▼ on a phone must not raise the keyboard (2026-12-05): cancel the tap's focus / click and blur the box if it got focus anyway
+  var tapFocus = null;
+  document.addEventListener('touchstart', function (e) { if (e.target.closest && e.target.closest('.ns-b')) tapFocus = document.activeElement; }, { capture: true, passive: true });
+  document.addEventListener('touchend', function (e) {
+    var b = e.target.closest && e.target.closest('.ns-b'); if (!b) return;
+    if (e.cancelable) e.preventDefault();
+    var inp = b.parentNode.__inp, before = tapFocus;
+    setTimeout(function () { if (inp && document.activeElement === inp && before !== inp) inp.blur(); }, 0);
+  }, { capture: true, passive: false });
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (!t || !t.classList || !t.classList.contains('ns-in')) return;
     if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.ctrlKey && !e.metaKey) {

@@ -585,6 +585,7 @@ CHART_JS = {
 
 # 2026-12-04 (js/pc-kit.js + the View / Fill window controls in js/percentagecalculator.js): number-box buttons, columns, Fill window,
 # and the guide pages' chart toggle (build_percentage_guides.py adds these to PCG_I18N too).
+from percentage_mine_i18n import MINE_JS  # Tips, toolbar More button, "Make my own calculation" (2026-12-05)
 KIT_KEYS = ["Work it out", "Add 1", "Add 1 (hold to keep going)", "Take away 1", "Take away 1 (hold to keep going)", "Columns", "Auto",
             "Calculations in columns, and the up / down buttons in the boxes",
             "Auto puts calculations side by side when the page is wide: choose Wide or Theatre at the top of the page, or Fill window.",
@@ -889,7 +890,7 @@ def translate(src, code):
     a = h.index('<div class="hide-div-button button selected">%s</div>' % L["notes_btn"])
     h = h[:a] + box + h[a:]
     # strings for js/percentagecalculator.js (must exist before it loads)
-    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg.update(BIG_JS[code]); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
+    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg.update(BIG_JS[code]); cfg = dict(MINE_JS[code], **cfg); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script>$.getScript("/percentagecalculator/js/percentagecalculator.js',
         '<script>window.PC_I18N = %s;</script><script>$.getScript("/percentagecalculator/js/percentagecalculator.js' % json.dumps(cfg, ensure_ascii=False))
     if L.get("rtl"):

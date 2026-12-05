@@ -1295,7 +1295,214 @@ $(document).ready(function(){
 			window.PCBig = { set: setBig, step: step, current: function () { return bigId; } };
 		})();
 
+		/* ---- 2026-12-05: 💡 Tips (what the boxes can do) and, on phones, the toolbar folded behind "⋯ More" ----
+		   On a phone the toolbar took four or five lines (worse in Fill window, where it also stuck to the top): now it is one line
+		   (language, share, Fill window, More); More shows the rest (choice kept in localStorage). In Fill window on a phone it no longer sticks. */
+		(function () {
+			var css3 = document.createElement('style');
+			css3.textContent =
+				'.pc-tips{margin:0 0 0.9em auto;max-width:38em;padding:0.8em 1em 0.7em;border:1px solid #cbcbcb;border-radius:0.6em;background:#f7f9fb;font-size:0.95em;line-height:1.45;color:#333}.pc-tips[hidden]{display:none}' +
+				'.pc-tips h3{margin:0 0 0.4em;font-size:1.05em}.pc-tips ul{margin:0 0 0.5em;padding-left:1.2em}.pc-tips li{margin:0.25em 0}.pc-tips code{font-size:0.95em;padding:0 0.25em;border-radius:0.25em;background:rgba(20,121,199,.12)}' +
+				'body.dark-mode .pc-tips{background:#1c2733;border-color:#3f5568;color:#e6ecf2}body.dark-mode .pc-tips code{background:rgba(110,180,240,.2)}' +
+				'.pc-more{display:none}' +
+				'@media (max-width:700px){.pc-more{display:inline-flex}.pc-toolbar{justify-content:flex-start;gap:0.45em 0.9em}' +
+				'.pc-toolbar:not(.pc-bar-open)>:not(.pc-keep){display:none !important}' +
+				'#main-content.pc-fill .pc-toolbar{position:static;padding:0.2em 0}#main-content.pc-fill{padding-top:6px}}';
+			document.head.appendChild(css3);
+			var tipsBtn = document.createElement('button');
+			tipsBtn.type = 'button'; tipsBtn.className = 'pc-link'; tipsBtn.id = 'pc-tipsbtn'; tipsBtn.setAttribute('aria-expanded', 'false');
+			tipsBtn.textContent = '💡 ' + T('Tips');
+			tipsBtn.title = T('What the boxes and buttons can do');
+			var tips = document.createElement('div'); tips.className = 'pc-tips'; tips.hidden = true; tips.id = 'pc-tips';
+			var TIPS = [
+				'Type a sum in any box, for example <code>120*1.13</code> or <code>(45+12)/2</code>, then press <b>=</b> or Enter to work it out.',
+				'<b>▲ ▼</b> in a box (or the up / down arrow keys) add or take away 1; hold to keep going, Shift + arrow = 10.',
+				'Press <b>?</b> next to a calculation to see its formula.',
+				'<b>+</b> adds another row under a calculation, starting from your last numbers, so comparing is easy.',
+				'Very big or very small answers show in scientific notation: 2.7x10<sup>5</sup> = 270,000 and 2.7x10<sup>-5</sup> = 0.000027.',
+				'<b>Labels</b> names your calculations, <b>Save</b> keeps a set of numbers to open later and <b>Share Calculations</b> makes a link.',
+				'Your numbers stay in this browser for your next visit. Tab and Shift + Tab move between the boxes.'
+			];
+			tips.innerHTML = '<h3>💡 ' + T('Tips') + '</h3><ul>' + TIPS.map(function (t) { return '<li>' + T(t) + '</li>'; }).join('') + '</ul>' +
+				'<button type="button" class="pc-vbtn pc-vbtn--ghost pc-tips-x">' + T('Close') + '</button>';
+			bar.parentNode.insertBefore(tips, bar.nextSibling);
+			var setTips = function (on) { tips.hidden = !on; tipsBtn.setAttribute('aria-expanded', String(on)); };
+			tipsBtn.addEventListener('click', function () { setTips(tips.hidden); });
+			tips.querySelector('.pc-tips-x').addEventListener('click', function () { setTips(false); tipsBtn.focus(); });
+			document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !tips.hidden) { setTips(false); e.preventDefault(); } }, true);
+			var more = document.createElement('button');
+			more.type = 'button'; more.className = 'pc-link pc-more pc-keep'; more.setAttribute('aria-expanded', 'false');
+			var MKEY = 'mes-percentagecalculator:bar';
+			var paintMore = function () {
+				var open = bar.classList.contains('pc-bar-open');
+				more.textContent = open ? '▴ ' + T('Fewer options') : '⋯ ' + T('More options');
+				more.setAttribute('aria-expanded', String(open));
+			};
+			more.addEventListener('click', function () {
+				var open = !bar.classList.contains('pc-bar-open');
+				bar.classList.toggle('pc-bar-open', open);
+				try { if (open) localStorage.setItem(MKEY, '1'); else localStorage.removeItem(MKEY); } catch (e) {}
+				paintMore();
+			});
+			try { if (localStorage.getItem(MKEY) === '1') bar.classList.add('pc-bar-open'); } catch (e) {}
+			var place = function () {
+				if (!bar.contains(tipsBtn)) { var fb = document.getElementById('pc-fillbtn'); bar.insertBefore(tipsBtn, fb ? fb.nextSibling : bar.firstChild); }
+				['.pc-lang--bar', '#share-calc-button', '#pc-fillbtn'].forEach(function (q) { var e = bar.querySelector(q); if (e) e.classList.add('pc-keep'); });
+				bar.appendChild(more);
+				paintMore();
+			};
+			place();
+			setTimeout(place, 0);   // items other blocks add to the toolbar later (Speak, Hide charts) stay before More
+			setTimeout(place, 800);
+		})();
+
 		applyView();
+	})();
+
+	/* ---- 2026-12-05: "My own calculations" (owner's idea): build a calculation from your own words + two boxes + one of the formulas below,
+	   e.g. "Bill [  ] with a tip of [  ] %  ->  Total with tip". They sit under "Type it in words", work like the other rows (sums, ▲ ▼),
+	   and are kept in this browser only (localStorage 'mes-percentagecalculator:mine'), never in share links or the ten calculations' saved state. */
+	(function () {
+		var anchor = document.getElementById('pc-ask') || document.getElementById('share-calc-button');
+		if (!anchor) return;
+		var KEY = 'mes-percentagecalculator:mine';
+		var F = {   // id: [label, function(a, b), unit]
+			add: ['A plus B%   (A × (1 + B ÷ 100))', function (a, b) { return a * (1 + b / 100); }, ''],
+			sub: ['A minus B%   (A × (1 − B ÷ 100))', function (a, b) { return a * (1 - b / 100); }, ''],
+			pctOf: ['B% of A   (A × B ÷ 100)', function (a, b) { return a * b / 100; }, ''],
+			isPct: ['A is what % of B   (A ÷ B × 100)', function (a, b) { return a / b * 100; }, '%'],
+			change: ['% change from A to B   ((B − A) ÷ A × 100)', function (a, b) { return (b - a) / a * 100; }, '%'],
+			orig: ['A before B% was added   (A ÷ (1 + B ÷ 100))', function (a, b) { return a / (1 + b / 100); }, ''],
+			origOff: ['A before B% was taken off   (A ÷ (1 − B ÷ 100))', function (a, b) { return a / (1 - b / 100); }, ''],
+			whole: ['A is B% of what?   (A ÷ B × 100)', function (a, b) { return a / b * 100; }, ''],
+			diff: ['% difference between A and B', function (a, b) { return Math.abs(a - b) / ((a + b) / 2) * 100; }, '%'],
+			ratio: ['A ÷ B', function (a, b) { return a / b; }, '']
+		};
+		var STARTS = [   // quick starts: [name, words before A, between, after B, formula, answer label]
+			['Sales tax', 'Price', 'plus tax of', '%', 'add', 'Total'],
+			['Tip', 'Bill', 'with a tip of', '%', 'add', 'Total with tip'],
+			['Discount', 'Price', 'with', '% off', 'sub', 'Sale price'],
+			['Tax amount', 'Tax on', 'at', '%', 'pctOf', 'Tax'],
+			['Price before tax', 'Price', 'includes', '% tax', 'orig', 'Before tax'],
+			['Test score', 'Score', 'out of', '', 'isPct', 'Grade'],
+			['Pay rise', 'Pay went from', 'to', '', 'change', 'Raise']
+		];
+		var list = [];
+		try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { list = []; }
+		if (!Array.isArray(list)) list = [];
+		list = list.filter(function (c) { return c && F[c.f] && Array.isArray(c.w); }).slice(0, 40);
+		var save = function () { try { if (list.length) localStorage.setItem(KEY, JSON.stringify(list)); else localStorage.removeItem(KEY); } catch (e) {} };
+		var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+		var clip = function (t, n) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, n); };
+
+		var css = document.createElement('style');
+		css.textContent =
+			'.pc-mine{margin:0 0 0.9em}.pc-mine-top{display:flex;flex-wrap:wrap;gap:0.4em 0.8em;align-items:center}' +
+			'.pc-mine-add{font:inherit;font-size:0.92em;font-weight:600;padding:0.3em 0.9em;border:1.5px dashed #3b82c4;border-radius:999px;background:transparent;color:#1d5a91;cursor:pointer}.pc-mine-add:hover{background:rgba(20,121,199,.08)}' +
+			'.pc-mine-list{display:grid;gap:0.5em;margin:0 0 0.5em}.pc-mine-card{position:relative;padding:0.6em 4.6em 0.6em 0.8em;border:1px solid #cbcbcb;border-radius:0.6em;background:#fff;color:#333;line-height:2.6}' +
+			'.pc-mine-card .pc-mine-w{white-space:pre-wrap}.pc-mine-in{height:2.3em;width:6.2em;font-size:1em;text-align:center;box-sizing:border-box;padding:0 0.3em;border:1px solid #9aa7b4;border-radius:0.4em;background:#fff;color:#1e2733;vertical-align:middle}' +
+			'.pc-mine-ans{display:inline-block;margin-left:0.4em;white-space:nowrap}.pc-mine-ans b{display:inline-block;min-width:4.5em;padding:0 0.6em;border:1px solid #9aa7b4;border-radius:0.4em;text-align:center;line-height:2.3em;vertical-align:middle;color:#0d5ea3}' +
+			'.pc-mine-tools{position:absolute;top:0.45em;right:0.4em;display:flex;gap:0.2em}.pc-mine-tools button{font:inherit;font-size:0.9em;width:1.9em;height:1.9em;border:1px solid #c5d3e0;border-radius:0.4em;background:#f7f9fb;color:#1d5a91;cursor:pointer;line-height:1}' +
+			'.pc-mine-form{margin:0.4em 0 0.6em;padding:0.8em 0.9em;border:1.5px solid #3b82c4;border-radius:0.6em;background:#f7f9fb;color:#333}.pc-mine-form[hidden]{display:none}' +
+			'.pc-mine-form h3{margin:0 0 0.5em;font-size:1.05em}.pc-mine-chips{display:flex;flex-wrap:wrap;gap:0.35em;margin:0 0 0.7em}.pc-mine-chips button{font:inherit;font-size:0.88em;padding:0.25em 0.75em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}' +
+			'.pc-mine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:0.5em 0.8em}.pc-mine-grid label{display:flex;flex-direction:column;gap:0.2em;font-size:0.9em;font-weight:600}' +
+			'.pc-mine-grid input,.pc-mine-grid select{font:inherit;font-weight:400;padding:0.35em 0.5em;border:1px solid #9aa7b4;border-radius:0.4em;background:#fff;color:#1e2733;min-width:0}.pc-mine-grid .pc-mine-wide{grid-column:1/-1}' +
+			'.pc-mine-prev{margin:0.7em 0;padding:0.5em 0.7em;border-radius:0.4em;background:rgba(20,121,199,.08);font-size:0.95em}.pc-mine-prev i{display:inline-block;min-width:2.5em;padding:0 0.4em;border:1px dashed #6f8aa5;border-radius:0.3em;font-style:normal;text-align:center;color:#555}' +
+			'.pc-mine-btns{display:flex;flex-wrap:wrap;gap:0.5em}.pc-mine-btns button{font:inherit;font-weight:700;padding:0.4em 1em;border-radius:0.4em;border:1px solid #2a6db0;background:#2a6db0;color:#fff;cursor:pointer}.pc-mine-btns .pc-mine-ghost{background:transparent;color:#2a6db0}' +
+			'.pc-mine-undo{font-size:0.9em;margin:0 0 0.4em}.pc-mine-undo button{font:inherit;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer}' +
+			'body.dark-mode .pc-mine-card,body.dark-mode .pc-mine-form{background:#1f2429;color:#e6ecf2;border-color:#3f5568}body.dark-mode .pc-mine-in,body.dark-mode .pc-mine-grid input,body.dark-mode .pc-mine-grid select,body.dark-mode .pc-mine-chips button{background:#0f1720;color:#eef2f6;border-color:#3f5568}' +
+			'body.dark-mode .pc-mine-ans b{color:#cfe6fb;border-color:#3f5568}body.dark-mode .pc-mine-tools button{background:#0f1720;color:#9cc8f0;border-color:#3f5568}body.dark-mode .pc-mine-add{color:#9cc8f0;border-color:#6cb6f5}' +
+			'body.dark-mode .pc-mine-prev{background:rgba(110,180,240,.12)}body.dark-mode .pc-mine-prev i{color:#b8c4d0;border-color:#6f8aa5}body.dark-mode .pc-mine-btns button{background:#6cb6f5;border-color:#6cb6f5;color:#111}body.dark-mode .pc-mine-btns .pc-mine-ghost{background:transparent;color:#9cc8f0}' +
+			'body.dark-mode .pc-mine-undo button{color:#8cc4f2}';
+		document.head.appendChild(css);
+
+		var box = document.createElement('div'); box.className = 'pc-mine'; box.id = 'pc-mine';
+		box.innerHTML = '<div class="pc-mine-list"></div><div class="pc-mine-undo" hidden></div>' +
+			'<div class="pc-mine-top"><button type="button" class="pc-mine-add">＋ ' + esc(T('Make my own calculation')) + '</button></div>' +
+			'<div class="pc-mine-form" hidden></div>';
+		anchor.parentNode.insertBefore(box, anchor.nextSibling);
+		var $list = box.querySelector('.pc-mine-list'), form = box.querySelector('.pc-mine-form'), undo = box.querySelector('.pc-mine-undo');
+
+		function answer(c) {
+			var a = CALCULATOR.parseNum(c.a || ''), b = CALCULATOR.parseNum(c.b || '');
+			if (isNaN(a) || isNaN(b)) return '';
+			var v = F[c.f][1](a, b);
+			if (!isFinite(v)) return '';
+			var t = String(CALCULATOR.preciseAnswer(v));
+			if (DEC !== '.') t = t.replace(/(\d)\.(\d)/g, '$1' + DEC + '$2');
+			return t + F[c.f][2];
+		}
+		var tSave = 0;
+		function paint() {
+			$list.innerHTML = '';
+			list.forEach(function (c, i) {
+				var d = document.createElement('div'); d.className = 'pc-mine-card'; d.setAttribute('data-i', i);
+				d.innerHTML = '<span class="pc-mine-w">' + esc(c.w[0]) + ' </span><input class="pc-mine-in" data-k="a" type="text" inputmode="decimal" autocomplete="off">' +
+					'<span class="pc-mine-w"> ' + esc(c.w[1]) + ' </span><input class="pc-mine-in" data-k="b" type="text" inputmode="decimal" autocomplete="off">' +
+					'<span class="pc-mine-w"> ' + esc(c.w[2]) + '</span><span class="pc-mine-ans">' + esc(c.lab || T('Answer')) + ': <b aria-live="polite"></b></span>' +
+					'<span class="pc-mine-tools"><button type="button" class="pc-mine-edit" title="' + esc(T('Change this calculation')) + '" aria-label="' + esc(T('Change this calculation')) + '">✎</button>' +
+					'<button type="button" class="pc-mine-del" title="' + esc(T('Remove this calculation')) + '" aria-label="' + esc(T('Remove this calculation')) + '">✕</button></span>';
+				var ins = d.querySelectorAll('.pc-mine-in');
+				ins[0].value = c.a || ''; ins[1].value = c.b || '';
+				ins[0].setAttribute('aria-label', clip((c.w[0] || '') + ' A', 60)); ins[1].setAttribute('aria-label', clip((c.w[1] || '') + ' B', 60));
+				d.querySelector('b').innerHTML = answer(c);
+				$list.appendChild(d);
+				if (SMART) Array.prototype.forEach.call(ins, function (el) { PCKit.smart(el, SMART); });
+			});
+		}
+		$list.addEventListener('input', function (e) {
+			var el = e.target; if (!el.classList || !el.classList.contains('pc-mine-in')) return;
+			var card = el.closest('.pc-mine-card'), c = list[+card.getAttribute('data-i')]; if (!c) return;
+			c[el.getAttribute('data-k')] = el.value.slice(0, 60);
+			card.querySelector('b').innerHTML = answer(c);
+			clearTimeout(tSave); tSave = setTimeout(save, 400);
+		});
+		$list.addEventListener('click', function (e) {
+			var card = e.target.closest && e.target.closest('.pc-mine-card'); if (!card) return;
+			var i = +card.getAttribute('data-i');
+			if (e.target.closest('.pc-mine-del')) {
+				var gone = list.splice(i, 1)[0]; save(); paint();
+				undo.hidden = false; undo.innerHTML = esc(T('Calculation removed.')) + ' <button type="button">' + esc(T('Undo')) + '</button>';
+				undo.querySelector('button').onclick = function () { list.splice(Math.min(i, list.length), 0, gone); save(); paint(); undo.hidden = true; };
+				clearTimeout(undo.__t); undo.__t = setTimeout(function () { undo.hidden = true; }, 8000);
+			} else if (e.target.closest('.pc-mine-edit')) openForm(i);
+		});
+
+		function openForm(idx) {
+			var c = idx == null ? { w: ['', '', ''], f: 'add', lab: '' } : list[idx];
+			var opts = Object.keys(F).map(function (k) { return '<option value="' + k + '"' + (k === c.f ? ' selected' : '') + '>' + esc(T(F[k][0])) + '</option>'; }).join('');
+			form.innerHTML = '<h3>' + esc(idx == null ? T('Make my own calculation') : T('Change this calculation')) + '</h3>' +
+				(idx == null ? '<div class="pc-mine-chips" role="group" aria-label="' + esc(T('Start from')) + '">' + STARTS.map(function (s, k) { return '<button type="button" data-s="' + k + '">' + esc(T(s[0])) + '</button>'; }).join('') + '</div>' : '') +
+				'<div class="pc-mine-grid"><label>' + esc(T('Words before box A')) + '<input data-f="w0" maxlength="40"></label><label>' + esc(T('Words between the boxes')) + '<input data-f="w1" maxlength="40"></label>' +
+				'<label>' + esc(T('Words after box B')) + '<input data-f="w2" maxlength="40"></label><label>' + esc(T('Name of the answer')) + '<input data-f="lab" maxlength="30" placeholder="' + esc(T('Answer')) + '"></label>' +
+				'<label class="pc-mine-wide">' + esc(T('What it works out')) + '<select data-f="f">' + opts + '</select></label></div>' +
+				'<div class="pc-mine-prev" aria-live="polite"></div>' +
+				'<div class="pc-mine-btns"><button type="button" class="pc-mine-ok">' + esc(idx == null ? T('Add it') : T('Save')) + '</button><button type="button" class="pc-mine-ghost pc-mine-cancel">' + esc(T('Cancel')) + '</button></div>';
+			var q = function (n) { return form.querySelector('[data-f="' + n + '"]'); };
+			q('w0').value = c.w[0] || ''; q('w1').value = c.w[1] || ''; q('w2').value = c.w[2] || ''; q('lab').value = c.lab || '';
+			var prev = function () {
+				var P = form.querySelector('.pc-mine-prev');
+				P.innerHTML = esc(q('w0').value) + ' <i>A</i> ' + esc(q('w1').value) + ' <i>B</i> ' + esc(q('w2').value) + ' &rarr; <b>' + esc(q('lab').value || T('Answer')) + '</b>';
+			};
+			form.oninput = prev; form.onchange = prev;
+			form.onclick = function (e) {
+				var ch = e.target.closest && e.target.closest('[data-s]');
+				if (ch) { var s = STARTS[+ch.getAttribute('data-s')]; q('w0').value = T(s[1]); q('w1').value = T(s[2]); q('w2').value = T(s[3]); q('f').value = s[4]; q('lab').value = T(s[5]); prev(); return; }
+				if (e.target.closest('.pc-mine-cancel')) { form.hidden = true; box.querySelector('.pc-mine-add').focus(); return; }
+				if (e.target.closest('.pc-mine-ok')) {
+					var n = { w: [clip(q('w0').value, 40), clip(q('w1').value, 40), clip(q('w2').value, 40)], f: F[q('f').value] ? q('f').value : 'add', lab: clip(q('lab').value, 30) };
+					if (idx == null) { n.a = ''; n.b = ''; list.push(n); } else { n.a = c.a; n.b = c.b; list[idx] = n; }
+					save(); paint(); form.hidden = true;
+					var card = $list.querySelector('[data-i="' + (idx == null ? list.length - 1 : idx) + '"]'), first = card && card.querySelector('.pc-mine-in');
+					if (first && idx == null) { try { first.focus({ preventScroll: true }); } catch (x) { first.focus(); } }
+				}
+			};
+			form.hidden = false; prev();
+			try { q('w0').focus({ preventScroll: true }); } catch (x) {}
+		}
+		box.querySelector('.pc-mine-add').addEventListener('click', function () { if (!form.hidden) { form.hidden = true; return; } openForm(null); });
+		paint();
+		window.PCMine = { list: function () { return list; }, open: openForm };
 	})();
 
 	// restore the saved values (or open a shared link) once the layout controls exist
