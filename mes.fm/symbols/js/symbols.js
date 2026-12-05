@@ -207,10 +207,10 @@
 				{ c: "∈", n: "element of", k: "belongs to", l: "\\in" },
 				{ c: "∉", n: "not an element of", l: "\\notin" },
 				{ c: "∋", n: "contains as member", l: "\\ni" },
-				{ c: "⊂", n: "subset of", l: "\\subset" },
-				{ c: "⊆", n: "subset of or equal to", l: "\\subseteq" },
-				{ c: "⊃", n: "superset of", l: "\\supset" },
-				{ c: "⊇", n: "superset of or equal to", l: "\\supseteq" },
+				{ c: "⊂", n: "subset of", k: "C contained in proper subset inclusion set theory", l: "\\subset" },
+				{ c: "⊆", n: "subset of or equal to", k: "C contained in subset inclusion set theory", l: "\\subseteq" },
+				{ c: "⊃", n: "superset of", k: "backwards C contains reverse inclusion set theory", l: "\\supset" },
+				{ c: "⊇", n: "superset of or equal to", k: "backwards C contains set theory", l: "\\supseteq" },
 				{ c: "∪", n: "union", l: "\\cup" },
 				{ c: "∩", n: "intersection", l: "\\cap" },
 				{ c: "∀", n: "for all", k: "universal quantifier", l: "\\forall" },
@@ -597,6 +597,41 @@
 		renderBuilder();
 		builderInput.focus();
 	});
+
+	/* ---- symbols found in a picture (the "Find a symbol from a picture" panel, js/latex-ocr.js from /latex) ---- */
+	// LaTeX the model wrote -> the symbols of this page: commands matched on each tile's LaTeX (and a few spellings that mean the same),
+	// any other non-ASCII character matched on the tile itself
+	var ALIAS = { "\\leq": "\\le", "\\geq": "\\ge", "\\neq": "\\ne", "\\to": "\\rightarrow", "\\gets": "\\leftarrow", "\\lnot": "\\neg", "\\wedge": "\\land", "\\vee": "\\lor",
+		"\\le": "\\leq", "\\ge": "\\geq", "\\ne": "\\neq", "\\rightarrow": "\\to", "\\neg": "\\lnot", "\\land": "\\wedge", "\\lor": "\\vee", "\\dots": "\\ldots", "\\ldots": "\\dots",
+		"\\mathbf{R}": "\\mathbb{R}", "\\mathbf{N}": "\\mathbb{N}", "\\mathbf{Z}": "\\mathbb{Z}", "\\mathbf{Q}": "\\mathbb{Q}", "\\mathbf{C}": "\\mathbb{C}", "\\varnothing": "\\emptyset", "\\emptyset": "\\varnothing" };
+	function findInText(text) {
+		var byL = {}, byC = {};
+		CATEGORIES.forEach(function (cat) { cat.items.forEach(function (it) { if (it.l && !byL[it.l.replace(/\s+/g, "")]) byL[it.l.replace(/\s+/g, "")] = it; if (!byC[it.c]) byC[it.c] = it; }); });
+		var t = String(text || ""), seen = {}, out = [];
+		var add = function (it) { if (it && !seen[it.c]) { seen[it.c] = 1; out.push(it); } };
+		var SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "n": "ⁿ", "i": "ⁱ", "+": "⁺", "-": "⁻" };
+		var re = /\\(mathbb|mathbf|mathcal|mathfrak|operatorname)\s*\{\s*([^{}]*)\}|\^\s*\{\s*([0-9ni+-])\s*\}|\^\s*([0-9n])|\\[A-Za-z]+|[^\x00-\x7F]/g, m;
+		while ((m = re.exec(t))) {
+			var sp = m[3] || m[4]; if (sp) { add(byC[SUP[sp]]); continue; }   // x^3 -> the superscript 3 tile
+			var tok = m[1] ? "\\" + m[1] + "{" + m[2].replace(/\s+/g, "") + "}" : m[0];
+			if (tok.charAt(0) === "\\") add(byL[tok] || byL[ALIAS[tok]]);
+			else add(byC[tok]);
+		}
+		return out;
+	}
+	(function () {
+		var box = $("sym-found"); if (!box || !$("lxo")) return;
+		window.MESLxOcrHost = {
+			onResult: function (text) {
+				var list = findInText(text);
+				box.hidden = false;
+				box.innerHTML = '<p class="sym__found-h">' + (list.length ? "Symbols in your picture (click to copy, or to add to Your symbols):" : "No symbols from this page were found in the picture. You can fix the reading above, or search below.") + '</p>' +
+					(list.length ? '<div class="sym__grid">' + list.map(tileHtml).join("") + '</div>' : "");
+				refreshTileLabels();
+			}
+		};
+	})();
+	window.MESSymbols = { find: findInText };
 
 	/* ---- boot -------------------------------------------------------- */
 

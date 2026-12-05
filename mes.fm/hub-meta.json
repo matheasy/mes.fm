@@ -583,7 +583,7 @@
 },
 "/latex":{
 "added":"2026-09-06",
-"updated":"2026-11-17",
+"updated":"2026-12-04",
 "type":"Tool"
 },
 "/letter-recognition":{
@@ -1038,7 +1038,7 @@
 },
 "/symbols":{
 "added":"2026-09-15",
-"updated":"2026-12-03",
+"updated":"2026-12-04",
 "type":"Tool"
 },
 "/tdee-calculator":{

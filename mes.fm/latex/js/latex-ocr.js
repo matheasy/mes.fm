@@ -733,6 +733,13 @@
 	}
 	function showResult(text, kind) {
 		resKind = kind;
+		// a page other than /latex (e.g. /symbols) sets window.MESLxOcrHost = {onResult(text, kind)} and gets the result instead of the editor
+		var host = window.MESLxOcrHost;
+		if (host && host.onResult) {
+			$("lxo-res").hidden = false; out.value = text; autosize(); renderPreview(); resNote.textContent = ""; lastIns = null;
+			try { host.onResult(text, kind); } catch (e) {}
+			return;
+		}
 		$("lxo-res").hidden = false;
 		out.value = text; autosize();
 		renderPreview();
@@ -752,7 +759,7 @@
 			MathJax.typesetPromise([preview]).catch(function () {});
 		}
 	}
-	out.addEventListener("input", function () { autosize(); clearTimeout(pvT); pvT = setTimeout(renderPreview, 300); });
+	out.addEventListener("input", function () { autosize(); clearTimeout(pvT); pvT = setTimeout(function () { renderPreview(); var h = window.MESLxOcrHost; if (h && h.onResult) try { h.onResult(out.value, resKind); } catch (e) {} }, 300); });
 	$("lxo-put").addEventListener("click", function () {
 		var src = window.MESLatex && window.MESLatex.source || $("latex-source"), text = out.value.trim();
 		if (!text || !src) return;
