@@ -401,8 +401,13 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	#pe.pe-compact .pe-top .pe-tab {border-bottom:1px solid var(--pe-line);border-radius:0.45em;}
 	#pe.pe-compact .pe-top .pe-tab.is-on {border-color:var(--pe-on);}
 	#pe.pe-compact .pe-top .pe-tab-add {margin-bottom:0;padding:0.2em 0.6em;}
-	#pe.pe-compact .pe-search {flex:0 0 15em;min-width:15em;transition:flex-basis 0.15s;}
-	#pe.pe-compact .pe-search:focus-within {flex-basis:24em;}
+	#pe.pe-compact .pe-search {flex:0 0 11em;min-width:11em;margin:0 0.3em;}
+	#pe.pe-compact .pe-search input {padding-right:0.8em;} #pe.pe-compact .pe-search-k {display:none;}
+	#pe.pe-compact .pe-menubar .pe-menu {padding-left:0.5em;padding-right:0.5em;}
+	/* pe-tight (compact.js fitTop): only when it makes the whole top row fit on one line, Blur / hide, Adjust and Copy show just their icon (name in the tooltip) */
+	#pe.pe-tight #pe-blurbtn, #pe.pe-tight #pe-adjbtn, #pe.pe-tight #pe-copy {font-size:0;gap:0;padding-left:7px;padding-right:7px;}
+	#pe.pe-tight #pe-blurbtn *, #pe.pe-tight #pe-adjbtn *, #pe.pe-tight #pe-copy * {font-size:13px;}
+	#pe.pe-tight #pe-blurbtn span, #pe.pe-tight #pe-adjbtn span {display:none;}
 	#pe.pe-compact .pe-top-r {flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:0.25em;overflow:visible;}
 	#pe.pe-compact .pe-top-r > * {flex:none;}
 	@media (max-width:1100px) { #pe.pe-compact .pe-top-r {flex:1 1 100%;justify-content:flex-start;} }
@@ -411,5 +416,5 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	#pe .pe-tab-hide {margin-left:0.3em;flex:none;width:auto;text-transform:none;background:none;border:1px solid transparent;color:var(--pe-dim);border-radius:0.35em;padding:0 0.7em;margin-bottom:0.25em;font-size:0.85em;cursor:pointer;white-space:nowrap;}
 	#pe .pe-tab-hide:hover {background:var(--pe-hover);color:var(--pe-text);}
 	#pe.pe-notabs .pe-tabs {display:none;}
-	#pe #pe-tabsshow {max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;border:1px solid var(--pe-on);}
+	#pe #pe-tabsshow {max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;border:1px solid var(--pe-on);}
 	#pe #pe-tabsshow[hidden], #pe:not(.pe-notabs) #pe-tabsshow {display:none;}
