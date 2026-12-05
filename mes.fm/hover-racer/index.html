@@ -316,6 +316,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#hr .hr-desc {margin:0.6em 0 0;color:var(--hr-sub);line-height:1.5;}
 	#hr .hr-row {align-items:flex-end;margin-top:0.7em;}
 	#hr .hr-f {flex:0 1 11em;}
+	#hr .hr-f.hr-fmode {flex:0 0 auto;max-width:100%;}
+	#hr #hr-md {flex-wrap:wrap;}
+	#hr #hr-md button {white-space:nowrap;}
 	#hr .hr-tracks {display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:0.55em;}
 	#hr .hr-trk {cursor:pointer;border:2px solid var(--hr-line);border-radius:10px;background:var(--hr-btn);padding:0.4em;text-align:left;font-family:inherit;color:var(--hr-ink);display:flex;flex-direction:column;gap:0.3em;min-height:44px;}
 	#hr .hr-trk:hover {background:var(--hr-btnh);}
@@ -874,7 +877,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="tu-card hr-setup" id="hr-setup">
 			<div class="hr-tracks" id="hr-tracks" role="radiogroup" aria-label="Track"></div>
 			<div class="tu-row hr-row">
-				<div class="tu-field hr-f"><span class="tu-label" id="hr-md-l">Mode</span>
+				<div class="tu-field hr-f hr-fmode"><span class="tu-label" id="hr-md-l">Mode</span>
 					<div class="tu-seg" id="hr-md" role="group" aria-labelledby="hr-md-l"><button type="button" data-v="race" aria-pressed="true">Race</button><button type="button" data-v="trial" aria-pressed="false">Time trial</button><button type="button" data-v="attack" aria-pressed="false">Time attack (Hive)</button></div></div>
 				<div class="tu-field hr-f hr-raceonly"><label for="hr-lvl">Computer racers</label><select id="hr-lvl" class="tu-input"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="ace">Ace</option></select></div>
 				<div class="tu-field hr-f hr-raceonly"><label for="hr-riv">Rivals</label><select id="hr-riv" class="tu-input"><option value="3">3</option><option value="5">5</option><option value="7">7</option></select></div>
@@ -1047,7 +1050,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/hover-racer/js/hover-racer.js?v=9" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/hover-racer/js/hover-racer.js?v=10" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

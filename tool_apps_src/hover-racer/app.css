@@ -9,6 +9,9 @@
 	#hr .hr-desc {margin:0.6em 0 0;color:var(--hr-sub);line-height:1.5;}
 	#hr .hr-row {align-items:flex-end;margin-top:0.7em;}
 	#hr .hr-f {flex:0 1 11em;}
+	#hr .hr-f.hr-fmode {flex:0 0 auto;max-width:100%;}
+	#hr #hr-md {flex-wrap:wrap;}
+	#hr #hr-md button {white-space:nowrap;}
 	#hr .hr-tracks {display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:0.55em;}
 	#hr .hr-trk {cursor:pointer;border:2px solid var(--hr-line);border-radius:10px;background:var(--hr-btn);padding:0.4em;text-align:left;font-family:inherit;color:var(--hr-ink);display:flex;flex-direction:column;gap:0.3em;min-height:44px;}
 	#hr .hr-trk:hover {background:var(--hr-btnh);}
