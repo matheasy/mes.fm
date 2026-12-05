@@ -408,7 +408,7 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	@media (max-width:1100px) { #pe.pe-compact .pe-top-r {flex:1 1 100%;justify-content:flex-start;} }
 	/* 2026-12-05: tabs have their own row (wrapping, no sideways scroll) with "▴ Hide tabs"; hidden = a "▾ <tab name>" button in the top row */
 	#pe .pe-tabl {flex-wrap:wrap;overflow:visible;row-gap:0.2em;}
-	#pe .pe-tab-hide {margin-left:auto;flex:none;width:auto;text-transform:none;background:none;border:1px solid transparent;color:var(--pe-dim);border-radius:0.35em;padding:0 0.7em;margin-bottom:0.25em;font-size:0.85em;cursor:pointer;white-space:nowrap;}
+	#pe .pe-tab-hide {margin-left:0.3em;flex:none;width:auto;text-transform:none;background:none;border:1px solid transparent;color:var(--pe-dim);border-radius:0.35em;padding:0 0.7em;margin-bottom:0.25em;font-size:0.85em;cursor:pointer;white-space:nowrap;}
 	#pe .pe-tab-hide:hover {background:var(--pe-hover);color:var(--pe-text);}
 	#pe.pe-notabs .pe-tabs {display:none;}
 	#pe #pe-tabsshow {max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;border:1px solid var(--pe-on);}
