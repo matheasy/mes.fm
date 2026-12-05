@@ -444,6 +444,45 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#hr .hr-quick button:hover, #hr .hr-quick button:focus-visible {background:rgba(30,40,64,0.85);outline:2px solid rgba(255,255,255,0.6);}
 	html body.dark-mode #hr .hr-quick button {border-color:rgba(255,255,255,0.28);}
 	html body.dark-mode #hr .hr-quick button:hover, html body.dark-mode #hr .hr-quick button:focus-visible {outline-color:rgba(255,255,255,0.6);}
+/* Bar buttons that only make sense in some situations */
+#hr .hr-fillonly {display:none;}
+#hr .hr-view.mes-pfill .hr-fillonly {display:inline-block;}
+#hr:not(.hr-touchon) .hr-touchonly {display:none;}
+/* Fill window / full screen: thin edges (and none when the bar is hidden), square stage, room for phone notches */
+#hr .hr-view.mes-pfill {border:0;border-radius:0;}
+#hr .hr-view.mes-pfill .hr-stage {border-radius:6px;}
+@media (max-width:900px), (max-height:520px) {
+	#hr .hr-view.mes-pfill {padding:4px max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)) !important;}
+	#hr .hr-view.mes-pfill .hr-vbar {margin-bottom:4px;gap:0.3em 0.4em;}
+	#hr .hr-view.mes-pfill .hr-vb, #hr .hr-view.mes-pfill .hr-vsel {min-height:34px;padding:0.3em 0.55em;font-size:0.85em;}
+}
+#hr .hr-view.mes-pfill.hr-barhid {padding:0 !important;}
+#hr .hr-view.mes-pfill.hr-barhid .hr-vbar {display:none;}
+#hr .hr-view.mes-pfill.hr-barhid .hr-stage {border-radius:0;}
+#hr .hr-view.mes-pfill.hr-barhid .hr-touch {padding:max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));}
+#hr .hr-view.mes-pfill.hr-barhid .hr-tl {left:max(14px, env(safe-area-inset-left));}
+#hr .hr-view.mes-pfill.hr-barhid .hr-tr {right:max(14px, env(safe-area-inset-right));}
+#hr .hr-view.mes-pfill.hr-barhid .hr-quick {top:max(8px, env(safe-area-inset-top));}
+/* Two thumbs: left thumb = steer left + left airbrake, right thumb = right airbrake + steer right, Brake (and Go) in the middle */
+#hr .hr-touch.hr-t2 {display:grid;grid-template-columns:auto auto minmax(0, 1fr) auto auto;grid-template-areas:". . go . ." "L aL br aR R";gap:8px;align-items:end;}
+#hr .hr-touch.hr-t2 .hr-tleft, #hr .hr-touch.hr-t2 .hr-tright {display:contents;}
+#hr .hr-touch.hr-t2 button {min-width:72px;min-height:76px;font-size:1.5em;border-radius:18px;}
+#hr .hr-touch.hr-t2 [data-k="L"] {grid-area:L;}
+#hr .hr-touch.hr-t2 [data-k="R"] {grid-area:R;}
+#hr .hr-touch.hr-t2 [data-k="abL"] {grid-area:aL;font-size:1.05em;}
+#hr .hr-touch.hr-t2 [data-k="abR"] {grid-area:aR;font-size:1.05em;}
+#hr .hr-touch.hr-t2 [data-k="br"] {grid-area:br;justify-self:center;width:min(100%, 9em);min-width:0;min-height:58px;font-size:1.05em;background:rgba(150,30,30,0.5);}
+#hr .hr-touch.hr-t2 [data-k="th"] {grid-area:go;justify-self:center;width:min(100%, 9em);min-width:0;min-height:52px;font-size:1.05em;}
+@media (max-width:420px) {
+	#hr .hr-touch.hr-t2 {gap:5px;}
+	#hr .hr-touch.hr-t2 button {min-width:60px;min-height:68px;font-size:1.3em;}
+	#hr .hr-touch.hr-t2 [data-k="abL"], #hr .hr-touch.hr-t2 [data-k="abR"] {font-size:0.9em;}
+	#hr .hr-touch.hr-t2 [data-k="br"] {min-height:52px;font-size:0.95em;}
+}
+/* Phone sideways: the panel's side column would stay empty with the bar hidden, so the race takes the whole width */
+#hr .hr-view.mes-pfill.hr-barhid.mes-pside {display:flex !important;}
+#hr .hr-view.mes-pfill.hr-barhid > .mes-ptools, #hr .hr-view.mes-pfill.hr-barhid > .mes-pgrip {display:none !important;}
+#hr .hr-view.mes-pfill.hr-barhid.mes-pside > .hr-stage {flex:1 1 auto;height:auto !important;position:relative;align-self:stretch;width:100%;}
 
 
 	@media print {
@@ -809,7 +848,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="hr-view" id="hr-view">
 			<div class="hr-vbar" id="hr-vbar">
 				<span class="hr-vbtns" role="group" aria-label="Race"><button type="button" class="hr-vb hr-vb--go" id="hr-go" title="Start (Enter)">▶ Start</button><button type="button" class="hr-vb" id="hr-pause" title="Pause (P or Esc)" disabled>❚❚ Pause</button><button type="button" class="hr-vb" id="hr-restart" title="Restart (R)" disabled>↺ Restart</button></span>
-				<span class="hr-vbtns" role="group" aria-label="View"><label class="hr-camsel"><span class="hr-sr">Camera</span><select id="hr-cam" class="hr-vsel" title="Camera (C)"><option value="chase">🎥 Chase</option><option value="cockpit">🎥 Cockpit</option><option value="far">🎥 Far chase</option></select></label><button type="button" class="hr-vb" id="hr-snd" aria-pressed="true" title="Sound on / off (M)">🔊</button><button type="button" class="hr-vb" id="hr-setbtn" aria-expanded="false" aria-controls="hr-settings" title="Controls and settings">⚙ Settings</button></span>
+				<span class="hr-vbtns" role="group" aria-label="View"><label class="hr-camsel"><span class="hr-sr">Camera</span><select id="hr-cam" class="hr-vsel" title="Camera (C)"><option value="chase">🎥 Chase</option><option value="cockpit">🎥 Cockpit</option><option value="far">🎥 Far chase</option></select></label><button type="button" class="hr-vb" id="hr-snd" aria-pressed="true" title="Sound on / off (M)">🔊</button><button type="button" class="hr-vb" id="hr-setbtn" aria-expanded="false" aria-controls="hr-settings" title="Controls and settings">⚙ Settings</button><button type="button" class="hr-vb hr-touchonly" id="hr-tlay" title="Touch buttons: classic or two thumbs">✋ Classic</button><button type="button" class="hr-vb hr-fillonly" id="hr-barhide" title="Hide this bar (the ☰ on the race view brings it back)">▴ Hide bar</button></span>
 			</div>
 			<div class="hr-stage" id="hr-stage" tabindex="0" aria-label="Race view. Up or W speeds up, Down or S brakes, Left and Right steer, Q and E are the airbrakes." data-mes-grip="mes-hover-racer:h" data-mes-grip-min="280">
 				<div class="hr-3d" id="hr-3d"></div>
@@ -821,7 +860,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="hr-msg" id="hr-msg"></div>
 					<div class="hr-loss" id="hr-loss"></div>
 				</div>
-				<div class="hr-quick" id="hr-quick" hidden><button type="button" id="hr-qpause" aria-label="Pause" title="Pause (P)">❚❚</button><button type="button" id="hr-qrestart" aria-label="Restart" title="Restart (R)">↺</button></div>
+				<div class="hr-quick" id="hr-quick" hidden><button type="button" id="hr-qmenu" aria-label="Show the buttons" title="Show the buttons (Start, camera, sound, Fill window)">☰</button><button type="button" id="hr-qpause" aria-label="Pause" title="Pause (P)">❚❚</button><button type="button" id="hr-qrestart" aria-label="Restart" title="Restart (R)">↺</button></div>
 				<div class="hr-ov" id="hr-ov" hidden></div>
 				<div class="hr-touch" id="hr-touch" hidden>
 					<div class="hr-tleft"><button type="button" data-k="L" aria-label="Steer left">◀</button><button type="button" data-k="R" aria-label="Steer right">▶</button></div>
@@ -837,6 +876,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="tu-row">
 				<div class="tu-field hr-f"><label for="hr-vol">Volume</label><input id="hr-vol" type="range" min="0" max="1" step="0.05"></div>
 				<div class="tu-field hr-f"><label for="hr-ghost">Ghost of your best lap</label><select id="hr-ghost" class="tu-input"><option value="trial">In time trials</option><option value="all">Always</option><option value="off">Off</option></select></div>
+				<div class="tu-field hr-f"><label for="hr-tlaysel">Touch buttons</label><select id="hr-tlaysel" class="tu-input"><option value="classic">Classic (steer left, the rest right)</option><option value="thumbs">Two thumbs (left turn + left airbrake on the left, right ones on the right, brake in the middle)</option></select></div>
 				<div class="tu-field hr-f"><label for="hr-name">Your name on the board</label><input id="hr-name" class="tu-input" type="text" maxlength="20" placeholder="You" autocomplete="off"></div>
 			</div>
 			<div class="hr-checks">
@@ -846,7 +886,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="hr-keys">
 				<p><b>Keyboard</b>: <kbd>↑</kbd> or <kbd>W</kbd> speed up, <kbd>↓</kbd> or <kbd>S</kbd> brake, <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> steer, <kbd>Q</kbd> left airbrake, <kbd>E</kbd> right airbrake, <kbd>C</kbd> camera, <kbd>Enter</kbd> start, <kbd>P</kbd> or <kbd>Esc</kbd> pause, <kbd>R</kbd> restart, <kbd>M</kbd> sound.</p>
-				<p><b>Touch</b>: ◀ ▶ steer, "Air" buttons are the airbrakes, Brake slows you down; Go speeds up (or tick "Speed up by itself" above, which is on by default on touch screens). Fill window gives the race the whole screen.</p>
+				<p><b>Touch</b>: ◀ ▶ steer, "Air" buttons are the airbrakes, Brake slows you down; Go speeds up (or tick "Speed up by itself" above, which is on by default on touch screens). "Two thumbs" puts ◀ and the left airbrake under your left thumb, the right airbrake and ▶ under your right, and Brake in the middle. Fill window gives the race the whole screen; "▴ Hide bar" hides the buttons above the race too (☰ on the race brings them back).</p>
 				<p><b>Gamepad</b>: left stick steers, right trigger (or A) speeds up, left trigger (or B) brakes, the shoulder buttons are the airbrakes, Y changes the camera, Start pauses.</p>
 			</div>
 		</div>
@@ -967,7 +1007,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/hover-racer/js/hover-racer.js?v=6" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/hover-racer/js/hover-racer.js?v=7" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

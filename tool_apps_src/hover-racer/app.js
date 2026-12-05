@@ -17,7 +17,7 @@
 
 	/* ---------- settings + records ---------- */
 	var MOCK = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
-	var S = { hlb: "mesa", hkind: "",  track: "mesa", ship: "comet", mode: "race", lvl: "normal", riv: 5, laps: 3, cam: "chase", snd: true, vol: 0.6, auto: COARSE, lines: true, map: true, ghost: "trial", name: "", rec: {}, rtab: "mesa" };
+	var S = { hlb: "mesa", hkind: "",  track: "mesa", ship: "comet", mode: "race", lvl: "normal", riv: 5, laps: 3, cam: "chase", snd: true, vol: 0.6, auto: COARSE, lines: true, map: true, ghost: "trial", name: "", rec: {}, rtab: "mesa", tlay: "classic", barHide: COARSE };
 	try { var sv = JSON.parse(localStorage.getItem(LS) || "null"); if (sv && typeof sv === "object") for (var k in S) if (sv[k] !== undefined) S[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
 	function ghostKey(id) { return "mes-hover-racer:ghost:" + id; }
@@ -58,6 +58,10 @@
 		$("hr-cam").addEventListener("change", function () { S.cam = this.value; save(); if (view) view.camInit = false; });
 		$("hr-snd").addEventListener("click", function () { S.snd = !S.snd; save(); syncSetup(); if (!S.snd) engineOff(); });
 		$("hr-setbtn").addEventListener("click", function () { var s = $("hr-settings"); s.hidden = !s.hidden; this.setAttribute("aria-expanded", s.hidden ? "false" : "true"); if (!s.hidden) s.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+		$("hr-tlay").addEventListener("click", function () { S.tlay = S.tlay === "thumbs" ? "classic" : "thumbs"; save(); syncSetup(); toast(S.tlay === "thumbs" ? "Two thumbs: left turn and left airbrake on the left, right ones on the right, brake in the middle." : "Classic touch buttons."); });
+		$("hr-tlaysel").addEventListener("change", function () { S.tlay = this.value; save(); syncSetup(); });
+		$("hr-barhide").addEventListener("click", function () { S.barHide = true; save(); applyBar(); });
+		$("hr-qmenu").addEventListener("click", function (e) { e.stopPropagation(); S.barHide = false; save(); applyBar(); });
 		$("hr-vol").addEventListener("input", function () { S.vol = +this.value; save(); if (master) master.gain.value = S.vol; });
 		$("hr-ghost").addEventListener("change", function () { S.ghost = this.value; save(); });
 		$("hr-name").addEventListener("change", function () { S.name = this.value.trim().slice(0, 20); save(); });
@@ -86,7 +90,15 @@
 		root.classList.toggle("hr-touchon", COARSE);
 		$("hr-touch").hidden = !COARSE;
 		$("hr-touch").querySelector(".hr-tth").hidden = !!S.auto;
+		var two = S.tlay === "thumbs";
+		$("hr-touch").classList.toggle("hr-t2", two);
+		$("hr-tlay").textContent = two ? "✋ Two thumbs" : "✋ Classic";
+		$("hr-tlaysel").value = two ? "thumbs" : "classic";
 	}
+	/* Fill window / full screen: the bar above the race can be hidden (☰ on the race brings it back), so a phone shows the race edge to edge. */
+	function isFill() { return $("hr-view").classList.contains("mes-pfill"); }
+	function barHidden() { return isFill() && !!S.barHide; }
+	function applyBar() { $("hr-view").classList.toggle("hr-barhid", barHidden()); buttons(); setTimeout(layout, 30); }
 
 	/* ---------- sound (WebAudio, made here: no files) ---------- */
 	var AC = null, master = null, eng = null;
@@ -234,7 +246,8 @@
 		$("hr-pause").disabled = !(run.state === "play" || run.state === "pause");
 		$("hr-pause").textContent = run.state === "pause" ? "▶ Carry on" : "❚❚ Pause";
 		$("hr-restart").disabled = !run.race || run.state === "idle";
-		var q = $("hr-quick"); if (q) { q.hidden = !(run.state === "play" || run.state === "pause"); $("hr-qpause").textContent = run.state === "pause" ? "▶" : "❚❚"; $("hr-qpause").setAttribute("aria-label", run.state === "pause" ? "Carry on" : "Pause"); }
+		var racing = run.state === "play" || run.state === "pause";
+		var q = $("hr-quick"); if (q) { q.hidden = !(racing || barHidden()); $("hr-qmenu").hidden = !barHidden(); $("hr-qpause").hidden = $("hr-qrestart").hidden = !racing; $("hr-qpause").textContent = run.state === "pause" ? "▶" : "❚❚"; $("hr-qpause").setAttribute("aria-label", run.state === "pause" ? "Carry on" : "Pause"); }
 	}
 	function showOv(html) { var o = $("hr-ov"); o.innerHTML = html; o.hidden = false; }
 	function hideOv() { $("hr-ov").hidden = true; }
@@ -568,7 +581,7 @@
 			[].forEach.call($("hr-tracks").querySelectorAll(".hr-trk"), function (b) { drawThumb(b.querySelector("canvas"), b.getAttribute("data-t")); });
 		}, function () { $("hr-status").textContent = "The 3D view could not load (no WebGL, or the three.js file was blocked). Check your connection and reload."; });
 	}
-	function addPanel() { var v = $("hr-view"); if (window.MESPanel && !v.__mesPanel) window.MESPanel.add(v, { bar: $("hr-vbar"), stage: stage, onChange: function () { setTimeout(layout, 40); } }); }
+	function addPanel() { var v = $("hr-view"); if (window.MESPanel && !v.__mesPanel) window.MESPanel.add(v, { bar: $("hr-vbar"), stage: stage, onChange: function () { applyBar(); setTimeout(layout, 40); } }); }
 
 	/* ---------- start ---------- */
 	setupUi(); syncSetup(); wireTouch();
