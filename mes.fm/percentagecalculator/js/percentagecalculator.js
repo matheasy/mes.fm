@@ -1459,7 +1459,9 @@ $(document).ready(function(){
 			'.pc-eqs.pc-big .pc-mine-card{display:none}.pc-mine-list.pc-mine-ingrid{display:contents}.pc-mine-ingrid .pc-mine-card{margin:0 0 1.2em;border-color:#1479c7;border-radius:0.5em}' +
 			'.pc-mine-pos{font:inherit;font-size:0.88em;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer;padding:0.3em 0.2em}.pc-mine-pos[hidden]{display:none}body.dark-mode .pc-mine-pos{color:#8cc4f2}' +
 			'.pc-mine-form code{color:#1d3d5c}body.dark-mode .pc-mine-form code{color:#e6ecf2}.pc-mine-ideas{margin:0 0 0.8em}.pc-mine-isl{display:flex;align-items:center;gap:0.5em;font-weight:700;font-size:0.92em;margin:0 0 0.45em}.pc-mine-isearch{flex:1;min-width:0;font:inherit;font-weight:400;padding:0.35em 0.6em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1e2733}' +
-			'.pc-mine-ilist{display:flex;flex-wrap:wrap;gap:0.35em;max-height:9.5em;overflow:auto}.pc-mine-ilist button{font:inherit;font-size:0.86em;padding:0.22em 0.7em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}.pc-mine-ilist button[hidden]{display:none}.pc-mine-ilist button[data-o]{border-style:dashed}' +
+			'.pc-mine-ilist{display:flex;flex-wrap:wrap;gap:0.35em;max-height:1.5em;overflow:hidden;padding:1px}.pc-mine-ilist.pc-mine-open,.pc-mine-ilist.pc-mine-searching{max-height:12em;overflow:auto}' +
+			'.pc-mine-imore{font:inherit;font-size:0.86em;margin-top:0.3em;padding:0;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer}.pc-mine-imore[hidden]{display:none}body.dark-mode .pc-mine-imore{color:#8cc4f2}' +
+			'.pc-mine-ilist button{font:inherit;font-size:0.86em;padding:0.22em 0.7em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1d5a91;cursor:pointer}.pc-mine-ilist button[hidden]{display:none}.pc-mine-ilist button[data-o]{border-style:dashed}' +
 			'.pc-mine-ilist button.pc-mine-hit{border:1.5px solid #1479c7;background:#e7f2fc;font-weight:700}.pc-mine-inone{font-size:0.88em;color:#666;margin-top:0.3em}.pc-mine-inone[hidden]{display:none}' +
 			'.pc-mine-keys{display:flex;flex-wrap:wrap;gap:0.25em;margin-top:-0.2em}.pc-mine-keys button{font:inherit;font-size:0.85em;min-width:2em;padding:0.15em 0.5em;border:1px solid #c5d3e0;border-radius:0.35em;background:#fff;color:#1d5a91;cursor:pointer}' +
 			'.pc-mine-ingrid .pc-mine-form,.pc-eqs>.pc-mine-form{grid-column:1/-1}.pc-mine-form.pc-mine-under{margin-top:-0.4em}.pc-mine-prev small{color:#555}' +
@@ -1628,7 +1630,7 @@ $(document).ready(function(){
 				'<button type="button" data-kind="two" role="radio">' + esc(T('Two boxes and a formula from the list')) + '</button>' +
 				'<button type="button" data-kind="own" role="radio">' + esc(T('My own sentence and formula')) + '</button></div>' +
 				(idx == null ? '<div class="pc-mine-ideas"><label class="pc-mine-isl">💡 ' + esc(T('Ideas')) + ' <input type="search" class="pc-mine-isearch" placeholder="' + esc(T('Search ideas: tax, tip, grade, discount, profit…')) + '" autocomplete="off"></label>' +
-					'<div class="pc-mine-ilist" role="group" aria-label="' + esc(T('Ideas')) + '">' + chips(STARTS, 'data-s') + chips(OWN_STARTS, 'data-o') + '</div><div class="pc-mine-inone" hidden>' + esc(T('No idea matches: start from an empty form, or try another word.')) + '</div></div>' : '') +
+					'<div class="pc-mine-ilist" role="group" aria-label="' + esc(T('Ideas')) + '">' + chips(STARTS, 'data-s') + chips(OWN_STARTS, 'data-o') + '</div><button type="button" class="pc-mine-imore" aria-expanded="false" hidden>' + esc(T('More ideas')) + ' ▾</button><div class="pc-mine-inone" hidden>' + esc(T('No idea matches: start from an empty form, or try another word.')) + '</div></div>' : '') +
 				'<div class="pc-mine-two">' +
 				'<div class="pc-mine-grid"><label>' + esc(T('Words before box A')) + '<input data-f="w0" maxlength="40"></label><label>' + esc(T('Words between the boxes')) + '<input data-f="w1" maxlength="40"></label>' +
 				'<label>' + esc(T('Words after box B')) + '<input data-f="w2" maxlength="40"></label><label>' + esc(T('Name of the answer')) + '<input data-f="lab" maxlength="30" placeholder="' + esc(T('Answer')) + '"></label>' +
@@ -1644,6 +1646,20 @@ $(document).ready(function(){
 				'<div class="pc-mine-prev" aria-live="polite"></div><div class="pc-mine-err" role="alert"></div>' +
 				'<div class="pc-mine-btns"><button type="button" class="pc-mine-ok">' + esc(idx == null ? T('Add it') : T('Save')) + '</button><button type="button" class="pc-mine-ghost pc-mine-cancel">' + esc(T('Cancel')) + '</button></div>';
 			var q = function (n) { return form.querySelector('[data-f="' + n + '"]'); };
+			// 2026-12-05 (d): every word box has a list of words to pick from (or type your own); pick-list.js shows them all
+			var uniq = function (arr) { var o = []; arr.forEach(function (v) { v = String(v || '').trim(); if (v && o.indexOf(v) < 0) o.push(v); }); return o; };
+			var DL = {
+				w0: uniq(STARTS.map(function (x) { return T(x[1]); })), w1: uniq(STARTS.map(function (x) { return T(x[2]); })),
+				w2: uniq(STARTS.map(function (x) { return T(x[3]); })), lab: uniq(STARTS.map(function (x) { return T(x[5]); }).concat([T('Answer')])),
+				t: uniq(OWN_STARTS.map(function (x) { return T(x[1]); })), lab2: uniq(OWN_STARTS.map(function (x) { return T(x[4]); }).concat([T('Answer')]))
+			};
+			Object.keys(DL).forEach(function (f) {
+				var el = q(f); if (!el) return;
+				var dl = document.createElement('datalist'); dl.id = 'pc-mine-dl-' + f;
+				dl.innerHTML = DL[f].map(function (v) { return '<option value="' + esc(v) + '">'; }).join('');
+				form.appendChild(dl); el.setAttribute('list', dl.id); el.setAttribute('autocomplete', 'off');
+			});
+			if (!window.MESPickList && !document.getElementById('mes-picklist-js')) { var pl = document.createElement('script'); pl.id = 'mes-picklist-js'; pl.src = '/main_js/pick-list.js?v=1'; pl.async = true; document.head.appendChild(pl); }
 			if (own) { q('t').value = c.t || ''; q('x').value = c.x || ''; q('lab2').value = c.lab || ''; q('u').value = c.u === '%' ? '%' : ''; }
 			else { q('w0').value = c.w[0] || ''; q('w1').value = c.w[1] || ''; q('w2').value = c.w[2] || ''; q('lab').value = c.lab || ''; }
 			var kind = own ? 'own' : 'two', exVals = null;
@@ -1659,6 +1675,12 @@ $(document).ready(function(){
 				var s0 = b.hasAttribute('data-s') ? STARTS[+b.getAttribute('data-s')] : OWN_STARTS[+b.getAttribute('data-o')];
 				return (s0[0] + ' ' + T(s0[0]) + ' ' + T(s0[1]) + ' ' + (b.hasAttribute('data-s') ? T(s0[2]) + ' ' + T(s0[3]) + ' ' + T(s0[5]) : T(s0[4]))).toLowerCase();
 			};
+			var moreBtn = function () {
+				var L0 = form.querySelector('.pc-mine-ilist'), mb = form.querySelector('.pc-mine-imore'); if (!L0 || !mb) return;
+				var open = L0.classList.contains('pc-mine-open');
+				mb.hidden = L0.classList.contains('pc-mine-searching') || (!open && L0.scrollHeight <= L0.clientHeight + 2);
+				mb.textContent = open ? T('Fewer ideas') + ' ▴' : T('More ideas') + ' ▾'; mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+			};
 			var STOP = /^(the|a|an|of|is|and|to|with|what|for|by|on|at|in|de|la|le|el|und|der|die|das|des|du|di|da|e|y|et|o)$/;
 			var filterIdeas = function () {
 				var L0 = form.querySelector('.pc-mine-ilist'); if (!L0) return;
@@ -1671,7 +1693,10 @@ $(document).ready(function(){
 					b.hidden = !hit && !(fromForm && !words.length); b.classList.toggle('pc-mine-hit', fromForm && !!words.length && hit); if (!b.hidden) any++;
 				});
 				if (fromForm && words.length && !any) L0.querySelectorAll('button').forEach(function (b) { b.hidden = false; });   // nothing fits the typed words: show them all
+				L0.querySelectorAll('button').forEach(function (b) { b.style.order = b.classList.contains('pc-mine-hit') ? '-1' : ''; });   // matches first, so they show on the one line
 				form.querySelector('.pc-mine-inone').hidden = fromForm || any > 0;
+				L0.classList.toggle('pc-mine-searching', !fromForm);   // a search shows every match
+				moreBtn();
 			};
 			var setKind = function (k) {
 				kind = k;
@@ -1714,6 +1739,7 @@ $(document).ready(function(){
 				if (ch) { var s = STARTS[+ch.getAttribute('data-s')]; setKind('two'); q('w0').value = T(s[1]); q('w1').value = T(s[2]); q('w2').value = T(s[3]); q('f').value = s[4]; q('lab').value = T(s[5]); prev(); return; }
 				var oc = e.target.closest && e.target.closest('[data-o]');
 				if (oc) { var o = OWN_STARTS[+oc.getAttribute('data-o')]; setKind('own'); exVals = o[5] || null; q('t').value = T(o[1]); q('x').value = o[2]; q('u').value = o[3]; q('lab2').value = T(o[4]); prev(); return; }
+				if (e.target.closest && e.target.closest('.pc-mine-imore')) { form.querySelector('.pc-mine-ilist').classList.toggle('pc-mine-open'); moreBtn(); return; }
 				var bx = e.target.closest && e.target.closest('[data-box]');
 				if (bx) { var used0 = boxesOf(q('t').value), nx = LET.filter(function (L) { return used0.indexOf(L) < 0; })[0]; if (nx) ins0(q('t'), '{' + nx + '}'); return; }
 				var ky = e.target.closest && e.target.closest('[data-key]');

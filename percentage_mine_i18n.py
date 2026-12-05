@@ -373,3 +373,12 @@ for _code, _vals in _T3.items():
     for _k, _v in zip(MINE3_KEYS, _vals):
         assert _k.count('{') == _v.count('{'), (_code, _k)
     MINE_JS[_code].update(zip(MINE3_KEYS, _vals))
+
+# 2026-12-05 (d): the ideas list shows one line, "More ideas" opens it
+MINE4_KEYS = ['More ideas', 'Fewer ideas']
+_T4 = {"es": ["Más ideas", "Menos ideas"], "pt": ["Mais ideias", "Menos ideias"], "id": ["Ide lainnya", "Lebih sedikit ide"],
+       "fr": ["Plus d'idées", "Moins d'idées"], "de": ["Mehr Ideen", "Weniger Ideen"], "hi": ["और आइडिया", "कम आइडिया"],
+       "vi": ["Thêm ý tưởng", "Ít ý tưởng hơn"], "tr": ["Daha fazla fikir", "Daha az fikir"], "ja": ["ほかのアイデア", "アイデアを減らす"],
+       "ar": ["أفكار أخرى", "أفكار أقل"]}
+for _code, _vals in _T4.items():
+    MINE_JS[_code].update(zip(MINE4_KEYS, _vals))
