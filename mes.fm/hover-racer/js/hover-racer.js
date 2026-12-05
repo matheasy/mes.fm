@@ -1135,7 +1135,7 @@
 
 	/* ---------- settings + records ---------- */
 	var MOCK = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
-	var S = { hlb: "mesa", hkind: "",  track: "mesa", ship: "comet", mode: "race", lvl: "normal", riv: 5, laps: 3, cam: "chase", snd: true, vol: 0.6, auto: COARSE, lines: true, map: true, ghost: "trial", name: "", rec: {}, rtab: "mesa", tlay: "classic", barHide: COARSE };
+	var S = { hlb: "mesa", hkind: "",  track: "mesa", ship: "comet", mode: "race", lvl: "normal", riv: 5, laps: 3, cam: "chase", snd: true, vol: 0.6, auto: COARSE, lines: true, map: true, ghost: "trial", name: "", rec: {}, rtab: "mesa", tlay: "thumbs", barHide: COARSE };
 	try { var sv = JSON.parse(localStorage.getItem(LS) || "null"); if (sv && typeof sv === "object") for (var k in S) if (sv[k] !== undefined) S[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
 	function ghostKey(id) { return "mes-hover-racer:ghost:" + id; }

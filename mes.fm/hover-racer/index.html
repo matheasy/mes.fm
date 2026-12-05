@@ -848,7 +848,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="hr-view" id="hr-view">
 			<div class="hr-vbar" id="hr-vbar">
 				<span class="hr-vbtns" role="group" aria-label="Race"><button type="button" class="hr-vb hr-vb--go" id="hr-go" title="Start (Enter)">▶ Start</button><button type="button" class="hr-vb" id="hr-pause" title="Pause (P or Esc)" disabled>❚❚ Pause</button><button type="button" class="hr-vb" id="hr-restart" title="Restart (R)" disabled>↺ Restart</button></span>
-				<span class="hr-vbtns" role="group" aria-label="View"><label class="hr-camsel"><span class="hr-sr">Camera</span><select id="hr-cam" class="hr-vsel" title="Camera (C)"><option value="chase">🎥 Chase</option><option value="cockpit">🎥 Cockpit</option><option value="far">🎥 Far chase</option></select></label><button type="button" class="hr-vb" id="hr-snd" aria-pressed="true" title="Sound on / off (M)">🔊</button><button type="button" class="hr-vb" id="hr-setbtn" aria-expanded="false" aria-controls="hr-settings" title="Controls and settings">⚙ Settings</button><button type="button" class="hr-vb hr-touchonly" id="hr-tlay" title="Touch buttons: classic or two thumbs">✋ Classic</button><button type="button" class="hr-vb hr-fillonly" id="hr-barhide" title="Hide this bar (the ☰ on the race view brings it back)">▴ Hide bar</button></span>
+				<span class="hr-vbtns" role="group" aria-label="View"><label class="hr-camsel"><span class="hr-sr">Camera</span><select id="hr-cam" class="hr-vsel" title="Camera (C)"><option value="chase">🎥 Chase</option><option value="cockpit">🎥 Cockpit</option><option value="far">🎥 Far chase</option></select></label><button type="button" class="hr-vb" id="hr-snd" aria-pressed="true" title="Sound on / off (M)">🔊</button><button type="button" class="hr-vb" id="hr-setbtn" aria-expanded="false" aria-controls="hr-settings" title="Controls and settings">⚙ Settings</button><button type="button" class="hr-vb hr-touchonly" id="hr-tlay" title="Touch buttons: classic or two thumbs">✋ Two thumbs</button><button type="button" class="hr-vb hr-fillonly" id="hr-barhide" title="Hide this bar (the ☰ on the race view brings it back)">▴ Hide bar</button></span>
 			</div>
 			<div class="hr-stage" id="hr-stage" tabindex="0" aria-label="Race view. Up or W speeds up, Down or S brakes, Left and Right steer, Q and E are the airbrakes." data-mes-grip="mes-hover-racer:h" data-mes-grip-min="280">
 				<div class="hr-3d" id="hr-3d"></div>
@@ -876,7 +876,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="tu-row">
 				<div class="tu-field hr-f"><label for="hr-vol">Volume</label><input id="hr-vol" type="range" min="0" max="1" step="0.05"></div>
 				<div class="tu-field hr-f"><label for="hr-ghost">Ghost of your best lap</label><select id="hr-ghost" class="tu-input"><option value="trial">In time trials</option><option value="all">Always</option><option value="off">Off</option></select></div>
-				<div class="tu-field hr-f"><label for="hr-tlaysel">Touch buttons</label><select id="hr-tlaysel" class="tu-input"><option value="classic">Classic (steer left, the rest right)</option><option value="thumbs">Two thumbs (left turn + left airbrake on the left, right ones on the right, brake in the middle)</option></select></div>
+				<div class="tu-field hr-f"><label for="hr-tlaysel">Touch buttons</label><select id="hr-tlaysel" class="tu-input"><option value="thumbs">Two thumbs (left turn + left airbrake on the left, right ones on the right, brake in the middle)</option><option value="classic">Classic (steer left, the rest right)</option></select></div>
 				<div class="tu-field hr-f"><label for="hr-name">Your name on the board</label><input id="hr-name" class="tu-input" type="text" maxlength="20" placeholder="You" autocomplete="off"></div>
 			</div>
 			<div class="hr-checks">
@@ -1007,7 +1007,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/hover-racer/js/hover-racer.js?v=7" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/hover-racer/js/hover-racer.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
