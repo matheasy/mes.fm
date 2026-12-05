@@ -61,6 +61,11 @@ function put(acct, rec, signer) {
   ok(x.code === 404, "unknown transaction: wait for the block");
   x = await post({ act: "submit", acct: "alice", trx: put("alice", r) });
   ok(x.code === 200 && x.body.best === false, "saving the same run again keeps the best, no duplicate");
+  x = await call("GET", { query: { mine: "alice", track: "mesa" } });
+  ok(x.code === 200 && x.body.mine.t && x.body.mine.t.rank === 1 && x.body.mine.t.t === r.t && x.body.mine.lap.rank === 1 && x.body.mine.lap.bl === r.bl, "own runs found " + JSON.stringify(x.body));
+  x = await call("GET", { query: { mine: "nobody", track: "mesa" } });
+  ok(x.code === 200 && x.body.mine.t === null && x.body.mine.lap === null, "no runs = null");
+  x = await call("GET", { query: { mine: "alice", track: "mesa:lap" } }); ok(x.code === 400, "mine needs a plain track");
   x = await call("GET", { query: { board: "nowhere" } }); ok(x.code === 400, "bad board refused");
   x = await post({ act: "nope" }); ok(x.code === 400, "bad action refused");
   x = await call("POST", { body: { act: "submit" }, headers: { "content-type": "text/plain" } }); ok(x.code === 415, "JSON only");

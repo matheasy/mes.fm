@@ -4,6 +4,7 @@
 // The physics comes from _hover-lib.js, a byte-identical copy of tool_apps_src/hover-racer/lib.js (make-tables.js copies it; the tests check).
 //
 // GET  ?board=<track>|<track>:lap&n=<1-100> -> {top:[{acct, t, bl, sh, trx, ts}], count}   (<track> = 3-lap time, :lap = best lap)
+// GET  ?mine=<acct>&track=<track>           -> {mine:{t:{rank, count, t, bl, sh, trx, ts}|null, lap:{...}|null}}  (that account's saved runs)
 // POST {act:"submit", acct, trx}             -> {board, rank, count, best, lapRank, lapCount}
 //   Reads acct's recent account history (custom_json only), finds the mes_hover operation of transaction trx signed with acct's posting
 //   authority and runs MESHover.verify() on it: the stored inputs, replayed step by step on the track's stored physics table with the
@@ -58,6 +59,17 @@ async function handler(req, res) {
   if (req.method === 'GET') {
     const q = req.query || {};
     if (await limit(ip, 'r')) return send(res, 429, { error: 'Too many requests from your network: try again later.' });
+    if (q.mine != null) {
+      const acct = String(q.mine), tr = String(q.track || '');
+      if (!ACCT_RE.test(acct) || !BOARD_RE.test(tr) || /:lap$/.test(tr)) return send(res, 400, { error: 'Bad account or track.' });
+      const mine = {};
+      for (const [name, key] of [['t', tr], ['lap', tr + ':lap']]) {
+        const r = await redis([['ZRANK', `hover:lb:${key}`, acct], ['ZCARD', `hover:lb:${key}`], ['HMGET', `hover:r:${key}`, acct]]);
+        const rk = r[0] && r[0].result, x = parseRow(((r[2] && r[2].result) || [])[0]);
+        mine[name] = rk == null || !x ? null : { rank: (rk | 0) + 1, count: (r[1] && r[1].result) | 0, t: x.t, bl: x.bl, sh: x.sh, trx: x.trx, ts: x.ts };
+      }
+      return send(res, 200, { mine }, 'public, s-maxage=10');
+    }
     const key = String(q.board || '');
     if (!BOARD_RE.test(key)) return send(res, 400, { error: 'Bad board.' });
     const n = Math.max(1, Math.min(100, parseInt(q.n, 10) || 25));

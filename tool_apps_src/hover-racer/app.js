@@ -229,7 +229,7 @@
 	function start() {
 		audio();
 		run.race = makeRace(3); run.acc = 0; run.state = "play"; run.lastBeep = 4; run.grec = null; run.newRec = null;
-		run.stepN = 0; run.changes = []; run.lastCode = -1; run.rec = null;
+		run.stepN = 0; run.changes = []; run.lastCode = -1; run.rec = null; run.savedTrx = null; run.savedHtml = "";
 		run.ghost = loadGhost(S.track);
 		if (view) { if (view.tr !== run.race.tr) view.setTrack(run.race.tr); view.setShips(run.race); }
 		drawMapBase();
@@ -285,7 +285,8 @@
 		var rows = order.map(function (s) { return '<tr class="' + (s === me ? "me" : "") + '"><td>' + s.place + "</td><td>" + esc(s === me ? (S.name || "You") : s.name) + "</td><td>" + (s.done ? H.fmt(s.finishT) : "racing") + "</td><td>" + (s.best ? H.fmt(s.best) : "") + "</td></tr>"; }).join("");
 		var title = race.ships.length === 1 ? "Finished!" : place === 1 ? "You win!" : H.ordinal(place) + " place";
 		if (S.mode === "attack") { title = "Time attack: " + H.fmt(me.finishT); afterHive(); }
-		showOv('<div><span class="hr-ovt">' + title + "</span><p>" + esc(d.name) + ", " + (S.mode === "attack" ? "Time attack" : H.LEVELS[S.lvl].name) + ", " + race.laps + " lap" + (race.laps > 1 ? "s" : "") + ": " + H.fmt(me.finishT) + (me.finishT < prev ? " · <b>your best</b>" : "") + "</p>" + (S.mode === "attack" ? '<p class="hr-ovsave">' + (run.rec ? "Save it to Hive under the race view to put it on the leaderboard." : "This run is too long to save every input to Hive.") + "</p>" : "") + "<table><tr><th></th><th>Pilot</th><th>Time</th><th>Best lap</th></tr>" + rows + '</table><button type="button" class="hr-ovbtn" data-o="restart">↺ Race again</button><button type="button" class="hr-ovbtn alt" data-o="next">Next track ▶</button></div>');
+		showOv('<div><span class="hr-ovt">' + title + "</span><p>" + esc(d.name) + ", " + (S.mode === "attack" ? "Time attack" : H.LEVELS[S.lvl].name) + ", " + race.laps + " lap" + (race.laps > 1 ? "s" : "") + ": " + H.fmt(me.finishT) + (me.finishT < prev ? " · <b>your best</b>" : "") + "</p>" + (S.mode === "attack" ? '<div class="hr-ovhive" id="hr-ovhive"></div>' : "") + "<table><tr><th></th><th>Pilot</th><th>Time</th><th>Best lap</th></tr>" + rows + '</table><button type="button" class="hr-ovbtn" data-o="restart">↺ Race again</button><button type="button" class="hr-ovbtn alt" data-o="next">Next track ▶</button></div>');
+		if (S.mode === "attack") ovHive();
 		tone(place === 1 ? 784 : 523, 0.2, "triangle", 0.2); tone(place === 1 ? 988 : 659, 0.2, "triangle", 0.2, 0, 0.18); tone(place === 1 ? 1318 : 784, 0.5, "triangle", 0.2, 0, 0.36);
 		$("hr-status").textContent = title + " in " + H.fmt(me.finishT) + ".";
 		renderRecs(); buttons();
@@ -346,7 +347,47 @@
 			user.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
 		}
 	}
-	function refreshLogins() { wireLogin($("hr-hlogin")); if (!$("hr-after").hidden && run.rec) afterHive(); loadLb(); }
+	function refreshLogins() { wireLogin($("hr-hlogin")); if (!$("hr-after").hidden && run.rec) afterHive(); if ($("hr-ovhive")) ovHive(); loadLb(); }
+	// what this browser saved last, per account + track (so the card can say "last saved ...")
+	function savedAll() { try { return JSON.parse(localStorage.getItem("mes-hover-racer:saved") || "{}") || {}; } catch (e) { return {}; } }
+	function savedPut(u, rec, trx, r) { var a = savedAll(); a[u + "|" + rec.tr] = { t: rec.t, bl: rec.bl, trx: trx || "", d: Date.now(), rank: r.rank, count: r.count, lapRank: r.lapRank, lapCount: r.lapCount, best: r.best !== false }; try { localStorage.setItem("mes-hover-racer:saved", JSON.stringify(a)); } catch (e) {} }
+	function trxLink(trx, label) { return trx && !/^mock/.test(trx) ? '<a href="https://hivehub.dev/tx/' + esc(trx) + '" target="_blank" rel="noopener">' + (label || "transaction") + "</a>" : ""; }
+	function histLink(u) { return '<a href="https://hiveblocks.com/@' + esc(u) + '" target="_blank" rel="noopener">your Hive history</a>'; }
+	function ago(d) { var s = (Date.now() - d) / 1000; return s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 129600 ? Math.round(s / 3600) + " h ago" : new Date(d).toLocaleDateString(); }
+	var STEPS = '<ol class="hr-steps"><li>Pick <b>Time attack (Hive)</b> as the mode above the race.</li><li>Finish the 3 laps.</li><li>Press the big <b>⬢ Save to Hive</b> button on the results screen and approve it in Keychain.</li></ol>';
+	// "Your saved runs" under the login line
+	function loadMine() {
+		var box = $("hr-hmine"), u = meAcct(), tr = S.hlb, nm = H.track(tr).name;
+		if (!u) { box.innerHTML = '<p class="hr-mine hr-mine--off"><b>Not signed in: your runs are not being saved to Hive.</b> A Time attack run only goes on this leaderboard when you log in with Hive (just above) and press <b>⬢ Save to Hive</b> after the race. Your times are still kept in this browser under "Best times".</p>'; return; }
+		var last = savedAll()[u + "|" + tr];
+		box.innerHTML = '<div class="hr-mine"><b>Your saved runs on ' + esc(nm) + ':</b> <span class="hr-sub">checking…</span></div>';
+		api("GET", null, { mine: u, track: tr }).then(function (r) {
+			if (meAcct() !== u || S.hlb !== tr) return;
+			var m = (r && r.mine) || {}, line = function (lab, x, key) {
+				if (!x) return "<li>" + lab + ': <span class="hr-none">None saved yet</span></li>';
+				return "<li>" + lab + ': <span class="hr-ok">Saved on Hive ✓</span> <b>' + H.fmt(x[key] / 1000) + "</b> · <b>#" + x.rank + "</b> of " + x.count + " · " + (trxLink(x.trx) || histLink(u)) + "</li>";
+			};
+			var html = '<div class="hr-mine"><b>Your saved runs on ' + esc(nm) + " (@" + esc(u) + "):</b>";
+			if (!r.ok) html += '<p class="hr-sub">Could not check right now (' + esc(r.error || "error") + ").</p>";
+			else html += "<ul>" + line("3 laps", m.t, "t") + line("Best lap", m.lap, "bl") + "</ul>";
+			if (last) html += '<p class="hr-sub">Last saved from this browser: ' + H.fmt(last.t / 1000) + " (best lap " + H.fmt(last.bl / 1000) + "), " + ago(last.d) + (trxLink(last.trx) ? " · " + trxLink(last.trx) : "") + ".</p>";
+			if (r.ok && !m.t) html += '<p class="hr-sub">How to get on the board:</p>' + STEPS;
+			box.innerHTML = html + "</div>";
+		});
+	}
+	// the save box on the results screen (works in Fill window too)
+	function ovHive() {
+		var box = $("hr-ovhive"); if (!box) return;
+		var rec = run.rec, u = meAcct();
+		if (!rec) { box.innerHTML = '<p class="hr-ovsave">' + (run.recTooLong ? "This run changed inputs too often to fit in one Hive message, so it can not be saved. A smoother run (fewer quick taps) fits." : "This run can not be saved to Hive.") + "</p>"; return; }
+		if (run.savedTrx) { box.innerHTML = '<p class="hr-hmsg ok">' + (run.savedHtml || "Saved on Hive ✓") + "</p>"; return; }
+		if (!u) { box.innerHTML = '<p class="hr-ovsave"><b>Not saved yet.</b> Log in with Hive to put this run on the leaderboard:</p><div data-h="login"></div>'; wireLogin(box.querySelector('[data-h="login"]'), ovHive); return; }
+		box.innerHTML = '<button type="button" class="hr-ovbtn hr-savebig" data-h="send">⬢ Save to Hive</button><p class="hr-ovsub">as <b>@' + esc(u) + '</b>, puts ' + H.fmt(rec.t / 1000) + ' on the leaderboard (one Keychain approval, free)</p><p class="hr-hmsg" role="status"></p>';
+		box.querySelector('[data-h="send"]').addEventListener("click", function () { sendHive(rec, u); });
+	}
+	// write the save status to the results screen and the box under the race
+	function hmsg(html, cls) { [].forEach.call(document.querySelectorAll("#hr .hr-hmsg"), function (el) { el.innerHTML = html; el.className = "hr-hmsg" + (cls ? " " + cls : ""); }); }
+	function hbtns(dis, txt) { [].forEach.call(document.querySelectorAll('#hr [data-h="send"]'), function (b) { b.disabled = dis; if (txt) b.textContent = txt; }); }
 	if (HV && HV.onChange) HV.onChange(function () { refreshLogins(); });
 	function afterHive() {
 		var box = $("hr-after"), rec = run.rec;
@@ -357,13 +398,14 @@
 			'<p class="hr-sub">Sends one public, permanent message (custom_json id <code>mes_hover</code>) from your Hive account with your track, ship, time and every input change. It uses only your posting key, through Keychain, and costs no HIVE.</p><div data-h="box"></div>';
 		var hb = box.querySelector('[data-h="box"]');
 		if (!u) { wireLogin(hb, afterHive); return; }
-		hb.innerHTML = '<p class="hr-who">' + (MOCK ? "" : '<img alt="" src="' + esc(avatar(u)) + '">') + "<b>@" + esc(u) + '</b><button type="button" class="tu-btn tu-btn--primary" data-h="send">⬢ Sign and save this run</button></p><p class="hr-sub" data-h="msg"></p>';
-		hb.querySelector('[data-h="send"]').addEventListener("click", function () { sendHive(rec, u, this, hb.querySelector('[data-h="msg"]')); });
+		if (run.savedTrx) { hb.innerHTML = '<p class="hr-hmsg ok">' + (run.savedHtml || "Saved on Hive ✓") + "</p>"; return; }
+		hb.innerHTML = '<p class="hr-who">' + (MOCK ? "" : '<img alt="" src="' + esc(avatar(u)) + '">') + "<b>@" + esc(u) + '</b><button type="button" class="tu-btn tu-btn--primary hr-savebtn" data-h="send">⬢ Save to Hive</button></p><p class="hr-hmsg" role="status"></p>';
+		hb.querySelector('[data-h="send"]').addEventListener("click", function () { sendHive(rec, u); });
 	}
-	function sendHive(rec, u, btn, msgEl) {
+	function sendHive(rec, u) {
 		var v = H.verify(rec);
-		if (!v.ok) { msgEl.textContent = "This run did not replay exactly on this browser (" + v.why + "), so it is not saved."; return; }
-		btn.disabled = true; msgEl.textContent = "Waiting for Keychain…";
+		if (!v.ok) { hmsg("✗ Not saved: this run did not replay exactly on this browser (" + esc(v.why) + ").", "bad"); return; }
+		hbtns(true, "Waiting for Keychain…"); hmsg("Approve the message in Keychain…");
 		var json = H.json(rec);
 		var p = MOCK && !(HV && HV.user && HV.user()) ? Promise.resolve({ trx: "mock" + Date.now().toString(16) }) : (HV ? HV.keychain() : Promise.resolve(null)).then(function (kc) {
 			if (!kc) { var e = new Error("Hive Keychain is not installed in this browser."); e.code = "nokeychain"; throw e; }
@@ -375,20 +417,24 @@
 			});
 		});
 		p.then(function (res) {
-			msgEl.innerHTML = "Saved on Hive" + (res.trx && !/^mock/.test(res.trx) ? ' (<a href="https://hivehub.dev/tx/' + esc(res.trx) + '" target="_blank" rel="noopener">transaction</a>)' : "") + ". Checking it for the leaderboard…";
-			submit(u, res.trx, rec, msgEl, 0);
+			hbtns(true, "Checking…");
+			hmsg("Sent to Hive" + (trxLink(res.trx) ? " (" + trxLink(res.trx) + ")" : "") + ". Checking it for the leaderboard…");
+			submit(u, res.trx, rec, 0);
 		}, function (e) {
-			btn.disabled = false; msgEl.textContent = (e && e.message) || "Not saved.";
-			if (e && e.code === "nokeychain" && HV && HV.helpHtml) { var d = document.createElement("div"); d.innerHTML = HV.helpHtml(); msgEl.appendChild(d); }
+			hbtns(false, "⬢ Save to Hive"); hmsg("✗ Not saved: " + esc((e && e.message) || "cancelled") + ". Press Save to try again.", "bad");
+			if (e && e.code === "nokeychain" && HV && HV.helpHtml) { var d = document.createElement("div"); d.innerHTML = HV.helpHtml(); var m = document.querySelector("#hr-after .hr-hmsg"); if (m) m.appendChild(d); }
 		});
 	}
-	function submit(u, trx, rec, msgEl, tries) {
+	function submit(u, trx, rec, tries) {
 		api("POST", { act: "submit", acct: u, trx: trx }, null, rec).then(function (r) {
 			if (r.ok) {
-				msgEl.innerHTML = "On the leaderboard: <b>#" + r.rank + "</b> of " + r.count + " for 3 laps, <b>#" + r.lapRank + "</b> of " + r.lapCount + " for the best lap." + (r.best === false ? " Your earlier 3-lap time was better, so it stays." : "");
+				run.savedTrx = trx || "saved";
+				run.savedHtml = "<b>✓ Saved on Hive and on the leaderboard:</b> #" + r.rank + " of " + r.count + " for 3 laps, #" + r.lapRank + " of " + r.lapCount + " for the best lap." + (r.best === false ? " Your earlier 3-lap time was better, so that one stays on the board." : "") + (trxLink(trx) ? " " + trxLink(trx, "Proof on Hive") : "");
+				savedPut(u, rec, trx, r);
+				hbtns(true, "✓ Saved"); hmsg(run.savedHtml, "ok"); [].forEach.call(document.querySelectorAll("#hr .hr-ovsub"), function (el) { el.hidden = true; });
 				S.hlb = rec.tr; save(); loadLb();
-			} else if (r.code === 404 && tries < 8) { msgEl.textContent = "Waiting for the next Hive block… (" + (tries + 1) + ")"; setTimeout(function () { submit(u, trx, rec, msgEl, tries + 1); }, 3500); }
-			else msgEl.textContent = "Saved on Hive, but not added to the leaderboard: " + String(r.error || "unknown problem").replace(/\.$/, "") + ".";
+			} else if (r.code === 404 && tries < 8) { hmsg("Sent. Waiting for the next Hive block… (" + (tries + 1) + ")"); setTimeout(function () { submit(u, trx, rec, tries + 1); }, 3500); }
+			else { hbtns(true, "Sent"); hmsg("✗ Sent to Hive, but not added to the leaderboard: " + esc(String(r.error || "unknown problem").replace(/\.$/, "")) + ".", "bad"); }
 		});
 	}
 	function loadLb() {
@@ -396,6 +442,7 @@
 		[].forEach.call($("hr-hkind").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === S.hkind ? "true" : "false"); });
 		var key = S.hlb + S.hkind, lap = !!S.hkind;
 		$("hr-hlist").innerHTML = '<p class="hr-sub">Loading…</p>';
+		loadMine();
 		api("GET", null, { board: key, n: 50 }).then(function (r) {
 			if (!r.ok) { $("hr-hlist").innerHTML = '<p class="hr-sub">' + esc(r.error || "Could not load the leaderboard.") + "</p>"; return; }
 			var top = r.top || [];
@@ -404,7 +451,7 @@
 			$("hr-hlist").innerHTML = '<table class="hr-tbl"><thead><tr><th>#</th><th>Pilot</th><th>' + (lap ? "Best lap" : "3 laps") + "</th><th>" + (lap ? "3 laps" : "Best lap") + "</th><th>Ship</th><th>Proof</th></tr></thead><tbody>" +
 				top.map(function (x, i) {
 					var sp = H.SHIPS.filter(function (s2) { return s2.id === x.sh; })[0];
-					return '<tr class="' + (x.acct === u ? "me" : "") + '"><td>' + (i + 1) + "</td><td>" + (MOCK ? "" : '<img alt="" loading="lazy" src="' + esc(avatar(x.acct)) + '">') + "@" + esc(x.acct) + "</td><td><b>" + H.fmt((lap ? x.bl : x.t) / 1000) + "</b></td><td>" + H.fmt((lap ? x.t : x.bl) / 1000) + "</td><td>" + esc(sp ? sp.name : x.sh) + "</td><td>" +
+					return '<tr class="' + (x.acct === u ? "me" : "") + '"><td>' + (i + 1) + "</td><td>" + (MOCK ? "" : '<img alt="" loading="lazy" src="' + esc(avatar(x.acct)) + '">') + '<a href="https://peakd.com/@' + esc(x.acct) + '" target="_blank" rel="noopener">@' + esc(x.acct) + "</a>" + (x.acct === u ? ' <span class="hr-you">you</span>' : "") + "</td><td><b>" + H.fmt((lap ? x.bl : x.t) / 1000) + "</b></td><td>" + H.fmt((lap ? x.t : x.bl) / 1000) + "</td><td>" + esc(sp ? sp.name : x.sh) + "</td><td>" +
 						(x.trx && !/^mock/.test(x.trx) ? '<a href="https://hivehub.dev/tx/' + esc(x.trx) + '" target="_blank" rel="noopener">on Hive</a>' : "—") + "</td></tr>";
 				}).join("") + "</tbody></table>" + (r.count > top.length ? '<p class="hr-sub">' + r.count + " pilots in all.</p>" : "");
 		});
@@ -424,6 +471,7 @@
 	function mockApi(method, b, q, rec) {
 		var db; try { db = JSON.parse(localStorage.getItem("mes-hover:mock") || "{}"); } catch (e) { db = {}; }
 		db.lb = db.lb || {};
+		if (method === "GET" && q.mine) { var mine = {}; [["t", q.track], ["lap", q.track + ":lap"]].forEach(function (k) { var L1 = db.lb[k[1]] || [], i = L1.findIndex(function (x) { return x.acct === q.mine; }); mine[k[0]] = i < 0 ? null : Object.assign({ rank: i + 1, count: L1.length }, L1[i]); }); return { ok: true, mine: mine }; }
 		if (method === "GET") { var l = db.lb[q.board] || []; return { ok: true, top: l.slice(0, +q.n || 25), count: l.length }; }
 		var v = H.verify(rec); if (!v.ok) return { ok: false, code: 422, error: v.why };
 		var out = { ok: true, board: v.board };
