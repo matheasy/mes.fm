@@ -880,6 +880,8 @@
 			changed: function (d) { d = d || cfg.doc(); if (L(d)) { paint(); schedule(d, 3000); } },
 			// Ctrl+S: save a linked document now; returns false when not linked (the page does its usual download)
 			save: function (d) { d = d || cfg.doc(); if (!L(d)) return false; var l = L(d); if (l.code === "conflict" || l.remote) { open(); return true; } l.code = null; save(d, { ask: true }).then(function (ok) { if (ok) toast("Saved to " + (l.p === "file" ? l.name : provName(l.p))); }); return true; },
+			// save a linked, changed document now, quietly (pages with several open documents call it before switching)
+			flush: function (d) { d = d || cfg.doc(); var l = L(d); if (!l || l.code || !cfg.dirty(d)) return Promise.resolve(false); clearTimeout(timer); return save(d, { quiet: true }); },
 			open: open, refresh: paint,
 			unsaved: function (d) { d = d || cfg.doc(); return !!(L(d) && (cfg.dirty(d) || saving)); },
 			providers: P

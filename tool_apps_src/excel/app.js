@@ -1260,7 +1260,7 @@
 		if (!inUs) return;
 		var k = e.key.toLowerCase(), typing = document.activeElement && /input|textarea|select/i.test(document.activeElement.tagName);
 		if (k === "o") { e.preventDefault(); pick(); }
-		else if (k === "s" && wb) { e.preventDefault(); if (editing && !commitEdit()) return; if (!(cloud && cloud.save(file))) saveAs(wb.vbaraw ? "xlsm" : "xlsx"); }
+		else if (k === "s" && wb) { e.preventDefault(); if (editing && !commitEdit()) return; if (!(cloud && cloud.save(file))) { if (window.showSaveFilePicker) linkToFile(); else saveAs(wb.vbaraw ? "xlsm" : "xlsx"); } }
 		else if (k === "p" && wb) { e.preventDefault(); printSheet(); }
 		else if (k === "f" && wb) { e.preventDefault(); $("xl-q").focus(); $("xl-q").select(); }
 		else if ((k === "z" || k === "y") && wb && !typing) { e.preventDefault(); doUndo(k === "y" || e.shiftKey); }
@@ -1273,16 +1273,17 @@
 	$("xl-new").onclick = $("xl-e-new").onclick = function (e) { e.stopPropagation(); if (confirmLeave()) newBook(); };
 	$("xl-drop").addEventListener("click", function (e) { if (!e.target.closest("button,label,input")) pick(); });
 	$("xl-drop").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-	input.onchange = function () { if (input.files[0]) openFile(input.files[0]); input.value = ""; };
+	function openFiles(list) { var fs = [].slice.call(list || []); input.value = ""; fs.reduce(function (p, f) { return p.then(function () { return openFile(f); }); }, Promise.resolve()); }
+	input.onchange = function () { openFiles(input.files); };
 	var hasFiles = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0; };
 	["dragenter", "dragover"].forEach(function (t) { document.addEventListener(t, function (e) { if (hasFiles(e)) { e.preventDefault(); app.classList.add("is-over"); } }); });
 	document.addEventListener("dragleave", function (e) { if (!e.relatedTarget) app.classList.remove("is-over"); });
-	document.addEventListener("drop", function (e) { if (!hasFiles(e)) return; e.preventDefault(); app.classList.remove("is-over"); var f = e.dataTransfer.files[0]; if (f) openFile(f); });
-	function confirmLeave() { return !(file && file.dirty && !file.autosaved && !confirm("You have changes that are not saved. Open another file anyway?")); }
+	document.addEventListener("drop", function (e) { if (!hasFiles(e)) return; e.preventDefault(); app.classList.remove("is-over"); openFiles(e.dataTransfer.files); });
+	function confirmLeave() { return true; }   // files open in their own tab now, so nothing is replaced
 	function openFile(f) {
 		if (!confirmLeave()) return;
 		note("Opening " + esc(f.name) + "…");
-		f.arrayBuffer().then(function (b) { return openBytes(new Uint8Array(b), f.name, {}); }).catch(function (err) { note(esc(f.name) + ": " + esc(err.message || "could not be read."), true); });
+		return f.arrayBuffer().then(function (b) { return openBytes(new Uint8Array(b), f.name, {}); }).catch(function (err) { note(esc(f.name) + ": " + esc(err.message || "could not be read."), true); });
 	}
 	function decodeText(u8) {
 		var t = new TextDecoder("utf-8").decode(u8);
@@ -1308,6 +1309,7 @@
 	}
 	function openBytes(u8, name, opt) {
 		opt = opt || {};
+		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty : t.name === name && t.size === u8.length; }); if (same) { switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
 		var kind = X.kindOf(name, u8);
 		if (kind === "pdf") { note(esc(name) + ' is a PDF. <a href="/pdf">Open it in the PDF Editor</a>.', true); return Promise.resolve(); }
 		if (/\.(docx|docm|dotx|doc)$/i.test(name)) { note(esc(name) + ' is a Word document. <a href="/docx">Open it in the Word Viewer</a>.', true); return Promise.resolve(); }
@@ -1318,7 +1320,7 @@
 			if (!book.SheetNames.length) throw new Error("this file has no sheets.");
 			load(book, { name: name, size: u8.length, bytes: u8, kind: kind, key: opt.key || ("x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)) }, opt);
 			// what SheetJS CE does not read (styles, tables, charts, pictures, freeze panes, conditional formatting): our own reader, then redraw
-			readPkg(u8, kind).then(function (pkg) { if (pkg && wb === book) { try { applyPkg(book, pkg); } catch (e) { if (window.console) console.warn("[excel] package", e); } } });
+			readPkg(u8, kind).then(function (pkg) { if (pkg && (wb === book || tabs.some(function (t) { return t.wb === book; }))) { try { applyPkg(book, pkg); } catch (e) { if (window.console) console.warn("[excel] package", e); } } });
 			// formulas saved without a value (CSV files, files written by some libraries): work them out now
 			var missing = [];
 			wb.SheetNames.forEach(function (n, s) { var d = wb.Sheets[n]["!data"] || []; for (var r = 0; r < d.length && missing.length < 50000; r++) { var row = d[r]; if (row) for (var c = 0; c < row.length; c++) { var cl = row[c]; if (cl && cl.f && (cl.v == null || cl.t === "z")) missing.push({ si: s, r: r, c: c }); } } });
@@ -1368,6 +1370,7 @@
 		});
 		cssCache = {}; dver++;
 		if (wb !== book) return;
+		if (book.__pos) { var bp = book.__pos; book.__pos = null; dims(); layout(); restorePos(bp); }
 		dims(); layout(); ensureView(); renderSheets(); showActive(); render(); drawObjects(true); status();
 		var n = { charts: 0, tables: 0, pics: 0 };
 		pkg.sheets.forEach(function (sm) { (sm.objects || []).forEach(function (o) { if (o.type === "chart") n.charts++; else n.pics++; }); n.tables += (sm.tables || []).length; });
@@ -1375,6 +1378,7 @@
 	}
 	function load(book, f, opt) {
 		if (editing) cancelEdit();
+		tabFor(f, opt);
 		wb = book; file = f; si = 0; calc = null; views = {}; stale = {}; undo = []; redo = []; undoBtns();
 		if (opt.fromDraft && opt.orig) file.bytes = opt.orig;
 		var first = 0; if (wb.Workbook && wb.Workbook.Sheets) for (var i = 0; i < wb.SheetNames.length; i++) { var s = wb.Workbook.Sheets[i]; if (!(s && s.Hidden)) { first = i; break; } }
@@ -1386,6 +1390,8 @@
 		dims(); layout(); renderSheets(); renderName();
 		sel = { ar: 0, ac: 0, fr: 0, fc: 0, mode: "" }; scroll.scrollTop = 0; scroll.scrollLeft = 0; clampSel(); showActive(); renderFilterBar(); render();
 		scroll.focus({ preventScroll: true });
+		clip = null; bookNamesCache = null; cssCache = {}; dver++;
+		tabsAfterLoad(opt);
 		if (!opt.key && f.bytes) recentPut({ key: f.key, name: f.name, size: f.size, time: Date.now(), bytes: f.bytes.buffer.slice(f.bytes.byteOffset, f.bytes.byteOffset + f.bytes.byteLength) });
 		else if (opt.key) recentUpdate(opt.key, function (r) { r.time = Date.now(); });
 	}
@@ -1398,12 +1404,17 @@
 	}
 	function renderName() {
 		var n = $("xl-fname");
-		if (!file) { n.textContent = "No file open"; return; }
+		if (!file) { n.textContent = "No file open"; document.title = "MES Spreadsheet Viewer"; tabsPaintSoon(); return; }
 		n.innerHTML = esc(file.name) + (file.dirty ? ' <span class="xl-dot" title="Edited">&bull;</span>' : "");
 		n.title = file.name + (file.size ? " (" + X.fmtBytes(file.size) + ")" : "");
 		document.title = (file.dirty ? "• " : "") + file.name + " - MES Spreadsheet Viewer";
+		tabsPaintSoon();
 	}
-	window.addEventListener("beforeunload", function (e) { if (!window.__mesCloudLeaving && file && file.dirty && !file.autosaved && !file.saved) { e.preventDefault(); e.returnValue = ""; } });
+	window.addEventListener("beforeunload", function (e) {
+		flushAutosave(); sessionSave();
+		var risky = tabs.some(function (t) { var f = t === cur ? file : t.file; return f && f.dirty && !f.autosaved && !f.saved; });
+		if (!window.__mesCloudLeaving && risky) { e.preventDefault(); e.returnValue = ""; }
+	});
 
 	/* ---------- recent files + autosave (IndexedDB, this device only) ---------- */
 	var idb = null;
@@ -1425,7 +1436,9 @@
 		return store("readwrite", function (st) { st.put(rec); }).then(function () {
 			return recentList().then(function (all) {          // keep the 10 newest and at most ~120 MB
 				var total = 0, drop = [], seen = {};
+				var open = openKeys();
 				all.forEach(function (r, i) {
+					if (open[r.key]) { total += (r.bytes ? r.bytes.byteLength : 0) + (r.draft ? r.draft.byteLength : 0); return; }
 					var id = r.name + "|" + r.size;
 					if (seen[id] && !r.draft) { drop.push(r.key); return; } seen[id] = 1;
 					total += (r.bytes ? r.bytes.byteLength : 0) + (r.draft ? r.draft.byteLength : 0); if (i >= 10 || total > 120e6) drop.push(r.key);
@@ -1441,20 +1454,24 @@
 	var asT = 0;
 	function autosave() {
 		if (!file) return;
-		file.autosaved = false;
+		file.autosaved = false; file.asGen = (file.asGen || 0) + 1;
 		if (cloud) cloud.changed(file);
+		tabsPaintSoon();
 		clearTimeout(asT);
 		if (!S.remember) return;
-		asT = setTimeout(function () {
-			if (!wb || !window.XLSX) return;
+		asT = setTimeout(doAutosave, 2500);
+	}
+	function flushAutosave() { if (asT) { clearTimeout(asT); doAutosave(); } }
+	function doAutosave() {
+			asT = 0;
+			if (!wb || !window.XLSX || !S.remember) return;
 			var cellsN = 0; wb.SheetNames.forEach(function (n) { var d = wb.Sheets[n]["!data"] || []; cellsN += d.length * 12; });
 			if (cellsN > 3e6) { file.autosaveSkipped = true; return; }
-			var f = file;
+			var f = file, gen = f.asGen;
 			xlsxBytes("xlsx").then(function (res) {
 			var bytes = res.bytes, buf = bytes instanceof ArrayBuffer ? bytes : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-			recentUpdate(f.key, function (r) { r.draft = buf; r.draftTime = Date.now(); r.time = Date.now(); r.name = f.name; }, function () { return { key: f.key, name: f.name, size: f.size || buf.byteLength, time: Date.now(), bytes: null }; }).then(function () { if (f === file) f.autosaved = true; });
+			recentUpdate(f.key, function (r) { r.draft = buf; r.draftTime = Date.now(); r.time = Date.now(); r.name = f.name; }, function () { return { key: f.key, name: f.name, size: f.size || buf.byteLength, time: Date.now(), bytes: null }; }).then(function () { if (f.asGen === gen) { f.autosaved = true; sessionSoon(); } });
 			}).catch(function () { /* autosave is best effort */ });
-		}, 2500);
 	}
 	function showRecent() {
 		$("xl-remember").checked = !!S.remember;
@@ -1468,6 +1485,7 @@
 	$("xl-rlist").addEventListener("click", function (e) {
 		var o = e.target.closest("[data-k]"), d = e.target.closest("[data-del]");
 		if (d) { recentDel(d.getAttribute("data-del")).then(showRecent); return; }
+		if (o) { var ot = tabs.find(function (t) { return t.key === o.getAttribute("data-k"); }); if (ot) { switchTab(ot); return; } }
 		if (o) recentList().then(function (all) {
 			var r = all.find(function (x) { return x.key === o.getAttribute("data-k"); }); if (!r) return;
 			if (r.bytes) openBytes(new Uint8Array(r.bytes), r.name, { key: r.key, draft: r.draft });
@@ -1475,7 +1493,247 @@
 		});
 	});
 	$("xl-rclear").onclick = function () { if (confirm("Forget all recent files and saved edits on this device?")) recentDel(null).then(showRecent); };
-	$("xl-remember").onchange = function () { S.remember = this.checked; save(); if (!S.remember) recentDel(null).then(showRecent); };
+	$("xl-remember").onchange = function () { S.remember = this.checked; save(); if (!S.remember) recentDel(null).then(showRecent); sessionSave(); };
+	/* ---------- file tabs (several spreadsheets open at once) + bring them back after a refresh or a restart ----------
+	   Each tab keeps its own workbook, sheet, selection, scroll, sort / filter views and undo. The list of tabs, the place in each
+	   one and any ☁ / file link are kept in localStorage (mes-excel:session); the files themselves are the recent-files records in
+	   IndexedDB (original bytes + the autosaved edits), so they come back after the computer was turned off. Tabs not looked at yet
+	   after a restart are "lazy": they are read from IndexedDB when clicked. */
+	var SKEY = "mes-excel:session", tabs = [], cur = null, sesT = 0, tpT = 0;
+	function openKeys() { var o = {}; tabs.forEach(function (t) { o[t.key] = 1; }); return o; }
+	function tabFile(t) { return t === cur ? file : t.file; }
+	function livePos() { var ar = actualRow(sel.ar); return { si: si, ar: Math.max(0, ar == null ? 0 : ar), ac: sel.ac, st: scroll.scrollTop, sl: scroll.scrollLeft }; }
+	function snap() {
+		if (!cur || !wb || cur.lazy) return;
+		cur.wb = wb; cur.file = file; cur.si = si; cur.calc = calc; cur.views = views; cur.stale = stale; cur.undo = undo; cur.redo = redo;
+		cur.sel = Object.assign({}, sel); cur.st = scroll.scrollTop; cur.sl = scroll.scrollLeft; cur.pos = livePos();
+	}
+	// called at the start of load(): which tab the new workbook goes into (the globals still hold the old one here)
+	function tabFor(f, opt) {
+		var t = opt.tab || tabs.find(function (x) { return x.key === f.key; }) || null;
+		if (cur && t === cur) return;
+		if (cur && !t && !cur.lazy && file && file.kind === "new" && !file.dirty) t = cur;   // an untouched blank sheet is replaced
+		else snap();
+		if (!t) { t = { key: f.key }; tabs.splice(cur ? tabs.indexOf(cur) + 1 : tabs.length, 0, t); }
+		cur = t;
+	}
+	// called at the end of load()
+	function tabsAfterLoad(opt) {
+		if (!cur) return;
+		cur.key = file.key; cur.lazy = false; cur.name = file.name; cur.size = file.size; cur.wb = wb; cur.file = file;
+		if (opt && opt.pos) { restorePos(opt.pos); if (file.kind !== "text") wb.__pos = opt.pos; }
+		if (opt && opt.link) relink(file, opt.link);
+		renderTabs(); sessionSoon();
+	}
+	function restorePos(p) {
+		if (p.si > 0 && p.si < wb.SheetNames.length && p.si !== si) showSheet(p.si);
+		var dr = displayRow(p.ar); if (dr == null) dr = drNear(p.ar || 0); if (dr == null) dr = 0;
+		sel = { ar: dr, ac: p.ac | 0, fr: dr, fc: p.ac | 0, mode: "" }; clampSel();
+		scroll.scrollTop = p.st || 0; scroll.scrollLeft = p.sl || 0;
+		showActive(); render(); drawObjects();
+	}
+	function applyTab(t) {
+		if (editing) cancelEdit();
+		cur = t; wb = t.wb; file = t.file; si = t.si; calc = t.calc; views = t.views; stale = t.stale; undo = t.undo; redo = t.redo;
+		clip = null; bookNamesCache = null; cssCache = {}; cfc = null; dver++; hits = []; hitSet = null; hitIx = -1; $("xl-qn").textContent = "";
+		emptyEl.hidden = true; note("");
+		$("xl-save-xlsm").hidden = !wb.vbaraw; $("xl-save-orig").hidden = !file.bytes;
+		dims(); layout(); renderSheets(); renderName(); undoBtns();
+		sel = Object.assign({}, t.sel); clampSel(); renderFilterBar();
+		scroll.scrollTop = t.st || 0; scroll.scrollLeft = t.sl || 0;
+		showActive(); render(); drawObjects(true); status();
+		if ($("xl-q").value) runFind(true);
+		if (cloud) { cloud.refresh(); if (file.dirty) cloud.changed(file); }
+		scroll.focus({ preventScroll: true });
+		renderTabs(); sessionSoon();
+	}
+	// a cloud link can only save the workbook on screen, so a pending save goes out before switching
+	function leaveCur() {
+		if (editing && !commitEdit()) return null;
+		flushAutosave();
+		var f = file;
+		return Promise.resolve(cloud && cloud.flush && f ? cloud.flush(f) : null).catch(function () { });
+	}
+	function switchTab(t) {
+		if (!t || t === cur) return;
+		var go = leaveCur(); if (!go) return;
+		go.then(function () { snap(); if (t.lazy) openTab(t); else applyTab(t); });
+	}
+	function openTab(t) {
+		note("Opening " + esc(t.name || "file") + "…");
+		return store("readonly", function (st) { return st.get(t.key); }).then(function (r) {
+			if (!r || (!r.bytes && !r.draft)) { dropTab(t); note(esc(t.name || "This file") + " is no longer kept in this browser. Open it again.", true); return; }
+			var o = { key: t.key, tab: t, pos: t.pos, link: t.link, quiet: true };
+			var p = r.draft
+				? openBytes(new Uint8Array(r.draft), r.bytes ? r.name : (/\.xlsx$/i.test(r.name) ? r.name : X.baseName(r.name) + ".xlsx"), Object.assign(o, { fromDraft: true, orig: r.bytes ? new Uint8Array(r.bytes) : null }))
+				: openBytes(new Uint8Array(r.bytes), r.name, o);
+			return p.then(function () {
+				if (!file || file.key !== t.key) return;
+				if (r.bytes) file.size = r.size || r.bytes.byteLength;
+				if (r.draft) { file.dirty = true; file.autosaved = true; renderName(); if (cloud) cloud.changed(file); }
+				note("");
+			});
+		}).catch(function (e) { note("Could not reopen " + esc(t.name || "the file") + ": " + esc(e && e.message || e), true); });
+	}
+	function dropTab(t) { var i = tabs.indexOf(t); if (i >= 0) tabs.splice(i, 1); if (t === cur) cur = null; renderTabs(); sessionSave(); if (!cur && !tabs.length) showEmpty(); }
+	function closeTab(t) {
+		var f = tabFile(t);
+		if (f && f.dirty && !f.autosaved && !f.saved && !confirm("“" + f.name + "” has changes that are not saved yet. Close it anyway?")) return;
+		var go = t === cur ? leaveCur() : Promise.resolve();
+		if (!go) return;
+		go.then(function () {
+			var i = tabs.indexOf(t); if (i < 0) return;
+			tabs.splice(i, 1); t.wb = null; t.file = null;
+			if (t === cur) {
+				cur = null;
+				var n = tabs[i] || tabs[i - 1];
+				if (n) { if (n.lazy) openTab(n); else applyTab(n); } else showEmpty();
+			}
+			renderTabs(); sessionSave(); showRecent();
+		});
+	}
+	function showEmpty() {
+		if (editing) cancelEdit();
+		wb = null; file = null; cur = null; calc = null; views = {}; stale = {}; undo = []; redo = []; undoBtns(); clip = null;
+		emptyEl.hidden = false; $("xl-stabs").innerHTML = ""; cellsEl.innerHTML = ""; $("xl-objs").innerHTML = ""; $("xl-filterbar").hidden = true;
+		fxin.value = ""; nameBox.value = ""; renderName(); status(); showRecent();
+		if (cloud) cloud.refresh();
+	}
+	function renderTabs() {
+		var box = $("xl-ftabs"); if (!box) return;
+		box.hidden = !tabs.length;
+		box.innerHTML = tabs.map(function (t, i) {
+			var f = tabFile(t), name = f ? f.name : t.name || "Spreadsheet", dirty = f ? f.dirty : false, on = t === cur, ln = f && f.__mcl;
+			return '<div class="xl-ftab' + (on ? " is-on" : "") + '" draggable="true" data-ti="' + i + '"><button type="button" role="tab" class="xl-ftab-b" aria-selected="' + on + '" data-ti="' + i + '" title="' + esc(name) + (ln ? " · kept saved to " + esc(ln.name) : "") + '">' +
+				(ln ? '<span class="xl-ftab-ln" aria-hidden="true">&#9729;&#xFE0E;</span>' : "") + '<span class="xl-ftab-n">' + esc(name) + "</span>" + (dirty ? '<span class="xl-dot" title="Edited">&bull;</span>' : "") +
+				'</button><button type="button" class="xl-ftab-x" data-tx="' + i + '" aria-label="Close ' + esc(name) + '" title="Close (middle-click also closes)">&times;</button></div>';
+		}).join("") + '<button type="button" class="xl-ftab-add" data-tadd="1" title="New blank sheet" aria-label="New blank sheet">+</button>';
+		var on = box.querySelector(".is-on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+	}
+	function tabsPaintSoon() { if (!tpT) tpT = requestAnimationFrame(function () { tpT = 0; renderTabs(); }); }
+	(function () {
+		var box = $("xl-ftabs"); if (!box) return;
+		box.addEventListener("click", function (e) {
+			var x = e.target.closest("[data-tx]"), a = e.target.closest("[data-tadd]"), b = e.target.closest("[data-ti]");
+			if (x) { closeTab(tabs[+x.getAttribute("data-tx")]); return; }
+			if (a) { newBook(); return; }
+			if (b) switchTab(tabs[+b.getAttribute("data-ti")]);
+		});
+		box.addEventListener("auxclick", function (e) { var b = e.target.closest("[data-ti]"); if (b && e.button === 1) { e.preventDefault(); closeTab(tabs[+b.getAttribute("data-ti")]); } });
+		box.addEventListener("mousedown", function (e) { if (e.button === 1 && e.target.closest("[data-ti]")) e.preventDefault(); });
+		var from = -1;
+		box.addEventListener("dragstart", function (e) { var t = e.target.closest(".xl-ftab"); if (!t) return; from = +t.getAttribute("data-ti"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/x-mes-tab", String(from)); } catch (er) { /* ignore */ } });
+		box.addEventListener("dragover", function (e) { if (from >= 0) { e.preventDefault(); e.stopPropagation(); } });
+		box.addEventListener("drop", function (e) {
+			if (from < 0) return; e.preventDefault(); e.stopPropagation();
+			var t = e.target.closest(".xl-ftab"), to = t ? +t.getAttribute("data-ti") : tabs.length - 1;
+			if (to !== from) { var m = tabs.splice(from, 1)[0]; tabs.splice(to, 0, m); renderTabs(); sessionSave(); }
+			from = -1;
+		});
+		box.addEventListener("dragend", function () { from = -1; });
+	})();
+	document.addEventListener("keydown", function (e) {
+		if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== "PageUp" && e.key !== "PageDown") || tabs.length < 2) return;
+		e.preventDefault(); var i = tabs.indexOf(cur); switchTab(tabs[(i + (e.key === "PageDown" ? 1 : tabs.length - 1)) % tabs.length]);
+	});
+	function linkOut(l) { return l ? { p: l.p, ref: l.p === "file" ? null : l.ref, hid: l.hid || null, name: l.name, ver: l.ver, dir: l.dir } : null; }
+	function sessionSoon() { clearTimeout(sesT); sesT = setTimeout(sessionSave, 700); }
+	function sessionSave() {
+		clearTimeout(sesT);
+		try {
+			if (!S.remember || !tabs.length) { localStorage.removeItem(SKEY); return; }
+			var out = [], a = 0;
+			tabs.forEach(function (t) {
+				var live = t === cur && wb && !t.lazy, f = tabFile(t);
+				if (f && f.kind === "new" && !f.dirty && !f.autosaved) return;   // an untouched blank sheet: nothing to bring back
+				if (t === cur) a = out.length;
+				out.push({ k: t.key, n: f ? f.name : t.name, z: f ? f.size : t.size, p: live ? livePos() : t.pos || null, l: linkOut(f ? f.__mcl : t.link) });
+			});
+			if (out.length) localStorage.setItem(SKEY, JSON.stringify({ a: a, t: out })); else localStorage.removeItem(SKEY);
+		} catch (e) { /* storage full or blocked */ }
+	}
+	scroll.addEventListener("scroll", function () { if (wb) sessionSoon(); }, { passive: true });
+	app.addEventListener("pointerup", function () { if (wb) sessionSoon(); });
+	app.addEventListener("keyup", function () { if (wb) sessionSoon(); });
+	document.addEventListener("visibilitychange", function () { if (document.hidden) { flushAutosave(); sessionSave(); } });
+	window.addEventListener("pagehide", function () { flushAutosave(); sessionSave(); });
+	function restoreSession(thenNew) {
+		var ss = null; try { ss = JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { /* ignore */ }
+		if (!S.remember || !ss || !ss.t || !ss.t.length) { if (thenNew) newBook(); return; }
+		recentList().then(function (all) {
+			var have = {}; all.forEach(function (r) { have[r.key] = 1; });
+			ss.t.forEach(function (x) { if (x && have[x.k] && !tabs.some(function (t) { return t.key === x.k; })) tabs.push({ key: x.k, lazy: true, name: x.n, size: x.z, pos: x.p, link: x.l }); });
+			renderTabs();
+			if (thenNew) { newBook(); return; }
+			var want = ss.t[ss.a | 0], t = want && tabs.find(function (y) { return y.key === want.k; }) || tabs[0];
+			if (t) openTab(t);
+		});
+	}
+
+	/* ---------- keep the workbook saved to a file on this computer (any folder: OneDrive / Dropbox / iCloud folders sync it) ----------
+	   The link is the same one the ☁ Cloud button makes ("this computer"), so the chip, auto-save 3 s after changes, the
+	   "changed on another computer" check and Ctrl+S all come from cloud-files.js. The file handle is kept in IndexedDB
+	   (mes-cloud / h), so the link survives a restart; the browser then asks once before writing again ("⚠ Allow saving"). */
+	function cloudDb() {
+		return new Promise(function (res, rej) {
+			if (!window.indexedDB) return rej(new Error("no IndexedDB"));
+			var q = indexedDB.open("mes-cloud", 1);
+			q.onupgradeneeded = function () { q.result.createObjectStore("h"); };
+			q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); };
+		});
+	}
+	function cloudHandle(id) { return cloudDb().then(function (d) { return new Promise(function (res) { var r = d.transaction("h").objectStore("h").get(id); r.onsuccess = function () { res(r.result || null); }; r.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
+	function rememberHandle(h) {
+		var id = h.__mclId || ("h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)); h.__mclId = id;
+		return cloudDb().then(function (d) { return new Promise(function (res) { var tx = d.transaction("h", "readwrite"); tx.objectStore("h").put(h, id); tx.oncomplete = function () { res(id); }; tx.onerror = function () { res(id); }; }); }).catch(function () { return id; });
+	}
+	function relink(f, k) {
+		if (!k || !k.p || !cloud || f.__mcl) return;
+		var put = function (ref) { if (f.__mcl) return; f.__mcl = { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir }; cloud.refresh(); renderTabs(); if (f === file && f.dirty) cloud.changed(f); };
+		if (k.p !== "file") return put(k.ref);
+		if (k.hid) cloudHandle(k.hid).then(function (h) { if (h) { h.__mclId = k.hid; put(h); } });
+	}
+	// pivot tables are not kept by our writer: never suggest writing over such a file
+	function hasPivots(u8) { if (!u8 || u8.length < 30) return false; var tail = u8.subarray(Math.max(0, u8.length - 400000)); return new TextDecoder("latin1").decode(tail).indexOf("xl/pivotTables/") >= 0; }
+	function lossyAsk(f, lost, retry) {
+		if (f !== file) return;
+		note("Not saved to " + esc(f.__mcl ? f.__mcl.name : "the file") + " yet: it would drop " + esc(lost.join(", ")) + ", because rows, columns or sheets were added or removed. Your edits are safe in this browser. " +
+			'<button type="button" class="xl-link" id="xl-lossyok">Save anyway</button> <button type="button" class="xl-link" id="xl-lossycp">Save a copy instead</button>', true);
+		$("xl-lossyok").onclick = function () { note(""); f.lossyOk = true; if (retry) retry(); else if (cloud) cloud.save(f); };
+		$("xl-lossycp").onclick = function () { note(""); if (f === file) saveAs(wb.vbaraw ? "xlsm" : "xlsx"); };
+	}
+	function linkToFile() {
+		if (!wb) return;
+		if (editing && !commitEdit()) return;
+		if (!window.showSaveFilePicker) {
+			note("This browser can't keep a file on your computer up to date" + (navigator.brave ? " until you turn on <b>brave://flags/#file-system-access-api</b> and restart Brave" : " (Chrome, Edge and Opera on a computer can)") + ". You can still use <b>☁ Cloud</b> for Dropbox, OneDrive or Google Drive, or <b>Save ▾</b> to download a copy. Your edits are kept in this browser either way.", true);
+			return;
+		}
+		var f = file, name = cloudWriteName(f.name), piv = hasPivots(f.bytes), ext = ((/\.([a-z0-9]+)$/i.exec(name) || [])[1] || "xlsx").toLowerCase();
+		if (piv) name = X.baseName(name) + " (edited)." + ext;
+		var MIME = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12", ods: "application/vnd.oasis.opendocument.spreadsheet", csv: "text/csv", tsv: "text/tab-separated-values" };
+		var types = [{ description: "Spreadsheet", accept: {} }]; types[0].accept[MIME[ext] || MIME.xlsx] = ["." + ext];
+		window.showSaveFilePicker({ suggestedName: name, types: types }).then(function (h) {
+			if (f !== file) throw new Error("Switch back to that spreadsheet and try again.");
+			return cloudBytes(f, h.name).then(function (bytes) {
+				return h.createWritable().then(function (w) { return w.write(bytes).then(function () { return w.close(); }); }).then(function () { return h.getFile(); });
+			}).then(function (g) {
+				return rememberHandle(h).then(function (id) {
+					f.__mcl = { p: "file", ref: h, name: h.name, ver: g.lastModified + ":" + g.size, at: Date.now(), hid: id };
+					f.name = h.name; f.dirty = false; f.saved = true; renderName();
+					recentUpdate(f.key, function (r) { delete r.draft; delete r.draftTime; r.name = f.name; });
+					if (cloud) cloud.refresh(); sessionSave();
+					toast("Saved to " + h.name + ". From now on your changes are saved there by themselves.");
+					if (piv) note("This file had pivot tables, which MES can't keep, so it was saved under a new name. The original is untouched.");
+				});
+			});
+		}).catch(function (e) {
+			if (e && e.name === "AbortError") return;
+			if (e && e.lost) return lossyAsk(f, e.lost, linkToFile);
+			note("Could not save: " + esc(e && e.message || e), true);
+		});
+	}
+
 
 	/* ---------- menus ---------- */
 	function menu(btn, m) {
@@ -1487,7 +1745,7 @@
 	menu($("xl-editm"), $("xl-editmenu")); $("xl-editmenu").addEventListener("click", function (e) { var b = e.target.closest("[data-ca]"); if (!b) return; closeMenus(); cellAct(b.getAttribute("data-ca")); });
 	menu($("xl-rcbtn"), $("xl-rcmenu")); menu($("xl-insbtn"), $("xl-insmenu")); menu($("xl-save"), $("xl-savemenu")); menu($("xl-hdr"), $("xl-frzmenu"));
 	$("xl-rcmenu").addEventListener("click", function (e) { var b = e.target.closest("[data-rc]"); if (!b) return; closeMenus(); rowsCols(b.getAttribute("data-rc")); });
-	$("xl-savemenu").addEventListener("click", function (e) { var b = e.target.closest("[data-save]"); if (!b) return; closeMenus(); saveAs(b.getAttribute("data-save")); });
+	$("xl-savemenu").addEventListener("click", function (e) { var b = e.target.closest("[data-save]"); if (!b) return; closeMenus(); if (b.getAttribute("data-save") === "link") linkToFile(); else saveAs(b.getAttribute("data-save")); });
 	$("xl-undo").onclick = function () { doUndo(false); };
 	$("xl-redo").onclick = function () { doUndo(true); };
 
@@ -1526,7 +1784,9 @@
 			return Promise.resolve(new TextEncoder().encode("\ufeff" + X.toDelimited(sheetRows(), e === "csv" ? "," : "\t")));
 		}
 		if (e === "ods") { prepWrite(); return Promise.resolve(new Uint8Array(window.XLSX.write(wb, { bookType: "ods", type: "array", compression: true }))); }
-		return xlsxBytes(e === "xlsm" ? "xlsm" : "xlsx").then(function (res) { return res.bytes instanceof Uint8Array ? res.bytes : new Uint8Array(res.bytes); });
+		return xlsxBytes(e === "xlsm" ? "xlsm" : "xlsx").then(function (res) {
+			if (res.lost && res.lost.length && !f.lossyOk) { lossyAsk(f, res.lost); var er = new Error("Not saved: it would drop " + res.lost.join(", ") + "."); er.code = "other"; er.lost = res.lost; throw er; }
+			return res.bytes instanceof Uint8Array ? res.bytes : new Uint8Array(res.bytes); });
 	}
 	var cloud = window.MESCloud ? window.MESCloud.attach({
 		app: "excel", folder: "MES Apps/Excel", what: "spreadsheet", defExt: "xlsx", btnClass: "xl-btn", before: $("xl-fname"), replaces: true, toast: toast,
@@ -1538,7 +1798,7 @@
 		bytes: function (f, name) { if (f !== file) return Promise.reject(new Error("That spreadsheet is no longer open.")); return cloudBytes(f, name); },
 		open: function (u8, name) { if (editing) cancelEdit(); return openBytes(u8, name, {}).then(function () { return wb && file && file.bytes === u8 ? file : null; }); },
 		dirty: function (f) { return !!f.dirty; },
-		saved: function (f, name) { if (name && name !== f.name) f.name = name; f.dirty = false; f.saved = true; renderName(); recentUpdate(f.key, function (r) { delete r.draft; delete r.draftTime; r.name = f.name; }); }
+		saved: function (f, name) { if (name && name !== f.name) f.name = name; f.dirty = false; f.saved = true; renderName(); sessionSoon(); recentUpdate(f.key, function (r) { delete r.draft; delete r.draftTime; r.name = f.name; }); }
 	}) : null;
 	// .xlsx bytes: SheetJS writes the cells, then ooxml.js grafts back the original styles, theme, freeze panes, tables, charts,
 	// pictures and conditional formatting (only the last four need the rows / columns / sheets to be unchanged since opening)
@@ -1576,7 +1836,7 @@
 			var rm = w["!rows"]; if (rm) for (var hr = 0; hr < rm.length; hr++) if (rm[hr] && rm[hr].hidden) (rowAttrs || (rowAttrs = {}))[hr] = ' hidden="1"';
 			var add = mineParts(w, info.sheets.length);
 			if (sm && sm.drawingPart && add.some(function (a) { return a.tag === "drawing"; })) { add = add.filter(function (a) { return a.tag !== "drawing"; }); lost["new charts (this sheet already has a drawing)"] = 1; }
-			info.sheets.push({ model: sm, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : null), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add });
+			info.sheets.push({ model: sm, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add });
 		});
 		info.lost = Object.keys(lost);
 		return info;
@@ -1584,7 +1844,16 @@
 	// SheetJS's writer fails on a missing row inside the data (left by inserting rows): fill the holes first
 	// SheetJS's writer reads every row inside the sheet's range: a row with no entry (a range larger than the cells, e.g. a sheet
 	// that only holds a chart or a pivot table) made it crash, so every row up to the end of the range gets an (empty) entry
-	function prepWrite() { wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
+	// the range also grows to cover every cell (a CSV book starts with "A1", and only the sheet on screen was kept up to date: the rest was not written)
+	function prepWrite() { wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); fitRef(w); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
+	function fitRef(w) {
+		var d = w["!data"] || [], mr = 0, mc = 0;
+		for (var r = 0; r < d.length; r++) { var row = d[r]; if (!row) continue; for (var c = row.length - 1; c >= 0; c--) if (row[c]) { if (c + 1 > mc) mc = c + 1; mr = r + 1; break; } }
+		if (!mr || !mc) return;
+		var g = null; try { g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null; } catch (e) { g = null; }
+		var er = Math.max(mr - 1, g ? g.e.r : 0), ec = Math.max(mc - 1, g ? g.e.c : 0);
+		if (!g || er > g.e.r || ec > g.e.c) w["!ref"] = X.rangeA1({ s: { r: g ? Math.min(g.s.r, 0) : 0, c: g ? Math.min(g.s.c, 0) : 0 }, e: { r: er, c: ec } });
+	}
 	function xlsxBytes(bt) {
 		var vba = bt === "xlsm";
 		prepWrite();
@@ -2420,10 +2689,10 @@
 	$("xl-hdr").setAttribute("aria-pressed", String(S.freeze));
 	showRecent();
 	var q = /[?&]new=1/.test(location.search);
-	if (q) newBook();
+	restoreSession(q);
 	// dark mode switched: cell colours (dark text without a fill is lightened) and charts follow
 	if (window.MutationObserver) { var wasDark = isDark(); new MutationObserver(function () { var d = isDark(); if (d !== wasDark) { wasDark = d; cssCache = {}; themeIcon(); if (wb) { render(); drawObjects(true); } } }).observe(document.body, { attributes: true, attributeFilter: ["class"] }); }
 	if (window.MESGrip) MESGrip.add(document.getElementById("xl-grid"), { key: "mes-excel:h", min: 220 });
-	window.MESExcelDebug = { get wb() { return wb; }, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
+	window.MESExcelDebug = { get wb() { return wb; }, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
 		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw };
 })();

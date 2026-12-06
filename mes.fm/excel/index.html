@@ -505,6 +505,19 @@ html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
 #xl .xl-ac button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 8px; border-radius: 5px; cursor: pointer; font: inherit; font-size: 13px; color: var(--xl-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #xl .xl-ac button.is-on, #xl .xl-ac button:hover { background: var(--xl-hov); }
 #xl .xl-ac small { display: block; padding: 2px 8px 3px; font-size: 11.5px; color: var(--xl-mute); }
+/* file tabs above the top bar (several spreadsheets open at once) */
+#xl .xl-ftabs { display: flex; align-items: flex-end; gap: 2px; padding: 6px 8px 0; background: var(--xl-bg); border-bottom: 1px solid var(--xl-line); overflow-x: auto; scrollbar-width: thin; }
+#xl .xl-ftab { display: flex; align-items: center; max-width: 240px; min-width: 0; flex: 0 1 auto; border: 1px solid var(--xl-line); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--xl-bg); color: var(--xl-mute); margin-bottom: -1px; }
+#xl .xl-ftab.is-on { background: var(--xl-panel); color: var(--xl-ink); box-shadow: inset 0 2px 0 var(--xl-acc); }
+#xl .xl-ftab-b { font: inherit; font-size: 13px; color: inherit; background: none; border: 0; padding: 7px 4px 7px 11px; cursor: pointer; display: flex; align-items: center; gap: 5px; min-width: 0; }
+#xl .xl-ftab.is-on .xl-ftab-b { font-weight: 600; }
+#xl .xl-ftab-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-ftab-ln { color: var(--xl-acc); font-size: 12px; }
+#xl .xl-ftab .xl-dot { color: var(--xl-acc); }
+#xl .xl-ftab-x { font: inherit; font-size: 15px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 5px; width: 24px; height: 24px; margin-right: 4px; cursor: pointer; flex: none; }
+#xl .xl-ftab-x:hover, #xl .xl-ftab-add:hover { background: var(--xl-grid); color: var(--xl-ink); }
+#xl .xl-ftab-add { font: inherit; font-size: 18px; line-height: 1; color: var(--xl-mute); background: none; border: 0; border-radius: 6px; width: 30px; height: 30px; margin: 0 0 3px 4px; cursor: pointer; flex: none; }
+#xl .xl-ftab-b:focus-visible, #xl .xl-ftab-x:focus-visible, #xl .xl-ftab-add:focus-visible { outline: 2px solid var(--xl-acc); outline-offset: -2px; }
 
 
 	@media print {
@@ -850,10 +863,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu xl" id="xl">
 		<div class="xl-app" id="xl-app">
+			<div class="xl-ftabs" id="xl-ftabs" role="tablist" aria-label="Open spreadsheets" hidden></div>
 			<div class="xl-top">
 				<button type="button" class="xl-btn xl-btn--primary" id="xl-open" title="Open a spreadsheet (Ctrl+O)">Open</button>
 				<button type="button" class="xl-btn" id="xl-new" title="Start a new blank spreadsheet">New</button>
-				<input type="file" id="xl-input" accept=".xlsx,.xlsm,.xltx,.xltm,.xlsb,.xls,.ods,.fods,.csv,.tsv,.tab,.txt,.numbers,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet,text/csv,text/tab-separated-values" hidden>
+				<input type="file" id="xl-input" multiple accept=".xlsx,.xlsm,.xltx,.xltm,.xlsb,.xls,.ods,.fods,.csv,.tsv,.tab,.txt,.numbers,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet,text/csv,text/tab-separated-values" hidden>
 				<span class="xl-fname" id="xl-fname" title="">No file open</span>
 				<span class="xl-grow"></span>
 				<span class="xl-pv" id="xl-pv"></span>
@@ -933,6 +947,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="xl-dd">
 					<button type="button" class="xl-btn xl-btn--primary" id="xl-save" aria-haspopup="true" aria-expanded="false" title="Save (Ctrl+S)">Save &#9662;</button>
 					<div class="xl-menu xl-menu--r" id="xl-savemenu" hidden role="menu">
+						<button type="button" role="menuitem" data-save="link"><b>&#128190; Save to a file and keep it saved</b><small>pick a folder (OneDrive, Dropbox, iCloud...): changes are saved there by themselves</small></button>
 						<button type="button" role="menuitem" data-save="xlsx"><b>Excel workbook (.xlsx)</b><small>all sheets, formulas and number formats</small></button>
 						<button type="button" role="menuitem" data-save="xlsm" id="xl-save-xlsm" hidden><b>Workbook with macros (.xlsm)</b><small>keeps the file's macros</small></button>
 						<button type="button" role="menuitem" data-save="ods"><b>OpenDocument (.ods)</b><small>for LibreOffice</small></button>
@@ -1089,7 +1104,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/excel/js/excel.js?v=11" defer></script>
+	<script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/excel/js/excel.js?v=12" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

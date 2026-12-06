@@ -1,10 +1,11 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu xl" id="xl">
 		<div class="xl-app" id="xl-app">
+			<div class="xl-ftabs" id="xl-ftabs" role="tablist" aria-label="Open spreadsheets" hidden></div>
 			<div class="xl-top">
 				<button type="button" class="xl-btn xl-btn--primary" id="xl-open" title="Open a spreadsheet (Ctrl+O)">Open</button>
 				<button type="button" class="xl-btn" id="xl-new" title="Start a new blank spreadsheet">New</button>
-				<input type="file" id="xl-input" accept=".xlsx,.xlsm,.xltx,.xltm,.xlsb,.xls,.ods,.fods,.csv,.tsv,.tab,.txt,.numbers,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet,text/csv,text/tab-separated-values" hidden>
+				<input type="file" id="xl-input" multiple accept=".xlsx,.xlsm,.xltx,.xltm,.xlsb,.xls,.ods,.fods,.csv,.tsv,.tab,.txt,.numbers,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet,text/csv,text/tab-separated-values" hidden>
 				<span class="xl-fname" id="xl-fname" title="">No file open</span>
 				<span class="xl-grow"></span>
 				<span class="xl-pv" id="xl-pv"></span>
@@ -84,6 +85,7 @@
 				<div class="xl-dd">
 					<button type="button" class="xl-btn xl-btn--primary" id="xl-save" aria-haspopup="true" aria-expanded="false" title="Save (Ctrl+S)">Save &#9662;</button>
 					<div class="xl-menu xl-menu--r" id="xl-savemenu" hidden role="menu">
+						<button type="button" role="menuitem" data-save="link"><b>&#128190; Save to a file and keep it saved</b><small>pick a folder (OneDrive, Dropbox, iCloud...): changes are saved there by themselves</small></button>
 						<button type="button" role="menuitem" data-save="xlsx"><b>Excel workbook (.xlsx)</b><small>all sheets, formulas and number formats</small></button>
 						<button type="button" role="menuitem" data-save="xlsm" id="xl-save-xlsm" hidden><b>Workbook with macros (.xlsm)</b><small>keeps the file's macros</small></button>
 						<button type="button" role="menuitem" data-save="ods"><b>OpenDocument (.ods)</b><small>for LibreOffice</small></button>
