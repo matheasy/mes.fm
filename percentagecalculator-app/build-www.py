@@ -279,8 +279,8 @@ def clean(html: str, page_name: str) -> str:
     m = re.search(r"<!-- PC-ASK-JS -->(.*?)<!-- /PC-ASK-JS -->", html, flags=re.S)
     ask = m.group(1).replace('src="/main_js/mes-ask.js?v=1" defer', 'src="js/mes-ask.js"') + "\n" if m else ""
     assert (page_name not in ("index.html",) + tuple(LANG_FILES)) or ("js/mes-ask.js" in ask), "PC-ASK-JS block not found in " + page_name
-    html = re.sub(r'<script src="https://ajax\.googleapis\.com/ajax/libs/'
-                  r"jquery.*?</body>", lambda _m: script_tail(page_name, i18n, ask), html, flags=re.S)
+    html = re.sub(r'<script src="(?:https://ajax\.googleapis\.com/ajax/libs/jquery|/main_js/jquery-)'
+                  r".*?</body>", lambda _m: script_tail(page_name, i18n, ask), html, flags=re.S)
     if page_name == "index.html":
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + HEAD_REDIRECT, 1)
 

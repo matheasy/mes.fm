@@ -891,8 +891,8 @@ def translate(src, code):
     h = h[:a] + box + h[a:]
     # strings for js/percentagecalculator.js (must exist before it loads)
     cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg.update(BIG_JS[code]); cfg = dict(MINE_JS[code], **cfg); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
-    rep('<script>$.getScript("/percentagecalculator/js/percentagecalculator.js',
-        '<script>window.PC_I18N = %s;</script><script>$.getScript("/percentagecalculator/js/percentagecalculator.js' % json.dumps(cfg, ensure_ascii=False))
+    rep('<script src="/percentagecalculator/js/pc-kit.js',   # all page scripts are deferred (2026-12-05), so this inline one runs first
+        '<script>window.PC_I18N = %s;</script><script src="/percentagecalculator/js/pc-kit.js' % json.dumps(cfg, ensure_ascii=False))
     if L.get("rtl"):
         rep('<h1 class="page-title">', '<h1 class="page-title" dir="rtl">')
         rep('<p class="page-description">', '<p class="page-description" dir="rtl">')
