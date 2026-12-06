@@ -81,7 +81,18 @@
       '<p class="mes-tester-small">' + TEXT.fallback(a) + "</p>";
   }
 
-  var CSS = "#android-testers-banner{position:relative;border:0.125em solid #1479c7;background-color:#daf1fd;color:#1f2a33;padding:0.8em 2.2em 0.8em 1em;margin:0.7em 0 1em;line-height:1.4;}" +
+  var PHONE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="width:1.1em;height:1.1em" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>';
+  var CSS =
+    "#android-testers-banner.mes-apppill{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .9em;width:fit-content;max-width:100%;box-sizing:border-box;margin:.5em 0 .3em;" +
+    "padding:.2em .2em .2em .85em;border:1px solid currentColor;border-radius:1.4em;font-size:.95em;line-height:1.35;background:none;position:static}" +
+    "#android-testers-banner.mes-apppill[hidden]{display:none}#android-testers-banner .mes-apppill__t{display:flex;align-items:center;gap:.4em;opacity:.85}" +
+    "#android-testers-banner .mes-apppill__t svg{flex:none;margin:0}#android-testers-banner.mes-apppill a{font-weight:700;text-decoration:none;white-space:nowrap;padding:.2em 0}" +
+    "#android-testers-banner.mes-apppill a:hover{text-decoration:underline}#android-testers-banner.mes-apppill a{color:#1560b0!important;text-decoration:none!important}#android-testers-banner.mes-apppill,#android-testers-banner.mes-apppill span,#android-testers-banner .mes-apppill__x{color:#333!important}body.dark-mode #android-testers-banner.mes-apppill,body.dark-mode #android-testers-banner.mes-apppill span,body.dark-mode #android-testers-banner .mes-apppill__x{color:#e6edf3!important}body.dark-mode #android-testers-banner.mes-apppill a{color:#8cc4ff!important}" +
+    "#android-testers-banner .mes-apppill__x{flex:none;display:flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;padding:0;margin:0 0 0 -.4em;border:0;border-radius:50%;" +
+    "background:none;color:inherit;font:inherit;font-size:1.25em;line-height:1;cursor:pointer;opacity:.7}" +
+    "#android-testers-banner .mes-apppill__x:hover,#android-testers-banner .mes-apppill__x:focus-visible{opacity:1;background:rgba(127,127,127,.22)}" +
+    "#android-testers-banner{position:relative;border:0.125em solid #1479c7;background-color:#daf1fd;color:#1f2a33;padding:0.8em 2.2em 0.8em 1em;margin:0.7em 0 1em;line-height:1.4;}" +
     "#android-testers-banner strong,#android-testers-banner p,#android-testers-banner li,#android-testers-banner div,#android-testers-banner span,#android-testers-banner b{color:#1f2a33;}" +
     "#android-testers-banner strong{color:#0f4f85;}" +
     "#android-testers-banner p{margin:0.4em 0 0;}" +
@@ -123,15 +134,21 @@
         if (location.hash === "#" + el.id) { el.open = true; setTimeout(function () { el.scrollIntoView({ block: "center" }); }, 50); }
         return;
       }
-      var hidden = null;                       // closable note on the calculator page
+      // Calculator / tool page: one small row (2026-12-06, /edits ed7e004be8b1), "Free app: Download on iPhone · Get on Android",
+      // Android -> that app's steps on /mobile-apps. A page whose builder already printed the row (#mes-apppill) keeps only that one.
+      if (document.getElementById("mes-apppill")) { el.hidden = true; return; }
+      var hidden = null;
       try { hidden = localStorage.getItem(a.key); } catch (e) {}
       if (hidden) { el.hidden = true; return; }
-      el.className = "android-testers";
+      var id = el.getAttribute("data-mes-tester");
+      el.className = "mes-apppill";
       el.setAttribute("role", "region");
-      el.setAttribute("aria-label", "Get the app on Android");
-      el.innerHTML = '<button type="button" class="mes-tester-x" aria-label="Hide this" title="Hide this">&times;</button>' +
-        "<strong>" + TEXT.title(a) + "</strong>" + body(a);
-      el.querySelector(".mes-tester-x").addEventListener("click", function () {
+      el.setAttribute("aria-label", a.name + " app");
+      el.innerHTML = '<span class="mes-apppill__t">' + PHONE + "Free app:</span>" +
+        (a.ios ? '<a href="' + a.ios + '" target="_blank" rel="noopener" title="' + a.name + ' on the App Store">Download on iPhone</a>' : "") +
+        '<a href="/mobile-apps#android-' + id + '" title="' + a.name + ' on Android">Get on Android</a>' +
+        '<button type="button" class="mes-apppill__x" aria-label="Close" title="Hide this note">&times;</button>';
+      el.querySelector(".mes-apppill__x").addEventListener("click", function () {
         el.hidden = true;
         try { localStorage.setItem(a.key, "1"); } catch (e) {}
       });

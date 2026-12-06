@@ -528,6 +528,8 @@
         var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode === "az" ? "Lists are A-Z (switch to My order to drag)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span></button>"; };
         var ICON = { fix: "🔧 ", app: "💡 ", mirror: "🪞 ", other: "🗒 " };
         var keys = E.sortTabs(kinds.concat(["all", "queue"]), meta, lsJson(ORDER_KEY, []));
+        var hidden = 0;
+        if (pref.hideEmpty) keys = keys.filter(function (k) { var keep = k === "all" || k === "queue" || k === pref.k || c[k] > 0; if (!keep) hidden++; return keep; });
         if (q) keys = keys.filter(function (k) { var n = k === "all" ? "all" : k === "queue" ? "queue" : KN(k); return k === pref.k || E.kindSlug(n).replace(/-/g, "").indexOf(q) >= 0 || k.replace(/[-\/]/g, "").indexOf(q) >= 0; });
         var h = keys.map(function (k) { return k === "all" ? tab("all", "All") : k === "queue" ? tab("queue", "📋 Queue") : tab(k, (meta.pins.indexOf(k) >= 0 ? "" : ICON[k] || "🗂 ") + esc(KN(k))); }).join("")
             + '<button type="button" class="ed-tab ed-tabnew" id="ed-newlist" title="Make a list of your own">＋ List</button>';
@@ -536,7 +538,13 @@
         pb.textContent = on ? "📌 Unpin" : "📌 Pin"; pb.setAttribute("aria-pressed", on ? "true" : "false");
         pb.title = (on ? "Unpin “" : "Pin “") + (pref.k === "all" ? "All" : pref.k === "queue" ? "Queue" : KN(pref.k)) + "” " + (on ? "" : "(pinned lists always come first)");
         $("ed-torder").value = meta.mode;
+        var hb = $("ed-tempty"); hb.setAttribute("aria-pressed", pref.hideEmpty ? "true" : "false");
+        hb.textContent = pref.hideEmpty ? "👁 Show empty" + (hidden ? " (" + hidden + ")" : "") : "🙈 Hide empty";
     }
+    $("ed-tempty").onclick = function () {
+        pref.hideEmpty = !pref.hideEmpty; savePref(); $("ed-tablist").__html = null; render();
+        toast(pref.hideEmpty ? "Lists with no open items are hidden" : "Showing every list");
+    };
     function saveMeta(msg) {
         meta = E.cleanMeta(meta); saveCache(); $("ed-tablist").__html = null; render();
         call("POST", { op: "meta", meta: meta }).then(function (j) { if (j && j.meta) { meta = E.cleanMeta(j.meta); saveCache(); } if (msg) toast(msg); })

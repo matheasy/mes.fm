@@ -1494,7 +1494,7 @@ APPS = {
     "edits": dict(title="MES Edits", page_title="MES Edits: Fixes and New App Ideas",
                 tag="Fixes and new app ideas, in one list.", accent="#b4234f", dark="#8a1a3c", tint="#fdeaf0",
                 desc="Private list of fixes and new app ideas for mes.fm.",
-                js_v="13", no_ads=True, no_comments=True,
+                js_v="14", no_ads=True, no_comments=True,
                 pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Polls owner page (private, mes.fm/polls-stats, behind the middleware.js password like /ads): polls made over time, votes, /polls page
@@ -2220,21 +2220,35 @@ _PHONE = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fo
           'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>')
 
 
+# The Android key of each app on /mobile-apps (main_js/android-testers.js APPS): the note links /mobile-apps#android-<key>.
+APP_ANDROID = {"MES BMI Calculator": "bmi", "MES Grade Calculator": "grade", "MES GPA Calculator": "gpa", "MES Fitness Calculators": "fitness",
+               "MES Polls": "polls", "MES Copy Text": "copytext", "MES Audio Editor & Recorder": "audio", "MES Car Sandbox": "car",
+               "MES PDF": "pdf", "MES Timer": "timer"}
+
+APP_NOTE_CSS = ('.mes-apppill{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .9em;width:fit-content;max-width:100%;box-sizing:border-box;margin:.5em 0 .3em;'
+                'padding:.2em .2em .2em .85em;border:1px solid currentColor;border-radius:1.4em;font-size:.95em;line-height:1.35}'
+                '.mes-apppill[hidden]{display:none}.mes-apppill__t{display:flex;align-items:center;gap:.4em;opacity:.85}'
+                '.mes-apppill__t svg{flex:none;margin:0!important}.mes-apppill a{font-weight:700;text-decoration:none;white-space:nowrap;padding:.2em 0}'
+                '.mes-apppill a:hover{text-decoration:underline}.mes-apppill a{color:#1560b0!important;text-decoration:none!important}body.dark-mode .mes-apppill a{color:#8cc4ff!important}'
+                '.mes-apppill__x{flex:none;display:flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;padding:0;margin:0 0 0 -.4em;border:0;border-radius:50%;'
+                'background:none;color:inherit;font:inherit;font-size:1.25em;line-height:1;cursor:pointer;opacity:.7}'
+                '.mes-apppill__x:hover,.mes-apppill__x:focus-visible{opacity:1;background:rgba(127,127,127,.22)}')
+
+
 def app_pill(name, url):
-    """The small "free on the App Store" note under the page description, with a close button (hidden per app in localStorage)."""
+    """One small row under the page description (2026-12-06, /edits ed7e004be8b1): "Free app: Download on iPhone · Get on Android", with a
+    close button (hidden per app in localStorage). Android goes to the app's steps on /mobile-apps (android-testers.js hides its own big note
+    on pages that have this row)."""
     key = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    return ('<p class="mes-applink mes-apppill" id="mes-apppill" data-app="%s"><a href="%s" target="_blank" rel="noopener" title="Get the free %s app on the App Store">%s'
-            '<span>New: <b>%s</b> is free on the App Store for iPhone and iPad</span></a>'
+    andr = APP_ANDROID.get(name)
+    links = '<a href="%s" target="_blank" rel="noopener" title="%s on the App Store">Download on iPhone</a>' % (url, name)
+    if andr:
+        links += '<a href="/mobile-apps#android-%s" title="%s on Android">Get on Android</a>' % (andr, name)
+    return ('<p class="mes-applink mes-apppill" id="mes-apppill" data-app="%s"><span class="mes-apppill__t">%sFree app:</span>%s'
             '<button type="button" class="mes-apppill__x" aria-label="Close" title="Hide this note">&times;</button></p>'
             '<script>(function(){var p=document.getElementById("mes-apppill");if(!p)return;var k="mes-apppill:"+p.getAttribute("data-app");'
             'try{if(localStorage.getItem(k))p.hidden=true}catch(e){}p.querySelector("button").onclick=function(){p.hidden=true;try{localStorage.setItem(k,"1")}catch(e){}}})()</script>'
-            '<style>.mes-apppill{display:flex;align-items:center;gap:.25em;width:fit-content;max-width:100%%;box-sizing:border-box;margin:.5em 0 .3em;'
-            'padding:.15em .2em .15em .85em;border:1px solid currentColor;border-radius:1.4em;font-size:.95em;line-height:1.35}'
-            '.mes-apppill[hidden]{display:none}.mes-apppill a{display:flex;align-items:center;gap:.45em;padding:.25em 0;text-decoration:none}'
-            '.mes-apppill a svg{flex:none;margin:0!important}.mes-apppill a:hover span{text-decoration:underline}'
-            '.mes-apppill__x{flex:none;display:flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;padding:0;margin:0;border:0;border-radius:50%%;'
-            'background:none;color:inherit;font:inherit;font-size:1.25em;line-height:1;cursor:pointer;opacity:.7}'
-            '.mes-apppill__x:hover,.mes-apppill__x:focus-visible{opacity:1;background:rgba(127,127,127,.22)}</style>' % (key, url, name, _PHONE, name))
+            '<style>%s</style>' % (key, _PHONE, links, APP_NOTE_CSS))
 
 
 def add_app_links(page, slug):
