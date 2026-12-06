@@ -76,6 +76,7 @@ const MIRRORS = {
   ddmBEjkVXb0: { href: "https://mes.fm/livestream-140-trailer-dust-plumes-911", scrape: true },
   WbvO8BbKIP0: { href: "https://mes.fm/livestream-66-trailer", scrape: true },
   XXeHqPUgbLU: { href: "https://mes.fm/livestream-141-trailer-hutchison-tom-sky-levitation", scrape: true },
+  "5VoXDh-NuWA": { href: "https://mes.fm/livestream-145-trailer-mh370x-3d-images", scrape: true },
 };
 
 // Stats-screen pages (the Stats tab), newest first. `cats` are the filter chip ids (CATEGORIES) the stream

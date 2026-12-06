@@ -126,24 +126,9 @@
    "group": "video",
    "url": "https://mes.fm/feeds/livestreams.xml",
    "count": 50,
-   "updated": "2026-11-22T10:06:21+00:00",
-   "newest": "MES Livestream 144: Tom Sherman discusses the New Calendar",
+   "updated": "2026-10-04T12:26:50+00:00",
+   "newest": "MES Livestream 141: John Hutchison & \"Test Subject\" Tom Sky Join the Show!",
    "latest": [
-    {
-     "t": "MES Livestream 144: Tom Sherman discusses the New Calendar",
-     "l": "https://mes.fm/livestream-144-tom-sherman-new-calendar",
-     "d": "2026-11-22"
-    },
-    {
-     "t": "MES Livestream 143: 9/11 Spooky Halloween Special + AI Vibe Coding",
-     "l": "https://mes.fm/livestream-143-911-spooks",
-     "d": "2026-11-01"
-    },
-    {
-     "t": "MES Livestream 142: Amaterasu Solar discusses obsoleting money",
-     "l": "https://mes.fm/livestream-142-amaterasu-solar-money",
-     "d": "2026-10-11"
-    },
     {
      "t": "MES Livestream 141: John Hutchison & \"Test Subject\" Tom Sky Join the Show!",
      "l": "https://mes.fm/livestream-141-hutchison-tom-sky",
@@ -153,6 +138,21 @@
      "t": "MES Livestream 140: Real 9/11 Avengers Meetup",
      "l": "https://mes.fm/livestream-140-real-911-avengers",
      "d": "2026-09-11"
+    },
+    {
+     "t": "MES Livestream 139: BeneficenceTV gives updates on his radiant energy research",
+     "l": "https://www.youtube.com/watch?v=3ThCGaJwVE8",
+     "d": "2026-08-23"
+    },
+    {
+     "t": "MES Livestream 138: Chris Shak examines the 9/11 Memorial Museum",
+     "l": "https://www.youtube.com/watch?v=gwjOnGmthgQ",
+     "d": "2026-08-09"
+    },
+    {
+     "t": "MES Livestream 137: 50 Shades of 9/11 Disinfo Clowns",
+     "l": "https://www.youtube.com/watch?v=g1ZNVUp6m8Y",
+     "d": "2026-07-26"
     }
    ]
   },

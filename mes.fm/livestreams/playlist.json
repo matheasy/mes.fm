@@ -1,32 +1,8 @@
 [
  {
-  "id": "Q_Lu-dHR_-A",
-  "title": "MES Livestream 144: Tom Sherman discusses the New Calendar",
-  "duration": null,
-  "status": "public",
-  "channel": "@mes",
-  "thumb": "https://i.ytimg.com/vi/Q_Lu-dHR_-A/maxresdefault.jpg"
- },
- {
-  "id": "3F_dpWjc-TU",
-  "title": "MES Livestream 143: 9/11 Spooky Halloween Special + AI Vibe Coding",
-  "duration": null,
-  "status": "public",
-  "channel": "@mestruth",
-  "thumb": "https://i.ytimg.com/vi/3F_dpWjc-TU/maxresdefault.jpg"
- },
- {
-  "id": "er5y2M8SRr4",
-  "title": "MES Livestream 142: Amaterasu Solar discusses obsoleting money",
-  "duration": null,
-  "status": "public",
-  "channel": "@mestruth",
-  "thumb": "https://i.ytimg.com/vi/er5y2M8SRr4/maxresdefault.jpg"
- },
- {
   "id": "Bzxr55VZ6OI",
   "title": "MES Livestream 141: John Hutchison & \"Test Subject\" Tom Sky Join the Show!",
-  "duration": null,
+  "duration": 11077,
   "status": "public",
   "channel": "@mes",
   "thumb": "https://i.ytimg.com/vi/Bzxr55VZ6OI/maxresdefault.jpg"
@@ -1609,5 +1585,21 @@
   "status": "public",
   "channel": "@mes",
   "thumb": "https://i.ytimg.com/vi/XXeHqPUgbLU/mqdefault.jpg"
+ },
+ {
+  "id": "Q_Lu-dHR_-A",
+  "title": "MES Livestream 144: Tom Sherman discusses the New Calendar",
+  "duration": 6235,
+  "status": "public",
+  "channel": "@mes",
+  "thumb": "https://i.ytimg.com/vi/Q_Lu-dHR_-A/maxresdefault.jpg"
+ },
+ {
+  "id": "5VoXDh-NuWA",
+  "title": "Trailer for MES Livestream 145: How 2D images were used to fake 3D MH370 teleportation cartoons",
+  "duration": 83,
+  "status": "public",
+  "channel": "@mestruth",
+  "thumb": "https://i.ytimg.com/vi/5VoXDh-NuWA/maxresdefault.jpg"
  }
 ]

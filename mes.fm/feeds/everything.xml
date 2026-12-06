@@ -220,15 +220,6 @@
     <media:thumbnail url="https://mes.fm/33-countries-supplies/img/33-countries-stockpile-supplies.jpg"/>
   </item>
   <item>
-    <title>MES Livestream 144: Tom Sherman discusses the New Calendar</title>
-    <link>https://mes.fm/livestream-144-tom-sherman-new-calendar</link>
-    <guid isPermaLink="false">yt:Q_Lu-dHR_-A</guid>
-    <pubDate>Sun, 22 Nov 2026 10:06:21 GMT</pubDate>
-    <category>Livestreams</category>
-    <description>MES Livestream 144: Tom Sherman discusses the New Calendar</description>
-    <media:thumbnail url="https://i.ytimg.com/vi/Q_Lu-dHR_-A/hqdefault.jpg"/>
-  </item>
-  <item>
     <title>Falling Blocks</title>
     <link>https://mes.fm/blocks</link>
     <guid isPermaLink="true">https://mes.fm/blocks</guid>
@@ -731,6 +722,15 @@
     <category>YouTube</category>
     <description>Review of Mechanics of Materials: Strain, Stress, Shear, Thermal Expansion</description>
     <media:thumbnail url="https://i.ytimg.com/vi/IgncLmqQRQc/hqdefault.jpg"/>
+  </item>
+  <item>
+    <title>Tic-Tac-Toe</title>
+    <link>https://mes.fm/tic-tac-toe</link>
+    <guid isPermaLink="true">https://mes.fm/tic-tac-toe</guid>
+    <pubDate>Sat, 07 Nov 2026 02:46:26 GMT</pubDate>
+    <category>Tools</category>
+    <description>Classic, ultimate, 3D, gomoku, Notakto and more, against the computer, a friend or someone online.</description>
+    <media:thumbnail url="https://mes.fm/img/tic-tac-toe-logo.png"/>
   </item>
 </channel>
 </rss>
