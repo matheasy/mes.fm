@@ -76,6 +76,10 @@ const MIRRORS = {
   ddmBEjkVXb0: { href: "https://mes.fm/livestream-140-trailer-dust-plumes-911", scrape: true },
   WbvO8BbKIP0: { href: "https://mes.fm/livestream-66-trailer", scrape: true },
   XXeHqPUgbLU: { href: "https://mes.fm/livestream-141-trailer-hutchison-tom-sky-levitation", scrape: true },
+  ZztwQw_HfMY: {
+    href: "https://mes.fm/livestream-145-mh370x-debunked",
+    extra: [["Hive", "https://peakd.com/hive-106474/@mestruth/mes-livestream-145-mh370-teleportation-cartoons-debunked-again-3ld"]],
+  },
   "5VoXDh-NuWA": { href: "https://mes.fm/livestream-145-trailer-mh370x-3d-images", scrape: true },
 };
 
