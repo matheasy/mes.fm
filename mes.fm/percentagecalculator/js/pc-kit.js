@@ -284,25 +284,42 @@
 	   Part-of-a-whole specs (1, 2, 3, 7, 8) have setPart / setWhole / setPct; change specs (4, 5, 9, 10) set0 / set1. Each returns
 	   [[input index, value, step], ...] (or null = not allowed). */
 	function spec(n, v) {
-		var r = spec0(n, v);
-		return r || signedSpec(n, v);
+		var r = spec0(n, v) || signedSpec(n, v);
+		if (r && r.kind !== 'mixed') r.raw = rawSet(n, v);
+		return r;
 	}
 	/* 2026-12-06 (/edits): a negative number has no pie, so those calculations get a number line instead: zero marked, a bar per value
-	   (left of zero = negative), the result written under it. Not draggable (o.spec is the only input). */
+	   (left of zero = negative), the result written under it. Draggable: a value dragged across zero switches the chart between this and the bar / pie. */
 	function signedSpec(n, v) {
 		var A = v[0], B = v[1], neg = function () { for (var i = 0; i < arguments.length; i++) if (arguments[i] < 0) return true; return false; };
 		if (!(ok(A) && ok(B)) || !neg(A, B)) return null;
-		var P = function (val, pct) { return { v: val, pct: pct }; };
+		var P = function (val, pct, h) { return { v: val, pct: pct, h: h }; };
 		switch (n) {
-			case 1: if (!B) return null; return { kind: 'signed', rows: [P(B, 100), P(A, A / B * 100)] };
-			case 2: return { kind: 'signed', rows: [P(B, 100), P(A * B / 100, A)] };
-			case 7: return { kind: 'signed', rows: [P(A, 100), P(A * B / 100, B)] };
-			case 3: case 8: if (!B) return null; return { kind: 'signed', rows: [P(A / (B / 100), 100), P(A, B)] };
-			case 4: case 5: return { kind: 'signed', rows: [P(A, null), P(B, null)], delta: B - A };
+			case 1: if (!B) return null; return { kind: 'signed', rows: [P(B, 100, 1), P(A, A / B * 100, 0)] };
+			case 2: return { kind: 'signed', rows: [P(B, 100, 1), P(A * B / 100, A, 0)] };
+			case 7: return { kind: 'signed', rows: [P(A, 100, 1), P(A * B / 100, B, 0)] };
+			case 3: case 8: if (!B) return null; return { kind: 'signed', rows: [P(A / (B / 100), 100, 1), P(A, B, 0)] };
+			case 4: case 5: return { kind: 'signed', rows: [P(A, null, 0), P(B, null, 1)], delta: B - A };
 			case 9: case 10: var R = n === 9 ? A * (1 + B / 100) : A * (1 - B / 100); if (!ok(R)) return null;
-				return { kind: 'signed', rows: [P(A, null), P(R, null)], delta: R - A };
+				return { kind: 'signed', rows: [P(A, null, 0), P(R, null, 1)], delta: R - A };
 		}
 		return null;
+	}
+	/* setter that also takes negatives, by handle: h 0 = the part / the first value, h 1 = the whole / the second value (2026-12-06) */
+	function rawSet(n, v) {
+		var A = v[0], B = v[1];
+		return function (h, x, st) {
+			switch (n) {
+				case 1: return h ? (x ? [[1, x, st]] : null) : [[0, x, st]];
+				case 2: if (h) return x ? [[1, x, st]] : null; if (!B) return null; var p2 = x / B * 100; return [[0, p2, pctStep(p2)]];
+				case 7: if (h) return x ? [[0, x, st]] : null; if (!A) return null; var p7 = x / A * 100; return [[1, p7, pctStep(p7)]];
+				case 3: case 8: if (!h) return [[0, x, st]]; if (!x) return null; var p3 = A / x * 100; return [[1, p3, pctStep(p3)]];
+				case 4: case 5: return [[h, x, st]];
+				case 9: case 10: if (!h) return x ? [[0, x, st]] : null; if (!A) return null;
+					var p9 = n === 9 ? (x / A - 1) * 100 : (1 - x / A) * 100; return [[1, p9, pctStep(p9)]];
+			}
+			return null;
+		};
 	}
 	function spec0(n, v) {
 		var A = v[0], B = v[1];
@@ -450,17 +467,21 @@
 				bar.setAttribute('aria-label', lab(s.a) + ' → ' + lab(s.b));
 			} else if (s.kind === 'signed') {
 				var mn = 0, mx = 0; s.rows.forEach(function (r) { mn = Math.min(mn, r.v); mx = Math.max(mx, r.v); });
-				var lo = mn < 0 ? -niceMax(-mn) : 0, hi = mx > 0 ? niceMax(mx) : 0, g0 = 6, g1 = W - 6;
+				var lo = mn < 0 ? -niceMax(-mn) : 0, hi = mx > 0 ? niceMax(mx) : 0, g0 = 10, g1 = W - 10;
+				if (drag && drag.lo != null) { lo = Math.min(lo, drag.lo); hi = Math.max(hi, drag.hi); }
+				s.lo = lo; s.hi = hi; s.x0 = g0; s.x1 = g1; s.hp = [];
 				var Xs = function (val) { return g0 + (val - lo) / (hi - lo) * (g1 - g0); }, xz = Xs(0);
 				s.rows.forEach(function (r, i) {
 					var yy = 14 + i * 28, xv = Xs(r.v), l = Math.min(xz, xv), wd = Math.abs(xv - xz);
 					h += '<rect class="' + (r.v < 0 ? 'pcc-dn pcc-neg' : i ? 'pcc-p' : 'pcc-b') + '" x="' + l.toFixed(1) + '" y="' + (yy - 7) + '" width="' + Math.max(0.5, wd).toFixed(1) + '" height="14" rx="2"/>';
 					var t = lab(r.v) + (r.pct != null ? ' = ' + pctLab(r.pct) : ''), room = r.v < 0 ? l - g0 : g1 - (l + wd), est = t.length * 6.6 + 8;
-					if (room >= est) h += txt(r.v < 0 ? l - 5 : l + wd + 5, yy + 4, t, 'pcc-k', r.v < 0 ? 'end' : 'start');
+					s.hp[r.h] = [xv, yy];
+					if (room >= est + 10) h += txt(r.v < 0 ? l - 14 : l + wd + 14, yy + 4, t, 'pcc-k', r.v < 0 ? 'end' : 'start');
 					else h += txt(r.v < 0 ? xz + 5 : xz - 5, yy + 4, t, 'pcc-k', r.v < 0 ? 'start' : 'end');
 				});
 				h += '<line class="pcc-ln" x1="' + xz.toFixed(1) + '" y1="2" x2="' + xz.toFixed(1) + '" y2="52"/>';
 				h += txt(xz, 64, '0', 'pcc-m');
+				s.rows.forEach(function (r) { h += handle(s.hp[r.h][0].toFixed(1), s.hp[r.h][1], r.h); });
 				if (lo < 0 && xz - g0 > 30) h += txt(g0, 64, lab(lo), 'pcc-m', 'start');
 				if (hi > 0 && g1 - xz > 30) h += txt(g1, 64, lab(hi), 'pcc-m', 'end');
 				if (s.delta != null) {
@@ -492,6 +513,11 @@
 			bar.title = ring.title = T('Drag to change');
 		}
 
+		function hv(c, h) {   // the value handle h stands for now
+			if (c.kind === 'signed') { for (var i = 0; i < c.rows.length; i++) if (c.rows[i].h === h) return c.rows[i].v; return 0; }
+			if (c.kind === 'part') return h ? c.whole : c.part;
+			return h ? c.b : c.a;
+		}
 		function write(list) {
 			if (!list) return;
 			o.write(list.filter(function (c) { return c && isFinite(c[1]); }).map(function (c) { return [c[0], inText(c[1], c[2])]; }));
@@ -500,14 +526,16 @@
 		// dragging: mouse / pen act at once; on touch the bar waits for a sideways move, so a page scroll that starts on a chart changes nothing
 		function down(e) {
 			if (e.pointerType === 'mouse' && e.button !== 0) return;
-			var svg = e.currentTarget, s = cur; if (!s || s.kind === 'signed') return;
+			var svg = e.currentTarget, s = cur; if (!s) return;
 			var isRing = svg === ring, touch = e.pointerType === 'touch', started = !touch || isRing;
 			var r0 = svg.getBoundingClientRect(), vb = svg.viewBox && svg.viewBox.baseVal;
 			var kx = vb && vb.width && r0.width ? vb.width / r0.width : 1, ky = vb && vb.height && r0.height ? vb.height / r0.height : 1;
 			var hIdx = 0;
 			if (!isRing && s.hp) {
 				var px = (e.clientX - r0.left) * kx, py = (e.clientY - r0.top) * ky;
-				if (s.kind === 'change') {
+				if (s.kind === 'signed') {
+					hIdx = Math.hypot(px - s.hp[0][0], (py - s.hp[0][1]) * 1.5) <= Math.hypot(px - s.hp[1][0], (py - s.hp[1][1]) * 1.5) ? 0 : 1;
+				} else if (s.kind === 'change') {
 					hIdx = py < 28 ? 0 : 1;
 					if (py >= 22 && py <= 34) hIdx = Math.abs(px - s.hp[0][0]) < Math.abs(px - s.hp[1][0]) ? 0 : 1;
 				} else {   // part: the whole's handle sits under the bar; a press near it (or below the bar) takes it
@@ -539,11 +567,25 @@
 					var ch = [[1, nn, 1]]; if (!(c.emptyW && w === 0)) ch.unshift([0, w, 1]);
 					write(ch); return;
 				}
-				var t = (x - c.x0) / (c.x1 - c.x0);
-				if (t > 0.97) { d.scale *= 1.03; }   // dragging past the end grows the scale
-				var val = Math.max(0, t) * d.scale, st = stepFor(d.scale);
-				val = snap(val, st);
-				if (c.kind === 'part') write((d.h === 1 ? c.setWhole : c.setPart)(val, st));
+				/* 2026-12-06: values may go below zero. The bar / pie charts follow the pointer as before (left of zero = negative); once the
+				   chart has become the number line (or started as one) the value moves by how far the pointer moves, so nothing jumps when the
+				   chart changes type under the finger, whichever way it goes */
+				var val, st;
+				if (c.kind === 'signed' || d.rel) {
+					if (c.kind === 'signed' && d.lo == null) { d.lo = c.lo; d.hi = c.hi; }
+					var span = c.kind === 'signed' ? (d.hi - d.lo) : d.scale;
+					if (!d.rel) { d.rel = true; d.raw = hv(c, d.h); d.px = x; }
+					d.raw += (x - d.px) * span / (c.x1 - c.x0); d.px = x;
+					if (c.kind === 'signed') { if (d.raw > d.hi * 0.97) d.hi = niceMax(Math.abs(d.raw)); if (d.raw < d.lo * 0.97) d.lo = -niceMax(Math.abs(d.raw)); if (!d.scale || d.scale < Math.max(-d.lo, d.hi)) d.scale = Math.max(-d.lo, d.hi); }
+					else if (d.raw > d.scale * 0.97) d.scale *= 1.03;
+					st = stepFor(Math.max(Math.abs(d.lo || 0), Math.abs(d.hi || 0), d.scale || 0) || 1); val = snap(d.raw, st);
+				} else {
+					var t = (x - c.x0) / (c.x1 - c.x0);
+					if (t > 0.97) { d.scale *= 1.03; }   // dragging past the end grows the scale
+					st = stepFor(d.scale); val = snap((t < -0.02 ? Math.max(-1, t) : Math.max(0, t)) * d.scale, st);
+				}
+				if (c.kind === 'signed' || val < 0) { if (c.raw) write(c.raw(d.h, val, st)); }
+				else if (c.kind === 'part') write((d.h === 1 ? c.setWhole : c.setPart)(val, st));
 				else write((d.h === 0 ? c.set0 : c.set1)(val, st));
 			}
 			function move(ev) {
