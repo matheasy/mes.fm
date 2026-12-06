@@ -260,7 +260,7 @@
 		'.pc-chart svg{display:block;overflow:visible;font-family:inherit}.pc-chart .pcc-ring{flex:0 0 auto;width:70px;height:70px;touch-action:none;cursor:pointer}.pc-chart .pcc-bar{flex:1 1 auto;min-width:0;height:66px;touch-action:pan-y;cursor:ew-resize}' +
 		'.pc-chart .pcc-bar.pcc-tall{height:78px}.pc-chart text{fill:var(--pcc-tx);font-size:12.5px}.pc-chart .pcc-m{fill:var(--pcc-mut);font-size:11.5px}.pc-chart .pcc-k{font-weight:700}' +
 		'.pc-chart .pcc-h{fill:var(--pcc-hf);stroke:var(--pcc-p2);stroke-width:2.5}.pc-chart .pcc-h2{fill:var(--pcc-hf);stroke:var(--pcc-tx);stroke-width:2}.pc-chart .pcc-hit{fill:transparent;stroke:none}.pc-chart.is-drag .pcc-h,.pc-chart.is-drag .pcc-h2{stroke-width:3.5}.pc-chart .pcc-h.is-act{fill:var(--pcc-p)}.pc-chart .pcc-h2.is-act{fill:var(--pcc-tx)}' +
-		'.pc-chart .pcc-tr{fill:var(--pcc-tr);stroke:var(--pcc-trs);stroke-width:1}.pc-chart .pcc-p{fill:var(--pcc-p)}.pc-chart .pcc-p2{fill:var(--pcc-p2)}.pc-chart .pcc-b{fill:var(--pcc-b)}.pc-chart .pcc-up{fill:var(--pcc-up)}.pc-chart .pcc-dn{fill:var(--pcc-dn);opacity:.55}' +
+		'.pc-chart .pcc-tr{fill:var(--pcc-tr);stroke:var(--pcc-trs);stroke-width:1}.pc-chart .pcc-p{fill:var(--pcc-p)}.pc-chart .pcc-p2{fill:var(--pcc-p2)}.pc-chart .pcc-b{fill:var(--pcc-b)}.pc-chart .pcc-up{fill:var(--pcc-up)}.pc-chart .pcc-dn{fill:var(--pcc-dn);opacity:.55}.pc-chart .pcc-neg{opacity:.85}' +
 		'.pc-chart .pcc-ln{stroke:var(--pcc-mut);stroke-width:1.2;stroke-dasharray:3 3;fill:none}.pc-chart .pcc-avl{stroke:var(--pcc-av);stroke-width:2;stroke-dasharray:4 3;fill:none}.pc-chart .pcc-av{fill:var(--pcc-av)}' +
 		'.pc-chart .pcc-up-t{fill:var(--pcc-up)}.pc-chart .pcc-dn-t{fill:var(--pcc-dn)}.pc-chart .pcc-rt{fill:none;stroke:var(--pcc-tr);stroke-width:9}.pc-chart .pcc-ra{fill:none;stroke:var(--pcc-p);stroke-width:9}.pc-chart .pcc-ro{fill:none;stroke:var(--pcc-p2);stroke-width:5;stroke-linecap:round}.pc-chart .pcc-rot{fill:none;stroke:var(--pcc-tr);stroke-width:5;opacity:.7}' +
 		'.pc-chart .pcc-lap{stroke:var(--pcc-hf);stroke-width:2;opacity:.85}.pc-chart .pcc-lapt{font-size:10.5px}' +
@@ -284,6 +284,27 @@
 	   Part-of-a-whole specs (1, 2, 3, 7, 8) have setPart / setWhole / setPct; change specs (4, 5, 9, 10) set0 / set1. Each returns
 	   [[input index, value, step], ...] (or null = not allowed). */
 	function spec(n, v) {
+		var r = spec0(n, v);
+		return r || signedSpec(n, v);
+	}
+	/* 2026-12-06 (/edits): a negative number has no pie, so those calculations get a number line instead: zero marked, a bar per value
+	   (left of zero = negative), the result written under it. Not draggable (o.spec is the only input). */
+	function signedSpec(n, v) {
+		var A = v[0], B = v[1], neg = function () { for (var i = 0; i < arguments.length; i++) if (arguments[i] < 0) return true; return false; };
+		if (!(ok(A) && ok(B)) || !neg(A, B)) return null;
+		var P = function (val, pct) { return { v: val, pct: pct }; };
+		switch (n) {
+			case 1: if (!B) return null; return { kind: 'signed', rows: [P(B, 100), P(A, A / B * 100)] };
+			case 2: return { kind: 'signed', rows: [P(B, 100), P(A * B / 100, A)] };
+			case 7: return { kind: 'signed', rows: [P(A, 100), P(A * B / 100, B)] };
+			case 3: case 8: if (!B) return null; return { kind: 'signed', rows: [P(A / (B / 100), 100), P(A, B)] };
+			case 4: case 5: return { kind: 'signed', rows: [P(A, null), P(B, null)], delta: B - A };
+			case 9: case 10: var R = n === 9 ? A * (1 + B / 100) : A * (1 - B / 100); if (!ok(R)) return null;
+				return { kind: 'signed', rows: [P(A, null), P(R, null)], delta: R - A };
+		}
+		return null;
+	}
+	function spec0(n, v) {
 		var A = v[0], B = v[1];
 		function part(o) { return (ok(o.part) && ok(o.whole) && ok(o.pct) && o.part >= 0 && o.whole > 0 && o.pct >= 0) ? (o.kind = 'part', o) : null; }
 		switch (n) {
@@ -361,7 +382,7 @@
 			var f0 = s.kind === 'part' ? s.pct / 100 : 0, laps = f0 > 1 ? Math.min(MAXLAP, Math.ceil(f0 - 1e-9) - 1) : 0;
 			var Rv = laps ? Math.max(35, 32.5 + (laps - 1) * LAPGAP + 3.5) : 35, ringPx = s.kind === 'part' ? Math.round(2 * Rv * k) : 0;
 			ring.style.width = ring.style.height = ringPx ? ringPx + 'px' : '';
-			bar.style.height = Math.round((s.kind === 'part' ? 66 : 78) * k) + 'px';
+			bar.style.height = Math.round((s.kind === 'part' ? 66 : s.kind === 'signed' ? 82 : 78) * k) + 'px';
 			var W = (bar.getBoundingClientRect().width || 0) / k;
 			if (W < 60) { W = (bw - (s.kind === 'part' ? ringPx + 16 : 16)) / k; if (W < 60) return; }   // hidden (a collapsed calculation): drawn when it shows
 			var h = '';
@@ -427,6 +448,26 @@
 				h += handle(xa.toFixed(1), y0, 0) + handle(xb.toFixed(1), y1, 1);
 				s.hp = [[xa, y0], [xb, y1]];
 				bar.setAttribute('aria-label', lab(s.a) + ' → ' + lab(s.b));
+			} else if (s.kind === 'signed') {
+				var mn = 0, mx = 0; s.rows.forEach(function (r) { mn = Math.min(mn, r.v); mx = Math.max(mx, r.v); });
+				var lo = mn < 0 ? -niceMax(-mn) : 0, hi = mx > 0 ? niceMax(mx) : 0, g0 = 6, g1 = W - 6;
+				var Xs = function (val) { return g0 + (val - lo) / (hi - lo) * (g1 - g0); }, xz = Xs(0);
+				s.rows.forEach(function (r, i) {
+					var yy = 14 + i * 28, xv = Xs(r.v), l = Math.min(xz, xv), wd = Math.abs(xv - xz);
+					h += '<rect class="' + (r.v < 0 ? 'pcc-dn pcc-neg' : i ? 'pcc-p' : 'pcc-b') + '" x="' + l.toFixed(1) + '" y="' + (yy - 7) + '" width="' + Math.max(0.5, wd).toFixed(1) + '" height="14" rx="2"/>';
+					var t = lab(r.v) + (r.pct != null ? ' = ' + pctLab(r.pct) : ''), room = r.v < 0 ? l - g0 : g1 - (l + wd), est = t.length * 6.6 + 8;
+					if (room >= est) h += txt(r.v < 0 ? l - 5 : l + wd + 5, yy + 4, t, 'pcc-k', r.v < 0 ? 'end' : 'start');
+					else h += txt(r.v < 0 ? xz + 5 : xz - 5, yy + 4, t, 'pcc-k', r.v < 0 ? 'start' : 'end');
+				});
+				h += '<line class="pcc-ln" x1="' + xz.toFixed(1) + '" y1="2" x2="' + xz.toFixed(1) + '" y2="52"/>';
+				h += txt(xz, 64, '0', 'pcc-m');
+				if (lo < 0 && xz - g0 > 30) h += txt(g0, 64, lab(lo), 'pcc-m', 'start');
+				if (hi > 0 && g1 - xz > 30) h += txt(g1, 64, lab(hi), 'pcc-m', 'end');
+				if (s.delta != null) {
+					var dd = s.delta, sg = dd > 0 ? '+' : dd < 0 ? '−' : '±';
+					h += txt(W / 2, 77, 'Δ ' + sg + lab(Math.abs(dd)), 'pcc-k ' + (dd > 0 ? 'pcc-up-t' : dd < 0 ? 'pcc-dn-t' : ''));
+				}
+				bar.setAttribute('aria-label', s.rows.map(function (r) { return lab(r.v) + (r.pct != null ? ' = ' + pctLab(r.pct) : ''); }).join(', '));
 			} else {
 				var N = drag && drag.N ? drag.N : Math.min(12, Math.max(2, Math.ceil(s.val + 1e-9) + (s.val % 1 === 0 ? 1 : 0)));
 				var gap = 6, sz = Math.max(8, Math.min(46, (W - 4 - gap * (N - 1)) / N)), y2 = 2;
@@ -446,7 +487,7 @@
 				bar.setAttribute('aria-label', full);
 			}
 			bar.innerHTML = h;
-			bar.setAttribute('viewBox', '0 0 ' + Math.round(W) + ' ' + (s.kind === 'part' ? 66 : 78));
+			bar.setAttribute('viewBox', '0 0 ' + Math.round(W) + ' ' + (s.kind === 'part' ? 66 : s.kind === 'signed' ? 82 : 78));
 			var act = drag && drag.h != null ? bar.querySelector('[data-h="' + drag.h + '"]') : null; if (act) act.classList.add('is-act');
 			bar.title = ring.title = T('Drag to change');
 		}
@@ -459,7 +500,7 @@
 		// dragging: mouse / pen act at once; on touch the bar waits for a sideways move, so a page scroll that starts on a chart changes nothing
 		function down(e) {
 			if (e.pointerType === 'mouse' && e.button !== 0) return;
-			var svg = e.currentTarget, s = cur; if (!s) return;
+			var svg = e.currentTarget, s = cur; if (!s || s.kind === 'signed') return;
 			var isRing = svg === ring, touch = e.pointerType === 'touch', started = !touch || isRing;
 			var r0 = svg.getBoundingClientRect(), vb = svg.viewBox && svg.viewBox.baseVal;
 			var kx = vb && vb.width && r0.width ? vb.width / r0.width : 1, ky = vb && vb.height && r0.height ? vb.height / r0.height : 1;
