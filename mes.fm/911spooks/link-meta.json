@@ -174,16 +174,7 @@
   "https://mes.fm/david-hughes-ai-ambulance": {
     "image": "https://mes.fm/david-hughes-ai-ambulance/img/og-ambulance.jpg",
     "watchLinks": [],
-    "namedLinks": [
-      {
-        "label": "Hive",
-        "href": "https://peakd.com/hive-113182/@mestruth/david-hughes-fake-911-response-with-fake-ai-images-g6p"
-      },
-      {
-        "label": "Earlier",
-        "href": "https://mes.fm/david-hughes-fetzer-2.0"
-      }
-    ]
+    "namedLinks": []
   },
   "https://mes.fm/david-hughes-fetzer-2.0": {
     "image": "https://mes.fm/david-hughes-fetzer-2.0/img/hurricane-meme-og.jpg",
@@ -389,6 +380,20 @@
       {
         "label": "Also",
         "href": "https://mes.fm/richard-gage-flat-earth"
+      }
+    ]
+  },
+  "https://mes.fm/richard-gage-lost-family": {
+    "image": "https://mes.fm/richard-gage-lost-family/img/og.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-106474/@mestruth/richard-gage-chose-911-disinfo-over-his-marriage-9wh"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35759"
       }
     ]
   },

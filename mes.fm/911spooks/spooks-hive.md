@@ -4,13 +4,13 @@
 
 </center>
 
-The MES list of 9/11 disinfo agents, spooks and controlled opposition: **80+ and counting** (81 as of December 1, 2026), with notes and links. Search their names in the [MES Links Telegram](https://t.me/meslinks) for many more posts.
+The MES list of 9/11 disinfo agents, spooks and controlled opposition: **80+ and counting** (81 as of December 5, 2026), with notes and links. Search their names in the [MES Links Telegram](https://t.me/meslinks) for many more posts.
 
 **Searchable version with filters, pictures and the MES posts about each person:** https://mes.fm/911spooks-database
 
 Kept in: [Google Sheet](https://docs.google.com/spreadsheets/d/1-pBVHR4KCT2nVngaWkUhjpHOw0KoJIqehDT3ah5yCSk/edit?gid=686862064) · [Excel (OneDrive)](https://1drv.ms/x/s!As32ynv0LoaIi6UOFw7QTWr1sVrCtA) · [mes.fm](https://mes.fm/911spooks-database) · [Hive](https://peakd.com/hive-113182/@mestruth/911-spooks-database-ayc) · Download: [CSV](https://mes.fm/911spooks-database/spooks.csv) · [JSON](https://mes.fm/911spooks-database/spooks.json)
 
-First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestream-112-911-spooks). Last updated: December 1, 2026.
+First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestream-112-911-spooks). Last updated: December 5, 2026.
 
 
 ## AE911Truth & thermite (14)
@@ -25,7 +25,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **Kamal Obeid** | AE911Truth | [Telegram](https://t.me/meslinks/32410) |
 | **Mark Lillie** | AE911Truth | [Telegram](https://t.me/meslinks/32410) |
 | **Neils Harrit** | Thermite Guru | [Telegram chat](https://t.me/meslinkschat/46895) |
-| **Richard Gage** | AE911Truth | [Telegram](https://t.me/meslinks/31553) · [MES posts (2)](https://mes.fm/911spooks-database#richard-gage) |
+| **Richard Gage** | AE911Truth | [Telegram](https://t.me/meslinks/31553) · [MES posts (3)](https://mes.fm/911spooks-database#richard-gage) |
 | **Richard Wallace** | AE911Truth | [Telegram](https://t.me/meslinks/32410) |
 | **Steven Dusterwald** | AE911Truth | [Telegram](https://t.me/meslinks/32410) |
 | **Steven Jones** | AE911Truth | [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) |
@@ -55,7 +55,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **Massimo Mazzucco** | The New Pearl Harbor, American Moon | [Telegram](https://t.me/meslinks/29650) |
 | **Matt Campbell** | Brother of Geophrey that died on 9/11. Krusty the Clown. | [Telegram](https://t.me/meslinks/17479) |
 | **Miles Mathis** |  | [Telegram](https://t.me/meslinks/32026) |
-| **Norman Swaneopoel** | 9/11 Revisionist | [MES.fm](https://mes.fm/norman-patricia-ai-email) · [Hive](https://peakd.com/hive-113182/@mestruth/911-jersey-girl-patricia-casazzas-bizarre-ai-email-ddr) · [MES posts (11)](https://mes.fm/911spooks-database#norman-swaneopoel) |
+| **Norman Swaneopoel** | 9/11 Revisionist | [MES.fm](https://mes.fm/norman-patricia-ai-email) · [Hive](https://peakd.com/hive-113182/@mestruth/911-jersey-girl-patricia-casazzas-bizarre-ai-email-ddr) · [MES posts (12)](https://mes.fm/911spooks-database#norman-swaneopoel) |
 | **Peggy Carter?** | Mark Conlin mentioned this I think? | [Wikipedia](https://en.wikipedia.org/wiki/Peggy_Carter) |
 | **Petra Liverani** | Psyop Detective | [Substack](https://substack.com/@petraliverani/p-150440529) |
 | **Rebekah Roth** | Methodical Deception | [Telegram](https://t.me/meslinks/26647) |
