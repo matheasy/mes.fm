@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Fri, 04 Dec 2026 03:34:52 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 05:31:43 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Richard Gage chose 9/11 disinfo over his marriage</title>
+    <link>https://mes.fm/richard-gage-lost-family</link>
+    <guid isPermaLink="true">https://mes.fm/richard-gage-lost-family</guid>
+    <pubDate>Sun, 06 Dec 2026 05:31:43 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>In 2009 Richard Gage called 9/11 (disinfo) his destiny and mission in life, even losing his wife, child and house. Plus his photo with a convicted pedo. Mirrored from Hive.</description>
+    <media:thumbnail url="https://mes.fm/richard-gage-lost-family/img/og.jpg"/>
+  </item>
   <item>
     <title>CWA / WAM Calculator</title>
     <link>https://mes.fm/cwa-calculator</link>
@@ -722,15 +731,6 @@
     <category>YouTube</category>
     <description>Review of Mechanics of Materials: Strain, Stress, Shear, Thermal Expansion</description>
     <media:thumbnail url="https://i.ytimg.com/vi/IgncLmqQRQc/hqdefault.jpg"/>
-  </item>
-  <item>
-    <title>Tic-Tac-Toe</title>
-    <link>https://mes.fm/tic-tac-toe</link>
-    <guid isPermaLink="true">https://mes.fm/tic-tac-toe</guid>
-    <pubDate>Sat, 07 Nov 2026 02:46:26 GMT</pubDate>
-    <category>Tools</category>
-    <description>Classic, ultimate, 3D, gomoku, Notakto and more, against the computer, a friend or someone online.</description>
-    <media:thumbnail url="https://mes.fm/img/tic-tac-toe-logo.png"/>
   </item>
 </channel>
 </rss>

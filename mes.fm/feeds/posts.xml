@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 02 Dec 2026 05:31:02 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 05:31:43 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Richard Gage chose 9/11 disinfo over his marriage</title>
+    <link>https://mes.fm/richard-gage-lost-family</link>
+    <guid isPermaLink="true">https://mes.fm/richard-gage-lost-family</guid>
+    <pubDate>Sun, 06 Dec 2026 05:31:43 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>In 2009 Richard Gage called 9/11 (disinfo) his destiny and mission in life, even losing his wife, child and house. Plus his photo with a convicted pedo. Mirrored from Hive.</description>
+    <media:thumbnail url="https://mes.fm/richard-gage-lost-family/img/og.jpg"/>
+  </item>
   <item>
     <title>David Hughes fake 9/11 response with fake AI images</title>
     <link>https://mes.fm/david-hughes-ai-ambulance</link>
@@ -452,15 +461,6 @@
     <category>Hutchison Effect</category>
     <description>Appendix C of the 1983 Los Alamos / US Army Intelligence preliminary report on the Hutchison Effect: photos of every page and a full text transcript. Mirrored from the Hive blockchain.</description>
     <media:thumbnail url="https://mes.fm/los-alamos-appendix-hutchison-effect/img/appendix-c-share.jpg"/>
-  </item>
-  <item>
-    <title>Bob Greenyer&#x27;s Claims About Dr. Judy Wood &amp; 9/11</title>
-    <link>https://mes.fm/bg-notes</link>
-    <guid isPermaLink="true">https://mes.fm/bg-notes</guid>
-    <pubDate>Tue, 06 Oct 2026 18:25:36 GMT</pubDate>
-    <category>9/11 Spooks</category>
-    <description>Examining Bob Greenyer&#x27;s (BG) claims regarding Dr. Judy Wood and 9/11, including a disputed Nature co-authorship claim, the atomic clock/decay rate claim, and the fused Bible timeline.</description>
-    <media:thumbnail url="https://mes.fm/img/bg-logo-big.jpg"/>
   </item>
 </channel>
 </rss>
