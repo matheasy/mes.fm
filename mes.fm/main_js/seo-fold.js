@@ -45,7 +45,11 @@
             ".mes-pfill .mes-sfbar,.mes-pfill .mes-sfwrap,.mes-fill .mes-sfbar,.mes-fill .mes-sfwrap,:fullscreen .mes-sfbar,:fullscreen .mes-sfwrap{display:none!important;}",
             "@media (max-width:480px){.mes-sfbar .mes-sfbtn{font-size:1em;}}",
             "body.dark-mode .mes-sfbar .mes-sfbtn.selected{background-color:#2563a8;border-color:#2563a8;color:#fff;}",
-            "body.dark-mode .mes-sfbar .mes-sfbtn:not(.selected){color:#9cc3f5;border-color:#4d86d0;}"
+            "body.dark-mode .mes-sfbar .mes-sfbtn:not(.selected){color:#9cc3f5;border-color:#4d86d0;}",
+            /* FAQ links of tools whose .tu-seo sits OUTSIDE .tu (dark workspaces: audio, pdf, photo...) only matched the shell's
+               "a,a:hover{color:white}" header rule: white on white in light mode (2026-12-05). :where() keeps these below any page rule. */
+            ":where(.tu-seo) a,:where(.tu-seo) a:hover{color:#1d5a91;text-decoration:underline!important;}",
+            ":where(body.dark-mode .tu-seo) a,:where(body.dark-mode .tu-seo) a:hover{color:#8cc4f0;}"
         ].join("\n");
         document.head.appendChild(s);
     }
