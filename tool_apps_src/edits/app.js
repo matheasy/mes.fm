@@ -525,7 +525,7 @@
     function paintTabs(kinds, c) {
         var box = $("ed-tablist"), many = kinds.length + 2 > 9, find = $("ed-tfind"), q = many ? E.kindSlug(find.value).replace(/-/g, "") : "";
         $("ed-tfwrap").hidden = !many;
-        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode !== "custom" ? "Lists are sorted (dragging one switches to My order)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span></button>"; };
+        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode !== "custom" ? "Lists are sorted (dragging one switches to My order)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span>" + (meta.mode === "routine" && c["rt:" + k] ? ' <span class="ed-n" title="routine items">🔁' + c["rt:" + k] + "</span>" : "") + "</button>"; };
         var ICON = { fix: "🔧 ", app: "💡 ", mirror: "🪞 ", other: "🗒 " };
         var keys = E.sortTabs(kinds.concat(["all", "queue"]), meta, lsJson(ORDER_KEY, []), c);
         var hidden = 0;
@@ -558,7 +558,7 @@
         saveMeta(i >= 0 ? "Unpinned" : "Pinned: it now comes first");
     };
     $("ed-torder").onchange = function () {
-        var MSG = { custom: "Your own order (drag the tabs)", az: "Lists sorted A-Z", za: "Lists sorted Z-A", most: "Lists with the most open items first", least: "Lists with the fewest open items first" };
+        var MSG = { custom: "Your own order (drag the tabs)", az: "Lists sorted A-Z", za: "Lists sorted Z-A", most: "Lists with the most open items first", least: "Lists with the fewest open items first", routine: "Lists with routine items first" };
         meta.mode = MSG[this.value] ? this.value : "custom"; saveMeta(MSG[meta.mode]);
     };
     $("ed-tfind").addEventListener("input", function () { render(); });

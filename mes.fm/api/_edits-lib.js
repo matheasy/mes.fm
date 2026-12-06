@@ -34,7 +34,7 @@
     /* The tab order: pinned lists first (in pin order), then the rest dragged (custom) or A-Z by the name shown; All / Queue stay
        where they are in custom mode and come first (after pins) in A-Z mode. */
     /* custom = dragged, az / za = by name, most / least = by open items (2026-12-06; counts = E.counts(items), ties go A-Z) */
-    var ORDER_MODES = ["custom", "az", "za", "most", "least"];
+    var ORDER_MODES = ["custom", "az", "za", "most", "least", "routine"];
     function sortTabs(keys, meta, order, counts) {
         meta = cleanMeta(meta);
         var pinned = meta.pins.filter(function (k) { return keys.indexOf(k) >= 0; });
@@ -44,7 +44,8 @@
             var byName = function (a, b) { return kindName(a, meta.names).localeCompare(kindName(b, meta.names), undefined, { sensitivity: "base", numeric: true }); };
             rest = fixed.concat(rest.filter(function (k) { return k !== "all" && k !== "queue"; }).sort(function (a, b) {
                 if (md === "za") return byName(b, a);
-                if (md === "most" || md === "least") { var d = (c[b] || 0) - (c[a] || 0); if (d) return md === "most" ? d : -d; }
+                if (md === "routine") { var dr = (c["rt:" + b] || 0) - (c["rt:" + a] || 0); if (dr) return dr; }   // most routine items first, then most open
+                if (md === "most" || md === "least" || md === "routine") { var d = (c[b] || 0) - (c[a] || 0); if (d) return md === "least" ? -d : d; }
                 return byName(a, b);
             }));
         } else rest = orderTabs(rest, order);
@@ -247,6 +248,7 @@
             if (s === "queue") return a.qo - b.qo;
             if (s === "star" && a.star !== b.star) return a.star ? -1 : 1;
             if (s === "star" && (a.st === "doing") !== (b.st === "doing")) return a.st === "doing" ? -1 : 1;
+            if (s === "routine" && !!a.rt !== !!b.rt) return a.rt ? -1 : 1;   // 2026-12-06: routine items first, newest first inside each half
             if (s === "old") return a.c - b.c;
             if (s === "upd") return b.u - a.u;
             if (s === "mine") return orderKey(a) - orderKey(b) || b.c - a.c;
@@ -265,7 +267,7 @@
     }
     function counts(items) {
         var c = { fix: 0, app: 0, mirror: 0, other: 0, all: 0, queue: 0, todo: 0, doing: 0, done: 0, wont: 0 };
-        items.forEach(function (it) { c[it.st]++; if (it.st === "todo" || it.st === "doing") { c[it.k] = (c[it.k] || 0) + 1; c.all++; if (it.qo) c.queue++; } });
+        items.forEach(function (it) { c[it.st]++; if (it.rt) c["rt:" + it.k] = (c["rt:" + it.k] || 0) + 1; if (it.st === "todo" || it.st === "doing") { c[it.k] = (c[it.k] || 0) + 1; c.all++; if (it.qo) c.queue++; } });
         return c;
     }
     /* The tabs in the order the user dragged them into: keys found in `order` first (in that order), the rest after in their usual order. */

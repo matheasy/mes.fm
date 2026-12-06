@@ -1,7 +1,7 @@
 	<div class="tu ed" id="ed">
 		<div class="ed-tabs" role="tablist" aria-label="Which list">
 			<span class="ed-tablist" id="ed-tablist"></span>
-			<span class="ed-tabctl"><span id="ed-tfwrap" hidden><input type="search" id="ed-tfind" class="ed-tfind" placeholder="Find a list…" aria-label="Find a list" autocomplete="off"></span><button type="button" class="ed-tctl" id="ed-tempty" aria-pressed="false" title="Hide lists that have no open items (the list you are on always shows)">🙈 Hide empty</button><button type="button" class="ed-tctl" id="ed-tpin" aria-pressed="false">📌 Pin</button><select id="ed-torder" class="ed-tctl" aria-label="Tab order" data-native><option value="custom">My order</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="most">Most open items</option><option value="least">Fewest open items</option></select></span>
+			<span class="ed-tabctl"><span id="ed-tfwrap" hidden><input type="search" id="ed-tfind" class="ed-tfind" placeholder="Find a list…" aria-label="Find a list" autocomplete="off"></span><button type="button" class="ed-tctl" id="ed-tempty" aria-pressed="false" title="Hide lists that have no open items (the list you are on always shows)">🙈 Hide empty</button><button type="button" class="ed-tctl" id="ed-tpin" aria-pressed="false">📌 Pin</button><select id="ed-torder" class="ed-tctl" aria-label="Tab order" data-native><option value="custom">My order</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="most">Most open items</option><option value="least">Fewest open items</option><option value="routine">Lists with routine items first</option></select></span>
 			<span class="ed-sync" id="ed-sync" aria-live="polite"></span>
 		</div>
 
@@ -37,6 +37,7 @@
 				<option value="old">Oldest first</option>
 				<option value="star">Important first</option>
 				<option value="upd">Recently changed</option>
+				<option value="routine">&#128257; Routine first</option>
 				<option value="mine">My order (drag &#10303;)</option>
 			</select>
 			<select id="ed-cols" class="tu-select" aria-label="Columns">
