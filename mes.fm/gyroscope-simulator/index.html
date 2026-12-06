@@ -1,7 +1,7 @@
 <!DOCTYPE html>    <html lang="en">
-<!-- MES Gyroscope & Spinning Top Simulator -- mes.fm/gyroscope-simulator -->
+<!-- MES Gyroscope & Spinning Top -- mes.fm/gyroscope-simulator -->
 <!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
-<head>                    <link rel="icon" href="/gyroscope-simulator/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/gyroscope-simulator" />                    <title>MES Gyroscope & Spinning Top Simulator | Math Easy Solutions</title>
+<head>                    <link rel="icon" href="/gyroscope-simulator/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/gyroscope-simulator" />                    <title>MES Gyroscope & Spinning Top | Math Easy Solutions</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
         <style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
 ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
@@ -305,119 +305,97 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq"] > div {margin:0.25em 0;}
 .tu [class$="-eq__n"] {vertical-align:middle;}
 
-	/* Gyroscope & Spinning Top Simulator: dark stage; stage colours are custom properties (restated under body.dark-mode #gy.gy) so the derived dark theme leaves them alone. */
+	/* Gyroscope & Spinning Top: step-by-step tutorial (2026-12-06 rework). Colours are custom properties, restated under body.dark-mode #gy.gy,
+	   so the derived dark theme leaves them alone. */
 	.tu [hidden] {display:none !important;}
-	.gy {--gy-bg:#0a0f1a;--gy-line:#28324a;--gy-text:#e8ecf5;--gy-dim:#9aa5bb;--gy-panel:#0d1220;}
-	html body.dark-mode #gy.gy {--gy-bg:#0a0f1a;--gy-line:#28324a;--gy-text:#e8ecf5;--gy-dim:#9aa5bb;--gy-panel:#0d1220;}
-	#gy .tu-label, #gy .gy-check {text-transform:none;letter-spacing:0;}
-	#gy sub, #gy sup {color:inherit;}
-	.gy-tabs {display:flex;flex-wrap:wrap;gap:0.3em;margin-bottom:0.8em;border-bottom:2px solid #d5dbe3;}
-	.gy-tabs button {cursor:pointer;font:inherit;font-weight:600;padding:0.5em 1em;border:0;border-radius:0.5em 0.5em 0 0;background:transparent;color:#445;border-bottom:3px solid transparent;margin-bottom:-2px;}
-	.gy-tabs button:hover {background:#eef1f5;}
-	.gy-tabs button[aria-selected="true"] {color:var(--accent);border-bottom-color:var(--accent);background:#f4f6f9;}
-	html body.dark-mode #gy .gy-tabs {border-bottom-color:#3a414c;}
-	html body.dark-mode #gy .gy-tabs button {color:#c9d0da;}
-	html body.dark-mode #gy .gy-tabs button:hover {background:#262b33;}
-	html body.dark-mode #gy .gy-tabs button[aria-selected="true"] {color:var(--accent);background:#20252c;}
-	.gy-lead {margin:0 0 0.7em;font-size:0.95em;}
-	.gy-wrap {border-radius:0.6em;overflow:hidden;border:1px solid var(--gy-line);background:var(--gy-bg);}
-	.gy-wrap:fullscreen {display:flex;flex-direction:column;border-radius:0;border:0;justify-content:center;}
-	.gy-stage {position:relative;margin:0 auto;max-width:100%;background:var(--gy-bg);}
-	.gy-stage canvas {position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;}
-	#gy-c {touch-action:none;cursor:grab;}
-	#gy-c:active {cursor:grabbing;}
-	.gy-msg, .gy-run button, .gy-gsel button {color:var(--gy-text);}
-	.gy-msg {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:0.6em 1em;border-radius:0.5em;background:rgba(10,13,20,0.88);color:var(--gy-text);border:1px solid var(--gy-line);text-align:center;font-size:0.9em;}
-	.gy-run {position:absolute;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0.25em;right:0.5em;top:0.5em;max-width:70%;}
-	.gy-run button {cursor:pointer;border:1px solid var(--gy-line);background:rgba(10,13,20,0.82);color:var(--gy-text);border-radius:0.4em;min-height:2em;padding:0 0.6em;font:inherit;font-size:0.82em;}
-	.gy-run button:hover {border-color:var(--accent);color:#fff;}
-	.gy-legend {position:absolute;left:0.6em;bottom:0.5em;display:flex;flex-wrap:wrap;gap:0.3em 0.9em;font-size:0.78em;color:var(--gy-dim);pointer-events:none;}
-	.gy-legend span {color:var(--gy-dim);display:inline-flex;align-items:center;gap:0.35em;}
-	.gy-legend i {display:inline-block;width:1.2em;height:0.25em;border-radius:0.1em;}
-	.gy-readouts {display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0.5em;padding:0.6em;background:var(--gy-panel);border-top:1px solid var(--gy-line);}
-	.gy-readouts:empty {display:none;}
-	.gy-readouts--calc {margin-top:1em;border:1px solid var(--gy-line);border-radius:0.6em;}
-	.gy-ro {display:flex;flex-direction:column;gap:0.1em;min-width:0;}
-	.gy-ro span {font-size:0.74em;font-weight:700;color:var(--gy-dim);}
-	.gy-ro b {font-size:1.15em;color:var(--gy-text);font-variant-numeric:tabular-nums;line-height:1.15;}
-	.gy-ro small {font-size:0.72em;color:var(--gy-dim);line-height:1.3;}
-	.gy-ro.is-bad b {color:#ff8a8a;}
-	.gy-ro.is-good b {color:#7ee2a8;}
-	.gy-graphs {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0.6em;margin-top:0.6em;}
-	@media (max-width:760px) {.gy-graphs {grid-template-columns:minmax(0,1fr);}}
-	.gy-gwrap {border-radius:0.6em;overflow:hidden;border:1px solid var(--gy-line);background:var(--gy-bg);min-width:0;}
-	.gy-stage--g canvas {touch-action:pan-y;}
-	.gy-gsel {display:flex;flex-wrap:wrap;gap:0.3em;padding:0.4em 0.5em 0.5em;background:var(--gy-panel);border-top:1px solid var(--gy-line);}
-	.gy-gsel button {cursor:pointer;font:inherit;font-size:0.78em;padding:0.2em 0.7em;border-radius:1em;border:1px solid var(--gy-line);background:transparent;color:var(--gy-dim);}
-	.gy-gsel button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
-	.gy-controls {margin-top:0.9em;}
-	.gy-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0.9em 1.4em;margin-bottom:0.9em;}
-	.gy-controls input[type=range] {width:100%;accent-color:var(--accent);}
-	.gy-checks {display:flex;flex-wrap:wrap;gap:0.6em 1.2em;align-items:center;margin-top:0.4em;}
-	.gy-check {display:inline-flex;align-items:center;gap:0.4em;cursor:pointer;font-size:0.92em;}
-	.gy-inline {min-width:12em;flex:1 1 14em;}
-	.gy-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0 0 0.6em;}
-	.gy-chips:empty {display:none;}
-	.gy-chips button {cursor:pointer;font:inherit;font-size:0.85em;padding:0.3em 0.8em;border-radius:1em;border:1px solid #c9d2dc;background:#f4f7fa;color:#223;}
-	.gy-chips button:hover {border-color:var(--accent);}
-	.gy-chips button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
-	html body.dark-mode #gy .gy-chips button {background:#252a32;border-color:#454c58;color:#e6e8ec;}
-	html body.dark-mode #gy .gy-chips button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
-	.gy-note:empty {display:none;}
-	.gy-note {margin:0.4em 0 0.8em;}
-	.gy-credit {padding:0.8em 1.1em;border-radius:0.6em;border:1px solid #e3c98a;background:#fff8e6;margin-bottom:1em;}
-	.gy-credit p {margin:0.3em 0;}
-	html body.dark-mode #gy .gy-credit {background:#2a2412;border-color:#5a4a20;}
-	.gy-exps {display:grid;gap:1em;}
-	.gy-exp {border:1px solid #d5dbe3;border-radius:0.7em;padding:0.8em 1em;background:#fbfcfd;}
-	html body.dark-mode #gy .gy-exp {background:#1b2027;border-color:#363d48;}
-	.gy-exp h3 {margin:0.1em 0 0.1em;font-size:1.08em;}
-	.gy-exp h4 {margin:0 0 0.3em;font-size:0.82em;text-transform:uppercase;letter-spacing:0.04em;}
-	.gy-exp p {margin:0;}
-	.gy-who {font-size:0.85em;color:#667;margin:0 0 0.6em !important;}
-	html body.dark-mode #gy .gy-who {color:#aab3c0;}
-	.gy-cols {display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:0.7em;}
-	.gy-col {padding:0.6em 0.8em;border-radius:0.5em;}
-	.gy-col--obs {background:#fff4e0;border-left:4px solid #e0a020;}
-	.gy-col--std {background:#e8f1ff;border-left:4px solid #3a7bd5;}
-	html body.dark-mode #gy .gy-col--obs {background:#2b2414;}
-	html body.dark-mode #gy .gy-col--std {background:#16233a;}
-	.gy-diff {margin-top:0.7em;padding:0.6em 0.8em;border-radius:0.5em;background:#f0ebfa;border-left:4px solid #6d28d9;}
-	html body.dark-mode #gy .gy-diff {background:#231c33;}
-	.gy-runs {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.7em;}
-	.gy-icechart {margin-top:1.2em;}
-	.gy-eq {display:grid;gap:0.6em;margin:0.8em 0 1.2em;padding:0.8em 1em;border-radius:0.6em;background:#f4f7fb;border:1px solid #dde4ee;}
-	.gy-eq > div {display:flex;flex-wrap:wrap;align-items:baseline;gap:0.3em 0.9em;min-width:0;}
-	.gy-eq__n {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#5b6575;min-width:11em;}
-	.gy-eq__f {overflow-x:auto;max-width:100%;}
-	html body.dark-mode #gy .gy-eq {background:#1d222a;border-color:#363d48;}
-	html body.dark-mode #gy .gy-eq__n {color:#aab3c0;}
-	.gy-further {margin:1.2em 0;padding:0.6em 1.1em 0.4em;border-radius:0.6em;border:1px solid #d9c7f5;background:#f7f2ff;}
-	.gy-further h3 {margin-top:0.3em;}
-	html body.dark-mode #gy .gy-further {background:#221a33;border-color:#4b3a6e;}
-	@media (max-width:560px) {.gy-run {max-width:75%;top:0.4em;right:0.4em;} .gy-run button {font-size:0.72em;padding:0 0.45em;} .gy-ro b {font-size:1.02em;} .gy-tabs button {padding:0.45em 0.6em;font-size:0.9em;}}
-	html body.dark-mode #gy .gy-chips button[aria-pressed="true"], html body.dark-mode #gy .gy-gsel button[aria-pressed="true"] {background:#0e7490;border-color:#0e7490;color:#fff;}
-	.gy-gsel button[aria-pressed="true"] {background:#0e7490;border-color:#0e7490;color:#fff;}
-	/* MES setups (ice cube, string): on-screen timer like the videos, playback row, comparison panel */
-	.gy-clock {position:absolute;left:0.6em;top:0.6em;padding:0.15em 0.5em;border-radius:0.3em;background:#cfd8c8;color:#1c2418;border:2px solid #f2f4ee;font:700 1.35em/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:0.04em;font-variant-numeric:tabular-nums;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,0.5);}
-	.gy-hplay {display:flex;flex-wrap:wrap;gap:0.6em 1.4em;align-items:flex-end;margin-bottom:0.9em;}
-	.gy-hplay > .tu-field {flex:1 1 14em;min-width:0;}
-	#gy-hplay {display:flex;flex-wrap:wrap;flex-direction:row;}
-	#gy-hplay button {flex:1 0 auto;}
-	.gy-hscrubf input {width:100%;accent-color:var(--accent);}
-	.gy-cmp {margin-top:1em;}
-	.gy-cmp:empty {display:none;}
-	.gy-cmp__lead {margin:0 0 0.7em;padding:0.6em 0.9em;border-radius:0.5em;background:#fff8e6;border:1px solid #e3c98a;}
-	html body.dark-mode #gy .gy-cmp__lead {background:#2a2412;border-color:#5a4a20;}
-	.gy-cmp h4 {margin:0 0 0.35em;font-size:0.82em;text-transform:uppercase;letter-spacing:0.04em;}
-	.gy-cmp ul {margin:0.3em 0 0;padding-left:1.3em;list-style:disc outside;}
-	.gy-cmp li {display:list-item;}
-	.gy-cmp li {margin:0.25em 0;}
-	.gy-cmp .gy-col p {margin:0 0 0.3em;}
-	.gy-review {margin:0 0 0.9em;padding:0.7em 0.9em;border:1px solid #d97706;border-left-width:5px;border-radius:6px;background:#fff7e6;color:#5a3500;line-height:1.45;}
-	.gy-review a {color:#9a4a00;text-decoration:underline;}
-	html body.dark-mode #gy .gy-review {background:#2a1f0c;color:#fde8c4;border-color:#f59e0b;}
-	html body.dark-mode #gy .gy-review a {color:#fcd34d;}
+	.gy {--gy-bg:#0b1220;--gy-line:#2a3550;--gy-tx:#e8ecf5;--gy-dim:#9aa5bb;--gy-card:#f6f8fb;--gy-cardb:#dfe4ec;--gy-ink:#1f2937;--gy-mut:#5b6472;
+		--gy-tb:#1d4ed8;--gy-tbb:#dbe6ff;--gy-der:#0f766e;--gy-derb:#d5f3ee;--gy-mdl:#9a3412;--gy-mdlb:#ffe7d6;--gy-num:#6b21a8;--gy-numb:#f0e2ff;--gy-eqb:#ffffff;}
+	html body.dark-mode #gy.gy {--gy-bg:#0b1220;--gy-line:#2a3550;--gy-tx:#e8ecf5;--gy-dim:#9aa5bb;--gy-card:#20252d;--gy-cardb:#3a414c;--gy-ink:#e5e9ef;--gy-mut:#aab3c0;
+		--gy-tb:#9cc0ff;--gy-tbb:#1e2b4a;--gy-der:#6ee7d6;--gy-derb:#123a36;--gy-mdl:#ffb38a;--gy-mdlb:#3d2414;--gy-num:#d8b4fe;--gy-numb:#33204a;--gy-eqb:#171b21;}
+	#gy :where(div, span, p, li, b, i, label, figcaption, section, aside, h2, h3, nav, ol, ul, a) {color:inherit;}
+	#gy {color:var(--gy-ink);}
+	#gy a {color:var(--accent);}
+	#gy .tu-label {text-transform:none;letter-spacing:0;}
+	.gy-review {font-size:0.92em;line-height:1.55;padding:0.7em 0.9em;border-radius:0.5em;background:var(--gy-card);border:1px solid var(--gy-cardb);margin-bottom:1em;}
+	.gy-src {display:inline-block;font-size:0.74em;font-weight:700;line-height:1.3;padding:0.1em 0.5em;border-radius:999px;vertical-align:0.1em;white-space:nowrap;}
+	#gy .gy-src--tb {color:var(--gy-tb);background:var(--gy-tbb);}
+	#gy .gy-src--der {color:var(--gy-der);background:var(--gy-derb);}
+	#gy .gy-src--mdl {color:var(--gy-mdl);background:var(--gy-mdlb);}
+	#gy .gy-src--num {color:var(--gy-num);background:var(--gy-numb);}
+
+	.gy-layout {display:block;}
+	.gy-par {margin-bottom:1em;}
+	.gy-parhead {display:flex;align-items:center;justify-content:space-between;gap:0.5em;}
+	.gy-parhead h2 {margin:0;font-size:1.15em;}
+	.gy-parnote {margin:0.3em 0 0.6em;}
+	#gy-fields {display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:0.55em 1em;}
+	.gy-f {display:flex;flex-direction:column;gap:0.2em;min-width:0;}
+	.gy-f[hidden] {display:none !important;}
+	.gy-fl {font-size:0.86em;font-weight:600;display:flex;justify-content:space-between;gap:0.5em;align-items:baseline;}
+	.gy-fl small {font-weight:400;color:var(--gy-mut);}
+	.gy-frow {display:flex;gap:0.4em;align-items:center;}
+	.gy-frow input[type=range] {flex:1;min-width:0;accent-color:var(--accent);}
+	.gy-frow input[type=number] {width:5.6em;font:inherit;font-size:0.9em;padding:0.2em 0.3em;border:1px solid var(--gy-cardb);border-radius:0.35em;background:var(--gy-eqb);color:var(--gy-ink);}
+	.gy-frow .gy-u {font-size:0.82em;color:var(--gy-mut);min-width:3.2em;}
+	.gy-seg {display:flex;flex-wrap:wrap;gap:0.3em;}
+	.gy-seg button {font:inherit;font-size:0.84em;padding:0.3em 0.7em;border-radius:999px;border:1px solid var(--gy-cardb);background:transparent;color:var(--gy-ink);cursor:pointer;}
+	#gy .gy-seg button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	html body.dark-mode #gy .gy-seg button[aria-pressed="true"] {background:#0e7490;border-color:#22b8d8;color:#fff;}
+	.gy-mini {font:inherit;font-size:0.82em;padding:0.25em 0.7em;border-radius:999px;border:1px solid var(--gy-cardb);background:transparent;color:var(--gy-ink);cursor:pointer;}
+
+	@media (min-width: 1150px) {
+		html.page-wide .gy-layout, html.page-theatre .gy-layout {display:grid;grid-template-columns:19em minmax(0,1fr);gap:1.4em;align-items:start;}
+		html.page-wide .gy-par, html.page-theatre .gy-par {position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;margin:0;}
+		html.page-wide #gy-fields, html.page-theatre #gy-fields {grid-template-columns:1fr;}
+	}
+	.gy-h {margin:0.2em 0 0.4em;font-size:1.45em;}
+	.gy-toc {display:flex;flex-wrap:wrap;gap:0.3em 0.8em;font-size:0.88em;margin:0.6em 0 1em;padding:0.5em 0.7em;border-radius:0.5em;background:var(--gy-card);border:1px solid var(--gy-cardb);}
+	.gy-sec {border-top:1px solid var(--gy-cardb);padding-top:0.8em;margin-top:1.2em;}
+	.gy-sec h3 {margin:0 0 0.5em;font-size:1.2em;}
+	.gy-sec p, .gy-sec li {line-height:1.6;}
+	.gy-eq {margin:0.5em 0 0.8em;padding:0.6em 0.9em;border-radius:0.5em;background:var(--gy-eqb);border:1px solid var(--gy-cardb);overflow-x:auto;overflow-y:hidden;}
+	.gy-eq--key {border:2px solid var(--accent);}
+	.gy-vals {display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5em,1fr));gap:0.45em;margin:0.6em 0 0.8em;}
+	.gy-v {padding:0.45em 0.6em;border-radius:0.45em;background:var(--gy-card);border:1px solid var(--gy-cardb);font-size:0.88em;line-height:1.35;}
+	.gy-v b {display:block;font-size:1.12em;font-variant-numeric:tabular-nums;}
+	.gy-v small {color:var(--gy-mut);}
+	.gy-v--warn {border-color:#d97706;}
+	.gy-two {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,17em);gap:1em;align-items:start;}
+	@media (max-width: 720px) {.gy-two {grid-template-columns:1fr;}}
+	.gy-fig {margin:0;text-align:center;}
+	.gy-fig svg {width:100%;height:auto;max-width:20em;background:var(--gy-card);border:1px solid var(--gy-cardb);border-radius:0.5em;}
+	.gy-fig figcaption {font-size:0.8em;color:var(--gy-mut);margin-top:0.3em;}
+	.gy-chart {position:relative;height:15em;margin:0.5em 0;border-radius:0.5em;border:1px solid var(--gy-cardb);background:var(--gy-eqb);}
+	.gy-chart canvas {position:absolute;inset:0;width:100%;height:100%;display:block;}
+	.gy-charts3 {display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0.5em;}
+	.gy-charts3 .gy-chart, .gy-charts4 .gy-chart {height:13em;margin:0;}
+	.gy-charts4 {display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:0.5em;margin-top:0.6em;}
+	.gy-charts4 canvas {cursor:pointer;}
+
+	.gy-sim {border:1px solid var(--gy-cardb);border-radius:0.6em;padding:0.6em;background:var(--gy-card);}
+	.gy-simbar {display:flex;flex-wrap:wrap;gap:0.45em;align-items:center;margin-bottom:0.5em;}
+	.gy-btn {font:inherit;font-size:0.88em;padding:0.35em 0.85em;border-radius:999px;border:1px solid var(--gy-cardb);background:var(--gy-eqb);color:var(--gy-ink);cursor:pointer;}
+	#gy .gy-btn--pri {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	html body.dark-mode #gy .gy-btn--pri {background:#0e7490;border-color:#22b8d8;color:#fff;}
+	.gy-inl {font-size:0.86em;display:inline-flex;align-items:center;gap:0.3em;}
+	.gy-inl select {font:inherit;padding:0.15em 0.3em;border-radius:0.35em;border:1px solid var(--gy-cardb);background:var(--gy-eqb);color:var(--gy-ink);}
+	#gy-scrub {flex:1;min-width:8em;accent-color:var(--accent);}
+	.gy-clock {font-variant-numeric:tabular-nums;font-size:0.9em;min-width:4.5em;text-align:right;}
+	.gy-simgrid {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0.5em;}
+	@media (max-width: 720px) {.gy-simgrid {grid-template-columns:1fr;}}
+	.gy-view {position:relative;height:26em;border-radius:0.5em;overflow:hidden;background:var(--gy-bg);border:1px solid var(--gy-line);}
+	.gy-view--top {height:26em;}
+	@media (max-width: 720px) {.gy-view {height:20em;} .gy-view--top {height:16em;}}
+	.gy-view canvas {position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;}
+	#gy-3d {touch-action:none;cursor:grab;}
+	.gy-vhint {position:absolute;left:0.5em;bottom:0.35em;right:0.5em;font-size:0.72em;color:var(--gy-dim);pointer-events:none;}
+	.gy-status {position:absolute;left:0.6em;top:0.5em;right:0.6em;font-size:0.82em;color:var(--gy-tx);pointer-events:none;text-shadow:0 1px 2px #000;}
+	.gy-ro {display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:0.45em;margin-top:0.55em;}
+	.gy-sim.mes-pfill .gy-view {height:auto;min-height:18em;}
+	.gy-sim.mes-pfill .gy-simgrid {flex:1;min-height:0;}
+	.gy-sim.mes-pfill .gy-view {height:100%;}
+	.gy-sim.mes-pfill .gy-charts4, .gy-sim.mes-pfill > .tu-note {display:none;}
+	.gy-srcs ol li {margin-bottom:0.35em;}
 
 
 	@media print {
@@ -540,41 +518,23 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
-	body.dark-mode .gy{--gy-bg:#4e70bb;--gy-panel:#516cb8}
-	body.dark-mode .gy-tabs{border-bottom:2px solid #29323d}
-	body.dark-mode .gy-tabs button{color:#aeaeb7}
-	body.dark-mode .gy-tabs button:hover{background:#191c20}
-	body.dark-mode .gy-tabs button[aria-selected="true"]{background:#16191d}
-	body.dark-mode .gy-chips button{border:1px solid #2f3b49;background:#15191e;color:#d0d0d9}
-	body.dark-mode .gy-credit{border:1px solid #9e7b26;background:#28210f}
-	body.dark-mode .gy-exp{border:1px solid #29323d;background:#161a1d}
-	body.dark-mode .gy-who{color:#9a9aa2}
-	body.dark-mode .gy-col--obs{background:#2d2311;border-left:4px solid #b38019}
-	body.dark-mode .gy-col--std{background:#0f1827;border-left:4px solid #245ba8}
-	body.dark-mode .gy-diff{background:#191423;border-left:4px solid #561fad}
-	body.dark-mode .gy-eq{background:#14191f;border:1px solid #223044}
-	body.dark-mode .gy-eq__n{color:#989da4}
-	body.dark-mode .gy-further{border:1px solid #321263;background:#170e25}
-	body.dark-mode .gy-gsel button[aria-pressed="true"]{border-color:#17bbe8}
-	body.dark-mode .gy-clock{background:#3d4239;color:#e0e4de;border:2px solid #373e28}
-	body.dark-mode .gy-cmp__lead{background:#28210f;border:1px solid #9e7b26}
-	body.dark-mode .gy-review{border:1px solid #f88807;background:#28200f;color:#ffbc5c}
-	body.dark-mode .gy-review a{color:#ffaa5c}
+	body.dark-mode .gy{--gy-bg:#4971c0;--gy-line:#5e75ab;--gy-tb:#2758e2;--gy-der:#26e3d5;--gy-mdl:#e55424;--gy-num:#8d32d7}
+	body.dark-mode .gy-v--warn{border-color:#f88807}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mes.fm/gyroscope-simulator" />            <meta property="og:title" content="MES Gyroscope & Spinning Top Simulator | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/gyroscope-simulator/img/logo-big.png" />
-        <meta property="og:description" content="A free 3D gyroscope and spinning top simulator: precession, nutation, a sleeping top, spin and precession friction, a top that rises on a table and a tippe top that flips, MES's gyroscope on an ice cube and hanging on a string over minutes of slowing spin, and MES and Owen Liang's Gyrotop experiments set side by side with the textbook predictions." />
+        <meta property="og:url" content="https://mes.fm/gyroscope-simulator" />            <meta property="og:title" content="MES Gyroscope & Spinning Top | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/gyroscope-simulator/img/logo-big.png" />
+        <meta property="og:description" content="Spinning top physics step by step: the precession of a top on glass worked out from torque and angular momentum, with the exact steady precession, nutation, the sleeping top, sliding on glass and friction slowing it down, every number adjustable, and a simulator that checks each formula." />
 
-        <meta name="description" content="A free 3D gyroscope and spinning top simulator: precession, nutation, a sleeping top, spin and precession friction, a top that rises on a table and a tippe top that flips, MES's gyroscope on an ice cube and hanging on a string over minutes of slowing spin, and MES and Owen Liang's Gyrotop experiments set side by side with the textbook predictions.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
-        <meta name="twitter:title" content="MES Gyroscope & Spinning Top Simulator">
-        <meta name="twitter:description" content="A free 3D gyroscope and spinning top simulator: precession, nutation, a sleeping top, spin and precession friction, a top that rises on a table and a tippe top that flips, MES's gyroscope on an ice cube and hanging on a string over minutes of slowing spin, and MES and Owen Liang's Gyrotop experiments set side by side with the textbook predictions.">
+        <meta name="description" content="Spinning top physics step by step: the precession of a top on glass worked out from torque and angular momentum, with the exact steady precession, nutation, the sleeping top, sliding on glass and friction slowing it down, every number adjustable, and a simulator that checks each formula.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="twitter:title" content="MES Gyroscope & Spinning Top">
+        <meta name="twitter:description" content="Spinning top physics step by step: the precession of a top on glass worked out from torque and angular momentum, with the exact steady precession, nutation, the sleeping top, sliding on glass and friction slowing it down, every number adjustable, and a simulator that checks each formula.">
         <meta name="twitter:image" content="https://mes.fm/gyroscope-simulator/img/logo-big.png">
-        <meta name="twitter:image:alt" content="MES Gyroscope & Spinning Top Simulator">
+        <meta name="twitter:image:alt" content="MES Gyroscope & Spinning Top">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Gyroscope & Spinning Top Simulator", "url": "https://mes.fm/gyroscope-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 3D gyroscope and spinning top simulator: precession, nutation, a sleeping top, spin and precession friction, a top that rises on a table and a tippe top that flips, MES's gyroscope on an ice cube and hanging on a string over minutes of slowing spin, and MES and Owen Liang's Gyrotop experiments set side by side with the textbook predictions."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Gyroscope & Spinning Top", "url": "https://mes.fm/gyroscope-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Spinning top physics step by step: the precession of a top on glass worked out from torque and angular momentum, with the exact steady precession, nutation, the sleeping top, sliding on glass and friction slowing it down, every number adjustable, and a simulator that checks each formula."}
         </script>            <!-- Google Tag Manager -->
             <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -753,12 +713,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
     <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
   </ul>
 </div>
-<div id="outer-container" class="outer-container has-aside">                <div class = "inner-container">                        <div id="header" class="header" role="banner">                                <a class="logo-image-container" href='/gyroscope-simulator'><img height="88" width="88" id="logo" class="logo" alt="MES Gyroscope & Spinning Top Simulator logo" src="/gyroscope-simulator/img/logo.png?v=2"></a>
+<div id="outer-container" class="outer-container has-aside">                <div class = "inner-container">                        <div id="header" class="header" role="banner">                                <a class="logo-image-container" href='/gyroscope-simulator'><img height="88" width="88" id="logo" class="logo" alt="MES Gyroscope & Spinning Top logo" src="/gyroscope-simulator/img/logo.png?v=2"></a>
                             <div class="logo-text-container">
                                 <a class="calculator-title-link" href='/gyroscope-simulator'>
-                                    <p class="calculator-title">MES Gyroscope & Spinning Top Simulator</p>
+                                    <p class="calculator-title">MES Gyroscope & Spinning Top</p>
                                 </a>
-                                <p class="tag-line">Why doesn't it fall? Spin it and see.</p>                            </div>
+                                <p class="tag-line">Why doesn't it fall? Every step worked out.</p>                            </div>
 
                             <div class="social-container"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li></a></li>
     <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a>                            </div>                                                        </div>
@@ -771,162 +731,188 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Gyroscope & Spinning Top Simulator: Precession, Nutation, Rising Tops and the Gyrotop</h1>                                        <p class="page-description">A free 3D gyroscope and spinning top simulator: precession, nutation, a sleeping top, spin and precession friction, a top that rises on a table and a tippe top that flips, MES's gyroscope on an ice cube and hanging on a string over minutes of slowing spin, and MES and Owen Liang's Gyrotop experiments set side by side with the textbook predictions.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Spinning Top Physics Step by Step: Precession on Glass, Derived and Simulated</h1>                                        <p class="page-description">Spinning top physics step by step: the precession of a top on glass worked out from torque and angular momentum, with the exact steady precession, nutation, the sleeping top, sliding on glass and friction slowing it down, every number adjustable, and a simulator that checks each formula.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu gy" id="gy">
-		<div class="gy-review" role="note"><b>Note from MES: this simulator still needs a thorough review.</b> It was built with Claude (AI) and uses the mainstream textbook model of gyroscopes and angular momentum. MES considers the mainstream / Claude "explanation" of gyroscopic motion highly questionable, so treat what the simulator shows as the standard model's prediction, not as settled fact. See <a href="/gyrotop-angular-momentum">MES's Gyrotop article</a> and the <b>MES &amp; Owen Liang experiments</b> tab.</div>
-		<div class="gy-tabs" role="tablist" aria-label="Gyroscope simulator parts">
-			<button type="button" role="tab" data-tab="pivot" aria-selected="true">Gyroscope on a pivot</button>
-			<button type="button" role="tab" data-tab="floor" aria-selected="false">Top on a table</button>
-			<button type="button" role="tab" data-tab="cube" aria-selected="false">MES: gyro on an ice cube</button>
-			<button type="button" role="tab" data-tab="string" aria-selected="false">MES: gyro on a string</button>
-			<button type="button" role="tab" data-tab="ice" aria-selected="false">Heavy block on ice</button>
-			<button type="button" role="tab" data-tab="mes" aria-selected="false">MES &amp; Owen Liang experiments</button>
-			<button type="button" role="tab" data-tab="calc" aria-selected="false">Calculator</button>
-		</div>
+		<div class="gy-review" role="note"><b>This page is being rebuilt one step at a time</b> so MES can review every claim. Each statement carries a label: <span class="gy-src gy-src--tb">Textbook</span> = found in a standard physics book (listed at the bottom, with section), <span class="gy-src gy-src--der">Derived here</span> = worked out on this page from the laws named in that step, <span class="gy-src gy-src--mdl">Model choice</span> = our own interpretation or simplification, not from a paper, <span class="gy-src gy-src--num">Estimate</span> = a typical number we picked, not measured. This is the standard (mainstream) model of a spinning top; MES's own experiments will be compared with it in later steps.</div>
 
-		<p class="tu-note gy-lead" id="gy-lead"></p>
+		<div class="gy-layout">
+			<!-- ======================= parameters (shared by every step) ======================= -->
+			<aside class="tu-card gy-par" id="gy-par" aria-label="The top's numbers">
+				<div class="gy-parhead"><h2>Your top</h2><button type="button" class="gy-mini" id="gy-reset" title="Back to the starting numbers">↺ Reset</button></div>
+				<p class="tu-note gy-parnote">Change any number: every equation, chart and the simulator below update.</p>
+				<div id="gy-fields"></div>
+			</aside>
 
-		<!-- ============================== shared 3D stage (pivot / floor / ice) ============================== -->
-		<div id="gy-simbox">
-			<div class="gy-wrap"><div class="gy-stage" id="gy-stage">
-				<canvas id="gy-c" tabindex="0" role="img" aria-label="A 3D view of the spinning top or gyroscope. Drag to turn the view, scroll or pinch to zoom."></canvas>
-				<div class="gy-msg" id="gy-msg" hidden></div>
-				<div class="gy-clock" id="gy-clock" hidden aria-hidden="true">0:00</div>
-				<div class="gy-run"><button type="button" id="gy-play" aria-pressed="true">❚❚ Pause</button><button type="button" id="gy-restart" title="Start this run again">↺ Restart</button><button type="button" id="gy-step" title="Advance a little (while paused)">Step ›</button><button type="button" id="gy-view" title="Back to the starting view">⟲ View</button><button type="button" id="gy-png" aria-label="Save as PNG" title="Save as a picture">📷</button><button type="button" class="gy-fs" aria-label="Full screen" title="Full screen">⛶</button></div>
-				<div class="gy-legend" id="gy-legend" aria-hidden="true"></div>
-			</div>
-			<div class="gy-readouts" id="gy-ro" aria-live="off"></div></div>
+			<div class="gy-main">
+				<h2 class="gy-h" id="step1">Step 1: the precession of a spinning top on glass</h2>
+				<p>A top spinning fast does not fall straight over. Its axis slowly turns round the vertical instead. That slow turning is called <b>precession</b>. This step works out how fast it precesses, why, and what changes as friction slows the top down, and then checks every formula against a simulator that uses only the basic laws (no shortcuts).</p>
+				<nav class="gy-toc" aria-label="Parts of step 1"><a href="#s1a">1a The top</a> <a href="#s1b">1b The laws</a> <a href="#s1c">1c Fast-top precession</a> <a href="#s1d">1d Exact precession</a> <a href="#s1e">1e Nutation</a> <a href="#s1f">1f Sleeping top</a> <a href="#s1g">1g On glass</a> <a href="#s1h">1h Friction and slowing down</a> <a href="#s1i">1i Simulator</a> <a href="#s1src">Sources</a></nav>
 
-			<div class="gy-graphs">
-				<div class="gy-gwrap"><div class="gy-stage gy-stage--g" id="gy-p-stage"><canvas id="gy-p" role="img" aria-label="The path of the tip of the spin axis seen from above."></canvas></div></div>
-				<div class="gy-gwrap"><div class="gy-stage gy-stage--g" id="gy-t-stage"><canvas id="gy-t" role="img" aria-label="Graph over time of the chosen quantities."></canvas></div>
-					<div class="gy-gsel" id="gy-gsel" role="group" aria-label="What to plot"></div></div>
-			</div>
-
-			<div class="tu-card gy-controls">
-				<div class="gy-chips" id="gy-pre" role="group" aria-label="Examples"></div>
-				<p class="tu-note gy-note" id="gy-pnote" aria-live="polite"></p>
-
-				<!-- pivot + floor -->
-				<div class="gy-grid" data-for="pivot floor">
-					<div class="tu-field"><label class="tu-label" for="gy-body">What is spinning</label><select id="gy-body" class="tu-select"></select></div>
-					<div class="tu-field"><span class="tu-label" id="gy-rpm-l">Spin: <b id="gy-rpm-v"></b></span><input type="range" id="gy-rpm" min="0" max="1" step="0.001" aria-labelledby="gy-rpm-l"><span class="tu-note" id="gy-rpm-n"></span></div>
-					<div class="tu-field"><span class="tu-label" id="gy-tilt-l">Tilt from vertical: <b id="gy-tilt-v"></b></span><input type="range" id="gy-tilt" min="0.5" max="170" step="0.5" aria-labelledby="gy-tilt-l"></div>
-					<div class="tu-field" data-for="pivot"><span class="tu-label">How it is let go</span><div class="tu-seg" role="group" aria-label="Start"><button type="button" id="gy-st-steady" aria-pressed="true">At the steady precession speed</button><button type="button" id="gy-st-rest" aria-pressed="false">From rest (no push)</button></div></div>
-				</div>
-				<div class="gy-grid" data-for="pivot">
-					<div class="tu-field"><span class="tu-label" id="gy-ks-l">Spin friction: <b id="gy-ks-v"></b></span><input type="range" id="gy-ks" min="0" max="1" step="0.001" aria-labelledby="gy-ks-l"><span class="tu-note">Slows the spin (bearing / air).</span></div>
-					<div class="tu-field"><span class="tu-label" id="gy-kp-l">Precession friction: <b id="gy-kp-v"></b></span><input type="range" id="gy-kp" min="0" max="1" step="0.001" aria-labelledby="gy-kp-l"><span class="tu-note">Friction at the pivot that resists the axis swinging round.</span></div>
-					<div class="tu-field"><span class="tu-label" id="gy-push-l">Push the precession along: <b id="gy-push-v"></b></span><input type="range" id="gy-push" min="-1" max="1" step="0.001" aria-labelledby="gy-push-l"><span class="tu-note">A steady twist about the vertical, like nudging it with a stick (negative = holding it back).</span></div>
-					<div class="tu-field"><span class="tu-label" id="gy-hold-l">Turn the holder: <b id="gy-hold-v"></b></span><input type="range" id="gy-hold" min="-6" max="6" step="0.05" aria-labelledby="gy-hold-l"><span class="tu-note">The stand turns about the vertical; pivot friction acts against the top's turning <i>relative to the stand</i>.</span></div>
-					<div class="tu-field"><span class="tu-label" id="gy-mag-l">Magnetic pull down on the top: <b id="gy-mag-v"></b></span><input type="range" id="gy-mag" min="-1" max="3" step="0.01" aria-labelledby="gy-mag-l"><span class="tu-note">As a multiple of its weight, pulling at its centre of mass (a Gyrotop is held to its seat by a magnet).</span></div>
-				</div>
-				<div class="gy-grid" data-for="floor">
-					<div class="tu-field"><span class="tu-label" id="gy-mu-l">Sliding friction at the tip: <b id="gy-mu-v"></b></span><input type="range" id="gy-mu" min="0" max="1" step="0.01" aria-labelledby="gy-mu-l"><span class="tu-note">Coefficient of friction μ (wood on wood ≈ 0.3; tape or rubber more).</span></div>
-					<div class="tu-field"><span class="tu-label" id="gy-crr-l">Rolling resistance: <b id="gy-crr-v"></b></span><input type="range" id="gy-crr" min="0" max="0.4" step="0.005" aria-labelledby="gy-crr-l"><span class="tu-note">A torque c·N·a against the tip rolling (the tip and floor flatten a little).</span></div>
-					<div class="tu-field"><span class="tu-label" id="gy-tipr-l">Tip radius: <b id="gy-tipr-v"></b></span><input type="range" id="gy-tipr" min="0.2" max="10" step="0.1" aria-labelledby="gy-tipr-l"><span class="tu-note">A sharper tip slides less, so it rises more slowly.</span></div>
-				</div>
-
-				<!-- ice -->
-				<div class="gy-grid" data-for="ice">
-					<div class="tu-field"><label class="tu-label" for="gy-ibody">Gyroscope</label><select id="gy-ibody" class="tu-select"></select></div>
-					<div class="tu-field"><span class="tu-label" id="gy-irpm-l">Spin: <b id="gy-irpm-v"></b></span><input type="range" id="gy-irpm" min="0" max="1" step="0.001" aria-labelledby="gy-irpm-l"><span class="tu-note" id="gy-irpm-n"></span></div>
-					<div class="tu-field"><span class="tu-label" id="gy-imb-l">Block + stand mass: <b id="gy-imb-v"></b></span><input type="range" id="gy-imb" min="0.1" max="10" step="0.05" aria-labelledby="gy-imb-l"></div>
-					<div class="tu-field"><span class="tu-label" id="gy-imu-l">Grip of the ice (static friction): <b id="gy-imu-v"></b></span><input type="range" id="gy-imu" min="0" max="0.2" step="0.001" aria-labelledby="gy-imu-l"><span class="tu-note">Wet ice on ice can be 0.01-0.05; a block on an air table ≈ 0.</span></div>
-					<div class="tu-field"><span class="tu-label">How it is let go</span><div class="tu-seg" role="group" aria-label="Start"><button type="button" id="gy-ist-steady" aria-pressed="true">Already precessing</button><button type="button" id="gy-ist-rest" aria-pressed="false">From rest</button></div></div>
-				</div>
-
-				<!-- MES's setups: ice cube, string -->
-				<div data-for="cube string">
-					<div class="gy-hplay">
-						<div class="tu-field"><span class="tu-label">Playback speed</span><div class="tu-seg" id="gy-hplay" role="group" aria-label="Playback speed"><button type="button" data-v="1">1×</button><button type="button" data-v="5">5×</button><button type="button" data-v="10">10×</button><button type="button" data-v="30">30×</button><button type="button" data-v="60">60×</button></div></div>
-						<div class="tu-field gy-hscrubf"><label class="tu-label" for="gy-hscrub">Jump to: <b id="gy-hpos"></b></label><input type="range" id="gy-hscrub" min="0" max="1" step="0.0005" value="0"></div>
+				<!-- 1a -->
+				<section class="gy-sec" id="s1a">
+					<h3>1a. The top and its numbers</h3>
+					<div class="gy-two">
+						<div>
+							<p><span class="gy-src gy-src--mdl">Model choice</span> Our top is a flat <b>disc</b> (mass <span class="mes-tex">\(m\)</span>, diameter <span class="mes-tex">\(D = 2R\)</span>, thickness <span class="mes-tex">\(t\)</span>) on a thin spindle with a sharp tip. The spindle is taken to weigh nothing. The centre of the disc, which is the top's centre of mass, sits a height <span class="mes-tex">\(l\)</span> above the tip. The tilt <span class="mes-tex">\(\theta\)</span> is the angle between the top's axis and the vertical.</p>
+							<p>How hard a body is to turn about an axis is its <b>moment of inertia</b>. For a uniform disc:</p>
+							<p><span class="gy-src gy-src--tb">Textbook [6], [5 Ch. 10]</span></p>
+							<div class="gy-eq mes-tex">\( \displaystyle I_3 = \tfrac12 m R^2 \qquad I_{1c} = \tfrac14 m R^2 + \tfrac1{12} m t^2 \)</div>
+							<p><span class="mes-tex">\(I_3\)</span> is about the spin axis, <span class="mes-tex">\(I_{1c}\)</span> about a line across the disc through its centre. About a sideways line through the <b>tip</b>, the parallel-axis theorem adds <span class="mes-tex">\(m l^2\)</span>:</p>
+							<p><span class="gy-src gy-src--tb">Textbook [6]</span></p>
+							<div class="gy-eq mes-tex">\( \displaystyle I_1 = I_{1c} + m\,l^2 \)</div>
+							<div class="gy-vals" data-vals="inertia"></div>
+						</div>
+						<figure class="gy-fig"><svg id="gy-diagram" viewBox="0 0 320 300" role="img" aria-label="Side view of the top drawn to scale with its numbers"></svg><figcaption>Your top, drawn to scale at its starting tilt.</figcaption></figure>
 					</div>
-					<div class="gy-grid" id="gy-hgf"></div>
-					<div class="tu-field"><span class="tu-label">How it is let go</span><div class="tu-seg" role="group" aria-label="Release"><button type="button" id="gy-hst-rest" aria-pressed="true">From rest (as in the video)</button><button type="button" id="gy-hst-gentle" aria-pressed="false">Gently, already precessing</button></div></div>
-					<p class="tu-note gy-note">The whole run (minutes of real time) is worked out first and then played back; changing a number starts it again. Clicking or dragging on the graph jumps to that moment. Foot friction that slowly damps the release wobble is included (5×10⁻⁵ N·m·s).</p>
-				</div>
+				</section>
 
-				<div class="gy-checks">
-					<label class="gy-check"><input type="checkbox" id="gy-showL" checked> Angular momentum arrow</label>
-					<label class="gy-check"><input type="checkbox" id="gy-showT" checked> Torque arrow</label>
-					<label class="gy-check"><input type="checkbox" id="gy-trail" checked> Trail of the axis</label>
-					<span class="tu-field gy-inline" data-for="pivot floor ice"><span class="tu-label" id="gy-spd-l">Time: <b id="gy-spd-v"></b></span><input type="range" id="gy-spd" min="-3" max="0.7" step="0.01" aria-labelledby="gy-spd-l"></span>
-				</div>
-				<p class="tu-note gy-note">The spin in the picture is drawn slower than it really is (a fast rotor would just look still or blurred); everything else, and every number, is the real motion.</p>
-			</div>
-			<div class="gy-cmp" id="gy-cmp" data-for="cube string" aria-live="polite"></div>
-		</div>
+				<!-- 1b -->
+				<section class="gy-sec" id="s1b">
+					<h3>1b. The two laws everything below comes from</h3>
+					<p><span class="gy-src gy-src--tb">Textbook [1 §1.2, §5.5], [2 §9, §34], [5 Ch. 3, Ch. 10]</span> For any body, with the forces <span class="mes-tex">\(\mathbf F\)</span> on it and the torques <span class="mes-tex">\(\boldsymbol\tau\)</span> taken about its centre of mass (or about a point that does not move):</p>
+					<div class="gy-eq mes-tex">\( \displaystyle m\,\frac{d\mathbf v_{cm}}{dt} = \sum \mathbf F \qquad\qquad \frac{d\mathbf L}{dt} = \sum \boldsymbol\tau \)</div>
+					<p>The <b>angular momentum</b> <span class="mes-tex">\(\mathbf L\)</span> of a spinning top points along its axis (right-hand rule) and has size <span class="mes-tex">\(I_3\,\omega_3\)</span>, where <span class="mes-tex">\(\omega_3\)</span> is the spin rate in radians per second (rpm × 2π / 60). It also picks up a small extra part when the axis itself moves (that part matters in 1d).</p>
+					<p><span class="gy-src gy-src--der">Derived here</span> Gravity pulls down on the centre of mass, a distance <span class="mes-tex">\(l\)</span> up the axis from the tip. About the tip its torque is <span class="mes-tex">\(\boldsymbol\tau = l\,\hat{\mathbf e}_3 \times (-m g\,\hat{\mathbf z})\)</span>, of size</p>
+					<div class="gy-eq mes-tex">\( \displaystyle |\boldsymbol\tau| = m\,g\,l\,\sin\theta \)</div>
+					<p>and it points <b>sideways</b>: horizontal, at right angles to the axis. It does not point "down". That is the whole key to precession.</p>
+					<div class="gy-vals" data-vals="torque"></div>
+				</section>
 
-		<!-- ============================== MES & Owen Liang ============================== -->
-		<section data-panel="mes" hidden>
-			<div class="gy-credit">
-				<p><b>Owen Liang</b> invented the <b>Gyrotop</b>, a small magnetic spinning top that is held to its seat by a magnet, so it can be tilted, carried around and even turned upside down while it spins. MES (Math Easy Solutions) bought one in 2018 and has since filmed many gyroscope experiments of his own. Read the article this tab is based on: <a href="/gyrotop-angular-momentum">Gyrotop and Gyroscopes Point to Serious Flaw in Mainstream Angular Momentum Physics</a>, and see the <a href="/experiments-series">MES Experiments series</a> and <a href="/antigravity-series">MES Anti-Gravity series</a>.</p>
-				<p>The article describes what was seen on video; it does not give measured numbers. So below, each observation is set next to what textbook mechanics (Newton's laws, angular momentum and friction) predicts for the same setup, with a button that runs that setup in the simulator. Where the two agree, it says so; where they differ, it says how, and what measurement would settle it.</p>
-			</div>
-			<div class="gy-exps" id="gy-exps"></div>
-			<div class="gy-gwrap gy-icechart"><div class="gy-stage gy-stage--g" id="gy-ic-stage"><canvas id="gy-ic" role="img" aria-label="Sideways force the block needs for the gyroscope to precess, against spin speed, with the ice's grip as a horizontal line."></canvas></div></div>
-			<p class="tu-note gy-note" id="gy-icnote"></p>
-		</section>
+				<!-- 1c -->
+				<section class="gy-sec" id="s1c">
+					<h3>1c. Fast-top precession</h3>
+					<p><span class="gy-src gy-src--tb">Textbook [3 Ch. 7], [4 §20-3], [5 Ch. 10]</span> If the top spins fast, almost all of <span class="mes-tex">\(\mathbf L\)</span> is the spin part, <span class="mes-tex">\(\mathbf L \approx I_3\omega_3\,\hat{\mathbf e}_3\)</span>. The torque is sideways, so <span class="mes-tex">\(d\mathbf L/dt\)</span> is sideways: the tip of <span class="mes-tex">\(\mathbf L\)</span> moves round a horizontal circle of radius <span class="mes-tex">\(L\sin\theta\)</span> instead of getting shorter or tipping down. In a short time <span class="mes-tex">\(dt\)</span> it turns by an angle <span class="mes-tex">\(d\phi\)</span>:</p>
+					<div class="gy-eq mes-tex">\( \displaystyle dL = (L\sin\theta)\,d\phi = \tau\,dt = m g l\sin\theta\,dt \)</div>
+					<p>The <span class="mes-tex">\(\sin\theta\)</span> cancels, so the precession rate <span class="mes-tex">\(\Omega = d\phi/dt\)</span> is</p>
+					<div class="gy-eq gy-eq--key mes-tex">\( \displaystyle \Omega \approx \frac{m\,g\,l}{I_3\,\omega_3} \)</div>
+					<p>Two things follow straight from it: it does <b>not</b> depend on the tilt, and it goes <b>up as the spin goes down</b> (half the spin, twice the precession).</p>
+					<div class="gy-vals" data-vals="fast"></div>
+					<div class="gy-chart"><canvas id="gy-ch-omega" role="img" aria-label="Precession rate against spin: the fast-top formula and the exact answers"></canvas></div>
+					<p class="tu-note">Chart: precession against spin for your top. Grey dashed = the fast-top formula above. Solid lines = the exact answer from 1d (blue: tip held still, orange: tip free on frictionless glass). The dot is your spin. Left of the red line there is no steady precession at your tilt at all.</p>
+				</section>
 
-		<!-- ============================== calculator ============================== -->
-		<section data-panel="calc" hidden>
-			<div class="tu-card">
-				<div class="gy-grid">
-					<div class="tu-field"><label class="tu-label" for="gc-m">Mass of the top / gyroscope (kg)</label><input class="tu-input" id="gc-m" type="number" step="any" min="0" value="0.14"></div>
-					<div class="tu-field"><label class="tu-label" for="gc-l">Pivot to centre of mass (cm)</label><input class="tu-input" id="gc-l" type="number" step="any" value="4"></div>
-					<div class="tu-field"><label class="tu-label" for="gc-rm">Rotor mass (kg)</label><input class="tu-input" id="gc-rm" type="number" step="any" min="0" value="0.1"></div>
-					<div class="tu-field"><label class="tu-label" for="gc-rr">Rotor radius (cm)</label><input class="tu-input" id="gc-rr" type="number" step="any" min="0" value="3.4"></div>
-					<div class="tu-field"><label class="tu-label" for="gc-shape">Rotor shape</label><select id="gc-shape" class="tu-select"><option value="0.5">Solid disc (I = ½mr²)</option><option value="0.9" selected>Heavy rim + thin web (I ≈ 0.9mr²)</option><option value="1">Thin ring (I = mr²)</option><option value="0.4">Solid ball (I = ⅖mr²)</option></select></div>
-					<div class="tu-field"><label class="tu-label" for="gc-i1">Moment of inertia across the axis, about the centre of mass (kg m²)</label><input class="tu-input" id="gc-i1" type="number" step="any" min="0" value="6.5e-5"></div>
-					<div class="tu-field"><label class="tu-label" for="gc-rpm">Spin (rpm)</label><input class="tu-input" id="gc-rpm" type="number" step="any" value="3000"></div>
-					<div class="tu-field"><label class="tu-label" for="gc-tilt">Tilt from vertical (degrees)</label><input class="tu-input" id="gc-tilt" type="number" step="any" value="60"></div>
-					<div class="tu-field"><label class="tu-label" for="gc-mb">Ice: block + stand mass (kg)</label><input class="tu-input" id="gc-mb" type="number" step="any" min="0" value="1.5"></div>
-					<div class="tu-field"><label class="tu-label" for="gc-mu">Ice: static friction μ</label><input class="tu-input" id="gc-mu" type="number" step="any" min="0" value="0.03"></div>
-				</div>
-				<div class="gy-readouts gy-readouts--calc" id="gc-out"></div>
-				<p class="tu-note">I₁ is about the centre of mass; the formulas add m·l² for the pivot. All formulas are the standard ones for a symmetric top, listed below.</p>
-			</div>
-		</section>
+				<!-- 1d -->
+				<section class="gy-sec" id="s1d">
+					<h3>1d. Exact steady precession</h3>
+					<p><span class="gy-src gy-src--tb">Textbook [1 §5.7], [2 §35]</span> The fast-top formula ignores the angular momentum of the precession itself. Keep it. Let the axis turn steadily at <span class="mes-tex">\(\Omega\)</span> at a fixed tilt. The spin vector is then <span class="mes-tex">\(\boldsymbol\omega = \Omega\,\hat{\mathbf z} + \dot\psi\,\hat{\mathbf e}_3\)</span>, and its part along the axis is <span class="mes-tex">\(\omega_3 = \dot\psi + \Omega\cos\theta\)</span>.</p>
+					<p><span class="gy-src gy-src--der">Derived here</span> About the tip, with <span class="mes-tex">\(\hat{\mathbf e}_\theta\)</span> the direction in which the tilt grows:</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \mathbf L = I_3\,\omega_3\,\hat{\mathbf e}_3 \;-\; I_1\,\Omega\sin\theta\;\hat{\mathbf e}_\theta \)</div>
+					<p>This whole vector turns round the vertical at <span class="mes-tex">\(\Omega\)</span>, so <span class="mes-tex">\(d\mathbf L/dt = \Omega\,\hat{\mathbf z}\times\mathbf L\)</span>. Using <span class="mes-tex">\(\hat{\mathbf z}\times\hat{\mathbf e}_3 = \sin\theta\,\hat{\mathbf e}_\phi\)</span> and <span class="mes-tex">\(\hat{\mathbf z}\times\hat{\mathbf e}_\theta = \cos\theta\,\hat{\mathbf e}_\phi\)</span>, and setting it equal to the gravity torque <span class="mes-tex">\(m g l\sin\theta\,\hat{\mathbf e}_\phi\)</span>:</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \Omega\,(I_3\omega_3 - I_1\Omega\cos\theta)\sin\theta = m g l\sin\theta \;\;\Rightarrow\;\; I_1\cos\theta\;\Omega^2 - I_3\omega_3\,\Omega + m g l = 0 \)</div>
+					<p>A quadratic, so two steady rates (<span class="gy-src gy-src--tb">[1 §5.7]</span>): the <b>slow</b> one you see on a real top, and a very <b>fast</b> one:</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \Omega_{\text{slow, fast}} = \frac{I_3\omega_3 \mp \sqrt{(I_3\omega_3)^2 - 4 I_1\,m g l\cos\theta}}{2\,I_1\cos\theta} \)</div>
+					<p>The square root needs <span class="mes-tex">\((I_3\omega_3)^2 \ge 4 I_1 m g l\cos\theta\)</span>, so below this spin there is no steady precession at that tilt:</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \omega_{3,\min} = \frac{2\sqrt{I_1\,m g l\cos\theta}}{I_3} \)</div>
+					<p>For a fast top the square root is close to <span class="mes-tex">\(I_3\omega_3\)</span> and the slow root becomes the fast-top formula of 1c.</p>
+					<div class="gy-vals" data-vals="exact"></div>
+				</section>
 
-		<div class="tu-seo" id="gy-seo">
-			<h2>How the simulator works</h2>
-			<p>Everything here follows Newton's laws for a rigid body. The top or gyroscope is <b>symmetric</b> about its spin axis, with moment of inertia I₃ about that axis and I₁ across it. Its orientation is kept as a quaternion and its angular velocity in its own axes, and both are stepped forward with the 4th-order Runge-Kutta method in tiny time steps (0.1-0.2 ms), so energy and angular momentum stay constant to better than one part in a million when there is no friction (the page checks this: see "Energy drift" in the readouts).</p>
-			<div class="gy-eq">
-				<div><span class="gy-eq__n">Euler's equations</span><span class="gy-eq__f mes-tex">\( \displaystyle \mathbf I\,\dot{\boldsymbol\omega} + \boldsymbol\omega\times(\mathbf I\boldsymbol\omega) = \boldsymbol\tau \)</span></div>
-				<div><span class="gy-eq__n">Gravity torque about the pivot</span><span class="gy-eq__f mes-tex">\( \displaystyle \boldsymbol\tau = l\,\hat{\mathbf e}_3 \times m\mathbf g, \qquad |\boldsymbol\tau| = m g l \sin\theta \)</span></div>
-				<div><span class="gy-eq__n">Steady precession</span><span class="gy-eq__f mes-tex">\( \displaystyle I_1' \cos\theta\,\Omega^2 - I_3\omega_3\,\Omega + m g l = 0, \qquad \Omega \approx \frac{m g l}{I_3\,\omega_3} \)</span></div>
-				<div><span class="gy-eq__n">Nutation (fast top)</span><span class="gy-eq__f mes-tex">\( \displaystyle \omega_n \approx \frac{I_3\,\omega_3}{I_1'}, \qquad \Delta\theta \approx \frac{2 I_1' m g l \sin\theta}{(I_3\omega_3)^2} \)</span></div>
-				<div><span class="gy-eq__n">Sleeping top</span><span class="gy-eq__f mes-tex">\( \displaystyle \omega_3^2 > \frac{4 I_1' m g l}{I_3^2} \)</span></div>
-				<div><span class="gy-eq__n">Gyroscope on ice</span><span class="gy-eq__f mes-tex">\( \displaystyle F = m\,l\,\Omega^2 \sin\theta \;<\; \mu_s (M+m) g \;\Rightarrow\; \text{the block stays put} \)</span></div>
+				<!-- 1e -->
+				<section class="gy-sec" id="s1e">
+					<h3>1e. Let go without a push: nutation</h3>
+					<p><span class="gy-src gy-src--tb">Textbook [1 §5.7]</span> If you hold the axis still and let go, the top is not precessing yet. It first dips a little, picks up precession, comes back up, and repeats: a fast small nod called <b>nutation</b>. For a fast top, let go from rest at tilt <span class="mes-tex">\(\theta_0\)</span>, the axis nods between <span class="mes-tex">\(\theta_0\)</span> and <span class="mes-tex">\(\theta_0 + \Delta\theta\)</span> (it never rises above where you let go), with</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \Delta\theta \approx \frac{2\,I_1\,m g l\sin\theta_0}{(I_3\omega_3)^2} \qquad \omega_{\text{nod}} \approx \frac{I_3\,\omega_3}{I_1} \qquad \overline{\Omega} \approx \frac{m g l}{I_3\omega_3} \)</div>
+					<p>The nodding gets smaller and faster as the spin goes up, which is why a fast top seems to precess smoothly.</p>
+					<div class="gy-vals" data-vals="nut"></div>
+					<div class="gy-chart"><canvas id="gy-ch-nut" role="img" aria-label="Tilt against time for the first moments after letting go"></canvas></div>
+					<p class="tu-note">Chart: the simulator (1i) let go from rest with your numbers and no friction, first <span id="gy-nutT">1.5</span> s. Blue = tilt. The shaded band is the formula's <span class="mes-tex">\(\theta_0\)</span> to <span class="mes-tex">\(\theta_0+\Delta\theta\)</span>.</p>
+				</section>
+
+				<!-- 1f -->
+				<section class="gy-sec" id="s1f">
+					<h3>1f. The sleeping top</h3>
+					<p><span class="gy-src gy-src--tb">Textbook [1 §5.7], [2 §35]</span> A top spinning straight up (<span class="mes-tex">\(\theta = 0\)</span>) stays up, and "sleeps", only if it spins faster than</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \omega_{\text{sleep}} = \frac{2\sqrt{I_1\,m g l}}{I_3} \)</div>
+					<p>Below that, any tiny tilt grows. With friction slowly taking spin away, an upright top therefore starts to wobble once it drops below this spin.</p>
+					<div class="gy-vals" data-vals="sleep"></div>
+				</section>
+
+				<!-- 1g -->
+				<section class="gy-sec" id="s1g">
+					<h3>1g. On glass: the tip can slide</h3>
+					<p>So far the tip stayed in one spot (as in a small dimple). On glass the tip can slide. The glass pushes up on the tip with a force <span class="mes-tex">\(N\)</span>, and friction along the glass is the only sideways force on the whole top.</p>
+					<p><b>Frictionless glass.</b> <span class="gy-src gy-src--der">Derived here</span> from <span class="mes-tex">\(m\,d\mathbf v_{cm}/dt = \sum\mathbf F\)</span>: with no sideways force, the centre of mass cannot move sideways. It stays on one vertical line and the <b>tip</b> slides round a circle of radius <span class="mes-tex">\(l\sin\theta\)</span> instead. Repeating 1d about the centre of mass (torque <span class="mes-tex">\(N l\sin\theta\)</span> with <span class="mes-tex">\(N = mg\)</span> in steady precession) gives the same quadratic with <span class="mes-tex">\(I_{1c}\)</span> in place of <span class="mes-tex">\(I_1\)</span>:</p>
+					<div class="gy-eq mes-tex">\( \displaystyle I_{1c}\cos\theta\;\Omega^2 - I_3\omega_3\,\Omega + m g l = 0 \)</div>
+					<p>The fast-top answer <span class="mes-tex">\(m g l/(I_3\omega_3)\)</span> is the same either way.</p>
+					<p><b>Glass with friction.</b> <span class="gy-src gy-src--mdl">Model choice</span> We use Coulomb friction: while the tip slides, the friction force is <span class="mes-tex">\(\mu N\)</span>, against the sliding (smoothed below 4 mm/s so the numbers stay steady). <span class="gy-src gy-src--der">Derived here</span> If the tip stays put during steady precession, the centre of mass goes round a circle of radius <span class="mes-tex">\(l\sin\theta\)</span>, which needs a sideways (centripetal) force <span class="mes-tex">\(m\Omega^2 l\sin\theta\)</span>. Only friction can give it, and friction can give at most <span class="mes-tex">\(\mu N = \mu m g\)</span>, so the tip can stay put only if</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \mu \;\ge\; \frac{\Omega^2\, l\sin\theta}{g} \)</div>
+					<p><span class="gy-src gy-src--num">Estimate</span> We do not have a measured friction value for a steel or plastic tip on glass; the default 0.15 is a guess. Try 0 to see the frictionless case.</p>
+					<div class="gy-vals" data-vals="glass"></div>
+				</section>
+
+				<!-- 1h -->
+				<section class="gy-sec" id="s1h">
+					<h3>1h. Friction and slowing down</h3>
+					<p><span class="gy-src gy-src--mdl">Model choice</span> Real tops slow down. We do not know the exact friction of any particular top, so we use two simple torques with numbers you can change:</p>
+					<ul>
+						<li><b>Spin friction</b> slows the spin: a torque along the axis, <span class="mes-tex">\(\tau_s = \tau_0 + b\,\omega_3\)</span>. <span class="mes-tex">\(\tau_0\)</span> is a steady drag (like dry rubbing at the tip), <span class="mes-tex">\(b\,\omega_3\)</span> grows with speed (like air).</li>
+						<li><b>Precession friction</b> drags on the motion of the axis itself (air on the moving top, rubbing as the tip is dragged round): a torque <span class="mes-tex">\(-k_p\,(\boldsymbol\omega - \omega_3\hat{\mathbf e}_3)\)</span>, which has no part along the axis, so it never slows the spin directly.</li>
+					</ul>
+					<p><b>Spin.</b> <span class="gy-src gy-src--der">Derived here</span> from <span class="mes-tex">\(dL/dt = \tau\)</span> along the axis, <span class="mes-tex">\(I_3\,d\omega_3/dt = -(\tau_0 + b\,\omega_3)\)</span>. Solved:</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \omega_3(t) = \Big(\omega_0 + \frac{\tau_0}{b}\Big)e^{-b t/I_3} - \frac{\tau_0}{b} \qquad t_{\text{stop}} = \frac{I_3}{b}\ln\!\Big(1 + \frac{b\,\omega_0}{\tau_0}\Big) \)</div>
+					<p>(With <span class="mes-tex">\(b = 0\)</span>: <span class="mes-tex">\(\omega_3 = \omega_0 - \tau_0 t/I_3\)</span>, a straight line.)</p>
+					<p><b>Precession.</b> From 1c, <span class="mes-tex">\(\Omega(t) \approx m g l/(I_3\,\omega_3(t))\)</span>: the precession speeds up as the spin dies.</p>
+					<p><b>Tilt.</b> <span class="gy-src gy-src--der">Derived here</span> In steady precession the precession friction torque is <span class="mes-tex">\(k_p\,\Omega\sin\theta\,\hat{\mathbf e}_\theta\)</span>, which points the way the tilt grows. With <span class="mes-tex">\(\mathbf L\approx I_3\omega_3\hat{\mathbf e}_3\)</span>, <span class="mes-tex">\(d\mathbf L/dt\)</span> along <span class="mes-tex">\(\hat{\mathbf e}_\theta\)</span> is <span class="mes-tex">\(I_3\omega_3\,\dot\theta\)</span>, so</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \dot\theta = \frac{k_p\,\Omega\sin\theta}{I_3\omega_3} = \frac{k_p\,m g l\,\sin\theta}{(I_3\omega_3)^2} \;\;\Rightarrow\;\; \tan\frac{\theta}{2} = \tan\frac{\theta_0}{2}\,\exp\!\int_0^t \frac{k_p\,m g l}{(I_3\,\omega_3)^2}\,dt' \)</div>
+					<p><b>Tilt, without the fast-top shortcut.</b> <span class="gy-src gy-src--der">Derived here</span> The fast-top tilt formula is only good while the spin is far above the minimum of 1d; near the end it is far off. Better: assume the top stays in the slow steady precession of 1d while it sinks slowly, and follow the <b>vertical</b> part of its angular momentum. From 1d, <span class="mes-tex">\(L_z = I_3\omega_3\cos\theta + I_1\Omega\sin^2\theta\)</span>; gravity has no vertical torque, the spin friction gives <span class="mes-tex">\(-\tau_s\cos\theta\)</span> and the precession friction <span class="mes-tex">\(-k_p\Omega\sin^2\theta\)</span>. Since <span class="mes-tex">\(I_3\dot\omega_3 = -\tau_s\)</span>, the spin friction terms cancel and</p>
+					<div class="gy-eq mes-tex">\( \displaystyle \dot\theta = \frac{\sin^2\theta\,\Big(k_p\,\Omega + I_1\,\dfrac{\partial\Omega}{\partial\omega_3}\,\dot\omega_3\Big)}{I_3\,\omega_3\sin\theta - I_1\,\dfrac{\partial(\Omega\sin^2\theta)}{\partial\theta}} \qquad \Omega = \Omega_{\text{slow}}(\theta,\omega_3)\text{ from 1d} \)</div>
+					<p>For a fast top it reduces to the formula above. It also shows something the fast-top formula misses: the second term in the top line is not zero even with no precession friction, so <b>losing spin alone makes the top sink a little</b>. Once the spin drops below the minimum of 1d for its tilt there is no steady precession left and the top goes over. We solve this equation step by step for the charts (no simulator involved); with the default numbers it predicts the fall within about 1% of the simulator, while the fast-top formula is off by more than half.</p>
+					<p>Slowing the precession makes the top sink: this agrees with the textbook statement that holding back precession lowers a gyroscope and hurrying it raises it <span class="gy-src gy-src--tb">[4 §20-3]</span>. The top falls when the disc rim touches the glass, at <span class="mes-tex">\(\tan\theta = (l - t/2)/R\)</span>.</p>
+					<div class="gy-vals" data-vals="decay"></div>
+					<div class="gy-charts3">
+						<div class="gy-chart"><canvas id="gy-ch-w" role="img" aria-label="Spin against time from the formula"></canvas></div>
+						<div class="gy-chart"><canvas id="gy-ch-W" role="img" aria-label="Precession against time from the formula"></canvas></div>
+						<div class="gy-chart"><canvas id="gy-ch-th" role="img" aria-label="Tilt against time from the formula"></canvas></div>
+					</div>
+					<p class="tu-note">Charts: spin, precession and tilt over time from the formulas above. Grey dashed = fast-top formulas, blue = the equation without the shortcut. The top falls where a line stops.</p>
+				</section>
+
+				<!-- 1i -->
+				<section class="gy-sec" id="s1i">
+					<h3>1i. The simulator</h3>
+					<p><span class="gy-src gy-src--der">Derived here</span> The simulator uses none of the formulas above. Every 0.2 ms it applies only the two laws of 1b to the whole top (all three directions of turning, plus moving), with gravity, the push of the glass, glass friction and the two friction torques (Euler's equations for a rigid body <span class="gy-src gy-src--tb">[1 §5.5], [2 §36]</span>, stepped with the standard Runge-Kutta method). The force from the glass is worked out each step so the tip stays on the glass. If the formulas are right, the simulator's numbers should match them; the boxes below show both side by side.</p>
+					<div class="gy-sim" id="gy-sim">
+						<div class="gy-simbar" id="gy-simbar">
+							<button type="button" id="gy-play" class="gy-btn gy-btn--pri" aria-pressed="false">▶ Play</button>
+							<button type="button" id="gy-restart" class="gy-btn" title="Back to the start">↺ Start</button>
+							<label class="gy-inl">Speed <select id="gy-speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
+							<span class="gy-clock" id="gy-clock">0.0 s</span>
+						</div>
+						<div class="gy-simgrid" data-mes-stage="1">
+							<div class="gy-view"><canvas id="gy-3d" tabindex="0" role="img" aria-label="3D view of the top on glass. Drag to turn the view, scroll or pinch to zoom."></canvas>
+								<div class="gy-status" id="gy-status" aria-live="polite"></div>
+								<div class="gy-vhint">Drag to turn · scroll to zoom · the drawn spin is slowed so you can see it</div></div>
+							<div class="gy-view gy-view--top"><canvas id="gy-top" role="img" aria-label="Seen from above: the path of the tip and of the centre of mass"></canvas>
+								<div class="gy-vhint">From above · orange = tip on the glass · blue = centre of mass</div></div>
+						</div>
+						<div class="gy-ro" id="gy-ro" aria-live="off"></div>
+						<div class="gy-charts4">
+							<div class="gy-chart"><canvas id="gy-sc-w" role="img" aria-label="Spin against time: simulator and formula"></canvas></div>
+							<div class="gy-chart"><canvas id="gy-sc-W" role="img" aria-label="Precession against time: simulator and formula"></canvas></div>
+							<div class="gy-chart"><canvas id="gy-sc-th" role="img" aria-label="Tilt against time: simulator and formula"></canvas></div>
+							<div class="gy-chart"><canvas id="gy-sc-slip" role="img" aria-label="Tip sliding speed and glass push against time"></canvas></div>
+						</div>
+						<p class="tu-note">Solid = simulator. Dashed = formulas from 1h (grey: fast-top, blue: without the shortcut). Click a chart to jump to that time.</p>
+					</div>
+				</section>
+
+				<!-- sources -->
+				<section class="gy-sec gy-srcs" id="s1src">
+					<h3>Sources</h3>
+					<p class="tu-note">Section numbers are given as we remember them from the editions named; tell us if one is off and we will check the page.</p>
+					<ol>
+						<li>H. Goldstein, C. Poole, J. Safko, <i>Classical Mechanics</i>, 3rd ed., Addison-Wesley (2002). §5.5 Euler's equations of motion; §5.7 the heavy symmetrical top with one point fixed (steady precession, minimum spin, fast top, nutation, sleeping top).</li>
+						<li>L. D. Landau, E. M. Lifshitz, <i>Mechanics</i>, 3rd ed., Pergamon (1976). §35 Euler angles and the symmetrical top (with problems on the top); §36 Euler's equations.</li>
+						<li>D. Kleppner, R. Kolenkow, <i>An Introduction to Mechanics</i>, McGraw-Hill (1973), Ch. 7 (rigid body motion; the gyroscope and its precession rate).</li>
+						<li>R. P. Feynman, R. B. Leighton, M. Sands, <i>The Feynman Lectures on Physics</i>, Vol. I, Ch. 20 "Rotation in space", §20-3 the gyroscope (free online at feynmanlectures.caltech.edu).</li>
+						<li>J. R. Taylor, <i>Classical Mechanics</i>, University Science Books (2005), Ch. 10 rotational motion of rigid bodies.</li>
+						<li>D. Halliday, R. Resnick, J. Walker, <i>Fundamentals of Physics</i>, Ch. 10 rotation (table of moments of inertia; the parallel-axis theorem).</li>
+					</ol>
+					<p><b>Our own interpretation on this page</b> (no paper behind it): the disc-on-a-weightless-spindle top, the two friction torques and their sizes, Coulomb friction with a smoothing below 4 mm/s, the friction value for glass, the "falls when the rim touches" rule, and the extensions in 1g and 1h, which apply the laws of 1b in the same way as the textbook steps.</p>
+				</section>
 			</div>
-			<p>Here I₁′ = I₁ + m l² is the moment of inertia across the axis about the pivot, l the distance from the pivot (or tip) to the centre of mass, θ the tilt from vertical and ω₃ the spin.</p>
-			<h3>Gyroscope on a pivot</h3>
-			<p>The pivot is a fixed point. Gravity's torque is horizontal, at right angles to the axis, so it does not tip the top over: it turns the angular momentum sideways, and the axis goes round (<b>precession</b>). Let go from rest and the axis first drops a little, then bobs up and down while it goes round (<b>nutation</b>): the little loops in the "seen from above" picture. Start it at exactly the steady precession speed and there is no bobbing. Two kinds of friction can be switched on: <b>spin friction</b> slows the spin about the axis, and <b>precession friction</b> resists the axis swinging round. Both are measured relative to the stand, so when you turn the stand ("Turn the holder"), friction drags on the top's motion relative to it.</p>
-			<h3>Top on a table</h3>
-			<p>Here nothing holds the tip: the top stands on a round tip of radius a on a flat floor, free to slide, roll and hop (six degrees of freedom). The floor's push N is worked out at every step so the tip stays on the floor; friction at the tip is Coulomb sliding friction μN (smoothed for slip speeds below 3 mm/s), and an optional rolling resistance torque c·N·a. Without friction a top on a table never rises. With sliding friction, the tip slides sideways as it spins; that friction pushes the precession along and the top rises quickly at first, then rolls round in a circle; rolling resistance then brings it up the rest of the way until it "sleeps" upright. A tippe top (centre of mass below the centre of its ball) is turned upside down by the same friction.</p>
-			<h3>Gyroscope on ice</h3>
-			<p>A gyroscope sits on a pivot stand fixed to a block, and the block sits on ice. For the axis to go round, its centre of mass must move in a circle, which needs a sideways force m·l·Ω² from the stand. The ice can give the block a sideways force up to μ<sub>s</sub>(M+m)g without slipping. Faster spin means slower precession Ω, so much less force (it goes as 1/spin²): above a certain spin the ice holds the block still; below it, the block slides round. On perfectly frictionless ice the block always moves, in a small circle of radius m·l/(M+m), so that the centre of mass of everything stays still, at any spin. The motion is solved exactly with Lagrange's equations for the block and the gyroscope together.</p>
-			<h3>Questions</h3>
-			<dl>
-				<dt>Why doesn't a spinning gyroscope fall?</dt><dd>Gravity's torque changes the direction of its angular momentum, not its size. A torque at right angles to the angular momentum swings it round, so the axis precesses instead of falling. It does sink a little at first (the nutation dip), and friction slowly brings it down.</dd>
-				<dt>What makes a spinning top stand up?</dt><dd>In the textbook account, friction at the tip. The round tip slides on the table as the top spins; the friction force pushes the precession along, and a gyroscope whose precession is hurried rises. A top with no friction at its tip never rises. MES's experiments (see the MES tab) point out that a gyroscope set on its foot rises too, and that less precession friction and more tip friction help.</dd>
-				<dt>Why does the precession speed go down when the spin goes up?</dt><dd>The precession rate is about m g l / L, gravity's torque divided by the angular momentum. Twice the spin means half the precession.</dd>
-				<dt>What is a sleeping top?</dt><dd>A top spinning upright so fast that it hardly moves at all. Above the sleeping speed (shown in the readouts) an upright top is stable; as friction slows it below that speed it "wakes up", wobbles and falls.</dd>
-				<dt>Is the simulator a proof that the textbook is right?</dt><dd>No. A simulator can only show what a model predicts. This one uses the standard model on purpose, so you can compare its predictions with experiments such as MES's and Owen Liang's. Real measurements (spin speed, precession rate, the ice's friction, the block's movement) are what decide. MES has not yet done a thorough review of this simulator and considers the mainstream explanation it is built on highly questionable.</dd>
-			</dl>
-			<div class="gy-further"><h3>Further</h3>
-				<ul>
-					<li>MES: <a href="/gyrotop-angular-momentum">Gyrotop and Gyroscopes Point to Serious Flaw in Mainstream Angular Momentum Physics</a> (2026), <a href="/experiments-series">MES Experiments</a>, <a href="/antigravity-series">MES Anti-Gravity series</a>.</li>
-					<li>Owen Liang's Gyrotop (ebay user "gyrotop" since 2015; videos since 2016).</li>
-					<li>H. Goldstein, C. Poole, J. Safko, Classical Mechanics, 3rd ed., section 5.7 (the heavy symmetric top).</li>
-					<li>J. Perry (1890), Spinning Tops, the "Romance of Science" lectures.</li>
-					<li>N. M. Hugenholtz (1952), On tops rising by friction, Physica 18, 515-527. C. M. Cohen (1977), The tippe top revisited, American Journal of Physics 45, 12-17.</li>
-					<li>H. Hunt, Cambridge University Engineering Department, "Gyroscope on ice" (the frictionless-ice picture discussed in the MES tab).</li>
-				</ul>
-			</div>
-			<p>Related: <a href="/spin-simulator">Spin Simulator</a> · <a href="/double-pendulum">Double Pendulum</a> · <a href="/orbit-simulator">Orbit Simulator</a> · <a href="/quaternions">Quaternion Lab</a> · <a href="/antigravity">MES Anti-Gravity</a> · <a href="/experiments">MES Experiments</a></p>
 		</div>
 		<script src="/main_js/mes-math.js" defer></script>
 	</div>
@@ -997,7 +983,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/stage-ctl.js?v=2" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=3" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
