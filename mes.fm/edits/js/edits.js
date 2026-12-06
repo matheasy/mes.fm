@@ -29,18 +29,24 @@
         var names = {}, pins = [];
         if (m.names && typeof m.names === "object") Object.keys(m.names).slice(0, 300).forEach(function (k) { var n = cleanName(m.names[k]); if (okKind(k) && n && kindSlug(n) === k) names[k] = n; });
         if (Array.isArray(m.pins)) m.pins.slice(0, 100).forEach(function (k) { if (typeof k === "string" && (okKind(k) || k === "all" || k === "queue") && pins.indexOf(k) < 0) pins.push(k); });
-        return { names: names, pins: pins, mode: m.mode === "az" ? "az" : "custom" };
+        return { names: names, pins: pins, mode: ORDER_MODES.indexOf(m.mode) >= 0 ? m.mode : "custom" };
     }
     /* The tab order: pinned lists first (in pin order), then the rest dragged (custom) or A-Z by the name shown; All / Queue stay
        where they are in custom mode and come first (after pins) in A-Z mode. */
-    function sortTabs(keys, meta, order) {
+    /* custom = dragged, az / za = by name, most / least = by open items (2026-12-06; counts = E.counts(items), ties go A-Z) */
+    var ORDER_MODES = ["custom", "az", "za", "most", "least"];
+    function sortTabs(keys, meta, order, counts) {
         meta = cleanMeta(meta);
         var pinned = meta.pins.filter(function (k) { return keys.indexOf(k) >= 0; });
         var rest = keys.filter(function (k) { return pinned.indexOf(k) < 0; });
-        if (meta.mode === "az") {
-            var fixed = rest.filter(function (k) { return k === "all" || k === "queue"; });
-            rest = fixed.concat(rest.filter(function (k) { return k !== "all" && k !== "queue"; })
-                .sort(function (a, b) { return kindName(a, meta.names).localeCompare(kindName(b, meta.names), undefined, { sensitivity: "base", numeric: true }); }));
+        if (meta.mode !== "custom") {
+            var fixed = rest.filter(function (k) { return k === "all" || k === "queue"; }), c = counts || {}, md = meta.mode;
+            var byName = function (a, b) { return kindName(a, meta.names).localeCompare(kindName(b, meta.names), undefined, { sensitivity: "base", numeric: true }); };
+            rest = fixed.concat(rest.filter(function (k) { return k !== "all" && k !== "queue"; }).sort(function (a, b) {
+                if (md === "za") return byName(b, a);
+                if (md === "most" || md === "least") { var d = (c[b] || 0) - (c[a] || 0); if (d) return md === "most" ? d : -d; }
+                return byName(a, b);
+            }));
         } else rest = orderTabs(rest, order);
         return pinned.concat(rest);
     }
@@ -867,7 +873,7 @@
             tabDragged = Date.now(); saveTabOrder();
             var dom = [].map.call($("ed-tablist").querySelectorAll(".ed-tab[data-k]"), function (b) { return b.dataset.k; });
             meta.pins = dom.filter(function (k) { return meta.pins.indexOf(k) >= 0; });
-            if (meta.mode === "az") { meta.mode = "custom"; saveMeta("Switched to your own order: tab order saved."); } else if (meta.pins.length) saveMeta("Tab order saved."); else toast("Tab order saved (in this browser).");
+            if (meta.mode !== "custom") { meta.mode = "custom"; saveMeta("Switched to your own order: tab order saved."); } else if (meta.pins.length) saveMeta("Tab order saved."); else toast("Tab order saved (in this browser).");
         }
         if (pendingRender && !drag && !Object.keys(open).length) load(true);
     }
@@ -886,9 +892,9 @@
     function paintTabs(kinds, c) {
         var box = $("ed-tablist"), many = kinds.length + 2 > 9, find = $("ed-tfind"), q = many ? E.kindSlug(find.value).replace(/-/g, "") : "";
         $("ed-tfwrap").hidden = !many;
-        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode === "az" ? "Lists are A-Z (switch to My order to drag)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span></button>"; };
+        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode !== "custom" ? "Lists are sorted (dragging one switches to My order)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span></button>"; };
         var ICON = { fix: "🔧 ", app: "💡 ", mirror: "🪞 ", other: "🗒 " };
-        var keys = E.sortTabs(kinds.concat(["all", "queue"]), meta, lsJson(ORDER_KEY, []));
+        var keys = E.sortTabs(kinds.concat(["all", "queue"]), meta, lsJson(ORDER_KEY, []), c);
         var hidden = 0;
         if (pref.hideEmpty) keys = keys.filter(function (k) { var keep = k === "all" || k === "queue" || k === pref.k || c[k] > 0; if (!keep) hidden++; return keep; });
         if (q) keys = keys.filter(function (k) { var n = k === "all" ? "all" : k === "queue" ? "queue" : KN(k); return k === pref.k || E.kindSlug(n).replace(/-/g, "").indexOf(q) >= 0 || k.replace(/[-\/]/g, "").indexOf(q) >= 0; });
@@ -918,7 +924,10 @@
         if (i >= 0) meta.pins.splice(i, 1); else meta.pins.push(k);
         saveMeta(i >= 0 ? "Unpinned" : "Pinned: it now comes first");
     };
-    $("ed-torder").onchange = function () { meta.mode = this.value === "az" ? "az" : "custom"; saveMeta(meta.mode === "az" ? "Lists sorted A-Z" : "Your own order (drag the tabs)"); };
+    $("ed-torder").onchange = function () {
+        var MSG = { custom: "Your own order (drag the tabs)", az: "Lists sorted A-Z", za: "Lists sorted Z-A", most: "Lists with the most open items first", least: "Lists with the fewest open items first" };
+        meta.mode = MSG[this.value] ? this.value : "custom"; saveMeta(MSG[meta.mode]);
+    };
     $("ed-tfind").addEventListener("input", function () { render(); });
     $("ed-tfind").addEventListener("keydown", function (e) {
         if (e.key === "Escape") { this.value = ""; render(); }

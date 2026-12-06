@@ -506,7 +506,7 @@
             tabDragged = Date.now(); saveTabOrder();
             var dom = [].map.call($("ed-tablist").querySelectorAll(".ed-tab[data-k]"), function (b) { return b.dataset.k; });
             meta.pins = dom.filter(function (k) { return meta.pins.indexOf(k) >= 0; });
-            if (meta.mode === "az") { meta.mode = "custom"; saveMeta("Switched to your own order: tab order saved."); } else if (meta.pins.length) saveMeta("Tab order saved."); else toast("Tab order saved (in this browser).");
+            if (meta.mode !== "custom") { meta.mode = "custom"; saveMeta("Switched to your own order: tab order saved."); } else if (meta.pins.length) saveMeta("Tab order saved."); else toast("Tab order saved (in this browser).");
         }
         if (pendingRender && !drag && !Object.keys(open).length) load(true);
     }
@@ -525,9 +525,9 @@
     function paintTabs(kinds, c) {
         var box = $("ed-tablist"), many = kinds.length + 2 > 9, find = $("ed-tfind"), q = many ? E.kindSlug(find.value).replace(/-/g, "") : "";
         $("ed-tfwrap").hidden = !many;
-        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode === "az" ? "Lists are A-Z (switch to My order to drag)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span></button>"; };
+        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode !== "custom" ? "Lists are sorted (dragging one switches to My order)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span></button>"; };
         var ICON = { fix: "🔧 ", app: "💡 ", mirror: "🪞 ", other: "🗒 " };
-        var keys = E.sortTabs(kinds.concat(["all", "queue"]), meta, lsJson(ORDER_KEY, []));
+        var keys = E.sortTabs(kinds.concat(["all", "queue"]), meta, lsJson(ORDER_KEY, []), c);
         var hidden = 0;
         if (pref.hideEmpty) keys = keys.filter(function (k) { var keep = k === "all" || k === "queue" || k === pref.k || c[k] > 0; if (!keep) hidden++; return keep; });
         if (q) keys = keys.filter(function (k) { var n = k === "all" ? "all" : k === "queue" ? "queue" : KN(k); return k === pref.k || E.kindSlug(n).replace(/-/g, "").indexOf(q) >= 0 || k.replace(/[-\/]/g, "").indexOf(q) >= 0; });
@@ -557,7 +557,10 @@
         if (i >= 0) meta.pins.splice(i, 1); else meta.pins.push(k);
         saveMeta(i >= 0 ? "Unpinned" : "Pinned: it now comes first");
     };
-    $("ed-torder").onchange = function () { meta.mode = this.value === "az" ? "az" : "custom"; saveMeta(meta.mode === "az" ? "Lists sorted A-Z" : "Your own order (drag the tabs)"); };
+    $("ed-torder").onchange = function () {
+        var MSG = { custom: "Your own order (drag the tabs)", az: "Lists sorted A-Z", za: "Lists sorted Z-A", most: "Lists with the most open items first", least: "Lists with the fewest open items first" };
+        meta.mode = MSG[this.value] ? this.value : "custom"; saveMeta(MSG[meta.mode]);
+    };
     $("ed-tfind").addEventListener("input", function () { render(); });
     $("ed-tfind").addEventListener("keydown", function (e) {
         if (e.key === "Escape") { this.value = ""; render(); }

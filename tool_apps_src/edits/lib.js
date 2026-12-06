@@ -29,18 +29,24 @@
         var names = {}, pins = [];
         if (m.names && typeof m.names === "object") Object.keys(m.names).slice(0, 300).forEach(function (k) { var n = cleanName(m.names[k]); if (okKind(k) && n && kindSlug(n) === k) names[k] = n; });
         if (Array.isArray(m.pins)) m.pins.slice(0, 100).forEach(function (k) { if (typeof k === "string" && (okKind(k) || k === "all" || k === "queue") && pins.indexOf(k) < 0) pins.push(k); });
-        return { names: names, pins: pins, mode: m.mode === "az" ? "az" : "custom" };
+        return { names: names, pins: pins, mode: ORDER_MODES.indexOf(m.mode) >= 0 ? m.mode : "custom" };
     }
     /* The tab order: pinned lists first (in pin order), then the rest dragged (custom) or A-Z by the name shown; All / Queue stay
        where they are in custom mode and come first (after pins) in A-Z mode. */
-    function sortTabs(keys, meta, order) {
+    /* custom = dragged, az / za = by name, most / least = by open items (2026-12-06; counts = E.counts(items), ties go A-Z) */
+    var ORDER_MODES = ["custom", "az", "za", "most", "least"];
+    function sortTabs(keys, meta, order, counts) {
         meta = cleanMeta(meta);
         var pinned = meta.pins.filter(function (k) { return keys.indexOf(k) >= 0; });
         var rest = keys.filter(function (k) { return pinned.indexOf(k) < 0; });
-        if (meta.mode === "az") {
-            var fixed = rest.filter(function (k) { return k === "all" || k === "queue"; });
-            rest = fixed.concat(rest.filter(function (k) { return k !== "all" && k !== "queue"; })
-                .sort(function (a, b) { return kindName(a, meta.names).localeCompare(kindName(b, meta.names), undefined, { sensitivity: "base", numeric: true }); }));
+        if (meta.mode !== "custom") {
+            var fixed = rest.filter(function (k) { return k === "all" || k === "queue"; }), c = counts || {}, md = meta.mode;
+            var byName = function (a, b) { return kindName(a, meta.names).localeCompare(kindName(b, meta.names), undefined, { sensitivity: "base", numeric: true }); };
+            rest = fixed.concat(rest.filter(function (k) { return k !== "all" && k !== "queue"; }).sort(function (a, b) {
+                if (md === "za") return byName(b, a);
+                if (md === "most" || md === "least") { var d = (c[b] || 0) - (c[a] || 0); if (d) return md === "most" ? d : -d; }
+                return byName(a, b);
+            }));
         } else rest = orderTabs(rest, order);
         return pinned.concat(rest);
     }
