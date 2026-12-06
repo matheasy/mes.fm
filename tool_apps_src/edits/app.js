@@ -616,6 +616,16 @@
     $("ed-fstar").onchange = function () { pref.star = this.checked; savePref(); render(); };
     $("ed-sort").onchange = function () { pref.sort = this.value; savePref(); render(); };
     $("ed-tool").onchange = function () { pref.tool = this.value; savePref(); render(); };
+    /* A visible ✕ inside search boxes (phones show no clear button of their own). */
+    function addClear(inp, after) {
+        var w = document.createElement("span"); w.className = "ed-clrw"; inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+        var b = document.createElement("button"); b.type = "button"; b.className = "ed-clr"; b.setAttribute("aria-label", "Clear"); b.title = "Clear"; b.textContent = "✕"; w.appendChild(b);
+        var sync = function () { b.hidden = !inp.value; }; sync();
+        inp.addEventListener("input", sync); inp.addEventListener("keydown", function () { setTimeout(sync, 0); });
+        b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        b.onclick = function () { inp.value = ""; sync(); inp.focus(); after(); };
+    }
+    addClear($("ed-tfind"), render); addClear($("ed-q"), render);
     var qT = 0; $("ed-q").addEventListener("input", function () { clearTimeout(qT); qT = setTimeout(render, 120); });
     $("ed-q").addEventListener("keydown", function (e) { if (e.key === "Escape") { this.value = ""; render(); } });
 

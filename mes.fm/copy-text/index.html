@@ -1098,9 +1098,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<label class="cp-hive-enc"><input type="checkbox" id="cp-hive-encrypt" checked> <span><b>Encrypt</b> (recommended): only you can read it, with your Hive memo key</span></label>
 				<p class="cp-hive-warn" id="cp-hive-warn" role="note"></p>
 				<div class="cp-hive-acts">
-					<button type="button" class="tu-btn tu-btn--primary" id="cp-hive-save">Save to Hive</button>
-					<button type="button" class="tu-btn" id="cp-hive-load">Load from Hive</button>
+					<button type="button" class="tu-btn tu-btn--primary" id="cp-hive-save" title="Save your texts on Hive as the newest copy">☁ Update on Hive</button>
+					<button type="button" class="tu-btn" id="cp-hive-load" title="Bring this device up to the newest copy on Hive">⬇ Get newest from Hive</button>
 				</div>
+				<p class="tu-note cp-hive-how"><b>Update on Hive</b> after you change a text; on another device press <b>Get newest from Hive</b>. That's all. (Hive never edits a saved record, so each update quietly adds a new copy to your account, not a post; this page always uses the newest one.)</p>
 				<p class="tu-note cp-hive-msg" id="cp-hive-msg" aria-live="polite"></p>
 				<div id="cp-hive-list" class="cp-hive-list"></div>
 				<details class="cp-hive-more">
@@ -1216,7 +1217,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/copy-text/js/copy-text.js?v=22" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/text-size.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/copy-text/js/copy-text.js?v=23" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -110,8 +110,8 @@
 		hst = CTLib.status(state, hrec);
 		var hb0 = $("cp-hivebtn"); if (hb0 && hrec) hb0.textContent = "☁ Hive backup" + (hst.off || hst.gone ? " •" : " ✓");
 		if (!hrec || hivePref("state")) { el.hidden = true; return; }
-		var t = "☁ Last Hive backup: " + day(hrec.t, true) + (hrec.acct ? " (@" + hrec.acct + ")" : "") + ". ";
-		if (!hst.off && !hst.gone) { t += "Everything here is backed up."; el.className = "tu-note cp-hivestate is-ok"; }
+		var t = "☁ Last Hive update: " + day(hrec.t, true) + (hrec.acct ? " (@" + hrec.acct + ")" : "") + ". ";
+		if (!hst.off && !hst.gone) { t += "Hive has your newest texts."; el.className = "tu-note cp-hivestate is-ok"; }
 		else {
 			var bits = [];
 			if (hst.off) bits.push(hst.off + (hst.off === 1 ? " text is" : " texts are") + " new or changed since then");
@@ -119,7 +119,7 @@
 			t += bits.join("; ") + ": "; el.className = "tu-note cp-hivestate is-due";
 		}
 		el.textContent = t;
-		if (hst.off || hst.gone) { var b = document.createElement("button"); b.type = "button"; b.className = "tu-chip"; b.textContent = "Back up now"; b.onclick = function () { openHive(true); }; el.appendChild(b); }
+		if (hst.off || hst.gone) { var b = document.createElement("button"); b.type = "button"; b.className = "tu-chip"; b.textContent = "☁ Update on Hive"; b.onclick = function () { openHive(true); if (HV() && HV().user()) hiveSave(); }; el.appendChild(b); }
 		var x = document.createElement("button"); x.type = "button"; x.className = "cp-hs-x"; x.textContent = "Hide"; x.title = "Hide this line (bring it back in the Hive backup panel)";
 		x.onclick = function () { setHivePref("state", true); hiveSummary(); paintHivePrefs(); toast("Backup line hidden. The • / ✓ on the Hive backup button still shows it."); };
 		el.appendChild(x);
@@ -806,7 +806,8 @@
 		if (hiveBusy) return;
 		var snapData = CTLib.pickBoards(CTLib.snapshot(state), bkOff()), n = CTLib.count(snapData);
 		if (!n) { hmsg(CTLib.anyOff(bkOff()) ? "The ticked boards are empty (see What to back up)." : "There is nothing to save yet.", "err"); return; }
-		var enc = encOn();
+		var enc = encOn(), u0 = HV().user(), st0 = CTLib.status(state, hrec);
+		if (hrec && u0 && hrec.acct === u0.name && !st0.off && !st0.gone) { hmsg("Already up to date: Hive has the same texts as this device. Nothing to update.", "ok"); toast("Already up to date on Hive"); return; }
 		if (!enc && !confirm("Save WITHOUT encryption?\n\nAll " + n + " texts will be public on the Hive blockchain, readable by anyone, and can never be deleted.")) return;
 		busy(true);
 		var u = HV().user();
@@ -814,14 +815,14 @@
 			if (rc != null && rc < 3) throw new Error("Your account's Resource Credits are at " + rc.toFixed(0) + "%. They refill over about five days; try again later.");
 			return HS().save(HAPP, HNAME, snapData, { encrypt: enc, onProgress: function (m) { hmsg(m); } }).then(function (r) {
 				setRec(CTLib.record(snapData, Date.now(), u.name)); render.noFocus = true; render(); render.noFocus = false;
-				hmsg("Saved " + n + (n === 1 ? " text" : " texts") + " to @" + u.name + " on Hive (" + kb(r.bytes) + (enc ? (r.header && r.header.e === 2 ? ", locked with your passphrase (quantum-safe)" : ", encrypted") : ", NOT encrypted") + ")." +
-					(rc != null ? " Resource Credits before: " + rc.toFixed(0) + "%." : "") + " It shows up in the list within a few seconds.", "ok");
-				toast("Saved to Hive");
+				hmsg("Updated: Hive now has your " + n + (n === 1 ? " text" : " texts") + " (@" + u.name + ", " + kb(r.bytes) + (enc ? (r.header && r.header.e === 2 ? ", locked with your passphrase (quantum-safe)" : ", encrypted") : ", NOT encrypted") + ")." +
+					(rc != null ? " Resource Credits before: " + rc.toFixed(0) + "%." : "") + " On another device press Get newest from Hive.", "ok");
+				toast("Updated on Hive");
 				hiveList = null; setTimeout(function () { hiveLoad(true); }, 4000);
 			});
 		}).catch(function (e) { hmsg(errText(e), "err"); }).then(function () { busy(false); });
 	}
-	function hiveLoad(quiet) {
+	function hiveLoad(quiet, then) {
 		if (hiveBusy && !quiet) return;
 		var u = HV().user(); if (!u) return;
 		busy(true); if (!quiet) hmsg("Looking for your backups on Hive…");
@@ -832,7 +833,26 @@
 			var other = nw && nw.complete && (!hrec || hrec.acct !== u.name || nt - hrec.t > 120000);
 			if (!quiet) hmsg(saves.length ? "Found " + saves.length + (saves.length === 1 ? " backup" : " backups") + ". Pick one to load." +
 				(other ? " The newest one (" + when(nw.time) + ") was not made or loaded in this browser: press Add to mine on it to see which of your texts are in it." : "") : "No Copy Text backups found on @" + u.name + " yet.", saves.length ? "" : "err");
-		}).catch(function (e) { hmsg("Could not read from Hive: " + errText(e), "err"); }).then(function () { busy(false); });
+			return saves;
+		}).catch(function (e) { hmsg("Could not read from Hive: " + errText(e), "err"); return null; }).then(function (saves) { busy(false); if (then && saves) then(saves); });
+	}
+	/* ⬇ Get newest from Hive: read the list, open the newest copy and bring this device up to it (CTLib.update: no duplicates;
+	   texts changed here since the last update are kept). Undo right after. */
+	function getNewest() {
+		if (hiveBusy || !HV().user()) return;
+		hiveLoad(false, function (saves) {
+			var e = saves.filter(function (x) { return x.complete; })[0];
+			if (!e) { if (saves.length) hmsg("The newest copy on Hive is incomplete; try again in a minute.", "err"); return; }
+			var et = Date.parse(/Z$/.test(e.time) ? e.time : e.time + "Z");
+			busy(true); hmsg(e.lock === "pass" ? "Unlocking with your passphrase…" : e.encrypted ? "Confirm in Keychain: decrypt the copy with your memo key…" : "Opening the newest copy…");
+			HS().load(e).then(function (data) {
+				var snap = JSON.stringify(state), r = CTLib.update(state, data, hrec, uid);
+				setRec(CTLib.record(data, et || Date.now(), HV().user() ? HV().user().name : "")); save(); render();
+				var bits = []; if (r.added) bits.push(r.added + (r.added === 1 ? " new or updated text" : " new or updated texts")); if (r.removed) bits.push(r.removed + (r.removed === 1 ? " old version replaced" : " old versions replaced"));
+				if (bits.length) { hmsg("Up to date with Hive (" + shortWhen(e.time) + "): " + bits.join(", ") + ".", "ok"); toast("Got the newest from Hive", function () { state = JSON.parse(snap); save(); render(); }); }
+				else { hmsg("This device already has the newest texts from Hive (" + shortWhen(e.time) + ").", "ok"); toast("Already up to date"); }
+			}).catch(function (x) { hmsg(errText(x), "err"); }).then(function () { busy(false); });
+		});
 	}
 	var hivePick = {}; // save id -> ticked (to hide several at once)
 	function shortWhen(t) {
@@ -844,19 +864,19 @@
 	function paintList() {
 		var box = $("cp-hive-list");
 		if (!hiveList || !hiveList.length) { box.innerHTML = ""; hivePick = {}; return; }
-		var folded = hivePref("list"), tog = '<button type="button" class="tu-btn tu-btn--ghost cp-hb-tog" data-h="listtog" aria-expanded="' + !folded + '">' + (folded ? "▸ Show" : "▾ Hide") + ' your backups on Hive (' + hiveList.length + ')</button>';
+		var folded = !hivePref("listopen"), tog = '<button type="button" class="tu-btn tu-btn--ghost cp-hb-tog" data-h="listtog" aria-expanded="' + !folded + '">' + (folded ? "▸" : "▾") + ' Older copies on Hive (' + hiveList.length + ')</button>';
 		if (folded) { box.innerHTML = tog; return; }
 		var ids = hiveList.map(function (e) { return e.s; });
 		Object.keys(hivePick).forEach(function (k) { if (ids.indexOf(k) < 0) delete hivePick[k]; });
 		var n = Object.keys(hivePick).filter(function (k) { return hivePick[k]; }).length, all = n === hiveList.length;
 		box.innerHTML = tog + '<div class="cp-hb-bar"><label class="cp-hb-all"><input type="checkbox" data-hp="all"' + (all ? " checked" : "") + '> Select all</label>' +
 			'<button type="button" class="tu-btn tu-btn--ghost cp-hb-hide" data-h="forgetsel"' + (n ? "" : " disabled") + ' title="Hide the ticked backups from this list (the data stays on the blockchain)">Hide selected' + (n ? " (" + n + ")" : "") + '</button></div>' +
-			'<p class="cp-hb-note">These buttons bring a backup <b>onto this device</b>; they never change the backup. To back up the texts you have now, press <b>Save to Hive</b> (each save is a new backup: Hive backups can\'t be edited).</p><ul class="cp-hb">' + hiveList.map(function (e, i) {
+			'<p class="cp-hb-note">You only need these to go back to an older copy. They change this device, never Hive.</p><ul class="cp-hb">' + hiveList.map(function (e, i) {
 				var meta = HS().lockLabel(e) + " · " + esc(kb(e.bytes)) + (e.complete ? "" : " · incomplete");
 				return '<li class="cp-hb-row' + (hivePick[e.s] ? " is-on" : "") + '"><input type="checkbox" class="cp-hb-ck" data-hp="' + i + '"' + (hivePick[e.s] ? " checked" : "") + ' aria-label="Select the backup of ' + esc(when(e.time)) + '">' +
 					'<span class="cp-hb-when" title="' + esc(when(e.time)) + (e.encrypted ? " · encrypted" : " · not encrypted: public") + '"><b>' + esc(shortWhen(e.time)) + (i === 0 ? ' <span class="cp-hive-new">newest</span>' : "") + "</b>" +
 					'<small>' + meta + (e.trx ? ' · <a href="' + HS().explorer(e.trx) + '" target="_blank" rel="noopener" class="cp-hive-tx" title="See this backup on the blockchain">chain ↗</a>' : "") + "</small></span>" +
-					(e.complete ? '<span class="cp-hb-acts"><button type="button" class="tu-btn tu-btn--primary" data-h="merge" data-i="' + i + '" title="Copy the texts in this backup that are not on this device yet. Your own texts stay. Nothing on Hive changes.">⬇ Get missing texts</button><button type="button" class="tu-btn" data-h="replace" data-i="' + i + '" title="Throw away the texts on this device and use this backup instead. Nothing on Hive changes.">Replace mine</button></span>' : "") + "</li>";
+					(e.complete ? '<span class="cp-hb-acts"><button type="button" class="tu-btn tu-btn--primary" data-h="merge" data-i="' + i + '" title="Copy the texts in this backup that are not on this device yet. Your own texts stay. Nothing on Hive changes.">Add its texts to mine</button><button type="button" class="tu-btn" data-h="replace" data-i="' + i + '" title="Throw away the texts on this device and use this backup instead. Nothing on Hive changes.">Replace mine</button></span>' : "") + "</li>";
 			}).join("") + "</ul>";
 	}
 	$("cp-hive-list").addEventListener("change", function (e) {
@@ -880,7 +900,7 @@
 			} else {
 				var r = CTLib.merge(state, data, uid); save(); render();
 				toast(r.added ? "Got " + r.added + " from Hive" : "This device already has all of them", r.added ? function () { state = JSON.parse(snap); save(); render(); } : null);
-				hmsg(r.added ? "Copied " + r.added + (r.added === 1 ? " text" : " texts") + (r.boards ? " and " + r.boards + (r.boards === 1 ? " board" : " boards") : "") + " you didn't have. Your own texts were kept." : "Nothing to get: every text in that backup is already on this device, so nothing changed. (This button copies FROM a backup; to back up what you have now, press Save to Hive.)", "ok");
+				hmsg(r.added ? "Copied " + r.added + (r.added === 1 ? " text" : " texts") + (r.boards ? " and " + r.boards + (r.boards === 1 ? " board" : " boards") : "") + " you didn't have. Your own texts were kept." : "Nothing to add: every text in that copy is already on this device.", "ok");
 			}
 		}).catch(function (x) { hmsg(errText(x), "err"); }).then(function () { busy(false); });
 	}
@@ -895,7 +915,7 @@
 				hmsg(x.code === "nokeychain" ? "Hive Keychain is not installed in this browser (see below)." : errText(x), "err");
 				if (x.code === "nokeychain") $("cp-hive-help").innerHTML = HV().helpHtml();
 			});
-		} else if (a === "listtog") { setHivePref("list", !hivePref("list")); paintList(); var tb = $("cp-hive-list").querySelector(".cp-hb-tog"); if (tb) tb.focus();
+		} else if (a === "listtog") { setHivePref("listopen", !hivePref("listopen")); paintList(); var tb = $("cp-hive-list").querySelector(".cp-hb-tog"); if (tb) tb.focus();
 		} else if (a === "logout") { HV().logout(); hiveList = null; $("cp-hive-list").innerHTML = ""; hmsg(""); paintUser(); }
 		else if (a === "merge" || a === "replace") restoreFrom(+b.dataset.i, a);
 		else if (a === "forgetsel") {
@@ -918,7 +938,7 @@
 	});
 	$("cp-hive").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "cp-hive-name") { e.preventDefault(); $("cp-hive").querySelector('[data-h="login"]').click(); } else if (e.key === "Escape") closeHive(); });
 	$("cp-hive-save").onclick = hiveSave;
-	$("cp-hive-load").onclick = function () { hiveLoad(false); };
+	$("cp-hive-load").onclick = getNewest;
 	if (/[?&]hive=1\b/.test(location.search) || location.hash === "#hive") openHive(false);
 
 	/* ---------- cross-tab sync ---------- */

@@ -28,6 +28,34 @@
 		});
 		return { added: added, boards: boards };
 	}
+	/* update(): bring this device up to the newest Hive copy without duplicates. A note whose title + text was in the last
+	   backup this browser knew (rec) and is not in the newer copy was edited or deleted on another device, so it goes; notes
+	   changed here since then are kept; the newer copy's notes come in its own order. Boards missing from the copy are left
+	   alone (a backup can hold only some boards). Returns {added, removed, boards}. */
+	function update(state, incoming, rec, uid) {
+		valid(incoming);
+		var known = {}, out = { added: 0, removed: 0, boards: 0 };
+		(rec && Array.isArray(rec.h) ? rec.h : []).forEach(function (x) { known[x] = 1; });
+		incoming.boards.forEach(function (ib) {
+			if (!ib || !Array.isArray(ib.notes)) return;
+			var b = null; state.boards.forEach(function (x) { if (x.name === ib.name) b = x; });
+			if (!b) { b = { id: uid(), name: String(ib.name || "Imported").slice(0, 40), notes: [] }; state.boards.push(b); out.boards++; }
+			var inc = {}, have = {};
+			ib.notes.forEach(function (n) { if (n && typeof n.text === "string") inc[hash(n)] = 1; });
+			var mine = [];
+			b.notes.forEach(function (n, i) { var x = hash(n); if (inc[x] || !known[x]) { mine.push({ n: n, i: i, inc: !!inc[x] }); have[x] = n; } else out.removed++; });
+			var list = [];
+			ib.notes.forEach(function (n) {
+				if (!n || typeof n.text !== "string") return; var x = hash(n);
+				if (have[x] === null) return;
+				if (have[x]) { list.push(have[x]); have[x] = null; } else { list.push(cleanNote(n, uid)); have[x] = null; out.added++; }
+			});
+			// local-only notes go back at (about) the place they had
+			mine.forEach(function (m) { if (!m.inc && list.indexOf(m.n) < 0) list.splice(Math.min(m.i, list.length), 0, m.n); });
+			b.notes = list;
+		});
+		return out;
+	}
 	function replace(incoming, uid) {
 		valid(incoming);
 		var st = { v: 1, boards: [], cur: null };
@@ -149,7 +177,7 @@
 		if (s < 86400) { var h = Math.round(s / 3600); return h + (h === 1 ? " hour ago" : " hours ago"); }
 		var d = Math.round(s / 86400); return d + (d === 1 ? " day ago" : " days ago");
 	}
-	var api = { hash: hash, record: record, status: status, COLORS: COLORS, snapshot: snapshot, merge: merge, replace: replace, count: count,
+	var api = { hash: hash, record: record, status: status, COLORS: COLORS, snapshot: snapshot, merge: merge, update: update, replace: replace, count: count,
 		sig: sig, fileText: fileText, parseFile: parseFile, plan: plan, merge3: merge3, fromSnap: fromSnap, ago: ago, pickBoards: pickBoards, maskBoards: maskBoards, replacePart: replacePart, anyOff: anyOff };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	root.CTLib = api;

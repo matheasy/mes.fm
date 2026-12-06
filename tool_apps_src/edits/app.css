@@ -181,3 +181,13 @@ html body.dark-mode #ed .ed-tctl[aria-pressed="true"] {color:#ff8fb1; border-col
 #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(--ed-mute);}
 html body.dark-mode #ed .ed-rtn {background:#1c3050; color:#a9c8ff;}
 html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(--ed-mute);}
+
+/* ✕ clear button inside search boxes */
+#ed .ed-clrw {position:relative; display:inline-flex; align-items:center; min-width:0;}
+#ed .ed-bar .ed-clrw {flex:1 1 14em; min-width:10em;}
+#ed .ed-clrw > input {padding-right:2.1em; width:100%;}
+#ed .ed-clrw > input::-webkit-search-cancel-button {display:none; -webkit-appearance:none;}
+#ed .ed-clr {position:absolute; right:0.3em; top:50%; transform:translateY(-50%); width:1.7em; height:1.7em; border:0; border-radius:50%; background:var(--ed-line); color:var(--ed-fg); font:inherit; font-size:0.85em; line-height:1; cursor:pointer; padding:0;}
+#ed .ed-clr[hidden] {display:none;}
+#ed #ed-tfwrap .ed-clrw {width:11em;}
+@media (max-width: 640px) { #ed #ed-tfwrap {flex:1; display:flex;} #ed #ed-tfwrap[hidden] {display:none;} #ed #ed-tfwrap .ed-clrw {width:100%;} }

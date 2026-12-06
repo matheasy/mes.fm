@@ -194,3 +194,14 @@ function rnd(len) { let s = ""; while (s.length < len) s += Math.random().toStri
 
     console.log("\n" + n + " tests passed");
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// CTLib.update: newest Hive copy replaces notes edited elsewhere, keeps notes changed here
+(function () {
+	let k = 0; const uid = () => "u" + (++k);
+	const st = { boards: [{ id: "b", name: "My texts", notes: [{ id: "1", title: "mes", text: "v1" }, { id: "2", title: "", text: "other" }, { id: "3", title: "", text: "local new" }] }] };
+	const rec = CT.record({ boards: [{ name: "My texts", notes: [{ title: "mes", text: "v1" }, { title: "", text: "other" }] }] });
+	const r = CT.update(st, { boards: [{ name: "My texts", notes: [{ title: "mes", text: "v1 more" }, { title: "", text: "other" }] }] }, rec, uid);
+	assert.deepStrictEqual(st.boards[0].notes.map(n => n.text), ["v1 more", "other", "local new"]);
+	assert.deepStrictEqual([r.added, r.removed], [1, 1]);
+	console.log("CTLib.update ok");
+})();
