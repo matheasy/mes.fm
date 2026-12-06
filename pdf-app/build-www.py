@@ -331,7 +331,7 @@ def build_editor() -> None:
         ('id="pd-x-go">Download</button>', 'id="pd-x-go">Save</button>'),
         ('PD.printPdf = async function () {\n\t\tif (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit();',
          'PD.printPdf = async function () {\n\t\tif (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit(); if (window.MESAppPrint) { try { PD.toast("Preparing to print..."); var rp = await PD.exportBytes({ flatten: false }); return window.MESAppPrint(new Blob([rp.bytes], { type: "application/pdf" }), M.editedName(PD.doc.name)); } catch (e) { return PD.toast("Could not prepare the PDF for printing", 4000); } }'),
-        ('"/main_js/site-read-aloud.js?v=1"', '"js/site-read-aloud.js"'),
+        ('"/main_js/site-read-aloud.js?v=2"', '"js/site-read-aloud.js"'),
         ("Save it in this browser for next time (it never leaves your device)", "Save it on this phone for next time (it never leaves your phone)"),
         ("They are stored only in this browser.", "They are stored only on this phone."),
         ("Could not save the signature in this browser", "Could not save the signature on this phone"),

@@ -310,8 +310,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 	/* GPA Calculator 2.0 */
 	.tu [hidden] {display:none !important;}
-	.tu .gp-check {display:flex;align-items:center;gap:0.5em;cursor:pointer;font-size:1em;padding:0.55em 0;}
-	.tu .gp-check input {width:1.15em;height:1.15em;cursor:pointer;}
+	.tu .gp-check {text-transform:none;letter-spacing:normal;font-weight:400;display:block;cursor:pointer;font-size:1em;padding:0.55em 0;}
+	.tu .gp-check input {width:1.15em;height:1.15em;cursor:pointer;vertical-align:-0.2em;margin:0 0.4em 0 0;}
 	.tu .gp-check small {color:#6a7280;}
 	.tu .gp-prior {margin-top:0.8em;}
 	.tu .gp-prior summary {cursor:pointer;color:var(--accent);font-weight:700;}
@@ -363,6 +363,98 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .mes-optbar {display:flex;justify-content:space-between;align-items:center;gap:0.8em;margin:0 0 0.5em;font-size:0.85em;}
 	.tu .mes-optsum {opacity:0.75;} .tu .mes-optbar .mes-optbtn {margin-left:auto;background:none;border:0;padding:0.2em 0.1em;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;}
 	.tu .mes-optfold[hidden] {display:none;}
+
+/* 2026-12-03: scales, custom scale, charts */
+.tu .gp-scale-note {margin:0.45em 0 0;font-size:0.85em;}
+.tu #gp-scale button {white-space:nowrap;}
+.tu .gp-ctable {max-width:30em;}
+.tu .gp-ctable td {padding:0.25em 0.35em;}
+.tu .gp-ctable .tu-input {width:100%;min-width:3.5em;text-align:center;padding:0.35em;}
+.tu .gp-ctable .gp-cdel {padding:0.3em 0.6em;}
+.tu .gp-cfl {font-size:0.85em;color:#6a7280;align-self:center;margin-left:0.4em;}
+.tu .gp-h {margin:0 0 0.5em;font-size:1.05em;}
+.tu .gp-svg {display:block;width:100%;height:auto;overflow:visible;}
+.tu .gp-svg text {font-family:inherit;}
+.tu .gp-metercard {padding-top:0.6em;padding-bottom:0.3em;}
+.tu .gp-mlab {font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;pointer-events:none;}
+.tu .gp-axis {font-size:11px;fill:#6a7280;text-anchor:middle;}
+.tu .gp-mk {fill:#1f2937;} .tu .gp-mk2 {fill:#5a812d;}
+.tu .gp-mklab {font-size:13px;font-weight:700;fill:#1f2937;}
+.tu .gp-vlab {font-size:12px;font-weight:700;fill:#1f2937;text-anchor:middle;}
+.tu .gp-grid {stroke:#e3e7ec;stroke-width:1;}
+.tu .gp-svg .gp-l {text-anchor:start;} .tu .gp-svg .gp-r {text-anchor:end;}
+.tu .gp-svg .gp-vin {fill:#fff;}
+.tu .gp-two {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:1em;margin:1em 0;}
+.tu .gp-two > .tu-card {margin:0;}
+@media (max-width: 760px) { .tu .gp-two {grid-template-columns:minmax(0,1fr);} }
+.tu .gp-donutwrap {display:flex;flex-wrap:wrap;gap:0.8em 1.2em;align-items:center;}
+.tu .gp-donut {width:150px;height:150px;flex:0 0 150px;}
+.tu .gp-dtrack {fill:none;stroke:#eef1f4;stroke-width:28;}
+.tu .gp-dbig {font-size:28px;font-weight:800;fill:#1f2937;text-anchor:middle;}
+.tu .gp-dsm {font-size:12px;fill:#6a7280;text-anchor:middle;}
+.tu .gp-leg {list-style:none;margin:0;padding:0;flex:1 1 11em;min-width:0;font-size:0.92em;}
+.tu .gp-leg li {display:grid;grid-template-columns:1em 2.2em minmax(2em,1fr) auto;gap:0.45em;align-items:center;padding:0.18em 0;}
+.tu .gp-sw {display:inline-block;width:0.85em;height:0.85em;border-radius:3px;vertical-align:-0.05em;margin-right:0.35em;}
+.tu .gp-leg .gp-sw {margin:0;}
+.tu .gp-legbar, .tu .gp-hbar {display:block;height:0.5em;background:#eef1f4;border-radius:1em;overflow:hidden;}
+.tu .gp-legbar i, .tu .gp-hbar i {display:block;height:100%;border-radius:1em;}
+.tu .gp-leg li > span:last-child {font-size:0.88em;color:#6a7280;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.tu .gp-cell {display:flex;align-items:center;gap:0.5em;min-width:7.5em;}
+.tu .gp-num {flex:0 0 3.4em;font-variant-numeric:tabular-nums;}
+.tu .gp-hbar {flex:1 1 4em;}
+.tu .gp-dbar {flex:1 1 5em;position:relative;height:0.7em;background:#eef1f4;border-radius:1em;}
+.tu .gp-dbar::after {content:"";position:absolute;left:50%;top:-0.15em;bottom:-0.15em;width:1px;background:#9aa3ae;}
+.tu .gp-dbar i {position:absolute;top:0;bottom:0;border-radius:1em;}
+.tu .gp-dbar i.gp-up {background:#2f9e44;} .tu .gp-dbar i.gp-dn {background:#e03131;}
+.tu .gp-num.gp-up {color:#2b8a3e;font-weight:700;} .tu .gp-num.gp-dn {color:#c92a2a;font-weight:700;}
+.tu #gp-table tfoot td {font-weight:700;border-top:2px solid #b9c1cc;}
+.tu .gp-insight {margin:0 0 0.7em;padding:0.5em 0.75em;background:#edf3dc;border-radius:0.5em;font-size:0.95em;}
+.tu .gp-dot line {stroke:#1f2937;stroke-width:2;} .tu .gp-dot circle {fill:#fff;stroke:#1f2937;stroke-width:2.5;}
+.tu .gp-conv {margin-top:0.7em;display:flex;flex-wrap:wrap;align-items:center;gap:0.4em 0.6em;}
+.tu .gp-conv label {font-weight:700;font-size:0.92em;}
+.tu .gp-conv .tu-input {width:6em;text-align:center;}
+.tu .gp-refcard #gp-ref .gp-cell {max-width:16em;}
+.tu .gp-trend {margin-bottom:0.6em;}
+.tu .gp-tbar {cursor:pointer;outline:none;}
+.tu .gp-tbar:hover rect:first-child, .tu .gp-tbar:focus-visible rect:first-child {opacity:0.8;}
+.tu .gp-tsel text {font-weight:700;fill:#1f2937;}
+.tu .gp-cline {fill:none;stroke:#1f2937;stroke-width:2.5;stroke-dasharray:6 4;}
+.tu .gp-cdot {fill:#1f2937;}
+.tu .gp-legbox {fill:#7fa957;}
+.tu .gp-needchart {cursor:crosshair;margin-top:0.6em;}
+.tu .gp-nobad {fill:#e03131;opacity:0.08;}
+.tu .gp-nline {fill:none;stroke:#5a812d;stroke-width:3;}
+.tu .gp-nmk {stroke:#9aa3ae;stroke-dasharray:4 4;}
+.tu .gp-ndot {fill:#5a812d;stroke:#fff;stroke-width:2;}
+.tu .gp-lang {display:flex;justify-content:flex-end;margin:0 0 0.5em;}
+.tu .gp-lang details {position:relative;font-size:0.92em;}
+.tu .gp-lang summary {cursor:pointer;list-style:none;padding:0.3em 0.75em;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#1e293b;font-weight:600;user-select:none;}
+.tu .gp-lang summary::-webkit-details-marker {display:none;}
+.tu .gp-lang summary::after {content:" \25BE";}
+.tu .gp-lang ul {position:absolute;right:0;top:calc(100% + 4px);z-index:40;margin:0;padding:0.35em 0;list-style:none;min-width:11em;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.18);}
+.tu .gp-lang li a {display:block;padding:0.42em 1em;color:#1e293b !important;text-decoration:none !important;}
+.tu .gp-lang li a:hover, .tu .gp-lang li a:focus {background:#f1f5f9;}
+.tu .gp-lang li a[aria-current] {font-weight:700;color:#5a812d !important;}
+body.dark-mode #gp .gp-axis, body.dark-mode #gp .gp-dsm {fill:#a0a8b3;}
+body.dark-mode #gp .gp-mk, body.dark-mode #gp .gp-cdot {fill:#e7e9ee;}
+body.dark-mode #gp .gp-mk2 {fill:#9fcf6e;}
+body.dark-mode #gp .gp-mklab, body.dark-mode #gp .gp-vlab:not(.gp-vin), body.dark-mode #gp .gp-dbig, body.dark-mode #gp .gp-tsel text {fill:#e7e9ee;}
+body.dark-mode #gp .gp-grid {stroke:#3a3a3a;}
+body.dark-mode #gp .gp-dtrack {stroke:#2e2e2e;}
+body.dark-mode #gp .gp-legbar, body.dark-mode #gp .gp-hbar, body.dark-mode #gp .gp-dbar {background:#2e2e2e;}
+body.dark-mode #gp .gp-leg li > span:last-child, body.dark-mode #gp .gp-cfl {color:#a0a8b3;}
+body.dark-mode #gp .gp-num.gp-up {color:#8ce99a;} body.dark-mode #gp .gp-num.gp-dn {color:#ffa8a8;}
+body.dark-mode #gp #gp-table tfoot td {border-top-color:#666;}
+body.dark-mode #gp .gp-insight {background:#263018;color:#e7e9ee;}
+body.dark-mode #gp .gp-dot line {stroke:#e7e9ee;} body.dark-mode #gp .gp-dot circle {fill:#1a1a1a;stroke:#e7e9ee;}
+body.dark-mode #gp .gp-cline {stroke:#e7e9ee;}
+body.dark-mode #gp .gp-nline {stroke:#9fcf6e;} body.dark-mode #gp .gp-ndot {fill:#9fcf6e;stroke:#1a1a1a;}
+body.dark-mode #gp .gp-nobad {fill:#ff6b6b;opacity:0.12;}
+body.dark-mode #gp .gp-lang summary, body.dark-mode #gp .gp-lang ul {background:#1c1f26;border-color:#333948;color:#e7e9ee;}
+body.dark-mode #gp .gp-lang li a {color:#e7e9ee !important;}
+body.dark-mode #gp .gp-lang li a:hover {background:#2a2f3c;}
+body.dark-mode #gp .gp-lang li a[aria-current] {color:#9fcf6e !important;}
+@media print { .tu .gp-lang, .tu .gp-needchart, #gp-cfrom {display:none !important;} }
 
 
 	@media print {
@@ -497,6 +589,39 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu #gp-table td small{color:#9a9da3}
 	body.dark-mode .tu #gp-termsum .gp-trow:hover td,body.dark-mode .tu #gp-termsum tr.gp-sel td{background:#2b2f1e}
 	body.dark-mode .tu #gp-termsum .gp-total td{border-top:2px solid #404a58}
+	body.dark-mode .tu .gp-cfl{color:#9a9da3}
+	body.dark-mode .tu .gp-axis{fill:#9a9da3}
+	body.dark-mode .tu .gp-mk{fill:#ced3da}
+	body.dark-mode .tu .gp-mk2{fill:#b0d586}
+	body.dark-mode .tu .gp-mklab{fill:#ced3da}
+	body.dark-mode .tu .gp-vlab{fill:#ced3da}
+	body.dark-mode .tu .gp-grid{stroke:#29323d}
+	body.dark-mode .tu .gp-dtrack{stroke:#28333e}
+	body.dark-mode .tu .gp-dbig{fill:#ced3da}
+	body.dark-mode .tu .gp-dsm{fill:#9a9da3}
+	body.dark-mode .tu .gp-legbar,body.dark-mode .tu .gp-hbar{background:#1a1d20}
+	body.dark-mode .tu .gp-leg li > span:last-child{color:#9a9da3}
+	body.dark-mode .tu .gp-dbar{background:#1a1d20}
+	body.dark-mode .tu .gp-dbar::after{background:#24282d}
+	body.dark-mode .tu .gp-num.gp-up{color:#83d894}
+	body.dark-mode .tu .gp-num.gp-dn{color:#e37878}
+	body.dark-mode .tu #gp-table tfoot td{border-top:2px solid #404a58}
+	body.dark-mode .tu .gp-insight{background:#2b2f1e}
+	body.dark-mode .tu .gp-dot line{stroke:#374962}
+	body.dark-mode .tu .gp-dot circle{stroke:#374962}
+	body.dark-mode .tu .gp-tsel text{fill:#ced3da}
+	body.dark-mode .tu .gp-cline{stroke:#374962}
+	body.dark-mode .tu .gp-cdot{fill:#ced3da}
+	body.dark-mode .tu .gp-legbox{fill:#adc893}
+	body.dark-mode .tu .gp-nobad{fill:#ea7171}
+	body.dark-mode .tu .gp-nline{stroke:#84bd42}
+	body.dark-mode .tu .gp-nmk{stroke:#5f6976}
+	body.dark-mode .tu .gp-ndot{fill:#b0d586;stroke:#333333}
+	body.dark-mode .tu .gp-lang summary{border:1px solid #293747;background:#1a1a1a;color:#93a7c8}
+	body.dark-mode .tu .gp-lang ul{background:#1a1a1a;border:1px solid #293747}
+	body.dark-mode .tu .gp-lang li a{color:#93a7c8 !important}
+	body.dark-mode .tu .gp-lang li a:hover,body.dark-mode .tu .gp-lang li a:focus{background:#151a1e}
+	body.dark-mode .tu .gp-lang li a[aria-current]{color:#b0d586 !important}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -565,6 +690,7 @@ body.dark-mode #app-bar{background:#2b4015;}
 body.dark-mode #app-foot,body.dark-mode #app-foot p{color:#b9bdc4;}
 body.dark-mode #app-foot a{color:#b5d98a;}
 .tu .tu-seo{display:none;}
+.tu .gp-lang{display:none;}
 #app-foot strong{color:inherit;}
 /* big text sizes (zoom): let table headings and cells wrap so the tables fit the card instead of scrolling sideways */
 .tu .tu-table th,.tu .tu-table td{white-space:normal;padding:.5em .35em;overflow-wrap:anywhere;}
@@ -610,21 +736,35 @@ body.dark-mode #app-foot a{color:#b5d98a;}
   <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
 </nav>
 <main id="app-main">
-<div class="tu" id="gp">
+<div class="tu" id="gp" data-calc-dash data-dash-iw="31em">
+		<nav class="gp-lang" aria-label="Language"><details><summary>&#127760; English</summary><ul><li><a href="https://mes.fm/gpacalculator" target="_blank" rel="noopener" hreflang="en" lang="en" aria-current="page">English</a></li><li><a href="https://mes.fm/calculadora-gpa" target="_blank" rel="noopener" hreflang="es" lang="es">Español</a></li><li><a href="https://mes.fm/calculateur-gpa" target="_blank" rel="noopener" hreflang="fr" lang="fr">Français</a></li><li><a href="https://mes.fm/calculadora-gpa-pt" target="_blank" rel="noopener" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="https://mes.fm/gpa-jisuanqi" target="_blank" rel="noopener" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="https://mes.fm/gpa-calculator-hindi" target="_blank" rel="noopener" hreflang="hi" lang="hi">हिन्दी</a></li></ul></details></nav>
 		<div id="gp-notice" class="tu-card tu-card--tint" hidden style="margin-bottom:1em;"></div>
 
 		<div class="tu-card" id="gp-opts">
 			<div class="mes-optbar"><span id="gp-optsum" class="mes-optsum" hidden></span><button type="button" id="gp-opttoggle" class="mes-optbtn" aria-expanded="true">Hide options</button></div>
 			<div class="tu-row mes-optfold" style="align-items:flex-end;">
-				<div class="tu-field" style="flex:1 1 12em;">
+				<div class="tu-field" style="flex:2 1 18em;">
 					<span class="tu-label" id="gp-scale-label">GPA scale</span>
-					<div class="tu-seg" id="gp-scale" role="group" aria-labelledby="gp-scale-label" style="margin-top:0.3em;display:flex;">
+					<div class="tu-seg" id="gp-scale" role="group" aria-labelledby="gp-scale-label" style="margin-top:0.3em;display:flex;flex-wrap:wrap;">
 						<button type="button" data-scale="4" aria-pressed="true">4.0</button>
 						<button type="button" data-scale="433" aria-pressed="false">4.33</button>
+						<button type="button" data-scale="5" aria-pressed="false">5.0</button>
+						<button type="button" data-scale="10" aria-pressed="false">10 (CGPA)</button>
+						<button type="button" data-scale="c" aria-pressed="false">Custom</button>
 					</div>
+					<p class="tu-note gp-scale-note" id="gp-scale-note"></p>
 				</div>
-				<div class="tu-field" style="flex:2 1 16em;">
+				<div class="tu-field" style="flex:1 1 14em;" id="gp-wbox">
 					<label class="gp-check"><input type="checkbox" id="gp-weighted"> Weighted GPA <small>(honors +0.5, AP / IB +1.0)</small></label>
+				</div>
+			</div>
+			<div class="gp-custom" id="gp-custom" hidden>
+				<p class="tu-note" style="margin:0.6em 0 0.4em;">Your school's scale: each letter, its grade points and the lowest percentage that earns it (leave "From %" empty for a letter you only type as a letter).</p>
+				<div class="tu-table-wrap"><table class="tu-table gp-ctable" id="gp-crows"></table></div>
+				<div class="gp-btns" id="gp-cfrom">
+					<button type="button" class="tu-btn tu-btn--ghost" id="gp-cadd">+ Add a letter</button>
+					<span class="gp-cfl">Start from:</span>
+					<button type="button" class="tu-chip" data-from="4">4.0</button><button type="button" class="tu-chip" data-from="433">4.33</button><button type="button" class="tu-chip" data-from="5">5.0</button><button type="button" class="tu-chip" data-from="10">10</button>
 				</div>
 			</div>
 			<details class="gp-prior" id="gp-priorbox">
@@ -640,7 +780,7 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 
 		<div class="tu-card" id="gp-setup">
 			<div class="tu-field" style="max-width:20em;margin-bottom:0.4em;"><label for="gp-tname">Term name</label><input id="gp-tname" class="tu-input" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Fall 2026"></div>
-			<p class="tu-note" style="margin:0.4em 0 0.2em;">For each course type the grade as a <b>letter</b> (A, B+, C-) <i>or</i> a <b>percentage</b> (92) &mdash; you can mix them &mdash; and its credits. Leave credits blank if your school does not use them (each course then counts as 1).</p>
+			<p class="tu-note" style="margin:0.4em 0 0.2em;">For each course type the grade as a <b>letter</b> (A, B+, C-) <i>or</i> a <b>percentage</b> (92) (you can mix them) and its credits. Leave credits blank if your school does not use them (each course then counts as 1).</p>
 			<div id="gp-rows"></div>
 			<div class="gp-btns">
 				<button type="button" class="tu-btn tu-btn--primary" id="gp-add">+ Add a course</button>
@@ -649,14 +789,22 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 			<datalist id="gp-letters"></datalist>
 		</div>
 
-		<div id="gp-empty" class="tu-card tu-card--tint" style="margin-top:1em;"><span>Enter a grade for at least one course to see your GPA &mdash; or try an example: </span><span class="tu-chips" id="gp-examples" style="display:inline-flex;margin:0;vertical-align:middle;"></span></div>
+		<div id="gp-empty" class="tu-card tu-card--tint" style="margin-top:1em;"><span>Enter a grade for at least one course to see your GPA, or try an example: </span><span class="tu-chips" id="gp-examples" style="display:inline-flex;margin:0;vertical-align:middle;flex-wrap:wrap;"></span></div>
 
 		<div id="gp-out" hidden>
-			<div class="tu-stats" id="gp-hero" aria-live="polite"></div>
-			<div class="tu-card" id="gp-courses-card"><div class="tu-table-wrap"><table class="tu-table" id="gp-table"></table></div></div>
+			<div class="tu-stats" id="gp-hero" data-mes-speak="gpa" aria-live="polite"></div>
+			<div class="tu-card gp-metercard"><div id="gp-meter"></div></div>
+			<div class="gp-two">
+				<div class="tu-card" id="gp-donutcard"><h3 class="gp-h">Credits by grade</h3><div class="gp-donutwrap" id="gp-donut"></div></div>
+				<div class="tu-card gp-rulercard"><h3 class="gp-h">Percentage to grade</h3><div id="gp-ruler"></div><p class="tu-note" id="gp-rulernote" style="margin:0.2em 0 0;"></p>
+					<div class="gp-conv"><label for="gp-conv">Convert a grade:</label> <input id="gp-conv" class="tu-input" type="text" inputmode="text" autocomplete="off" maxlength="6" placeholder="e.g. 87"> <span id="gp-convout"></span></div>
+				</div>
+			</div>
+			<div class="tu-card" id="gp-courses-card"><h3 class="gp-h">Your courses</h3><p class="gp-insight" id="gp-insight" hidden></p><div class="tu-table-wrap"><table class="tu-table" id="gp-table"></table></div></div>
+			<div class="tu-card gp-refcard"><h3 class="gp-h" id="gp-reftitle"></h3><div class="tu-table-wrap"><table class="tu-table" id="gp-ref"></table></div></div>
 			<div id="gp-termsum-card" hidden>
 				<h2>All terms</h2>
-				<div class="tu-card"><div class="tu-table-wrap"><table class="tu-table" id="gp-termsum"></table></div></div>
+				<div class="tu-card"><div id="gp-trend"></div><div class="tu-table-wrap"><table class="tu-table" id="gp-termsum"></table></div><p class="tu-note" style="margin-bottom:0;">Click a term (bar or row) to open it.</p></div>
 			</div>
 
 			<h2>What GPA do I need next?</h2>
@@ -666,6 +814,7 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 					<div class="tu-field tu-field--sm" style="flex-basis:10em;"><label for="gp-pnext">Credits I will take next</label><input id="gp-pnext" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 15"></div>
 				</div>
 				<p id="gp-plan-out" class="gp-plan-out" aria-live="polite"></p>
+				<div id="gp-needwrap" hidden><div id="gp-needchart" class="gp-needchart" title="Click to choose the credits"></div><p class="tu-note" style="margin:0.2em 0 0;">The line shows the GPA you need next term for every number of credits. Click the chart to pick a number of credits.</p></div>
 			</div>
 		</div>
 
@@ -686,18 +835,36 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 			<p>GPA is a credit-weighted average of grade points. Each grade is turned into points on your school&rsquo;s scale, multiplied by the course&rsquo;s credits, added up and divided by the total credits:</p>
 			<p style="text-align:center;"><b>GPA = &Sigma; (grade points &times; credits) &divide; &Sigma; credits</b></p>
 			<p>For example an A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (4.0&times;3 + 3.0&times;4) &divide; 7 = <b>3.43</b>. A cumulative GPA works the same way across all your terms, which is why adding your earlier GPA and credits above gives your new overall figure.</p>
-			<h3>Scales used here</h3>
-			<div class="tu-table-wrap"><table class="tu-table" id="gp-ref"></table></div>
-			<p class="tu-note">Schools differ, especially around A+ and the lowest passing grade. See the <a href="https://mes.fm/gpacalculator/gpa-scale-4" target="_blank" rel="noopener">4.0 GPA scale</a> and <a href="https://mes.fm/gpacalculator/gpa-scale-433" target="_blank" rel="noopener">4.33 GPA scale</a> pages for the conversion tables. Percentages are rounded to the nearest whole number first.</p>
+			<h3>GPA from percentages</h3>
+			<p>Type a percentage like <b>87</b> instead of a letter and the calculator turns it into grade points with the scale you picked. Percentages are rounded to the nearest whole number first, so 89.5% counts as 90%. You can mix letters and percentages in one term. If your school uses different cut-offs, choose <em>Custom</em> and type its own table.</p>
+			<div class="tu-table-wrap"><table class="tu-table">
+				<thead><tr><th>Percentage</th><th>Letter</th><th>4.0 scale</th></tr></thead>
+				<tbody>
+					<tr><td>93&ndash;100</td><td>A</td><td>4.0</td></tr><tr><td>90&ndash;92</td><td>A-</td><td>3.7</td></tr><tr><td>87&ndash;89</td><td>B+</td><td>3.3</td></tr><tr><td>83&ndash;86</td><td>B</td><td>3.0</td></tr><tr><td>80&ndash;82</td><td>B-</td><td>2.7</td></tr><tr><td>77&ndash;79</td><td>C+</td><td>2.3</td></tr><tr><td>73&ndash;76</td><td>C</td><td>2.0</td></tr><tr><td>70&ndash;72</td><td>C-</td><td>1.7</td></tr><tr><td>67&ndash;69</td><td>D+</td><td>1.3</td></tr><tr><td>65&ndash;66</td><td>D</td><td>1.0</td></tr><tr><td>below 65</td><td>F</td><td>0.0</td></tr>
+				</tbody></table></div>
+			<h3>Which scale should I pick?</h3>
+			<ul>
+				<li><b>4.0</b>: the usual scale in US high schools and colleges. A and A+ are both 4.0.</li>
+				<li><b>4.33</b>: A+ is worth 4.33 (many Canadian universities and some US colleges); 90% and up is an A+.</li>
+				<li><b>5.0</b>: the Nigerian (NUC) scale and others like it: A = 5 (70% and up), B = 4, C = 3, D = 2, E = 1, F = 0.</li>
+				<li><b>10 (CGPA)</b>: the Indian UGC 10-point scale: O = 10 (90% and up), A+ = 9, A = 8, B+ = 7, B = 6, C = 5, P = 4, F = 0.</li>
+				<li><b>Custom</b>: any other school. Type each letter, its points and the lowest percentage that earns it; your scale is saved and travels with your share link.</li>
+			</ul>
+			<p class="tu-note">Schools differ, especially around A+ and the lowest passing grade. See the <a href="https://mes.fm/gpacalculator/gpa-scale-4" target="_blank" rel="noopener">4.0 GPA scale</a> and <a href="https://mes.fm/gpacalculator/gpa-scale-433" target="_blank" rel="noopener">4.33 GPA scale</a> pages for the conversion tables.</p>
+			<h3>Reading the charts</h3>
+			<p>The coloured bar under your GPA shows where it sits on the whole scale. <em>Credits by grade</em> shows how many of your credits earned each letter. <em>Effect on GPA</em> in the course table tells you how much higher or lower your GPA is because of each course: a 4-credit C pulls more than a 1-credit C. The strip under <em>Percentage to grade</em> shows the percentage cut-offs of your scale with your percentage grades as dots.</p>
 			<h3>Questions</h3>
 			<h4>What is a weighted GPA?</h4>
 			<p>A weighted GPA adds a bonus for harder courses. Tick <em>Weighted GPA</em> and mark each course Honors (+0.5) or AP / IB (+1.0). The bonus is not added to an F.</p>
 			<h4>What GPA do I need next term?</h4>
-			<p>Use <em>What GPA do I need next?</em>: enter the cumulative GPA you want and the credits you will take, and the calculator tells you what your next term has to average, or that the goal is out of reach.</p>
+			<p>Use <em>What GPA do I need next?</em>: enter the cumulative GPA you want and the credits you will take, and the calculator tells you what your next term has to average, or that the goal is out of reach. The chart shows the answer for every number of credits, so you can see how a heavier term helps.</p>
+			<h4>How do I turn a percentage into a GPA?</h4>
+			<p>Find the percentage in your school&rsquo;s table (above for the common 4.0 scale) and read its grade points. To get a GPA from several courses, multiply each course&rsquo;s points by its credits, add them up and divide by the total credits, which is what this calculator does for you.</p>
 			<h4>Is my data private?</h4>
-			<p>Yes. Everything stays in your browser. <a href="https://mes.fm/gpacalculator/grade-point-average" target="_blank" rel="noopener">What is GPA?</a> &middot; <a href="https://mes.fm/gpacalculator/tutorial" target="_blank" rel="noopener">Tutorial</a> &middot; <a href="https://mes.fm/gradecalculator" target="_blank" rel="noopener">Final Grade Calculator</a> &middot; <a href="https://mes.fm/weighted-average-calculator" target="_blank" rel="noopener">Weighted Average Calculator</a></p>
+			<p>Yes. Everything stays in your browser. <a href="https://mes.fm/gpacalculator/grade-point-average" target="_blank" rel="noopener">What is GPA?</a> &middot; <a href="https://mes.fm/gpacalculator/tutorial" target="_blank" rel="noopener">Tutorial</a> &middot; <a href="https://mes.fm/gradecalculator" target="_blank" rel="noopener">Final Grade Calculator</a> &middot; <a href="https://mes.fm/weighted-average-calculator" target="_blank" rel="noopener">Weighted Average Calculator</a> &middot; <a href="https://mes.fm/percentagecalculator" target="_blank" rel="noopener">Percentage Calculator</a></p>
 		</div>
 	</div>
+
 	
 </main>
 <div id="app-foot">
@@ -738,6 +905,6 @@ body.dark-mode #app-foot a{color:#b5d98a;}
   window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
 })();
 </script>
-<script src="js/app-update.js" data-app="gpa" data-ios="6824052607" data-android="fm.mes.gpacalculator" data-v-ios="1.0.1" data-v-android="1.0.1" data-code-android="2"></script>
+<script src="js/app-update.js" data-app="gpa" data-ios="6824052607" data-android="fm.mes.gpacalculator" data-v-ios="1.1" data-v-android="1.1" data-code-android="3"></script>
 </body>
 </html>

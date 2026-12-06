@@ -48,7 +48,7 @@ def extract(html: str):
     # first two are the shell reset + the page's own CSS (tool shell, _shared.css, app.css, derived dark block);
     # later ones are the web sidebar's (MES-ASIDE-HEAD)
     css = "\n".join(styles[:2])
-    start = html.index('<div class="tu" id="gc">')
+    start = html.index('<div class="tu" id="gc"')
     end = html.index("<!-- PC (Responsive/Rectangle)", start)
     tool = balanced(html[start:end].rstrip())
     return css, tool
@@ -58,7 +58,7 @@ def extract_wa(html: str):
     html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", html, flags=re.S)  # web-only tester note (main_js/android-testers.js)
     head = html.split("<body", 1)[0]
     styles = re.findall(r"<style>(.*?)</style>", head, flags=re.S)
-    start = html.index('<div class="tu" id="wa">')
+    start = html.index('<div class="tu" id="wa"')
     end = html.index("<!-- PC (Responsive/Rectangle)", start)
     return "\n".join(styles[:2]), balanced(html[start:end].rstrip())
 

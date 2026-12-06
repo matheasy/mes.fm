@@ -197,6 +197,9 @@ def clean(html: str, page_name: str) -> str:
     html = re.sub(r"href=(['\"])/percentagecalculator/?\1",
                   r'href="index.html"', html)
 
+    # guide pages and other site pages the app does not bundle (2026-12-02 guides, translated guides) -> the website, in the browser
+    html = re.sub(r'href="(/percentagecalculator/[a-z0-9-]+|/(?:%s)/[a-z0-9-]+)"' % "|".join(re.escape(x) for x in LANGS.values()),
+                  r'href="%s\1" target="_blank" rel="noopener"' % EXT, html)
     # remaining page-local asset refs
     html = html.replace('"/percentagecalculator/', '"')
     html = html.replace("'/percentagecalculator/", "'")

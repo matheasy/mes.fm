@@ -1142,6 +1142,7 @@
 	"use strict";
 	var A = window.MESAudio, DN = window.MESDenoise, D = DN && DN.dsp, root = document.getElementById("au");
 	if (!root || !A) return;
+	var TOUCH = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);   /* phones / tablets: no keyboard hints */
 	/* translations: language pages set window.AU_I18N = {code, name, locale, dir, s: {"English": "translation"}} before this script; English = the key itself */
 	var L = window.AU_I18N || null;
 	function T(s, v) { var t = L && L.s && L.s[s]; if (typeof t !== "string" || !t) t = s; return v ? t.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : t; }
@@ -1208,7 +1209,7 @@
 		bar.innerHTML = '<span class="au-cmp-t">' + T("Compare <b>{what}</b>:", { what: esc(nice) }) + '</span><div class="au-ab au-ab--bar" role="group" aria-label="' + esc(T("Hear the track before or after {what}", { what: nice })) + '"><button type="button" data-w="before" aria-pressed="' + (cmp.show === "before") + '">' + T("Original") + '</button><button type="button" data-w="after" aria-pressed="' + (cmp.show === "after") + '">' + (cl ? T("Cleaned") : T("After")) + '</button>' +
 			(cl ? '<button type="button" data-w="noise" aria-pressed="' + (cmp.show === "noise") + '" title="' + esc(T("Only what was removed (key N)")) + '">' + T("Noise only") + '</button>' : "") + '</div>' +
 			(cl ? '<label class="au-cmp-ck" title="' + esc(T("Play Noise only as loud as the original on average, so quiet noise is easy to hear")) + '"><input type="checkbox" data-act="match"' + (cmpMatch ? " checked" : "") + '> ' + T("Match levels") + '</label>' : "") +
-			'<span class="au-cmp-n">' + (cmp.report ? esc(repText(cmp.report)) + " " : "") + (cl ? T("Press Space to play, <kbd>B</kbd> to switch, <kbd>N</kbd> for noise only.") : T("Press Space to play, <kbd>B</kbd> to switch.")) + '</span><span class="au-cmp-r"><button type="button" class="au-btn au-btn--sm" data-act="undo" title="' + esc(T("Undo")) + ' (' + MOD + 'Z)">' + T("↶ Undo") + '</button><button type="button" class="au-btn au-btn--sm" data-act="keep">' + T("✓ Keep it") + '</button></span>';
+			'<span class="au-cmp-n">' + (cmp.report ? esc(repText(cmp.report)) + " " : "") + '<span class="au-kbh">' + (cl ? T("Press Space to play, <kbd>B</kbd> to switch, <kbd>N</kbd> for noise only.") : T("Press Space to play, <kbd>B</kbd> to switch.")) + '</span>' + '</span><span class="au-cmp-r"><button type="button" class="au-btn au-btn--sm" data-act="undo" title="' + esc(T("Undo")) + ' (' + MOD + 'Z)">' + T("↶ Undo") + '</button><button type="button" class="au-btn au-btn--sm" data-act="keep">' + T("✓ Keep it") + '</button></span>';
 		bar.querySelectorAll("[data-w]").forEach(function (b) { b.onclick = function () { setCompare(b.getAttribute("data-w")); }; });
 		bar.querySelector("[data-act=undo]").onclick = undo; bar.querySelector("[data-act=keep]").onclick = function () { endCompare(); };
 		var mk = bar.querySelector("[data-act=match]"); if (mk) mk.onchange = function () { setMatch(mk.checked); };
@@ -1303,6 +1304,30 @@
 		next();
 	}
 
+	/* ---------------- free sounds from Openverse (/main_js/openverse.js = MESOpenverse, loaded the first time) ---------------- */
+	var ovLoad = null;
+	function loadOv() {
+		if (window.MESOpenverse) return Promise.resolve(window.MESOpenverse);
+		if (!ovLoad) ovLoad = new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "/main_js/openverse.js?v=1"; sc.onload = function () { ok(window.MESOpenverse); }; sc.onerror = function () { ovLoad = null; no(new Error("load")); }; document.head.appendChild(sc); });
+		return ovLoad;
+	}
+	function openSounds() {
+		var box = el("div", { class: "au-ov" }); openPanel(T("Free sounds (Openverse)"), box); panel = "sounds";
+		loadOv().then(function (O) {
+			var p = O.panel(box, { kinds: ["sound", "music"], T: T, key: "mes-audio:openverse", toast: toast, accent: "#0369a1", addLabel: T("Add as a track"),
+				onAdd: function (file, it) {
+					return file.arrayBuffer().then(decode).then(abToCh).then(function (ch) {
+						if (!ch || !ch[0] || !ch[0].length) throw new Error("empty");
+						stopAll(); var first = !S.tracks.length; addTrackFrom(ch, it.title, first ? 0 : S.cursor || 0);
+						if (first) { S.name = it.title; zoomFit(); }
+						commit(T("Add {name}", { name: it.title })); tick();
+						toast(it.needsCredit ? T("Added as a new track. Copy its credit from the list below the results.") : T("Added as a new track. No credit needed."));
+					});
+				} });
+			p.start();
+		}).catch(function () { box.innerHTML = '<p class="au-note">' + esc(T("Openverse did not answer. Try again in a moment.")) + "</p>"; });
+	}
+
 	/* ---------------- view ---------------- */
 	var cv = $("au-cv"), over = $("au-over"), ruler = $("au-ruler"), lanes = $("au-lanes"), heads = $("au-heads"), scrollBox = $("au-scroll"), W = 800, dpr = 1;
 	function laneW() { /* the ruler is always shown; the lanes are hidden (display:none) while the editor is empty */ return Math.max(100, lanes.clientWidth || ruler.clientWidth); }
@@ -1321,7 +1346,19 @@
 	var raf = 0;
 	function draw() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; drawNow(); }); }
 	function sizeCanvas(c, w, h) { if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } c.style.width = w + "px"; c.style.height = h + "px"; }
+	/* where you were (cursor, zoom, scroll): localStorage mes-audio:pos, put back when the last session is restored */
+	var POSKEY = "mes-audio:pos", posT = 0, posLast = "";
+	function savePos() { if (!S.tracks.length) return; var v = JSON.stringify({ c: S.cursor, s: S.start, z: S.spp, sr: S.sr }); if (v === posLast) return; posLast = v; try { localStorage.setItem(POSKEY, v); } catch (e) { /* ignore */ } }
+	function savePosSoon() { if (!posT) posT = setTimeout(function () { posT = 0; savePos(); }, 500); }
+	window.addEventListener("pagehide", savePos);
+	document.addEventListener("visibilitychange", function () { if (document.hidden) savePos(); });
+	function restorePos() {
+		var p = null; try { p = JSON.parse(localStorage.getItem(POSKEY) || "null"); } catch (e) { /* ignore */ }
+		if (!p || p.sr !== S.sr || !(p.z > 0)) return false;
+		var end = projEnd(); S.cursor = Math.max(0, Math.min(Math.round(p.c || 0), end)); S.spp = p.z; S.start = p.s || 0; clampView(); draw(); return true;
+	}
 	function drawNow() {
+		savePosSoon();
 		dpr = window.devicePixelRatio || 1; W = laneW(); clampView();
 		var nT = S.tracks.length, h = Math.max(1, nT) * S.laneH;
 		sizeCanvas(cv, W, h); sizeCanvas(over, W, h); sizeCanvas(ruler, W, 28);
@@ -1357,6 +1394,11 @@
 				for (var kk = 0; kk < Math.min(nch, gc.ch.length); kk++) drawWave(g, gc, kk, gx0, gx1, top + kk * chH, chH, "rgba(148,160,180,0.45)");
 			});
 			for (var k = 0; k < nch; k++) drawWave(g, c, k, cx0, cx1, top + k * chH, chH, t.mute ? "#5b6472" : col);
+			/* stereo: name the two waveforms (top = left channel, bottom = right) at the visible start of the clip */
+			if (nch === 2 && chH >= 18 && cx1 - cx0 > 30) {
+				g.font = "bold 11px system-ui,sans-serif";
+				["L", "R"].forEach(function (lb, k) { var bx = cx0 + 5, by = top + k * chH + 3; g.fillStyle = "rgba(10,14,18,0.75)"; g.fillRect(bx, by, 16, 15); g.fillStyle = "#cfe9ee"; g.fillText(lb, bx + 4, by + 11.5); });
+			}
 		});
 		if (inCmp) { g.font = "bold 11px system-ui,sans-serif"; var lab = cmp.show === "before" ? T("ORIGINAL (playing)") : cmp.show === "noise" ? T("NOISE ONLY (playing) · grey = cleaned") + (cmpMatch ? " · " + T("levels matched") : "") : isClean(cmp.fid) ? T("CLEANED (playing) · grey = original") : T("AFTER (playing) · grey = original"); var tw = g.measureText(lab).width; g.fillStyle = "rgba(11,13,17,0.75)"; g.fillRect(W - tw - 16, y0 + lh - 20, tw + 12, 16); g.fillStyle = cmp.show === "before" ? "#fbbf24" : cmp.show === "noise" ? "#f87171" : "#5eead4"; g.fillText(lab, W - tw - 10, y0 + lh - 8); }
 	}
@@ -1471,7 +1513,7 @@
 		if (document.activeElement !== $("au-sa")) $("au-sa").value = S.sel ? fmt(S.sel.a) : "";
 		if (document.activeElement !== $("au-sb")) $("au-sb").value = S.sel ? fmt(S.sel.b) : "";
 		$("au-slen").textContent = S.sel ? "(" + fmt(S.sel.b - S.sel.a, 2) + ")" : "";
-		var tot = Math.max(end, S.sr * 10), vis = W * S.spp, hs = $("au-hs"); hs.max = 1000; hs.value = tot > vis ? Math.round(S.start / Math.max(1, tot - vis * 0.5) * 1000) : 0; hs.disabled = tot <= vis;
+		var vis = W * S.spp; hsPaint();
 		$("au-vrange").textContent = fmt(S.start, 1) + " – " + fmt(S.start + vis, 1);
 		$("au-zoomlab").textContent = S.spp < 1 ? Math.round(1 / S.spp) + " px/sample" : (S.sr / S.spp).toFixed(S.sr / S.spp < 10 ? 1 : 0) + " px/s";
 		$("au-spec").setAttribute("aria-pressed", S.spec); $("au-loop").setAttribute("aria-pressed", loop);
@@ -1483,6 +1525,7 @@
 	function clipAt(t, n) { for (var i = t.clips.length - 1; i >= 0; i--) { var c = t.clips[i]; if (n >= c.start && n < c.start + A.clipLen(c)) return c; } return null; }
 	var pointers = new Map(), pinch = null;
 	cv.addEventListener("pointerdown", function (e) {
+		if (e.button === 1) { e.preventDefault(); cv.setPointerCapture(e.pointerId); drag = { kind: "pan", x0: e.offsetX, s0: S.start }; cv.classList.add("au-cv-pan"); return; }
 		if (e.button === 2) return; cv.focus({ preventScroll: true }); actx();
 		pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
 		if (pointers.size === 2) { var ps = Array.from(pointers.values()); pinch = { d: Math.abs(ps[0].x - ps[1].x) || 1, spp: S.spp, x: (ps[0].x + ps[1].x) / 2, start: S.start }; drag = null; return; }
@@ -1504,6 +1547,7 @@
 		if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
 		if (pinch && pointers.size === 2) { var ps = Array.from(pointers.values()), d = Math.abs(ps[0].x - ps[1].x) || 1, mx = (ps[0].x + ps[1].x) / 2; S.spp = Math.max(1 / 16, pinch.spp * pinch.d / d); S.start = pinch.start + pinch.x * pinch.spp - mx * S.spp; clampView(); draw(); return; }
 		if (!drag) { var ti0 = laneAt(e.offsetY); cv.style.cursor = ti0 >= 0 && clipAt(S.tracks[ti0], nOf(e.offsetX)) && e.offsetY - ti0 * S.laneH < 16 ? "grab" : "text"; return; }
+		if (drag.kind === "pan") { S.start = drag.s0 - (e.offsetX - drag.x0) * S.spp; clampView(); draw(); return; }
 		var n = nOf(e.offsetX), ti = Math.max(0, Math.min(S.tracks.length - 1, laneAt(Math.max(0, e.offsetY))));
 		if (drag.kind === "move") {
 			var ns = Math.max(0, drag.s0 + n - drag.n0); if (Math.abs(n - drag.n0) > 2 * S.spp) drag.moved = true;
@@ -1521,6 +1565,7 @@
 	function endPointer(e) {
 		pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null;
 		if (!drag) return; var d = drag; drag = null;
+		if (d.kind === "pan") { cv.classList.remove("au-cv-pan"); return; }
 		if (d.kind === "move") {
 			if (d.toTi != null && d.toTi !== d.ti) { var src = trackById(d.t.id), dst = S.tracks[d.toTi]; setTrack(A.withClips(src, src.clips.filter(function (o) { return o.id !== d.c.id; }))); dst = trackById(dst.id); setTrack(A.withClips(dst, dst.clips.concat([{ id: d.c.id, start: d.c.start, ch: A.conform(d.c.ch, dst.nch) }]))); }
 			if (d.moved || d.toTi !== d.ti) commit("Move clip"); else { S.sel = { a: d.c.start, b: d.c.start + A.clipLen(d.c) }; S.selT = [d.t.id]; afterSel(); }
@@ -1531,17 +1576,49 @@
 	}
 	cv.addEventListener("pointerup", endPointer); cv.addEventListener("pointercancel", endPointer);
 	cv.addEventListener("dblclick", function (e) { var ti = laneAt(e.offsetY); if (ti < 0) return; var t = S.tracks[ti], c = clipAt(t, nOf(e.offsetX)); if (c) { S.sel = { a: c.start, b: c.start + A.clipLen(c) }; S.selT = [t.id]; afterSel(); } });
-	function onWheel(e) {
-		if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0025), e.offsetX); return; }
-		if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) { e.preventDefault(); S.start += (e.shiftKey ? e.deltaY : e.deltaX) * S.spp; draw(); }
+	/* sideways scrolling: Shift+wheel (macOS already turns it into deltaX, Windows / Linux keep deltaY: whichever moved is used),
+	   a sideways trackpad swipe, plain wheel over the ruler / the scrollbar, the middle mouse button (drag), the scrollbar and its arrows, PageUp / PageDown */
+	function viewMax() { var end = Math.max(projEnd(), S.sr * 10); return Math.max(0, end - laneW() * S.spp * 0.5); }
+	function hScroll(px) { S.start += px * S.spp; clampView(); draw(); }
+	function wheelPx(e, d) { return d * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? W : 1); }
+	function onWheel(e, side, x) {
+		var dx = wheelPx(e, e.deltaX), dy = wheelPx(e, e.deltaY);
+		if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomAt(Math.exp(-dy * 0.0025), x == null ? e.offsetX : x); return; }
+		if (e.shiftKey || side || Math.abs(dx) > Math.abs(dy)) { var d = Math.abs(dx) > Math.abs(dy) ? dx : dy; if (!d) return; e.preventDefault(); hScroll(d); }
 	}
-	cv.addEventListener("wheel", onWheel, { passive: false }); ruler.addEventListener("wheel", onWheel, { passive: false });
+	cv.addEventListener("wheel", function (e) { onWheel(e, false); }, { passive: false });
+	ruler.addEventListener("wheel", function (e) { onWheel(e, true); }, { passive: false });
+	heads.addEventListener("wheel", function (e) { if (e.ctrlKey || e.metaKey) return; onWheel(e, false, W / 2); }, { passive: false });
+	cv.addEventListener("mousedown", function (e) { if (e.button === 1) e.preventDefault(); });   /* no browser auto-scroll on middle click */
 	/* ruler: click = seek, drag = select on all tracks */
 	var rdrag = null;
 	ruler.addEventListener("pointerdown", function (e) { actx(); ruler.setPointerCapture(e.pointerId); rdrag = { a: nOf(e.offsetX), x0: e.offsetX, moved: false }; });
 	ruler.addEventListener("pointermove", function (e) { if (!rdrag) return; if (Math.abs(e.offsetX - rdrag.x0) > 3) rdrag.moved = true; if (!rdrag.moved) return; var n = nOf(e.offsetX), a = Math.max(0, Math.min(rdrag.a, n)), b = Math.max(rdrag.a, n); S.sel = b > a ? { a: a, b: b } : null; S.selT = S.tracks.map(function (t) { return t.id; }); draw(); });
 	ruler.addEventListener("pointerup", function (e) { if (!rdrag) return; var d = rdrag; rdrag = null; if (!d.moved) { var n = Math.max(0, nOf(e.offsetX)), mk = S.markers.filter(function (m) { return Math.abs(xOf(m.t) - e.offsetX) < 6; })[0]; setCursor(mk ? mk.t : n); if (playing) playFrom(S.cursor); } afterSel(); });
-	$("au-hs").addEventListener("input", function () { var tot = Math.max(projEnd(), S.sr * 10), vis = W * S.spp; S.start = (+this.value / 1000) * Math.max(0, tot - vis * 0.5); draw(); });
+	var hsb = $("au-hsb"), hst = $("au-hst"), hdrag = null;
+	function hsGeom() { var tw = Math.max(1, hsb.clientWidth - 2), vis = W * S.spp, mx = viewMax(), w = Math.min(tw, Math.max(24, tw * vis / (mx + vis))); return { tw: tw, w: w, mx: mx }; }
+	function hsPaint() { var g = hsGeom(); hsb.classList.toggle("is-off", g.mx <= 0); hst.style.width = (g.mx > 0 ? g.w : g.tw) + "px"; hst.style.left = (g.mx > 0 ? (g.tw - g.w) * Math.min(1, S.start / g.mx) : 0) + "px"; hsb.setAttribute("aria-valuenow", g.mx > 0 ? Math.round(S.start / g.mx * 100) : 0); }
+	hsb.addEventListener("pointerdown", function (e) {
+		var g = hsGeom(); if (g.mx <= 0 || e.button > 0) return; e.preventDefault(); hsb.focus({ preventScroll: true });
+		hsb.setPointerCapture(e.pointerId); hsb.classList.add("is-drag");
+		if (e.target !== hst) { var r = hst.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right) { var hr = hsb.getBoundingClientRect(); S.start = (e.clientX - hr.left - 1 - g.w / 2) / Math.max(1, g.tw - g.w) * g.mx; clampView(); draw(); } }
+		hdrag = { x0: e.clientX, s0: S.start };   /* a click beside the thumb jumps there, then keeps dragging */
+	});
+	hsb.addEventListener("pointermove", function (e) { if (!hdrag) return; var g = hsGeom(); S.start = hdrag.s0 + (e.clientX - hdrag.x0) / Math.max(1, g.tw - g.w) * g.mx; clampView(); draw(); });
+	function hsEnd() { hdrag = null; hsb.classList.remove("is-drag"); }
+	hsb.addEventListener("pointerup", hsEnd); hsb.addEventListener("pointercancel", hsEnd);
+	hsb.addEventListener("keydown", function (e) {
+		var k = e.key, d = k === "ArrowLeft" ? -0.1 : k === "ArrowRight" ? 0.1 : k === "PageUp" ? -0.9 : k === "PageDown" ? 0.9 : 0;
+		if (d) { e.preventDefault(); e.stopPropagation(); hScroll(d * W); } else if (k === "Home" || k === "End") { e.preventDefault(); e.stopPropagation(); S.start = k === "Home" ? 0 : viewMax(); clampView(); draw(); }
+	});
+	root.querySelector(".au-hbar").addEventListener("wheel", function (e) { onWheel(e, true, W / 2); }, { passive: false });
+	function holdBtn(b, fn) {
+		var t1 = 0, t2 = 0; function stop() { clearTimeout(t1); clearInterval(t2); t1 = t2 = 0; }
+		b.addEventListener("pointerdown", function (e) { if (e.button > 0) return; e.preventDefault(); fn(); stop(); t1 = setTimeout(function () { t2 = setInterval(fn, 50); }, 350); });
+		["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { b.addEventListener(ev, stop); });
+		b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fn(); } });
+	}
+	holdBtn($("au-hsl"), function () { hScroll(-W * 0.12); }); holdBtn($("au-hsr"), function () { hScroll(W * 0.12); });
 	function setCursor(n) { S.cursor = Math.max(0, Math.round(n)); draw(); }
 	function parseSelInputs() {
 		var a = A.parseTime($("au-sa").value), b = A.parseTime($("au-sb").value);
@@ -1792,7 +1869,7 @@
 				bz.done(); out.forEach(function (t) { setTrack(t); }); commit(fx.name);
 				var rep = fl ? A.noiseReport(fl.b, fl.a) : null;
 				startCompare({ label: fx.name, fid: fx.id, before: beforeTracks, after: S.tracks, a: a, b: b, ids: tt.map(function (t) { return t.id; }), report: rep });
-				if (!quiet) toast(T("{what} applied.", { what: fx.name }) + (rep ? " " + repText(rep) : "") + " " + T("Press B to compare."), { label: T("Undo"), fn: undo });
+				if (!quiet) toast(T("{what} applied.", { what: fx.name }) + (rep ? " " + repText(rep) : "") + (TOUCH ? "" : " " + T("Press B to compare.")), { label: T("Undo"), fn: undo });
 				showResult(fx, rep);
 				return;
 			}
@@ -1896,20 +1973,121 @@
 		});
 	}
 	function exportLabels() { var txt = S.markers.map(function (m) { var s = (m.t / S.sr).toFixed(6); return s + "\t" + s + "\t" + m.name; }).join("\n") + "\n"; download(new Blob([txt], { type: "text/plain" }), A.fileName((S.name || "audio") + "-markers", "txt")); }
-	function showHelp() {
-		var k = [["Space", T("Play / pause")], ["Home / End", T("Start / end")], ["← / →", T("Move 1 s (Shift = extend selection)")], [MOD + "Z", T("Undo")], [MOD + "Shift+Z", T("Redo")], [MOD + "X / C / V", T("Cut, copy, paste")], ["Delete", T("Delete selection")], [MOD + "I", T("Split")], [MOD + "T", T("Trim to selection")], [MOD + "L", T("Silence selection")], [MOD + "D", T("Duplicate to new track")], [MOD + "A", T("Select all")], ["Esc", T("Clear selection / close")], ["M", T("Add marker")], ["[ / ]", T("Previous / next marker")], ["R", T("Record")], ["Backspace", T("Start the recording over")], ["L", T("Loop on / off")], ["+ / −", T("Zoom in / out")], ["0", T("Fit project")], [MOD + "3", T("Zoom to selection")], ["S", T("Spectrogram")], ["N", T("Noise removal")], ["E", T("Effects list")], ["B", T("A / B while previewing")], [MOD + "E", T("Export")], [MOD + "K", T("Search commands")], ["F", T("Fill window")], ["Shift+F", T("Full screen")], ["?", T("This list")]];
-		openPanel(T("Keyboard shortcuts"), '<div class="au-help">' + k.map(function (x) { return "<div><kbd>" + esc(x[0]) + "</kbd><span>" + esc(x[1]) + "</span></div>"; }).join("") + '</div><div class="au-note">' + T("Ctrl+wheel or pinch zooms; Shift+wheel scrolls sideways. Drag a clip by its title bar to move it (also to another track).") + '</div>');
-		panel = "help";
+	/* ---------------- keyboard shortcuts: changeable, own keys in localStorage mes-audio:keys = {action id: [combo, ...]} ----------------
+	   A combo is "Mod+Shift+Z" (Mod = Ctrl, or Cmd on a Mac), "Alt+K", "F", "Shift+F", "?" or a key name like "PageUp". Shift is part of letters and
+	   named keys only (a "?" or "+" already says Shift). Space, the arrows, Delete, Backspace and Esc stay fixed (FIXED). */
+	var KEYACTS = [
+		{ id: "undo", name: T("Undo"), keys: ["Mod+Z"], fn: undo, any: 1 }, { id: "redo", name: T("Redo"), keys: ["Mod+Shift+Z", "Mod+Y"], fn: redo, any: 1 },
+		{ id: "cut", name: T("Cut"), keys: ["Mod+X"], fn: doCut }, { id: "copy", name: T("Copy"), keys: ["Mod+C"], fn: doCopy }, { id: "paste", name: T("Paste"), keys: ["Mod+V"], fn: doPaste },
+		{ id: "split", name: T("Split"), keys: ["Mod+I"], fn: doSplit }, { id: "trim", name: T("Trim to selection"), keys: ["Mod+T"], fn: doTrim },
+		{ id: "silence", name: T("Silence selection"), keys: ["Mod+L"], fn: doSilence }, { id: "dup", name: T("Duplicate to new track"), keys: ["Mod+D"], fn: doDuplicate },
+		{ id: "selall", name: T("Select all"), keys: ["Mod+A"], fn: selectAll },
+		{ id: "home", name: T("Go to start"), keys: ["Home"], fn: function () { setCursor(0); S.start = 0; if (playing) playFrom(0); draw(); } },
+		{ id: "end", name: T("Go to end"), keys: ["End"], fn: function () { setCursor(projEnd()); S.start = projEnd() - W * S.spp * 0.9; draw(); } },
+		{ id: "scrolll", name: T("Scroll left"), keys: ["PageUp"], fn: function () { hScroll(-W * 0.8); } }, { id: "scrollr", name: T("Scroll right"), keys: ["PageDown"], fn: function () { hScroll(W * 0.8); } },
+		{ id: "zoomin", name: T("Zoom in"), keys: ["+", "="], fn: function () { zoomAt(2, W / 2); } }, { id: "zoomout", name: T("Zoom out"), keys: ["-", "_"], fn: function () { zoomAt(0.5, W / 2); } },
+		{ id: "fit", name: T("Fit project"), keys: ["0"], fn: zoomFit }, { id: "zoomsel", name: T("Zoom to selection"), keys: ["Mod+3"], fn: zoomSel },
+		{ id: "marker", name: T("Add marker"), keys: ["M"], fn: addMarker }, { id: "prevmk", name: T("Previous marker"), keys: ["["], fn: function () { jumpMarker(-1); } }, { id: "nextmk", name: T("Next marker"), keys: ["]"], fn: function () { jumpMarker(1); } },
+		{ id: "rec", name: T("Record"), keys: ["R"], fn: toggleRec },
+		{ id: "loop", name: T("Loop on / off"), keys: ["L"], fn: function () { loop = !loop; store("loop", loop); syncUi(); toast(loop ? T("Loop on") : T("Loop off")); } },
+		{ id: "spec", name: T("Spectrogram"), keys: ["S"], fn: function () { S.spec = !S.spec; store("spec", S.spec); draw(); } },
+		{ id: "fx", name: T("Effects list"), keys: ["E"], fn: openFxList },
+		{ id: "ab", name: T("A / B while previewing"), keys: ["B"], fn: function () { if (preview && preview.playing) setAB(preview.which === "B" ? "A" : "B"); else if (cmp) setCompare(cmp.show === "after" ? "before" : "after"); } },
+		{ id: "noise", name: T("Noise removal"), keys: ["N"], fn: function () { if (preview && preview.playing && preview.noise) setAB(preview.which === "N" ? "B" : "N"); else if (cmp && isClean(cmp.fid)) setCompare(cmp.show === "noise" ? "after" : "noise"); else openFx("noise"); } },
+		{ id: "open", name: T("Open audio or video…"), keys: ["Mod+O"], fn: function () { $("au-file").click(); } }, { id: "export", name: T("Export"), keys: ["Mod+E"], fn: openExport },
+		{ id: "search", name: T("Search commands"), keys: ["Mod+K"], fn: function () { sq.focus(); sq.select(); } },
+		{ id: "win", name: T("Fill window"), keys: ["F"], fn: toggleWin }, { id: "fs", name: T("Full screen"), keys: ["Shift+F"], fn: toggleFs },
+		{ id: "help", name: T("Keyboard shortcuts"), keys: ["?"], fn: function () { showHelp(); } }
+	];
+	var FIXED = [["Space", T("Play / pause")], ["← / →", T("Move 1 s (Shift = extend selection)")], ["Delete", T("Delete selection")], ["Backspace", T("Start the recording over")], ["Esc", T("Clear selection / close")]];
+	var FIXEDK = /^(Shift\+)?(Space|ArrowLeft|ArrowRight|Delete|Backspace|Escape|Tab)$/;
+	var ownKeys = store("keys") || {}, KMAP = {}, capturing = null;
+	function actById(id) { for (var i = 0; i < KEYACTS.length; i++) if (KEYACTS[i].id === id) return KEYACTS[i]; return null; }
+	function keysOf(a) { return Array.isArray(ownKeys[a.id]) ? ownKeys[a.id] : a.keys; }
+	function rebuildKeys() { KMAP = {}; KEYACTS.forEach(function (a) { keysOf(a).forEach(function (k) { if (!KMAP[k]) KMAP[k] = a; }); }); }
+	rebuildKeys();
+	function comboOf(e) {
+		var k = e.key; if (!k || /^(Shift|Control|Meta|Alt|AltGraph|CapsLock|OS|Dead|Unidentified|Process)$/.test(k)) return null;
+		var mod = e.ctrlKey || e.metaKey, p = (mod ? "Mod+" : "") + (e.altKey ? "Alt+" : "");
+		if ((mod || e.altKey) && !/^[a-z0-9]$/i.test(k) && e.code) { var m = /^Key([A-Z])$/.exec(e.code) || /^Digit(\d)$/.exec(e.code); if (m) k = m[1]; }   /* Option+L gives "¬" on a Mac */
+		if (k === " ") return p + "Space";
+		if (k.length === 1) { if (/[a-z]/i.test(k)) return p + (e.shiftKey ? "Shift+" : "") + k.toUpperCase(); return p + k; }
+		return p + (e.shiftKey ? "Shift+" : "") + k;
 	}
+	function keyLabel(k) {
+		return String(k).replace("Mod+", MOD).replace("Alt+", isMac ? "⌥" : "Alt+").replace(/Arrow(Left|Right|Up|Down)$/, function (x, d) { return { Left: "←", Right: "→", Up: "↑", Down: "↓" }[d]; }).replace(/^-$/, "−").replace(/PageUp$/, "Page Up").replace(/PageDown$/, "Page Down");
+	}
+	function kbOf(id) { var a = actById(id), ks = a ? keysOf(a) : []; return ks.length ? keyLabel(ks[0]) : ""; }
+	function sameKeys(x, y) { return x.length === y.length && x.every(function (v, i) { return v === y[i]; }); }
+	function saveKeys() { KEYACTS.forEach(function (a) { if (ownKeys[a.id] && sameKeys(ownKeys[a.id], a.keys)) delete ownKeys[a.id]; }); store("keys", ownKeys); rebuildKeys(); buildMenus(); }
+	function stopCapture() { if (!capturing) return; document.removeEventListener("keydown", onCapture, true); capturing = null; }
+	function onCapture(e) {
+		if (!capturing) return; if (!capturing.b.isConnected) { stopCapture(); return; }
+		var k = e.key; if (/^(Shift|Control|Meta|Alt|AltGraph|CapsLock)$/.test(k)) return;
+		e.preventDefault(); e.stopImmediatePropagation(); var id = capturing.id, a = actById(id);
+		if (k === "Escape") { stopCapture(); helpRender(); return; }
+		if ((k === "Backspace" || k === "Delete") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { ownKeys[id] = []; saveKeys(); stopCapture(); helpRender(); toast(T("No key for {what} now", { what: a.name })); return; }
+		var c = comboOf(e); if (!c || FIXEDK.test(c) || c === "Mod+W" || c === "Mod+Q" || c === "Mod+Tab") { toast(T("That key is kept for something else. Pick another one.")); return; }
+		var moved = [];
+		KEYACTS.forEach(function (o) { if (o.id !== id && keysOf(o).indexOf(c) >= 0) { ownKeys[o.id] = keysOf(o).filter(function (x) { return x !== c; }); moved.push(o.name); } });
+		ownKeys[id] = [c]; saveKeys(); stopCapture(); helpRender();
+		toast(moved.length ? T("{key} now does {what} (it was {old}, which has no key now)", { key: keyLabel(c), what: a.name, old: moved.join(", ") }) : T("{key} now does {what}", { key: keyLabel(c), what: a.name }));
+	}
+	function helpRender() {
+		var pb = $("au-pbody"); if (panel !== "help" || !pb) return;
+		var own = Object.keys(ownKeys).length;
+		pb.innerHTML = '<div class="au-help-tools"><span class="au-note">' + T("Click a key to change it, then press the new key (Delete = no key, Esc = cancel).") + '</span>' + (own ? '<button type="button" class="au-btn au-btn--sm" data-reset="all">' + T("Reset all keys") + '</button>' : "") + '</div><div class="au-help">' +
+			FIXED.map(function (x) { return '<div class="is-fixed"><span>' + esc(x[1]) + '</span><kbd title="' + esc(T("This key cannot be changed")) + '">' + esc(x[0]) + '</kbd></div>'; }).join("") +
+			KEYACTS.map(function (a) {
+				var mine = Array.isArray(ownKeys[a.id]), ks = keysOf(a), btns = (ks.length ? ks : [""]).map(function (k) { return '<button type="button" class="au-kbb' + (mine ? " is-own" : "") + '" data-id="' + a.id + '" title="' + esc(T("Change this key")) + '">' + esc(k ? keyLabel(k) : T("no key")) + '</button>'; }).join("");
+				return '<div><span>' + esc(a.name) + '</span><span class="au-kb">' + btns + (mine ? '<button type="button" class="au-kbr" data-reset="' + a.id + '" title="' + esc(T("Back to the normal key")) + '" aria-label="' + esc(T("Back to the normal key")) + '">↺</button>' : "") + '</span></div>';
+			}).join("") + '</div><div class="au-note">' + T("Scroll sideways with Shift+wheel, a sideways trackpad swipe, the bar under the tracks, the middle mouse button (drag) or Page Up / Page Down. Ctrl+wheel or pinch zooms. Drag a clip by its title bar to move it (also to another track).") + '</div>';
+	}
+	function showHelp() {
+		if (panel === "help") { closePanel(); return; }
+		var box = el("div"); openPanel(T("Keyboard shortcuts"), box); panel = "help"; helpRender();
+	}
+	$("au-pbody").addEventListener("click", function (ev) {
+		if (panel !== "help") return;
+		var r = ev.target.closest("[data-reset]"); if (r) { if (r.getAttribute("data-reset") === "all") ownKeys = {}; else delete ownKeys[r.getAttribute("data-reset")]; saveKeys(); helpRender(); return; }
+		var b = ev.target.closest(".au-kbb"); if (!b) return;
+		stopCapture(); root.querySelectorAll(".au-kbb.is-wait").forEach(function (x) { x.classList.remove("is-wait"); });
+		b.classList.add("is-wait"); b.textContent = T("Press a key…"); capturing = { b: b, id: b.getAttribute("data-id") }; document.addEventListener("keydown", onCapture, true);
+	});
+
 
 	/* ---------------- recording ---------------- */
 	var rec = null;
+	// microphone pickers (toolbar, simple mode, recording bar): show which mic the device uses and let people change it (main_js/mic-pick.js)
+	var micId = store("mic") || "", micPicks = [];
+	function micAudio() { var a = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }; if (micId) a.deviceId = { exact: micId }; return a; }
+	function micOpen() {
+		return navigator.mediaDevices.getUserMedia({ audio: micAudio() }).catch(function (e) {
+			if (micId && e && (e.name === "OverconstrainedError" || e.name === "NotFoundError")) { micSet(""); toast(T("That microphone is not connected: using the device's default one.")); return navigator.mediaDevices.getUserMedia({ audio: micAudio() }); }
+			throw e;
+		}).then(function (st) { micPicks.forEach(function (p) { p.refresh(); }); return st; });
+	}
+	function micSet(id) { micId = id || ""; store("mic", micId); micPicks.forEach(function (p) { if (p.value() !== micId) p.set(micId); }); }
+	function micSwitch() {
+		// switch the microphone in the middle of a recording: the take keeps going on the new mic
+		if (!rec || rec.native) return;
+		micOpen().then(function (st) { if (!rec) { st.getTracks().forEach(function (t) { t.stop(); }); return; } try { rec.src.disconnect(); } catch (e) {} rec.stream.getTracks().forEach(function (t) { t.stop(); }); rec.stream = st; rec.src = ctx.createMediaStreamSource(st); rec.src.connect(rec.sp); }, function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
+	}
+	(function () {
+		if (!window.MESMicPick) return;
+		var words = { def: T("Default: {name}"), dev: T("Device default microphone"), ask: T("Show my microphones…"), mic: T("Microphone {n}"), from: T("Recording from: {name}") };
+		["au-mic", "aus-mic", "au-recmic"].forEach(function (id) {
+			var el = $(id); if (!el) return;
+			if (window.MESAudioNative && window.MESAudioNative.rec) { el.hidden = true; if (el.parentNode.classList.contains("au-s-mic")) el.parentNode.hidden = true; return; }
+			micPicks.push(MESMicPick.attach(el, { value: micId, text: words, onChange: function (v) { micSet(v); if (id === "au-recmic") micSwitch(); } }));
+		});
+	})();
 	function toggleRec() { if (rec) return stopRec(); startRec(); }
 	function startRec() {
 		if (window.MESAudioNative && window.MESAudioNative.rec) return startNativeRec();
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast(T("Recording needs a secure (https) page and a microphone"));
 		stopAll(); actx();
-		navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }).then(function (stream) {
+		micOpen().then(function (stream) {
 			var src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 1, 1), chunks = [], zero = ctx.createGain(); zero.gain.value = 0;
 			sp.onaudioprocess = function (e) { var d = new Float32Array(e.inputBuffer.getChannelData(0)); chunks.push(d); rec.n += d.length; var pk = 0; for (var i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]); rec.pk = pk; };
 			src.connect(sp); sp.connect(zero); zero.connect(ctx.destination);
@@ -2122,7 +2300,7 @@
 			var len = d.tracks.reduce(function (m, t) { return Math.max(m, t.clips.reduce(function (mm, c) { return Math.max(mm, c.start + c.ch[0].length); }, 0)); }, 0), ago = Math.round((Date.now() - d.t) / 60000);
 			var box = $("au-restore"); box.hidden = false; box.innerHTML = '<button type="button" class="au-btn">' + T("↺ Restore last session") + '</button> <span class="au-note">' + esc(d.name || T("Untitled")) + " · " + T(d.tracks.length > 1 ? "{n} tracks" : "{n} track", { n: d.tracks.length }) + " · " + A.fmtTime(len / d.sr, 0) + " · " + (ago < 1 ? T("saved just now") : ago < 120 ? T("saved {n} min ago", { n: ago }) : T("saved {n} h ago", { n: Math.round(ago / 60) })) + ' </span><button type="button" class="au-btn au-btn--sm" title="' + esc(T("Delete the saved session")) + '">' + T("Forget") + '</button>';
 			var bs = box.querySelectorAll("button");
-			bs[0].onclick = function () { S.sr = d.sr; S.name = d.name || ""; S.markers = d.markers || []; S.tracks = d.tracks.map(function (t) { return A.track(t); }); H = new A.History(1.5e9); H.push(T("Restore"), snap()); box.hidden = true; afterChange(); zoomFit(); toast(T("Session restored")); };
+			bs[0].onclick = function () { S.sr = d.sr; S.name = d.name || ""; S.markers = d.markers || []; S.tracks = d.tracks.map(function (t) { return A.track(t); }); H = new A.History(1.5e9); H.push(T("Restore"), snap()); box.hidden = true; afterChange(); if (!restorePos()) zoomFit(); toast(T("Session restored")); };
 			bs[1].onclick = function () { idb("readwrite", function (s) { return s.delete("auto"); }); box.hidden = true; };
 		}).catch(function () {});
 	}
@@ -2130,34 +2308,35 @@
 
 	/* ---------------- menus + command search ---------------- */
 	var CMDS = [
-		{ m: "File", name: T("Open audio or video…"), kb: MOD + "O", fn: function () { $("au-file").click(); } },
-		{ m: "File", name: T("Record from microphone"), kb: "R", fn: toggleRec },
-		{ m: "File", name: T("Export…"), kb: MOD + "E", fn: openExport },
+		{ m: "File", name: T("Open audio or video…"), kid: "open", fn: function () { $("au-file").click(); } },
+		{ m: "File", name: T("Record from microphone"), kid: "rec", fn: toggleRec },
+		{ m: "File", name: T("Export…"), kid: "export", fn: openExport },
 		{ m: "File", name: T("Export markers as labels (.txt)"), fn: exportLabels },
+		{ m: "File", name: T("Find free sounds and music (Openverse)…"), keys: "openverse sound effects music free library", fn: openSounds },
 		{ m: "File", name: T("Load the noisy test clip"), fn: testClip },
 		{ m: "File", name: T("Screen Recorder (record screen, camera, voice)…"), fn: function () { window.open("/screen-recorder", "_blank", "noopener"); } },
 		{ m: "File", name: T("New project (clear everything)"), fn: function () { if (S.tracks.length && !confirm(T("Clear the whole project? (Undo can bring it back)"))) return; stopAll(); S.tracks = []; S.markers = []; S.sel = null; S.selT = []; S.cursor = 0; commit(T("New project")); } },
-		{ m: "Edit", name: T("Undo"), kb: MOD + "Z", fn: undo }, { m: "Edit", name: T("Redo"), kb: MOD + "Shift+Z", fn: redo }, { sep: "Edit" },
-		{ m: "Edit", name: T("Cut"), kb: MOD + "X", fn: doCut }, { m: "Edit", name: T("Copy"), kb: MOD + "C", fn: doCopy }, { m: "Edit", name: T("Paste"), kb: MOD + "V", fn: doPaste },
-		{ m: "Edit", name: T("Delete"), kb: "Del", keys: "remove", fn: function () { doDelete(); } }, { m: "Edit", name: T("Silence selection"), kb: MOD + "L", keys: "mute", fn: doSilence },
-		{ m: "Edit", name: T("Trim to selection"), kb: MOD + "T", keys: "crop keep", fn: doTrim }, { m: "Edit", name: T("Split at cursor / selection"), kb: MOD + "I", keys: "cut clip", fn: doSplit },
-		{ m: "Edit", name: T("Insert silence…"), fn: doInsertSilence }, { m: "Edit", name: T("Duplicate selection to a new track"), kb: MOD + "D", fn: doDuplicate }, { sep: "Edit" },
-		{ m: "Edit", name: T("Select all"), kb: MOD + "A", fn: selectAll }, { m: "Edit", name: T("Clear selection"), kb: "Esc", fn: function () { S.sel = null; afterSel(); } },
-		{ m: "Edit", name: T("Add track"), fn: addTrack }, { m: "Edit", name: T("Add marker"), kb: "M", fn: addMarker }, { m: "Edit", name: T("Markers…"), fn: openMarkers },
-		{ m: "Effects", name: T("Effects list…"), kb: "E", fn: openFxList }
-	].concat(EFFECTS.map(function (fx) { return { m: "Effects", name: fx.icon + " " + fx.name, keys: fx.keys, kb: fx.id === "noise" ? "N" : "", fn: function () { openFx(fx.id); } }; })).concat([
-		{ m: "View", name: T("Zoom in"), kb: "+", fn: function () { zoomAt(2, W / 2); } }, { m: "View", name: T("Zoom out"), kb: "−", fn: function () { zoomAt(0.5, W / 2); } },
-		{ m: "View", name: T("Fit project"), kb: "0", fn: zoomFit }, { m: "View", name: T("Zoom to selection"), kb: MOD + "3", fn: zoomSel },
-		{ m: "View", name: T("Spectrogram on / off"), kb: "S", fn: function () { S.spec = !S.spec; store("spec", S.spec); draw(); } },
+		{ m: "Edit", name: T("Undo"), kid: "undo", fn: undo }, { m: "Edit", name: T("Redo"), kid: "redo", fn: redo }, { sep: "Edit" },
+		{ m: "Edit", name: T("Cut"), kid: "cut", fn: doCut }, { m: "Edit", name: T("Copy"), kid: "copy", fn: doCopy }, { m: "Edit", name: T("Paste"), kid: "paste", fn: doPaste },
+		{ m: "Edit", name: T("Delete"), kb: "Del", keys: "remove", fn: function () { doDelete(); } }, { m: "Edit", name: T("Silence selection"), kid: "silence", keys: "mute", fn: doSilence },
+		{ m: "Edit", name: T("Trim to selection"), kid: "trim", keys: "crop keep", fn: doTrim }, { m: "Edit", name: T("Split at cursor / selection"), kid: "split", keys: "cut clip", fn: doSplit },
+		{ m: "Edit", name: T("Insert silence…"), fn: doInsertSilence }, { m: "Edit", name: T("Duplicate selection to a new track"), kid: "dup", fn: doDuplicate }, { sep: "Edit" },
+		{ m: "Edit", name: T("Select all"), kid: "selall", fn: selectAll }, { m: "Edit", name: T("Clear selection"), kb: "Esc", fn: function () { S.sel = null; afterSel(); } },
+		{ m: "Edit", name: T("Add track"), fn: addTrack }, { m: "Edit", name: T("Add marker"), kid: "marker", fn: addMarker }, { m: "Edit", name: T("Markers…"), fn: openMarkers },
+		{ m: "Effects", name: T("Effects list…"), kid: "fx", fn: openFxList }
+	].concat(EFFECTS.map(function (fx) { return { m: "Effects", name: fx.icon + " " + fx.name, keys: fx.keys, kid: fx.id === "noise" ? "noise" : "", fn: function () { openFx(fx.id); } }; })).concat([
+		{ m: "View", name: T("Zoom in"), kid: "zoomin", fn: function () { zoomAt(2, W / 2); } }, { m: "View", name: T("Zoom out"), kid: "zoomout", fn: function () { zoomAt(0.5, W / 2); } },
+		{ m: "View", name: T("Fit project"), kid: "fit", fn: zoomFit }, { m: "View", name: T("Zoom to selection"), kid: "zoomsel", fn: zoomSel },
+		{ m: "View", name: T("Spectrogram on / off"), kid: "spec", fn: function () { S.spec = !S.spec; store("spec", S.spec); draw(); } },
 		{ m: "View", name: T("Taller tracks"), keys: "track height bigger resize", fn: function () { setLaneH(S.laneH + 30, true); } }, { m: "View", name: T("Shorter tracks"), keys: "track height smaller resize", fn: function () { setLaneH(S.laneH - 30, true); } },
-		{ m: "View", name: T("Fill window"), kb: "F", fn: toggleWin }, { m: "View", name: T("Full screen"), kb: "Shift+F", fn: toggleFs },
-		{ m: "Help", name: T("Keyboard shortcuts"), kb: "?", fn: showHelp }, { m: "Help", name: T("About the noise removal"), fn: function () { openPanel(T("About the noise removal"), '<div class="au-note">' + DN.models.filter(function (m) { return !NOAI || m.id === "spectral"; }).map(function (m) { return "<p><b>" + esc(m.name) + "</b> · " + esc(m.licence) + " · " + esc(m.size) + "<br>" + esc(m.note) + "</p>"; }).join("") + (NOAI ? "" : "<p>" + T("Everything runs on this device; nothing is uploaded. DeepFilterNet runs on the processor with WebAssembly (one thread).") + "</p>") + "</div>"); panel = "about"; } }
+		{ m: "View", name: T("Fill window"), kid: "win", fn: toggleWin }, { m: "View", name: T("Full screen"), kid: "fs", fn: toggleFs },
+		{ m: "Help", name: T("Keyboard shortcuts"), kid: "help", fn: showHelp }, { m: "Help", name: T("About the noise removal"), fn: function () { openPanel(T("About the noise removal"), '<div class="au-note">' + DN.models.filter(function (m) { return !NOAI || m.id === "spectral"; }).map(function (m) { return "<p><b>" + esc(m.name) + "</b> · " + esc(m.licence) + " · " + esc(m.size) + "<br>" + esc(m.note) + "</p>"; }).join("") + (NOAI ? "" : "<p>" + T("Everything runs on this device; nothing is uploaded. DeepFilterNet runs on the processor with WebAssembly (one thread).") + "</p>") + "</div>"); panel = "about"; } }
 	]);
 	function buildMenus() {
 		var bar = $("au-menus"); bar.innerHTML = "";
 		["File", "Edit", "Effects", "View", "Help"].forEach(function (m) {
 			var wrap = el("div", { class: "au-menu" }), b = el("button", { type: "button", "aria-haspopup": "true", "aria-expanded": "false" }, esc(T(m))), list = el("div", { class: "au-mlist", role: "menu" }); list.hidden = true;
-			CMDS.forEach(function (c) { if (c.sep === m) { list.appendChild(el("hr")); return; } if (c.m !== m) return; var it = el("button", { type: "button", role: "menuitem" }, "<span>" + esc(c.name) + "</span><kbd>" + esc(c.kb || "") + "</kbd>"); it.onclick = function () { closeMenus(); c.fn(); }; list.appendChild(it); });
+			CMDS.forEach(function (c) { if (c.sep === m) { list.appendChild(el("hr")); return; } if (c.m !== m) return; var it = el("button", { type: "button", role: "menuitem" }, "<span>" + esc(c.name) + "</span><kbd>" + esc(c.kid ? kbOf(c.kid) : c.kb || "") + "</kbd>"); it.onclick = function () { closeMenus(); c.fn(); }; list.appendChild(it); });
 			b.onclick = function (e) { e.stopPropagation(); var open = list.hidden; closeMenus(); list.hidden = !open; b.setAttribute("aria-expanded", open); if (open) { var f = list.querySelector("button"); if (f) f.focus(); } };
 			list.addEventListener("keydown", function (e) { var items = Array.prototype.slice.call(list.querySelectorAll("button")), i = items.indexOf(document.activeElement); if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); } if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); } if (e.key === "Escape") { closeMenus(); b.focus(); } });
 			wrap.appendChild(b); wrap.appendChild(list); bar.appendChild(wrap);
@@ -2169,7 +2348,7 @@
 	function searchRender() {
 		sList = A.match(CMDS.filter(function (c) { return c.name; }).map(function (c) { return { name: c.name.replace(/^\S+ (?=[A-Z])/, function (x) { return /[A-Za-z]/.test(x[0]) ? x : x; }), keys: (c.keys || "") + " " + c.m, c: c }; }), sq.value).slice(0, 12);
 		sres.innerHTML = ""; sIdx = Math.min(sIdx, sList.length - 1);
-		sList.forEach(function (it, i) { var b = el("button", { type: "button", role: "option", "aria-selected": i === sIdx }, "<span>" + esc(it.c.name) + ' <small style="opacity:.6">' + esc(T(it.c.m)) + "</small></span><kbd>" + esc(it.c.kb || "") + "</kbd>"); b.onclick = function () { runSearch(i); }; sres.appendChild(b); });
+		sList.forEach(function (it, i) { var b = el("button", { type: "button", role: "option", "aria-selected": i === sIdx }, "<span>" + esc(it.c.name) + ' <small style="opacity:.6">' + esc(T(it.c.m)) + "</small></span><kbd>" + esc(it.c.kid ? kbOf(it.c.kid) : it.c.kb || "") + "</kbd>"); b.onclick = function () { runSearch(i); }; sres.appendChild(b); });
 		sres.hidden = !sList.length;
 	}
 	function runSearch(i) { var it = sList[i]; if (!it) return; sres.hidden = true; sq.value = ""; sq.blur(); it.c.fn(); }
@@ -2177,47 +2356,31 @@
 	sq.addEventListener("keydown", function (e) { if (e.key === "ArrowDown") { e.preventDefault(); sIdx = Math.min(sList.length - 1, sIdx + 1); searchRender(); } else if (e.key === "ArrowUp") { e.preventDefault(); sIdx = Math.max(0, sIdx - 1); searchRender(); } else if (e.key === "Enter") { e.preventDefault(); runSearch(sIdx); } else if (e.key === "Escape") { sres.hidden = true; sq.blur(); } });
 
 	/* ---------------- fill window / full screen ---------------- */
-	function toggleWin() { var on = !root.classList.contains("au-win"); if (document.fullscreenElement) document.exitFullscreen(); root.classList.toggle("au-win", on); document.body.classList.toggle("au-noscroll", on); $("au-winbtn").setAttribute("aria-pressed", on); setTimeout(draw, 30); }
+	function toggleWin() { var on = !root.classList.contains("au-win"); if (document.fullscreenElement) document.exitFullscreen(); root.classList.toggle("au-win", on); document.body.classList.toggle("au-noscroll", on); var wb = $("au-winbtn"); wb.setAttribute("aria-pressed", on); wb.title = on ? T("Back to the normal page (F)") : T("Fill the browser window (F)"); wb.innerHTML = (on ? "✕" : "⤢") + ' <span class="au-txt">&nbsp;' + (on ? T("Exit window") : T("Fill window")) + "</span>"; setTimeout(draw, 30); }
 	function toggleFs() { if (document.fullscreenElement) return document.exitFullscreen(); if (root.requestFullscreen) root.requestFullscreen().then(function () { setTimeout(draw, 60); }).catch(function () { toggleWin(); }); else toggleWin(); }
 	document.addEventListener("fullscreenchange", function () { setTimeout(draw, 60); });
 
 	/* ---------------- keyboard ---------------- */
 	document.addEventListener("keydown", function (e) {
-		if (!root.isConnected) return; var tg = e.target, typing = tg && (tg.tagName === "INPUT" && !/range|checkbox|button/.test(tg.type) || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable);
+		if (!root.isConnected || capturing) return; var tg = e.target, typing = tg && (tg.tagName === "INPUT" && !/range|checkbox|button/.test(tg.type) || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable);
 		var inEditor = root.contains(tg) || tg === document.body || root.classList.contains("au-win");
-		var mod = e.ctrlKey || e.metaKey, k = e.key;
-		if (mod && (k === "k" || k === "K")) { if (!inEditor && !root.contains(document.activeElement)) return; e.preventDefault(); sq.focus(); sq.select(); return; }
+		var mod = e.ctrlKey || e.metaKey, k = e.key, combo = comboOf(e), a = combo ? KMAP[combo] : null;
+		if (a && a.id === "search") { if (!inEditor && !root.contains(document.activeElement)) return; e.preventDefault(); a.fn(); return; }
 		/* undo / redo work everywhere in the editor except while typing text (also right after choosing a menu option or moving a slider) */
 		var textEntry = tg && ((tg.tagName === "INPUT" && /^(text|search|number|email|url|tel|password)$/i.test(tg.type || "text")) || tg.tagName === "TEXTAREA" || tg.isContentEditable);
-		if (mod && /^[zy]$/i.test(k) && !textEntry && inEditor) { e.preventDefault(); (k.toLowerCase() === "y" || e.shiftKey ? redo : undo)(); return; }
+		if (a && a.any) { if (textEntry || !inEditor) return; e.preventDefault(); a.fn(); return; }
 		if (typing || !inEditor) return;
 		if (k === " ") { e.preventDefault(); togglePlay(); return; }
-		if (mod) {
-			var lk = k.toLowerCase(), map = { z: e.shiftKey ? redo : undo, y: redo, x: doCut, c: doCopy, v: doPaste, a: selectAll, i: doSplit, t: doTrim, l: doSilence, d: doDuplicate, e: openExport, o: function () { $("au-file").click(); }, 3: zoomSel };
-			if (map[lk]) { e.preventDefault(); map[lk](); } return;
+		if (!mod && !e.altKey) {
+			switch (k) {
+				case "Delete": case "Backspace": e.preventDefault(); if (rec && k === "Backspace") redoRec(); else doDelete(); return;
+				case "Escape": if (root.classList.contains("au-win") && !S.sel && !panel) toggleWin(); else if (panel) closePanel(); else { S.sel = null; afterSel(); } return;
+				case "ArrowRight": case "ArrowLeft": e.preventDefault(); var d = (k === "ArrowRight" ? 1 : -1) * S.sr;
+					if (e.shiftKey) { var a0 = S.sel ? S.sel.a : S.cursor, b0 = S.sel ? S.sel.b : S.cursor; b0 = Math.max(a0, b0 + d); S.sel = b0 > a0 ? { a: a0, b: b0 } : null; if (!S.selT.length) S.selT = S.tracks.map(function (t) { return t.id; }); afterSel(); }
+					else { setCursor(Math.max(0, (playing ? playPos() : S.cursor) + d)); if (playing) playFrom(S.cursor); } return;
+			}
 		}
-		if (e.altKey) return;
-		var step = S.sr * (e.shiftKey ? 1 : 1);
-		switch (k) {
-			case "Delete": case "Backspace": e.preventDefault(); if (rec && e.key === "Backspace") redoRec(); else doDelete(); break;
-			case "Escape": if (root.classList.contains("au-win") && !S.sel && !panel) toggleWin(); else if (panel) closePanel(); else { S.sel = null; afterSel(); } break;
-			case "Home": e.preventDefault(); setCursor(0); S.start = 0; if (playing) playFrom(0); draw(); break;
-			case "End": e.preventDefault(); setCursor(projEnd()); S.start = projEnd() - W * S.spp * 0.9; draw(); break;
-			case "ArrowRight": case "ArrowLeft": e.preventDefault(); var d = (k === "ArrowRight" ? 1 : -1) * step;
-				if (e.shiftKey) { var a0 = S.sel ? S.sel.a : S.cursor, b0 = S.sel ? S.sel.b : S.cursor; b0 = Math.max(a0, b0 + d); S.sel = b0 > a0 ? { a: a0, b: b0 } : null; if (!S.selT.length) S.selT = S.tracks.map(function (t) { return t.id; }); afterSel(); }
-				else { setCursor(Math.max(0, (playing ? playPos() : S.cursor) + d)); if (playing) playFrom(S.cursor); } break;
-			case "+": case "=": zoomAt(2, W / 2); break; case "-": case "_": zoomAt(0.5, W / 2); break; case "0": zoomFit(); break;
-			case "m": case "M": addMarker(); break; case "[": jumpMarker(-1); break; case "]": jumpMarker(1); break;
-			case "r": case "R": toggleRec(); break;
-			case "l": case "L": loop = !loop; store("loop", loop); syncUi(); toast(loop ? T("Loop on") : T("Loop off")); break;
-			case "s": case "S": S.spec = !S.spec; store("spec", S.spec); draw(); break;
-			case "e": case "E": openFxList(); break;
-			case "b": case "B": if (preview && preview.playing) setAB(preview.which === "B" ? "A" : "B"); else if (cmp) setCompare(cmp.show === "after" ? "before" : "after"); break;
-			case "n": case "N": if (preview && preview.playing && preview.noise) setAB(preview.which === "N" ? "B" : "N"); else if (cmp && isClean(cmp.fid)) setCompare(cmp.show === "noise" ? "after" : "noise"); else openFx("noise"); break;
-			case "f": if (!e.shiftKey) toggleWin(); break; case "F": toggleFs(); break;
-			case "?": showHelp(); break;
-			default: return;
-		}
+		if (a) { e.preventDefault(); a.fn(); }
 	});
 
 	/* ---------------- drop / buttons ---------------- */
@@ -2227,8 +2390,8 @@
 	root.addEventListener("dragleave", function () { if (--dragDepth <= 0 && dropEl) { dropEl.remove(); dropEl = null; dragDepth = 0; } });
 	root.addEventListener("drop", function (e) { if (!dropEl) return; e.preventDefault(); dropEl.remove(); dropEl = null; dragDepth = 0; openFiles(e.dataTransfer.files); });
 	$("au-file").addEventListener("change", function () { openFiles(this.files); this.value = ""; });
-	$("au-e-open").onclick = function () { $("au-file").click(); }; $("au-e-rec").onclick = toggleRec; $("au-e-tone").onclick = testClip;
-	$("au-undo").onclick = undo; $("au-redo").onclick = redo; $("au-winbtn").onclick = toggleWin; $("au-fsbtn").onclick = toggleFs;
+	$("au-e-open").onclick = function () { $("au-file").click(); }; $("au-e-rec").onclick = toggleRec; $("au-e-tone").onclick = testClip; $("au-e-free").onclick = openSounds;
+	$("au-keysbtn").onclick = showHelp; $("au-undo").onclick = undo; $("au-redo").onclick = redo; $("au-winbtn").onclick = toggleWin; $("au-fsbtn").onclick = toggleFs;
 	$("au-noisebtn").onclick = function () { if (!S.tracks.length) { toast(T("Open, record or load the test clip first")); return; } openFx("noise"); };
 	$("au-export").onclick = openExport;
 	$("au-play").onclick = togglePlay; $("au-stop").onclick = function () { stopAll(); drawOver(); };

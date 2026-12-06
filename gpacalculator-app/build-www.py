@@ -46,9 +46,10 @@ def extract(html: str):
     # first two are the shell reset + the page's own CSS (tool shell, _shared.css, app.css, derived dark block);
     # later ones are the web sidebar's (MES-ASIDE-HEAD)
     css = "\n".join(styles[:2])
-    start = html.index('<div class="tu" id="gp">')
+    start = html.index('<div class="tu" id="gp"')
     end = html.index("<!-- PC (Responsive/Rectangle)", start)
     tool = balanced(html[start:end].rstrip())
+    tool = re.sub(r'<script src="/main_js/calc-dash\.js[^"]*"[^>]*></script>', "", tool)   # web-only dashboard view (2026-12-04)
     return css, tool
 
 
