@@ -387,6 +387,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .cp-hivestate.is-due {color:#92400e;}
 	.tu .cp-hivestate.is-ok {color:#1d7a46;}
 	.tu .cp-hivestate .tu-chip {margin-left:0.4em;}
+	.tu .cp-hivestate .cp-hs-x {margin-left:0.6em; font:inherit; font-size:0.9em; background:none; border:0; padding:0.2em 0.3em; color:inherit; opacity:0.75; text-decoration:underline; cursor:pointer;}
+	.tu .cp-hivestate .cp-hs-x:hover {opacity:1;}
+	.tu .cp-hb-tog {margin:0.2em 0 0.4em; font-weight:600;}
+	.tu .cp-hive-showst {margin-top:0.6em; font-size:0.95em;}
 	body.dark-mode #cp .cp-meta {color:#a0a8b3;}
 	body.dark-mode #cp .cp-hs.is-on, body.dark-mode #cp .cp-hivestate.is-ok {color:#6ee7a0;}
 	body.dark-mode #cp .cp-hs.is-off, body.dark-mode #cp .cp-hivestate.is-due {color:#fbbf6a;}
@@ -520,7 +524,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .cp-hb-when {flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.3;}
 	.tu .cp-hb-when b {font-weight:600;font-size:0.95em;}
 	.tu .cp-hb-when small {font-size:0.78em;color:#6b7480;}
-	.tu .cp-hb-acts {display:flex;gap:0.3em;flex:0 0 auto;}
+	.tu .cp-hb-acts {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0.3em;flex:0 1 auto;}
+	.tu .cp-hb-note {margin:0.4em 0 0.2em;font-size:0.88em;opacity:0.85;}
 	.tu .cp-hb-acts .tu-btn {padding:0.3em 0.6em;font-size:0.85em;}
 	body.dark-mode #cp .cp-hb-row, body.dark-mode #cp .cp-hb-bar {border-color:#3a3a3a;}
 	body.dark-mode #cp .cp-hb-row.is-on {background:#2b2711;}
@@ -568,6 +573,61 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 #cp .cp-bkrows {display:flex;flex-wrap:wrap;gap:0.3em 1em;margin:0.5em 0 0.2em;}
 #cp .cp-bkrow {display:inline-flex;align-items:center;gap:0.35em;cursor:pointer;}
 #cp .cp-bkrow small {opacity:0.7;}
+
+	/* Power layout (Fill window / Full screen of the whole tool, main_js/panel-view.js): text box big, saved texts below / right / left / hidden, grip resizes */
+	.tu .cp-pwbar {display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;justify-content:flex-end;margin:-0.3em 0 0.4em;}
+	.tu .cp-pwbar .mes-pbtns {display:inline-flex;gap:0.35em;}
+	.tu .cp-pwlay {display:none;align-items:center;gap:0;font-size:0.85em;margin-right:auto;}
+	.tu .cp-pwlay > span {color:#667;margin-right:0.45em;}
+	.tu .cp-pwlay button {cursor:pointer;border:1px solid #c3c9d2;background:#fff;color:#444;padding:0.3em 0.7em;font:inherit;margin-left:-1px;}
+	.tu .cp-pwlay button:first-of-type {border-radius:0.4em 0 0 0.4em;margin-left:0;}
+	.tu .cp-pwlay button:last-of-type {border-radius:0 0.4em 0.4em 0;}
+	.tu .cp-pwlay button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	body.dark-mode #cp .cp-pwlay > span {color:#a0a8b3;}
+	body.dark-mode #cp .cp-pwlay button {background:#262626;border-color:#4a4a4a;color:#d8dde3;}
+	body.dark-mode #cp .cp-pwlay button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#141006;}
+	.tu .cp-pwgrip {display:none;}
+	#cp.mes-pfill {gap:0;padding:8px 12px !important;}
+	#cp.mes-pfill > .tu-seo, #cp.mes-pfill > #android-testers-banner, #cp.mes-pfill > .tu-note:not(.cp-status) {display:none !important;}
+	#cp.mes-pfill .cp-pwlay {display:inline-flex;}
+	#cp.mes-pfill .cp-add {flex:0 0 var(--cp-pws, 45%);min-height:8em;min-width:14em;margin:0;display:flex;flex-direction:column;padding:0.7em 0.9em;box-sizing:border-box;overflow:hidden;}
+	#cp.mes-pfill .cp-add > .tu-note {display:none;}
+	#cp.mes-pfill .cp-infield {flex:1 1 auto;display:flex;flex-direction:column;min-height:0;margin:0;}
+	#cp.mes-pfill .cp-infield > .mes-ts-row, #cp.mes-pfill .cp-infield > label {flex:0 0 auto;}
+	#cp.mes-pfill .cp-new-text {flex:1 1 auto;min-height:3em;height:auto !important;resize:none;}
+	#cp.mes-pfill .cp-add > .tu-row {flex:0 0 auto;margin-top:0.5em !important;}
+	#cp.mes-pfill .cp-list {flex:1 1 0;min-height:0;min-width:0;overflow:auto;padding:0 0.2em;}
+	#cp.mes-pfill .cp-list .cp-boards {margin-top:0.4em;}
+	/* the bar between the text box and the saved texts (2026-12-01: was a faint 4px line, easy to miss): a full-length dashed line with a pill handle in the middle */
+	#cp.mes-pfill .cp-pwgrip {display:flex;flex:0 0 18px;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;position:relative;}
+	#cp.mes-pfill .cp-pwgrip::before {content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #8b95a3;opacity:0.55;}
+	#cp.mes-pfill .cp-pwpill {position:relative;width:4.5em;height:12px;border-radius:999px;background:#6b7280;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.3);background-image:radial-gradient(circle,#fff 1.4px,transparent 1.6px);background-size:8px 8px;background-position:center;}
+	#cp.mes-pfill .cp-pwgrip:hover .cp-pwpill, #cp.mes-pfill .cp-pwgrip:focus-visible .cp-pwpill, #cp.mes-pfill .cp-pwgrip.is-drag .cp-pwpill {background-color:var(--accent);transform:scale(1.15);}
+	#cp.mes-pfill .cp-pwgrip:hover::before, #cp.mes-pfill .cp-pwgrip.is-drag::before {border-top-color:var(--accent);opacity:1;}
+	#cp.mes-pfill .cp-pwgrip:focus-visible {outline:none;}
+	body.dark-mode #cp.mes-pfill .cp-pwpill {background-color:#cbd2db;border-color:#1a1a1a;background-image:radial-gradient(circle,#1a1a1a 1.4px,transparent 1.6px);}
+	body.dark-mode #cp.mes-pfill .cp-corner {filter:brightness(1.5);}
+	body.dark-mode #cp.mes-pfill .cp-pwgrip::before {border-top-color:#9aa3af;}
+	/* corner handle at the bottom-right of the text box (bottom-left when the box is on the right): drags the same split */
+	.tu .cp-corner {display:none;}
+	#cp.mes-pfill .cp-infield {position:relative;}
+	#cp.mes-pfill:not(.cp-lay-h) .cp-corner {display:block;position:absolute;right:3px;bottom:3px;width:20px;height:20px;cursor:nwse-resize;touch-action:none;z-index:2;border-radius:0 0 0.4em 0;
+		background:linear-gradient(135deg,transparent 0 45%,#8b95a3 45% 52%,transparent 52% 64%,#8b95a3 64% 71%,transparent 71% 83%,#8b95a3 83% 90%,transparent 90%);}
+	#cp.mes-pfill .cp-corner:hover, #cp.mes-pfill .cp-corner.is-drag {background:linear-gradient(135deg,transparent 0 45%,var(--accent) 45% 52%,transparent 52% 64%,var(--accent) 64% 71%,transparent 71% 83%,var(--accent) 83% 90%,transparent 90%);}
+	#cp.mes-pfill.cp-lay-l .cp-corner {right:auto;left:3px;cursor:nesw-resize;transform:scaleX(-1);}
+	#cp.mes-pfill.cp-lay-r .cp-corner {cursor:ew-resize;}
+	#cp.mes-pfill.cp-lay-l .cp-corner {cursor:ew-resize;}
+	#cp.mes-pfill.cp-lay-r, #cp.mes-pfill.cp-lay-l {flex-direction:row !important;}
+	#cp.mes-pfill.cp-lay-r .cp-pwgrip, #cp.mes-pfill.cp-lay-l .cp-pwgrip {cursor:col-resize;}
+	#cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:2px dashed #8b95a3;}
+	#cp.mes-pfill.cp-lay-r .cp-pwgrip:hover::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip:hover::before {border-left-color:var(--accent);}
+	#cp.mes-pfill.cp-lay-r .cp-pwpill, #cp.mes-pfill.cp-lay-l .cp-pwpill {width:12px;height:4.5em;}
+	#cp.mes-pfill.cp-lay-l .cp-list {order:-2;}
+	#cp.mes-pfill.cp-lay-l .cp-pwgrip {order:-1;}
+	#cp.mes-pfill.cp-lay-h .cp-add {flex:1 1 auto;}
+	#cp.mes-pfill.cp-lay-h .cp-list, #cp.mes-pfill.cp-lay-h .cp-pwgrip {display:none;}
+	#cp.mes-pfill > .cp-undo {position:fixed;}
+	@media (max-width:700px) { #cp.mes-pfill.cp-lay-r, #cp.mes-pfill.cp-lay-l {flex-direction:column !important;} #cp.mes-pfill.cp-lay-l .cp-list, #cp.mes-pfill.cp-lay-l .cp-pwgrip {order:0;} #cp.mes-pfill.cp-lay-r .cp-pwgrip, #cp.mes-pfill.cp-lay-l .cp-pwgrip {cursor:row-resize;} #cp.mes-pfill.cp-lay-r .cp-pwgrip::before, #cp.mes-pfill.cp-lay-l .cp-pwgrip::before {left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:2px dashed #8b95a3;} #cp.mes-pfill.cp-lay-r .cp-pwpill, #cp.mes-pfill.cp-lay-l .cp-pwpill {width:4.5em;height:12px;} #cp.mes-pfill.cp-lay-l .cp-corner, #cp.mes-pfill.cp-lay-r .cp-corner {left:auto;right:3px;transform:none;cursor:nwse-resize;} }
 
 
 	@media print {
@@ -749,6 +809,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu .cp-sync-opt{border:1px solid #6c582a;background:#251d0e}
 	body.dark-mode .tu .cp-sync-where{color:#b9b0a0}
 	body.dark-mode .tu .cp-sync-err{color:#ec786f}
+	body.dark-mode .tu .cp-pwlay > span{color:#9a9aa2}
+	body.dark-mode .tu .cp-pwlay button{border:1px solid #3a424d;background:#1a1a1a;color:#bbbbbb}
+	body.dark-mode #cp.mes-pfill .cp-pwgrip::before{border-top:2px dashed #5f6977}
+	body.dark-mode #cp.mes-pfill .cp-pwpill{background:#4a4f59;border:2px solid #333333;background-image:radial-gradient(circle,#1a1a1a 1.4px,transparent 1.6px)}
+	body.dark-mode #cp.mes-pfill:not(.cp-lay-h) .cp-corner{background:linear-gradient(135deg,transparent 0 45%,#48505b 45% 52%,transparent 52% 64%,#48505b 64% 71%,transparent 71% 83%,#48505b 83% 90%,transparent 90%)}
+	body.dark-mode #cp.mes-pfill.cp-lay-r .cp-pwgrip::before,body.dark-mode #cp.mes-pfill.cp-lay-l .cp-pwgrip::before{border-left:2px dashed #5f6977}
+	body.dark-mode #cp.mes-pfill.cp-lay-r .cp-pwgrip::before,body.dark-mode #cp.mes-pfill.cp-lay-l .cp-pwgrip::before{border-top:2px dashed #5f6977}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -862,10 +929,14 @@ body.dark-mode #app-foot a{color:#f5c451;}
 </nav>
 <main id="app-main">
 <div class="tu" id="cp">
-		<div class="tu-card cp-add">
-			<div class="tu-field">
+		<div class="tu-card cp-add" id="cp-add">
+			<div class="cp-pwbar" id="cp-pwbar">
+				<div class="cp-pwlay" id="cp-pwlay" role="group" aria-label="Where the saved texts go"><span>Saved texts:</span><button type="button" data-lay="b" aria-pressed="true">Below</button><button type="button" data-lay="r" aria-pressed="false">Right</button><button type="button" data-lay="l" aria-pressed="false">Left</button><button type="button" data-lay="h" aria-pressed="false">Hidden</button></div>
+			</div>
+			<div class="tu-field cp-infield">
 				<label for="cp-new-text">Add text to keep</label>
 				<textarea id="cp-new-text" data-mes-tsize="mes-copytext:v1:infz" data-mes-tsize-label="Text size in the box" class="tu-input cp-new-text" rows="4" spellcheck="true" placeholder="Paste or type anything you want to copy again later: an email reply, an address, a link, a code snippet, a signature…"></textarea>
+				<span class="cp-corner" id="cp-corner" aria-hidden="true" title="Drag to make the text box bigger or smaller · double-click: normal size"></span>
 			</div>
 			<div class="tu-row" style="margin-top:0.7em;align-items:center;">
 				<div class="tu-field" style="flex:1 1 14em;"><input id="cp-new-title" class="tu-input" type="text" maxlength="80" placeholder="Title (optional)" aria-label="Title (optional)" autocomplete="off"></div>
@@ -879,6 +950,8 @@ body.dark-mode #app-foot a{color:#f5c451;}
 			<p class="tu-note" style="margin-bottom:0;">Everything stays on this phone: nothing is uploaded, unless you use <em>☁ Hive backup</em> (encrypted by default).</p>
 		</div>
 
+		<div class="cp-pwgrip" id="cp-pwgrip" role="separator" tabindex="0" aria-label="Drag to change the size of the text box" title="Drag to resize · double-click: back to the normal size"><span class="cp-pwpill" aria-hidden="true"></span></div>
+		<div class="cp-list" id="cp-list">
 		<div class="tu-card cp-splitbox" id="cp-splitbox" hidden></div>
 
 		<div class="cp-boards" id="cp-boards" role="tablist" aria-label="Boards"></div>
@@ -929,9 +1002,10 @@ body.dark-mode #app-foot a{color:#f5c451;}
 				<label class="cp-hive-enc"><input type="checkbox" id="cp-hive-encrypt" checked> <span><b>Encrypt</b> (recommended): only you can read it, with your Hive memo key</span></label>
 				<p class="cp-hive-warn" id="cp-hive-warn" role="note"></p>
 				<div class="cp-hive-acts">
-					<button type="button" class="tu-btn tu-btn--primary" id="cp-hive-save">Save to Hive</button>
-					<button type="button" class="tu-btn" id="cp-hive-load">Load from Hive</button>
+					<button type="button" class="tu-btn tu-btn--primary" id="cp-hive-save" title="Save your texts on Hive as the newest copy">☁ Update on Hive</button>
+					<button type="button" class="tu-btn" id="cp-hive-load" title="Bring this device up to the newest copy on Hive">⬇ Get newest from Hive</button>
 				</div>
+				<p class="tu-note cp-hive-how"><b>Update on Hive</b> after you change a text; on another device press <b>Get newest from Hive</b>. That's all. (Hive never edits a saved record, so each update quietly adds a new copy to your account, not a post; this page always uses the newest one.)</p>
 				<p class="tu-note cp-hive-msg" id="cp-hive-msg" aria-live="polite"></p>
 				<div id="cp-hive-list" class="cp-hive-list"></div>
 				<details class="cp-hive-more">
@@ -947,9 +1021,12 @@ body.dark-mode #app-foot a{color:#f5c451;}
 				</details>
 			</div>
 			<div id="cp-hive-help"></div>
+			<label class="cp-hive-enc cp-hive-showst"><input type="checkbox" id="cp-hive-showstate" checked> <span>Show the "Last Hive backup" line above my texts</span></label>
+
 		</div>
 
 		<div id="cp-out" class="cp-grid" aria-live="polite"></div>
+		</div>
 		<div class="tu-toast cp-undo" id="cp-toast" role="status"><span id="cp-toast-msg"></span><button type="button" id="cp-toast-undo" hidden>Undo</button></div>
 
 		<div class="tu-seo">
@@ -1020,6 +1097,6 @@ body.dark-mode #app-foot a{color:#f5c451;}
   window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
 })();
 </script>
-<script src="js/app-update.js" data-app="copytext" data-ios="6836608312" data-android="fm.mes.copytext" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+<script src="js/app-update.js" data-app="copytext" data-ios="6836608312" data-android="fm.mes.copytext" data-v-ios="1.1" data-v-android="1.1" data-code-android="2"></script>
 </body>
 </html>

@@ -28,6 +28,34 @@
 		});
 		return { added: added, boards: boards };
 	}
+	/* update(): bring this device up to the newest Hive copy without duplicates. A note whose title + text was in the last
+	   backup this device knew (rec) and is not in the newer copy was edited or deleted on another device, so it goes; notes
+	   changed here since then are kept; the newer copy's notes come in its own order. Boards missing from the copy are left
+	   alone (a backup can hold only some boards). Returns {added, removed, boards}. */
+	function update(state, incoming, rec, uid) {
+		valid(incoming);
+		var known = {}, out = { added: 0, removed: 0, boards: 0 };
+		(rec && Array.isArray(rec.h) ? rec.h : []).forEach(function (x) { known[x] = 1; });
+		incoming.boards.forEach(function (ib) {
+			if (!ib || !Array.isArray(ib.notes)) return;
+			var b = null; state.boards.forEach(function (x) { if (x.name === ib.name) b = x; });
+			if (!b) { b = { id: uid(), name: String(ib.name || "Imported").slice(0, 40), notes: [] }; state.boards.push(b); out.boards++; }
+			var inc = {}, have = {};
+			ib.notes.forEach(function (n) { if (n && typeof n.text === "string") inc[hash(n)] = 1; });
+			var mine = [];
+			b.notes.forEach(function (n, i) { var x = hash(n); if (inc[x] || !known[x]) { mine.push({ n: n, i: i, inc: !!inc[x] }); have[x] = n; } else out.removed++; });
+			var list = [];
+			ib.notes.forEach(function (n) {
+				if (!n || typeof n.text !== "string") return; var x = hash(n);
+				if (have[x] === null) return;
+				if (have[x]) { list.push(have[x]); have[x] = null; } else { list.push(cleanNote(n, uid)); have[x] = null; out.added++; }
+			});
+			// local-only notes go back at (about) the place they had
+			mine.forEach(function (m) { if (!m.inc && list.indexOf(m.n) < 0) list.splice(Math.min(m.i, list.length), 0, m.n); });
+			b.notes = list;
+		});
+		return out;
+	}
 	function replace(incoming, uid) {
 		valid(incoming);
 		var st = { v: 1, boards: [], cur: null };
@@ -149,7 +177,7 @@
 		if (s < 86400) { var h = Math.round(s / 3600); return h + (h === 1 ? " hour ago" : " hours ago"); }
 		var d = Math.round(s / 86400); return d + (d === 1 ? " day ago" : " days ago");
 	}
-	var api = { hash: hash, record: record, status: status, COLORS: COLORS, snapshot: snapshot, merge: merge, replace: replace, count: count,
+	var api = { hash: hash, record: record, status: status, COLORS: COLORS, snapshot: snapshot, merge: merge, update: update, replace: replace, count: count,
 		sig: sig, fileText: fileText, parseFile: parseFile, plan: plan, merge3: merge3, fromSnap: fromSnap, ago: ago, pickBoards: pickBoards, maskBoards: maskBoards, replacePart: replacePart, anyOff: anyOff };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	root.CTLib = api;
@@ -258,12 +286,17 @@
 		if (withTime) { o.hour = "numeric"; o.minute = "2-digit"; }
 		try { return d.toLocaleString(undefined, o); } catch (e) { return d.toDateString(); }
 	}
+	/* hide / show choices for the Hive bits (this device): "state" = the backup line above the texts, "list" = the saved-backups list in the panel */
+	function hivePref(k) { try { return localStorage.getItem("mes-copytext:v1:hivehide:" + k) === "1"; } catch (e) { return false; } }
+	function setHivePref(k, on) { try { if (on) localStorage.setItem("mes-copytext:v1:hivehide:" + k, "1"); else localStorage.removeItem("mes-copytext:v1:hivehide:" + k); } catch (e) {} }
+	function paintHivePrefs() { var c = $("cp-hive-showstate"); if (c) c.checked = !hivePref("state"); }
 	function hiveSummary() {
 		var el = $("cp-hivestate"); if (!el) return;
 		hst = CTLib.status(state, hrec);
-		if (!hrec) { el.hidden = true; return; }
-		var t = "☁ Last Hive backup: " + day(hrec.t, true) + (hrec.acct ? " (@" + hrec.acct + ")" : "") + ". ";
-		if (!hst.off && !hst.gone) { t += "Everything here is backed up."; el.className = "tu-note cp-hivestate is-ok"; }
+		var hb0 = $("cp-hivebtn"); if (hb0 && hrec) hb0.textContent = "☁ Hive backup" + (hst.off || hst.gone ? " •" : " ✓");
+		if (!hrec || hivePref("state")) { el.hidden = true; return; }
+		var t = "☁ Last Hive update: " + day(hrec.t, true) + (hrec.acct ? " (@" + hrec.acct + ")" : "") + ". ";
+		if (!hst.off && !hst.gone) { t += "Hive has your newest texts."; el.className = "tu-note cp-hivestate is-ok"; }
 		else {
 			var bits = [];
 			if (hst.off) bits.push(hst.off + (hst.off === 1 ? " text is" : " texts are") + " new or changed since then");
@@ -271,7 +304,10 @@
 			t += bits.join("; ") + ": "; el.className = "tu-note cp-hivestate is-due";
 		}
 		el.textContent = t;
-		if (hst.off || hst.gone) { var b = document.createElement("button"); b.type = "button"; b.className = "tu-chip"; b.textContent = "Back up now"; b.onclick = function () { openHive(true); }; el.appendChild(b); }
+		if (hst.off || hst.gone) { var b = document.createElement("button"); b.type = "button"; b.className = "tu-chip"; b.textContent = "☁ Update on Hive"; b.onclick = function () { openHive(true); if (HV() && HV().user()) hiveSave(); }; el.appendChild(b); }
+		var x = document.createElement("button"); x.type = "button"; x.className = "cp-hs-x"; x.textContent = "Hide"; x.title = "Hide this line (bring it back in the Hive backup panel)";
+		x.onclick = function () { setHivePref("state", true); hiveSummary(); paintHivePrefs(); toast("Backup line hidden. The • / ✓ on the Hive backup button still shows it."); };
+		el.appendChild(x);
 		el.hidden = false;
 		var hb = $("cp-hivebtn"); if (hb) hb.textContent = "☁ Hive backup" + (hst.off || hst.gone ? " •" : " ✓");
 	}
@@ -914,17 +950,24 @@
 		var box = $("cp-hive-user"), u = HV() && HV().user();
 		if (!HV() || !HS()) { box.innerHTML = '<p class="cp-hive-warn is-open">The Hive scripts did not load (blocked or offline). Reload the page to try again.</p>'; $("cp-hive-main").hidden = true; return; }
 		if (u) {
-			box.innerHTML = '<span class="cp-hive-who"><img src="' + HV().avatar(u.name) + '" alt="" width="24" height="24" loading="lazy"> Logged in as <b>@' + esc(u.name) + '</b></span> <button type="button" class="tu-btn tu-btn--ghost" data-h="logout">Log out</button>';
+			box.innerHTML = '<span class="cp-hive-who"><img src="' + HV().avatar(u.name) + '" alt="" width="24" height="24" loading="lazy"> Logged in as <b>@' + esc(u.name) + '</b></span> <span class="cp-hive-sw"></span> <button type="button" class="tu-btn tu-btn--ghost" data-h="logout">Log out</button>';
+			addSwitcher(box);
 			$("cp-hive-main").hidden = false; $("cp-hive-help").innerHTML = "";
 			var ce = $("cp-hive-encrypt"), can = !HS().canEncrypt || HS().canEncrypt();
 			if (!can) ce.checked = false; else if (ce.disabled) { try { ce.checked = localStorage.getItem(ENC_KEY) !== "0"; } catch (e) { ce.checked = true; } }
 			ce.disabled = !can; paintWarn();
 		} else {
 			box.innerHTML = '<div class="cp-hive-login"><input class="tu-input" id="cp-hive-name" type="text" placeholder="Your Hive username" aria-label="Your Hive username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="17">' +
-				' <button type="button" class="tu-btn tu-btn--primary" data-h="login">Log in with Keychain</button></div>';
+				' <button type="button" class="tu-btn tu-btn--primary" data-h="login">Log in with Keychain</button>' + (HV().accounts && HV().accounts().length ? ' <span class="cp-hive-sw"></span>' : '') + '</div>';
+			addSwitcher(box);
 			$("cp-hive-main").hidden = true;
 			HV().keychain(1500).then(function (k) { if (!k && !HV().user()) $("cp-hive-help").innerHTML = HV().helpHtml(); });
 		}
+	}
+	// "Switch account": the Hive accounts logged in on this device (MESHive.switcher); onChange below repaints the panel
+	function addSwitcher(box) {
+		var el = box.querySelector(".cp-hive-sw");
+		if (el && HV().switcher) HV().switcher(el, { onSwitch: function (u) { if (u) hiveLoad(true); }, onError: function (e) { hmsg(e.message); } });
 	}
 	function openHive(focus) {
 		var p = $("cp-hive"); p.hidden = false; $("cp-hivebtn").setAttribute("aria-expanded", "true");
@@ -935,6 +978,8 @@
 	function closeHive() { $("cp-hive").hidden = true; $("cp-hivebtn").setAttribute("aria-expanded", "false"); $("cp-hivebtn").focus(); }
 	$("cp-hivebtn").onclick = function () { if ($("cp-hive").hidden) openHive(true); else closeHive(); };
 	$("cp-hive-close").onclick = closeHive;
+	$("cp-hive-showstate").onchange = function () { setHivePref("state", !this.checked); hiveSummary(); };
+	paintHivePrefs();
 	$("cp-hive-encrypt").onchange = function () { try { localStorage.setItem(ENC_KEY, this.checked ? "1" : "0"); } catch (e) {} paintWarn(); };
 	if (HS() && HS().encModeUI) HS().encModeUI($("cp-hive-encrypt"), function () { paintUser(); });
 	if (window.MESHive) MESHive.onChange(function () { if (!$("cp-hive").hidden) { hiveList = null; $("cp-hive-list").innerHTML = ""; paintUser(); } });
@@ -946,7 +991,8 @@
 		if (hiveBusy) return;
 		var snapData = CTLib.pickBoards(CTLib.snapshot(state), bkOff()), n = CTLib.count(snapData);
 		if (!n) { hmsg(CTLib.anyOff(bkOff()) ? "The ticked boards are empty (see What to back up)." : "There is nothing to save yet.", "err"); return; }
-		var enc = encOn();
+		var enc = encOn(), u0 = HV().user(), st0 = CTLib.status(state, hrec);
+		if (hrec && u0 && hrec.acct === u0.name && !st0.off && !st0.gone) { hmsg("Already up to date: Hive has the same texts as this device. Nothing to update.", "ok"); toast("Already up to date on Hive"); return; }
 		if (!enc && !confirm("Save WITHOUT encryption?\n\nAll " + n + " texts will be public on the Hive blockchain, readable by anyone, and can never be deleted.")) return;
 		busy(true);
 		var u = HV().user();
@@ -954,14 +1000,14 @@
 			if (rc != null && rc < 3) throw new Error("Your account's Resource Credits are at " + rc.toFixed(0) + "%. They refill over about five days; try again later.");
 			return HS().save(HAPP, HNAME, snapData, { encrypt: enc, onProgress: function (m) { hmsg(m); } }).then(function (r) {
 				setRec(CTLib.record(snapData, Date.now(), u.name)); render.noFocus = true; render(); render.noFocus = false;
-				hmsg("Saved " + n + (n === 1 ? " text" : " texts") + " to @" + u.name + " on Hive (" + kb(r.bytes) + (enc ? (r.header && r.header.e === 2 ? ", locked with your passphrase (quantum-safe)" : ", encrypted") : ", NOT encrypted") + ")." +
-					(rc != null ? " Resource Credits before: " + rc.toFixed(0) + "%." : "") + " It shows up in the list within a few seconds.", "ok");
-				toast("Saved to Hive");
+				hmsg("Updated: Hive now has your " + n + (n === 1 ? " text" : " texts") + " (@" + u.name + ", " + kb(r.bytes) + (enc ? (r.header && r.header.e === 2 ? ", locked with your passphrase (quantum-safe)" : ", encrypted") : ", NOT encrypted") + ")." +
+					(rc != null ? " Resource Credits before: " + rc.toFixed(0) + "%." : "") + " On another device press Get newest from Hive.", "ok");
+				toast("Updated on Hive");
 				hiveList = null; setTimeout(function () { hiveLoad(true); }, 4000);
 			});
 		}).catch(function (e) { hmsg(errText(e), "err"); }).then(function () { busy(false); });
 	}
-	function hiveLoad(quiet) {
+	function hiveLoad(quiet, then) {
 		if (hiveBusy && !quiet) return;
 		var u = HV().user(); if (!u) return;
 		busy(true); if (!quiet) hmsg("Looking for your backups on Hive…");
@@ -972,7 +1018,26 @@
 			var other = nw && nw.complete && (!hrec || hrec.acct !== u.name || nt - hrec.t > 120000);
 			if (!quiet) hmsg(saves.length ? "Found " + saves.length + (saves.length === 1 ? " backup" : " backups") + ". Pick one to load." +
 				(other ? " The newest one (" + when(nw.time) + ") was not made or loaded on this device: press Add to mine on it to see which of your texts are in it." : "") : "No Copy Text backups found on @" + u.name + " yet.", saves.length ? "" : "err");
-		}).catch(function (e) { hmsg("Could not read from Hive: " + errText(e), "err"); }).then(function () { busy(false); });
+			return saves;
+		}).catch(function (e) { hmsg("Could not read from Hive: " + errText(e), "err"); return null; }).then(function (saves) { busy(false); if (then && saves) then(saves); });
+	}
+	/* ⬇ Get newest from Hive: read the list, open the newest copy and bring this device up to it (CTLib.update: no duplicates;
+	   texts changed here since the last update are kept). Undo right after. */
+	function getNewest() {
+		if (hiveBusy || !HV().user()) return;
+		hiveLoad(false, function (saves) {
+			var e = saves.filter(function (x) { return x.complete; })[0];
+			if (!e) { if (saves.length) hmsg("The newest copy on Hive is incomplete; try again in a minute.", "err"); return; }
+			var et = Date.parse(/Z$/.test(e.time) ? e.time : e.time + "Z");
+			busy(true); hmsg(e.lock === "pass" ? "Unlocking with your passphrase…" : e.encrypted ? "Confirm in Keychain: decrypt the copy with your memo key…" : "Opening the newest copy…");
+			HS().load(e).then(function (data) {
+				var snap = JSON.stringify(state), r = CTLib.update(state, data, hrec, uid);
+				setRec(CTLib.record(data, et || Date.now(), HV().user() ? HV().user().name : "")); save(); render();
+				var bits = []; if (r.added) bits.push(r.added + (r.added === 1 ? " new or updated text" : " new or updated texts")); if (r.removed) bits.push(r.removed + (r.removed === 1 ? " old version replaced" : " old versions replaced"));
+				if (bits.length) { hmsg("Up to date with Hive (" + shortWhen(e.time) + "): " + bits.join(", ") + ".", "ok"); toast("Got the newest from Hive", function () { state = JSON.parse(snap); save(); render(); }); }
+				else { hmsg("This device already has the newest texts from Hive (" + shortWhen(e.time) + ").", "ok"); toast("Already up to date"); }
+			}).catch(function (x) { hmsg(errText(x), "err"); }).then(function () { busy(false); });
+		});
 	}
 	var hivePick = {}; // save id -> ticked (to hide several at once)
 	function shortWhen(t) {
@@ -984,17 +1049,19 @@
 	function paintList() {
 		var box = $("cp-hive-list");
 		if (!hiveList || !hiveList.length) { box.innerHTML = ""; hivePick = {}; return; }
+		var folded = !hivePref("listopen"), tog = '<button type="button" class="tu-btn tu-btn--ghost cp-hb-tog" data-h="listtog" aria-expanded="' + !folded + '">' + (folded ? "▸" : "▾") + ' Older copies on Hive (' + hiveList.length + ')</button>';
+		if (folded) { box.innerHTML = tog; return; }
 		var ids = hiveList.map(function (e) { return e.s; });
 		Object.keys(hivePick).forEach(function (k) { if (ids.indexOf(k) < 0) delete hivePick[k]; });
 		var n = Object.keys(hivePick).filter(function (k) { return hivePick[k]; }).length, all = n === hiveList.length;
-		box.innerHTML = '<div class="cp-hb-bar"><label class="cp-hb-all"><input type="checkbox" data-hp="all"' + (all ? " checked" : "") + '> Select all</label>' +
+		box.innerHTML = tog + '<div class="cp-hb-bar"><label class="cp-hb-all"><input type="checkbox" data-hp="all"' + (all ? " checked" : "") + '> Select all</label>' +
 			'<button type="button" class="tu-btn tu-btn--ghost cp-hb-hide" data-h="forgetsel"' + (n ? "" : " disabled") + ' title="Hide the ticked backups from this list (the data stays on the blockchain)">Hide selected' + (n ? " (" + n + ")" : "") + '</button></div>' +
-			'<ul class="cp-hb">' + hiveList.map(function (e, i) {
+			'<p class="cp-hb-note">You only need these to go back to an older copy. They change this device, never Hive.</p><ul class="cp-hb">' + hiveList.map(function (e, i) {
 				var meta = HS().lockLabel(e) + " · " + esc(kb(e.bytes)) + (e.complete ? "" : " · incomplete");
 				return '<li class="cp-hb-row' + (hivePick[e.s] ? " is-on" : "") + '"><input type="checkbox" class="cp-hb-ck" data-hp="' + i + '"' + (hivePick[e.s] ? " checked" : "") + ' aria-label="Select the backup of ' + esc(when(e.time)) + '">' +
 					'<span class="cp-hb-when" title="' + esc(when(e.time)) + (e.encrypted ? " · encrypted" : " · not encrypted: public") + '"><b>' + esc(shortWhen(e.time)) + (i === 0 ? ' <span class="cp-hive-new">newest</span>' : "") + "</b>" +
 					'<small>' + meta + (e.trx ? ' · <a href="' + HS().explorer(e.trx) + '" target="_blank" rel="noopener" class="cp-hive-tx" title="See this backup on the blockchain">chain ↗</a>' : "") + "</small></span>" +
-					(e.complete ? '<span class="cp-hb-acts"><button type="button" class="tu-btn tu-btn--primary" data-h="merge" data-i="' + i + '" title="Add the texts you don\'t have yet; keeps yours">Add</button><button type="button" class="tu-btn" data-h="replace" data-i="' + i + '" title="Replace everything here with this backup">Replace</button></span>' : "") + "</li>";
+					(e.complete ? '<span class="cp-hb-acts"><button type="button" class="tu-btn tu-btn--primary" data-h="merge" data-i="' + i + '" title="Copy the texts in this backup that are not on this device yet. Your own texts stay. Nothing on Hive changes.">Add its texts to mine</button><button type="button" class="tu-btn" data-h="replace" data-i="' + i + '" title="Throw away the texts on this device and use this backup instead. Nothing on Hive changes.">Replace mine</button></span>' : "") + "</li>";
 			}).join("") + "</ul>";
 	}
 	$("cp-hive-list").addEventListener("change", function (e) {
@@ -1017,8 +1084,8 @@
 				hmsg("Loaded " + n + (n === 1 ? " text" : " texts") + " from the backup.", "ok");
 			} else {
 				var r = CTLib.merge(state, data, uid); save(); render();
-				toast(r.added ? "Added " + r.added + " from Hive" : "Nothing new in that backup", r.added ? function () { state = JSON.parse(snap); save(); render(); } : null);
-				hmsg(r.added ? "Added " + r.added + (r.added === 1 ? " text" : " texts") + (r.boards ? " and " + r.boards + (r.boards === 1 ? " board" : " boards") : "") + " you didn't have. Your own texts were kept." : "You already have every text in that backup.", "ok");
+				toast(r.added ? "Got " + r.added + " from Hive" : "This device already has all of them", r.added ? function () { state = JSON.parse(snap); save(); render(); } : null);
+				hmsg(r.added ? "Copied " + r.added + (r.added === 1 ? " text" : " texts") + (r.boards ? " and " + r.boards + (r.boards === 1 ? " board" : " boards") : "") + " you didn't have. Your own texts were kept." : "Nothing to add: every text in that copy is already on this device.", "ok");
 			}
 		}).catch(function (x) { hmsg(errText(x), "err"); }).then(function () { busy(false); });
 	}
@@ -1033,6 +1100,7 @@
 				hmsg(x.code === "nokeychain" ? "Hive Keychain is not installed on this device (see below)." : errText(x), "err");
 				if (x.code === "nokeychain") $("cp-hive-help").innerHTML = HV().helpHtml();
 			});
+		} else if (a === "listtog") { setHivePref("listopen", !hivePref("listopen")); paintList(); var tb = $("cp-hive-list").querySelector(".cp-hb-tog"); if (tb) tb.focus();
 		} else if (a === "logout") { HV().logout(); hiveList = null; $("cp-hive-list").innerHTML = ""; hmsg(""); paintUser(); }
 		else if (a === "merge" || a === "replace") restoreFrom(+b.dataset.i, a);
 		else if (a === "forgetsel") {
@@ -1055,7 +1123,7 @@
 	});
 	$("cp-hive").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.id === "cp-hive-name") { e.preventDefault(); $("cp-hive").querySelector('[data-h="login"]').click(); } else if (e.key === "Escape") closeHive(); });
 	$("cp-hive-save").onclick = hiveSave;
-	$("cp-hive-load").onclick = function () { hiveLoad(false); };
+	$("cp-hive-load").onclick = getNewest;
 	if (/[?&]hive=1\b/.test(location.search) || location.hash === "#hive") openHive(false);
 
 	/* ---------- cross-tab sync ---------- */
@@ -1109,4 +1177,58 @@
 		MESTextSize.add({ key: KEY + ":nfz", into: nfz, label: "Text size of the saved texts",
 			apply: function (s) { $("cp-out").style.setProperty("--cp-nfz", s); } });
 	}
+
+	// Power layout: Fill window / Full screen of the whole tool (main_js/panel-view.js). The text box gets the room; the saved texts sit
+	// below, right, left or are hidden (the person picks), and the grip between them resizes. Choices in localStorage KEY:pw.
+	(function powerLayout() {
+		if (!window.MESPanel) { if ((powerLayout.n = (powerLayout.n || 0) + 1) < 100) setTimeout(powerLayout, 60); return; }
+		var root = $("cp"), grip = $("cp-pwgrip"), lay = $("cp-pwlay");
+		var PW = { lay: "b", b: 0.45, s: 0.5 };
+		try { var o = JSON.parse(localStorage.getItem(KEY + ":pw") || "null"); if (o && /^[brlh]$/.test(o.lay)) PW.lay = o.lay; if (o && o.b > 0.1 && o.b < 0.9) PW.b = +o.b; if (o && o.s > 0.1 && o.s < 0.9) PW.s = +o.s; } catch (e) {}
+		var save = function () { try { localStorage.setItem(KEY + ":pw", JSON.stringify(PW)); } catch (e) {} };
+		var side = function () { return (PW.lay === "r" || PW.lay === "l") && window.innerWidth > 700; };
+		function apply() {
+			["b", "r", "l", "h"].forEach(function (k) { root.classList.toggle("cp-lay-" + k, PW.lay === k); });
+			Array.prototype.forEach.call(lay.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.dataset.lay === PW.lay ? "true" : "false"); });
+			var f = side() ? PW.s : PW.b;
+			if (PW.lay === "l" && side()) f = PW.s;
+			root.style.setProperty("--cp-pws", (f * 100).toFixed(1) + "%");
+			grip.setAttribute("aria-orientation", side() ? "vertical" : "horizontal");
+			grip.setAttribute("aria-valuenow", Math.round(f * 100)); grip.setAttribute("aria-valuemin", "15"); grip.setAttribute("aria-valuemax", "85");
+		}
+		lay.addEventListener("click", function (e) {
+			var b = e.target.closest("button[data-lay]"); if (!b) return;
+			PW.lay = b.dataset.lay; save(); apply(); layoutSoon();
+		});
+		function setFrac(f) { f = Math.max(0.15, Math.min(0.85, f)); if (side()) PW.s = f; else PW.b = f; apply(); }
+		// the same drag from the bar between the parts or from the corner of the text box (2026-12-01: the bar was easy to miss)
+		var corner = $("cp-corner");
+		function startDrag(e, el) {
+			if (e.button > 0) return; e.preventDefault();
+			try { el.setPointerCapture(e.pointerId); } catch (x) {} el.classList.add("is-drag"); grip.classList.add("is-drag");
+			var r = root.getBoundingClientRect(), cs = getComputedStyle(root), pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0;
+			// moves from where it was grabbed (the corner sits above the box's real edge, so following the pointer itself would jump)
+			var x0 = e.clientX, y0 = e.clientY, f0 = side() ? PW.s : PW.b;
+			var mv = function (ev) {
+				if (side()) { var w = r.width - pl * 2, dx = (ev.clientX - x0) / w; setFrac(f0 + (PW.lay === "l" ? -dx : dx)); }
+				else { var h = r.height - pt * 2; setFrac(f0 + (ev.clientY - y0) / h); }
+			};
+			var up = function () { el.classList.remove("is-drag"); grip.classList.remove("is-drag"); el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); save(); layoutSoon(); };
+			el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+		}
+		grip.addEventListener("pointerdown", function (e) { startDrag(e, grip); });
+		var reset = function () { if (side()) PW.s = 0.5; else PW.b = 0.45; apply(); save(); layoutSoon(); };
+		grip.addEventListener("dblclick", reset);
+		if (corner) { corner.addEventListener("pointerdown", function (e) { startDrag(e, corner); }); corner.addEventListener("dblclick", reset); }
+		grip.addEventListener("keydown", function (e) {
+			var st = e.shiftKey ? 0.1 : 0.03, f = side() ? PW.s : PW.b, d = 0;
+			if (side()) { if (e.key === "ArrowLeft") d = PW.lay === "l" ? st : -st; else if (e.key === "ArrowRight") d = PW.lay === "l" ? -st : st; }
+			else { if (e.key === "ArrowUp") d = -st; else if (e.key === "ArrowDown") d = st; }
+			if (e.key === "Enter" || e.key === "Home") { grip.dispatchEvent(new MouseEvent("dblclick")); e.preventDefault(); return; }
+			if (!d) return; e.preventDefault(); setFrac(f + d); save(); layoutSoon();
+		});
+		window.addEventListener("resize", apply);
+		apply();
+		MESPanel.add(root, { bar: $("cp-pwbar"), onChange: function (on) { apply(); layoutSoon(); if (on) { try { $("cp-new-text").focus({ preventScroll: true }); } catch (e) {} } } });
+	})();
 })();
