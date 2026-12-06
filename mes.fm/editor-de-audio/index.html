@@ -624,6 +624,20 @@ html[lang=ur] .tu-seo { direction: rtl; text-align: right; line-height: 1.8; }
 #au .au-s-mic .au-micsel { max-width: 22em; height: 38px; }
 @media (max-width: 700px) { #au .au-trans .au-micsel { max-width: 8em; } }
 
+/* 2026-12-05 phone pass (/edits eee2233d2e4e): FAQ links sit outside .tu (were white on white in light mode),
+   menus never wider than the screen (shortcut letters were cut off), bigger scroll arrows + no keyboard hints on touch */
+.tu-seo a { color: #0369a1; text-decoration: underline !important; }
+html body.dark-mode .tu-seo a { color: #7cc4ee; }
+.au-mlist { max-width: calc(100vw - 24px); }
+.au-mlist button > span { min-width: 0; }
+.au-mlist kbd { flex: none; }
+@media (pointer: coarse) {
+	.au-mlist kbd, .au-status .au-hint, #au .au-cmp-n .au-kbh { display: none; }
+	.au-hsa { width: 38px; height: 32px; font-size: 0.9em; }
+	.au-hsb { height: 22px; border-radius: 11px; }
+	.au-hst { border-radius: 10px; }
+}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -766,6 +780,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .au-lang li a:hover,body.dark-mode .au-lang li a:focus{background:#151a1e}
 	body.dark-mode .au-lang li a[aria-current]{color:#5fc4fc !important}
 	body.dark-mode #au .au-micsel{background:#404c63}
+	body.dark-mode .tu-seo a{color:#5fc4fc}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1159,7 +1174,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/audio/js/i18n-es.js?v=4c1976e4" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=17" defer></script>
+	<script src="/audio/js/i18n-es.js?v=4c1976e4" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=18" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

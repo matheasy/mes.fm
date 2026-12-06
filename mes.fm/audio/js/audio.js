@@ -1142,6 +1142,7 @@
 	"use strict";
 	var A = window.MESAudio, DN = window.MESDenoise, D = DN && DN.dsp, root = document.getElementById("au");
 	if (!root || !A) return;
+	var TOUCH = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);   /* phones / tablets: no keyboard hints */
 	/* translations: language pages set window.AU_I18N = {code, name, locale, dir, s: {"English": "translation"}} before this script; English = the key itself */
 	var L = window.AU_I18N || null;
 	function T(s, v) { var t = L && L.s && L.s[s]; if (typeof t !== "string" || !t) t = s; return v ? t.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : t; }
@@ -1208,7 +1209,7 @@
 		bar.innerHTML = '<span class="au-cmp-t">' + T("Compare <b>{what}</b>:", { what: esc(nice) }) + '</span><div class="au-ab au-ab--bar" role="group" aria-label="' + esc(T("Hear the track before or after {what}", { what: nice })) + '"><button type="button" data-w="before" aria-pressed="' + (cmp.show === "before") + '">' + T("Original") + '</button><button type="button" data-w="after" aria-pressed="' + (cmp.show === "after") + '">' + (cl ? T("Cleaned") : T("After")) + '</button>' +
 			(cl ? '<button type="button" data-w="noise" aria-pressed="' + (cmp.show === "noise") + '" title="' + esc(T("Only what was removed (key N)")) + '">' + T("Noise only") + '</button>' : "") + '</div>' +
 			(cl ? '<label class="au-cmp-ck" title="' + esc(T("Play Noise only as loud as the original on average, so quiet noise is easy to hear")) + '"><input type="checkbox" data-act="match"' + (cmpMatch ? " checked" : "") + '> ' + T("Match levels") + '</label>' : "") +
-			'<span class="au-cmp-n">' + (cmp.report ? esc(repText(cmp.report)) + " " : "") + (cl ? T("Press Space to play, <kbd>B</kbd> to switch, <kbd>N</kbd> for noise only.") : T("Press Space to play, <kbd>B</kbd> to switch.")) + '</span><span class="au-cmp-r"><button type="button" class="au-btn au-btn--sm" data-act="undo" title="' + esc(T("Undo")) + ' (' + MOD + 'Z)">' + T("↶ Undo") + '</button><button type="button" class="au-btn au-btn--sm" data-act="keep">' + T("✓ Keep it") + '</button></span>';
+			'<span class="au-cmp-n">' + (cmp.report ? esc(repText(cmp.report)) + " " : "") + '<span class="au-kbh">' + (cl ? T("Press Space to play, <kbd>B</kbd> to switch, <kbd>N</kbd> for noise only.") : T("Press Space to play, <kbd>B</kbd> to switch.")) + '</span>' + '</span><span class="au-cmp-r"><button type="button" class="au-btn au-btn--sm" data-act="undo" title="' + esc(T("Undo")) + ' (' + MOD + 'Z)">' + T("↶ Undo") + '</button><button type="button" class="au-btn au-btn--sm" data-act="keep">' + T("✓ Keep it") + '</button></span>';
 		bar.querySelectorAll("[data-w]").forEach(function (b) { b.onclick = function () { setCompare(b.getAttribute("data-w")); }; });
 		bar.querySelector("[data-act=undo]").onclick = undo; bar.querySelector("[data-act=keep]").onclick = function () { endCompare(); };
 		var mk = bar.querySelector("[data-act=match]"); if (mk) mk.onchange = function () { setMatch(mk.checked); };
@@ -1868,7 +1869,7 @@
 				bz.done(); out.forEach(function (t) { setTrack(t); }); commit(fx.name);
 				var rep = fl ? A.noiseReport(fl.b, fl.a) : null;
 				startCompare({ label: fx.name, fid: fx.id, before: beforeTracks, after: S.tracks, a: a, b: b, ids: tt.map(function (t) { return t.id; }), report: rep });
-				if (!quiet) toast(T("{what} applied.", { what: fx.name }) + (rep ? " " + repText(rep) : "") + " " + T("Press B to compare."), { label: T("Undo"), fn: undo });
+				if (!quiet) toast(T("{what} applied.", { what: fx.name }) + (rep ? " " + repText(rep) : "") + (TOUCH ? "" : " " + T("Press B to compare.")), { label: T("Undo"), fn: undo });
 				showResult(fx, rep);
 				return;
 			}
