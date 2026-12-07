@@ -1113,7 +1113,7 @@ APPS = {
                   title="Grade Calculator", page_title="Final Grade Calculator",
                             tag="What do you need on your final exam?", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free final grade calculator: find out what grade you need on your final exam to get the course grade you want. Enter your current grade or your assignments, save all your courses, try what-if scores and share your results to another device.",
-                            pre_js=["/main_js/meter-drag.js?v=2"], js_v="5",
+                            pre_js=["/main_js/meter-drag.js?v=3"], js_v="5",
                             nav_extra=GC_NAV_INFO,
                             menu_extra=GC_NAV_MENU),
     # Weighted Average Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page): lives at /weighted-average-calculator (the old URL is kept: ~2,300 views / 30 days) as a sub-page of the
@@ -1140,7 +1140,7 @@ APPS = {
                             title="Midterm Grade Calculator", page_title="Midterm Grade Calculator",
                             tag="What do you need on your midterm?", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free midterm grade calculator: see what score you need on your midterm to keep the grade you want, what your grade becomes after the midterm (and what you will then need on the final), or work out a high school semester grade from two quarter grades and a midterm exam.",
-                            pre_js=["/main_js/meter-drag.js?v=2"], js_v="3", doc_title="Midterm Grade Calculator: What Do I Need on My Midterm? | MES", faq_ld=True, tab=2,
+                            pre_js=["/main_js/meter-drag.js?v=3"], js_v="3", doc_title="Midterm Grade Calculator: What Do I Need on My Midterm? | MES", faq_ld=True, tab=2,
                             howto=dict(name="How to calculate the grade you need on your midterm", steps=[
                                 "Find your grade so far as a percentage.", "Find how much the midterm counts for (its weight in %).",
                                 "Multiply your grade so far by (100 - midterm weight) / 100: these are the points you already have.",
