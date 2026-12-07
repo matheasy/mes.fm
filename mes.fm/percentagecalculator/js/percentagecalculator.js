@@ -1206,14 +1206,16 @@ $(document).ready(function(){
 			document.head.appendChild(css2);
 			if (!V.w || typeof V.w !== 'object') V.w = {};
 			var W_ICO = '↔', BIG_ICO = '⤢', bigId = null;
-			var eqs = function () { return Array.prototype.filter.call(grid.children, function (e) { return e.classList && e.classList.contains('equation'); }); };
+			// 2026-12-07: the big view also steps through "My own calculations" cards (in page order, wherever they sit)
+			var eqs = function () { return Array.prototype.filter.call(document.querySelectorAll('.pc-eqs > .equation, .pc-mine-card'), function (e) { return e.id && (e.classList.contains('pc-mine-card') || e.parentNode === grid); }); };
+			var isMine = function (e) { return e && e.classList.contains('pc-mine-card'); };
 			function paintW(eq) {
 				var w = V.w[eq.id] || '';
 				eq.classList.toggle('pc-span-w', w === 'w'); eq.classList.toggle('pc-span-f', w === 'f');
 				var b = eq.querySelector('.pc-wbtn');
 				if (b) b.title = w === 'f' ? T('Width: the whole row (click for normal)') : w === 'w' ? T('Width: 2 columns (click for the whole row)') : T('Width: normal (click for 2 columns)');
 			}
-			eqs().forEach(function (eq) {
+			eqs().filter(function (e) { return !isMine(e); }).forEach(function (eq) {
 				var x = document.createElement('div'); x.className = 'pc-eqx';
 				x.innerHTML = '<button type="button" class="pc-tool pc-wbtn" aria-label="' + T('Width of this calculation') + '">' + W_ICO + '</button>' +
 					'<button type="button" class="pc-tool pc-bigbtn-eq" title="' + T('Show this calculation big') + '" aria-label="' + T('Show this calculation big') + '">' + BIG_ICO + '</button>';
@@ -1238,6 +1240,7 @@ $(document).ready(function(){
 			head.querySelector('.pc-bigclose').addEventListener('click', function () { setBig(null); });
 			// the sentence with the typed numbers in place of the boxes, and the first answer
 			function sentence(eq) {
+				if (isMine(eq)) return Array.prototype.map.call(eq.querySelectorAll('.pc-mine-w, .pc-mine-in'), function (n) { return n.tagName === 'INPUT' ? ' ' + (n.value.trim() || '__') + ' ' : n.textContent; }).join('').replace(/\s+/g, ' ').trim();
 				var row = eq.querySelector('.input-row'), box = row && row.querySelector('.eq-text'); if (!box) return '';
 				var out = '', walk = function (n) {
 					Array.prototype.forEach.call(n.childNodes, function (c) {
@@ -1255,8 +1258,8 @@ $(document).ready(function(){
 				list.forEach(function (eq, i) {
 					var t = document.createElement('button'); t.type = 'button'; t.className = 'pc-btab'; t.setAttribute('role', 'tab');
 					t.setAttribute('aria-current', eq.id === bigId ? 'true' : 'false');
-					var lab = CALCULATOR.getLabel ? CALCULATOR.getLabel(eq.id) : '';
-					var ans = eq.querySelector('.answer');
+					var lab = isMine(eq) ? (eq.getAttribute('data-lab') || '') : CALCULATOR.getLabel ? CALCULATOR.getLabel(eq.id) : '';
+					var ans = eq.querySelector(isMine(eq) ? '.pc-mine-ans b' : '.answer');
 					t.innerHTML = '<span class="pc-btn-n"></span><span class="pc-btn-s"></span><span class="pc-btn-a"></span>';
 					t.querySelector('.pc-btn-n').textContent = (i + 1) + (lab ? ' · ' + lab : '');
 					t.querySelector('.pc-btn-s').textContent = sentence(eq);
@@ -1273,9 +1276,14 @@ $(document).ready(function(){
 			function setBig(id) {
 				eqs().forEach(function (e) { e.classList.toggle('pc-bigeq', e.id === id); });
 				var was = bigId; bigId = id;
-				grid.classList.toggle('pc-big', !!id); head.hidden = tabs.hidden = !id;
+				grid.classList.toggle('pc-big', !!id); document.body.classList.toggle('pc-bigon', !!id); head.hidden = tabs.hidden = !id;
 				if (id) {
 					var eq = document.getElementById(id);
+					// an own card shown above the calculations: the Previous / Next bar goes above it, not under it
+					var mb = isMine(eq) && !grid.contains(eq) ? document.getElementById('pc-mine') : null;
+					if (mb) { if (head.nextSibling !== mb) mb.parentNode.insertBefore(head, mb); }
+					else if (head.nextSibling !== grid) grid.parentNode.insertBefore(head, grid);
+					if (isMine(eq) && eq.__pcc) setTimeout(function () { eq.__pcc.render(); }, 0);
 					if (eq.classList.contains('pc-collapsed')) { var tg = eq.querySelector('.pc-toggle'); if (tg) tg.click(); }
 					paintTabs();
 					if (!was) try { head.scrollIntoView({ block: 'nearest' }); } catch (e) {}
@@ -1284,7 +1292,7 @@ $(document).ready(function(){
 				if (PCChart) setTimeout(PCChart.renderAll, 0);
 			}
 			var tTab = 0;
-			document.addEventListener('input', function (e) { if (bigId && grid.contains(e.target)) { clearTimeout(tTab); tTab = setTimeout(paintTabs, 250); } }, true);
+			document.addEventListener('input', function (e) { if (bigId && (grid.contains(e.target) || (e.target.closest && e.target.closest('.pc-mine-card')))) { clearTimeout(tTab); tTab = setTimeout(paintTabs, 250); } }, true);
 			document.addEventListener('keydown', function (e) {
 				if (!bigId || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
 				var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
@@ -1463,7 +1471,9 @@ $(document).ready(function(){
 			'.pc-eqs.pc-big .pc-mine-card{display:none}.pc-mine-list.pc-mine-ingrid{display:contents}.pc-mine-ingrid .pc-mine-card{margin:0 0 1.2em;border-color:#1479c7;border-radius:0.5em}' +
 			'.pc-mine-pos{font:inherit;font-size:0.88em;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer;padding:0.3em 0.2em}.pc-mine-pos[hidden]{display:none}body.dark-mode .pc-mine-pos{color:#8cc4f2}' +
 			'.pc-mine-form code{color:#1d3d5c}body.dark-mode .pc-mine-form code{color:#e6ecf2}.pc-mine-ideas{margin:0 0 0.8em}.pc-mine-isl{display:flex;align-items:center;gap:0.5em;font-weight:700;font-size:0.92em;margin:0 0 0.45em}.pc-mine-isearch{flex:1;min-width:0;font:inherit;font-weight:400;padding:0.35em 0.6em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1e2733}' +
-			'.pc-mine-card{padding-right:6.6em}.pc-mine-ans b:empty+.pc-mine-say{visibility:hidden}.pc-mine-say{vertical-align:middle}.pc-mine-new{box-shadow:0 0 0 3px rgba(20,121,199,.45);transition:box-shadow .8s}' +
+			'.pc-mine-card{padding-right:8.6em}body.pc-bigon .pc-mine-card:not(.pc-bigeq){display:none}.pc-mine-card.pc-bigeq{display:block !important;grid-column:1/-1;font-size:1.32em}' +
+			'@media (max-width:640px){.pc-mine-card{padding-right:4.6em}.pc-mine-tools{display:grid;grid-template-columns:repeat(2,1.9em)}.pc-mine-card.pc-bigeq{font-size:1.12em}}' +
+			'.pc-mine-ans b:empty+.pc-mine-say{visibility:hidden}.pc-mine-say{vertical-align:middle}.pc-mine-new{box-shadow:0 0 0 3px rgba(20,121,199,.45);transition:box-shadow .8s}' +
 			'.pc-mine-card .pc-mine-q{margin-right:0.6em;vertical-align:middle}.pc-mine-fx{line-height:1.4}.pc-mine-fx[hidden]{display:none}.pc-mine-fx .box-border__inside{margin:0.3em 0 0.1em;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}' +
 			'.pc-mine-ilist{display:flex;flex-wrap:wrap;gap:0.35em;max-height:1.5em;overflow:hidden;padding:1px}.pc-mine-ilist.pc-mine-open,.pc-mine-ilist.pc-mine-searching{max-height:12em;overflow:auto}' +
 			'.pc-mine-irow{display:flex;align-items:flex-start;gap:0.6em}.pc-mine-irow .pc-mine-ilist{flex:1 1 auto;min-width:0}' +
@@ -1601,7 +1611,7 @@ $(document).ready(function(){
 			if (form.parentNode !== box) box.appendChild(form);   // the form may sit under a card being changed: never wiped with the list
 			$list.innerHTML = '';
 			list.forEach(function (c, i) {
-				var d = document.createElement('div'); d.className = 'pc-mine-card'; d.setAttribute('data-i', i);
+				var d = document.createElement('div'); d.className = 'pc-mine-card'; d.setAttribute('data-i', i); d.id = 'pc-mine-c' + i; d.setAttribute('data-lab', c.lab || '');
 				var BOX = function (k) { return '<input class="pc-mine-in" data-k="' + k + '" type="text" inputmode="decimal" autocomplete="off">'; };
 				var body = c.f === 'own'
 					? String(c.t).split(/(\{[A-F]\})/).map(function (part) { var m = /^\{([A-F])\}$/.exec(part); return m ? BOX(m[1]) : '<span class="pc-mine-w">' + esc(part) + '</span>'; }).join('')
@@ -1611,6 +1621,7 @@ $(document).ready(function(){
 					body + '<span class="pc-mine-ans">' + esc(c.lab || T('Answer')) + ': <b aria-live="polite"></b>' +
 					(PCSay ? '<button type="button" class="pc-say pc-mine-say" title="' + esc(T('Read the answer aloud')) + '" aria-label="' + esc(T('Read the answer aloud')) + '">' + PCSay.icon + '</button>' : '') + '</span>' +
 					'<span class="pc-mine-tools"><button type="button" class="pc-mine-edit" title="' + esc(T('Change this calculation')) + '" aria-label="' + esc(T('Change this calculation')) + '">✎</button>' +
+					(window.PCBig ? '<button type="button" class="pc-mine-big" title="' + esc(T('Show this calculation big')) + '" aria-label="' + esc(T('Show this calculation big')) + '">⤢</button>' : '') +
 					'<button type="button" class="pc-mine-dup" title="' + esc(T('Duplicate this calculation')) + '" aria-label="' + esc(T('Duplicate this calculation')) + '">⧉</button>' +
 					'<button type="button" class="pc-mine-del" title=""' + esc(T('Remove this calculation')) + '" aria-label="' + esc(T('Remove this calculation')) + '">✕</button></span>' +
 					'<div class="pc-mine-fx"' + (qon ? '' : ' hidden') + '><div class="box-border__inside"><span>' + esc(T('Formula')) + ':&nbsp;&nbsp;<span class="formula"></span></span></div></div>';
@@ -1627,6 +1638,7 @@ $(document).ready(function(){
 				chartFor(d, c);
 			});
 			place();
+			if (window.PCBig) { var bid = PCBig.current(); if (bid && /^pc-mine-c/.test(bid)) PCBig.set(document.getElementById(bid) ? bid : null); }
 		}
 		$list.addEventListener('input', function (e) {
 			var el = e.target; if (!el.classList || !el.classList.contains('pc-mine-in')) return;
@@ -1662,6 +1674,7 @@ $(document).ready(function(){
 				PCSay.speak(said + '. ' + (list[i] && list[i].lab || T('Answer')) + ': ' + ans + '.', sb);
 				return;
 			}
+			if (e.target.closest('.pc-mine-big')) { PCBig.set(PCBig.current() === card.id ? null : card.id); return; }
 			if (e.target.closest('.pc-mine-dup')) {
 				if (list.length >= 40) { CALCULATOR.toast(T('You can keep up to 40 of your own calculations.')); return; }
 				var copy = JSON.parse(JSON.stringify(list[i])); list.splice(i + 1, 0, copy); save(); paint();
