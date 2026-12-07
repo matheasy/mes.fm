@@ -1,22 +1,4 @@
 {
-  "https://mes.fm/telegram-founder-hands": {
-    "image": "https://mes.fm/telegram-founder-hands/img/telegram-founder-hands.jpg",
-    "watchLinks": [],
-    "namedLinks": [
-      {
-        "label": "Hive (inleo)",
-        "href": "https://inleo.io/threads/view/mestruth/re-leothreads-rfj5ddd6"
-      },
-      {
-        "label": "Telegram",
-        "href": "https://t.me/meslinks/35728"
-      },
-      {
-        "label": "Video",
-        "href": "https://www.youtube.com/watch?v=VAuDJ3yrhDM"
-      }
-    ]
-  },
   "https://mes.fm/33-countries-supplies": {
     "image": "https://mes.fm/33-countries-supplies/img/33-countries-stockpile-supplies.jpg",
     "watchLinks": [],
@@ -30,8 +12,34 @@
         "href": "https://t.me/meslinks/35725"
       },
       {
-        "label": "Article (archived)",
-        "href": "https://archive.is/IOTAy"
+        "label": "Follow MES Truth",
+        "href": "https://peakd.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 2",
+        "href": "https://www.youtube.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 3",
+        "href": "https://mes.fm/truth"
+      },
+      {
+        "label": "MES Conspiracy",
+        "href": "https://mes.fm/conspiracy"
+      }
+    ]
+  },
+  "https://mes.fm/freemason-flat-earther": {
+    "image": "https://mes.fm/freemason-flat-earther/img/cameron-thomason-holisticnut33.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://inleo.io/threads/view/mestruth/re-leothreads-kjpni2cq"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35766"
       }
     ]
   },
@@ -58,6 +66,40 @@
       },
       {
         "label": "All conspiracy links",
+        "href": "https://mes.fm/conspiracy"
+      }
+    ]
+  },
+  "https://mes.fm/telegram-founder-hands": {
+    "image": "https://mes.fm/telegram-founder-hands/img/telegram-founder-hands.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35728"
+      },
+      {
+        "label": "Video",
+        "href": "https://www.youtube.com/watch?v=VAuDJ3yrhDM"
+      },
+      {
+        "label": "More Illuminati hand signs",
+        "href": "https://mes.fm/hands"
+      },
+      {
+        "label": "Follow MES Truth",
+        "href": "https://peakd.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 2",
+        "href": "https://www.youtube.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 3",
+        "href": "https://mes.fm/truth"
+      },
+      {
+        "label": "MES Conspiracy",
         "href": "https://mes.fm/conspiracy"
       }
     ]

@@ -43,7 +43,7 @@ GENERATED = {
     # build_percentage_translations.py (the Percentage Calculator in es / pt / id / fr / de / hi / vi / tr / ja / ar)
     "calculadora-de-porcentaje", "calculadora-de-porcentagem", "kalkulator-persen", "calcul-pourcentage", "prozentrechner",
     "percentage-calculator-hindi", "tinh-phan-tram", "yuzde-hesaplama", "percent-keisan", "hasibat-nisba-mawiya",
-    "911", "911-alchemy", "conspiracy", "mh370", "bg", "ama", "pg", "experiments", "antigravity", "free-energy", "occult", "cubic-formula", "djw", "djw-all", "djw-posts", "djw-columbia", "djw-youtube", "gage-slander", "ferrocell-specular-reflection", "hutchison",
+    "911", "911-alchemy", "conspiracy", "mh370", "bg", "ama", "pg", "experiments", "antigravity", "free-energy", "occult", "flatearth", "flatearth-videos", "flatearth-posts", "flatearth-all", "cubic-formula", "djw", "djw-all", "djw-posts", "djw-columbia", "djw-youtube", "gage-slander", "ferrocell-specular-reflection", "hutchison",
     "hutchison-tom-sky", "math", "mathiew", "norman-patricia-ai-email", "science", "vector-functions-problems-plus",
     "spherical-harmonics", "math-qa", "sequences-series", "vectors", "vector-functions",
     # emitted by mes.fm/hutchison/build.mjs (hub + section pages)

@@ -3,6 +3,9 @@
   "cleanUrls": true,
   "redirects": [
     { "source": "/:k(animal-personality-test|which-animal-are-you|animal-test|spirit-animal|spirit-animal-test|animal-archetype|personality-animal|animal-quiz|what-animal-am-i|animal-type-test)", "destination": "/animal-personality", "permanent": true },
+    { "source": "/:k(contacts|sales-pipeline|customer-manager|pipeline|leads|salesforce|salesforce-alternative|hubspot|hubspot-alternative|free-crm|crm-free|contact-manager|deal-tracker|follow-ups|customers|clients|client-manager|lead-tracker)", "destination": "/crm", "permanent": true },
+    { "source": "/:k(flat-earth|flatearth-debunked|flat-earth-debunked|debunking-flat-earth|flat-earth-debunking)", "destination": "/flatearth", "permanent": true },
+    { "source": "/:k(flat-earth-videos|flat-earth-playlist)", "destination": "/flatearth-videos", "permanent": true },
     { "source": "/:k(midterm-calculator|mid-term-grade-calculator|mid-term-calculator|midterm-exam-calculator|semester-grade-calculator|high-school-midterm-calculator|midterm-grade)", "destination": "/midterm-grade-calculator", "permanent": true },
     { "source": "/:k(final-grade-calculator|final-exam-calculator|final-calculator|what-grade-do-i-need|exam-grade-calculator|final-grade|grade-calculator|exam-calculator|final-exam-grade-calculator|what-do-i-need-on-my-final)", "destination": "/gradecalculator", "permanent": true },
     { "source": "/:k(weighted-average|weighted-grade-calculator|weighted-average-grade-calculator|weighted-mean-calculator|weighted-average-mark-calculator|average-calculator)", "destination": "/weighted-average-calculator", "permanent": true },

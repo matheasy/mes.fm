@@ -114,6 +114,8 @@ const CATEGORIES = [
   { id: "pizzagate", label: "PizzaGate", test: (v) => /pizza\s?gate/i.test(v.title) },
   // Membership = the videos of the MES Occult playlist (the same playlist that mes.fm/occult links); ids listed in OCCULT_IDS below.
   { id: "occult", label: "Occult", test: (v) => OCCULT_IDS.has(v.id), playlist: "https://www.youtube.com/playlist?list=PLai3U8-WIK0EX_SJASwVeZMA-CMgu6-Ox" },
+  // Flat Earth = streams debunking flat earth (mes.fm/flatearth links this chip as /livestreams#flatearth).
+  { id: "flatearth", label: "Flat Earth", test: (v) => /flat.?earth/i.test(v.title), playlist: "https://www.youtube.com/playlist?list=PLai3U8-WIK0HUyOvHJiyX74GmJ79exCkh" },
   { id: "mestruth", label: "MES Truth", test: (v) => v.channel === "@mestruth", playlist: "https://www.youtube.com/playlist?list=PL7uKZq8byj6EavTGBYXn5u7Wy6_RH_O6Z" },
 ];
 // Videos whose title/channel don't say which chips they belong to: video id -> extra chip ids (added to the automatic ones).

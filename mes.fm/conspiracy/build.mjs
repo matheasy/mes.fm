@@ -88,7 +88,7 @@ const PAGES = [
     slug: "conspiracy-posts",
     sectionId: "conspiracy-posts",
     tileLabel: "Posts",
-    iconVersion: 17, // icon = crop of the newest post's thumbnail; bump when you refresh img/conspiracy-posts-icon.jpg
+    iconVersion: 21, // icon = crop of the newest post's thumbnail; bump when you refresh img/conspiracy-posts-icon.jpg
     title: "MES Conspiracy Posts",
     description:
       "MES conspiracy posts, newest first: alt-news checkups, UFO disclosure drama, Iran war psyops, humanoid robot soldiers, Illuminati hands and more.",
@@ -123,6 +123,13 @@ const PAGES = [
     iconVersion: 1,
     tileOnly: true,
     tileLabel: "MES Occult Video Series",
+  },
+  {
+    // Tile only: no page is written. Links to the MES Flat Earth hub (mes.fm/flatearth, its own build.mjs); icon = img/flatearth-icon.jpg, bump iconVersion if replaced.
+    slug: "flatearth",
+    iconVersion: 1,
+    tileOnly: true,
+    tileLabel: "MES Flat Earth",
   },
   {
     // Tile only: no page is written. Links to the MH370 Teleportation Psyop hub (mes.fm/mh370, its own build.mjs);

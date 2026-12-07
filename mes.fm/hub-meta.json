@@ -93,7 +93,7 @@
 },
 "/birthday-personality":{
 "added":"2026-10-23",
-"updated":"2026-10-23",
+"updated":"2026-12-07",
 "type":"Tool"
 },
 "/black-hole-simulator":{
@@ -245,6 +245,11 @@
 "added":"2026-11-05",
 "updated":"2026-11-12",
 "type":"Simulation"
+},
+"/crm":{
+"added":"2026-12-07",
+"updated":"2026-12-07",
+"type":"Tool"
 },
 "/cryptography":{
 "added":"2026-11-13",
@@ -923,7 +928,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-12-06",
+"updated":"2026-12-07",
 "type":"Tool"
 },
 "/search-engines":{

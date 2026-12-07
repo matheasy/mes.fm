@@ -305,6 +305,20 @@
       }
     ]
   },
+  "https://mes.fm/freemason-flat-earther": {
+    "image": "https://mes.fm/freemason-flat-earther/img/cameron-thomason-holisticnut33.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://inleo.io/threads/view/mestruth/re-leothreads-kjpni2cq"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35766"
+      }
+    ]
+  },
   "https://mes.fm/hands-dan-dicks-carney-bloomberg-connolly": {
     "image": "https://img.leopedia.io/DQmaBDvCTfU2NVcGMrFAmsmPLwmMKZx5AVSZ79ixnyvEdYB/telegram-cloud-photo-size-1-5023839425733004413-y.jpg",
     "watchLinks": [],
@@ -529,20 +543,39 @@
   },
   "https://mes.fm/space-hands-race": {
     "image": "https://mes.fm/space-hands-race/img/space-hands-race.jpg",
-    "watchLinks": [
-      {
-        "label": "Hive",
-        "href": "https://inleo.io/threads/view/mestruth/re-leothreads-2rmxgfzyt"
-      },
+    "watchLinks": [],
+    "namedLinks": [
       {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35765"
-      }
-    ],
-    "namedLinks": [
+      },
       {
-        "label": "Illuminati Hand Signs",
+        "label": "News",
+        "href": "https://www.washingtonpost.com/national-security/2026/12/06/us-admiral-says-hes-surprised-by-brazenness-chinas-space-weapon-test/"
+      },
+      {
+        "label": "Earlier",
+        "href": "https://mes.fm/telegram-founder-hands"
+      },
+      {
+        "label": "More Illuminati hand signs",
         "href": "https://mes.fm/hands"
+      },
+      {
+        "label": "Follow MES Truth",
+        "href": "https://peakd.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 2",
+        "href": "https://www.youtube.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 3",
+        "href": "https://mes.fm/truth"
+      },
+      {
+        "label": "MES Conspiracy",
+        "href": "https://mes.fm/conspiracy"
       }
     ]
   },
