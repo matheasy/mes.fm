@@ -44,6 +44,20 @@ $(document).ready(function() {
        .hide-div-button handler below collapses/expands #comments-box, so it no
        longer needs its own up/down-arrow toggle. */
 
+    /* comments-archive.js (read-only earlier comments, see build_comments_archive.py), loaded once on demand */
+    function mesArchive(cb) {
+        if(!window.fetch || !window.Promise) return cb(null);
+        if(!window.__mesArcP) window.__mesArcP = new Promise(function(res) {
+            if(window.MESCommentsArchive) return res(window.MESCommentsArchive);
+            var s = document.createElement("script");
+            s.src = "/main_js/comments-archive.js";
+            s.onload = function() { res(window.MESCommentsArchive || null); };
+            s.onerror = function() { res(null); };
+            document.head.appendChild(s);
+        });
+        window.__mesArcP.then(cb);
+    }
+
     /* Lazy-load the FastComments widget: its embed.min.js used to be a plain
        render-blocking <script> in every page, initialised immediately. Now the
        page just carries an empty #fastcomments-widget (marked FASTCOMMENTS-LAZY)
@@ -57,6 +71,13 @@ $(document).ready(function() {
         function load() {
             if(loaded) return;
             loaded = true;
+            /* earlier (archived) comments + whether FastComments is still on: comments-archive.js */
+            mesArchive(function(A) {
+                if(!A) return loadFC();
+                A.info().then(function(i) { if(i.fc) loadFC(); A.render(target); });
+            });
+        }
+        function loadFC() {
             var s = document.createElement("script");
             s.src = "https://cdn.fastcomments.com/js/embed.min.js";
             s.onload = function() {
@@ -88,12 +109,19 @@ $(document).ready(function() {
         window.__fcCountInit = true;
         var base = btn.textContent;
         function show() {
-            fetch("https://fastcomments.com/widgets/comment-count/1RGmGBEjdU?urlId=" + encodeURIComponent(location.href.split("#")[0]))
-                .then(function(r) { return r.ok ? r.json() : null; })
-                .then(function(d) {
-                    if(d && d.count > 0) btn.textContent = base + " (" + Number(d.count).toLocaleString() + ")";
-                })
-                .catch(function() {});
+            mesArchive(function(A) {
+                (A ? A.info() : Promise.resolve({ fc: true, n: 0 })).then(function(i) {
+                    var fc = !i.fc ? Promise.resolve(0) :
+                        fetch("https://fastcomments.com/widgets/comment-count/1RGmGBEjdU?urlId=" + encodeURIComponent(location.href.split("#")[0]))
+                            .then(function(r) { return r.ok ? r.json() : null; })
+                            .then(function(d) { return d && d.count > 0 ? d.count : 0; })
+                            .catch(function() { return 0; });
+                    return fc.then(function(n) {
+                        n += i.n || 0; /* + earlier comments kept read-only in comments-archive */
+                        if(n > 0) btn.textContent = base + " (" + Number(n).toLocaleString() + ")";
+                    });
+                }).catch(function() {});
+            });
         }
         if("IntersectionObserver" in window) {
             var cio = new IntersectionObserver(function(entries) {

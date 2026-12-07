@@ -69,12 +69,19 @@
         window.__fcCountInit = true;
         var base = button.textContent;
         var showCount = function () {
-            fetch("https://fastcomments.com/widgets/comment-count/" + TENANT_ID + "?urlId=" + encodeURIComponent(location.href.split("#")[0]))
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (d) {
-                    if (d && d.count > 0) button.textContent = base + " (" + Number(d.count).toLocaleString() + ")";
-                })
-                .catch(function () {});
+            mesArchive(function (A) {
+                (A ? A.info() : Promise.resolve({ fc: true, n: 0 })).then(function (i) {
+                    var fc = !i.fc ? Promise.resolve(0) :
+                        fetch("https://fastcomments.com/widgets/comment-count/" + TENANT_ID + "?urlId=" + encodeURIComponent(location.href.split("#")[0]))
+                            .then(function (r) { return r.ok ? r.json() : null; })
+                            .then(function (d) { return d && d.count > 0 ? d.count : 0; })
+                            .catch(function () { return 0; });
+                    return fc.then(function (n) {
+                        n += i.n || 0; /* + earlier comments kept read-only in comments-archive */
+                        if (n > 0) button.textContent = base + " (" + Number(n).toLocaleString() + ")";
+                    });
+                }).catch(function () {});
+            });
         };
         if ("IntersectionObserver" in window) {
             var cio = new IntersectionObserver(function (entries) {
@@ -160,6 +167,19 @@
         }
         return null;
     }
+    /* comments-archive.js (read-only earlier comments, see build_comments_archive.py), loaded once on demand */
+    function mesArchive(cb) {
+        if (!window.fetch || !window.Promise) return cb(null);
+        if (!window.__mesArcP) window.__mesArcP = new Promise(function (res) {
+            if (window.MESCommentsArchive) return res(window.MESCommentsArchive);
+            var s = document.createElement("script");
+            s.src = "/main_js/comments-archive.js";
+            s.onload = function () { res(window.MESCommentsArchive || null); };
+            s.onerror = function () { res(null); };
+            document.head.appendChild(s);
+        });
+        window.__mesArcP.then(cb);
+    }
     function parseHiveUrl(u) {
         var m = String(u || "").match(/^https?:\/\/(?:www\.)?(?:peakd\.com|hive\.blog|ecency\.com|inleo\.io|leofinance\.io)\/(?:threads\/view\/|[a-z0-9-]+\/)?@?([a-z][a-z0-9.-]{2,15})\/([a-z0-9-]{1,255})\/?(?:[?#].*)?$/i) ||
             String(u || "").match(/^https?:\/\/(?:www\.)?3speak\.tv\/watch\?v=([a-z][a-z0-9.-]{2,15})\/([a-z0-9-]{1,255})/i);
@@ -172,6 +192,13 @@
     function load() {
         if (loaded) return;
         loaded = true;
+        /* earlier (archived) comments + whether FastComments is still on: comments-archive.js */
+        mesArchive(function (A) {
+            if (!A) return loadFC();
+            A.info().then(function (i) { if (i.fc) loadFC(); A.render(target); });
+        });
+    }
+    function loadFC() {
         var s = document.createElement("script");
         s.src = "https://cdn.fastcomments.com/js/embed.min.js";
         s.onload = function () {
