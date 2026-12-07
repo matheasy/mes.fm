@@ -16,8 +16,9 @@ This script maps each old address to today's page and writes
 live = 1 when the page's address did not change, so the live FastComments widget still shows those
 comments; main.js / comments.js then skip the archive for it while "fc" is true.
 
-After cancelling FastComments: run with --no-fastcomments --apply. "fc": false makes main.js / comments.js
-stop loading the FastComments widget and its count, and show the archive on every page that has one.
+Since 2026-12-06 the default is "fc": false: main.js / comments.js load mes.fm's own comments (main_js/mes-comments.js,
+api/comments.js) instead of the FastComments widget, and the archive is part of that thread on every page that has one.
+--fastcomments writes "fc": true (the FastComments widget again, archive shown under it only on moved pages).
 
 Dry run by default; --apply writes.
 """
@@ -56,7 +57,7 @@ def exists(p):
 
 def main():
     apply = "--apply" in sys.argv
-    fc = "--no-fastcomments" not in sys.argv
+    fc = "--fastcomments" in sys.argv
     data = json.load(open(SRC, encoding="utf-8"))
     pages = {}
     for key, comments in data.items():

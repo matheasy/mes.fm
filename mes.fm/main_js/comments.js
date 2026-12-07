@@ -71,7 +71,8 @@
         var showCount = function () {
             mesArchive(function (A) {
                 (A ? A.info() : Promise.resolve({ fc: true, n: 0 })).then(function (i) {
-                    var fc = !i.fc ? Promise.resolve(0) :
+                    var fc = !i.fc ? fetch("/api/comments?count=1&page=" + encodeURIComponent(A.norm(location.pathname)))
+                            .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.n > 0 ? d.n : 0; }).catch(function () { return 0; }) :
                         fetch("https://fastcomments.com/widgets/comment-count/" + TENANT_ID + "?urlId=" + encodeURIComponent(location.href.split("#")[0]))
                             .then(function (r) { return r.ok ? r.json() : null; })
                             .then(function (d) { return d && d.count > 0 ? d.count : 0; })
@@ -195,8 +196,15 @@
         /* earlier (archived) comments + whether FastComments is still on: comments-archive.js */
         mesArchive(function (A) {
             if (!A) return loadFC();
-            A.info().then(function (i) { if (i.fc) loadFC(); A.render(target); });
+            A.info().then(function (i) { if (i.fc) { loadFC(); A.render(target); } else loadMes(); });
         });
+    }
+    /* mes.fm's own comments (main_js/mes-comments.js) once FastComments is switched off in comments-archive/index.json */
+    function loadMes() {
+        var s = document.createElement("script");
+        s.src = "/main_js/mes-comments.js?v=1";
+        s.onload = function () { if (window.MESComments) window.MESComments.mount(target); };
+        document.head.appendChild(s);
     }
     function loadFC() {
         var s = document.createElement("script");

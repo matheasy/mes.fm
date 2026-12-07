@@ -236,6 +236,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("dashboard", "MES Dashboard"),
     ("edits", "MES Edits"),
     ("polls-stats", "MES Polls Stats"),
+    ("comments", "MES Comments"),
     ("galleries", "MES Galleries"),
     ("galleries-studio", "MES Galleries"),
     ("fav", "MES Favourites"),

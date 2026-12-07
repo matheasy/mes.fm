@@ -1,0 +1,30 @@
+<div class="tu cm" id="cm" data-page-modes="3">
+	<nav class="mes-snav" data-cur="comments" aria-label="Stats pages"><a href="/stats">Site stats</a> <a href="/installs">App installs</a> <a href="/seo">SEO Checker</a></nav><script src="/main_js/stat-nav.js"></script>
+	<div class="cm-top">
+		<p class="tu-note cm-meta" id="cm-meta" role="status" aria-live="polite">Loading…</p>
+		<button type="button" class="tu-btn" id="cm-refresh" title="Load the comments again (R)">↻ Refresh</button>
+	</div>
+	<noscript><p class="tu-note">This page needs JavaScript.</p></noscript>
+	<div class="cm-tiles" id="cm-tiles"></div>
+	<section class="tu-card cm-sec">
+		<div class="cm-filters">
+			<div class="cm-chips" id="cm-chips" role="group" aria-label="Show"></div>
+			<input type="search" id="cm-q" class="tu-input cm-q" placeholder="Search names, comments, pages…" aria-label="Search comments">
+			<select id="cm-pg" class="tu-input cm-sel" aria-label="Page"><option value="">Every page</option></select>
+			<select id="cm-sort" class="tu-input cm-sel" aria-label="Order"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+		</div>
+		<div id="cm-list" class="cm-list"></div>
+		<button type="button" class="tu-btn cm-more" id="cm-more" hidden>Show more</button>
+	</section>
+	<details class="tu-card cm-sec cm-help">
+		<summary>How comments work</summary>
+		<ul>
+			<li>Anyone can comment on a page with a Comments bar. No account: a name (optional) and the comment.</li>
+			<li>A comment with a link, an e-mail address, a phone number or a typical spam word waits here (<b>Needs a look</b>) until you press <b>Show</b>. Slurs are refused.</li>
+			<li>Readers can report a comment. After reports from 3 different networks it is taken off the page and waits here.</li>
+			<li><b>Spam</b> and <b>Remove</b> take a comment off the page but keep it here; <b>Delete</b> removes it for good.</li>
+			<li><b>Earlier comments</b> are the old FastComments comments (kept read-only). You can hide any of them from the site.</li>
+			<li>Your replies here show with an MES badge.</li>
+		</ul>
+	</details>
+</div>

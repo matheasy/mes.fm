@@ -53,6 +53,10 @@ export const config = {
     '/polls-stats',
     '/polls-stats/:path*',
     '/api/polls-admin',
+    // the private comments moderation page (mes.fm's own comments + the earlier FastComments ones) and its data; /api/comments stays public
+    '/comments',
+    '/comments/:path*',
+    '/api/comments-admin',
     // owner-only: take bot views of one page out of /stats for a run of days
     '/api/stats-purge',
     // the private list of fixes and new-app ideas (replaces two Telegram groups) and its data

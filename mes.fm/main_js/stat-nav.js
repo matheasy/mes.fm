@@ -1,5 +1,5 @@
 /* MES stats pages navigation (2026-11-21).
-   One tab strip shared by /stats, /installs, /seo, /ads, /search-console, /dashboard, /polls-stats
+   One tab strip shared by /stats, /installs, /seo, /ads, /search-console, /dashboard, /polls-stats, /comments
    so they read as pages of one place, not like the time-range buttons under them.
 
    Markup (put it first inside the page, then load this script right after it, NOT deferred):
@@ -20,6 +20,7 @@
 		sc: '<path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/>',
 		channels: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
 		polls: '<path d="M4 6h10M4 12h16M4 18h7"/>',
+		comments: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
 		x: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
 	};
 	var PAGES = [
@@ -29,6 +30,7 @@
 		["sc", "/search-console", "Search Console", 1],
 		["channels", "/dashboard", "Channels", 1],
 		["polls", "/polls-stats", "Polls", 1],
+		["comments", "/comments", "Comments", 1],
 		["seo", "/seo", "SEO Checker"]   // last: rarely opened (owner, 2026-12-02)
 	];
 	var CSS = [

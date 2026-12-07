@@ -60,7 +60,7 @@
             "body.dark .mes-carc-note,body.dark-mode .mes-carc-note,body.dark .mes-carc-h,body.dark-mode .mes-carc-h{color:#aab3bf}" +
             "body.dark .mes-carc-n,body.dark-mode .mes-carc-n{color:#f2f4f7}" +
             "body.dark .mes-carc-c,body.dark-mode .mes-carc-c{border-left-color:#3d4652}" +
-            "body.dark .mes-carc-b,body.dark-mode .mes-carc-b{background:#2f86c6}" +
+            "html body.dark .mes-carc .mes-carc-b,html body.dark-mode .mes-carc .mes-carc-b{background:#6cb6f5;color:#0d1b2a!important}" +
             "body.dark .mes-carc-more,body.dark-mode .mes-carc-more{border-color:#6cb6f5;color:#6cb6f5}";
         document.head.appendChild(s);
     }
@@ -68,7 +68,7 @@
         var box = el("div", depth ? "mes-carc-c mes-carc-r" : "mes-carc-c");
         var h = el("div", "mes-carc-h");
         h.appendChild(el("span", "mes-carc-n", c.n || "Someone"));
-        if (c.a) h.appendChild(el("span", "mes-carc-b", "MES"));
+        if (c.a) { var bd = el("span", "mes-carc-b", "✓"); bd.title = "From MES, the site owner"; h.appendChild(bd); }
         h.appendChild(el("span", "", day(c.d)));
         box.appendChild(h);
         box.appendChild(el("div", "mes-carc-t", c.t));
@@ -112,5 +112,12 @@
             });
         }).catch(function () {});
     }
-    window.MESCommentsArchive = { info: info, render: render, norm: norm };
+    /* the raw archived list for this page (for mes-comments.js once FastComments is off; [] when none) */
+    function list() {
+        return info().then(function (i) {
+            if (!i.file) return [];
+            return fetch(BASE + i.file).then(function (r) { return r.ok ? r.json() : []; });
+        }).catch(function () { return []; });
+    }
+    window.MESCommentsArchive = { info: info, render: render, list: list, norm: norm };
 })();
