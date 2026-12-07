@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-05T22:31:43-07:00",
-   "newest": "Richard Gage chose 9/11 disinfo over his marriage",
+   "updated": "2026-12-05T23:22:52-07:00",
+   "newest": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
    "latest": [
+    {
+     "t": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
+     "l": "https://mes.fm/yuri-bezmenov-ideological-subversion-quote",
+     "d": "2026-12-05"
+    },
     {
      "t": "Richard Gage chose 9/11 disinfo over his marriage",
      "l": "https://mes.fm/richard-gage-lost-family",
@@ -30,11 +35,6 @@
     {
      "t": "How Your Hand Works",
      "l": "https://mes.fm/hand-anatomy",
-     "d": "2026-11-30"
-    },
-    {
-     "t": "How a Car Works",
-     "l": "https://mes.fm/how-a-car-works",
      "d": "2026-11-30"
     }
    ]
@@ -87,9 +87,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-12-05T22:31:43-07:00",
-   "newest": "Richard Gage chose 9/11 disinfo over his marriage",
+   "updated": "2026-12-05T23:22:52-07:00",
+   "newest": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
    "latest": [
+    {
+     "t": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
+     "l": "https://mes.fm/yuri-bezmenov-ideological-subversion-quote",
+     "d": "2026-12-05"
+    },
     {
      "t": "Richard Gage chose 9/11 disinfo over his marriage",
      "l": "https://mes.fm/richard-gage-lost-family",
@@ -109,11 +114,6 @@
      "t": "Dennis Hastert: Child Molester and 2nd in Line to the Presidency",
      "l": "https://mes.fm/dennis-hastert-pedo-speaker-house",
      "d": "2026-11-29"
-    },
-    {
-     "t": "Stew Peters Troubled Past, including Domestic Abuse",
-     "l": "https://mes.fm/stew-peters-domestic-abuse",
-     "d": "2026-11-28"
     }
    ]
   },
@@ -359,10 +359,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/conspiracy.xml",
-   "count": 37,
-   "updated": "2026-11-29T20:39:44-07:00",
-   "newest": "Dennis Hastert: Child Molester and 2nd in Line to the Presidency",
+   "count": 38,
+   "updated": "2026-12-05T23:22:52-07:00",
+   "newest": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
    "latest": [
+    {
+     "t": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
+     "l": "https://mes.fm/yuri-bezmenov-ideological-subversion-quote",
+     "d": "2026-12-05"
+    },
     {
      "t": "Dennis Hastert: Child Molester and 2nd in Line to the Presidency",
      "l": "https://mes.fm/dennis-hastert-pedo-speaker-house",
@@ -382,11 +387,6 @@
      "t": "33 Countries Tell Citizens to Stockpile Emergency Supplies 🌚",
      "l": "https://mes.fm/33-countries-supplies",
      "d": "2026-11-22"
-    },
-    {
-     "t": "Trump Tells Future President Stephen A. Smith He Can Beat Obama",
-     "l": "https://mes.fm/trump-stephen-a-smith-obama",
-     "d": "2026-11-12"
     }
    ]
   },

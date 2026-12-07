@@ -527,6 +527,25 @@
       }
     ]
   },
+  "https://mes.fm/space-hands-race": {
+    "image": "https://mes.fm/space-hands-race/img/space-hands-race.jpg",
+    "watchLinks": [
+      {
+        "label": "Hive",
+        "href": "https://inleo.io/threads/view/mestruth/re-leothreads-2rmxgfzyt"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35765"
+      }
+    ],
+    "namedLinks": [
+      {
+        "label": "Illuminati Hand Signs",
+        "href": "https://mes.fm/hands"
+      }
+    ]
+  },
   "https://mes.fm/space-shuttle-columbia-disaster-shook-house": {
     "image": "https://mes.fm/space-shuttle-columbia-disaster-shook-house/img/thumb.jpg",
     "watchLinks": [
@@ -884,6 +903,10 @@
     "image": "https://mes.fm/yuri-bezmenov-ideological-subversion-quote/img/thumb.jpg",
     "watchLinks": [
       {
+        "label": "3Speak",
+        "href": "https://3speak.tv/watch?v=mestruth/yuri-bezmenov-the-goal-of-i-799"
+      },
+      {
         "label": "YouTube",
         "href": "https://youtu.be/vFN5mYgcFm8"
       },
@@ -904,6 +927,19 @@
         "href": "https://t.me/meslinks/35764"
       }
     ],
-    "namedLinks": []
+    "namedLinks": [
+      {
+        "label": "Full interview",
+        "href": "https://www.youtube.com/watch?v=yErKTVdETpw"
+      },
+      {
+        "label": "Grok chat on the quote",
+        "href": "https://grok.com/share/c2hhcmQtMg_514ab3db-af30-439a-941a-1fdbfdb87418"
+      },
+      {
+        "label": "All conspiracy links",
+        "href": "https://mes.fm/conspiracy"
+      }
+    ]
   }
 }

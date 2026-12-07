@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 06 Dec 2026 05:31:43 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 06:22:52 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality</title>
+    <link>https://mes.fm/yuri-bezmenov-ideological-subversion-quote</link>
+    <guid isPermaLink="true">https://mes.fm/yuri-bezmenov-ideological-subversion-quote</guid>
+    <pubDate>Sun, 06 Dec 2026 06:22:52 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>Ex-KGB propagandist Yuri Bezmenov explains that ideological subversion aims to change your perception of reality so no one can come to sensible conclusions.</description>
+    <media:thumbnail url="https://mes.fm/yuri-bezmenov-ideological-subversion-quote/img/thumb.jpg"/>
+  </item>
   <item>
     <title>Richard Gage chose 9/11 disinfo over his marriage</title>
     <link>https://mes.fm/richard-gage-lost-family</link>
@@ -452,15 +461,6 @@
     <category>Conspiracy</category>
     <description>A new MH370 teleportation cartoons spammer has spawned on X: Drew Ponder. Is it Ashton Forbes cloning himself with an AI Grok bot? Mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://img.leopedia.io/DQme9Zc6tLWjeJwJLbWAqV6vgUp2B3QMP8pwKSFk2mLLJSi/telegram-cloud-photo-size-1-5062375328306632663-y.jpg"/>
-  </item>
-  <item>
-    <title>Los Alamos Report Appendix C of the Hutchison Effect</title>
-    <link>https://mes.fm/los-alamos-appendix-hutchison-effect</link>
-    <guid isPermaLink="true">https://mes.fm/los-alamos-appendix-hutchison-effect</guid>
-    <pubDate>Wed, 07 Oct 2026 18:32:54 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>Appendix C of the 1983 Los Alamos / US Army Intelligence preliminary report on the Hutchison Effect: photos of every page and a full text transcript. Mirrored from the Hive blockchain.</description>
-    <media:thumbnail url="https://mes.fm/los-alamos-appendix-hutchison-effect/img/appendix-c-share.jpg"/>
   </item>
 </channel>
 </rss>

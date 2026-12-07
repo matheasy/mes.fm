@@ -5,13 +5,22 @@
   <link>https://mes.fm/conspiracy</link>
   <description>New MES Conspiracy posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 30 Nov 2026 03:39:44 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 06:22:52 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/conspiracy.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Conspiracy Posts</title><link>https://mes.fm/conspiracy</link></image>
   <podcast:guid>c6365fa1-fb56-5f6b-bd3a-07535c18f2b2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality</title>
+    <link>https://mes.fm/yuri-bezmenov-ideological-subversion-quote</link>
+    <guid isPermaLink="true">https://mes.fm/yuri-bezmenov-ideological-subversion-quote</guid>
+    <pubDate>Sun, 06 Dec 2026 06:22:52 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>Ex-KGB propagandist Yuri Bezmenov explains that ideological subversion aims to change your perception of reality so no one can come to sensible conclusions.</description>
+    <media:thumbnail url="https://mes.fm/yuri-bezmenov-ideological-subversion-quote/img/thumb.jpg"/>
+  </item>
   <item>
     <title>Dennis Hastert: Child Molester and 2nd in Line to the Presidency</title>
     <link>https://mes.fm/dennis-hastert-pedo-speaker-house</link>
