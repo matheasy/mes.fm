@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "MES Recorder Keys",
+  "version": "1.0.0",
+  "description": "Shortcut keys for the MES Screen Recorder and MES Notes that work while another app (OneNote, PowerPoint...) is in front.",
+  "permissions": ["scripting", "tabs"],
+  "host_permissions": ["https://mes.fm/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "MES Recorder Keys", "default_popup": "popup.html", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" } },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "commands": {
+    "pause": { "description": "Pause / resume the recording", "global": true, "suggested_key": { "default": "Ctrl+Shift+8" } },
+    "stop": { "description": "Start / stop the recording", "global": true, "suggested_key": { "default": "Ctrl+Shift+9" } },
+    "shot": { "description": "Take a screenshot (Screen Recorder)", "global": true, "suggested_key": { "default": "Ctrl+Shift+7" } }
+  }
+}

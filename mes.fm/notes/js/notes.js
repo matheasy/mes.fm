@@ -855,13 +855,14 @@ var MESRec = (function () {
 			mr.start(1000); timer.start(performance.now());
 			$("nt-recbtn").hidden = true; $("nt-recbar").hidden = false; $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚";
 			clearInterval(tick); tick = setInterval(function () { $("nt-rectime").textContent = R.fmtTime(timer.elapsed(performance.now())); }, 250);
-			$("nt-rectime").textContent = "0:00";
+			$("nt-rectime").textContent = "0:00"; mark();
 			if (pick && pick.fallback) api.toast("Recording as WebM (this browser can't make MP4).");
 		}
 		function pause() {
 			if (!rec) return;
 			if (rec.mr.state === "recording") { rec.mr.pause(); timer.pause(performance.now()); $("nt-recbar").classList.add("is-paused"); $("nt-recpause").textContent = "▶"; }
 			else if (rec.mr.state === "paused") { rec.mr.resume(); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
+			mark();
 		}
 		function stop() {
 			if (!rec) return; var r = rec; rec = null;
@@ -869,12 +870,14 @@ var MESRec = (function () {
 			try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) { /* ignore */ }
 			$("nt-recbtn").hidden = false; $("nt-recbar").hidden = true;
 			if (o.what === "page" && o.hide) api.setPanes(panesBefore);
+			mark();
 		}
 		function done(blob, name, ms) {
 			last = { blob: blob, name: name };
 			var v = $("nt-rvideo"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(blob);
 			$("nt-rinfo").textContent = name + " · " + R.fmtTime(ms) + " · " + (blob.size / 1048576).toFixed(1) + " MB";
 			$("nt-rdone").hidden = false; api.openPop("nt-recp"); paint();
+			if (window.MESPlayer) window.MESPlayer.add(v, { host: null, wide: function (on) { $("nt-recp").classList.toggle("nt-pop--full", on); } });
 		}
 		$("nt-rsave").onclick = function () {
 			if (!last) return;
@@ -890,6 +893,23 @@ var MESRec = (function () {
 			var I = window.MESImg; if (!I || !I.handoffSend) { api.download(last.blob, last.name); return; }
 			I.handoffSend("/video", [{ blob: last.blob, name: last.name, type: last.blob.type }], function (u) { api.toast("Allow pop-ups, or open " + u); }).catch(function (e) { api.toast("Could not hand it over: " + (e.message || e)); });
 		};
+		/* keys from other apps: MES Recorder Keys (global Ctrl+Shift+8 / 9) and the keyboard's ▶❚❚ media key (a silent sound keeps this tab's media session) */
+		function mark() { document.documentElement.dataset.mesRec = rec ? (rec.mr.state === "paused" ? "paused" : "rec") : ""; mediaKey(); }
+		window.addEventListener("mes-rec-cmd", function (e) { if (e.detail === "pause") pause(); else if (e.detail === "stop") { if (rec) stop(); else api.toast("Press ● Record on the page to start: the browser asks what to share, so the first start needs a click."); } });
+		var mAudio = null;
+		function mediaKey() {
+			var ms = navigator.mediaSession; if (!ms) return;
+			if (rec) {
+				if (!mAudio) { var n = 8000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = function (q, t) { for (var i = 0; i < t.length; i++) v.setUint8(q + i, t.charCodeAt(i)); }; w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true); mAudio = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" }))); mAudio.loop = true; mAudio.volume = 0.01; }
+				if (mAudio.paused) mAudio.play().catch(function () { });
+				try { ms.metadata = new MediaMetadata({ title: "MES Notes recording", artist: rec.mr.state === "paused" ? "Paused: press ▶❚❚ to resume" : "Recording: press ▶❚❚ to pause" }); } catch (e) { /* ignore */ }
+				["play", "pause"].forEach(function (a) { try { ms.setActionHandler(a, pause); } catch (e) { /* ignore */ } });
+				try { ms.setActionHandler("stop", function () { stop(); }); } catch (e) { /* ignore */ }
+			} else {
+				if (mAudio && !mAudio.paused) mAudio.pause();
+				["play", "pause", "stop"].forEach(function (a) { try { ms.setActionHandler(a, null); } catch (e) { /* ignore */ } });
+			}
+		}
 		window.addEventListener("beforeunload", function (e) { if (rec) { e.preventDefault(); e.returnValue = ""; } });
 	};
 })();

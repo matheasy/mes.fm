@@ -395,8 +395,9 @@ var MESRec = (function () {
 	var R = window.MESRec, I = window.MESImg, $ = function (id) { return document.getElementById(id); };
 	if (!R || !$("sr")) return;
 	var KEY = "mes-screen-recorder:v1";
-	var S = { size: "auto", layout: "pip", bg: "#111111", fmt: "mp4", q: "1", fps: "30", cd: "3", to: "mem", sys: true, clean: true, direct: true, part: false, reg: null, mic: "on", beep: true, kp: "std", kc: { rec: "r", pause: "p", shot: "s", stop: "" }, mkey: false };
+	var S = { size: "auto", layout: "pip", bg: "#111111", fmt: "mp4", q: "1", fps: "30", cd: "3", to: "mem", sys: true, clean: true, direct: true, part: false, reg: null, mic: "on", beep: true, kp: "std", kc: { rec: "r", pause: "p", shot: "s", stop: "" }, mkey: true, mk2: 0 };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
+	if (!S.mk2) { S.mkey = true; S.mk2 = 1; }   /* 2026-12-07: the media key is on by default (it works while OneNote etc. is in front) */
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function fmtB(n) { return I && I.formatBytes ? I.formatBytes(n) : Math.round(n / 1048576) + " MB"; }
@@ -793,7 +794,15 @@ var MESRec = (function () {
 		paintPart(); paintF();
 		if (pip) paintPip();
 		if (S.mkey || mAudio) mediaKey();
+		document.documentElement.dataset.mesRec = r ? (rec.state === "paused" ? "paused" : "rec") : "";
 	}
+	/* keys from other apps: the MES Recorder Keys extension (global Ctrl+Shift+7/8/9) sends "mes-rec-cmd" events to this tab */
+	window.addEventListener("mes-rec-cmd", function (e) {
+		var c = e.detail;
+		if (c === "pause") { if (rec) pauseRec(); }
+		else if (c === "stop") { if (rec || counting) stopRec(); else if (!$("sr-rec").disabled) startRec(); }
+		else if (c === "shot") { if (vids().length) shotAll(); }
+	});
 	var baseTitle = document.title;
 	function tickRec() {
 		var t = R.fmtTime(timer.elapsed(performance.now()));
@@ -967,10 +976,11 @@ var MESRec = (function () {
 			try { ms.metadata = new MediaMetadata({ title: "MES Screen Recorder", artist: rec.state === "paused" ? "Paused: press ▶❚❚ to resume" : "Recording: press ▶❚❚ to pause" }); } catch (e) {}
 			var tog = function () { if (rec) pauseRec(); };
 			["play", "pause"].forEach(function (a) { try { ms.setActionHandler(a, tog); } catch (e) {} });
+			try { ms.setActionHandler("stop", function () { if (rec) stopRec(); }); } catch (e) {}
 			try { ms.playbackState = "playing"; } catch (e) {}
 		} else {
 			if (mAudio && !mAudio.paused) mAudio.pause();
-			["play", "pause"].forEach(function (a) { try { ms.setActionHandler(a, null); } catch (e) {} });
+			["play", "pause", "stop"].forEach(function (a) { try { ms.setActionHandler(a, null); } catch (e) {} });
 		}
 	}
 	$("sr-o-mkey").checked = !!S.mkey; $("sr-o-mkey").onchange = function () { S.mkey = this.checked; save(); mediaKey(); };
@@ -991,6 +1001,7 @@ var MESRec = (function () {
 					: (o.kind === "video" ? '<button type="button" class="tu-btn" data-a="video">Open in Video Editor</button>' : "") + '<button type="button" class="tu-btn" data-a="audio">Open in Audio Editor</button>' + (o.kind === "video" && /webm/.test(o.type) ? '<a class="tu-btn tu-btn--ghost" href="/convert-video" target="_blank" rel="noopener">Make it MP4</a>' : "")) +
 				'<button type="button" class="tu-btn tu-btn--ghost" data-a="del">Remove</button></div></div></li>';
 		}).join("");
+		if (window.MESPlayer) $("sr-res").querySelectorAll("video").forEach(function (v) { window.MESPlayer.add(v, { host: v.closest(".sr-r") }); });
 	}
 	function download(file, name) { var a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
 	function handTo(page, o) {

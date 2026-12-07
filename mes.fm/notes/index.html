@@ -446,6 +446,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-selbar {position:absolute; z-index:8; display:flex; gap:0.2em; background:var(--nt-card); border:1px solid var(--nt-line); border-radius:0.45em; padding:0.2em; box-shadow:0 4px 14px rgba(0,0,0,0.2);}
 	/* popups */
 	#nt .nt-pop {position:absolute; z-index:70; top:3.4em; right:0.6em; width:min(30em, calc(100% - 1.2em)); max-height:calc(100% - 4em); overflow:auto; background:var(--nt-card); color:var(--nt-ink); border:1px solid var(--nt-line); border-radius:0.7em; box-shadow:0 1em 2.5em rgba(0,0,0,0.28); padding:0.8em 1em 1em;}
+	#nt .nt-pop.nt-pop--full {width:calc(100% - 1.2em);}
 	#nt .nt-pop--wide {width:min(52em, calc(100% - 1.2em));}
 	#nt .nt-pophead {display:flex; justify-content:space-between; align-items:center; gap:0.5em; margin-bottom:0.4em;}
 	#nt .nt-pophead h2 {font-size:1.2em; margin:0;}
@@ -973,7 +974,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<label class="nt-chk"><input type="checkbox" id="nt-rcount"> Count down 3, 2, 1 before it starts</label>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
 			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
-			<p class="tu-note">Nothing is uploaded: the video is made in your browser. Keys while recording: <kbd>R</kbd> stop, <kbd>P</kbd> pause.</p>
+			<p class="tu-note">Nothing is uploaded: the video is made in your browser. Keys while recording: <kbd>R</kbd> stop, <kbd>P</kbd> pause. From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
 			<div id="nt-rdone" hidden>
 				<h3 class="nt-h3">Your recording</h3>
 				<video id="nt-rvideo" controls playsinline></video>
@@ -1099,7 +1100,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/notes/js/notes.js?v=1" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
