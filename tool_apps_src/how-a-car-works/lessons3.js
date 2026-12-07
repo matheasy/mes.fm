@@ -129,7 +129,7 @@ function (K) {
 			var t0 = 0.4; /* drive a bit before the bump */
 			for (var i = 0; i < n; i++) { r = H.bump(t - t0, v, h, LEN[s.kind], s.kind); st = H.quarterStep(st, p, r.y, r.yv, dt / n); t += dt / n; }
 			if (t < 3) hist.push([t, r.y * 100, st.x * 100]);
-			o.ch.draw([{ pts: hist.map(function (q) { return [q[0], q[1]]; }), cls: "hk-thin", label: "road" }, { pts: hist.map(function (q) { return [q[0], q[2]]; }), cls: "hk-accs", label: "body" }]);
+			o.ch.draw([{ pts: hist.map(function (q) { return [q[0], q[1]]; }), cls: "hk-thin", label: "road", ldy: 20 }, { pts: hist.map(function (q) { return [q[0], q[2]]; }), cls: "hk-accs", label: "body" }]);
 			place(r.y, st.x);
 			var vd = verdict(s); K.txt(o.verd, vd[0]); K.txt(o.verd2, vd[1]);
 			if (t > 3.5) t = 3.5;
@@ -163,7 +163,7 @@ function (K) {
 		E("line", { x1: cx - R0, y1: cy, x2: cx + R0, y2: cy, "class": "hk-grid" }, g); E("line", { x1: cx, y1: cy - R0, x2: cx, y2: cy + R0, "class": "hk-grid" }, g);
 		T(cx, cy - R0 - 12, "accelerate", "hk-sm", g, "middle"); T(cx, cy + R0 + 22, "brake", "hk-sm", g, "middle"); T(cx + R0 - 6, cy - 8, "corner", "hk-sm", g, "end");
 		o.dot = E("circle", { r: 9, "class": "hk-bad" }, g);
-		T(cx, 400, "Grip circle: the dot must stay inside", "hk-sm", g, "middle");
+		T(cx, 392, "Grip circle:", "hk-sm", g, "middle"); T(cx, 410, "the dot must stay inside", "hk-sm", g, "middle");
 		/* corner map */
 		E("rect", { x: 330, y: 30, width: 260, height: 260, rx: 12, "class": "hk-grass" }, g);
 		o.roadArc = E("circle", { cx: 460, cy: 160, r: 90, fill: "none", "class": "hk-line", "stroke-width": 24, opacity: 0.6 }, g);
@@ -183,7 +183,7 @@ function (K) {
 		var t = H.parseTyre(s.size || "205/55R16");
 		var sz = ["195/65R15", "205/55R16", "225/45R17", "245/40R18"][s.tyre];
 		t = H.parseTyre(sz);
-		K.txt(o.sz, sz); K.txt(o.sz2, t.w + " mm wide · sidewall " + t.ar + "% of the width (" + K.f(t.w * t.ar / 100) + " mm) · fits a " + t.rim + "-inch wheel");
+		K.txt(o.sz, sz); K.txt(o.sz2, t.w + " mm wide · sidewall " + K.f(t.w * t.ar / 100) + " mm (" + t.ar + "%) · " + t.rim + "-inch wheel");
 		K.txt(o.sz3, "Whole tyre about " + K.f(t.d * 1000) + " mm across: " + K.f(1000 / (Math.PI * t.d)) + " turns per km");
 	}
 	return { id: "tyres", title: "Tyres and grip", tip: "Speed up in the corner until the dot leaves the circle.",
@@ -234,7 +234,7 @@ function (K) {
 		E("rect", { x: 40, y: 260, width: 360, height: 70, rx: 10, "class": "hk-ink" }, g);
 		for (var i = 0; i < 9; i++) E("rect", { x: 52 + i * 38, y: 270, width: 32, height: 50, rx: 4, "class": "hk-metal2", opacity: 0.6 }, g);
 		o.socBar = E("rect", { x: 52, y: 336, height: 10, rx: 5, "class": "hk-clean" }, g);
-		T(220, 370, "Battery pack", "hk-sm", g, "middle"); o.socT = T(220, 388, "", "hk-txt", g, "middle");
+		T(220, 370, "Battery pack", "hk-sm", g, "middle"); o.socT = T(220, 395, "", "hk-txt", g, "middle");
 		E("rect", { x: 450, y: 270, width: 90, height: 50, rx: 8, "class": "hk-card" }, g); T(495, 300, "Inverter", "hk-sm", g, "middle");
 		o.motor = K.wheel(640, 295, 42, g, "hk-elec", 6); T(640, 360, "Motor / generator", "hk-sm", g, "middle");
 		o.wheel = K.wheel(640, 150, 60, g, "hk-rub", 6); T(640, 70, "Wheel", "hk-sm", g, "middle");
@@ -333,8 +333,8 @@ function (K) {
 			var b = E("rect", { x: 210, y: y + 22, height: 10, rx: 3, "class": "hk-bad" }, g);
 			o.bars.push([a, b, T(440, y + 14, "", "hk-sm", g)]);
 		});
-		T(210, 270, "grey = from the engine, red = out of the tailpipe", "hk-sm", g);
-		o.ch = K.chart(560, 250, 220, 190, { x0: 0, x1: 600, y0: 0, y1: 100, xt: [0, 300, 600], yt: [0, 50, 100], xl: "cat °C", yl: "% cleaned" }, g);
+		T(210, 270, "grey = engine out, red = tailpipe out", "hk-sm", g);
+		o.ch = K.chart(585, 250, 205, 190, { x0: 0, x1: 600, y0: 0, y1: 100, xt: [0, 300, 600], yt: [0, 50, 100], xl: "cat °C", yl: "% cleaned" }, g);
 		o.dot = E("circle", { r: 6, "class": "hk-bad" }, o.ch.top);
 		var p = []; for (var t = 0; t <= 600; t += 10) p.push([t, H.catEff(t, 1, "co") * 100]); o.ch.draw([{ pts: p }]);
 	}

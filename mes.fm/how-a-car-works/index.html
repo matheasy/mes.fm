@@ -347,6 +347,11 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#hc .hc-num {font-size:0.85em;font-weight:700;color:var(--hc-acc);background:var(--hc-accbg);padding:0.2em 0.6em;border-radius:99px;white-space:nowrap;}
 	#hc .hc-done {font-size:0.85em;font-weight:700;color:var(--hc-ok);background:var(--hc-okbg);padding:0.2em 0.6em;border-radius:99px;}
 	#hc .hc-nav {display:flex;gap:0.4em;flex-wrap:wrap;}
+	/* lesson picker: only in Fill window / full screen, where the lesson tiles above the card are out of reach */
+	#hc .hc-pickw {display:none;}
+	#hc .hc-card.mes-pfill .hc-pickw {display:block;}
+	#hc .hc-pick {font:inherit;font-size:0.92em;width:100%;min-height:34px;padding:0.25em 0.5em;border-radius:0.45em;border:1px solid var(--hc-line);background:var(--hc-card);color:var(--hc-fg);}
+	#hc .hc-vh {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
 	#hc .hc-nav--end {justify-content:space-between;margin-top:1em;}
 	#hc .hc-nav .tu-btn {min-height:40px;}
 	#hc .hc-stage {min-width:0;}
@@ -432,8 +437,27 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#hc .hc-card.mes-pfill {gap:0.6em;}
 	#hc .hc-card.mes-pfill .hc-body {display:none;}
 	#hc .hc-card.mes-pfill .hc-svg {max-height:calc(100vh - 150px);}
-	#hc .hc-card.mes-pside .hc-svg {max-height:calc(100vh - 70px);} #hc .hc-card.mes-pside .hc-tip {display:none;}
+	/* side panel (wide window, phone held sideways): title, Back / Next, controls and readouts in the panel column, the drawing gets the
+	   rest of the window. The page's own wide rule (head / body across both columns) must not apply here, or the head and controls end up
+	   under the drawing and the panel is empty. */
+	#hc .hc-card.mes-pside > .hc-head, #hc .hc-card.mes-pside > .hc-side {grid-column:1;}
+	#hc .hc-card.mes-pside.mes-pright > .hc-head, #hc .hc-card.mes-pside.mes-pright > .hc-side {grid-column:2;}
+	/* panel head = one row "‹ Back | lesson picker | Next ›" (the picker names the lesson, so the title row is not repeated) + the panel's buttons */
+	#hc .hc-card.mes-pside .hc-head {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0.4em;margin-bottom:0.2em;}
+	#hc .hc-card.mes-pside .hc-ttl {display:none;}
+	#hc .hc-card.mes-pside .hc-nav {display:contents;}
+	#hc .hc-card.mes-pside #hc-prev {order:1;} #hc .hc-card.mes-pside .hc-pickw {order:2;min-width:0;} #hc .hc-card.mes-pside #hc-next {order:3;}
+	#hc .hc-card.mes-pside .hc-head > .mes-pbtns {order:4;grid-column:1 / -1;}
+	#hc .hc-card.mes-pside .hc-nav .tu-btn {min-height:34px;padding:0.3em 0.6em;font-size:0.9em;white-space:nowrap;}
+	#hc .hc-card.mes-pside .hc-side {gap:0.6em;}
+	#hc .hc-card.mes-pside .hc-ctl {gap:0.5em;}
+	#hc .hc-card.mes-pside .hc-read {font-size:0.86em;padding:0.5em 0.65em;}
+	#hc .hc-card.mes-pside .hc-stage {display:flex;flex-direction:column;}
+	#hc .hc-card.mes-pside .hc-svg {flex:1 1 auto;min-height:0;height:100%;max-height:none;}
+	#hc .hc-card.mes-pside .hc-bar {flex:0 0 auto;margin-top:0.35em;} #hc .hc-card.mes-pside .hc-tip {display:none;}
 	#hc .hc-phone {display:none;font-size:0.86em;color:var(--hc-mut);margin:0.3em 0 0;}
+	/* drawing shown small (narrow column, Standard width with the sidebar): bigger letters so they stay readable (app.js sets .hc-smallsvg) */
+	#hc.hc-smallsvg .hk-sm {font-size:15.5px;} #hc.hc-smallsvg .hk-txt, #hc.hc-smallsvg .hk-lbl {font-size:16.5px;} #hc.hc-smallsvg .hk-big, #hc.hc-smallsvg .hk-inv {font-size:23px;}
 	@media (max-width:640px) {#hc .hk-sm {font-size:17px;} #hc .hk-txt, #hc .hk-lbl {font-size:18px;} #hc .hk-big, #hc .hk-inv {font-size:25px;}
 		#hc .hc-card:not(.mes-pfill) .hc-phone {display:block;}}
 	@media (max-width:640px) {#hc .hc-ttl h2 {font-size:1.15em;} #hc .hc-tiles {grid-template-columns:1fr 1fr;} #hc .hc-tiles button {font-size:0.88em;padding:0.4em 0.5em;}
@@ -786,6 +810,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<section class="tu-card hc-card" id="hc-card" aria-labelledby="hc-title">
 			<div class="hc-head" id="hc-head">
 				<div class="hc-ttl"><span class="hc-num" id="hc-num">1 / 16</span><h2 id="hc-title">The whole car</h2><span class="hc-done" id="hc-donebadge" hidden>✓ Done</span></div>
+				<label class="hc-pickw"><span class="hc-vh">Go to lesson</span><select id="hc-pick" class="hc-pick" aria-label="Go to lesson"></select></label>
 				<div class="hc-nav"><button type="button" class="tu-btn" id="hc-prev" aria-label="Previous lesson">‹ Back</button><button type="button" class="tu-btn tu-btn--primary" id="hc-next" aria-label="Next lesson">Next ›</button></div>
 			</div>
 			<div class="hc-stage" id="hc-stage">
@@ -903,7 +928,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/how-a-car-works/js/how-a-car-works.js?v=1" defer></script>
+	<script src="/how-a-car-works/js/how-a-car-works.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

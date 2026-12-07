@@ -227,7 +227,7 @@ function (K) {
 		E("line", { x1: 640, y1: 275, x2: 640, y2: 288, "class": "hk-line" }, o.dial);
 		o.adv = E("path", { "class": "hk-fire2", opacity: 0.7 }, o.dial);
 		o.crank = E("line", { x1: 640, y1: 345, "class": "hk-line", "stroke-width": 5 }, o.dial);
-		o.advT = T(640, 440, "", "hk-sm", o.dial, "middle");
+		o.advT = T(640, 426, "", "hk-sm", o.dial, "middle"); o.advT2 = T(640, 446, "", "hk-sm", o.dial, "middle");
 		upd(s);
 	}
 	function upd(s) {
@@ -235,7 +235,7 @@ function (K) {
 		var x2 = 640 + r * Math.sin(rad), y2 = 345 - r * Math.cos(rad);
 		K.set(o.crank, { x2: x2.toFixed(1), y2: y2.toFixed(1) });
 		K.set(o.adv, { d: "M640 345 L640 " + (345 - r) + " A" + r + " " + r + " 0 0 0 " + x2.toFixed(1) + " " + y2.toFixed(1) + " Z" });
-		K.txt(o.advT, "Spark " + K.f(a, 1) + "° before top (" + (a > 20 ? "early, for high rpm" : "late, for low rpm / heavy load") + ")");
+		K.txt(o.advT, "Spark " + K.f(a, 1) + "° before top"); K.txt(o.advT2, a > 20 ? "(early, for high rpm)" : "(late, for low rpm / heavy load)");
 		K.set(o.dwl, { x1: o.ch.X(s.dwell), y1: o.ch.Y(0), x2: o.ch.X(s.dwell), y2: o.ch.Y(25) });
 		var gp = s.gap * 14;
 		K.set(o.gapG, { d: "M440 248 V" + (258 + gp) + " H420" });
@@ -291,7 +291,7 @@ function (K) {
 		E("rect", { x: 160, y: 88, width: 40, height: 44, rx: 4, "class": "hk-metal" }, g); T(180, 165, "Air-flow sensor", "hk-sm", g, "middle");
 		E("circle", { cx: 300, cy: 110, r: 26, "class": "hk-card" }, g);
 		o.plate = E("line", { x1: 300, y1: 86, x2: 300, y2: 134, "class": "hk-line", "stroke-width": 5 }, g);
-		T(300, 165, "Throttle (accelerator)", "hk-sm", g, "middle");
+		T(300, 165, "Throttle", "hk-sm", g, "middle"); T(300, 76, "(the accelerator moves it)", "hk-sm", g, "middle");
 		E("path", { d: "M440 95 Q520 95 520 170 V250 H490 V170 Q490 125 440 125 Z", "class": "hk-airbg" }, g);
 		T(445, 80, "Intake manifold", "hk-sm", g);
 		/* cylinder */
@@ -310,10 +310,10 @@ function (K) {
 		o.fuelFlow = K.flow([[130, 385], [130, 300], [350, 300], [350, 210], [420, 210]], 10, 4, "hk-fuel", g);
 		o.airFlow = K.flow([[25, 110], [440, 110], [505, 135], [505, 250]], 18, 4.5, "hk-air", g);
 		/* computer box */
-		E("rect", { x: 640, y: 60, width: 140, height: 170, rx: 8, "class": "hk-card" }, g); T(710, 84, "Engine computer", "hk-txt", g, "middle");
-		o.ecu = [T(652, 112, "", "hk-sm", g), T(652, 134, "", "hk-sm", g), T(652, 156, "", "hk-sm", g), T(652, 178, "", "hk-sm", g), T(652, 200, "", "hk-sm", g)];
+		E("rect", { x: 622, y: 60, width: 168, height: 170, rx: 8, "class": "hk-card" }, g); T(706, 84, "Engine computer", "hk-txt", g, "middle");
+		o.ecu = [T(634, 112, "", "hk-sm", g), T(634, 134, "", "hk-sm", g), T(634, 156, "", "hk-sm", g), T(634, 178, "", "hk-sm", g), T(634, 200, "", "hk-sm", g)];
 		E("polyline", { points: "200,88 200,40 700,40 700,60", "class": "hk-thin", "stroke-dasharray": "4 4" }, g);
-		E("polyline", { points: "640,200 620,200 620,180 440,180 430,195", "class": "hk-thin", "stroke-dasharray": "4 4" }, g);
+		E("polyline", { points: "622,200 610,200 610,180 440,180 430,195", "class": "hk-thin", "stroke-dasharray": "4 4" }, g);
 		/* exhaust lambda */
 		E("polyline", { points: "610,300 790,300", "class": "hk-line", "stroke-width": 10, opacity: 0.4 }, g); T(785, 288, "exhaust", "hk-sm", g, "end");
 		E("rect", { x: 690, y: 268, width: 20, height: 30, rx: 4, "class": "hk-ink" }, g); T(700, 330, "oxygen sensor", "hk-sm", g, "middle");
@@ -334,8 +334,8 @@ function (K) {
 			K.set(o.valve, { transform: "translate(0 " + (intake ? Math.sin(ph / 0.25 * Math.PI) * 12 : 0).toFixed(1) + ")" });
 			var py = 300 + 60 * (ph < 0.5 ? (ph < 0.25 ? ph / 0.25 : 1 - (ph - 0.25) / 0.25) : (ph < 0.75 ? (ph - 0.5) / 0.25 : 1 - (ph - 0.75) / 0.25));
 			K.set(o.pis, { y: py }); K.set(o.mix, { height: Math.max(4, py - 270), "class": s.lam < 0.95 ? "hk-fuel" : "hk-airbg" });
-			K.txt(o.ecu[0], "Air: " + K.f(c.gs, 1) + " g/s"); K.txt(o.ecu[1], "Air per cylinder: " + K.f(c.air) + " mg"); K.txt(o.ecu[2], "Fuel per squirt: " + K.f(c.fuel, 1) + " mg");
-			K.txt(o.ecu[3], "Injector open: " + K.f(c.pw, 2) + " ms"); K.txt(o.ecu[4], "Ratio " + K.f(14.7 * s.lam, 1) + " : 1");
+			K.txt(o.ecu[0], "Air: " + K.f(c.gs, 1) + " g/s"); K.txt(o.ecu[1], "Air/cylinder: " + K.f(c.air) + " mg"); K.txt(o.ecu[2], "Fuel shot: " + K.f(c.fuel, 1) + " mg");
+			K.txt(o.ecu[3], "Injector: " + K.f(c.pw, 2) + " ms"); K.txt(o.ecu[4], "Ratio " + K.f(14.7 * s.lam, 1) + " : 1");
 			K.txt(o.lamT, s.lam < 0.98 ? "reads: rich, cut fuel" : s.lam > 1.02 ? "reads: lean, add fuel" : "reads: just right");
 		},
 		read: function (s) {
@@ -452,7 +452,7 @@ function (K) {
 		[180, 300, 420].forEach(function (x) { E("ellipse", { cx: x, cy: 110, rx: 18, ry: 13, "class": "hk-metal2" }, g); });
 		T(300, 140, "Camshaft", "hk-sm", g, "middle");
 		/* relief valve */
-		E("rect", { x: 470, y: 290, width: 30, height: 20, rx: 3, "class": "hk-card" }, g); T(510, 305, "relief valve", "hk-sm", g);
+		E("rect", { x: 470, y: 290, width: 30, height: 20, rx: 3, "class": "hk-card" }, g); T(485, 376, "relief valve", "hk-sm", g, "middle");
 		o.relief = E("path", { d: "M485 310 V355", "class": "hk-oils", opacity: 0 }, g);
 		o.flow = K.flow([[200, 400], [200, 275], [480, 275], [480, 90], [120, 90]], 22, 4, "hk-oil", g);
 		o.drip = K.flow([[150, 235], [150, 370]], 4, 3, "hk-oil", g); o.drip2 = K.flow([[450, 235], [450, 370]], 4, 3, "hk-oil", g);

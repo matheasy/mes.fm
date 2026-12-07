@@ -581,7 +581,7 @@ function (K) {
 		E("line", { x1: 640, y1: 275, x2: 640, y2: 288, "class": "hk-line" }, o.dial);
 		o.adv = E("path", { "class": "hk-fire2", opacity: 0.7 }, o.dial);
 		o.crank = E("line", { x1: 640, y1: 345, "class": "hk-line", "stroke-width": 5 }, o.dial);
-		o.advT = T(640, 440, "", "hk-sm", o.dial, "middle");
+		o.advT = T(640, 426, "", "hk-sm", o.dial, "middle"); o.advT2 = T(640, 446, "", "hk-sm", o.dial, "middle");
 		upd(s);
 	}
 	function upd(s) {
@@ -589,7 +589,7 @@ function (K) {
 		var x2 = 640 + r * Math.sin(rad), y2 = 345 - r * Math.cos(rad);
 		K.set(o.crank, { x2: x2.toFixed(1), y2: y2.toFixed(1) });
 		K.set(o.adv, { d: "M640 345 L640 " + (345 - r) + " A" + r + " " + r + " 0 0 0 " + x2.toFixed(1) + " " + y2.toFixed(1) + " Z" });
-		K.txt(o.advT, "Spark " + K.f(a, 1) + "° before top (" + (a > 20 ? "early, for high rpm" : "late, for low rpm / heavy load") + ")");
+		K.txt(o.advT, "Spark " + K.f(a, 1) + "° before top"); K.txt(o.advT2, a > 20 ? "(early, for high rpm)" : "(late, for low rpm / heavy load)");
 		K.set(o.dwl, { x1: o.ch.X(s.dwell), y1: o.ch.Y(0), x2: o.ch.X(s.dwell), y2: o.ch.Y(25) });
 		var gp = s.gap * 14;
 		K.set(o.gapG, { d: "M440 248 V" + (258 + gp) + " H420" });
@@ -645,7 +645,7 @@ function (K) {
 		E("rect", { x: 160, y: 88, width: 40, height: 44, rx: 4, "class": "hk-metal" }, g); T(180, 165, "Air-flow sensor", "hk-sm", g, "middle");
 		E("circle", { cx: 300, cy: 110, r: 26, "class": "hk-card" }, g);
 		o.plate = E("line", { x1: 300, y1: 86, x2: 300, y2: 134, "class": "hk-line", "stroke-width": 5 }, g);
-		T(300, 165, "Throttle (accelerator)", "hk-sm", g, "middle");
+		T(300, 165, "Throttle", "hk-sm", g, "middle"); T(300, 76, "(the accelerator moves it)", "hk-sm", g, "middle");
 		E("path", { d: "M440 95 Q520 95 520 170 V250 H490 V170 Q490 125 440 125 Z", "class": "hk-airbg" }, g);
 		T(445, 80, "Intake manifold", "hk-sm", g);
 		/* cylinder */
@@ -664,10 +664,10 @@ function (K) {
 		o.fuelFlow = K.flow([[130, 385], [130, 300], [350, 300], [350, 210], [420, 210]], 10, 4, "hk-fuel", g);
 		o.airFlow = K.flow([[25, 110], [440, 110], [505, 135], [505, 250]], 18, 4.5, "hk-air", g);
 		/* computer box */
-		E("rect", { x: 640, y: 60, width: 140, height: 170, rx: 8, "class": "hk-card" }, g); T(710, 84, "Engine computer", "hk-txt", g, "middle");
-		o.ecu = [T(652, 112, "", "hk-sm", g), T(652, 134, "", "hk-sm", g), T(652, 156, "", "hk-sm", g), T(652, 178, "", "hk-sm", g), T(652, 200, "", "hk-sm", g)];
+		E("rect", { x: 622, y: 60, width: 168, height: 170, rx: 8, "class": "hk-card" }, g); T(706, 84, "Engine computer", "hk-txt", g, "middle");
+		o.ecu = [T(634, 112, "", "hk-sm", g), T(634, 134, "", "hk-sm", g), T(634, 156, "", "hk-sm", g), T(634, 178, "", "hk-sm", g), T(634, 200, "", "hk-sm", g)];
 		E("polyline", { points: "200,88 200,40 700,40 700,60", "class": "hk-thin", "stroke-dasharray": "4 4" }, g);
-		E("polyline", { points: "640,200 620,200 620,180 440,180 430,195", "class": "hk-thin", "stroke-dasharray": "4 4" }, g);
+		E("polyline", { points: "622,200 610,200 610,180 440,180 430,195", "class": "hk-thin", "stroke-dasharray": "4 4" }, g);
 		/* exhaust lambda */
 		E("polyline", { points: "610,300 790,300", "class": "hk-line", "stroke-width": 10, opacity: 0.4 }, g); T(785, 288, "exhaust", "hk-sm", g, "end");
 		E("rect", { x: 690, y: 268, width: 20, height: 30, rx: 4, "class": "hk-ink" }, g); T(700, 330, "oxygen sensor", "hk-sm", g, "middle");
@@ -688,8 +688,8 @@ function (K) {
 			K.set(o.valve, { transform: "translate(0 " + (intake ? Math.sin(ph / 0.25 * Math.PI) * 12 : 0).toFixed(1) + ")" });
 			var py = 300 + 60 * (ph < 0.5 ? (ph < 0.25 ? ph / 0.25 : 1 - (ph - 0.25) / 0.25) : (ph < 0.75 ? (ph - 0.5) / 0.25 : 1 - (ph - 0.75) / 0.25));
 			K.set(o.pis, { y: py }); K.set(o.mix, { height: Math.max(4, py - 270), "class": s.lam < 0.95 ? "hk-fuel" : "hk-airbg" });
-			K.txt(o.ecu[0], "Air: " + K.f(c.gs, 1) + " g/s"); K.txt(o.ecu[1], "Air per cylinder: " + K.f(c.air) + " mg"); K.txt(o.ecu[2], "Fuel per squirt: " + K.f(c.fuel, 1) + " mg");
-			K.txt(o.ecu[3], "Injector open: " + K.f(c.pw, 2) + " ms"); K.txt(o.ecu[4], "Ratio " + K.f(14.7 * s.lam, 1) + " : 1");
+			K.txt(o.ecu[0], "Air: " + K.f(c.gs, 1) + " g/s"); K.txt(o.ecu[1], "Air/cylinder: " + K.f(c.air) + " mg"); K.txt(o.ecu[2], "Fuel shot: " + K.f(c.fuel, 1) + " mg");
+			K.txt(o.ecu[3], "Injector: " + K.f(c.pw, 2) + " ms"); K.txt(o.ecu[4], "Ratio " + K.f(14.7 * s.lam, 1) + " : 1");
 			K.txt(o.lamT, s.lam < 0.98 ? "reads: rich, cut fuel" : s.lam > 1.02 ? "reads: lean, add fuel" : "reads: just right");
 		},
 		read: function (s) {
@@ -806,7 +806,7 @@ function (K) {
 		[180, 300, 420].forEach(function (x) { E("ellipse", { cx: x, cy: 110, rx: 18, ry: 13, "class": "hk-metal2" }, g); });
 		T(300, 140, "Camshaft", "hk-sm", g, "middle");
 		/* relief valve */
-		E("rect", { x: 470, y: 290, width: 30, height: 20, rx: 3, "class": "hk-card" }, g); T(510, 305, "relief valve", "hk-sm", g);
+		E("rect", { x: 470, y: 290, width: 30, height: 20, rx: 3, "class": "hk-card" }, g); T(485, 376, "relief valve", "hk-sm", g, "middle");
 		o.relief = E("path", { d: "M485 310 V355", "class": "hk-oils", opacity: 0 }, g);
 		o.flow = K.flow([[200, 400], [200, 275], [480, 275], [480, 90], [120, 90]], 22, 4, "hk-oil", g);
 		o.drip = K.flow([[150, 235], [150, 370]], 4, 3, "hk-oil", g); o.drip2 = K.flow([[450, 235], [450, 370]], 4, 3, "hk-oil", g);
@@ -866,7 +866,7 @@ function (K) {
 		T(105, 360, "Battery", "hk-sm", g, "middle");
 		/* engine + flywheel */
 		E("rect", { x: 330, y: 150, width: 170, height: 150, rx: 12, "class": "hk-metal" }, g); T(415, 230, "Engine", "hk-txt", g, "middle");
-		o.fly = K.wheel(520, 290, 62, g, "hk-metal2", 6); T(520, 380, "Flywheel (teeth round the edge)", "hk-sm", g, "middle");
+		o.fly = K.wheel(520, 290, 62, g, "hk-metal2", 6); T(572, 378, "Flywheel (teeth round the edge)", "hk-sm", g, "end");
 		/* starter */
 		E("rect", { x: 580, y: 330, width: 110, height: 44, rx: 10, "class": "hk-elec", opacity: 0.85 }, g); T(635, 392, "Starter motor", "hk-sm", g, "middle");
 		o.pin = E("rect", { x: 566, y: 342, width: 22, height: 20, rx: 3, "class": "hk-metal2" }, g);
@@ -1051,7 +1051,7 @@ function (K) {
 			T(CX, 40, "Planetary gear set seen end-on", "hk-txt", g, "middle");
 			T(440, 110, "Sun (orange) = middle gear", "hk-sm", g); T(440, 130, "Planets (grey) on the carrier (blue arms)", "hk-sm", g); T(440, 150, "Ring = outer gear with teeth inside", "hk-sm", g);
 			o.res = T(440, 200, "", "hk-big", g); o.res2 = T(440, 228, "", "hk-txt", g); o.res3 = T(440, 254, "", "hk-sm", g);
-			T(440, 310, "An automatic gearbox stacks two or three of these.", "hk-sm", g); T(440, 330, "Clutches and brakes inside choose which member is", "hk-sm", g); T(440, 350, "held still for each gear: no gear lever needed.", "hk-sm", g);
+			T(440, 310, "Automatic gearboxes stack 2 or 3 of these.", "hk-sm", g); T(440, 330, "Clutches inside hold one part still", "hk-sm", g); T(440, 350, "for each gear: no gear lever needed.", "hk-sm", g);
 		} else if (s.mode === "tc") {
 			E("rect", { x: 140, y: 90, width: 300, height: 260, rx: 120, "class": "hk-card" }, g);
 			o.pump = K.wheel(220, 220, 100, g, "hk-metal", 8); o.turb = K.wheel(360, 220, 100, g, "hk-metal2", 8);
@@ -1441,7 +1441,7 @@ function (K) {
 			var t0 = 0.4; /* drive a bit before the bump */
 			for (var i = 0; i < n; i++) { r = H.bump(t - t0, v, h, LEN[s.kind], s.kind); st = H.quarterStep(st, p, r.y, r.yv, dt / n); t += dt / n; }
 			if (t < 3) hist.push([t, r.y * 100, st.x * 100]);
-			o.ch.draw([{ pts: hist.map(function (q) { return [q[0], q[1]]; }), cls: "hk-thin", label: "road" }, { pts: hist.map(function (q) { return [q[0], q[2]]; }), cls: "hk-accs", label: "body" }]);
+			o.ch.draw([{ pts: hist.map(function (q) { return [q[0], q[1]]; }), cls: "hk-thin", label: "road", ldy: 20 }, { pts: hist.map(function (q) { return [q[0], q[2]]; }), cls: "hk-accs", label: "body" }]);
 			place(r.y, st.x);
 			var vd = verdict(s); K.txt(o.verd, vd[0]); K.txt(o.verd2, vd[1]);
 			if (t > 3.5) t = 3.5;
@@ -1475,7 +1475,7 @@ function (K) {
 		E("line", { x1: cx - R0, y1: cy, x2: cx + R0, y2: cy, "class": "hk-grid" }, g); E("line", { x1: cx, y1: cy - R0, x2: cx, y2: cy + R0, "class": "hk-grid" }, g);
 		T(cx, cy - R0 - 12, "accelerate", "hk-sm", g, "middle"); T(cx, cy + R0 + 22, "brake", "hk-sm", g, "middle"); T(cx + R0 - 6, cy - 8, "corner", "hk-sm", g, "end");
 		o.dot = E("circle", { r: 9, "class": "hk-bad" }, g);
-		T(cx, 400, "Grip circle: the dot must stay inside", "hk-sm", g, "middle");
+		T(cx, 392, "Grip circle:", "hk-sm", g, "middle"); T(cx, 410, "the dot must stay inside", "hk-sm", g, "middle");
 		/* corner map */
 		E("rect", { x: 330, y: 30, width: 260, height: 260, rx: 12, "class": "hk-grass" }, g);
 		o.roadArc = E("circle", { cx: 460, cy: 160, r: 90, fill: "none", "class": "hk-line", "stroke-width": 24, opacity: 0.6 }, g);
@@ -1495,7 +1495,7 @@ function (K) {
 		var t = H.parseTyre(s.size || "205/55R16");
 		var sz = ["195/65R15", "205/55R16", "225/45R17", "245/40R18"][s.tyre];
 		t = H.parseTyre(sz);
-		K.txt(o.sz, sz); K.txt(o.sz2, t.w + " mm wide · sidewall " + t.ar + "% of the width (" + K.f(t.w * t.ar / 100) + " mm) · fits a " + t.rim + "-inch wheel");
+		K.txt(o.sz, sz); K.txt(o.sz2, t.w + " mm wide · sidewall " + K.f(t.w * t.ar / 100) + " mm (" + t.ar + "%) · " + t.rim + "-inch wheel");
 		K.txt(o.sz3, "Whole tyre about " + K.f(t.d * 1000) + " mm across: " + K.f(1000 / (Math.PI * t.d)) + " turns per km");
 	}
 	return { id: "tyres", title: "Tyres and grip", tip: "Speed up in the corner until the dot leaves the circle.",
@@ -1546,7 +1546,7 @@ function (K) {
 		E("rect", { x: 40, y: 260, width: 360, height: 70, rx: 10, "class": "hk-ink" }, g);
 		for (var i = 0; i < 9; i++) E("rect", { x: 52 + i * 38, y: 270, width: 32, height: 50, rx: 4, "class": "hk-metal2", opacity: 0.6 }, g);
 		o.socBar = E("rect", { x: 52, y: 336, height: 10, rx: 5, "class": "hk-clean" }, g);
-		T(220, 370, "Battery pack", "hk-sm", g, "middle"); o.socT = T(220, 388, "", "hk-txt", g, "middle");
+		T(220, 370, "Battery pack", "hk-sm", g, "middle"); o.socT = T(220, 395, "", "hk-txt", g, "middle");
 		E("rect", { x: 450, y: 270, width: 90, height: 50, rx: 8, "class": "hk-card" }, g); T(495, 300, "Inverter", "hk-sm", g, "middle");
 		o.motor = K.wheel(640, 295, 42, g, "hk-elec", 6); T(640, 360, "Motor / generator", "hk-sm", g, "middle");
 		o.wheel = K.wheel(640, 150, 60, g, "hk-rub", 6); T(640, 70, "Wheel", "hk-sm", g, "middle");
@@ -1645,8 +1645,8 @@ function (K) {
 			var b = E("rect", { x: 210, y: y + 22, height: 10, rx: 3, "class": "hk-bad" }, g);
 			o.bars.push([a, b, T(440, y + 14, "", "hk-sm", g)]);
 		});
-		T(210, 270, "grey = from the engine, red = out of the tailpipe", "hk-sm", g);
-		o.ch = K.chart(560, 250, 220, 190, { x0: 0, x1: 600, y0: 0, y1: 100, xt: [0, 300, 600], yt: [0, 50, 100], xl: "cat °C", yl: "% cleaned" }, g);
+		T(210, 270, "grey = engine out, red = tailpipe out", "hk-sm", g);
+		o.ch = K.chart(585, 250, 205, 190, { x0: 0, x1: 600, y0: 0, y1: 100, xt: [0, 300, 600], yt: [0, 50, 100], xl: "cat °C", yl: "% cleaned" }, g);
 		o.dot = E("circle", { r: 6, "class": "hk-bad" }, o.ch.top);
 		var p = []; for (var t = 0; t <= 600; t += 10) p.push([t, H.catEff(t, 1, "co") * 100]); o.ch.draw([{ pts: p }]);
 	}
@@ -1772,7 +1772,7 @@ function (K) {
 				var p = s.pts.map(function (q) { return [C.X(q[0]), C.Y(q[1])]; });
 				var el = K.E("polyline", { points: K.pts(p), "class": s.cls || "hk-accs" }, lines);
 				if (s.dash) el.setAttribute("stroke-dasharray", s.dash);
-				if (s.label && p.length) K.T(p[p.length - 1][0] - 4, p[p.length - 1][1] - 6, s.label, "hk-sm", lines, "end");
+				if (s.label && p.length) K.T(p[p.length - 1][0] - 4, p[p.length - 1][1] - 6 + (s.ldy || 0), s.label, "hk-sm", lines, "end");
 			});
 		};
 		C.top = top;
@@ -1802,6 +1802,7 @@ function (K) {
 		var n = H.progressCount(prog);
 		$("hc-progfill").style.width = (n / LESSONS.length * 100).toFixed(1) + "%";
 		$("hc-progtxt").textContent = n + " of " + LESSONS.length + " done";
+		var pk = $("hc-pick"); if (pk) { pk.innerHTML = LESSONS.map(function (l, j) { return '<option value="' + j + '">' + (j + 1) + ". " + l.title + (prog.done[l.id] ? " ✓" : "") + "</option>"; }).join(""); pk.value = String(cur); }
 	}
 	function scrollCard() {
 		var c = $("hc-card"); if (c.classList.contains("mes-pfill")) return;
@@ -1914,6 +1915,7 @@ function (K) {
 		requestAnimationFrame(loop);
 	}
 
+	$("hc-pick").addEventListener("change", function () { show(+this.value); });
 	$("hc-play").addEventListener("click", function () { playing = !playing; this.textContent = playing ? "⏸ Pause" : "▶ Play"; this.setAttribute("aria-label", playing ? "Pause" : "Play"); });
 	$("hc-restart").addEventListener("click", function () { if (L.reset) L.reset(S); else show(cur); frame(0); updRead(); });
 	["hc-prev", "hc-prev2"].forEach(function (id) { $(id).addEventListener("click", function () { show(cur - 1); if (id === "hc-prev2") scrollCard(); }); });
@@ -1931,6 +1933,10 @@ function (K) {
 		else if (e.key === "ArrowLeft") { show(cur - 1); e.preventDefault(); }
 		else if (e.key === "p" || e.key === "P") $("hc-play").click();
 	});
+	/* small drawing = bigger letters (see .hc-smallsvg in app.css); not on phones, where the media rule already does it */
+	function sizeCls() { var w = svg.getBoundingClientRect().width; if (w) root.classList.toggle("hc-smallsvg", w < 700 && innerWidth > 640); }
+	if ("ResizeObserver" in window) new ResizeObserver(sizeCls).observe(svg); else window.addEventListener("resize", sizeCls);
+	sizeCls();
 	if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; }).observe($("hc-stage"));
 	function panel() {
 		if (window.MESPanel) window.MESPanel.add($("hc-card"), { bar: $("hc-head"), stage: $("hc-stage"), title: "How a Car Works" });

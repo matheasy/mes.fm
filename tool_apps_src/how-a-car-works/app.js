@@ -86,7 +86,7 @@
 				var p = s.pts.map(function (q) { return [C.X(q[0]), C.Y(q[1])]; });
 				var el = K.E("polyline", { points: K.pts(p), "class": s.cls || "hk-accs" }, lines);
 				if (s.dash) el.setAttribute("stroke-dasharray", s.dash);
-				if (s.label && p.length) K.T(p[p.length - 1][0] - 4, p[p.length - 1][1] - 6, s.label, "hk-sm", lines, "end");
+				if (s.label && p.length) K.T(p[p.length - 1][0] - 4, p[p.length - 1][1] - 6 + (s.ldy || 0), s.label, "hk-sm", lines, "end");
 			});
 		};
 		C.top = top;
@@ -116,6 +116,7 @@
 		var n = H.progressCount(prog);
 		$("hc-progfill").style.width = (n / LESSONS.length * 100).toFixed(1) + "%";
 		$("hc-progtxt").textContent = n + " of " + LESSONS.length + " done";
+		var pk = $("hc-pick"); if (pk) { pk.innerHTML = LESSONS.map(function (l, j) { return '<option value="' + j + '">' + (j + 1) + ". " + l.title + (prog.done[l.id] ? " ✓" : "") + "</option>"; }).join(""); pk.value = String(cur); }
 	}
 	function scrollCard() {
 		var c = $("hc-card"); if (c.classList.contains("mes-pfill")) return;
@@ -228,6 +229,7 @@
 		requestAnimationFrame(loop);
 	}
 
+	$("hc-pick").addEventListener("change", function () { show(+this.value); });
 	$("hc-play").addEventListener("click", function () { playing = !playing; this.textContent = playing ? "⏸ Pause" : "▶ Play"; this.setAttribute("aria-label", playing ? "Pause" : "Play"); });
 	$("hc-restart").addEventListener("click", function () { if (L.reset) L.reset(S); else show(cur); frame(0); updRead(); });
 	["hc-prev", "hc-prev2"].forEach(function (id) { $(id).addEventListener("click", function () { show(cur - 1); if (id === "hc-prev2") scrollCard(); }); });
@@ -245,6 +247,10 @@
 		else if (e.key === "ArrowLeft") { show(cur - 1); e.preventDefault(); }
 		else if (e.key === "p" || e.key === "P") $("hc-play").click();
 	});
+	/* small drawing = bigger letters (see .hc-smallsvg in app.css); not on phones, where the media rule already does it */
+	function sizeCls() { var w = svg.getBoundingClientRect().width; if (w) root.classList.toggle("hc-smallsvg", w < 700 && innerWidth > 640); }
+	if ("ResizeObserver" in window) new ResizeObserver(sizeCls).observe(svg); else window.addEventListener("resize", sizeCls);
+	sizeCls();
 	if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; }).observe($("hc-stage"));
 	function panel() {
 		if (window.MESPanel) window.MESPanel.add($("hc-card"), { bar: $("hc-head"), stage: $("hc-stage"), title: "How a Car Works" });

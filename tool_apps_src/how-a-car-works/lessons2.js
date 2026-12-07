@@ -15,7 +15,7 @@ function (K) {
 		T(105, 360, "Battery", "hk-sm", g, "middle");
 		/* engine + flywheel */
 		E("rect", { x: 330, y: 150, width: 170, height: 150, rx: 12, "class": "hk-metal" }, g); T(415, 230, "Engine", "hk-txt", g, "middle");
-		o.fly = K.wheel(520, 290, 62, g, "hk-metal2", 6); T(520, 380, "Flywheel (teeth round the edge)", "hk-sm", g, "middle");
+		o.fly = K.wheel(520, 290, 62, g, "hk-metal2", 6); T(572, 378, "Flywheel (teeth round the edge)", "hk-sm", g, "end");
 		/* starter */
 		E("rect", { x: 580, y: 330, width: 110, height: 44, rx: 10, "class": "hk-elec", opacity: 0.85 }, g); T(635, 392, "Starter motor", "hk-sm", g, "middle");
 		o.pin = E("rect", { x: 566, y: 342, width: 22, height: 20, rx: 3, "class": "hk-metal2" }, g);
@@ -200,7 +200,7 @@ function (K) {
 			T(CX, 40, "Planetary gear set seen end-on", "hk-txt", g, "middle");
 			T(440, 110, "Sun (orange) = middle gear", "hk-sm", g); T(440, 130, "Planets (grey) on the carrier (blue arms)", "hk-sm", g); T(440, 150, "Ring = outer gear with teeth inside", "hk-sm", g);
 			o.res = T(440, 200, "", "hk-big", g); o.res2 = T(440, 228, "", "hk-txt", g); o.res3 = T(440, 254, "", "hk-sm", g);
-			T(440, 310, "An automatic gearbox stacks two or three of these.", "hk-sm", g); T(440, 330, "Clutches and brakes inside choose which member is", "hk-sm", g); T(440, 350, "held still for each gear: no gear lever needed.", "hk-sm", g);
+			T(440, 310, "Automatic gearboxes stack 2 or 3 of these.", "hk-sm", g); T(440, 330, "Clutches inside hold one part still", "hk-sm", g); T(440, 350, "for each gear: no gear lever needed.", "hk-sm", g);
 		} else if (s.mode === "tc") {
 			E("rect", { x: 140, y: 90, width: 300, height: 260, rx: 120, "class": "hk-card" }, g);
 			o.pump = K.wheel(220, 220, 100, g, "hk-metal", 8); o.turb = K.wheel(360, 220, 100, g, "hk-metal2", 8);

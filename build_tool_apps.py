@@ -467,7 +467,7 @@ APPS = {
                        tag="Sixteen moving drawings: one car system at a time, explained in plain English.", accent="#1f5fbf", dark="#164a96", tint="#e3edfb",
                        desc="Free interactive lessons on how a car works: watch a four-stroke engine fire, see the spark, fuel injection, cooling and oil systems, the battery, starter and alternator, the clutch and gearbox, automatic and CVT transmissions, the differential, brakes and ABS, steering, suspension, tyres and grip, electric and hybrid drive and the catalytic converter. Every drawing moves and has sliders to play with.",
                        meta_desc="How a car works, one system at a time: interactive moving drawings of the engine, gearbox, differential, brakes, steering, suspension, EVs and more.",
-                       js_v="1", js_parts=["lessons1.js", "lessons2.js", "lessons3.js"]),
+                       js_v="2", js_parts=["lessons1.js", "lessons2.js", "lessons3.js"]),
     # MES Flight Tracker (2026-11-24, mes.fm/flights): live air traffic on a MapLibre GL 5.24.1 map (OpenFreeMap tiles). Positions = mes.fm/api/flights.js
     # (adsb.lol, ODbL; grid-snapped cells cached in Upstash so visitors share upstream calls); lib.js = MESFlights, byte-identical copy at
     # mes.fm/api/_flights-lib.js; tests: node tool_apps_src/flights-tests.js. Local / ?mock=1 = mes.fm/flights/data/sample.json (node mes.fm/api/flights.js --sample).
