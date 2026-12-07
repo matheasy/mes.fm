@@ -59,6 +59,7 @@ CALC = {   # path -> (kind, tags)
     "/vatcalculator": ("Calculator", ["money", "percent"]),
     "/bmicalculator": ("Calculator", ["health", "everyday"]),
     "/bmr-calculator": ("Calculator", ["health", "everyday"]),
+    "/midterm-grade-calculator": ("Calculator", ["school"]),
     "/cwa-calculator": ("Calculator", ["school"]),
     "/primes": ("Calculator", ["math", "algebra", "school"]),
     "/cryptography": ("Tool", ["math", "algebra", "school"]),

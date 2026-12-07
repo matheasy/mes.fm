@@ -1,0 +1,120 @@
+	<div class="tu" id="mt" data-calc-dash>
+		<div class="tu-card" id="mt-setup" data-dash="in">
+			<span class="tu-label" id="mt-mode-label">What do you want to know?</span>
+			<div class="tu-seg mt-mode" id="mt-mode" role="group" aria-labelledby="mt-mode-label">
+				<button type="button" data-m="need" aria-pressed="true">What do I need on my midterm?</button>
+				<button type="button" data-m="after" aria-pressed="false">My grade after the midterm</button>
+				<button type="button" data-m="hs" aria-pressed="false">High school semester grade</button>
+			</div>
+
+			<div id="mt-p-need" class="mt-pane">
+				<div class="tu-row">
+					<div class="tu-field tu-field--sm"><label for="mt-cur">My grade right now</label>
+						<div class="tu-suffix"><input id="mt-cur" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 82"><span>%</span></div></div>
+					<div class="tu-field tu-field--sm"><label for="mt-w">The midterm counts for</label>
+						<div class="tu-suffix"><input id="mt-w" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 25"><span>%</span></div></div>
+					<div class="tu-field tu-field--sm"><label for="mt-t">Grade I want</label>
+						<div class="tu-suffix"><input id="mt-t" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 85"><span>%</span></div></div>
+				</div>
+				<div class="tu-chips mt-tchips" data-for="mt-t" role="group" aria-label="Common target grades"></div>
+				<p class="tu-note">&ldquo;Counts for&rdquo; = the midterm&rsquo;s share of the grade you are working out (the course grade, or the quarter / term grade the midterm ends).</p>
+			</div>
+
+			<div id="mt-p-after" class="mt-pane" hidden>
+				<div class="tu-row">
+					<div class="tu-field tu-field--sm"><label for="mt-acur">My grade before the midterm</label>
+						<div class="tu-suffix"><input id="mt-acur" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 82"><span>%</span></div></div>
+					<div class="tu-field tu-field--sm"><label for="mt-aw">The midterm counts for</label>
+						<div class="tu-suffix"><input id="mt-aw" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 25"><span>%</span></div></div>
+					<div class="tu-field tu-field--sm"><label for="mt-as">My midterm score</label>
+						<div class="tu-suffix"><input id="mt-as" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 70"><span>%</span></div></div>
+				</div>
+				<details class="mt-more" id="mt-more">
+					<summary>Still a final exam to come? See what you will need on it</summary>
+					<div class="tu-row" style="margin-top:0.6em;">
+						<div class="tu-field tu-field--sm"><label for="mt-afw">The final counts for</label>
+							<div class="tu-suffix"><input id="mt-afw" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 40"><span>%</span></div></div>
+						<div class="tu-field tu-field--sm"><label for="mt-at">Course grade I want</label>
+							<div class="tu-suffix"><input id="mt-at" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 80"><span>%</span></div></div>
+					</div>
+				</details>
+			</div>
+
+			<div id="mt-p-hs" class="mt-pane" hidden>
+				<div class="mt-hsgrid">
+					<span></span><span class="tu-label">Grade</span><span class="tu-label">Counts for</span>
+					<label for="mt-q1">1st quarter</label>
+					<div class="tu-suffix"><input id="mt-q1" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 88"><span>%</span></div>
+					<div class="tu-suffix"><input id="mt-w1" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="40" aria-label="1st quarter counts for"><span>%</span></div>
+					<label for="mt-q2">2nd quarter</label>
+					<div class="tu-suffix"><input id="mt-q2" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 91"><span>%</span></div>
+					<div class="tu-suffix"><input id="mt-w2" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="40" aria-label="2nd quarter counts for"><span>%</span></div>
+					<label for="mt-ex">Midterm exam</label>
+					<div class="tu-suffix"><input id="mt-ex" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="leave blank"><span>%</span></div>
+					<div class="tu-suffix"><input id="mt-w3" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="20" aria-label="Midterm exam counts for"><span>%</span></div>
+				</div>
+				<div class="tu-chips" id="mt-splits" role="group" aria-label="Common splits" style="margin-top:0.6em;"></div>
+				<div class="tu-row" style="margin-top:0.6em;">
+					<div class="tu-field tu-field--sm"><label for="mt-ht">Semester grade I want</label>
+						<div class="tu-suffix"><input id="mt-ht" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 90"><span>%</span></div></div>
+				</div>
+				<div class="tu-chips mt-tchips" data-for="mt-ht" role="group" aria-label="Common target grades"></div>
+				<p class="tu-note">Leave the midterm exam blank to see the score you need on it for the semester grade you want.</p>
+			</div>
+		</div>
+
+		<div id="mt-empty" class="tu-card tu-card--tint" style="margin-top:1em;"><span>Fill in the boxes and the answer appears as you type &mdash; or try an example: </span><span class="tu-chips" id="mt-examples" style="display:inline-flex;margin:0;vertical-align:middle;"></span></div>
+
+		<div id="mt-out" hidden>
+			<div class="tu-stats" id="mt-hero" data-mes-speak="midterm" data-mes-speak-extra="#mt-verdict" aria-live="polite"></div>
+			<div class="tu-card mt-verdict" id="mt-verdict" aria-live="polite"></div>
+			<div class="tu-card" id="mt-meter-card">
+				<div class="tu-label" id="mt-meter-label">Where your grade can end up</div>
+				<div class="mt-track" id="mt-meter" aria-hidden="true"></div>
+				<div class="mt-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+			</div>
+			<div class="tu-card" id="mt-wi-card">
+				<div class="tu-label">What if I score&hellip; on the midterm</div>
+				<input id="mt-wi" type="range" min="0" max="100" step="1" value="75" aria-label="Midterm score" style="width:100%;">
+				<p id="mt-wi-out" class="mt-wi-out" aria-live="polite"></p>
+			</div>
+			<div id="mt-table-card">
+				<h2 id="mt-table-h">Midterm score you need for each target</h2>
+				<div class="tu-card"><div class="tu-table-wrap"><table class="tu-table" id="mt-table"></table></div>
+				<p class="tu-note" style="margin-bottom:0;">Letter labels use the common US scale (90% = A-); your school&rsquo;s cut-offs may differ.</p></div>
+			</div>
+			<div class="gc-btns mt-btns">
+				<button type="button" class="tu-btn tu-btn--primary" id="mt-link">Copy a link to this</button>
+				<a class="tu-btn tu-btn--ghost" id="mt-final" href="/gradecalculator">Open in the Final Grade Calculator</a>
+			</div>
+		</div>
+
+		<div class="tu-seo">
+			<h2>Midterm grade calculator: quick answer</h2>
+			<p><b>Needed on the midterm = (target &minus; current grade &times; (100 &minus; midterm weight) &divide; 100) &divide; midterm weight &times; 100.</b> With a grade of 82% now, a midterm worth 25% and a target of 85%: 82 &times; 75 &divide; 100 = 61.5 points are already banked, so you need (85 &minus; 61.5) &divide; 25 &times; 100 = <b>94%</b> on the midterm.</p>
+			<h3>How to calculate your midterm grade</h3>
+			<ol>
+				<li>Find your grade so far (your teacher&rsquo;s portal, or the <a href="/weighted-average-calculator">Weighted Average Calculator</a> for a list of scores).</li>
+				<li>Find how much the midterm counts for in the syllabus, as a percentage.</li>
+				<li>Multiply your grade so far by (100 &minus; that weight) &divide; 100: these are the points you already have.</li>
+				<li>Subtract them from the grade you want and divide by the midterm&rsquo;s weight, then multiply by 100.</li>
+			</ol>
+			<p>After the midterm it runs the other way: <b>new grade = grade before &times; (100 &minus; weight) &divide; 100 + midterm score &times; weight &divide; 100</b>. A 70% on a midterm worth 25% takes an 82% down to 79%.</p>
+			<h3>High school semester grades</h3>
+			<p>Many high schools work out a semester grade from two quarter grades and a midterm (or semester) exam, often <b>40% + 40% + 20%</b>; others use 45 / 45 / 10 or 37.5 / 37.5 / 25. Pick your school&rsquo;s split above, leave the midterm blank and type the semester grade you want to see the score you need.</p>
+			<h3>Questions</h3>
+			<h4>What do I need on my midterm to get an A?</h4>
+			<p>Set the grade you want to 90 (A-) or 93 (A) and read the result. The table lists every target from 50% to 100% at once, so you can see the B and C scores too.</p>
+			<h4>What if the answer is over 100%?</h4>
+			<p>Then that target cannot be reached with the midterm alone. Look at the next target down, or check if there is still homework, a project or a final exam that counts after the midterm.</p>
+			<h4>How much does a midterm affect my grade?</h4>
+			<p>Each point on the midterm moves your grade by the midterm&rsquo;s weight &divide; 100: on a midterm worth 25%, scoring 10 points higher raises your grade by 2.5 points. Use the <em>What if</em> slider to see it.</p>
+			<h4>Is the midterm counted in my final course grade?</h4>
+			<p>Usually yes: the midterm is one of the graded parts of the course, and the final exam comes later. Use <em>My grade after the midterm</em>, then open <em>Still a final exam to come?</em> to see what you will need on the final, or go on in the <a href="/gradecalculator">Final Grade Calculator</a>.</p>
+			<h4>Is my data private?</h4>
+			<p>Yes. Your numbers stay in this browser and are only shared if you copy a link yourself.</p>
+			<h3>Related calculators</h3>
+			<p><a href="/gradecalculator">Final Grade Calculator</a> &middot; <a href="/weighted-average-calculator">Weighted Average Calculator</a> &middot; <a href="/gpacalculator">GPA Calculator</a> &middot; <a href="/cwa-calculator">CWA / WAM Calculator</a> &middot; <a href="/percentagecalculator">Percentage Calculator</a> &middot; <a href="/gradecalculator/study-tips">Study tips</a></p>
+		</div>
+	</div>
+<script src="/main_js/calc-dash.js" defer></script>

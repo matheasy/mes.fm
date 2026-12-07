@@ -166,6 +166,16 @@ def _qm(slug, views, title, page_title, tag, desc, tab, meta_desc=None):
     if slug != "quantum":
         d.update(js_path="quantum/js/quantum.js", brand=QM_BRAND, tab=tab)
     return d
+# the Grade Calculator brand's info bar + burger links (gradecalculator, weighted-average-calculator, midterm-grade-calculator)
+GC_NAV_INFO = ("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/weighted-average-calculator'>Weighted Average</a></li>"
+               "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/midterm-grade-calculator'>Midterm</a></li>"
+               "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gradecalculator/memes'>Memes</a></li>")
+GC_NAV_MENU = ("<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/weighted-average-calculator\">Weighted Average</a></li>"
+               "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/midterm-grade-calculator\">Midterm Grade Calculator</a></li>"
+               "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gradecalculator/memes\">Memes</a></li>"
+               "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gradecalculator/study-tips\">Study Tips</a></li>"
+               "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gradecalculator/tutorial\">Tutorial</a></li>")
+
 APPS = {
     "earth-curvature-calculator": dict(title="MES Earth Curvature Calculator", page_title="Earth Curvature Calculator",
                                        tag="How much does the Earth curve over a distance?", accent="#0b6f6d", dark="#075250", tint="#e2f3f2",
@@ -1091,26 +1101,52 @@ APPS = {
                                tag="Payments, affordability and amortization for the US, Canada and UK.", accent="#0e7490", dark="#0a5568", tint="#e0f2f7",
                                desc="Free mortgage calculator for the US, Canada, UK and Australia: monthly payment with taxes, insurance, PMI or CMHC premium, how much house you can afford, full amortization schedule and charts, extra payments, bi-weekly and accelerated payments, and side-by-side comparison.",
                                js_v="2"),
+    # Grade Calculator family nav (Home | Weighted Average | Midterm | Memes): GC_NAV_INFO / GC_NAV_MENU are defined above APPS.
     # Grade Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page; old js/calculatorffaf.js deleted): lib.js = maths + share encoding (node-testable:
     # tool_apps_src/gradecalculator-tests.js), app.js = UI (saved courses, assignments, what-if). Keeps ads. Old /gradecalculator/s/<id> links resolve via /api/share?calc=gc.
-    "gradecalculator": dict(meta_desc="Free final grade calculator: see what you need on your final exam to get the course grade you want, from your current grade or your assignments.", share_img="gradecalculator/img/share.jpg",
+    "gradecalculator": dict(meta_desc="Free final grade calculator: what grade do you need on your final exam to pass or get an A? Type your current grade and the final's weight, or your assignments.", share_img="gradecalculator/img/share.jpg",
+                            doc_title="Final Grade Calculator: What Do I Need on My Final? | MES", faq_ld=True,
+                            howto=dict(name="How to calculate the grade you need on your final exam", steps=[
+                                "Find your current grade in the course as a percentage.", "Find how much the final exam counts for (its weight in %).",
+                                "Multiply your current grade by (100 - final weight) / 100: these are the points you already have.",
+                                "Subtract them from the course grade you want, divide by the final's weight and multiply by 100."]),
                   title="Grade Calculator", page_title="Final Grade Calculator",
                             tag="What do you need on your final exam?", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free final grade calculator: find out what grade you need on your final exam to get the course grade you want. Enter your current grade or your assignments, save all your courses, try what-if scores and share your results to another device.",
                             js_v="3",
-                            nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/weighted-average-calculator'>Weighted Average</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gradecalculator/memes'>Memes</a></li>",
-                            menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/weighted-average-calculator\">Weighted Average</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gradecalculator/memes\">Memes</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gradecalculator/study-tips\">Study Tips</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gradecalculator/tutorial\">Tutorial</a></li>"),
+                            nav_extra=GC_NAV_INFO,
+                            menu_extra=GC_NAV_MENU),
     # Weighted Average Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page): lives at /weighted-average-calculator (the old URL is kept: ~2,300 views / 30 days) as a sub-page of the
     # Grade Calculator brand (brand + url + out + js_path options). lib.js = maths + share encoding (tests: tool_apps_src/weighted-average-tests.js), app.js = UI. Keeps ads.
-    "weighted-average-calculator": dict(meta_desc="Free weighted average calculator: enter grades with weights, credits or percentages to get the weighted average, plain average and steps.", share_img="gradecalculator/img/weighted-average-share.jpg",
+    "weighted-average-calculator": dict(meta_desc="Free weighted average calculator: grades or marks with weights, credits or percentages give your weighted average, plain average and every step.", share_img="gradecalculator/img/weighted-average-share.jpg",
+                            doc_title="Weighted Average Calculator: Grades, Marks & Credits | MES", faq_ld=True,
+                            howto=dict(name="How to calculate a weighted average", steps=[
+                                "Multiply each grade or mark by its weight (credits, credit points or its percentage of the course).", "Add up those products.",
+                                "Add up the weights.", "Divide the first total by the second."]),
                   title="Weighted Average Calculator", page_title="Weighted Average Calculator",
                             tag="Average grades that count for different amounts.", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free weighted average calculator: enter grades with their weights, credits or percentages and get the weighted average, the plain average and a step-by-step table. Paste from a spreadsheet, save your list and open it on any device with a link.",
                             js_v="3", url="weighted-average-calculator", out="weighted-average-calculator.html",
                             js_path="gradecalculator/js/weighted-average-calculator.js", tab=1,
                             brand=dict(slug="gradecalculator", title="Grade Calculator", tag="What do you need on your final exam?"),
-                            nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/weighted-average-calculator'>Weighted Average</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gradecalculator/memes'>Memes</a></li>",
-                            menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/weighted-average-calculator\">Weighted Average</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gradecalculator/memes\">Memes</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gradecalculator/study-tips\">Study Tips</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gradecalculator/tutorial\">Tutorial</a></li>"),
+                            nav_extra=GC_NAV_INFO,
+                            menu_extra=GC_NAV_MENU),
+    # Midterm Grade Calculator (2026-12-06, /edits b3dd08932553: Search Console had "midterm grade calculator", "midterm calculator high school" ... ~1,250
+    # impressions / 90 days landing on /gradecalculator): a sub-page of the Grade Calculator brand (brand + tab). lib.js = MT on top of the Grade Calculator's
+    # GC (lib_from): what you need on the midterm, your grade after it (+ the final then needed), high school semester grade (Q1 + Q2 + midterm exam).
+    # Tests: tool_apps_src/midterm-grade-calculator-tests.js. Keeps ads.
+    "midterm-grade-calculator": dict(meta_desc="Free midterm grade calculator: what you need on your midterm, your grade after it, and high school semester grades from two quarters and a midterm exam.",
+                            share_img="gradecalculator/img/share.jpg", lib_from=["gradecalculator"],
+                            title="Midterm Grade Calculator", page_title="Midterm Grade Calculator",
+                            tag="What do you need on your midterm?", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
+                            desc="Free midterm grade calculator: see what score you need on your midterm to keep the grade you want, what your grade becomes after the midterm (and what you will then need on the final), or work out a high school semester grade from two quarter grades and a midterm exam.",
+                            js_v="1", doc_title="Midterm Grade Calculator: What Do I Need on My Midterm? | MES", faq_ld=True, tab=2,
+                            howto=dict(name="How to calculate the grade you need on your midterm", steps=[
+                                "Find your grade so far as a percentage.", "Find how much the midterm counts for (its weight in %).",
+                                "Multiply your grade so far by (100 - midterm weight) / 100: these are the points you already have.",
+                                "Subtract them from the grade you want, divide by the midterm's weight and multiply by 100."]),
+                            brand=dict(slug="gradecalculator", title="Grade Calculator", tag="What do you need on your final exam?"),
+                            nav_extra=GC_NAV_INFO, menu_extra=GC_NAV_MENU),
     # GPA Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page; old js/calculatorffaf.js deleted): letters or percentages (mixed) per course, 4.0 / 4.33 scales, honors / AP weighting, several terms +
     # prior GPA / credits for a cumulative GPA, "what GPA do I need next". lib.js = maths + share encoding (tests: tool_apps_src/gpa-tests.js). Keeps ads; old /gpacalculator/s/<id> links resolve via /api/share?calc=gpa.
     "gpacalculator": dict(meta_desc="Free GPA calculator: turn letter grades or percentages and credits into your GPA on a 4.0 or 4.33 scale, with weighted and cumulative GPA.", share_img="gpacalculator/img/share.jpg",
@@ -1132,7 +1168,8 @@ APPS = {
     # BMI Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page; old js/calculatorffaf.js deleted; the folder's chart / formula / what-is-BMI / health-tips / memes / sports pages are untouched):
     # kg / cm are the truth with both unit systems mirrored, WHO or Asian cut-offs, healthy range, gain / lose to normal, BMI Prime, Ponderal Index, gauge, saved measurements with a BMI-over-time chart.
     # lib.js = maths + share encoding (tests: tool_apps_src/bmi-tests.js). Keeps ads; old /bmicalculator/s/<id> links resolve via /api/share?calc=bmi.
-    "bmicalculator": dict(meta_desc="Free BMI calculator in kg/cm or lb/ft/in: get your body mass index, WHO or Asian category, healthy weight range and how much to gain or lose.", share_img="bmicalculator/img/share.jpg",
+    "bmicalculator": dict(meta_desc="Free BMI calculator for adults in kg/cm or lb/ft/in: your body mass index, WHO or Asian category, healthy weight for your height and a BMI chart.", share_img="bmicalculator/img/share.jpg",
+                          doc_title="BMI Calculator: Body Mass Index for Adults (kg or lb) | MES", faq_ld=True,
                   title="BMI Calculator", page_title="BMI Calculator",
                           tag="Body mass index, healthy weight range and progress.", accent="#b3529d", dark="#8a3d79", tint="#f8e2ed",
                           desc="Free BMI calculator: enter your weight and height in kg/cm or lb/ft/in to get your body mass index, your category, your healthy weight range and how much to gain or lose. WHO or Asian cut-offs, a gauge, and saved measurements with a BMI-over-time chart.",
@@ -2267,6 +2304,24 @@ def add_app_links(page, slug):
     return page
 
 
+def _plain(h):
+    """HTML fragment -> plain text for JSON-LD (tags dropped, entities decoded, spaces folded)."""
+    import html as _h
+    return re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", "", h))).strip()
+
+
+def faq_pairs(content):
+    """[(question, answer)] from the .tu-seo block: <h4>Q</h4> + the <p>s after it, or <dt>Q</dt><dd>A</dd>."""
+    i = content.find('class="tu-seo')
+    seo = content[i:] if i >= 0 else content
+    out = []
+    for m in re.finditer(r"<h4[^>]*>([\s\S]*?)</h4>\s*((?:<p[^>]*>[\s\S]*?</p>\s*)+)", seo):
+        out.append((_plain(m.group(1)), _plain(m.group(2))))
+    for m in re.finditer(r"<dt[^>]*>([\s\S]*?)</dt>\s*<dd[^>]*>([\s\S]*?)</dd>", seo):
+        out.append((_plain(m.group(1)), _plain(m.group(2))))
+    return [(q, a) for q, a in out if q and a]
+
+
 def build_from_source(slug, cfg, tpl):
     d = SRC / cfg.get("src", slug)    # `src`: share another app's source folder (the Timer family: one script, several pages)
     css = (SRC / "_shared.css").read_text(encoding="utf-8")
@@ -2292,6 +2347,22 @@ def build_from_source(slug, cfg, tpl):
     if cfg.get("lang"):
         ldd["inLanguage"] = cfg["lang"]
     ld = json.dumps(ldd, ensure_ascii=False)
+    # faq_ld: the page's own questions (<h4>/<dt> question + the <p>/<dd> answer after it, inside .tu-seo) also go out as FAQPage JSON-LD;
+    # howto: {name, steps: [...]} -> HowTo JSON-LD (2026-12-06, the Percentage Calculator's SEO pass applied to the tool-shell calculators)
+    extra_ld = []
+    if cfg.get("faq_ld"):
+        qa = faq_pairs(content)
+        assert qa, "%s: faq_ld but no <h4>/<dt> questions found in .tu-seo" % slug
+        extra_ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
+    if cfg.get("howto"):
+        h = cfg["howto"]
+        extra_ld.append({"@context": "https://schema.org", "@type": "HowTo", "name": h["name"],
+                         "step": [{"@type": "HowToStep", "position": i + 1, "text": t} for i, t in enumerate(h["steps"])]})
+    for x in extra_ld:
+        if cfg.get("lang"):
+            x["inLanguage"] = cfg["lang"]
+        ld += '\n    </script>\n    <script type="application/ld+json">\n        ' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
     scripts = "".join('<script src="%s" defer></script>' % u for u in cfg.get("pre_js", []))
     if slug in STAGE_CTL:             # the shared View bar (Small / Medium / Large, corner grip, Fill window) above the simulation boxes
         scripts += '<script src="/main_js/stage-ctl.js?v=2" defer></script>'

@@ -160,6 +160,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("exif-viewer", "EXIF Viewer"),
     ("contraction-timer", "Contraction Timer"),
     ("bmr-calculator", "BMR Calculator"),
+    ("midterm-grade-calculator", "Grade Calculator", "/gradecalculator"),   # also built by build_tool_apps.py
     ("cwa-calculator", "CWA / WAM Calculator"),   # also built by build_tool_apps.py
     ("primes", "Prime Numbers"),   # also built by build_tool_apps.py
     ("cryptography", "Cryptography Lab"),   # also built by build_tool_apps.py

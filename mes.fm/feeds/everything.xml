@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 06 Dec 2026 06:22:52 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 04:32:37 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Space Arms Race Commander Rockin&#x27; the Illuminati Space Hands Sign 🛰🛸🫶👀</title>
+    <link>https://mes.fm/space-hands-race</link>
+    <guid isPermaLink="true">https://mes.fm/space-hands-race</guid>
+    <pubDate>Mon, 07 Dec 2026 04:32:37 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>Admiral Samuel Paparo, U.S. Indo-Pacific commander, rockin&#x27; the illuminati space hands sign in a Space Arms Race talk at the Reagan National Defense Forum: the MES Truth Hive thread and Telegram post.</description>
+    <media:thumbnail url="https://mes.fm/space-hands-race/img/space-hands-race.jpg"/>
+  </item>
   <item>
     <title>Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality</title>
     <link>https://mes.fm/yuri-bezmenov-ideological-subversion-quote</link>
@@ -722,15 +731,6 @@
     <category>Tools</category>
     <description>Classic levels, daily board, no-guess boards and hexagons; best times saved, optionally on Hive.</description>
     <media:thumbnail url="https://mes.fm/img/minesweeper-logo.png"/>
-  </item>
-  <item>
-    <title>Maps: Projections, Globe &amp; Capitals</title>
-    <link>https://mes.fm/maps</link>
-    <guid isPermaLink="true">https://mes.fm/maps</guid>
-    <pubDate>Sat, 07 Nov 2026 19:42:47 GMT</pubDate>
-    <category>Tools</category>
-    <description>Morph between 28 map projections, spin a globe with day and night, explore countries, capitals and states, drag countries to their true size, measure great circles and play a geography quiz.</description>
-    <media:thumbnail url="https://mes.fm/img/maps-logo.png"/>
   </item>
 </channel>
 </rss>

@@ -1,6 +1,14 @@
 {
- "generated": "2026-12-03",
+ "generated": "2026-12-06",
  "calculators": [
+  {
+   "href": "/midterm-grade-calculator",
+   "title": "Midterm Grade Calculator",
+   "icon": "/img/midterm-grade-calculator-logo.png",
+   "desc": "What you need on your midterm, your grade after it, and high school semester grades.",
+   "added": "2026-12-06",
+   "kind": "calculator"
+  },
   {
    "href": "/cwa-calculator",
    "title": "CWA / WAM Calculator",
@@ -87,14 +95,6 @@
    "icon": "/img/bmi-calculator-kids-logo.png",
    "desc": "BMI-for-age percentile for ages 2 to 19 on the CDC growth chart.",
    "added": "2026-10-27",
-   "kind": "calculator"
-  },
-  {
-   "href": "/compound-interest-calculator",
-   "title": "Compound Interest Calculator",
-   "icon": "/img/compound-interest-calculator-logo.png",
-   "desc": "Grow savings with monthly deposits: year-by-year table and chart, goals, APY and the rule of 72.",
-   "added": "2026-10-23",
    "kind": "calculator"
   }
  ],
@@ -198,6 +198,14 @@
  ],
  "latest": [
   {
+   "href": "/midterm-grade-calculator",
+   "title": "Midterm Grade Calculator",
+   "icon": "/img/midterm-grade-calculator-logo.png",
+   "desc": "What you need on your midterm, your grade after it, and high school semester grades.",
+   "added": "2026-12-06",
+   "kind": "calculator"
+  },
+  {
    "href": "/cwa-calculator",
    "title": "CWA / WAM Calculator",
    "icon": "/img/cwa-calculator-logo.png",
@@ -250,14 +258,6 @@
    "title": "Sound Effect Maker",
    "icon": "/img/sfx-logo.png",
    "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
-   "added": "2026-11-28",
-   "kind": "tool"
-  },
-  {
-   "href": "/ascii",
-   "title": "ASCII Art Camera",
-   "icon": "/img/ascii-logo.png",
-   "desc": "Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.",
    "added": "2026-11-28",
    "kind": "tool"
   }

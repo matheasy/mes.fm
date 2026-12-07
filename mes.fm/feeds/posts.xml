@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 06 Dec 2026 06:22:52 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 04:32:37 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Space Arms Race Commander Rockin&#x27; the Illuminati Space Hands Sign 🛰🛸🫶👀</title>
+    <link>https://mes.fm/space-hands-race</link>
+    <guid isPermaLink="true">https://mes.fm/space-hands-race</guid>
+    <pubDate>Mon, 07 Dec 2026 04:32:37 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>Admiral Samuel Paparo, U.S. Indo-Pacific commander, rockin&#x27; the illuminati space hands sign in a Space Arms Race talk at the Reagan National Defense Forum: the MES Truth Hive thread and Telegram post.</description>
+    <media:thumbnail url="https://mes.fm/space-hands-race/img/space-hands-race.jpg"/>
+  </item>
   <item>
     <title>Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality</title>
     <link>https://mes.fm/yuri-bezmenov-ideological-subversion-quote</link>
@@ -452,15 +461,6 @@
     <category>9/11 Spooks</category>
     <description>Abby Martin outed herself as a 9/11 spook as far back as 2012 when she replied to a MES subscriber&#x27;s now deleted X account with the usual disinfo talking points. Mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://snipboard.io/hKE7BS.jpg"/>
-  </item>
-  <item>
-    <title>Is Drew Ponder Ashton Forbes&#x27; AI MH370 Spam Bot?</title>
-    <link>https://mes.fm/mh370-drew-ponder-spammer</link>
-    <guid isPermaLink="true">https://mes.fm/mh370-drew-ponder-spammer</guid>
-    <pubDate>Fri, 09 Oct 2026 06:44:19 GMT</pubDate>
-    <category>Conspiracy</category>
-    <description>A new MH370 teleportation cartoons spammer has spawned on X: Drew Ponder. Is it Ashton Forbes cloning himself with an AI Grok bot? Mirrored from the Hive blockchain and Telegram.</description>
-    <media:thumbnail url="https://img.leopedia.io/DQme9Zc6tLWjeJwJLbWAqV6vgUp2B3QMP8pwKSFk2mLLJSi/telegram-cloud-photo-size-1-5062375328306632663-y.jpg"/>
   </item>
 </channel>
 </rss>
