@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/notes",
+   "title": "Notes",
+   "icon": "/img/notes-logo.png",
+   "desc": "A OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, and record lessons as video. Import OneNote.",
+   "added": "2026-12-07",
+   "kind": "tool"
+  },
+  {
    "href": "/crm",
    "title": "CRM",
    "icon": "/img/crm-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Precession, nutation, a sleeping top, tops that rise by friction, a tippe top that flips, a gyroscope on ice, and the MES / Owen Liang Gyrotop experiments next to the textbook model.",
    "added": "2026-11-24",
    "kind": "tool"
-  },
-  {
-   "href": "/free-kick",
-   "title": "Free Kicks & Penalties",
-   "icon": "/img/free-kick-logo.png",
-   "desc": "Curl it round the wall, dip it, knuckle it, win the shootout. Kick or keep vs the computer, a friend or online.",
-   "added": "2026-11-23",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/notes",
+   "title": "Notes",
+   "icon": "/img/notes-logo.png",
+   "desc": "A OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, and record lessons as video. Import OneNote.",
+   "added": "2026-12-07",
+   "kind": "tool"
+  },
   {
    "href": "/crm",
    "title": "CRM",
@@ -250,14 +258,6 @@
    "title": "Home Wiring Simulator",
    "icon": "/img/home-wiring-logo.png",
    "desc": "See how a house is wired: switches, stairway switches, overloads that trip the breaker, short circuits, GFCI / RCD shock protection and solar panels.",
-   "added": "2026-11-30",
-   "kind": "tool"
-  },
-  {
-   "href": "/password-check",
-   "title": "Password Breach Check",
-   "icon": "/img/password-check-logo.png",
-   "desc": "Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.",
    "added": "2026-11-30",
    "kind": "tool"
   }

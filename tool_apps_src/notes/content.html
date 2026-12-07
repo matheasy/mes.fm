@@ -1,0 +1,199 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu nt" id="nt" data-mes-grip="mes-notes:h" data-mes-grip-min="420">
+		<div class="nt-bar" id="nt-bar" role="toolbar" aria-label="Notes tools">
+			<button type="button" class="nt-b" id="nt-panes" title="Show / hide the notebook and page lists (\)" aria-pressed="true">☰</button>
+			<span class="nt-sep"></span>
+			<div class="nt-tools" id="nt-tools">
+				<button type="button" class="nt-b nt-tool" data-tool="type" title="Type and select (T)">𝐓 <span class="nt-lbl">Type</span></button>
+				<span class="nt-pens" id="nt-pens"></span>
+				<button type="button" class="nt-b nt-tool" data-tool="eraser" title="Eraser: touch a stroke to remove it (E). The back of a pen erases too.">⌫ <span class="nt-lbl">Eraser</span></button>
+				<button type="button" class="nt-b nt-tool" data-tool="lasso" title="Lasso: circle ink and boxes to move or delete them (L)">◌ <span class="nt-lbl">Lasso</span></button>
+				<button type="button" class="nt-b nt-tool" data-tool="laser" title="Laser pointer: lines that fade, for pointing at things while you record (K)">✦ <span class="nt-lbl">Laser</span></button>
+				<button type="button" class="nt-b nt-tool" data-tool="hand" title="Move the page around (H, or hold Space)">✋</button>
+			</div>
+			<div class="nt-penopt" id="nt-penopt" hidden>
+				<span class="nt-swatches" id="nt-swatches"></span>
+				<label class="nt-mini" title="Pen size"><span>Size</span> <input type="range" id="nt-size" min="0.5" max="24" step="0.1"> <b id="nt-sizev"></b></label>
+			</div>
+			<span class="nt-sep"></span>
+			<button type="button" class="nt-b" id="nt-undo" title="Undo (Ctrl+Z)">↶</button>
+			<button type="button" class="nt-b" id="nt-redo" title="Redo (Ctrl+Y)">↷</button>
+			<span class="nt-sep"></span>
+			<div class="nt-dd">
+				<button type="button" class="nt-b" id="nt-insbtn" aria-expanded="false" aria-controls="nt-insmenu">＋ <span class="nt-lbl">Insert</span> ▾</button>
+				<div class="nt-menu" id="nt-insmenu" hidden>
+					<button type="button" data-ins="text">𝐓 Text box</button>
+					<button type="button" data-ins="img">🖼 Picture…</button>
+					<button type="button" data-ins="link">▶ Video or link (YouTube, Vimeo, Odysee…)</button>
+					<button type="button" data-ins="video">🎞 Video file…</button>
+					<button type="button" data-ins="math">∑ Equation (LaTeX)</button>
+					<button type="button" data-ins="pdf">📄 PDF pages to write on…</button>
+					<button type="button" data-ins="space">↕ Add space below</button>
+				</div>
+			</div>
+			<div class="nt-fmt" id="nt-fmt" aria-label="Text format">
+				<button type="button" class="nt-b" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+				<button type="button" class="nt-b" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+				<button type="button" class="nt-b" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+				<button type="button" class="nt-b" data-cmd="strikeThrough" title="Strike through"><s>S</s></button>
+				<select class="nt-sel" id="nt-block" title="Heading or normal text" aria-label="Heading or normal text">
+					<option value="div">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="pre">Code</option>
+				</select>
+				<select class="nt-sel" id="nt-fs" title="Text size" aria-label="Text size">
+					<option value="">Size</option><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">Larger</option><option value="6">Huge</option>
+				</select>
+				<button type="button" class="nt-b" data-cmd="insertUnorderedList" title="Bullets">•≡</button>
+				<button type="button" class="nt-b" data-cmd="insertOrderedList" title="Numbers">1≡</button>
+				<button type="button" class="nt-b" data-cmd="link" title="Link (Ctrl+K)">🔗</button>
+				<label class="nt-b nt-colb" title="Text colour"><span style="text-decoration:underline;text-decoration-color:#d62828;text-decoration-thickness:3px">A</span><input type="color" id="nt-fc" value="#d62828"></label>
+				<label class="nt-b nt-colb" title="Highlight the text"><span style="background:#ffe066;color:#222;padding:0 0.2em">ab</span><input type="color" id="nt-hc" value="#ffe066"></label>
+				<button type="button" class="nt-b" data-cmd="removeFormat" title="Clear formatting">⌀</button>
+			</div>
+			<span class="nt-grow"></span>
+			<div class="nt-zoom">
+				<button type="button" class="nt-b" id="nt-zout" title="Zoom out (Ctrl -)">−</button>
+				<button type="button" class="nt-b nt-zv" id="nt-zv" title="100% (Ctrl 0)">100%</button>
+				<button type="button" class="nt-b" id="nt-zin" title="Zoom in (Ctrl +)">+</button>
+			</div>
+			<div class="nt-dd">
+				<button type="button" class="nt-b" id="nt-viewbtn" aria-expanded="false" aria-controls="nt-viewmenu">⚙ <span class="nt-lbl">View</span> ▾</button>
+				<div class="nt-menu nt-menu--r" id="nt-viewmenu" hidden>
+					<div class="nt-mh">Page lines</div>
+					<div class="nt-seg" id="nt-bgseg"><button type="button" data-bg="none">None</button><button type="button" data-bg="lines">Lines</button><button type="button" data-bg="grid">Grid</button><button type="button" data-bg="dots">Dots</button></div>
+					<div class="nt-mh">Pen</div>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-press"> Thicker when I press harder</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-finger"> Draw with a finger too (else a finger scrolls)</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-cur"> Show where the pen is while it hovers</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-mcur"> Big pointer for the mouse too (for recordings)</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-light"> Keep the page white in dark mode</label>
+				</div>
+			</div>
+			<button type="button" class="nt-b nt-rec" id="nt-recbtn" title="Record your notes as a video (R)">● <span class="nt-lbl">Record</span></button>
+			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><button type="button" class="nt-b" id="nt-recpause">❚❚</button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button></span>
+			<div class="nt-dd">
+				<button type="button" class="nt-b" id="nt-filebtn" aria-expanded="false" aria-controls="nt-filemenu">💾 <span class="nt-lbl">Save</span> ▾</button>
+				<div class="nt-menu nt-menu--r" id="nt-filemenu" hidden>
+					<div class="nt-state" id="nt-state">Saved in this browser.</div>
+					<div class="nt-mh">Keep them in your cloud</div>
+					<div class="nt-cloudrow" id="nt-cloudrow"></div>
+					<div class="nt-mh">Files</div>
+					<button type="button" data-file="backup">⬇ Download all notes (.mesnotes)</button>
+					<button type="button" data-file="restore">⬆ Open a .mesnotes file (adds to these)</button>
+					<button type="button" data-file="print">🖨 Print or save this page as PDF</button>
+					<button type="button" data-file="html">⬇ This page as a web page (.html)</button>
+					<div class="nt-mh">Bring notes in</div>
+					<button type="button" data-file="import">📥 Import from OneNote, Word, PDF…</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="nt-body" id="nt-body">
+			<aside class="nt-side" id="nt-side" aria-label="Notebooks and sections">
+				<div class="nt-book">
+					<button type="button" class="nt-bookbtn" id="nt-bookbtn" aria-expanded="false"><span class="nt-bookdot" id="nt-bookdot"></span><span id="nt-bookname">Notebook</span> ▾</button>
+					<div class="nt-menu" id="nt-bookmenu" hidden></div>
+				</div>
+				<input type="search" class="nt-search" id="nt-q" placeholder="Search all notes (Ctrl+E)" aria-label="Search all notes" autocomplete="off">
+				<div class="nt-secs" id="nt-secs" role="listbox" aria-label="Sections"></div>
+				<button type="button" class="nt-add" id="nt-addsec">＋ Section</button>
+				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize"></div>
+			</aside>
+			<aside class="nt-pagesp" id="nt-pagesp" aria-label="Pages">
+				<div class="nt-phead"><span id="nt-sechead">Pages</span><button type="button" class="nt-b nt-addp" id="nt-addpage" title="New page (Ctrl+N)">＋ Page</button></div>
+				<div class="nt-plist" id="nt-plist" role="listbox" aria-label="Pages"></div>
+				<div class="nt-grip nt-grip--pages" id="nt-pgrip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize"></div>
+			</aside>
+			<div class="nt-stage" id="nt-stage">
+				<div class="nt-scroll" id="nt-scroll">
+					<div class="nt-sizer" id="nt-sizer">
+						<div class="nt-page" id="nt-page">
+							<div class="nt-head" id="nt-head">
+								<input class="nt-title" id="nt-title" placeholder="Page title" aria-label="Page title" autocomplete="off" spellcheck="true">
+								<div class="nt-date" id="nt-date"></div>
+							</div>
+							<div class="nt-blocks" id="nt-blocks"></div>
+						</div>
+					</div>
+				</div>
+				<canvas class="nt-ink" id="nt-ink" aria-hidden="true"></canvas>
+				<canvas class="nt-ink nt-live" id="nt-live" aria-hidden="true"></canvas>
+				<div class="nt-cursor" id="nt-cursor" hidden></div>
+				<div class="nt-cam" id="nt-cam" hidden><video playsinline muted autoplay></video></div>
+				<div class="nt-count" id="nt-count" hidden></div>
+				<div class="nt-selbar" id="nt-selbar" hidden><button type="button" class="nt-b" data-sel="copy">Copy</button><button type="button" class="nt-b" data-sel="dup">Duplicate</button><button type="button" class="nt-b" data-sel="del">Delete</button></div>
+			</div>
+		</div>
+
+		<div class="nt-pop" id="nt-recp" hidden role="dialog" aria-labelledby="nt-rech">
+			<div class="nt-pophead"><h2 id="nt-rech">● Record a video</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+			<div class="nt-poprow">
+				<span class="nt-plab">What to record</span>
+				<div class="nt-seg" id="nt-rwhat"><button type="button" data-v="page">This notes page</button><button type="button" data-v="screen">A screen or window</button></div>
+			</div>
+			<p class="tu-note" id="nt-rwhatnote"></p>
+			<div class="nt-poprow"><label class="nt-plab" for="nt-rmic">Microphone</label><select id="nt-rmic" class="nt-sel"><option value="">No microphone</option><option value="default">Default microphone</option></select><canvas id="nt-rmeter" width="120" height="10" class="nt-meter"></canvas></div>
+			<label class="nt-chk"><input type="checkbox" id="nt-rsys"> <span id="nt-rsyslab">Record the sound playing too (videos on the page, or the computer's sound)</span></label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rcam"> Show my camera in a small circle</label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rhide"> Hide the notebook and page lists while recording</label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rcount"> Count down 3, 2, 1 before it starts</label>
+			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
+			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
+			<p class="tu-note">Nothing is uploaded: the video is made in your browser. Keys while recording: <kbd>R</kbd> stop, <kbd>P</kbd> pause.</p>
+			<div id="nt-rdone" hidden>
+				<h3 class="nt-h3">Your recording</h3>
+				<video id="nt-rvideo" controls playsinline></video>
+				<div class="nt-popacts">
+					<button type="button" class="tu-btn tu-btn--primary" id="nt-rsave">⬇ Save the video</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="nt-rvideoed">✂ Open in Video Editor</button>
+					<span class="tu-note" id="nt-rinfo"></span>
+				</div>
+			</div>
+		</div>
+
+		<div class="nt-pop nt-pop--wide" id="nt-impp" hidden role="dialog" aria-labelledby="nt-imph">
+			<div class="nt-pophead"><h2 id="nt-imph">📥 Bring in your notes</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+			<div class="nt-impgrid">
+				<section class="nt-impblk">
+					<h3 class="nt-h3">From OneNote</h3>
+					<p class="tu-note">Sign in with the Microsoft account your OneNote notebooks are in. MES Notes reads them straight from Microsoft in your browser (never through mes.fm): typed text, pictures, links and your handwriting come across. Microsoft asks once to allow reading your notebooks.</p>
+					<div class="nt-popacts" id="nt-msrow"><button type="button" class="tu-btn tu-btn--primary" id="nt-mssign">Sign in with Microsoft</button></div>
+					<div class="nt-onlist" id="nt-onlist"></div>
+				</section>
+				<section class="nt-impblk">
+					<h3 class="nt-h3">From files</h3>
+					<p class="tu-note">Drop files here or pick them: Word (.docx), PDF (pages to write on), pictures, text or Markdown, or a MES Notes backup (.mesnotes). Each becomes a new page in the section you have open.</p>
+					<div class="nt-drop" id="nt-impdrop" tabindex="0">Drop files here or <button type="button" class="tu-btn tu-btn--ghost" id="nt-imppick">choose files</button></div>
+					<p class="tu-note">OneNote's own <b>.one</b> files can't be read by a browser. Use the Microsoft sign-in above, or in OneNote use <i>File &gt; Export</i> and pick Word or PDF.</p>
+				</section>
+			</div>
+			<div class="nt-impstat" id="nt-impstat" aria-live="polite"></div>
+		</div>
+
+		<div class="nt-pop" id="nt-mathp" hidden role="dialog" aria-labelledby="nt-mathh">
+			<div class="nt-pophead"><h2 id="nt-mathh">∑ Equation</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+			<textarea id="nt-mtex" class="nt-mtex" rows="3" spellcheck="false" placeholder="\frac{\partial f}{\partial x} = 2xy"></textarea>
+			<div class="nt-mchips" id="nt-mchips"></div>
+			<div class="nt-mprev" id="nt-mprev"></div>
+			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-mok">Insert</button><span class="tu-note">Ctrl+Enter inserts. Uses <a href="/latex" target="_blank" rel="noopener">LaTeX</a>.</span></div>
+		</div>
+
+		<input type="file" id="nt-fimg" accept="image/*" multiple hidden>
+		<input type="file" id="nt-fvid" accept="video/*" hidden>
+		<input type="file" id="nt-fpdf" accept="application/pdf,.pdf" hidden>
+		<input type="file" id="nt-fany" multiple hidden accept=".docx,.pdf,.txt,.md,.markdown,.html,.htm,.mesnotes,image/*">
+	</div>
+	<div class="tu-seo">
+		<h2>A free notebook for typing and writing with a pen</h2>
+		<p>MES Notes is a free OneNote-style notebook in your browser. Click anywhere on a page to type, write or draw over it with a pen tablet, an iPad or a touch screen, and drop in pictures, links, YouTube or Vimeo videos, your own video files, PDFs and LaTeX equations. Notebooks have coloured sections, and sections have pages and subpages, like OneNote.</p>
+		<h3>Record lessons</h3>
+		<p>Press <b>Record</b> to make a video of the page while you write and talk: only the page is filmed, with your microphone, the sound of any video playing on the page, a small camera circle if you like, and a dot that shows where your pen is hovering. Or record any screen or window, with the computer's sound where your browser offers it. The video is saved as MP4 and can go straight into the <a href="/video">MES Video Editor</a>. For bigger recordings with several screens and cameras use the <a href="/record">MES Screen Recorder</a>.</p>
+		<h3>Private and yours</h3>
+		<p>Your notes are kept in this browser. To have them on every computer, keep them saved to a file in your OneDrive, Dropbox, Google Drive or iCloud folder, or straight in your Dropbox, OneDrive or Google Drive account: the browser writes the file itself, nothing goes through mes.fm. You can bring in your OneNote notebooks by signing in with Microsoft, or import Word, PDF, text and picture files.</p>
+		<h3>Questions</h3>
+		<dl>
+			<dt>Which pens work?</dt><dd>Any pen the browser sees as a pen: Wacom and other drawing tablets, Apple Pencil on an iPad, Surface pens and touch screens. Pressure makes lines thicker when you press harder (turn it off under View). The back of a pen erases.</dd>
+			<dt>Can I see where the pen is before I touch the page?</dt><dd>Yes. While the pen hovers, a small dot in the pen's colour shows where the line will start, and it shows in recordings too. Tablets that report hovering (most Wacom tablets, Apple Pencil on newer iPads) show it.</dd>
+			<dt>Can I open my OneNote files?</dt><dd>Browsers can't read OneNote's own .one files. Use <i>Import</i> and sign in with Microsoft: your notebooks, sections and pages come across with their text, pictures and handwriting. Or export a page or section from OneNote as Word or PDF and import that.</dd>
+			<dt>Does it work offline?</dt><dd>Once the page has loaded, your notes are in the browser, so you can keep writing without a connection. Cloud saving catches up when you are back online.</dd>
+		</dl>
+	</div>

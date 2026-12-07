@@ -1,0 +1,177 @@
+/* MES Notes: record a video (window.NTRecord(api)).
+ * "This notes page" = share this tab (getDisplayMedia, preferCurrentTab) cropped to the page area with Region Capture where the browser
+ * has it (Chrome / Edge / Brave on a computer), so only the page, the pen dot and the camera circle are filmed.
+ * "A screen or window" = any screen / window, with the computer's sound where the browser offers it (systemAudio).
+ * Sound: microphone + the shared sound, mixed with Web Audio. MediaRecorder writes MP4 where it can, else WebM. Uses MESRec (screen-recorder lib). */
+(function () {
+	"use strict";
+	window.NTRecord = function (api) {
+		var $ = api.$, R = window.MESRec, ui = api.ui;
+		if (!R) return;
+		var KEY = "mes-notes:rec", o = { what: "page", mic: "default", sys: true, cam: false, hide: true, count: true, fmt: "mp4" };
+		try { Object.assign(o, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* ignore */ }
+		function save() { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } }
+		var canShare = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+		var rec = null, timer = new R.Timer(), tick = 0, last = null, camStream = null, meterStop = null, panesBefore = true;
+
+		function paint() {
+			$("nt-rwhat").querySelectorAll("button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.v === o.what); });
+			$("nt-rwhatnote").textContent = o.what === "page"
+				? "Your browser asks what to share: pick this tab (" + (window.CropTarget ? "only the page is kept, without the lists and buttons" : "your browser films the whole tab") + "). Videos playing on the page are recorded with their sound."
+				: "Your browser asks which screen or window to share. To record the computer's sound, share a whole screen and tick “Also share system audio” (Windows and ChromeOS; on a Mac only a browser tab's sound can be shared).";
+			$("nt-rsyslab").textContent = o.what === "page" ? "Record the sound of videos playing on the page" : "Record the computer's sound (if your browser offers it)";
+			$("nt-rsys").checked = o.sys; $("nt-rcam").checked = o.cam; $("nt-rhide").checked = o.hide; $("nt-rcount").checked = o.count; $("nt-rfmt").value = o.fmt;
+			$("nt-rhide").closest("label").hidden = o.what !== "page";
+		}
+		$("nt-rwhat").onclick = function (e) { var b = e.target.closest("button"); if (b) { o.what = b.dataset.v; save(); paint(); } };
+		[["nt-rsys", "sys"], ["nt-rcam", "cam"], ["nt-rhide", "hide"], ["nt-rcount", "count"]].forEach(function (x) { $(x[0]).onchange = function () { o[x[1]] = this.checked; save(); if (x[1] === "cam") camera(o.cam); }; });
+		$("nt-rfmt").onchange = function () { o.fmt = this.value; save(); };
+		$("nt-rmic").onchange = function () { o.mic = this.value; save(); meter(); };
+
+		function listMics() {
+			if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+			navigator.mediaDevices.enumerateDevices().then(function (ds) {
+				var mics = ds.filter(function (d) { return d.kind === "audioinput"; }), sel = $("nt-rmic");
+				sel.innerHTML = '<option value="">No microphone</option><option value="default">Default microphone</option>' + mics.filter(function (d) { return d.deviceId && d.deviceId !== "default"; }).map(function (d, i) { return '<option value="' + api.esc(d.deviceId) + '">' + api.esc(d.label || "Microphone " + (i + 1)) + "</option>"; }).join("");
+				sel.value = Array.prototype.some.call(sel.options, function (x) { return x.value === o.mic; }) ? o.mic : "default";
+				if (window.MESSelect && sel.options.length >= 10 && !sel.__mss) { sel.__mss = 1; window.MESSelect.enhance(sel); }
+			});
+		}
+		function micStream() {
+			if (!o.mic) return Promise.resolve(null);
+			var c = { echoCancellation: true, noiseSuppression: true, autoGainControl: true }; if (o.mic !== "default") c.deviceId = { exact: o.mic };
+			return navigator.mediaDevices.getUserMedia({ audio: c }).then(function (s) { listMics(); return s; });
+		}
+		/* a small live level bar while the panel is open */
+		function meter() {
+			if (meterStop) meterStop();
+			if (!o.mic || $("nt-recp").hidden || rec) return;
+			micStream().then(function (s) {
+				if (!s) return; var ac = new AudioContext(), an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(s).connect(an);
+				var d = new Float32Array(an.fftSize), cv = $("nt-rmeter"), x = cv.getContext("2d"), on = true;
+				(function draw() { if (!on) return; an.getFloatTimeDomainData(d); var sum = 0; for (var i = 0; i < d.length; i++) sum += d[i] * d[i]; var v = R.meter(Math.sqrt(sum / d.length)); x.clearRect(0, 0, cv.width, cv.height); x.fillStyle = v > 0.92 ? "#e11" : v > 0.7 ? "#e8a400" : "#2e9d3b"; x.fillRect(0, 0, cv.width * v, cv.height); requestAnimationFrame(draw); })();
+				meterStop = function () { on = false; s.getTracks().forEach(function (t) { t.stop(); }); ac.close(); meterStop = null; };
+			}).catch(function () { /* no permission yet */ });
+		}
+		/* camera circle inside the page area (so it is in the recording); drag to move */
+		function camera(on) {
+			var box = $("nt-cam"), v = box.querySelector("video");
+			if (!on) { if (camStream) camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; box.hidden = true; return; }
+			navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 640 } } }).then(function (s) { camStream = s; v.srcObject = s; box.hidden = false; }).catch(function (e) { o.cam = false; save(); paint(); api.toast("No camera: " + (e.message || e)); });
+		}
+		(function camDrag() {
+			var box = $("nt-cam");
+			box.addEventListener("pointerdown", function (e) {
+				e.preventDefault(); box.setPointerCapture(e.pointerId); var sr = api.stage.getBoundingClientRect(), b = box.getBoundingClientRect(), dx = e.clientX - b.left, dy = e.clientY - b.top;
+				function mv(ev) { box.style.left = Math.max(0, Math.min(sr.width - b.width, ev.clientX - sr.left - dx)) + "px"; box.style.top = Math.max(0, Math.min(sr.height - b.height, ev.clientY - sr.top - dy)) + "px"; box.style.right = box.style.bottom = "auto"; }
+				function up() { box.removeEventListener("pointermove", mv); box.removeEventListener("pointerup", up); }
+				box.addEventListener("pointermove", mv); box.addEventListener("pointerup", up);
+			});
+			box.addEventListener("wheel", function (e) { e.preventDefault(); var w = Math.max(90, Math.min(420, box.offsetWidth * (e.deltaY < 0 ? 1.1 : 0.9))); box.style.width = box.style.height = w + "px"; }, { passive: false });
+		})();
+
+		$("nt-recbtn").onclick = function () {
+			if (rec) { stop(); return; }
+			if (!canShare) { api.toast("This browser can't record the screen. Use Chrome, Edge or Brave on a computer."); return; }
+			api.openPop("nt-recp"); paint(); listMics(); meter();
+		};
+		$("nt-recp").querySelector("[data-close]").addEventListener("click", function () { if (meterStop) meterStop(); });
+		$("nt-rgo").onclick = start;
+		$("nt-recstop").onclick = function () { stop(); };
+		$("nt-recpause").onclick = function () { pause(); };
+		api.recKey = function (k) { if (!rec) { if (k === "r" && document.activeElement === document.body) { $("nt-recbtn").click(); return true; } return false; } if (k === "r") stop(); else if (k === "p") pause(); return true; };
+
+		function start() {
+			if (meterStop) meterStop();
+			var page = o.what === "page", vopt = { frameRate: { ideal: 30 } };
+			var dopt = { video: vopt, audio: o.sys ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : false };
+			if (page) { dopt.preferCurrentTab = true; dopt.selfBrowserSurface = "include"; dopt.video.displaySurface = "browser"; }
+			else { dopt.selfBrowserSurface = "exclude"; dopt.systemAudio = o.sys ? "include" : "exclude"; dopt.monitorTypeSurfaces = "include"; dopt.surfaceSwitching = "include"; dopt.video.displaySurface = "monitor"; }
+			if (o.sys) dopt.audio.suppressLocalAudioPlayback = false;
+			var disp, mic;
+			navigator.mediaDevices.getDisplayMedia(dopt).then(function (s) {
+				disp = s; var vt = s.getVideoTracks()[0];
+				vt.addEventListener("ended", function () { if (rec) stop(); });
+				if (page && window.CropTarget && vt.cropTo) {
+					var settings = vt.getSettings ? vt.getSettings() : {};
+					if (!settings.displaySurface || settings.displaySurface === "browser") return window.CropTarget.fromElement(api.stage).then(function (t) { return vt.cropTo(t); }).catch(function () { api.toast("Your browser filmed the whole tab (it could not keep only the page)."); });
+				}
+			}).then(function () { return micStream().catch(function (e) { api.toast("No microphone: " + (e.message || e)); return null; }); }).then(function (m) {
+				mic = m;
+				api.closePop("nt-recp");
+				if (page && o.hide) { panesBefore = ui.panes; api.setPanes(false); }
+				return o.count ? countdown() : null;
+			}).then(function () { begin(disp, mic); }).catch(function (e) {
+				if (disp) disp.getTracks().forEach(function (t) { t.stop(); });
+				if (e && e.name === "NotAllowedError") return;
+				api.toast("Could not start recording: " + (e && e.message || e));
+			});
+		}
+		function countdown() {
+			var el = $("nt-count"); el.hidden = false; var n = 3;
+			return new Promise(function (res) { (function step() { if (n === 0) { el.hidden = true; return res(); } el.textContent = n--; setTimeout(step, 800); })(); });
+		}
+		function begin(disp, mic) {
+			var tracks = [disp.getVideoTracks()[0]], ac = null, audio = [];
+			var da = disp.getAudioTracks()[0];
+			if (da && mic) {
+				ac = new AudioContext(); var dest = ac.createMediaStreamDestination();
+				ac.createMediaStreamSource(new MediaStream([da])).connect(dest);
+				ac.createMediaStreamSource(mic).connect(dest);
+				audio = dest.stream.getAudioTracks();
+			} else if (da) audio = [da]; else if (mic) audio = mic.getAudioTracks();
+			tracks = tracks.concat(audio);
+			var stream = new MediaStream(tracks), pick = R.pickType(o.fmt, true, function (t) { return window.MediaRecorder && MediaRecorder.isTypeSupported(t); });
+			var st = tracks[0].getSettings ? tracks[0].getSettings() : {}, w = st.width || 1920, h = st.height || 1080;
+			var mr;
+			try { mr = new MediaRecorder(stream, pick ? { mimeType: pick.type, videoBitsPerSecond: R.bitrate(w, h, 30, 1), audioBitsPerSecond: 160000 } : {}); }
+			catch (e) { disp.getTracks().forEach(function (t) { t.stop(); }); api.toast("Could not start recording: " + e.message); return; }
+			var chunks = [];
+			mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+			mr.onstop = function () {
+				disp.getTracks().forEach(function (t) { t.stop(); }); if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); if (ac) ac.close();
+				var type = (pick && pick.type) || mr.mimeType || "video/webm", blob = new Blob(chunks, { type: type.split(";")[0] }), ext = R.extOf(type);
+				done(blob, R.fileName("Notes recording", new Date(), ext), timer.elapsed(performance.now()));
+			};
+			rec = { mr: mr, disp: disp, mic: mic };
+			mr.start(1000); timer.start(performance.now());
+			$("nt-recbtn").hidden = true; $("nt-recbar").hidden = false; $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚";
+			clearInterval(tick); tick = setInterval(function () { $("nt-rectime").textContent = R.fmtTime(timer.elapsed(performance.now())); }, 250);
+			$("nt-rectime").textContent = "0:00";
+			if (pick && pick.fallback) api.toast("Recording as WebM (this browser can't make MP4).");
+		}
+		function pause() {
+			if (!rec) return;
+			if (rec.mr.state === "recording") { rec.mr.pause(); timer.pause(performance.now()); $("nt-recbar").classList.add("is-paused"); $("nt-recpause").textContent = "▶"; }
+			else if (rec.mr.state === "paused") { rec.mr.resume(); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
+		}
+		function stop() {
+			if (!rec) return; var r = rec; rec = null;
+			timer.stop(performance.now()); clearInterval(tick);
+			try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) { /* ignore */ }
+			$("nt-recbtn").hidden = false; $("nt-recbar").hidden = true;
+			if (o.what === "page" && o.hide) api.setPanes(panesBefore);
+		}
+		function done(blob, name, ms) {
+			last = { blob: blob, name: name };
+			var v = $("nt-rvideo"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(blob);
+			$("nt-rinfo").textContent = name + " · " + R.fmtTime(ms) + " · " + (blob.size / 1048576).toFixed(1) + " MB";
+			$("nt-rdone").hidden = false; api.openPop("nt-recp"); paint();
+		}
+		$("nt-rsave").onclick = function () {
+			if (!last) return;
+			if (window.showSaveFilePicker) {
+				var ext = last.name.split(".").pop();
+				window.showSaveFilePicker({ suggestedName: last.name, id: "mes-notes-rec", types: [{ description: "Video", accept: ext === "mp4" ? { "video/mp4": [".mp4"] } : { "video/webm": [".webm"] } }] })
+					.then(function (h) { return h.createWritable().then(function (w) { return w.write(last.blob).then(function () { return w.close(); }); }).then(function () { api.toast("Saved " + h.name + "."); }); })
+					.catch(function (e) { if (e && e.name !== "AbortError") api.download(last.blob, last.name); });
+			} else api.download(last.blob, last.name);
+		};
+		$("nt-rvideoed").onclick = function () {
+			if (!last) return;
+			var I = window.MESImg; if (!I || !I.handoffSend) { api.download(last.blob, last.name); return; }
+			I.handoffSend("/video", [{ blob: last.blob, name: last.name, type: last.blob.type }], function (u) { api.toast("Allow pop-ups, or open " + u); }).catch(function (e) { api.toast("Could not hand it over: " + (e.message || e)); });
+		};
+		window.addEventListener("beforeunload", function (e) { if (rec) { e.preventDefault(); e.returnValue = ""; } });
+	};
+})();

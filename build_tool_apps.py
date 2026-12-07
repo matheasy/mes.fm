@@ -1690,6 +1690,16 @@ APPS = {
                  desc="Free online text file viewer: open .txt, .md, .rtf, .csv, .json, .html, .log and code files in your browser. Read them laid out nicely (Markdown and RTF formatted, CSV as a table) or as code with line numbers and colours, read them aloud, change the font and size, edit and download. Private: nothing is uploaded.",
                  meta_desc="Free text file viewer: open TXT, RTF, Markdown, CSV, JSON and code files in a formatted reading view or a code view with line numbers. Read aloud, edit. No upload.",
                  js_v="8", pre_js=["/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/split-view.js"]),
+    # MES Notes (2026-12-07, mes.fm/notes): OneNote-style notebooks > sections > pages; text boxes anywhere, pen ink with pressure + hover dot,
+    # pictures, embedded videos (YouTube / Vimeo / Odysee / Rumble), video files, LaTeX equations, PDF pages to write on; lasso, laser, undo.
+    # Record the page (Region Capture) or any screen with mic + sound + camera circle. Import OneNote (Graph, Notes.Read), Word, PDF, files.
+    # lib.js = MESNotes (node tests tool_apps_src/notes-tests.js); record.js / import.js are js_parts; IndexedDB "mes-notes".
+    "notes": dict(title="MES Notes", page_title="Free Online Notebook: Type, Write with a Pen and Record Your Notes",
+                  tag="Type, write with a pen, add videos and record lessons. Like OneNote, in your browser.", accent="#6d3fc4", dark="#4f2b93", tint="#efe8fb",
+                  desc="Free OneNote-style notebook in your browser: notebooks, coloured sections and pages; click anywhere to type, write over it with a pen or tablet (pressure, highlighter, eraser, lasso, laser pointer), add pictures, YouTube and Vimeo videos, video files, PDFs and LaTeX equations. Record the page as a video while you write and talk, import your OneNote notebooks, and keep everything in your own OneDrive, Dropbox or Google Drive. Private: nothing goes through mes.fm.",
+                  meta_desc="Free OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, record lessons as video, import OneNote. Private.",
+                  js_v="1", lib_from=["image-converter", "screen-recorder"], js_parts=["record.js", "import.js"],
+                  pre_js=["/main_js/cloud-files.js?v=3", "/main_js/panel-view.js", "/main_js/select-search.js?v=1"]),
     "docx": dict(title="MES Word Viewer", page_title="DOCX Viewer and Editor: Open Word Documents Online, No Upload",
                  tag="Open, read and edit Word documents in your browser.", accent="#2b579a", dark="#1e3f73", tint="#e3ebf7",
                  desc="Free online DOCX viewer and editor: open Word documents in your browser with the real page layout, zoom, outline, search, word count, comments and tracked changes. Print or save as PDF, edit the text and download a new .docx, or save as HTML, Markdown or text. Private: nothing is uploaded.",
