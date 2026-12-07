@@ -382,3 +382,18 @@ _T4 = {"es": ["Más ideas", "Menos ideas"], "pt": ["Mais ideias", "Menos ideias"
        "ar": ["أفكار أخرى", "أفكار أقل"]}
 for _code, _vals in _T4.items():
     MINE_JS[_code].update(zip(MINE4_KEYS, _vals))
+
+# 2026-12-07: own calculations got a "?" formula box, a speaker button and a Duplicate button (the speaker reuses 'Read the answer aloud')
+MINE5_KEYS = ['Duplicate this calculation', 'You can keep up to 40 of your own calculations.']
+_T5 = {"es": ["Duplicar este cálculo", "Puedes guardar hasta 40 cálculos propios."],
+       "pt": ["Duplicar este cálculo", "Você pode guardar até 40 cálculos próprios."],
+       "id": ["Gandakan perhitungan ini", "Anda bisa menyimpan hingga 40 perhitungan sendiri."],
+       "fr": ["Dupliquer ce calcul", "Vous pouvez garder jusqu'à 40 calculs à vous."],
+       "de": ["Diese Rechnung duplizieren", "Du kannst bis zu 40 eigene Rechnungen behalten."],
+       "hi": ["इस गणना की कॉपी बनाएँ", "आप अपनी 40 तक गणनाएँ रख सकते हैं।"],
+       "vi": ["Nhân bản phép tính này", "Bạn có thể giữ tối đa 40 phép tính của riêng mình."],
+       "tr": ["Bu hesabı çoğalt", "Kendi hesaplarınızdan en fazla 40 tane tutabilirsiniz."],
+       "ja": ["この計算を複製", "自分の計算は40個まで保存できます。"],
+       "ar": ["تكرار هذه العملية", "يمكنك الاحتفاظ بما يصل إلى 40 عملية حسابية خاصة بك."]}
+for _code, _vals in _T5.items():
+    MINE_JS[_code].update(zip(MINE5_KEYS, _vals))

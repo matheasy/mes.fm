@@ -614,7 +614,7 @@ $(document).ready(function(){
 			}
 			sayDevice(text, btn, t);
 		}
-		$(document).on('click', '.pc-say', function (e) {
+		$(document).on('click', '.pc-say:not(.pc-mine-say)', function (e) {
 			e.preventDefault(); e.stopPropagation();
 			var btn = this, wasOn = btn === on; stop(); if (wasOn) return;
 			var text = sentence(btn.closest('.input-row')); if (text) speak(text, btn);
@@ -685,7 +685,7 @@ $(document).ready(function(){
 		var hidden = false; try { hidden = localStorage.getItem(KEY) === '0'; } catch (e) {}
 		document.body.classList.toggle('pc-nosay', hidden);
 		ensure();
-		return { ensure: ensure, sentence: sentence, setHidden: setHidden, openPop: openPop, speak: speak, pref: pref, hidden: function () { return document.body.classList.contains('pc-nosay'); } };
+		return { icon: ICON, stop: stop, ensure: ensure, sentence: sentence, setHidden: setHidden, openPop: openPop, speak: speak, pref: pref, hidden: function () { return document.body.classList.contains('pc-nosay'); } };
 	})();
 	window.PCSay = PCSay;
 
@@ -1381,6 +1381,10 @@ $(document).ready(function(){
 			diff: ['% difference between A and B', function (a, b) { return Math.abs(a - b) / ((a + b) / 2) * 100; }, '%'],
 			ratio: ['A ÷ B', function (a, b) { return a / b; }, '']
 		};
+		var FX = {   // formula shown by the "?" (same style as the standard calculations' formula boxes)
+			add: 'A * (1 + B / 100)', sub: 'A * (1 - B / 100)', pctOf: 'A * B / 100', isPct: 'A / B * 100', change: '(B - A) / A * 100',
+			orig: 'A / (1 + B / 100)', origOff: 'A / (1 - B / 100)', whole: 'A / B * 100', diff: '|A - B| / ((A + B) / 2) * 100', ratio: 'A / B'
+		};
 		var CH = { isPct: 1, pctOf: 7, whole: 3, change: 4, diff: 5, add: 9, sub: 10 };   // formula -> standard calculation whose chart fits (inputs A, B in the same order)
 		var LET = ['A', 'B', 'C', 'D', 'E', 'F'];
 		// an own formula -> a function of the box values, or an error message
@@ -1459,6 +1463,8 @@ $(document).ready(function(){
 			'.pc-eqs.pc-big .pc-mine-card{display:none}.pc-mine-list.pc-mine-ingrid{display:contents}.pc-mine-ingrid .pc-mine-card{margin:0 0 1.2em;border-color:#1479c7;border-radius:0.5em}' +
 			'.pc-mine-pos{font:inherit;font-size:0.88em;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer;padding:0.3em 0.2em}.pc-mine-pos[hidden]{display:none}body.dark-mode .pc-mine-pos{color:#8cc4f2}' +
 			'.pc-mine-form code{color:#1d3d5c}body.dark-mode .pc-mine-form code{color:#e6ecf2}.pc-mine-ideas{margin:0 0 0.8em}.pc-mine-isl{display:flex;align-items:center;gap:0.5em;font-weight:700;font-size:0.92em;margin:0 0 0.45em}.pc-mine-isearch{flex:1;min-width:0;font:inherit;font-weight:400;padding:0.35em 0.6em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1e2733}' +
+			'.pc-mine-card{padding-right:6.6em}.pc-mine-ans b:empty+.pc-mine-say{visibility:hidden}.pc-mine-say{vertical-align:middle}.pc-mine-new{box-shadow:0 0 0 3px rgba(20,121,199,.45);transition:box-shadow .8s}' +
+			'.pc-mine-card .pc-mine-q{margin-right:0.6em;vertical-align:middle}.pc-mine-fx{line-height:1.4}.pc-mine-fx[hidden]{display:none}.pc-mine-fx .box-border__inside{margin:0.3em 0 0.1em;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}' +
 			'.pc-mine-ilist{display:flex;flex-wrap:wrap;gap:0.35em;max-height:1.5em;overflow:hidden;padding:1px}.pc-mine-ilist.pc-mine-open,.pc-mine-ilist.pc-mine-searching{max-height:12em;overflow:auto}' +
 			'.pc-mine-irow{display:flex;align-items:flex-start;gap:0.6em}.pc-mine-irow .pc-mine-ilist{flex:1 1 auto;min-width:0}' +
 			'.pc-mine-ilist .pc-mine-imore{border:0 !important;background:none !important;padding:0 0.2em !important}' +
@@ -1515,6 +1521,21 @@ $(document).ready(function(){
 			if (DEC !== '.') t = t.replace(/(\d)\.(\d)/g, '$1' + DEC + '$2');
 			return t + unit;
 		}
+		// 2026-12-07: the "?" formula box of a card: the formula with the numbers put in and "= answer", or the plain formula until every box is filled
+		var qOpen = typeof WeakSet === 'function' ? new WeakSet() : { has: function () { return false; }, add: function () {}, delete: function () {} };
+		function formulaText(c) {
+			var own = c.f === 'own', x = own ? String(c.x || '') : FX[c.f] || '';
+			x = x.replace(/[a-f]/g, function (L) { return L.toUpperCase(); }).replace(/\s+/g, ' ').trim();
+			var ans = answer(c); if (!ans) return x;
+			var val = function (L) {
+				var n = CALCULATOR.parseNum(own ? ((c.v && c.v[L]) || '') : (c[L.toLowerCase()] || ''));
+				var t = String(n); if (DEC !== '.') t = t.replace('.', DEC);
+				return n < 0 ? '(' + t + ')' : t;
+			};
+			var out = x.replace(/([0-9A-F)])?\s*([A-F])/g, function (m, pre, L) { return (pre ? pre + ' * ' : m.charAt(0) === ' ' ? ' ' : '') + val(L); });
+			return out + ' = ' + ans;
+		}
+		function paintQ(card, c) { var f = card.querySelector('.pc-mine-fx .formula'); if (f) f.textContent = formulaText(c); }
 		// the chart (only for the two-box kinds that match a standard calculation); hidden with the toolbar's Hide charts
 		// own formula: the value of box L that makes the answer equal target (secant steps, then a widening bracket + bisection); NaN = none found
 		function solveBox(c, L, target) {
@@ -1585,9 +1606,14 @@ $(document).ready(function(){
 				var body = c.f === 'own'
 					? String(c.t).split(/(\{[A-F]\})/).map(function (part) { var m = /^\{([A-F])\}$/.exec(part); return m ? BOX(m[1]) : '<span class="pc-mine-w">' + esc(part) + '</span>'; }).join('')
 					: '<span class="pc-mine-w">' + esc(c.w[0]) + ' </span>' + BOX('a') + '<span class="pc-mine-w"> ' + esc(c.w[1]) + ' </span>' + BOX('b') + '<span class="pc-mine-w"> ' + esc(c.w[2]) + '</span>';
-				d.innerHTML = body + '<span class="pc-mine-ans">' + esc(c.lab || T('Answer')) + ': <b aria-live="polite"></b></span>' +
+				var qon = qOpen.has(c);
+				d.innerHTML = '<span class="button-icon pc-mine-q' + (qon ? ' selected' : '') + '" role="button" tabindex="0" aria-expanded="' + qon + '" title="' + esc(T('Formula')) + '" aria-label="' + esc(T('Formula')) + '">?</span>' +
+					body + '<span class="pc-mine-ans">' + esc(c.lab || T('Answer')) + ': <b aria-live="polite"></b>' +
+					(PCSay ? '<button type="button" class="pc-say pc-mine-say" title="' + esc(T('Read the answer aloud')) + '" aria-label="' + esc(T('Read the answer aloud')) + '">' + PCSay.icon + '</button>' : '') + '</span>' +
 					'<span class="pc-mine-tools"><button type="button" class="pc-mine-edit" title="' + esc(T('Change this calculation')) + '" aria-label="' + esc(T('Change this calculation')) + '">✎</button>' +
-					'<button type="button" class="pc-mine-del" title="' + esc(T('Remove this calculation')) + '" aria-label="' + esc(T('Remove this calculation')) + '">✕</button></span>';
+					'<button type="button" class="pc-mine-dup" title="' + esc(T('Duplicate this calculation')) + '" aria-label="' + esc(T('Duplicate this calculation')) + '">⧉</button>' +
+					'<button type="button" class="pc-mine-del" title=""' + esc(T('Remove this calculation')) + '" aria-label="' + esc(T('Remove this calculation')) + '">✕</button></span>' +
+					'<div class="pc-mine-fx"' + (qon ? '' : ' hidden') + '><div class="box-border__inside"><span>' + esc(T('Formula')) + ':&nbsp;&nbsp;<span class="formula"></span></span></div></div>';
 				var ins = d.querySelectorAll('.pc-mine-in');
 				Array.prototype.forEach.call(ins, function (el) {
 					var k = el.getAttribute('data-k');
@@ -1595,6 +1621,7 @@ $(document).ready(function(){
 					else { el.value = c[k] || ''; el.setAttribute('aria-label', clip((k === 'a' ? c.w[0] : c.w[1]) + ' ' + k.toUpperCase(), 60)); }
 				});
 				d.querySelector('b').innerHTML = answer(c);
+				paintQ(d, c);
 				$list.appendChild(d);
 				if (SMART) Array.prototype.forEach.call(ins, function (el) { PCKit.smart(el, SMART); });
 				chartFor(d, c);
@@ -1608,18 +1635,50 @@ $(document).ready(function(){
 			if (c.f === 'own') { if (!c.v) c.v = {}; c.v[k] = val; card.querySelectorAll('.pc-mine-in[data-k="' + k + '"]').forEach(function (o) { if (o !== el) o.value = val; }); }
 			else c[k] = val;
 			card.querySelector('b').innerHTML = answer(c);
+			paintQ(card, c);
 			if (card.__pcc) card.__pcc.render();
 			clearTimeout(tSave); tSave = setTimeout(save, 400);
 		});
 		$list.addEventListener('click', function (e) {
 			var card = e.target.closest && e.target.closest('.pc-mine-card'); if (!card) return;
 			var i = +card.getAttribute('data-i');
+			var qb = e.target.closest('.pc-mine-q');
+			if (qb) {
+				var cq = list[i], fx = card.querySelector('.pc-mine-fx'), on = fx.hidden;
+				fx.hidden = !on; qb.classList.toggle('selected', on); qb.setAttribute('aria-expanded', String(on));
+				if (cq) { if (on) qOpen.add(cq); else qOpen.delete(cq); }
+				return;
+			}
+			if (e.target.closest('.pc-mine-say')) {
+				var sb = e.target.closest('.pc-mine-say'), wasOn = sb.classList.contains('is-on');
+				PCSay.stop(); if (wasOn) return;
+				var words = [];
+				Array.prototype.forEach.call(card.querySelectorAll('.pc-mine-w, .pc-mine-in'), function (n) {   // inputs sit inside PCKit's wrapper
+					if (n.classList.contains('pc-mine-w')) words.push(n.textContent);
+					else if (n.classList.contains('pc-mine-in')) words.push(' ' + n.value + ' ');
+				});
+				var ans = card.querySelector('.pc-mine-ans b').textContent; if (!ans) return;
+				var said = words.join('').replace(/\s+/g, ' ').replace(/ %/g, '%').trim().replace(/[?.:!]$/, '');
+				PCSay.speak(said + '. ' + (list[i] && list[i].lab || T('Answer')) + ': ' + ans + '.', sb);
+				return;
+			}
+			if (e.target.closest('.pc-mine-dup')) {
+				if (list.length >= 40) { CALCULATOR.toast(T('You can keep up to 40 of your own calculations.')); return; }
+				var copy = JSON.parse(JSON.stringify(list[i])); list.splice(i + 1, 0, copy); save(); paint();
+				var nc = $list.querySelector('.pc-mine-card[data-i="' + (i + 1) + '"]');
+				if (nc) { nc.classList.add('pc-mine-new'); setTimeout(function () { nc.classList.remove('pc-mine-new'); }, 1200); var fi = nc.querySelector('.pc-mine-in'); if (fi) { fi.focus(); try { fi.select(); } catch (e2) {} } }
+				return;
+			}
 			if (e.target.closest('.pc-mine-del')) {
 				var gone = list.splice(i, 1)[0]; save(); paint();
 				undo.hidden = false; undo.innerHTML = esc(T('Calculation removed.')) + ' <button type="button">' + esc(T('Undo')) + '</button>';
 				undo.querySelector('button').onclick = function () { list.splice(Math.min(i, list.length), 0, gone); save(); paint(); undo.hidden = true; };
 				clearTimeout(undo.__t); undo.__t = setTimeout(function () { undo.hidden = true; }, 8000);
 			} else if (e.target.closest('.pc-mine-edit')) openForm(i);
+		});
+
+		$list.addEventListener('keydown', function (e) {
+			if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pc-mine-q')) { e.preventDefault(); e.target.click(); }
 		});
 
 		function openForm(idx) {
