@@ -720,7 +720,7 @@ APPS = {
     "hand-anatomy": dict(title="MES How Your Hand Works", page_title="How Your Hand Works: Finger Tendons, Pulleys and Joints Simulator",
                          tag="No muscle in your finger. Just strings.", accent="#c2410c", dark="#9a3412", tint="#ffedd5",
                          desc="A free interactive hand anatomy simulator: a finger cut lengthwise with its bones, joints, bending and straightening tendons and pulleys; pull the tendons and watch the joints bend, cut a pulley to see bowstringing, cut a tendon to see which joint stops working, try trigger finger, mallet finger and claw hand, turn a 3D hand (or copy your own with the webcam), see the wrist tenodesis trick and the tendon forces behind a grip or pinch.",
-                         js_v="2"),
+                         js_v="3"),
     # Hutchison Effect Simulator (2026-10-26): top-down lab floor of John Hutchison's apparatus (Tesla coils, Van de Graaff, RF, spark gaps, tanks, inductors, field shaper ...), field superposition
     # heat maps (drive / |E| / |B| / overlap / standing waves / glitch risk / animated), samples with best-estimate effect rates (levitation, jelly metal, fracturing ...), target camera, schematic + equipment views.
     # (lib.js = MESHut, node-tested: tool_apps_src/hutchison-effect-simulator-tests.js.) Normal-width page in the tools sidebar collection, Wide by default.

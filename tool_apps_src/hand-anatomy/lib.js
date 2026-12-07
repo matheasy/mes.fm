@@ -458,7 +458,7 @@
 	var PULL_PRESETS = [
 		{ id: "rest", name: "Relaxed", pull: { fdp: 0, fds: 0, edc: 0, int: 0 } },
 		{ id: "fist", name: "Full fist", pull: { fdp: 30, fds: 28, edc: 0, int: 0 } },
-		{ id: "hook", name: "Hook (FDP + FDS, no small muscles)", pull: { fdp: 22, fds: 18, edc: 4, int: 0 } },
+		{ id: "hook", name: "Hook fist (knuckle straight)", pull: { fdp: 20, fds: 6, edc: 4, int: 0 } },
 		{ id: "fdp", name: "Deep tendon only", pull: { fdp: 22, fds: 0, edc: 0, int: 0 } },
 		{ id: "fds", name: "Shallow tendon only", pull: { fdp: 0, fds: 18, edc: 0, int: 0 } },
 		{ id: "point", name: "Straighten (extensor)", pull: { fdp: 0, fds: 0, edc: 10, int: 4 } },

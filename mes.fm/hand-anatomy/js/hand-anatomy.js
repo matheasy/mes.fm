@@ -458,7 +458,7 @@
 	var PULL_PRESETS = [
 		{ id: "rest", name: "Relaxed", pull: { fdp: 0, fds: 0, edc: 0, int: 0 } },
 		{ id: "fist", name: "Full fist", pull: { fdp: 30, fds: 28, edc: 0, int: 0 } },
-		{ id: "hook", name: "Hook (FDP + FDS, no small muscles)", pull: { fdp: 22, fds: 18, edc: 4, int: 0 } },
+		{ id: "hook", name: "Hook fist (knuckle straight)", pull: { fdp: 20, fds: 6, edc: 4, int: 0 } },
 		{ id: "fdp", name: "Deep tendon only", pull: { fdp: 22, fds: 0, edc: 0, int: 0 } },
 		{ id: "fds", name: "Shallow tendon only", pull: { fdp: 0, fds: 18, edc: 0, int: 0 } },
 		{ id: "point", name: "Straighten (extensor)", pull: { fdp: 0, fds: 0, edc: 10, int: 4 } },
@@ -678,13 +678,13 @@
 				if (it.joint == null || it.joint === 0 || cut.fdp) return;
 				var s1 = S(V, P.J[it.joint]), s2 = S(V, it.pt); c.strokeStyle = "rgba(255,255,255,0.85)"; c.lineWidth = 1.2; c.setLineDash([2, 2]); c.beginPath(); c.moveTo(s1[0], s1[1]); c.lineTo(s2[0], s2[1]); c.stroke(); c.setLineDash([]);
 				c.fillStyle = "#fff"; c.beginPath(); c.arc(s1[0], s1[1], 2.2, 0, 7); c.fill();
-				if (show.lab && arms && V.k > 2.6) { var mid = [(P.J[it.joint][0] + it.pt[0]) / 2, (P.J[it.joint][1] + it.pt[1]) / 2], ph = (P.phi[it.joint - 1] + P.phi[it.joint]) / 2; label(c, V, [mid[0] - Math.cos(ph) * 7, mid[1] - Math.sin(ph) * 7], f1(arms.fdp[it.joint]) + " mm", "#fff"); }
+				/* the lever-arm length is written next to the joint's angle label (on the back of the finger), where it never lands on a tendon or a pulley name */
 			});
 		}
 		/* labels: joints with angles, bones */
 		if (show.lab) {
 			var nm = ["", "MCP", "PIP", "DIP"];
-			for (var jj = 1; jj <= 3; jj++) { var ph2 = (P.phi[jj - 1] + P.phi[jj]) / 2, J = P.J[jj], lp = [J[0] - Math.sin(ph2) * 19, J[1] + Math.cos(ph2) * 19]; label(c, V, lp, nm[jj] + " " + f0(a[jj] * R2D) + "°", "#e2e8f0"); }
+			for (var jj = 1; jj <= 3; jj++) { var ph2 = (P.phi[jj - 1] + P.phi[jj]) / 2, J = P.J[jj], lp = [J[0] - Math.sin(ph2) * 19, J[1] + Math.cos(ph2) * 19]; var armTxt = show.arm && opt.arms && !cut.fdp && V.k > 3.2 ? " · lever " + f1(opt.arms.fdp[jj]) + " mm" : ""; label(c, V, lp, nm[jj] + " " + f0(a[jj] * R2D) + "°", "#e2e8f0"); if (armTxt) label(c, V, lp, armTxt.slice(3), "#cbd5e1", "center", 13); }
 			if (opt.forearm !== false) { var lx = Math.max(-150, (opt.left || -150) + 3); label(c, V, [lx, -27], "← bending muscles", "#fda4af", "left"); label(c, V, [lx, 23], "← straightening muscle", "#fda4af", "left"); if (Math.abs(a[0]) > 0.02) label(c, V, [6, -34], "wrist " + (a[0] >= 0 ? "back " : "forward ") + f0(Math.abs(a[0] * R2D)) + "°", COL.dim); }
 			label(c, V, M.at(P, 0, -40, 0), "metacarpal", "#7c6f57");
 			var lt = M.at(P, 3, 14, -12); if (!cut.fdp) label(c, V, lt, "FDP", COL.fdp);
@@ -753,15 +753,18 @@
 	function fDraw() {
 		var c = fX, W = Fs.W, H = Fs.H; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = COL.bg; c.fillRect(0, 0, W, H);
 		var a = Fs.disp, cfg = Fs.solvedCfg, Ar = fAreas();
-		var G = fingerPts(a, cfg), left = Fs.zoom === "arm" ? -160 : Math.min(-46, -36 - Math.max(Fs.cfg.pull.fdp, Fs.cfg.pull.fds, Fs.cfg.pull.edc)), lab = [1, 2, 3].map(function (j) { var ph = (G.P.phi[j - 1] + G.P.phi[j]) / 2; return [G.P.J[j][0] - Math.sin(ph) * 24, G.P.J[j][1] + Math.cos(ph) * 24]; }), box = bboxOf(G.skin.poly.filter(function (p) { return p[0] > left; }).concat(lab, [[left, 0], [left, -24], [left, 24]]));
+		var G = fingerPts(a, cfg), left = Fs.zoom === "arm" ? -160 : Math.min(-46, -36 - Math.max(Fs.cfg.pull.fdp, Fs.cfg.pull.fds, Fs.cfg.pull.edc)), lab = [1, 2, 3].map(function (j) { var ph = (G.P.phi[j - 1] + G.P.phi[j]) / 2; var lr = Fs.show.arm && Fs.show.lab ? 31 : 24; return [G.P.J[j][0] - Math.sin(ph) * lr, G.P.J[j][1] + Math.cos(ph) * lr]; }), box = bboxOf(G.skin.poly.filter(function (p) { return p[0] > left; }).concat(lab, [[left, 0], [left, -24], [left, 24]]));
 		var moving = fitView(Fs.V, [box[0], box[1], box[2] + 34 / (Fs.V.k || 3), box[3]], Ar.pic, 10);
 		c.save(); c.beginPath(); c.rect(Ar.pic.x, 0, Ar.pic.w, Ar.pic.y + Ar.pic.h); c.clip();
 		drawFinger(c, Fs.V, a, cfg, { left: (Ar.pic.x - Fs.V.ox) / Fs.V.k, show: Fs.show, T: Fs.res.T, knobs: Fs.cfg.pull, loads: Fs.res.loads, arms: Fs.res.arms, trig: Fs.tr });
 		c.restore();
 		/* title strip */
 		c.font = "600 12px system-ui,sans-serif"; c.fillStyle = COL.text; c.textAlign = "left"; c.textBaseline = "top";
-		c.fillText(Fs.cam ? "Copying your index finger from the webcam" : W < 560 ? "Index finger, cut lengthwise" : "Index finger, cut lengthwise, seen from the thumb side", 10, Ar.top);
-		if (Fs.chartHint !== false && !Fs.cam) { c.fillStyle = COL.dim; c.font = "11px system-ui,sans-serif"; c.fillText(W < 560 ? "Drag the round handles to pull a tendon" : "Drag the round handles in the forearm to pull a tendon", 10, Ar.top + 16); }
+		/* the buttons in the top right corner cover part of the strip: pick the longest wording that fits beside them */
+		var runEl = $("ha-f-stage").querySelector(".ha-run"), room = W - 20 - (runEl && runEl.offsetWidth ? runEl.offsetWidth + 8 : 0);
+		function fits(list) { for (var i = 0; i < list.length; i++) if (c.measureText(list[i]).width <= room) return list[i]; return list[list.length - 1]; }
+		c.fillText(fits(Fs.cam ? ["Copying your index finger from the webcam", "Copying your finger (webcam)", "Webcam"] : ["Index finger, cut lengthwise, seen from the thumb side", "Index finger, cut lengthwise", "Index finger"]), 10, Ar.top);
+		if (Fs.chartHint !== false && !Fs.cam) { c.fillStyle = COL.dim; c.font = "11px system-ui,sans-serif"; c.fillText(fits(["Drag the round handles in the forearm to pull a tendon", "Drag the round handles to pull a tendon", "Drag the round handles"]), 10, Ar.top + 16); }
 		if (Ar.chart) fChart(c, Ar.chart);
 		return moving;
 	}

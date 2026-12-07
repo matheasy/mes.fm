@@ -34,10 +34,10 @@
     '@media (max-width:600px){.mes-pbtn{font-size:.78em;padding:.3em .55em}}' +
     '@media (max-height:520px){.mes-pfill{padding:6px 10px!important}.mes-pfill:fullscreen{padding:8px 12px!important}}' +
     '.mes-ptools{display:none}' +
-    '.mes-pside{display:grid!important;grid-template-columns:var(--mes-pw,240px) minmax(0,1fr);grid-template-rows:repeat(40,min-content) 1fr;row-gap:0;column-gap:12px;align-content:start}' +
+    '.mes-pside{display:grid!important;grid-template-columns:var(--mes-pw,240px) minmax(0,1fr)!important;grid-template-rows:repeat(40,min-content) 1fr;row-gap:0;column-gap:12px;align-content:start}' +
     '.mes-pside>*{grid-column:1;min-width:0;max-width:100%;margin-left:0!important;margin-right:0!important;box-sizing:border-box}' +
     '.mes-pside>[data-mes-stage]{grid-column:2;grid-row:1/-1;align-self:start;position:sticky;top:0;max-height:none!important;overflow:auto;margin:0!important}' +
-    '.mes-pside.mes-pright{grid-template-columns:minmax(0,1fr) var(--mes-pw,240px)}' +
+    '.mes-pside.mes-pright{grid-template-columns:minmax(0,1fr) var(--mes-pw,240px)!important}' +
     '.mes-pside.mes-pright>*{grid-column:2}.mes-pside.mes-pright>[data-mes-stage]{grid-column:1}' +
     '.mes-pside>.mes-ptools{display:flex;flex-wrap:wrap;gap:.35em;margin:0 0 .45em!important}' +
     /* hidden panel = the stage gets everything; only a small tab on the panel's edge (and its X) is left */

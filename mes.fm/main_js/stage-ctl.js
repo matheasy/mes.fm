@@ -46,7 +46,7 @@
 		/* drag grip on the panel's inner edge (the edge touching the picture): resizes the panel */
 		'.mes-cpgrip{position:absolute;top:0;bottom:0;left:-12px;width:12px;cursor:col-resize;touch-action:none;z-index:6;outline:none}.mes-cleft>.mes-cpanel>.mes-cpgrip{left:auto;right:-12px}' +
 		'.mes-fside>.mes-cpanel{position:relative}.mes-fside>.mes-cpanel>.mes-cpgrip{left:-10px;width:10px}.mes-fside.mes-fleft>.mes-cpanel>.mes-cpgrip{left:auto;right:-10px}' +
-		'.mes-cpgrip::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:transparent;transition:background .15s}.mes-cpgrip::after{content:"";position:absolute;left:50%;top:min(50%,40vh);width:6px;height:44px;margin:-22px 0 0 -3px;border-radius:3px;background:#b8c2ce;transition:background .15s}' +
+		'.mes-cpgrip::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:transparent;transition:background .15s}.mes-cpgrip::after{content:"";position:absolute;left:50%;top:var(--mes-gy,min(50%,40vh));width:6px;height:44px;margin:-22px 0 0 -3px;border-radius:3px;background:#b8c2ce;transition:background .15s}' +
 		'.mes-cpgrip:hover::before,.mes-cpgrip:focus-visible::before,.mes-cpgrip.is-drag::before{background:var(--accent,#277bb6)}.mes-cpgrip:hover::after,.mes-cpgrip:focus-visible::after,.mes-cpgrip.is-drag::after{background:var(--accent,#277bb6)}html.mes-cpdrag,html.mes-cpdrag *{cursor:col-resize !important;user-select:none !important}body.dark-mode .mes-cpgrip::after{background:#5a6472}' +
 		'.mes-cphead{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:0.35em;padding:0.35em 0.5em;background:inherit;border-bottom:1px solid #d5dce4;border-radius:0.6em 0.6em 0 0;font-size:0.82em}' +
 		'.mes-cphead b{margin-right:auto;text-transform:uppercase;letter-spacing:0.05em;font-size:0.9em;color:#556}' +
@@ -130,7 +130,7 @@
 		if (wrap.classList.contains('mes-fside')) { if (!stg.style.width || stg.__mesFloorW) { stg.__mesFloorW = true; stg.style.width = '100%'; } if (stg.__mesFloor || stg.offsetHeight < 60) { stg.__mesFloor = true; stg.style.minHeight = Math.max(200, window.innerHeight - 36) + 'px'; } }
 		else { if (stg.__mesFloor) { stg.__mesFloor = false; stg.style.minHeight = ''; } if (stg.__mesFloorW) { stg.__mesFloorW = false; stg.style.width = ''; } }
 	}
-	function ping() { clearTimeout(pt); pt = setTimeout(function () { try { layoutSide(filling); layoutSide(fsWrap); stageFloor(filling); stageFloor(fsWrap); [filling, fsWrap].forEach(function (w) { if (w && w.__paintTop) w.__paintTop(); }); } catch (e) { /* ignore */ } try { window.dispatchEvent(new Event('resize')); } catch (e) { /* ignore */ } }, 30); }
+	function ping() { clearTimeout(pt); pt = setTimeout(function () { try { layoutSide(filling); layoutSide(fsWrap); stageFloor(filling); stageFloor(fsWrap); [filling, fsWrap].forEach(function (w) { if (w && w.__paintTop) w.__paintTop(); }); cpGripYSoon(); } catch (e) { /* ignore */ } try { window.dispatchEvent(new Event('resize')); } catch (e) { /* ignore */ } }, 30); }
 
 	function attach(wrap) {
 		if (wrap.__mesStage) return; wrap.__mesStage = true;
@@ -230,7 +230,7 @@
 		if (cp.mode === 'page') { cpSizePage(cp); apply(); }
 		else { var wr = cp.panel.parentNode; if (wr) layoutSide(wr); }
 		if (cpPref.w > 0) { var shown = Math.round(cpCurW(cp)); if (shown >= CP_WMIN) cpPref.w = shown; }   // keep what is really shown (a drag past the limit does not store a width the next window can't take)
-		cpAria(cp); cpResizeNow();
+		cpAria(cp); cpResizeNow(); cpGripYSoon();
 	}
 	function cpAria(cp) { var g = cp.grip; if (!g) return; g.setAttribute('aria-valuenow', Math.round(cpCurW(cp))); g.setAttribute('aria-valuemin', CP_WMIN); }
 	function cpGrip(cp) {
@@ -311,6 +311,23 @@
 		});
 	}
 	function cpSyncAll() { if (!inited) return; cps.forEach(function (cp) { try { cpSync(cp); cpPaint(cp); } catch (e) { /* ignore */ } }); }
+	/* 2026-12-06: the grip's visible pill sits in the middle of the part of the grip that is on screen. In Fill window / full screen
+	   the panel is often below the readouts and taller than the window (phone held sideways), so a fixed 'middle of the grip' was
+	   drawn below the bottom edge and the grip looked dead. Re-placed on any scroll (capture), resize and panel move. */
+	var gyRaf = 0;
+	function cpGripY() {
+		gyRaf = 0;
+		cps.forEach(function (cp) {
+			var g = cp.grip; if (!g || !g.isConnected) return;
+			var r = g.getBoundingClientRect(); if (!r.height) return;
+			var top = Math.max(r.top, 0), bot = Math.min(r.bottom, window.innerHeight);
+			if (bot - top < 50) { g.style.removeProperty('--mes-gy'); return; }
+			g.style.setProperty('--mes-gy', Math.round((top + bot) / 2 - r.top) + 'px');
+		});
+	}
+	function cpGripYSoon() { if (!gyRaf) gyRaf = requestAnimationFrame(cpGripY); setTimeout(cpGripY, 120); }
+	document.addEventListener('scroll', cpGripYSoon, true);
+	window.addEventListener('resize', cpGripYSoon);
 	function cpFlip() {
 		cpPref.side = cpPref.side === 'l' ? 'r' : 'l'; cpWrite();
 		cps.forEach(function (cp) { if (cp.box) cp.box.classList.toggle('mes-cleft', cpPref.side === 'l'); });
