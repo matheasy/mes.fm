@@ -1,0 +1,97 @@
+	<div class="tu" id="ap">
+		<div class="tu-card ap-quiz" id="ap-quiz">
+			<div class="ap-qhead">
+				<span class="ap-count" id="ap-count">Question 1 of 24</span>
+				<div class="ap-prog" aria-hidden="true"><span id="ap-bar"></span></div>
+			</div>
+			<p class="ap-q" id="ap-q" aria-live="polite"></p>
+			<div class="ap-scale" id="ap-scale" role="radiogroup" aria-label="How much do you agree?"></div>
+			<div class="ap-qnav">
+				<button type="button" class="tu-btn" id="ap-back">‹ Back</button>
+				<button type="button" class="tu-btn" id="ap-skip">Skip</button>
+				<button type="button" class="tu-btn ap-restart" id="ap-restart">Start over</button>
+			</div>
+			<p class="tu-note ap-keys">Keys: 1 to 5 to answer, ← to go back. 24 quick statements, about two minutes. Your answers stay in this browser.</p>
+		</div>
+
+		<div id="ap-out" hidden>
+			<div class="tu-card ap-hero">
+				<div class="ap-big" id="ap-emoji" aria-hidden="true"></div>
+				<div class="ap-herot">
+					<p class="ap-you">You are a</p>
+					<h2 class="ap-name" id="ap-name"></h2>
+					<p class="ap-tag" id="ap-tag"></p>
+					<p class="ap-tier" id="ap-tier"></p>
+				</div>
+			</div>
+			<p class="ap-fun">For fun only: a light personality game, not a psychological test.</p>
+			<div class="ap-grid">
+				<div class="tu-card"><h3>Your four traits</h3><div id="ap-traits" class="ap-traits"></div></div>
+				<div class="tu-card"><h3>Closest animals</h3><div id="ap-top" class="ap-top"></div></div>
+			</div>
+			<div class="tu-card"><h3 id="ap-ph">Your portrait</h3><p id="ap-text"></p>
+				<div class="ap-grid ap-grid--tight">
+					<div><h4>Strengths</h4><ul class="ap-list ap-plus" id="ap-str"></ul></div>
+					<div><h4>Watch out for</h4><ul class="ap-list ap-minus" id="ap-watch"></ul></div>
+				</div>
+				<p id="ap-work" class="ap-work"></p>
+				<p id="ap-pals" class="ap-pals"></p>
+			</div>
+			<div class="ap-share">
+				<button type="button" class="tu-btn tu-btn--primary" id="ap-sharebtn">Share my animal</button>
+				<button type="button" class="tu-btn" id="ap-copy">Copy link</button>
+				<button type="button" class="tu-btn" id="ap-again">Take it again</button>
+			</div>
+		</div>
+
+		<div class="tu-card ap-ladcard">
+			<h3>How rare is each animal?</h3>
+			<p class="tu-note" style="margin-top:0;">The rarest animals sit at the top. Click any animal to read its portrait. <span id="ap-ladnote"></span></p>
+			<div class="ap-ladder" id="ap-ladder"></div>
+			<div class="ap-detail" id="ap-detail" aria-live="polite" hidden></div>
+		</div>
+
+		<div class="tu-card ap-mapcard">
+			<h3>The animal map</h3>
+			<p class="tu-note" style="margin-top:0;">Every animal is a point on four traits. Pick two to see them side by side; you are the ring. Click an animal to read about it.</p>
+			<div class="tu-row ap-mapsel">
+				<div class="tu-field"><label for="ap-mx">Across</label><select id="ap-mx" class="tu-input"></select></div>
+				<div class="tu-field"><label for="ap-my">Up</label><select id="ap-my" class="tu-input"></select></div>
+			</div>
+			<div class="ap-map" id="ap-map"></div>
+		</div>
+
+		<div class="tu-card ap-bday">
+			<h3>Your birthday animal</h3>
+			<p class="tu-note" style="margin-top:0;">Just for fun: your birthday's sign, element and day number, from <a href="/birthday-personality">Birthday Personality</a>, turned into an animal. Does it match your test result?</p>
+			<div class="tu-row ap-bdrow">
+				<div class="tu-field" style="flex:1 1 9em;"><label for="ap-bm">Month</label><select id="ap-bm" class="tu-input"></select></div>
+				<div class="tu-field" style="flex:0 1 6em;"><label for="ap-bd">Day</label><select id="ap-bd" class="tu-input"></select></div>
+			</div>
+			<div id="ap-bdout" class="ap-bdout" aria-live="polite"></div>
+		</div>
+
+		<div class="tu-seo">
+			<h2>Which animal are you?</h2>
+			<p>Answer 24 short statements and find the animal that fits your personality best, out of twenty: everyday ones like the Cat and the Dog, rarer ones like the Wolf and the Raven, and two legendary ones. You also see how rare your animal is, the four traits behind it, and the animals closest to you.</p>
+			<h3>How it works</h3>
+			<ul>
+				<li><strong>Four traits.</strong> Energy (quiet to outgoing), Heart (logic-led to feeling-led), Order (spontaneous to planner) and Boldness (gentle to daring). Six statements measure each one; half of them are worded the other way round, so agreeing with everything does not push you one way.</li>
+				<li><strong>Your animal.</strong> Each animal sits at a point on the four traits. Your animal is the one closest to your scores. The &ldquo;closest animals&rdquo; list shows how near the next ones are.</li>
+				<li><strong>Rarity.</strong> We let 40,000 simulated people take the test, answering around the middle with some lean one way or another, the way people really answer surveys, and counted where they landed. Animals in the middle of the map come up often; those far out in a corner, which need strong answers on every trait, come up rarely. It is the rarity in this test, not a count of the world.</li>
+			</ul>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Is this a real personality test?</dt>
+				<dd>No. It borrows the idea of trait scales from personality research, but it is a game: twenty animals, short statements and no scientific checking. For a validated measure of personality, look up the Big Five (also called OCEAN) and take a test run by researchers.</dd>
+				<dt>Where do the animals and texts come from?</dt>
+				<dd>Every question, portrait and tier name was written for mes.fm.</dd>
+				<dt>Why did I get a different animal this time?</dt>
+				<dd>If you sit between two animals, one or two answers can tip you over. The &ldquo;closest animals&rdquo; list shows how near the runner-up is.</dd>
+				<dt>Are my answers saved or sent anywhere?</dt>
+				<dd>Your answers stay in this browser (so you can come back to your result). Nothing is uploaded. A share link holds only your 24 answers as numbers.</dd>
+			</dl>
+			<h4>Related</h4>
+			<p>Read a portrait for your exact birthday on <a href="/birthday-personality">Birthday Personality</a>, see who shares it on <a href="/birthday">Famous Birthdays</a>, and get your Sun, Moon and rising sign from the <a href="/zodiac">Zodiac &amp; Birth Chart</a>.</p>
+		</div>
+	</div>

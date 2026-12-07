@@ -154,6 +154,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("march-madness", "March Madness"),   # 2026-10-27
     ("statistics-calculator", "Statistics Calculator"),   # 2026-10-23
     ("birthday-personality", "Birthday Personality"),   # 2026-10-23
+    ("animal-personality", "Birthday Personality", "/birthday-personality"),   # 2026-12-07 sub-page
     ("seo", "SEO Checker"),   # 2026-10-23
     ("random-number-generator", "Random Number Generator"),   # 2026-10-23
     ("dice-roller", "Dice Roller"),   # 2026-10-23
@@ -274,6 +275,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("typing-test-voice", "Typing Test", "/typing-test"),   # voice typing test: same brand, built by build_tool_apps.py
     ("typing-test-transcribe", "Typing Test", "/typing-test"),   # transcription test: a sub-page of the Typing Test brand (brand option in build_tool_apps.py)
     ("copy-text", "Copy Text"),    # also built by build_tool_apps.py
+    ("crm", "CRM"),    # also built by build_tool_apps.py
     ("pronounce", "Pronounce"),
     ("define", "Dictionary"),
     ("sum-of-integers-calculator", "Sum of Integers Calculator"),   # also built by build_tool_apps.py

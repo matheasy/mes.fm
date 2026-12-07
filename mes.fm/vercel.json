@@ -2,6 +2,7 @@
   "ignoreCommand": "if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git cat-file -e \"$VERCEL_GIT_PREVIOUS_SHA^{commit}\" 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- ./; then exit 0; else exit 1; fi",
   "cleanUrls": true,
   "redirects": [
+    { "source": "/:k(animal-personality-test|which-animal-are-you|animal-test|spirit-animal|spirit-animal-test|animal-archetype|personality-animal|animal-quiz|what-animal-am-i|animal-type-test)", "destination": "/animal-personality", "permanent": true },
     { "source": "/:k(midterm-calculator|mid-term-grade-calculator|mid-term-calculator|midterm-exam-calculator|semester-grade-calculator|high-school-midterm-calculator|midterm-grade)", "destination": "/midterm-grade-calculator", "permanent": true },
     { "source": "/:k(final-grade-calculator|final-exam-calculator|final-calculator|what-grade-do-i-need|exam-grade-calculator|final-grade|grade-calculator|exam-calculator|final-exam-grade-calculator|what-do-i-need-on-my-final)", "destination": "/gradecalculator", "permanent": true },
     { "source": "/:k(weighted-average|weighted-grade-calculator|weighted-average-grade-calculator|weighted-mean-calculator|weighted-average-mark-calculator|average-calculator)", "destination": "/weighted-average-calculator", "permanent": true },
