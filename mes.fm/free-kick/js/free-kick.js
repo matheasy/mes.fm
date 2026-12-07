@@ -2071,8 +2071,9 @@
 		if (ph !== "aim" || charge) return;
 		audio();
 		if (S.pmode === "slider") { shoot(S.power); return; }
-		charge = { t0: performance.now(), v: 0 };
+		charge = { t0: performance.now(), v: 0, off: false };
 		root.classList.add("fk-charging");
+		try { if (!localStorage.getItem("mes-free-kick:cancelTip")) { localStorage.setItem("mes-free-kick:cancelTip", "1"); toast("Changed your mind? Slide your finger off Shoot (or press Esc) before letting go: no shot."); } } catch (x) { /* private mode */ }
 		(function swing() {
 			if (!charge) return;
 			var el = (performance.now() - charge.t0) / 1000, u = el / SWEEP % 2;
@@ -2085,7 +2086,8 @@
 		if (!charge) return;
 		var c = charge, held = performance.now() - c.t0, p = PMIN + c.v * (PMAX - PMIN);
 		charge = null; root.classList.remove("fk-charging"); meter();
-		if (cancel) { guidePath.key = null; render(); return; }
+		$("fk-oshoot").classList.remove("is-cancel");
+		if (cancel || c.off) { guidePath.key = null; render(); return; }
 		if (held < 110) { toast("Hold Shoot (or Space): the power bar goes up and down. Let go at the power you want."); guidePath.key = null; render(); return; }
 		shoot(Math.round(p * 10) / 10);
 	}
@@ -2093,7 +2095,7 @@
 		var show = ph === "aim" && S.pmode === "meter";
 		$("fk-meter").hidden = !show; $("fk-oshoot").hidden = !(ph === "aim" || ph === "keep");
 		$("fk-oshoot").classList.toggle("is-gk", ph === "keep");
-		$("fk-oshoot").querySelector("span").textContent = ph === "keep" ? "Ready" : S.pmode === "meter" ? (charge ? "Let go!" : "Hold") : "Shoot";
+		$("fk-oshoot").querySelector("span").textContent = ph === "keep" ? "Ready" : S.pmode === "meter" ? (charge ? (charge.off ? "Cancel" : "Let go!") : "Hold") : "Shoot";
 		if (!show) return;
 		var v = charge ? charge.v : (S.power - PMIN) / (PMAX - PMIN), pw = curPower();
 		$("fk-mfill").style.height = (charge ? v * 100 : 0) + "%";
@@ -2109,6 +2111,11 @@
 			if (ph === "keep") { keeperReady(); return; }
 			try { el.setPointerCapture(e.pointerId); } catch (x) { /* old */ }
 			chargeStart();
+		});
+		// slide off the button while the bar swings = cancel (2026-12-07): letting go out there does not shoot
+		el.addEventListener("pointermove", function (e) {
+			if (!charge) return; var r = el.getBoundingClientRect(), m = 30, off = e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m;
+			if (off === charge.off) return; charge.off = off; el.classList.toggle("is-cancel", off); meter();
 		});
 		el.addEventListener("pointerup", function (e) { e.stopPropagation(); chargeEnd(false); });
 		el.addEventListener("pointercancel", function () { chargeEnd(true); });

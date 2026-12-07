@@ -330,3 +330,6 @@
 	#bl .bl-opow {top:auto;bottom:98px;height:clamp(120px, 38%, 230px);width:40px;}
 	@media (max-height:420px) {#bl .bl-opow {bottom:82px;height:clamp(100px, 42%, 200px);width:36px;}}
 	#bl .bl-otop .bl-orot {font-size:1.1em;}
+
+/* cancelling a wind-up (2026-12-07): HIT / the power bar turn grey-red while letting go would cancel the shot */
+#bl .bl-ov .is-cancel {filter:grayscale(0.85);opacity:0.6;outline:3px dashed #ef4444;outline-offset:3px;}

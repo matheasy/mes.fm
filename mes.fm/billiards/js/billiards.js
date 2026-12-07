@@ -2795,10 +2795,17 @@
 	// the vertical power bar: drag down = more power, let go = shoot
 	var opow = $("bl-opow"), opDrag = false;
 	function opowFrom(e) { var r = opow.getBoundingClientRect(); power = Math.max(10, Math.min(1000, (e.clientY - r.top) / r.height * 1000)); renderPower(); need(); }
-	opow.addEventListener("pointerdown", function (e) { ensureAudio(); if (!canShoot()) return; opDrag = true; opow.classList.add("is-drag"); opow.setPointerCapture(e.pointerId); opowFrom(e); e.preventDefault(); e.stopPropagation(); });
-	opow.addEventListener("pointermove", function (e) { if (opDrag) opowFrom(e); });
-	opow.addEventListener("pointerup", function () { if (!opDrag) return; opDrag = false; opow.classList.remove("is-drag"); S.power = Math.round(power); save(); if (S.rel && canShoot() && power > 15) shoot(); });
-	opow.addEventListener("pointercancel", function () { opDrag = false; opow.classList.remove("is-drag"); });
+	// cancel (2026-12-07): slide sideways off the bar (or press Esc) and let go = no shot, the power goes back to what it was
+	var opCancel = false, opP0 = 0;
+	opow.addEventListener("pointerdown", function (e) { ensureAudio(); if (!canShoot()) return; opDrag = true; opCancel = escCancel = false; opP0 = power; opow.classList.add("is-drag"); opow.setPointerCapture(e.pointerId); opowFrom(e); if (S.rel) pullTip("Let go to shoot · slide off sideways to cancel"); e.preventDefault(); e.stopPropagation(); });
+	opow.addEventListener("pointermove", function (e) {
+		if (!opDrag) return; var r = opow.getBoundingClientRect(), off = e.clientX < r.left - 50 || e.clientX > r.right + 50;
+		if (off !== opCancel && !escCancel) { opCancel = off; pullTip(off ? "Let go here to cancel" : S.rel ? "Let go to shoot · slide off sideways to cancel" : ""); opow.classList.toggle("is-cancel", off); }
+		if (!opCancel) opowFrom(e);
+	});
+	function opEnd(fire) { if (!opDrag) return; opDrag = false; opow.classList.remove("is-drag", "is-cancel"); pullTip(""); if (opCancel || escCancel) { opCancel = escCancel = false; power = opP0; renderPower(); need(); return; } S.power = Math.round(power); save(); if (fire && S.rel && canShoot() && power > 15) shoot(); }
+	opow.addEventListener("pointerup", function () { opEnd(true); });
+	opow.addEventListener("pointercancel", function () { opEnd(false); });
 	// HIT: a tap shoots, holding charges (the power swings up and down) and letting go shoots
 	var hit = $("bl-ohit"), ch = null;
 	hit.addEventListener("pointerdown", function (e) {
@@ -2806,15 +2813,25 @@
 		if (anim) { skipAnim(); return; }
 		if (!canShoot()) return;
 		hit.setPointerCapture(e.pointerId); e.preventDefault();
-		ch = { t0: performance.now(), on: false };
+		escCancel = false; ch = { t0: performance.now(), on: false, off: false, p0: power };
 		ch.timer = setTimeout(function () {
 			if (!ch) return;
-			ch.on = true; ch.start = performance.now(); hit.classList.add("is-charge");
+			ch.on = true; ch.start = performance.now(); hit.classList.add("is-charge"); pullTip("Let go to shoot · slide off HIT to cancel");
 			var tick = function () { if (!ch || !ch.on) return; var ph = ((performance.now() - ch.start) / 1500) % 2; power = 20 + 980 * (ph < 1 ? ph : 2 - ph); renderPower(); need(); requestAnimationFrame(tick); };
 			tick();
 		}, 230);
 	});
-	function hitEnd(fire) { if (!ch) return; clearTimeout(ch.timer); ch = null; hit.classList.remove("is-charge"); if (fire && canShoot()) { S.power = Math.round(power); save(); shoot(); } }
+	// cancel (2026-12-07): while holding, slide the finger off HIT (or press Esc) and let go = no shot
+	function hitEnd(fire) {
+		if (!ch) return; var c = ch; clearTimeout(c.timer); ch = null; hit.classList.remove("is-charge", "is-cancel"); pullTip("");
+		if (c.off || escCancel || !fire) { escCancel = false; if (c.on) { power = c.p0; renderPower(); need(); } return; }
+		if (canShoot()) { S.power = Math.round(power); save(); shoot(); }
+	}
+	hit.addEventListener("pointermove", function (e) {
+		if (!ch || escCancel) return; var r = hit.getBoundingClientRect(), m = 30, off = e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m;
+		if (off === ch.off) return; ch.off = off; hit.classList.toggle("is-cancel", off);
+		pullTip(off ? "Let go here to cancel" : ch.on ? "Let go to shoot · slide off HIT to cancel" : "");
+	});
 	hit.addEventListener("pointerup", function () { hitEnd(true); });
 	hit.addEventListener("pointercancel", function () { hitEnd(false); });
 	// spin: drag on the small ball sets the spin straight away; a tap opens the big picker (spin, jump, fine aim)
@@ -2883,15 +2900,17 @@
 		var along = -(rx * d.x + ry * d.y), lat = Math.abs(rx * d.y - ry * d.x);   // the stick behind it
 		return along > R * 1.2 && along < 1.2 && lat < Math.max(0.05, R * 1.8);
 	}
-	function pullStart(x, y) { ensureAudio(); return { kind: "pull", sx: x, sy: y, p0: power, dist: 0 }; }
+	function pullStart(x, y) { ensureAudio(); escCancel = false; return { kind: "pull", sx: x, sy: y, p0: power, dist: 0 }; }
 	function pullMove(d, x, y) {
+		if (escCancel) { pullTip("Cancelled · let go"); return; }
 		d.dist = Math.hypot(x - d.sx, y - d.sy);
 		var sz = Math.min(stage.clientWidth || 400, stage.clientHeight || 300);
 		power = Math.max(10, Math.min(1000, d.dist / (0.42 * sz) * 1000));
-		renderPower(); pullTip(d.dist > 12 ? "Power " + Math.round(power / 10) + "% · let go to shoot · slide back to cancel" : "Slide away from the ball to pull the cue back"); need();
+		renderPower(); pullTip(d.dist > 12 ? "Power " + Math.round(power / 10) + "% · let go to shoot · slide back or Esc to cancel" : "Slide away from the ball to pull the cue back (let go here = no shot)"); need();
 	}
 	function pullEnd(d) {
 		pullTip("");
+		if (escCancel) { escCancel = false; power = d.p0; renderPower(); need(); return; }
 		if (d.dist > 12 && power >= 25 && canShoot()) { S.power = Math.round(power); save(); shoot(); }
 		else { power = d.p0; renderPower(); need(); }
 	}
@@ -3081,6 +3100,18 @@
 	root.addEventListener("input", function (e) { if (e.target.classList && e.target.classList.contains("bl-elev")) setElev(+e.target.value); });
 
 	/* keyboard */
+	// Esc while winding up a shot (pulling the cue, holding HIT, dragging the power bar) cancels it: letting go then does not shoot
+	var escCancel = false;
+	document.addEventListener("keydown", function (e) {
+		if (e.key !== "Escape") return;
+		var pulling = (drag && drag.kind === "pull") || (d3 && d3.kind === "pull");
+		if (!pulling && !ch && !opDrag) return;
+		escCancel = true; e.preventDefault(); e.stopPropagation();
+		if (pulling) { var d = drag && drag.kind === "pull" ? drag : d3; power = d.p0; renderPower(); need(); }
+		if (ch && ch.on) { ch.on = false; power = ch.p0; renderPower(); need(); }
+		if (opDrag) { power = opP0; renderPower(); need(); }
+		pullTip("Cancelled · let go");
+	}, true);
 	document.addEventListener("keydown", function (e) {
 		var t = e.target, tag = t && t.tagName;
 		if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -3407,7 +3438,7 @@
 	/* ---------- rules ---------- */
 	function renderRules() {
 		var R = [
-			["How to play here", "<ul><li><b>Shooting</b>: press on the cue stick (or the white ball), pull back and let go: the further you pull, the harder it hits. Slide back to the start to cancel.</li><li><b>Jump shots</b>: raise the cue with the Cue up slider (J / Shift+J). From about 30° the white ball hops over a ball in its way: give it some power and room (a ball's width or two of space). Very hard and steep shots can send it off the table (a foul, ball in hand). Jump shots are allowed in every game here.</li><li><b>On a phone or in Fill window / full screen</b> the controls are on the table: pull the power bar on the right <b>down</b> and let go to shoot, or <b>hold HIT</b> (the power swings up and down) and let go; tap the little white ball for spin; 2D / 3D, camera and help sit top right.</li><li><b>Aim</b>: press on the table and drag; the cue follows your finger or mouse. Dragging far from the cue ball gives finer aim. For fine aiming drag the <b>aim strip</b> (under the table, or at the bottom of the table on a phone and in Fill window) left or right: slowly = a hair at a time, a quick swipe = a big turn. The ⟲ ⟳ buttons and the arrow keys turn it a hair at a time.</li><li><b>Power</b>: drag along the power bar and let go to shoot (or press Shoot / Space).</li><li><b>Spin</b>: drag the red dot on the little white ball. Top = follow (the cue ball keeps rolling after the hit), bottom = draw (it comes back), left / right = side spin, which changes how it comes off the cushions.</li><li><b>Ball in hand</b>: drag the white ball to where you want it, then aim.</li><li><b>The guide</b>: the dotted line shows where the cue ball goes, the circle where it touches the first ball, the yellow line where that ball goes and the blue line where the cue ball heads off (before spin). A red circle means that ball is not allowed first.</li></ul>"],
+			["How to play here", "<ul><li><b>Shooting</b>: press on the cue stick (or the white ball), pull back and let go: the further you pull, the harder it hits. <b>Changed your mind?</b> Slide back to the start (or press Esc) and let go: no shot.</li><li><b>Jump shots</b>: raise the cue with the Cue up slider (J / Shift+J). From about 30° the white ball hops over a ball in its way: give it some power and room (a ball's width or two of space). Very hard and steep shots can send it off the table (a foul, ball in hand). Jump shots are allowed in every game here.</li><li><b>On a phone or in Fill window / full screen</b> the controls are on the table: pull the power bar on the right <b>down</b> and let go to shoot, or <b>hold HIT</b> (the power swings up and down) and let go. To cancel, slide your finger off HIT (or sideways off the power bar) before letting go; tap the little white ball for spin; 2D / 3D, camera and help sit top right.</li><li><b>Aim</b>: press on the table and drag; the cue follows your finger or mouse. Dragging far from the cue ball gives finer aim. For fine aiming drag the <b>aim strip</b> (under the table, or at the bottom of the table on a phone and in Fill window) left or right: slowly = a hair at a time, a quick swipe = a big turn. The ⟲ ⟳ buttons and the arrow keys turn it a hair at a time.</li><li><b>Power</b>: drag along the power bar and let go to shoot (or press Shoot / Space).</li><li><b>Spin</b>: drag the red dot on the little white ball. Top = follow (the cue ball keeps rolling after the hit), bottom = draw (it comes back), left / right = side spin, which changes how it comes off the cushions.</li><li><b>Ball in hand</b>: drag the white ball to where you want it, then aim.</li><li><b>The guide</b>: the dotted line shows where the cue ball goes, the circle where it touches the first ball, the yellow line where that ball goes and the blue line where the cue ball heads off (before spin). A red circle means that ball is not allowed first.</li></ul>"],
 			["8-ball", "<ul><li>The first player breaks from behind the head string. If balls go in on the break the player carries on; the table stays <b>open</b>.</li><li>On an open table, the first ball you pot decides your group: <b>solids</b> (1-7) or <b>stripes</b> (9-15).</li><li>You must hit a ball of your group first, then pot one of your group or make any ball touch a cushion. Pot one of yours and you play again.</li><li>When your group is cleared, pot the <b>8</b> to win. Pot the 8 early, or in the same shot as a foul, and you lose. The 8 going in on the break is put back on its spot.</li><li><b>Fouls</b> (the cue ball goes in, no ball hit, the wrong ball first, no cushion after the hit) give the other player <b>ball in hand</b> anywhere on the table.</li><li>Here the shot is not called: any legal pot counts.</li></ul>"],
 			["9-ball and 10-ball", "<ul><li>Always hit the <b>lowest numbered</b> ball on the table first. Any ball you pot after a legal hit keeps you at the table.</li><li>Pot the 9 (10 in 10-ball) on a legal shot, even in a combination or on the break, and you win.</li><li>A foul gives the other player ball in hand anywhere; a 9 or 10 potted on a foul goes back on its spot.</li><li>No push-out and no three-foul rule here.</li></ul>"],
 			["Snooker", "<ul><li>15 reds (1 point each) and six colours: yellow 2, green 3, brown 4, blue 5, pink 6, black 7. Break off from the D.</li><li>Pot a red, then any colour (the colour you hit first is the one you nominate), then a red, and so on. Colours potted while reds remain come back on their spots.</li><li>When the reds are gone, pot the colours in order: yellow, green, brown, blue, pink, black.</li><li><b>Fouls</b> give the other player at least 4 points (or the value of the ball involved, up to 7): hitting the wrong ball first, potting a ball that isn't on, the cue ball going in, missing everything. After a foul the next player plays from where the cue ball stopped, or from the D if it went in.</li><li>The frame ends when the black goes in; a foul with only the black left also ends it. If the scores are level the black is re-spotted.</li><li>Not modelled here: free ball, the miss rule, touching balls and conceding (use New game).</li></ul>"],

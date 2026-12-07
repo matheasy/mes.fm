@@ -518,6 +518,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#fk .fk-mspanel {max-height:100%;}
 	}
 
+/* Shoot slid off while charging = let go cancels (2026-12-07) */
+#fk .is-cancel {filter:grayscale(0.85);opacity:0.65;outline:3px dashed #ef4444;outline-offset:3px;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -663,6 +666,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #fk .fk-camreset{border:1px solid rgba(51,51,51,0.70);background:rgba(82,82,82,0.60)}
 	body.dark-mode #fk .fk-smode{border:2px solid rgba(51,51,51,0.85)}
 	body.dark-mode #fk .fk-msheet{background:rgba(82,82,82,0.55)}
+	body.dark-mode #fk .is-cancel{outline:3px dashed #bc1010}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1044,7 +1048,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<li>Choose <b>Free-kick practice</b> and drag the ball on the small pitch (or press Random spot).</li>
 				<li>Click or tap in the goal where you want the ball to go. The dotted line shows its path (turn the guide off for a real test).</li>
 				<li>Set the power, the curl (side spin) and the dip (top spin; negative = back spin, the ball floats). Curl does not change where you aim: it changes the path, so you can bend the ball around the wall and still hit your spot.</li>
-				<li>Hold Shoot (or Space): the power bar swings up and down. Let go at the power you want (the white mark is the slider's target). Prefer the slider? Set Power to "Use the slider".</li>
+				<li>Hold Shoot (or Space): the power bar swings up and down. Let go at the power you want (the white mark is the slider's target). Changed your mind? Slide your finger off Shoot, or press Esc, before letting go: no shot. Prefer the slider? Set Power to "Use the slider".</li>
 			</ol>
 			<h3>Questions</h3>
 			<dl>
@@ -1125,7 +1129,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/free-kick/js/free-kick.js?v=5" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/free-kick/js/free-kick.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

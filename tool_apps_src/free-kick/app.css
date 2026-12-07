@@ -210,3 +210,6 @@
 		#fk .fk-msheet {padding:0.4em;}
 		#fk .fk-mspanel {max-height:100%;}
 	}
+
+/* Shoot slid off while charging = let go cancels (2026-12-07) */
+#fk .is-cancel {filter:grayscale(0.85);opacity:0.65;outline:3px dashed #ef4444;outline-offset:3px;}

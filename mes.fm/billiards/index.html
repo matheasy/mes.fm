@@ -638,6 +638,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	@media (max-height:420px) {#bl .bl-opow {bottom:82px;height:clamp(100px, 42%, 200px);width:36px;}}
 	#bl .bl-otop .bl-orot {font-size:1.1em;}
 
+/* cancelling a wind-up (2026-12-07): HIT / the power bar turn grey-red while letting go would cancel the shot */
+#bl .bl-ov .is-cancel {filter:grayscale(0.85);opacity:0.6;outline:3px dashed #ef4444;outline-offset:3px;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -794,6 +797,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #bl .bl-sphead button{border:1px solid rgba(51,51,51,0.30);background:#48515b}
 	body.dark-mode #bl .bl-otop .bl-ovis.is-on{border-color:#cc9b00;color:#ffd85c}
 	body.dark-mode #bl .bl-otop .bl-ozoom{border-color:#046bbd}
+	body.dark-mode #bl .bl-ov .is-cancel{outline:3px dashed #bc1010}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1250,7 +1254,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/billiards/js/billiards.js?v=31" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/billiards/js/billiards.js?v=32" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
