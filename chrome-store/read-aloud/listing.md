@@ -1,4 +1,4 @@
-# MES Read Aloud 1.12.0
+# MES Read Aloud 1.12.2
 
 Upload `store.zip`; images: `icon-128.png` (store icon), `screenshot-*.png`, `promo-440x280.png`.
 

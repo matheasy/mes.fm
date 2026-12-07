@@ -1,4 +1,4 @@
-# MES Video Speed Controller 1.2.1
+# MES Video Speed Controller 1.3.0
 
 Upload `store.zip`; images: `icon-128.png` (store icon), `screenshot-*.png`, `promo-440x280.png`.
 

@@ -177,6 +177,61 @@
   /* lines of one PDF page, top to bottom, [{ text, y (baseline, PDF units: up is bigger), size, x }] -> paragraphs. The page's usual line
      spacing is the median gap between neighbouring lines of the same size; a clearly bigger gap (1.4 x that) starts a new paragraph, as does a
      big change of font size (a heading). A word broken with a hyphen at a line end is joined again. */
+  /* reading order of a PDF page: an exact copy of readOrder() in tool_apps_src/pdf-editor/lib.js (mes.fm/pdf uses it for Read aloud and Find;
+     tool_apps_src/read-aloud-tests.js checks the two copies are the same: change both) */
+	function readOrder(lines) {
+		if (!lines || lines.length < 3) return lines || [];
+		// top to bottom first (the extension hands lines over in the PDF's own drawing order); lines on one row keep their order
+		lines = lines.slice().sort(function (a, b) { var d = b.y - a.y; return Math.abs(d) < 0.4 * Math.min(a.size, b.size) ? 0 : d; });
+		var blocks = [];
+		lines.forEach(function (l) {
+			var top = l.y + 0.88 * l.size, bot = l.y - 0.22 * l.size, best = null, bd = 1e9;
+			blocks.forEach(function (b) {
+				var last = b.ls[b.ls.length - 1], dy = last.y - l.y;
+				if (dy <= 0.2 * l.size || dy > 2.1 * Math.max(l.size, last.size)) return;
+				var r = l.size / last.size; if (r > 1.6 || r < 0.625) return;
+				var ov = Math.min(b.x1, l.x + l.w) - Math.max(b.x0, l.x); if (ov <= 0.2 * Math.min(l.w, b.x1 - b.x0)) return;
+				if (dy < bd) { bd = dy; best = b; }
+			});
+			if (best) { best.ls.push(l); best.x0 = Math.min(best.x0, l.x); best.x1 = Math.max(best.x1, l.x + l.w); best.y0 = Math.min(best.y0, bot); }
+			else blocks.push({ ls: [l], x0: l.x, x1: l.x + l.w, y0: bot, y1: top });
+		});
+		if (blocks.length < 2) return lines;
+		var out = [];
+		function cut(bs) {
+			if (bs.length === 1) { out.push.apply(out, bs[0].ls); return; }
+			var v = bs.slice().sort(function (a, b) { return a.x0 - b.x0; }), right = v[0].x1, i;
+			for (i = 1; i < v.length; i++) { if (v[i].x0 > right + 2 && !tableCut(v.slice(0, i), v.slice(i))) { cut(v.slice(0, i)); cut(v.slice(i)); return; } right = Math.max(right, v[i].x1); }
+			var h = bs.slice().sort(function (a, b) { return b.y1 - a.y1; }), low = h[0].y0, from = 0, parts = [];
+			for (i = 1; i < h.length; i++) { if (h[i].y1 < low - 0.5) { parts.push(h.slice(from, i)); from = i; } low = Math.min(low, h[i].y0); }
+			parts.push(h.slice(from));
+			// a row of tiles (big numbers over captions, small headings over text) splits into a band of numbers and a band of captions:
+			// join two bands that are both split into the same columns when their text sizes differ (a table's rows have one size, so a
+			// table still reads row by row)
+			for (i = 0; i + 1 < parts.length; i++) {
+				var a = parts[i], b = parts[i + 1], na = vcols(a), nb = vcols(b), sa = medSize(a), sb = medSize(b);
+				if (na > 1 && na === nb && vcols(a.concat(b)) === na && Math.max(sa, sb) > 1.15 * Math.min(sa, sb)) { parts.splice(i, 2, a.concat(b)); i--; }
+			}
+			if (parts.length > 1) { parts.forEach(cut); return; }
+			// overlapping blocks with no clean cut (a table row whose label sits a little lower than its numbers): rows top to bottom,
+			// a block joins the row when its middle falls inside the row's height, each row left to right
+			var rows = [];
+			h.forEach(function (b) { var mid = (b.y0 + b.y1) / 2, r = rows[rows.length - 1]; if (r && mid <= r.y1 && mid >= r.y0) { r.bs.push(b); r.y0 = Math.min(r.y0, b.y0); } else rows.push({ bs: [b], y0: b.y0, y1: b.y1 }); });
+			rows.forEach(function (r) { r.bs.sort(function (a, b) { return a.x0 - b.x0; }).forEach(function (b) { out.push.apply(out, b.ls); }); });
+		}
+		// a table's cells are one-line blocks lined up in rows: don't read it column by column
+		function tableCut(a, b) {
+			var one = function (bs) { return bs.every(function (x) { return x.ls.length === 1; }); };
+			if (!one(a) || !one(b)) return false;
+			var sm = a.length <= b.length ? a : b, other = sm === a ? b : a, hit = 0;
+			sm.forEach(function (x) { var l = x.ls[0]; if (other.some(function (y) { return Math.abs(y.ls[0].y - l.y) < 0.4 * l.size; })) hit++; });
+			return hit >= Math.max(2, 0.6 * sm.length);
+		}
+		function vcols(bs) { var v = bs.slice().sort(function (a, b) { return a.x0 - b.x0; }), right = v[0].x1, n = 1; for (var k = 1; k < v.length; k++) { if (v[k].x0 > right + 2) n++; right = Math.max(right, v[k].x1); } return n; }
+		function medSize(bs) { var z = []; bs.forEach(function (b) { b.ls.forEach(function (l) { z.push(l.size); }); }); z.sort(function (a, b) { return a - b; }); return z[z.length >> 1] || 1; }
+		cut(blocks);
+		return out;
+	}
   function pdfParas(lines) {
     var L = [], gaps = [];
     for (var i = 0; i < lines.length; i++) { var t = String(lines[i].text || '').replace(/\s+/g, ' ').trim(); if (t) L.push({ text: t, y: lines[i].y, size: lines[i].size || 10 }); }
@@ -295,7 +350,7 @@
   }
 
   var api = { fcConfig: fcConfig, fcApiUrl: fcApiUrl, fcParas: fcParas, htmlParas: htmlParas, docsId: docsId, docsItems: docsItems, docsInfo: docsInfo, docsUrls: docsUrls, docsHtmlParas: docsHtmlParas, parasToItems: parasToItems, decodeEntities: decodeEntities,
-              isPdfUrl: isPdfUrl, isDocxUrl: isDocxUrl, pdfParas: pdfParas, pdfRepeats: pdfRepeats, voiceGroups: voiceGroups, voiceKind: voiceKind, speechHelp: speechHelp, voiceMatches: voiceMatches, fold: fold, defaultConfig: defaultConfig, builtins: builtins, normConfig: normConfig, merge: merge, profileById: profileById, resolveProfile: resolveProfile,
+              isPdfUrl: isPdfUrl, isDocxUrl: isDocxUrl, pdfParas: pdfParas, readOrder: readOrder, pdfRepeats: pdfRepeats, voiceGroups: voiceGroups, voiceKind: voiceKind, speechHelp: speechHelp, voiceMatches: voiceMatches, fold: fold, defaultConfig: defaultConfig, builtins: builtins, normConfig: normConfig, merge: merge, profileById: profileById, resolveProfile: resolveProfile,
               uid: uid, contrastText: contrastText, buildText: buildText, locate: locate, posOf: posOf };
   root.MESRA = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -76,6 +76,9 @@ const h = new P.History(3); h.reset("a"); eq(h.canUndo(), false, "nothing to und
 	eq(P.readOrder(tiles).map(l => l.text).join(" "), "Head 271 cap a1 cap a2 5,526 cap b1 cap b2", "tiles: each number with its caption");
 	const table = [L("h1", 40, 700, 60), L("h2", 220, 700, 60), L("r1a", 40, 670, 60), L("r1b", 220, 670, 60), L("r2a", 40, 640, 60), L("r2b", 220, 640, 60)];
 	eq(P.readOrder(table).map(l => l.text).join(" "), "h1 h2 r1a r1b r2a r2b", "a table still reads row by row");
+	const lowLabel = [L("Head", 40, 760, 500), L("55", 220, 700, 30), L("79,340", 320, 700, 50), L("Top 1%", 40, 698, 50), L("498", 220, 670, 30), L("27,650", 320, 670, 50), L("Next 9%", 40, 668, 50)];
+	eq(P.readOrder(lowLabel).map(l => l.text).join(" "), "Head Top 1% 55 79,340 Next 9% 498 27,650", "a slightly lower row label is read first in its row");
+	eq(P.readOrder(cards.slice().reverse()).map(l => l.text).join(" "), "H1 x1 x2 H2 y1 y2", "lines in any order come out the same");
 	eq(P.readOrder(cards).map(l => l.text).join(" "), "H1 x1 x2 H2 y1 y2", "cards: heading then its own text");
 }
 console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);

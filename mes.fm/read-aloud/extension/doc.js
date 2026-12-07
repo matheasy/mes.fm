@@ -52,7 +52,7 @@
     for (var n = 1; n <= pdf.numPages; n++) {
       if (n % 5 === 1) say('Reading page ' + n + ' of ' + pdf.numPages + '\u2026');
       var page = await pdf.getPage(n), tc = await page.getTextContent();
-      pages.push(linesOf(tc.items));
+      pages.push(R.readOrder(linesOf(tc.items)));   // columns and side-by-side boxes one at a time, like mes.fm/pdf
       page.cleanup();
     }
     var rep = R.pdfRepeats(pages);   // running headers and footers are left out (they would be read on every page)

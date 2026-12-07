@@ -62,6 +62,8 @@
 	   Returns the same line objects in reading order; a one-column page comes back unchanged. */
 	function readOrder(lines) {
 		if (!lines || lines.length < 3) return lines || [];
+		// top to bottom first (the extension hands lines over in the PDF's own drawing order); lines on one row keep their order
+		lines = lines.slice().sort(function (a, b) { var d = b.y - a.y; return Math.abs(d) < 0.4 * Math.min(a.size, b.size) ? 0 : d; });
 		var blocks = [];
 		lines.forEach(function (l) {
 			var top = l.y + 0.88 * l.size, bot = l.y - 0.22 * l.size, best = null, bd = 1e9;
@@ -92,7 +94,11 @@
 				if (na > 1 && na === nb && vcols(a.concat(b)) === na && Math.max(sa, sb) > 1.15 * Math.min(sa, sb)) { parts.splice(i, 2, a.concat(b)); i--; }
 			}
 			if (parts.length > 1) { parts.forEach(cut); return; }
-			h.forEach(function (b) { out.push.apply(out, b.ls); });   // overlapping blocks with no clean cut: top to bottom
+			// overlapping blocks with no clean cut (a table row whose label sits a little lower than its numbers): rows top to bottom,
+			// a block joins the row when its middle falls inside the row's height, each row left to right
+			var rows = [];
+			h.forEach(function (b) { var mid = (b.y0 + b.y1) / 2, r = rows[rows.length - 1]; if (r && mid <= r.y1 && mid >= r.y0) { r.bs.push(b); r.y0 = Math.min(r.y0, b.y0); } else rows.push({ bs: [b], y0: b.y0, y1: b.y1 }); });
+			rows.forEach(function (r) { r.bs.sort(function (a, b) { return a.x0 - b.x0; }).forEach(function (b) { out.push.apply(out, b.ls); }); });
 		}
 		// a table's cells are one-line blocks lined up in rows: don't read it column by column
 		function tableCut(a, b) {
