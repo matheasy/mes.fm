@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-06T21:32:37-07:00",
-   "newest": "Space Arms Race Commander Rockin' the Illuminati Space Hands Sign 🛰🛸🫶👀",
+   "updated": "2026-12-06T21:40:02-07:00",
+   "newest": "Midterm Grade Calculator",
    "latest": [
+    {
+     "t": "Midterm Grade Calculator",
+     "l": "https://mes.fm/midterm-grade-calculator",
+     "d": "2026-12-06"
+    },
     {
      "t": "Space Arms Race Commander Rockin' the Illuminati Space Hands Sign 🛰🛸🫶👀",
      "l": "https://mes.fm/space-hands-race",
@@ -31,11 +36,6 @@
      "t": "CWA / WAM Calculator",
      "l": "https://mes.fm/cwa-calculator",
      "d": "2026-12-03"
-    },
-    {
-     "t": "David Hughes fake 9/11 response with fake AI images",
-     "l": "https://mes.fm/david-hughes-ai-ambulance",
-     "d": "2026-12-01"
     }
    ]
   },
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-03T20:34:52-07:00",
-   "newest": "CWA / WAM Calculator",
+   "updated": "2026-12-06T21:40:02-07:00",
+   "newest": "Midterm Grade Calculator",
    "latest": [
+    {
+     "t": "Midterm Grade Calculator",
+     "l": "https://mes.fm/midterm-grade-calculator",
+     "d": "2026-12-06"
+    },
     {
      "t": "CWA / WAM Calculator",
      "l": "https://mes.fm/cwa-calculator",
@@ -69,11 +74,6 @@
     {
      "t": "Hover Racer",
      "l": "https://mes.fm/hover-racer",
-     "d": "2026-11-30"
-    },
-    {
-     "t": "Home Wiring Simulator",
-     "l": "https://mes.fm/home-wiring",
      "d": "2026-11-30"
     }
    ]
