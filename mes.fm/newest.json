@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06",
+ "generated": "2026-12-07",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/crm",
+   "title": "CRM",
+   "icon": "/img/crm-logo.png",
+   "desc": "Contacts, companies, a drag-and-drop deals pipeline and follow-up reminders. Private, synced to your own cloud or Hive.",
+   "added": "2026-12-07",
+   "kind": "tool"
+  },
+  {
    "href": "/hand-anatomy",
    "title": "How Your Hand Works",
    "icon": "/img/hand-anatomy-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Curl it round the wall, dip it, knuckle it, win the shootout. Kick or keep vs the computer, a friend or online.",
    "added": "2026-11-23",
    "kind": "tool"
-  },
-  {
-   "href": "/investment-tracker",
-   "title": "Investment Tracker",
-   "icon": "/img/investment-tracker-logo.png",
-   "desc": "A private portfolio tracker for stocks, ETFs and crypto: live prices, gains, dividends, realized gains by tax year, wallet balances and CSV import.",
-   "added": "2026-11-23",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/crm",
+   "title": "CRM",
+   "icon": "/img/crm-logo.png",
+   "desc": "Contacts, companies, a drag-and-drop deals pipeline and follow-up reminders. Private, synced to your own cloud or Hive.",
+   "added": "2026-12-07",
+   "kind": "tool"
+  },
   {
    "href": "/midterm-grade-calculator",
    "title": "Midterm Grade Calculator",
@@ -251,14 +259,6 @@
    "icon": "/img/password-check-logo.png",
    "desc": "Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.",
    "added": "2026-11-30",
-   "kind": "tool"
-  },
-  {
-   "href": "/sfx",
-   "title": "Sound Effect Maker",
-   "icon": "/img/sfx-logo.png",
-   "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
-   "added": "2026-11-28",
    "kind": "tool"
   }
  ]

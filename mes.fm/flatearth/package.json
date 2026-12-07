@@ -1,0 +1,9 @@
+{
+  "name": "mes-flatearth-builder",
+  "private": true,
+  "description": "Build-time generator for mes.fm/flatearth and its section pages. Not deployed; run manually before committing.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
