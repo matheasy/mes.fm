@@ -42,7 +42,7 @@
 	}
 	var LINE_H = 1.2, ASCENT = 0.86, PAD = 3;
 	// height of a text annotation holding n lines
-	function textHeight(n, size) { return n * size * LINE_H + PAD * 2; }
+	function textHeight(n, size, lh) { return n * size * (lh || LINE_H) + PAD * 2; }
 	/* ---------- turning a page's text items into editable lines (for the Edit text tool) ----------
 	 * items: [{ str, transform:[a,b,c,d,e,f], width, height, fontName }] in PDF user space; styles[fontName].fontFamily tells serif / monospace / sans */
 	function groupText(items, styles) {
@@ -112,6 +112,47 @@
 		function medSize(bs) { var z = []; bs.forEach(function (b) { b.ls.forEach(function (l) { z.push(l.size); }); }); z.sort(function (a, b) { return a - b; }); return z[z.length >> 1] || 1; }
 		cut(blocks);
 		return out;
+	}
+	// how a colour looks under the "Dark pages" filter (CSS invert(0.92) hue-rotate(180deg)): things that stand in for the page itself
+	// (an Edit text patch and its text) are shown that way, so they match the flipped page; the file keeps the real colours
+	function darkCol(hex) {
+		var c = hexToRgb(hex), f = function (v) { return v * 0.08 + (1 - v) * 0.92; }, r = f(c[0]), g = f(c[1]), b = f(c[2]), k = function (v) { return clamp(v, 0, 1) * 255; };
+		return rgbToHex(k(-0.574 * r + 1.43 * g + 0.144 * b), k(0.426 * r + 0.43 * g + 0.144 * b), k(0.426 * r + 1.43 * g - 0.856 * b));
+	}
+	// the right edge of the column a line sits in: the lines above and below it of a similar size that overlap it and are close
+	// (an edited line wraps inside its own column instead of running across the next one)
+	function colRight(lines, l) {
+		var set = [l], x0 = l.x, x1 = l.x + l.w, grew = true;
+		while (grew) { grew = false; lines.forEach(function (c) {
+			if (set.indexOf(c) >= 0) return; var r = c.size / l.size; if (r > 1.6 || r < 0.625) return;
+			var ov = Math.min(x1, c.x + c.w) - Math.max(x0, c.x); if (ov <= 0.2 * Math.min(c.w, x1 - x0)) return;
+			var near = set.some(function (m) { var dy = Math.abs(m.y - c.y); return dy > 0.2 * c.size && dy <= 2.1 * Math.max(c.size, m.size); }); if (!near) return;
+			set.push(c); x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x + c.w); grew = true; }); }
+		return x1;
+	}
+	// the colour of the paper behind something: the most common colour among the samples (text and lines touching the edge are left out);
+	// samples are [r, g, b, a]; transparent ones are skipped
+	function paperOf(samples) {
+		var bins = {}, best = null; samples.forEach(function (d) { if (d[3] < 250) return; var key = (d[0] >> 4) + "," + (d[1] >> 4) + "," + (d[2] >> 4), b = bins[key] || (bins[key] = { n: 0, r: 0, g: 0, b: 0 }); b.n++; b.r += d[0]; b.g += d[1]; b.b += d[2]; if (!best || b.n > best.n) best = b; });
+		return best ? rgbToHex(best.r / best.n, best.g / best.n, best.b / best.n) : null;
+	}
+	// the text colour inside a box: the pixel that differs most from the paper (anti-aliased edges are lighter, the core of a letter is the ink)
+	function inkOf(samples, paper) {
+		var q = hexToRgb(paper || "#ffffff"), p = { r: q[0] * 255, g: q[1] * 255, b: q[2] * 255 }, best = null, bd = -1; samples.forEach(function (d) { if (d[3] < 250) return; var x = Math.abs(d[0] - p.r) + Math.abs(d[1] - p.g) + Math.abs(d[2] - p.b); if (x > bd) { bd = x; best = d; } });
+		return best && bd > 60 ? rgbToHex(best[0], best[1], best[2]) : null;
+	}
+	// the paragraph a line belongs to: the lines just above / below it, of the same size, overlapping it, one line-gap apart,
+	// top to bottom, plus its text joined into one (a word split by a hyphen at a line end is joined again)
+	function paraOf(lines, l) {
+		var set = [l], grew = true;
+		while (grew) { grew = false; lines.forEach(function (c) {
+			if (set.indexOf(c) >= 0) return; var r = c.size / l.size; if (r > 1.12 || r < 0.89) return;
+			var ok = set.some(function (m) { var dy = Math.abs(m.y - c.y), ov = Math.min(m.x + m.w, c.x + c.w) - Math.max(m.x, c.x); return dy > 0.6 * c.size && dy <= 1.75 * c.size && ov > 0.2 * Math.min(m.w, c.w) && Math.abs(m.x - c.x) < 3 * c.size; });
+			if (ok) { set.push(c); grew = true; } }); }
+		set.sort(function (a, b) { return b.y - a.y; });
+		var text = ""; set.forEach(function (m, i) { var t = m.text.trim(); if (!i) text = t; else if (/[a-z]-$/.test(text) && /^[a-z]/.test(t)) text = text.slice(0, -1) + t; else text += " " + t; });
+		var x0 = Math.min.apply(null, set.map(function (m) { return m.x; })), x1 = Math.max.apply(null, set.map(function (m) { return m.x + m.w; }));
+		return { lines: set, text: text, x0: x0, x1: x1, top: set[0].y + 0.95 * l.size, bot: set[set.length - 1].y - 0.28 * l.size, gap: set.length > 1 ? (set[0].y - set[set.length - 1].y) / (set.length - 1) : 0 };
 	}
 	function readLines(items, styles) { return readOrder(groupText(items, styles)); }
 	function familyOf(i, styles) { var f = styles && styles[i.fontName] && styles[i.fontName].fontFamily || "", n = String(i.fontName || "") + " " + f; return /mono|courier|consol/i.test(n) ? "mono" : /serif/i.test(f) && !/sans/i.test(f) || /times|georgia|garamond|minion|palatino|serif/i.test(n) && !/sans/i.test(n) ? "serif" : "sans"; }
@@ -307,7 +348,7 @@
 		for (var i = 0; i < starts.length; i++) { var s0 = starts[i], s1 = s0 + lens[i]; if (s1 <= a) continue; if (s0 >= b) break; var x = Math.max(a, s0) - s0, y = Math.min(b, s1) - s0; if (y > x) out.push({ li: i, a: x, b: y }); }
 		return out;
 	}
-	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
+	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);
 
@@ -397,7 +438,7 @@
 	PD.measure = function (a, str) { mctx.font = PD.cssFont(a, 100); return mctx.measureText(str).width / 100 * (a.size || 12); };   // widths of the standard fonts match their system look-alikes closely; the export wraps with the same function
 	PD.layoutText = function (a) {
 		var raster = !M.winAnsiOk(a.text || ""), inner = Math.max(8, a.w - M.PAD * 2); a.raster = raster; a.lines = M.wrapLines(a.text || "", inner, function (s) { return PD.measure(a, s); });
-		var h = M.textHeight(a.lines.length, a.size); a.y = a.y + a.h - h; a.h = h; return a;   // grows downward: the top edge stays put
+		var h = M.textHeight(a.lines.length, a.size, a.lh); a.y = a.y + a.h - h; a.h = h; return a;   // grows downward: the top edge stays put
 	};
 
 	/* ---------- painting annotations (also used to flatten pages) ---------- */
@@ -406,6 +447,7 @@
 	PD.image = function (id) { var r = PD.images[id]; if (!r) return null; if (!r.el) { r.el = new Image(); r.el.onload = function () { PD.emit("imgload"); }; r.el.src = r.data; } return r.el.complete && r.el.naturalWidth ? r.el : null; };
 	PD.stampPath = function (kind) { return kind === "check" ? [[0.08, 0.55], [0.38, 0.88], [0.94, 0.12]] : kind === "cross" ? null : null; };
 	PD.paintAnnot = function (ctx, vp, a, state) {
+		if (a.pg && state && state.dark) { var d = {}; for (var kk in a) d[kk] = a[kk]; ["fill", "color", "bg", "stroke"].forEach(function (f) { if (d[f]) d[f] = M.darkCol(d[f]); }); a = d; }
 		var s = vp.scale; ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
 		switch (a.t) {
 			case "pen": ctx.globalAlpha = a.alpha || 1; ctx.strokeStyle = a.color; ctx.lineWidth = Math.max(0.5, vp.len(a.width)); ctx.beginPath(); a.pts.forEach(function (p, i) { var v = vp.toView(p[0], p[1]); if (i) ctx.lineTo(v[0], v[1]); else ctx.moveTo(v[0], v[1]); }); if (a.pts.length === 1) { var v0 = vp.toView(a.pts[0][0], a.pts[0][1]); ctx.lineTo(v0[0] + 0.01, v0[1]); } ctx.stroke(); break;
@@ -439,12 +481,12 @@
 		if (!(a.lines && a.lines.length)) return;
 		if (a.raster) { var cv = PD.rasterText(a, Math.max(2, s * 2)); ctx.translate(origin[0], origin[1]); ctx.rotate(vp.rot * Math.PI / 180); ctx.drawImage(cv, 0, 0, a.w * s, a.h * s); return; }
 		ctx.translate(origin[0], origin[1]); ctx.rotate(vp.rot * Math.PI / 180); ctx.fillStyle = a.color; ctx.font = PD.cssFont(a, a.size * s); ctx.textBaseline = "alphabetic";
-		a.lines.forEach(function (line, i) { var w = PD.measure(a, line), dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; ctx.fillText(line, dx * s, (M.PAD + M.ASCENT * a.size + i * a.size * M.LINE_H) * s); });
+		a.lines.forEach(function (line, i) { var w = PD.measure(a, line), dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; ctx.fillText(line, dx * s, (M.PAD + M.ASCENT * a.size + i * a.size * (a.lh || M.LINE_H)) * s); });
 	}
 	// text with characters the standard PDF fonts cannot show (Cyrillic, Greek, CJK...) is drawn to a picture, in the editor and in the file alike
 	PD.rasterText = function (a, k) {
 		var cv = document.createElement("canvas"); cv.width = Math.ceil(a.w * k); cv.height = Math.ceil(a.h * k); var c = cv.getContext("2d"); c.fillStyle = a.color; c.font = PD.cssFont(a, a.size * k).replace(CSSF[a.font || "sans"], CSSF[a.font || "sans"] + ', "Noto Sans", "Segoe UI", sans-serif'); c.textBaseline = "alphabetic";
-		a.lines.forEach(function (line, i) { var w = c.measureText(line).width / k, dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; c.fillText(line, dx * k, (M.PAD + M.ASCENT * a.size + i * a.size * M.LINE_H) * k); }); return cv;
+		a.lines.forEach(function (line, i) { var w = c.measureText(line).width / k, dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; c.fillText(line, dx * k, (M.PAD + M.ASCENT * a.size + i * a.size * (a.lh || M.LINE_H)) * k); }); return cv;
 	};
 	PD.paintAll = function (ctx, vp, annots, state) { annots.forEach(function (a) { if (a.formKey && a.t !== "img" && state && state.skipForm) return; PD.paintAnnot(ctx, vp, a, state); }); };
 
@@ -513,10 +555,21 @@
 	}
 	PD.on("rendered", readAhead); PD.on("cur", readAhead);
 	// the page's own colour near a point, for the whiteout under edited text
-	PD.sampleColor = function (p, x, y, w, h) {
-		var el = PD.pageEl(p); if (!el || !p._rendered) return "#ffffff"; var cv = el.querySelector(".pd-c"), vp = PD.vp(p), k = cv.width / vp.width, a = vp.toView(x, y), b = vp.toView(x + w, y + h), ctx = cv.getContext("2d"), pts = [[Math.min(a[0], b[0]) - 3, Math.min(a[1], b[1]) - 3], [Math.max(a[0], b[0]) + 3, Math.min(a[1], b[1]) - 3], [Math.min(a[0], b[0]) - 3, Math.max(a[1], b[1]) + 3], [Math.max(a[0], b[0]) + 3, Math.max(a[1], b[1]) + 3]], r = 0, g = 0, bl = 0, n = 0;
-		pts.forEach(function (q) { try { var d = ctx.getImageData(Math.max(0, Math.round(q[0] * k)), Math.max(0, Math.round(q[1] * k)), 1, 1).data; r += d[0]; g += d[1]; bl += d[2]; n++; } catch (e) {} }); return n ? M.rgbToHex(r / n, g / n, bl / n) : "#ffffff";
-	};
+	// pixels of the page's own picture (the PDF's real colours, whatever the Dark pages view shows) in a PDF-space box:
+	// ring = points just outside the box (the paper round it), else a grid inside it
+	function pagePixels(p, x, y, w, h, ring) {
+		var el = PD.pageEl(p); if (!el || !p._rendered) return []; var cv = el.querySelector(".pd-c"); if (!cv || !cv.width) return []; var vp = PD.vp(p), k = cv.width / vp.width, a = vp.toView(x, y), b = vp.toView(x + w, y + h), ctx = cv.getContext("2d"),
+			L = Math.min(a[0], b[0]), R = Math.max(a[0], b[0]), T = Math.min(a[1], b[1]), B = Math.max(a[1], b[1]), pts = [], i, j;
+		if (ring) { var o = 3; for (i = 0; i <= 8; i++) { var px = L - o + (R - L + 2 * o) * i / 8; pts.push([px, T - o], [px, B + o]); } for (i = 1; i < 4; i++) { var py = T + (B - T) * i / 4; pts.push([L - o, py], [R + o, py]); } }
+		else { var nx = Math.max(4, Math.min(80, Math.round((R - L) * k / 2))), ny = Math.max(3, Math.min(20, Math.round((B - T) * k / 2))); for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) pts.push([L + (R - L) * (i + 0.5) / nx, T + (B - T) * (j + 0.5) / ny]); }
+		var out = []; pts.forEach(function (q) { var X = Math.round(q[0] * k), Y = Math.round(q[1] * k); if (X < 0 || Y < 0 || X >= cv.width || Y >= cv.height) return; try { out.push(Array.prototype.slice.call(ctx.getImageData(X, Y, 1, 1).data)); } catch (e) {} }); return out;
+	}
+	PD.sampleColor = function (p, x, y, w, h) { return M.paperOf(pagePixels(p, x, y, w, h, true)) || "#ffffff"; };
+	// the colour of the text inside a box (null when nothing stands out from the paper)
+	PD.sampleInk = function (p, x, y, w, h, paper) { return M.inkOf(pagePixels(p, x, y, w, h, false), paper); };
+	PD.darkPages = function () { var r = document.getElementById("pd"); return !!(r && r.classList.contains("pd-darkpg")); };
+	// how an annotation's colour shows on screen: patches that stand in for the page (pg) follow the Dark pages view
+	PD.showCol = function (a, col) { return col && a && a.pg && PD.darkPages() ? M.darkCol(col) : col; };
 	PD.selAnnot = function () { if (!PD.sel || !PD.doc) return null; var p = PD.page(PD.sel.page); if (!p) return null; for (var i = 0; i < p.annots.length; i++) if (p.annots[i].id === PD.sel.id) return p.annots[i]; return null; };
 	// corner handles of the selected annotation in view pixels: { name: [px, py] }
 	PD.handles = function (p, a, vp) {
@@ -538,7 +591,7 @@
 	function paintOverlay(p) {
 		var el = PD.pageEl(p); if (!el) return; var cv = el.querySelector(".pd-o"); if (!cv.width) return; var k = cv.width / (parseFloat(cv.style.width) || 1) || dpr(), ctx = cv.getContext("2d"), vp = PD.vp(p);
 		ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, 0, 0);
-		PD.paintAll(ctx, vp, p.annots, { skipForm: PD.tool === "form" }); if (p._live) PD.paintAnnot(ctx, vp, p._live);
+		var st = { skipForm: PD.tool === "form", dark: PD.darkPages() }; PD.paintAll(ctx, vp, p.annots, st); if (p._live) PD.paintAnnot(ctx, vp, p._live, st);
 		var a = PD.sel && PD.sel.page === p.id ? PD.selAnnot() : null;
 		if (a && !p._hideSel) {
 			ctx.save(); ctx.strokeStyle = "#2f80ff"; ctx.fillStyle = "#fff"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
@@ -582,7 +635,7 @@
 	var TOOLS = [
 		{ id: "select", name: "Select", icon: "↖", key: "v", hint: "Click an item to select it. Drag to move, drag a corner to resize, press Delete to remove. Drag over the page's own text (or double-click a word) to copy or highlight it." },
 		{ id: "text", name: "Text", icon: "T", key: "t", hint: "Click the page where the text should start, then type." },
-		{ id: "edittext", name: "Edit text", icon: "✎", key: "e", hint: "Click a line of existing text to change it." },
+		{ id: "edittext", name: "Edit text", icon: "✎", key: "e", hint: "Click existing text to change its paragraph." },
 		{ id: "draw", name: "Draw", icon: "✏", key: "p", hint: "Draw freehand with a mouse, finger or pen." },
 		{ id: "highlight", name: "Highlight", icon: "▨", key: "h", hint: "Drag over the text to highlight." },
 		{ id: "shapes", name: "Shapes", icon: "▭", key: "s", hint: "Drag to draw. Hold Shift for a square, circle or straight angle." },
@@ -676,7 +729,7 @@
 		if (t === "select") { add(el('<span class="pd-note">' + (PD.touchUI ? "Tap an item to select it, drag it (or its round handle) to move it, tap a selected text to type in it." : "Click an item to select it. Its options appear here.") + '</span>')); return; }
 		if (t === "text") add(textControls(P.text, null));
 		else if (t === "form") add(el('<span class="pd-note">Click a highlighted field and type. Check boxes and drop-downs work too. What you fill in is saved into the PDF when you download it.</span>'));
-		else if (t === "edittext") add(el('<span class="pd-note">Click a line of text. The old text is covered with a patch in the paper colour and an editable box takes its place.</span>'));
+		else if (t === "edittext") add(el('<span class="pd-note">Click existing text. Its paragraph is covered with a patch in the paper colour and an editable box in the same colour and spacing takes its place, wrapping inside its column.</span>'));
 		else if (t === "draw") { add(swatches("Colour", COLORS, function () { return P.draw.color; }, binder(P.draw, "color"), true)); add(range("Width", 1, 14, 1, function () { return P.draw.width; }, binder(P.draw, "width"), " pt")); }
 		else if (t === "highlight") { add(seg("", [["box", "Box"], ["free", "Freehand"]], function () { return P.hl.mode; }, binder(P.hl, "mode"))); add(swatches("Colour", HL, function () { return P.hl.color; }, binder(P.hl, "color"), true)); }
 		else if (t === "shapes") { add(seg("", [["rect", "Rectangle"], ["ellipse", "Ellipse"], ["line", "Line"], ["arrow", "Arrow"]], function () { return P.shape.kind; }, binder(P.shape, "kind"))); add(swatches("Line", COLORS, function () { return P.shape.stroke; }, binder(P.shape, "stroke"), true)); add(range("Width", 1, 12, 1, function () { return P.shape.sw; }, binder(P.shape, "sw"), " pt")); add(select("Fill", [["", "None"], ["#ffffff", "White"], ["#ffeb3b", "Yellow"], ["#000000", "Black"]], function () { return P.shape.fill || ""; }, function (v, f) { binder(P.shape, "fill")(v || "", f); })); }
@@ -730,7 +783,7 @@
 		if (tap && e.pointerId === tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null;
 		if (!drag) return; var c = drag.c, pt = toPdfFrom(c, e);
 		if (drag.kind === "pen") { var l = drag.live, last = l.pts[l.pts.length - 1]; if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.6 / PD.zoom) { l.pts.push(pt); PD.repaint(c.p); } }
-		else if (drag.kind === "shape") { if (drag.paper == null && PD.tool === "cover") drag.paper = PD.sampleColor(c.p, Math.min(drag.x0, pt[0]), Math.min(drag.y0, pt[1]), Math.abs(pt[0] - drag.x0), Math.abs(pt[1] - drag.y0)); drag.live = shapeFrom(drag, pt[0], pt[1], e.shiftKey); if (drag.paper) drag.live.fill = P.cover.mode === "paper" && PD.tool === "cover" ? PD.sampleColor(c.p, drag.live.x, drag.live.y, drag.live.w, drag.live.h) : drag.live.fill; c.p._live = drag.live; PD.repaint(c.p); }
+		else if (drag.kind === "shape") { if (drag.paper == null && PD.tool === "cover") drag.paper = PD.sampleColor(c.p, Math.min(drag.x0, pt[0]), Math.min(drag.y0, pt[1]), Math.abs(pt[0] - drag.x0), Math.abs(pt[1] - drag.y0)); drag.live = shapeFrom(drag, pt[0], pt[1], e.shiftKey); if (drag.paper && P.cover.mode === "paper" && PD.tool === "cover") { drag.live.fill = PD.sampleColor(c.p, drag.live.x, drag.live.y, drag.live.w, drag.live.h); drag.live.pg = 1; } c.p._live = drag.live; PD.repaint(c.p); }
 		else if (drag.kind === "move") { var dx = pt[0] - drag.last[0], dy = pt[1] - drag.last[1]; if (!drag.moved && Math.hypot(dx, dy) < 1.5 / PD.zoom) return; drag.moved = true; drag.last = pt; M.move(drag.a, dx, dy); keepOn(c.p, drag.a); PD.repaint(c.p); }
 		else if (drag.kind === "resize") { resizeTo(drag, pt, e.shiftKey); PD.repaint(c.p); drag.moved = true; }
 		e.preventDefault();
@@ -769,7 +822,7 @@
 
 	/* ----- text ----- */
 	PD.makeText = function (p, x, top, props, text) {
-		var a = Object.assign({ t: "text", x: x, w: 220, text: text || "", size: 14, font: "sans", bold: false, italic: false, color: "#111111", align: "left", bg: null }, props); a.h = M.textHeight(1, a.size); a.y = top - a.h; var vb = p.W; if (a.x + a.w > p.x0 + p.W) a.x = Math.max(p.x0 + 4, p.x0 + p.W - a.w - 4); PD.layoutText(a); return a;
+		var a = Object.assign({ t: "text", x: x, w: 220, text: text || "", size: 14, font: "sans", bold: false, italic: false, color: "#111111", align: "left", bg: null }, props); a.h = M.textHeight(1, a.size, a.lh); a.y = top - a.h; var vb = p.W; if (a.x + a.w > p.x0 + p.W) a.x = Math.max(p.x0 + 4, p.x0 + p.W - a.w - 4); PD.layoutText(a); return a;
 	};
 	function textDown(c) { var hit = M.pick(c.p.annots, c.x, c.y, c.tol); if (hit && hit.t === "text") { c.e.preventDefault(); return editText(c.p, hit); } var t = P.text, a = PD.makeText(c.p, c.x, c.y, { size: t.size, font: t.font, bold: t.bold, italic: t.italic, color: t.color, align: t.align, bg: t.bg || null }); PD.addAnnot(c.p, a); c.e.preventDefault(); editText(c.p, a, true); }
 	var editing = null, ta = null, tebar = null, tew = null;
@@ -777,7 +830,7 @@
 	function placeTa(p, a) {
 		var pe = PD.pageEl(p); if (!pe) return; var r = pe.getBoundingClientRect(), vp = PD.vp(p), o = vp.toView(a.x, a.y + a.h), s = PD.zoom, fs = a.size * s, f = fs < 16 ? 16 / fs : 1;
 		ta.style.left = (r.left + o[0]) + "px"; ta.style.top = (r.top + o[1]) + "px"; ta.style.width = (a.w * s * f) + "px"; ta.style.height = (a.h * s * f) + "px";
-		ta.style.transformOrigin = "0 0"; ta.style.transform = "rotate(" + vp.rot + "deg)" + (f > 1 ? " scale(" + (1 / f) + ")" : ""); ta.style.font = PD.cssFont(a, fs * f); ta.style.lineHeight = (M.LINE_H * fs * f) + "px"; ta.style.padding = (M.PAD * s * f) + "px"; ta.style.borderWidth = Math.max(1, Math.round(2 * f)) + "px"; ta.style.color = a.color; ta.style.textAlign = a.align || "left"; ta.style.boxSizing = "border-box"; ta.style.background = a.bg || "rgba(255,255,255,0.96)";
+		ta.style.transformOrigin = "0 0"; ta.style.transform = "rotate(" + vp.rot + "deg)" + (f > 1 ? " scale(" + (1 / f) + ")" : ""); ta.style.font = PD.cssFont(a, fs * f); ta.style.lineHeight = ((a.lh || M.LINE_H) * fs * f) + "px"; ta.style.padding = (M.PAD * s * f) + "px"; ta.style.borderWidth = Math.max(1, Math.round(2 * f)) + "px"; ta.style.color = PD.showCol(a, a.color); ta.style.textAlign = a.align || "left"; ta.style.boxSizing = "border-box"; ta.style.background = PD.showCol(a, a.bg || a.pgBg) || "rgba(255,255,255,0.96)";
 		placeBar();
 	}
 	// the little bar under the box: drag ✥ to move the text, ↔ on the right edge for the width, Done, delete
@@ -848,10 +901,17 @@
 		c.e.preventDefault(); var p = c.p; if (p.blank) return PD.toast("This page has no existing text. Use the Text tool.");
 		if (!p._lines) { try { PD.hint("Reading the page's text..."); var tc = await p.proxy.getTextContent(); p._lines = M.readLines(tc.items, tc.styles); } catch (e) { p._lines = []; } PD.hint(byId.edittext.hint); }
 		var l = M.lineAt(p._lines, c.x, c.y, PD.touchUI ? c.tol : 0); if (!l) return PD.toast(p._lines.length ? "No text there. Click on a line of text." : "No selectable text on this page (a scan?). Use Cover and Text instead.", 3500);
-		var already = p.annots.filter(function (x) { return x.coverOf === l.text + "@" + Math.round(l.x) + "," + Math.round(l.y); })[0]; if (already) { var t0 = p.annots.filter(function (x) { return x.id === already.textId; })[0]; if (t0) { PD.select(p, t0); return editText(p, t0); } }
-		var pad = 1.5, bx = l.x - pad, by = l.y - 0.28 * l.size, bw = l.w + pad * 2, bh = l.size * 1.28, fill = PD.sampleColor(p, bx, by, bw, bh);
-		var cover = { id: M.newId("a"), t: "rect", x: bx, y: by, w: bw, h: bh, fill: fill, stroke: null, sw: 0 }, text = PD.makeText(p, l.x - M.PAD, l.y + M.ASCENT * l.size + M.PAD, { size: Math.round(l.size * 10) / 10, font: l.family, color: "#000000", w: Math.max(l.w + M.PAD * 2 + 10, p.x0 + p.W - (l.x - M.PAD) - 18) }, l.text);
-		text.id = M.newId("a"); cover.coverOf = l.text + "@" + Math.round(l.x) + "," + Math.round(l.y); cover.textId = text.id; p.annots.push(cover); PD.addAnnot(p, text); editing = null; editText(p, text, true); editing.cover = true;
+		// the whole paragraph the line is in becomes one box, so a longer text re-wraps inside its column; a patch in the paper's colour
+		// covers the old lines, the new text keeps the line's own colour and line spacing (pg: they stand in for the page, so the Dark pages
+		// view shows them flipped like the page; the file keeps the real colours)
+		var para = M.paraOf(p._lines, l), top0 = para.lines[0], key = top0.text + "@" + Math.round(top0.x) + "," + Math.round(top0.y);
+		var already = p.annots.filter(function (x) { return x.coverOf === key || x.coverOf === l.text + "@" + Math.round(l.x) + "," + Math.round(l.y); })[0]; if (already) { var t0 = p.annots.filter(function (x) { return x.id === already.textId; })[0]; if (t0) { PD.select(p, t0); return editText(p, t0); } }
+		var pad = 1.5, bx = para.x0 - pad, by = para.bot, bw = para.x1 - para.x0 + pad * 2, bh = para.top - para.bot, fill = PD.sampleColor(p, bx, by, bw, bh), ink = PD.sampleInk(p, l.x, l.y - 0.2 * l.size, l.w, l.size * 1.05, fill) || "#000000";
+		var right = Math.min(Math.max(M.colRight(p._lines, l), para.x1), p.x0 + p.W - 12), boxW = Math.max(para.x1 - para.x0 + M.PAD * 2 + 4, right - para.x0 + M.PAD * 2 + 2), lh = para.gap ? Math.max(1, Math.min(2.2, para.gap / l.size)) : null;
+		var props = { size: Math.round(l.size * 10) / 10, font: l.family, color: ink, w: boxW }; if (lh) props.lh = Math.round(lh * 100) / 100;
+		var cover = { id: M.newId("a"), t: "rect", x: bx, y: by, w: bw, h: bh, fill: fill, stroke: null, sw: 0, pg: 1 }, text = PD.makeText(p, para.x0 - M.PAD, top0.y + M.ASCENT * l.size + M.PAD, props, para.text);
+		text.pg = 1; text.pgBg = fill;
+		text.id = M.newId("a"); cover.coverOf = key; cover.textId = text.id; p.annots.push(cover); PD.addAnnot(p, text); editing = null; editText(p, text, true); editing.cover = true;
 	}
 
 	/* ----- stamps, images, signatures ----- */
@@ -1323,7 +1383,7 @@
 				if (!(a.lines && a.lines.length)) break;
 				if (a.raster) { var img = await pngImage(PD.rasterText(a, 3)); page.drawImage(img, { x: a.x, y: a.y, width: a.w, height: a.h }); break; }
 				var f = await font(a), top = a.y + a.h;
-				a.lines.forEach(function (line, i) { var t = line.replace(/\t/g, "    "), w = f.widthOfTextAtSize(t, a.size), dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; if (t) page.drawText(t, { x: a.x + dx, y: top - M.PAD - M.ASCENT * a.size - i * a.size * M.LINE_H, size: a.size, font: f, color: col(L, a.color) }); }); break; }
+				a.lines.forEach(function (line, i) { var t = line.replace(/\t/g, "    "), w = f.widthOfTextAtSize(t, a.size), dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; if (t) page.drawText(t, { x: a.x + dx, y: top - M.PAD - M.ASCENT * a.size - i * a.size * (a.lh || M.LINE_H), size: a.size, font: f, color: col(L, a.color) }); }); break; }
 			case "img": { var im = await image(a.img); page.drawImage(im, { x: a.x, y: a.y, width: a.w, height: a.h }); break; }
 			case "stamp": {
 				var sc = col(L, a.color), th = Math.max(1, a.w * 0.13), P2 = function (u, v) { return { x: a.x + u * a.w, y: a.y + v * a.h }; }, ln = function (p1, p2) { page.drawLine({ start: p1, end: p2, thickness: th, color: sc, lineCap: L.LineCapStyle.Round }); };
@@ -1859,7 +1919,7 @@
 	// choosing a tool any other way (keyboard, a sign button...) leaves Read mode
 	var setTool0 = PD.setTool; PD.setTool = function (id) { setTool0(id); if (id !== "select" && PD.isReading()) readMode(false); };
 	/* Dark pages (saved with the other settings) */
-	function darkPages(on, save) { root.classList.toggle("pd-darkpg", on); var b = $("pd-darkbtn"); b.setAttribute("aria-pressed", String(on)); b.innerHTML = on ? "&#9680; Light pages" : "&#9680; Dark pages"; if (save) { PD.S.dark = on; PD.saveS(); } }
+	function darkPages(on, save) { root.classList.toggle("pd-darkpg", on); var b = $("pd-darkbtn"); b.setAttribute("aria-pressed", String(on)); b.innerHTML = on ? "&#9680; Light pages" : "&#9680; Dark pages"; if (save) { PD.S.dark = on; PD.saveS(); } if (PD.doc) PD.doc.pages.forEach(function (p) { PD.repaint(p); }); }
 	$("pd-darkbtn").onclick = function () { darkPages(!root.classList.contains("pd-darkpg"), true); }; darkPages(!!PD.S.dark);
 	$("pd-print").onclick = function () { PD.printPdf(); }; $("pd-export").onclick = function () { PD.exportDialog(); };
 	PD.fitMode = true; var oz = PD.setZoom; PD.setZoom = function (z) { PD.fitMode = false; oz.apply(PD, arguments); };

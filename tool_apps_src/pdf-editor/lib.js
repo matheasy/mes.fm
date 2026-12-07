@@ -42,7 +42,7 @@
 	}
 	var LINE_H = 1.2, ASCENT = 0.86, PAD = 3;
 	// height of a text annotation holding n lines
-	function textHeight(n, size) { return n * size * LINE_H + PAD * 2; }
+	function textHeight(n, size, lh) { return n * size * (lh || LINE_H) + PAD * 2; }
 	/* ---------- turning a page's text items into editable lines (for the Edit text tool) ----------
 	 * items: [{ str, transform:[a,b,c,d,e,f], width, height, fontName }] in PDF user space; styles[fontName].fontFamily tells serif / monospace / sans */
 	function groupText(items, styles) {
@@ -112,6 +112,47 @@
 		function medSize(bs) { var z = []; bs.forEach(function (b) { b.ls.forEach(function (l) { z.push(l.size); }); }); z.sort(function (a, b) { return a - b; }); return z[z.length >> 1] || 1; }
 		cut(blocks);
 		return out;
+	}
+	// how a colour looks under the "Dark pages" filter (CSS invert(0.92) hue-rotate(180deg)): things that stand in for the page itself
+	// (an Edit text patch and its text) are shown that way, so they match the flipped page; the file keeps the real colours
+	function darkCol(hex) {
+		var c = hexToRgb(hex), f = function (v) { return v * 0.08 + (1 - v) * 0.92; }, r = f(c[0]), g = f(c[1]), b = f(c[2]), k = function (v) { return clamp(v, 0, 1) * 255; };
+		return rgbToHex(k(-0.574 * r + 1.43 * g + 0.144 * b), k(0.426 * r + 0.43 * g + 0.144 * b), k(0.426 * r + 1.43 * g - 0.856 * b));
+	}
+	// the right edge of the column a line sits in: the lines above and below it of a similar size that overlap it and are close
+	// (an edited line wraps inside its own column instead of running across the next one)
+	function colRight(lines, l) {
+		var set = [l], x0 = l.x, x1 = l.x + l.w, grew = true;
+		while (grew) { grew = false; lines.forEach(function (c) {
+			if (set.indexOf(c) >= 0) return; var r = c.size / l.size; if (r > 1.6 || r < 0.625) return;
+			var ov = Math.min(x1, c.x + c.w) - Math.max(x0, c.x); if (ov <= 0.2 * Math.min(c.w, x1 - x0)) return;
+			var near = set.some(function (m) { var dy = Math.abs(m.y - c.y); return dy > 0.2 * c.size && dy <= 2.1 * Math.max(c.size, m.size); }); if (!near) return;
+			set.push(c); x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x + c.w); grew = true; }); }
+		return x1;
+	}
+	// the colour of the paper behind something: the most common colour among the samples (text and lines touching the edge are left out);
+	// samples are [r, g, b, a]; transparent ones are skipped
+	function paperOf(samples) {
+		var bins = {}, best = null; samples.forEach(function (d) { if (d[3] < 250) return; var key = (d[0] >> 4) + "," + (d[1] >> 4) + "," + (d[2] >> 4), b = bins[key] || (bins[key] = { n: 0, r: 0, g: 0, b: 0 }); b.n++; b.r += d[0]; b.g += d[1]; b.b += d[2]; if (!best || b.n > best.n) best = b; });
+		return best ? rgbToHex(best.r / best.n, best.g / best.n, best.b / best.n) : null;
+	}
+	// the text colour inside a box: the pixel that differs most from the paper (anti-aliased edges are lighter, the core of a letter is the ink)
+	function inkOf(samples, paper) {
+		var q = hexToRgb(paper || "#ffffff"), p = { r: q[0] * 255, g: q[1] * 255, b: q[2] * 255 }, best = null, bd = -1; samples.forEach(function (d) { if (d[3] < 250) return; var x = Math.abs(d[0] - p.r) + Math.abs(d[1] - p.g) + Math.abs(d[2] - p.b); if (x > bd) { bd = x; best = d; } });
+		return best && bd > 60 ? rgbToHex(best[0], best[1], best[2]) : null;
+	}
+	// the paragraph a line belongs to: the lines just above / below it, of the same size, overlapping it, one line-gap apart,
+	// top to bottom, plus its text joined into one (a word split by a hyphen at a line end is joined again)
+	function paraOf(lines, l) {
+		var set = [l], grew = true;
+		while (grew) { grew = false; lines.forEach(function (c) {
+			if (set.indexOf(c) >= 0) return; var r = c.size / l.size; if (r > 1.12 || r < 0.89) return;
+			var ok = set.some(function (m) { var dy = Math.abs(m.y - c.y), ov = Math.min(m.x + m.w, c.x + c.w) - Math.max(m.x, c.x); return dy > 0.6 * c.size && dy <= 1.75 * c.size && ov > 0.2 * Math.min(m.w, c.w) && Math.abs(m.x - c.x) < 3 * c.size; });
+			if (ok) { set.push(c); grew = true; } }); }
+		set.sort(function (a, b) { return b.y - a.y; });
+		var text = ""; set.forEach(function (m, i) { var t = m.text.trim(); if (!i) text = t; else if (/[a-z]-$/.test(text) && /^[a-z]/.test(t)) text = text.slice(0, -1) + t; else text += " " + t; });
+		var x0 = Math.min.apply(null, set.map(function (m) { return m.x; })), x1 = Math.max.apply(null, set.map(function (m) { return m.x + m.w; }));
+		return { lines: set, text: text, x0: x0, x1: x1, top: set[0].y + 0.95 * l.size, bot: set[set.length - 1].y - 0.28 * l.size, gap: set.length > 1 ? (set[0].y - set[set.length - 1].y) / (set.length - 1) : 0 };
 	}
 	function readLines(items, styles) { return readOrder(groupText(items, styles)); }
 	function familyOf(i, styles) { var f = styles && styles[i.fontName] && styles[i.fontName].fontFamily || "", n = String(i.fontName || "") + " " + f; return /mono|courier|consol/i.test(n) ? "mono" : /serif/i.test(f) && !/sans/i.test(f) || /times|georgia|garamond|minion|palatino|serif/i.test(n) && !/sans/i.test(n) ? "serif" : "sans"; }
@@ -307,6 +348,6 @@
 		for (var i = 0; i < starts.length; i++) { var s0 = starts[i], s1 = s0 + lens[i]; if (s1 <= a) continue; if (s0 >= b) break; var x = Math.max(a, s0) - s0, y = Math.min(b, s1) - s0; if (y > x) out.push({ li: i, a: x, b: y }); }
 		return out;
 	}
-	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
+	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);

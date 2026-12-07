@@ -81,4 +81,20 @@ const h = new P.History(3); h.reset("a"); eq(h.canUndo(), false, "nothing to und
 	eq(P.readOrder(cards.slice().reverse()).map(l => l.text).join(" "), "H1 x1 x2 H2 y1 y2", "lines in any order come out the same");
 	eq(P.readOrder(cards).map(l => l.text).join(" "), "H1 x1 x2 H2 y1 y2", "cards: heading then its own text");
 }
+{
+	// Edit text: the paragraph a line is in, its column, colours of the page
+	const L = (text, x, y, w, size) => ({ text, x, y, w: w || 150, size: size || 10 });
+	const lines = [L("NATIVE NFTS", 40, 720, 90, 14), L("A post can be min-", 40, 700, 130), L("ted as an NFT", 40, 687, 90), L("then listed.", 40, 674, 60), L("WHY", 40, 650, 30, 8),
+		L("VOTING BAR", 220, 720, 90, 14), L("A full vote costs", 220, 700, 140), L("3% of the bar.", 220, 687, 100)];
+	const pa = P.paraOf(lines, lines[2]);
+	eq(pa.lines.map(l => l.text), ["A post can be min-", "ted as an NFT", "then listed."], "paragraph: same size lines above and below, not the heading or the other column");
+	eq(pa.text, "A post can be minted as an NFT then listed.", "paragraph text joined, hyphen at a line end joined");
+	eq(pa.gap, 13, "line spacing");
+	eq(P.colRight(lines, lines[3]), 170, "column right edge = widest line of its column, not the page");
+	eq(P.darkCol("#101010"), "#dddddd", "dark view of a near-black page colour"); eq(P.darkCol("#ffffff"), "#141414", "dark view of white");
+	eq(P.paperOf([[16, 16, 16, 255], [16, 16, 16, 255], [220, 220, 220, 255], [0, 0, 0, 0]]), "#101010", "paper = most common colour, transparent skipped");
+	eq(P.paperOf([[0, 0, 0, 0]]), null, "no opaque pixel: no paper colour");
+	eq(P.inkOf([[16, 16, 16, 255], [120, 120, 120, 255], [210, 210, 210, 255]], "#101010"), "#d2d2d2", "ink = pixel furthest from the paper");
+	eq(P.inkOf([[16, 16, 16, 255]], "#101010"), null, "no ink when nothing stands out");
+}
 console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);
