@@ -75,8 +75,13 @@
 				<p class="md-hint" id="mt-meter-hint">Drag the lines to try other numbers; the dashed line is your <b>what if</b> score below.</p>
 			</div>
 			<div class="tu-card" id="mt-wi-card">
-				<div class="tu-label">What if I score&hellip; on the midterm</div>
-				<input id="mt-wi" type="range" min="0" max="100" step="1" value="75" aria-label="Midterm score" style="width:100%;">
+				<div class="tu-label">What if I score&hellip;</div>
+				<div class="tu-row" style="align-items:center;">
+					<div class="tu-field tu-field--sm" style="flex:0 1 8em;">
+						<div class="tu-suffix"><input id="mt-wn" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="75" value="75" aria-label="Score on the midterm"><span>%</span></div>
+					</div>
+					<div class="tu-field" style="flex:3 1 14em;"><input id="mt-wi" type="range" min="0" max="100" step="1" value="75" aria-label="Score on the midterm, slider" style="width:100%;"></div>
+				</div>
 				<p id="mt-wi-out" class="mt-wi-out" aria-live="polite"></p>
 			</div>
 			<div id="mt-table-card">

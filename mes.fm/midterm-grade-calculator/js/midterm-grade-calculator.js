@@ -325,7 +325,7 @@
 	function verdict(cls, html) { var v = $("mt-verdict"); v.className = "tu-card mt-verdict " + cls; v.innerHTML = html; }
 	function show(on) { $("mt-out").hidden = !on; $("mt-empty").hidden = on; }
 
-	var wiFn = null, wiLine = null;   // wiLine = {a, b}: the grade a what-if score s gives is a + b * s
+	var wiFn = null, wiLine = null, wiGoal = null;   // wiLine = {a, b}: the grade a what-if score s gives is a + b * s
 	function render() {
 		var q = {}, linkOk = false, fin = null;
 		if (S.m === "need") {
@@ -342,7 +342,8 @@
 			meter(r.min, r.max, [[r.cur, "now " + fx(r.cur), "", "mt-cur"], has ? [tgt, "want " + fx(tgt), "mt-mark--tgt", "mt-t"] : [null]]);
 			$("mt-meter-label").textContent = "Where your grade can end up after the midterm";
 			wiLine = { a: r.base, b: r.w / 100 };
-			wiFn = function (s) { return "With " + s + "% on the midterm your grade would be <b>" + fx(MT.gradeWith(r.cur, r.w, s)) + letterOf(MT.gradeWith(r.cur, r.w, s)) + "</b>."; };
+			wiGoal = has ? tgt : null;
+			wiFn = function (s) { return "on the midterm gives a grade of " + gradeTxt(MT.gradeWith(r.cur, r.w, s)); };
 			$("mt-table-card").hidden = false; $("mt-table-h").textContent = "Midterm score you need for each target";
 			table(function (t) { return (t - r.base) / r.w * 100; }, tgt);
 			q = { cur: S.cur, w: S.w, t: S.t }; linkOk = true;
@@ -364,7 +365,8 @@
 			meter(MT.gradeWith(g, w, 0), MT.gradeWith(g, w, 100), [[g, "before " + fx(g), "", "mt-acur"], [a.grade, "after " + fx(a.grade), "mt-mark--tgt"]]);
 			$("mt-meter-label").textContent = "Your grade for any midterm score (shaded) and where you landed";
 			wiLine = { a: g * (100 - w) / 100, b: w / 100 };
-			wiFn = function (s) { return "With " + s + "% instead, your grade would be <b>" + fx(MT.gradeWith(g, w, s)) + "</b>."; };
+			wiGoal = null;
+			wiFn = function (s) { return "on the midterm instead gives a grade of " + gradeTxt(MT.gradeWith(g, w, s)); };
 			$("mt-table-card").hidden = true;
 			q = { cur: S.acur, w: S.aw, s: S.as, fw: S.afw, t: S.at }; linkOk = true;
 			fin = "/gradecalculator?target=" + encodeURIComponent(S.at || "80") + "&current=" + encodeURIComponent(MT.fix(a.grade, 2, true)) + "&weight=" + encodeURIComponent(S.afw || "40");
@@ -391,7 +393,8 @@
 			}
 			$("mt-meter-label").textContent = "Semester grades you can still reach";
 			wiLine = w3 > 0 ? { a: known / ws, b: w3 / ws } : null;
-			wiFn = function (s) { var v = (known + s * w3) / ws; return "With " + s + "% on the exam your semester grade would be <b>" + fx(v, 2) + letterOf(v) + "</b>."; };
+			wiGoal = hr.status === "done" ? null : hr.target;
+			wiFn = function (s) { return "on the midterm exam gives a semester grade of " + gradeTxt((known + s * w3) / ws); };
 			$("mt-table-card").hidden = !(w3 > 0); $("mt-table-h").textContent = "Exam score you need for each semester grade";
 			if (w3 > 0) table(function (tt) { return (tt * ws - known) / w3; }, hr.target);
 			q = { q1: S.q1, q2: S.q2, ex: S.ex, w1: S.w1, w2: S.w2, w3: S.w3, t: S.ht }; linkOk = true;
@@ -402,7 +405,9 @@
 	}
 	function wi() {
 		if (!wiFn) return;
-		var s = +$("mt-wi").value; $("mt-wi-out").innerHTML = wiFn(s);
+		var s = MT.num($("mt-wn").value);
+		if (s == null) { $("mt-wi-out").innerHTML = "Type a score, or move the slider, to see your grade."; s = +$("mt-wi").value; }
+		else $("mt-wi-out").innerHTML = "Scoring <b>" + MT.fix(s, 2, true) + "%</b> " + wiFn(s) + ".";
 		var box = $("mt-meter"), m = box.querySelector(".md-wi");   // the what-if score as a dashed line on the meter (drag it = move the slider)
 		box.classList.toggle("md-hasw", !!wiLine);
 		if (wiLine) $("mt-meter-hint").hidden = false;
@@ -413,7 +418,14 @@
 		m.style.left = Math.max(0, Math.min(100, g)) + "%";
 		m.firstChild.innerHTML = "if " + s + "% &rarr; " + MT.fix(g, 1, true) + "%";
 	}
-	$("mt-wi").addEventListener("input", wi);
+	// same what-if box as the Grade Calculator: a number box and a slider kept in step (the meter's dashed line moves the slider)
+	function gradeTxt(v) {
+		var t = "<b>" + fx(v, 2) + "</b> (" + (MT.letter(v) || "F") + ")";
+		if (wiGoal != null) t += v + 1e-9 >= wiGoal ? ' <span class="tu-pos">&#10003; goal reached</span>' : ' <span class="tu-neg">&#10007; short of ' + fx(wiGoal) + "</span>";
+		return t;
+	}
+	$("mt-wi").addEventListener("input", function () { $("mt-wn").value = this.value; wi(); });
+	$("mt-wn").addEventListener("input", function () { var n = MT.num(this.value); if (n != null) $("mt-wi").value = Math.max(0, Math.min(100, n)); wi(); });
 	$("mt-link").addEventListener("click", function () {
 		var url = location.origin + location.pathname + this.dataset.q;
 		if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(function () { toast("Link copied"); }, function () { prompt("Copy this link:", url); });
