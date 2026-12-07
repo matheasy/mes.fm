@@ -395,7 +395,7 @@ var MESRec = (function () {
 	var R = window.MESRec, I = window.MESImg, $ = function (id) { return document.getElementById(id); };
 	if (!R || !$("sr")) return;
 	var KEY = "mes-screen-recorder:v1";
-	var S = { size: "auto", layout: "pip", bg: "#111111", fmt: "mp4", q: "1", fps: "30", cd: "3", to: "mem", sys: true, clean: true, direct: true, part: false, reg: null };
+	var S = { size: "auto", layout: "pip", bg: "#111111", fmt: "mp4", q: "1", fps: "30", cd: "3", to: "mem", sys: true, clean: true, direct: true, part: false, reg: null, mic: "on", beep: true, kp: "std", kc: { rec: "r", pause: "p", shot: "s", stop: "" }, mkey: false };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -474,6 +474,12 @@ var MESRec = (function () {
 		if (ac.state === "suspended") ac.resume().catch(function () {});
 		return ac;
 	}
+	/* the mixed sound track; if it ever ended, make a new destination and plug every capture into it again */
+	function mixTrack() {
+		audioCtx(); var t = dest.stream.getAudioTracks()[0];
+		if (!t || t.readyState === "ended") { dest = ac.createMediaStreamDestination(); srcs.forEach(function (s) { if (s.gain) s.gain.connect(dest); }); t = dest.stream.getAudioTracks()[0]; }
+		return t;
+	}
 	function hookAudio(s, track) {
 		if (!track) return;
 		audioCtx(); s.atrack = track;
@@ -517,24 +523,71 @@ var MESRec = (function () {
 			listDevices();
 		}).catch(function (e) { toast("Could not use the camera: " + (e.name === "NotAllowedError" ? "permission was refused (allow the camera in the address bar)." : e.message || e.name), 5200); });
 	};
-	$("sr-add-mic").onclick = function () {
-		navigator.mediaDevices.getUserMedia(micConstraints()).then(function (st) {
+	function addMic(id, main) {
+		return navigator.mediaDevices.getUserMedia(micConstraints(id)).then(function (st) {
 			var at = st.getAudioTracks()[0], n = srcs.filter(function (x) { return x.kind === "mic"; }).length;
-			var s = addSrc({ kind: "mic", label: n ? "Microphone " + (n + 1) : "Microphone", stream: st, dev: at.getSettings ? at.getSettings().deviceId : "" });
-			hookAudio(s, at); listDevices(); renderList();
-		}).catch(function (e) { toast("Could not use the microphone: " + (e.name === "NotAllowedError" ? "permission was refused (allow the microphone in the address bar)." : e.message || e.name), 5200); });
-	};
+			var s = addSrc({ kind: "mic", label: n ? "Microphone " + (n + 1) : "Microphone", stream: st, dev: at.getSettings ? at.getSettings().deviceId : "", main: !!main });
+			hookAudio(s, at); listDevices(); renderList(); paintMic();
+			if (rec) toast("Microphone added: it is in the recording from now.");
+			return s;
+		}).catch(function (e) { toast("Could not use the microphone: " + (e.name === "NotAllowedError" ? "permission was refused (allow the microphone in the address bar)." : e.message || e.name), 5200); paintMic(); throw e; });
+	}
+	$("sr-add-mic").onclick = function () { addMic(null, !mainMic()).catch(function () {}); };
+	/* the main microphone: the "Microphone" box at the top (and in the pop-out). S.mic = "off", "on" (the default device) or a deviceId */
+	function mainMic() { return srcs.find(function (x) { return x.kind === "mic" && x.main; }) || null; }
+	function micWanted() { return S.mic !== "off" && caps.cam; }
+	function micId() { return S.mic === "on" || S.mic === "off" ? null : S.mic; }
+	function ensureMic() {
+		if (!micWanted() || mainMic()) return Promise.resolve(mainMic());
+		return addMic(micId(), true).catch(function () { return null; });
+	}
+	function setMic(v) {
+		S.mic = v; save();
+		var m = mainMic();
+		if (v === "off") { if (m) removeSrc(m.id); paintMic(); return; }
+		if (m) { var want = micId() || "default"; if (m.dev !== want) switchDevice(m, want); paintMic(); }
+		else addMic(micId(), true).catch(function () {});
+	}
+	function micOpts() {
+		var list = devices.filter(function (d) { return d.kind === "audioinput" && d.deviceId; }), m = mainMic(), cur = S.mic === "off" ? "off" : m && m.dev ? m.dev : S.mic;
+		var o = [["off", "No microphone"]];
+		if (!list.length || !list.some(function (d) { return d.deviceId === cur; })) o.push(["on", list.length ? "Default microphone" : "Microphone (allow it when asked)"]);
+		list.forEach(function (d, i) { o.push([d.deviceId, d.label || "Microphone " + (i + 1)]); });
+		if (cur !== "off" && !o.some(function (x) { return x[0] === cur; })) cur = "on";
+		return { html: o.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === cur ? " selected" : "") + ">" + esc(x[1]) + "</option>"; }).join(""), sig: o.map(function (x) { return x[0] + x[1]; }).join("|") + "#" + cur };
+	}
+	function micNote() {
+		var m = mainMic();
+		if (!caps.cam) return ["This browser can't use a microphone.", true];
+		if (S.mic === "off") return ["No microphone: your voice won't be recorded.", true];
+		if (!m) return ["The microphone starts when you press Record (or choose it here now).", false];
+		if (m.muted) return ["Muted in the list below.", true];
+		return ["Speak: the bar should move. It is in the recording.", false];
+	}
+	function fillMicSel(sel) { var o = micOpts(); if (sel.__sig !== o.sig) { sel.innerHTML = o.html; sel.__sig = o.sig; } }
+	function paintMic() {
+		fillMicSel($("sr-mic")); var n = micNote(), e = $("sr-micnote"); e.textContent = n[0]; e.classList.toggle("is-warn", n[1]);
+		if (pip) paintPip();
+		state();
+	}
+	$("sr-mic").onchange = function () { setMic(this.value); };
+	function meterDraw(c, an, buf) {
+		var x = c.getContext("2d"), w = c.width, h = c.height, m = 0, pk = 0;
+		if (an) { an.getFloatTimeDomainData(buf); var sum = 0; for (var i = 0; i < buf.length; i++) { sum += buf[i] * buf[i]; if (Math.abs(buf[i]) > pk) pk = Math.abs(buf[i]); } m = R.meter(Math.sqrt(sum / buf.length)); }
+		x.clearRect(0, 0, w, h); x.fillStyle = "rgba(128,128,128,0.28)"; x.fillRect(0, 0, w, h);
+		x.fillStyle = pk > 0.98 ? "#dc2626" : m > 0.85 ? "#eab308" : "#16a34a"; x.fillRect(0, 0, Math.round(w * m), h);
+	}
 	var devices = [];
-	function listDevices() { if (!navigator.mediaDevices.enumerateDevices) return; navigator.mediaDevices.enumerateDevices().then(function (d) { devices = d; renderList(); }).catch(function () {}); }
+	function listDevices() { if (!navigator.mediaDevices.enumerateDevices) return; navigator.mediaDevices.enumerateDevices().then(function (d) { devices = d; renderList(); paintMic(); }).catch(function () {}); }
 	if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", listDevices);
 	function switchDevice(s, id) {
-		var c = s.kind === "camera" ? camConstraints(id) : micConstraints(id);
+		var c = s.kind === "camera" ? camConstraints(id) : micConstraints(id === "default" ? null : id);
 		navigator.mediaDevices.getUserMedia(c).then(function (st) {
 			s.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); });
 			s.stream = st; s.dev = id;
 			if (s.kind === "camera") { s.vtrack = st.getVideoTracks()[0]; s.video.srcObject = new MediaStream([s.vtrack]); s.video.play().catch(function () {}); s.vtrack.addEventListener("ended", function () { removeSrc(s.id); }); }
-			else { unhookAudio(s); hookAudio(s, st.getAudioTracks()[0]); if (rec) toast("Switched. The new microphone is in the recording from now."); }
-			renderList();
+			else { unhookAudio(s); hookAudio(s, st.getAudioTracks()[0]); var a0 = s.atrack.getSettings ? s.atrack.getSettings().deviceId : ""; if (a0) s.dev = a0; if (rec) toast("Switched. The new microphone is in the recording from now."); }
+			renderList(); paintMic();
 		}).catch(function (e) { toast("Could not switch: " + (e.message || e.name)); renderList(); });
 	}
 	function removeSrc(id) {
@@ -548,6 +601,7 @@ var MESRec = (function () {
 		else if (rec && !srcs.length) stopRec();
 		renderList(); state(); paintOv(); ensureTick();
 		if (rg && rg.s === s) closeModals();
+		if (s.kind === "mic") setTimeout(paintMic, 0);
 	}
 
 	/* ---------- layout ---------- */
@@ -702,7 +756,7 @@ var MESRec = (function () {
 		var s = srcs.find(function (x) { return x.id === +li.dataset.id; }); if (!s) return;
 		if (t.dataset.a === "shape") { s.shape = t.value; if (s.r && s.shape === "circle") { var m = Math.min(s.r.w, s.r.h); s.r.w = s.r.h = m; } paintOv(); }
 		else if (t.dataset.a === "mirror") s.mirror = t.checked;
-		else if (t.dataset.a === "dev") switchDevice(s, t.value);
+		else if (t.dataset.a === "dev") { switchDevice(s, t.value); if (s.main) { S.mic = t.value; save(); } }
 	});
 	/* level meters (UI only, animation frames) */
 	(function meters() {
@@ -715,6 +769,7 @@ var MESRec = (function () {
 				x.clearRect(0, 0, w, h); x.fillStyle = "rgba(128,128,128,0.25)"; x.fillRect(0, 0, w, h);
 				x.fillStyle = pk > 0.98 ? "#dc2626" : m > 0.85 ? "#eab308" : "#16a34a"; x.fillRect(0, 0, Math.round(w * m), h);
 			});
+			var mm = mainMic(); meterDraw($("sr-micmeter"), mm && !mm.muted ? mm.an : null, buf);
 			requestAnimationFrame(f);
 		}
 		requestAnimationFrame(f);
@@ -722,7 +777,7 @@ var MESRec = (function () {
 
 	/* ---------- recording ---------- */
 	function state() {
-		var any = srcs.length > 0, r = !!rec;
+		var any = srcs.length > 0 || micWanted(), r = !!rec;
 		$("sr-rec").disabled = !caps.rec || (!any && !r) || counting; $("sr-rec").textContent = r ? "■ Stop" : "● Record"; $("sr-rec").classList.toggle("is-on", r);
 		$("sr-pause").disabled = !r; $("sr-pause").textContent = rec && rec.state === "paused" ? "▶ Resume" : "❚❚ Pause";
 		$("sr-stop").disabled = !r; $("sr-shot").disabled = !vids().length;
@@ -733,6 +788,7 @@ var MESRec = (function () {
 		if (!r) $("sr-ftime").textContent = "0:00";
 		paintPart(); paintF();
 		if (pip) paintPip();
+		if (S.mkey || mAudio) mediaKey();
 	}
 	var baseTitle = document.title;
 	function tickRec() {
@@ -748,23 +804,46 @@ var MESRec = (function () {
 		if (rec.state === "recording") { rec.pause(); timer.pause(now); } else if (rec.state === "paused") { rec.resume(); timer.resume(now); }
 		tickRec(); state();
 	}
+	var cdLeft = 0, bctx = null;
+	/* beeps go to the speakers only (not into the recording), and end before the recording starts */
+	function beep(f, d) {
+		if (!S.beep) return;
+		try {
+			if (!bctx) { var C = window.AudioContext || window.webkitAudioContext; bctx = new C(); }
+			if (bctx.state === "suspended") bctx.resume().catch(function () {});
+			var o = bctx.createOscillator(), g = bctx.createGain(), t = bctx.currentTime;
+			o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+			o.connect(g); g.connect(bctx.destination); o.start(t); o.stop(t + d + 0.02);
+		} catch (e) {}
+	}
 	function startRec() {
-		if (rec || counting || !srcs.length) return;
-		if (ac && ac.state === "suspended") ac.resume().catch(function () {});
+		if (rec || counting || (!srcs.length && !micWanted())) return;
+		audioCtx();
+		if (S.beep && !bctx) beep(10, 0.01);
 		readyDir().then(function (dir) {
 			if (S.to === "dir" && caps.folder && !dir) toast("No folder: the recording is kept here for you to download.");
-			var n = +S.cd || 0; if (!n) return go(dir);
-			counting = true; state(); var box = $("sr-count"); box.hidden = false;
-			(function step() { if (!counting) { box.hidden = true; return; } if (n <= 0) { box.hidden = true; counting = false; go(dir); return; } box.textContent = n--; box.classList.remove("is-pop"); void box.offsetWidth; box.classList.add("is-pop"); setTimeout(step, 1000); })();
+			return ensureMic().then(function () { return dir; });
+		}).then(function (dir) {
+			if (!srcs.length) { toast("Nothing to record: add a screen, the camera or a microphone."); state(); return; }
+			var n = +S.cd || 0, box = $("sr-count");
+			var begin = function () { box.hidden = true; counting = false; cdLeft = 0; beep(1175, 0.22); if (pip) paintPip(); setTimeout(function () { go(dir); }, 260); };
+			if (!n) { counting = true; state(); return begin(); }
+			counting = true; state(); box.hidden = false;
+			(function step() {
+				if (!counting) { box.hidden = true; cdLeft = 0; if (pip) paintPip(); return; }
+				if (n <= 0) return begin();
+				cdLeft = n; box.textContent = n--; box.classList.remove("is-pop"); void box.offsetWidth; box.classList.add("is-pop"); beep(740, 0.09); if (pip) paintPip(); setTimeout(step, 1000);
+			})();
 		});
 	}
 	function go(dir) {
-		if (!srcs.length) { state(); return; }
-		var vs = vids(), audio = srcs.some(function (s) { return s.gain; }), direct = null;
+		if (!srcs.length) { counting = false; state(); return; }
+		/* the mixed sound track is always in the recording, so a microphone added (or switched on) after Record still gets in */
+		var vs = vids(), audio = !!audioCtx(), direct = null;
 		if (S.direct && vs.length === 1 && vs[0].kind === "screen" && !vs[0].crop) direct = vs[0].vtrack;
 		var tracks = [];
 		if (vs.length) tracks.push(direct || cv.captureStream(+S.fps || 30).getVideoTracks()[0]);
-		if (audio) tracks.push(dest.stream.getAudioTracks()[0]);
+		if (audio) tracks.push(mixTrack());
 		if (!tracks.length) { toast("Nothing to record."); return; }
 		var video = vs.length > 0, p = R.pickType(S.fmt, video, function (t) { return MediaRecorder.isTypeSupported(t); });
 		var ds = direct && direct.getSettings ? direct.getSettings() : null, ow = ds && ds.width || W, oh = ds && ds.height || H;
@@ -774,7 +853,7 @@ var MESRec = (function () {
 		var type = (r.mimeType || (p && p.type) || (video ? "video/webm" : "audio/webm")), ext = R.extOf(type);
 		var what = !video ? "Voice recording" : vs.every(function (s) { return s.kind === "camera"; }) ? "Camera recording" : "Screen recording";
 		var name = R.unique(R.fileName(what, new Date(), ext), usedNames); usedNames.push(name);
-		recInfo = { name: name, type: type, chunks: [], size: 0, video: video, direct: direct, w: ow, h: oh, writer: null, fh: null, wq: Promise.resolve(), canvasTrack: direct ? null : tracks[0] };
+		recInfo = { name: name, type: type, chunks: [], size: 0, video: video, direct: direct, w: ow, h: oh, writer: null, fh: null, wq: Promise.resolve(), canvasTrack: vs.length && !direct ? tracks[0] : null };
 		var start = function () {
 			r.ondataavailable = function (e) {
 				if (!e.data || !e.data.size) return; recInfo.size += e.data.size;
@@ -789,7 +868,7 @@ var MESRec = (function () {
 		else start();
 	}
 	function stopRec() {
-		if (counting) { counting = false; state(); return; }
+		if (counting) { counting = false; cdLeft = 0; state(); if (pip) paintPip(); return; }
 		if (!rec) return;
 		var r = rec; timer.stop(performance.now()); try { r.stop(); } catch (e) { finish(r, recInfo); }
 	}
@@ -826,15 +905,72 @@ var MESRec = (function () {
 	/* Esc closes a dialog first (and not the Fill window behind it) */
 	window.addEventListener("keydown", function (e) { if (e.key === "Escape" && (!$("sr-shotm").hidden || !$("sr-cropm").hidden)) { e.preventDefault(); e.stopPropagation(); closeModals(); } }, true);
 	/* keys */
-	document.addEventListener("keydown", function (e) {
-		var t = e.target; if (e.ctrlKey || e.metaKey || e.altKey || (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable))) return;
+	/* ---------- keyboard shortcuts: presets "mes" (F4 pause / resume, nothing else), "std", "custom" (S.kc), "off" ---------- */
+	var KACT = [["rec", "Start / stop recording"], ["pause", "Pause / resume"], ["shot", "Screenshot"], ["stop", "Stop recording"]];
+	function keymap() { return S.kp === "mes" ? { pause: "F4" } : S.kp === "off" ? {} : S.kp === "custom" ? S.kc : { rec: "r", pause: "p", shot: "s" }; }
+	function keyName(e) {
+		var k = e.key; if (!k || /^(Control|Shift|Alt|Meta|OS|Dead|Unidentified)$/.test(k)) return "";
+		if (k === " ") k = "Space"; else if (k.length === 1) k = k.toLowerCase();
+		return (e.ctrlKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.metaKey ? "Cmd+" : "") + (e.shiftKey && k.length > 1 ? "Shift+" : "") + k;
+	}
+	function keyLabel(k) { return !k ? "none" : k.length === 1 ? k.toUpperCase() : k; }
+	function doAct(a) {
+		if (a === "rec") { if (rec) stopRec(); else if (counting) stopRec(); else startRec(); }
+		else if (a === "pause") { if (rec) pauseRec(); }
+		else if (a === "shot") { if (vids().length) shotAll(); }
+		else if (a === "stop") stopRec();
+	}
+	var kwait = null;
+	function onKey(e) {
+		if (kwait) {
+			e.preventDefault(); e.stopPropagation();
+			if (e.key !== "Escape") { var nm = keyName(e); if (!nm) return; KACT.forEach(function (x) { if (S.kc[x[0]] === nm) S.kc[x[0]] = ""; }); S.kc[kwait] = nm; save(); }
+			kwait = null; paintKeys(); return;
+		}
+		var t = e.target, typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
 		if (!$("sr-shotm").hidden || !$("sr-cropm").hidden) { if (e.key === "Escape") closeModals(); return; }
-		var k = e.key.toLowerCase();
-		if (k === "r" && !$("sr-rec").disabled) { e.preventDefault(); $("sr-rec").click(); }
-		else if (k === "p" && rec) { e.preventDefault(); pauseRec(); }
-		else if (k === "s" && vids().length) { e.preventDefault(); shotAll(); }
-		else if ((k === "delete" || k === "backspace") && sel >= 0 && srcs[sel] && srcs[sel].r) { e.preventDefault(); srcs[sel].r.hide = true; paintOv(); renderList(); }
+		var nm = keyName(e); if (!nm) return;
+		var plain = nm.length === 1 || nm === "Space" || nm === "Backspace" || nm === "Delete";
+		if (typing && plain) return;
+		var map = keymap(), hit = null; KACT.forEach(function (x) { if (map[x[0]] && map[x[0]] === nm) hit = x[0]; });
+		if (hit) { e.preventDefault(); e.stopPropagation(); doAct(hit); return; }
+		if (!typing && (S.kp === "std" || S.kp === "custom") && (nm === "Delete" || nm === "Backspace") && sel >= 0 && srcs[sel] && srcs[sel].r) { e.preventDefault(); srcs[sel].r.hide = true; paintOv(); renderList(); }
+	}
+	document.addEventListener("keydown", onKey);
+	function paintKeys() {
+		var map = keymap(), ed = $("sr-kedit");
+		ed.innerHTML = S.kp !== "custom" ? "" : KACT.map(function (x) { return '<span class="sr-krow">' + x[1] + ' <button type="button" class="sr-kbtn' + (kwait === x[0] ? " is-wait" : "") + '" data-k="' + x[0] + '" title="Click, then press the key you want (Esc = cancel)">' + (kwait === x[0] ? "Press a key…" : esc(keyLabel(S.kc[x[0]]))) + '</button>' + (S.kc[x[0]] ? '<button type="button" class="sr-mini" data-kc="' + x[0] + '" title="No key for this">✕</button>' : "") + "</span>"; }).join("");
+		var t = KACT.filter(function (x) { return map[x[0]]; }).map(function (x) { return keyLabel(map[x[0]]) + " " + x[1].toLowerCase(); });
+		$("sr-kbd").textContent = t.length ? "Keys: " + t.join(" · ") : "Keyboard shortcuts are off";
+		if (pip) paintPip();
+	}
+	seg("sr-kp", "kp", function () { kwait = null; paintKeys(); });
+	$("sr-kedit").addEventListener("click", function (e) {
+		var b = e.target.closest("[data-k]"), c = e.target.closest("[data-kc]");
+		if (b) { kwait = kwait === b.dataset.k ? null : b.dataset.k; paintKeys(); }
+		else if (c) { S.kc[c.dataset.kc] = ""; save(); paintKeys(); }
 	});
+	paintKeys();
+	/* the ▶❚❚ media key: works from other apps while this tab holds the browser's media session (a silent sound plays while recording) */
+	var mAudio = null;
+	function silentWav() { var n = 8000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }; w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true); for (var i = 0; i < n; i++) v.setInt16(44 + i * 2, (i % 2) ? 1 : -1, true); return URL.createObjectURL(new Blob([b], { type: "audio/wav" })); }
+	function mediaKey() {
+		var ms = navigator.mediaSession, on = S.mkey && !!rec && !!ms;
+		if (!ms) return;
+		if (on) {
+			if (!mAudio) { mAudio = new Audio(silentWav()); mAudio.loop = true; mAudio.volume = 0.01; }
+			if (mAudio.paused) mAudio.play().catch(function () {});
+			try { ms.metadata = new MediaMetadata({ title: "MES Screen Recorder", artist: rec.state === "paused" ? "Paused: press ▶❚❚ to resume" : "Recording: press ▶❚❚ to pause" }); } catch (e) {}
+			var tog = function () { if (rec) pauseRec(); };
+			["play", "pause"].forEach(function (a) { try { ms.setActionHandler(a, tog); } catch (e) {} });
+			try { ms.playbackState = "playing"; } catch (e) {}
+		} else {
+			if (mAudio && !mAudio.paused) mAudio.pause();
+			["play", "pause"].forEach(function (a) { try { ms.setActionHandler(a, null); } catch (e) {} });
+		}
+	}
+	$("sr-o-mkey").checked = !!S.mkey; $("sr-o-mkey").onchange = function () { S.mkey = this.checked; save(); mediaKey(); };
+	$("sr-o-beep").checked = !!S.beep; $("sr-o-beep").onchange = function () { S.beep = this.checked; save(); };
 
 	/* ---------- results ---------- */
 	function addResult(o) {
@@ -1066,26 +1202,39 @@ var MESRec = (function () {
 	[].forEach.call(document.querySelectorAll(".sr-modal [data-close]"), function (b) { b.addEventListener("click", closeModals); });
 	[].forEach.call(document.querySelectorAll(".sr-modal"), function (m) { m.addEventListener("click", function (e) { if (e.target === m) closeModals(); }); });
 
-	/* ---------- pop-out controls (Document Picture-in-Picture, Chrome / Edge) ---------- */
+	/* ---------- pop-out controls (Document Picture-in-Picture, Chrome / Edge / Brave): buttons, timer, countdown, microphone + level bar, shortcuts ---------- */
 	$("sr-pop").onclick = function () {
 		if (pip) { pip.close(); return; }
-		window.documentPictureInPicture.requestWindow({ width: 320, height: 96 }).then(function (w) {
+		window.documentPictureInPicture.requestWindow({ width: 380, height: 170 }).then(function (w) {
 			pip = w; var d = w.document;
-			d.body.innerHTML = '<style>body{margin:0;font:14px/1.2 system-ui,sans-serif;background:#16181d;color:#eee;display:flex;align-items:center;gap:6px;padding:8px;height:100vh;box-sizing:border-box}button{font:inherit;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;background:#2c313a;color:#fff}button:disabled{opacity:.4}#r.on{background:#dc2626}#t{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.6em;text-align:center}</style>' +
-				'<button id="r">● Rec</button><button id="p">❚❚</button><span id="t">0:00</span><button id="s" title="Screenshot">📸</button>';
-			d.getElementById("r").onclick = function () { if (rec) stopRec(); else startRec(); };
+			d.body.innerHTML = '<style>html,body{height:100%}body{margin:0;font:14px/1.2 system-ui,sans-serif;background:#16181d;color:#eee;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden}' +
+				'.row{display:flex;align-items:center;gap:6px}button{font:inherit;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;background:#2c313a;color:#fff}button:disabled{opacity:.4}#r{font-weight:700}#r.on{background:#dc2626}#t{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.6em;text-align:center;font-size:1.15em}#t.rec{color:#f87171}#t.pz{color:#fbbf24}' +
+				'select{font:inherit;flex:1;min-width:0;background:#2c313a;color:#eee;border:1px solid #444b57;border-radius:6px;padding:4px}canvas{width:100%;height:12px;border-radius:3px;display:block}#k{font-size:12px;color:#9aa3ae}' +
+				'#cd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(185,28,28,.94);font-weight:800;font-size:64px;line-height:1}#cd small{font-size:14px;font-weight:600;margin-top:6px}#cd[hidden]{display:none}</style>' +
+				'<div class="row"><button id="r">● Rec</button><button id="p" title="Pause / resume">❚❚</button><span id="t">0:00</span><button id="s" title="Screenshot">📸</button></div>' +
+				'<div class="row"><span title="Microphone">🎤</span><select id="m" aria-label="Microphone"></select></div><canvas id="lv" width="340" height="12"></canvas><div id="k"></div>' +
+				'<div id="cd" hidden><span id="cdn">3</span><small>Recording starts…</small></div>';
+			d.getElementById("r").onclick = function () { if (rec || counting) stopRec(); else startRec(); };
 			d.getElementById("p").onclick = pauseRec;
 			d.getElementById("s").onclick = function () { if (vids().length) shotAll(); };
+			d.getElementById("m").onchange = function () { setMic(this.value); };
+			d.addEventListener("keydown", onKey);
+			var buf = new Float32Array(1024);
+			(function lv() { if (pip !== w) return; var mm = mainMic(); meterDraw(d.getElementById("lv"), mm && !mm.muted ? mm.an : null, buf); w.requestAnimationFrame(lv); })();
 			w.addEventListener("pagehide", function () { pip = null; $("sr-pop").textContent = "⧉ Pop out the controls"; });
 			$("sr-pop").textContent = "Close the pop-out"; paintPip();
 		}).catch(function (e) { toast("Could not pop out: " + (e.message || e.name)); });
 	};
 	function paintPip() {
 		if (!pip) return; var d = pip.document, r = d.getElementById("r"); if (!r) return;
-		r.textContent = rec ? "■ Stop" : "● Rec"; r.className = rec ? "on" : ""; r.disabled = !rec && !srcs.length;
+		r.textContent = rec ? "■ Stop" : counting ? "✕ Cancel" : "● Rec"; r.className = rec ? "on" : ""; r.disabled = !rec && !counting && !srcs.length && !micWanted();
 		d.getElementById("p").disabled = !rec; d.getElementById("p").textContent = rec && rec.state === "paused" ? "▶" : "❚❚";
-		d.getElementById("t").textContent = rec ? R.fmtTime(timer.elapsed(performance.now())) : "0:00";
+		var t = d.getElementById("t"); t.textContent = rec ? R.fmtTime(timer.elapsed(performance.now())) : "0:00"; t.className = rec ? (rec.state === "paused" ? "pz" : "rec") : "";
 		d.getElementById("s").disabled = !vids().length;
+		fillMicSel(d.getElementById("m"));
+		var cd = d.getElementById("cd"); cd.hidden = !(counting && cdLeft > 0); d.getElementById("cdn").textContent = cdLeft;
+		var map = keymap(), k = KACT.filter(function (x) { return map[x[0]]; }).map(function (x) { return keyLabel(map[x[0]]) + " = " + x[1].toLowerCase(); });
+		d.getElementById("k").textContent = (k.length ? k.join(" · ") + " (click this window first)" : "Keyboard shortcuts are off") + (rec && rec.state === "paused" ? " · PAUSED" : "");
 	}
 	setInterval(function () { if (pip) paintPip(); }, 500);
 
@@ -1110,7 +1259,8 @@ var MESRec = (function () {
 		if (fs && bs[1]) bs[1].click(); else if (bs[0]) bs[0].click();
 	};
 
-	relayout(true); renderList(); state(); draw();
+	relayout(true); renderList(); state(); draw(); listDevices(); paintMic();
+	if (micWanted() && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "microphone" }).then(function (p) { if (p.state === "granted" && !mainMic()) addMic(micId(), true).catch(function () {}); }).catch(function () {});
 	/* testing: MESRecDebug.addStream(stream, "screen"|"camera"|"mic") adds a capture without the browser's picker */
 	window.MESRecDebug = {
 		addStream: function (st, kind) { var vt = st.getVideoTracks()[0], at = st.getAudioTracks()[0]; var s = addSrc({ kind: kind || "screen", label: kind === "camera" ? "Camera" : kind === "mic" ? "Microphone" : "Screen: test", stream: st, vtrack: vt, shape: "circle", mirror: true }); if (at) hookAudio(s, at); renderList(); return s; },

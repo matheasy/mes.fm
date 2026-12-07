@@ -475,6 +475,26 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #sr.sr .sr-frec.is-on {background:#f3f4f6;color:#111;}
 	html body.dark-mode #sr.sr .sr-ftime {color:#f1f3f5;}
 	html body.dark-mode #sr.sr .is-rec .sr-ftime {color:#f87171;}
+	/* microphone row + shortcut editor */
+	.sr-microw {display:flex;flex-wrap:wrap;align-items:center;gap:0.5em 0.9em;margin-top:0.75em;padding:0.55em 0.7em;border:1px solid #d6dbe2;border-radius:0.6em;background:#f8fafc;}
+	.sr-miclab {display:inline-flex;align-items:center;gap:0.45em;font-weight:600;}
+	.sr-miclab select {font:inherit;font-weight:400;padding:0.3em 0.4em;border:1px solid #c3c9d2;border-radius:0.4em;background:#fff;color:#222;max-width:22em;}
+	.sr-micmeter {width:12em;height:0.75em;}
+	.sr-micnote {font-size:0.85em;color:#4b5563;}
+	.sr-micnote.is-warn {color:#b45309;font-weight:600;}
+	.sr-keys .tu-seg {flex-wrap:wrap;}
+	.sr-kedit {display:flex;flex-wrap:wrap;gap:0.4em 1em;margin:0.5em 0;}
+	.sr-kedit:empty {display:none;}
+	.sr-krow {display:inline-flex;align-items:center;gap:0.35em;font-size:0.92em;}
+	.sr-kbtn {font:inherit;font-weight:700;min-width:4.2em;padding:0.25em 0.55em;border:1px solid #c3c9d2;border-radius:0.4em;background:#fff;color:#222;cursor:pointer;}
+	.sr-kbtn.is-wait {border-color:#b91c1c;color:#b91c1c;}
+	.sr-keys .sr-chk {margin:0.3em 0;}
+	html body.dark-mode #sr.sr .sr-microw {background:#22262c;border-color:#3a4049;color:#e6e9ee;}
+	html body.dark-mode #sr.sr .sr-micnote {color:#aab3bf;}
+	html body.dark-mode #sr.sr .sr-micnote.is-warn {color:#fbbf24;}
+	html body.dark-mode #sr.sr .sr-kbtn {background:#2a2f37;border-color:#4a515c;color:#e6e9ee;}
+	html body.dark-mode #sr.sr .sr-kbtn.is-wait {border-color:#f87171;color:#f87171;}
+	#sr .sr-opts .tu-field > label, #sr .sr-keys .sr-chk {color:inherit;text-transform:none;letter-spacing:normal;font-size:0.92em;font-weight:400;}
 
 
 	@media print {
@@ -647,6 +667,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .sr-fb:hover:not(:disabled){background:#474f5d}
 	body.dark-mode .sr-fpanel{background:#18191b;color:#eeeeee;border-color:#2c313a}
 	body.dark-mode .sr-fpanel:hover{background:#1a1a1a !important}
+	body.dark-mode .sr-microw{border:1px solid #2a323c;background:#15191e}
+	body.dark-mode .sr-miclab select{border:1px solid #3a424d;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .sr-micnote{color:#a2a7ae}
+	body.dark-mode .sr-micnote.is-warn{color:#f7a364}
+	body.dark-mode .sr-kbtn{border:1px solid #3a424d;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .sr-kbtn.is-wait{border-color:#dd2222;color:#ea7171}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -867,6 +893,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="tu-btn" id="sr-add-cam">📷 Add the camera</button>
 				<button type="button" class="tu-btn" id="sr-add-mic">🎤 Add a microphone</button>
 			</div>
+			<div class="sr-microw">
+				<label class="sr-miclab">🎤 Microphone <select id="sr-mic" aria-label="Microphone"></select></label>
+				<canvas class="sr-meter sr-micmeter" id="sr-micmeter" width="200" height="12" aria-hidden="true"></canvas>
+				<span class="sr-micnote" id="sr-micnote"></span>
+			</div>
 			<div class="sr-addopts">
 				<label><input type="checkbox" id="sr-o-sys" checked> Record the sound of the tab / screen too</label>
 				<label><input type="checkbox" id="sr-o-clean" checked> Clean up my voice (noise and echo)</label>
@@ -911,7 +942,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<span class="sr-time" id="sr-time" aria-live="off">0:00</span>
 				<button type="button" class="tu-btn" id="sr-shot" disabled>📸 Screenshot</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="sr-pop" hidden title="A small always-on-top window with the timer and buttons, so you can control the recording from other windows">⧉ Pop out the controls</button>
-				<span class="sr-kbd">Keys: R record / stop · P pause · S screenshot</span>
+				<span class="sr-kbd" id="sr-kbd">Keys: R record / stop · P pause · S screenshot</span>
 			</div>
 		</div>
 
@@ -937,6 +968,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="tu-seg" id="sr-to" role="group" aria-labelledby="sr-to-l"><button type="button" data-v="mem" aria-pressed="true">Keep here, I'll download</button><button type="button" data-v="dir" aria-pressed="false">Straight into a folder</button></div>
 					<span class="sr-dir" id="sr-dirbox" hidden><button type="button" class="tu-btn tu-btn--ghost" id="sr-dirbtn">📁 Choose folder</button> <span id="sr-dirname"></span></span>
 					<span class="tu-note" id="sr-to-n">A folder is best for long recordings: the video is written to disk while you record, so it never fills the memory.</span></div>
+				<div class="tu-field"><label><input type="checkbox" id="sr-o-beep" checked> Beep on each count and when recording starts (the beeps are not recorded)</label></div>
+				<div class="tu-field sr-wide sr-keys"><span class="tu-label" id="sr-kp-l">Keyboard shortcuts</span>
+					<div class="tu-seg" id="sr-kp" role="group" aria-labelledby="sr-kp-l"><button type="button" data-v="mes" aria-pressed="false" title="F4 pauses / resumes. No other keys do anything.">MES settings: F4 only</button><button type="button" data-v="std" aria-pressed="true">Standard (R, P, S)</button><button type="button" data-v="custom" aria-pressed="false">My own keys</button><button type="button" data-v="off" aria-pressed="false">No shortcuts</button></div>
+					<div class="sr-kedit" id="sr-kedit"></div>
+					<label class="sr-chk"><input type="checkbox" id="sr-o-mkey"> The keyboard's ▶❚❚ media key also pauses / resumes, even while another app (OneNote, Word...) is in front</label>
+					<span class="tu-note" id="sr-kp-n">Keys work while this page or its pop-out window is the window in front. A web page can't hear keys typed into other apps, so while you write in OneNote press F4 after clicking the pop-out window, or tick the media-key box above (Chrome, Edge, Brave). To use F4 from any app, map F4 to the Play/Pause media key (Mac: Karabiner-Elements; Windows: PowerToys Keyboard Manager) and tick the box.</span></div>
 				<div class="tu-field sr-wide"><label><input type="checkbox" id="sr-o-direct" checked> With one screen and nothing else on the picture, record the screen directly (sharpest picture, uses less power, keeps working in the background)</label></div>
 			</div>
 		</div>
@@ -975,7 +1012,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>How long can I record?</dt><dd>As long as you like. For long recordings choose "Straight into a folder" so the video is written to your disk as you go (Chrome, Edge and Opera; in Brave turn on brave://flags/#file-system-access-api). Otherwise the recording is kept in memory until you download it.</dd>
 				<dt>Why is there an extra window in the share dialog?</dt><dd>That is your browser's own picker: choose a whole screen, one window or one tab. The browser shows a "sharing" bar while it records; "Stop sharing" there removes that capture.</dd>
 				<dt>Can I record a video call?</dt><dd>Yes: share the call's tab or window with its sound and add your microphone. Ask everyone in the call before you record.</dd>
-				<dt>Keyboard shortcuts?</dt><dd>R starts or stops the recording, P pauses, S takes a screenshot (when you are not typing in a box). Delete removes the selected box from the picture.</dd>
+				<dt>Keyboard shortcuts?</dt><dd>Standard: R starts or stops the recording, P pauses, S takes a screenshot (when you are not typing in a box), Delete removes the selected box from the picture. Choose "MES settings: F4 only" so F4 pauses and resumes and no other key does anything, handy while you type in another program, or set your own keys. The keys work while this page or its pop-out window is in front; tick the media-key option to pause from any app with the ▶❚❚ key.</dd>
+				<dt>Is my microphone recorded?</dt><dd>Yes, when one is chosen in the Microphone box at the top (the green bar moves when you speak). The pop-out window shows the same choice and level bar, so you can check it while you record.</dd>
 			</dl>
 		</div>
 	</div>
@@ -1079,7 +1117,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/screen-recorder/js/screen-recorder.js?v=3" defer></script>
+	<script src="/screen-recorder/js/screen-recorder.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
