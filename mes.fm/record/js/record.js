@@ -495,6 +495,7 @@ var MESRec = (function () {
 		if (s.vtrack) {
 			s.video = vidEl(new MediaStream([s.vtrack]));
 			s.video.addEventListener("loadedmetadata", function () { relayout(false, s); });
+			s.video.addEventListener("resize", function () { if (!real(s.video)) return; var was = s.nat; s.nat = s.video.videoWidth + "x" + s.video.videoHeight; if (was === s.nat) return; relayout(!was || !manual, s); renderList(); paintPart(); if (rg && rg.s === s && rg.sw < 16) openCrop(s); });
 			s.vtrack.addEventListener("ended", function () { removeSrc(s.id); });
 		}
 		relayout(false, s); renderList(); state(); ensureTick();
@@ -606,7 +607,10 @@ var MESRec = (function () {
 
 	/* ---------- layout ---------- */
 	function vids() { return srcs.filter(function (s) { return s.vtrack; }); }
-	function natSize(s) { var w = s.video && s.video.videoWidth || 1280, h = s.video && s.video.videoHeight || 720, c = R.cropPx(s.crop, w, h); return { w: c.w, h: c.h }; }
+	/* Chrome sends a 2 x 2 placeholder frame first when a window (or a screen) is shared; the real size comes a moment later
+	   (a "resize" event on the video). Anything that sizes the picture from the capture waits for a real size. */
+	function real(v) { return !!(v && v.videoWidth >= 16 && v.videoHeight >= 16); }
+	function natSize(s) { var ok = real(s.video), w = ok ? s.video.videoWidth : 1280, h = ok ? s.video.videoHeight : 720, c = R.cropPx(s.crop, w, h); return { w: c.w, h: c.h }; }
 	function relayout(all, only) {
 		var vs = vids(), first = vs.filter(function (s) { return s.kind === "screen"; })[0] || vs[0];
 		if (!rec) { var o = R.outSize(S.size, first ? natSize(first) : null); if (o.w !== W || o.h !== H) { W = cv.width = o.w; H = cv.height = o.h; all = true; } }
@@ -633,7 +637,7 @@ var MESRec = (function () {
 	}
 	function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 	function drawSrc(c, s) {
-		var v = s.video, r = s.r; if (!v || !r || r.hide || !(v.videoWidth > 0)) return;
+		var v = s.video, r = s.r; if (!r || r.hide || !real(v)) return;
 		var cp = R.cropPx(s.crop, v.videoWidth, v.videoHeight), f = R.fit(cp.w, cp.h, r, s.kind === "camera" ? "cover" : "contain");
 		c.save();
 		if (s.kind === "camera" && vids().length === 1) {   // camera alone = a plain webcam video, no bubble
@@ -720,12 +724,12 @@ var MESRec = (function () {
 			var v = !!s.vtrack, a = !!s.gain;
 			return '<li class="sr-it' + (i === sel ? " is-on" : "") + '" data-id="' + s.id + '">' +
 				'<div class="sr-ith"><span class="sr-ico" aria-hidden="true">' + ICON[s.kind] + '</span><b class="sr-name">' + esc(s.label) + "</b>" +
-				(v ? '<span class="sr-dim">' + (s.video && s.video.videoWidth ? natSize(s).w + " × " + natSize(s).h : "") + "</span>" : "") +
+				(v ? '<span class="sr-dim">' + (real(s.video) ? natSize(s).w + " × " + natSize(s).h : "") + "</span>" : "") +
 				'<span class="sr-sp"></span>' +
 				(v ? '<button type="button" class="sr-mini" data-a="hide" aria-pressed="' + !(s.r && s.r.hide) + '" title="Show or hide on the picture">' + (s.r && s.r.hide ? "Hidden" : "Shown") + "</button>" : "") +
 				(v ? '<button type="button" class="sr-mini" data-a="front" title="Bring to the front">Front</button><button type="button" class="sr-mini" data-a="back" title="Send to the back">Back</button>' : "") +
 				(v ? '<button type="button" class="sr-mini" data-a="shot" title="Screenshot of this capture at full size">📸</button>' : "") +
-				(s.kind === "screen" ? '<button type="button" class="sr-mini" data-a="crop" title="Record only a box of it">▭ ' + (s.crop && s.video && s.video.videoWidth ? R.cropPx(s.crop, s.video.videoWidth, s.video.videoHeight).w + " × " + R.cropPx(s.crop, s.video.videoWidth, s.video.videoHeight).h : "Part of it") + "</button>" : "") +
+				(s.kind === "screen" ? '<button type="button" class="sr-mini" data-a="crop" title="Record only a box of it">▭ ' + (s.crop && real(s.video) ? R.cropPx(s.crop, s.video.videoWidth, s.video.videoHeight).w + " × " + R.cropPx(s.crop, s.video.videoWidth, s.video.videoHeight).h : "Part of it") + "</button>" : "") +
 				'<button type="button" class="sr-mini sr-del" data-a="del" title="Stop and remove">✕</button></div>' +
 				'<div class="sr-itb">' +
 				(s.kind === "camera" ? '<label class="sr-dev">Shape <select data-a="shape"><option value="circle"' + (s.shape === "circle" ? " selected" : "") + '>Round</option><option value="round"' + (s.shape === "round" ? " selected" : "") + '>Rounded box</option><option value="rect"' + (s.shape === "rect" ? " selected" : "") + '>Box</option></select></label><label class="sr-chk"><input type="checkbox" data-a="mirror"' + (s.mirror ? " checked" : "") + "> Mirror</label>" : "") +
@@ -1014,7 +1018,7 @@ var MESRec = (function () {
 	}
 	function shotAll() { draw(); var c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(cv, 0, 0); openShot(c); }
 	function shotOf(s) {
-		var v = s.video; if (!v || !v.videoWidth) return;
+		var v = s.video; if (!real(v)) return;
 		var cp = R.cropPx(s.crop, v.videoWidth, v.videoHeight), c = document.createElement("canvas"); c.width = cp.w; c.height = cp.h;
 		var x = c.getContext("2d"); if (s.kind === "camera" && s.mirror) { x.translate(cp.w, 0); x.scale(-1, 1); } x.drawImage(v, cp.x, cp.y, cp.w, cp.h, 0, 0, cp.w, cp.h); openShot(c);
 	}
@@ -1082,7 +1086,7 @@ var MESRec = (function () {
 	var rg = null;
 	function screens() { return srcs.filter(function (x) { return x.kind === "screen" && x.vtrack; }); }
 	function partTarget() { var c = sel >= 0 ? srcs[sel] : null; return c && c.kind === "screen" && c.vtrack ? c : screens()[0]; }
-	function whenPicture(s, fn) { var n = 0; (function w() { if (s.video && s.video.videoWidth > 0) return fn(); if (++n < 100 && srcs.indexOf(s) >= 0) setTimeout(w, 100); })(); }
+	function whenPicture(s, fn) { var n = 0; (function w() { if (real(s.video)) return fn(); if (++n < 100 && srcs.indexOf(s) >= 0) setTimeout(w, 100); })(); }
 	/* the last box chosen, used again on the next screen */
 	function applySaved(s) {
 		var v = s.video, r = R.regionFor(S.reg, v.videoWidth, v.videoHeight); if (!r) return;
@@ -1092,7 +1096,7 @@ var MESRec = (function () {
 		var t = partTarget(), b = $("sr-partbtn"), f = $("sr-fpart");
 		b.hidden = f.hidden = !t;
 		if (!t) return;
-		var c = t.crop && t.video && t.video.videoWidth ? R.cropPx(t.crop, t.video.videoWidth, t.video.videoHeight) : null;
+		var c = t.crop && real(t.video) ? R.cropPx(t.crop, t.video.videoWidth, t.video.videoHeight) : null;
 		b.textContent = c ? "▭ Part: " + c.w + " × " + c.h : "▭ Part of the screen"; b.classList.toggle("is-on", !!c);
 		f.textContent = c ? "▭ " + c.w + " × " + c.h : "▭ Part";
 	}
@@ -1102,7 +1106,7 @@ var MESRec = (function () {
 		$("sr-rgp").innerHTML = R.REGIONS.map(function (p) { return '<button type="button" data-v="' + p.id + '" aria-pressed="false" title="' + (p.w ? p.w + " × " + p.h + " screen pixels" : p.id === "full" ? "Record the whole capture" : "Any size: drag the box") + '">' + esc(p.label) + "</button>"; }).join("");
 	})();
 	function openCrop(s) {
-		var v = s.video; if (!v || !v.videoWidth) { toast("Wait until the capture shows a picture."); return; }
+		var v = s.video; if (!real(v)) { toast("Wait until the capture shows a picture."); return; }
 		var sw = v.videoWidth, sh = v.videoHeight, r, p;
 		if (s.crop) { r = R.cropToRegion(s.crop, sw, sh); p = s.rgp || R.regionMatch(r, sw, sh); }
 		else {
@@ -1123,7 +1127,7 @@ var MESRec = (function () {
 	}
 	function sizeRgCanvas() { var c = $("sr-cropcv"), k = Math.min(1, 1600 / rg.sw, 1000 / rg.sh); c.width = Math.max(2, Math.round(rg.sw * k)); c.height = Math.max(2, Math.round(rg.sh * k)); }
 	function drawRg() {
-		if (!rg) return; var v = rg.s.video; if (!v || !(v.videoWidth > 0)) return;
+		if (!rg) return; var v = rg.s.video; if (!real(v)) return;
 		if (v.videoWidth !== rg.sw || v.videoHeight !== rg.sh) {   // the shared window changed size: keep the box inside
 			var kx = v.videoWidth / rg.sw, ky = v.videoHeight / rg.sh; rg.sw = v.videoWidth; rg.sh = v.videoHeight;
 			rg.r = R.regionEdit({ x: rg.r.x * kx, y: rg.r.y * ky, w: Math.min(rg.r.w, rg.sw), h: Math.min(rg.r.h, rg.sh) }, "move", 0, 0, rg.sw, rg.sh);
