@@ -237,10 +237,12 @@
 	}
 	function renderMeter(R) {
 		var lo = Math.max(0, Math.min(100, R.min)), hi = Math.max(0, Math.min(100, R.max)), T = R.target;
-		var h = '<div class="gc-track"><div class="gc-range" style="left:' + lo + "%;width:" + Math.max(0.5, hi - lo) + '%"></div>';
+		var h = '<div class="gc-track md-hasw"><div class="gc-range" style="left:' + lo + "%;width:" + Math.max(0.5, hi - lo) + '%"></div>';
 		var known = course().mode === "known";   // "now" can only be dragged when it was typed (not worked out from the assignments)
 		if (R.current != null) h += '<div class="gc-mark gc-mark--cur"' + (known ? ' data-input="gc-cur" aria-label="Current grade"' : "") + ' style="left:' + Math.max(0, Math.min(100, R.current)) + '%"><span>now</span></div>';
 		if (T != null) h += '<div class="gc-mark gc-mark--tgt" data-input="gc-target" aria-label="Grade I want" style="left:' + Math.max(0, Math.min(100, T)) + '%"><span>goal</span></div>';
+		var ws = GC.num($("gc-wi").value);   // the what-if score as the course grade it gives (drag it = move the slider)
+		if (ws != null && R.remaining > 0) { var wg = GC.courseGrade(R, Math.max(0, Math.min(100, ws))); h += '<div class="gc-mark md-wi" data-input="gc-wi" data-scale="' + R.base + "," + (R.remaining / 100) + '" aria-label="What if score" style="left:' + Math.max(0, Math.min(100, wg)) + '%"><span>if ' + GC.fix(ws, 1, true) + "% &rarr; " + GC.fix(wg, 1, true) + "%</span></div>"; }
 		h += '</div><div class="gc-scale"><span>0%</span><span>50%</span><span>100%</span></div>';
 		$("gc-meter").innerHTML = h;
 		if (window.MESMeterDrag) MESMeterDrag.attach($("gc-meter"), { track: ".gc-track" });

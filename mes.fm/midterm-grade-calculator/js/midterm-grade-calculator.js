@@ -325,7 +325,7 @@
 	function verdict(cls, html) { var v = $("mt-verdict"); v.className = "tu-card mt-verdict " + cls; v.innerHTML = html; }
 	function show(on) { $("mt-out").hidden = !on; $("mt-empty").hidden = on; }
 
-	var wiFn = null;
+	var wiFn = null, wiLine = null;   // wiLine = {a, b}: the grade a what-if score s gives is a + b * s
 	function render() {
 		var q = {}, linkOk = false, fin = null;
 		if (S.m === "need") {
@@ -341,6 +341,7 @@
 			else verdict("is-ok", "You need <b>" + fx(r.needed) + "</b> on the midterm to finish with " + fx(tgt) + letterOf(tgt) + ". Every point on it is worth " + MT.fix(r.w / 100, 2, true) + " points of your grade.");
 			meter(r.min, r.max, [[r.cur, "now " + fx(r.cur), "", "mt-cur"], has ? [tgt, "want " + fx(tgt), "mt-mark--tgt", "mt-t"] : [null]]);
 			$("mt-meter-label").textContent = "Where your grade can end up after the midterm";
+			wiLine = { a: r.base, b: r.w / 100 };
 			wiFn = function (s) { return "With " + s + "% on the midterm your grade would be <b>" + fx(MT.gradeWith(r.cur, r.w, s)) + letterOf(MT.gradeWith(r.cur, r.w, s)) + "</b>."; };
 			$("mt-table-card").hidden = false; $("mt-table-h").textContent = "Midterm score you need for each target";
 			table(function (t) { return (t - r.base) / r.w * 100; }, tgt);
@@ -362,6 +363,7 @@
 			verdict(a.change >= 0 ? "is-good" : "is-ok", msg);
 			meter(MT.gradeWith(g, w, 0), MT.gradeWith(g, w, 100), [[g, "before " + fx(g), "", "mt-acur"], [a.grade, "after " + fx(a.grade), "mt-mark--tgt"]]);
 			$("mt-meter-label").textContent = "Your grade for any midterm score (shaded) and where you landed";
+			wiLine = { a: g * (100 - w) / 100, b: w / 100 };
 			wiFn = function (s) { return "With " + s + "% instead, your grade would be <b>" + fx(MT.gradeWith(g, w, s)) + "</b>."; };
 			$("mt-table-card").hidden = true;
 			q = { cur: S.acur, w: S.aw, s: S.as, fw: S.afw, t: S.at }; linkOk = true;
@@ -388,6 +390,7 @@
 				meter(lo, hi, [[t, "want " + fx(t), "mt-mark--tgt", "mt-ht"]]);
 			}
 			$("mt-meter-label").textContent = "Semester grades you can still reach";
+			wiLine = w3 > 0 ? { a: known / ws, b: w3 / ws } : null;
 			wiFn = function (s) { var v = (known + s * w3) / ws; return "With " + s + "% on the exam your semester grade would be <b>" + fx(v, 2) + letterOf(v) + "</b>."; };
 			$("mt-table-card").hidden = !(w3 > 0); $("mt-table-h").textContent = "Exam score you need for each semester grade";
 			if (w3 > 0) table(function (tt) { return (tt * ws - known) / w3; }, hr.target);
@@ -397,7 +400,19 @@
 		$("mt-link").hidden = !linkOk; $("mt-link").dataset.q = MT.toQuery(S.m, q);
 		$("mt-final").hidden = !fin; if (fin) $("mt-final").href = fin;
 	}
-	function wi() { if (wiFn) $("mt-wi-out").innerHTML = wiFn(+$("mt-wi").value); }
+	function wi() {
+		if (!wiFn) return;
+		var s = +$("mt-wi").value; $("mt-wi-out").innerHTML = wiFn(s);
+		var box = $("mt-meter"), m = box.querySelector(".md-wi");   // the what-if score as a dashed line on the meter (drag it = move the slider)
+		box.classList.toggle("md-hasw", !!wiLine);
+		if (wiLine) $("mt-meter-hint").hidden = false;
+		if (!wiLine) { if (m) m.remove(); return; }
+		if (!m) { m = document.createElement("div"); m.className = "mt-mark md-wi"; m.setAttribute("data-input", "mt-wi"); m.setAttribute("aria-label", "What if score"); m.innerHTML = "<span></span>"; box.appendChild(m); }
+		var g = wiLine.a + wiLine.b * s;
+		m.setAttribute("data-scale", wiLine.a + "," + wiLine.b);
+		m.style.left = Math.max(0, Math.min(100, g)) + "%";
+		m.firstChild.innerHTML = "if " + s + "% &rarr; " + MT.fix(g, 1, true) + "%";
+	}
 	$("mt-wi").addEventListener("input", wi);
 	$("mt-link").addEventListener("click", function () {
 		var url = location.origin + location.pathname + this.dataset.q;

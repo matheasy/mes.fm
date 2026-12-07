@@ -2,7 +2,7 @@
    MESMeterDrag.attach(container, {track: ".gc-track" | "self"}): every element inside `container` with data-input="<input id>" is a draggable
    marker; dragging it (mouse / touch / pen) or pressing ← → (Shift = 5) on it writes a whole-number % into that input and fires a
    bubbling "input" event, so the page recalculates as if typed. The page may redraw the meter on every change: listeners sit on the
-   container, and keyboard focus is put back on the redrawn marker. A press on the track itself grabs the nearest marker. */
+   container, and keyboard focus is put back on the redrawn marker. data-scale="a,b" on a marker: it shows a + b * value (see toInput). A press on the track itself grabs the nearest marker. */
 (function () {
   "use strict";
   if (window.MESMeterDrag) return;
@@ -10,6 +10,10 @@
     "[data-input].md-mark::before{content:'';position:absolute;left:-0.9em;right:-0.9em;top:-1.6em;bottom:-0.8em}" +
     "[data-input].md-mark:focus-visible{box-shadow:0 0 0 3px rgba(20,121,199,.55)}" +
     "[data-input].md-mark.md-on{box-shadow:0 0 0 3px rgba(20,121,199,.4)}" +
+"[data-input].md-wi{background:repeating-linear-gradient(#1479c7 0 4px,transparent 4px 7px)!important;width:0.22em!important}" +
+    "[data-input].md-wi span{bottom:auto!important;top:100%!important;margin-top:0.35em;color:#1479c7!important}" +
+    "body.dark-mode [data-input].md-wi{background:repeating-linear-gradient(#7cc0f5 0 4px,transparent 4px 7px)!important}body.dark-mode [data-input].md-wi span{color:#7cc0f5!important}" +
+    ".md-hasw{margin-bottom:1.6em!important}" +
     ".md-hint{font-size:0.78em;color:#6a7280;margin:0.25em 0.4em 0}body.dark-mode .md-hint{color:#a0a8b3}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -35,6 +39,12 @@
     }
     new MutationObserver(prep).observe(box, { childList: true, subtree: true }); prep();
     function valAt(x) { var t = trackEl(); if (!t) return null; var r = t.getBoundingClientRect(); return Math.max(0, Math.min(100, (x - r.left) / r.width * 100)); }
+    // data-scale="a,b": the marker sits at a + b * (input value) (a what-if score shown as the course grade it gives); a drag writes (v - a) / b
+    function toInput(m, v) {
+      var sc = (m.getAttribute("data-scale") || "").split(",").map(Number);
+      if (sc.length === 2 && isFinite(sc[0]) && sc[1] > 0) v = Math.max(0, Math.min(100, (v - sc[0]) / sc[1]));
+      return v;
+    }
     box.addEventListener("pointerdown", function (e) {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       var m = e.target.closest && e.target.closest("[data-input]");
@@ -45,13 +55,13 @@
         m = best; if (!m) return;
       }
       e.preventDefault();
-      drag = { id: m.dataset.input, pid: e.pointerId }; focusId = m.dataset.input; m.classList.add("md-on");
+      drag = { id: m.dataset.input, pid: e.pointerId, m: m }; focusId = m.dataset.input; m.classList.add("md-on");
       try { m.focus({ preventScroll: true }); } catch (er) {}
-      var v = valAt(e.clientX); if (v != null && !e.target.closest("[data-input]")) setVal(drag.id, v);
+      var v = valAt(e.clientX); if (v != null && !e.target.closest("[data-input]")) setVal(drag.id, toInput(m, v));
     });
     window.addEventListener("pointermove", function (e) {
       if (!drag || e.pointerId !== drag.pid) return;
-      var v = valAt(e.clientX); if (v != null) setVal(drag.id, v);
+      var v = valAt(e.clientX); if (v != null) setVal(drag.id, toInput(box.querySelector('[data-input="' + drag.id + '"]') || drag.m, v));
     });
     function end() { if (!drag) return; drag = null; box.querySelectorAll(".md-on").forEach(function (k) { k.classList.remove("md-on"); }); }
     window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);

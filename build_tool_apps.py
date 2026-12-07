@@ -1113,7 +1113,7 @@ APPS = {
                   title="Grade Calculator", page_title="Final Grade Calculator",
                             tag="What do you need on your final exam?", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free final grade calculator: find out what grade you need on your final exam to get the course grade you want. Enter your current grade or your assignments, save all your courses, try what-if scores and share your results to another device.",
-                            pre_js=["/main_js/meter-drag.js?v=1"], js_v="4",
+                            pre_js=["/main_js/meter-drag.js?v=2"], js_v="5",
                             nav_extra=GC_NAV_INFO,
                             menu_extra=GC_NAV_MENU),
     # Weighted Average Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page): lives at /weighted-average-calculator (the old URL is kept: ~2,300 views / 30 days) as a sub-page of the
@@ -1140,7 +1140,7 @@ APPS = {
                             title="Midterm Grade Calculator", page_title="Midterm Grade Calculator",
                             tag="What do you need on your midterm?", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free midterm grade calculator: see what score you need on your midterm to keep the grade you want, what your grade becomes after the midterm (and what you will then need on the final), or work out a high school semester grade from two quarter grades and a midterm exam.",
-                            pre_js=["/main_js/meter-drag.js?v=1"], js_v="2", doc_title="Midterm Grade Calculator: What Do I Need on My Midterm? | MES", faq_ld=True, tab=2,
+                            pre_js=["/main_js/meter-drag.js?v=2"], js_v="3", doc_title="Midterm Grade Calculator: What Do I Need on My Midterm? | MES", faq_ld=True, tab=2,
                             howto=dict(name="How to calculate the grade you need on your midterm", steps=[
                                 "Find your grade so far as a percentage.", "Find how much the midterm counts for (its weight in %).",
                                 "Multiply your grade so far by (100 - midterm weight) / 100: these are the points you already have.",
@@ -1541,6 +1541,16 @@ APPS = {
                 tag="How people use MES Polls.", accent="#3b5bdb", dark="#2f4ac0", tint="#e7ecff",
                 desc="Private page: polls made over time, votes, kinds of question, reported polls and every poll on MES Polls.",
                 js_v="2", no_ads=True, no_comments=True, logo_from="polls",
+                head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
+    # MES Comments moderation (private, mes.fm/comments, behind the middleware.js password like /ads): mes.fm's own comments (api/comments.js,
+    # site widget main_js/mes-comments.js) that replace FastComments, plus the earlier FastComments comments (main_js/comments-archive/, read-only;
+    # build_comments_archive.py). Show / spam / remove / delete / reply as MES; hide or show an earlier comment. lib.js = MESCmt, byte-identical copy at
+    # api/_comments-lib.js. Tests: node tool_apps_src/comments-tests.js.
+    "comments": dict(title="MES Comments", page_title="MES Comments: Moderation",
+                tag="Every comment on mes.fm, in one place.", accent="#1d6fa5", dark="#155a87", tint="#e7f1fa",
+                desc="Private page: the comments people leave on mes.fm pages, with spam, remove, delete and reply.",
+                js_v="1", no_ads=True, no_comments=True, logo_from="dashboard",
+                pre_js=["/main_js/select-search.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     "dashboard": dict(title="MES Dashboard", page_title="MES Dashboard: Channels, Comments and Notifications",
                 tag="Every MES channel in one place.", accent="#4f46e5", dark="#3730a3", tint="#eef2ff",
