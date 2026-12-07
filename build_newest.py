@@ -26,7 +26,15 @@ LATEST = 8                     # homepage strip
 TD = re.compile(r'<td class="[^"]*calc-container[^"]*"[^>]*>\s*<a class="calc-link" href="([^"]*)">(.*?)</td>', re.S)
 
 
+# Pages that moved to a shorter address keep the date their old address was first added.
+RENAMED = {"record": "screen-recorder"}
+
+
 def first_added(rel):
+    if rel in RENAMED:
+        old = first_added(RENAMED[rel])
+        if old:
+            return old
     for cand in (rel + "/index.html", rel + ".html"):
         out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%aI", "--", "mes.fm/" + cand],
                              cwd=ROOT, capture_output=True, text=True).stdout.split()

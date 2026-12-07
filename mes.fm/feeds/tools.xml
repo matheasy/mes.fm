@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 07 Dec 2026 04:40:02 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 21:05:44 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>CRM</title>
+    <link>https://mes.fm/crm</link>
+    <guid isPermaLink="true">https://mes.fm/crm</guid>
+    <pubDate>Mon, 07 Dec 2026 21:05:44 GMT</pubDate>
+    <category>Tools</category>
+    <description>Contacts, companies, a drag-and-drop deals pipeline and follow-up reminders. Private, synced to your own cloud or Hive.</description>
+    <media:thumbnail url="https://mes.fm/img/crm-logo.png"/>
+  </item>
   <item>
     <title>Midterm Grade Calculator</title>
     <link>https://mes.fm/midterm-grade-calculator</link>
@@ -155,15 +164,6 @@
     <category>Tools</category>
     <description>Marathon, Sprint 40, Ultra and Zen with T-spins, hold and ghost, in 2D or 3D; daily race, live races and a Hive leaderboard.</description>
     <media:thumbnail url="https://mes.fm/img/blocks-logo.png"/>
-  </item>
-  <item>
-    <title>Screen Recorder</title>
-    <link>https://mes.fm/screen-recorder</link>
-    <guid isPermaLink="true">https://mes.fm/screen-recorder</guid>
-    <pubDate>Fri, 20 Nov 2026 18:18:16 GMT</pubDate>
-    <category>Tools</category>
-    <description>Record your screen, a window or a tab with your camera and microphone, take screenshots, mix the sound and save MP4. No install, nothing uploaded.</description>
-    <media:thumbnail url="https://mes.fm/img/screen-recorder-logo.png"/>
   </item>
   <item>
     <title>AI Detector</title>

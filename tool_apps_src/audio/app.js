@@ -1176,7 +1176,7 @@
 		{ m: "File", name: T("Export markers as labels (.txt)"), fn: exportLabels },
 		{ m: "File", name: T("Find free sounds and music (Openverse)…"), keys: "openverse sound effects music free library", fn: openSounds },
 		{ m: "File", name: T("Load the noisy test clip"), fn: testClip },
-		{ m: "File", name: T("Screen Recorder (record screen, camera, voice)…"), fn: function () { window.open("/screen-recorder", "_blank", "noopener"); } },
+		{ m: "File", name: T("Screen Recorder (record screen, camera, voice)…"), fn: function () { window.open("/record", "_blank", "noopener"); } },
 		{ m: "File", name: T("New project (clear everything)"), fn: function () { if (S.tracks.length && !confirm(T("Clear the whole project? (Undo can bring it back)"))) return; stopAll(); S.tracks = []; S.markers = []; S.sel = null; S.selT = []; S.cursor = 0; commit(T("New project")); } },
 		{ m: "Edit", name: T("Undo"), kid: "undo", fn: undo }, { m: "Edit", name: T("Redo"), kid: "redo", fn: redo }, { sep: "Edit" },
 		{ m: "Edit", name: T("Cut"), kid: "cut", fn: doCut }, { m: "Edit", name: T("Copy"), kid: "copy", fn: doCopy }, { m: "Edit", name: T("Paste"), kid: "paste", fn: doPaste },

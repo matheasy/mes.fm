@@ -313,7 +313,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("upscale", "Upscale"),   # also built by build_tool_apps.py
     ("ascii", "ASCII Camera"),
     ("sfx", "Sound Effect Maker"),
-    ("screen-recorder", "Screen Recorder"),
+    ("record", "Screen Recorder"),
     ("3d-fluid-simulator", "3D Fluid Simulator"),   # also built by build_tool_apps.py (wide page, WebGL2 smoke)
     ("buddhabrot", "Buddhabrot Explorer"),
     ("time-dilation", "Time Dilation Simulator"),

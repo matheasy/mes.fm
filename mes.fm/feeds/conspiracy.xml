@@ -5,13 +5,22 @@
   <link>https://mes.fm/conspiracy</link>
   <description>New MES Conspiracy posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 07 Dec 2026 04:32:37 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 21:02:29 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/conspiracy.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Conspiracy Posts</title><link>https://mes.fm/conspiracy</link></image>
   <podcast:guid>c6365fa1-fb56-5f6b-bd3a-07535c18f2b2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Freemason Flat Earther? Cameron ThomMASON with Username @holisticnut33 🫓🌚👀</title>
+    <link>https://mes.fm/freemason-flat-earther</link>
+    <guid isPermaLink="true">https://mes.fm/freemason-flat-earther</guid>
+    <pubDate>Mon, 07 Dec 2026 21:02:29 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>A mainstream debunker debunking a Flat Earth account named Cameron ThomMASON with username @holisticnut33: the MES Truth Hive thread and Telegram post, with the screenshot.</description>
+    <media:thumbnail url="https://mes.fm/freemason-flat-earther/img/cameron-thomason-holisticnut33.jpg"/>
+  </item>
   <item>
     <title>Space Arms Race Commander Rockin&#x27; the Illuminati Space Hands Sign 🛰🛸🫶👀</title>
     <link>https://mes.fm/space-hands-race</link>

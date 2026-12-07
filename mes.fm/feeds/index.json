@@ -9,9 +9,19 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-06T21:40:02-07:00",
-   "newest": "Midterm Grade Calculator",
+   "updated": "2026-12-07T14:05:44-07:00",
+   "newest": "CRM",
    "latest": [
+    {
+     "t": "CRM",
+     "l": "https://mes.fm/crm",
+     "d": "2026-12-07"
+    },
+    {
+     "t": "Freemason Flat Earther? Cameron ThomMASON with Username @holisticnut33 🫓🌚👀",
+     "l": "https://mes.fm/freemason-flat-earther",
+     "d": "2026-12-07"
+    },
     {
      "t": "Midterm Grade Calculator",
      "l": "https://mes.fm/midterm-grade-calculator",
@@ -26,16 +36,6 @@
      "t": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
      "l": "https://mes.fm/yuri-bezmenov-ideological-subversion-quote",
      "d": "2026-12-05"
-    },
-    {
-     "t": "Richard Gage chose 9/11 disinfo over his marriage",
-     "l": "https://mes.fm/richard-gage-lost-family",
-     "d": "2026-12-05"
-    },
-    {
-     "t": "CWA / WAM Calculator",
-     "l": "https://mes.fm/cwa-calculator",
-     "d": "2026-12-03"
     }
    ]
   },
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-06T21:40:02-07:00",
-   "newest": "Midterm Grade Calculator",
+   "updated": "2026-12-07T14:05:44-07:00",
+   "newest": "CRM",
    "latest": [
+    {
+     "t": "CRM",
+     "l": "https://mes.fm/crm",
+     "d": "2026-12-07"
+    },
     {
      "t": "Midterm Grade Calculator",
      "l": "https://mes.fm/midterm-grade-calculator",
@@ -70,11 +75,6 @@
      "t": "How a Car Works",
      "l": "https://mes.fm/how-a-car-works",
      "d": "2026-11-30"
-    },
-    {
-     "t": "Hover Racer",
-     "l": "https://mes.fm/hover-racer",
-     "d": "2026-11-30"
     }
    ]
   },
@@ -87,9 +87,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-12-06T21:32:37-07:00",
-   "newest": "Space Arms Race Commander Rockin' the Illuminati Space Hands Sign 🛰🛸🫶👀",
+   "updated": "2026-12-07T14:02:29-07:00",
+   "newest": "Freemason Flat Earther? Cameron ThomMASON with Username @holisticnut33 🫓🌚👀",
    "latest": [
+    {
+     "t": "Freemason Flat Earther? Cameron ThomMASON with Username @holisticnut33 🫓🌚👀",
+     "l": "https://mes.fm/freemason-flat-earther",
+     "d": "2026-12-07"
+    },
     {
      "t": "Space Arms Race Commander Rockin' the Illuminati Space Hands Sign 🛰🛸🫶👀",
      "l": "https://mes.fm/space-hands-race",
@@ -109,11 +114,6 @@
      "t": "David Hughes fake 9/11 response with fake AI images",
      "l": "https://mes.fm/david-hughes-ai-ambulance",
      "d": "2026-12-01"
-    },
-    {
-     "t": "MES Starring in the New Star Wars Movie: Return of Fem Vader 👩‍🚀🪐🌠🥷🌈",
-     "l": "https://mes.fm/fem-vader-jacket",
-     "d": "2026-11-30"
     }
    ]
   },
@@ -359,10 +359,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/conspiracy.xml",
-   "count": 39,
-   "updated": "2026-12-06T21:32:37-07:00",
-   "newest": "Space Arms Race Commander Rockin' the Illuminati Space Hands Sign 🛰🛸🫶👀",
+   "count": 40,
+   "updated": "2026-12-07T14:02:29-07:00",
+   "newest": "Freemason Flat Earther? Cameron ThomMASON with Username @holisticnut33 🫓🌚👀",
    "latest": [
+    {
+     "t": "Freemason Flat Earther? Cameron ThomMASON with Username @holisticnut33 🫓🌚👀",
+     "l": "https://mes.fm/freemason-flat-earther",
+     "d": "2026-12-07"
+    },
     {
      "t": "Space Arms Race Commander Rockin' the Illuminati Space Hands Sign 🛰🛸🫶👀",
      "l": "https://mes.fm/space-hands-race",
@@ -382,11 +387,6 @@
      "t": "Stew Peters Troubled Past, including Domestic Abuse",
      "l": "https://mes.fm/stew-peters-domestic-abuse",
      "d": "2026-11-28"
-    },
-    {
-     "t": "Telegram Founder Rockin' the Illuminati Hand Sign 👐👀",
-     "l": "https://mes.fm/telegram-founder-hands",
-     "d": "2026-11-25"
     }
    ]
   },

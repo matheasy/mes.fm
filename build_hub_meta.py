@@ -31,6 +31,10 @@ EXTENSIONS = {"videospeed", "read-aloud", "dark-mode", "volume-booster", "text-s
 HUBS = {"browser", "pdf-tools", "kids", "materials"}
 
 
+# Pages that moved to a shorter address: their old address's first commit is their "added" date.
+RENAMED = {"record": "screen-recorder"}
+
+
 def norm(href):
     rel = re.sub(r"^https?://mes\.fm/", "", href.strip()).strip("/")
     rel = re.sub(r"(^|/)index\.html$", "", rel)
@@ -106,8 +110,9 @@ def main():
             if f:
                 folder = f[:-len("index.html")] if f.endswith("/index.html") else None
                 added = updated = None
+                old_f = ("mes.fm/" + RENAMED[rel] + "/index.html") if rel in RENAMED else None
                 for when, files in commits:
-                    if files.get(f) == "A":
+                    if files.get(f) == "A" or (old_f and files.get(old_f) == "A"):
                         added = when            # oldest wins (log is newest first)
                     if updated is None and len(files) <= MAX_FILES and (f in files or (folder and any(p.startswith(folder) for p in files))):
                         updated = when

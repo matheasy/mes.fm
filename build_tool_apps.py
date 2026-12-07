@@ -960,7 +960,7 @@ APPS = {
                   js_v="1", pre_js=["/main_js/ascii-art.js?v=1"]),
     # MES Screen Recorder (2026-11-20): screens / windows / tabs + camera + microphones on one picture (canvas, drag / resize boxes), sound mixing, screenshots,
     # MP4 / WebM, save into a folder, hand-offs to the Video / Audio / Photo editors. lib.js = MESRec (node tests tool_apps_src/screen-recorder-tests.js).
-    "screen-recorder": dict(title="MES Screen Recorder", page_title="Free Screen Recorder: Record Your Screen, Camera and Voice Online",
+    "record": dict(title="MES Screen Recorder", src="screen-recorder", page_title="Free Screen Recorder: Record Your Screen, Camera and Voice Online",
                     tag="Record your screen, camera and voice. No install, no upload.", accent="#b91c1c", dark="#991b1b", tint="#fde8e8",
                     desc="Free online screen recorder: record your screen, a window or a browser tab together with your camera and microphone, several at once on one picture you arrange yourself. Mix the sound, take screenshots, pause, and save MP4 or WebM into a folder. No install, no account, no watermark, nothing uploaded.",
                     meta_desc="Free online screen recorder: record screen, window or tab with camera and mic, mix sound, take screenshots, save MP4. No install, no watermark, nothing uploaded.",

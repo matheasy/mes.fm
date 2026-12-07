@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 07 Dec 2026 04:32:37 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 21:02:29 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Freemason Flat Earther? Cameron ThomMASON with Username @holisticnut33 🫓🌚👀</title>
+    <link>https://mes.fm/freemason-flat-earther</link>
+    <guid isPermaLink="true">https://mes.fm/freemason-flat-earther</guid>
+    <pubDate>Mon, 07 Dec 2026 21:02:29 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>A mainstream debunker debunking a Flat Earth account named Cameron ThomMASON with username @holisticnut33: the MES Truth Hive thread and Telegram post, with the screenshot.</description>
+    <media:thumbnail url="https://mes.fm/freemason-flat-earther/img/cameron-thomason-holisticnut33.jpg"/>
+  </item>
   <item>
     <title>Space Arms Race Commander Rockin&#x27; the Illuminati Space Hands Sign 🛰🛸🫶👀</title>
     <link>https://mes.fm/space-hands-race</link>
@@ -452,15 +461,6 @@
     <category>Crypto</category>
     <description>An overview of the Hive cryptocurrency and blockchain, how it differs from Steem and Tron, how it works (dPoS, witnesses, HBD, Resource Credits), plus a tutorial on creating a Hive account and importing it into Hive Keychain. Mirrored from the Hive blockchain.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wgKYRaBpYAQeNXcxxUawtEkWHEHZkuhsZZj3znyWp53zY1Jdr2YMr5rB2PUTJJbRMRz.jpeg"/>
-  </item>
-  <item>
-    <title>Abby Martin Outed Herself as a 9/11 Spook as Far Back as 2012</title>
-    <link>https://mes.fm/abby-martin-911-spook</link>
-    <guid isPermaLink="true">https://mes.fm/abby-martin-911-spook</guid>
-    <pubDate>Fri, 09 Oct 2026 19:18:46 GMT</pubDate>
-    <category>9/11 Spooks</category>
-    <description>Abby Martin outed herself as a 9/11 spook as far back as 2012 when she replied to a MES subscriber&#x27;s now deleted X account with the usual disinfo talking points. Mirrored from the Hive blockchain and Telegram.</description>
-    <media:thumbnail url="https://snipboard.io/hKE7BS.jpg"/>
   </item>
 </channel>
 </rss>
