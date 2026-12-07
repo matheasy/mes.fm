@@ -7,14 +7,18 @@
   "use strict";
   if (window.MESMeterDrag) return;
   var css = "[data-input].md-mark{cursor:ew-resize;touch-action:none;outline:none}" +
-    "[data-input].md-mark::before{content:'';position:absolute;left:-0.9em;right:-0.9em;top:-1.6em;bottom:-0.8em}" +
+    "[data-input].md-mark::before{content:'';position:absolute;left:-1.1em;right:-1.1em;top:-1.8em;bottom:-1em}" +
+    "[data-input].md-mark::after{content:'';position:absolute;left:50%;top:50%;width:1.15em;height:1.15em;transform:translate(-50%,-50%);border-radius:50%;background:inherit;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .12s}" +
+    "[data-input].md-mark:hover::after,[data-input].md-mark.md-on::after{transform:translate(-50%,-50%) scale(1.2)}" +
+    "body.dark-mode [data-input].md-mark::after{border-color:#1b1b1b}" +
     "[data-input].md-mark:focus-visible{box-shadow:0 0 0 3px rgba(20,121,199,.55)}" +
     "[data-input].md-mark.md-on{box-shadow:0 0 0 3px rgba(20,121,199,.4)}" +
 "[data-input].md-wi{background:repeating-linear-gradient(#1479c7 0 4px,transparent 4px 7px)!important;width:0.22em!important}" +
-    "[data-input].md-wi span{bottom:auto!important;top:100%!important;margin-top:0.35em;color:#1479c7!important}" +
+    "[data-input].md-wi span{bottom:auto!important;top:100%!important;margin:0.35em 0 0!important;color:#1479c7!important}" +
+    "[data-input].md-wi::after{background:#1479c7}body.dark-mode [data-input].md-wi::after{background:#7cc0f5}" +
     "body.dark-mode [data-input].md-wi{background:repeating-linear-gradient(#7cc0f5 0 4px,transparent 4px 7px)!important}body.dark-mode [data-input].md-wi span{color:#7cc0f5!important}" +
-    ".md-hasw{margin-bottom:2.1em!important}" +
-    ".md-hint{font-size:0.78em;color:#6a7280;margin:0.25em 0.4em 0}body.dark-mode .md-hint{color:#a0a8b3}";
+    ".md-hasw{margin-bottom:2.6em!important}" +
+    ".md-hint{font-size:0.85em;color:#6a7280;margin:0.25em 0.4em 0}body.dark-mode .md-hint{color:#a0a8b3}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function setVal(id, v) {
