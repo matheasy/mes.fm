@@ -242,7 +242,7 @@
 		if (R.current != null) h += '<div class="gc-mark gc-mark--cur"' + (known ? ' data-input="gc-cur" aria-label="Current grade"' : "") + ' style="left:' + Math.max(0, Math.min(100, R.current)) + '%"><span>now</span></div>';
 		if (T != null) h += '<div class="gc-mark gc-mark--tgt" data-input="gc-target" aria-label="Grade I want" style="left:' + Math.max(0, Math.min(100, T)) + '%"><span>goal</span></div>';
 		var ws = GC.num($("gc-wi").value);   // the what-if score as the course grade it gives (drag it = move the slider)
-		if (ws != null && R.remaining > 0) { var wg = GC.courseGrade(R, Math.max(0, Math.min(100, ws))); h += '<div class="gc-mark md-wi" data-input="gc-wi" data-scale="' + R.base + "," + (R.remaining / 100) + '" aria-label="What if score" style="left:' + Math.max(0, Math.min(100, wg)) + '%"><span>if ' + GC.fix(ws, 1, true) + "% &rarr; " + GC.fix(wg, 1, true) + "%</span></div>"; }
+		if (ws != null && R.remaining > 0) { var wg = GC.courseGrade(R, Math.max(0, ws)); /* over 100% (extra credit) keeps moving, like the sentence below */ h += '<div class="gc-mark md-wi" data-input="gc-wi" data-scale="' + R.base + "," + (R.remaining / 100) + '" aria-label="What if score" style="left:' + Math.max(0, Math.min(100, wg)) + '%"><span>if ' + GC.fix(ws, 1, true) + "% &rarr; " + GC.fix(wg, 1, true) + "%</span></div>"; }
 		h += '</div><div class="gc-scale"><span>0%</span><span>50%</span><span>100%</span></div>';
 		$("gc-meter").innerHTML = h;
 		if (window.MESMeterDrag) MESMeterDrag.attach($("gc-meter"), { track: ".gc-track" });
@@ -252,7 +252,7 @@
 		var el = $("gc-wi"), s = GC.num(el.value);
 		if (s == null) { $("gc-wi-out").innerHTML = "Type a score, or move the slider, to see your final course grade."; return; }
 		var g = GC.courseGrade(R, s);
-		$("gc-wi-out").innerHTML = "Scoring <b>" + GC.fix(s, 2, true) + "%</b> on " + (course().mode === "items" && R.pending ? "what is left" : "the final") + " gives a course grade of <b>" + pct(g) + "</b> (" + GC.letter(g) + ")" + (R.target != null ? (g + 1e-9 >= R.target ? ' <span class="tu-pos">&#10003; goal reached</span>' : ' <span class="tu-neg">&#10007; short of ' + pct(R.target, 2).replace(/\.00%$/, "%") + "</span>") : "") + ".";
+		$("gc-wi-out").innerHTML = "Scoring <b>" + GC.fix(s, 2, true) + "%</b>" + (s > 100 ? " (extra credit)" : "") + " on " + (course().mode === "items" && R.pending ? "what is left" : "the final") + " gives a course grade of <b>" + pct(g) + "</b> (" + GC.letter(g) + ")" + (R.target != null ? (g + 1e-9 >= R.target ? ' <span class="tu-pos">&#10003; goal reached</span>' : ' <span class="tu-neg">&#10007; short of ' + pct(R.target, 2).replace(/\.00%$/, "%") + "</span>") : "") + ".";
 	}
 	$("gc-wi").addEventListener("input", function () { var n = GC.num(this.value); if (n != null) $("gc-wi-r").value = Math.max(0, Math.min(100, n)); update(); });
 	$("gc-wi-r").addEventListener("input", function () { $("gc-wi").value = this.value; update(); });

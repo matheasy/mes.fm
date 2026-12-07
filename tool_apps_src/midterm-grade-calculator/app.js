@@ -152,7 +152,7 @@
 		if (!wiFn) return;
 		var s = MT.num($("mt-wn").value);
 		if (s == null) { $("mt-wi-out").innerHTML = "Type a score, or move the slider, to see your grade."; s = +$("mt-wi").value; }
-		else $("mt-wi-out").innerHTML = "Scoring <b>" + MT.fix(s, 2, true) + "%</b> " + wiFn(s) + ".";
+		else $("mt-wi-out").innerHTML = "Scoring <b>" + MT.fix(s, 2, true) + "%</b> " + (s > 100 ? "(extra credit) " : "") + wiFn(s) + ".";
 		var box = $("mt-meter"), m = box.querySelector(".md-wi");   // the what-if score as a dashed line on the meter (drag it = move the slider)
 		box.classList.toggle("md-hasw", !!wiLine);
 		if (wiLine) $("mt-meter-hint").hidden = false;
