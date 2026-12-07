@@ -53,8 +53,10 @@
 	/* ---------- output ---------- */
 	function meter(min, max, marks) {
 		var h = '<div class="mt-range" style="left:' + Math.max(0, Math.min(100, min)) + "%;width:" + Math.max(0, Math.min(100, max) - Math.max(0, min)) + '%"></div>';
-		marks.forEach(function (m) { if (m[0] == null || !isFinite(m[0])) return; h += '<div class="mt-mark' + (m[2] ? " " + m[2] : "") + '" style="left:' + Math.max(0, Math.min(100, m[0])) + '%"><span>' + esc(m[1]) + "</span></div>"; });
+		marks.forEach(function (m) { if (m[0] == null || !isFinite(m[0])) return; h += '<div class="mt-mark' + (m[2] ? " " + m[2] : "") + '"' + (m[3] ? ' data-input="' + m[3] + '" aria-label="' + esc(m[1]) + '"' : "") + ' style="left:' + Math.max(0, Math.min(100, m[0])) + '%"><span>' + esc(m[1]) + "</span></div>"; });
 		$("mt-meter").innerHTML = h;
+		$("mt-meter-hint").hidden = !marks.some(function (m) { return m[3]; });
+		if (window.MESMeterDrag) MESMeterDrag.attach($("mt-meter"), { track: "self" });
 	}
 	function table(rowsFn, sel) {
 		var h = "<thead><tr><th>Target</th><th>Midterm score needed</th></tr></thead><tbody>";
@@ -82,7 +84,7 @@
 			else if (r.status === "secure") verdict("is-good", "You already have <b>" + fx(tgt) + "</b> secured: even 0% on the midterm leaves you at " + fx(r.min) + ".");
 			else if (r.status === "impossible") verdict("is-bad", "A " + fx(tgt) + " is out of reach with the midterm alone: you would need " + fx(r.needed) + ". The most you can finish with is " + fx(r.max) + ".");
 			else verdict("is-ok", "You need <b>" + fx(r.needed) + "</b> on the midterm to finish with " + fx(tgt) + letterOf(tgt) + ". Every point on it is worth " + MT.fix(r.w / 100, 2, true) + " points of your grade.");
-			meter(r.min, r.max, [[r.cur, "now " + fx(r.cur)], has ? [tgt, "want " + fx(tgt), "mt-mark--tgt"] : [null]]);
+			meter(r.min, r.max, [[r.cur, "now " + fx(r.cur), "", "mt-cur"], has ? [tgt, "want " + fx(tgt), "mt-mark--tgt", "mt-t"] : [null]]);
 			$("mt-meter-label").textContent = "Where your grade can end up after the midterm";
 			wiFn = function (s) { return "With " + s + "% on the midterm your grade would be <b>" + fx(MT.gradeWith(r.cur, r.w, s)) + letterOf(MT.gradeWith(r.cur, r.w, s)) + "</b>."; };
 			$("mt-table-card").hidden = false; $("mt-table-h").textContent = "Midterm score you need for each target";
@@ -103,7 +105,7 @@
 			else if (a.finalStatus === "secure") msg += " You have " + fx(MT.num(S.at)) + " secured even with 0% on the final.";
 			else if (a.finalStatus === "impossible") msg += " " + fx(MT.num(S.at)) + " is out of reach: it would take " + fx(a.finalNeeded) + " on the final.";
 			verdict(a.change >= 0 ? "is-good" : "is-ok", msg);
-			meter(MT.gradeWith(g, w, 0), MT.gradeWith(g, w, 100), [[g, "before " + fx(g)], [a.grade, "after " + fx(a.grade), "mt-mark--tgt"]]);
+			meter(MT.gradeWith(g, w, 0), MT.gradeWith(g, w, 100), [[g, "before " + fx(g), "", "mt-acur"], [a.grade, "after " + fx(a.grade), "mt-mark--tgt"]]);
 			$("mt-meter-label").textContent = "Your grade for any midterm score (shaded) and where you landed";
 			wiFn = function (s) { return "With " + s + "% instead, your grade would be <b>" + fx(MT.gradeWith(g, w, s)) + "</b>."; };
 			$("mt-table-card").hidden = true;
@@ -128,7 +130,7 @@
 				if (hr.status === "secure") verdict("is-good", "You already have " + fx(t) + " for the semester: even 0% on the exam gives " + fx(lo) + ".");
 				else if (hr.status === "impossible") verdict("is-bad", fx(t) + " is out of reach this semester: it would take " + fx(hr.needed) + " on the exam. The most you can get is " + fx(hi) + ".");
 				else verdict("is-ok", "You need <b>" + fx(hr.needed) + "</b> on the midterm exam for a " + fx(t) + letterOf(t) + " semester grade.");
-				meter(lo, hi, [[t, "want " + fx(t), "mt-mark--tgt"]]);
+				meter(lo, hi, [[t, "want " + fx(t), "mt-mark--tgt", "mt-ht"]]);
 			}
 			$("mt-meter-label").textContent = "Semester grades you can still reach";
 			wiFn = function (s) { var v = (known + s * w3) / ws; return "With " + s + "% on the exam your semester grade would be <b>" + fx(v, 2) + letterOf(v) + "</b>."; };

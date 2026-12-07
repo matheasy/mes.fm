@@ -238,10 +238,12 @@
 	function renderMeter(R) {
 		var lo = Math.max(0, Math.min(100, R.min)), hi = Math.max(0, Math.min(100, R.max)), T = R.target;
 		var h = '<div class="gc-track"><div class="gc-range" style="left:' + lo + "%;width:" + Math.max(0.5, hi - lo) + '%"></div>';
-		if (R.current != null) h += '<div class="gc-mark gc-mark--cur" style="left:' + Math.max(0, Math.min(100, R.current)) + '%"><span>now</span></div>';
-		if (T != null) h += '<div class="gc-mark gc-mark--tgt" style="left:' + Math.max(0, Math.min(100, T)) + '%"><span>goal</span></div>';
+		var known = course().mode === "known";   // "now" can only be dragged when it was typed (not worked out from the assignments)
+		if (R.current != null) h += '<div class="gc-mark gc-mark--cur"' + (known ? ' data-input="gc-cur" aria-label="Current grade"' : "") + ' style="left:' + Math.max(0, Math.min(100, R.current)) + '%"><span>now</span></div>';
+		if (T != null) h += '<div class="gc-mark gc-mark--tgt" data-input="gc-target" aria-label="Grade I want" style="left:' + Math.max(0, Math.min(100, T)) + '%"><span>goal</span></div>';
 		h += '</div><div class="gc-scale"><span>0%</span><span>50%</span><span>100%</span></div>';
 		$("gc-meter").innerHTML = h;
+		if (window.MESMeterDrag) MESMeterDrag.attach($("gc-meter"), { track: ".gc-track" });
 		$("gc-meter-note").textContent = "The shaded part is every course grade you can still reach: " + pct(R.min, 1).replace(/\.0%/, "%") + " if you score 0% on what is left, " + pct(R.max, 1).replace(/\.0%/, "%") + " if you score 100%.";
 	}
 	function renderWhatIf(R) {
