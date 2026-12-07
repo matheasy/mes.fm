@@ -1,0 +1,113 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu cr" id="cr">
+		<div class="cr-top" id="cr-bar">
+			<div class="cr-search">
+				<input id="cr-q" class="tu-input" type="search" placeholder="Search people, companies, deals, notes…" aria-label="Search the CRM" autocomplete="off" spellcheck="false">
+			</div>
+			<div class="cr-new">
+				<button type="button" class="tu-btn tu-btn--primary" id="cr-newbtn" aria-expanded="false" aria-controls="cr-newmenu">＋ New ▾</button>
+				<div class="cr-menu" id="cr-newmenu" hidden>
+					<button type="button" data-new="contacts">👤 Contact</button>
+					<button type="button" data-new="companies">🏢 Company</button>
+					<button type="button" data-new="deals">💼 Deal</button>
+					<button type="button" data-new="follow">⏰ Follow-up</button>
+					<button type="button" data-new="acts">📝 Note or call</button>
+				</div>
+			</div>
+			<button type="button" class="tu-btn tu-btn--ghost" id="cr-savebtn" aria-expanded="false" aria-controls="cr-save">💾 Save &amp; sync</button>
+			<span class="cr-state" id="cr-state" aria-live="polite"></span>
+		</div>
+
+		<div class="tu-card cr-save" id="cr-save" hidden>
+			<div class="cr-savehead"><h2 class="cr-h2">💾 Save, sync and back up</h2><button type="button" class="tu-btn tu-btn--ghost" id="cr-saveclose" aria-label="Close">✕</button></div>
+			<p class="tu-note">Everything is kept in this browser only. To use it on another computer or phone, or to be safe if the browser's data is cleared, pick one or more of these. Nothing goes through mes.fm's servers.</p>
+			<div class="cr-savegrid">
+				<section class="cr-saveblk">
+					<h3 class="cr-h3">☁ Cloud file or folder</h3>
+					<p class="tu-note">One file, <code>MES CRM.json</code>, in your Dropbox, OneDrive or Google Drive, or a file on this computer (inside your OneDrive / Dropbox / iCloud folder it syncs to your other devices). Saved by itself a few seconds after each change; opening it on another device adds its records to yours.</p>
+					<div class="cr-saverow" id="cr-cloudrow"></div>
+				</section>
+				<section class="cr-saveblk" id="cr-hive">
+					<h3 class="cr-h3">🐝 Hive backup</h3>
+					<p class="tu-note">Saves everything to your own <a href="https://hive.io" target="_blank" rel="noopener">Hive</a> account with Hive Keychain, to open on any device. Encrypted by default.</p>
+					<div id="cr-hv-user"></div>
+					<div id="cr-hv-main" hidden>
+						<label class="cr-tick"><input type="checkbox" id="cr-hv-enc" checked> <span><b>Encrypt</b> (recommended)</span></label>
+						<p class="cr-warn" id="cr-hv-warn" role="note"></p>
+						<div class="cr-acts"><button type="button" class="tu-btn tu-btn--primary" id="cr-hv-save">🐝 Save to Hive</button><button type="button" class="tu-btn" id="cr-hv-load">⬇ My Hive saves</button></div>
+						<div id="cr-hv-list"></div>
+					</div>
+					<p class="tu-note cr-msg" id="cr-hv-msg" aria-live="polite"></p>
+					<div id="cr-hv-help"></div>
+				</section>
+				<section class="cr-saveblk">
+					<h3 class="cr-h3">📄 Files</h3>
+					<div class="cr-acts">
+						<button type="button" class="tu-btn" data-io="backup">⬇ Backup (.json)</button>
+						<button type="button" class="tu-btn" data-io="restore">⬆ Restore a backup</button>
+					</div>
+					<p class="tu-note">Restoring adds the backup to what you have: the newer copy of each record wins, nothing else is lost.</p>
+					<h4 class="cr-h4">Contacts from other apps</h4>
+					<div class="cr-acts">
+						<button type="button" class="tu-btn" data-io="import">⬆ Import contacts (CSV / vCard)</button>
+						<button type="button" class="tu-btn tu-btn--ghost" data-io="csv-google">⬇ Google CSV</button>
+						<button type="button" class="tu-btn tu-btn--ghost" data-io="csv-outlook">⬇ Outlook CSV</button>
+						<button type="button" class="tu-btn tu-btn--ghost" data-io="vcf">⬇ vCard (.vcf)</button>
+						<button type="button" class="tu-btn tu-btn--ghost" data-io="deals">⬇ Deals CSV</button>
+					</div>
+					<p class="tu-note">Reads Google Contacts and Outlook exports, iPhone / Android vCards and any spreadsheet with columns such as Name, Email, Phone, Company. The same person (same email or phone) is merged, not added twice.</p>
+					<h4 class="cr-h4">Start over</h4>
+					<div class="cr-acts"><button type="button" class="tu-btn tu-btn--ghost" data-io="example">Load the example</button><button type="button" class="tu-btn tu-btn--ghost cr-danger" data-io="wipe">Delete everything on this device</button></div>
+				</section>
+			</div>
+			<input type="file" id="cr-file" hidden>
+		</div>
+
+		<div class="cr-tabs" role="tablist" aria-label="CRM sections" id="cr-tabs">
+			<button type="button" role="tab" data-tab="today" aria-selected="true">📋 Today</button>
+			<button type="button" role="tab" data-tab="contacts" aria-selected="false">👤 Contacts <span class="cr-n" data-n="contacts"></span></button>
+			<button type="button" role="tab" data-tab="companies" aria-selected="false">🏢 Companies <span class="cr-n" data-n="companies"></span></button>
+			<button type="button" role="tab" data-tab="deals" aria-selected="false">💼 Deals <span class="cr-n" data-n="deals"></span></button>
+			<button type="button" role="tab" data-tab="acts" aria-selected="false">📝 Activity <span class="cr-n" data-n="due"></span></button>
+		</div>
+
+		<div class="cr-panel" id="cr-p-today" role="tabpanel"></div>
+		<div class="cr-panel" id="cr-p-contacts" role="tabpanel" hidden></div>
+		<div class="cr-panel" id="cr-p-companies" role="tabpanel" hidden></div>
+		<div class="cr-panel" id="cr-p-deals" role="tabpanel" hidden></div>
+		<div class="cr-panel" id="cr-p-acts" role="tabpanel" hidden></div>
+
+		<div class="cr-modal" id="cr-modal" hidden>
+			<div class="cr-dlg" role="dialog" aria-modal="true" aria-labelledby="cr-dlg-title" tabindex="-1" id="cr-dlg">
+				<div class="cr-dlghead"><h2 class="cr-h2" id="cr-dlg-title"></h2><button type="button" class="tu-btn tu-btn--ghost" data-x="close" aria-label="Close">✕</button></div>
+				<div id="cr-dlg-body"></div>
+			</div>
+		</div>
+
+		<p class="tu-note cr-foot">🔒 Private: your contacts stay in this browser unless you save them to your own cloud or Hive account. Worried your email or passwords leaked? <a href="/password-check">Check your passwords</a> against known breaches (private, only 5 characters of a hash leave the page).</p>
+	</div>
+
+	<div class="tu-seo">
+		<h2>A free, private CRM in your browser</h2>
+		<p><b>Quick answer:</b> MES CRM keeps your contacts, companies, deals and follow-ups in one place, with a drag-and-drop sales pipeline and reminders for who to call today. No sign-up and no monthly fee: the data stays in your browser, and you can sync it through your own Dropbox, OneDrive, Google Drive or a folder on your computer, or back it up encrypted to your Hive account.</p>
+		<h3>How to use it</h3>
+		<ol>
+			<li><b>Add people.</b> Press <em>＋ New → Contact</em>, or import a CSV from Google Contacts or Outlook, or a vCard from your phone (<em>💾 Save &amp; sync → Import contacts</em>).</li>
+			<li><b>Log what happens.</b> Open a contact and add a call, email, meeting or note. Give it a date to make it a follow-up.</li>
+			<li><b>Track deals.</b> Add a deal with its value and drag it across the pipeline: Lead, Qualified, Proposal, Negotiation, Won or Lost. The board shows the total and a forecast weighted by each stage's chance.</li>
+			<li><b>Start each day on Today.</b> It lists overdue follow-ups, today's and this week's, with one-click Done or Tomorrow.</li>
+		</ol>
+		<h3>Questions</h3>
+		<h4>Is my data uploaded anywhere?</h4>
+		<p>No. It is stored in this browser's local storage. It only leaves the browser if you choose a cloud file (your browser writes it straight to your own Dropbox, OneDrive, Google Drive or a file you pick) or a Hive backup (signed by Hive Keychain and written to the Hive blockchain).</p>
+		<h4>What does "quantum-safe" mean for the Hive backup?</h4>
+		<p>With the <b>🛡 Passphrase</b> lock under the Encrypt tick, the backup is encrypted with AES-256 using a key made from your passphrase. That kind of encryption is not broken by quantum computers, unlike the public-key encryption used for Hive memos. Keep the passphrase safe: without it nobody, not even you, can open the backup. <a href="/quantum-cryptography?tab=safe">Why it matters</a>.</p>
+		<h4>Can I use it on my phone and my computer?</h4>
+		<p>Yes. Link the same cloud file on both (☁ Cloud file), or save to Hive on one and load it on the other. Changes made on two devices are merged: each record keeps its newest version and deletions are kept too.</p>
+		<h4>Can I import my Google or Outlook contacts?</h4>
+		<p>Yes. In Google Contacts choose Export → Google CSV; in Outlook choose Export contacts → CSV. iPhone and Android contacts export as vCard (.vcf). MES CRM recognises the columns and merges people it already has by email or phone. You can export back to the same formats at any time.</p>
+		<h4>Can it find people's emails for me?</h4>
+		<p>No. MES CRM does not scrape websites or look up strangers' personal details; that runs against most sites' terms and privacy laws. It is for the people and companies you already deal with.</p>
+		<h3>Related tools</h3>
+		<p><a href="/copy-text">Copy Text</a> for replies you send again and again, <a href="/reminder">Reminder</a> for event links, <a href="/expense-splitter">Expense Splitter</a>, <a href="/email">MES Mail</a> (encrypted mail between Hive accounts) and <a href="/password-check">Password Breach Check</a>.</p>
+	</div>
