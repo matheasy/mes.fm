@@ -62,4 +62,20 @@ const h = new P.History(3); h.reset("a"); eq(h.canUndo(), false, "nothing to und
 	eq(P.lineParts(pt.starts, lens, 6, 11), [{ li: 0, a: 6, b: 11 }], "match inside one line");
 	eq(P.lineParts(pt.starts, lens, 6, 18), [{ li: 0, a: 6, b: 12 }, { li: 1, a: 0, b: 6 }], "match across two lines");
 }
+{
+	// readOrder: a title over three columns whose lines sit on the same rows reads column by column; one column stays as it was
+	const L = (text, x, y, w, size) => ({ text, x, y, w: w || 150, size: size || 10 });
+	const cols = [L("Title", 40, 700, 300, 18)];
+	["A", "B", "C"].forEach((c, ci) => { for (let r = 0; r < 4; r++) cols.push(L(c + r, 40 + ci * 180, 650 - r * 13)); });
+	cols.sort((a, b) => b.y - a.y || a.x - b.x);
+	eq(P.readOrder(cols).map(l => l.text).join(" "), "Title A0 A1 A2 A3 B0 B1 B2 B3 C0 C1 C2 C3", "columns read one at a time");
+	const one = [L("p1", 40, 700, 500), L("p2", 40, 687, 480), L("p3", 40, 674, 500), L("p4", 40, 640, 500)];
+	eq(P.readOrder(one).map(l => l.text).join(" "), "p1 p2 p3 p4", "one column unchanged");
+	const cards = [L("H1", 40, 700), L("H2", 220, 700), L("x1", 40, 685), L("y1", 220, 685), L("x2", 40, 672), L("y2", 220, 672)];
+	const tiles = [L("Head", 40, 760, 500), L("271", 40, 700, 40, 24), L("5,526", 220, 700, 60, 24), L("cap a1", 40, 670, 120), L("cap b1", 220, 670, 120), L("cap a2", 40, 657, 120), L("cap b2", 220, 657, 120)];
+	eq(P.readOrder(tiles).map(l => l.text).join(" "), "Head 271 cap a1 cap a2 5,526 cap b1 cap b2", "tiles: each number with its caption");
+	const table = [L("h1", 40, 700, 60), L("h2", 220, 700, 60), L("r1a", 40, 670, 60), L("r1b", 220, 670, 60), L("r2a", 40, 640, 60), L("r2b", 220, 640, 60)];
+	eq(P.readOrder(table).map(l => l.text).join(" "), "h1 h2 r1a r1b r2a r2b", "a table still reads row by row");
+	eq(P.readOrder(cards).map(l => l.text).join(" "), "H1 x1 x2 H2 y1 y2", "cards: heading then its own text");
+}
 console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);

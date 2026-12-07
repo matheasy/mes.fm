@@ -269,10 +269,10 @@
 	function noteDown(c) { var a = { t: "note", x: c.x, y: c.y, text: "", color: P.note.color }; PD.addAnnot(c.p, a); c.e.preventDefault(); editNote(c.p, a); }
 	/* ----- edit existing text ----- */
 	// read every page's text when the tool is picked, so a tap can open the box at once (a phone only brings up the keyboard for a box opened right in the tap)
-	function preloadLines() { if (!PD.doc) return; PD.doc.pages.forEach(function (p) { if (p.blank || p._lines || p._linesP || !p.proxy) return; p._linesP = p.proxy.getTextContent().then(function (tc) { p._lines = M.groupText(tc.items, tc.styles); }).catch(function () { p._lines = []; }); }); }
+	function preloadLines() { if (!PD.doc) return; PD.doc.pages.forEach(function (p) { if (p.blank || p._lines || p._linesP || !p.proxy) return; p._linesP = p.proxy.getTextContent().then(function (tc) { p._lines = M.readLines(tc.items, tc.styles); }).catch(function () { p._lines = []; }); }); }
 	async function editTextDown(c) {
 		c.e.preventDefault(); var p = c.p; if (p.blank) return PD.toast("This page has no existing text. Use the Text tool.");
-		if (!p._lines) { try { PD.hint("Reading the page's text..."); var tc = await p.proxy.getTextContent(); p._lines = M.groupText(tc.items, tc.styles); } catch (e) { p._lines = []; } PD.hint(byId.edittext.hint); }
+		if (!p._lines) { try { PD.hint("Reading the page's text..."); var tc = await p.proxy.getTextContent(); p._lines = M.readLines(tc.items, tc.styles); } catch (e) { p._lines = []; } PD.hint(byId.edittext.hint); }
 		var l = M.lineAt(p._lines, c.x, c.y, PD.touchUI ? c.tol : 0); if (!l) return PD.toast(p._lines.length ? "No text there. Click on a line of text." : "No selectable text on this page (a scan?). Use Cover and Text instead.", 3500);
 		var already = p.annots.filter(function (x) { return x.coverOf === l.text + "@" + Math.round(l.x) + "," + Math.round(l.y); })[0]; if (already) { var t0 = p.annots.filter(function (x) { return x.id === already.textId; })[0]; if (t0) { PD.select(p, t0); return editText(p, t0); } }
 		var pad = 1.5, bx = l.x - pad, by = l.y - 0.28 * l.size, bw = l.w + pad * 2, bh = l.size * 1.28, fill = PD.sampleColor(p, bx, by, bw, bh);

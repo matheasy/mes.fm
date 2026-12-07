@@ -134,7 +134,7 @@
 	var measureCtx = document.createElement("canvas").getContext("2d");
 	/* p._lines (pdf.js getTextContent grouped into lines) is kept per page: small, and it saves asking pdf.js again */
 	async function pageLines(p) {
-		if (!p._lines) { if (!p._linesP) p._linesP = p.proxy.getTextContent().then(function (tc) { return M.groupText(tc.items, tc.styles); }, function () { return []; }); p._lines = await p._linesP; p._linesP = null; }
+		if (!p._lines) { if (!p._linesP) p._linesP = p.proxy.getTextContent().then(function (tc) { return M.readLines(tc.items, tc.styles); }, function () { return []; }); p._lines = await p._linesP; p._linesP = null; }
 		return p._lines;
 	}
 	async function textLayer(p) {

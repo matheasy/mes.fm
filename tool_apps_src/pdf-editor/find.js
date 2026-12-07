@@ -11,7 +11,7 @@
 	if (!root || !wrap) return;
 	async function linesOf(p) {
 		if (p.blank || !p.proxy) return [];
-		if (!p._lines) { try { var tc = await p.proxy.getTextContent(); p._lines = M.groupText(tc.items, tc.styles); } catch (e) { p._lines = []; } }
+		if (!p._lines) { try { var tc = await p.proxy.getTextContent(); p._lines = M.readLines(tc.items, tc.styles); } catch (e) { p._lines = []; } }
 		return p._lines;
 	}
 	var shown = [];   // hits currently painted
