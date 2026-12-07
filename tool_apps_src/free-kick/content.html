@@ -31,7 +31,7 @@
 			<div class="fk-view" id="fk-view">
 				<div class="fk-vbar">
 					<p class="fk-status" id="fk-status" role="status" aria-live="polite"></p>
-					<span class="fk-vbtns" id="fk-pbar" role="group" aria-label="Game"><button type="button" class="fk-vb fk-vb--main" id="fk-new" title="Start again (N)">↺ New game</button><button type="button" class="fk-vb" id="fk-dim" title="Switch between the 3D view and the 2D view from above (V)">2D</button><select id="fk-cam" class="tu-select fk-mini" title="Camera (C). Drag the picture to orbit anywhere, wheel or pinch to zoom." aria-label="Camera"><option value="behind">Behind the ball</option><option value="ball">Follow the ball</option><option value="keeper">Keeper's view</option><option value="tv">TV camera</option><option value="high">High behind</option></select><label class="fk-gkwrap" id="fk-gkwrap" title="How good the goalkeeper is"><span aria-hidden="true">🧤</span><select id="fk-gk" class="tu-select fk-mini" aria-label="Keeper level"><option value="none">No keeper</option><option value="easy">Easy keeper</option><option value="medium">Medium keeper</option><option value="hard">Hard keeper</option><option value="pro">Pro keeper</option></select></label><button type="button" class="fk-vb" id="fk-snd" title="Sound on / off (M)" aria-pressed="true">🔊</button><button type="button" class="fk-vb" id="fk-hsave" hidden title="Write this match's kicks and result to your Hive account (self-reported)">⬢ Save to Hive</button></span>
+					<span class="fk-vbtns" id="fk-pbar" role="group" aria-label="Game"><button type="button" class="fk-vb fk-modebtn" id="fk-modebtn" aria-haspopup="dialog" title="Choose the game: penalties, free kicks, practice, targets, challenges (G)"><span class="fk-mbl">Game</span> <b id="fk-modename">Penalty shootout</b> <span aria-hidden="true">▾</span></button><button type="button" class="fk-vb fk-vb--main" id="fk-new" title="Start again (N)">↺ New game</button><button type="button" class="fk-vb" id="fk-dim" title="Switch between the 3D view and the 2D view from above (V)">2D</button><select id="fk-cam" class="tu-select fk-mini" title="Camera (C). Drag the picture to orbit anywhere, wheel or pinch to zoom." aria-label="Camera"><option value="behind">Behind the ball</option><option value="ball">Follow the ball</option><option value="keeper">Keeper's view</option><option value="tv">TV camera</option><option value="high">High behind</option></select><label class="fk-gkwrap" id="fk-gkwrap" title="How good the goalkeeper is"><span aria-hidden="true">🧤</span><select id="fk-gk" class="tu-select fk-mini" aria-label="Keeper level"><option value="none">No keeper</option><option value="easy">Easy keeper</option><option value="medium">Medium keeper</option><option value="hard">Hard keeper</option><option value="pro">Pro keeper</option></select></label><button type="button" class="fk-vb" id="fk-snd" title="Sound on / off (M)" aria-pressed="true">🔊</button><button type="button" class="fk-vb" id="fk-hsave" hidden title="Write this match's kicks and result to your Hive account (self-reported)">⬢ Save to Hive</button></span>
 				</div>
 				<div class="fk-score" id="fk-score" aria-label="Score"></div>
 				<div class="fk-online-bar" id="fk-obar" hidden></div>
@@ -44,6 +44,7 @@
 						<button type="button" class="fk-mapshow" id="fk-mapshow" hidden title="Show the map from above">🗺 Map</button>
 					<div class="fk-banner" id="fk-banner" hidden></div>
 					<div class="fk-hint" id="fk-hint"></div>
+					<button type="button" class="fk-smode" id="fk-smode" aria-haspopup="dialog" title="Choose the game (G)">⚽ <b id="fk-smodename">Penalty shootout</b> ▾</button>
 					<div class="fk-load" id="fk-load" hidden>Loading the 3D view…</div>
 					<div class="fk-meter" id="fk-meter" hidden aria-hidden="true"><b class="fk-mval" id="fk-mval">Power</b><div class="fk-mtrack"><div class="fk-mzone"></div><div class="fk-mfill" id="fk-mfill"></div><div class="fk-mmark" id="fk-mmark" title="The slider's power"></div></div></div>
 					<button type="button" class="fk-oshoot" id="fk-oshoot" hidden aria-label="Shoot: hold, let go at the power you want"><i aria-hidden="true">⚽</i><span>Hold</span></button>
@@ -83,8 +84,15 @@
 					</div>
 				</div>
 				<ol class="fk-log" id="fk-log" aria-label="Kicks"></ol>
+				<div class="fk-msheet" id="fk-msheet" role="dialog" aria-modal="true" aria-labelledby="fk-msh-h" hidden>
+					<div class="fk-mspanel">
+						<div class="fk-mshead"><h2 class="fk-h" id="fk-msh-h">Choose a game</h2><button type="button" class="fk-vb" id="fk-mshx" aria-label="Close">✕</button></div>
+						<div class="fk-msbody" id="fk-msbody"></div>
+						<p class="fk-msfoot" id="fk-msfoot"><button type="button" class="fk-vb" id="fk-msonline">🌐 Play someone online or on Hive</button></p>
+					</div>
+				</div>
 			</div>
-			<p class="tu-note">Keys: hold <kbd>Space</kbd> and let go to shoot (or press it for keeper Ready), <kbd>Esc</kbd> cancel a shot, <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move the aim (or the dive), <kbd>V</kbd> 2D / 3D, <kbd>C</kbd> camera, drag the 3D picture to orbit (right-drag or <kbd>Shift</kbd> to move, wheel / pinch / <kbd>+</kbd> <kbd>-</kbd> to zoom, <kbd>0</kbd> resets), <kbd>M</kbd> sound, <kbd>R</kbd> random spot, drag the ball on the pitch to move it, <kbd>N</kbd> new game, <kbd>W</kbd> fill window, <kbd>F</kbd> full screen. As the keeper in a live kick: <kbd>←</kbd> <kbd>→</kbd> dive, <kbd>↑</kbd> jump (with <kbd>Shift</kbd> = high). Settings and statistics stay in this browser.</p>
+			<p class="tu-note">Keys: hold <kbd>Space</kbd> and let go to shoot (or press it for keeper Ready), <kbd>Esc</kbd> cancel a shot, <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move the aim (or the dive), <kbd>V</kbd> 2D / 3D, <kbd>C</kbd> camera, drag the 3D picture to orbit (right-drag or <kbd>Shift</kbd> to move, wheel / pinch / <kbd>+</kbd> <kbd>-</kbd> to zoom, <kbd>0</kbd> resets), <kbd>M</kbd> sound, <kbd>R</kbd> random spot, drag the ball on the pitch to move it, <kbd>G</kbd> choose the game, <kbd>N</kbd> new game, <kbd>W</kbd> fill window, <kbd>F</kbd> full screen. As the keeper in a live kick: <kbd>←</kbd> <kbd>→</kbd> dive, <kbd>↑</kbd> jump (with <kbd>Shift</kbd> = high). Settings and statistics stay in this browser.</p>
 		</section>
 
 		<section id="fk-p-online" role="tabpanel" aria-label="Play online" hidden>

@@ -2147,7 +2147,7 @@
 	}
 	function syncSetup() {
 		var md = modeOf(S.mode);
-		$("fk-mode").value = md.id;
+		$("fk-mode").value = md.id; modeLabel();
 		root.classList.toggle("fk-ismatch", md.np === 2);
 		root.classList.toggle("fk-iscpu", md.np === 2 && S.opp === "cpu");
 		root.classList.toggle("fk-nolv", !!md.ch || md.id === "T" || (md.np === 2 && S.opp === "local"));
@@ -2165,7 +2165,77 @@
 		});
 		Object.keys(groups).forEach(function (k) { sel.appendChild(groups[k]); });
 	})();
-	$("fk-mode").addEventListener("change", function () { if (mode !== "local") return toast("Leave the online match first."); S.mode = this.value; save(); syncSetup(); newMatch(); });
+	$("fk-mode").addEventListener("change", function () { if (mode !== "local") return toast("Leave the online match first."); pickMode(this.value); });
+
+	/* game picker: a big chip above the pitch (and on the pitch in Fill window / full screen) opens a sheet of every game */
+	var MODE_ICO = { P: "🥅", F: "⚽", PF: "🎯", PP: "🥅", PK: "🧤", T: "◎" };
+	var MODE_SHORT = { P: "5 penalties each, then sudden death", F: "5 free kicks each from random spots", PF: "Any spot: set the wall and the keeper", PP: "As many penalties as you like", PK: "You are the keeper, the computer shoots", T: "10 balls, 5 targets in the goal" };
+	function pickMode(v) {
+		if (mode !== "local") { toast("Leave the online match first."); syncSetup(); return; }
+		S.mode = v; save(); syncSetup(); newMatch();
+	}
+	function modeLabel() {
+		var md = modeOf(S.mode), n = md.ch ? md.ch.name : md.name;
+		$("fk-modename").textContent = n; $("fk-smodename").textContent = n;
+		$("fk-smode").firstChild.nodeValue = (md.ch ? "🏆" : (MODE_ICO && MODE_ICO[md.id]) || "⚽") + " ";
+	}
+	function fillSheet() {
+		var cur = modeOf(S.mode).id, ch = S.stats.ch || {}, groups = [], gi = {};
+		B.MODES.concat(B.CHALLENGES.map(function (c) { return B.mode(c.id); })).forEach(function (md) {
+			if (!(md.group in gi)) { gi[md.group] = groups.length; groups.push({ name: md.group, items: [] }); }
+			groups[gi[md.group]].items.push(md);
+		});
+		$("fk-msbody").innerHTML = groups.map(function (g) {
+			var isCh = g.name === "Challenges";
+			return '<div class="fk-msgrp"><h3 class="fk-h3">' + esc(g.name) + (isCh ? ' <span class="fk-msn">' + B.CHALLENGES.filter(function (c) { return ch[c.id]; }).length + " / " + B.CHALLENGES.length + " done</span>" : "") + '</h3><div class="fk-msgrid' + (isCh ? " fk-msgrid--ch" : "") + '">' +
+				g.items.map(function (md) {
+					var name = md.ch ? md.ch.name : md.name, on = md.id === cur;
+					return '<button type="button" class="fk-mscard' + (on ? " is-on" : "") + '" data-m="' + esc(md.id) + '" aria-pressed="' + on + '"><span class="fk-msi" aria-hidden="true">' + (md.ch ? (ch[md.id] ? "✓" : md.id.slice(1)) : MODE_ICO[md.id] || "⚽") + '</span><span class="fk-mst"><b>' + esc(name) + "</b>" + (isCh ? "" : "<small>" + esc(MODE_SHORT[md.id] || "") + "</small>") + "</span></button>";
+				}).join("") + "</div></div>";
+		}).join("");
+	}
+	var sheetBack = null;
+	function openSheet() {
+		if (mode !== "local") return toast("Leave the online match first (New game).");
+		if (charge) chargeEnd(true);
+		fillSheet();
+		$("fk-msfoot").hidden = $("fk-view").classList.contains("mes-pfill");
+		sheetBack = document.activeElement;
+		$("fk-msheet").hidden = false;
+		var on = $("fk-msbody").querySelector(".is-on") || $("fk-msbody").querySelector("button");
+		if (on) { on.focus(); on.scrollIntoView({ block: "nearest" }); }
+	}
+	function closeSheet() {
+		if ($("fk-msheet").hidden) return;
+		$("fk-msheet").hidden = true;
+		if (sheetBack && sheetBack.focus) try { sheetBack.focus({ preventScroll: true }); } catch (e) {}
+	}
+	$("fk-modebtn").addEventListener("click", openSheet);
+	$("fk-smode").addEventListener("click", openSheet);
+	$("fk-mshx").addEventListener("click", closeSheet);
+	$("fk-msheet").addEventListener("click", function (e) {
+		if (e.target === this) return closeSheet();
+		var b = e.target.closest("[data-m]"); if (!b) return;
+		var v = b.getAttribute("data-m"); closeSheet();
+		if (v !== S.mode || !M) pickMode(v); else toast("Still playing: " + b.querySelector("b").textContent);
+	});
+	$("fk-msonline").addEventListener("click", function () { closeSheet(); showTab("online"); $("fk-tabs").scrollIntoView({ block: "start", behavior: "smooth" }); });
+	window.addEventListener("keydown", function (e) {
+		if ($("fk-msheet").hidden) return;
+		if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); closeSheet(); return; }
+		if (e.key.indexOf("Arrow") === 0) {
+			var bs = [].slice.call($("fk-msbody").querySelectorAll("button")), i = bs.indexOf(document.activeElement);
+			if (i < 0) return;
+			i = e.key === "ArrowDown" || e.key === "ArrowRight" ? Math.min(bs.length - 1, i + 1) : Math.max(0, i - 1);
+			bs[i].focus(); e.preventDefault(); e.stopImmediatePropagation(); return;
+		}
+		if (e.key === "Tab") {
+			var f = [].slice.call($("fk-msheet").querySelectorAll("button")).filter(function (x) { return x.offsetParent; });
+			if (e.shiftKey && document.activeElement === f[0]) { f[f.length - 1].focus(); e.preventDefault(); }
+			else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { f[0].focus(); e.preventDefault(); }
+		}
+		if (e.key !== "Enter" && e.key !== " " && e.key !== "Tab") e.stopImmediatePropagation();
+	}, true);
 	$("fk-spread").addEventListener("change", function () { S.spread = this.checked; save(); });
 	$("fk-live").addEventListener("change", function () { S.live = this.checked; save(); if (mode === "local" && (ph === "keep" || ph === "ready")) next(); });
 	$("fk-guide").addEventListener("change", function () { S.guide = this.value; guidePath.key = null; save(); syncSegs(); render(); });
@@ -2214,6 +2284,7 @@
 		else if (k === "m" || k === "M") $("fk-snd").click();
 		else if ((k === "+" || k === "=" || k === "-") && v3 && S.dim === "3d") { v3.zoom(k === "-" ? 1.15 : 0.87); }
 		else if (k === "n" || k === "N") $("fk-new").click();
+		else if (k === "g" || k === "G") openSheet();
 	});
 	document.addEventListener("keyup", function (e) { if (e.key === " " && charge) { e.preventDefault(); chargeEnd(false); } });
 	window.addEventListener("blur", function () { chargeEnd(true); });
