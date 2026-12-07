@@ -73,7 +73,7 @@
 	#dr .dr-tip {position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--dr-tip);color:var(--dr-tiptx);font-size:0.82em;padding:0.35em 0.8em;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;}
 	#dr .dr-tip.is-on {opacity:1;}
 	#dr .dr-side {display:flex;flex-direction:column;min-height:0;border:1px solid var(--dr-line);border-radius:10px;overflow:hidden;}
-	#dr .dr-tabs {display:flex;flex-wrap:nowrap;overflow-x:auto;border-bottom:1px solid var(--dr-line);background:var(--dr-btn);}
+	#dr .dr-tabs {flex:0 0 auto;display:flex;flex-wrap:nowrap;overflow-x:auto;border-bottom:1px solid var(--dr-line);background:var(--dr-btn);}
 	#dr .dr-tabs button {cursor:pointer;flex:1 1 auto;font:inherit;font-size:0.76em;font-weight:700;padding:0.6em 0.35em;white-space:nowrap;border:0;background:transparent;color:var(--dr-sub);border-bottom:3px solid transparent;}
 	#dr .dr-tabs button[aria-selected="true"] {color:var(--dr-ink);border-bottom-color:var(--dr-on);}
 	#dr .dr-pane {flex:1 1 auto;overflow:auto;padding:0.55em;min-height:0;}
@@ -109,36 +109,82 @@
 	#dr .dr-b:focus-visible, #dr .dr-tool:focus-visible, #dr .dr-gi:focus-visible, #dr .dr-sh:focus-visible, #dr .dr-tc:focus-visible, #dr .dr-sw:focus-visible {outline:3px solid var(--dr-on);outline-offset:1px;}
 	/* Fill window / full screen (panel-view.js adds .mes-pfill to the view; the view becomes a flex column) */
 	#dr .dr-view.mes-pfill {background:var(--dr-card) !important;padding:8px 10px !important;gap:0.4em;}
-	#dr .dr-view.mes-pfill .dr-main {flex:1 1 auto;height:auto;}
+	#dr .dr-view.mes-pfill .dr-main {flex:1 1 auto;height:auto;min-height:0;}
+	#dr .dr-view.mes-pfill > :not(.dr-main) {flex:0 0 auto;}
 	#dr .dr-view.mes-pfill .dr-status {display:none;}
-	/* phone held sideways in Fill window: the main area gets the whole height, the rest goes in the side column */
-	#dr .dr-view.mes-pside .dr-main {height:calc(100vh - 16px);height:calc(100dvh - 16px);}
-	#dr .dr-view.mes-pside .dr-opts {flex-direction:column;align-items:flex-start;}
-	/* narrow screens: tools in a row above the picture, side panel below */
-	@media (max-width: 900px) {
-		#dr .dr-main {display:flex;flex-direction:column;height:auto;}
-		#dr .dr-tools {flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;}
-		#dr .dr-tsep {width:1px;height:auto;margin:4px 3px;}
-		#dr .dr-stage {height:min(68vh, 640px);height:min(68dvh, 640px);flex:0 0 auto;}
-		#dr .dr-side {max-height:22em;}
-		#dr .dr-view.mes-pfill .dr-main {display:flex;}
-		#dr .dr-view.mes-pfill .dr-stage {flex:1 1 auto;height:auto;min-height:200px;}
-		#dr .dr-view.mes-pfill .dr-side {max-height:34vh;}
-		#dr .dr-name {max-width:none;}
-		#dr .dr-rng input[type=range] {width:6em;}
-	}
+	/* phone layouts (app.js layout(): dr-ph = narrow or short window, dr-land = phone held sideways) */
+	#dr.dr-notools .dr-tools {display:none;}
+	#dr.dr-notools .dr-main {grid-template-columns:minmax(0,1fr) var(--dr-scol, clamp(16.5em, 26%, 20em));}
+	#dr.dr-notools.dr-noside .dr-main {grid-template-columns:minmax(0,1fr);}
+	#dr .dr-main {grid-template-columns:52px minmax(0,1fr) var(--dr-scol, clamp(16.5em, 26%, 20em));}
+	#dr.dr-noside .dr-main {grid-template-columns:52px minmax(0,1fr);}
+	#dr.dr-menuoff .dr-bar, #dr.dr-menuoff .dr-opts, #dr.dr-menuoff .dr-pop {display:none !important;}
+	#dr .dr-thide {cursor:pointer;flex:0 0 auto;width:46px;height:30px;margin-top:auto;border-radius:8px;border:1px dashed var(--dr-line);background:transparent;color:var(--dr-sub);font:inherit;font-size:1.05em;padding:0;}
+	#dr .dr-thide:hover {background:var(--dr-btnh);color:var(--dr-ink);}
+	/* floating button on the picture that brings back hidden parts; drag it anywhere */
+	#dr .dr-fab {position:absolute;z-index:4;display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:var(--dr-card);border:1px solid var(--dr-line);box-shadow:0 3px 12px rgba(0,0,0,.28);touch-action:none;user-select:none;-webkit-user-select:none;}
+	#dr .dr-fab[hidden] {display:none !important;}
+	#dr .dr-fab.is-drag {opacity:.85;box-shadow:0 6px 20px rgba(0,0,0,.4);}
+	#dr .dr-fgrip {cursor:grab;width:22px;min-height:38px;display:flex;align-items:center;justify-content:center;color:var(--dr-sub);font-size:16px;}
+	#dr .dr-fab button {cursor:pointer;font:inherit;font-size:0.84em;font-weight:700;min-height:38px;padding:0 0.75em;border-radius:9px;border:0;background:var(--dr-btn);color:var(--dr-ink);white-space:nowrap;}
+	#dr .dr-fab button:hover {background:var(--dr-btnh);}
+	#dr .dr-fab button[hidden] {display:none;}
+	/* side panel header: a grip to make the panel bigger / smaller and a close button */
+	#dr .dr-shead {display:flex;align-items:stretch;background:var(--dr-btn);border-bottom:1px solid var(--dr-line);flex:0 0 auto;}
+	#dr .dr-sgrip {flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:22px;cursor:ns-resize;touch-action:none;outline:none;}
+	#dr .dr-sgrip i {display:block;width:44px;height:5px;border-radius:3px;background:var(--dr-line);}
+	#dr .dr-sgrip:hover i, #dr .dr-sgrip:focus-visible i, #dr.dr-sdrag .dr-sgrip i {background:var(--dr-on);}
+	#dr .dr-sgrip[aria-orientation="vertical"] {cursor:ew-resize;}
+	#dr .dr-sx {cursor:pointer;flex:0 0 auto;width:36px;border:0;border-left:1px solid var(--dr-line);background:transparent;color:var(--dr-sub);font:inherit;font-size:0.95em;}
+	#dr .dr-sx:hover {color:var(--dr-ink);background:var(--dr-btnh);}
+	#dr.dr-sdrag, #dr.dr-sdrag * {user-select:none;-webkit-user-select:none;}
+	/* Fill window: room for a phone's notch */
+	#dr .dr-view.mes-pfill {padding-left:max(10px, env(safe-area-inset-left)) !important;padding-right:max(10px, env(safe-area-inset-right)) !important;}
+	/* phones: the menu and colour rows are one line each that scrolls sideways (they used to wrap into 4-5 rows) */
+	#dr.dr-ph .dr-bar, #dr.dr-ph .dr-opts {flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding-bottom:3px;min-height:0;}
+	#dr.dr-ph .dr-bar > *, #dr.dr-ph .dr-opts > * {flex:0 0 auto;}
+	#dr .dr-bar, #dr .dr-opts {position:relative;}
+	#dr.dr-land .dr-tools {overflow-x:hidden;}
+	#dr.dr-ph .dr-og, #dr.dr-ph .dr-grp, #dr.dr-ph .dr-pal {flex-wrap:nowrap;}
+	#dr.dr-ph .dr-pal {max-width:none;}
+	#dr.dr-ph .dr-name {flex:0 0 9em;min-width:0;width:9em;}
+	#dr.dr-ph .dr-rng input[type=range] {width:6em;}
+	#dr.dr-ph .dr-view.mes-pfill {gap:0.3em;}
+	/* phone upright: tools in a row above the picture, side panel under it (drag its top bar to resize) */
+	#dr.dr-ph:not(.dr-land) .dr-main {display:flex;flex-direction:column;height:auto;gap:0.4em;}
+	#dr.dr-ph:not(.dr-land) .dr-tools {flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;flex:0 0 auto;}
+	#dr.dr-ph:not(.dr-land) .dr-tsep {width:1px;height:auto;margin:4px 3px;}
+	#dr.dr-ph:not(.dr-land) .dr-thide {width:30px;height:auto;margin:0 0 0 auto;}
+	#dr.dr-ph:not(.dr-land) .dr-stage {height:min(68vh, 640px);height:min(68dvh, 640px);flex:0 0 auto;}
+	#dr.dr-ph:not(.dr-land) .dr-side {height:var(--dr-sh, 22em);max-height:none;flex:0 0 auto;}
+	#dr.dr-ph:not(.dr-land) .dr-view.mes-pfill .dr-stage {flex:1 1 auto;height:auto;min-height:150px;}
+	#dr.dr-ph:not(.dr-land) .dr-view.mes-pfill .dr-side {height:var(--dr-sh, 32vh);}
+	/* phone sideways: tools rail on the left, picture, side panel on the right (drag its top bar sideways to resize) */
+	#dr.dr-land .dr-main {grid-template-columns:48px minmax(0,1fr) var(--dr-scol, 14.5em);height:var(--mes-gh, max(260px, calc(100dvh - 90px)));gap:0.35em;}
+	#dr.dr-land.dr-noside .dr-main {grid-template-columns:48px minmax(0,1fr);}
+	#dr.dr-land.dr-notools .dr-main {grid-template-columns:minmax(0,1fr) var(--dr-scol, 14.5em);}
+	#dr.dr-land.dr-notools.dr-noside .dr-main {grid-template-columns:minmax(0,1fr);}
+	#dr.dr-land .dr-tool {width:42px;height:40px;}
+	#dr.dr-land .dr-thide {width:42px;}
+	#dr.dr-land .dr-view.mes-pfill {padding-top:6px !important;padding-bottom:6px !important;}
+	#dr.dr-land .dr-view.mes-pfill .dr-main {height:auto;}
+	#dr.dr-land .dr-tabs button {font-size:0.7em;padding:0.5em 0.3em;}
+	/* sideways: menu and colour rows share one line (each scrolls), so the picture keeps the height */
+	#dr.dr-land .dr-view {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:0.5em;row-gap:0;}
+	#dr.dr-land .dr-view > * {grid-column:1 / -1;margin-bottom:0.35em;}
+	#dr.dr-land .dr-view > .dr-bar {grid-column:1;grid-row:1;}
+	#dr.dr-land .dr-view > .dr-opts {grid-column:2;grid-row:1;}
+	#dr.dr-land.dr-menuoff .dr-view > .dr-main, #dr.dr-land .dr-view > .dr-status {margin-bottom:0;}
+	#dr.dr-land .dr-view > #dr-pagepop {grid-row:2;} #dr.dr-land .dr-view > #dr-exppop {grid-row:3;max-height:55vh;overflow:auto;}
+	#dr.dr-land .dr-view > .dr-main {grid-row:4;} #dr.dr-land .dr-view > .dr-status {grid-row:5;}
+	#dr.dr-land .dr-view.mes-pfill {display:grid !important;row-gap:0;}
+	#dr.dr-land .dr-thide {order:-1;margin:0 0 3px;}
+	#dr.dr-land .dr-swmain {width:34px;height:34px;}
+	#dr.dr-land .dr-b {min-height:32px;}
 	@media (max-width: 520px) {
 		#dr .dr-view {padding:0.4em;}
 		#dr .dr-b {font-size:0.8em;padding:0.3em 0.55em;}
-		#dr .dr-pal {max-width:100%;}
 		#dr .dr-tool {width:42px;height:42px;}
-	}
-	/* phone held sideways in Fill window (short window): tools stay a vertical rail */
-	@media (max-height: 520px) and (orientation: landscape) {
-		#dr .dr-view.mes-pfill .dr-main {display:grid;grid-template-columns:48px minmax(0,1fr);}
-		#dr .dr-view.mes-pfill .dr-tools {flex-direction:column;overflow-y:auto;overflow-x:hidden;}
-		#dr .dr-view.mes-pfill .dr-side {display:none;}
-		#dr .dr-view.mes-pfill .dr-stage {height:auto;}
 	}
 	#dr .dr-toast.tu-toast--show {pointer-events:auto;z-index:2147483600;}
 	#dr .dr-asc {margin-top:0.5em;border-top:1px solid var(--dr-line);padding-top:0.45em;} #dr .dr-asc summary {cursor:pointer;font-weight:600;}

@@ -18,6 +18,7 @@
 					<button type="button" class="dr-b dr-b--pri" id="dr-expbtn" aria-expanded="false" aria-controls="dr-exppop" title="Download as PNG, JPEG or SVG, copy, or open in the Photo Editor (Ctrl+E)">⬇ Export</button>
 					<button type="button" class="dr-b" id="dr-sidebtn" aria-pressed="true" title="Show or hide the side panel (shapes, emoji, templates...)">▤ Panel</button>
 				</span>
+				<button type="button" class="dr-b" id="dr-hidebtn" title="Hide this menu and the colour row to make room for drawing. Bring them back with the ☰ button on the picture (or the M key).">⌃ Hide menu</button>
 			</div>
 
 			<div class="dr-pop" id="dr-pagepop" hidden>
@@ -128,8 +129,10 @@
 					<canvas id="dr-cv" tabindex="0" aria-label="Drawing area"></canvas>
 					<textarea id="dr-ted" class="dr-ted" hidden spellcheck="true" aria-label="Type your text"></textarea>
 					<div class="dr-tip" id="dr-tip" aria-live="polite"></div>
+					<div class="dr-fab" id="dr-fab" hidden role="group" aria-label="Show hidden parts (drag to move)"><span class="dr-fgrip" aria-hidden="true" title="Drag to move">⠿</span><button type="button" id="dr-fmenu" title="Show the menu and colours (M)">☰ Menu</button><button type="button" id="dr-ftools" title="Show the tools">✎ Tools</button><button type="button" id="dr-fside" title="Show the side panel">▤ Panel</button></div>
 				</div>
 				<div class="dr-side" id="dr-side">
+					<div class="dr-shead" id="dr-shead"><span class="dr-sgrip" id="dr-sgrip" role="separator" tabindex="0" aria-label="Panel size: drag to change, double-click for the normal size" title="Drag to make the panel bigger or smaller (double-click: normal size)"><i></i></span><button type="button" class="dr-sx" id="dr-sclose" title="Hide the side panel" aria-label="Hide the side panel">✕</button></div>
 					<div class="dr-tabs" id="dr-tabs" role="tablist" aria-label="Side panel">
 						<button type="button" role="tab" data-t="shapes" aria-selected="true">Shapes</button><button type="button" role="tab" data-t="emoji" aria-selected="false" tabindex="-1">Emoji</button><button type="button" role="tab" data-t="symbols" aria-selected="false" tabindex="-1">Symbols</button><button type="button" role="tab" data-t="tpl" aria-selected="false" tabindex="-1">Templates</button><button type="button" role="tab" data-t="mine" aria-selected="false" tabindex="-1">My drawings</button><button type="button" role="tab" data-t="pics" aria-selected="false" tabindex="-1" title="Free pictures from Openverse">Free pictures</button>
 					</div>
