@@ -100,6 +100,7 @@
             ".mes-cmt-w{display:inline-block;background:#fff4d6;color:#7a5200;border-radius:4px;font-size:.78em;padding:0 .4em;margin-left:.45em}" +
             ".mes-cmt-t{white-space:pre-line;overflow-wrap:anywhere}" +
             ".mes-cmt-acts{margin-top:.15em}" +
+            ".mes-cmt-more[hidden],.mes-cmt [hidden]{display:none!important}" +
             ".mes-cmt-more{display:block;margin:.4em 0 0;padding:.45em 1em;border:1px solid #1d6fa5;border-radius:6px;background:transparent;color:#1d6fa5;font:inherit;font-weight:700;cursor:pointer}" +
             ".mes-cmt-reply{margin:.5em 0 .3em}" +
             "body.dark .mes-cmt,body.dark-mode .mes-cmt{color:#e6e6e6}" +
@@ -267,7 +268,7 @@
             list.innerHTML = "";
             roots.slice(0, shown).forEach(function (r) { list.appendChild(node(r, 0)); });
             more.hidden = roots.length <= shown;
-            more.textContent = "Show more comments (" + (roots.length - shown) + " more)";
+            more.textContent = "Show more comments (" + Math.max(0, roots.length - shown) + " more)";
             save();
         }
         var archP = window.MESCommentsArchive ? window.MESCommentsArchive.list() : Promise.resolve([]);
