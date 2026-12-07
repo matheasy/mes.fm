@@ -531,7 +531,8 @@
         var hidden = 0;
         if (pref.hideEmpty) keys = keys.filter(function (k) { var keep = k === "all" || k === "queue" || k === pref.k || c[k] > 0; if (!keep) hidden++; return keep; });
         if (q) keys = keys.filter(function (k) { var n = k === "all" ? "all" : k === "queue" ? "queue" : KN(k); return k === pref.k || E.kindSlug(n).replace(/-/g, "").indexOf(q) >= 0 || k.replace(/[-\/]/g, "").indexOf(q) >= 0; });
-        var h = keys.map(function (k) { return k === "all" ? tab("all", "All") : k === "queue" ? tab("queue", "📋 Queue") : tab(k, (meta.pins.indexOf(k) >= 0 ? "" : ICON[k] || "🗂 ") + esc(KN(k))); }).join("")
+        var own = meta.icons || {}, ic = function (k, d) { return own[k] ? esc(own[k]) + " " : d; };
+        var h = keys.map(function (k) { return k === "all" ? tab("all", ic("all", "") + "All") : k === "queue" ? tab("queue", ic("queue", "📋 ") + "Queue") : tab(k, ic(k, meta.pins.indexOf(k) >= 0 ? "" : ICON[k] || "🗂 ") + esc(KN(k))); }).join("")
             + '<button type="button" class="ed-tab ed-tabnew" id="ed-newlist" title="Make a list of your own">＋ List</button>';
         if (box.__html !== h) { box.innerHTML = h; box.__html = h; }
         var pb = $("ed-tpin"), on = meta.pins.indexOf(pref.k) >= 0;
@@ -556,6 +557,30 @@
         var k = pref.k, i = meta.pins.indexOf(k);
         if (i >= 0) meta.pins.splice(i, 1); else meta.pins.push(k);
         saveMeta(i >= 0 ? "Unpinned" : "Pinned: it now comes first");
+    };
+    /* List icon: pick an emoji (or type one) for the list you are on; kept in meta.icons on the server. */
+    var ICON_CHOICES = ["🔧","🛠️","💡","🪞","🗒","🗂","📋","⭐","🔥","✅","📌","🚀","🎨","🎮","🧮","📈","💰","🪙","🐝","🎬","🎵","📷","📝","📚","🧪","⚛️","🌍","🗺️","🏠","🚗","❤️","🤖","🔍","📣","🧹","⏰"];
+    $("ed-ticon").onclick = function (e) {
+        e.stopPropagation();
+        var old = $("ed-iconpop"); if (old) { old.remove(); return; }
+        var k = pref.k, cur = (meta.icons || {})[k] || "";
+        var pop = document.createElement("div"); pop.id = "ed-iconpop"; pop.className = "ed-iconpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Icon for this list");
+        pop.innerHTML = '<div class="ed-iconhd">Icon for “' + esc(k === "all" ? "All" : k === "queue" ? "Queue" : KN(k)) + '”</div><div class="ed-icongrid">'
+            + ICON_CHOICES.map(function (c) { return '<button type="button" class="ed-iconbtn' + (c === cur ? " is-on" : "") + '" data-ic="' + c + '" aria-label="' + c + '">' + c + "</button>"; }).join("")
+            + '</div><div class="ed-iconrow"><input type="text" id="ed-iconown" maxlength="8" placeholder="Or type / paste one" aria-label="Your own icon" value="' + esc(cur) + '"><button type="button" class="ed-tctl" id="ed-iconok">Use</button><button type="button" class="ed-tctl" id="ed-icondef">Default</button></div>';
+        this.parentNode.appendChild(pop);
+        var set = function (v) {
+            var c = E.cleanIcon(v); meta.icons = meta.icons || {};
+            if (c) meta.icons[k] = c; else delete meta.icons[k];
+            pop.remove(); saveMeta(c ? "Icon set" : "Icon back to the default");
+        };
+        pop.addEventListener("click", function (ev) { ev.stopPropagation(); var b = ev.target.closest("[data-ic]"); if (b) set(b.getAttribute("data-ic")); });
+        $("ed-iconok").onclick = function () { set($("ed-iconown").value); };
+        $("ed-icondef").onclick = function () { set(""); };
+        $("ed-iconown").onkeydown = function (ev) { if (ev.key === "Enter") set(this.value); if (ev.key === "Escape") pop.remove(); };
+        pop.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { pop.remove(); $("ed-ticon").focus(); } });
+        setTimeout(function () { var f = pop.querySelector(".is-on") || pop.querySelector(".ed-iconbtn"); if (f) f.focus(); }, 0);
+        document.addEventListener("click", function off(ev) { if (!pop.contains(ev.target)) { pop.remove(); document.removeEventListener("click", off); } });
     };
     $("ed-torder").onchange = function () {
         var MSG = { custom: "Your own order (drag the tabs)", az: "Lists sorted A-Z", za: "Lists sorted Z-A", most: "Lists with the most open items first", least: "Lists with the fewest open items first", routine: "Lists with routine items first" };

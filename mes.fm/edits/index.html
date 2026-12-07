@@ -499,6 +499,17 @@ html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(-
 #ed #ed-tfwrap .ed-clrw {width:11em;}
 @media (max-width: 640px) { #ed #ed-tfwrap {flex:1; display:flex;} #ed #ed-tfwrap[hidden] {display:none;} #ed #ed-tfwrap .ed-clrw {width:100%;} }
 
+/* List icon picker */
+#ed .ed-tabctl {position:relative;}
+#ed .ed-iconpop {position:absolute; right:0; top:calc(100% + 6px); z-index:30; width:min(20.5em, 92vw); padding:0.7em; border:1px solid var(--ed-line); border-radius:0.8em; background:var(--ed-bg); color:var(--ed-fg); box-shadow:0 8px 24px rgba(0,0,0,0.25);}
+#ed .ed-iconhd {font-weight:600; margin-bottom:0.5em;}
+#ed .ed-icongrid {display:grid; grid-template-columns:repeat(auto-fill, minmax(2.3em, 1fr)); gap:0.25em;}
+#ed .ed-iconbtn {font:inherit; font-size:1.25em; line-height:1; padding:0.3em 0; border:1px solid transparent; border-radius:0.5em; background:transparent; cursor:pointer;}
+#ed .ed-iconbtn:hover, #ed .ed-iconbtn:focus-visible {border-color:var(--ed-line);}
+#ed .ed-iconbtn.is-on {border-color:var(--ed-acc);}
+#ed .ed-iconrow {display:flex; gap:0.35em; margin-top:0.6em;}
+#ed .ed-iconrow input {flex:1; min-width:0; font:inherit; padding:0.35em 0.6em; border:1px solid var(--ed-line); border-radius:2em; background:var(--ed-bg); color:var(--ed-fg);}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -705,7 +716,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	<div class="tu ed" data-page-modes="3" id="ed">
 		<div class="ed-tabs" role="tablist" aria-label="Which list">
 			<span class="ed-tablist" id="ed-tablist"></span>
-			<span class="ed-tabctl"><span id="ed-tfwrap" hidden><input type="search" id="ed-tfind" class="ed-tfind" placeholder="Find a list…" aria-label="Find a list" autocomplete="off"></span><button type="button" class="ed-tctl" id="ed-tempty" aria-pressed="false" title="Hide lists that have no open items (the list you are on always shows)">🙈 Hide empty</button><button type="button" class="ed-tctl" id="ed-tpin" aria-pressed="false">📌 Pin</button><select id="ed-torder" class="ed-tctl" aria-label="Tab order" data-native><option value="custom">My order</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="most">Most open items</option><option value="least">Fewest open items</option><option value="routine">Lists with routine items first</option></select></span>
+			<span class="ed-tabctl"><span id="ed-tfwrap" hidden><input type="search" id="ed-tfind" class="ed-tfind" placeholder="Find a list…" aria-label="Find a list" autocomplete="off"></span><button type="button" class="ed-tctl" id="ed-tempty" aria-pressed="false" title="Hide lists that have no open items (the list you are on always shows)">🙈 Hide empty</button><button type="button" class="ed-tctl" id="ed-tpin" aria-pressed="false">📌 Pin</button><button type="button" class="ed-tctl" id="ed-ticon" title="Choose an icon for this list" aria-haspopup="dialog">🎨 Icon</button><select id="ed-torder" class="ed-tctl" aria-label="Tab order" data-native><option value="custom">My order</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="most">Most open items</option><option value="least">Fewest open items</option><option value="routine">Lists with routine items first</option></select></span>
 			<span class="ed-sync" id="ed-sync" aria-live="polite"></span>
 		</div>
 
@@ -847,7 +858,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js" defer></script><script src="/edits/js/edits.js?v=16" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js" defer></script><script src="/edits/js/edits.js?v=17" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

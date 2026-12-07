@@ -191,3 +191,14 @@ html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(-
 #ed .ed-clr[hidden] {display:none;}
 #ed #ed-tfwrap .ed-clrw {width:11em;}
 @media (max-width: 640px) { #ed #ed-tfwrap {flex:1; display:flex;} #ed #ed-tfwrap[hidden] {display:none;} #ed #ed-tfwrap .ed-clrw {width:100%;} }
+
+/* List icon picker */
+#ed .ed-tabctl {position:relative;}
+#ed .ed-iconpop {position:absolute; right:0; top:calc(100% + 6px); z-index:30; width:min(20.5em, 92vw); padding:0.7em; border:1px solid var(--ed-line); border-radius:0.8em; background:var(--ed-bg); color:var(--ed-fg); box-shadow:0 8px 24px rgba(0,0,0,0.25);}
+#ed .ed-iconhd {font-weight:600; margin-bottom:0.5em;}
+#ed .ed-icongrid {display:grid; grid-template-columns:repeat(auto-fill, minmax(2.3em, 1fr)); gap:0.25em;}
+#ed .ed-iconbtn {font:inherit; font-size:1.25em; line-height:1; padding:0.3em 0; border:1px solid transparent; border-radius:0.5em; background:transparent; cursor:pointer;}
+#ed .ed-iconbtn:hover, #ed .ed-iconbtn:focus-visible {border-color:var(--ed-line);}
+#ed .ed-iconbtn.is-on {border-color:var(--ed-acc);}
+#ed .ed-iconrow {display:flex; gap:0.35em; margin-top:0.6em;}
+#ed .ed-iconrow input {flex:1; min-width:0; font:inherit; padding:0.35em 0.6em; border:1px solid var(--ed-line); border-radius:2em; background:var(--ed-bg); color:var(--ed-fg);}

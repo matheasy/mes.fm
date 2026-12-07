@@ -186,6 +186,8 @@ t('backup file', () => {
     var m = E.cleanMeta({ names: { ai: "AI", "hive-posts": "Hive posts", x: "nope", fix: "Fixes!" , bad: "Other" }, pins: ["mirror", "mirror", "zz zz"], mode: "az" });
     if (m.names.ai !== "AI" || m.names["hive-posts"] !== "Hive posts" || m.names.bad || m.names.x) throw new Error("cleanMeta names " + JSON.stringify(m.names));
     if (m.pins.join() !== "mirror" || m.mode !== "az") throw new Error("cleanMeta pins/mode");
+    var mi = E.cleanMeta({ icons: { fix: "🛠️", queue: "⭐", "zz zz": "x", app: "<b>", mirror: "toolongicon", other: " 🐝 " } });
+    if (mi.icons.fix !== "🛠️" || mi.icons.queue !== "⭐" || mi.icons["zz zz"] || mi.icons.mirror || mi.icons.other !== "🐝" || mi.icons.app !== "b") throw new Error("cleanMeta icons " + JSON.stringify(mi.icons));
     if (E.kindName("ai", m.names) !== "AI" || E.kindName("ai") !== "Ai") throw new Error("kindName names");
     var t = E.sortTabs(["fix", "app", "mirror", "other", "ai", "zebra", "all", "queue"], m, []);
     if (t.join() !== "mirror,all,queue,ai,fix,app,other,zebra") throw new Error("sortTabs az " + t.join());
