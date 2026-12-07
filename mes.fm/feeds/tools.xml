@@ -5,22 +5,13 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 07 Dec 2026 04:40:02 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 04 Dec 2026 03:34:52 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
-  <item>
-    <title>Midterm Grade Calculator</title>
-    <link>https://mes.fm/midterm-grade-calculator</link>
-    <guid isPermaLink="true">https://mes.fm/midterm-grade-calculator</guid>
-    <pubDate>Mon, 07 Dec 2026 04:40:02 GMT</pubDate>
-    <category>Calculators</category>
-    <description>What you need on your midterm, your grade after it, and high school semester grades.</description>
-    <media:thumbnail url="https://mes.fm/img/midterm-grade-calculator-logo.png"/>
-  </item>
   <item>
     <title>CWA / WAM Calculator</title>
     <link>https://mes.fm/cwa-calculator</link>
@@ -461,6 +452,15 @@
     <category>Calculators</category>
     <description>How long an hour feels at another age: share of life, felt life and animal lifespans.</description>
     <media:thumbnail url="https://mes.fm/img/relative-time-calculator-logo.png"/>
+  </item>
+  <item>
+    <title>Minesweeper</title>
+    <link>https://mes.fm/minesweeper</link>
+    <guid isPermaLink="true">https://mes.fm/minesweeper</guid>
+    <pubDate>Sat, 07 Nov 2026 19:44:43 GMT</pubDate>
+    <category>Tools</category>
+    <description>Classic levels, daily board, no-guess boards and hexagons; best times saved, optionally on Hive.</description>
+    <media:thumbnail url="https://mes.fm/img/minesweeper-logo.png"/>
   </item>
 </channel>
 </rss>

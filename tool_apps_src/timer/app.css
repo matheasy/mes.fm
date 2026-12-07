@@ -282,3 +282,6 @@ html body.dark-mode #tm .tm-ring {background:#c0392f;color:#fff;}
 html body.dark-mode #tm .tm-ring__msg {color:#fff;}
 html body.dark-mode #tm .tm-ring__btns button {background:#fff;color:#a52a22;border-color:#fff;}
 html body.dark-mode #tm .tm-ring__btns button.alt {background:transparent;color:#fff;}
+
+/* Adjust box: title row with its close button stays visible while the box scrolls (/edits e376372b6aa9) */
+.tm-dp__ed .tm-dp__pt {position:sticky;top:-1em;z-index:1;background:var(--dp16);margin:-1em -1.2em 0.3em;padding:1em 1.2em 0.3em;}

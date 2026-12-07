@@ -753,7 +753,7 @@
 				'<div class="tm-ed__row tm-ed__end"><button type="button" class="tm-ed__go" data-ed="on">' + (a.on ? "Done" : "Turn on") + '</button>' + (a.on ? '<button type="button" data-ed="off">Turn off</button>' : '<button type="button" data-ed="x">Close</button>') + "</div>" +
 				'<p class="tm-ed__hint">The alarm moves as soon as you change the time. Esc = close.</p>';
 		}
-		el.innerHTML = h; el.hidden = false; edLive();
+		el.innerHTML = h; el.hidden = false; edLive(); placeEd();
 		var f = el.querySelector("[data-edin], [data-edtime]"); if (f) { try { f.focus({ preventScroll: true }); } catch (x) { f.focus(); } }
 		if (!el._w) {
 			el._w = 1;
@@ -766,6 +766,14 @@
 			el.addEventListener("change", function (e) { var o = edNow(); if (o && o.a && e.target.matches("[data-eddaily]")) { o.a.daily = e.target.checked; edDone(); } });
 		}
 	}
+	// keep the Adjust box below the Display bar (the bar wraps onto 2 rows in a thin window and used to cover the box's top and its ✕)
+	function placeEd() {
+		var el = $("tm-dp-ed"); if (!el || el.hidden) return;
+		var bar = document.querySelector("#tm-dp .tm-dp__bar"), top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0, avail = Math.max(160, window.innerHeight - top - 16);
+		el.style.maxHeight = avail + "px"; el.style.transform = "translateX(-50%)";
+		el.style.top = (top + 8 + Math.max(0, (avail - el.offsetHeight) / 2)) + "px";
+	}
+	window.addEventListener("resize", placeEd);
 	function closeEd() { var el = $("tm-dp-ed"); if (el && !el.hidden) { el.hidden = true; el.innerHTML = ""; edKey = ""; return true; } edKey = ""; return false; }
 	function edDone() { if (S.timers.length) renderTimers(); if (S.alarms.length) renderAlarms(); updateAwake(); updateTitle(); save(); renderDisplay(); }
 	function edTimerSet(t, ms, rel) {
