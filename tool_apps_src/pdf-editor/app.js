@@ -75,9 +75,16 @@
 	function showThumbs() { var on = PD.thumbsOn(); $("pd-thumbbtn").setAttribute("aria-pressed", String(on)); $("pd-thumbs").classList.toggle("is-off", !on || !PD.doc); }
 	// the page list has its own on/off choice on a phone (off by default there, on by default on a computer)
 	$("pd-thumbbtn").onclick = function () { var on = !PD.thumbsOn(); if (root.classList.contains("pd-compact")) PD.S.thumbsM = on; else PD.S.thumbs = on; PD.saveS(); showThumbs(); if (on) PD.layout(); }; showThumbs(); PD.on("open", showThumbs);
-	function winLabel(on) { var b = $("pd-winbtn"); b.innerHTML = on ? '<span aria-hidden="true">&#10005;</span><span class="pd-lbl"> Exit full window</span>' : '<span aria-hidden="true">&#10530;</span><span class="pd-lbl"> Full window</span>'; b.title = on ? "Back to the normal page (F or Esc)" : "Fill the browser window (F)"; }
+	function winLabel(on) { var b = $("pd-winbtn"); b.innerHTML = on ? '<span aria-hidden="true">&#10005;</span><span class="pd-lbl"> Exit full window</span><span class="pd-wsl"> Exit</span>' : '<span aria-hidden="true">&#10530;</span><span class="pd-lbl"> Full window</span><span class="pd-wsl"> Full</span>'; b.title = on ? "Back to the normal page (F or Esc)" : "Fill the browser window (F)"; }
 	function toggleWin(auto) { var on = !root.classList.contains("pd-win"); root.classList.toggle("pd-win", on); document.documentElement.classList.toggle("pd-win-on", on); $("pd-winbtn").setAttribute("aria-pressed", String(on)); winLabel(on); if (!auto) { PD.S.win = on; PD.saveS(); } if (PD.doc) setTimeout(refit, 80); }
-	$("pd-winbtn").onclick = function () { toggleWin(); }; winLabel(false);
+	$("pd-winbtn").onclick = function () { var was = root.classList.contains("pd-win"); toggleWin(); if (was && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); }; winLabel(false);
+	// phones: a big "use the whole screen" bar above the editor (the top row's own button scrolls out of sight); on touch screens it also asks for real full screen so the browser's bars go away
+	$("pd-fullstrip").onclick = function () {
+		if (!root.classList.contains("pd-win")) toggleWin();
+		var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches, el = document.documentElement;
+		if (touch && !document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(function () {});
+	};
+	document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && root.classList.contains("pd-win") && root.classList.contains("pd-compact") && PD.doc) setTimeout(refit, 80); });
 	/* Read mode: the editing tools go away and only the pages are left. A PDF of more than 150 pages opens in it unless you have
 	   chosen otherwise (the button's last choice is remembered). Picking a tool, or pressing M or the button, goes back to editing. */
 	var BIG = 150;
@@ -265,11 +272,14 @@
 	function setMore(open) { moreBar.hidden = !open; moreBtn.setAttribute("aria-expanded", String(open)); }
 	moreBtn.onclick = function () { setMore(moreBar.hidden); };
 	moreBar.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.id !== "pd-darkbtn" && b.id !== "pd-thumbbtn") setMore(false); });
+	// compact: the Full window button sits at the end of the scrolling top row, pinned to its right edge (position:sticky needs it to be a child of the scrolling row itself)
+	var winHome = null;
+	function placeWin(c) { var b = $("pd-winbtn"), top = root.querySelector(".pd-top"); if (!b || !top) return; if (c) { if (!winHome) winHome = { p: b.parentNode, n: b.nextSibling }; top.appendChild(b); } else if (winHome) { winHome.p.insertBefore(b, winHome.n); } }
 	function applyH() { var h = root.classList.contains("pd-compact") ? PD.S.hM : PD.S.h; root.style.height = h && !root.classList.contains("pd-win") ? h + "px" : ""; }
 	function measure() {
 		var w = root.clientWidth || window.innerWidth, wh = window.innerHeight, c = w < 700 || wh < 560, n = c && w < 620 && wh > w * 0.9;
 		root.classList.toggle("pd-narrow", n);
-		if (c === compact) return; compact = c; root.classList.toggle("pd-compact", c); moveX(c); if (!c) setMore(false);
+		if (c === compact) return; compact = c; root.classList.toggle("pd-compact", c); moveX(c); placeWin(c); if (!c) setMore(false);
 		showThumbs(); applyH(); if (PD.renderBookmarks) PD.renderBookmarks(); if (PD.doc) { PD.layout(); setTimeout(refit, 60); }
 	}
 	// on a phone, bring the whole editor into view right under the site's floating bar when a PDF opens

@@ -162,3 +162,11 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 #pd .pd-selbar[hidden] {display:none;}
 #pd .pd-selbar button {background:transparent;color:var(--pd-text);border:0;border-radius:0.35em;padding:0.35em 0.7em;font:inherit;font-size:0.92em;cursor:pointer;}
 #pd .pd-selbar button:hover, #pd .pd-selbar button:focus-visible {background:var(--pd-on);color:var(--pd-onfg, #fff);}
+
+/* ---------- phones: easy-to-see Full window (/edits dbdc16aece5a) ---------- */
+.pd-fullstrip, .pd-wsl {display:none;}
+#pd.pd-compact:not(.pd-win) .pd-fullstrip {display:flex;align-items:center;justify-content:center;gap:0.45em;flex:none;width:100%;margin:0;padding:0.7em 0.8em;border:0;border-bottom:1px solid var(--pd-line);background:#2563eb;color:#fff;font:inherit;font-size:1.08em;font-weight:700;cursor:pointer;}
+#pd.pd-compact:not(.pd-win) .pd-fullstrip:active {background:#1d4ed8;}
+#pd.pd-compact .pd-wsl {display:inline;}
+#pd.pd-compact .pd-top > #pd-winbtn {position:sticky;right:0;z-index:3;flex:none;margin-left:auto;min-width:auto;height:2.3em;padding:0 0.75em;border-radius:999px;border:0;background:#2563eb;color:#fff;font-weight:700;box-shadow:-10px 0 10px var(--pd-panel);}
+#pd.pd-compact.pd-win .pd-top > #pd-winbtn {background:#dc2626;}
