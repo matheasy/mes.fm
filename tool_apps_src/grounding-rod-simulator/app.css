@@ -82,3 +82,6 @@
 	body.dark-mode #gr .gr-learn {background:#1d1f23;border-color:#3f4550;} body.dark-mode #gr .gr-learn summary {color:#fcd34d;}
 	body.dark-mode #gr .gr-learn p, body.dark-mode #gr .gr-learn li, body.dark-mode #gr .gr-learn strong, body.dark-mode #gr .gr-learn em {color:#eceef1;}
 	body.dark-mode #gr .gr-learn-sum {background:#3a3210;}
+
+	#gr-svg .gr-earth {stroke-width:1.5;stroke-dasharray:2 7;opacity:0.45;} body.dark-mode #gr-svg .gr-earth {stroke:#a8915e;}
+	#gr-svg .gr-flab {font-size:17px;}
