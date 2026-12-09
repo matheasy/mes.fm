@@ -1107,7 +1107,7 @@
 	/* overlay / dock addresses carry this browser's pairing code */
 	[].forEach.call(document.querySelectorAll('[data-sc-room]'), function (n) {
 		var u = 'https://mes.fm/stream-chat/' + n.getAttribute('data-sc-room') + ROOM;
-		if (n.tagName === 'CODE') n.textContent = u; else n.setAttribute('data-sc-copy', u);
+		if (n.tagName === 'CODE') n.textContent = u; else if (n.tagName === 'A') n.href = u; else n.setAttribute('data-sc-copy', u);
 	});
 	/* copy buttons on the page's OBS card */
 	[].forEach.call(document.querySelectorAll('[data-sc-copy]'), function (b) {
