@@ -49,7 +49,7 @@
 				<line x1="516" y1="196" x2="640" y2="196" class="gr-wh"/><line x1="516" y1="208" x2="640" y2="208" class="gr-wn"/><line x1="516" y1="222" x2="650" y2="222" class="gr-wg"/>
 				<text x="520" y="187" class="gr-t gr-sm">circuit wires</text><text x="520" y="242" class="gr-t gr-sm gr-g">ground wire (EGC)</text>
 				<rect x="640" y="176" width="70" height="74" rx="5" class="gr-case"/><text x="675" y="214" class="gr-t gr-tc gr-sm">Metal</text><text x="675" y="231" class="gr-t gr-tc gr-sm">case</text>
-				<g data-show="egc rod none"><path d="M660 176 l-8 -14 l10 4 l-6 -16 l16 18 l-9 -3 z" class="gr-spark"/></g>
+				<g data-show="egc rod none"><g class="gr-zap" data-tip="case" transform="translate(660 168)" tabindex="0" role="button" aria-label="What does this spark do?"><circle r="20" class="gr-zap-halo"/><path d="M4 -16 l-12 14 l8 1 l-6 14 l14 -16 l-8 -1 z" class="gr-spark"/><circle cx="14" cy="-14" r="7" class="gr-zap-i"/><text x="14" y="-10.5" class="gr-zap-it">?</text></g></g>
 				<g data-show="rod"><line x1="675" y1="250" x2="675" y2="268" class="gr-wg"/><rect x="671" y="266" width="8" height="82" rx="3" class="gr-rod"/><text x="692" y="318" class="gr-t gr-s gr-sm">rod at the</text><text x="692" y="334" class="gr-t gr-s gr-sm">appliance only</text></g>
 				<!-- person -->
 				<g class="gr-person"><circle cx="735" cy="196" r="9"/><line x1="735" y1="205" x2="735" y2="232"/><line x1="735" y1="232" x2="727" y2="250"/><line x1="735" y1="232" x2="744" y2="250"/><line x1="735" y1="212" x2="712" y2="206"/><line x1="735" y1="212" x2="750" y2="224"/></g>
@@ -67,7 +67,7 @@
 					<text x="640" y="292" class="gr-t gr-tc gr-s gr-lab">voltage rings in the soil</text></g>
 				<g data-show="light"><path class="gr-flow gr-f-light" d="M850 250 Q700 330 560 366 H494 V272"/></g>
 				<!-- nearby strike, house has NO ground rod: the soil under the house jumps up, the wiring stays at the far pole's earth -->
-				<g data-show="lightnr"><path class="gr-flow gr-f-light" d="M850 250 Q680 360 512 268"/><path d="M500 262 l-8 -10 l10 3 l-3 -12 l12 14 l-9 -2 z" class="gr-spark"/><path d="M730 250 l-8 -10 l10 3 l-3 -12 l12 14 l-9 -2 z" class="gr-spark"/>
+				<g data-show="lightnr"><path class="gr-flow gr-f-light" d="M850 250 Q680 360 512 268"/><g class="gr-zap" data-tip="found" transform="translate(500 258)" tabindex="0" role="button" aria-label="What does this spark do?"><circle r="20" class="gr-zap-halo"/><path d="M4 -16 l-12 14 l8 1 l-6 14 l14 -16 l-8 -1 z" class="gr-spark"/><circle cx="14" cy="-14" r="7" class="gr-zap-i"/><text x="14" y="-10.5" class="gr-zap-it">?</text></g><g class="gr-zap" data-tip="feet" transform="translate(734 244)" tabindex="0" role="button" aria-label="What does this spark do?"><circle r="20" class="gr-zap-halo"/><path d="M4 -16 l-12 14 l8 1 l-6 14 l14 -16 l-8 -1 z" class="gr-spark"/><circle cx="14" cy="-14" r="7" class="gr-zap-i"/><text x="14" y="-10.5" class="gr-zap-it">?</text></g>
 					<text x="590" y="398" class="gr-t gr-tc gr-s gr-lab">soil under the house jumps up;</text><text x="590" y="416" class="gr-t gr-tc gr-s gr-lab">no rod: the wiring stays at the pole's voltage</text></g>
 				<!-- direct strike, WITH lightning protection: air terminal, down conductor, its own rod, bonded to the house rods -->
 				<g data-show="hitp"><ellipse cx="620" cy="20" rx="56" ry="18" class="gr-cloud"/><ellipse cx="572" cy="26" rx="36" ry="15" class="gr-cloud"/>
@@ -85,7 +85,7 @@
 					<path d="M600 102 q-8 -12 0 -24 q2 10 8 6 q2 10 -8 18 z" class="gr-fire"/>
 					<path d="M600 104 l-30 18 l14 4 l-40 14 l10 6 l-40 16" class="gr-bolt-l gr-bolt-thin"/>
 					<path class="gr-flow gr-f-light" d="M600 104 L514 162 V244 H494 V272"/><path class="gr-flow gr-f-light" d="M516 196 H650 L675 176"/>
-					<path d="M520 160 l-8 -10 l10 3 l-3 -12 l12 14 l-9 -2 z" class="gr-spark"/><path d="M712 196 l-8 -10 l10 3 l-3 -12 l12 14 l-9 -2 z" class="gr-spark"/>
+					<g class="gr-zap" data-tip="flash" transform="translate(520 160)" tabindex="0" role="button" aria-label="What does this spark do?"><circle r="20" class="gr-zap-halo"/><path d="M4 -16 l-12 14 l8 1 l-6 14 l14 -16 l-8 -1 z" class="gr-spark"/><circle cx="14" cy="-14" r="7" class="gr-zap-i"/><text x="14" y="-10.5" class="gr-zap-it">?</text></g><g class="gr-zap" data-tip="outlet" transform="translate(712 200)" tabindex="0" role="button" aria-label="What does this spark do?"><circle r="20" class="gr-zap-halo"/><path d="M4 -16 l-12 14 l8 1 l-6 14 l14 -16 l-8 -1 z" class="gr-spark"/><circle cx="14" cy="-14" r="7" class="gr-zap-i"/><text x="14" y="-10.5" class="gr-zap-it">?</text></g>
 					<text x="616" y="94" class="gr-t gr-s gr-lab">fire in the roof</text><text x="614" y="138" class="gr-t gr-s gr-lab">side flash into the wiring</text></g>
 				<text x="330" y="40" class="gr-t gr-tc gr-b gr-flab" id="gr-flab"></text>
 				<!-- real photos: click a part (or its camera badge) to see real examples (photos.js) -->
@@ -427,7 +427,8 @@
 				<div class="tu-stat"><div class="tu-stat__label">One 8 ft (2.4 m) rod, same soil</div><div class="tu-stat__value" id="gr-uR1">–</div><div class="tu-stat__sub" id="gr-uR1s"></div></div>
 				<div class="tu-stat"><div class="tu-stat__label">Two rods, 6 ft (1.8 m) apart</div><div class="tu-stat__value" id="gr-uR2">–</div><div class="tu-stat__sub" id="gr-uR2s"></div></div>
 			</div>
-			<div class="tu-card" data-part="res">
+			<div class="tu-card gr-fullable" id="gr-ufig" data-part="res">
+				<div class="gr-fbar"><button type="button" class="tu-btn" data-full="win">⤢ Fill window</button><button type="button" class="tu-btn" data-full="fs">⛶ Full screen</button><button type="button" class="gr-phb" data-ph="ufer">📷 Real photos of Ufer grounds</button></div>
 				<div class="gr-ugrid">
 					<div><div class="gr-plot-t">Cross-section of the footing</div>
 						<svg id="gr-usvg" viewBox="0 0 420 300" role="img" aria-label="Cross-section of a concrete footing with rebar, the soil around it and the wire up to the panel" xmlns="http://www.w3.org/2000/svg">
@@ -451,6 +452,50 @@
 						<p class="tu-note" id="gr-ubarn"></p></div>
 				</div>
 				<p class="tu-note">Approximate model: the footing is treated as a long buried conductor (Dwight's formulas for a horizontal wire or ring, IEEE Std 142) in uniform soil, plus the damp concrete around the steel in series. Real footings, layered soil and moisture change the answer by tens of percent, so measure it if a value matters.</p>
+			</div>
+			<div class="tu-card gr-fullable" id="gr-ucmp" data-part="res">
+				<div class="gr-fbar"><h2 class="gr-h" style="margin:0;flex:1">Ground rod vs. Ufer ground, side by side</h2><button type="button" class="tu-btn" data-full="win">⤢ Fill window</button><button type="button" class="tu-btn" data-full="fs">⛶ Full screen</button></div>
+				<div class="gr-svgbox"><svg id="gr-ucsvg" viewBox="0 0 900 360" role="img" aria-label="Left: a house with one ground rod. Right: the same house with the steel in its footing used as the ground.">
+					<text x="225" y="24" class="gr-pv-h">Ground rod</text><text x="675" y="24" class="gr-pv-h">Ufer (concrete-encased) ground</text>
+					<line x1="450" y1="36" x2="450" y2="352" class="gr-uc-div"/>
+					<g><polygon points="90,110 225,52 360,110" class="gr-uc-roof"/><rect x="100" y="110" width="250" height="90" class="gr-uc-wall"/>
+						<rect x="0" y="200" width="448" height="160" class="gr-uc-soil"/><line x1="0" y1="200" x2="448" y2="200" class="gr-uc-gl"/>
+						<rect x="96" y="200" width="18" height="34" class="gr-uc-foot"/><rect x="336" y="200" width="18" height="34" class="gr-uc-foot"/><rect x="96" y="226" width="258" height="8" class="gr-uc-footb"/>
+						<rect x="210" y="146" width="22" height="30" rx="2" class="gr-uc-pan"/><path d="M232 170 H392 V206" class="gr-uc-wire"/><rect x="388" y="204" width="8" height="128" rx="3" class="gr-uc-rod"/>
+						<path d="M392 230 m-26 0 a26 26 0 0 0 52 0 M392 270 m-34 0 a34 34 0 0 0 68 0 M392 310 m-34 0 a34 34 0 0 0 68 0" class="gr-uc-cur"/>
+						<text x="300" y="334" class="gr-uc-t">one 8 ft (2.4 m) rod touches only</text>
+						<text x="300" y="352" class="gr-uc-t gr-uc-b" id="gr-uc-a1">≈ 0.12 m² of soil</text></g>
+					<g><polygon points="540,110 675,52 810,110" class="gr-uc-roof"/><rect x="550" y="110" width="250" height="90" class="gr-uc-wall"/>
+						<rect x="452" y="200" width="448" height="160" class="gr-uc-soil"/><line x1="452" y1="200" x2="900" y2="200" class="gr-uc-gl"/>
+						<rect x="546" y="200" width="18" height="40" class="gr-uc-foot"/><rect x="786" y="200" width="18" height="40" class="gr-uc-foot"/><rect x="540" y="228" width="270" height="20" rx="2" class="gr-uc-footb"/>
+						<line x1="546" y1="241" x2="804" y2="241" class="gr-uc-bar"/><line x1="546" y1="235" x2="804" y2="235" class="gr-uc-bar"/>
+						<rect x="660" y="146" width="22" height="30" rx="2" class="gr-uc-pan"/><path d="M682 170 H760 V238" class="gr-uc-wire"/>
+						<path d="M560 256 q-30 30 -60 40 M620 256 v34 M680 256 v34 M740 256 v34 M800 256 q30 30 60 40" class="gr-uc-cur"/>
+						<text x="675" y="316" class="gr-uc-t gr-uc-c">the steel in the footing runs along the</text>
+						<text x="675" y="332" class="gr-uc-t gr-uc-c">house and touches concrete and soil:</text>
+						<text x="675" y="350" class="gr-uc-t gr-uc-c gr-uc-b" id="gr-uc-a2">≈ 30 m² of concrete and soil</text></g>
+					<rect x="12" y="44" width="150" height="44" rx="6" class="gr-uc-tag"/><text x="87" y="62" class="gr-uc-tt" style="fill:#1f2937 !important">resistance</text><text x="87" y="80" class="gr-uc-tt gr-uc-b" style="fill:#1f2937 !important" id="gr-uc-r1">–</text>
+					<rect x="738" y="44" width="150" height="44" rx="6" class="gr-uc-tag gr-uc-tagok"/><text x="813" y="62" class="gr-uc-tt" style="fill:#1f2937 !important">resistance</text><text x="813" y="80" class="gr-uc-tt gr-uc-b" style="fill:#1f2937 !important" id="gr-uc-r2">–</text>
+				</svg></div>
+				<p class="tu-note">Numbers come from your inputs above (soil, steel length, footing size). Contact area: rod = circumference × length; footing = (bottom + both sides) × steel length.</p>
+			</div>
+			<div class="tu-card gr-truth" data-part="more">
+				<h2 class="gr-h">Is the Ufer ground more common in modern houses?</h2>
+				<ul>
+					<li><strong>USA: yes, in new houses with concrete footings.</strong> Since the 2008 NEC (250.50), if a new building has a footing with at least 20 ft of rebar (or 4 AWG copper) near the bottom, that concrete-encased electrode <em>must</em> be used as part of the grounding system. The electrician or inspector has to plan it before the pour, usually by leaving a rebar "stub" sticking out for the clamp. Many installers still add a rod or two as backup.</li>
+					<li><strong>Germany and much of Europe: yes.</strong> New buildings get a foundation earth electrode (Fundamenterder, DIN 18014) as standard.</li>
+					<li><strong>Canada:</strong> a concrete-encased electrode is allowed, but driven rods are still very common; it depends on the province and the builder.</li>
+					<li><strong>UK, Australia, NZ:</strong> most homes rely on the supplier's earth (PME / MEN), plus a driven electrode in Australia and NZ; foundation electrodes are less usual.</li>
+					<li><strong>Older houses</strong> almost never have one connected, because nobody brought a connection out of the footing when it was poured. You can't add an Ufer later, only rods.</li>
+				</ul>
+				<h3 class="gr-h3">Good to know</h3>
+				<ul>
+					<li><strong>A plastic sheet (vapour barrier) under the footing</strong> cuts the concrete off from the soil and can ruin it. Codes say the electrode doesn't count if the concrete is insulated from the earth.</li>
+					<li><strong>It must be inspected before the pour</strong>, because nobody can check it after.</li>
+					<li><strong>It also helps lightning:</strong> a foundation electrode spreads the current out under the whole house, so the floor and everything bonded rise together.</li>
+					<li><strong>Myth: "lightning will crack the foundation."</strong> Cracks were reported from tiny electrodes carrying huge currents; a properly sized foundation electrode spreads the current over so much concrete that it isn't a practical problem for houses.</li>
+				</ul>
+				<p><button type="button" class="gr-phb" data-ph="ufer">📷 Real photos of Ufer / foundation electrodes</button> <button type="button" class="gr-phb" data-ph="rod">📷 Real photos of ground rods</button></p>
 			</div>
 			<div class="tu-card gr-truth" data-part="more">
 				<h2 class="gr-h">Where the name comes from</h2>
