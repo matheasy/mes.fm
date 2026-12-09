@@ -74,3 +74,11 @@
 	body.dark-mode #gr #gr-usvg .gr-u-wall {fill:#2a2a2a !important;stroke:#9ca3af !important;} body.dark-mode #gr #gr-usvg .gr-u-con {fill:#3e5568 !important;stroke:#cbd5e1 !important;} body.dark-mode #gr #gr-usvg .gr-u-panel {fill:#2f3744 !important;stroke:#e5e7eb !important;}
 	body.dark-mode #gr #gr-usvg .gr-u-bar {fill:#c8894a !important;stroke:#f3d6b0 !important;} body.dark-mode #gr #gr-usvg .gr-u-cu {fill:#f59e0b !important;} body.dark-mode #gr #gr-usvg .gr-u-vb {fill:#60a5fa !important;} body.dark-mode #gr #gr-usvg .gr-u-wire {stroke:#4ade80 !important;}
 	body.dark-mode #gr #gr-usvg .gr-u-cur {stroke:#fb923c !important;} body.dark-mode #gr #gr-ubar .gr-u-b1 {fill:#d4a017 !important;} body.dark-mode #gr #gr-ubar .gr-u-b2 {fill:#64748b !important;} body.dark-mode #gr #gr-ubar .gr-u-25 {stroke:#86efac !important;}
+
+	#gr .gr-learn {margin:0.8em 0 0;border:1px solid #d6dbe1;border-radius:8px;padding:0.5em 0.9em;background:#fbfaf6;line-height:1.55;}
+	#gr .gr-learn summary {cursor:pointer;font-weight:700;color:#7a4d06;}
+	#gr .gr-learn p, #gr .gr-learn li {margin:0.5em 0;color:#2b2b2b;} #gr .gr-learn ul {margin:0.3em 0 0.3em 1.3em;padding:0;}
+	#gr .gr-learn-sum {background:#fff4d6;border-radius:6px;padding:0.4em 0.6em;}
+	body.dark-mode #gr .gr-learn {background:#1d1f23;border-color:#3f4550;} body.dark-mode #gr .gr-learn summary {color:#fcd34d;}
+	body.dark-mode #gr .gr-learn p, body.dark-mode #gr .gr-learn li, body.dark-mode #gr .gr-learn strong, body.dark-mode #gr .gr-learn em {color:#eceef1;}
+	body.dark-mode #gr .gr-learn-sum {background:#3a3210;}

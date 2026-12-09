@@ -68,6 +68,20 @@
 				<text x="640" y="426" class="gr-t gr-tc gr-s gr-b" id="gr-flab"></text>
 			</svg></div>
 			<p class="gr-cap" id="gr-cap" aria-live="polite"></p>
+			<details class="gr-learn" id="gr-ngb">
+				<summary>New to this? What the neutral and the "N–G bond" are</summary>
+				<p><strong>Electricity needs a loop.</strong> It has to go out and come back, like water through a garden hose that goes out and returns in a second hose. Every circuit in a house has two wires that carry current:</p>
+				<ul>
+					<li><strong>Hot (red in the picture):</strong> the "pushing" wire. It goes up and down 120 V (230 V in Europe) compared with the ground. Touch it and you can get a shock.</li>
+					<li><strong>Neutral (grey / white):</strong> the "return" wire. The same current that went out on the hot comes back on the neutral to the transformer on the pole. It sits at about 0 V, so it is normally safe-ish, but it is NOT a ground wire: it carries current all the time while something is on.</li>
+				</ul>
+				<p><strong>Ground wire (green or bare copper):</strong> a third wire that carries <em>nothing</em> on a normal day. It is a safety wire, joined to every metal case, metal box and the round pin of every plug.</p>
+				<p><strong>The N–G bond is the one place where the neutral and the ground wire are joined together</strong>: a screw or metal strap inside the main panel, where the white neutral bar and the green ground bar are connected (or a single bar both use). The ground rod in the soil is wired to that same spot.</p>
+				<p><strong>Why join them?</strong> Because of faults. If a loose hot wire touches a metal case, the current now has a low-resistance road back: case → green wire → N–G bond → neutral → transformer. That is a short circuit, a big current flows for a split second, and the breaker trips. Without the bond, that current would have to squeeze back through the soil, which is far too much resistance: only a few amps flow, the breaker never trips, and the case stays live and dangerous (press "Fault, rod only" above to see this).</p>
+				<p><strong>Why only once, at the main panel?</strong> If neutral and ground were joined in several places, part of the everyday return current would leak onto the ground wires and metal pipes. Then the "safety" wire would be carrying current all the time, which is exactly what it must not do. So: joined at the main panel only, kept separate everywhere after it (sub-panels have separate neutral and ground bars).</p>
+				<p><strong>And the ground rod?</strong> It is not what trips the breaker. It ties the whole system to the earth's voltage, so lightning, a surge from the power line or static has somewhere to go, and the system's "0 V" stays near the real ground under your feet.</p>
+				<p class="gr-learn-sum"><strong>In one line:</strong> hot pushes, neutral returns, ground is the emergency path, and the N–G bond is the single joint that makes the emergency path lead back to the transformer so the breaker can trip.</p>
+			</details>
 		</div>
 		<section id="gr-p-rod">
 			<div class="tu-card" data-part="in">
