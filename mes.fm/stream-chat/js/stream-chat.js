@@ -975,7 +975,7 @@
 		' <span class="sc-sp"></span>',
 		' <button type="button" class="sc-btn" id="sc-sm" title="Smaller text" aria-label="Smaller text">A-</button><span class="sc-pct" id="sc-pct" title="Text size (click to reset)" role="button" tabindex="0"></span><button type="button" class="sc-btn" id="sc-lg" title="Bigger text" aria-label="Bigger text">A+</button>',
 		' <button type="button" class="sc-btn" id="sc-gear" aria-expanded="false" aria-controls="sc-setup" title="Show or hide the settings">⚙ <span id="sc-gearlbl">Settings</span></button>',
-		MODE === 'dock' ? ' <button type="button" class="sc-btn" id="sc-bareon" title="Hide the top and bottom bars: only the messages show (B)">⤢ Messages only</button>' : '',
+		MODE === 'dock' ? ' <button type="button" class="sc-btn" id="sc-htopon" title="Hide this top part (channels, buttons, settings, status lines) (T)">▴ Hide top</button> <button type="button" class="sc-btn" id="sc-bareon" title="Hide the top and the bottom: only the messages show (B)">⤢ Messages only</button>' : '',
 		'</div>',
 		'<p class="sc-warn" id="sc-warn" hidden><span>The text size did not change. A browser extension (for example a text size extension) may be setting the size on this page. Turn it off for mes.fm, or use its own buttons instead.</span><button type="button" class="sc-btn" id="sc-warnx">OK</button></p>',
 		'<div class="sc-setup" id="sc-setup" hidden>',
@@ -994,7 +994,7 @@
 		'</div>',
 		'<div class="sc-status" id="sc-status" aria-live="polite"></div>',
 		'<div class="sc-feedwrap"><div class="sc-list" id="sc-list" role="log" aria-label="Chat"></div><button type="button" class="sc-newpill" id="sc-newpill" hidden></button></div>',
-		'<div class="sc-foot"><span id="sc-totals" class="sc-totals"></span><span class="sc-sp"></span><button type="button" class="sc-btn" id="sc-unfeat" hidden>Take off screen</button><span class="sc-tip">Click a message to show it on screen.</span>' + (MODE === 'dock' ? ' <button type="button" class="sc-btn" data-sc-room="overlay?room=" title="Copy the overlay address that goes with this panel">Copy overlay link</button>' : '') + '</div>',
+		'<div class="sc-foot">' + (MODE === 'dock' ? '<a class="sc-home" href="https://mes.fm/stream-chat" target="_blank" rel="noopener" title="Open the main MES Stream Chat page">MES Stream Chat ↗</a>' : '') + '<span id="sc-totals" class="sc-totals"></span><span class="sc-sp"></span><button type="button" class="sc-btn" id="sc-unfeat" hidden>Take off screen</button><span class="sc-tip">Click a message to show it on screen.</span>' + (MODE === 'dock' ? ' <button type="button" class="sc-btn" data-sc-room="overlay?room=" title="Copy the overlay address that goes with this panel">Copy overlay link</button> <button type="button" class="sc-btn" id="sc-hboton" title="Hide this bottom part (send box and this bar) (N)">▾ Hide bottom</button>' : '') + '</div>',
 		MODE === 'page' ? '<div class="sc-featwrap"><div class="sc-flabel">On screen now (overlay preview)</div><div class="sc-feat sc-feat--preview" id="sc-feat"></div></div>' : ''
 	].join('');
 	list = $('sc-list');
@@ -1082,19 +1082,34 @@
 	});
 	$('sc-unfeat').onclick = function () { feature(null); };
 	fillSetup(); pfChips(); setupOpen(!!S.setup);
-	/* OBS dock: "Messages only" hides the top bar, status lines, send box and bottom bar; a small tab in the corner brings them back.
-	   Remembered in S.bare (the dock's own browser storage), only used by the dock. */
+	/* OBS dock: the top part (bar, settings, status lines) and the bottom part (send box, footer) hide separately ("▴ Hide top",
+	   "▾ Hide bottom", "⤢ Messages only" = both); a small tab at the top / bottom right brings each back. Keys T, N, B.
+	   Remembered in S.hTop / S.hBot (the dock's own browser storage); the older S.bare (= both hidden) is read once. */
 	if (MODE === 'dock') {
-		var tab = el('button', 'sc-baretab', '☰'); tab.type = 'button'; tab.id = 'sc-bareoff';
-		tab.title = 'Show the bars again (B)'; tab.setAttribute('aria-label', 'Show the top and bottom bars again');
-		root.appendChild(tab);
-		var bare = function (on) { S.bare = !!on; save(); root.classList.toggle('sc-bare', S.bare); tab.hidden = !S.bare; if (pinned) toBottom(); };
-		$('sc-bareon').onclick = function () { bare(true); tab.focus(); };
-		tab.onclick = function () { bare(false); $('sc-bareon').focus(); };
+		if (S.bare) { S.hTop = S.hBot = true; S.bare = false; }
+		var tabT = el('button', 'sc-baretab sc-baretab--top', '▾ Top'); tabT.type = 'button'; tabT.id = 'sc-htopoff';
+		tabT.title = 'Show the top part again (T)'; tabT.setAttribute('aria-label', 'Show the top part again');
+		var tabB = el('button', 'sc-baretab sc-baretab--bot', '▴ Bottom'); tabB.type = 'button'; tabB.id = 'sc-hbotoff';
+		tabB.title = 'Show the send box and bottom bar again (N)'; tabB.setAttribute('aria-label', 'Show the send box and bottom bar again');
+		root.appendChild(tabT); root.appendChild(tabB);
+		var hide = function (top, bot) {
+			S.hTop = !!top; S.hBot = !!bot; save();
+			root.classList.toggle('sc-htop', S.hTop); root.classList.toggle('sc-hbot', S.hBot);
+			tabT.hidden = !S.hTop; tabB.hidden = !S.hBot; if (pinned) toBottom();
+		};
+		$('sc-htopon').onclick = function () { hide(true, S.hBot); tabT.focus(); };
+		$('sc-hboton').onclick = function () { hide(S.hTop, true); tabB.focus(); };
+		$('sc-bareon').onclick = function () { hide(true, true); tabT.focus(); };
+		tabT.onclick = function () { hide(false, S.hBot); $('sc-htopon').focus(); };
+		tabB.onclick = function () { hide(S.hTop, false); $('sc-hboton').focus(); };
 		document.addEventListener('keydown', function (e) {
-			if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.target.isContentEditable) bare(!S.bare);
+			if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+			var k = e.key.toLowerCase();
+			if (k === 't') hide(!S.hTop, S.hBot);
+			else if (k === 'n') hide(S.hTop, !S.hBot);
+			else if (k === 'b') { var both = !(S.hTop && S.hBot); hide(both, both); }
 		});
-		bare(S.bare);
+		hide(S.hTop, S.hBot);
 	}
 	/* page: "⤢ Fill window" / "⛶ Full screen" at the end of the top bar (main_js/panel-view.js, loaded by pre_js). The chat box then
 	   covers the browser window / the screen; Esc or the button leaves. */
