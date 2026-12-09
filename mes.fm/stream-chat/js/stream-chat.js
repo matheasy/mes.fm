@@ -1096,6 +1096,12 @@
 		});
 		bare(S.bare);
 	}
+	/* page: "⤢ Fill window" / "⛶ Full screen" at the end of the top bar (main_js/panel-view.js, loaded by pre_js). The chat box then
+	   covers the browser window / the screen; Esc or the button leaves. */
+	if (MODE === 'page' && window.MESPanel) {
+		window.MESPanel.add(root, { bar: root.querySelector('.sc-bar'), step: false, title: 'Stream Chat',
+			onChange: function () { if (pinned) setTimeout(toBottom, 30); } });
+	}
 	try { var lf = JSON.parse(localStorage.getItem(FKEY) || 'null'); if (lf && lf.m && Date.now() - lf.at < 3600000) showFeatured(lf); } catch (e) {}
 
 	/* overlay / dock addresses carry this browser's pairing code */

@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-07",
+"generated":"2026-12-09",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -1043,7 +1043,7 @@
 },
 "/stream-chat":{
 "added":"2026-10-31",
-"updated":"2026-11-21",
+"updated":"2026-12-09",
 "type":"Tool"
 },
 "/sum-of-integers-calculator":{

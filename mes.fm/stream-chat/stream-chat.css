@@ -5,6 +5,11 @@
 #sc :where(div, span, p, b, label, button, a) { color: inherit; }
 #sc[data-mode="page"], #sc[data-mode="dock"] { background: var(--sc-bg); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
 #sc[data-mode="page"] { height: min(78vh, 900px); min-height: 420px; border: 1px solid var(--sc-line); }
+/* Fill window / Full screen (panel-view.js adds .mes-pfill): keep the dark chat box edge to edge */
+#sc.mes-pfill { padding: 0 !important; background: var(--sc-bg) !important; border: 0; border-radius: 0 !important; overflow: hidden !important; }
+#sc.mes-pfill .sc-bar .mes-pbtns { margin-left: 4px; }
+#sc.mes-pfill .sc-setup { max-height: 42vh; overflow-y: auto; }
+#sc.mes-pfill .sc-feedwrap { min-height: 160px; }
 #sc[data-mode="dock"] { position: fixed; inset: 0; border-radius: 0; }
 #sc .sc-bar, #sc .sc-foot { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: var(--sc-bg2); flex-wrap: wrap; }
 #sc .sc-bar { border-bottom: 1px solid var(--sc-line); }
