@@ -393,6 +393,14 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#gr-svg .gr-earth {stroke-width:1.5;stroke-dasharray:2 7;opacity:0.45;} body.dark-mode #gr-svg .gr-earth {stroke:#a8915e;}
 	#gr-svg .gr-flab {font-size:17px;}
 
+	#gr .gr-plug {display:flex;flex-wrap:wrap;gap:0.4em 1.2em;align-items:flex-start;margin:0.8em 0;padding:0.6em 0.8em;border-radius:8px;background:#f1efe8;}
+	#gr .gr-plug svg {flex:0 0 15em;width:15em;max-width:100%;height:auto;} #gr .gr-plug > div {flex:1 1 18em;min-width:0;}
+	#gr .gr-pl-face {fill:#f7f5ef;stroke:#9ca3af;stroke-width:2;} #gr .gr-pl-hot {fill:#b91c1c;} #gr .gr-pl-neu {fill:#6b7280;} #gr .gr-pl-gnd {fill:#15803d;}
+	#gr .gr-pl-ln {stroke:#6b7280;stroke-width:1.2;} #gr .gr-pl-t {font:13px system-ui,sans-serif;font-weight:700;fill:#1f2937;} #gr .gr-pl-th {fill:#b91c1c;} #gr .gr-pl-tg {fill:#15803d;}
+	body.dark-mode #gr .gr-plug {background:#262a30;} body.dark-mode #gr .gr-pl-face {fill:#e5e2d8;stroke:#6b7280;}
+	body.dark-mode #gr .gr-pl-t {fill:#eceef1 !important;} body.dark-mode #gr .gr-pl-th {fill:#fca5a5 !important;} body.dark-mode #gr .gr-pl-tg {fill:#86efac !important;} body.dark-mode #gr .gr-pl-ln {stroke:#9ca3af;}
+	#gr .gr-learn ul {list-style:disc;} #gr .gr-learn li {display:list-item;} #gr .gr-plug svg {flex-basis:16em;width:16em;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -577,6 +585,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #gr .gr-learn summary{color:#f7be63}
 	body.dark-mode #gr .gr-learn p,body.dark-mode #gr .gr-learn li{color:#d4d4d4}
 	body.dark-mode #gr .gr-learn-sum{background:#342b14}
+	body.dark-mode #gr .gr-plug{background:#25241e}
+	body.dark-mode #gr .gr-pl-face{stroke:#5e6674}
+	body.dark-mode #gr .gr-pl-hot{fill:#ea7171}
+	body.dark-mode #gr .gr-pl-neu{fill:#9a9da2}
+	body.dark-mode #gr .gr-pl-gnd{fill:#73e89f}
+	body.dark-mode #gr .gr-pl-t{fill:#ced3da}
+	body.dark-mode #gr .gr-pl-th{fill:#ea7171}
+	body.dark-mode #gr .gr-pl-tg{fill:#73e89f}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -867,6 +883,28 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<li><strong>Neutral (grey / white):</strong> the "return" wire. The same current that went out on the hot comes back on the neutral to the transformer on the pole. It sits at about 0 V, so it is normally safe-ish, but it is NOT a ground wire: it carries current all the time while something is on.</li>
 				</ul>
 				<p><strong>Ground wire (green or bare copper):</strong> a third wire that carries <em>nothing</em> on a normal day. It is a safety wire, joined to every metal case, metal box and the round pin of every plug.</p>
+				<div class="gr-plug">
+					<svg viewBox="0 0 320 190" role="img" aria-label="North American outlet: narrow slot is hot, wide slot is neutral, round hole is ground">
+						<rect x="20" y="10" width="160" height="170" rx="18" class="gr-pl-face"/>
+						<rect x="62" y="48" width="9" height="40" rx="2" class="gr-pl-hot"/>
+						<rect x="125" y="44" width="13" height="48" rx="2" class="gr-pl-neu"/>
+						<path d="M86 132 a14 14 0 0 1 28 0 v14 h-28 z" class="gr-pl-gnd"/>
+						<line x1="66" y1="48" x2="200" y2="30" class="gr-pl-ln"/><text x="204" y="34" class="gr-pl-t gr-pl-th">Hot (narrow)</text>
+						<line x1="138" y1="68" x2="200" y2="80" class="gr-pl-ln"/><text x="204" y="84" class="gr-pl-t">Neutral (wide)</text>
+						<line x1="114" y1="140" x2="200" y2="140" class="gr-pl-ln"/><text x="204" y="144" class="gr-pl-t gr-pl-tg">Ground (round)</text>
+					</svg>
+					<div>
+						<p><strong>Yes: on a North American 3-prong plug, the round pin is always the ground.</strong> In the outlet:</p>
+						<ul>
+							<li><strong>Narrow slot = hot</strong> (brass screw on the side, black wire).</li>
+							<li><strong>Wide slot = neutral</strong> (silver screw, white wire). The wide blade only fits one way, so lamps and appliances keep their switch on the hot side.</li>
+							<li><strong>Round (D-shaped) hole = ground</strong> (green screw, green or bare wire), which goes back to the panel's ground bar and from there to the N–G bond.</li>
+						</ul>
+						<p>The ground pin is longer than the other two, so it touches first when you plug in and lets go last when you unplug. In the picture above, the green "ground wire (EGC)" that runs to the metal case is the wire behind that round hole. A plug with no round pin (2-prong) is for things with a plastic body ("double insulated"), which have no metal case to ground.</p>
+						<p>Elsewhere it looks different but the idea is the same: in the UK the big top pin is earth, in Europe (Schuko) the earth is the two metal clips at the sides of the socket.</p>
+						<p><strong>Warning:</strong> an old outlet can be wired wrong, or have a round hole that goes nowhere. A cheap plug-in outlet tester shows this. Never cut off or bend the round pin to fit a 2-hole outlet.</p>
+					</div>
+				</div>
 				<p><strong>The N–G bond is the one place where the neutral and the ground wire are joined together</strong>: a screw or metal strap inside the main panel, where the white neutral bar and the green ground bar are connected (or a single bar both use). The ground rod in the soil is wired to that same spot.</p>
 				<p><strong>Why join them?</strong> Because of faults. If a loose hot wire touches a metal case, the current now has a low-resistance road back: case → green wire → N–G bond → neutral → transformer. That is a short circuit, a big current flows for a split second, and the breaker trips. Without the bond, that current would have to squeeze back through the soil, which is far too much resistance: only a few amps flow, the breaker never trips, and the case stays live and dangerous (press "Fault, rod only" above to see this).</p>
 				<p><strong>Why only once, at the main panel?</strong> If neutral and ground were joined in several places, part of the everyday return current would leak onto the ground wires and metal pipes. Then the "safety" wire would be carrying current all the time, which is exactly what it must not do. So: joined at the main panel only, kept separate everywhere after it (sub-panels have separate neutral and ground bars).</p>
@@ -1182,7 +1220,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/grounding-rod-simulator/js/grounding-rod-simulator.js?v=15" defer></script>
+	<script src="/grounding-rod-simulator/js/grounding-rod-simulator.js?v=17" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

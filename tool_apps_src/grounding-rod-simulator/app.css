@@ -85,3 +85,11 @@
 
 	#gr-svg .gr-earth {stroke-width:1.5;stroke-dasharray:2 7;opacity:0.45;} body.dark-mode #gr-svg .gr-earth {stroke:#a8915e;}
 	#gr-svg .gr-flab {font-size:17px;}
+
+	#gr .gr-plug {display:flex;flex-wrap:wrap;gap:0.4em 1.2em;align-items:flex-start;margin:0.8em 0;padding:0.6em 0.8em;border-radius:8px;background:#f1efe8;}
+	#gr .gr-plug svg {flex:0 0 15em;width:15em;max-width:100%;height:auto;} #gr .gr-plug > div {flex:1 1 18em;min-width:0;}
+	#gr .gr-pl-face {fill:#f7f5ef;stroke:#9ca3af;stroke-width:2;} #gr .gr-pl-hot {fill:#b91c1c;} #gr .gr-pl-neu {fill:#6b7280;} #gr .gr-pl-gnd {fill:#15803d;}
+	#gr .gr-pl-ln {stroke:#6b7280;stroke-width:1.2;} #gr .gr-pl-t {font:13px system-ui,sans-serif;font-weight:700;fill:#1f2937;} #gr .gr-pl-th {fill:#b91c1c;} #gr .gr-pl-tg {fill:#15803d;}
+	body.dark-mode #gr .gr-plug {background:#262a30;} body.dark-mode #gr .gr-pl-face {fill:#e5e2d8;stroke:#6b7280;}
+	body.dark-mode #gr .gr-pl-t {fill:#eceef1 !important;} body.dark-mode #gr .gr-pl-th {fill:#fca5a5 !important;} body.dark-mode #gr .gr-pl-tg {fill:#86efac !important;} body.dark-mode #gr .gr-pl-ln {stroke:#9ca3af;}
+	#gr .gr-learn ul {list-style:disc;} #gr .gr-learn li {display:list-item;} #gr .gr-plug svg {flex-basis:16em;width:16em;}
