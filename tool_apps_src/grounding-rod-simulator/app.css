@@ -166,7 +166,7 @@
 	#gr .gr-st-plus {font:700 12px system-ui,sans-serif;fill:#dc2626;text-anchor:middle;} #gr .gr-st-spk {fill:none;stroke:#facc15;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #fde047);}
 	#gr .gr-st-ctl {display:flex;flex-direction:column;gap:0.45em;} #gr .gr-st-ctl input[type=range] {max-width:22em;} #gr .gr-st-ctl select {width:auto;} #gr .gr-st-btns {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.3em;}
 	#gr .gr-st-note, #gr .gr-st-cap {font-size:0.85em;opacity:0.85;margin:0.3em 0 0;}
-	#gr .gr-st-charts {display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:1em;margin-top:1em;} #gr .gr-st-charts canvas {width:100%;display:block;} #gr .gr-st-h {font-size:1em;margin:0 0 0.3em;}
+	#gr .gr-st-charts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(18em,100%),1fr));gap:1em;margin-top:1em;} #gr .gr-st-charts canvas {width:100%;display:block;} #gr .gr-st-h {font-size:1em;margin:0 0 0.3em;}
 	body.dark-mode #gr .gr-st-t {fill:#e6e8ec !important;} body.dark-mode #gr .gr-st-body {stroke:#e6e8ec;} body.dark-mode #gr .gr-st-limb {stroke:#e6e8ec;} body.dark-mode #gr .gr-st-g {fill:#86efac !important;}
 	body.dark-mode #gr .gr-st-ctl label, body.dark-mode #gr .gr-st-note, body.dark-mode #gr .gr-st-cap, body.dark-mode #gr .gr-st-h {color:#eceef1;}
 	#gr .gr-src {margin-top:1em;padding:0.6em 0.9em;border-radius:8px;background:#f1efe8;} #gr .gr-src h3 {margin:0 0 0.3em;font-size:1em;} #gr .gr-src ul {margin:0 0 0.4em 1.2em;padding:0;list-style:disc;} #gr .gr-src li {display:list-item;margin:0.2em 0;} #gr .gr-src p {margin:0;font-size:0.85em;opacity:0.85;}
@@ -211,3 +211,6 @@
 	@media (prefers-reduced-motion: reduce) {#gr-svg .gr-fl, #gr-svg .gr-smoke circle, #gr-svg .gr-ember, #gr-svg .gr-fire-glow {animation:none;}}
 	#gr-svg .gr-hitx {cursor:pointer;}
 	#gr .gr-scph {margin:0.4em 0 0;}
+	#gr .gr-phrow {margin:0.2em 0 0.6em;display:flex;flex-wrap:wrap;gap:0.3em;}
+	#gr .gr-chk {white-space:normal;}
+	@media (max-width:600px) {#gr .tu-field:has(> .gr-chk) {flex:1 1 100% !important;min-width:0;}}

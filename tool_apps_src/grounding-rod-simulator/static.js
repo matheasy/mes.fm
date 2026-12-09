@@ -86,7 +86,7 @@
 	["gr-sC", "gr-sV", "gr-sR", "gr-sobj"].forEach(function (id) { var el = $(id); if (el) { el.addEventListener("input", function () { setTimeout(charts, 0); }); el.addEventListener("change", function () { setTimeout(charts, 0); }); } });
 	new MutationObserver(function () { setTimeout(charts, 0); }).observe($("gr-mie"), { childList: true });
 	new MutationObserver(charts).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-	if (window.ResizeObserver) new ResizeObserver(function () { charts(); }).observe($("gr-st"));
+	var lastW = 0; if (window.ResizeObserver) new ResizeObserver(function (en) { var w = Math.round(en[0].contentRect.width); if (w !== lastW) { lastW = w; requestAnimationFrame(charts); } }).observe($("gr-st"));
 	paint(); requestAnimationFrame(loop); setTimeout(charts, 50);
 	window.MESGndStatic = { charts: charts, state: st };
 })();
