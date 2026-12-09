@@ -121,7 +121,7 @@
 	"use strict";
 	var root = document.getElementById("gr"); if (!root) return;
 	var IMG = "/grounding-rod-simulator/img/real/";
-var CR = {"home-panel":["MES","own photo","","",724,974],"home-lug":["MES","own photo","","",788,520],"xfmr":["Wolfy13399","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Hydro-One_pole_mounted_transformer.jpg",900,678],"meter":["","Public domain","","https://commons.wikimedia.org/wiki/File:Electrical_meter.jpg",900,804],"panel1":["Where (English Wikipedia)","Public domain","","https://commons.wikimedia.org/wiki/File:EEUU(GE)BreakerpanelInnards.jpg",900,837],"panel2":["Repeater-reclaim","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Stab-Lok_circuit_breaker_panel_interior_.jpg",675,900],"panel3":["BrokenSphere","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Eaton_circuit_breaker_panel_open.JPG",604,900],"bond":["Audriusa","CC BY 4.0","https://creativecommons.org/licenses/by/4.0","https://commons.wikimedia.org/wiki/File:Ground-neutral.jpg",829,900],"bars":["Emilian Robert Vicol","CC BY 2.0","https://creativecommons.org/licenses/by/2.0","https://commons.wikimedia.org/wiki/File:Copper-Ground-Bar_28145-480x360_(5000494972).jpg",480,360],"subpanel":["Gvolk","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Electrical_panel_and_subpanel_with_cover_removed_from_subpanel.jpg",675,900],"rod1":["","CC BY-SA 3.0","http://creativecommons.org/licenses/by-sa/3.0/","https://commons.wikimedia.org/wiki/File:HomeEarthRodAustralia1.jpg",822,900],"rod2":["RakeshSGP","CC0","http://creativecommons.org/publicdomain/zero/1.0/deed.en","https://commons.wikimedia.org/wiki/File:Copper_Bonded_Earth_Rods.png",480,572],"rod3":["Anibal Maysonet","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Ground_rod_installation.jpg",709,900],"pipe":["z22","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Metal_water_pipe_as_grounding_electrode.jpg",675,900],"cable":["ArnoldReinhold","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Romex_cable.agr.jpg",900,675],"out515":["JAK83 (English Wikipedia)","Public domain","","https://commons.wikimedia.org/wiki/File:NEMA_5-15_Outlet_120V-15A.jpg",480,641],"outs":["Yak99","Public domain","","https://commons.wikimedia.org/wiki/File:NEMA_5_1_devices2.jpg",900,601],"gfci":["Ben Kurtovic","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Residential_GFCI_receptacle.jpg",635,900],"tester":["AndrewBuck","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Receptacle_tester.jpg",900,675],"plugA":["FF-UK","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Europlug_compared_to_polarized_NEMA_1-15_plug.jpg",800,731],"plugG":["Ukpluggerrr","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:UK_BS_1363_plug_and_socket_(IEC_Type_G).png",817,600],"plugG2":["Gab Mittagong","CC0","http://creativecommons.org/publicdomain/zero/1.0/deed.en","https://commons.wikimedia.org/wiki/File:Electrical_plug_with_three_prongs.jpg",758,900],"sockF":["Retired electrician","CC0","http://creativecommons.org/publicdomain/zero/1.0/deed.en","https://commons.wikimedia.org/wiki/File:Small-outline_Schuko_socket_module_01(DXO).jpg",900,900],"plugF":["Chameleon, bran & plugwash","Public domain","","https://commons.wikimedia.org/wiki/File:Schuko_plug_and_socket_annotated.png",900,431],"plugI":["Jim Donovan","Public domain","","https://commons.wikimedia.org/wiki/File:Aust_AC_plug.jpg",709,900],"sockI":["Fredquint","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Australian_Surface_Socket-Outlet_and_Plug.jpg",654,900],"testerEU":["Skatebiker","CC0","http://creativecommons.org/publicdomain/zero/1.0/deed.en","https://commons.wikimedia.org/wiki/File:A_receptacle_tester_for_European_wiring.jpg",900,600]};
+var CR = {"brk1":["CyberXRef","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Square_D_20-Amp_Single-Pole_Breaker.JPG",900,675],"brk2":["CyberXRef","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Square_D_20-Amp_Double-Pole_Breaker.JPG",900,675],"brkin":["Drebert1968","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Sicherungsautomat-leitungsschutzschalter-fuse.JPG",900,892],"bimetal":["Dmitry G","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Bimetallic_strip_from_circuit_breaker.JPG",900,675],"brkburn":["Dmitry G","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Schneider_Electric_iK60N_after_3kA.JPG",900,675],"home-panel":["MES","own photo","","",724,974],"home-lug":["MES","own photo","","",788,520],"xfmr":["Wolfy13399","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Hydro-One_pole_mounted_transformer.jpg",900,678],"meter":["","Public domain","","https://commons.wikimedia.org/wiki/File:Electrical_meter.jpg",900,804],"panel1":["Where (English Wikipedia)","Public domain","","https://commons.wikimedia.org/wiki/File:EEUU(GE)BreakerpanelInnards.jpg",900,837],"panel2":["Repeater-reclaim","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Stab-Lok_circuit_breaker_panel_interior_.jpg",675,900],"panel3":["BrokenSphere","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Eaton_circuit_breaker_panel_open.JPG",604,900],"bond":["Audriusa","CC BY 4.0","https://creativecommons.org/licenses/by/4.0","https://commons.wikimedia.org/wiki/File:Ground-neutral.jpg",829,900],"bars":["Emilian Robert Vicol","CC BY 2.0","https://creativecommons.org/licenses/by/2.0","https://commons.wikimedia.org/wiki/File:Copper-Ground-Bar_28145-480x360_(5000494972).jpg",480,360],"subpanel":["Gvolk","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Electrical_panel_and_subpanel_with_cover_removed_from_subpanel.jpg",675,900],"rod1":["","CC BY-SA 3.0","http://creativecommons.org/licenses/by-sa/3.0/","https://commons.wikimedia.org/wiki/File:HomeEarthRodAustralia1.jpg",822,900],"rod2":["RakeshSGP","CC0","http://creativecommons.org/publicdomain/zero/1.0/deed.en","https://commons.wikimedia.org/wiki/File:Copper_Bonded_Earth_Rods.png",480,572],"rod3":["Anibal Maysonet","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Ground_rod_installation.jpg",709,900],"pipe":["z22","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Metal_water_pipe_as_grounding_electrode.jpg",675,900],"cable":["ArnoldReinhold","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0","https://commons.wikimedia.org/wiki/File:Romex_cable.agr.jpg",900,675],"out515":["JAK83 (English Wikipedia)","Public domain","","https://commons.wikimedia.org/wiki/File:NEMA_5-15_Outlet_120V-15A.jpg",480,641],"outs":["Yak99","Public domain","","https://commons.wikimedia.org/wiki/File:NEMA_5_1_devices2.jpg",900,601],"gfci":["Ben Kurtovic","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Residential_GFCI_receptacle.jpg",635,900],"tester":["AndrewBuck","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Receptacle_tester.jpg",900,675],"plugA":["FF-UK","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Europlug_compared_to_polarized_NEMA_1-15_plug.jpg",800,731],"plugG":["Ukpluggerrr","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:UK_BS_1363_plug_and_socket_(IEC_Type_G).png",817,600],"plugG2":["Gab Mittagong","CC0","http://creativecommons.org/publicdomain/zero/1.0/deed.en","https://commons.wikimedia.org/wiki/File:Electrical_plug_with_three_prongs.jpg",758,900],"sockF":["Retired electrician","CC0","http://creativecommons.org/publicdomain/zero/1.0/deed.en","https://commons.wikimedia.org/wiki/File:Small-outline_Schuko_socket_module_01(DXO).jpg",900,900],"plugF":["Chameleon, bran & plugwash","Public domain","","https://commons.wikimedia.org/wiki/File:Schuko_plug_and_socket_annotated.png",900,431],"plugI":["Jim Donovan","Public domain","","https://commons.wikimedia.org/wiki/File:Aust_AC_plug.jpg",709,900],"sockI":["Fredquint","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0","https://commons.wikimedia.org/wiki/File:Australian_Surface_Socket-Outlet_and_Plug.jpg",654,900],"testerEU":["Skatebiker","CC0","http://creativecommons.org/publicdomain/zero/1.0/deed.en","https://commons.wikimedia.org/wiki/File:A_receptacle_tester_for_European_wiring.jpg",900,600]};
 	/* groups: title, one-line "what to look for", photos [key, caption] */
 	var PH = {
 		xfmr: { t: "Utility transformer", d: "The grey can on the pole turns the street's high voltage into the 120 / 240 V your house uses. Its centre point is the neutral, and it is tied to the earth right there at the pole.", p: [["xfmr", "A pole-mounted transformer (Ontario, Canada). The wires coming down from the bottom are the hot legs and the neutral that run to houses."]] },
@@ -136,6 +136,12 @@ var CR = {"home-panel":["MES","own photo","","",724,974],"home-lug":["MES","own 
 			["bond", "The red box marks a removable link that joins the earth bar (PE, top, green-yellow wires) and the neutral bar (N, blue sleeve) in a European panel. In a North American main panel the same job is done by a green bonding screw or a metal strap between the neutral bar and the box."],
 			["panel1", "In many North American main panels the neutral and ground wires share the same bar (top left here, white and bare wires together). That only works because this is the main panel, where the bar is bonded to the box."],
 			["bars", "Loose terminal bars like these are the neutral and ground bars. In a sub-panel they are kept apart: the neutral bar sits on plastic insulators, the ground bar is screwed to the metal box."]] },
+		breaker: { t: "Circuit breaker", d: "A switch that opens by itself when too much current flows through it: a bimetal strip for slow overloads, an electromagnet for big fault currents.", p: [
+			["brk1", "A North American single-pole breaker (20 A). It clips onto one hot bus bar; the circuit's hot wire goes under its screw."],
+			["brk2", "A double-pole breaker: two breakers tied together, for 240 V things like a dryer or stove. If one side trips, both open."],
+			["brkin", "A breaker opened up (European style). The copper coil is the electromagnet (fast trip), the stack of grey plates is the arc chute that snuffs the spark, and the bimetal strip sits behind the contacts (slow trip)."],
+			["bimetal", "The bimetal strip and its parts taken out of a breaker. Two metals that grow by different amounts when hot, so the strip bends as current heats it and pushes the trip latch."],
+			["brkburn", "A breaker taken apart after clearing a 3,000 A short circuit: soot and melted plastic from the arc it had to break. This is why breakers have a rating in kA."]] },
 		subpanel: { t: "Main panel and sub-panel", d: "A sub-panel is fed from the main panel. Its neutral and ground are kept separate: no bond there.", p: [["subpanel", "Two panels side by side, the left one with its cover off. When one feeds the other, only the first (main) panel has the N–G bond."]] },
 		rod: { t: "Ground rod (earth electrode)", d: "A copper-coated steel rod driven into the soil (8 ft / 2.4 m is common), clamped to a bare copper wire that runs to the main panel.", p: [
 			["rod1", "A home's earth rod with its brass clamp and the green-yellow earth wire (Australia). In North America the wire is usually bare copper."],
@@ -220,6 +226,83 @@ var CR = {"home-panel":["MES","own photo","","",724,974],"home-lug":["MES","own 
 	var on0 = true; try { on0 = localStorage.getItem(KEYC) !== "0"; } catch (e) {}
 	if (house) setCams(on0);
 	if (tg) tg.onclick = function () { var on = house.classList.contains("gr-nocams"); setCams(on); try { if (on) localStorage.removeItem(KEYC); else localStorage.setItem(KEYC, "0"); } catch (e) {} };
+})();
+
+/* MES Grounding Rod Simulator -- "How a breaker works": animated thermal-magnetic breaker (#gr-bk).
+   Uses MESGnd.tripTime (same coarse trip model as the Shock & faults tab) and the fault currents app.js puts in window.MESGndLast. */
+(function () {
+	"use strict";
+	var box = document.getElementById("gr-bk"); if (!box || !window.MESGnd) return;
+	var G = window.MESGnd, $ = function (id) { return document.getElementById(id); };
+	var svg = $("gr-bk-svg"), sl = $("gr-bk-i"), ratingSel = $("gr-bk-in");
+	var S = { I: 10, In: 15, heat: 0, plunge: 0, tripped: false, by: "", t: 0, run: true, last: 0, flash: 0 };
+	function lmap(v) { return Math.exp(Math.log(0.5) + v / 1000 * (Math.log(600) - Math.log(0.5))); }      /* slider 0..1000 -> 0.5..600 A (log) */
+	function linv(I) { return Math.round((Math.log(I) - Math.log(0.5)) / (Math.log(600) - Math.log(0.5)) * 1000); }
+	function fmtA(I) { return I >= 100 ? Math.round(I) + " A" : I >= 10 ? I.toFixed(1).replace(/\.0$/, "") + " A" : I.toFixed(2).replace(/0$/, "") + " A"; }
+	function fmtT(t) { if (!isFinite(t)) return "never"; if (t < 0.1) return Math.round(t * 1000) + " ms (" + Math.max(1, Math.round(t * 60)) + " cycle" + (Math.round(t * 60) > 1 ? "s" : "") + ")"; if (t < 60) return t.toFixed(t < 10 ? 1 : 0) + " s"; return (t / 60).toFixed(t < 600 ? 1 : 0) + " min"; }
+	function trip() { return G.tripTime(S.I, S.In, "std"); }
+	function presets() {
+		var L = window.MESGndLast, f = L && L.f, rod = f && f[1] ? f[1].I : 3, bond = f && f[0] ? f[0].I : 240;
+		var b = $("gr-bk-pre"); if (!b) return;
+		b.querySelector('[data-a="rod"]').dataset.i = rod.toFixed(2); b.querySelector('[data-a="rod"] b').textContent = fmtA(rod);
+		b.querySelector('[data-a="bond"]').dataset.i = bond.toFixed(1); b.querySelector('[data-a="bond"] b').textContent = fmtA(bond);
+		b.querySelector('[data-a="over"]').dataset.i = (S.In * 2.5).toFixed(1); b.querySelector('[data-a="over"] b').textContent = fmtA(S.In * 2.5);
+	}
+	function setI(I, keep) { S.I = I; sl.value = linv(I); if (!keep) reset(true); paint(); }
+	function reset(soft) { S.tripped = false; S.by = ""; S.heat = soft ? Math.min(S.heat, 0.4) : 0; S.plunge = 0; S.t = 0; S.flash = 0; paint(); }
+	/* one frame of simulated time: heat creeps toward the trip point at the rate the trip curve gives; the magnet acts at once above ~10x */
+	function step(dt) {
+		if (S.tripped) { S.flash = Math.max(0, S.flash - dt * 3); return 1; }
+		var tt = trip(), m = S.I / S.In, k = 1;
+		if (!tt.trips) { S.heat = Math.max(0, S.heat - dt / 40); S.plunge = 0; return 1; }
+		if (tt.t <= 0.05) { k = 0.02; S.t = Math.min(tt.t, S.t); S.plunge = Math.min(1, S.plunge + dt * k / 0.02); S.t += dt * k; if (S.plunge >= 1) { S.tripped = true; S.by = "mag"; S.flash = 1; } return k; }
+		k = Math.max(1, tt.t / 6);                       /* show any trip in about 6 s of real time */
+		S.t += dt * k; S.heat = Math.min(1, S.heat + dt * k / tt.t * (m >= 2 && tt.t < 1 ? 1 : 1));
+		if (tt.t < 1) S.plunge = Math.min(0.9, (m - 3) / 7); else S.plunge = 0;
+		if (S.heat >= 1) { S.tripped = true; S.by = tt.t < 1 ? "mag" : "heat"; S.flash = 1; }
+		return k;
+	}
+	function paint() {
+		var tt = trip(), m = S.I / S.In;
+		/* moving parts */
+		var bend = S.heat * 26, flow = !S.tripped && S.I > 0;
+		$("gr-bk-bi").setAttribute("d", "M372 236 C 372 196, " + (372 + bend * 0.6) + " 168, " + (372 + bend) + " 132");
+		$("gr-bk-plg").setAttribute("transform", "translate(0 " + (-S.plunge * 22).toFixed(1) + ")");
+		$("gr-bk-arm").setAttribute("transform", "rotate(" + (S.tripped ? 26 : 0) + " 330 108)");
+		$("gr-bk-hdl").setAttribute("transform", "rotate(" + (S.tripped ? 0 : -32) + " 250 48)");
+		$("gr-bk-spark").style.opacity = S.flash > 0.05 ? S.flash : 0;
+		$("gr-bk-path").classList.toggle("gr-bk-on", flow); $("gr-bk-path").style.strokeWidth = flow ? Math.min(9, 2 + Math.log(1 + S.I) * 1.2) : 3;
+		$("gr-bk-path").style.animationDuration = flow ? Math.max(0.15, 2.4 / Math.log(2 + S.I)) + "s" : "0s";
+		var hc = Math.round(S.heat * 255); $("gr-bk-bi").style.stroke = "rgb(" + (120 + hc / 2 | 0) + "," + (110 - hc / 3 | 0) + "," + (100 - hc / 3 | 0) + ")";
+		$("gr-bk-coil").classList.toggle("gr-bk-hot", tt.trips && tt.t < 1 && !S.tripped);
+		$("gr-bk-heatbar").setAttribute("width", (S.heat * 120).toFixed(1));
+		$("gr-bk-state").textContent = S.tripped ? "TRIPPED" : "ON";
+		$("gr-bk-state").setAttribute("class", "gr-bk-st " + (S.tripped ? "gr-bk-st-off" : "gr-bk-st-on"));
+		/* readouts */
+		$("gr-bk-iv").textContent = fmtA(S.I) + " (" + (m < 0.995 ? m.toFixed(2) : m.toFixed(m < 10 ? 1 : 0)) + " × the " + S.In + " A rating)";
+		var what;
+		if (!tt.trips) what = m < 0.8 ? "Normal load. The strip stays cool, the magnet is too weak to pull. The breaker stays on forever." : "Close to the rating. The strip warms a little, but a breaker is made to carry its rating all day without tripping.";
+		else if (tt.t <= 0.05) what = "Huge current: the electromagnet snaps the latch at once. The bimetal never gets time to warm up.";
+		else if (tt.t < 1) what = "Big current: the magnet pulls hard and the strip heats fast. It trips in under a second.";
+		else what = "Overload: the magnet is too weak, but the bimetal strip heats up, bends and trips the latch. The more current, the sooner.";
+		$("gr-bk-what").textContent = what;
+		$("gr-bk-tt").textContent = tt.trips ? fmtT(tt.t) : "does not trip";
+		$("gr-bk-el").textContent = S.tripped ? ("tripped after " + fmtT(S.t) + (S.by === "mag" ? ", by the magnet" + (S.t < 0.1 ? " (shown in slow motion)" : "") : ", by the bimetal strip")) : (tt.trips && tt.t > 0.05 ? fmtT(S.t) + " so far" + (tt.t > 6 ? " (shown " + Math.round(tt.t / 6) + "× faster)" : "") : "");
+	}
+	var vis = true;
+	function loop(ts) {
+		var dt = S.last ? Math.min(0.1, (ts - S.last) / 1000) : 0; S.last = ts;
+		if (vis && box.closest("details") && box.closest("details").open) { step(dt); paint(); }
+		requestAnimationFrame(loop);
+	}
+	sl.addEventListener("input", function () { S.I = lmap(+sl.value); if (S.tripped) { paint(); return; } paint(); });
+	ratingSel.addEventListener("change", function () { S.In = +ratingSel.value; presets(); reset(); });
+	$("gr-bk-reset").onclick = function () { reset(); };
+	$("gr-bk-pre").addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (!b) return; S.heat = 0; setI(+b.dataset.i); });
+	document.addEventListener("mes-gnd-fault", presets);
+	document.addEventListener("visibilitychange", function () { vis = !document.hidden; S.last = 0; });
+	window.MESGndBreaker = { step: function (s) { var n = Math.round(s / 0.05); for (var i = 0; i < n; i++) step(0.05); paint(); return S; }, state: S };
+	S.I = 10; sl.value = linv(10); presets(); paint(); requestAnimationFrame(loop);
 })();
 
 /* MES Grounding & Ground Rod Simulator -- UI (maths in lib.js, global MESGnd). State: localStorage "mes-grounding-rod-simulator:v1"; links ?tab=&rho=&L=&d=&n=&s=&t= */
@@ -327,7 +410,7 @@ var CR = {"home-panel":["MES","own photo","","",724,974],"home-lug":["MES","own 
 		var g = geom(); if (!ok(g)) return; var R = G.groupR(g.n, g.rho, g.L, g.d, g.s);
 		var p = { V: +$("gr-v").value, In: num($("gr-in").value), curve: $("gr-curve").value, Rline: num($("gr-rline").value), Regc: num($("gr-regc").value), Rsrc: num($("gr-rsrc").value), Rsrcg: num($("gr-rsg").value), Rfloor: +$("gr-rfl").value, Rrod: R };
 		if (!(p.In > 0) || !(p.Rline >= 0) || !(p.Regc >= 0) || !(p.Rsrc >= 0) || !(p.Rsrcg >= 0)) return;
-		var f = G.faultCases(p); LASTF = f; LASTP = p; var h = "<thead><tr><th>If a hot wire touches a metal case…</th><th>Fault current</th><th>Does the breaker trip?</th><th>Case voltage</th><th>Current through you</th></tr></thead><tbody>";
+		var f = G.faultCases(p); LASTF = f; LASTP = p; window.MESGndLast = { f: f, p: p }; document.dispatchEvent(new CustomEvent("mes-gnd-fault")); var h = "<thead><tr><th>If a hot wire touches a metal case…</th><th>Fault current</th><th>Does the breaker trip?</th><th>Case voltage</th><th>Current through you</th></tr></thead><tbody>";
 		f.forEach(function (c) { var e = G.bodyEffect(c.Ibody); h += "<tr><td>" + esc(c.name) + "</td><td>" + si(c.I, "A", 3) + " (" + (c.I / p.In < 0.01 ? "under 0.01" : sig(c.I / p.In, 3)) + " × rating)</td><td>" + (c.trip.trips ? '<span class="gr-ok">Yes</span> ' + esc(c.trip.note) : '<span class="gr-no">No</span>: the case stays live') + "</td><td>" + si(c.Vcase, "V", 3) + '</td><td>' + si(c.Ibody / 1000, "A", 2) + (c.trip.trips && c.trip.t < 5 ? " for about " + dur(c.trip.t) : "") + ' <span class="gr-risk gr-r' + e.k + '">' + esc(e.t) + "</span></td></tr>"; });
 		$("gr-faults").innerHTML = h + "</tbody>"; $("gr-nogcurrent").textContent = si(f[2].Ibody / 1000, "A", 2);
 		var t = "<thead><tr><th>RCD rating I<sub>Δn</sub></th><th>Max electrode resistance (50 V)</th><th>Your rod</th></tr></thead><tbody>";
@@ -409,10 +492,10 @@ var CR = {"home-panel":["MES","own photo","","",724,974],"home-lug":["MES","own 
 	}
 
 	/* ---- the house picture ---- */
-	var SC = { normal: 1, egc: 1, rod: 1, none: 1, light: 1 }, TABSC = { rod: "normal", fault: "egc", light: "light", static: "normal", rules: "normal", ufer: "normal" };
+	var SC = { normal: 1, egc: 1, rod: 1, none: 1, light: 1, lightnr: 1, hitp: 1, hitn: 1 }, TABSC = { rod: "normal", fault: "egc", light: "light", static: "normal", rules: "normal", ufer: "normal" };
 	function diagram() {
 		var sc = S.sc || "normal", svg = $("gr-svg"), g = LASTG, R = LASTR; if (!g || R == null) return;
-		Array.prototype.forEach.call(svg.querySelectorAll("[data-show]"), function (el) { el.classList.toggle("on", el.getAttribute("data-show").split(" ").indexOf(sc) >= 0); });
+		svg.classList.toggle("gr-norod", sc === "lightnr"); Array.prototype.forEach.call(svg.querySelectorAll("[data-show]"), function (el) { el.classList.toggle("on", el.getAttribute("data-show").split(" ").indexOf(sc) >= 0); });
 		Array.prototype.forEach.call($("gr-sc").children, function (b) { b.classList.toggle("is-on", b.dataset.sc === sc); b.setAttribute("aria-pressed", b.dataset.sc === sc ? "true" : "false"); });
 		var n = Math.min(g.n, 3), h = "";
 		for (var i = 0; i < n; i++) { var x = 494 + i * 46; h += (i ? '<line x1="' + (x - 46) + '" y1="272" x2="' + x + '" y2="272" class="gr-wg"/>' : "") + '<line x1="' + x + '" y1="266" x2="' + x + '" y2="272" class="gr-wg"/><rect x="' + (x - 4) + '" y="270" width="8" height="100" rx="3" class="gr-rod"/>'; }
@@ -426,6 +509,12 @@ var CR = {"home-panel":["MES","own photo","","",724,974],"home-lug":["MES","own 
 		else if (sc === "rod" && f) { var d = f[1]; cap = "<strong>Hot touches a case that is connected only to a ground rod:</strong> the current must go down the rod, across the soil to the utility's earth and back up to the transformer. That path is " + sig(LASTP.Rrod + LASTP.Rsrcg, 3) + " Ω, so the fault current is just <strong>" + si(d.I, "A", 3) + "</strong>: the breaker <strong>" + (d.trip.trips ? "eventually trips" : "does not trip") + "</strong> and the case stays at about <strong>" + si(d.Vcase, "V", 3) + "</strong> above the earth until someone touches it."; fl = "fault current ≈ " + si(d.I, "A", 3); }
 		else if (sc === "none" && f) { var e = f[2], k = G.bodyEffect(e.Ibody); cap = "<strong>Hot touches an ungrounded case and you touch it:</strong> you are the path (case → you → floor → soil → utility earth). About <strong>" + sig(e.Ibody, 3) + " mA</strong> flows through you: " + k.t.toLowerCase() + ". The breaker " + (e.trip.trips ? "trips" : "does not notice") + ". A GFCI / RCD would cut this in ~30 ms."; fl = "through you ≈ " + sig(e.Ibody, 3) + " mA"; }
 		else if (sc === "light" && L) cap = "<strong>Lightning strikes nearby:</strong> the current spreads out through the soil as rings of voltage. Your house rods rise to ~<strong>" + si(L.gp, "V", 2) + "</strong>, and the step voltage across a stride " + sig(L.r, 3) + " m from the strike is ~<strong>" + si(L.sv, "V", 2) + "</strong>. If everything (rods, pipes, panel) is bonded they all rise together and nothing sparks; an unbonded rod " + sig(L.d2, 3) + " m away could differ by ~" + si(L.bt.between, "V", 2) + ".";
+		else if (sc === "lightnr" && L && g) { var Vh = G.lightningV(g.rho, L.I, L.r), Vp = G.lightningV(g.rho, L.I, L.r + 30), dV = Math.max(0, Vh - Vp);
+			cap = "<strong>Lightning strikes nearby, and the house has no ground rod:</strong> the soil under the house still jumps to about <strong>" + si(Vh, "V", 2) + "</strong>, but the house wiring is only tied to the earth far away at the utility pole, which rises much less. So for a moment there is roughly <strong>" + si(dV, "V", 2) + "</strong> between your wiring and anything touching the ground under you: water pipes, a concrete floor, a person standing on it. It jumps that gap as sparks through the foundation, through appliances (a washer touching both the pipes and the wiring) and through people touching a tap and an appliance at once. A ground rod, bonded to the pipes and the panel, lets the whole house rise together instead."; fl = "≈ " + si(dV, "V", 2) + " between the wiring and the ground"; }
+		else if (sc === "hitp" && L && R != null) { var gp = L.I * R;
+			cap = "<strong>Lightning hits the house, with a lightning protection system:</strong> the strike lands on a rod on the roof (air terminal), runs down a thick copper down conductor on the outside wall and into its own ground rods, bonded to the house's ground. About <strong>" + si(L.I, "A", 2) + "</strong> flows into the earth and the whole grounding system rises to roughly <strong>" + si(gp, "V", 2) + "</strong> for a few millionths of a second, but everything bonded rises together, so it doesn't jump inside. A surge protector at the panel clamps what gets onto the wiring. Electronics can still be damaged; the house should not burn."; fl = "strike goes outside the walls into the rods"; }
+		else if (sc === "hitn" && L) {
+			cap = "<strong>Lightning hits the house with no protection:</strong> it hits the highest point (chimney, roof peak, antenna), burns through wood and shingles (fires start in the attic) and jumps to the nearest metal path down, usually the house wiring or plumbing (a \"side flash\"). Then about <strong>" + si(L.I, "A", 2) + "</strong> rushes through the wiring to the panel and out through the ground rod and the utility neutral, blowing outlets and appliances on the way. <strong>A ground rod alone does not stop a direct hit</strong>, but it gives that current a way out at the panel; with no rod at all it jumps from the wiring to pipes and the foundation wherever it can, and the damage is much worse. Only an air terminal + down conductor system keeps it outside the walls."; fl = "≈ " + si(L.I, "A", 2) + " through the house wiring"; }
 		$("gr-cap").innerHTML = cap; $("gr-flab").textContent = fl;
 	}
 	$("gr-sc").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; S.sc = b.dataset.sc; diagram(); };
