@@ -341,6 +341,29 @@
 				<div class="tu-stat"><div class="tu-stat__label">Time to drain (RC)</div><div class="tu-stat__value" id="gr-sT">–</div><div class="tu-stat__sub" id="gr-sTs"></div></div>
 				<div class="tu-stat"><div class="tu-stat__label">Time to fall below 100 V</div><div class="tu-stat__value" id="gr-s100">–</div><div class="tu-stat__sub" id="gr-s100s"></div></div>
 			</div>
+			<div class="tu-card gr-st" id="gr-st" data-part="res">
+				<h2 class="gr-h">Try it: build up a charge and touch the doorknob</h2>
+				<div class="gr-st-grid">
+					<div class="gr-svgbox gr-st-scene"><svg id="gr-st-svg" viewBox="0 0 460 300" role="img" aria-label="A person walking on carpet builds up charge, then touches a grounded doorknob">
+						<rect x="0" y="250" width="460" height="50" class="gr-st-floor"/><text x="12" y="282" class="gr-st-t" id="gr-st-floorl">carpet</text>
+						<rect x="330" y="40" width="90" height="210" rx="4" class="gr-st-door"/><circle cx="342" cy="150" r="7" class="gr-st-knob"/>
+						<line x1="342" y1="150" x2="342" y2="300" class="gr-st-gnd"/><text x="350" y="272" class="gr-st-t gr-st-g">to ground</text>
+						<g id="gr-st-man"><circle cx="0" cy="-118" r="16" class="gr-st-body"/><line x1="0" y1="-102" x2="0" y2="-46" class="gr-st-limb"/><line x1="0" y1="-46" x2="-14" y2="0" class="gr-st-limb" id="gr-st-l1"/><line x1="0" y1="-46" x2="14" y2="0" class="gr-st-limb" id="gr-st-l2"/><line x1="0" y1="-90" x2="-20" y2="-62" class="gr-st-limb"/><line id="gr-st-arm" x1="0" y1="-90" x2="22" y2="-66" class="gr-st-limb"/><g id="gr-st-q"></g></g>
+						<path id="gr-st-spark" d="" class="gr-st-spk"/>
+						<text x="12" y="24" class="gr-st-t gr-st-big" id="gr-st-v">0 V</text><text x="12" y="44" class="gr-st-t" id="gr-st-msg">Press "Walk on the carpet".</text>
+					</svg></div>
+					<div class="gr-st-ctl">
+						<label for="gr-st-rh">Air humidity: <b id="gr-st-rhv">20%</b></label><input type="range" id="gr-st-rh" min="10" max="80" step="5" value="20">
+						<label for="gr-st-fl">Floor</label><select id="gr-st-fl" class="tu-select"><option value="carpet">Wool / nylon carpet</option><option value="vinyl">Vinyl floor</option><option value="esd">Anti-static (ESD) floor</option></select>
+						<div class="gr-st-btns"><button type="button" class="tu-btn tu-btn--primary" id="gr-st-walk">🚶 Walk on the carpet</button><button type="button" class="tu-btn" id="gr-st-touch">✋ Touch the doorknob</button><button type="button" class="tu-btn" id="gr-st-use">Use this voltage above ↑</button></div>
+						<p class="gr-st-note">Typical body voltages from walking (published ESD tables): carpet about 35 kV in dry air, 1.5 kV in humid air; vinyl about 12 kV dry, 250 V humid. An anti-static floor drains you as you walk.</p>
+					</div>
+				</div>
+				<div class="gr-st-charts">
+					<div><h3 class="gr-st-h">How fast the charge drains away</h3><canvas id="gr-st-decay" width="560" height="240"></canvas><p class="gr-st-cap">Voltage on you after you stop moving, through the path to ground you picked above. Dashed lines: about 3 kV (you feel the zap) and 100 V.</p></div>
+					<div><h3 class="gr-st-h">Your spark vs. what it takes to ignite things</h3><canvas id="gr-st-mie" width="560" height="240"></canvas><p class="gr-st-cap">Log scale: every grid line is 10 times more energy. Anything left of your spark line can be ignited by it.</p></div>
+				</div>
+			</div>
 			<div class="tu-card" data-part="res">
 				<h2 class="gr-h">Can that spark ignite something?</h2>
 				<div class="tu-table-wrap"><table class="tu-table" id="gr-mie"></table></div>

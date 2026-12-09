@@ -158,3 +158,14 @@
 
 	#gr #gr-bk-svg text {fill:#e6e8ec !important;} #gr #gr-bk-svg .gr-bk-st-on {fill:#4ade80 !important;} #gr #gr-bk-svg .gr-bk-st-off {fill:#f87171 !important;} #gr .gr-bk-ld {stroke:#94a3b8;stroke-width:1;stroke-dasharray:3 3;}
 	#gr .gr-bk .gr-svgbox, body.dark-mode #gr .gr-bk .gr-svgbox {background:#16181b !important;}
+	/* static tab visuals */
+	#gr .gr-st-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:0.6em;} html.page-wide #gr .gr-st-grid {grid-template-columns:minmax(0,1.4fr) minmax(16em,1fr);gap:1em;align-items:start;}
+	#gr .gr-st-scene svg {min-width:0;} #gr .gr-st-floor {fill:#7c4a2b;} #gr .gr-st-door {fill:#a16207;stroke:#78350f;stroke-width:2;} #gr .gr-st-knob {fill:#facc15;stroke:#92400e;stroke-width:2;}
+	#gr .gr-st-gnd {stroke:#16a34a;stroke-width:3;stroke-dasharray:6 4;} #gr .gr-st-t {font:13px system-ui,sans-serif;fill:#1f2937;} #gr .gr-st-big {font-size:20px;font-weight:700;} #gr .gr-st-g {fill:#15803d;}
+	#gr #gr-st-floorl {fill:#fde68a;} #gr .gr-st-body {fill:#fde68a;stroke:#1f2937;stroke-width:2;} #gr .gr-st-limb {stroke:#1f2937;stroke-width:4;stroke-linecap:round;}
+	#gr .gr-st-plus {font:700 12px system-ui,sans-serif;fill:#dc2626;text-anchor:middle;} #gr .gr-st-spk {fill:none;stroke:#facc15;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #fde047);}
+	#gr .gr-st-ctl {display:flex;flex-direction:column;gap:0.45em;} #gr .gr-st-ctl input[type=range] {max-width:22em;} #gr .gr-st-ctl select {width:auto;} #gr .gr-st-btns {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.3em;}
+	#gr .gr-st-note, #gr .gr-st-cap {font-size:0.85em;opacity:0.85;margin:0.3em 0 0;}
+	#gr .gr-st-charts {display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:1em;margin-top:1em;} #gr .gr-st-charts canvas {width:100%;display:block;} #gr .gr-st-h {font-size:1em;margin:0 0 0.3em;}
+	body.dark-mode #gr .gr-st-t {fill:#e6e8ec !important;} body.dark-mode #gr .gr-st-body {stroke:#e6e8ec;} body.dark-mode #gr .gr-st-limb {stroke:#e6e8ec;} body.dark-mode #gr .gr-st-g {fill:#86efac !important;}
+	body.dark-mode #gr .gr-st-ctl label, body.dark-mode #gr .gr-st-note, body.dark-mode #gr .gr-st-cap, body.dark-mode #gr .gr-st-h {color:#eceef1;}

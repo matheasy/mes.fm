@@ -70,7 +70,7 @@
 	$("gr-curve").innerHTML = Object.keys(G.CURVES).map(function (k) { return '<option value="' + k + '">' + esc(G.CURVES[k].name) + "</option>"; }).join("");
 	$("gr-reg").innerHTML = REG.map(function (r) { return '<option value="' + r.id + '">' + esc(r.name) + "</option>"; }).join("");
 	var SOBJ = [["A person after walking on carpet", 150, 15000], ["A person touching a doorknob in dry winter air", 150, 5000], ["A plastic jug being filled with fuel", 100, 10000], ["Grain dust on a conveyor belt", 500, 30000], ["Custom (type your own)", 150, 10000]];
-	var SPATH = [["Bare finger to a metal doorknob (1 kΩ)", 1e3], ["Wrist strap (1 MΩ)", 1e6], ["Anti-static floor and shoes (100 MΩ)", 1e8], ["Ordinary carpet and shoes (10 GΩ)", 1e10], ["Rubber soles on a dry floor (1 TΩ)", 1e12], ["Good insulator, plastic on plastic (100 TΩ)", 1e14]];
+	var SPATH = [["Bare finger to a metal doorknob (1 kΩ)", 1e3], ["Wrist strap (1 MΩ)", 1e6], ["Anti-static floor and shoes (100 MΩ)", 1e8], ["Ordinary carpet and shoes (10 GΩ)", 1e10], ["Rubber soles on a dry floor (1 TΩ)", 1e12], ["Good insulator, plastic on plastic (100 TΩ)", 1e14]]; window.MESGndSPATH = SPATH;
 	var MIE = [["Hydrogen / air", 0.017], ["Gasoline vapour", 0.24], ["Propane or methane", 0.28], ["Flour, sugar or grain dust cloud", 30], ["Fine sulphur or coal dust", 15]];
 	$("gr-sobj").innerHTML = SOBJ.map(function (o, i) { return '<option value="' + i + '">' + esc(o[0]) + "</option>"; }).join("");
 	$("gr-sR").innerHTML = SPATH.map(function (o, i) { return '<option value="' + i + '"' + (i === 3 ? " selected" : "") + ">" + esc(o[0]) + "</option>"; }).join("");

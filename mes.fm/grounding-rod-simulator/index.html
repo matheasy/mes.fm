@@ -465,6 +465,17 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 	#gr #gr-bk-svg text {fill:#e6e8ec !important;} #gr #gr-bk-svg .gr-bk-st-on {fill:#4ade80 !important;} #gr #gr-bk-svg .gr-bk-st-off {fill:#f87171 !important;} #gr .gr-bk-ld {stroke:#94a3b8;stroke-width:1;stroke-dasharray:3 3;}
 	#gr .gr-bk .gr-svgbox, body.dark-mode #gr .gr-bk .gr-svgbox {background:#16181b !important;}
+	/* static tab visuals */
+	#gr .gr-st-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:0.6em;} html.page-wide #gr .gr-st-grid {grid-template-columns:minmax(0,1.4fr) minmax(16em,1fr);gap:1em;align-items:start;}
+	#gr .gr-st-scene svg {min-width:0;} #gr .gr-st-floor {fill:#7c4a2b;} #gr .gr-st-door {fill:#a16207;stroke:#78350f;stroke-width:2;} #gr .gr-st-knob {fill:#facc15;stroke:#92400e;stroke-width:2;}
+	#gr .gr-st-gnd {stroke:#16a34a;stroke-width:3;stroke-dasharray:6 4;} #gr .gr-st-t {font:13px system-ui,sans-serif;fill:#1f2937;} #gr .gr-st-big {font-size:20px;font-weight:700;} #gr .gr-st-g {fill:#15803d;}
+	#gr #gr-st-floorl {fill:#fde68a;} #gr .gr-st-body {fill:#fde68a;stroke:#1f2937;stroke-width:2;} #gr .gr-st-limb {stroke:#1f2937;stroke-width:4;stroke-linecap:round;}
+	#gr .gr-st-plus {font:700 12px system-ui,sans-serif;fill:#dc2626;text-anchor:middle;} #gr .gr-st-spk {fill:none;stroke:#facc15;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #fde047);}
+	#gr .gr-st-ctl {display:flex;flex-direction:column;gap:0.45em;} #gr .gr-st-ctl input[type=range] {max-width:22em;} #gr .gr-st-ctl select {width:auto;} #gr .gr-st-btns {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.3em;}
+	#gr .gr-st-note, #gr .gr-st-cap {font-size:0.85em;opacity:0.85;margin:0.3em 0 0;}
+	#gr .gr-st-charts {display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:1em;margin-top:1em;} #gr .gr-st-charts canvas {width:100%;display:block;} #gr .gr-st-h {font-size:1em;margin:0 0 0.3em;}
+	body.dark-mode #gr .gr-st-t {fill:#e6e8ec !important;} body.dark-mode #gr .gr-st-body {stroke:#e6e8ec;} body.dark-mode #gr .gr-st-limb {stroke:#e6e8ec;} body.dark-mode #gr .gr-st-g {fill:#86efac !important;}
+	body.dark-mode #gr .gr-st-ctl label, body.dark-mode #gr .gr-st-note, body.dark-mode #gr .gr-st-cap, body.dark-mode #gr .gr-st-h {color:#eceef1;}
 
 
 	@media print {
@@ -721,6 +732,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #gr #gr-bk-svg .gr-bk-st-on{fill:#75e69e !important}
 	body.dark-mode #gr .gr-bk-ld{stroke:#53657d}
 	body.dark-mode #gr .gr-bk .gr-svgbox{background:#49505a !important}
+	body.dark-mode #gr .gr-st-floor{fill:#d5a486}
+	body.dark-mode #gr .gr-st-door{fill:#f8bb63;stroke:#e3641c}
+	body.dark-mode #gr .gr-st-knob{fill:#fcdc5f;stroke:#e96616}
+	body.dark-mode #gr .gr-st-gnd{stroke:#1ee166}
+	body.dark-mode #gr .gr-st-t{fill:#ced3da}
+	body.dark-mode #gr .gr-st-g{fill:#73e89f}
+	body.dark-mode #gr .gr-st-body{stroke:#374962}
+	body.dark-mode #gr .gr-st-limb{stroke:#374962}
+	body.dark-mode #gr .gr-st-plus{fill:#e87272}
+	body.dark-mode #gr .gr-st-spk{stroke:#c8a004}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1276,6 +1297,29 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="tu-stat"><div class="tu-stat__label">Time to drain (RC)</div><div class="tu-stat__value" id="gr-sT">–</div><div class="tu-stat__sub" id="gr-sTs"></div></div>
 				<div class="tu-stat"><div class="tu-stat__label">Time to fall below 100 V</div><div class="tu-stat__value" id="gr-s100">–</div><div class="tu-stat__sub" id="gr-s100s"></div></div>
 			</div>
+			<div class="tu-card gr-st" id="gr-st" data-part="res">
+				<h2 class="gr-h">Try it: build up a charge and touch the doorknob</h2>
+				<div class="gr-st-grid">
+					<div class="gr-svgbox gr-st-scene"><svg id="gr-st-svg" viewBox="0 0 460 300" role="img" aria-label="A person walking on carpet builds up charge, then touches a grounded doorknob">
+						<rect x="0" y="250" width="460" height="50" class="gr-st-floor"/><text x="12" y="282" class="gr-st-t" id="gr-st-floorl">carpet</text>
+						<rect x="330" y="40" width="90" height="210" rx="4" class="gr-st-door"/><circle cx="342" cy="150" r="7" class="gr-st-knob"/>
+						<line x1="342" y1="150" x2="342" y2="300" class="gr-st-gnd"/><text x="350" y="272" class="gr-st-t gr-st-g">to ground</text>
+						<g id="gr-st-man"><circle cx="0" cy="-118" r="16" class="gr-st-body"/><line x1="0" y1="-102" x2="0" y2="-46" class="gr-st-limb"/><line x1="0" y1="-46" x2="-14" y2="0" class="gr-st-limb" id="gr-st-l1"/><line x1="0" y1="-46" x2="14" y2="0" class="gr-st-limb" id="gr-st-l2"/><line x1="0" y1="-90" x2="-20" y2="-62" class="gr-st-limb"/><line id="gr-st-arm" x1="0" y1="-90" x2="22" y2="-66" class="gr-st-limb"/><g id="gr-st-q"></g></g>
+						<path id="gr-st-spark" d="" class="gr-st-spk"/>
+						<text x="12" y="24" class="gr-st-t gr-st-big" id="gr-st-v">0 V</text><text x="12" y="44" class="gr-st-t" id="gr-st-msg">Press "Walk on the carpet".</text>
+					</svg></div>
+					<div class="gr-st-ctl">
+						<label for="gr-st-rh">Air humidity: <b id="gr-st-rhv">20%</b></label><input type="range" id="gr-st-rh" min="10" max="80" step="5" value="20">
+						<label for="gr-st-fl">Floor</label><select id="gr-st-fl" class="tu-select"><option value="carpet">Wool / nylon carpet</option><option value="vinyl">Vinyl floor</option><option value="esd">Anti-static (ESD) floor</option></select>
+						<div class="gr-st-btns"><button type="button" class="tu-btn tu-btn--primary" id="gr-st-walk">🚶 Walk on the carpet</button><button type="button" class="tu-btn" id="gr-st-touch">✋ Touch the doorknob</button><button type="button" class="tu-btn" id="gr-st-use">Use this voltage above ↑</button></div>
+						<p class="gr-st-note">Typical body voltages from walking (published ESD tables): carpet about 35 kV in dry air, 1.5 kV in humid air; vinyl about 12 kV dry, 250 V humid. An anti-static floor drains you as you walk.</p>
+					</div>
+				</div>
+				<div class="gr-st-charts">
+					<div><h3 class="gr-st-h">How fast the charge drains away</h3><canvas id="gr-st-decay" width="560" height="240"></canvas><p class="gr-st-cap">Voltage on you after you stop moving, through the path to ground you picked above. Dashed lines: about 3 kV (you feel the zap) and 100 V.</p></div>
+					<div><h3 class="gr-st-h">Your spark vs. what it takes to ignite things</h3><canvas id="gr-st-mie" width="560" height="240"></canvas><p class="gr-st-cap">Log scale: every grid line is 10 times more energy. Anything left of your spark line can be ignited by it.</p></div>
+				</div>
+			</div>
 			<div class="tu-card" data-part="res">
 				<h2 class="gr-h">Can that spark ignite something?</h2>
 				<div class="tu-table-wrap"><table class="tu-table" id="gr-mie"></table></div>
@@ -1475,7 +1519,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/grounding-rod-simulator/js/grounding-rod-simulator.js?v=19" defer></script>
+	<script src="/grounding-rod-simulator/js/grounding-rod-simulator.js?v=20" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
