@@ -93,3 +93,43 @@
 	body.dark-mode #gr .gr-plug {background:#262a30;} body.dark-mode #gr .gr-pl-face {fill:#e5e2d8;stroke:#6b7280;}
 	body.dark-mode #gr .gr-pl-t {fill:#eceef1 !important;} body.dark-mode #gr .gr-pl-th {fill:#fca5a5 !important;} body.dark-mode #gr .gr-pl-tg {fill:#86efac !important;} body.dark-mode #gr .gr-pl-ln {stroke:#9ca3af;}
 	#gr .gr-learn ul {list-style:disc;} #gr .gr-learn li {display:list-item;} #gr .gr-plug svg {flex-basis:16em;width:16em;}
+	/* real photos: hit areas, camera badges, viewer, gallery */
+	#gr-svg .gr-hit {fill:transparent;cursor:pointer;} #gr-svg .gr-hit:hover {fill:rgba(250,204,21,0.12);stroke:#eab308;stroke-width:2;stroke-dasharray:5 4;}
+	#gr-svg .gr-cam {cursor:pointer;outline:none;} #gr-svg .gr-cam circle:first-child {fill:#a16207;stroke:#fff;stroke-width:2;} #gr-svg .gr-cam rect {fill:#fff;} #gr-svg .gr-cam .gr-cam__l {fill:#a16207;}
+	#gr-svg .gr-cam:hover circle:first-child, #gr-svg .gr-cam:focus-visible circle:first-child {fill:#ca8a04;stroke:#fde68a;stroke-width:3;}
+	#gr-house.gr-nocams #gr-cams {display:none;}
+	#gr .gr-zbar #gr-camtg[aria-pressed="false"] {opacity:0.7;}
+	.gr-lb {position:fixed;inset:0;z-index:2147483000;background:rgba(10,10,12,0.82);display:flex;align-items:center;justify-content:center;padding:2vh 2vw;}
+	.gr-lb[hidden] {display:none;}
+	.gr-lb__in {background:#fff;color:#222;border-radius:12px;max-width:min(980px,96vw);max-height:96vh;overflow:auto;padding:0.9em 1.1em 1.1em;box-shadow:0 10px 40px rgba(0,0,0,0.5);font:15px/1.5 system-ui,sans-serif;}
+	.gr-lb__in * {color:inherit;} .gr-lb__top {display:flex;align-items:center;gap:1em;} .gr-lb__top h3 {margin:0;flex:1;font-size:1.2em;}
+	.gr-lb__x {border:0;background:#eee;border-radius:50%;width:2.2em;height:2.2em;font-size:1em;cursor:pointer;}
+	.gr-lb__d {margin:0.4em 0 0.6em;color:#444;}
+	.gr-lb__fig {position:relative;display:flex;justify-content:center;background:#111;border-radius:8px;}
+	.gr-lb__fig img {max-width:100%;max-height:62vh;width:auto;height:auto;display:block;border-radius:8px;}
+	.gr-lb__nav {position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(0,0,0,0.55);color:#fff !important;font-size:2em;width:1.4em;height:1.8em;border-radius:8px;cursor:pointer;} .gr-lb__prev {left:6px;} .gr-lb__next {right:6px;}
+	.gr-lb__cap {margin:0.6em 0 0.2em;} .gr-lb__cr {margin:0;font-size:0.82em;color:#666;} .gr-lb__cr a {color:#8a5a00;}
+	.gr-lb__th {display:flex;gap:6px;flex-wrap:wrap;margin-top:0.6em;} .gr-lb__th button {border:2px solid transparent;padding:0;border-radius:6px;background:none;cursor:pointer;} .gr-lb__th button[aria-current] {border-color:#a16207;} .gr-lb__th img {width:72px;height:54px;object-fit:cover;display:block;border-radius:4px;}
+	.gr-lb__all {margin-top:0.8em;font-size:0.88em;display:flex;flex-wrap:wrap;gap:6px;align-items:center;} .gr-lb__all button {border:1px solid #d6c9a8;background:#fbf6ea;border-radius:999px;padding:0.15em 0.7em;cursor:pointer;font:inherit;}
+	body.dark-mode .gr-lb__in {background:#1d1f23;color:#eceef1;} body.dark-mode .gr-lb__d {color:#c9cdd3;} body.dark-mode .gr-lb__cr {color:#a6acb5;} body.dark-mode .gr-lb__cr a {color:#fcd34d;}
+	body.dark-mode .gr-lb__x {background:#33373e;} body.dark-mode .gr-lb__all button {background:#2a2d33;border-color:#4a4f58;}
+	#gr .gr-svgbox {background:#fff;border-radius:8px;padding:0.4em;margin:0.6em 0;overflow-x:auto;} #gr .gr-svgbox svg {display:block;width:100%;min-width:520px;height:auto;}
+	#gr .gr-pv-box {fill:#eef0f3;stroke:#64748b;stroke-width:3;} #gr .gr-pv-h {font:700 16px system-ui,sans-serif;fill:#1f2937;text-anchor:middle;}
+	#gr .gr-pv-t {font:13px system-ui,sans-serif;fill:#1f2937;} #gr .gr-pv-c {text-anchor:middle;} #gr .gr-pv-tr {text-anchor:start;} #gr .gr-pv-b {font-weight:700;}
+	#gr .gr-pv-hot {stroke:#b91c1c;stroke-width:5;} #gr .gr-pv-hot2 {stroke:#111827;} #gr .gr-pv-neu {stroke:#94a3b8;stroke-width:5;} #gr .gr-pv-gnd {stroke:#16a34a;stroke-width:5;} #gr .gr-pv-thin {stroke-width:3;stroke-dasharray:6 5;}
+	#gr .gr-pv-brk {fill:#374151;} #gr .gr-pv-brk + text {fill:#fff;font-size:11px;} #gr .gr-pv-nbar {fill:#cbd5e1;stroke:#475569;stroke-width:1.5;} #gr .gr-pv-gbar {fill:#86efac;stroke:#15803d;stroke-width:1.5;}
+	#gr .gr-pv-bond {stroke:#eab308;stroke-width:8;stroke-linecap:round;} #gr .gr-pv-ins {fill:#f59e0b;}
+	#gr .gr-pv-tag {stroke-width:2;} #gr .gr-pv-tagok {fill:#fef3c7;stroke:#d97706;} #gr .gr-pv-tagno {fill:#fee2e2;stroke:#dc2626;}
+	#gr .gr-pf {fill:#f7f5ef;stroke:#9ca3af;stroke-width:2;} #gr .gr-pf-rec {fill:#e7e3d8;stroke:#a8a29e;stroke-width:2;}
+	#gr .gr-key {font-size:0.9em;} #gr .gr-k {display:inline-block;width:0.9em;height:0.9em;border-radius:3px;vertical-align:-0.1em;} #gr .gr-k-h {background:#b91c1c;} #gr .gr-k-n {background:#6b7280;} #gr .gr-k-g {background:#15803d;}
+	#gr .gr-phb {border:1px solid #d6c9a8;background:#fbf6ea;border-radius:999px;padding:0.25em 0.8em;margin:0.15em 0;cursor:pointer;font:inherit;font-size:0.92em;color:#5b3d06;}
+	#gr .gr-phb:hover {background:#f5e8c8;}
+	#gr .gr-real {margin:1em 0 0;} #gr .gr-real__h {margin:0 0 0.2em;font-size:1.1em;} #gr .gr-real__p {margin:0 0 0.6em;font-size:0.92em;opacity:0.85;}
+	#gr .gr-real__g {display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:0.6em;}
+	#gr .gr-real__g button {border:1px solid #ddd5c2;background:#fbfaf6;border-radius:8px;padding:0;overflow:hidden;cursor:pointer;text-align:left;font:inherit;}
+	#gr .gr-real__g button:hover {border-color:#a16207;box-shadow:0 2px 8px rgba(0,0,0,0.12);}
+	#gr .gr-real__g img {display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;} #gr .gr-real__g span {display:block;padding:0.35em 0.55em;font-size:0.88em;font-weight:600;color:#2b2b2b;}
+	body.dark-mode #gr .gr-svgbox {background:#16181b;} body.dark-mode #gr .gr-pv-box {fill:#23262b;stroke:#7b8494;} body.dark-mode #gr .gr-pv-h, body.dark-mode #gr .gr-pv-t {fill:#eceef1 !important;}
+	body.dark-mode #gr .gr-pv-tagok {fill:#3a3210;} body.dark-mode #gr .gr-pv-tagno {fill:#4a1d1d;} body.dark-mode #gr .gr-pv-hot2 {stroke:#e5e7eb;} body.dark-mode #gr .gr-pv-brk + text {fill:#fff !important;}
+	body.dark-mode #gr .gr-pf {fill:#e5e2d8;stroke:#6b7280;} body.dark-mode #gr .gr-pf + * {} body.dark-mode #gr .gr-phb {background:#2a2d33;border-color:#4a4f58;color:#fcd34d;}
+	body.dark-mode #gr .gr-real__g button {background:#1d1f23;border-color:#3f4550;} body.dark-mode #gr .gr-real__g span {color:#eceef1;} body.dark-mode #gr .gr-key, body.dark-mode #gr .gr-real__h, body.dark-mode #gr .gr-real__p {color:#eceef1;}
