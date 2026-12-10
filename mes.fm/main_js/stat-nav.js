@@ -1,5 +1,5 @@
 /* MES stats pages navigation (2026-11-21).
-   One tab strip shared by /stats, /installs, /seo, /ads, /search-console, /dashboard, /polls-stats, /comments
+   One tab strip shared by /stats, /installs, /ratings (Top rated), /seo, /ads, /search-console, /dashboard, /polls-stats, /comments
    so they read as pages of one place, not like the time-range buttons under them.
 
    Markup (put it first inside the page, then load this script right after it, NOT deferred):
@@ -20,12 +20,14 @@
 		sc: '<path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/>',
 		channels: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
 		polls: '<path d="M4 6h10M4 12h16M4 18h7"/>',
+		ratings: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.1 9.5l6.1-.9z"/>',
 		comments: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
 		x: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
 	};
 	var PAGES = [
 		["stats", "/stats", "Site stats"],
-		["installs", "/installs", "App installs"],
+		["installs", "/installs", "App installs", 0, 1],
+		["ratings", "/ratings", "Top rated", 0, 1],
 		["ads", "/ads", "Ad money", 1],
 		["sc", "/search-console", "Search Console", 1],
 		["channels", "/dashboard", "Channels", 1],
@@ -74,8 +76,11 @@
 			return { href: a.getAttribute("href"), text: a.textContent.trim(), ext: /^https?:/i.test(a.getAttribute("href") || "") };
 		});
 		var h = "", sepDone = false;
+		// p[4] = a mes.fm-only page: left out on other sites that share this strip (alpinewestcreative.com)
+		var mesHost = /(^|\.)mes\.fm$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 		PAGES.forEach(function (p) {
 			if (p[3] && !owner) return;
+			if (p[4] && !mesHost) return;
 			if (p[3] && !sepDone) { h += '<span class="mes-snav-sep" aria-hidden="true"></span>'; sepDone = true; }
 			var on = p[0] === cur;
 			h += '<a class="mes-snav-a' + (on ? " is-cur" : "") + '" href="' + p[1] + '"' + (on ? ' aria-current="page"' : "") +
