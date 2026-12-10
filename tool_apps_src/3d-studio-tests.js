@@ -238,8 +238,38 @@ ok(M.safeName('a/b:c?') === 'a b c', 'safe name');
 	ok(M.validObj({ type: 'stand', p: {}, pos: [0, 0, 0], rot: [0, 0, 0], scl: [1, 1, 1] }), 'stand is a valid project object');
 	global.window = { MES3D: M }; require('./3d-studio/templates.js');
 	var tp = global.window.TD_TEMPLATES.filter(function (t) { return /stand/.test(t.id); });
-	ok(tp.length === 3 && tp.every(function (t) { var m = t.make(); return m.length === 1 && M.validObj(Object.assign({ pos: [0, 0, 0] }, m[0])); }), 'stand templates make valid objects');
+	ok(tp.length === 4 && tp.every(function (t) { var m = t.make(); return m.length === 1 && M.validObj(Object.assign({ pos: [0, 0, 0] }, m[0])); }), 'stand templates make valid objects');
 	ok(M.STAND_DEF.angle === 20, 'defaults');
+})();
+
+// adjustable print-in-place stand: outlines are simple, moving parts never closer than the gap, the pawl catches at every click
+(function () {
+	function segX(a, b, c, d) { var o = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }; return o(a, b, c) * o(a, b, d) < -1e-9 && o(c, d, a) * o(c, d, b) < -1e-9; }
+	function simple(P) { for (var i = 0; i < P.length; i++) for (var j = i + 2; j < P.length; j++) { if (i === 0 && j === P.length - 1) continue; if (segX(P[i], P[(i + 1) % P.length], P[j], P[(j + 1) % P.length])) return false; } return true; }
+	var cases = 0, bad = 0, notSimple = 0, notClosed = 0;
+	[5, 10, 20, 45].forEach(function (amin) { [4, 25, 50].forEach(function (span) { [4, 5, 10, 15].forEach(function (step) { [0, 7, 15].forEach(function (lip) { [0.25, 0.4, 0.6].forEach(function (clear) {
+		if (amin + span > 65) return;
+		cases++;
+		var r = M.astandCheck({ amin: amin, amax: amin + span, step: step, lip: lip, clear: clear }), d = r.d;
+		if (!r.poses.every(function (x) { return x.gap >= d.c - 0.02 && x.holds; })) bad++;
+		d.plate.levels.concat(d.base.levels).forEach(function (l) { if (!simple(l.pts) || !(M.polyArea(l.pts) > 0)) notSimple++; });
+		M.astandParts({ amin: amin, amax: amin + span, step: step, lip: lip, clear: clear }).parts.forEach(function (pt) {
+			var m = M.loftMesh(pt.levels), c = M.manifoldCheck(m);
+			if (!c.closed || c.boundary || c.nonManifold || c.flipped || c.shells !== 1 || !(M.volumeArea(m).volume > 0) || M.overhang(m, 45, 0).fraction > 0.001) notClosed++;
+		});
+	}); }); }); }); });
+	ok(bad === 0, 'adjustable stand: gap kept and pawl catches in all ' + cases + ' cases (bad ' + bad + ')');
+	ok(notSimple === 0, 'adjustable stand outlines are simple polygons (' + notSimple + ' not)');
+	ok(notClosed === 0, 'adjustable stand parts are watertight, no overhangs (' + notClosed + ' not)');
+	var lv = M.astandDesign({}).plate.levels; ok(lv.length === 6 && lv.every(function (l) { return l.pts.length === lv[0].pts.length; }), 'every level has the same corners');
+	var d = M.astandDesign({});
+	ok(d.angles.join() === '10,15,20,25,30,35,40', 'default clicks 10-40 in 5 deg steps');
+	ok(d.R * 5 * Math.PI / 180 >= 2.8, 'teeth at least 2.8 mm apart');
+	// the pin's bulge is wider than the opening, so the plate cannot come off the pin sideways
+	ok(2 * (d.r + 1.2) > (d.rc) * ((d.p.amax - d.p.amin + 2) * Math.PI / 180) + 4 + 2 * d.c, 'pin is trapped by the opening');
+	var A = M.astandParts({}); ok(A.parts.length === 2 && A.offsets.length === 2 && A.offsets[1][0] + A.offsets[1][1] > 50, 'two copies apart');
+	ok(M.astandParams({ step: 1 }).step === 4 && M.astandParams({ amin: 10, amax: 90 }).amax <= 60, 'settings clamped');
+	ok(M.validObj({ type: 'astand', p: {}, pos: [0, 0, 0], rot: [0, 0, 0], scl: [1, 1, 1] }), 'astand is a valid project object');
 })();
 
 console.log(fails ? fails + ' of ' + n + ' checks FAILED' : 'all ' + n + ' checks passed');

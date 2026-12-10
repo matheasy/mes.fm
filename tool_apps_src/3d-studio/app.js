@@ -39,6 +39,7 @@
 		heart: { name: 'Heart', icon: '♥', dims: true, p: { w: 30, d: 30, h: 5 } },
 		gear: { name: 'Gear', icon: '⚙', p: { teeth: 16, mod: 2, h: 6, bore: 4 } },
 		stand: { name: 'Tablet stand', icon: '◿', p: { angle: 20, slot: 10, lip: 6, sup: 110, w: 30, wall: 4, hollow: 1, pieces: 2, gap: 10 } },
+		astand: { name: 'Adjustable stand (moves)', icon: '⟲', p: { amin: 10, amax: 40, step: 5, plate: 150, base: 140, lip: 7, w: 30, pieces: 2, gap: 10, clear: 0.4 } },
 		text: { name: '3D text', icon: 'T', p: { text: 'Hello', size: 10, depth: 3, font: 'helvetiker_bold' } },
 		lathe: { name: 'Revolve (spin a profile)', icon: '⌒', p: { seg: 64, pts: [[0, 0], [15, 0], [18, 25], [12, 40], [0, 40]] } },
 		extrude: { name: 'Extrude (raise a drawing)', icon: '⬣', p: { depth: 5, shapes: [{ o: [[-10, -10], [10, -10], [10, 10], [0, 18], [-10, 10]] }] } }
@@ -121,6 +122,7 @@
 			case 'stand':
 				var ss = L.standShapes(p);
 				g = extrude(ss.shapes.map(shapeOf), ss.prof.p.w); break;
+			case 'astand': return astandGeo(p);
 			case 'text':
 				var font = FONTS[p.font || 'helvetiker_bold'];
 				if (!font || !TextGeometry) { needFont(p.font || 'helvetiker_bold'); g = new T.BoxGeometry(Math.max(1, String(p.text || ' ').length) * num(p.size, 10, 0.5) * 0.7, num(p.size, 10, 0.5), num(p.depth, 3, 0.1)); g.userData.temp = true; break; }
@@ -200,6 +202,16 @@
 			var gs = list.map(function (c) { return placed(c, matOf(c)); });
 			return finish(BGU.mergeGeometries(gs), true);
 		}
+	}
+	// the print-in-place adjustable stand: each part is built straight from its outline at a few heights (MES3D.loftMesh), so it
+	// is watertight by construction (booleans left seams here); the parts stay separate solids that move after printing
+	function astandGeo(p) {
+		var A = L.astandParts(p), soups = [], total = 0;
+		A.offsets.forEach(function (o) { A.parts.forEach(function (pt) { var m = L.loftMesh(pt.levels, o[0], o[1]); soups.push(m); total += m.length; }); });
+		var all = new Float32Array(total), at = 0;
+		soups.forEach(function (m) { all.set(m, at); at += m.length; });
+		var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(all, 3));
+		return finish(g);
 	}
 	function isHoleGroup(o) { return o.type === 'group' && !o.children.some(function (c) { return !c.hidden && !c.hole; }); }
 	var fontAsked = {};
@@ -719,6 +731,18 @@
 					+ (sq.pieces === 2 ? pIn('gap', 'Space between pieces', sq.gap) : '')
 					+ '<p class="td-hint">' + (sq.pieces === 2 ? 'Each piece: ' : 'Size: ') + u(sp.depth) + ' deep × ' + u(sp.height) + ' high × ' + u(sq.w) + ' wide ' + uu() + '. The tablet lies on the slope at ' + L.fmtNum(sq.angle, 1) + '° with its bottom edge in the groove behind the lip. Surface Pro is about 9.3 mm thick: add ~0.5 mm, more with a case. '
 					+ 'It lies on its side because that is how it prints (no supports); turn it upright (Rotate X 90) only to look at it. Put the 2 pieces under the left and right ends of the tablet, or make 1 piece as wide as your printer allows. Rubber feet or a strip of non-slip mat underneath stop it sliding.</p>'; break;
+			case 'astand':
+				var ac = L.astandCheck(p), aq = ac.d.p, asel = function (key, label, opts) { return '<label class="td-f"><span>' + label + '</span><select class="td-in" data-p="' + key + '">' + opts.map(function (x) { return '<option value="' + x[0] + '"' + (String(aq[key]) === String(x[0]) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>'; };
+				var ok = ac.poses.every(function (x) { return x.gap >= aq.clear - 0.02 && x.holds; });
+				h = pIn('amin', 'Lowest angle (°)', aq.amin, 'n') + pIn('amax', 'Highest angle (°)', aq.amax, 'n') + pIn('step', 'Click every (°)', aq.step, 'n') + pIn('lip', 'Lip height', aq.lip)
+					+ pIn('plate', 'Tablet plate length', aq.plate) + pIn('base', 'Base length', aq.base) + pIn('w', 'Width of each piece', aq.w) + pIn('clear', 'Gap between moving parts', aq.clear)
+					+ asel('pieces', 'Pieces', [[2, '2 (left + right)'], [1, '1 wide piece']]) + (aq.pieces === 2 ? pIn('gap', 'Space between pieces', aq.gap) : '')
+					+ '<p class="td-hint"><b>Prints in one go and moves.</b> It clicks at ' + ac.d.angles.map(function (a) { return L.fmtNum(a, 1) + '°'; }).join(', ') + '. '
+					+ 'Lift the back of the tablet plate and it clicks up one step at a time; to go lower, push the thin springy bar (the pawl) behind the hinge back with a finger and let the plate down. '
+					+ 'The hinge pin has a bulge in the middle trapped by the narrower ends of its hole, so the parts can\'t slide apart. '
+					+ (ok ? 'Checked: ' + L.fmtNum(aq.clear, 2) + ' mm or more between the moving parts at every click, and the pawl catches the plate at each one. ' : '<b>These settings make parts touch: try other angles.</b> ')
+					+ 'Print it as it lies (on its side) in PLA, 0.2 mm layers, no supports, no brim inside the gaps. When it is done, bend the plate up and down a few times to free the hinge. '
+					+ 'If the hinge is fused, try a gap of 0.5 mm; if it is loose, 0.3 mm. It prints at the lowest angle, so a high lowest angle makes it tall: if it does not fit your printer, pick 1 piece and print it twice. Lip ' + u(ac.d.lip) + ' ' + uu() + ' above the plate.</p>'; break;
 			case 'text': h = pIn('text', 'Text', p.text, 'text') + '<label class="td-f td-f--w"><span>Font</span><select class="td-in" data-p="font">' + FONT_LIST.map(function (f) { return '<option value="' + f[0] + '"' + (p.font === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select></label>'
 				+ pIn('size', 'Letter height', p.size) + pIn('depth', 'Thickness', p.depth); break;
 			case 'lathe': h = '<button type="button" class="td-b td-b--pri" data-act="sketch">✎ Edit the profile</button>' + pIn('seg', 'Smoothness', p.seg, 'n'); break;

@@ -480,6 +480,190 @@ var MESImg = (function () {
 		}
 		return { shapes: out, prof: r };
 	}
+	/* Adjustable tablet stand, printed in place in one go (2026-12-09): a base, a tablet plate hinged to it at the front, and a
+	 * springy pawl on the base that clicks into teeth around the plate's hinge, so lifting the plate clicks it up in steps
+	 * (push the pawl back to lower it). Everything is a side profile extruded by the width w and printed lying on its side,
+	 * like the plain stand; the hinge pin is a lathe with a bulge in the middle that is trapped by narrower collars at both
+	 * ends of the hole, so the parts cannot slide apart. Units mm, base frame: x front to back, y up, desk at y = 0.
+	 * p: amin, amax, step (deg), plate (length), base (length), lip (height above the plate, 0 = only the hinge bump), w, pieces, gap,
+	 * clear (gap between moving parts). */
+	var ASTAND_DEF = { amin: 10, amax: 40, step: 5, plate: 150, base: 140, lip: 7, w: 30, pieces: 2, gap: 10, clear: 0.4 };
+	var DEG = Math.PI / 180;
+	function astandParams(p) {
+		p = p || {};
+		var n = function (v, d, lo, hi) { v = +v; if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); };
+		var q = { amin: n(p.amin, ASTAND_DEF.amin, 5, 55), step: n(p.step, ASTAND_DEF.step, 4, 15) };
+		q.amax = n(p.amax, ASTAND_DEF.amax, q.amin + q.step, Math.min(65, q.amin + 50));
+		q.amax = q.amin + Math.max(1, Math.round((q.amax - q.amin) / q.step)) * q.step;   // whole steps
+		if (q.amax > 65) q.amax -= q.step;
+		q.plate = n(p.plate, ASTAND_DEF.plate, 60, 300); q.base = n(p.base, ASTAND_DEF.base, 50, 300);
+		q.lip = n(p.lip, ASTAND_DEF.lip, 0, 30); q.w = n(p.w, ASTAND_DEF.w, 12, 200); q.pieces = +p.pieces === 1 ? 1 : 2; q.gap = n(p.gap, ASTAND_DEF.gap, 3, 100);
+		q.clear = n(p.clear, ASTAND_DEF.clear, 0.2, 0.8);
+		for (var k in q) q[k] = +(+q[k]).toFixed(4);
+		return q;
+	}
+	function pol(r, a) { return [r * Math.cos(a * DEG), r * Math.sin(a * DEG)]; }
+	function rot2(pts, a, ox, oy) { var c = Math.cos(a * DEG), s = Math.sin(a * DEG); return pts.map(function (q) { return [ox + q[0] * c - q[1] * s, oy + q[0] * s + q[1] * c]; }); }
+	function arcPts(r, a0, a1, cx, cy, maxStep) { var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / (maxStep || 6))), o = []; for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n; o.push([(cx || 0) + r * Math.cos(a * DEG), (cy || 0) + r * Math.sin(a * DEG)]); } return o; }
+	// where the line q + t d (t >= 0) meets the circle of radius rr about the origin
+	function rayCircle(q, d, rr) { var b = q[0] * d[0] + q[1] * d[1], c0 = q[0] * q[0] + q[1] * q[1] - rr * rr, t = -b + Math.sqrt(Math.max(0, b * b - c0)); return [q[0] + t * d[0], q[1] + t * d[1]]; }
+	function lineX(a, b, x) { var t = (x - a[0]) / (b[0] - a[0]); return [x, a[1] + (b[1] - a[1]) * t]; }
+	function astandDesign(p0) {
+		var p = astandParams(p0), c = p.clear, cc = c * 1.25, e = 1.2, n = 4, tb = 6, tt = 8, wp = 2.4, ht = 1.2, hc = 2;
+		var D = p.amax - p.amin + 2, Dr = D * DEG;
+		var r = Math.max(4, Math.ceil(((e + cc) * Dr + n + 2 * c + 1 - 2 * e) / (2 - Dr) * 2) / 2);   // pin big enough that the opening can't let it out
+		var rc = r + e + cc, Rr = rc + 3;                                                  // hole (widest) and hub ring outside
+		var step = p.step, R = Math.max(Rr + 6, 2.9 / (step * DEG)), Rt = R + ht;           // tooth root / tip radius: about 2.9 mm per step
+		var N = Math.round((p.amax - p.amin) / step) + 1, angles = [];
+		for (var k = 0; k < N; k++) angles.push(+(p.amin + k * step).toFixed(4));
+		var span = p.amax + 0.75 * step - p.amin;                                          // lowest tooth below the horizontal
+		var hy = Math.max(Rr + tb + c + 1, tb + c + 1 + Rt * Math.sin(Math.min(85, span) * DEG)), hx = Rr + 2;
+		// ---- plate (plate frame: origin = hinge, s along the plate, t up) ----
+		// opening in the ring for the base's neck, over every angle the plate can take (+1 deg either way)
+		var psi1 = -90 - (p.amax + 1), psi2 = -90 - (p.amin - 1), d1 = [Math.cos(psi1 * DEG), Math.sin(psi1 * DEG)], d2 = [Math.cos(psi2 * DEG), Math.sin(psi2 * DEG)];
+		var o1 = [(n / 2 + c) * Math.sin(psi1 * DEG), -(n / 2 + c) * Math.cos(psi1 * DEG)], o2 = [-(n / 2 + c) * Math.sin(psi2 * DEG), (n / 2 + c) * Math.cos(psi2 * DEG)];
+		// where the opening's edges meet the ring and the widest hole
+		var e1o = rayCircle(o1, d1, Rr), e2o = rayCircle(o2, d2, Rr), e1i = rayCircle(o1, d1, rc), e2i = rayCircle(o2, d2, rc);
+		var a1o = Math.atan2(e1o[1], e1o[0]) / DEG, a2o = Math.atan2(e2o[1], e2o[0]) / DEG, a1i = Math.atan2(e1i[1], e1i[0]) / DEG, a2i = Math.atan2(e2i[1], e2i[0]) / DEG;
+		while (a1o <= a2o) a1o += 360; while (a1i <= a2i) a1i += 360;
+		// teeth round the hinge: gap k (for angle k) is centred on plate angle -angle; its higher-angle side is straight (the catch),
+		// the other side slopes so the pawl rides over it when the plate is lifted
+		var outer = [], g0 = -angles[N - 1];
+		outer.push([Rt, g0 - 0.6 * step]);
+		for (var j = N - 1; j >= 0; j--) {
+			var g = -angles[j];
+			outer.push([R, g - 0.25 * step], [R, g + 0.3 * step], [Rt, g + 0.3 * step]);
+			outer.push(j > 0 ? [Rt, g + 0.35 * step] : [Rt, g + 0.6 * step]);
+		}
+		var gLo = outer[0][1], gHi = outer[outer.length - 1][1];
+		// the plate's lower edge keeps clear of the top of the pawl when the plate is lowest
+		var colTopA = (function () { var uy = R * Math.sin((0.3 * step) * DEG) + 0.8, xa = Rt + c, xb = Rt + c + wp, m = -90; [xa, xb].forEach(function (x) { m = Math.max(m, Math.atan2(uy, x) / DEG + (c + 0.8) / Math.hypot(x, uy) / DEG); }); return m - p.amin; })();
+		var s0 = Rt + wp + 5, gW = Math.max(gHi, colTopA), pLen = Math.max(p.plate, s0 + 20);
+		var lipT = Math.max(p.lip, 0), lipOn = lipT > Rr - tt / 2;
+		/* The plate as ONE outline (booleans between overlapping flat pieces left seams), walked counter-clockwise: round the ring
+		 * from the right edge of the neck opening to the teeth, along the teeth, out along the plate's lower edge to the far end,
+		 * back along the top (up over the lip), round the top of the ring, in along the opening and round the hole (radius cavR). */
+		var nCav = Math.ceil(Math.abs((a1i - a2i)) / 5) + 1;                             // the hole's arc has the same number of corners at every radius
+		var plateOutline = function (cavR) {
+			var i1 = rayCircle(o1, d1, cavR), i2 = rayCircle(o2, d2, cavR), b1 = Math.atan2(i1[1], i1[0]) / DEG, b2 = Math.atan2(i2[1], i2[0]) / DEG;
+			while (b1 <= b2) b1 += 360;
+			var o = arcPts(Rr, a2o, gLo, 0, 0, 5);
+			outer.forEach(function (q) { o.push(pol(q[0], q[1])); });
+			if (gW > gHi + 0.01) { o = o.concat(arcPts(Rt, gHi, gW, 0, 0, 3).slice(1)); o.push(pol(Rt + wp + 2, gW)); }
+			o.push([s0 + 1, -tt / 2], [pLen, -tt / 2], [pLen, tt / 2]);
+			var xe;
+			if (lipOn) { xe = Rr - 2; o.push([Rr + 2.5, tt / 2], [Rr + 2.5, tt / 2 + lipT], [xe, tt / 2 + lipT]); }
+			else xe = Math.sqrt(Rr * Rr - tt * tt / 4);
+			var a0 = Math.atan2(Math.sqrt(Math.max(0, Rr * Rr - xe * xe)), xe) / DEG;
+			o = o.concat(arcPts(Rr, a0, a1o, 0, 0, 5));
+			for (var k = 0; k <= nCav; k++) { var aa = b1 + (b2 - b1) * k / nCav; o.push([cavR * Math.cos(aa * DEG), cavR * Math.sin(aa * DEG)]); }
+			return o;
+		};
+		// ---- base (base frame) ----
+		var xc = hx + Rt + c;
+		var dl = c / R / DEG;                                                                  // clearance as an angle at the root
+		var uIn = pol(R + c, 0.3 * step - dl), slA = pol(R, -0.25 * step), slB = pol(Rt, -0.6 * step), hd = [slB[0] - slA[0], slB[1] - slA[1]], hl = Math.hypot(hd[0], hd[1]), nn = [-hd[1] / hl * c, hd[0] / hl * c];
+		var lA = [slA[0] + nn[0], slA[1] + nn[1]], lB = [slB[0] + nn[0], slB[1] + nn[1]];
+		var lIn = lineX(lA, lB, Math.sqrt(Math.max(0, (R + c) * (R + c) - lA[1] * lA[1])));
+		var W0 = function (q) { return [q[0] + hx, q[1] + hy]; };
+		var colTop = hy + uIn[1] + 0.8, bLen = Math.max(p.base, xc + wp + 10), nPin = 64;
+		/* The base as ONE outline, counter-clockwise: the bar with a slot round the pawl's root, up the pawl, the hook (beak) that
+		 * catches the teeth, down the pawl, along the bar, up the neck, round the pin (radius rp) and back down the neck. */
+		var baseOutline = function (rp) {
+			var yn = hy - Math.sqrt(rp * rp - n * n / 4), an0 = Math.atan2(yn - hy, n / 2) / DEG, an1 = Math.atan2(yn - hy, -n / 2) / DEG + 360, o = [[0, 0], [bLen, 0], [bLen, tb], [xc + wp + 1.6, tb], [xc + wp + 1.6, 2], [xc + wp, 2], [xc + wp, colTop], [xc, colTop],
+				[xc, hy + uIn[1]], W0(uIn), W0(lIn), W0(lineX(lA, lB, xc - hx)), [xc, 2], [xc - 1.6, 2], [xc - 1.6, tb], [hx + n / 2, tb], [hx + n / 2, yn]];
+			for (var k = 1; k < nPin; k++) { var aa = an0 + (an1 - an0) * k / nPin; o.push([hx + rp * Math.cos(aa * DEG), hy + rp * Math.sin(aa * DEG)]); }
+			return o.concat([[hx - n / 2, yn], [hx - n / 2, tb], [0, tb]]);
+		};
+		// through the width the pin is radius r at both ends and r + e in the middle (cones of 56 deg between), and the hole round it
+		// is the same plus a gap, so the bulge is trapped: the parts can't slide apart sideways. Each part is its outline at these
+		// heights, joined up (a loft), which is watertight by construction.
+		var W = p.w, zs = [0, hc, hc + 1.5 * e, W - hc - 1.5 * e, W - hc, W], bump = [0, 0, e, e, 0, 0];
+		return {
+			p: p, r: r, rc: rc, Rr: Rr, R: R, Rt: Rt, hx: hx, hy: hy, tb: tb, tt: tt, angles: angles, lip: +Math.max(Rr - tt / 2, lipT).toFixed(2), c: c,
+			plate: { levels: zs.map(function (z, i) { return { z: z, pts: plateOutline(r + cc + bump[i]) }; }), check: [plateOutline(rc)] },
+			base: { levels: zs.map(function (z, i) { return { z: z, pts: baseOutline(r + bump[i]) }; }), check: [baseOutline(r), circlePts(r + e, 48, hx, hy)] }
+		};
+	}
+	function astandPose(d, a) { return { plate: d.plate.check.map(function (pp) { return rot2(pp, a, d.hx, d.hy); }), base: d.base.check }; }
+	function segDist(a, b, c, d) {
+		var dd = function (p, q, r) { var dx = r[0] - q[0], dy = r[1] - q[1], t = Math.max(0, Math.min(1, ((p[0] - q[0]) * dx + (p[1] - q[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - q[0] - t * dx, p[1] - q[1] - t * dy); };
+		var o = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); };
+		if (o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0) return 0;
+		return Math.min(dd(a, c, d), dd(b, c, d), dd(c, a, b), dd(d, a, b));
+	}
+	function inPoly(q, P) { var ins = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) ins = !ins; return ins; }
+	function polyGap(A, B) { // 0 when they overlap, else the smallest distance
+		for (var i = 0; i < A.length; i++) if (inPoly(A[i], B)) return 0;
+		for (i = 0; i < B.length; i++) if (inPoly(B[i], A)) return 0;
+		var m = Infinity;
+		for (i = 0; i < A.length; i++) for (var j = 0; j < B.length; j++) m = Math.min(m, segDist(A[i], A[(i + 1) % A.length], B[j], B[(j + 1) % B.length]));
+		return m;
+	}
+	// smallest gap between plate and base at every click angle (the print pose is the first angle)
+	function astandCheck(p0) {
+		var d = astandDesign(p0), out = [], worst = Infinity;
+		var gapAt = function (a) { var po = astandPose(d, a), m = Infinity; po.plate.forEach(function (A) { po.base.forEach(function (B) { m = Math.min(m, polyGap(A, B)); }); }); return m; };
+		d.angles.forEach(function (a) {
+			var m = gapAt(a), dn = gapAt(a - 2 * d.c / d.R / DEG - 0.5);     // pushed down a little more than the clearance: the tooth must hit the pawl
+			out.push({ a: a, gap: m, holds: dn === 0 }); worst = Math.min(worst, m);
+		});
+		return { d: d, poses: out, worst: worst };
+	}
+	// the parts for 3D: lists of {solids, holes} in profile coordinates of the print pose (plate at the lowest angle)
+	// the parts for 3D (one copy, in the print pose: plate at the lowest angle) and where each copy goes on the plate
+	function astandParts(p0) {
+		var d = astandDesign(p0), a = d.p.amin;
+		var plateLv = d.plate.levels.map(function (l) { return { z: l.z, pts: rot2(l.pts, a, d.hx, d.hy) }; });
+		var bb = bounds2(plateLv[0].pts.concat(d.base.levels[0].pts));
+		bb.minx = Math.min(bb.minx, 0); bb.miny = Math.min(bb.miny, 0);
+		var bw = bb.maxx - bb.minx, bh = bb.maxy - bb.miny, offsets = [];
+		var side = Math.max(2 * bw + d.p.gap, bh) < Math.max(bw, 2 * bh + d.p.gap);   // the copies sit next to each other the way that keeps the model smallest
+		for (var i = 0; i < d.p.pieces; i++) offsets.push(side ? [i * (bw + d.p.gap), 0] : [0, i * (bh + d.p.gap)]);
+		return { d: d, offsets: offsets, parts: [{ name: 'base', levels: d.base.levels }, { name: 'plate', levels: plateLv }] };
+	}
+	// ear-clipping triangulation of a simple counter-clockwise polygon -> index triples
+	function earClip(P) {
+		var n = P.length, V = [], out = [];
+		for (var i = 0; i < n; i++) V.push(i);
+		var cross = function (a, b, c) { return (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[b][1] - P[a][1]) * (P[c][0] - P[a][0]); };
+		var inside = function (p, a, b, c) { var d1 = cross(a, b, p), d2 = cross(b, c, p), d3 = cross(c, a, p); return d1 >= -1e-12 && d2 >= -1e-12 && d3 >= -1e-12; };
+		var guard = 0;
+		while (V.length > 3 && guard++ < 100000) {
+			var m = V.length, cut = false;
+			for (var k = 0; k < m; k++) {
+				var ia = V[(k + m - 1) % m], ib = V[k], ic = V[(k + 1) % m];
+				if (cross(ia, ib, ic) <= 1e-12) continue;                               // reflex or flat corner
+				var ok = true;
+				for (var j = 0; j < m && ok; j++) { var q = V[j]; if (q === ia || q === ib || q === ic) continue; if (inside(q, ia, ib, ic)) ok = false; }
+				if (!ok) continue;
+				out.push([ia, ib, ic]); V.splice(k, 1); cut = true; break;
+			}
+			if (!cut) { // numerically stuck: cut the flattest corner
+				out.push([V[m - 1], V[0], V[1]]); V.splice(0, 1);
+			}
+		}
+		if (V.length === 3) out.push([V[0], V[1], V[2]]);
+		return out;
+	}
+	/* A closed mesh (triangle soup, Float32Array) from one outline given at several heights: every level has the same number
+	 * of corners in the same order; side walls join corner k of one level to corner k of the next, end caps close it. */
+	function loftMesh(levels, dx, dy) {
+		var out = [], ox = dx || 0, oy = dy || 0, n = levels[0].pts.length;
+		var put = function (p, z) { out.push(p[0] + ox, p[1] + oy, z); };
+		var bot = levels[0], top = levels[levels.length - 1];
+		earClip(bot.pts).forEach(function (t) { put(bot.pts[t[0]], bot.z); put(bot.pts[t[2]], bot.z); put(bot.pts[t[1]], bot.z); });
+		earClip(top.pts).forEach(function (t) { put(top.pts[t[0]], top.z); put(top.pts[t[1]], top.z); put(top.pts[t[2]], top.z); });
+		for (var l = 0; l + 1 < levels.length; l++) {
+			var A = levels[l], B = levels[l + 1];
+			for (var i = 0; i < n; i++) {
+				var j = (i + 1) % n;
+				put(A.pts[i], A.z); put(A.pts[j], A.z); put(B.pts[j], B.z);
+				put(A.pts[i], A.z); put(B.pts[j], B.z); put(B.pts[i], B.z);
+			}
+		}
+		return new Float32Array(out);
+	}
 	function bounds2(pts) { var b = { minx: Infinity, miny: Infinity, maxx: -Infinity, maxy: -Infinity }; pts.forEach(function (p) { if (p[0] < b.minx) b.minx = p[0]; if (p[0] > b.maxx) b.maxx = p[0]; if (p[1] < b.miny) b.miny = p[1]; if (p[1] > b.maxy) b.maxy = p[1]; }); b.w = b.maxx - b.minx; b.h = b.maxy - b.miny; return b; }
 	// move every corner of a counter-clockwise polygon outwards by d (inwards when d < 0); simple miter offset, fine for smooth outlines
 	function offsetPolygon(pts, d) {
@@ -571,7 +755,7 @@ var MESImg = (function () {
 	}
 
 	// ---------- project files ----------
-	var TYPES = ['box', 'plate', 'sphere', 'cylinder', 'cone', 'pyramid', 'wedge', 'torus', 'tube', 'star', 'heart', 'polygon', 'gear', 'stand', 'text', 'lathe', 'extrude', 'mesh', 'group'];
+	var TYPES = ['box', 'plate', 'sphere', 'cylinder', 'cone', 'pyramid', 'wedge', 'torus', 'tube', 'star', 'heart', 'polygon', 'gear', 'stand', 'astand', 'text', 'lathe', 'extrude', 'mesh', 'group'];
 	function validObj(o, depth) {
 		if (!o || typeof o !== 'object' || (depth || 0) > 24) return false;
 		if (TYPES.indexOf(o.type) < 0) return false;
@@ -734,7 +918,7 @@ var MESImg = (function () {
 
 	var api = { PLATES: PLATES, plateById: plateById, MATERIALS: MATERIALS, materialById: materialById, UNITS: UNITS, parseLength: parseLength, fmtLength: fmtLength, fmtNum: fmtNum, snap: snap,
 		bboxOf: bboxOf, volumeArea: volumeArea, flipWinding: flipWinding, weld: weld, manifoldCheck: manifoldCheck, overhang: overhang, plateFit: plateFit, filament: filament,
-		polyArea: polyArea, ccw: ccw, circlePts: circlePts, roundedRect: roundedRect, starPts: starPts, heartPts: heartPts, polygonPts: polygonPts, gearPts: gearPts, STAND_DEF: STAND_DEF, standParams: standParams, standProfile: standProfile, standShapes: standShapes, clipHalf: clipHalf, bounds2: bounds2, offsetPolygon: offsetPolygon, cleanProfile: cleanProfile,
+		polyArea: polyArea, ccw: ccw, circlePts: circlePts, roundedRect: roundedRect, starPts: starPts, heartPts: heartPts, polygonPts: polygonPts, gearPts: gearPts, STAND_DEF: STAND_DEF, standParams: standParams, standProfile: standProfile, standShapes: standShapes, clipHalf: clipHalf, ASTAND_DEF: ASTAND_DEF, earClip: earClip, loftMesh: loftMesh, astandParams: astandParams, astandDesign: astandDesign, astandCheck: astandCheck, astandParts: astandParts, polyGap: polyGap, bounds2: bounds2, offsetPolygon: offsetPolygon, cleanProfile: cleanProfile,
 		threeMFModel: threeMFModel, THREEMF_TYPES: THREEMF_TYPES, THREEMF_RELS: THREEMF_RELS, hex6: hex6,
 		bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, f32ToB64: f32ToB64, b64ToF32: b64ToF32,
 		alignShifts: alignShifts, resampleGrid: resampleGrid, shapeMask: shapeMask, cleanMask: cleanMask, normHeights: normHeights, edgeDistance: edgeDistance, reliefMesh: reliefMesh, reliefGrid: reliefGrid, luminance: luminance, RELIEF_PRESETS: RELIEF_PRESETS, distributeShifts: distributeShifts, TYPES: TYPES, validObj: validObj, validProject: validProject, safeName: safeName };
@@ -758,6 +942,8 @@ var MESImg = (function () {
 			make: function () { return [g([o('plate', { w: 50, d: 18, h: 3, r: 5 }, [0, 0, 1.5]), o('text', { text: 'MES', size: 9, depth: 2, font: 'helvetiker_bold' }, [4, 0, 4]), hole('cylinder', { w: 5, d: 5, h: 10, seg: 32 }, [-18.5, 0, 1.5])], { color: '#f97316', name: 'Name keychain' })]; } },
 		{ id: 'phone-stand', name: 'Phone stand', emoji: '📱', tags: 'phone tablet holder desk stand', desc: 'A desk stand for a phone, printed on its side so it needs no supports.',
 			make: function () { return [o('extrude', { depth: 70, shapes: [{ o: [[0, 0], [75, 0], [75, 4], [32, 4], [54, 60], [47, 62], [24, 4], [8, 4], [8, 16], [0, 16]] }] }, [0, 0, 31], { rot: [90, 0, 0], color: '#3b82f6', name: 'Phone stand' })]; } },
+		{ id: 'adjustable-stand', name: 'Adjustable tablet stand (prints in place)', emoji: '⚙️', tags: 'tablet surface pro ipad stand adjustable angle print in place moving hinge ratchet click drawing', desc: 'A tablet stand that prints in one go with a working hinge: lift the plate and it clicks from 10° to 40° in 5° steps; push the springy pawl to lower it. 2 pieces (left and right end of the tablet). Change the angles, sizes and gaps in the Shape panel.',
+			make: function () { var p = { amin: 10, amax: 40, step: 5, plate: 150, base: 140, lip: 7, w: 30, pieces: 2, gap: 10, clear: 0.4 }; return [o('astand', p, [0, 0, p.w / 2], { color: '#10b981', name: 'Adjustable stand' })]; } },
 		{ id: 'tablet-stand', name: 'Tablet drawing stand', emoji: '🖊️', tags: 'tablet surface pro ipad laptop drawing stand writing desk angle wedge holder pen', desc: 'A wedge that holds a tablet like a Surface Pro at a comfy angle for drawing and writing, with a groove and lip that stop it sliding. 2 pieces, printed on their side so no supports. Change the angle, device thickness, width and more in the Shape panel.',
 			make: function () { var p = { angle: 20, slot: 10, lip: 6, sup: 110, w: 30, wall: 4, hollow: 1, pieces: 2, gap: 10 }; return [o('stand', p, [0, 0, p.w / 2], { color: '#0ea5e9', name: 'Tablet stand' })]; } },
 		{ id: 'laptop-stand', name: 'Tablet / laptop stand (1 piece)', emoji: '💻', tags: 'tablet laptop surface ipad stand riser wedge desk angle', desc: 'One wide wedge stand (160 mm, fits most printers on its side). Make it wider if your printer is tall enough. Settings in the Shape panel.',
@@ -1072,6 +1258,7 @@ var MESImg = (function () {
 		heart: { name: 'Heart', icon: '♥', dims: true, p: { w: 30, d: 30, h: 5 } },
 		gear: { name: 'Gear', icon: '⚙', p: { teeth: 16, mod: 2, h: 6, bore: 4 } },
 		stand: { name: 'Tablet stand', icon: '◿', p: { angle: 20, slot: 10, lip: 6, sup: 110, w: 30, wall: 4, hollow: 1, pieces: 2, gap: 10 } },
+		astand: { name: 'Adjustable stand (moves)', icon: '⟲', p: { amin: 10, amax: 40, step: 5, plate: 150, base: 140, lip: 7, w: 30, pieces: 2, gap: 10, clear: 0.4 } },
 		text: { name: '3D text', icon: 'T', p: { text: 'Hello', size: 10, depth: 3, font: 'helvetiker_bold' } },
 		lathe: { name: 'Revolve (spin a profile)', icon: '⌒', p: { seg: 64, pts: [[0, 0], [15, 0], [18, 25], [12, 40], [0, 40]] } },
 		extrude: { name: 'Extrude (raise a drawing)', icon: '⬣', p: { depth: 5, shapes: [{ o: [[-10, -10], [10, -10], [10, 10], [0, 18], [-10, 10]] }] } }
@@ -1154,6 +1341,7 @@ var MESImg = (function () {
 			case 'stand':
 				var ss = L.standShapes(p);
 				g = extrude(ss.shapes.map(shapeOf), ss.prof.p.w); break;
+			case 'astand': return astandGeo(p);
 			case 'text':
 				var font = FONTS[p.font || 'helvetiker_bold'];
 				if (!font || !TextGeometry) { needFont(p.font || 'helvetiker_bold'); g = new T.BoxGeometry(Math.max(1, String(p.text || ' ').length) * num(p.size, 10, 0.5) * 0.7, num(p.size, 10, 0.5), num(p.depth, 3, 0.1)); g.userData.temp = true; break; }
@@ -1233,6 +1421,16 @@ var MESImg = (function () {
 			var gs = list.map(function (c) { return placed(c, matOf(c)); });
 			return finish(BGU.mergeGeometries(gs), true);
 		}
+	}
+	// the print-in-place adjustable stand: each part is built straight from its outline at a few heights (MES3D.loftMesh), so it
+	// is watertight by construction (booleans left seams here); the parts stay separate solids that move after printing
+	function astandGeo(p) {
+		var A = L.astandParts(p), soups = [], total = 0;
+		A.offsets.forEach(function (o) { A.parts.forEach(function (pt) { var m = L.loftMesh(pt.levels, o[0], o[1]); soups.push(m); total += m.length; }); });
+		var all = new Float32Array(total), at = 0;
+		soups.forEach(function (m) { all.set(m, at); at += m.length; });
+		var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(all, 3));
+		return finish(g);
 	}
 	function isHoleGroup(o) { return o.type === 'group' && !o.children.some(function (c) { return !c.hidden && !c.hole; }); }
 	var fontAsked = {};
@@ -1752,6 +1950,18 @@ var MESImg = (function () {
 					+ (sq.pieces === 2 ? pIn('gap', 'Space between pieces', sq.gap) : '')
 					+ '<p class="td-hint">' + (sq.pieces === 2 ? 'Each piece: ' : 'Size: ') + u(sp.depth) + ' deep × ' + u(sp.height) + ' high × ' + u(sq.w) + ' wide ' + uu() + '. The tablet lies on the slope at ' + L.fmtNum(sq.angle, 1) + '° with its bottom edge in the groove behind the lip. Surface Pro is about 9.3 mm thick: add ~0.5 mm, more with a case. '
 					+ 'It lies on its side because that is how it prints (no supports); turn it upright (Rotate X 90) only to look at it. Put the 2 pieces under the left and right ends of the tablet, or make 1 piece as wide as your printer allows. Rubber feet or a strip of non-slip mat underneath stop it sliding.</p>'; break;
+			case 'astand':
+				var ac = L.astandCheck(p), aq = ac.d.p, asel = function (key, label, opts) { return '<label class="td-f"><span>' + label + '</span><select class="td-in" data-p="' + key + '">' + opts.map(function (x) { return '<option value="' + x[0] + '"' + (String(aq[key]) === String(x[0]) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>'; };
+				var ok = ac.poses.every(function (x) { return x.gap >= aq.clear - 0.02 && x.holds; });
+				h = pIn('amin', 'Lowest angle (°)', aq.amin, 'n') + pIn('amax', 'Highest angle (°)', aq.amax, 'n') + pIn('step', 'Click every (°)', aq.step, 'n') + pIn('lip', 'Lip height', aq.lip)
+					+ pIn('plate', 'Tablet plate length', aq.plate) + pIn('base', 'Base length', aq.base) + pIn('w', 'Width of each piece', aq.w) + pIn('clear', 'Gap between moving parts', aq.clear)
+					+ asel('pieces', 'Pieces', [[2, '2 (left + right)'], [1, '1 wide piece']]) + (aq.pieces === 2 ? pIn('gap', 'Space between pieces', aq.gap) : '')
+					+ '<p class="td-hint"><b>Prints in one go and moves.</b> It clicks at ' + ac.d.angles.map(function (a) { return L.fmtNum(a, 1) + '°'; }).join(', ') + '. '
+					+ 'Lift the back of the tablet plate and it clicks up one step at a time; to go lower, push the thin springy bar (the pawl) behind the hinge back with a finger and let the plate down. '
+					+ 'The hinge pin has a bulge in the middle trapped by the narrower ends of its hole, so the parts can\'t slide apart. '
+					+ (ok ? 'Checked: ' + L.fmtNum(aq.clear, 2) + ' mm or more between the moving parts at every click, and the pawl catches the plate at each one. ' : '<b>These settings make parts touch: try other angles.</b> ')
+					+ 'Print it as it lies (on its side) in PLA, 0.2 mm layers, no supports, no brim inside the gaps. When it is done, bend the plate up and down a few times to free the hinge. '
+					+ 'If the hinge is fused, try a gap of 0.5 mm; if it is loose, 0.3 mm. It prints at the lowest angle, so a high lowest angle makes it tall: if it does not fit your printer, pick 1 piece and print it twice. Lip ' + u(ac.d.lip) + ' ' + uu() + ' above the plate.</p>'; break;
 			case 'text': h = pIn('text', 'Text', p.text, 'text') + '<label class="td-f td-f--w"><span>Font</span><select class="td-in" data-p="font">' + FONT_LIST.map(function (f) { return '<option value="' + f[0] + '"' + (p.font === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select></label>'
 				+ pIn('size', 'Letter height', p.size) + pIn('depth', 'Thickness', p.depth); break;
 			case 'lathe': h = '<button type="button" class="td-b td-b--pri" data-act="sketch">✎ Edit the profile</button>' + pIn('seg', 'Smoothness', p.seg, 'n'); break;
