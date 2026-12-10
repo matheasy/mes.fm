@@ -30,7 +30,7 @@ LANGS = {
     slug="calculadora-de-porcentaje", lang="es", locale="es_ES", label="Español", dec=",",
     title="Calculadora de Porcentajes", doc_title="Calculadora de Porcentajes Gratis | MES",
     desc="Calculadora de porcentajes gratis: calcula el porcentaje de un número, aumentos y descuentos, la variación y la diferencia porcentual, fracciones y proporciones.",
-    brand="Calculadora de Porcentajes de MES", tag="Calcula aumentos y descuentos, proporciones, fracciones y más",
+    brand="MES Calculadora de Porcentajes", tag="Calcula aumentos y descuentos, proporciones, fracciones y más",
     intro="Nuestra calculadora de porcentajes gratis calcula porcentajes de todo tipo: proporciones, fracciones, estadísticas, aumentos o disminuciones porcentuales y diferencias porcentuales.",
     intro2="¡Los resultados y las fórmulas (pulsa el botón «?») se calculan automáticamente mientras escribes! Puedes escribir los decimales con coma (12,5) o con punto (12.5).",
     learn='Aprende lo básico de los porcentajes: <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (en inglés)',
@@ -69,7 +69,7 @@ LANGS = {
     slug="calculadora-de-porcentagem", lang="pt-BR", locale="pt_BR", label="Português", dec=",",
     title="Calculadora de Porcentagem", doc_title="Calculadora de Porcentagem Grátis | MES",
     desc="Calculadora de porcentagem grátis: calcule a porcentagem de um número, aumentos e descontos, a variação e a diferença percentual, frações e proporções.",
-    brand="Calculadora de Porcentagem da MES", tag="Calcule aumentos e descontos, proporções, frações e mais",
+    brand="MES Calculadora de Porcentagem", tag="Calcule aumentos e descontos, proporções, frações e mais",
     intro="Nossa calculadora de porcentagem grátis calcula porcentagens de todo tipo: proporções, frações, estatísticas, aumentos ou reduções percentuais e diferenças percentuais.",
     intro2="Os resultados e as fórmulas (toque no botão “?”) são calculados automaticamente enquanto você digita! Você pode digitar os decimais com vírgula (12,5) ou com ponto (12.5).",
     learn='Aprenda o básico das porcentagens: <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (em inglês)',
@@ -108,7 +108,7 @@ LANGS = {
     slug="kalkulator-persen", lang="id", locale="id_ID", label="Bahasa Indonesia", dec=",",
     title="Kalkulator Persen", doc_title="Kalkulator Persen Online Gratis | MES",
     desc="Kalkulator persen gratis: hitung persen dari suatu angka, kenaikan dan diskon, perubahan dan selisih persentase, pecahan, dan perbandingan dengan mudah.",
-    brand="Kalkulator Persen dari MES", tag="Hitung kenaikan dan diskon, perbandingan, pecahan, dan lainnya",
+    brand="MES Kalkulator Persen", tag="Hitung kenaikan dan diskon, perbandingan, pecahan, dan lainnya",
     intro="Kalkulator persen online gratis kami menghitung segala jenis persentase: perbandingan, pecahan, statistik, kenaikan atau penurunan persen, dan selisih persentase.",
     intro2="Hasil dan rumusnya (tekan tombol “?”) dihitung otomatis saat Anda mengetik! Desimal boleh ditulis dengan koma (12,5) atau titik (12.5).",
     learn='Pelajari dasar-dasar persen: <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (bahasa Inggris)',
@@ -147,7 +147,7 @@ LANGS = {
     slug="calcul-pourcentage", lang="fr", locale="fr_FR", label="Français", dec=",",
     title="Calcul de Pourcentage", doc_title="Calcul de Pourcentage en Ligne Gratuit | MES",
     desc="Calculatrice de pourcentage gratuite : pourcentage d'un nombre, hausse et remise, taux d'évolution, écart en pourcentage, fractions et proportions.",
-    brand="Calcul de Pourcentage par MES", tag="Calculez hausses et remises, proportions, fractions et plus",
+    brand="MES Calcul de Pourcentage", tag="Calculez hausses et remises, proportions, fractions et plus",
     intro="Notre calculatrice de pourcentage gratuite calcule toutes sortes de pourcentages : proportions, fractions, statistiques, hausses ou baisses en pourcentage et écarts en pourcentage.",
     intro2="Les résultats et les formules (cliquez sur le bouton « ? ») se calculent automatiquement pendant la saisie ! Vous pouvez écrire les décimales avec une virgule (12,5) ou un point (12.5).",
     learn='Les bases des pourcentages : <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (en anglais)',
@@ -186,7 +186,7 @@ LANGS = {
     slug="prozentrechner", lang="de", locale="de_DE", label="Deutsch", dec=",",
     title="Prozentrechner", doc_title="Prozentrechner Online Kostenlos | MES",
     desc="Kostenloser Prozentrechner: Prozent von einer Zahl, Aufschlag und Rabatt, prozentuale Veränderung und Differenz, Brüche und Verhältnisse einfach berechnen.",
-    brand="Prozentrechner von MES", tag="Aufschläge und Rabatte, Verhältnisse, Brüche und mehr berechnen",
+    brand="MES Prozentrechner", tag="Aufschläge und Rabatte, Verhältnisse, Brüche und mehr berechnen",
     intro="Unser kostenloser Prozentrechner berechnet Prozente aller Art: Verhältnisse, Brüche, Statistiken, prozentuale Zu- oder Abnahme und prozentuale Unterschiede.",
     intro2="Ergebnisse und Formeln (klicken Sie auf „?“) werden schon beim Tippen berechnet! Dezimalzahlen können Sie mit Komma (12,5) oder Punkt (12.5) eingeben.",
     learn='Grundlagen der Prozentrechnung: <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (auf Englisch)',
@@ -264,7 +264,7 @@ LANGS = {
     slug="tinh-phan-tram", lang="vi", locale="vi_VN", label="Tiếng Việt", dec=",",
     title="Máy Tính Phần Trăm", doc_title="Máy Tính Phần Trăm Online Miễn Phí | MES",
     desc="Máy tính phần trăm miễn phí: tính phần trăm của một số, tăng giá và giảm giá, phần trăm thay đổi, chênh lệch phần trăm, phân số và tỉ lệ.",
-    brand="Máy Tính Phần Trăm của MES", tag="Tính tăng, giảm, tỉ lệ, phân số và nhiều hơn nữa",
+    brand="MES Máy Tính Phần Trăm", tag="Tính tăng, giảm, tỉ lệ, phân số và nhiều hơn nữa",
     intro="Máy tính phần trăm miễn phí của chúng tôi tính mọi loại phần trăm: tỉ lệ, phân số, thống kê, phần trăm tăng hoặc giảm, và chênh lệch phần trăm.",
     intro2="Kết quả và công thức (bấm nút “?”) được tính ngay khi bạn gõ! Bạn có thể viết số thập phân bằng dấu phẩy (12,5) hoặc dấu chấm (12.5).",
     learn='Tìm hiểu cơ bản về phần trăm: <a class="link" href="/percentagecalculator/how-do-you-calculate-percentages">How to Calculate Percentages</a> (tiếng Anh)',
@@ -834,7 +834,7 @@ def translate(src, code):
     rep('"name": "Percentage Calculator", "url": "https://mes.fm/percentagecalculator"',
         '"name": %s, "url": "%s", "inLanguage": "%s"' % (json.dumps(L["title"], ensure_ascii=False), url, L["lang"]))
     # header + intro
-    rep('<p class="calculator-title">Percentage Calculator by MES</p>', '<p class="calculator-title">%s</p>' % L["brand"])
+    rep('<p class="calculator-title">MES Percentage Calculator</p>', '<p class="calculator-title">%s</p>' % L["brand"])
     rep('<p class="tag-line">Calculate Percent Increase or Decrease, Ratios, Fractions, and More</p>', '<p class="tag-line">%s</p>' % L["tag"])
     rep('<h1 class="page-title">Percentage Calculator</h1>', '<h1 class="page-title">%s</h1>' % L["title"])
     i = h.index('<p class="page-description">'); j = h.index("</p>", i) + 4

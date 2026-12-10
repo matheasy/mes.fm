@@ -1432,7 +1432,7 @@ APPS = {
                    desc="Free English dictionary: look up any word for its meanings, examples, synonyms and antonyms, where it comes from, its forms and its translations. Hear it said, read the definitions aloud, save words to your own list and learn them with flashcards and a quiz.",
                    meta_desc="Free English dictionary: meanings, examples, synonyms, etymology and translations of any word. Hear it, save it, and learn it with flashcards.",
                    js_v="1", lib_from=["speedreader", "pronounce"], pre_js=["/main_js/site-search.js?v=1"]),
-    "reminder": dict(title="Event Reminder", page_title="Livestream and Event Reminder",
+    "reminder": dict(plain_header=True, title="Event Reminder", page_title="Livestream and Event Reminder",
                      tag="One link: a countdown and a calendar reminder in everyone's time zone.", accent="#b4235a", dark="#86183f", tint="#fbe6ee",
                      desc="Free event reminder link: make one link for a livestream, class or meeting and share it. Everyone who opens it sees a countdown and the time in their own time zone, and can add it to Google Calendar, Apple Calendar, Outlook or their phone with alerts, or get a browser notification that reads their own message aloud.",
                      pre_js=["/main_js/voice-picker.js?v=1", "/main_js/say-aloud.js?v=1"], js_v="15", lib_from=["clock"],
@@ -1680,7 +1680,7 @@ APPS = {
                 js_v="4", no_ads=True, pre_js=["/main_js/hive.js?v=2"], head_extra=PAGE3_HEAD),
     # MES Things I Use (2026-12-03, mes.fm/things-i-use): products the owner uses, short notes, Amazon Associates links. ONE data table = PRODUCTS + TAG
     # at the top of tool_apps_src/things-i-use/app.js (empty TAG = plain Amazon links; paste exact SiteStripe links into ca / us). Standard | Wide | Theatre, no sidebar.
-    "things-i-use": dict(no_sidebar=True, title="Things I Use", page_title="Things I Use: Products MES Recommends",
+    "things-i-use": dict(plain_header=True, no_sidebar=True, title="Things I Use", page_title="Things I Use: Products MES Recommends",
                 tag="Things I actually use and like.", accent="#c2410c", dark="#9a3412", tint="#fff1e6",
                 desc="The products MES uses every day: five-finger toe socks, cocoa powder, the gyroscopes from the MES Experiments videos, a Samsung curved monitor, a standing desk and more, each with a short note on why. Amazon.ca and Amazon.com links.",
                 js_v="9", head_extra=PAGE3_HEAD),
@@ -2547,6 +2547,26 @@ def run_followups(slugs):
             print("!!!!! %s is MISSING: %s" % (pg, "; ".join(miss)))
 
 
+# The name at the top of every tool page reads "MES <name>" (owner, 2026-12-09: people should remember and search "MES ...").
+# Only the header line (<p class="calculator-title">) changes: <title>, og:title and JSON-LD keep the plain name for Google.
+# "X by MES" becomes "MES X"; a name with MES in it already is left alone; plain_header=True in an APPS entry opts out
+# (/reminder is deliberately neutral). brand_header_names.py applies the same rule to pages already built.
+def mes_name(t):
+    t = t.strip()
+    m = re.match(r"^(.*\S)\s+by MES$", t)
+    if m:
+        return "MES " + m.group(1)
+    if re.search(r"\bMES\b", t):
+        return t
+    return "MES " + t
+
+
+def mes_header(page, cfg):
+    if cfg.get("plain_header"):
+        return page
+    return re.sub(r'(<p class="calculator-title">)([^<]*)(</p>)', lambda m: m.group(1) + mes_name(m.group(2)) + m.group(3), page, count=1)
+
+
 def main():
     tpl = TEMPLATE.read_text(encoding="utf-8")
     only = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)   # --only=slug,slug rebuilds just those apps
@@ -2556,6 +2576,7 @@ def main():
         p = SITE / cfg.get("out", slug + "/index.html")
         if (SRC / cfg.get("src", slug) / cfg.get("content", "content.html")).exists():
             new, js, jsp = build_from_source(slug, cfg, tpl)
+            new = mes_header(new, cfg)
             print("%-30s source mode -> %d bytes html, %d bytes js" % (slug, len(new), len(js)))
             if APPLY:
                 p.parent.mkdir(parents=True, exist_ok=True)      # a new page folder (countdown-timer, stopwatch ...)
@@ -2566,7 +2587,7 @@ def main():
         if 'id="info-bar"' in old:
             print("%-30s already converted" % slug)
             continue
-        new = build(slug, cfg, old, tpl)
+        new = mes_header(build(slug, cfg, old, tpl), cfg)
         print("%-30s %d -> %d bytes" % (slug, len(old), len(new)))
         if APPLY:
             p.write_text(new, encoding="utf-8")

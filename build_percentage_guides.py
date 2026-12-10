@@ -713,7 +713,7 @@ def build(shell, code, g):
     rep(r'<html lang="en">', '<html lang="%s">' % LANG_ATTR[code])
     if code != "en":
         L = C["L"]
-        rep(r'<p class="calculator-title">Percentage Calculator by MES</p>', '<p class="calculator-title">%s</p>' % L["brand"])
+        rep(r'<p class="calculator-title">MES Percentage Calculator</p>', '<p class="calculator-title">%s</p>' % L["brand"])
         rep(r'<p class="tag-line">[^<]*</p>', '<p class="tag-line">%s</p>' % L["tag"])
         h = h.replace('<meta property="og:url" content="%s" />' % url, '<meta property="og:url" content="%s" /><meta property="og:locale" content="%s" />' % (url, L["locale"]), 1)
     js_d = dict(C["js"], **PT.KIT_JS[code]) if C["js"] else None
