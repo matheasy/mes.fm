@@ -162,6 +162,33 @@
 	N.pageText = function (page) {
 		return (page && page.blocks || []).map(function (b) { return b.t === "text" ? N.htmlText(b.html) : b.t === "math" ? b.tex || "" : b.t === "embed" ? b.url || "" : b.name || ""; }).filter(Boolean).join("\n");
 	};
+	/* table of contents: blocks top to bottom (same row = left first); headings (h1-h3) inside text boxes,
+	   and with all=true (or a page with no headings) every other box as a muted line too.
+	   [{id, n (heading number inside the box, -1 = the box itself), lv 1-4, t, kind, y}] */
+	N.tocItems = function (page, all) {
+		var blocks = (page && page.blocks || []).slice().sort(function (a, b) { return Math.abs(a.y - b.y) < 16 ? a.x - b.x : a.y - b.y; });
+		function heads(b) {
+			var out = [], re = /<h([1-3])[^>]*>([\s\S]*?)<\/h\1>/gi, m;
+			while ((m = re.exec(b.html || ""))) { var t = N.htmlText(m[2]).replace(/\s+/g, " ").trim(); if (t) out.push({ lv: +m[1], t: t }); }
+			return out;
+		}
+		var any = blocks.some(function (b) { return b.t === "text" && heads(b).length; }), items = [];
+		if (!any) all = true;
+		blocks.forEach(function (b) {
+			var hs = b.t === "text" ? heads(b) : [];
+			hs.forEach(function (h, i) { items.push({ id: b.id, n: i, lv: h.lv, t: h.t.slice(0, 120), kind: "h", y: b.y }); });
+			if (hs.length || !all) return;
+			var t = "", kind = b.t;
+			if (b.t === "text") t = N.htmlText(b.html).split("\n")[0];
+			else if (b.t === "math") t = b.tex || "Equation";
+			else if (b.t === "img") t = b.name || "Picture";
+			else if (b.t === "video") t = b.name || "Video";
+			else if (b.t === "embed") t = b.name || b.url || "Link";
+			t = String(t).replace(/\s+/g, " ").trim(); if (!t) return;
+			items.push({ id: b.id, n: -1, lv: 4, t: t.length > 70 ? t.slice(0, 68) + "\u2026" : t, kind: kind, y: b.y });
+		});
+		return items;
+	};
 	function fold(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 	/* every word must be in the title or the text; results: [{id, title, snip, inTitle}] (titles first) */
 	N.search = function (L, texts, q) {

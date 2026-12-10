@@ -2,6 +2,7 @@
 	<div class="tu nt" id="nt" data-mes-grip="mes-notes:h" data-mes-grip-min="420">
 		<div class="nt-bar" id="nt-bar" role="toolbar" aria-label="Notes tools">
 			<button type="button" class="nt-b" id="nt-panes" title="Show / hide the notebook and page lists (\)" aria-pressed="true">☰</button>
+			<button type="button" class="nt-b" id="nt-tocbtn" title="Contents of this page: click a heading to go to it (O)" aria-pressed="false">☷ <span class="nt-lbl">Contents</span></button>
 			<span class="nt-sep"></span>
 			<div class="nt-tools" id="nt-tools">
 				<button type="button" class="nt-b nt-tool" data-tool="type" title="Type and select (T)">𝐓 <span class="nt-lbl">Type</span></button>
@@ -89,6 +90,10 @@
 
 		<div class="nt-body" id="nt-body">
 			<aside class="nt-side" id="nt-side" aria-label="Notebooks and sections">
+				<div class="nt-sidetools">
+					<button type="button" class="nt-b nt-sb" id="nt-flip" title="Move the lists to the other side">⇄ <span>Other side</span></button>
+					<button type="button" class="nt-b nt-sb" id="nt-hidep" title="Hide the lists (\). Bring them back with ☰ or the tab at the edge of the page.">‹ <span>Hide</span></button>
+				</div>
 				<div class="nt-book">
 					<button type="button" class="nt-bookbtn" id="nt-bookbtn" aria-expanded="false"><span class="nt-bookdot" id="nt-bookdot"></span><span id="nt-bookname">Notebook</span> ▾</button>
 					<div class="nt-menu" id="nt-bookmenu" hidden></div>
@@ -96,12 +101,12 @@
 				<input type="search" class="nt-search" id="nt-q" placeholder="Search all notes (Ctrl+E)" aria-label="Search all notes" autocomplete="off">
 				<div class="nt-secs" id="nt-secs" role="listbox" aria-label="Sections"></div>
 				<button type="button" class="nt-add" id="nt-addsec">＋ Section</button>
-				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize"></div>
+				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" aria-label="Width of the notebook list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
 			<aside class="nt-pagesp" id="nt-pagesp" aria-label="Pages">
 				<div class="nt-phead"><span id="nt-sechead">Pages</span><button type="button" class="nt-b nt-addp" id="nt-addpage" title="New page (Ctrl+N)">＋ Page</button></div>
 				<div class="nt-plist" id="nt-plist" role="listbox" aria-label="Pages"></div>
-				<div class="nt-grip nt-grip--pages" id="nt-pgrip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize"></div>
+				<div class="nt-grip nt-grip--pages" id="nt-pgrip" role="separator" aria-orientation="vertical" aria-label="Width of the page list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
 			<div class="nt-stage" id="nt-stage">
 				<div class="nt-scroll" id="nt-scroll">
@@ -120,8 +125,16 @@
 				<div class="nt-cursor" id="nt-cursor" hidden></div>
 				<div class="nt-cam" id="nt-cam" hidden><video playsinline muted autoplay></video></div>
 				<div class="nt-count" id="nt-count" hidden></div>
+				<button type="button" class="nt-showp" id="nt-showp" hidden title="Show the notebook and page lists (\)">☰ <span>Lists</span></button>
 				<div class="nt-selbar" id="nt-selbar" hidden><button type="button" class="nt-b" data-sel="copy">Copy</button><button type="button" class="nt-b" data-sel="dup">Duplicate</button><button type="button" class="nt-b" data-sel="del">Delete</button></div>
 			</div>
+			<aside class="nt-tocp" id="nt-tocp" aria-label="Contents of this page" hidden>
+				<div class="nt-phead"><span>Contents</span><button type="button" class="nt-b nt-sb" id="nt-tocx" title="Close the contents (O)" aria-label="Close the contents">✕</button></div>
+				<div class="nt-seg nt-tocmode" id="nt-tocmode"><button type="button" data-m="h">Headings</button><button type="button" data-m="all">Everything</button></div>
+				<nav class="nt-toclist" id="nt-toclist"></nav>
+				<p class="tu-note nt-tochint" id="nt-tochint"></p>
+				<div class="nt-grip nt-grip--toc" id="nt-tgrip" role="separator" aria-orientation="vertical" aria-label="Width of the contents" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
+			</aside>
 		</div>
 
 		<div class="nt-pop" id="nt-recp" hidden role="dialog" aria-labelledby="nt-rech">

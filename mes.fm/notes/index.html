@@ -321,6 +321,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-sep {width:1px; align-self:stretch; background:var(--nt-line); margin:0.2em 0.25em;}
 	#nt .nt-grow {flex:1 1 0;}
 	#nt .nt-tools, #nt .nt-pens, #nt .nt-fmt, #nt .nt-zoom, #nt .nt-penopt {display:inline-flex; flex-wrap:wrap; align-items:center; gap:0.15em;}
+	#nt .nt-penopt {position:fixed; top:0; left:0; z-index:65; max-width:calc(100vw - 12px); padding:0.3em 0.45em; background:var(--nt-card); border:1px solid var(--nt-line); border-radius:0.5em; box-shadow:0 0.4em 1.2em rgba(0,0,0,0.2);}
 	#nt .nt-pen {width:2.4em;}
 	#nt .nt-pen i {display:block; width:1.5em; height:1.5em; border-radius:50%; border:2px solid rgba(0,0,0,0.15); box-sizing:border-box;}
 	#nt .nt-pen.is-hl i {border-radius:0.25em; opacity:0.75;}
@@ -344,6 +345,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-dd {position:relative;}
 	#nt .nt-menu {position:absolute; left:0; top:100%; z-index:60; margin-top:0.25em; min-width:15em; max-width:24em; max-height:70vh; overflow:auto; background:var(--nt-card); color:var(--nt-ink); border:1px solid var(--nt-line); border-radius:0.5em; box-shadow:0 0.6em 1.6em rgba(0,0,0,0.22); padding:0.35em; display:flex; flex-direction:column;}
 	#nt .nt-menu--r {left:auto; right:0;}
+	#nt .nt-menu.nt-fixed {position:fixed; right:auto; margin-top:0; max-width:min(24em, calc(100vw - 12px));}
 	#nt .nt-menu > button {text-align:left; background:none; border:0; padding:0.55em 0.7em; border-radius:0.35em; cursor:pointer; font:inherit; font-size:0.93em; color:var(--nt-ink);}
 	#nt .nt-menu > button:hover, #nt .nt-menu > button:focus-visible {background:var(--nt-hov);}
 	#nt .nt-menu .nt-danger {color:#b3261e;}
@@ -362,8 +364,6 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-side {width:var(--nt-sw, 13.5em); flex:none; display:flex; flex-direction:column; background:var(--nt-side); border-right:1px solid var(--nt-line); position:relative; min-height:0;}
 	#nt .nt-pagesp {width:var(--nt-pw, 15em); flex:none; display:flex; flex-direction:column; background:var(--nt-side2); border-right:1px solid var(--nt-line); position:relative; min-height:0;}
 	#nt.nt-nopanes .nt-side, #nt.nt-nopanes .nt-pagesp {display:none;}
-	#nt .nt-grip {position:absolute; top:0; bottom:0; right:-4px; width:8px; cursor:col-resize; z-index:5;}
-	#nt .nt-grip:hover, #nt .nt-grip:focus-visible {background:var(--nt-acc); opacity:0.4;}
 	#nt .nt-book {position:relative; padding:0.5em 0.5em 0.3em;}
 	#nt .nt-bookbtn {display:flex; align-items:center; gap:0.5em; width:100%; background:none; border:1px solid transparent; border-radius:0.4em; padding:0.4em 0.5em; font:inherit; font-weight:700; color:var(--nt-ink); cursor:pointer; text-align:left;}
 	#nt .nt-bookbtn:hover {background:var(--nt-hov);}
@@ -473,12 +473,57 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-mprev {min-height:3em; padding:0.6em; border:1px solid var(--nt-line); border-radius:0.4em; overflow:auto; text-align:center; background:var(--nt-paper); color:var(--nt-ink);}
 	#nt .nt-toast {position:absolute; left:50%; bottom:1em; transform:translateX(-50%); z-index:90; background:#222; color:#fff; padding:0.6em 1em; border-radius:0.5em; font-size:0.92em; box-shadow:0 4px 18px rgba(0,0,0,0.3); max-width:90%;}
 	#nt .nt-toast button {margin-left:0.6em; background:none; border:1px solid #fff8; color:#fff; border-radius:0.3em; padding:0.1em 0.5em; cursor:pointer;}
+	#nt .nt-grip {position:absolute; top:0; bottom:0; right:-5px; width:10px; cursor:col-resize; z-index:6; touch-action:none; outline:none;}
+	#nt .nt-grip::after {content:""; position:absolute; top:50%; left:3px; width:4px; height:2.6em; margin-top:-1.3em; border-radius:2px; background:var(--nt-line); opacity:0; transition:opacity .15s;}
+	#nt .nt-side:hover > .nt-grip::after, #nt .nt-pagesp:hover > .nt-grip::after, #nt .nt-tocp:hover > .nt-grip::after {opacity:1;}
+	#nt .nt-grip:hover::after, #nt .nt-grip:focus-visible::after, #nt .nt-grip.is-drag::after {opacity:1; top:0; height:100%; margin-top:0; background:var(--nt-acc);}
+	#nt.nt-resizing, #nt.nt-resizing * {cursor:col-resize !important; user-select:none !important;}
+	/* side tools: hide / other side */
+	#nt .nt-sidetools {display:flex; gap:0.2em; justify-content:space-between; padding:0.35em 0.4em 0;}
+	#nt .nt-sb {font-size:0.8em; min-height:1.9em; color:var(--nt-muted);}
+	#nt .nt-sb:hover {color:var(--nt-ink);}
+	#nt .nt-showp {position:absolute; left:0; top:50%; transform:translateY(-50%); z-index:9; writing-mode:vertical-rl; display:flex; align-items:center; gap:0.4em; padding:0.8em 0.3em; border:1px solid var(--nt-line); border-left:0; border-radius:0 0.5em 0.5em 0; background:var(--nt-card); color:var(--nt-ink); font:inherit; font-size:0.85em; cursor:pointer; box-shadow:2px 0 8px rgba(0,0,0,0.15); opacity:0.85;}
+	#nt .nt-showp:hover, #nt .nt-showp:focus-visible {opacity:1; background:var(--nt-hov);}
+	#nt.nt-right .nt-showp {left:auto; right:0; border-left:1px solid var(--nt-line); border-right:0; border-radius:0.5em 0 0 0.5em; box-shadow:-2px 0 8px rgba(0,0,0,0.15);}
+	/* lists on the right */
+	#nt.nt-right .nt-body {flex-direction:row-reverse;}
+	#nt.nt-right .nt-side, #nt.nt-right .nt-pagesp {border-right:0; border-left:1px solid var(--nt-line);}
+	#nt.nt-right .nt-side > .nt-grip, #nt.nt-right .nt-pagesp > .nt-grip {right:auto; left:-5px;}
+	/* contents (table of contents of the page) */
+	#nt .nt-tocp {width:var(--nt-tw, 15em); flex:none; display:flex; flex-direction:column; background:var(--nt-side2); border-left:1px solid var(--nt-line); position:relative; min-height:0;}
+	#nt.nt-right .nt-tocp {border-left:0; border-right:1px solid var(--nt-line);}
+	#nt .nt-tocp > .nt-grip {right:auto; left:-5px;}
+	#nt.nt-right .nt-tocp > .nt-grip {left:auto; right:-5px;}
+	#nt .nt-tocmode {margin:0.1em 0.6em 0.4em; align-self:flex-start;}
+	#nt .nt-tocmode button {padding:0.3em 0.7em; font-size:0.82em;}
+	#nt .nt-toclist {flex:1 1 0; overflow:auto; min-height:0; padding:0.1em 0.3em 0.6em;}
+	#nt .nt-tocit {display:block; width:100%; text-align:left; background:none; border:0; border-left:3px solid transparent; border-radius:0 0.3em 0.3em 0; padding:0.35em 0.5em; font:inherit; font-size:0.9em; line-height:1.3; color:var(--nt-ink); cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+	#nt .nt-tocit:hover, #nt .nt-tocit:focus-visible {background:var(--nt-hov);}
+	#nt .nt-tocit.is-on {border-left-color:var(--nt-acc); background:var(--nt-sel);}
+	#nt .nt-tocit[data-lv="1"] {font-weight:700;}
+	#nt .nt-tocit[data-lv="2"] {padding-left:1.3em; font-weight:600;}
+	#nt .nt-tocit[data-lv="3"] {padding-left:2.1em;}
+	#nt .nt-tocit[data-lv="4"] {padding-left:1em; color:var(--nt-muted); font-size:0.85em;}
+	#nt .nt-tocit i {font-style:normal; margin-right:0.35em;}
+	#nt .nt-tochint {padding:0 0.8em 0.6em; margin:0; font-size:0.82em;}
+	#nt .nt-flash {animation:ntflash 1.6s ease-out;}
+	@keyframes ntflash {0%, 35% {box-shadow:0 0 0 3px var(--nt-acc); background-color:var(--nt-sel);} 100% {box-shadow:0 0 0 3px transparent;}}
 	/* narrow screens */
 	@media (max-width:760px) {
 		#nt .nt-lbl {display:none;}
 		#nt .nt-side {position:absolute; left:0; top:0; bottom:0; z-index:15; box-shadow:4px 0 14px rgba(0,0,0,0.2);}
 		#nt .nt-pagesp {position:absolute; left:var(--nt-sw, 13.5em); top:0; bottom:0; z-index:15; box-shadow:4px 0 14px rgba(0,0,0,0.2);}
 		#nt .nt-head {width:calc(100vw - 80px); max-width:640px;}
+		#nt.nt-right .nt-side {left:auto; right:0; box-shadow:-4px 0 14px rgba(0,0,0,0.2);}
+		#nt.nt-right .nt-pagesp {left:auto; right:min(var(--nt-sw, 13.5em), 46vw); box-shadow:-4px 0 14px rgba(0,0,0,0.2);}
+		#nt .nt-side {max-width:46vw;}
+		#nt .nt-pagesp {left:min(var(--nt-sw, 13.5em), 46vw); max-width:calc(100% - min(var(--nt-sw, 13.5em), 46vw) - 2.5em);}
+		#nt .nt-tocp {position:absolute; right:0; top:0; bottom:0; z-index:16; max-width:82%; box-shadow:-4px 0 14px rgba(0,0,0,0.2);}
+		#nt.nt-right .nt-tocp {right:auto; left:0; box-shadow:4px 0 14px rgba(0,0,0,0.2);}
+		#nt .nt-sidetools span {display:none;}
+		#nt .nt-bar {flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; -webkit-overflow-scrolling:touch;}
+		#nt .nt-bar > *, #nt .nt-tools, #nt .nt-pens, #nt .nt-fmt, #nt .nt-zoom {flex:none; flex-wrap:nowrap;}
+		#nt .nt-grow {display:none;}
 	}
 	/* printing one page */
 	@media print {
@@ -838,6 +883,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	<div class="tu nt" id="nt" data-mes-grip="mes-notes:h" data-mes-grip-min="420">
 		<div class="nt-bar" id="nt-bar" role="toolbar" aria-label="Notes tools">
 			<button type="button" class="nt-b" id="nt-panes" title="Show / hide the notebook and page lists (\)" aria-pressed="true">☰</button>
+			<button type="button" class="nt-b" id="nt-tocbtn" title="Contents of this page: click a heading to go to it (O)" aria-pressed="false">☷ <span class="nt-lbl">Contents</span></button>
 			<span class="nt-sep"></span>
 			<div class="nt-tools" id="nt-tools">
 				<button type="button" class="nt-b nt-tool" data-tool="type" title="Type and select (T)">𝐓 <span class="nt-lbl">Type</span></button>
@@ -925,6 +971,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<div class="nt-body" id="nt-body">
 			<aside class="nt-side" id="nt-side" aria-label="Notebooks and sections">
+				<div class="nt-sidetools">
+					<button type="button" class="nt-b nt-sb" id="nt-flip" title="Move the lists to the other side">⇄ <span>Other side</span></button>
+					<button type="button" class="nt-b nt-sb" id="nt-hidep" title="Hide the lists (\). Bring them back with ☰ or the tab at the edge of the page.">‹ <span>Hide</span></button>
+				</div>
 				<div class="nt-book">
 					<button type="button" class="nt-bookbtn" id="nt-bookbtn" aria-expanded="false"><span class="nt-bookdot" id="nt-bookdot"></span><span id="nt-bookname">Notebook</span> ▾</button>
 					<div class="nt-menu" id="nt-bookmenu" hidden></div>
@@ -932,12 +982,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<input type="search" class="nt-search" id="nt-q" placeholder="Search all notes (Ctrl+E)" aria-label="Search all notes" autocomplete="off">
 				<div class="nt-secs" id="nt-secs" role="listbox" aria-label="Sections"></div>
 				<button type="button" class="nt-add" id="nt-addsec">＋ Section</button>
-				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize"></div>
+				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" aria-label="Width of the notebook list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
 			<aside class="nt-pagesp" id="nt-pagesp" aria-label="Pages">
 				<div class="nt-phead"><span id="nt-sechead">Pages</span><button type="button" class="nt-b nt-addp" id="nt-addpage" title="New page (Ctrl+N)">＋ Page</button></div>
 				<div class="nt-plist" id="nt-plist" role="listbox" aria-label="Pages"></div>
-				<div class="nt-grip nt-grip--pages" id="nt-pgrip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize"></div>
+				<div class="nt-grip nt-grip--pages" id="nt-pgrip" role="separator" aria-orientation="vertical" aria-label="Width of the page list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
 			<div class="nt-stage" id="nt-stage">
 				<div class="nt-scroll" id="nt-scroll">
@@ -956,8 +1006,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="nt-cursor" id="nt-cursor" hidden></div>
 				<div class="nt-cam" id="nt-cam" hidden><video playsinline muted autoplay></video></div>
 				<div class="nt-count" id="nt-count" hidden></div>
+				<button type="button" class="nt-showp" id="nt-showp" hidden title="Show the notebook and page lists (\)">☰ <span>Lists</span></button>
 				<div class="nt-selbar" id="nt-selbar" hidden><button type="button" class="nt-b" data-sel="copy">Copy</button><button type="button" class="nt-b" data-sel="dup">Duplicate</button><button type="button" class="nt-b" data-sel="del">Delete</button></div>
 			</div>
+			<aside class="nt-tocp" id="nt-tocp" aria-label="Contents of this page" hidden>
+				<div class="nt-phead"><span>Contents</span><button type="button" class="nt-b nt-sb" id="nt-tocx" title="Close the contents (O)" aria-label="Close the contents">✕</button></div>
+				<div class="nt-seg nt-tocmode" id="nt-tocmode"><button type="button" data-m="h">Headings</button><button type="button" data-m="all">Everything</button></div>
+				<nav class="nt-toclist" id="nt-toclist"></nav>
+				<p class="tu-note nt-tochint" id="nt-tochint"></p>
+				<div class="nt-grip nt-grip--toc" id="nt-tgrip" role="separator" aria-orientation="vertical" aria-label="Width of the contents" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
+			</aside>
 		</div>
 
 		<div class="nt-pop" id="nt-recp" hidden role="dialog" aria-labelledby="nt-rech">
@@ -1100,7 +1158,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=2" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

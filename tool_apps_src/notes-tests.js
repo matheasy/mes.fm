@@ -61,4 +61,19 @@ eq(M.lib.pages.map(function (p) { return p.id + ":" + p.title; }).sort(), ["p:ne
 eq(M.pages.p.blocks, [1], "newer page content wins");
 var M2 = N.merge(a, N.normalize({ books: a.books, secs: a.secs, pages: [], tomb: { p: 9 } }), {}, {}); ok(!N.find(M2.lib.pages, "p"), "tomb wins over older edit");
 var bk = N.readBackup(JSON.stringify(N.backup(a, { p: { u: 1, blocks: [{ t: "img", key: "k1" }] } }))); eq(N.blobKeys(bk.pages), ["k1"], "backup + blob keys");
+// table of contents
+var TP = { blocks: [
+	{ id: "c", t: "text", x: 50, y: 400, html: "<div>plain words here</div>" },
+	{ id: "a", t: "text", x: 300, y: 100, html: "<h1>Chain rule</h1><div>x</div><h2>Example &amp; proof</h2>" },
+	{ id: "i", t: "img", x: 40, y: 105, name: "graph.png" },
+	{ id: "m", t: "math", x: 50, y: 600, tex: "\\int x\\,dx" }] };
+var T1 = N.tocItems(TP);
+eq(T1.map(function (x) { return x.id + x.n + ":" + x.t; }), ["a0:Chain rule", "a1:Example & proof"], "toc headings only when headings exist");
+eq(T1.map(function (x) { return x.lv; }), [1, 2], "toc levels");
+var T2 = N.tocItems(TP, true);
+eq(T2.map(function (x) { return x.id; }), ["i", "a", "a", "c", "m"], "toc all, same row = left first");
+eq(T2[3].t, "plain words here", "toc first line of a text box");
+var T3 = N.tocItems({ blocks: [{ id: "z", t: "text", x: 0, y: 0, html: "only text" }] });
+eq(T3.length === 1 && T3[0].lv === 4, true, "toc with no headings lists the boxes");
+eq(N.tocItems(null), [], "toc empty page");
 console.log((n - bad) + "/" + n + " passed"); if (bad) process.exit(1);

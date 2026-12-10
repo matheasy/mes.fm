@@ -9,7 +9,7 @@
 	function $(id) { return document.getElementById(id); }
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 	var UKEY = "mes-notes:ui";
-	var ui = { tool: "type", pen: 0, pens: N.PENS.map(function (p) { return Object.assign({ k: "pen" }, p); }), press: true, finger: false, cur: true, mcur: false, light: false, panes: true, sw: 0, pw: 0, z: 1 };
+	var ui = { tool: "type", pen: 0, pens: N.PENS.map(function (p) { return Object.assign({ k: "pen" }, p); }), press: true, finger: false, cur: true, mcur: false, light: false, panes: true, sw: 0, pw: 0, z: 1, right: false, toc: false, tocm: "", tw: 0 };
 	try { var u0 = JSON.parse(localStorage.getItem(UKEY) || "null"); if (u0) { ui = Object.assign(ui, u0); if (!Array.isArray(ui.pens) || !ui.pens.length) ui.pens = N.PENS.slice(); } } catch (e) { /* ignore */ }
 	function saveUi() { try { localStorage.setItem(UKEY, JSON.stringify(ui)); } catch (e) { /* ignore */ } }
 
@@ -95,7 +95,7 @@
 		});
 		root.appendChild(m);
 		var r = root.getBoundingClientRect(), br = btn.getBoundingClientRect ? btn.getBoundingClientRect() : { left: btn.x, bottom: btn.y, top: btn.y };
-		m.style.position = "absolute"; m.style.left = Math.max(4, Math.min(r.width - 260, br.left - r.left)) + "px"; m.style.top = Math.max(4, Math.min(r.height - 120, br.bottom - r.top + 2)) + "px";
+		m.style.position = "absolute"; var mw = m.offsetWidth || 260, mh = m.offsetHeight || 120; m.style.left = Math.max(4, Math.min(r.width - mw - 4, br.left - r.left)) + "px"; m.style.top = Math.max(4, Math.min(r.height - Math.min(mh, r.height - 8) - 4, br.bottom - r.top + 2)) + "px";
 		var b0 = m.querySelector("button"); if (b0) b0.focus();
 		return m;
 	}
@@ -105,8 +105,22 @@
 	}
 	document.addEventListener("pointerdown", function (e) { if (!e.target.closest(".nt-menu, .nt-dd > button, .nt-bookbtn")) closeMenus(); });
 	root.querySelectorAll(".nt-dd > button").forEach(function (b) {
-		b.addEventListener("click", function () { var m = b.parentNode.querySelector(".nt-menu"), open = m.hidden; closeMenus(); m.hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false"); if (open && m.id === "nt-filemenu") paintState(); });
+		b.addEventListener("click", function () { var m = b.parentNode.querySelector(".nt-menu"), open = m.hidden; closeMenus(); m.hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false"); if (open && m.id === "nt-filemenu") paintState(); if (open) fitMenu(m, b); });
 	});
+	/* a toolbar menu opens under its button but never past the edges of the window (the toolbar wraps, so a
+	   right-aligned menu could run off the left side) */
+	function fitMenu(m, btn) {
+		m.classList.add("nt-fixed"); m.style.maxHeight = ""; m.style.left = "0px"; m.style.top = "0px";
+		var br = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, w = m.offsetWidth, h = m.offsetHeight;
+		var left = m.classList.contains("nt-menu--r") ? br.right - w : br.left;
+		left = Math.max(6, Math.min(vw - w - 6, left));
+		var below = vh - br.bottom - 10, above = br.top - 10, top;
+		if (h <= below || below >= above) { top = br.bottom + 4; if (h > below) m.style.maxHeight = Math.max(120, below) + "px"; }
+		else { if (h > above) m.style.maxHeight = above + "px"; top = br.top - 4 - Math.min(h, above); }
+		m.style.left = left + "px"; m.style.top = top + "px";
+	}
+	window.addEventListener("resize", function () { root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); });
+	window.addEventListener("scroll", function () { root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); }, { passive: true });
 	function colorMenu(btn, set) { menuAt(btn, N.COLORS.map(function (c) { return { html: '<span style="display:inline-block;width:1em;height:1em;border-radius:3px;vertical-align:-2px;margin-right:0.6em;background:' + c + '"></span>' + c, f: function () { set(c); } }; })); }
 	$("nt-bookbtn").onclick = function () {
 		var items = [{ head: "Notebooks" }];
@@ -203,7 +217,7 @@
 		box.innerHTML = list.map(function (p) { return '<button type="button" class="nt-pg' + (p.id === cur.page ? " is-on" : "") + '" data-id="' + p.id + '" data-lv="' + p.lv + '" role="option" aria-selected="' + (p.id === cur.page) + '" draggable="true"><span>' + esc(N.untitled(p)) + "</span></button>"; }).join("") || '<p class="tu-note" style="padding:0 0.8em">No pages yet.</p>';
 		$("nt-sechead").textContent = (N.find(L.secs, cur.sec) || { name: "Pages" }).name;
 	}
-	$("nt-plist").addEventListener("click", function (e) { var b = e.target.closest(".nt-pg"); if (b) { if (results) { var p = N.find(L.pages, b.dataset.id); if (p && p.sec !== cur.sec) { var s = N.find(L.secs, p.sec); if (s && s.book !== cur.book) { cur.book = s.book; paintBook(); } cur.sec = p.sec; paintSecs(); } } openPage(b.dataset.id, results ? $("nt-q").value : ""); } });
+	$("nt-plist").addEventListener("click", function (e) { var b = e.target.closest(".nt-pg"); if (b) { if (results) { var p = N.find(L.pages, b.dataset.id); if (p && p.sec !== cur.sec) { var s = N.find(L.secs, p.sec); if (s && s.book !== cur.book) { cur.book = s.book; paintBook(); } cur.sec = p.sec; paintSecs(); } } openPage(b.dataset.id, results ? $("nt-q").value : ""); if (narrow()) setPanes(false); } });
 	$("nt-plist").addEventListener("contextmenu", function (e) {
 		var b = e.target.closest(".nt-pg"); if (!b || results) return; e.preventDefault(); var id = b.dataset.id, p = N.find(L.pages, id), s = N.find(L.secs, p.sec);
 		var items = [{ t: "⧉ Duplicate page", f: function () { dupPage(id); } }];
@@ -306,13 +320,13 @@
 		blocksEl.innerHTML = "";
 		var has = !!page;
 		$("nt-head").hidden = !has;
-		if (!has) { blocksEl.innerHTML = '<div style="position:absolute;left:48px;top:40px;color:var(--nt-muted)">' + (cur.sec ? "This section has no pages yet. Press <b>＋ Page</b>." : "Make a section first.") + "</div>"; layout(); drawInk(); return; }
+		if (!has) { if (ui.toc) setTimeout(paintToc, 0); blocksEl.innerHTML = '<div style="position:absolute;left:48px;top:40px;color:var(--nt-muted)">' + (cur.sec ? "This section has no pages yet. Press <b>＋ Page</b>." : "Make a section first.") + "</div>"; layout(); drawInk(); return; }
 		var m = N.find(L.pages, page.id) || { title: "", c: now() };
 		$("nt-title").value = m.title || "";
 		var d = N.dateText(m.c); $("nt-date").innerHTML = "<span>" + esc(d.date) + "</span><span>" + esc(d.time) + "</span>";
 		pg.className = "nt-page bg-" + page.bg;
 		page.blocks.forEach(mountBlock);
-		paintBg(); layout(); drawInk();
+		paintBg(); layout(); drawInk(); if (ui.toc) paintToc();
 	}
 	function heights() { var h = {}; blocksEl.querySelectorAll(".nt-blk").forEach(function (el) { h[el.dataset.id] = el.offsetHeight; }); return h; }
 	var size = { w: MINW, h: MINH };
@@ -381,10 +395,23 @@
 			$("nt-swatches").innerHTML = cols.map(function (c) { return '<button type="button" class="nt-sw' + (p.c === c ? " is-on" : "") + '" data-c="' + c + '" title="' + (c === "auto" ? "Black (white in dark mode)" : c) + '" style="background:' + (c === "auto" ? "linear-gradient(135deg,#111 50%,#eee 50%)" : c) + '"></button>'; }).join("") + '<span class="nt-sw nt-swc" title="Any colour"><input type="color" id="nt-anyc" value="' + (/^#[0-9a-f]{6}$/i.test(p.c) ? p.c : "#000000") + '"></span>' +
 				'<button type="button" class="nt-b" id="nt-pkind" title="Pen or highlighter">' + (p.k === "hl" ? "▮ Highlighter" : "✎ Pen") + "</button>" + (ui.pens.length > 1 ? '<button type="button" class="nt-b" id="nt-pdel" title="Remove this pen">🗑</button>' : "");
 			$("nt-size").value = p.s; $("nt-sizev").textContent = (+p.s).toFixed(1);
+			placePenopt();
 		}
 		root.classList.toggle("nt-inking", !!INK[ui.tool]);
 		root.classList.toggle("nt-hand", ui.tool === "hand");
 	}
+	/* the colour + size strip floats just under the toolbar, lined up with the pens (it used to sit in the toolbar
+	   and push the page down a row, moving everything under the pen) */
+	function placePenopt() {
+		var o = $("nt-penopt"), bar = $("nt-bar"); if (o.hidden) return;
+		var pb = $("nt-pens").getBoundingClientRect(), r = bar.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+		o.style.top = (r.bottom + 3) + "px"; o.style.maxWidth = Math.max(160, Math.min(vw, r.right) - Math.max(0, r.left) - 10) + "px";
+		var w = o.offsetWidth, left = Math.max(Math.max(6, r.left + 4), Math.min(Math.min(vw, r.right) - w - 6, pb.left));
+		o.style.left = left + "px";
+	}
+	window.addEventListener("resize", placePenopt); window.addEventListener("scroll", placePenopt, { passive: true });
+	$("nt-bar").addEventListener("scroll", function () { placePenopt(); root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); }, { passive: true });
+	if (window.ResizeObserver) new ResizeObserver(placePenopt).observe($("nt-bar"));
 	function setTool(t, pen) { if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
@@ -558,7 +585,7 @@
 	function syncText(el) { var b = page && textBlock(el.dataset.id), tx = el.querySelector(".nt-tx"); if (b && tx && b.html !== tx.innerHTML) { b.html = tx.innerHTML; return true; } return false; }
 	function syncAllText() { if (!page) return; var any = false; blocksEl.querySelectorAll(".nt-t-text").forEach(function (el) { if (syncText(el)) any = true; }); if (any) { page.u = now(); var m = N.find(L.pages, page.id); if (m) { m.u = page.u; dirtyLib = true; } } }
 	function newTextAt(p) {
-		snap(); var b = { id: N.uid(), t: "text", x: Math.max(4, p.x - 6), y: Math.max(4, p.y - 12), w: 600, html: "" };
+		snap(); var x = Math.max(4, p.x - 6), room = (scroll.scrollLeft + scroll.clientWidth) / ui.z - x - 24, b = { id: N.uid(), t: "text", x: x, y: Math.max(4, p.y - 12), w: Math.round(Math.max(220, Math.min(600, room))), html: "" };
 		page.blocks.push(b); var el = mountBlock(b); var tx = el.querySelector(".nt-tx"); tx.focus(); return el;
 	}
 	function addBlock(b, focus) { snap(); b.id = b.id || N.uid(); page.blocks.push(b); var el = mountBlock(b); layout(); touchPage(true); if (focus) el.scrollIntoView({ block: "nearest", inline: "nearest" }); return el; }
@@ -791,18 +818,90 @@
 	}
 	$("nt-zin").onclick = function () { zoomTo(ui.z * 1.2); }; $("nt-zout").onclick = function () { zoomTo(ui.z / 1.2); }; $("nt-zv").onclick = function () { zoomTo(1); };
 	scroll.addEventListener("wheel", function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); var r = scroll.getBoundingClientRect(); zoomTo(ui.z * Math.pow(1.0015, -e.deltaY), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-	function paintPanes() { root.classList.toggle("nt-nopanes", !ui.panes); $("nt-panes").setAttribute("aria-pressed", ui.panes ? "true" : "false"); if (ui.sw) root.style.setProperty("--nt-sw", ui.sw + "px"); if (ui.pw) root.style.setProperty("--nt-pw", ui.pw + "px"); }
-	$("nt-panes").onclick = function () { ui.panes = !ui.panes; saveUi(); paintPanes(); };
-	[["nt-sgrip", "sw", "nt-side"], ["nt-pgrip", "pw", "nt-pagesp"]].forEach(function (g) {
-		var el = $(g[0]);
+	function narrow() { return root.clientWidth <= 760 || window.innerWidth <= 760; }
+	function paintPanes() {
+		root.classList.toggle("nt-nopanes", !ui.panes); root.classList.toggle("nt-right", !!ui.right);
+		$("nt-panes").setAttribute("aria-pressed", ui.panes ? "true" : "false");
+		$("nt-showp").hidden = !!ui.panes;
+		$("nt-hidep").firstChild.nodeValue = ui.right ? "› " : "‹ ";
+		$("nt-tocp").hidden = !ui.toc; $("nt-tocbtn").setAttribute("aria-pressed", ui.toc ? "true" : "false");
+		[["sw", "--nt-sw"], ["pw", "--nt-pw"], ["tw", "--nt-tw"]].forEach(function (k) { if (ui[k[0]]) root.style.setProperty(k[1], ui[k[0]] + "px"); else root.style.removeProperty(k[1]); });
+		if (ui.toc) paintToc();
+	}
+	function setPanes(on) { ui.panes = on; if (on && narrow()) ui.toc = false; saveUi(); paintPanes(); }
+	function setToc(on) { ui.toc = on; if (on && narrow()) ui.panes = false; saveUi(); paintPanes(); }
+	$("nt-panes").onclick = function () { setPanes(!ui.panes); };
+	$("nt-hidep").onclick = function () { setPanes(false); };
+	$("nt-showp").onclick = function () { setPanes(true); };
+	$("nt-flip").onclick = function () { ui.right = !ui.right; saveUi(); paintPanes(); toast(ui.right ? "The lists are on the right now." : "The lists are on the left now."); };
+	$("nt-tocbtn").onclick = function () { setToc(!ui.toc); };
+	$("nt-tocx").onclick = function () { setToc(false); };
+	/* resize grips: drag (mouse, touch, pen), arrow keys, double-click = normal width. A grip on a list's outer edge
+	   (lists on the right, or the contents panel) grows the other way. */
+	[["nt-sgrip", "sw", "nt-side", 1], ["nt-pgrip", "pw", "nt-pagesp", 1], ["nt-tgrip", "tw", "nt-tocp", -1]].forEach(function (g) {
+		var el = $(g[0]), MIN = 150, MAX = 640;
+		function dir() { return (ui.right ? -1 : 1) * g[3]; }
+		function setW(w) { ui[g[1]] = Math.round(Math.max(MIN, Math.min(MAX, root.clientWidth - 260, w))); paintPanes(); layout(); drawInkNow(); }
 		el.addEventListener("pointerdown", function (e) {
-			e.preventDefault(); el.setPointerCapture(e.pointerId); var x0 = e.clientX, w0 = $(g[2]).offsetWidth;
-			function mv(ev) { ui[g[1]] = Math.max(140, Math.min(420, w0 + ev.clientX - x0)); paintPanes(); }
-			function up() { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); saveUi(); }
-			el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up);
+			if (e.button) return; e.preventDefault(); el.setPointerCapture(e.pointerId); var x0 = e.clientX, w0 = $(g[2]).offsetWidth, d = dir();
+			el.classList.add("is-drag"); root.classList.add("nt-resizing");
+			function mv(ev) { setW(w0 + (ev.clientX - x0) * d); }
+			function up() { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); el.classList.remove("is-drag"); root.classList.remove("nt-resizing"); saveUi(); }
+			el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
 		});
-		el.addEventListener("dblclick", function () { ui[g[1]] = 0; root.style.removeProperty(g[1] === "sw" ? "--nt-sw" : "--nt-pw"); saveUi(); });
+		el.addEventListener("keydown", function (e) {
+			var step = e.shiftKey ? 60 : 16;
+			if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setW($(g[2]).offsetWidth + (e.key === "ArrowRight" ? step : -step) * dir()); saveUi(); }
+			else if (e.key === "Enter" || e.key === "Home") { e.preventDefault(); ui[g[1]] = 0; paintPanes(); saveUi(); }
+		});
+		el.addEventListener("dblclick", function () { ui[g[1]] = 0; paintPanes(); layout(); drawInkNow(); saveUi(); });
 	});
+
+	/* ---------- contents (table of contents of this page) ---------- */
+	var tocItems = [], tocTimer = 0, KIND_ICON = { img: "🖼", video: "🎞", embed: "▶", math: "∑", text: "" };
+	function tocMode() { return ui.tocm === "all" ? "all" : "h"; }
+	function paintToc() {
+		if (!ui.toc) return;
+		syncAllText();
+		var all = tocMode() === "all", list = $("nt-toclist"), hint = $("nt-tochint");
+		tocItems = page ? N.tocItems(page, all) : [];
+		var hasHeads = tocItems.some(function (it) { return it.kind === "h"; });
+		$("nt-tocmode").querySelectorAll("button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.m === (all || !hasHeads ? "all" : "h")); });
+		list.innerHTML = tocItems.map(function (it, i) { return '<button type="button" class="nt-tocit" data-i="' + i + '" data-lv="' + it.lv + '" title="' + esc(it.t) + '">' + (KIND_ICON[it.kind] ? "<i>" + KIND_ICON[it.kind] + "</i>" : "") + esc(it.t) + "</button>"; }).join("");
+		hint.textContent = !page ? "" : !tocItems.length ? "Nothing on this page yet." : hasHeads ? "" : "No headings yet, so every box is listed. Make a line a heading with the Normal ▾ menu (Heading 1, 2, 3).";
+		tocSpy();
+	}
+	function tocSoon() { if (!ui.toc) return; clearTimeout(tocTimer); tocTimer = setTimeout(paintToc, 350); }
+	changeHooks.push(tocSoon);
+	$("nt-tocmode").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; ui.tocm = b.dataset.m === "all" ? "all" : ""; saveUi(); paintToc(); };
+	function tocTarget(it) {
+		var el = blockEl(it.id); if (!el) return null;
+		if (it.n >= 0) { var h = el.querySelectorAll(".nt-tx h1, .nt-tx h2, .nt-tx h3")[it.n]; if (h) return { box: el, el: h }; }
+		return { box: el, el: el };
+	}
+	function goTo(it) {
+		var t = tocTarget(it); if (!t) return;
+		var sr = scroll.getBoundingClientRect(), er = t.el.getBoundingClientRect();
+		var top = scroll.scrollTop + er.top - sr.top - 40, left = scroll.scrollLeft;
+		if (er.left < sr.left + 10 || er.left > sr.right - 80) left = scroll.scrollLeft + er.left - sr.left - 40;
+		scroll.scrollTo({ top: Math.max(0, top), left: Math.max(0, left), behavior: "smooth" });
+		t.el.classList.remove("nt-flash"); void t.el.offsetWidth; t.el.classList.add("nt-flash");
+		setTimeout(function () { t.el.classList.remove("nt-flash"); }, 1700);
+		if (narrow()) setToc(false);
+	}
+	$("nt-toclist").addEventListener("click", function (e) { var b = e.target.closest(".nt-tocit"); if (b && tocItems[+b.dataset.i]) goTo(tocItems[+b.dataset.i]); });
+	$("nt-toclist").addEventListener("keydown", function (e) {
+		var b = e.target.closest(".nt-tocit"); if (!b) return;
+		if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); var n = e.key === "ArrowDown" ? b.nextElementSibling : b.previousElementSibling; if (n) n.focus(); }
+	});
+	/* which part is at the top of the screen: the last item whose place is above the top quarter */
+	function tocSpy() {
+		if (!ui.toc || !tocItems.length) return;
+		var sr = scroll.getBoundingClientRect(), line = sr.top + Math.min(90, sr.height * 0.25), on = 0;
+		tocItems.forEach(function (it, i) { var t = tocTarget(it); if (t && t.el.getBoundingClientRect().top <= line) on = i; });
+		$("nt-toclist").querySelectorAll(".nt-tocit").forEach(function (b, i) { var is = i === on; if (b.classList.contains("is-on") !== is) { b.classList.toggle("is-on", is); if (is) { var lr = $("nt-toclist").getBoundingClientRect(), r = b.getBoundingClientRect(); if (r.top < lr.top || r.bottom > lr.bottom) b.scrollIntoView({ block: "nearest" }); } } });
+	}
+	scroll.addEventListener("scroll", function () { if (ui.toc) { clearTimeout(tocSpy._t); tocSpy._t = setTimeout(tocSpy, 60); } }, { passive: true });
 
 	/* ---------- title ---------- */
 	$("nt-title").addEventListener("input", function () { var m = page && N.find(L.pages, page.id); if (!m) return; m.title = this.value.slice(0, 300); m.u = now(); touchLib(); clearTimeout(this._t); this._t = setTimeout(paintPages, 250); });
@@ -815,7 +914,7 @@
 		if (e.key === " " && !typing && !spaceHand && INK[ui.tool]) { spaceHand = true; e.preventDefault(); return; }
 		if (mod && (e.key === "z" || e.key === "Z") && !typing) { e.preventDefault(); if (e.shiftKey) redoIt(); else undo(); return; }
 		if (mod && (e.key === "y" || e.key === "Y") && !typing) { e.preventDefault(); redoIt(); return; }
-		if (mod && (e.key === "e" || e.key === "E")) { e.preventDefault(); if (!ui.panes) { ui.panes = true; paintPanes(); } $("nt-q").focus(); return; }
+		if (mod && (e.key === "e" || e.key === "E")) { e.preventDefault(); if (!ui.panes) setPanes(true); $("nt-q").focus(); return; }
 		if (mod && e.altKey && (e.key === "n" || e.key === "N")) { e.preventDefault(); newPage(); return; }
 		if (mod && (e.key === "=" || e.key === "+")) { e.preventDefault(); zoomTo(ui.z * 1.2); return; }
 		if (mod && e.key === "-") { e.preventDefault(); zoomTo(ui.z / 1.2); return; }
@@ -829,7 +928,7 @@
 		var k = e.key.toLowerCase();
 		if (k === "t") setTool("type"); else if (k === "p") { if (api.recKey && api.recKey("p")) return; setTool("pen", ui.pens[ui.pen] && ui.pens[ui.pen].k === "pen" ? ui.pen : 0); } else if (k === "e") setTool("eraser"); else if (k === "l") setTool("lasso"); else if (k === "k") setTool("laser"); else if (k === "h") setTool("hand");
 		else if (k === "r" && api.recKey) api.recKey("r");
-		else if (k === "\\") { ui.panes = !ui.panes; saveUi(); paintPanes(); }
+		else if (k === "\\") setPanes(!ui.panes); else if (k === "o") setToc(!ui.toc);
 		else if (/^[1-9]$/.test(k) && ui.pens[+k - 1]) setTool("pen", +k - 1);
 	});
 	document.addEventListener("keyup", function (e) { if (e.key === " ") spaceHand = false; });
@@ -883,7 +982,7 @@
 	/* ---------- api for record.js / import.js ---------- */
 	var api = {
 		N: N, root: root, stage: stage, toast: toast, esc: esc, $: $, ui: ui, saveUi: saveUi, download: download,
-		lib: function () { return L; }, cur: cur, page: function () { return page; }, setPanes: function (on) { ui.panes = on; paintPanes(); },
+		lib: function () { return L; }, cur: cur, page: function () { return page; }, setPanes: function (on) { ui.panes = on; paintPanes(); }, panesOn: function () { return ui.panes; },
 		blobPut: blobPut, blobGet: blobGet, blobKeys: blobKeys, addBlob: addBlob, pagePut: pagePut, pageGet: pageGet, pagesAll: pagesAll, pageDel: pageDel, kvPut: kvPut, flushAll: flushAll, sanitize: sanitize, imgSize: imgSize,
 		openPop: openPop, closePop: closePop, newPage: newPage, openPage: openPage, openSec: openSec, openBook: openBook, addBlock: addBlock, layout: layout, touchPage: touchPage, touchLib: touchLib,
 		snap: snap, renderPage: renderPage, onChange: function (f) { changeHooks.push(f); },
