@@ -204,5 +204,43 @@ ok(M.safeName('a/b:c?') === 'a b c', 'safe name');
 	ok(Object.keys(M.RELIEF_PRESETS).length >= 5, 'presets');
 })();
 
+// tablet / laptop stand: side profile is a simple polygon, the pocket keeps a wall everywhere, the slope has the asked angle
+(function () {
+	function segX(a, b, c, d) { var o = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }; return o(a, b, c) * o(a, b, d) < -1e-9 && o(c, d, a) * o(c, d, b) < -1e-9; }
+	function simple(P) { for (var i = 0; i < P.length; i++) for (var j = i + 2; j < P.length; j++) { if (i === 0 && j === P.length - 1) continue; if (segX(P[i], P[(i + 1) % P.length], P[j], P[(j + 1) % P.length])) return false; } return true; }
+	function dSeg(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+	function inside(p, P) { var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > p[1]) !== (P[j][1] > p[1]) && p[0] < (P[j][0] - P[i][0]) * (p[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
+	var bad = 0, holes = 0, cases = 0;
+	[5, 10, 15, 20, 30, 45, 60, 70].forEach(function (angle) { [0, 10, 14].forEach(function (slot) { [0, 6].forEach(function (lip) { [2, 4, 6].forEach(function (wall) {
+		cases++;
+		var r = M.standProfile({ angle: angle, slot: slot, lip: lip, wall: wall, sup: angle > 50 ? 80 : 110 }), o = r.o;
+		if (!(M.polyArea(o) > 0) || !simple(o) || o.some(function (q) { return q[1] < -1e-9 || q[0] < -1e-9; })) { bad++; return; }
+		var minY = Math.min.apply(null, o.filter(function (q) { return q[0] > 1e-6 && q[0] < r.depth - 1e-6; }).map(function (q) { return q[1]; }).filter(function (y) { return y > 1e-6; }));
+		if (minY < wall - 1e-6) bad++;                                                    // groove / slope never thinner than a wall above the base
+		r.holes.forEach(function (h) {
+			holes++;
+			var ok2 = simple(h) && h.every(function (q) { return inside(q, o); });
+			h.forEach(function (q) { for (var i = 0; i < o.length; i++) if (dSeg(q, o[i], o[(i + 1) % o.length]) < wall - 1e-3) ok2 = false; });
+			if (!ok2) bad++;
+		});
+	}); }); }); });
+	ok(bad === 0, 'stand profiles valid in ' + cases + ' cases (' + holes + ' pockets), bad ' + bad);
+	var r20 = M.standProfile({ angle: 20 }), o = r20.o, ang = null;
+	for (var i = 0; i < o.length; i++) { var a = o[i], b = o[(i + 1) % o.length], L2 = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L2 > 100 && Math.abs(b[1] - a[1]) > 1) ang = Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI); }
+	ok(ang !== null && Math.abs((ang > 90 ? 180 - ang : ang) - 20) < 0.01, 'slope edge is at 20 degrees (' + ang + ')');
+	ok(r20.depth < 200 && r20.height < 200, 'default stand fits a small printer');
+	var two = M.standShapes({ angle: 20 }), b1 = M.bounds2(two.shapes[0].o), b2 = M.bounds2(two.shapes[1].o);
+	ok(two.shapes.length === 2 && (b2.miny >= b1.maxy + 9.99 || b2.minx >= b1.maxx + 9.99), '2 pieces lie apart');
+	var steep = M.standShapes({ angle: 60 }), s1 = M.bounds2(steep.shapes[0].o), s2 = M.bounds2(steep.shapes[1].o);
+	ok(s2.minx >= s1.maxx + 9.99, 'tall pieces go side by side');
+	ok(M.standShapes({ pieces: 1 }).shapes.length === 1 && M.standShapes({ pieces: '1' }).shapes.length === 1, '1 piece');
+	var q = M.standParams({ angle: 200, slot: -3, wall: 0.5, hollow: '0' }); ok(q.angle === 70 && q.slot === 0 && q.wall === 2 && q.hollow === 0, 'settings clamped');
+	ok(M.validObj({ type: 'stand', p: {}, pos: [0, 0, 0], rot: [0, 0, 0], scl: [1, 1, 1] }), 'stand is a valid project object');
+	global.window = { MES3D: M }; require('./3d-studio/templates.js');
+	var tp = global.window.TD_TEMPLATES.filter(function (t) { return /stand/.test(t.id); });
+	ok(tp.length === 3 && tp.every(function (t) { var m = t.make(); return m.length === 1 && M.validObj(Object.assign({ pos: [0, 0, 0] }, m[0])); }), 'stand templates make valid objects');
+	ok(M.STAND_DEF.angle === 20, 'defaults');
+})();
+
 console.log(fails ? fails + ' of ' + n + ' checks FAILED' : 'all ' + n + ' checks passed');
 process.exit(fails ? 1 : 0);

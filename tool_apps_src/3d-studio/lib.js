@@ -302,6 +302,66 @@
 		}
 		return { pts: o, pitch: rp, tip: ra, root: rf };
 	}
+	/* Tablet / laptop drawing stand: side profile (x = front to back, y = up, mm), extruded by w. Printed lying on its side, so it needs no supports.
+	 * p: angle (deg, 5-70), slot (device thickness = groove width along the slope, 0 = none), lip (height above the slope, 0 = none), sup (slope length),
+	 * wall, hollow (1 = pocket under the slope), pieces (1 or 2 copies side by side), gap (space between them on the plate). */
+	var STAND_DEF = { angle: 20, slot: 10, lip: 6, sup: 110, w: 30, wall: 4, hollow: 1, pieces: 2, gap: 10 };
+	function clipHalf(poly, a, b, c) { // keep a*x + b*y + c >= 0
+		var o = [];
+		for (var i = 0; i < poly.length; i++) {
+			var P = poly[i], Q = poly[(i + 1) % poly.length], fp = a * P[0] + b * P[1] + c, fq = a * Q[0] + b * Q[1] + c;
+			if (fp >= 0) o.push(P);
+			if ((fp >= 0) !== (fq >= 0)) { var t = fp / (fp - fq); o.push([P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t]); }
+		}
+		return o;
+	}
+	function standParams(p) {
+		var q = {}, k, n = function (v, d, lo, hi) { v = +v; if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); };
+		p = p || {};
+		q.angle = n(p.angle, STAND_DEF.angle, 5, 70); q.wall = n(p.wall, STAND_DEF.wall, 2, 20);
+		q.slot = n(p.slot, STAND_DEF.slot, 0, 40); q.lip = n(p.lip, STAND_DEF.lip, 0, 40);
+		q.sup = n(p.sup, STAND_DEF.sup, 20, 400); q.w = n(p.w, STAND_DEF.w, 5, 400);
+		q.hollow = +p.hollow === 0 ? 0 : 1; q.pieces = +p.pieces === 1 ? 1 : 2; q.gap = n(p.gap, STAND_DEF.gap, 2, 200);
+		for (k in q) q[k] = +(+q[k]).toFixed(4);
+		return q;
+	}
+	function standProfile(p0) {
+		var p = standParams(p0), A = p.angle * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A), wl = p.wall;
+		var lt = p.lip > 0 ? wl : 0, gd = p.slot > 0 ? Math.min(3, wl * 0.75) : 0;          // lip thickness, groove depth
+		var By = Math.max(wl, wl + gd * ca - lt * sa), Bx = p.lip * sa;                      // where the slope line starts
+		var P = function (s, t) { return [Bx + s * ca - t * sa, By + s * sa + t * ca]; };    // s along the slope, t straight up from it
+		var s1 = lt + p.slot, sE = s1 + p.sup, o = [];
+		var top = p.lip > 0 ? P(0, p.lip) : P(0, 0);
+		o.push([top[0], 0]);
+		if (p.lip > 0) { o.push(P(0, p.lip)); o.push(P(lt, p.lip)); }
+		if (p.slot > 0) { o.push(P(lt, -gd)); o.push(P(s1, -gd)); }
+		o.push(P(s1, 0)); o.push(P(sE, 0));
+		var back = P(sE, 0); o.push([back[0], 0]);
+		o = o.map(function (q) { return [+q[0].toFixed(3), +q[1].toFixed(3)]; }).filter(function (q, i, a) { var r = a[(i + a.length - 1) % a.length]; return i === 0 || Math.hypot(q[0] - r[0], q[1] - r[1]) > 1e-3; });
+		var holes = [];
+		if (p.hollow) {
+			var sk = s1 + wl, hb = wl + 0.4, big = [[top[0] - 10, hb], [back[0] - wl, hb], [back[0] - wl, back[1] + 10], [top[0] - 10, back[1] + 10]];   // floor a bit above y = wall: a pocket edge in line with an outline corner made earcut leave T-junctions
+			var h = clipHalf(big, sa, -ca, -(sa * Bx - ca * By) - wl);              // at least one wall below the slope (t <= -wall)
+			h = clipHalf(h, ca, sa, -(ca * Bx + sa * By) - sk);                      // behind the groove's back wall (s >= s1 + wall)
+			if (h.length === 3) h = clipHalf(h, 1, 0, -(bounds2(h).minx + 2 * wl));     // blunt a sharp triangle tip (a triangular pocket left T-junctions in the mesh)
+			if (h.length >= 3) {
+				var bb = bounds2(h);
+				if (Math.abs(polyArea(h)) > 60 && bb.w > 3 * wl && bb.h > 2 * wl) holes.push(h.map(function (q) { return [+q[0].toFixed(3), +q[1].toFixed(3)]; }));
+			}
+		}
+		var bo = bounds2(o);
+		return { p: p, o: ccw(o), holes: holes.map(function (h) { return ccw(h); }), depth: bo.w, height: bo.h, slopeTop: back[1], lipTop: top[1] };
+	}
+	// every piece as an extrude shape; 2 pieces lie next to each other on the plate (along the profile's shorter side)
+	function standShapes(p0) {
+		var r = standProfile(p0), out = [];
+		var side = r.height > r.depth;                                                 // tall profiles go side by side, flat ones one behind the other
+		for (var i = 0; i < r.p.pieces; i++) {
+			var dx = side ? i * (r.depth + r.p.gap) : 0, dy = side ? 0 : i * (r.height + r.p.gap), mv = function (a) { return a.map(function (q) { return [q[0] + dx, q[1] + dy]; }); };
+			out.push({ o: mv(r.o), h: r.holes.map(mv) });
+		}
+		return { shapes: out, prof: r };
+	}
 	function bounds2(pts) { var b = { minx: Infinity, miny: Infinity, maxx: -Infinity, maxy: -Infinity }; pts.forEach(function (p) { if (p[0] < b.minx) b.minx = p[0]; if (p[0] > b.maxx) b.maxx = p[0]; if (p[1] < b.miny) b.miny = p[1]; if (p[1] > b.maxy) b.maxy = p[1]; }); b.w = b.maxx - b.minx; b.h = b.maxy - b.miny; return b; }
 	// move every corner of a counter-clockwise polygon outwards by d (inwards when d < 0); simple miter offset, fine for smooth outlines
 	function offsetPolygon(pts, d) {
@@ -393,7 +453,7 @@
 	}
 
 	// ---------- project files ----------
-	var TYPES = ['box', 'plate', 'sphere', 'cylinder', 'cone', 'pyramid', 'wedge', 'torus', 'tube', 'star', 'heart', 'polygon', 'gear', 'text', 'lathe', 'extrude', 'mesh', 'group'];
+	var TYPES = ['box', 'plate', 'sphere', 'cylinder', 'cone', 'pyramid', 'wedge', 'torus', 'tube', 'star', 'heart', 'polygon', 'gear', 'stand', 'text', 'lathe', 'extrude', 'mesh', 'group'];
 	function validObj(o, depth) {
 		if (!o || typeof o !== 'object' || (depth || 0) > 24) return false;
 		if (TYPES.indexOf(o.type) < 0) return false;
@@ -556,7 +616,7 @@
 
 	var api = { PLATES: PLATES, plateById: plateById, MATERIALS: MATERIALS, materialById: materialById, UNITS: UNITS, parseLength: parseLength, fmtLength: fmtLength, fmtNum: fmtNum, snap: snap,
 		bboxOf: bboxOf, volumeArea: volumeArea, flipWinding: flipWinding, weld: weld, manifoldCheck: manifoldCheck, overhang: overhang, plateFit: plateFit, filament: filament,
-		polyArea: polyArea, ccw: ccw, circlePts: circlePts, roundedRect: roundedRect, starPts: starPts, heartPts: heartPts, polygonPts: polygonPts, gearPts: gearPts, bounds2: bounds2, offsetPolygon: offsetPolygon, cleanProfile: cleanProfile,
+		polyArea: polyArea, ccw: ccw, circlePts: circlePts, roundedRect: roundedRect, starPts: starPts, heartPts: heartPts, polygonPts: polygonPts, gearPts: gearPts, STAND_DEF: STAND_DEF, standParams: standParams, standProfile: standProfile, standShapes: standShapes, clipHalf: clipHalf, bounds2: bounds2, offsetPolygon: offsetPolygon, cleanProfile: cleanProfile,
 		threeMFModel: threeMFModel, THREEMF_TYPES: THREEMF_TYPES, THREEMF_RELS: THREEMF_RELS, hex6: hex6,
 		bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, f32ToB64: f32ToB64, b64ToF32: b64ToF32,
 		alignShifts: alignShifts, resampleGrid: resampleGrid, shapeMask: shapeMask, cleanMask: cleanMask, normHeights: normHeights, edgeDistance: edgeDistance, reliefMesh: reliefMesh, reliefGrid: reliefGrid, luminance: luminance, RELIEF_PRESETS: RELIEF_PRESETS, distributeShifts: distributeShifts, TYPES: TYPES, validObj: validObj, validProject: validProject, safeName: safeName };

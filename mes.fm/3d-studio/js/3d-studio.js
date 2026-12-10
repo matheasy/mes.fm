@@ -420,6 +420,66 @@ var MESImg = (function () {
 		}
 		return { pts: o, pitch: rp, tip: ra, root: rf };
 	}
+	/* Tablet / laptop drawing stand: side profile (x = front to back, y = up, mm), extruded by w. Printed lying on its side, so it needs no supports.
+	 * p: angle (deg, 5-70), slot (device thickness = groove width along the slope, 0 = none), lip (height above the slope, 0 = none), sup (slope length),
+	 * wall, hollow (1 = pocket under the slope), pieces (1 or 2 copies side by side), gap (space between them on the plate). */
+	var STAND_DEF = { angle: 20, slot: 10, lip: 6, sup: 110, w: 30, wall: 4, hollow: 1, pieces: 2, gap: 10 };
+	function clipHalf(poly, a, b, c) { // keep a*x + b*y + c >= 0
+		var o = [];
+		for (var i = 0; i < poly.length; i++) {
+			var P = poly[i], Q = poly[(i + 1) % poly.length], fp = a * P[0] + b * P[1] + c, fq = a * Q[0] + b * Q[1] + c;
+			if (fp >= 0) o.push(P);
+			if ((fp >= 0) !== (fq >= 0)) { var t = fp / (fp - fq); o.push([P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t]); }
+		}
+		return o;
+	}
+	function standParams(p) {
+		var q = {}, k, n = function (v, d, lo, hi) { v = +v; if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); };
+		p = p || {};
+		q.angle = n(p.angle, STAND_DEF.angle, 5, 70); q.wall = n(p.wall, STAND_DEF.wall, 2, 20);
+		q.slot = n(p.slot, STAND_DEF.slot, 0, 40); q.lip = n(p.lip, STAND_DEF.lip, 0, 40);
+		q.sup = n(p.sup, STAND_DEF.sup, 20, 400); q.w = n(p.w, STAND_DEF.w, 5, 400);
+		q.hollow = +p.hollow === 0 ? 0 : 1; q.pieces = +p.pieces === 1 ? 1 : 2; q.gap = n(p.gap, STAND_DEF.gap, 2, 200);
+		for (k in q) q[k] = +(+q[k]).toFixed(4);
+		return q;
+	}
+	function standProfile(p0) {
+		var p = standParams(p0), A = p.angle * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A), wl = p.wall;
+		var lt = p.lip > 0 ? wl : 0, gd = p.slot > 0 ? Math.min(3, wl * 0.75) : 0;          // lip thickness, groove depth
+		var By = Math.max(wl, wl + gd * ca - lt * sa), Bx = p.lip * sa;                      // where the slope line starts
+		var P = function (s, t) { return [Bx + s * ca - t * sa, By + s * sa + t * ca]; };    // s along the slope, t straight up from it
+		var s1 = lt + p.slot, sE = s1 + p.sup, o = [];
+		var top = p.lip > 0 ? P(0, p.lip) : P(0, 0);
+		o.push([top[0], 0]);
+		if (p.lip > 0) { o.push(P(0, p.lip)); o.push(P(lt, p.lip)); }
+		if (p.slot > 0) { o.push(P(lt, -gd)); o.push(P(s1, -gd)); }
+		o.push(P(s1, 0)); o.push(P(sE, 0));
+		var back = P(sE, 0); o.push([back[0], 0]);
+		o = o.map(function (q) { return [+q[0].toFixed(3), +q[1].toFixed(3)]; }).filter(function (q, i, a) { var r = a[(i + a.length - 1) % a.length]; return i === 0 || Math.hypot(q[0] - r[0], q[1] - r[1]) > 1e-3; });
+		var holes = [];
+		if (p.hollow) {
+			var sk = s1 + wl, hb = wl + 0.4, big = [[top[0] - 10, hb], [back[0] - wl, hb], [back[0] - wl, back[1] + 10], [top[0] - 10, back[1] + 10]];   // floor a bit above y = wall: a pocket edge in line with an outline corner made earcut leave T-junctions
+			var h = clipHalf(big, sa, -ca, -(sa * Bx - ca * By) - wl);              // at least one wall below the slope (t <= -wall)
+			h = clipHalf(h, ca, sa, -(ca * Bx + sa * By) - sk);                      // behind the groove's back wall (s >= s1 + wall)
+			if (h.length === 3) h = clipHalf(h, 1, 0, -(bounds2(h).minx + 2 * wl));     // blunt a sharp triangle tip (a triangular pocket left T-junctions in the mesh)
+			if (h.length >= 3) {
+				var bb = bounds2(h);
+				if (Math.abs(polyArea(h)) > 60 && bb.w > 3 * wl && bb.h > 2 * wl) holes.push(h.map(function (q) { return [+q[0].toFixed(3), +q[1].toFixed(3)]; }));
+			}
+		}
+		var bo = bounds2(o);
+		return { p: p, o: ccw(o), holes: holes.map(function (h) { return ccw(h); }), depth: bo.w, height: bo.h, slopeTop: back[1], lipTop: top[1] };
+	}
+	// every piece as an extrude shape; 2 pieces lie next to each other on the plate (along the profile's shorter side)
+	function standShapes(p0) {
+		var r = standProfile(p0), out = [];
+		var side = r.height > r.depth;                                                 // tall profiles go side by side, flat ones one behind the other
+		for (var i = 0; i < r.p.pieces; i++) {
+			var dx = side ? i * (r.depth + r.p.gap) : 0, dy = side ? 0 : i * (r.height + r.p.gap), mv = function (a) { return a.map(function (q) { return [q[0] + dx, q[1] + dy]; }); };
+			out.push({ o: mv(r.o), h: r.holes.map(mv) });
+		}
+		return { shapes: out, prof: r };
+	}
 	function bounds2(pts) { var b = { minx: Infinity, miny: Infinity, maxx: -Infinity, maxy: -Infinity }; pts.forEach(function (p) { if (p[0] < b.minx) b.minx = p[0]; if (p[0] > b.maxx) b.maxx = p[0]; if (p[1] < b.miny) b.miny = p[1]; if (p[1] > b.maxy) b.maxy = p[1]; }); b.w = b.maxx - b.minx; b.h = b.maxy - b.miny; return b; }
 	// move every corner of a counter-clockwise polygon outwards by d (inwards when d < 0); simple miter offset, fine for smooth outlines
 	function offsetPolygon(pts, d) {
@@ -511,7 +571,7 @@ var MESImg = (function () {
 	}
 
 	// ---------- project files ----------
-	var TYPES = ['box', 'plate', 'sphere', 'cylinder', 'cone', 'pyramid', 'wedge', 'torus', 'tube', 'star', 'heart', 'polygon', 'gear', 'text', 'lathe', 'extrude', 'mesh', 'group'];
+	var TYPES = ['box', 'plate', 'sphere', 'cylinder', 'cone', 'pyramid', 'wedge', 'torus', 'tube', 'star', 'heart', 'polygon', 'gear', 'stand', 'text', 'lathe', 'extrude', 'mesh', 'group'];
 	function validObj(o, depth) {
 		if (!o || typeof o !== 'object' || (depth || 0) > 24) return false;
 		if (TYPES.indexOf(o.type) < 0) return false;
@@ -674,7 +734,7 @@ var MESImg = (function () {
 
 	var api = { PLATES: PLATES, plateById: plateById, MATERIALS: MATERIALS, materialById: materialById, UNITS: UNITS, parseLength: parseLength, fmtLength: fmtLength, fmtNum: fmtNum, snap: snap,
 		bboxOf: bboxOf, volumeArea: volumeArea, flipWinding: flipWinding, weld: weld, manifoldCheck: manifoldCheck, overhang: overhang, plateFit: plateFit, filament: filament,
-		polyArea: polyArea, ccw: ccw, circlePts: circlePts, roundedRect: roundedRect, starPts: starPts, heartPts: heartPts, polygonPts: polygonPts, gearPts: gearPts, bounds2: bounds2, offsetPolygon: offsetPolygon, cleanProfile: cleanProfile,
+		polyArea: polyArea, ccw: ccw, circlePts: circlePts, roundedRect: roundedRect, starPts: starPts, heartPts: heartPts, polygonPts: polygonPts, gearPts: gearPts, STAND_DEF: STAND_DEF, standParams: standParams, standProfile: standProfile, standShapes: standShapes, clipHalf: clipHalf, bounds2: bounds2, offsetPolygon: offsetPolygon, cleanProfile: cleanProfile,
 		threeMFModel: threeMFModel, THREEMF_TYPES: THREEMF_TYPES, THREEMF_RELS: THREEMF_RELS, hex6: hex6,
 		bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, f32ToB64: f32ToB64, b64ToF32: b64ToF32,
 		alignShifts: alignShifts, resampleGrid: resampleGrid, shapeMask: shapeMask, cleanMask: cleanMask, normHeights: normHeights, edgeDistance: edgeDistance, reliefMesh: reliefMesh, reliefGrid: reliefGrid, luminance: luminance, RELIEF_PRESETS: RELIEF_PRESETS, distributeShifts: distributeShifts, TYPES: TYPES, validObj: validObj, validProject: validProject, safeName: safeName };
@@ -698,6 +758,10 @@ var MESImg = (function () {
 			make: function () { return [g([o('plate', { w: 50, d: 18, h: 3, r: 5 }, [0, 0, 1.5]), o('text', { text: 'MES', size: 9, depth: 2, font: 'helvetiker_bold' }, [4, 0, 4]), hole('cylinder', { w: 5, d: 5, h: 10, seg: 32 }, [-18.5, 0, 1.5])], { color: '#f97316', name: 'Name keychain' })]; } },
 		{ id: 'phone-stand', name: 'Phone stand', emoji: '📱', tags: 'phone tablet holder desk stand', desc: 'A desk stand for a phone, printed on its side so it needs no supports.',
 			make: function () { return [o('extrude', { depth: 70, shapes: [{ o: [[0, 0], [75, 0], [75, 4], [32, 4], [54, 60], [47, 62], [24, 4], [8, 4], [8, 16], [0, 16]] }] }, [0, 0, 31], { rot: [90, 0, 0], color: '#3b82f6', name: 'Phone stand' })]; } },
+		{ id: 'tablet-stand', name: 'Tablet drawing stand', emoji: '🖊️', tags: 'tablet surface pro ipad laptop drawing stand writing desk angle wedge holder pen', desc: 'A wedge that holds a tablet like a Surface Pro at a comfy angle for drawing and writing, with a groove and lip that stop it sliding. 2 pieces, printed on their side so no supports. Change the angle, device thickness, width and more in the Shape panel.',
+			make: function () { var p = { angle: 20, slot: 10, lip: 6, sup: 110, w: 30, wall: 4, hollow: 1, pieces: 2, gap: 10 }; return [o('stand', p, [0, 0, p.w / 2], { color: '#0ea5e9', name: 'Tablet stand' })]; } },
+		{ id: 'laptop-stand', name: 'Tablet / laptop stand (1 piece)', emoji: '💻', tags: 'tablet laptop surface ipad stand riser wedge desk angle', desc: 'One wide wedge stand (160 mm, fits most printers on its side). Make it wider if your printer is tall enough. Settings in the Shape panel.',
+			make: function () { var p = { angle: 15, slot: 10, lip: 6, sup: 130, w: 160, wall: 4, hollow: 1, pieces: 1, gap: 10 }; return [o('stand', p, [0, 0, p.w / 2], { color: '#64748b', name: 'Laptop stand' })]; } },
 		{ id: 'cup', name: 'Cup', emoji: '🥤', tags: 'cup mug glass drink lathe revolve', desc: 'A drinking cup made by spinning a side profile around the middle (Revolve).',
 			make: function () { return [o('lathe', { seg: 72, pts: [[0, 0], [32, 0], [35, 85], [32.5, 85], [29.6, 3], [0, 3]] }, [0, 0, 42.5], { color: '#14b8a6', name: 'Cup' })]; } },
 		{ id: 'box-lid', name: 'Box with lid', emoji: '📦', tags: 'box container storage lid case', desc: 'A small box with 2 mm walls and a lid that pushes on. Print the lid as it lies.',
@@ -1007,6 +1071,7 @@ var MESImg = (function () {
 		star: { name: 'Star', icon: '★', dims: true, p: { w: 30, d: 30, h: 5, points: 5, inner: 45 } },
 		heart: { name: 'Heart', icon: '♥', dims: true, p: { w: 30, d: 30, h: 5 } },
 		gear: { name: 'Gear', icon: '⚙', p: { teeth: 16, mod: 2, h: 6, bore: 4 } },
+		stand: { name: 'Tablet stand', icon: '◿', p: { angle: 20, slot: 10, lip: 6, sup: 110, w: 30, wall: 4, hollow: 1, pieces: 2, gap: 10 } },
 		text: { name: '3D text', icon: 'T', p: { text: 'Hello', size: 10, depth: 3, font: 'helvetiker_bold' } },
 		lathe: { name: 'Revolve (spin a profile)', icon: '⌒', p: { seg: 64, pts: [[0, 0], [15, 0], [18, 25], [12, 40], [0, 40]] } },
 		extrude: { name: 'Extrude (raise a drawing)', icon: '⬣', p: { depth: 5, shapes: [{ o: [[-10, -10], [10, -10], [10, 10], [0, 18], [-10, 10]] }] } }
@@ -1086,6 +1151,9 @@ var MESImg = (function () {
 				var gp = L.gearPts(num(p.teeth, 16, 6, 200), num(p.mod, 2, 0.2, 20)), sh = { o: gp.pts, h: [] }, bore = num(p.bore, 0, 0);
 				if (bore > 0 && bore / 2 < gp.root - 0.5) sh.h.push(L.circlePts(bore / 2, 48));
 				g = extrude([shapeOf(sh)], num(p.h, 6, 0.2)); break;
+			case 'stand':
+				var ss = L.standShapes(p);
+				g = extrude(ss.shapes.map(shapeOf), ss.prof.p.w); break;
 			case 'text':
 				var font = FONTS[p.font || 'helvetiker_bold'];
 				if (!font || !TextGeometry) { needFont(p.font || 'helvetiker_bold'); g = new T.BoxGeometry(Math.max(1, String(p.text || ' ').length) * num(p.size, 10, 0.5) * 0.7, num(p.size, 10, 0.5), num(p.depth, 3, 0.1)); g.userData.temp = true; break; }
@@ -1676,6 +1744,14 @@ var MESImg = (function () {
 			case 'star': h = pIn('points', 'Points', p.points, 'n') + pIn('inner', 'Inner size %', p.inner, 'pct'); break;
 			case 'gear': h = pIn('teeth', 'Teeth', p.teeth, 'n') + pIn('mod', 'Module (tooth size)', p.mod, 'n') + pIn('h', 'Thickness', p.h) + pIn('bore', 'Shaft hole', p.bore)
 				+ '<p class="td-hint">Outside diameter ' + u(L.gearPts(p.teeth, p.mod).tip * 2) + ' ' + uu() + '. Gears with the same module fit together; place them ' + u(p.mod) + ' × (teeth A + teeth B) ÷ 2 apart.</p>'; break;
+			case 'stand':
+				var sp = L.standProfile(p), sq = sp.p, sel = function (key, label, opts) { return '<label class="td-f"><span>' + label + '</span><select class="td-in" data-p="' + key + '">' + opts.map(function (x) { return '<option value="' + x[0] + '"' + (String(sq[key]) === String(x[0]) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>'; };
+				h = pIn('angle', 'Angle (°, 5-70)', sq.angle, 'n') + pIn('slot', 'Device thickness (groove, 0 = none)', sq.slot) + pIn('lip', 'Lip height (0 = none)', sq.lip) + pIn('sup', 'Slope length', sq.sup)
+					+ pIn('w', 'Width of each piece', sq.w) + pIn('wall', 'Wall thickness', sq.wall)
+					+ sel('pieces', 'Pieces', [[2, '2 (left + right)'], [1, '1 wide piece']]) + sel('hollow', 'Inside', [[1, 'Hollow (less plastic)'], [0, 'Solid']])
+					+ (sq.pieces === 2 ? pIn('gap', 'Space between pieces', sq.gap) : '')
+					+ '<p class="td-hint">' + (sq.pieces === 2 ? 'Each piece: ' : 'Size: ') + u(sp.depth) + ' deep × ' + u(sp.height) + ' high × ' + u(sq.w) + ' wide ' + uu() + '. The tablet lies on the slope at ' + L.fmtNum(sq.angle, 1) + '° with its bottom edge in the groove behind the lip. Surface Pro is about 9.3 mm thick: add ~0.5 mm, more with a case. '
+					+ 'It lies on its side because that is how it prints (no supports); turn it upright (Rotate X 90) only to look at it. Put the 2 pieces under the left and right ends of the tablet, or make 1 piece as wide as your printer allows. Rubber feet or a strip of non-slip mat underneath stop it sliding.</p>'; break;
 			case 'text': h = pIn('text', 'Text', p.text, 'text') + '<label class="td-f td-f--w"><span>Font</span><select class="td-in" data-p="font">' + FONT_LIST.map(function (f) { return '<option value="' + f[0] + '"' + (p.font === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select></label>'
 				+ pIn('size', 'Letter height', p.size) + pIn('depth', 'Thickness', p.depth); break;
 			case 'lathe': h = '<button type="button" class="td-b td-b--pri" data-act="sketch">✎ Edit the profile</button>' + pIn('seg', 'Smoothness', p.seg, 'n'); break;
@@ -1713,7 +1789,10 @@ var MESImg = (function () {
 				var key = el.dataset.p, kind = el.dataset.kind, val;
 				if (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') val = el.value;
 				else { val = kind === 'mm' ? readLen(el) : parseFloat(String(el.value).replace(',', '.')); if (!isFinite(val)) { toast('Type a number.'); inspector(); return; } }
-				o.p[key] = val; commit('Shape setting');
+				var wb0 = worldBox([o]), onFloor = !wb0.isEmpty() && Math.abs(wb0.min.z) < 0.05;
+				o.p[key] = val;
+				if (onFloor) { sync(); var wb1 = worldBox([o]); if (!wb1.isEmpty()) o.pos[2] = Math.round((o.pos[2] - wb1.min.z) * 1e4) / 1e4; }   // a shape that stood on the plate stays on it (e.g. a new thickness)
+				commit('Shape setting');
 			}
 		});
 		host.addEventListener('input', function (e) { if (e.target.id === 'td-p-text' || e.target.dataset.gtext) { clearTimeout(inspectorEvents.t); var el = e.target; inspectorEvents.t = setTimeout(function () { el.dispatchEvent(new Event('change', { bubbles: true })); }, 500); } });

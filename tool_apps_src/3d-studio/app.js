@@ -38,6 +38,7 @@
 		star: { name: 'Star', icon: '★', dims: true, p: { w: 30, d: 30, h: 5, points: 5, inner: 45 } },
 		heart: { name: 'Heart', icon: '♥', dims: true, p: { w: 30, d: 30, h: 5 } },
 		gear: { name: 'Gear', icon: '⚙', p: { teeth: 16, mod: 2, h: 6, bore: 4 } },
+		stand: { name: 'Tablet stand', icon: '◿', p: { angle: 20, slot: 10, lip: 6, sup: 110, w: 30, wall: 4, hollow: 1, pieces: 2, gap: 10 } },
 		text: { name: '3D text', icon: 'T', p: { text: 'Hello', size: 10, depth: 3, font: 'helvetiker_bold' } },
 		lathe: { name: 'Revolve (spin a profile)', icon: '⌒', p: { seg: 64, pts: [[0, 0], [15, 0], [18, 25], [12, 40], [0, 40]] } },
 		extrude: { name: 'Extrude (raise a drawing)', icon: '⬣', p: { depth: 5, shapes: [{ o: [[-10, -10], [10, -10], [10, 10], [0, 18], [-10, 10]] }] } }
@@ -117,6 +118,9 @@
 				var gp = L.gearPts(num(p.teeth, 16, 6, 200), num(p.mod, 2, 0.2, 20)), sh = { o: gp.pts, h: [] }, bore = num(p.bore, 0, 0);
 				if (bore > 0 && bore / 2 < gp.root - 0.5) sh.h.push(L.circlePts(bore / 2, 48));
 				g = extrude([shapeOf(sh)], num(p.h, 6, 0.2)); break;
+			case 'stand':
+				var ss = L.standShapes(p);
+				g = extrude(ss.shapes.map(shapeOf), ss.prof.p.w); break;
 			case 'text':
 				var font = FONTS[p.font || 'helvetiker_bold'];
 				if (!font || !TextGeometry) { needFont(p.font || 'helvetiker_bold'); g = new T.BoxGeometry(Math.max(1, String(p.text || ' ').length) * num(p.size, 10, 0.5) * 0.7, num(p.size, 10, 0.5), num(p.depth, 3, 0.1)); g.userData.temp = true; break; }
@@ -707,6 +711,14 @@
 			case 'star': h = pIn('points', 'Points', p.points, 'n') + pIn('inner', 'Inner size %', p.inner, 'pct'); break;
 			case 'gear': h = pIn('teeth', 'Teeth', p.teeth, 'n') + pIn('mod', 'Module (tooth size)', p.mod, 'n') + pIn('h', 'Thickness', p.h) + pIn('bore', 'Shaft hole', p.bore)
 				+ '<p class="td-hint">Outside diameter ' + u(L.gearPts(p.teeth, p.mod).tip * 2) + ' ' + uu() + '. Gears with the same module fit together; place them ' + u(p.mod) + ' × (teeth A + teeth B) ÷ 2 apart.</p>'; break;
+			case 'stand':
+				var sp = L.standProfile(p), sq = sp.p, sel = function (key, label, opts) { return '<label class="td-f"><span>' + label + '</span><select class="td-in" data-p="' + key + '">' + opts.map(function (x) { return '<option value="' + x[0] + '"' + (String(sq[key]) === String(x[0]) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>'; };
+				h = pIn('angle', 'Angle (°, 5-70)', sq.angle, 'n') + pIn('slot', 'Device thickness (groove, 0 = none)', sq.slot) + pIn('lip', 'Lip height (0 = none)', sq.lip) + pIn('sup', 'Slope length', sq.sup)
+					+ pIn('w', 'Width of each piece', sq.w) + pIn('wall', 'Wall thickness', sq.wall)
+					+ sel('pieces', 'Pieces', [[2, '2 (left + right)'], [1, '1 wide piece']]) + sel('hollow', 'Inside', [[1, 'Hollow (less plastic)'], [0, 'Solid']])
+					+ (sq.pieces === 2 ? pIn('gap', 'Space between pieces', sq.gap) : '')
+					+ '<p class="td-hint">' + (sq.pieces === 2 ? 'Each piece: ' : 'Size: ') + u(sp.depth) + ' deep × ' + u(sp.height) + ' high × ' + u(sq.w) + ' wide ' + uu() + '. The tablet lies on the slope at ' + L.fmtNum(sq.angle, 1) + '° with its bottom edge in the groove behind the lip. Surface Pro is about 9.3 mm thick: add ~0.5 mm, more with a case. '
+					+ 'It lies on its side because that is how it prints (no supports); turn it upright (Rotate X 90) only to look at it. Put the 2 pieces under the left and right ends of the tablet, or make 1 piece as wide as your printer allows. Rubber feet or a strip of non-slip mat underneath stop it sliding.</p>'; break;
 			case 'text': h = pIn('text', 'Text', p.text, 'text') + '<label class="td-f td-f--w"><span>Font</span><select class="td-in" data-p="font">' + FONT_LIST.map(function (f) { return '<option value="' + f[0] + '"' + (p.font === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select></label>'
 				+ pIn('size', 'Letter height', p.size) + pIn('depth', 'Thickness', p.depth); break;
 			case 'lathe': h = '<button type="button" class="td-b td-b--pri" data-act="sketch">✎ Edit the profile</button>' + pIn('seg', 'Smoothness', p.seg, 'n'); break;
@@ -744,7 +756,10 @@
 				var key = el.dataset.p, kind = el.dataset.kind, val;
 				if (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') val = el.value;
 				else { val = kind === 'mm' ? readLen(el) : parseFloat(String(el.value).replace(',', '.')); if (!isFinite(val)) { toast('Type a number.'); inspector(); return; } }
-				o.p[key] = val; commit('Shape setting');
+				var wb0 = worldBox([o]), onFloor = !wb0.isEmpty() && Math.abs(wb0.min.z) < 0.05;
+				o.p[key] = val;
+				if (onFloor) { sync(); var wb1 = worldBox([o]); if (!wb1.isEmpty()) o.pos[2] = Math.round((o.pos[2] - wb1.min.z) * 1e4) / 1e4; }   // a shape that stood on the plate stays on it (e.g. a new thickness)
+				commit('Shape setting');
 			}
 		});
 		host.addEventListener('input', function (e) { if (e.target.id === 'td-p-text' || e.target.dataset.gtext) { clearTimeout(inspectorEvents.t); var el = e.target; inspectorEvents.t = setTimeout(function () { el.dispatchEvent(new Event('change', { bubbles: true })); }, 500); } });
