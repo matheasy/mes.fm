@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 10 Dec 2026 02:53:13 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 03:00:52 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Watermark Remover &amp; Magic Eraser</title>
+    <link>https://mes.fm/watermark-remover</link>
+    <guid isPermaLink="true">https://mes.fm/watermark-remover</guid>
+    <pubDate>Thu, 10 Dec 2026 03:00:52 GMT</pubDate>
+    <category>Tools</category>
+    <description>Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.</description>
+    <media:thumbnail url="https://mes.fm/img/watermark-remover-logo.png"/>
+  </item>
   <item>
     <title>Old Tent Gone, New Shed In 🏚🏠👀</title>
     <link>https://mes.fm/new-shed</link>
@@ -722,15 +731,6 @@
     <category>Tools</category>
     <description>Jump cars, bikes and monster trucks over gaps and canyons with real suspension physics: airtime, rotation, landing g-force and the speed window for a clean landing.</description>
     <media:thumbnail url="https://mes.fm/img/gta-stunt-jump-simulator-logo.png"/>
-  </item>
-  <item>
-    <title>Relative Speed &amp; Strength Calculator</title>
-    <link>https://mes.fm/relative-speed-calculator</link>
-    <guid isPermaLink="true">https://mes.fm/relative-speed-calculator</guid>
-    <pubDate>Sat, 07 Nov 2026 19:58:54 GMT</pubDate>
-    <category>Calculators</category>
-    <description>Animal speeds (running, flying, swimming), strength, jumps and falls scaled to human size.</description>
-    <media:thumbnail url="https://mes.fm/img/relative-speed-calculator-logo.png"/>
   </item>
 </channel>
 </rss>

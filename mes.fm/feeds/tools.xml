@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 07 Dec 2026 22:31:20 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 03:00:52 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Watermark Remover &amp; Magic Eraser</title>
+    <link>https://mes.fm/watermark-remover</link>
+    <guid isPermaLink="true">https://mes.fm/watermark-remover</guid>
+    <pubDate>Thu, 10 Dec 2026 03:00:52 GMT</pubDate>
+    <category>Tools</category>
+    <description>Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.</description>
+    <media:thumbnail url="https://mes.fm/img/watermark-remover-logo.png"/>
+  </item>
   <item>
     <title>Notes</title>
     <link>https://mes.fm/notes</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Make a themed invitation, send one link and see who&#x27;s coming: Going / Maybe / Can&#x27;t go, plus-ones, waitlist, what to bring. No sign-up for anyone.</description>
     <media:thumbnail url="https://mes.fm/img/party-logo.png"/>
-  </item>
-  <item>
-    <title>Connect Four</title>
-    <link>https://mes.fm/connect-four</link>
-    <guid isPermaLink="true">https://mes.fm/connect-four</guid>
-    <pubDate>Sat, 07 Nov 2026 19:51:25 GMT</pubDate>
-    <category>Tools</category>
-    <description>Connect 3, 4, 5 or 6 on any board, against the computer, a friend or a Hive player.</description>
-    <media:thumbnail url="https://mes.fm/img/connect-four-logo.png"/>
   </item>
 </channel>
 </rss>

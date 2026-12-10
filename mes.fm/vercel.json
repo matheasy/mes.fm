@@ -139,6 +139,7 @@
     { "source": "/:k(magnetic-isopotential|isopotential|isopotentials|magnet-simulator|magnetic-field-lines|bar-magnet|magnet|magnets|halbach-array|magnetic-scalar-potential)", "destination": "/magnetic-isopotentials", "permanent": true },
     { "source": "/:k(geopolitics|doomsday-clock|war-odds|ww3-odds|conflict-odds)", "destination": "/signals?tab=geo", "permanent": true },
     { "source": "/market-news", "destination": "/signals?tab=news", "permanent": true },
+    { "source": "/:k(marketcap|market-caps|largest-companies|biggest-companies|top-companies|companies-market-cap|assets-by-market-cap|largest-assets|biggest-assets|market-cap-ranking|market-cap-race|bar-chart-race|richest-companies|most-valuable-companies)", "destination": "/market-cap", "permanent": true },
     { "source": "/:k(debt|national-debt|us-debt-clock|debt-clock-usa|us-debt|national-debt-clock|debtclock)", "destination": "/debt-clock", "permanent": true },
     { "source": "/:k(nbapicks|nba-predictions|nba-predict|nbapredict|nba-standings-predictions)", "destination": "/nba-picks", "permanent": true },
     { "source": "/:k(world-debt|world-debt-clock|global-debt)", "destination": "/debt-clock?tab=world", "permanent": true },

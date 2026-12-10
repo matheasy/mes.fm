@@ -87,6 +87,15 @@ const PAGES = [
     tileOnly: true,
   },
   {
+    // Tile only: no page is written. MES Market Cap (mes.fm/market-cap, a build_tool_apps.py tool page); icon = img/market-cap-icon.jpg.
+    slug: "market-cap",
+    href: "/market-cap",
+    icon: "market-cap",
+    tileLabel: "Market Cap Ranking",
+    iconVersion: 1,
+    tileOnly: true,
+  },
+  {
     // Tile only: no page is written. Links to the Blockchain chip of mes.fm/livestreams (MES Livestream 72); icon = its thumbnail, img/crypto-livestreams-icon.jpg.
     slug: "livestreams",
     href: "/livestreams#blockchain",

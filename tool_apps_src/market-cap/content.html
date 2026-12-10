@@ -1,0 +1,72 @@
+<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu mk" id="mk">
+		<p class="mk-disc"><b>For information, not advice.</b> Company and crypto values are the market&rsquo;s own (price &times; shares or coins). Gold and silver are <b>estimates</b> <button type="button" class="mk-q" data-g="metal" aria-label="How gold and silver are valued">?</button>, and the race over time is approximate <button type="button" class="mk-q" data-g="race" aria-label="How the race over time is worked out">?</button>.</p>
+		<div class="mk-status" id="mk-status" role="status" aria-live="polite" hidden></div>
+
+		<div class="mk-tiles" id="mk-tiles"></div>
+
+		<div class="tu-card mk-list" id="mk-view">
+			<div class="mk-bar">
+				<div class="mk-chips" id="mk-cats" role="group" aria-label="Show">
+					<button type="button" data-cat="all" aria-pressed="true">All</button><button type="button" data-cat="company" aria-pressed="false">Companies</button><button type="button" data-cat="crypto" aria-pressed="false">Crypto</button><button type="button" data-cat="metal" aria-pressed="false">Gold &amp; silver</button>
+				</div>
+				<span class="tu-seg" id="mk-mode" role="group" aria-label="View"><button type="button" data-v="list">&#x2630; List</button><button type="button" data-v="map">&#x25A6; Treemap</button><button type="button" data-v="bars">&#x2501; Bars</button></span>
+			</div>
+			<div class="mk-bar mk-bar2">
+				<label class="mk-find"><span class="mk-sr">Search</span><input type="search" id="mk-q" placeholder="Search a name or ticker, e.g. Tesla, BTC" autocomplete="off"></label>
+				<label class="mk-lab">Show <select id="mk-n"><option value="25">top 25</option><option value="50">top 50</option><option value="100">top 100</option><option value="250">top 250</option><option value="1000">all</option></select></label>
+				<label class="mk-lab"><input type="checkbox" id="mk-nostable"> Hide stablecoins <button type="button" class="mk-q" data-g="stable" aria-label="What are stablecoins?">?</button></label>
+				<span class="tu-note" id="mk-count"></span>
+			</div>
+			<div class="mk-stage" id="mk-stage">
+				<div id="mk-p-list"><div class="mk-twrap"><table class="mk-table" id="mk-table"><thead><tr>
+					<th data-k="rank" class="num">#</th><th data-k="n">Name</th><th data-k="mc" class="num">Market cap <button type="button" class="mk-q" data-g="mcap" aria-label="What is market capitalization?">?</button></th><th data-k="p" class="num">Price</th><th data-k="ch" class="num">Today</th><th data-k="share" class="mk-sh">Share of shown <button type="button" class="mk-q" data-g="share" aria-label="What is share of the total?">?</button></th>
+				</tr></thead><tbody></tbody></table></div>
+				<button type="button" class="tu-btn tu-btn--ghost mk-more" id="mk-more" hidden>Show more</button></div>
+				<div id="mk-p-map" hidden><div class="mk-mapctl"><span class="tu-seg" id="mk-mapcol" role="group" aria-label="Colour by"><button type="button" data-v="ch">Colour: today&rsquo;s change</button><button type="button" data-v="cat">Colour: kind</button></span></div><div class="mk-map" id="mk-map"></div></div>
+				<div id="mk-p-bars" hidden><div class="mk-bars" id="mk-bars"></div></div>
+			</div>
+		</div>
+
+		<div class="tu-card mk-race" id="mk-race">
+			<div class="mk-chead"><b>The race over time <button type="button" class="mk-q" data-g="race" aria-label="How the race over time is worked out">?</button></b><span class="tu-note">Approximate year-end values, from <span id="mk-rspan">2010</span></span></div>
+			<div class="mk-rctl">
+				<button type="button" class="tu-btn" id="mk-play" aria-label="Play">&#x25B6; Play</button>
+				<input type="range" id="mk-rt" min="0" max="1000" value="0" step="1" aria-label="Year">
+				<b class="mk-ry" id="mk-ry">2010</b>
+			</div>
+			<div class="mk-rctl mk-rctl2">
+				<label class="mk-lab">Bars <select id="mk-rn"><option>10</option><option selected>12</option><option>15</option><option>20</option></select></label>
+				<label class="mk-lab">Speed <select id="mk-rs"><option value="0.5">slow</option><option value="1" selected>normal</option><option value="2">fast</option></select></label>
+				<span class="mk-chips mk-chips--sm" id="mk-rcats" role="group" aria-label="Include in the race"><button type="button" data-c="company" aria-pressed="true">Companies</button><button type="button" data-c="crypto" aria-pressed="true">Crypto</button><button type="button" data-c="metal" aria-pressed="false">Gold &amp; silver</button></span>
+			</div>
+			<div class="mk-rstage" id="mk-rstage"><canvas id="mk-rc" aria-label="Animated bar chart of the biggest assets by year" role="img"></canvas></div>
+			<p class="tu-note">Only year-end values are data; the bars glide between them. Companies before their first report to the US SEC, and companies that do not report there, are missing. Gold and silver are left out at first because gold&rsquo;s estimated value dwarfs everything else: tick &ldquo;Gold &amp; silver&rdquo; to add them.</p>
+		</div>
+
+		<div class="tu-card mk-foot">
+			<div class="tu-row" style="justify-content:space-between;gap:0.5em;align-items:center"><span id="mk-updated" class="tu-note"></span><button type="button" class="tu-btn tu-btn--ghost" id="mk-refresh">Refresh</button></div>
+			<details><summary>Sources and their status</summary><ul class="mk-srcs" id="mk-srcs"></ul></details>
+			<p class="tu-note">Related: <a href="/signals">MES Market Signals</a> (fear &amp; greed, rates, prices) &middot; <a href="/crypto">MES Crypto</a> &middot; <a href="/investment-tracker">Investment Tracker</a> &middot; <a href="/debt-clock">Debt Clock</a></p>
+		</div>
+		<div class="mk-pop" id="mk-pop" role="dialog" aria-modal="false" hidden><button type="button" class="mk-pop__x" aria-label="Close">&times;</button><b class="mk-pop__t"></b><p class="mk-pop__p"></p></div>
+		<div class="mk-tip" id="mk-tip" hidden></div>
+
+		<div class="tu-seo">
+			<h2>The world&rsquo;s biggest companies, cryptocurrencies, gold and silver by market value</h2>
+			<p>MES Market Cap ranks the largest companies, the biggest cryptocurrencies and the two main precious metals by what the market says they are worth right now, as a sortable list, a treemap or bars, and shows an animated race of the leaders since 2010. Every number says where it comes from.</p>
+			<h3>Where the numbers come from</h3>
+			<p>Companies: Yahoo Finance&rsquo;s list of the largest US-listed companies (foreign companies through their US listings), plus Saudi Aramco from the Saudi Exchange. Crypto: CoinGecko&rsquo;s top coins (wrapped and staked copies of other coins are left out so nothing is counted twice). Gold and silver: the futures price per ounce &times; an estimate of all the metal above ground. The page asks for fresh numbers at most about every ten minutes.</p>
+			<h3>Questions</h3>
+			<h4>What is market cap?</h4>
+			<p>Market capitalization is the price of one share (or one coin) times how many there are. It is the value the market puts on the whole thing today, not money sitting somewhere: if everyone tried to sell at once the price would fall.</p>
+			<h4>Why is gold at the top?</h4>
+			<p>About 216,000 tonnes of gold have been mined in history and almost all of it still exists, so at today&rsquo;s price the whole stock is worth more than any company. The figure is an estimate: nobody can count every ring and bar.</p>
+			<h4>Why are the richest people not listed?</h4>
+			<p>There is no free, reliable, live source of personal fortunes that a page like this can use: the well-known lists are their publishers&rsquo; own estimates. Rather than guess, MES leaves people out.</p>
+			<h4>Why are ETFs and oil not listed?</h4>
+			<p>An index fund owns shares of companies already in the list, so adding it would count the same value twice. Oil has no &ldquo;market cap&rdquo;: reserves in the ground are not a traded stock of known size, so any number would be invented.</p>
+			<h4>How is the race over time worked out?</h4>
+			<p>For each year: the company&rsquo;s year-end share price &times; the diluted share count from its yearly report to the US Securities and Exchange Commission; Bitcoin&rsquo;s price &times; the supply its block schedule gives; Ether&rsquo;s price &times; rounded public supply figures; gold and silver as above. It is close to, but not exactly, what the market showed on December 31.</p>
+		</div>
+	</div>

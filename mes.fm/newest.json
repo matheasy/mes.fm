@@ -100,18 +100,18 @@
  ],
  "tools": [
   {
-   "href": "/watermark-remover",
-   "title": "Watermark Remover & Magic Eraser",
-   "icon": "/img/watermark-remover-logo.png",
-   "desc": "Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.",
-   "added": "2026-12-09",
-   "kind": "tool"
-  },
-  {
    "href": "/market-cap",
    "title": "Market Cap",
    "icon": "/img/market-cap-logo.png",
    "desc": "The biggest companies, cryptocurrencies, gold and silver ranked live by market value: list, treemap, and an animated race of the leaders since 2010.",
+   "added": "2026-12-09",
+   "kind": "tool"
+  },
+  {
+   "href": "/watermark-remover",
+   "title": "Watermark Remover & Magic Eraser",
+   "icon": "/img/watermark-remover-logo.png",
+   "desc": "Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.",
    "added": "2026-12-09",
    "kind": "tool"
   },
@@ -198,18 +198,18 @@
  ],
  "latest": [
   {
-   "href": "/watermark-remover",
-   "title": "Watermark Remover & Magic Eraser",
-   "icon": "/img/watermark-remover-logo.png",
-   "desc": "Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.",
-   "added": "2026-12-09",
-   "kind": "tool"
-  },
-  {
    "href": "/market-cap",
    "title": "Market Cap",
    "icon": "/img/market-cap-logo.png",
    "desc": "The biggest companies, cryptocurrencies, gold and silver ranked live by market value: list, treemap, and an animated race of the leaders since 2010.",
+   "added": "2026-12-09",
+   "kind": "tool"
+  },
+  {
+   "href": "/watermark-remover",
+   "title": "Watermark Remover & Magic Eraser",
+   "icon": "/img/watermark-remover-logo.png",
+   "desc": "Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.",
    "added": "2026-12-09",
    "kind": "tool"
   },

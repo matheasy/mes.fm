@@ -449,8 +449,8 @@ APPS = {
                     tag="Fear & greed, prices, rates, the Fed and the odds, free in one place.", accent="#277bb6", dark="#1b5c8a", tint="#e3eef8",
                     desc="Free market signals dashboard: the Crypto Fear & Greed Index, a stock-market fear & greed reading, Bitcoin and crypto prices, the S&P 500, gold and oil, the fed funds rate, Treasury yields and the yield curve, the next Fed meeting, prediction-market odds on the economy and on wars and ceasefires, the Doomsday Clock and the day's headlines, each explained in plain English. Not financial advice.",
                     js_v="8",
-                    nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li>",
-                    menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li>"),
+                    nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>",
+                    menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"),
     # MES Debt Clock (2026-10-25, mes.fm/debt-clock): US / world / Canada government debt as running estimates (last official figure + average change over a stated window).
     # Data = mes.fm/api/debt.js (one aggregator, keyless: Treasury Fiscal Data, FRED, IMF DataMapper, Statistics Canada, Bank of Canada); lib.js is shared with the API as
     # mes.fm/api/_debt-lib.js (byte-identical copy). Snapshot mes.fm/debt-clock/data/sample.json (`node mes.fm/api/debt.js --write`). Tests: node tool_apps_src/debt-clock-tests.js.
@@ -483,6 +483,17 @@ APPS = {
                        desc="Free live debt clock: a running estimate of the US national debt from the Treasury's daily figures, plus world government debt and Canada's federal debt, the share per person, household and taxpayer, debt-to-GDP, interest per second, the deficit, and charts back to 1790. Every number shows its source and how it is estimated.",
                        meta_desc="Live US national debt clock from Treasury data, plus world and Canada debt: per person, debt-to-GDP, interest per second and charts since 1790.",
                        js_v="1"),
+    # MES Market Cap (2026-12-09, mes.fm/market-cap; part of MES Crypto / Market Signals): biggest companies, crypto, gold + silver ranked live (list, treemap, bars)
+    # + an animated race since 2010. Live data = mes.fm/api/market-cap.js (keyless: Yahoo screener + charts, CoinGecko); lib.js is shared with it as
+    # mes.fm/api/_market-cap-lib.js (byte-identical copy). Snapshot mes.fm/market-cap/data/sample.json (`node mes.fm/api/market-cap.js --write`);
+    # race = mes.fm/market-cap/data/race.json (`python3 build_market_cap_race.py --apply`). Tests: node tool_apps_src/market-cap-tests.js.
+    "market-cap": dict(title="MES Market Cap", page_title="Largest Companies, Crypto and Gold by Market Cap, Live Ranking and Race Chart",
+                       tag="Who is worth the most right now, and how the leaders raced since 2010.", accent="#1f6f5c", dark="#14503f", tint="#dff2ec",
+                       desc="Free live ranking of the world's biggest assets by market value: the largest companies, Bitcoin and the top cryptocurrencies, gold and silver, as a sortable list, a treemap or bars, plus an animated bar chart race of the leaders year by year since 2010. Every number shows where it comes from; gold, silver and the race are labelled estimates. Not financial advice.",
+                       meta_desc="Live ranking of the biggest companies, cryptocurrencies, gold and silver by market cap: list, treemap and an animated race chart since 2010.",
+                       js_v="1", pre_js=["/main_js/panel-view.js"],
+                       nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li>",
+                       menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li>"),
     # MES Elections (2026-10-27, mes.fm/elections): US 2026 midterms (Polymarket race-by-race + Kalshi control prices, build-your-own outcome), Canada 2025 + House of
     # Commons today, BC 2024 / 2026 (Elections BC live), election calendar. Data = mes.fm/api/elections.js (keyless); lib.js is shared with it as mes.fm/api/_elections-lib.js
     # (byte-identical copy). Snapshot mes.fm/elections/data/sample.json (`node mes.fm/api/elections.js --write`). Tests: node tool_apps_src/elections-tests.js.
