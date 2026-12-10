@@ -1,0 +1,11 @@
+const assert = require("assert"); const W = require("./watermark-remover/lib.js"); let n = 0; const t = (name, f) => { f(); n++; };
+t("regions: two separate marks, near ones merged", () => { const w = 100, h = 50, m = new Uint8Array(w * h); const box = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y * w + x] = 1; };
+	box(2, 2, 10, 6); box(14, 3, 20, 8); box(80, 40, 95, 48); const r = W.regions(m, w, h, 6); assert.strictEqual(r.length, 2); assert.deepStrictEqual([r[0].x0, r[0].y0, r[0].x1, r[0].y1], [2, 2, 20, 8]); assert.deepStrictEqual([r[1].x0, r[1].x1], [80, 95]);
+	assert.strictEqual(W.regions(m, w, h, 0).length, 3); assert.strictEqual(W.regions(new Uint8Array(w * h), w, h).length, 0); });
+t("window: at least 512, inside the picture", () => { const a = W.windowFor({ x0: 1900, y0: 1000, x1: 1990, y1: 1060 }, 2000, 1100); assert.strictEqual(a.w, 512); assert.ok(a.x + a.w <= 2000 && a.y + a.h <= 1100 && a.x >= 0 && a.y >= 0);
+	const b = W.windowFor({ x0: 10, y0: 10, x1: 40, y1: 30 }, 300, 200); assert.deepStrictEqual(b, { x: 0, y: 0, w: 300, h: 200 });
+	const c = W.windowFor({ x0: 0, y0: 0, x1: 999, y1: 99 }, 3000, 3000); assert.ok(c.w >= 1000 + 96 && c.x <= 0 + 0 && c.x + c.w >= 1000); });
+t("preset boxes stay inside", () => { for (const k of ["br", "bl", "tr", "tl", "mid", "bottom"]) { const b = W.presetBox(k, 1280, 720); assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.w <= 1280 && b.y + b.h <= 720, k); } assert.strictEqual(W.presetBox("x", 10, 10), null); });
+t("tiles cover the picture once", () => { const ts = W.tiles(300, 130, 128, 16), c = new Uint8Array(300 * 130); ts.forEach((q) => { for (let y = q.ty; y < q.ty + q.th; y++) for (let x = q.tx; x < q.tx + q.tw; x++) c[y * 300 + x]++; assert.ok(q.x0 <= q.tx && q.x1 >= q.tx + q.tw); }); assert.ok(c.every((v) => v === 1)); });
+t("names", () => { assert.strictEqual(W.outName("My photo.JPG", "clean", "png"), "My photo-clean.png"); assert.strictEqual(W.outName("", "clean", "jpg"), "picture-clean.jpg"); assert.strictEqual(W.outName("a/b:c.png", "x", "png"), "a-b-c-x.png"); });
+console.log(n + " watermark-remover checks ok");

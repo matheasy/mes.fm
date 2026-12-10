@@ -53,13 +53,28 @@
 	function marksMask() { var d = PE.doc; if (!marks || marks.width !== d.w || marks.height !== d.h) return null; var id = marks.getContext("2d").getImageData(0, 0, d.w, d.h).data, m = new Uint8Array(d.w * d.h), any = false; for (var i = 0; i < m.length; i++) if (id[i * 4 + 3] > 127) { m[i] = 255; any = true; } return any ? m : null; }
 	PE.aiEraseRun = function () { var m = marksMask(); if (!m && PE.sel) m = PE.selMask().slice ? new Uint8Array(PE.selMask()) : null; if (!m) { PE.toast("Paint over the object you want to remove first (or make a selection)"); return; } process(m); };
 	function seg(a, b, o) { var x = marks.getContext("2d"); x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = PE.opt.objerase.size; if (o.alt) { x.globalCompositeOperation = "destination-out"; } x.strokeStyle = "#ff2d2d"; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); x.globalCompositeOperation = "source-over"; }
-	PE.defTool({ id: "objerase", name: "Object Erase (AI)", key: "j", icon: "🧽", opts: { size: 40, auto: false },
-		ui: [{ k: "size", label: "Brush size", type: "range", min: 4, max: 300, step: 1, unit: "px" }, { k: "auto", label: "Erase when I release", type: "check" }, { type: "button", label: "✨ Erase marked area (Enter)", act: function () { PE.aiEraseRun(); } }, { type: "button", label: "Use selection", act: function () { if (!PE.sel) { PE.toast("Make a selection first"); return; } ensureMarks(); var x = marks.getContext("2d"); x.drawImage(PE.sel.c, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#ff2d2d"; x.fillRect(0, 0, marks.width, marks.height); x.globalCompositeOperation = "source-over"; PE.invalidateOverlay(); } }, { type: "button", label: "Clear marks (Esc)", act: clearMarks }],
-		hint: "Paint over the object (Alt = un-paint), then press Enter or the Erase button. AI fills the area from its surroundings. Works best on small objects against plain or repeating backgrounds.",
-		cursorSize: function () { return PE.opt.objerase.size; },
-		down: function (e) { if (busy) return; ensureMarks(); stroke = { last: e }; seg(e, e, e); PE.invalidateOverlay(); },
-		move: function (e) { if (!stroke) return; seg(stroke.last, e, e); stroke.last = e; PE.invalidateOverlay(); },
-		up: function () { if (!stroke) return; stroke = null; if (PE.opt.objerase.auto) PE.aiEraseRun(); },
-		enter: function () { PE.aiEraseRun(); }, cancel: function () { stroke = null; clearMarks(); },
-		overlay: function (x) { if (!marks || !PE.doc) return; var s = PE.toScreen(0, 0), z = PE.view.zoom; x.save(); x.globalAlpha = 0.5; x.imageSmoothingEnabled = false; x.drawImage(marks, s.x, s.y, marks.width * z, marks.height * z); x.restore(); } });
+	/* box marks (2026-12-09, /edits 928107935ed6: watermarks are usually a box in a corner or across the middle): drag a box, or press a quick corner button */
+	var boxDrag = null;
+	function fillBox(x0, y0, w, h) { ensureMarks(); var x = marks.getContext("2d"); x.fillStyle = "#ff2d2d"; x.fillRect(x0, y0, w, h); PE.invalidateOverlay(); }
+	function quickBox(kind) { var d = PE.doc; if (!d) { PE.toast("Open a picture first"); return; } var m = Math.round(Math.min(d.w, d.h) * 0.02), bw = Math.round(d.w * 0.28), bh = Math.round(d.h * 0.1);
+		var b = kind === "br" ? [d.w - bw - m, d.h - bh - m] : kind === "bl" ? [m, d.h - bh - m] : kind === "tr" ? [d.w - bw - m, m] : kind === "tl" ? [m, m] : null;
+		if (b) fillBox(b[0], b[1], bw, bh); else fillBox(Math.round(d.w * 0.1), Math.round(d.h * 0.42), Math.round(d.w * 0.8), Math.round(d.h * 0.16)); PE.toast("Box marked: adjust it with the brush (Alt un-paints), then press Enter to erase"); }
+	/* open the Magic eraser from a menu / the Simple rail, with a word of help (and once, the copyright note) */
+	PE.startMagicErase = function () {
+		PE.setTool("objerase"); if (!PE.doc) { PE.toast("Open a picture first, then paint over the watermark or object"); return; }
+		var k = "mes-photo-editor:wmnote"; var seen = false; try { seen = !!localStorage.getItem(k); localStorage.setItem(k, "1"); } catch (e) {}
+		PE.toast(seen ? "Paint over the watermark or object (or switch to Box), then press Enter" : "Magic eraser: paint over the watermark or object, then press Enter. Only remove watermarks from your own pictures or ones you have permission to edit.");
+	};
+	PE.defTool({ id: "objerase", name: "Magic Eraser / Remove watermark (AI)", key: "j", icon: "🧽", opts: { size: 40, auto: false, mode: "brush" },
+		ui: [{ k: "mode", label: "Mark with", type: "seg", options: [["brush", "Brush"], ["box", "Box"]] }, { k: "size", label: "Brush size", type: "range", min: 4, max: 300, step: 1, unit: "px" }, { k: "auto", label: "Erase when I release", type: "check" }, { type: "button", label: "✨ Erase marked area (Enter)", act: function () { PE.aiEraseRun(); } }, { type: "button", label: "Use selection", act: function () { if (!PE.sel) { PE.toast("Make a selection first"); return; } ensureMarks(); var x = marks.getContext("2d"); x.drawImage(PE.sel.c, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#ff2d2d"; x.fillRect(0, 0, marks.width, marks.height); x.globalCompositeOperation = "source-over"; PE.invalidateOverlay(); } }, { type: "button", label: "Clear marks (Esc)", act: clearMarks }, { type: "button", label: "↘ Corner box", act: function () { quickBox("br"); } }, { type: "button", label: "Middle band", act: function () { quickBox("mid"); } }, { type: "button", label: "Watermark Remover page ↗", act: function () { if (PE.sendPicture && PE.doc) PE.sendPicture("/watermark-remover", "the Watermark Remover"); else window.open("/watermark-remover", "_blank"); } }],
+		hint: "Paint over the watermark or object (Alt = un-paint) or drag a Box, then press Enter or the Erase button. AI fills the area from its surroundings. Works best on small objects against plain or repeating backgrounds.",
+		cursorSize: function () { return PE.opt.objerase.mode === "box" ? 0 : PE.opt.objerase.size; },
+		down: function (e) { if (busy) return; ensureMarks(); if (PE.opt.objerase.mode === "box") { boxDrag = { a: e, b: e, alt: e.alt }; PE.invalidateOverlay(); return; } stroke = { last: e }; seg(e, e, e); PE.invalidateOverlay(); },
+		move: function (e) { if (boxDrag) { boxDrag.b = e; PE.invalidateOverlay(); return; } if (!stroke) return; seg(stroke.last, e, e); stroke.last = e; PE.invalidateOverlay(); },
+		up: function () { if (boxDrag) { var a = boxDrag.a, b = boxDrag.b, x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), bw = Math.abs(b.x - a.x), bh = Math.abs(b.y - a.y), alt = boxDrag.alt; boxDrag = null;
+			if (bw > 2 && bh > 2) { if (alt) { marks.getContext("2d").clearRect(x0, y0, bw, bh); PE.invalidateOverlay(); } else fillBox(x0, y0, bw, bh); } else PE.invalidateOverlay(); if (PE.opt.objerase.auto && !alt) PE.aiEraseRun(); return; }
+			if (!stroke) return; stroke = null; if (PE.opt.objerase.auto) PE.aiEraseRun(); },
+		enter: function () { PE.aiEraseRun(); }, cancel: function () { stroke = null; boxDrag = null; clearMarks(); },
+		overlay: function (x) { if (!marks || !PE.doc) return; var s = PE.toScreen(0, 0), z = PE.view.zoom; x.save(); x.globalAlpha = 0.5; x.imageSmoothingEnabled = false; x.drawImage(marks, s.x, s.y, marks.width * z, marks.height * z); x.restore();
+			if (boxDrag) { var p = PE.toScreen(Math.min(boxDrag.a.x, boxDrag.b.x), Math.min(boxDrag.a.y, boxDrag.b.y)); x.save(); x.strokeStyle = "#ff2d2d"; x.lineWidth = 2; x.setLineDash([6, 4]); x.strokeRect(p.x, p.y, Math.abs(boxDrag.b.x - boxDrag.a.x) * z, Math.abs(boxDrag.b.y - boxDrag.a.y) * z); x.restore(); } } });
 })();

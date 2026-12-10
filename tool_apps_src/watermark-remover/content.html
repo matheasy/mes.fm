@@ -1,0 +1,66 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu wm" id="wm">
+		<div class="tu-card wm-legal" role="note"><b>Only for your own pictures, or ones you have permission to edit.</b> Watermarks protect photographers and artists. Removing a watermark, logo or credit from someone else's picture to use or share it can break copyright law (in the US, removing copyright information is against the DMCA, section 1202). Use this to clean up your own photos, old scans, date stamps and accidental marks, not to take other people's work.</div>
+
+		<div class="tu-card wm-drop" id="wm-drop" tabindex="0" role="button" aria-label="Add a picture: click, drop a file here or paste">
+			<div class="wm-drop-t"><b>Drop a picture here</b> or click to choose one</div>
+			<div class="wm-drop-s">JPG, PNG, WebP, AVIF, GIF, BMP · you can also paste (Ctrl+V) · nothing is uploaded</div>
+			<div class="wm-drop-b"><button type="button" class="tu-btn tu-btn--primary" id="wm-pick">Choose a picture</button> <button type="button" class="tu-btn tu-btn--ghost" id="wm-sample">Try a sample</button></div>
+			<input type="file" id="wm-file" accept="image/*" hidden>
+		</div>
+
+		<div class="tu-card wm-work" id="wm-work" hidden>
+			<div class="wm-steps"><span><b>1</b> Paint over the watermark (or drag a box)</span><span><b>2</b> Press <i>Remove watermark</i></span><span><b>3</b> Optional: make it bigger, then download</span></div>
+			<div class="wm-bar" role="toolbar" aria-label="Marking tools">
+				<div class="tu-seg wm-seg" id="wm-tool" role="group" aria-label="Mark with">
+					<button type="button" data-v="brush" aria-pressed="true">🖌 Brush</button><button type="button" data-v="box" aria-pressed="false">▭ Box</button><button type="button" data-v="unpaint" aria-pressed="false">◌ Un-mark</button>
+				</div>
+				<label class="wm-size">Brush size <input type="range" id="wm-size" min="4" max="200" value="30" aria-label="Brush size"> <span id="wm-size-v">30</span> px</label>
+				<span class="wm-quick" aria-label="Quick boxes where watermarks usually are">Quick box: <button type="button" data-q="br" title="Bottom-right corner">↘</button><button type="button" data-q="bl" title="Bottom-left corner">↙</button><button type="button" data-q="tr" title="Top-right corner">↗</button><button type="button" data-q="tl" title="Top-left corner">↖</button><button type="button" data-q="mid" title="A band across the middle">Middle</button><button type="button" data-q="bottom" title="A strip along the bottom">Bottom strip</button></span>
+				<button type="button" class="tu-btn tu-btn--ghost tu-btn--sm" id="wm-clear">Clear marks</button>
+			</div>
+			<div class="wm-stage" id="wm-stage">
+				<canvas id="wm-cv" aria-label="Your picture: paint over the watermark"></canvas>
+				<div class="wm-zoom"><button type="button" id="wm-zout" title="Zoom out" aria-label="Zoom out">−</button><button type="button" id="wm-zfit" title="Fit the picture">Fit</button><button type="button" id="wm-zin" title="Zoom in" aria-label="Zoom in">+</button></div>
+			</div>
+			<div class="wm-actions">
+				<button type="button" class="tu-btn tu-btn--primary wm-go" id="wm-go">✨ Remove watermark</button>
+				<button type="button" class="tu-btn" id="wm-before" title="Hold to see the picture before your changes">👁 Hold to compare</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="wm-undo" disabled>↶ Undo</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="wm-new">Another picture</button>
+				<span class="wm-info" id="wm-info"></span>
+			</div>
+			<div class="wm-prog" id="wm-prog" hidden><div class="wm-progbar"><i id="wm-progfill"></i></div><div class="wm-progt" id="wm-progt"></div></div>
+			<div class="wm-out">
+				<div class="tu-field"><span class="tu-label" id="wm-up-l">Make it bigger (AI upscale)</span>
+					<div class="tu-seg wm-seg" id="wm-up" role="group" aria-labelledby="wm-up-l"><button type="button" data-v="2" aria-pressed="true">2×</button><button type="button" data-v="4" aria-pressed="false">4×</button></div>
+					<button type="button" class="tu-btn" id="wm-upgo">⤢ Upscale with AI</button>
+					<span class="tu-note">Sharpens soft pictures and fills in detail. More choices (anime, 8×, exact 4K width): <a href="#" id="wm-toup">open it in MES Upscale</a>.</span></div>
+				<div class="tu-field"><span class="tu-label">Save it</span>
+					<div class="wm-save"><button type="button" class="tu-btn tu-btn--primary" id="wm-png">⬇ Download PNG</button><button type="button" class="tu-btn" id="wm-jpg">⬇ Download JPG</button><button type="button" class="tu-btn" id="wm-copy">Copy</button><button type="button" class="tu-btn" id="wm-edit">Edit in Photo Editor ↗</button></div></div>
+			</div>
+		</div>
+
+		<div class="tu-card wm-links"><b>More picture tools:</b> <a href="/photo">Photo Editor</a> (its <i>Magic eraser</i> tool removes objects too, with layers and undo) · <a href="/upscale">MES Upscale</a> · <a href="/image-converter">Bulk Image Converter</a> · <a href="/compress">Compressor</a> · <a href="/darkroom">Darkroom</a></div>
+
+		<div class="tu-seo">
+			<h2>How to remove a watermark from your own picture</h2>
+			<ol>
+				<li><b>Add the picture.</b> Drop it on the page, click to choose it, or paste it with Ctrl+V. It stays on your computer.</li>
+				<li><b>Mark the watermark.</b> Paint over it with the brush, drag a box round it, or press a Quick box button (corner logos, a band across the middle). Cover it fully, with a little margin.</li>
+				<li><b>Press Remove watermark.</b> The AI looks at what is around each marked area and paints in what was most likely underneath. Hold <i>Compare</i> to see the before picture, or Undo and try a slightly bigger mark.</li>
+				<li><b>Make it bigger (optional)</b> with the AI upscaler, then download a PNG or JPG, or keep working on it in the Photo Editor.</li>
+			</ol>
+			<h2>Questions</h2>
+			<h4>Is it legal to remove a watermark?</h4>
+			<p>On your own pictures, yes. On someone else's picture it usually is not: the watermark shows who owns it, and removing it to use or share the picture can be copyright infringement. In the US, removing copyright management information is against the DMCA (section 1202), and many countries have similar laws. If you want to use someone's picture, ask them or buy a licence.</p>
+			<h4>Is my picture uploaded?</h4>
+			<p>No. The AI models run in your browser on your own device. The first time, the eraser model (about 93 MB) and, if you upscale, a 5 MB model are downloaded and kept in your browser, so the next time starts quickly.</p>
+			<h4>Which AI does it use?</h4>
+			<p>The eraser is LaMa (large mask inpainting, Apache-2.0 licence); the upscaler is Real-ESRGAN (BSD licence). They run with onnxruntime-web, on your graphics card when the browser allows it, otherwise on the processor (slower: about 15 seconds per marked area).</p>
+			<h4>What works best?</h4>
+			<p>Small marks on skies, walls, grass, water and other plain or repeating backgrounds come out almost invisible. A big watermark across a face or detailed text is much harder: no tool can know what was really under it. Remove one area at a time and Undo if a fill looks wrong.</p>
+			<h4>Can I also remove other things, like a person or a date stamp?</h4>
+			<p>Yes, it works the same for any small object. For more control (layers, selections, cloning) use the <a href="/photo">Photo Editor</a>: choose <i>Edit → Remove watermark / Magic eraser</i>.</p>
+		</div>
+	</div>

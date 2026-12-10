@@ -5,13 +5,22 @@
   <link>https://mes.fm/mathiew</link>
   <description>New MES Mathiew posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 30 Nov 2026 22:17:22 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 02:53:13 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/mathiew.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Mathiew Posts</title><link>https://mes.fm/mathiew</link></image>
   <podcast:guid>35f64285-c993-568f-b67e-6f839869636d</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Old Tent Gone, New Shed In 🏚🏠👀</title>
+    <link>https://mes.fm/new-shed</link>
+    <guid isPermaLink="true">https://mes.fm/new-shed</guid>
+    <pubDate>Thu, 10 Dec 2026 02:53:13 GMT</pubDate>
+    <category>Mathiew</category>
+    <description>Old tent gone, new shed in: a Mathiew photo post of the old backyard tent and the new metal shed that replaced it, plus its pixel art version, mirrored from Hive and Telegram.</description>
+    <media:thumbnail url="https://mes.fm/new-shed/img/new-shed-old-tent.jpg"/>
+  </item>
   <item>
     <title>MES Starring in the New Star Wars Movie: Return of Fem Vader 👩‍🚀🪐🌠🥷🌈</title>
     <link>https://mes.fm/fem-vader-jacket</link>

@@ -134,7 +134,7 @@
 	var run0 = PE.runAdjust; PE.runAdjust = function (id) { if (id === "quick") { PE.showAdjust(true); return; } return run0.apply(this, arguments); };
 
 	/* ---------- Simple mode ---------- */
-	var RAIL = [["uploads", "Uploads", "🖼"], ["sizes", "Sizes", "⤢"], ["text", "Text", "@text"], ["elements", "Elements", "@shape"], ["draw", "Draw", "@brush"], ["crop", "Crop", "@crop"], ["blur", "Blur / hide", "@blur"], ["adjust", "Adjust", "◐"]];
+	var RAIL = [["uploads", "Uploads", "🖼"], ["sizes", "Sizes", "⤢"], ["text", "Text", "@text"], ["elements", "Elements", "@shape"], ["draw", "Draw", "@brush"], ["crop", "Crop", "@crop"], ["blur", "Blur / hide", "@blur"], ["erase", "Magic eraser", "@objerase"], ["adjust", "Adjust", "◐"]];
 	function ico(g) { return g.charAt(0) === "@" && PE.toolIcon ? PE.toolIcon(g.slice(1), "") : esc(g); }
 	/* small line drawings for the Elements tiles (no emoji font needed: Windows 7 has none) */
 	var SV = function (b) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + "</svg>"; };
@@ -195,6 +195,13 @@
 			body.appendChild(btn("Brush", "pe-drawer-wide", null, function () { PE.setTool("brush"); })); body.appendChild(btn("Eraser", "pe-drawer-wide", null, function () { PE.setTool("eraser"); }));
 			body.appendChild(btn("Highlighter", "pe-drawer-wide", null, function () { PE.optSet("shape", "kind", "highlight"); PE.setTool("shape"); }));
 			body.appendChild(el("p", "pe-drawer-p", "Pick the colour in the Colour panel on the right; size and softness are in the bar above the picture."));
+		} else if (id === "erase") {
+			body.appendChild(btn("Paint over it", "pe-btn--primary pe-drawer-wide", "Paint over the watermark, date stamp or object you want gone", function () { PE.optSet("objerase", "mode", "brush"); PE.startMagicErase(); }));
+			body.appendChild(btn("Drag a box round it", "pe-drawer-wide", "Drag a box over the watermark", function () { PE.optSet("objerase", "mode", "box"); PE.startMagicErase(); }));
+			body.appendChild(btn("✨ Erase what I marked", "pe-drawer-wide", "Or press Enter", function () { if (PE.aiEraseRun) PE.aiEraseRun(); }));
+			body.appendChild(btn("Make it bigger (AI upscale)…", "pe-drawer-wide", "2× or 4× bigger with AI detail", function () { PE.aiUpscale(); }));
+			body.appendChild(btn("Watermark Remover page ↗", "pe-drawer-wide", "A simple page just for removing watermarks", function () { if (PE.doc) PE.sendPicture("/watermark-remover", "the Watermark Remover"); else window.open("/watermark-remover", "_blank"); }));
+			body.appendChild(el("p", "pe-drawer-p", "AI fills the marked area from what is around it: best on skies, walls and other plain backgrounds. Only remove watermarks from your own pictures or ones you have permission to edit."));
 		} else if (id === "crop") {
 			body.appendChild(btn("Crop the picture", "pe-btn--primary pe-drawer-wide", null, function () { PE.setTool("crop"); }));
 			body.appendChild(btn("Rotate / straighten…", "pe-drawer-wide", null, function () { if (PE.doc) PE.dlgStraighten(); }));

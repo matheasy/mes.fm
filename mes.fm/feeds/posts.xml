@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 07 Dec 2026 21:02:29 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 02:53:13 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Old Tent Gone, New Shed In 🏚🏠👀</title>
+    <link>https://mes.fm/new-shed</link>
+    <guid isPermaLink="true">https://mes.fm/new-shed</guid>
+    <pubDate>Thu, 10 Dec 2026 02:53:13 GMT</pubDate>
+    <category>Mathiew</category>
+    <description>Old tent gone, new shed in: a Mathiew photo post of the old backyard tent and the new metal shed that replaced it, plus its pixel art version, mirrored from Hive and Telegram.</description>
+    <media:thumbnail url="https://mes.fm/new-shed/img/new-shed-old-tent.jpg"/>
+  </item>
   <item>
     <title>Freemason Flat Earther? Cameron ThomMASON with Username @holisticnut33 🫓🌚👀</title>
     <link>https://mes.fm/freemason-flat-earther</link>
@@ -452,15 +461,6 @@
     <category>Crypto</category>
     <description>MES used Claude AI to withdraw funds that the Hyperliquid crypto exchange had flagged: Claude confirmed the USDC arrived on Arbitrum with a read-only RPC check -- mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://mes.fm/claude-hyperliquid-flagged-crypto/img/claude-hyperliquid-flagged-crypto.jpg"/>
-  </item>
-  <item>
-    <title>Hive Cryptocurrency Overview and How to Sign Up</title>
-    <link>https://mes.fm/hive-crypto-tutorial</link>
-    <guid isPermaLink="true">https://mes.fm/hive-crypto-tutorial</guid>
-    <pubDate>Sun, 11 Oct 2026 05:41:57 GMT</pubDate>
-    <category>Crypto</category>
-    <description>An overview of the Hive cryptocurrency and blockchain, how it differs from Steem and Tron, how it works (dPoS, witnesses, HBD, Resource Credits), plus a tutorial on creating a Hive account and importing it into Hive Keychain. Mirrored from the Hive blockchain.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wgKYRaBpYAQeNXcxxUawtEkWHEHZkuhsZZj3znyWp53zY1Jdr2YMr5rB2PUTJJbRMRz.jpeg"/>
   </item>
 </channel>
 </rss>

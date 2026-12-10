@@ -922,7 +922,7 @@ APPS = {
     "photo": dict(title="MES Photo Editor", src="photo-editor", page_title="Free Online Photo Editor with Layers",
                          tag="Pro tools. No upload. No sign-up.", accent="#7c3aed", dark="#5b21b6", tint="#f1eafe",
                          desc="Free online photo editor with layers, selections, magic wand, clone stamp, levels and curves. Add text labels, arrows, callouts and blur boxes to screenshots, combine images, keep transparency, open PSD and GIMP (.xcf) files and export PNG, JPEG or WebP. Private: nothing is uploaded.",
-                         js_v="77", js_parts=["core.js", "tools.js", "tools2.js", "dialogs.js", "ai.js", "aiort.js", "erase.js", "upscale.js", "equation.js", "xcf.js", "files.js", "projects.js", "psd.js", "round7.js", "layerstyle.js", "fontcat.js", "fontpick.js", "icons.js", "adjust.js", "cloud.js", "tabs.js", "compact.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"], **_photo_nav("photo")),
+                         js_v="78", js_parts=["core.js", "tools.js", "tools2.js", "dialogs.js", "ai.js", "aiort.js", "erase.js", "upscale.js", "equation.js", "xcf.js", "files.js", "projects.js", "psd.js", "round7.js", "layerstyle.js", "fontcat.js", "fontpick.js", "icons.js", "adjust.js", "cloud.js", "tabs.js", "compact.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"], **_photo_nav("photo")),
     # MES Audio Editor (mes.fm/audio): Audacity-style multi-track editor with AI noise removal. lib.js = MESAudio (clip model, edits, mixdown, peaks, fades, EQ,
     # BS.1770 loudness / true peak, limiter, compressor, de-click, WAV; node-tested with the shared denoiser: tool_apps_src/audio-tests.js), app.js = UI.
     # The noise removal is the shared /main_js/denoise.js (MESDenoise: DeepFilterNet3 ONNX + RNNoise wasm + spectral gate), also used by the video editor.
@@ -946,6 +946,15 @@ APPS = {
                     js_v="3", lib_from=["image-converter"], pre_js=["/main_js/tab-progress.js?v=1"], share_img="upscale/img/share.jpg",
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("photo", "Photo Editor"), ("compress", "Compressor"), ("image-converter", "Image Converter")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("photo", "Photo Editor"), ("compress", "Compressor"), ("image-converter", "Image Converter")])),
+    # MES Watermark Remover (2026-12-09, /edits 928107935ed6): paint over a watermark / small object on your own picture, LaMa inpainting fills it (same model + cache as the
+    # Photo Editor's Magic eraser), optional Real-ESRGAN 2x / 4x (/upscale's self-hosted model); handoff to /photo and /upscale. lib.js = MESWm (node: tool_apps_src/watermark-remover-tests.js).
+    "watermark-remover": dict(title="MES Watermark Remover", page_title="Watermark Remover &amp; Magic Eraser for Your Own Photos",
+                    tag="Paint over a watermark or object, AI fills it in. Free, private, in your browser.", accent="#2563eb", dark="#1d4ed8", tint="#e8effd",
+                    desc="Free AI watermark remover and magic eraser for your own pictures: paint over a watermark, logo, date stamp, text or small object and AI fills the area from its surroundings, then make it 2x or 4x bigger with AI upscaling. Runs in your browser: nothing is uploaded. Only for pictures you own or have permission to edit.",
+                    meta_desc="Free AI watermark remover and magic eraser for your own photos: paint over a watermark, date stamp or object, AI fills it in; 2x / 4x upscale. Nothing uploaded.",
+                    js_v="1", lib_from=["image-converter"],
+                    nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("photo", "Photo Editor"), ("upscale", "Upscale"), ("image-converter", "Image Converter")]),
+                    menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("photo", "Photo Editor"), ("upscale", "Upscale"), ("image-converter", "Image Converter")])),
     # MES Sound Effect Maker (2026-11-28): retro game sounds, a port of sfxr / jsfxr (Unlicense). lib.js = MESSfx (synth, presets, mutate, share code, WAV; node: tool_apps_src/sfx-tests.js).
     "sfx": dict(title="MES Sound Effect Maker", page_title="Sound Effect Maker: Retro 8-Bit Game Sounds",
                 tag="Make retro game sound effects and download them as WAV.", accent="#7c3aed", dark="#5b21b6", tint="#efe9fb",

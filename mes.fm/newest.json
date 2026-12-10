@@ -108,6 +108,14 @@
    "kind": "tool"
   },
   {
+   "href": "/market-cap",
+   "title": "Market Cap",
+   "icon": "/img/market-cap-logo.png",
+   "desc": "The biggest companies, cryptocurrencies, gold and silver ranked live by market value: list, treemap, and an animated race of the leaders since 2010.",
+   "added": "2026-12-09",
+   "kind": "tool"
+  },
+  {
    "href": "/notes",
    "title": "Notes",
    "icon": "/img/notes-logo.png",
@@ -186,14 +194,6 @@
    "desc": "Klondike, Spider and FreeCell: winnable deals, undo, hints, a daily deal for everyone and a Hive leaderboard. Works offline.",
    "added": "2026-11-25",
    "kind": "tool"
-  },
-  {
-   "href": "/flights",
-   "title": "Flight Tracker: Live Air Traffic",
-   "icon": "/img/flights-logo.png",
-   "desc": "See the planes flying near you or anywhere on a live map, coloured by altitude: flight number, aircraft type, usual route, speed, climb and trail. Follow a plane, filter and search.",
-   "added": "2026-11-24",
-   "kind": "tool"
   }
  ],
  "latest": [
@@ -202,6 +202,14 @@
    "title": "Watermark Remover & Magic Eraser",
    "icon": "/img/watermark-remover-logo.png",
    "desc": "Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.",
+   "added": "2026-12-09",
+   "kind": "tool"
+  },
+  {
+   "href": "/market-cap",
+   "title": "Market Cap",
+   "icon": "/img/market-cap-logo.png",
+   "desc": "The biggest companies, cryptocurrencies, gold and silver ranked live by market value: list, treemap, and an animated race of the leaders since 2010.",
    "added": "2026-12-09",
    "kind": "tool"
   },
@@ -250,14 +258,6 @@
    "title": "How a Car Works",
    "icon": "/img/how-a-car-works-logo.png",
    "desc": "Sixteen interactive lessons with moving drawings: the four-stroke engine, spark, fuel, cooling, gearbox, differential, brakes and ABS, steering, suspension, tyres and electric cars.",
-   "added": "2026-11-30",
-   "kind": "tool"
-  },
-  {
-   "href": "/hover-racer",
-   "title": "Hover Racer",
-   "icon": "/img/hover-racer-logo.png",
-   "desc": "Anti-gravity racing in 3D at 500 km/h: loops, corkscrews, boost pads, computer racers and a ghost of your best lap.",
    "added": "2026-11-30",
    "kind": "tool"
   }

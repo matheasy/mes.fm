@@ -418,3 +418,13 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	#pe.pe-notabs .pe-tabs {display:none;}
 	#pe #pe-tabsshow {max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;border:1px solid var(--pe-on);}
 	#pe #pe-tabsshow[hidden], #pe:not(.pe-notabs) #pe-tabsshow {display:none;}
+	/* font picker: big Order buttons + A-Z jump strip (an older subscriber could not find A to Z), larger search box; shown in Less mode too */
+	#pe .pe-fp-q {height:2.6em;font-size:1.05em;}
+	#pe .pe-fp-ord {display:flex;flex-wrap:wrap;align-items:center;gap:0.3em;padding:0.15em 0.5em 0.3em;}
+	#pe .pe-fp-ordl {font-weight:600;color:var(--pe-text);margin-right:0.15em;}
+	#pe .pe-fp-ord button {min-height:2.1em;padding:0.15em 0.75em;background:var(--pe-panel2);color:var(--pe-text);border:1px solid var(--pe-line);border-radius:0.35em;font:inherit;font-size:0.95em;cursor:pointer;}
+	#pe .pe-fp-ord button[aria-pressed="true"] {background:var(--pe-on);border-color:var(--pe-on);color:var(--pe-onfg);font-weight:600;}
+	#pe .pe-fp-abc {display:flex;flex-wrap:wrap;gap:2px;padding:0.1em 0.5em 0.4em;}
+	#pe .pe-fp-abc button {flex:1 0 1.75em;min-width:1.75em;height:1.9em;padding:0;background:var(--pe-field);color:var(--pe-text);border:1px solid var(--pe-line);border-radius:0.3em;font:inherit;font-weight:600;font-size:0.92em;cursor:pointer;}
+	#pe .pe-fp-abc button:hover:not(:disabled) {background:var(--pe-hover);}
+	#pe .pe-fp-abc button:disabled {opacity:0.3;cursor:default;}

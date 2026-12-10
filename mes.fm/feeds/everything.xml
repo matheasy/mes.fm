@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 07 Dec 2026 22:31:20 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 02:53:13 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Old Tent Gone, New Shed In 🏚🏠👀</title>
+    <link>https://mes.fm/new-shed</link>
+    <guid isPermaLink="true">https://mes.fm/new-shed</guid>
+    <pubDate>Thu, 10 Dec 2026 02:53:13 GMT</pubDate>
+    <category>Mathiew</category>
+    <description>Old tent gone, new shed in: a Mathiew photo post of the old backyard tent and the new metal shed that replaced it, plus its pixel art version, mirrored from Hive and Telegram.</description>
+    <media:thumbnail url="https://mes.fm/new-shed/img/new-shed-old-tent.jpg"/>
+  </item>
   <item>
     <title>Notes</title>
     <link>https://mes.fm/notes</link>
@@ -722,15 +731,6 @@
     <category>Calculators</category>
     <description>Animal speeds (running, flying, swimming), strength, jumps and falls scaled to human size.</description>
     <media:thumbnail url="https://mes.fm/img/relative-speed-calculator-logo.png"/>
-  </item>
-  <item>
-    <title>Party Invitations &amp; RSVP</title>
-    <link>https://mes.fm/party</link>
-    <guid isPermaLink="true">https://mes.fm/party</guid>
-    <pubDate>Sat, 07 Nov 2026 19:53:11 GMT</pubDate>
-    <category>Tools</category>
-    <description>Make a themed invitation, send one link and see who&#x27;s coming: Going / Maybe / Can&#x27;t go, plus-ones, waitlist, what to bring. No sign-up for anyone.</description>
-    <media:thumbnail url="https://mes.fm/img/party-logo.png"/>
   </item>
 </channel>
 </rss>

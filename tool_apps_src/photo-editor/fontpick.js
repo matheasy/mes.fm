@@ -123,9 +123,10 @@
 	PE.fontPickerClose = closePicker;
 	function openPicker(btn, value, onPick, opt) {
 		if (pop) { var same = pop.btn === btn; closePicker(); if (same) return; }
-		build(); var ui = sget().fpick || {}, st = { q: "", cat: ui.cat || "all", src: ui.src || "all", hi: 0, list: [], g: ui.g !== false, sort: /^(az|za|src|kind)$/.test(ui.sort || "") ? ui.sort : "", hv: ui.hv !== false, hvF: null };
+		build(); var ui = sget().fpick || {}, st = { q: "", cat: ui.cat || "all", src: ui.src || "all", hi: 0, list: [], g: ui.g !== false, sort: ui.sort2 === undefined ? "azl" : /^(azl|za|kind)?$/.test(ui.sort2) ? ui.sort2 : "azl", hv: ui.hv !== false, hvF: null };
 		var e = el("div", "pe-fpop"); e.setAttribute("role", "dialog"); e.setAttribute("aria-label", "Choose a font"); e.dataset.noico = "1";
-		e.innerHTML = '<div class="pe-fp-drag" title="Drag to move this window (double-click: put it back under the button)"><span class="pe-fp-grip" aria-hidden="true">⠿</span><span class="pe-fp-t">Fonts</span><button type="button" class="pe-fp-less" title="Show fewer / more filters">Less</button></div><div class="pe-fp-h"><input type="search" class="pe-fp-q" placeholder="Search ' + fonts.length + ' fonts…" aria-label="Search fonts" autocomplete="off" spellcheck="false"><button type="button" class="pe-fp-x" aria-label="Close" title="Close (Esc)">×</button></div>'
+		e.innerHTML = '<div class="pe-fp-drag" title="Drag to move this window (double-click: put it back under the button)"><span class="pe-fp-grip" aria-hidden="true">⠿</span><span class="pe-fp-t">Fonts</span><button type="button" class="pe-fp-less" title="Show fewer / more filters">Less</button></div><div class="pe-fp-h"><input type="search" class="pe-fp-q" placeholder="Type to search ' + fonts.length + ' fonts by name…" aria-label="Search fonts" autocomplete="off" spellcheck="false"><button type="button" class="pe-fp-x" aria-label="Close" title="Close (Esc)">×</button></div>'
+			+ '<div class="pe-fp-ord" role="group" aria-label="Order of the list"><span class="pe-fp-ordl">Order:</span></div><div class="pe-fp-abc" role="group" aria-label="Jump to a letter"></div>'
 			+ '<div class="pe-fp-chips pe-fp-cats" role="group" aria-label="Kind of font"></div><div class="pe-fp-chips pe-fp-srcs" role="group" aria-label="Where the font comes from"></div>'
 			+ '<div class="pe-fp-sample"><label>Sample <input type="text" class="pe-fp-st" maxlength="40" placeholder="(the font name)" aria-label="Sample text shown in every font"></label></div>'
 			+ '<div class="pe-fp-list" role="listbox" tabindex="-1" aria-label="Fonts"></div><div class="pe-fp-f"><span class="pe-fp-n"></span><span class="pe-fp-b"></span></div>';
@@ -147,10 +148,19 @@
 			if (L.text.font === face) return; L.text.font = face; L._lay = null; if (PE.renderText(L) === false) { unpreview(); return; } PE.invalidate();
 		}
 		function hoverFont(f) { if (!pvTarget() && !pv) return; st.hvF = f; clearTimeout(hvT); hvT = setTimeout(function () { applyPreview(f); }, 50); }
-		var sol = el("label", "pe-fp-sort"), so = el("select"); sol.appendChild(document.createTextNode("Order ")); sol.appendChild(so); so.setAttribute("aria-label", "Order of the font list"); so.dataset.native = "1";
-		[["", "Suggested (no download first)"], ["az", "A to Z"], ["za", "Z to A"], ["src", "Where it comes from, A to Z"], ["kind", "Kind of font, A to Z"]].forEach(function (o) { var op = el("option"); op.value = o[0]; op.textContent = o[1]; so.appendChild(op); });
-		so.value = st.sort; sol.title = "Suggested: fonts that need no download first (search matches first while you type). A to Z / Z to A: by name. Recent keeps the order you used them in unless you pick another order.";
-		e.querySelector(".pe-fp-sample").appendChild(sol); so.addEventListener("change", function () { st.sort = so.value; st.hi = 0; render(); });
+		/* the order is a row of big buttons right under the search box (an older subscriber could not find A to Z in the old drop-down), A to Z by default:
+		 * the fonts already on the computer first, then Google Fonts; the letter strip below jumps to a letter (click it again for the same letter among the Google Fonts) */
+		var ordEl = e.querySelector(".pe-fp-ord"), abcEl = e.querySelector(".pe-fp-abc"), ORDS = [["azl", "A → Z", "By name, A to Z (the fonts on your computer first, then Google Fonts)"], ["za", "Z → A", "By name, Z to A"], ["", "Suggested", "Fonts that need no download first; while you type, the best matches first"], ["kind", "By kind", "Sans-serif, serif, display, handwriting, monospace; A to Z in each"]];
+		ORDS.forEach(function (o) { var b = el("button", null, esc(o[1])); b.type = "button"; b.dataset.v = o[0]; b.title = o[2]; ordEl.appendChild(b); });
+		ordEl.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; st.sort = b.dataset.v; st.hi = 0; render(); });
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("").forEach(function (L) { var b = el("button", null, L); b.type = "button"; b.dataset.l = L; b.title = L === "#" ? "Fonts whose name starts with a number or symbol" : "Jump to fonts starting with " + L; abcEl.appendChild(b); });
+		var lastL = "", lastN = 0;
+		abcEl.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b || b.disabled) return; var L = b.dataset.l;
+			if (st.sort !== "azl" && st.sort !== "za") { st.sort = "azl"; render(); }
+			var starts = []; st.list.forEach(function (f, i) { if (F.letterOf(f.name) === L && (i === 0 || F.letterOf(st.list[i - 1].name) !== L)) starts.push(i); }); if (!starts.length) return;
+			lastN = L === lastL ? (lastN + 1) % starts.length : 0; lastL = L; st.hi = starts[lastN]; hilite(false);
+			var r = document.getElementById("pe-fr-" + st.hi); if (r) { var dv = listEl.querySelector(".pe-fp-div"), off = dv && r._f.src === "google" ? dv.offsetHeight : 0; listEl.scrollTop += r.getBoundingClientRect().top - listEl.getBoundingClientRect().top - off; setTimeout(scanVisible, 0); }
+			if (starts.length > 1) PE.toast(L + ": " + (lastN === 0 ? "fonts on your computer. Click " + L + " again for the Google Fonts" : "Google Fonts. Click " + L + " again for the fonts on your computer")); });
 		var q = e.querySelector(".pe-fp-q"), listEl = e.querySelector(".pe-fp-list"), cnt = e.querySelector(".pe-fp-n"), sampleIn = e.querySelector(".pe-fp-st");
 		sampleIn.value = ui.sample || "";
 		var cats = e.querySelector(".pe-fp-cats"), srcs = e.querySelector(".pe-fp-srcs");
@@ -174,22 +184,24 @@
 		function render(keepScroll) {
 			Array.prototype.forEach.call(cats.children, function (b) { b.setAttribute("aria-pressed", b.dataset.v === st.cat ? "true" : "false"); });
 			Array.prototype.forEach.call(srcs.children, function (b) { b.setAttribute("aria-pressed", b.dataset.v === st.src ? "true" : "false"); });
+			Array.prototype.forEach.call(ordEl.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.dataset.v === st.sort ? "true" : "false"); });
 			st.list = F.sortFonts(F.filter(fonts, st.q, st.cat, st.src, recent(), { google: st.g }), st.sort); listEl.innerHTML = ""; if (!keepScroll) listEl.scrollTop = 0;
 			gt.checked = st.g; gtl.hidden = st.src === "google" || st.src === "recent";
 			var cur = F.familyOf(value).toLowerCase(), sample = sampleIn.value.trim(), frag = document.createDocumentFragment();
 			var divDone = false;
 			st.list.forEach(function (f, i) {
-				if (!divDone && f.src === "google" && st.src === "all" && (!st.sort || st.sort === "src") && i > 0) { divDone = true; var dv = el("div", "pe-fp-div"); dv.setAttribute("role", "presentation"); dv.textContent = "Google Fonts (downloaded only when you pick one)"; frag.appendChild(dv); }
+				if (!divDone && f.src === "google" && st.src === "all" && (!st.sort || st.sort === "src" || st.sort === "azl") && i > 0) { divDone = true; var dv = el("div", "pe-fp-div"); dv.setAttribute("role", "presentation"); dv.textContent = "Google Fonts (downloaded only when you pick one)"; frag.appendChild(dv); }
 				var r = el("div", "pe-frow" + (f.name.toLowerCase() === cur ? " is-cur" : "")); r.setAttribute("role", "option"); r.id = "pe-fr-" + i; r._f = f; r.dataset.i = i;
 				var nm = el("span", "pe-frow-s"); nm.textContent = sample || f.name; r.appendChild(nm);
 				var meta = el("span", "pe-frow-m"); meta.textContent = (sample ? f.name + " · " : "") + (f.src === "google" ? "Google" : f.src === "file" ? "your file" : f.src === "basic" ? "basic" : "this computer"); r.appendChild(meta);
 				r.title = f.name + (f.src === "google" ? " (Google Fonts: loaded when you pick it)" : ""); paintRow(r); frag.appendChild(r);
 			});
 			listEl.appendChild(frag); if (!st.list.length) listEl.innerHTML = '<div class="pe-fp-none">No font matches. Try another word or "All".</div>';
+			var has = {}; st.list.forEach(function (f) { has[F.letterOf(f.name)] = 1; }); Array.prototype.forEach.call(abcEl.children, function (b) { b.disabled = !has[b.dataset.l]; }); lastL = "";
 			cnt.textContent = st.list.length + (st.list.length === 1 ? " font" : " fonts"); st.hi = Math.max(0, Math.min(st.hi, st.list.length - 1)); hilite(false);
-			sset({ fpick: { cat: st.cat, src: st.src, sample: sampleIn.value.trim(), g: st.g, sort: st.sort, hv: st.hv } }); setTimeout(scanVisible, 0);
+			sset({ fpick: { cat: st.cat, src: st.src, sample: sampleIn.value.trim(), g: st.g, sort2: st.sort, hv: st.hv } }); setTimeout(scanVisible, 0);
 		}
-		function hilite(scroll) { Array.prototype.forEach.call(listEl.querySelectorAll(".is-hi"), function (r) { r.classList.remove("is-hi"); r.setAttribute("aria-selected", "false"); }); var r = document.getElementById("pe-fr-" + st.hi); if (r && r._f) { r.classList.add("is-hi"); r.setAttribute("aria-selected", "true"); listEl.setAttribute("aria-activedescendant", r.id); if (scroll) r.scrollIntoView({ block: "nearest" }); } }
+		function hilite(scroll) { Array.prototype.forEach.call(listEl.querySelectorAll(".is-hi"), function (r) { r.classList.remove("is-hi"); r.setAttribute("aria-selected", "false"); }); var r = document.getElementById("pe-fr-" + st.hi); if (r && r._f) { r.classList.add("is-hi"); r.setAttribute("aria-selected", "true"); listEl.setAttribute("aria-activedescendant", r.id); if (scroll) { var lb = listEl.getBoundingClientRect(), rb = r.getBoundingClientRect(); if (rb.top < lb.top) listEl.scrollTop -= lb.top - rb.top; else if (rb.bottom > lb.bottom) listEl.scrollTop += rb.bottom - lb.bottom; } e.scrollTop = 0; } }
 		cats.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; st.cat = b.dataset.v; st.hi = 0; render(); q.focus(); });
 		srcs.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; st.src = b.dataset.v; st.hi = 0; render(); q.focus(); });
 		var qt = 0; q.addEventListener("input", function () { clearTimeout(qt); qt = setTimeout(function () { st.q = q.value; st.hi = 0; render(); }, 60); });
@@ -209,8 +221,8 @@
 		document.addEventListener("pointerdown", out, true);
 		pop = { el: e, btn: btn, io: io, out: out, unpv: function () { st.hvF = null; unpreview(); }, repaint: function (f) { Array.prototype.forEach.call(listEl.children, function (r) { if (r._f === f) paintRow(r); }); if (st.hvF === f) applyPreview(f); } };
 		// place it under the button (fixed, so it works in Full window and full screen too); on a phone it fills the width
-		var r = btn.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 16), h = Math.min(420, window.innerHeight - 16);
-		e.style.width = w + "px"; e.style.maxHeight = h + "px"; var x = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), y = r.bottom + 4; if (y + 260 > window.innerHeight) y = Math.max(8, window.innerHeight - h - 8);
+		var r = btn.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 16), h = Math.min(580, window.innerHeight - 16);
+		e.style.width = w + "px"; e.style.maxHeight = h + "px"; var x = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), y = r.bottom + 4; if (y + 420 > window.innerHeight) y = Math.max(8, window.innerHeight - h - 8);
 		e.style.left = x + "px"; e.style.top = y + "px"; e.style.maxHeight = Math.min(h, window.innerHeight - y - 8) + "px";
 		// move / resize (round 12: it covered most of the picture and could not be moved). Position and size are remembered (fpos, viewport px).
 		var pos = sget().fpos || null, keep = function () { var b = e.getBoundingClientRect(); sset({ fpos: { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), less: e.classList.contains("is-less") } }); };
@@ -226,7 +238,7 @@
 				handle.addEventListener("pointermove", mv); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up); });
 		};
 		var dh = e.querySelector(".pe-fp-drag"); drag(dh, false);
-		dh.addEventListener("dblclick", function () { sset({ fpos: null }); var b = btn.getBoundingClientRect(); e.style.height = ""; fit(Math.max(8, Math.min(b.left, window.innerWidth - 348)), b.bottom + 4, 340, Math.min(420, window.innerHeight - b.bottom - 12)); e.style.height = ""; e.style.maxHeight = Math.min(420, window.innerHeight - b.bottom - 12) + "px"; });
+		dh.addEventListener("dblclick", function () { sset({ fpos: null }); var b = btn.getBoundingClientRect(); e.style.height = ""; fit(Math.max(8, Math.min(b.left, window.innerWidth - 348)), b.bottom + 4, 340, Math.min(580, window.innerHeight - b.bottom - 12)); e.style.height = ""; e.style.maxHeight = Math.min(580, window.innerHeight - b.bottom - 12) + "px"; });
 		var rz = el("div", "pe-fp-rz"); rz.title = "Drag to make this window bigger or smaller"; rz.setAttribute("aria-hidden", "true"); e.appendChild(rz); drag(rz, true);
 		render(); var ci = st.list.findIndex(function (f) { return f.name.toLowerCase() === F.familyOf(value).toLowerCase(); }); if (ci >= 0) { st.hi = ci; hilite(true); }
 		q.focus({ preventScroll: true });

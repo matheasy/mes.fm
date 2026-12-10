@@ -332,6 +332,7 @@
     { "source": "/:k(drawing|drawing-pad|drawpad|draw-pad|sketch|sketchpad|sketch-pad|whiteboard|doodle|draw-online|online-drawing|drawing-board|drawing-app|drawing-tool|coloring|colouring|coloring-pages|mesdraw)", "destination": "/draw", "permanent": true },
     { "source": "/:k(imageconverter|convert-images|bulk-image-converter|image-convert)", "destination": "/image-converter", "permanent": true },
     { "source": "/:k(upscaler|image-upscaler|upscale-image|ai-upscaler|ai-upscale|enhance-image|image-enhancer|photo-enhancer|upscale-photo|enlarge-image|realesrgan|real-esrgan|waifu2x|anime-upscaler|4k-upscaler)", "destination": "/upscale", "permanent": true },
+    { "source": "/:k(remove-watermark|watermark-remover-online|watermarkremover|magic-eraser|magiceraser|remove-object|object-remover|object-eraser|inpaint|inpainting|remove-date-stamp|ai-eraser|photo-eraser|cleanup-picture|cleanup-pictures)", "destination": "/watermark-remover", "permanent": true },
     { "source": "/:k(png-to-jpg|png-to-jpeg|webp-to-jpg)", "destination": "/image-converter?to=jpg", "permanent": true },
     { "source": "/:k(jpg-to-png|jpeg-to-png|webp-to-png)", "destination": "/image-converter?to=png", "permanent": true },
     { "source": "/:k(png-to-webp|jpg-to-webp)", "destination": "/image-converter?to=webp", "permanent": true },
