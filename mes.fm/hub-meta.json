@@ -1186,6 +1186,9 @@
 "updated":"2026-12-06",
 "type":"Calculator"
 },
+"/watermark-remover":{
+"type":"Tool"
+},
 "/weeks-pregnant-calculator":{
 "added":"2026-10-14",
 "updated":"2026-10-18",

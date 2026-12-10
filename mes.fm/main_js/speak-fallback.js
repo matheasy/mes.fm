@@ -182,6 +182,23 @@
         }).observe(box, { childList: true, subtree: true });
     }
 
+    /* No YouTube copy known for this player: still move a native-HLS src over to hls.js (new Chrome answers "maybe"
+       to native HLS, then never loads it), so the 3Speak video at least plays. */
+    function hlsOnly(box) {
+        var video = box.querySelector("video");
+        if (!video || box.__mesSpfb) return;
+        box.__mesSpfb = true;
+        var tried = false;
+        function go() {
+            var src = video.getAttribute("src") || "";
+            if (tried || !/m3u8|3speak\.tv\/hls/i.test(src) || !window.MediaSource || !(window.Hls && Hls.isSupported())) return;
+            tried = true;
+            try { video.removeAttribute("src"); video.load(); var h = new Hls(); h.loadSource(src); h.attachMedia(video); } catch (e) {}
+        }
+        video.addEventListener("loadstart", go);
+        go();
+    }
+
     function scan() {
         var boxes = [].slice.call(document.querySelectorAll(".video-embed")).filter(function (b) { return b.querySelector("video"); });
         if (!boxes.length) return;
@@ -190,7 +207,7 @@
         boxes.forEach(function (box) {
             if (!is3Speak(box, scripts)) return;
             var id = ytIdFor(box, boxes, scripts);
-            if (id) attach(box, id);
+            if (id) attach(box, id); else hlsOnly(box);
         });
     }
     window.MESSpeakFallback = { scan: scan };

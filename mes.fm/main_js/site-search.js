@@ -873,7 +873,7 @@
     /* 3Speak slow? Quick switch to YouTube + "Watch on YouTube instead" bar under 3Speak players, main_js/speak-fallback.js (2026-11-30). */
     function speakLoader() {
         if (window.MESSpeakFallback || !document.querySelector(".video-embed video") || document.getElementById("mes-spfb-js")) return;
-        var s = document.createElement("script"); s.id = "mes-spfb-js"; s.src = "/main_js/speak-fallback.js?v=3"; s.async = true; document.head.appendChild(s);
+        var s = document.createElement("script"); s.id = "mes-spfb-js"; s.src = "/main_js/speak-fallback.js?v=4"; s.async = true; document.head.appendChild(s);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", speakLoader); else speakLoader();
     /* Hide / show bar above the explanation text of tool pages (.tu-seo) + remembered classic Important Notes boxes, main_js/seo-fold.js. */
