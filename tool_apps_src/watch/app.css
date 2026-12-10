@@ -87,6 +87,23 @@
 	.wt-racts {display:flex;gap:0.25em;flex:0 0 auto;}
 	.wt-racts .wt-b {min-width:2.1em;height:2.1em;padding:0;}
 	.wt-lacts {display:flex;gap:0.5em;flex-wrap:wrap;margin:0 0 0.7em;}
+	/* Up next order switches + picking several (2026-12-09) */
+	.wt-qopts {display:flex;flex-wrap:wrap;gap:0.5em 1em;margin:-0.2em 0 0.7em;}
+	.wt-seg {display:inline-flex;align-items:center;gap:0;border:1px solid var(--wt-line);border-radius:999px;overflow:hidden;font-size:0.9em;}
+	.wt-segl {padding:0 0.7em;color:var(--wt-muted);}
+	.wt-seg button {font:inherit;border:0;border-left:1px solid var(--wt-line);background:var(--wt-soft);color:var(--wt-fg);padding:0.4em 0.8em;cursor:pointer;white-space:nowrap;}
+	.wt-seg button[aria-pressed="true"] {background:var(--wt-acc);color:#fff;font-weight:600;}
+	.wt-bulk {position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:0.35em;padding:0.45em 0.55em;margin:0 0 0.55em;border:2px solid var(--wt-acc);border-radius:0.6em;background:var(--wt-cur);}
+	.wt-bulk > b {margin-right:0.3em;font-weight:600;}
+	.wt-bsep {flex:0 0 1px;align-self:stretch;background:var(--wt-line);margin:0 0.15em;}
+	.wt-bsel {font:inherit;font-size:0.92em;height:2.3em;border-radius:999px;border:1px solid var(--wt-line);background:var(--wt-soft);color:var(--wt-fg);padding:0 0.6em;max-width:14em;}
+	.wt-bulk .wt-b[hidden] {display:none;}
+	.wt-bdel {color:#b91c1c;}
+	.wt-selc {flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:2em;align-self:stretch;cursor:pointer;}
+	.wt-selc input {width:1.3em;height:1.3em;cursor:pointer;accent-color:var(--wt-acc);margin:0;}
+	.wt-row.wt-picked {border-color:var(--wt-acc);box-shadow:inset 0 0 0 1px var(--wt-acc);background:var(--wt-cur);}
+	.wt-selmode .wt-rmain {cursor:copy;}
+	#wt-selbtn[aria-pressed="true"] {background:var(--wt-acc);border-color:var(--wt-acc);color:#fff;}
 	.wt-lacts:not(:has(> :not([hidden]))) {display:none;}
 	@media (max-width:600px) {
 		.wt-lgrid {grid-template-columns:repeat(2, minmax(0, 1fr));}
@@ -95,6 +112,9 @@
 		.wt-racts {width:100%;justify-content:flex-end;}
 		.wt-stage {border-radius:0.4em;}
 		.wt-b {height:2.5em;min-width:2.5em;}
+		.wt-bulk > b {flex:1 0 100%;}
+		.wt-bsep {display:none;}
+		.wt-row .wt-selc {order:-1;}
 	}
 	
 /* zoom: the picture is scaled / moved inside its box; the layer catches pinch / drag only while zoom mode is on */
@@ -184,6 +204,9 @@ html body.dark-mode #wt .wt-hwarn.is-open {color:#fdba74;}
 /* dark mode */
 	html body.dark-mode #wt.wt {--wt-fg:#e6e9ee;--wt-muted:#a3abb8;--wt-line:#343b47;--wt-soft:#232934;--wt-hover:#2c3442;--wt-acc:#f06595;--wt-cur:#3a1f2b;--wt-curb:#7d3b57;}
 	html body.dark-mode #wt .wt-row {background:#1d222b;}
+	html body.dark-mode #wt .wt-row.wt-picked, html body.dark-mode #wt .wt-bulk {background:#2a2233;}
+	html body.dark-mode #wt .wt-seg button[aria-pressed="true"], html body.dark-mode #wt #wt-selbtn[aria-pressed="true"] {color:#14101a;}
+	html body.dark-mode #wt .wt-bdel {color:#fca5a5;}
 	html body.dark-mode #wt .wt-b[aria-pressed="true"] {color:#fbbf24;}
 	html body.dark-mode #wt .wt-chip[aria-pressed="true"] {color:#14101a;}
 	html body.dark-mode #wt .wt-empty b, html body.dark-mode #wt .wt-empty a, html body.dark-mode #wt .wt-empty button {color:#fff;}

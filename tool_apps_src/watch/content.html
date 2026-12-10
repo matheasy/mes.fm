@@ -82,11 +82,31 @@
 			</div>
 			<div class="wt-yt" id="wt-ytacct" hidden></div>
 			<div class="wt-lacts">
+				<button type="button" class="tu-btn tu-btn--ghost" id="wt-selbtn" aria-pressed="false" title="Tick several videos, then copy their links, add them to Up next or a playlist, or remove them (Shift-click picks a range)">☑&#xFE0E; Select</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="wt-share">Copy a link to this list</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="wt-lnew">+ New playlist from Up next</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="wt-clear">Clear this list</button>
 				<button type="button" class="tu-btn" id="wt-syncbtn" aria-expanded="false" aria-controls="wt-sync" title="Keep your lists the same on every device (your own cloud), or back them up to Hive">☁ Sync &amp; backup</button>
 				<label class="wt-check" id="wt-histwrap"><input type="checkbox" id="wt-histon" checked> Keep a history here (and where I stopped)</label>
+			</div>
+			<div class="wt-qopts" id="wt-qopts" hidden>
+				<span class="wt-seg" role="group" aria-label="Where new videos go in Up next"><span class="wt-segl">New videos go</span><button type="button" data-qat="next" title="Right after the one playing (like pasting a link and pressing Watch)">⏭&#xFE0E; Next</button><button type="button" data-qat="end" title="At the end of Up next">At the end</button></span>
+				<span class="wt-seg" role="group" aria-label="How Up next is listed"><span class="wt-segl">Show</span><button type="button" data-qrev="0" title="First to play at the top">Play order</button><button type="button" data-qrev="1" title="Last in the list at the top, like History">Newest on top</button></span>
+			</div>
+			<div class="wt-bulk" id="wt-bulk" hidden>
+				<b id="wt-bn">0 picked</b>
+				<button type="button" class="wt-b" data-bulk="all">All</button>
+				<button type="button" class="wt-b" data-bulk="none">None</button>
+				<span class="wt-bsep"></span>
+				<button type="button" class="wt-b" data-bulk="play" title="Play the picked videos now, in the order shown">▶&#xFE0E; Play</button>
+				<button type="button" class="wt-b" data-bulk="next" title="Put them right after the one playing">⏭&#xFE0E; Play next</button>
+				<button type="button" class="wt-b" data-bulk="end" title="Add them at the end of Up next">+ Up next</button>
+				<button type="button" class="wt-b" data-bulk="save" title="Save them for later">☆ Save</button>
+				<select class="wt-bsel" id="wt-blist" aria-label="Add the picked videos to a playlist"></select>
+				<button type="button" class="wt-b" data-bulk="copy" title="Copy their links, one per line">🔗&#xFE0E; Copy links</button>
+				<button type="button" class="wt-b" data-bulk="share" title="Copy one mes.fm/watch link that opens them all">Share as one link</button>
+				<button type="button" class="wt-b wt-bdel" data-bulk="del" title="Remove them from this list">✕ Remove</button>
+				<button type="button" class="wt-b" data-bulk="done">Done</button>
 			</div>
 			<div class="wt-list" id="wt-list" role="tabpanel"></div>
 		</section>

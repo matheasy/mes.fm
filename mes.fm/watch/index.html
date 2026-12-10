@@ -394,6 +394,23 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.wt-racts {display:flex;gap:0.25em;flex:0 0 auto;}
 	.wt-racts .wt-b {min-width:2.1em;height:2.1em;padding:0;}
 	.wt-lacts {display:flex;gap:0.5em;flex-wrap:wrap;margin:0 0 0.7em;}
+	/* Up next order switches + picking several (2026-12-09) */
+	.wt-qopts {display:flex;flex-wrap:wrap;gap:0.5em 1em;margin:-0.2em 0 0.7em;}
+	.wt-seg {display:inline-flex;align-items:center;gap:0;border:1px solid var(--wt-line);border-radius:999px;overflow:hidden;font-size:0.9em;}
+	.wt-segl {padding:0 0.7em;color:var(--wt-muted);}
+	.wt-seg button {font:inherit;border:0;border-left:1px solid var(--wt-line);background:var(--wt-soft);color:var(--wt-fg);padding:0.4em 0.8em;cursor:pointer;white-space:nowrap;}
+	.wt-seg button[aria-pressed="true"] {background:var(--wt-acc);color:#fff;font-weight:600;}
+	.wt-bulk {position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:0.35em;padding:0.45em 0.55em;margin:0 0 0.55em;border:2px solid var(--wt-acc);border-radius:0.6em;background:var(--wt-cur);}
+	.wt-bulk > b {margin-right:0.3em;font-weight:600;}
+	.wt-bsep {flex:0 0 1px;align-self:stretch;background:var(--wt-line);margin:0 0.15em;}
+	.wt-bsel {font:inherit;font-size:0.92em;height:2.3em;border-radius:999px;border:1px solid var(--wt-line);background:var(--wt-soft);color:var(--wt-fg);padding:0 0.6em;max-width:14em;}
+	.wt-bulk .wt-b[hidden] {display:none;}
+	.wt-bdel {color:#b91c1c;}
+	.wt-selc {flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:2em;align-self:stretch;cursor:pointer;}
+	.wt-selc input {width:1.3em;height:1.3em;cursor:pointer;accent-color:var(--wt-acc);margin:0;}
+	.wt-row.wt-picked {border-color:var(--wt-acc);box-shadow:inset 0 0 0 1px var(--wt-acc);background:var(--wt-cur);}
+	.wt-selmode .wt-rmain {cursor:copy;}
+	#wt-selbtn[aria-pressed="true"] {background:var(--wt-acc);border-color:var(--wt-acc);color:#fff;}
 	.wt-lacts:not(:has(> :not([hidden]))) {display:none;}
 	@media (max-width:600px) {
 		.wt-lgrid {grid-template-columns:repeat(2, minmax(0, 1fr));}
@@ -402,6 +419,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		.wt-racts {width:100%;justify-content:flex-end;}
 		.wt-stage {border-radius:0.4em;}
 		.wt-b {height:2.5em;min-width:2.5em;}
+		.wt-bulk > b {flex:1 0 100%;}
+		.wt-bsep {display:none;}
+		.wt-row .wt-selc {order:-1;}
 	}
 	
 /* zoom: the picture is scaled / moved inside its box; the layer catches pinch / drag only while zoom mode is on */
@@ -491,6 +511,9 @@ html body.dark-mode #wt .wt-hwarn.is-open {color:#fdba74;}
 /* dark mode */
 	html body.dark-mode #wt.wt {--wt-fg:#e6e9ee;--wt-muted:#a3abb8;--wt-line:#343b47;--wt-soft:#232934;--wt-hover:#2c3442;--wt-acc:#f06595;--wt-cur:#3a1f2b;--wt-curb:#7d3b57;}
 	html body.dark-mode #wt .wt-row {background:#1d222b;}
+	html body.dark-mode #wt .wt-row.wt-picked, html body.dark-mode #wt .wt-bulk {background:#2a2233;}
+	html body.dark-mode #wt .wt-seg button[aria-pressed="true"], html body.dark-mode #wt #wt-selbtn[aria-pressed="true"] {color:#14101a;}
+	html body.dark-mode #wt .wt-bdel {color:#fca5a5;}
 	html body.dark-mode #wt .wt-b[aria-pressed="true"] {color:#fbbf24;}
 	html body.dark-mode #wt .wt-chip[aria-pressed="true"] {color:#14101a;}
 	html body.dark-mode #wt .wt-empty b, html body.dark-mode #wt .wt-empty a, html body.dark-mode #wt .wt-empty button {color:#fff;}
@@ -779,6 +802,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .wt-th{background:#454d5e}
 	body.dark-mode .wt-prog{background:rgba(26,26,26,0.35)}
 	body.dark-mode .wt-now{background:rgba(82,82,82,0.75)}
+	body.dark-mode .wt-bdel{color:#ea7171}
 	body.dark-mode .wt-zov{background:rgba(82,82,82,0.00)}
 	body.dark-mode .wt-zov.wt-zfull{outline:2px dashed rgba(51,51,51,0.55)}
 	body.dark-mode .wt-zpill{background:rgba(64,73,99,0.82)}
@@ -1115,11 +1139,31 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="wt-yt" id="wt-ytacct" hidden></div>
 			<div class="wt-lacts">
+				<button type="button" class="tu-btn tu-btn--ghost" id="wt-selbtn" aria-pressed="false" title="Tick several videos, then copy their links, add them to Up next or a playlist, or remove them (Shift-click picks a range)">☑&#xFE0E; Select</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="wt-share">Copy a link to this list</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="wt-lnew">+ New playlist from Up next</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="wt-clear">Clear this list</button>
 				<button type="button" class="tu-btn" id="wt-syncbtn" aria-expanded="false" aria-controls="wt-sync" title="Keep your lists the same on every device (your own cloud), or back them up to Hive">☁ Sync &amp; backup</button>
 				<label class="wt-check" id="wt-histwrap"><input type="checkbox" id="wt-histon" checked> Keep a history here (and where I stopped)</label>
+			</div>
+			<div class="wt-qopts" id="wt-qopts" hidden>
+				<span class="wt-seg" role="group" aria-label="Where new videos go in Up next"><span class="wt-segl">New videos go</span><button type="button" data-qat="next" title="Right after the one playing (like pasting a link and pressing Watch)">⏭&#xFE0E; Next</button><button type="button" data-qat="end" title="At the end of Up next">At the end</button></span>
+				<span class="wt-seg" role="group" aria-label="How Up next is listed"><span class="wt-segl">Show</span><button type="button" data-qrev="0" title="First to play at the top">Play order</button><button type="button" data-qrev="1" title="Last in the list at the top, like History">Newest on top</button></span>
+			</div>
+			<div class="wt-bulk" id="wt-bulk" hidden>
+				<b id="wt-bn">0 picked</b>
+				<button type="button" class="wt-b" data-bulk="all">All</button>
+				<button type="button" class="wt-b" data-bulk="none">None</button>
+				<span class="wt-bsep"></span>
+				<button type="button" class="wt-b" data-bulk="play" title="Play the picked videos now, in the order shown">▶&#xFE0E; Play</button>
+				<button type="button" class="wt-b" data-bulk="next" title="Put them right after the one playing">⏭&#xFE0E; Play next</button>
+				<button type="button" class="wt-b" data-bulk="end" title="Add them at the end of Up next">+ Up next</button>
+				<button type="button" class="wt-b" data-bulk="save" title="Save them for later">☆ Save</button>
+				<select class="wt-bsel" id="wt-blist" aria-label="Add the picked videos to a playlist"></select>
+				<button type="button" class="wt-b" data-bulk="copy" title="Copy their links, one per line">🔗&#xFE0E; Copy links</button>
+				<button type="button" class="wt-b" data-bulk="share" title="Copy one mes.fm/watch link that opens them all">Share as one link</button>
+				<button type="button" class="wt-b wt-bdel" data-bulk="del" title="Remove them from this list">✕ Remove</button>
+				<button type="button" class="wt-b" data-bulk="done">Done</button>
 			</div>
 			<div class="wt-list" id="wt-list" role="tabpanel"></div>
 		</section>
@@ -1273,7 +1317,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/watch/js/watch.js?v=44" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/watch/js/watch.js?v=45" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

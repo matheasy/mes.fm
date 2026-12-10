@@ -167,4 +167,11 @@ W.keepTrack = true; eq(W.item('https://x.com/mes/status/123?s=20').u, 'https://x
 	var nv = xm.parse({ text: 'no video', user: { name: 'A' } }, '3'); ok(nv.url === '' && nv.title === 'no video (A)', 'x post without a video still gives a title');
 	var bad = 0; try { xm.parse({ __typename: 'TweetTombstone' }, '4'); } catch (e) { bad = 1; } ok(bad, 'x removed post refused');
 })();
+{ const mk = k => ({ key: k, k: 'youtube', id: k, u: 'https://youtu.be/' + k });
+  const q = ['a', 'b', 'c', 'd'].map(mk);
+  eq(W.addNext(q, [mk('x'), mk('y')], 'b').map(x => x.key), ['a', 'b', 'x', 'y', 'c', 'd'], 'play next after current');
+  eq(W.addNext(q, [mk('d'), mk('b')], 'b').map(x => x.key), ['a', 'b', 'd', 'c'], 'play next moves existing, keeps current');
+  eq(W.addNext(q, [mk('x')], null).map(x => x.key), ['x', 'a', 'b', 'c', 'd'], 'play next with nothing playing = front');
+  eq(W.rangeKeys(['a', 'b', 'c', 'd'], 'd', 'b'), ['b', 'c', 'd'], 'range backwards');
+  eq(W.rangeKeys(['a', 'b'], 'z', 'b'), ['b'], 'range with lost anchor'); }
 console.log('watch tests ok:', n);

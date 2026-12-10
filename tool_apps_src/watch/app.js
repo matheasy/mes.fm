@@ -5,7 +5,7 @@
 	'use strict';
 	var W = window.MESWatch, $ = function (id) { return document.getElementById(id); };
 	var KEY = 'mes-watch:v1', HLS_URL = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';
-	var S = { q: [], i: -1, saved: [], hist: [], lists: [], chans: [], shorts: false, rate: 1, tab: 'q', auto: true, priv: true, cc: false, keepTrack: false, bk: {}, histOn: true, cm: false, pz: true, zctl: true, pzHint: 0, zoom: { k: 1, x: 0, y: 0 }, spdL: false, zmL: false };
+	var S = { q: [], i: -1, saved: [], hist: [], lists: [], chans: [], shorts: false, rate: 1, tab: 'q', auto: true, priv: true, cc: false, keepTrack: false, bk: {}, histOn: true, cm: false, pz: true, zctl: true, pzHint: 0, zoom: { k: 1, x: 0, y: 0 }, spdL: false, zmL: false, qAt: 'end', qRev: false };
 	var openList = null;
 	try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw) for (var k in S) if (raw[k] != null) S[k] = raw[k]; } catch (e) {}
 	if (!S.bk || typeof S.bk !== 'object') S.bk = {};
@@ -25,7 +25,7 @@
 		x.classList.add('tu-toast--show'); clearTimeout(x._t); x._t = setTimeout(function () { x.classList.remove('tu-toast--show'); }, undo ? 6000 : 2200);
 	}
 	function msg(t) { $('wt-msg').textContent = t || ''; }
-	function copy(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Link copied'); }, function () { window.prompt('Copy this link:', t); }); }
+	function copy(t, said) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast(said || 'Link copied'); }, function () { window.prompt('Copy this link:', t); }); }
 	function loadScript(u) { return new Promise(function (res, rej) { var x = document.createElement('script'); x.src = u; x.onload = res; x.onerror = function () { rej(new Error('Could not load the player.')); }; document.head.appendChild(x); }); }
 
 	/* ---------- titles / thumbnails (filled in lazily, shared by all lists) ---------- */
@@ -753,7 +753,7 @@
 			play(items[0]); setTab('q');
 		});
 	});
-	$('wt-qadd').onclick = function () { take(function (items) { S.q = W.add(S.q, items); save(); setTab('q'); showMeta(); toast(items.length + ' added to Up next'); }); };
+	$('wt-qadd').onclick = function () { take(function (items) { queueAdd(items); save(); setTab('q'); showMeta(); toast(addedSay(items)); }); };
 	$('wt-sadd').onclick = function () { take(function (items) { S.saved = W.add(S.saved, items, true); save(); setTab('saved'); toast(items.length === 1 ? 'Saved for later' : items.length + ' saved for later'); }); };
 	function grow() { var t = $('wt-in'); t.style.height = ''; if (!t.value) return; t.style.height = 'auto'; t.style.height = Math.min(Math.max(t.scrollHeight + 2, t.offsetHeight), 200) + 'px'; }
 	$('wt-in').addEventListener('input', grow);
@@ -814,7 +814,7 @@
 	renderChans();
 
 	/* ---------- lists ---------- */
-	function setTab(t) { if (t !== 'lists') openList = null; S.tab = t; save(); document.querySelectorAll('.wt-tab').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === t)); }); renderList(); }
+	function setTab(t) { if (t !== S.tab || t === 'lists') { selMode = false; sel = {}; selAnchor = null; } if (t !== 'lists') openList = null; S.tab = t; save(); document.querySelectorAll('.wt-tab').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === t)); }); renderList(); }
 	document.querySelectorAll('.wt-tab').forEach(function (b) { b.onclick = function () { setTab(b.dataset.tab); }; });
 	function listOf(t) { if (t === 'lists') { var l = openList && W.findList(S.lists, openList); return l ? l.items : S.lists; } return t === 'saved' ? S.saved : t === 'hist' ? S.hist : S.q; }
 	function inList() { return S.tab === 'lists' && openList && W.findList(S.lists, openList); }
@@ -848,6 +848,7 @@
 		});
 	}
 
+	var selMode = false, sel = {}, selAnchor = null, shownKeys = [];
 	var rlT = 0; function renderListSoon() { clearTimeout(rlT); rlT = setTimeout(renderList, 60); }
 	function renderList() {
 		renderPq();
@@ -856,6 +857,10 @@
 		$('wt-lnew').hidden = S.tab === 'hist' || !!ol;
 		$('wt-lnew').textContent = S.tab === 'saved' ? '💾\uFE0E Save Saved as a playlist' : S.tab === 'q' ? '💾\uFE0E Save Up next as a playlist' : '+ New playlist from Up next';
 		var yb = $('wt-ytacct'), ytOn = S.tab === 'lists' && !ol; if (yb) { if (ytOn && yb.hidden && ytApi && ytApi.shown) ytApi.shown(); yb.hidden = !ytOn; } $('wt-histwrap').hidden = S.tab !== 'hist'; $('wt-histon').checked = S.histOn !== false;
+		$('wt-qopts').hidden = S.tab !== 'q'; [].forEach.call($('wt-qopts').querySelectorAll('[data-qat]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.qat === (S.qAt || 'end'))); }); [].forEach.call($('wt-qopts').querySelectorAll('[data-qrev]'), function (b) { b.setAttribute('aria-pressed', String((b.dataset.qrev === '1') === !!S.qRev)); });
+		var listIdx = S.tab === 'lists' && !ol; if (listIdx || !L.length) selMode = false;
+		$('wt-selbtn').hidden = listIdx || !L.length; $('wt-selbtn').setAttribute('aria-pressed', String(selMode)); $('wt-selbtn').innerHTML = selMode ? '✓\uFE0E Done picking' : '☑\uFE0E Select'; $('wt').classList.toggle('wt-selmode', selMode);
+		paintBulk(L);
 		if (S.tab === 'lists' && !ol) {
 			$('wt-share').hidden = true; $('wt-clear').hidden = true;
 			box.innerHTML = !S.lists.length ? '<p class="wt-none">No playlists yet. Paste a YouTube playlist link above, press <b>+ List</b> under a video, or make one from Up next.</p>' :
@@ -882,19 +887,24 @@
 			var t = inQ ? 'In Up next (#' + (qi + 1) + ' of ' + S.q.length + ')' : 'Add to Up next';
 			return '<button type="button" class="wt-b wt-qb' + (inQ ? ' wt-inq' : '') + (fl ? ' wt-qflash' : '') + '" data-act="queue" title="' + t + '" aria-label="' + t + '">' + (inQ ? '✓\uFE0E' : '+') + '</button>';
 		};
-		box.innerHTML = head + L.map(function (it, i) {
-			needMeta(it);
+		var order = L.map(function (x, i) { return i; }), rev = S.tab === 'q' && !!S.qRev; if (rev) order.reverse();
+		shownKeys = order.map(function (i) { return L[i].key; });
+		box.innerHTML = head + order.map(function (i) {
+			var it = L[i]; needMeta(it); var picked = selMode && !!sel[it.key];
+			var upA = rev ? 'down' : 'up', dnA = rev ? 'up' : 'down', upOff = rev ? i >= L.length - 1 : !i, dnOff = rev ? !i : i >= L.length - 1;
 			var h = S.tab === 'hist' ? it : histRec(it), p = W.pct(h), isCur = cur && cur.key === it.key, stared = W.indexOf(S.saved, it.key) >= 0;
 			var sub = [W.siteName(it)]; if (it.pv) sub.push('🔒\uFE0E private: opens on YouTube'); else if (it.ul) sub.push('unlisted');
 			if (h && h.dur) sub.push(W.done(h) ? 'watched' : W.fmt(h.pos) + ' of ' + W.fmt(h.dur));
 			if (S.tab === 'hist') sub.push(W.ago(it.at, now));
-			return '<div class="wt-row' + (isCur ? ' wt-cur' : '') + '" data-i="' + i + '">' +
-				'<button type="button" class="wt-rmain" data-act="play" aria-label="Play ' + esc(W.label(it)) + '">' +
+			return '<div class="wt-row' + (isCur ? ' wt-cur' : '') + (picked ? ' wt-picked' : '') + '" data-i="' + i + '">' +
+				(selMode ? '<label class="wt-selc" title="Pick (Shift-click picks a range)"><input type="checkbox" data-pick' + (picked ? ' checked' : '') + ' aria-label="Pick ' + esc(W.label(it)) + '"></label>' : '') +
+				'<button type="button" class="wt-rmain" data-act="play" aria-label="' + (selMode ? 'Pick ' : 'Play ') + esc(W.label(it)) + '">' +
 				'<span class="wt-th">' + (it.th ? '<img alt="" loading="lazy" src="' + esc(it.th) + '">' : '<span class="wt-thx">' + esc(W.siteName(it)) + '</span>') + (p ? '<span class="wt-prog"><i style="width:' + p.toFixed(1) + '%"></i></span>' : '') + (isCur ? '<span class="wt-now">▶&#xFE0E; Playing</span>' : '') + '</span>' +
 				'<span class="wt-rtx"><b>' + esc(W.label(it)) + '</b><small>' + esc(sub.join(' · ')) + '</small></span></button>' +
 				'<span class="wt-racts">' +
-				(movable ? (ol ? qBtn(it) : '') + '<button type="button" class="wt-b" data-act="up" title="Move up" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="wt-b" data-act="down" title="Move down" aria-label="Move down"' + (i < L.length - 1 ? '' : ' disabled') + '>↓</button>' : qBtn(it)) +
+				(movable ? (ol ? qBtn(it) : '') + '<button type="button" class="wt-b" data-act="' + upA + '" title="Move up" aria-label="Move up"' + (upOff ? ' disabled' : '') + '>↑</button><button type="button" class="wt-b" data-act="' + dnA + '" title="Move down" aria-label="Move down"' + (dnOff ? ' disabled' : '') + '>↓</button>' : qBtn(it)) +
 				(S.tab !== 'saved' ? '<button type="button" class="wt-b" data-act="star" title="' + (stared ? 'Remove from Saved' : 'Save for later') + '" aria-pressed="' + stared + '">' + (stared ? '★' : '☆') + '</button>' : '') +
+				(it.u && !W.isLocal(it) ? '<button type="button" class="wt-b" data-act="link" title="Copy the link to this video" aria-label="Copy link">🔗&#xFE0E;</button>' : '') +
 				'<button type="button" class="wt-b" data-act="del" title="Remove from this list" aria-label="Remove">✕</button></span></div>';
 		}).join('');
 	}
@@ -902,13 +912,16 @@
 	function loadList(l, replace) {
 		if (!l.items.length) { toast('That playlist is empty'); return; }
 		if (replace) { S.q = l.items.slice(); S.i = -1; play(S.q[0]); setTab('q'); $('wt-player').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-		else { S.q = W.add(S.q, l.items); save(); showMeta(); toast(l.items.length + ' added to Up next'); renderList(); }
+		else { queueAdd(l.items); save(); showMeta(); toast(addedSay(l.items)); renderList(); }
 	}
 	$('wt-list').addEventListener('click', function (e) {
 		if (e.target.closest('[data-lback]')) { openList = null; renderList(); return; }
 		if (e.target.closest('[data-lplayall]')) { var ol0 = inList(); if (ol0) loadList(ol0, true); return; }
+		var row0 = e.target.closest('.wt-row');
+		if (selMode && row0 && (e.target.closest('.wt-selc') || e.target.closest('[data-act=play]'))) { e.preventDefault(); var it0 = listOf(S.tab)[+row0.dataset.i]; if (it0) pick(it0.key, e.shiftKey); return; }
 		var b = e.target.closest('[data-act]'), row = e.target.closest('.wt-row'); if (!b || !row) return;
 		var L = listOf(S.tab), i = +row.dataset.i, it = L[i], a = b.dataset.act; if (!it) return;
+		if (a === 'link') { copy(it.u); return; }
 		if (/^l(open|play|queue|ren|share|del)$/.test(a)) {
 			if (a === 'lopen') { openList = it.id; renderList(); return; }
 			if (a === 'lplay') { loadList(it, true); return; }
@@ -927,7 +940,7 @@
 		if (a === 'up' || a === 'down') { var curKey = cur && cur.key; S.q = W.move(S.q, i, i + (a === 'up' ? -1 : 1)); S.i = curKey ? W.indexOf(S.q, curKey) : -1; }
 		else if (a === 'queue') {
 			var had = W.indexOf(S.q, it.key);
-			if (had < 0) S.q = W.add(S.q, [it]);
+			if (had < 0) queueAdd([it]);
 			var at = W.indexOf(S.q, it.key);
 			toast(had >= 0 ? 'Already in Up next (#' + (had + 1) + ' of ' + S.q.length + ')' : at < 0 ? 'Up next is full' : 'Added to Up next (#' + (at + 1) + ' of ' + S.q.length + ')');
 			qFlash = { key: it.key, t: Date.now() }; setTimeout(function () { if (qFlash && Date.now() - qFlash.t >= 1800) { qFlash = null; renderList(); } }, 1900);
@@ -956,6 +969,56 @@
 		if (S.tab === 'lists') { openList = l.id; renderList(); } else renderList();
 		toast(l.items.length ? 'Saved as the playlist "' + l.name + '" (My playlists). Up next can now be cleared or changed.' : 'Empty playlist made: press + List under a video to fill it');
 	};
+	/* ---------- picking several videos (2026-12-09): tick boxes, Shift-click = a range, then one action for all ---------- */
+	function pick(key, range) {
+		var on = !sel[key];
+		(range && selAnchor ? W.rangeKeys(shownKeys, selAnchor, key) : [key]).forEach(function (k) { if (on) sel[k] = 1; else delete sel[k]; });
+		selAnchor = key; renderList();
+	}
+	function picked() { var L = listOf(S.tab); return shownKeys.filter(function (k) { return sel[k]; }).map(function (k) { return L[W.indexOf(L, k)]; }).filter(Boolean); }
+	function paintBulk(L) {
+		var bar = $('wt-bulk'), on = selMode && !(S.tab === 'lists' && !inList()); bar.hidden = !on; if (!on) return;
+		var n = (L || []).filter(function (x) { return sel[x.key]; }).length;
+		$('wt-bn').textContent = n + ' of ' + L.length + ' picked';
+		[].forEach.call(bar.querySelectorAll('[data-bulk]'), function (b) { var k = b.dataset.bulk; b.disabled = !n && !/^(all|none|done)$/.test(k); if (k === 'end') b.hidden = S.tab === 'q'; if (k === 'save') b.hidden = S.tab === 'saved'; if (k === 'none') b.disabled = !n; if (k === 'all') b.disabled = n === L.length; });
+		var s = $('wt-blist'), ol = inList(); s.disabled = !n;
+		s.innerHTML = '<option value="">+ Add to a playlist…</option>' + S.lists.filter(function (l) { return !ol || l.id !== ol.id; }).map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.name) + ' (' + l.items.length + ')</option>'; }).join('') + '<option value="new">+ New playlist…</option>';
+	}
+	$('wt-selbtn').onclick = function () { selMode = !selMode; if (!selMode) { sel = {}; selAnchor = null; } renderList(); if (selMode) toast('Tap videos to pick them · Shift-click picks a range'); };
+	document.addEventListener('keydown', function (e) { if (selMode && e.key === 'Escape' && !e.target.closest('input, textarea, select')) { selMode = false; sel = {}; renderList(); } });
+	$('wt-qopts').addEventListener('click', function (e) {
+		var b = e.target.closest('button'); if (!b) return;
+		if (b.dataset.qat) { S.qAt = b.dataset.qat; toast(S.qAt === 'next' ? 'New videos now go right after the one playing' : 'New videos now go at the end of Up next'); }
+		if (b.dataset.qrev) S.qRev = b.dataset.qrev === '1';
+		save(); renderList();
+	});
+	$('wt-bulk').addEventListener('click', function (e) {
+		var b = e.target.closest('[data-bulk]'); if (!b || b.disabled) return; var k = b.dataset.bulk, items = picked(), ol = inList();
+		if (k === 'all') { shownKeys.forEach(function (x) { sel[x] = 1; }); renderList(); return; }
+		if (k === 'none') { sel = {}; selAnchor = null; renderList(); return; }
+		if (k === 'done') { selMode = false; sel = {}; selAnchor = null; renderList(); return; }
+		if (!items.length) return;
+		if (k === 'copy') { var u = items.filter(function (x) { return x.u && !W.isLocal(x); }).map(function (x) { return x.u; }); if (!u.length) { toast('Files from this computer have no link'); return; } copy(u.join('\n'), u.length === 1 ? 'Link copied' : u.length + ' links copied (one per line)'); return; }
+		if (k === 'share') { if (!items.some(function (x) { return x.u && !W.isLocal(x); })) { toast('Files from this computer have no link'); return; } copy(W.shareUrl(location.origin + '/watch', items.slice(0, 50), 0, ''), items.length > 50 ? 'Link copied (the first 50)' : 'Link copied: it opens all ' + items.length); return; }
+		if (k === 'play') { queueAdd(items, 'next'); var f = S.q[W.indexOf(S.q, items[0].key)]; save(); if (f) play(f); $('wt-player').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); toast(items.length === 1 ? 'Playing' : 'Playing the first; the other ' + (items.length - 1) + ' come next'); return; }
+		if (k === 'next' || k === 'end') { queueAdd(items, k); save(); renderList(); showMeta(); toast(addedSay(items, k)); return; }
+		if (k === 'save') { S.saved = W.add(S.saved, items.map(strip), true); save(); renderList(); toast(items.length === 1 ? 'Saved for later' : items.length + ' saved for later'); return; }
+		if (k === 'del') {
+			var bk = snap(), keys = {}; items.forEach(function (x) { keys[x.key] = 1; }); var keep = function (x) { return !keys[x.key]; };
+			if (ol) ol.items = ol.items.filter(keep);
+			else if (S.tab === 'q') { var ck = cur && cur.key; S.q = S.q.filter(keep); S.i = ck ? W.indexOf(S.q, ck) : -1; }
+			else if (S.tab === 'saved') S.saved = S.saved.filter(keep); else S.hist = S.hist.filter(keep);
+			sel = {}; selAnchor = null; save(); renderList(); showMeta();
+			undoTo(bk, items.length + ' removed from ' + (ol ? '"' + ol.name + '"' : { q: 'Up next', saved: 'Saved', hist: 'History' }[S.tab]));
+		}
+	});
+	$('wt-blist').onchange = function () {
+		var id = this.value, items = picked(), l; this.value = ''; if (!id || !items.length) return;
+		if (id === 'new') { var nm = prompt('Name of the new playlist:', 'My playlist ' + (S.lists.length + 1)); if (!nm || !nm.trim()) { renderList(); return; } l = W.newList(nm.trim(), []); S.lists.unshift(l); }
+		else l = W.findList(S.lists, id);
+		if (!l) return; var before = l.items.length; l.items = W.add(l.items, items.map(strip)); save(); renderList();
+		toast((l.items.length - before) + ' added to "' + l.name + '"' + (l.items.length - before < items.length ? ' (the rest were already in it)' : ''));
+	};
 	$('wt-histon').onchange = function () { S.histOn = this.checked; save(); toast(this.checked ? 'History is on' : 'History is off: nothing new is kept'); };
 	$('wt-track').checked = !!S.keepTrack;
 	$('wt-track').onchange = function () { S.keepTrack = this.checked; W.keepTrack = S.keepTrack; if (!S.keepTrack) cleanAll(); save(); renderList(); showMeta(); toast(S.keepTrack ? 'New links keep their tracking codes' : 'Tracking codes are removed from links'); };
@@ -965,6 +1028,13 @@
 	$('wt-ytcov').onchange = function () { S.ytCov = this.checked; delete S.ytCover; save(); ytNote(); };
 	$('wt-priv').checked = S.priv !== false;
 	$('wt-priv').onchange = function () { S.priv = this.checked; save(); toast(this.checked ? 'Private: players load without your sign-in (from the next video)' : 'Players can now see your sign-in, so views count in your history'); if (cur && !/^(hls|odysee|file|local|bitchute|xvid)$/.test(W.mode(cur))) { var p = position(); play(cur, p ? { t: Math.floor(p.pos) } : {}); } };
+	/* Up next: new videos go right after the one playing ("Next", like pasting a link and pressing Watch) or at the end; S.qAt picks the default */
+	function queueAdd(items, how) {
+		how = how || S.qAt || 'end'; var ck = cur && cur.key, c = items.map(strip);
+		S.q = how === 'next' ? W.addNext(S.q, c, ck) : W.add(S.q, c);
+		S.i = ck ? W.indexOf(S.q, ck) : -1;
+	}
+	function addedSay(items, how) { how = how || S.qAt || 'end'; return how === 'next' ? (items.length === 1 ? 'Plays next' : items.length + ' play next, in this order') : items.length + ' added to Up next'; }
 	function strip(it) { var c = {}; for (var k in it) if (!/^(pos|dur|at)$/.test(k)) c[k] = it[k]; return c; }
 
 	/* "+ List": add the playing video to one of my playlists */
@@ -1404,7 +1474,7 @@
 		});
 		if (!items.length) { msg(skipped ? 'Those files are not videos or sound (MES Watch plays video and audio files).' : 'No files came through.'); return; }
 		msg(skipped ? skipped + ' file' + (skipped > 1 ? 's' : '') + ' skipped (not video or sound).' : '');
-		if (how === 'next') { S.q = W.add(S.q, items); save(); setTab('q'); showMeta(); toast(items.length + ' added to Up next'); return; }
+		if (how === 'next') { queueAdd(items); save(); setTab('q'); showMeta(); toast(addedSay(items)); return; }
 		if (how === 'save') { S.saved = W.add(S.saved, items, true); save(); setTab('saved'); toast(items.length === 1 ? 'Saved for later' : items.length + ' saved for later'); return; }
 		// the same files already in the lists keep their place; the first one plays
 		var at = Math.max(0, S.i + 1), fresh = items.filter(function (x) { return W.indexOf(S.q, x.key) < 0; });

@@ -155,6 +155,14 @@
 		var out = atFront ? fresh.concat(list) : list.concat(fresh);
 		return out.slice(0, W.MAX_LIST);
 	};
+	/* "Play next" (2026-12-09): put items right after the one playing (curKey), moving any already in the list there; the playing one stays put */
+	W.addNext = function (list, items, curKey) {
+		var keys = {}, fresh = items.filter(function (x) { if (!x || x.key === curKey || keys[x.key]) return false; keys[x.key] = 1; return true; });
+		var rest = list.filter(function (x) { return !keys[x.key]; }), at = curKey ? W.indexOf(rest, curKey) + 1 : 0;
+		return rest.slice(0, at).concat(fresh, rest.slice(at)).slice(0, W.MAX_LIST);
+	};
+	/* the keys between two picked rows (Shift-click), in the order shown */
+	W.rangeKeys = function (keys, a, b) { var i = keys.indexOf(a), j = keys.indexOf(b); if (i < 0 || j < 0) return b ? [b] : []; return keys.slice(Math.min(i, j), Math.max(i, j) + 1); };
 	W.remove = function (list, key) { return list.filter(function (x) { return x.key !== key; }); };
 	W.move = function (list, from, to) {
 		var a = list.slice(); if (from < 0 || from >= a.length) return a;
