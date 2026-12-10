@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-09",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/watermark-remover",
+   "title": "Watermark Remover & Magic Eraser",
+   "icon": "/img/watermark-remover-logo.png",
+   "desc": "Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.",
+   "added": "2026-12-09",
+   "kind": "tool"
+  },
+  {
    "href": "/notes",
    "title": "Notes",
    "icon": "/img/notes-logo.png",
@@ -186,17 +194,17 @@
    "desc": "See the planes flying near you or anywhere on a live map, coloured by altitude: flight number, aircraft type, usual route, speed, climb and trail. Follow a plane, filter and search.",
    "added": "2026-11-24",
    "kind": "tool"
-  },
-  {
-   "href": "/gyroscope-simulator",
-   "title": "Gyroscope & Spinning Top Simulator",
-   "icon": "/img/gyroscope-simulator-logo.png",
-   "desc": "Precession, nutation, a sleeping top, tops that rise by friction, a tippe top that flips, a gyroscope on ice, and the MES / Owen Liang Gyrotop experiments next to the textbook model.",
-   "added": "2026-11-24",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/watermark-remover",
+   "title": "Watermark Remover & Magic Eraser",
+   "icon": "/img/watermark-remover-logo.png",
+   "desc": "Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.",
+   "added": "2026-12-09",
+   "kind": "tool"
+  },
   {
    "href": "/notes",
    "title": "Notes",
@@ -250,14 +258,6 @@
    "title": "Hover Racer",
    "icon": "/img/hover-racer-logo.png",
    "desc": "Anti-gravity racing in 3D at 500 km/h: loops, corkscrews, boost pads, computer racers and a ghost of your best lap.",
-   "added": "2026-11-30",
-   "kind": "tool"
-  },
-  {
-   "href": "/home-wiring",
-   "title": "Home Wiring Simulator",
-   "icon": "/img/home-wiring-logo.png",
-   "desc": "See how a house is wired: switches, stairway switches, overloads that trip the breaker, short circuits, GFCI / RCD shock protection and solar panels.",
    "added": "2026-11-30",
    "kind": "tool"
   }

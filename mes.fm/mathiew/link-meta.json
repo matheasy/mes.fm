@@ -4,12 +4,26 @@
     "watchLinks": [],
     "namedLinks": [
       {
-        "label": "Hive",
-        "href": "https://inleo.io/threads/view/mathiew/re-leothreads-nuskuiow"
-      },
-      {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35715"
+      },
+      {
+        "label": "More personal posts",
+        "href": "https://mes.fm/mathiew"
+      }
+    ]
+  },
+  "https://mes.fm/fem-vader-jacket": {
+    "image": "https://mes.fm/fem-vader-jacket/img/fem-vader-jacket.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35748"
+      },
+      {
+        "label": "More personal posts",
+        "href": "https://mes.fm/mathiew"
       }
     ]
   },
@@ -71,7 +85,20 @@
         "href": "https://t.me/meslinks/35418"
       }
     ],
-    "namedLinks": []
+    "namedLinks": [
+      {
+        "label": "Follow Mathiew",
+        "href": "https://peakd.com/@mathiew"
+      },
+      {
+        "label": "Follow Mathiew 2",
+        "href": "https://twitter.com/MathiewEstepho"
+      },
+      {
+        "label": "Follow Mathiew 3",
+        "href": "https://mes.fm/mathiew"
+      }
+    ]
   },
   "https://mes.fm/mathiew-not-robber": {
     "image": "https://mes.fm/mathiew-not-robber/img/mathiew-not-robber-1.jpg",
@@ -80,6 +107,28 @@
       {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35615"
+      },
+      {
+        "label": "More personal posts",
+        "href": "https://mes.fm/mathiew"
+      }
+    ]
+  },
+  "https://mes.fm/new-shed": {
+    "image": "https://mes.fm/new-shed/img/new-shed-old-tent.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://inleo.io/threads/view/mathiew/re-leothreads-rdn9fx75"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35769"
+      },
+      {
+        "label": "Pixel art (Pixagram)",
+        "href": "https://pixagram.com/shed/@mathiew/new-bomb-shelter-1796870861095"
       },
       {
         "label": "More personal posts",
@@ -124,24 +173,6 @@
       {
         "label": "More conspiracy links",
         "href": "https://mes.fm/conspiracy"
-      }
-    ]
-  },
-  "https://mes.fm/fem-vader-jacket": {
-    "image": "https://mes.fm/fem-vader-jacket/img/fem-vader-jacket.jpg",
-    "watchLinks": [],
-    "namedLinks": [
-      {
-        "label": "Hive",
-        "href": "https://inleo.io/threads/view/mathiew/re-leothreads-h6fybjm"
-      },
-      {
-        "label": "Telegram",
-        "href": "https://t.me/meslinks/35748"
-      },
-      {
-        "label": "More personal posts",
-        "href": "https://mes.fm/mathiew"
       }
     ]
   }

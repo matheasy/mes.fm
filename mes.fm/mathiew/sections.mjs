@@ -15,6 +15,7 @@ export const SECTIONS = [
     id: "mathiew-posts",
     title: "Posts",
     items: [
+      { href: "https://mes.fm/new-shed", title: "Old Tent Gone, New Shed In 🏚🏠👀" },
       { href: "https://mes.fm/fem-vader-jacket", title: "MES Starring in the New Star Wars Movie: Return of Fem Vader 👩‍🚀🪐🌠🥷🌈" },
       { href: "https://mes.fm/ar-glasses-reflection", title: "New Augmented Reality Glasses 🥽✨" },
       { href: "https://mes.fm/graduated-clown-college", title: "Graduated from Clown College! 🙌🧑‍🎓🎪" },
