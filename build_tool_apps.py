@@ -353,7 +353,7 @@ APPS = {
                   tag="Just the video. No feed, no comments.", accent="#be185d", dark="#9d174d", tint="#fce7f1",
                   desc="Free distraction-free video player: paste YouTube, 3Speak, Odysee, Rumble, BitChute or X links and watch them on a plain page with no recommendations or comments. Up next list, save for later, resume where you stopped, speed up to 16x. Nothing is uploaded.",
                   meta_desc="Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations, no comments. Up next list, save for later, resume, speed control.",
-                  js_v="44", lib_from=["youtube-audio"], js_parts=["sync.js", "youtube.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3"]),
+                  js_v="45", lib_from=["youtube-audio"], js_parts=["sync.js", "youtube.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3"]),
     # MES Mic Test (2026-10-28, mes.fm/mic-test): live dBFS meter (OBS style), verdict, noise floor, 10 s recording, spectrogram, speaker test; OBS / macOS / Yeti help.
     # lib.js = MESMic, tests tool_apps_src/mic-test-tests.js. Audio never leaves the browser.
     "mic-test": dict(title="MES Mic Test", page_title="Mic Test: Check Your Microphone Level in dBFS (OBS, Yeti, Mac)",
@@ -1564,7 +1564,7 @@ APPS = {
     "dashboard": dict(title="MES Dashboard", page_title="MES Dashboard: Channels, Comments and Notifications",
                 tag="Every MES channel in one place.", accent="#4f46e5", dark="#3730a3", tint="#eef2ff",
                 desc="Private dashboard: followers, views, uploads, comments and notifications of the MES channels on YouTube, Rumble, Odysee, BitChute, 3Speak and Hive.",
-                js_v="5", no_ads=True, no_comments=True,
+                js_v="6", no_ads=True, no_comments=True,
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES App Installs (public, mes.fm/installs): installs of the MES mobile apps on iPhone (App Store Connect Sales and Trends) and Android
     # (Google Play installs CSVs in the developer's Cloud Storage bucket), read by api/installs.js (env APPSTORE_* / PLAY_*; lib.js = MESInst,
@@ -1742,7 +1742,7 @@ APPS = {
                       tag="Build 3D models from shapes and print them. No sign-up.", accent="#2563eb", dark="#1d4ed8", tint="#e0ecff",
                       desc="Free online 3D modeling app for beginners and 3D printing: add boxes, cylinders, spheres, 3D text and more, cut holes, group shapes, revolve and extrude your own drawings, start from templates like a name keychain, phone stand or gear, check that it fits your printer and is watertight, estimate filament and cost, and export STL, 3MF, OBJ or GLB. Runs in your browser: nothing is uploaded.",
                       meta_desc="Free online 3D modeler for beginners: build models from shapes, holes and 3D text, check them for 3D printing and export STL or 3MF. Runs in your browser, nothing uploaded.",
-                      js_v="4", js_parts=["templates.js", "photo3d.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"]),
+                      js_v="5", js_parts=["templates.js", "photo3d.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"]),
     # MES Brick Builder (2026-11-10): 3D building-brick simulator with example builds, bridges and a simple strength test. lib = MESBrick (tests: node tool_apps_src/brick-builder-tests.js), examples in templates.js
     "brick-builder": dict(title="MES Brick Builder", page_title="Brick Builder: Free 3D Building Brick Simulator with Bridges and Strength Test",
                       tag="Build with virtual bricks in 3D. Test how strong your bridge is.", accent="#c2410c", dark="#9a3412", tint="#ffedd5",

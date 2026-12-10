@@ -128,3 +128,11 @@
 		#db .db-tabs .tu-chip {padding:0.3em 0.75em;font-size:0.92em;}
 		#db .db-it {padding:0.55em 0.1em;gap:0.1em 0.55em;}
 	}
+
+/* Undo toast (Mark read / Mark all read) */
+.db-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);z-index:2147483000;display:flex;align-items:center;gap:.7em;padding:.65em .8em .65em 1.1em;border-radius:12px;background:#1f2533;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:1rem;transition:transform .2s;max-width:calc(100vw - 24px);}
+.db-toast.is-on{transform:translate(-50%,0);}
+.db-toast span{color:#fff;}
+.db-toast button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:.4em .75em;background:#4f46e5;color:#fff;font-weight:700;}
+.db-toast button[data-x]{background:transparent;color:#cbd2e0;font-weight:400;padding:.4em .5em;}
+.db-toast kbd{font:inherit;font-size:.78em;opacity:.8;font-weight:400;margin-left:.3em;background:none;color:inherit;border:0;}

@@ -504,7 +504,36 @@
     $('db-morewrap').hidden = list.length <= shown;
     $('db-more').textContent = 'Show more (' + (list.length - shown) + ' left)';
   }
-  function markRead(key) { st.read[key] = 1; save(); renderInbox(); renderChanges(); renderTiles(); }
+  // Undo for Mark read / Mark all read (owner, 2026-12-09): a toast with an Undo button, and Ctrl/Cmd+Z.
+  var undoStack = [], toastT = 0;
+  function rerender() { save(); renderInbox(); renderChanges(); renderTiles(); }
+  function remember(label) {
+    undoStack.push({ read: JSON.parse(JSON.stringify(st.read)), readT: st.readT, label: label });
+    if (undoStack.length > 30) undoStack.shift();
+  }
+  function undo() {
+    var u = undoStack.pop(); if (!u) { toast('Nothing to undo'); return; }
+    st.read = u.read; st.readT = u.readT; rerender(); toast('Undone: ' + u.label);
+  }
+  function toast(msg, withUndo) {
+    var t = $('db-toast');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'db-toast'; t.className = 'db-toast'; t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+      t.addEventListener('click', function (e) { if (e.target.closest('[data-undo]')) { undo(); } else if (e.target.closest('[data-x]')) t.classList.remove('is-on'); });
+    }
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (withUndo ? '<button type="button" data-undo="1">Undo <kbd>Ctrl+Z</kbd></button>' : '') + '<button type="button" data-x="1" aria-label="Close">✕</button>';
+    t.classList.add('is-on'); clearTimeout(toastT);
+    toastT = setTimeout(function () { t.classList.remove('is-on'); }, withUndo ? 7000 : 2500);
+  }
+  function markRead(key) { remember('Mark read'); st.read[key] = 1; rerender(); toast('Marked read', true); }
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || (e.key !== 'z' && e.key !== 'Z')) return;
+    var a = document.activeElement;
+    if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+    if (!undoStack.length) return;
+    e.preventDefault(); undo();
+  });
 
   // ---------------------------------------------------------------- history chart
   var PAL = ['#e62117', '#5aa323', '#e50054', '#ef4136', '#3b5bdb', '#e31337', '#7c3aed', '#0e7490', '#b45309', '#64748b', '#db2777'];
@@ -632,7 +661,7 @@
     if (g === 'db-hmet') { st.h.m = b.getAttribute('data-m'); save(); renderHistory(); return; }
     if (g === 'db-hsplit') { st.h.s = b.getAttribute('data-s'); save(); renderHistory(); return; }
     if (g === 'db-hrange') { st.h.r = +b.getAttribute('data-r'); save(); renderHistory(); return; }
-    if (b.id === 'db-markall') { st.readT = Date.now(); st.read = {}; save(); renderInbox(); renderChanges(); renderTiles(); return; }
+    if (b.id === 'db-markall') { remember('Mark all read'); st.readT = Date.now(); st.read = {}; rerender(); toast('Marked everything read', true); return; }
     if (b.id === 'db-more') { shown += 60; renderInbox(); return; }
     if (b.hasAttribute('data-goto')) { var c = root.querySelector('.db-card[data-p="' + b.getAttribute('data-goto') + '"]'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var li = b.closest('.db-it');

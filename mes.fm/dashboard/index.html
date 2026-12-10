@@ -436,6 +436,14 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#db .db-it {padding:0.55em 0.1em;gap:0.1em 0.55em;}
 	}
 
+/* Undo toast (Mark read / Mark all read) */
+.db-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);z-index:2147483000;display:flex;align-items:center;gap:.7em;padding:.65em .8em .65em 1.1em;border-radius:12px;background:#1f2533;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:1rem;transition:transform .2s;max-width:calc(100vw - 24px);}
+.db-toast.is-on{transform:translate(-50%,0);}
+.db-toast span{color:#fff;}
+.db-toast button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:.4em .75em;background:#4f46e5;color:#fff;font-weight:700;}
+.db-toast button[data-x]{background:transparent;color:#cbd2e0;font-weight:400;padding:.4em .5em;}
+.db-toast kbd{font:inherit;font-size:.78em;opacity:.8;font-weight:400;margin-left:.3em;background:none;color:inherit;border:0;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -567,6 +575,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #db .db-notes code{background:rgba(82,82,82,0.15)}
 	body.dark-mode .db-setup{border-left:4px solid #b76115}
 	body.dark-mode #db .db-setup code{background:rgba(82,82,82,0.15)}
+	body.dark-mode .db-toast{background:#3e4a66}
+	body.dark-mode .db-toast button[data-x]{color:#929aaa}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -755,7 +765,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/dashboard/js/dashboard.js?v=5" defer></script>
+	<script src="/dashboard/js/dashboard.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
