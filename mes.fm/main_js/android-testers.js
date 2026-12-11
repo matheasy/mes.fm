@@ -1,8 +1,8 @@
 /* android-testers.js -- "get it on Android" note (worded as a normal download since 2026-12-02) for the MES apps in Google Play closed testing (2026-11-02).
    A personal Play developer account needs 12 opted-in testers for 14 days before an app can go public, so each app's
    web page carries a closable note (same look as the Percentage Calculator's original #android-testers-banner).
-   Flow: 1. join the public Google Group (GROUP below; any Google account), 2. open the app's Play join link and tap
-   "Become a tester", 3. install the app and keep it 14 days. /contact (contact-prefill.js query contract) is only the
+   Flow: 1. join the public Google Group (GROUP below; any Google account), 2. Android: open the app in the Play Store
+   app (Join, then Install); computer: the Play web tester page. /contact (contact-prefill.js query contract) is only the
    "Problem joining? Contact us." fallback.
 
    ALL the wording lives in GROUP / APPS / TEXT below (one place): change the group address or the steps here only.
@@ -52,17 +52,19 @@
     car: { name: "MES Car Sandbox", pkg: "fm.mes.carsandbox", key: "carsandboxAppBannerHidden",
       ios: "https://apps.apple.com/us/app/id6841189194", extra: " (free-roam 3D driving and flying with real physics)" }
   };
-  function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }
-  /* On Android a play.google.com link opens the Google Play app, which shows the "Become a tester" page blank (owner, 2026-12-09:
-     a grey empty Google Play screen). So on Android the join step goes through an intent that opens the page in Chrome (other
-     browsers: the plain web page via the fallback), and a third button opens the app's Play listing to install it. */
+  function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }   // "Join on the web" (Play Console)
+  function storeUrl(a) { return "https://play.google.com/store/apps/details?id=" + a.pkg; }   // "Join on Android" (Play Console)
+  /* Android (2026-12-10, /edits f32fe643cd61): Play Console's own "Join on Android" link is the app's store listing: the
+     Google Play app shows group members a "Join" / "Become a tester" button there, then Install. The earlier route (the
+     web tester page forced into Chrome) failed whenever Chrome was signed in with another Google account or none, and the
+     separate Install step said "not found" until that worked. So on Android step 2 opens the Play Store app directly
+     (market:// intent, the web listing as fallback), and the web tester page is only a fallback link. */
   var ANDROID = /Android/i.test(navigator.userAgent || "");
-  function joinHref(a) {
-    if (!ANDROID) return joinUrl(a);
-    return "intent://play.google.com/apps/testing/" + a.pkg + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
-      encodeURIComponent(joinUrl(a)) + ";end";
+  function playHref(a) {
+    if (!ANDROID) return storeUrl(a);
+    return "intent://details?id=" + a.pkg + "#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=" +
+      encodeURIComponent(storeUrl(a)) + ";end";
   }
-  function storeUrl(a) { return "https://play.google.com/store/apps/details?id=" + a.pkg; }
   function ext(href, text) { return '<a href="' + href + '" target="_blank" rel="noopener">' + text + "</a>"; }
   // Plain wording (2026-12-02, owner): the apps are finished, not "in beta"; Google Play only lists a new app from a
   // personal developer account after 12 people have installed it, so say that and give the two taps. No "14 days" talk.
@@ -70,29 +72,32 @@
     title: function (a) { return "&#128241; Get " + a.name + " on Android"; },
     intro: function (a) {
       return "The app" + (a.extra || "") + " is ready" + (a.ios ? " and the same as the " + ext(a.ios, "iPhone version") : "") +
-        ". Google Play only lists a new app once 12 people have installed it, so for now you get it in " + (ANDROID ? "three" : "two") + " taps:";
+        ". Google Play only lists a new app once 12 people have installed it, so for now you get it in two taps:";
     },
     steps: function (a) {
       return "<ol class=\"mes-tester-steps\">" +
-        "<li>" + ext(GROUP.url, "Join our Google group") + " (one tap, any Google account).</li>" +
         (ANDROID
-          ? "<li>Open the " + ext(joinHref(a), "tester page") + " (it opens in Chrome) and tap <b>Become a tester</b>.</li>" +
-            "<li>" + ext(storeUrl(a), "Install it from Google Play") + ". If it says the app isn&#8217;t available yet, wait a minute and try again.</li></ol>"
-          : "<li>Open the " + ext(joinUrl(a), "Google Play link") + ", tap <b>Become a tester</b>, then install the app.</li></ol>");
+          ? "<li>" + ext(GROUP.url, "Join our Google group") + ": tap <b>Join group</b> (if it says you don&#8217;t have permission, tap " +
+            "<b>Sign in</b> at the top first, with the Google account your Play Store uses). Then come back to this page (&#10005; or Back).</li>" +
+            '<li><a href="' + playHref(a) + '">Open it in Google Play</a>, tap <b>Join</b> (or <b>Become a tester</b>), wait a minute, then tap <b>Install</b>.</li></ol>' +
+            "<p class=\"mes-tester-small\">Google Play says the app isn&#8217;t found? The Play Store is signed in with another Google account: " +
+            "tap your picture in Google Play and switch to the one that joined the group, or join on the " + ext(joinUrl(a), "tester web page") + " and try again.</p>"
+          : "<li>" + ext(GROUP.url, "Join our Google group") + " (tap <b>Join group</b>; any Google account).</li>" +
+            "<li>Open the " + ext(joinUrl(a), "Google Play tester page") + ", tap <b>Become a tester</b>, then install the app on your phone from " +
+            ext(storeUrl(a), "Google Play") + " (same Google account).</li></ol>");
     },
     fallback: function (a) {
       var q = new URLSearchParams({ subject: "Android app: " + a.name,
         message: "I tried to get the " + a.name + " Android app (group " + GROUP.email + ") but ran into a problem: " });
       return 'Problem? <a href="/contact?' + q.toString() + '">Contact us.</a>';
     },
-    summary: ANDROID ? "Get it on Android (3 taps)" : "Get it on Android (2 taps)"
+    summary: "Get it on Android (2 taps)"
   };
   function body(a) {
     return "<p>" + TEXT.intro(a) + "</p>" + TEXT.steps(a) +
       '<p class="mes-tester-btns">' + '<a class="mes-tester-go" href="' + GROUP.url + '" target="_blank" rel="noopener">1. Join the group</a> ' +
       (ANDROID
-        ? '<a class="mes-tester-go mes-tester-go--2" href="' + joinHref(a) + '">2. Become a tester</a> ' +
-          '<a class="mes-tester-go mes-tester-go--2" href="' + storeUrl(a) + '" target="_blank" rel="noopener">3. Install</a></p>'
+        ? '<a class="mes-tester-go mes-tester-go--2" href="' + playHref(a) + '">2. Open in Google Play</a></p>'
         : '<a class="mes-tester-go mes-tester-go--2" href="' + joinUrl(a) + '" target="_blank" rel="noopener">2. Get the app</a></p>') +
       '<p class="mes-tester-small">' + TEXT.fallback(a) + "</p>";
   }
@@ -145,7 +150,6 @@
       el.setAttribute("data-mes-tester-done", "1");
       if (el.tagName === "DETAILS") {          // mobile-apps.html signup
         var sum = el.querySelector("summary");
-        if (sum && ANDROID) sum.innerHTML = sum.innerHTML.replace("(2 taps)", "(3 taps)");
         el.innerHTML = (sum ? sum.outerHTML : "<summary>" + TEXT.summary + "</summary>") + '<div class="mes-tester-body">' + body(a) + "</div>";
         if (!el.id) el.id = "android-" + el.getAttribute("data-mes-tester");      // /mobile-apps#android-pct opens that app's steps
         if (location.hash === "#" + el.id) { el.open = true; setTimeout(function () { el.scrollIntoView({ block: "center" }); }, 50); }
