@@ -26,6 +26,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>MES Upscale lets you take a photo to upscale when you tap Take Photo.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>MES Upscale saves your upscaled pictures into Photos when you tap Save.</string>
 	<key>UIApplicationSceneManifest</key>
