@@ -4,7 +4,7 @@
 // same browser (OBS). With a pairing code they can be anywhere: the page / dock POSTs the featured message here, the overlay
 // (?room=<code>) asks for it every ~1.5 s. Same Upstash Redis as api/fav.js.
 //
-// POST {room, m}        -> {ok, at}    (m = one chat message, or null to take it off screen)
+// POST {room, m, ttl?}  -> {ok, at}    (m = one chat message, or null to take it off screen; ttl = seconds before the overlay hides it)
 // GET  ?room=<code>     -> {m, at}     (m null when nothing is on screen)
 // The room code is a random 10-character string made by the browser; messages are cut down to the fields the overlay draws
 // (text and image links only: image links are checked again by the overlay), kept 6 hours. 600 writes per IP per hour.
@@ -13,7 +13,7 @@ const crypto = require('crypto');
 const TTL = 21600;
 const PER_HOUR = 600;
 const ROOM_RE = /^[a-z0-9]{10}$/;
-const PFS = ['yt', 'tw', 'od', 'rm', 'ts'];
+const PFS = ['yt', 'tw', 'od', 'rm', 'ts', 'bc'];
 
 async function redis(commands) {
   const res = await fetch(`${process.env.UPSTASH_REDIS_REST_URL}/pipeline`, {
@@ -34,7 +34,7 @@ function cleanMsg(m) {
   const name = str(m.name, 80); if (name) o.name = name;
   const note = str(m.note, 300); if (note) o.note = note;
   const av = str(m.avatar, 400); if (av && /^https:\/\//.test(av)) o.avatar = av;
-  ['owner', 'mod', 'member'].forEach((k) => { if (m[k]) o[k] = true; });
+  ['owner', 'mod', 'member', 'first'].forEach((k) => { if (m[k]) o[k] = true; });
   if (typeof m.ts === 'number' && isFinite(m.ts)) o.ts = m.ts;
   if (Array.isArray(m.parts)) {
     o.parts = [];
@@ -78,7 +78,9 @@ module.exports = async (req, res) => {
     const lim = await redis([['INCR', ipKey], ['EXPIRE', ipKey, 3700]]);
     if (lim && lim[0] && lim[0].result > PER_HOUR) { res.status(429).json({ error: 'slow down' }); return; }
     const at = Date.now();
-    await redis([['SET', 'scf:' + b.room, JSON.stringify({ m, at }), 'EX', TTL]]);
+    // ttl (seconds, 3-60): an automatic pop-up that the overlay takes off screen by itself (the dock sends no "clear" for it)
+    const ttl = m && Number.isFinite(+b.ttl) && +b.ttl >= 3 ? Math.min(60, Math.round(+b.ttl)) : 0;
+    await redis([['SET', 'scf:' + b.room, JSON.stringify(ttl ? { m, at, ttl } : { m, at }), 'EX', TTL]]);
     res.status(200).json({ ok: true, at });
   } catch (e) {
     res.status(500).json({ error: 'failed' });

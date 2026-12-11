@@ -148,3 +148,16 @@ html.sc-overlay-html, html.sc-overlay-html body { background: transparent !impor
 #sc .sc-baretab[hidden] { display: none; }
 /* a hidden bottom part: keep the newest message clear of the "▴ Bottom" tab */
 #sc.sc-hbot .sc-list { padding-bottom: 38px; }
+
+/* Times, alerts, first-timers, overlay pop-ups (2026-12-10) */
+#sc .sc-tm { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#sc .sc-m--paid .sc-tm { color: #ffffffcc; }
+#sc .sc-first { font-size: .7em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #052e16; background: #86efac; border-radius: 99px; padding: 1px 6px; }
+#sc .sc-sel { font: inherit; font-size: calc(13px * var(--sc-size)); background: #111114; color: var(--sc-fg); border: 1px solid #44444e; border-radius: 6px; padding: 3px 6px; margin-left: 4px; }
+#sc .sc-sel:disabled { opacity: .5; }
+#sc .sc-opts b { color: var(--sc-fg); }
+#sc .sc-opts label { display: inline-flex; align-items: center; gap: 4px; }
+#sc .sc-hint code { background: #111114; color: #e9d5ff; padding: 0 4px; border-radius: 4px; }
+#sc.sc-flash { animation: sc-flash 1.1s ease-out 3; }
+@keyframes sc-flash { 0% { box-shadow: inset 0 0 0 3px #a78bfa, inset 0 0 24px #7c3aed88; } 100% { box-shadow: inset 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { #sc.sc-flash { animation: none; box-shadow: inset 0 0 0 3px #a78bfa; } }

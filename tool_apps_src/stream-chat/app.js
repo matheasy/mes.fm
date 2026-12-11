@@ -17,8 +17,11 @@
 	var MODE = root.getAttribute('data-mode') || 'page', KEY = 'mes-stream-chat:v1', FKEY = 'mes-stream-chat:feat';
 	var Q = {}; try { new URLSearchParams(location.search).forEach(function (v, k) { Q[k] = v; }); } catch (e) {}
 	var S = { yt: 'UCmYl-9bhOOotXaNpS-liNiQ, UCUUBq1GPBvvGNz7dpgO14Ow', tw: 'matheasysolutions', od: '@mestruth:9', rm: '', ts: '', bc: '', on: { yt: true, tw: true, od: true, rm: true, ts: true, bc: true }, show: { yt: true, tw: true, od: true, rm: true, ts: true, bc: true },
-		paidOnly: false, block: [], words: '', size: 1, avatars: true, times: false, ding: true, setup: MODE === 'page', bare: false };
-	try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
+		paidOnly: false, block: [], words: '', size: 1, avatars: true, times: false, ding: true, setup: MODE === 'page', bare: false,
+		/* tmode = what each message shows: both (clock + time ago) | ago | clock | off. snd / notify = which new messages make a sound /
+		   a desktop notice: off | paid | first | all (C.wants). auto* = pop new messages on the OBS overlay by themselves. */
+		tmode: 'both', snd: 'paid', flash: true, notify: 'off', auto: false, autoSecs: 8, autoWhat: 'all' };
+	try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) { for (var k in sv) if (k in S) S[k] = sv[k]; if (sv.snd == null && sv.ding === false) S.snd = 'off'; } } catch (e) {}
 	var PFS = ['yt', 'tw', 'od', 'rm', 'ts', 'bc'];
 	PFS.forEach(function (p) { if (S.on[p] == null) S.on[p] = true; if (S.show[p] == null) S.show[p] = true; if (S[p] == null) S[p] = ''; });
 	PFS.forEach(function (p) { if (Q[p] != null) { S[p] = Q[p]; S.on[p] = !!Q[p]; } });
@@ -36,6 +39,17 @@
 		for (var k = 0; k < 10 && lum(c) < 0.3; k++) c = c.map(function (x) { return Math.round(x + (255 - x) * 0.18); });
 		return 'rgb(' + c.join(',') + ')';
 	}
+
+	/* ---------- message times: clock and / or a live "time ago" (refreshed every 10 s) ---------- */
+	function tmode() { var t = MODE === 'overlay' && Q.time ? Q.time : S.tmode; return /^(both|ago|clock|off)$/.test(t) ? t : 'both'; }
+	function tmText(ts) {
+		var md = tmode(), clk = new Date(ts || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+		return md === 'clock' ? clk : md === 'ago' ? C.ago(ts) : clk + ' · ' + C.ago(ts);
+	}
+	setInterval(function () {
+		if (document.hidden || tmode() === 'clock' || tmode() === 'off') return;
+		[].forEach.call(root.querySelectorAll('.sc-tm[data-ts]'), function (n) { var t = tmText(+n.getAttribute('data-ts')); if (n.textContent !== t) n.textContent = t; });
+	}, 10000);
 
 	/* ---------- one message ---------- */
 	function badge(p) { var b = el('span', 'sc-pf sc-pf--' + p); b.title = C.PLATFORMS[p].name; b.setAttribute('aria-label', C.PLATFORMS[p].name); return b; }
@@ -58,7 +72,8 @@
 		head.appendChild(nm);
 		if (m.member && !paid) head.appendChild(el('span', 'sc-mb', '★'));
 		if (m.amount) head.appendChild(el('span', 'sc-amt', m.amount));
-		if (S.times && !big) head.appendChild(el('span', 'sc-tm', new Date(m.ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+		if (m._first && !paid) { var fb = el('span', 'sc-first', m.first ? 'First ever' : 'First'); fb.title = m.first ? 'Their first message ever in this channel' : 'Their first message since this chat was opened'; head.appendChild(fb); }
+		if (!big && tmode() !== 'off') { var tm = el('span', 'sc-tm', tmText(m.ts)); tm.setAttribute('data-ts', m.ts || 0); tm.title = new Date(m.ts || Date.now()).toLocaleString(); head.appendChild(tm); }
 		li.appendChild(head);
 		if (m.note) li.appendChild(el('div', 'sc-note', m.note));
 		if (m.parts && m.parts.length) { var tx = el('div', 'sc-tx'); body(m, tx); li.appendChild(tx); }
@@ -79,29 +94,42 @@
 		try { localStorage.setItem(RKEY, ROOM); } catch (e) {}
 	}
 	var relayOk = null;
-	function relay(m) {
+	function relay(m, ttl) {
 		if (!ROOM_RE.test(ROOM) || MODE === 'overlay') return;
-		fetch('/api/stream-chat-feat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: ROOM, m: m || null }) })
+		fetch('/api/stream-chat-feat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ttl ? { room: ROOM, m: m || null, ttl: ttl } : { room: ROOM, m: m || null }) })
 			.then(function (r) { relayOk = r.ok; tipRelay(); }, function () { relayOk = false; tipRelay(); });
 	}
 	function tipRelay() { var t = document.querySelector('.sc-tip'); if (t && relayOk === false) t.textContent = 'Could not reach the on-screen overlay (only an overlay in this same browser will show it).'; }
-	function feature(m) {
+	/* ttl = seconds the overlay keeps it before taking it off by itself (automatic pop-ups); noRelay = this browser only.
+	   Automatic pop-ups reach a remote overlay at most every 6.5 s (api/stream-chat-feat allows 600 writes an hour). */
+	var lastAutoRelay = 0;
+	function feature(m, ttl, noRelay) {
 		var pkt = { type: m ? 'feature' : 'clear', m: m || null, at: Date.now() };
+		if (m && ttl) pkt.ttl = ttl;
 		try { localStorage.setItem(FKEY, JSON.stringify(pkt)); } catch (e) {}
 		if (chan) chan.postMessage(pkt);
-		relay(m);
-		showFeatured(pkt);
+		if (!noRelay) { if (!ttl) relay(m); else if (Date.now() - lastAutoRelay > 6500) { lastAutoRelay = Date.now(); relay(m, ttl); } }
+		showFeatured(pkt, true);
 	}
-	var featId = null;
-	function showFeatured(pkt) {
+	var featId = null, ttlT = 0;
+	function showFeatured(pkt, mine) {
+		clearTimeout(ttlT);
+		if (pkt && pkt.m && pkt.ttl && !mine) {   // an automatic pop-up from the dock: hide it after its time (never show one that is over)
+			var left = Math.min(pkt.ttl * 1000, (pkt.at || Date.now()) + pkt.ttl * 1000 - Date.now());
+			if (left <= 300) pkt = null;
+			else { var tid = pkt.m.id; ttlT = setTimeout(function () { if (featId === tid) showFeatured(null); }, left); }
+		}
 		featId = pkt && pkt.m ? pkt.m.id : null;
 		[].forEach.call(document.querySelectorAll('.sc-m--on'), function (x) { x.classList.remove('sc-m--on'); });
 		if (featId) { var on = document.querySelector('#sc-list [data-id="' + CSS.escape(featId) + '"]'); if (on) on.classList.add('sc-m--on'); }
-		var box = $('sc-feat'); if (!box) return;
-		box.innerHTML = '';
-		if (pkt && pkt.m) { box.appendChild(render(pkt.m, true)); box.classList.add('sc-feat--on'); }
-		else box.classList.remove('sc-feat--on');
+		var box = $('sc-feat');
+		if (box) {
+			box.innerHTML = '';
+			if (pkt && pkt.m) { box.appendChild(render(pkt.m, true)); box.classList.add('sc-feat--on'); }
+			else box.classList.remove('sc-feat--on');
+		}
 		var cb = $('sc-unfeat'); if (cb) cb.hidden = !featId;
+		if (!featId && !autoCur) setTimeout(autoNext, 600);
 	}
 	if (chan) chan.onmessage = function (e) { if (e.data && (e.data.type === 'feature' || e.data.type === 'clear')) showFeatured(e.data); };
 	window.addEventListener('storage', function (e) { if (e.key === FKEY && e.newValue) { try { showFeatured(JSON.parse(e.newValue)); } catch (x) {} } });
@@ -132,15 +160,19 @@
 		dropFeatured(function (x) { return C.who(x) === w; }); redraw(); paintBlock();
 	}
 	function hideMsg(id) { hiddenIds[id] = 1; if (featId === id && MODE !== 'overlay') feature(null); var n = list && list.querySelector('[data-id="' + CSS.escape(id) + '"]'); if (n) n.remove(); }
+	var seenWho = {};
 	function add(m, quiet) {
 		if (!feed.add(m)) return;
+		var w = C.who(m), first = !!m.first || !seenWho[w]; seenWho[w] = 1;
+		if (first && !quiet) m._first = true;
 		if (!list || !visible(m)) return;
 		var node = render(m);
 		if (!quiet) node.classList.add('sc-m--new');
 		list.appendChild(node);
 		while (list.children.length > feed.max) list.removeChild(list.firstChild);
 		if (MODE === 'overlay') { var keep = +Q.n || 6; while (list.children.length > keep) list.removeChild(list.firstChild); }
-		if (C.isPaid(m) && !quiet) { ding(); totals(); }
+		if (C.isPaid(m) && !quiet) totals();
+		if (!quiet) { alertFor(m, first); autoPush(m, first); }
 		if (pinned) toBottom(); else { unseen++; newPill(); }
 	}
 	function removeId(id) { if (featId === id && MODE !== 'overlay') feature(null); feed.remove(id); var n = list && list.querySelector('[data-id="' + CSS.escape(id) + '"]'); if (n) n.remove(); }
@@ -158,9 +190,64 @@
 		var x = C.totals(feed.items.filter(C.isPaid)), keys = Object.keys(x);
 		t.textContent = keys.length ? 'Tips so far: ' + keys.map(function (u) { return u === 'bits' || u === 'LBC' ? x[u] + ' ' + u : u + (x[u] % 1 ? x[u].toFixed(2) : x[u]); }).join(' · ') : '';
 	}
+	/* ---------- new-message alerts (page + dock): sound, flashing border + "(3)" in the tab title while you are not looking,
+	   optional desktop notice. The OBS overlay makes no sound. ---------- */
+	var BASE_TITLE = document.title, unread = 0, lastSnd = 0;
+	function away() { return document.hidden || !document.hasFocus(); }
+	function alertFor(m, first) {
+		if (MODE === 'overlay') return;
+		if (C.wants(m, S.snd, first) && Date.now() - lastSnd > 900) { lastSnd = Date.now(); if (C.isPaid(m)) ding(); else blip(); }
+		if (!away()) return;
+		unread++; document.title = '(' + unread + ') ' + BASE_TITLE;
+		if (S.flash) { root.classList.remove('sc-flash'); void root.offsetWidth; root.classList.add('sc-flash'); }
+		if (C.wants(m, S.notify, first) && window.Notification && Notification.permission === 'granted') {
+			try {
+				var txt = (m.note ? m.note + ' ' : '') + C.plain(m), n = new Notification((m.name || '?') + (m.amount ? ' · ' + m.amount : '') + ' (' + C.PLATFORMS[m.p].name + ')',
+					{ body: txt.slice(0, 180), icon: m.avatar && IMG_OK.test(m.avatar) ? m.avatar : '/stream-chat/img/logo.png', tag: 'mes-stream-chat', renotify: true, silent: S.snd !== 'off' });
+				n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); };
+			} catch (e) {}
+		}
+	}
+	function seen() { if (!unread) return; unread = 0; document.title = BASE_TITLE; root.classList.remove('sc-flash'); }
+	window.addEventListener('focus', seen);
+	document.addEventListener('visibilitychange', function () { if (!document.hidden && document.hasFocus()) seen(); });
+	root.addEventListener('pointerdown', seen);
+	function blip() {
+		try {
+			actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+			var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.type = 'sine'; o.frequency.value = 660;
+			g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+			o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.2);
+		} catch (e) {}
+	}
+
+	/* ---------- automatic pop-ups on the OBS overlay: each wanted new message is shown for N seconds, then the next (at most
+	   5 waiting; older ones are dropped). From the dock / page (S.auto, sent like a click with a ttl) or on the overlay itself
+	   with ?auto=1&secs=8&only=all|paid|first (the overlay then reads the chats itself). A message you click always wins. ---------- */
+	var AQ = [], autoCur = null;
+	function autoCfg() {
+		var o = MODE === 'overlay', secs = +(o ? Q.secs : S.autoSecs) || 8;
+		return { on: o ? /^(1|true|yes)$/.test(Q.auto || '') : !!S.auto, secs: Math.min(60, Math.max(3, secs)), what: (o ? Q.only : S.autoWhat) || 'all' };
+	}
+	function autoPush(m, first) {
+		var c = autoCfg(); if (!c.on || !C.wants(m, c.what, first)) return;
+		AQ.push(m); if (AQ.length > 5) AQ.splice(0, AQ.length - 5);
+		autoNext();
+	}
+	function autoNext() {
+		var c = autoCfg();
+		if (autoCur || featId || !AQ.length || !c.on) return;
+		var m = AQ.shift(); autoCur = m.id;
+		if (MODE === 'overlay') showFeatured({ m: m, at: Date.now() }, true); else feature(m, c.secs);
+		setTimeout(function () {
+			var id = autoCur; autoCur = null;
+			if (featId === id) { if (MODE === 'overlay') showFeatured(null); else feature(null, 0, true); }
+			else setTimeout(autoNext, 500);
+		}, c.secs * 1000);
+	}
+
 	var actx = null;
 	function ding() {
-		if (!S.ding || MODE === 'overlay') return;
 		try {
 			actx = actx || new (window.AudioContext || window.webkitAudioContext)();
 			[880, 1320].forEach(function (f, i) { var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.12; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.3); });
@@ -396,7 +483,7 @@
 	}
 	function start() {
 		stop();
-		if (MODE === 'overlay' && !Q.chat) return;
+		if (MODE === 'overlay' && !Q.chat && !autoCfg().on) return;
 		var any = false;
 		if (S.on.yt) C.list(S.yt).forEach(function (s) { var src = C.ytSource(s); if (src) { any = true; ytRun(src, ({ 'UCmYl-9bhOOotXaNpS-liNiQ': '@mestruth', 'UCUUBq1GPBvvGNz7dpgO14Ow': '@mes' })[src.ch] || src.ch || src.v); } });
 		if (S.on.tw) C.list(S.tw).forEach(function (s) { var c = C.twChannel(s); if (c) { any = true; twRun(c); } });
@@ -408,6 +495,7 @@
 	}
 
 	/* ---------- build the UI ---------- */
+	var WHAT_OPTS = '<option value="off">Off</option><option value="paid">Tips only</option><option value="first">First-timers + tips</option><option value="all">Every message</option>';
 	function h(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
 	root.style.setProperty('--sc-size', S.size);
 	if (MODE === 'overlay') {
@@ -425,6 +513,7 @@
 			};
 			poll();
 		}
+		window.MESStreamChat = { add: add, feed: feed, auto: function () { return { q: AQ.map(function (x) { return x.id; }), cur: autoCur, feat: featId, cfg: autoCfg() }; } };
 		start();
 		return;
 	}
@@ -447,8 +536,12 @@
 		' <label class="sc-src"><input type="checkbox" id="sc-on-bc"><span class="sc-pf sc-pf--bc"></span> BitChute <input class="sc-in" id="sc-bc" spellcheck="false" placeholder="this stream\'s video link, e.g. bitchute.com/video/Bn6wFTsUutQY"></label>',
 		' <label class="sc-src"><input type="checkbox" id="sc-on-ts"><span class="sc-pf sc-pf--ts"></span> 3Speak <input class="sc-in" id="sc-ts" spellcheck="false" placeholder="OBS chat link from 3Speak (Templates page)"></label>',
 		' <p class="sc-hint">Several channels? Separate them with commas. YouTube finds the live (or scheduled) stream by itself; a video link reads that video only. Rumble: paste each stream\'s chat popup link. BitChute: paste each stream\'s video link (only messages sent after it connects show). X has no public chat feed, so it can\'t be read here. 3Speak: paste the chat link from its Templates page (one for all your streams).</p>',
-		' <div class="sc-opts"><label><input type="checkbox" id="sc-o-av"> Pictures</label><label><input type="checkbox" id="sc-o-tm"> Times</label><label><input type="checkbox" id="sc-o-dg"> Sound on tips</label>',
+		' <div class="sc-opts"><label><input type="checkbox" id="sc-o-av"> Pictures</label><label>Times <select class="sc-sel" id="sc-o-tm"><option value="both">Clock + time ago</option><option value="ago">Time ago</option><option value="clock">Clock</option><option value="off">Off</option></select></label>',
 		' <button type="button" class="sc-btn sc-btn--go" id="sc-apply">Save and reconnect</button></div>',
+		' <div class="sc-opts"><b>New messages</b><label>Sound <select class="sc-sel" id="sc-o-snd">' + WHAT_OPTS + '</select></label><label>Desktop notice <select class="sc-sel" id="sc-o-nt">' + WHAT_OPTS + '</select></label><label><input type="checkbox" id="sc-o-fl"> Flash and count in the tab title while I\'m not looking</label></div>',
+		' <p class="sc-hint" id="sc-nthint" hidden></p>',
+		' <div class="sc-opts"><b>On the OBS overlay</b><label><input type="checkbox" id="sc-o-au"> Pop up new messages by themselves</label><label>which <select class="sc-sel" id="sc-o-aw"><option value="all">Every message</option><option value="first">First-timers + tips</option><option value="paid">Tips only</option></select></label><label>for <select class="sc-sel" id="sc-o-as"><option>4</option><option>6</option><option>8</option><option>10</option><option>15</option><option>20</option><option>30</option></select> seconds each</label></div>',
+		' <p class="sc-hint">Pop-ups go to the overlay paired with this panel, one at a time; a message you click always comes first. Or add <code>?auto=1&amp;secs=8</code> (and <code>&amp;only=paid</code> or <code>&amp;only=first</code>) to the overlay address itself.</p>',
 		' <label class="sc-wordlbl">Hide messages containing (commas between words) <input class="sc-in" id="sc-words" spellcheck="false" placeholder="e.g. streamboo, viewers, followers"></label>',
 		' <div class="sc-blk"><b>Hidden people</b> <span class="sc-hint">(hover a message, or right-click it, and press ⋯ → Hide everything from…)</span><div id="sc-blklist" class="sc-blklist"></div></div>',
 		'</div>',
@@ -470,14 +563,16 @@
 	}
 	function fillSetup() {
 		PFS.forEach(function (p) { $('sc-' + p).value = S[p]; $('sc-on-' + p).checked = !!S.on[p]; });
-		$('sc-o-av').checked = S.avatars; $('sc-o-tm').checked = S.times; $('sc-o-dg').checked = S.ding; $('sc-words').value = S.words || ''; paintBlock();
+		$('sc-o-av').checked = S.avatars; $('sc-o-tm').value = tmode(); $('sc-o-snd').value = S.snd; $('sc-o-nt').value = S.notify; $('sc-o-fl').checked = !!S.flash;
+		$('sc-o-au').checked = !!S.auto; $('sc-o-aw').value = S.autoWhat; $('sc-o-as').value = String(autoCfg().secs); if (!$('sc-o-as').value) $('sc-o-as').value = '8';
+		$('sc-words').value = S.words || ''; paintBlock(); ntHint();
 	}
 	function setupOpen(o) { $('sc-setup').hidden = !o; $('sc-gear').setAttribute('aria-expanded', o ? 'true' : 'false'); $('sc-gear').setAttribute('aria-pressed', o ? 'true' : 'false'); $('sc-gearlbl').textContent = o ? 'Hide settings' : 'Settings'; S.setup = o; save(); }
 	$('sc-hide').onclick = function () { setupOpen(false); };
 	$('sc-gear').onclick = function () { setupOpen($('sc-setup').hidden); };
 	$('sc-apply').onclick = function () {
 		PFS.forEach(function (p) { S[p] = $('sc-' + p).value.trim(); S.on[p] = $('sc-on-' + p).checked; });
-		S.avatars = $('sc-o-av').checked; S.times = $('sc-o-tm').checked; S.ding = $('sc-o-dg').checked; S.words = $('sc-words').value.trim();
+		S.avatars = $('sc-o-av').checked; S.words = $('sc-words').value.trim();
 		save(); pfChips(); redraw(); start();
 	};
 	$('sc-paid').onclick = function () { S.paidOnly = !S.paidOnly; this.setAttribute('aria-pressed', S.paidOnly ? 'true' : 'false'); save(); redraw(); };
@@ -509,6 +604,26 @@
 		});
 	}
 	$('sc-words').addEventListener('change', function () { S.words = this.value.trim(); save(); redraw(); });
+	/* these apply at once (no reconnect needed) */
+	$('sc-o-tm').onchange = function () { S.tmode = this.value; save(); redraw(); };
+	$('sc-o-snd').onchange = function () { S.snd = this.value; save(); if (S.snd !== 'off') blip(); };
+	$('sc-o-fl').onchange = function () { S.flash = this.checked; save(); };
+	$('sc-o-au').onchange = function () { S.auto = this.checked; save(); if (!S.auto) AQ = []; };
+	$('sc-o-aw').onchange = function () { S.autoWhat = this.value; save(); };
+	$('sc-o-as').onchange = function () { S.autoSecs = +this.value || 8; save(); };
+	$('sc-o-nt').onchange = function () {
+		S.notify = this.value; save();
+		if (S.notify !== 'off' && window.Notification && Notification.permission === 'default') Notification.requestPermission().then(ntHint, ntHint);
+		ntHint();
+	};
+	function ntHint() {
+		var hnt = $('sc-nthint'), sel = $('sc-o-nt'), t = '';
+		if (!window.Notification) { sel.disabled = true; sel.value = 'off'; t = 'Desktop notices are not available here (an OBS dock can\'t show them): open this panel in your normal browser for those, or use the sound and the flashing border.'; }
+		else if (S.notify !== 'off' && Notification.permission === 'denied') t = 'Notices are blocked for mes.fm in this browser: allow them in the site settings (the icon left of the address).';
+		else if (S.notify !== 'off' && Notification.permission === 'default') t = 'Press Allow when the browser asks, so the notices can show.';
+		else if (S.notify !== 'off') t = 'A notice shows when a message arrives while this tab or window is not in front.';
+		hnt.textContent = t; hnt.hidden = !t;
+	}
 	var menu = null;
 	function closeMenu() { if (menu) { menu.remove(); menu = null; } }
 	function openMenu(n, x, y, alignRight) {
@@ -595,6 +710,7 @@
 	var sendApi = window.SCSend ? window.SCSend({ root: root, el: el, add: add, mode: MODE,
 		mock: Q.mock === '1' || /^(127\.0\.0\.1|localhost)$/.test(location.hostname),
 		live: function () { return Object.keys(ytInfo).map(function (k) { return ytInfo[k]; }); } }) : null;
-	window.MESStreamChat = { add: add, feature: feature, feed: feed, removeUser: removeUser, hideMsg: hideMsg, ytLive: function () { return ytInfo; }, send: sendApi };
+	window.MESStreamChat = { add: add, feature: feature, feed: feed, removeUser: removeUser, hideMsg: hideMsg, ytLive: function () { return ytInfo; }, send: sendApi,
+		auto: function () { return { q: AQ.map(function (x) { return x.id; }), cur: autoCur, feat: featId, cfg: autoCfg() }; } };
 	start();
 })();

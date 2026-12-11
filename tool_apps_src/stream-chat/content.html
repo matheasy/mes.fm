@@ -1,5 +1,5 @@
 <script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
-<link rel="stylesheet" href="/stream-chat/stream-chat.css?v=11">
+<link rel="stylesheet" href="/stream-chat/stream-chat.css?v=12">
 <div class="tu">
 	<p class="tu-note scp-intro">Your <b>YouTube</b>, <b>Twitch</b> and <b>Odysee</b> live chats in one window, Super Chats, stickers, memberships, bits, subs and tips included. Nothing to install: the page reads each chat directly. It finds your live (or scheduled) stream by itself, so just leave it open. Want just the chat in its own window? Open the <a data-sc-room="dock?room=" href="/stream-chat/dock" target="_blank" rel="noopener">chat-only page ↗</a>.</p>
 
@@ -13,7 +13,9 @@
 			<li><b>On screen:</b> in your scene add a <b>Browser</b> source, width 1920, height 1080, with this address:
 				<span class="scp-url"><code data-sc-room="overlay?room=">https://mes.fm/stream-chat/overlay</code> <button type="button" class="tu-btn tu-btn--ghost" data-sc-room="overlay?room=" data-sc-copy="https://mes.fm/stream-chat/overlay">Copy</button></span>
 				It stays empty until you click a message in the OBS chat panel; that message then pops up on stream (click it again, or <i>Take off screen</i>, to remove it). To also show the latest messages on stream, use
-				<span class="scp-url"><code data-sc-room="overlay?chat=1&amp;room=">https://mes.fm/stream-chat/overlay?chat=1</code> <button type="button" class="tu-btn tu-btn--ghost" data-sc-room="overlay?chat=1&amp;room=" data-sc-copy="https://mes.fm/stream-chat/overlay?chat=1">Copy</button></span></li>
+				<span class="scp-url"><code data-sc-room="overlay?chat=1&amp;room=">https://mes.fm/stream-chat/overlay?chat=1</code> <button type="button" class="tu-btn tu-btn--ghost" data-sc-room="overlay?chat=1&amp;room=" data-sc-copy="https://mes.fm/stream-chat/overlay?chat=1">Copy</button></span>
+				Want every new message to pop up on stream by itself for a few seconds (no clicking)? Tick <i>Pop up new messages by themselves</i> in the panel's ⚙ Settings, or use this overlay address (change <code>secs=8</code>, and add <code>&amp;only=paid</code> for tips only or <code>&amp;only=first</code> for first-time chatters):
+				<span class="scp-url"><code data-sc-room="overlay?auto=1&amp;secs=8&amp;room=">https://mes.fm/stream-chat/overlay?auto=1&amp;secs=8</code> <button type="button" class="tu-btn tu-btn--ghost" data-sc-room="overlay?auto=1&amp;secs=8&amp;room=" data-sc-copy="https://mes.fm/stream-chat/overlay?auto=1&amp;secs=8">Copy</button></span></li>
 			<li>These addresses end in your own pairing code, so clicking a message here in your normal browser, or in the OBS panel, pops it up on the OBS overlay. Already set up OBS before? Paste the new overlay address into the Browser source once (and the panel address into the dock, so both share the code).</li>
 		</ol>
 		<p class="tu-note">The panel remembers its own channels (⚙ in the panel). Out of the box it reads YouTube @mestruth and @mes (by their channel IDs, which never change), Twitch matheasysolutions and Odysee @mestruth: change them for your own channels.</p>
@@ -30,6 +32,7 @@
 			<dt>Can I reply from here?</dt><dd>On YouTube, yes: open <b>💬 Send a message</b> under the chat, sign in with Google once (pick the channel you stream with), and press Enter. With two live YouTube streams you can send to both at once or pick one. Twitch, Odysee, Rumble and 3Speak are not supported yet: reply in their own chats. Google shows an "unverified app" warning until it has reviewed MES; your sign-in stays in your browser (<a href="/privacy-policy#stream-chat-youtube">privacy</a>).</dd>
 			<dt>Are Super Chats shown?</dt><dd>Yes. Super Chats and Super Stickers show in their colour with the amount, as do new and gifted memberships, Twitch bits, subs, gift subs and raids, and Odysee tips. "$ Tips only" hides everything else, and the footer adds them up for the session.</dd>
 			<dt>Does it save the chat?</dt><dd>No. Messages live in this tab only and are gone when you close it. Settings (which channels, text size) are saved in this browser.</dd>
+			<dt>How do I know a new message came in?</dt><dd>Each message shows the time it was sent and how long ago (⚙ Settings → Times). Under <i>New messages</i> you can have a sound for every message, first-time chatters or tips only; the panel's border flashes and the tab title counts the unread ones while you are looking at something else; and in a normal browser a desktop notice can pop up. The OBS overlay can also show each new message on stream by itself.</dd>
 			<dt>Why do some messages arrive a few seconds late?</dt><dd>YouTube chat is checked every few seconds (YouTube says how often); Twitch and Odysee are instant.</dd>
 		</dl>
 	</div>

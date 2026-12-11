@@ -189,7 +189,7 @@
 			var text2 = text || '', act = /^\u0001ACTION (.*)\u0001$/.exec(text2); if (act) text2 = act[1];
 			return { id: 'tw:' + (g.id || Math.random()), p: 'tw', name: name, color: g.color || '', avatar: '', parts: text2 ? C.twParts(text2, g.emotes) : [], kind: kind, amount: '', note: '',
 				uid: g['user-id'] ? 'tw:' + g['user-id'] : 'tw:' + String(name).toLowerCase(),
-				mod: /(^|,)(moderator)\//.test(badges), owner: /(^|,)broadcaster\//.test(badges), member: /(^|,)(subscriber|founder)\//.test(badges), ts: +g['tmi-sent-ts'] || Date.now() };
+				mod: /(^|,)(moderator)\//.test(badges), owner: /(^|,)broadcaster\//.test(badges), member: /(^|,)(subscriber|founder)\//.test(badges), first: g['first-msg'] === '1', ts: +g['tmi-sent-ts'] || Date.now() };
 		};
 		if (o.cmd === 'PRIVMSG') {
 			var m = base(g.bits ? 'bits' : 'chat', o.params[1]);
@@ -325,6 +325,24 @@
 			t[unit] = Math.round(((t[unit] || 0) + n) * 100) / 100;
 		});
 		return t;
+	};
+
+	/* "time ago" text for a message time (ms); now defaults to Date.now(). Under 10 s = "now". */
+	C.ago = function (ts, now) {
+		var s = Math.max(0, Math.floor(((now == null ? Date.now() : now) - (+ts || 0)) / 1000));
+		if (s < 10) return 'now';
+		if (s < 60) return s + 's ago';
+		var m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+		var h = Math.floor(m / 60); if (h < 24) return h + 'h ' + (m % 60 ? (m % 60) + 'm ' : '') + 'ago';
+		return Math.floor(h / 24) + 'd ago';
+	};
+	/* which messages an alert (sound, desktop notice, on-screen pop) is for: what = all | paid | first | off.
+	   first = the person's first message seen this session (or a Twitch first-ever message). */
+	C.wants = function (m, what, first) {
+		if (!m || !what || what === 'off') return false;
+		if (what === 'paid') return C.isPaid(m);
+		if (what === 'first') return !!first || C.isPaid(m);
+		return true;
 	};
 
 	if (typeof module !== 'undefined' && module.exports) module.exports = C;
