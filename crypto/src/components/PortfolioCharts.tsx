@@ -151,7 +151,9 @@ export default function PortfolioCharts() {
     v.other = assets ? Math.max(0, assets.totalAllUsd - parts) : 0;
     return v;
   }, [pf.data, sov.data, lp.data, cash.data, tokens.data, assets]);
-  const allLive = !pf.stale && !sov.stale && !lp.stale && !cash.stale && !tokens.stale && !pf.updating && !sov.updating && !lp.updating && !cash.updating && !tokens.updating;
+  // the four strategy sections must be fresh; AI + MikeFA (/api/portfolio) may use their last saved copy, since
+  // that API is slow enough to time out and used to stop every daily row from being saved (fixed 2026-12-11)
+  const allLive = !!pf.data && !sov.stale && !lp.stale && !cash.stale && !tokens.stale && !sov.updating && !lp.updating && !cash.updating && !tokens.updating;
 
   const liveRow: DailyRow | null = useMemo(
     () => (now ? { d: utcToday(), sov: now.sov, tokens: now.tokens, lp: now.lp, cash: now.cash, ai: now.ai, mfa: now.mfa, all: assets?.totalAllUsd ?? null } : null),

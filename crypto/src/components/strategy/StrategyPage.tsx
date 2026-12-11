@@ -6,6 +6,7 @@ import FreshNote from '@/components/FreshNote';
 import ChoresPanel, { choreMonth } from '@/components/strategy/Chores';
 import BotsPanel from '@/components/strategy/Bots';
 import SkyPanel from '@/components/strategy/Sky';
+import WeekStrip from '@/components/strategy/Week';
 import { useStoredThenLive } from '@/hooks/useStoredThenLive';
 import { fetchApiResult } from '@/lib/apiFetcher';
 import { BASE_PATH } from '@/lib/basePath';
@@ -373,6 +374,16 @@ export default function StrategyPage() {
           </div>
         )}
         {sch && (
+          <WeekStrip
+            total={holdings?.all ?? null}
+            hist={hist}
+            today={sch.today}
+            btc={market.data?.prices.BTC ?? []}
+            mix={plan ? { off: outRows.map((r) => `${BUCKET_LABEL[r.bucket]} ${r.status}`), urgent: urgent.length > 0 } : null}
+            mood={market.data ? stance : null}
+          />
+        )}
+        {sch && (
           <p className="text-sm text-gray-400">
             <span className="text-gray-500">Today: </span>
             {sch.kind === 'none' && 'nothing. Next look is Friday.'}
@@ -401,7 +412,7 @@ export default function StrategyPage() {
 
       {/* mix */}
       {plan && tNow && (
-        <div className="panel flex flex-col gap-3">
+        <div id="mix" className="panel flex scroll-mt-20 flex-col gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="stat-label">Your mix · {usd0(all)}</p>
             <p className="text-xs text-gray-500">Green zone = band. Outside it, the section goes back to target on move day.</p>
