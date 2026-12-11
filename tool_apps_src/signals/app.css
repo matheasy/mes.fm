@@ -296,3 +296,6 @@ body.dark-mode #sg.sg .sg-cx {background:rgba(0,0,0,0.7);}
 #sg[dir=rtl] .sg-cmore {margin-left:0;margin-right:0.4em;}
 #sg[dir=rtl] .sg-ov__arr {transform:scaleX(-1);}
 #sg[lang=fa], #sg[lang=ar] {line-height:1.7;}
+
+	#sg .sg-iwlink {margin:.2em 0 .8em;}
+	#sg .sg-iwlink a {display:inline-block;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:.35em .9em;text-decoration:none;}

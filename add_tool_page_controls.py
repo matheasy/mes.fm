@@ -107,6 +107,19 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("gallery", "Gallery"),
     ("signals", "Market Signals"),
     ("investment-tracker", "Investment Tracker"),   # 2026-11-23
+    ("iran-war-tracker", "Iran War Tracker"),   # 2026-12-10
+    ("iran-war-tracker-fa", "ردیاب جنگ ایران"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-ar", "متتبع حرب إيران"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-es", "Seguimiento de la guerra de Irán"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-pt", "Monitor da guerra do Irã"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-tr", "İran Savaşı Takibi"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-ru", "Хроника войны с Ираном"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-zh", "伊朗战争追踪"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-hi", "ईरान युद्ध ट्रैकर"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-id", "Pelacak Perang Iran"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-vi", "Theo dõi chiến tranh Iran"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-de", "Iran-Kriegs-Tracker"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
+    ("iran-war-tracker-fr", "Suivi de la guerre en Iran"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
     ("signals-fa", "سیگنال‌های بازار"),   # Market Signals in another language (build_tool_apps.py SIG_LANG_SLUGS)
     ("signals-ar", "إشارات السوق"),   # Market Signals in another language (build_tool_apps.py SIG_LANG_SLUGS)
     ("signals-es", "Señales del mercado"),   # Market Signals in another language (build_tool_apps.py SIG_LANG_SLUGS)
@@ -252,6 +265,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("kids-shapes", "MES Kids", "/kids"),
     ("kids-numbers", "MES Kids", "/kids"),
     ("kids-math", "MES Kids", "/kids"),
+    ("kids-bible", "MES Kids", "/kids"),
     ("contact.html", "Contact MES"),   # built by build_tool_apps.py (out=contact.html)
     ("compress", "MES Compressor"),
     ("compress-video", "MES Video Compressor"),

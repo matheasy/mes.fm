@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09",
+ "generated": "2026-12-10",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/iran-war-tracker",
+   "title": "Iran War Tracker",
+   "icon": "/img/iran-war-tracker-logo.png",
+   "desc": "A map of reported strikes both ways, each with its source, ships through the Strait of Hormuz each day, energy damage, oil prices, war costs, odds and news. In 13 languages.",
+   "added": "2026-12-10",
+   "kind": "tool"
+  },
+  {
    "href": "/market-cap",
    "title": "Market Cap",
    "icon": "/img/market-cap-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.",
    "added": "2026-11-28",
    "kind": "tool"
-  },
-  {
-   "href": "/solitaire",
-   "title": "Solitaire",
-   "icon": "/img/solitaire-logo.png",
-   "desc": "Klondike, Spider and FreeCell: winnable deals, undo, hints, a daily deal for everyone and a Hive leaderboard. Works offline.",
-   "added": "2026-11-25",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/iran-war-tracker",
+   "title": "Iran War Tracker",
+   "icon": "/img/iran-war-tracker-logo.png",
+   "desc": "A map of reported strikes both ways, each with its source, ships through the Strait of Hormuz each day, energy damage, oil prices, war costs, odds and news. In 13 languages.",
+   "added": "2026-12-10",
+   "kind": "tool"
+  },
   {
    "href": "/market-cap",
    "title": "Market Cap",
@@ -250,14 +258,6 @@
    "title": "How Your Hand Works",
    "icon": "/img/hand-anatomy-logo.png",
    "desc": "A finger cut lengthwise: pull the tendons and watch the joints bend, cut pulleys to see bowstringing, try trigger finger and claw hand, turn a 3D hand or copy your own with the webcam.",
-   "added": "2026-11-30",
-   "kind": "tool"
-  },
-  {
-   "href": "/how-a-car-works",
-   "title": "How a Car Works",
-   "icon": "/img/how-a-car-works-logo.png",
-   "desc": "Sixteen interactive lessons with moving drawings: the four-stroke engine, spark, fuel, cooling, gearbox, differential, brakes and ABS, steering, suspension, tyres and electric cars.",
    "added": "2026-11-30",
    "kind": "tool"
   }

@@ -502,7 +502,8 @@
   "year over year, not released yet": "سنويًا، لم يُعلن بعد",
   "{m}; the nowcast had said {p}": "{m}؛ كان التقدير {p}",
   "{x} inflation nowcast vs official, year over year": "تقدير تضخم {x} مقابل الرسمي، سنويًا",
-  "{x} nowcast for {m}": "تقدير {x} لـ {m}"
+  "{x} nowcast for {m}": "تقدير {x} لـ {m}",
+  "MES Iran War Tracker: a sourced map of reported strikes, ships through the Strait of Hormuz, energy damage and costs": "متتبع حرب إيران من MES: خريطة موثقة المصادر للضربات المُبلغ عنها، وعبور السفن في مضيق هرمز، والأضرار في منشآت الطاقة، والتكاليف"
  },
  "g": {
   "cfg": [

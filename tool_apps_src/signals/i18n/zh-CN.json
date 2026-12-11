@@ -502,7 +502,8 @@
   "year over year, not released yet": "同比,尚未公布",
   "{m}; the nowcast had said {p}": "{m};即时预测曾为{p}",
   "{x} inflation nowcast vs official, year over year": "{x}通胀即时预测与官方数字,同比",
-  "{x} nowcast for {m}": "{m}的{x}即时预测"
+  "{x} nowcast for {m}": "{m}的{x}即时预测",
+  "MES Iran War Tracker: a sourced map of reported strikes, ships through the Strait of Hormuz, energy damage and costs": "MES 伊朗战争追踪：附来源的已报道打击地图、霍尔木兹海峡船只通行、能源设施受损与成本"
  },
  "g": {
   "cfg": [

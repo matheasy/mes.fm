@@ -1,0 +1,94 @@
+	<div class="tu iw" id="iw"{{IWATTR}}>
+{{LANGSW}}
+		<p class="iw-disc">{{tr:<b>Reported events, with their sources.</b> Every strike, damage report and statement here is copied by hand from a published report, and each one links to it. Nothing is our own estimate or forecast. Reports in a war are often disputed or later corrected: open the source before relying on a detail.}}</p>
+		<div class="iw-strip" id="iw-strip" aria-label="{{tr:Summary}}"></div>
+		<div class="iw-tabs" role="tablist" id="iw-tabs">
+			<button type="button" role="tab" data-tab="map" aria-selected="true">{{tr:Strike map}}</button>
+			<button type="button" role="tab" data-tab="hormuz" aria-selected="false">{{tr:Strait of Hormuz}}</button>
+			<button type="button" role="tab" data-tab="energy" aria-selected="false">{{tr:Energy &amp; prices}}</button>
+			<button type="button" role="tab" data-tab="costs" aria-selected="false">{{tr:Costs}}</button>
+			<button type="button" role="tab" data-tab="odds" aria-selected="false">{{tr:Prediction markets}}</button>
+			<button type="button" role="tab" data-tab="news" aria-selected="false">{{tr:News}}</button>
+			<button type="button" role="tab" data-tab="said" aria-selected="false">{{tr:Statements}}</button>
+		</div>
+
+		<section class="iw-panel" id="iw-p-map" role="tabpanel">
+			<div class="iw-ctl">
+				<div class="tu-seg" id="iw-war" role="group" aria-label="{{tr:Which war}}"><button type="button" data-v="all">{{tr:Both wars}}</button><button type="button" data-v="2025">{{tr:June 2025}}</button><button type="button" data-v="2026">{{tr:2026 war}}</button></div>
+				<div class="tu-seg" id="iw-side" role="group" aria-label="{{tr:Who struck}}"><button type="button" data-v="all">{{tr:Both directions}}</button><button type="button" data-v="on">{{tr:Strikes on Iran}}</button><button type="button" data-v="by">{{tr:Strikes by Iran &amp; allies}}</button></div>
+				<input type="search" class="tu-input iw-q" id="iw-q" placeholder="{{tr:Search places&hellip;}}" aria-label="{{tr:Search places}}">
+			</div>
+			<div class="iw-types" id="iw-types" role="group" aria-label="{{tr:Kinds of target}}"></div>
+			<div class="iw-view" id="iw-view">
+				<div class="iw-vbar"><span class="iw-count" id="iw-count" aria-live="polite"></span><label class="iw-chk"><input type="checkbox" id="iw-energy-layer"> {{tr:Energy damage}}</label><span class="iw-vbtns" id="iw-vbtns"></span></div>
+				<div class="iw-stage" id="iw-stage" dir="ltr"><div class="iw-map" id="iw-map"></div><div class="iw-load" id="iw-load">{{tr:Loading the map&hellip;}}</div><div class="iw-legend" id="iw-legend"></div></div>
+				<div class="iw-time">
+					<button type="button" class="tu-btn tu-btn--ghost iw-play" id="iw-play" aria-label="{{tr:Play the timeline}}">&#9654;</button>
+					<input type="range" id="iw-day" min="0" max="0" value="0" aria-label="{{tr:Show events up to this day}}">
+					<span class="iw-dayl" id="iw-dayl"></span>
+				</div>
+				<div class="iw-bars" id="iw-bars" aria-hidden="true"></div>
+			</div>
+			<div class="tu-card iw-det" id="iw-det" hidden></div>
+			<div class="tu-card">
+				<div class="iw-chead"><b>{{tr:Every listed event}}</b><button type="button" class="tu-btn tu-btn--ghost iw-sm" id="iw-sort">{{tr:Newest first}}</button></div>
+				<div class="iw-tablewrap"><table class="iw-table" id="iw-list"></table></div>
+				<p class="tu-note">{{tr:One row per place per day is listed, not every missile. The list is updated by hand; the newest reports may not be in it yet.}} <span id="iw-checked"></span></p>
+			</div>
+		</section>
+
+		<section class="iw-panel" id="iw-p-hormuz" role="tabpanel" hidden>
+			<div class="tu-card">
+				<div class="iw-chead"><b>{{tr:Ships through the Strait of Hormuz each day}}</b><div class="tu-seg iw-range" id="iw-hr"><button type="button" data-r="120">{{tr:4 months}}</button><button type="button" data-r="400">{{tr:1 year}}</button><button type="button" data-r="9999">{{tr:All}}</button></div></div>
+				<div class="iw-tiles" id="iw-htiles"></div>
+				<div class="iw-chart" id="iw-hchart"></div>
+				<p class="tu-note">{{tr:Source: IMF PortWatch (daily transit calls counted from ship positions). The newest days can change as more data arrives.}}</p>
+			</div>
+			<div class="tu-card">
+				<b>{{tr:Live ship positions}}</b>
+				<p>{{tr:No free live ship-position feed may be shown on another website without a key or a paid licence, so this page does not draw live ships. These maps show them, centred on the Strait:}}</p>
+				<div class="iw-links" id="iw-ships"></div>
+			</div>
+			<div class="tu-card"><b>{{tr:What the prediction markets say about Hormuz}}</b><div id="iw-hodds"></div></div>
+		</section>
+
+		<section class="iw-panel" id="iw-p-energy" role="tabpanel" hidden>
+			<div class="tu-card">
+				<div class="iw-chead"><b>{{tr:Oil and gas prices}}</b><div class="tu-seg iw-range" id="iw-pr"><button type="button" data-r="120">{{tr:4 months}}</button><button type="button" data-r="400">{{tr:1 year}}</button><button type="button" data-r="9999">{{tr:2 years}}</button></div></div>
+				<div class="tu-seg iw-pk" id="iw-pk"></div>
+				<div class="iw-tiles" id="iw-ptiles"></div>
+				<div class="iw-chart" id="iw-pchart"></div>
+				<p class="tu-note">{{tr:Daily closing prices of futures (Yahoo Finance). Shaded: the war periods. A price move has many causes; the dates are shown, not a cause.}}</p>
+			</div>
+			<div class="tu-card"><b>{{tr:Reported damage to energy sites}}</b><div id="iw-elist"></div></div>
+			<div class="tu-card"><b>{{tr:Reported effects on prices, shipping and countries}}</b><div id="iw-effects"></div></div>
+		</section>
+
+		<section class="iw-panel" id="iw-p-costs" role="tabpanel" hidden>
+			<div class="tu-card">
+				<b>{{tr:Published estimates of what the 2026 war has cost the United States}}</b>
+				<div class="iw-chart" id="iw-cchart"></div>
+				<div id="iw-clist"></div>
+				<p class="tu-note">{{tr:Deliberately not a running ticker: the only published daily rate covers the first 100 hours, and the Pentagon figures are totals given on dates. Costs to Iran, Israel, Gulf states and shipping have no comparable published total.}}</p>
+			</div>
+		</section>
+
+		<section class="iw-panel" id="iw-p-odds" role="tabpanel" hidden>
+			<div class="tu-card"><p class="tu-note">{{tr:These are the markets' own prices (what traders pay for a Yes), shown as they are. They are not a forecast by MES.}}</p><div id="iw-odds"></div></div>
+		</section>
+
+		<section class="iw-panel" id="iw-p-news" role="tabpanel" hidden>
+			<div id="iw-lnews"></div>
+			<div class="tu-card"><b>{{tr:Headlines about the war}}</b><div id="iw-news"></div></div>
+		</section>
+
+		<section class="iw-panel" id="iw-p-said" role="tabpanel" hidden>
+			<div class="tu-card"><b>{{tr:Recent official statements}}</b><p class="tu-note">{{tr:Short summaries in our words, each linked to where it was reported. Posts on X and Truth Social are linked, not copied: those sites do not allow other sites to collect their posts.}}</p><div id="iw-said"></div></div>
+			<div class="tu-card"><b>{{tr:Official accounts}}</b><div class="iw-links" id="iw-accts"></div></div>
+			<div class="tu-card"><b>{{tr:From official news feeds}}</b><div id="iw-off"></div></div>
+		</section>
+
+		<p class="iw-upd" id="iw-upd" aria-live="polite"></p>
+		<p class="tu-note iw-rel">{{tr:Related:}} <a href="/signals?tab=geo">MES Market Signals</a> &middot; <a href="/debt-clock">MES Debt Clock</a> &middot; <a href="/flights">MES Flight Tracker</a> &middot; <a href="/maps">MES Maps</a></p>
+	</div>
+{{SEO}}

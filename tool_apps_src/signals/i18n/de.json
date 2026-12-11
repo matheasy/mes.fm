@@ -502,7 +502,8 @@
   "year over year, not released yet": "Jahr über Jahr, noch nicht veröffentlicht",
   "{m}; the nowcast had said {p}": "{m}; der Nowcast hatte {p} gesagt",
   "{x} inflation nowcast vs official, year over year": "{x}-Inflations-Nowcast vs. amtlich, Jahr über Jahr",
-  "{x} nowcast for {m}": "{x}-Nowcast für {m}"
+  "{x} nowcast for {m}": "{x}-Nowcast für {m}",
+  "MES Iran War Tracker: a sourced map of reported strikes, ships through the Strait of Hormuz, energy damage and costs": "MES Iran-Kriegs-Tracker: eine Karte gemeldeter Angriffe mit Quellen, Schiffe durch die Straße von Hormus, Schäden an Energieanlagen und Kosten"
  },
  "g": {
   "cfg": [
