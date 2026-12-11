@@ -219,7 +219,20 @@
         return '<li class="by-' + r.by + '"><div class="ed-rhd"><span class="ed-rby">' + (r.by === "claude" ? "Claude" : "You") + '</span> <small class="ed-rwhen" title="' + esc(E.ago(r.at)) + '">' + esc(fullDate(r.at)) + " · " + esc(E.ago(r.at)) + '</small></div><span class="ed-rt">' + E.linkify(r.t) + "</span>" + (pics(r.t, "r" + r.at) ? '<div class="ed-pics">' + pics(r.t, "r" + r.at) + "</div>" : "") + "</li>";
     }
     function shownReplies(it) { return (pref.cl === false && !rShowCl[it.id]) ? it.rs.filter(function (r) { return r.by !== "claude"; }) : it.rs; }
+    /* Fold an item's replies away under the task (pref.rfold = {id: 1}, kept per item until shown again). */
     function repliesHtml(it) {
+        var fold = pref.rfold && pref.rfold[it.id], nC = it.rs.filter(function (r) { return r.by === "claude"; }).length;
+        if (fold) return '<div class="ed-rbar ed-rfolded"><button type="button" class="ed-rlink" data-a="rfold">💬 ' + it.rs.length + " " + (it.rs.length === 1 ? "reply" : "replies") + " hidden" + (nC ? " (" + nC + " from Claude)" : "") + " · show</button></div>";
+        var foldBtn = '<button type="button" class="ed-rlink ed-rhide" data-a="rfold" title="Hide the replies under this task">▴ Hide replies</button>';
+        var h0 = repliesBody(it);
+        if (!h0) return "";
+        /* put the hide link in the last reply bar, or a bar of its own */
+        var at = h0.lastIndexOf('<div class="ed-rbar">');
+        if (at < 0) return h0 + '<div class="ed-rbar">' + foldBtn + "</div>";
+        var end = h0.indexOf("</div>", at);
+        return h0.slice(0, end) + foldBtn + h0.slice(end);
+    }
+    function repliesBody(it) {
         var list = shownReplies(it), hidden = it.rs.length - list.length, h = "";
         var hidNote = hidden ? '<button type="button" class="ed-rlink" data-a="rshowcl">🤖 ' + hidden + " Claude " + (hidden === 1 ? "reply" : "replies") + " hidden · show</button>"
             : (pref.cl === false && rShowCl[it.id] ? '<button type="button" class="ed-rlink" data-a="rshowcl">🤖 Hide Claude’s replies</button>' : "");
@@ -746,6 +759,7 @@
         else if (a === "picedit") editPicture(it, b.dataset.u, b.dataset.w);
         else if (a === "rprev" || a === "rnext") rFlip(id, a === "rprev" ? -1 : 1);
         else if (a === "rall") { if (rAll[id]) delete rAll[id]; else rAll[id] = true; render(); }
+        else if (a === "rfold") { pref.rfold = pref.rfold || {}; if (pref.rfold[id]) delete pref.rfold[id]; else pref.rfold[id] = 1; savePref(); render(); }
         else if (a === "rshowcl") { if (rShowCl[id]) delete rShowCl[id]; else rShowCl[id] = true; render(); }
         else if (a === "copy") copyText(it.t + (it.note ? "\n\nNote: " + it.note : "")).then(function (ok) { toast(ok ? "Copied" : "Couldn't copy: select the text and press Ctrl+C"); });
         else if (a === "tool") { pref.tool = b.dataset.v; savePref(); render(); window.scrollTo({ top: root.querySelector(".ed-bar").getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); }

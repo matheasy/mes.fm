@@ -203,3 +203,6 @@ html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(-
 #ed .ed-iconbtn.is-on {border-color:var(--ed-acc);}
 #ed .ed-iconrow {display:flex; gap:0.35em; margin-top:0.6em;}
 #ed .ed-iconrow input {flex:1; min-width:0; font:inherit; padding:0.35em 0.6em; border:1px solid var(--ed-line); border-radius:2em; background:var(--ed-bg); color:var(--ed-fg);}
+
+#ed .ed-rhide {margin-left:auto;}
+#ed .ed-rfolded {opacity:0.9;}
