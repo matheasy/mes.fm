@@ -41,7 +41,7 @@
     /* The tab order: pinned lists first (in pin order), then the rest dragged (custom) or A-Z by the name shown; All / Queue stay
        where they are in custom mode and come first (after pins) in A-Z mode. */
     /* custom = dragged, az / za = by name, most / least = by open items (2026-12-06; counts = E.counts(items), ties go A-Z) */
-    var ORDER_MODES = ["custom", "az", "za", "most", "least", "routine"];
+    var ORDER_MODES = ["custom", "az", "za", "most", "least", "routine", "done", "new"];
     function sortTabs(keys, meta, order, counts) {
         meta = cleanMeta(meta);
         var pinned = meta.pins.filter(function (k) { return keys.indexOf(k) >= 0; });
@@ -51,6 +51,7 @@
             var byName = function (a, b) { return kindName(a, meta.names).localeCompare(kindName(b, meta.names), undefined, { sensitivity: "base", numeric: true }); };
             rest = fixed.concat(rest.filter(function (k) { return k !== "all" && k !== "queue"; }).sort(function (a, b) {
                 if (md === "za") return byName(b, a);
+                if (md === "done" || md === "new") { var dt = (c[(md === "done" ? "ld:" : "lc:") + b] || 0) - (c[(md === "done" ? "ld:" : "lc:") + a] || 0); if (dt) return dt; }   // 2026-12-10: most recently finished / added first
                 if (md === "routine") { var dr = (c["rt:" + b] || 0) - (c["rt:" + a] || 0); if (dr) return dr; }   // most routine items first, then most open
                 if (md === "most" || md === "least" || md === "routine") { var d = (c[b] || 0) - (c[a] || 0); if (d) return md === "least" ? -d : d; }
                 return byName(a, b);
@@ -136,12 +137,17 @@
             });
             return { status: 200, body: { added: put.length - replaced, replaced: replaced, skipped: skipped }, put: put };
         }
-        if (op === "update" || op === "reply" || op === "delete") {
+        if (op === "update" || op === "reply" || op === "redit" || op === "delete") {
             old = okId(body.id) && items[body.id];
             if (!old) return { status: 404, body: { error: "no such item" } };
             if (op === "delete") return { status: 200, body: { ok: true }, del: [body.id] };
             it = JSON.parse(JSON.stringify(old));
-            if (op === "reply") {
+            if (op === "redit") {   /* change one reply's text (2026-12-10: a picture in a reply edited after it was posted) */
+                var ri = -1; (it.rs || []).forEach(function (x, j) { if (x.at === +body.at && ri < 0) ri = j; });
+                if (ri < 0) return { status: 404, body: { error: "no such reply" } };
+                var rt2 = cleanText(body.t, MAX_R); if (!rt2) return { status: 400, body: { error: "empty reply" } };
+                it.rs[ri].t = rt2;
+            } else if (op === "reply") {
                 var r = cleanReply({ t: body.t, at: now, by: body.by }, now);
                 if (!r) return { status: 400, body: { error: "empty reply" } };
                 it.rs = (it.rs || []).concat(r).slice(-MAX_RS);
@@ -275,7 +281,10 @@
     }
     function counts(items, hide) {
         var c = { fix: 0, app: 0, mirror: 0, other: 0, all: 0, queue: 0, todo: 0, doing: 0, done: 0, wont: 0 };
-        items.forEach(function (it) { c[it.st]++; if (it.rt) c["rt:" + it.k] = (c["rt:" + it.k] || 0) + 1; if (it.st === "todo" || it.st === "doing") { c[it.k] = (c[it.k] || 0) + 1; if (!hide || hide.indexOf(it.k) < 0) c.all++; if (it.qo) c.queue++; } });
+        items.forEach(function (it) { var dd = it.d || ((it.st === "done" || it.st === "wont") ? it.u : 0), lk = it.of ? null : it.k;
+            if (dd && (it.st === "done" || it.st === "wont") && dd > (c["ld:" + it.k] || 0)) c["ld:" + it.k] = dd;
+            if (lk && (it.c || 0) > (c["lc:" + lk] || 0)) c["lc:" + lk] = it.c;
+            c[it.st]++; if (it.rt) c["rt:" + it.k] = (c["rt:" + it.k] || 0) + 1; if (it.st === "todo" || it.st === "doing") { c[it.k] = (c[it.k] || 0) + 1; if (!hide || hide.indexOf(it.k) < 0) c.all++; if (it.qo) c.queue++; } });
         return c;
     }
     /* The tabs in the order the user dragged them into: keys found in `order` first (in that order), the rest after in their usual order. */

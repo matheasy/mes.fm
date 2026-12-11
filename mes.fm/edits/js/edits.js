@@ -41,7 +41,7 @@
     /* The tab order: pinned lists first (in pin order), then the rest dragged (custom) or A-Z by the name shown; All / Queue stay
        where they are in custom mode and come first (after pins) in A-Z mode. */
     /* custom = dragged, az / za = by name, most / least = by open items (2026-12-06; counts = E.counts(items), ties go A-Z) */
-    var ORDER_MODES = ["custom", "az", "za", "most", "least", "routine"];
+    var ORDER_MODES = ["custom", "az", "za", "most", "least", "routine", "done", "new"];
     function sortTabs(keys, meta, order, counts) {
         meta = cleanMeta(meta);
         var pinned = meta.pins.filter(function (k) { return keys.indexOf(k) >= 0; });
@@ -51,6 +51,7 @@
             var byName = function (a, b) { return kindName(a, meta.names).localeCompare(kindName(b, meta.names), undefined, { sensitivity: "base", numeric: true }); };
             rest = fixed.concat(rest.filter(function (k) { return k !== "all" && k !== "queue"; }).sort(function (a, b) {
                 if (md === "za") return byName(b, a);
+                if (md === "done" || md === "new") { var dt = (c[(md === "done" ? "ld:" : "lc:") + b] || 0) - (c[(md === "done" ? "ld:" : "lc:") + a] || 0); if (dt) return dt; }   // 2026-12-10: most recently finished / added first
                 if (md === "routine") { var dr = (c["rt:" + b] || 0) - (c["rt:" + a] || 0); if (dr) return dr; }   // most routine items first, then most open
                 if (md === "most" || md === "least" || md === "routine") { var d = (c[b] || 0) - (c[a] || 0); if (d) return md === "least" ? -d : d; }
                 return byName(a, b);
@@ -136,12 +137,17 @@
             });
             return { status: 200, body: { added: put.length - replaced, replaced: replaced, skipped: skipped }, put: put };
         }
-        if (op === "update" || op === "reply" || op === "delete") {
+        if (op === "update" || op === "reply" || op === "redit" || op === "delete") {
             old = okId(body.id) && items[body.id];
             if (!old) return { status: 404, body: { error: "no such item" } };
             if (op === "delete") return { status: 200, body: { ok: true }, del: [body.id] };
             it = JSON.parse(JSON.stringify(old));
-            if (op === "reply") {
+            if (op === "redit") {   /* change one reply's text (2026-12-10: a picture in a reply edited after it was posted) */
+                var ri = -1; (it.rs || []).forEach(function (x, j) { if (x.at === +body.at && ri < 0) ri = j; });
+                if (ri < 0) return { status: 404, body: { error: "no such reply" } };
+                var rt2 = cleanText(body.t, MAX_R); if (!rt2) return { status: 400, body: { error: "empty reply" } };
+                it.rs[ri].t = rt2;
+            } else if (op === "reply") {
                 var r = cleanReply({ t: body.t, at: now, by: body.by }, now);
                 if (!r) return { status: 400, body: { error: "empty reply" } };
                 it.rs = (it.rs || []).concat(r).slice(-MAX_RS);
@@ -275,7 +281,10 @@
     }
     function counts(items, hide) {
         var c = { fix: 0, app: 0, mirror: 0, other: 0, all: 0, queue: 0, todo: 0, doing: 0, done: 0, wont: 0 };
-        items.forEach(function (it) { c[it.st]++; if (it.rt) c["rt:" + it.k] = (c["rt:" + it.k] || 0) + 1; if (it.st === "todo" || it.st === "doing") { c[it.k] = (c[it.k] || 0) + 1; if (!hide || hide.indexOf(it.k) < 0) c.all++; if (it.qo) c.queue++; } });
+        items.forEach(function (it) { var dd = it.d || ((it.st === "done" || it.st === "wont") ? it.u : 0), lk = it.of ? null : it.k;
+            if (dd && (it.st === "done" || it.st === "wont") && dd > (c["ld:" + it.k] || 0)) c["ld:" + it.k] = dd;
+            if (lk && (it.c || 0) > (c["lc:" + lk] || 0)) c["lc:" + lk] = it.c;
+            c[it.st]++; if (it.rt) c["rt:" + it.k] = (c["rt:" + it.k] || 0) + 1; if (it.st === "todo" || it.st === "doing") { c[it.k] = (c[it.k] || 0) + 1; if (!hide || hide.indexOf(it.k) < 0) c.all++; if (it.qo) c.queue++; } });
         return c;
     }
     /* The tabs in the order the user dragged them into: keys found in `order` first (in that order), the rest after in their usual order. */
@@ -558,16 +567,17 @@
 
     /* ---------- rendering ---------- */
     function fullDate(ms) { return new Date(ms).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
-    /* editable = pictures in the item's own text get a ✂ Edit button (crop / rotate / mark up, saved as a new picture) */
+    /* editable = the picture gets a ✂ Edit button (crop / rotate / mark up, saved as a new picture): true = in the item's own text,
+       "r<at>" = in that reply, "ta" = in a text box being typed (new item / edit / reply), where the link in the box is swapped */
     function pics(t, editable) {
         var seen = {};
         return E.links(t).map(E.imageOf).filter(function (u) { if (!u || seen[u]) return false; seen[u] = 1; return true; }).slice(0, 6)
             .map(function (u) { return '<span class="ed-picw"><a class="ed-pic" href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Screenshot" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.parentNode.hidden=true"></a>'
-                + (editable ? '<button type="button" class="ed-picedit" data-a="picedit" data-u="' + esc(u) + '" title="Crop, turn or mark up this picture">✂ Edit</button>' : "") + "</span>"; }).join("");
+                + (editable ? '<button type="button" class="ed-picedit" data-a="picedit" data-w="' + (editable === true ? "it" : esc(editable)) + '" data-u="' + esc(u) + '" title="Crop, turn or mark up this picture">✂ Edit</button>' : "") + "</span>"; }).join("");
     }
     /* live preview under a text box while typing / editing: the pictures and link cards of what is typed (pref.live, default on) */
     function liveHtml(t) {
-        var p = pics(t, false), ps = pref.pv !== false ? E.previewLinks(t, 3) : [];
+        var p = pics(t, "ta"), ps = pref.pv !== false ? E.previewLinks(t, 3) : [];
         ps.forEach(function (q) { if (!pvc[q.u] && !pvBusy[q.u]) { pvBusy[q.u] = 1; pvQueue.push(q); } });
         return (p ? '<div class="ed-pics">' + p + "</div>" : "") + (ps.length ? '<div class="ed-pvs">' + ps.map(pvCard).join("") + "</div>" : "");
     }
@@ -592,7 +602,7 @@
        with ‹ › (or ← → while the box has focus), newest first, unless "All" is on (pref.rall, or per item). Each shows its date and time. */
     var rIdx = {}, rAll = {}, rShowCl = {};
     function replyLi(r) {
-        return '<li class="by-' + r.by + '"><div class="ed-rhd"><span class="ed-rby">' + (r.by === "claude" ? "Claude" : "You") + '</span> <small class="ed-rwhen" title="' + esc(E.ago(r.at)) + '">' + esc(fullDate(r.at)) + " · " + esc(E.ago(r.at)) + '</small></div><span class="ed-rt">' + E.linkify(r.t) + "</span>" + (pics(r.t) ? '<div class="ed-pics">' + pics(r.t) + "</div>" : "") + "</li>";
+        return '<li class="by-' + r.by + '"><div class="ed-rhd"><span class="ed-rby">' + (r.by === "claude" ? "Claude" : "You") + '</span> <small class="ed-rwhen" title="' + esc(E.ago(r.at)) + '">' + esc(fullDate(r.at)) + " · " + esc(E.ago(r.at)) + '</small></div><span class="ed-rt">' + E.linkify(r.t) + "</span>" + (pics(r.t, "r" + r.at) ? '<div class="ed-pics">' + pics(r.t, "r" + r.at) + "</div>" : "") + "</li>";
     }
     function shownReplies(it) { return (pref.cl === false && !rShowCl[it.id]) ? it.rs.filter(function (r) { return r.by !== "claude"; }) : it.rs; }
     function repliesHtml(it) {
@@ -777,7 +787,8 @@
         return true;
     }
     /* ✂ Edit on a picture already in an item: open it in the editor, save the result as a new picture and swap the link in the text. */
-    function editPicture(it, u) {
+    /* Open picture u in the editor; save(newUrl) puts the new link where the old one was. */
+    function editImg(u, save) {
         toast("Opening the picture…");
         var load = fetch(u, { credentials: "same-origin", mode: "cors" }).then(function (r) { if (!r.ok) throw new Error("answered " + r.status); return r.blob(); });
         Promise.all([prep(), load]).then(function (a) {
@@ -787,15 +798,36 @@
             if (!r.edited) { toast("No changes."); return; }
             if (LOCAL) { toast("Pictures are saved on mes.fm itself: try it on the live page"); return; }
             toast("Saving the picture…");
-            return upload(r.blob).then(function (j) {
-                if (!j || !j.url) throw new Error("no link came back");
-                var cur = items[byId(it.id)] || it, old = cur.t, nu = j.url, t = old;
-                E.links(old).forEach(function (l) { if (E.imageOf(l) === u) t = t.split(l).join(nu); });
-                if (t === old) { toast("Saved, but that link wasn't found in the text: " + nu); return; }
-                return change({ op: "update", id: it.id, t: t }).then(function (x) { if (x) toast("Picture saved", function () { change({ op: "update", id: it.id, t: old }); }); });
-            });
+            return upload(r.blob).then(function (j) { if (!j || !j.url) throw new Error("no link came back"); return save(j.url); });
         }).catch(function (e) { toast("Could not open the picture (" + (e && e.message || e) + "). Pictures from other sites may not allow it: download it and add it with 📷 Picture."); });
     }
+    function swapLink(text, u, nu) { var t = text; E.links(text).forEach(function (l) { if (E.imageOf(l) === u) t = t.split(l).join(nu); }); return t; }
+    function editPicture(it, u, w) {
+        editImg(u, function (nu) {
+            var cur = items[byId(it.id)] || it;
+            if (w && w.charAt(0) === "r") {   /* a picture in a reply */
+                var at = +w.slice(1), rp = (cur.rs || []).filter(function (x) { return x.at === at; })[0];
+                if (!rp) { toast("That reply is gone."); return; }
+                var oldR = rp.t, tR = swapLink(oldR, u, nu);
+                if (tR === oldR) { toast("Saved, but that link wasn't found in the reply: " + nu); return; }
+                return change({ op: "redit", id: it.id, at: at, t: tR }).then(function (x) { if (x) toast("Picture saved", function () { change({ op: "redit", id: it.id, at: at, t: oldR }); }); });
+            }
+            var old = cur.t, t = swapLink(old, u, nu);
+            if (t === old) { toast("Saved, but that link wasn't found in the text: " + nu); return; }
+            return change({ op: "update", id: it.id, t: t }).then(function (x) { if (x) toast("Picture saved", function () { change({ op: "update", id: it.id, t: old }); }); });
+        });
+    }
+    /* ✂ Edit on a picture in a text box still being typed: swap the link in that box (saved with the item / reply as usual). */
+    root.addEventListener("click", function (e) {
+        var b = e.target.closest('.ed-live [data-a="picedit"]'); if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        var box = b.closest(".ed-live"), ta = box && box.previousElementSibling; if (!ta || ta.tagName !== "TEXTAREA") return;
+        var u = b.dataset.u;
+        editImg(u, function (nu) {
+            var t = swapLink(ta.value, u, nu); if (t === ta.value) { toast("Saved, but that link wasn't in the box: " + nu); return; }
+            ta.value = t; ta.dispatchEvent(new Event("input", { bubbles: true })); livePaint(ta); toast("Picture changed in the box (save to keep it)");
+        });
+    }, true);
     $("ed-picbtn").onclick = function () { $("ed-picin").click(); };
     var editPicTa = null;
     $("ed-picin2").onchange = function () { if (editPicTa && document.body.contains(editPicTa)) addPictures(this.files, editPicTa); this.value = ""; };
@@ -978,7 +1010,7 @@
         document.addEventListener("click", function off(ev) { if (!pop.contains(ev.target)) { pop.remove(); document.removeEventListener("click", off); } });
     };
     $("ed-torder").onchange = function () {
-        var MSG = { custom: "Your own order (drag the tabs)", az: "Lists sorted A-Z", za: "Lists sorted Z-A", most: "Lists with the most open items first", least: "Lists with the fewest open items first", routine: "Lists with routine items first" };
+        var MSG = { custom: "Your own order (drag the tabs)", az: "Lists sorted A-Z", za: "Lists sorted Z-A", most: "Lists with the most open items first", least: "Lists with the fewest open items first", routine: "Lists with routine items first", done: "Lists with items finished most recently first", new: "Lists with the newest items first" };
         meta.mode = MSG[this.value] ? this.value : "custom"; saveMeta(MSG[meta.mode]);
     };
     $("ed-tfind").addEventListener("input", function () { render(); });
@@ -1097,7 +1129,7 @@
         else if (a === "reopen") change({ op: "update", id: id, st: "todo" });
         else if (a === "pv") { var hid = pref.pv !== false ? (pref.pvHide = pref.pvHide || {}) : (pref.pvShow = pref.pvShow || {}); if (hid[id]) delete hid[id]; else hid[id] = 1; savePref(); render(); }
         else if (a === "more") { if (exp[id]) delete exp[id]; else exp[id] = true; li.classList.toggle("is-exp", !!exp[id]); b.textContent = exp[id] ? "Show less ▴" : "Show more ▾"; if (!exp[id]) li.scrollIntoView({ block: "nearest" }); }
-        else if (a === "picedit") editPicture(it, b.dataset.u);
+        else if (a === "picedit") editPicture(it, b.dataset.u, b.dataset.w);
         else if (a === "rprev" || a === "rnext") rFlip(id, a === "rprev" ? -1 : 1);
         else if (a === "rall") { if (rAll[id]) delete rAll[id]; else rAll[id] = true; render(); }
         else if (a === "rshowcl") { if (rShowCl[id]) delete rShowCl[id]; else rShowCl[id] = true; render(); }

@@ -74,8 +74,8 @@ PAGE3_HEAD = ('<!-- HUB-THEATRE-HEAD --><link rel="stylesheet" href="/main_js/hu
               'c=document.documentElement.classList;if(m==="theatre")c.add("page-theatre");if(m!=="std")c.add("page-wide")}catch(e){}</script><!-- /HUB-THEATRE-HEAD -->')
 # MES Kids (2026-10-29): one source (tool_apps_src/kids, lib = MESKids) for the hub /kids and five activity pages; data-mode on #kd picks the page.
 # Ad-free (no_ads) on purpose: children's pages. Animal recordings = public-domain / CC0 Wikimedia Commons files in mes.fm/kids/sounds (credits in lib.js SOUNDS).
-KIDS_BRAND = dict(slug="kids", title="MES Kids", tag="Talking flashcards, animal sounds, ABC, counting and math.")
-KIDS_PAGES = [("kids-flashcards", "Flashcards"), ("kids-animal-sounds", "Animal Sounds"), ("kids-abc", "ABC"), ("kids-shapes", "Shapes"), ("kids-numbers", "Numbers"), ("kids-math", "Math")]
+KIDS_BRAND = dict(slug="kids", title="MES Kids", tag="Talking flashcards, animal sounds, ABC, counting, math and Bible stories.")
+KIDS_PAGES = [("kids-flashcards", "Flashcards"), ("kids-animal-sounds", "Animal Sounds"), ("kids-abc", "ABC"), ("kids-shapes", "Shapes"), ("kids-numbers", "Numbers"), ("kids-math", "Math"), ("kids-bible", "Bible Stories")]
 # Photo tools family (2026-11-14): Photo Editor, Darkroom, Draw, Gallery and Image Converter link each other in the info bar + burger menu.
 PHOTO_FAM = [("photo", "Photo Editor"), ("darkroom", "Darkroom"), ("draw", "Draw"), ("gallery", "Gallery"), ("image-converter", "Image Converter")]
 def _photo_nav(me):
@@ -85,8 +85,8 @@ def _photo_nav(me):
 KIDS_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % (sl, nm) for sl, nm in KIDS_PAGES)
 KIDS_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % (sl, nm if nm != "Shapes" else "Shapes &amp; Colours") for sl, nm in KIDS_PAGES)
 def _kids(slug, mode, seo, title, page_title, desc, tab, accent, dark, tint):
-    d = dict(title=title, page_title=page_title, tag=KIDS_BRAND["tag"], accent=accent, dark=dark, tint=tint, desc=desc, js_v="13", no_ads=True,
-             src="kids", vars={"MODE": mode, "BODY": "@hub.html" if mode == "hub" else "@player.html", "SEO": "@seo/%s.html" % seo},
+    d = dict(title=title, page_title=page_title, tag=KIDS_BRAND["tag"], accent=accent, dark=dark, tint=tint, desc=desc, js_v="14", no_ads=True,
+             src="kids", js_parts=["bible.js"], vars={"MODE": mode, "BODY": "@hub.html" if mode == "hub" else "@player.html", "SEO": "@seo/%s.html" % seo},
              pre_js=[] if mode == "hub" else ["/main_js/voice-picker.js?v=1"], nav_extra=KIDS_NAV_INFO, menu_extra=KIDS_NAV_MENU,
              head_extra=PAGE3_HEAD)
     if slug != "kids":
@@ -451,6 +451,18 @@ APPS = {
                     js_v="8",
                     nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>",
                     menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"),
+    # MES Iran War Tracker (2026-12-10, mes.fm/iran-war-tracker): strike map (hand-entered, dated, each with its source: data.js), Strait of Hormuz
+    # transits (IMF PortWatch), energy damage + oil / gas prices, US cost estimates (MESSig.WAR_COSTS via lib_from signals), prediction markets,
+    # news and official statements. Live parts = mes.fm/api/iran-war.js (keyless); lib.js shared as mes.fm/api/_iran-lib.js (byte-identical copy).
+    # 12 more languages like Market Signals: IW_LANG_SLUGS + _iran_pages(), translations tool_apps_src/iran-war-tracker/i18n/<code>.json.
+    # Tests: node tool_apps_src/iran-war-tracker-tests.js. Neutral wording; no forecasts of our own.
+    "iran-war-tracker": dict(title="MES Iran War Tracker", page_title="Iran War Tracker: Strike Map, Strait of Hormuz, Oil Prices and Costs",
+                    tag="Where strikes were reported, what happened to Hormuz shipping and energy, with every source linked.", accent="#4a5d73", dark="#2f3e4f", tint="#e5ebf2",
+                    desc="Free Iran war tracker: a map of reported strikes on Iran and by Iran and its allies in the June 2025 and 2026 wars, each dated and linked to its source; ships through the Strait of Hormuz each day (IMF PortWatch); reported damage to energy sites; oil and gas prices; published US cost estimates; prediction-market odds; news headlines and official statements.",
+                    meta_desc="Iran war tracker: map of reported strikes both ways with sources, Strait of Hormuz ship traffic, energy damage, oil prices, war costs and news.",
+                    js_v="1", lib_from=["signals"], js_parts=["data.js"], pre_js=["/main_js/panel-view.js"],
+                    nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals?tab=geo'>Signals</a></li>",
+                    menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals?tab=geo\">MES Market Signals</a></li>"),
     # MES Debt Clock (2026-10-25, mes.fm/debt-clock): US / world / Canada government debt as running estimates (last official figure + average change over a stated window).
     # Data = mes.fm/api/debt.js (one aggregator, keyless: Treasury Fiscal Data, FRED, IMF DataMapper, Statistics Canada, Bank of Canada); lib.js is shared with the API as
     # mes.fm/api/_debt-lib.js (byte-identical copy). Snapshot mes.fm/debt-clock/data/sample.json (`node mes.fm/api/debt.js --write`). Tests: node tool_apps_src/debt-clock-tests.js.
@@ -1674,6 +1686,9 @@ APPS = {
     "kids-math": _kids("kids-math", "math", "math", "Math for Kids", "Math Games for Kids Ages 2 to 7: Count, Add and Take Away (Free, No Ads)",
                   "Free talking math games for toddlers and young kids: count pictures, which has more, add and take away with pictures, before and after, sums to 20, skip counting and patterns. Pick ages 2-3, 4-5 or 6-7. No ads.",
                   6, "#c2410c", "#9a3412", "#fff0e0"),
+    "kids-bible": _kids("kids-bible", "bible", "bible", "Bible Stories for Kids", "Bible Stories for Kids: Read Aloud With Pictures, Plus a Quiz (Free, No Ads)",
+                  "Free Bible stories for kids, read aloud: Creation, Noah's ark, Joseph, baby Moses, David and Goliath, Jonah, Daniel and the lions, baby Jesus, the lost sheep and more, in simple words with big pictures, plus a gentle Bible quiz for ages 2 to 7. No ads.",
+                  7, "#c2410c", "#9a3412", "#fff0e0"),
     "fav": dict(no_sidebar=True, title="MES Favourites", page_title="MES Favourites: Your Own Calculators and Tools Page",
                 tag="Your favourite MES pages, your way.", accent="#a15c07", dark="#7a4505", tint="#fdf0d8",
                 desc="Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups you name and fold, and take the whole list to another browser or computer with one link or an encrypted Hive backup. Private: it stays in your browser.",
@@ -2036,7 +2051,7 @@ def _signals_pages():
         items = "".join('<li><a href="%s" hreflang="%s" lang="%s"%s>%s</a></li>' % (path(c), c, c, ' aria-current="page"' if c == code else "", name(c)) for c in codes)
         return '\t\t<nav class="sg-lang" aria-label="%s"><details><summary>&#127760; %s</summary><ul>%s</ul></details></nav>' % (label, name(code), items)
     base = APPS["signals"]
-    base.update(head_extra=hreflang, vars={"SEO": "@seo/en.html", "LANGSW": switcher("en"), "SGATTR": ""})
+    base.update(head_extra=hreflang, vars={"SEO": "@seo/en.html", "LANGSW": switcher("en"), "SGATTR": "", "IWLINK": "/iran-war-tracker"})
     out = SITE / "signals" / "js"
     for code, P in packs.items():
         m = P["meta"]
@@ -2050,11 +2065,57 @@ def _signals_pages():
         APPS[SIG_LANG_SLUGS[code]] = dict(base, title=m["title"], page_title=m["page_title"], tag=m["tag"], desc=m["desc"], src="signals", js_path="signals/js/signals.js",
                                           logo_from="signals", lang=code, og_locale=m["og_locale"], doc_title=m["doc_title"], tr=P["s"], rtl=m["dir"] == "rtl",
                                           pre_js=base.get("pre_js", []) + ["/signals/js/i18n-%s.js?v=%s" % (code, v)], head_extra=hreflang,
-                                          vars={"SEO": "@seo/%s.html" % code, "LANGSW": switcher(code), "SGATTR": ' lang="%s"%s' % (code, ' dir="rtl"' if m["dir"] == "rtl" else "")})
+                                          vars={"SEO": "@seo/%s.html" % code, "LANGSW": switcher(code), "SGATTR": ' lang="%s"%s' % (code, ' dir="rtl"' if m["dir"] == "rtl" else ""),
+                                                "IWLINK": "/iran-war-tracker" + SIG_LANG_SLUGS[code][len("signals"):]})
 
 
 _signals_pages()
 
+
+
+# ---------- MES Iran War Tracker in other languages (2026-12-10) ----------
+# Same scheme as Market Signals: one script (iran-war-tracker/js/iran-war-tracker.js); every UI string goes through MESIran.T(english);
+# translations = tool_apps_src/iran-war-tracker/i18n/<code>.json ({meta, s}); key list = i18n/en.json from `node .../i18n/extract.js`
+# (`--check -v` lists what is missing). The build writes mes.fm/iran-war-tracker/js/i18n-<code>.js (window.IW_I18N); FAQ = seo/<code>.html.
+# Hand-entered event descriptions stay in English (with their English sources) on every page.
+IW_LANG_SLUGS = {"fa": "iran-war-tracker-fa", "ar": "iran-war-tracker-ar", "es": "iran-war-tracker-es", "pt-BR": "iran-war-tracker-pt", "tr": "iran-war-tracker-tr",
+                 "ru": "iran-war-tracker-ru", "zh-CN": "iran-war-tracker-zh", "hi": "iran-war-tracker-hi", "id": "iran-war-tracker-id", "vi": "iran-war-tracker-vi",
+                 "de": "iran-war-tracker-de", "fr": "iran-war-tracker-fr"}
+
+
+def _iran_pages():
+    import hashlib
+    d = SRC / "iran-war-tracker" / "i18n"
+    packs = {c: json.loads((d / (c + ".json")).read_text(encoding="utf-8")) for c in IW_LANG_SLUGS if (d / (c + ".json")).exists()}
+    codes = ["en"] + [c for c in IW_LANG_SLUGS if c in packs]
+    path = lambda c: "/iran-war-tracker" if c == "en" else "/" + IW_LANG_SLUGS[c]
+    name = lambda c: "English" if c == "en" else packs[c]["meta"]["name"]
+    hreflang = "".join('<link rel="alternate" hreflang="%s" href="https://mes.fm%s" />' % (c, path(c)) for c in codes) + '<link rel="alternate" hreflang="x-default" href="https://mes.fm/iran-war-tracker" />'
+
+    def switcher(code):
+        label = "Language" if code == "en" else packs[code]["meta"]["lang_label"]
+        items = "".join('<li><a href="%s" hreflang="%s" lang="%s"%s>%s</a></li>' % (path(c), c, c, ' aria-current="page"' if c == code else "", name(c)) for c in codes)
+        return '\t\t<nav class="iw-lang" aria-label="%s"><details><summary>&#127760; %s</summary><ul>%s</ul></details></nav>' % (label, name(code), items)
+    base = APPS["iran-war-tracker"]
+    base.update(head_extra=hreflang, vars={"SEO": "@seo/en.html", "LANGSW": switcher("en"), "IWATTR": ""})
+    out = SITE / "iran-war-tracker" / "js"
+    for code, P in packs.items():
+        m = P["meta"]
+        js = "window.IW_I18N = " + json.dumps({"code": code, "name": m["name"], "locale": m["locale"], "dir": m["dir"], "s": P["s"]}, ensure_ascii=False, separators=(",", ":")) + ";\n"
+        v = hashlib.md5(js.encode("utf-8")).hexdigest()[:8]
+        if "--apply" in sys.argv:
+            out.mkdir(parents=True, exist_ok=True)
+            f = out / ("i18n-%s.js" % code)
+            if not f.exists() or f.read_text(encoding="utf-8") != js:
+                f.write_text(js, encoding="utf-8")
+        APPS[IW_LANG_SLUGS[code]] = dict(base, title=m["title"], page_title=m["page_title"], tag=m["tag"], desc=m["desc"], meta_desc=m["desc"], src="iran-war-tracker",
+                                         js_path="iran-war-tracker/js/iran-war-tracker.js", logo_from="iran-war-tracker", lang=code, og_locale=m["og_locale"],
+                                         doc_title=m["doc_title"], tr=P["s"], rtl=m["dir"] == "rtl",
+                                         pre_js=base.get("pre_js", []) + ["/iran-war-tracker/js/i18n-%s.js?v=%s" % (code, v)], head_extra=hreflang,
+                                         vars={"SEO": "@seo/%s.html" % code, "LANGSW": switcher(code), "IWATTR": ' lang="%s"%s' % (code, ' dir="rtl"' if m["dir"] == "rtl" else "")})
+
+
+_iran_pages()
 
 # ---------- MES AI in other languages (2026-11-19) ----------
 # Same scheme as Market Signals: one page script (ai/js/ai.js); every UI string goes through T(english) in app.js, translations are

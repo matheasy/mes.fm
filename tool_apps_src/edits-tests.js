@@ -225,5 +225,18 @@ t('backup file', () => {
   assert.strictEqual(E.filter(it, { k: "research", hide: ["research"] }).length, 2);
   const c = E.counts(it, ["research"]); assert.strictEqual(c.all, 1); assert.strictEqual(c.research, 2);
 }
+{ // edit a reply's text (picture edited after posting) + lists by most recently finished / newest (2026-12-10)
+  const m = { abcdef1: { id: "abcdef1", k: "fix", t: "x", st: "todo", c: 1, u: 1, rs: [{ t: "see https://a/1.jpg", at: 50, by: "me" }, { t: "two", at: 60, by: "claude" }] } };
+  let r = E.apply(m, { op: "redit", id: "abcdef1", at: 50, t: "see https://a/2.jpg" }, 100);
+  assert.strictEqual(r.status, 200); assert.strictEqual(r.body.item.rs[0].t, "see https://a/2.jpg"); assert.strictEqual(r.body.item.rs[1].t, "two"); assert.strictEqual(r.body.item.rs[0].at, 50);
+  assert.strictEqual(E.apply(m, { op: "redit", id: "abcdef1", at: 99, t: "x" }, 100).status, 404);
+  assert.strictEqual(E.apply(m, { op: "redit", id: "abcdef1", at: 50, t: "  " }, 100).status, 400);
+  const its = [{ k: "a", st: "done", d: 500, c: 1 }, { k: "b", st: "done", d: 900, c: 2 }, { k: "b", st: "todo", c: 3 }, { k: "c", st: "todo", c: 800 }, { k: "a", st: "done", d: 1000, c: 4, of: "zzz" }];
+  const cc = E.counts(its);
+  assert.strictEqual(cc["ld:a"], 1000); assert.strictEqual(cc["ld:b"], 900); assert.strictEqual(cc["lc:c"], 800);
+  assert.deepStrictEqual(E.sortTabs(["a", "b", "c", "all", "queue"], { mode: "done" }, [], cc), ["all", "queue", "a", "b", "c"]);
+  assert.deepStrictEqual(E.sortTabs(["a", "b", "c", "all", "queue"], { mode: "new" }, [], cc), ["all", "queue", "c", "b", "a"]);
+  assert.strictEqual(E.cleanMeta({ mode: "done" }).mode, "done");
+}
 console.log("edits meta tests passed");
 })().catch((e) => { console.error(e); process.exit(1); });
