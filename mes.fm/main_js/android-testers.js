@@ -77,9 +77,11 @@
     steps: function (a) {
       return "<ol class=\"mes-tester-steps\">" +
         (ANDROID
-          ? "<li>" + ext(GROUP.url, "Join our Google group") + ": tap <b>Join group</b> (if it says you don&#8217;t have permission, tap " +
-            "<b>Sign in</b> at the top first, with the Google account your Play Store uses). Then come back to this page (&#10005; or Back).</li>" +
-            '<li><a href="' + playHref(a) + '">Open it in Google Play</a>, tap <b>Join</b> (or <b>Become a tester</b>), wait a minute, then tap <b>Install</b>.</li></ol>' +
+          ? "<li>" + ext(GROUP.url, "Join our Google group") + ": tap <b>Join group</b>. If it says you don&#8217;t have permission, tap " +
+            "<b>Sign in</b> (use the Google account your Play Store uses); Google then shows &#8220;My groups&#8221;, so come back here and tap " +
+            "<b>1. Join the group</b> again. When you have joined, come back to this page (&#10005; or Back).</li>" +
+            '<li><a href="' + playHref(a) + '">Open it in Google Play</a> and tap <b>Install</b> (if Google Play first shows <b>Join</b> or ' +
+            "<b>Become a tester</b>, tap that, wait a minute, then Install).</li></ol>" +
             "<p class=\"mes-tester-small\">Google Play says the app isn&#8217;t found? The Play Store is signed in with another Google account: " +
             "tap your picture in Google Play and switch to the one that joined the group, or join on the " + ext(joinUrl(a), "tester web page") + " and try again.</p>"
           : "<li>" + ext(GROUP.url, "Join our Google group") + " (tap <b>Join group</b>; any Google account).</li>" +
