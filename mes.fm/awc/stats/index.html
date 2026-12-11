@@ -378,6 +378,38 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	body.dark-mode .st .pc-bar i {background:#5a9cf0;}
 	body.dark-mode .st .pg-cc-more {color:#7fb6ff;}
 	body.dark-mode .st .cc-pages-box {border-color:#3a414b;}
+	/* Country -> Pages: opens in a row right under the country, donut + coloured bars */
+	.st tr.cc-open td {background:rgba(47,128,237,0.07);}
+	.st tr.cc-detail-row > td {padding:0 0 0.6em;border-bottom:0;}
+	.st tr.cc-detail-row .cc-pages-box {margin:0.2em 0 0.4em 1.2em;border-left:3px solid var(--accent);background:rgba(47,128,237,0.03);font-size:1rem;}
+	.st .ccp-brk {align-items:flex-start;gap:1.2em;}
+	.st .ccp-donut {flex:0 0 9.5em;width:9.5em;}
+	.st .ccp-table td {padding:0.3em 0.4em;}
+	.st .ccp-table td.ccp-page {max-width:18em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.st .ccp-table td.ccp-page a {word-break:normal;}
+	.st .ccp-table td.ccp-bar {width:40%;min-width:6em;}
+	.st .ccp-track {display:block;height:0.7em;border-radius:0.35em;background:rgba(128,128,128,0.16);overflow:hidden;}
+	.st .ccp-track i {display:block;height:100%;border-radius:0.35em;}
+	.st .ccp-table td.ccp-pct {color:var(--muted);width:3.6em;}
+	.st .ccp-table tr:hover td {background:rgba(128,128,128,0.08);}
+	@media (min-width: 760px) { .st #countryTotalsDonut {align-self:flex-start;position:sticky;top:80px;margin-top:2.5em;} }
+	/* Most viewed pages: a bar under each view count */
+	.st td.pv-cell {min-width:5.5em;}
+	.st .pv-bar {display:block;height:0.3em;margin-top:0.2em;border-radius:0.15em;background:rgba(128,128,128,0.16);overflow:hidden;}
+	.st .pv-bar i {display:block;height:100%;margin-left:auto;border-radius:0.15em;background:var(--accent);opacity:0.75;}
+	body.dark-mode .st tr.cc-open td {background:rgba(127,182,255,0.10);}
+	body.dark-mode .st tr.cc-detail-row .cc-pages-box {border-left-color:#7fb6ff;background:rgba(127,182,255,0.04);}
+	body.dark-mode .st .ccp-track, body.dark-mode .st .pv-bar {background:#323943;}
+	body.dark-mode .st .pv-bar i {background:#5a9cf0;}
+	@media (max-width: 600px) {
+		.st tr.cc-detail-row .cc-pages-box {margin-left:0;padding:0.6em;}
+		.st .ccp-donut {flex-basis:8em;width:8em;}
+		.st .cc-pages-head {flex-wrap:wrap;}
+		.st .cc-pages-head b {flex:1 1 0;}
+		.st .cc-pages-head small {order:3;flex-basis:100%;}
+		.st .ccp-table td.ccp-page {max-width:11em;}
+		.st .ccp-table td.ccp-bar {width:25%;min-width:3em;}
+	}
 	/* Per-page lines: legend chips, crosshair + shared tooltip, tick boxes in the table */
 	.st .ts-legend {display:flex;flex-wrap:wrap;gap:0.35em;align-items:center;margin-top:0.5em;font-size:0.8em;}
 	.st .ts-legend[hidden] {display:none;}
@@ -577,7 +609,7 @@ body.dark-mode .awc-page .page-title, body.dark-mode .awc-page .page-description
 <body class="awc">
 <header class="awc-top">
   <a class="awc-brand" href="https://www.alpinewestcreative.com/">Alpine West Creative</a>
-  <nav class="awc-nav" aria-label="Dashboard"><a data-awc-link="/stats" href="/stats" aria-current="page">Stats</a><a data-awc-link="/search-console" href="/search-console">Search Console</a><a data-awc-link="/seo" href="/seo">SEO Checker</a></nav>
+  <nav class="awc-nav" aria-label="Dashboard"><a data-awc-link="/stats" href="/stats" aria-current="page">Stats</a><a data-awc-link="/search-console" href="/search-console">Search Console</a><a data-awc-link="/seo" href="/seo">SEO Checker</a><a data-awc-link="/edits" href="/edits">Edits</a></nav>
   <span class="awc-ctl">
     <span class="awc-modes" role="group" aria-label="Page width"><button type="button" data-mode="std">Standard</button><button type="button" data-mode="wide">Wide</button><button type="button" data-mode="theatre">Theatre</button></span>
     <button type="button" id="awc-theme" aria-pressed="false">☾ Dark</button>
@@ -742,6 +774,7 @@ body.dark-mode .awc-page .page-title, body.dark-mode .awc-page .page-description
   paintMode();
 })();
 </script>
+
 <script src="/awc/assets/stats.js?v=1" defer></script>
 </body>
 </html>

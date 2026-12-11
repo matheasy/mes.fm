@@ -27,7 +27,7 @@ function site() { return als.getStore() || SITES.mes; }
 function runAs(id, fn) { return als.run(SITES[id], fn); }
 
 // where the keys are in each command these handlers send
-const FIRST = new Set(['GET', 'SET', 'EXPIRE', 'ZINCRBY', 'HINCRBY', 'ZREVRANGE', 'ZRANGE', 'HGETALL', 'ZMSCORE', 'ZSCORE', 'ZADD', 'HGET', 'HSET', 'INCR', 'INCRBY', 'TTL', 'ZCARD', 'ZREM', 'ZSCAN']);
+const FIRST = new Set(['GET', 'SET', 'EXPIRE', 'ZINCRBY', 'HINCRBY', 'ZREVRANGE', 'ZRANGE', 'HGETALL', 'ZMSCORE', 'ZSCORE', 'ZADD', 'HGET', 'HSET', 'INCR', 'INCRBY', 'TTL', 'ZCARD', 'ZREM', 'ZSCAN', 'HDEL']);
 const ALL = new Set(['DEL', 'MGET', 'EXISTS']);
 
 function prefixOne(cmd, p) {

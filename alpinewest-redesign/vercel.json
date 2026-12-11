@@ -169,7 +169,7 @@
       ]
     },
     {
-      "source": "/(stats|search-console|seo|awc/.*|api/awc/.*)",
+      "source": "/(stats|search-console|seo|edits|awc/.*|api/awc/.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -207,6 +207,10 @@
     {
       "source": "/seo",
       "destination": "https://mes.fm/awc/seo"
+    },
+    {
+      "source": "/edits",
+      "destination": "https://mes.fm/awc/edits"
     },
     {
       "source": "/awc/:path*",

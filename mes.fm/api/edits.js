@@ -16,6 +16,7 @@
 // POST must be JSON from https://mes.fm itself (Origin checked: the password the browser remembers would otherwise let
 // another site's form write here); requests without an Origin header (curl, Claude) are allowed: they still need the password.
 const E = require('./_edits-lib.js');
+const SITE = require('./_site.js');   // mes.fm's own list, or another site's (api/awc/edits.js: keys awc:edits:*)
 
 const KEY = 'edits:items';
 const IMG = 'edits:img:';
@@ -28,7 +29,7 @@ async function redis(commands) {
   const r = await fetch(`${process.env.UPSTASH_REDIS_REST_URL}/pipeline`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(commands),
+    body: JSON.stringify(SITE.prefixCommands(commands)),
   });
   if (!r.ok) throw new Error('redis ' + r.status);
   return r.json();
@@ -50,7 +51,7 @@ async function respond(req, deps) {
   const meta = async () => { let m = null; try { m = deps.getMeta ? JSON.parse((await deps.getMeta()) || 'null') : null; } catch (e) { m = null; } return E.cleanMeta(m); };
   if (req.method === 'GET') return { status: 200, body: { items: E.sortNewest(Object.values(await read())), meta: await meta() } };
   if (req.method !== 'POST') return { status: 405, body: { error: 'GET or POST' } };
-  if (req.origin && !req.local && !ORIGINS.includes(String(req.origin))) return { status: 403, body: { error: 'wrong origin' } };
+  if (req.origin && !req.local && !(req.origins || ORIGINS).includes(String(req.origin))) return { status: 403, body: { error: 'wrong origin' } };
   if (!/^application\/json/i.test(String(req.contentType || ''))) return { status: 415, body: { error: 'JSON only' } };
   let body = req.body;
   if (typeof body === 'string') { if (body.length > 3e6) return { status: 413, body: { error: 'too large' } }; try { body = JSON.parse(body); } catch (e) { return { status: 400, body: { error: 'bad json' } }; } }
@@ -61,7 +62,7 @@ async function respond(req, deps) {
     if (!(head[0] === 0xff && head[1] === 0xd8)) return { status: 400, body: { error: 'not a JPEG' } };
     const id = require('crypto').randomBytes(8).toString('hex');
     await deps.putImg(id, d);
-    return { status: 200, body: { id, url: 'https://mes.fm/api/edits?img=' + id + '.jpg' } };
+    return { status: 200, body: { id, url: (req.imgBase || 'https://mes.fm/api/edits?img=') + id + '.jpg' } };
   }
   if (body && body.op === 'meta') {
     const m = E.cleanMeta(body.meta);
@@ -81,7 +82,9 @@ async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   try {
-    const out = await respond({ method: req.method, body: req.body, origin: req.headers.origin, contentType: req.headers['content-type'], img: req.query && req.query.img }, {
+    const st = SITE.site();
+    const out = await respond({ method: req.method, body: req.body, origin: req.headers.origin, contentType: req.headers['content-type'], img: req.query && req.query.img,
+      origins: st.prefix ? st.origins : null, imgBase: st.host ? 'https://' + st.host + '/api/' + st.id + '/edits?img=' : null }, {
       getMeta: async () => { const r = await redis([['GET', META]]); return r[0] && r[0].result; },
       putMeta: async (v) => { await redis([['SET', META, v]]); },
       getImg: async (id) => { const r = await redis([['GET', IMG + id]]); return r[0] && r[0].result; },

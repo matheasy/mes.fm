@@ -29,7 +29,7 @@ KARO = os.path.join(ROOT, 'alpinewest-redesign')   # the folder her Vercel proje
 OUT = os.path.join(MES, 'awc')
 HOST = 'www.alpinewestcreative.com'
 NAME = 'Alpine West Creative'
-APIS = r"(stats|stats-series|search-console|search-console-ai|chart-notes|seo)"
+APIS = r"(stats|stats-series|search-console|search-console-ai|chart-notes|seo|edits)"
 
 PAGES = {
     'stats': {
@@ -55,6 +55,24 @@ PAGES = {
         'script': 'seo/js/seo.js',
         'drop': [r'<p class="tu-note sx-xlinks">.*?</p>'],
         'swap': [('>mes.fm site report<', '>Site report<')],
+    },
+    'edits': {
+        'title': 'Edits',
+        'h1': 'Edits, bugs and ideas',
+        'desc': 'Your list of changes for alpinewestcreative.com: add an edit, a bug or an idea (paste a screenshot too), and MES goes over them and replies under each one. Everyone who knows the login sees the same list.',
+        'script': 'edits/js/edits.js',
+        # loaded before the page script (absolute: her domain does not serve /main_js)
+        'pre': ['https://mes.fm/main_js/hive.js?v=2', 'https://mes.fm/main_js/hive-store.js?v=5', 'https://mes.fm/main_js/select-search.js'],
+        'drop': [],
+        'swap': [
+            # keep the Hive and Telegram parts in the page (the script expects them), just out of sight
+            (re.compile(r'(<h3 class="ed-h">2\. Hive.*?)(</details>)', re.S), r'<div hidden>\1</div>\2'),
+            (re.compile(r'<summary>[^<]*Backups[^<]*</summary>\s*<p class="ed-p">.*?</p>', re.S),
+             '<summary>&#128190; Backups</summary><p class="ed-p">The list is kept online (behind the same login as this page), so every phone and computer that has the login sees the same list. You can also keep a copy as a file.</p>'),
+            ('>New fix<', '>New edit<'),
+            ('Paste page links (mes.fm/photo).', 'Paste page links (alpinewestcreative.com/about).'),
+            ('Paste page links (alpinewestcreative.com/photo).', 'Paste page links (alpinewestcreative.com/about).'),
+        ],
     },
 }
 EXTRA_JS = ['main_js/chart-notes.js', 'main_js/panel-view.js']   # loaded by the Search Console page
@@ -134,6 +152,23 @@ def fix_api(js):
     return js
 
 
+def fix_edits(js):
+    """Karo's copy of the /edits script: own localStorage keys (mes.fm/awc/edits shares an origin with mes.fm/edits),
+    her list names, and the link previews / video helpers on mes.fm itself (her domain has no /api/page-text)."""
+    js = js.replace('"mes-edits:', '"awc-edits:').replace("'mes-edits:", "'awc-edits:")
+    js = js.replace('KIND_NAME = { fix: "Fixes", app: "New apps"', 'KIND_NAME = { fix: "Edits", app: "Ideas"')
+    js = js.replace('KIND_ONE = { fix: "Fix", app: "New app"', 'KIND_ONE = { fix: "Edit", app: "Idea"')
+    js = re.sub(r"(['\"])/api/(x-media|page-text)\b", r"\1https://mes.fm/api/\2", js)
+    # pictures pasted on her page are links to her domain's /api/awc/edits?img=...: shown from whichever site the page is on
+    js = js.replace(r'''if (/^https:\/\/(www\.)?mes\.fm\/api\/edits\?img=[a-f0-9]{16}\.jpg$/i.test(h)) return h.replace(/^https:\/\/(www\.)?mes\.fm/i, "");''',
+                    r'''if (/^https:\/\/(www\.)?(mes\.fm|alpinewestcreative\.com)\/api\/awc\/edits\?img=[a-f0-9]{16}\.jpg$/i.test(h)) return h.replace(/^https:\/\/(www\.)?(mes\.fm|alpinewestcreative\.com)/i, "");''', 1)
+    js = js.replace('pref.k === "app" ? "New app idea" : pref.k === "fix" ? "New fix"', 'pref.k === "app" ? "New idea" : pref.k === "fix" ? "New edit"', 1)
+    js = js.replace('var KINDS = ["fix", "app", "mirror", "other"]', 'var KINDS = ["fix", "app", "other"]', 1)   # no Mirrors list for her
+    # her own Bugs list from the first visit (a list with no items yet lives in this setting)
+    js = js.replace('var KINDS_KEY = "awc-edits:kinds";', 'var KINDS_KEY = "awc-edits:kinds"; try { if (localStorage.getItem(KINDS_KEY) == null) localStorage.setItem(KINDS_KEY, JSON.stringify(["bugs"])); } catch (e) {}', 1)
+    return js
+
+
 def head_styles(src):
     head = src[:src.index('</head>')]
     return '\n'.join(re.findall(r'<style[^>]*>.*?</style>', head, re.S))
@@ -192,7 +227,8 @@ def page(slug, cfg):
 </div></div></div></div>
 <footer class="awc-foot">Private dashboard for <a href="https://{HOST}/">{NAME}</a> · made by <a href="https://mes.fm/" rel="nofollow">MES.fm</a></footer>
 {SHELL_JS}
-<script src="/awc/assets/{script}?v=1" defer></script>
+{''.join('<script src="%s" defer></script>' % u for u in cfg.get('pre', []))}
+<script src="/awc/assets/{script}?v={cfg.get('v', 1)}" defer></script>
 </body>
 </html>
 """
@@ -264,7 +300,8 @@ def main():
     out = {}
     for slug, cfg in PAGES.items():
         out[os.path.join(OUT, slug, 'index.html')] = page(slug, cfg)
-        out[os.path.join(OUT, 'assets', os.path.basename(cfg['script']))] = fix_api(read(os.path.join(MES, cfg['script'])))
+        js = fix_api(read(os.path.join(MES, cfg['script'])))
+        out[os.path.join(OUT, 'assets', os.path.basename(cfg['script']))] = fix_edits(js) if slug == 'edits' else js
     for p in EXTRA_JS:
         out[os.path.join(OUT, 'assets', os.path.basename(p))] = fix_api(read(os.path.join(MES, p)))
     rep = seo_report()
