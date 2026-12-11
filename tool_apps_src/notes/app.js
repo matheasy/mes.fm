@@ -572,7 +572,7 @@
 	function sanitize(html) {
 		var doc = new DOMParser().parseFromString("<div>" + html + "</div>", "text/html"), out = document.createElement("div");
 		var OK = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, A: 1, UL: 1, OL: 1, LI: 1, P: 1, DIV: 1, BR: 1, H1: 1, H2: 1, H3: 1, H4: 1, SPAN: 1, FONT: 1, SUB: 1, SUP: 1, CODE: 1, PRE: 1, BLOCKQUOTE: 1, TABLE: 1, TBODY: 1, THEAD: 1, TR: 1, TD: 1, TH: 1, IMG: 1, HR: 1 };
-		var STY = /^(color|background-color|font-weight|font-style|text-decoration|text-decoration-line|font-size|text-align)$/;
+		var STY = /^(color|background-color|font-weight|font-style|text-decoration|text-decoration-line|font-size|text-align|margin-left)$/;
 		function walk(src, dst) {
 			src.childNodes.forEach(function (n) {
 				if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.nodeValue)); return; }
