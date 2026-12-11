@@ -28,7 +28,8 @@ const crypto = require('crypto');
 const B = require('./_blocks-lib.js');
 
 const LIM = { s: 60, r: 3000, n: 30, j: 120, a: 8000 };
-const ORIGINS = /^https:\/\/(www\.)?mes\.fm$/;
+const ORIGINS = /^(https:\/\/(www\.)?mes\.fm|capacitor:\/\/localhost|https:\/\/localhost)$/;   // the site + the MES Falling Blocks app (iOS / Android WebView)
+const APP_ORIGINS = /^(capacitor:\/\/localhost|https:\/\/localhost)$/;
 const ACCT_RE = /^[a-z][a-z0-9.-]{2,15}$/;
 const TRX_RE = /^[0-9a-f]{40}$/;
 const BOARD_RE = /^(s|u|m|d:\d{4}-\d\d-\d\d)$/;
@@ -216,6 +217,9 @@ async function submit(res, b, now, ip) {
 }
 
 async function handler(req, res) {
+  const og = String(req.headers.origin || '');
+  if (APP_ORIGINS.test(og)) { res.setHeader('Access-Control-Allow-Origin', og); res.setHeader('Vary', 'Origin'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Max-Age', '86400'); }
+  if (req.method === 'OPTIONS') return res.status(204).end();
   if (!process.env.UPSTASH_REDIS_REST_URL) return send(res, 503, { error: 'Online play is not set up yet.' });
   const ip = clientIp(req), now = Date.now();
   if (req.method === 'GET') {
