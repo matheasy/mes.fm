@@ -103,7 +103,7 @@
 	function newSw() { return { id: uid(), label: "", st: "idle", startAt: 0, base: 0, laps: [] }; }
 	function newAlarm() { return { id: uid(), time: "", label: "", say: "", daily: false, cd: false, on: false, at: 0, snooze: 0 }; }
 	var S = {
-		show: ["cd", "sw", "al"], display: null, muted: [], order: ["cd", "sw", "al", "po", "iv", "ev"], layout: "auto", zoom: 1, fit: false, win: false, nobar: false, fs: "win", collapsed: {}, sound: "friendly", vol: 80, repeat: 1, optTitle: true, compact: false, titleSrc: "auto", optAwake: true, optNotify: false, optTenths: false, optSpeak: true, optSpeakAll: false, optLeave: true, voice: "",
+		show: ["cd", "sw", "al"], display: null, muted: [], order: ["cd", "sw", "al", "po", "iv", "ev"], layout: "auto", zoom: 1, fit: false, win: false, nobar: false, fs: "win", collapsed: {}, sound: "friendly", vol: 80, repeat: 1, optTitle: true, compact: false, titleSrc: "auto", optAwake: true, optNotify: false, optTenths: false, optSpeak: true, optSpeakAll: false, optLeave: true, voice: "", face: "digital", dpFace: "digital",
 		timers: [newTimer(300000)], sws: [newSw()], alarms: [newAlarm()],
 		po: { label: "", focus: 25, short: 5, long: 15, rounds: 4, auto: true, phase: "focus", round: 1, st: "idle", end: 0, rem: 25 * 60000, day: "", done: 0 },
 		iv: { label: "", prep: 10, work: 20, rest: 10, rounds: 8, st: "idle", startAt: 0, base: 0 },
@@ -118,6 +118,7 @@
 			if (typeof s.soundPrev === "string") S.soundPrev = s.soundPrev;
 			S.vol = num(s.vol, 80, 0, 100); if (s.repeat === 0 || s.repeat === 1 || s.repeat === 3) S.repeat = s.repeat;
 			if (typeof s.voice === "string") S.voice = s.voice.slice(0, 300);
+			if (/^(digital|analog|both)$/.test(s.face)) S.face = s.face; if (/^(digital|analog|both)$/.test(s.dpFace)) S.dpFace = s.dpFace;
 			["optTitle", "optAwake", "optNotify", "optTenths", "compact", "optSpeak", "optSpeakAll", "optLeave"].forEach(function (k) { if (typeof s[k] === "boolean") S[k] = s[k]; });
 			if (Array.isArray(s.show)) S.show = s.show.filter(function (v) { return PANELS[v]; });
 			if (Array.isArray(s.order)) { var o = s.order.filter(function (v) { return PANELS[v]; }); ORDER.forEach(function (v) { if (o.indexOf(v) < 0) o.push(v); }); S.order = o; }
@@ -279,7 +280,7 @@
 	function toolsHtml() {
 		return '<button type="button" class="tu-btn tu-btn--ghost tm-dpbtn" data-dp="1" title="Show just the times, big (D)">📺 Display</button>' +
 			(winOn ? '<button type="button" class="tu-btn tu-btn--ghost" data-nobar="1" title="Hide this menu bar to save space (M). A small Menu button stays in the corner.">▲ Hide menu</button>' : "") + '<button type="button" class="tu-btn tu-btn--ghost" data-win="1" aria-pressed="' + winOn + '" title="Hide the rest of the page and fill the browser window with just the timers (W)">' + (winOn ? "✕ Exit window view" : "⤢ Window view") + '</button>' +
-			'<span class="tm-size" role="group" aria-label="Size of the timers"><button type="button" data-z="-" title="Smaller (-)" aria-label="Smaller">−</button><button type="button" class="tm-zl" data-z="0" title="Back to 100% (0)">' + Math.round(S.zoom * 100) + '%</button><button type="button" data-z="+" title="Bigger (+)" aria-label="Bigger">+</button><button type="button" data-z="fit" aria-pressed="' + S.fit + '" title="Fit every timer into the window and keep it fitted as the window changes">⤡ Fit</button></span>';
+			faceSeg(S.face, "data-facem") + '<span class="tm-size" role="group" aria-label="Size of the timers"><button type="button" data-z="-" title="Smaller (-)" aria-label="Smaller">−</button><button type="button" class="tm-zl" data-z="0" title="Back to 100% (0)">' + Math.round(S.zoom * 100) + '%</button><button type="button" data-z="+" title="Bigger (+)" aria-label="Bigger">+</button><button type="button" data-z="fit" aria-pressed="' + S.fit + '" title="Fit every timer into the window and keep it fitted as the window changes">⤡ Fit</button></span>';
 	}
 	function drawAddBar() {
 		var bar = $("tm-addbar"); bar.hidden = false;
@@ -330,6 +331,7 @@
 	$("tm-addbar").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.dp) { openDisplay(); return; }
+		if (b.dataset.facem) { setFace(b.dataset.facem); return; }
 			if (b.dataset.compact) { setCompact(!S.compact); return; }
 		if (b.dataset.win) { setWin(!winOn); return; }
 		if (b.dataset.nobar) { setBar(true); return; }
@@ -663,16 +665,71 @@
 	function wireSw() { var sb = $("tm-sws"); if (sb) sortable(sb, ".tm-swc", function (els) { var ids = els.map(function (x) { return x.dataset.id; }); S.sws.sort(function (a, b) { return ids.indexOf(a.id) - ids.indexOf(b.id); }); save(); renderSw(); }); }
 	function wireTimers() { var tb = $("tm-timers"); if (tb) sortable(tb, ".tm-timer", function (els) { var ids = els.map(function (x) { return x.dataset.id; }); S.timers.sort(function (a, b) { return ids.indexOf(a.id) - ids.indexOf(b.id); }); save(); renderTimers(); }); }
 
+	/* ---------- analog dial: Digital / Analog / Both (S.face = the page's timers, S.dpFace = Display tiles) ---------- */
+	var FACES = { digital: "Digital", analog: "Analog", both: "Both" };
+	function faceSeg(cur, attr) { return '<span class="tu-seg tm-facesel" role="group" aria-label="Clock face">' + Object.keys(FACES).map(function (k) { return '<button type="button" ' + attr + '="' + k + '" aria-pressed="' + (cur === k) + '" title="' + (k === "digital" ? "Numbers only" : k === "analog" ? "A clock dial only" : "Dial and numbers") + '">' + (k === "analog" ? "🕐 " : k === "digital" ? "12:00 " : "") + FACES[k] + "</button>"; }).join("") + "</span>"; }
+	function faceTag(el, has) { if (el) el.classList.toggle("has-dial", has !== false); }
+	function applyFace() {
+		var r = $("tm"); if (r) { r.classList.toggle("tm-f-analog", S.face === "analog"); r.classList.toggle("tm-f-both", S.face === "both"); }
+		var d = $("tm-dp"); if (d) { d.classList.toggle("f-analog", S.dpFace === "analog"); d.classList.toggle("f-both", S.dpFace === "both"); }
+		[].forEach.call(document.querySelectorAll("[data-facem]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.facem === S.face)); });
+		[].forEach.call(document.querySelectorAll("[data-dpface]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.dpface === S.dpFace)); });
+		var s1 = $("tm-face-sel"), s2 = $("tm-dpface-sel"); if (s1) s1.value = S.face; if (s2) s2.value = S.dpFace;
+	}
+	function setFace(v, dp) { if (!FACES[v]) return; if (dp) S.dpFace = v; else S.face = v; applyFace(); save(); tick(); scheduleFit(); }
+	var DR = 92;
+	function dialMarkup(kind) {
+		var t = "", n = "", i, a, r1, x, y;
+		for (i = 0; i < 60; i++) { a = i * Math.PI / 30; r1 = i % 5 ? 86 : 79; t += '<line x1="' + (Math.sin(a) * r1).toFixed(2) + '" y1="' + (-Math.cos(a) * r1).toFixed(2) + '" x2="' + (Math.sin(a) * 91).toFixed(2) + '" y2="' + (-Math.cos(a) * 91).toFixed(2) + '"' + (i % 5 ? "" : ' class="tmd-maj"') + "/>"; }
+		if (kind === "clk" || kind === "sw") for (i = 0; i < 12; i++) { a = i * Math.PI / 6; x = (Math.sin(a) * 66).toFixed(1); y = (-Math.cos(a) * 66 + 7).toFixed(1); n += '<text x="' + x + '" y="' + y + '">' + (kind === "clk" ? (i || 12) : (i ? i * 5 : 60)) + "</text>"; }
+		return '<svg class="tmd tmd--' + kind + '" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"><circle class="tmd-face" r="97"/><path class="tmd-span"/><path class="tmd-sec"/><g class="tmd-ticks">' + t + '</g><g class="tmd-nums">' + n + '</g><path class="tmd-am" d="M0 -95 L-6 -83 L6 -83 Z"/>' +
+			'<line class="tmd-h" x1="0" y1="10" x2="0" y2="-46"/><line class="tmd-m" x1="0" y1="12" x2="0" y2="-70"/><line class="tmd-s" x1="0" y1="18" x2="0" y2="-80"/><circle class="tmd-hub" r="5"/></svg>';
+	}
+	function sectorD(f, a0) {   // a filled slice from angle a0 (degrees, 0 = 12 o'clock) clockwise over the fraction f of the dial
+		f = Math.max(0, Math.min(1, f)); if (f <= 0.0005) return ""; a0 = a0 || 0;
+		if (f >= 0.9995) return "M0 -" + DR + " A" + DR + " " + DR + " 0 1 1 0 " + DR + " A" + DR + " " + DR + " 0 1 1 0 -" + DR + " Z";
+		var s = a0 * Math.PI / 180, e = (a0 + f * 360) * Math.PI / 180;
+		return "M0 0 L" + (Math.sin(s) * DR).toFixed(2) + " " + (-Math.cos(s) * DR).toFixed(2) + " A" + DR + " " + DR + " 0 " + (f > 0.5 ? 1 : 0) + " 1 " + (Math.sin(e) * DR).toFixed(2) + " " + (-Math.cos(e) * DR).toFixed(2) + " Z";
+	}
+	function dialAttr(el, sel, name, v) { var x = el.querySelector(sel); if (x && x._v !== v) { x._v = v; if (v == null) x.style.display = "none"; else { x.style.display = ""; x.setAttribute(name, v); } } }
+	function rot(deg) { return "rotate(" + (Math.round(deg * 10) / 10) + ")"; }
+	// o = {k:"cd", f: fraction left, el: ms gone (seconds hand), st, ph} | {k:"sw", ms, st} | {k:"clk", d: Date, al: next alarm ms or 0}
+	function dialSet(box, o) {
+		if (!box) return; var kind = o.k === "clk" ? "clk" : o.k === "sw" ? "sw" : "cd";
+		if (box._k !== kind) { box._k = kind; box.innerHTML = dialMarkup(kind); }
+		var svg = box.firstChild, cls = "tmd tmd--" + kind + (o.st ? " tmd-" + o.st : "") + (o.ph ? " tmd-ph-" + o.ph : "");
+		if (svg.getAttribute("class") !== cls) svg.setAttribute("class", cls);
+		if (kind === "cd") {
+			dialAttr(svg, ".tmd-sec", "d", sectorD(o.f)); dialAttr(svg, ".tmd-span", "d", null); dialAttr(svg, ".tmd-am", "transform", null);
+			dialAttr(svg, ".tmd-h", "transform", null); dialAttr(svg, ".tmd-m", "transform", rot(360 * Math.max(0, Math.min(1, o.f))));
+			dialAttr(svg, ".tmd-s", "transform", o.st === "run" || o.st === "pause" ? rot((o.el / 1000 % 60) * 6) : null);
+		} else if (kind === "sw") {
+			var ms = Math.max(0, o.ms); dialAttr(svg, ".tmd-sec", "d", ms >= 60000 ? sectorD((ms / 3600000) % 1) : ""); dialAttr(svg, ".tmd-span", "d", null); dialAttr(svg, ".tmd-am", "transform", null); dialAttr(svg, ".tmd-h", "transform", null);
+			dialAttr(svg, ".tmd-m", "transform", rot(ms / 60000 % 60 * 6)); dialAttr(svg, ".tmd-s", "transform", rot(ms / 1000 % 60 * 6));
+		} else {
+			var d = o.d, hh = d.getHours() % 12 + d.getMinutes() / 60 + d.getSeconds() / 3600, mm = d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 60000;
+			dialAttr(svg, ".tmd-h", "transform", rot(hh * 30)); dialAttr(svg, ".tmd-m", "transform", rot(mm * 6)); dialAttr(svg, ".tmd-s", "transform", rot((d.getSeconds() + d.getMilliseconds() / 1000) * 6));
+			var left = o.al ? o.al - d.getTime() : 0;
+			if (o.al && left > 0) { var ad = new Date(o.al), ah = ad.getHours() % 12 + ad.getMinutes() / 60; dialAttr(svg, ".tmd-am", "transform", rot(ah * 30)); dialAttr(svg, ".tmd-span", "d", left < 43200000 ? sectorD(left / 43200000, hh * 30) : null); }
+			else { dialAttr(svg, ".tmd-am", "transform", null); dialAttr(svg, ".tmd-span", "d", null); }
+			dialAttr(svg, ".tmd-sec", "d", null);
+		}
+	}
+	function dialBox(face) {   // the dial element that sits just before a numbers element (made the first time)
+		if (!face) return null; var p = face.previousElementSibling;
+		if (p && p.classList.contains("tm-dial")) return p;
+		var d = document.createElement("div"); d.className = "tm-dial"; face.parentNode.insertBefore(d, face); faceTag(face); return d;
+	}
 	/* ---------- display mode: just the times of the timers you pick, big, full screen ---------- */
 	var dpOpen = false, dpKeys = "";
 	function plain(ms, up) { return TM.clock(ms, up, false); }
 	function dpItems() {
 		var out = [], now = Date.now();
-		S.timers.forEach(function (t, i) { out.push({ key: "t:" + t.id, label: t.label || "Timer " + (i + 1), kind: "Countdown", time: plain(remaining(t), true), state: t.st === "run" ? "run" : t.st === "done" ? "done" : t.st === "pause" ? "pause" : "idle", pct: +barPct(t) }); });
-		S.sws.forEach(function (w, i) { var ms = swElapsed(w), p = TM.parts(ms, false); out.push({ key: "s:" + w.id, label: w.label || "Stopwatch " + (i + 1), kind: "Stopwatch", time: (p.h ? p.h + ":" + TM.pad(p.m) : TM.pad(p.m)) + ":" + TM.pad(p.s), state: w.st === "run" ? "run" : w.st === "pause" ? "pause" : "idle", pct: -1 }); });
-		S.alarms.forEach(function (a, i) { if (!a.time && !a.on) return; var next = alarmNext(a); var at12 = a.time ? new Date(2000, 0, 1, +a.time.split(":")[0], +a.time.split(":")[1]).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "--"; out.push({ key: "a:" + a.id, label: a.label || "Alarm " + (i + 1), kind: "Alarm", time: new Date(now).toLocaleTimeString(), time2: a.cd && a.on && next ? alarmCd(a, true) : "", sub: a.on && next ? "alarm " + at12 + " · rings in " + TM.human(next - now) : "alarm " + at12 + " · off", state: a.on ? "run" : "idle", pct: -1 }); });
-		var p = S.po; out.push({ key: "po", label: p.label || "Pomodoro", kind: PO_LABEL[p.phase], time: plain(poRemaining(), true), state: p.st === "run" ? "run" : p.st === "pause" ? "pause" : "idle", pct: poLen(p.phase) ? (1 - poRemaining() / poLen(p.phase)) * 100 : 0 });
-		var v = S.iv, at = TM.itvAt(ivPlan(), ivElapsed()); out.push({ key: "iv", label: v.label || "Interval", kind: v.st === "idle" && !v.base ? "Ready" : at.done ? "Done" : at.seg.phase === "work" ? "WORK" : at.seg.phase === "rest" ? "REST" : "Get ready", time: at.done || (v.st === "idle" && !v.base) ? plain(at.done ? 0 : (ivPlan()[0] || { ms: 0 }).ms, true) : plain(at.left, true), state: v.st === "run" ? "run" : v.st === "pause" ? "pause" : "idle", pct: -1, phase: !at.done && v.st !== "idle" ? at.seg.phase : "" });
+		S.timers.forEach(function (t, i) { out.push({ key: "t:" + t.id, label: t.label || "Timer " + (i + 1), kind: "Countdown", time: plain(remaining(t), true), state: t.st === "run" ? "run" : t.st === "done" ? "done" : t.st === "pause" ? "pause" : "idle", pct: +barPct(t), dial: { k: "cd", f: t.total > 0 ? remaining(t) / t.total : 0, el: t.total - remaining(t), st: t.st } }); });
+		S.sws.forEach(function (w, i) { var ms = swElapsed(w), p = TM.parts(ms, false); out.push({ key: "s:" + w.id, label: w.label || "Stopwatch " + (i + 1), kind: "Stopwatch", time: (p.h ? p.h + ":" + TM.pad(p.m) : TM.pad(p.m)) + ":" + TM.pad(p.s), state: w.st === "run" ? "run" : w.st === "pause" ? "pause" : "idle", pct: -1, dial: { k: "sw", ms: ms, st: w.st } }); });
+		S.alarms.forEach(function (a, i) { if (!a.time && !a.on) return; var next = alarmNext(a); var at12 = a.time ? new Date(2000, 0, 1, +a.time.split(":")[0], +a.time.split(":")[1]).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "--"; out.push({ key: "a:" + a.id, label: a.label || "Alarm " + (i + 1), kind: "Alarm", time: new Date(now).toLocaleTimeString(), time2: a.cd && a.on && next ? alarmCd(a, true) : "", sub: a.on && next ? "alarm " + at12 + " · rings in " + TM.human(next - now) : "alarm " + at12 + " · off", state: a.on ? "run" : "idle", pct: -1, dial: { k: "clk", d: new Date(now), al: a.on && next ? next : 0 } }); });
+		var p = S.po; out.push({ key: "po", label: p.label || "Pomodoro", kind: PO_LABEL[p.phase], time: plain(poRemaining(), true), state: p.st === "run" ? "run" : p.st === "pause" ? "pause" : "idle", pct: poLen(p.phase) ? (1 - poRemaining() / poLen(p.phase)) * 100 : 0, dial: { k: "cd", f: poLen(p.phase) ? poRemaining() / poLen(p.phase) : 0, el: poLen(p.phase) - poRemaining(), st: p.st, ph: p.phase === "focus" ? "" : "brk" } });
+		var v = S.iv, at = TM.itvAt(ivPlan(), ivElapsed()); out.push({ key: "iv", label: v.label || "Interval", kind: v.st === "idle" && !v.base ? "Ready" : at.done ? "Done" : at.seg.phase === "work" ? "WORK" : at.seg.phase === "rest" ? "REST" : "Get ready", time: at.done || (v.st === "idle" && !v.base) ? plain(at.done ? 0 : (ivPlan()[0] || { ms: 0 }).ms, true) : plain(at.left, true), state: v.st === "run" ? "run" : v.st === "pause" ? "pause" : "idle", pct: -1, phase: !at.done && v.st !== "idle" ? at.seg.phase : "", dial: { k: "cd", f: at.done ? 0 : v.st === "idle" && !v.base ? 1 : at.left / at.seg.ms, el: at.done || (v.st === "idle" && !v.base) ? 0 : at.into, st: v.st, ph: !at.done && v.st !== "idle" ? at.seg.phase : "" } });
 		S.ev.slice().sort(function (a, b) { return a.at - b.at; }).forEach(function (e) { var d = TM.dhms(e.at - now); out.push({ key: "e:" + e.id, label: e.name || "Event", kind: "Countdown to a date", time: d.past ? "🎉 now" : (d.d ? d.d + "d " : "") + TM.pad(d.h) + ":" + TM.pad(d.m) + ":" + TM.pad(d.s), state: d.past ? "done" : "run", pct: -1 }); });
 		return out;
 	}
@@ -753,7 +810,7 @@
 				'<div class="tm-ed__row tm-ed__end"><button type="button" class="tm-ed__go" data-ed="on">' + (a.on ? "Done" : "Turn on") + '</button>' + (a.on ? '<button type="button" data-ed="off">Turn off</button>' : '<button type="button" data-ed="x">Close</button>') + "</div>" +
 				'<p class="tm-ed__hint">The alarm moves as soon as you change the time. Esc = close.</p>';
 		}
-		el.innerHTML = h; el.hidden = false; edLive();
+		el.innerHTML = h; el.hidden = false; edLive(); placeEd();
 		var f = el.querySelector("[data-edin], [data-edtime]"); if (f) { try { f.focus({ preventScroll: true }); } catch (x) { f.focus(); } }
 		if (!el._w) {
 			el._w = 1;
@@ -766,6 +823,14 @@
 			el.addEventListener("change", function (e) { var o = edNow(); if (o && o.a && e.target.matches("[data-eddaily]")) { o.a.daily = e.target.checked; edDone(); } });
 		}
 	}
+	// keep the Adjust box below the Display bar (the bar wraps onto 2 rows in a thin window and used to cover the box's top and its ✕)
+	function placeEd() {
+		var el = $("tm-dp-ed"); if (!el || el.hidden) return;
+		var bar = document.querySelector("#tm-dp .tm-dp__bar"), top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0, avail = Math.max(160, window.innerHeight - top - 16);
+		el.style.maxHeight = avail + "px"; el.style.transform = "translateX(-50%)";
+		el.style.top = (top + 8 + Math.max(0, (avail - el.offsetHeight) / 2)) + "px";
+	}
+	window.addEventListener("resize", placeEd);
 	function closeEd() { var el = $("tm-dp-ed"); if (el && !el.hidden) { el.hidden = true; el.innerHTML = ""; edKey = ""; return true; } edKey = ""; return false; }
 	function edDone() { if (S.timers.length) renderTimers(); if (S.alarms.length) renderAlarms(); updateAwake(); updateTitle(); save(); renderDisplay(); }
 	function edTimerSet(t, ms, rel) {
@@ -818,7 +883,7 @@
 	function ensureDisplay() {
 		var el = $("tm-dp"); if (el) return el;
 		el = document.createElement("div"); el.id = "tm-dp"; el.className = "tm-dp"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Timer display");
-		el.innerHTML = '<div class="tm-dp__bar"><span class="tm-dp__hint" id="tm-dp-hint"></span><button type="button" class="tm-dp__btn tm-dp__snd" data-d="snd" aria-pressed="false"></button><button type="button" class="tm-dp__btn" data-d="pick">Choose timers</button><button type="button" class="tm-dp__btn" data-d="fs">⛶ Full screen</button><button type="button" class="tm-dp__btn" data-d="close">✕ Close</button></div><div class="tm-dp__ring" id="tm-dp-ring" hidden><span></span><span class="tm-dp__rb"></span></div><div class="tm-dp__pick" id="tm-dp-pick" hidden></div><div class="tm-dp__ed" id="tm-dp-ed" hidden role="dialog" aria-label="Adjust"></div><div class="tm-dp__grid" id="tm-dp-grid"></div>';
+		el.innerHTML = '<div class="tm-dp__bar"><span class="tm-dp__hint" id="tm-dp-hint"></span>' + faceSeg(S.dpFace, "data-dpface") + '<button type="button" class="tm-dp__btn tm-dp__snd" data-d="snd" aria-pressed="false"></button><button type="button" class="tm-dp__btn" data-d="pick">Choose timers</button><button type="button" class="tm-dp__btn" data-d="fs">⛶ Full screen</button><button type="button" class="tm-dp__btn" data-d="close">✕ Close</button></div><div class="tm-dp__ring" id="tm-dp-ring" hidden><span></span><span class="tm-dp__rb"></span></div><div class="tm-dp__pick" id="tm-dp-pick" hidden></div><div class="tm-dp__ed" id="tm-dp-ed" hidden role="dialog" aria-label="Adjust"></div><div class="tm-dp__grid" id="tm-dp-grid"></div>';
 		document.body.appendChild(el);
 		sortable($("tm-dp-grid"), ".tm-dp__tile", function (els) { var ks = []; els.forEach(function (x) { if (x.dataset.k === "alarms") ks = ks.concat((x.dataset.members || "").split(",").filter(Boolean)); else ks.push(x.dataset.k); }); S.display = ks.concat((S.display || []).filter(function (k) { return ks.indexOf(k) < 0; })); dpKeys = ""; save(); renderDisplay(); });
 		el.addEventListener("click", function (e) {
@@ -828,6 +893,7 @@
 			if (e.target.closest("#tm-dp-ed")) { edClick(e); return; }
 			var et = e.target.closest("[data-edt]"); if (et) { var tt = et.closest(".tm-dp__tile"); openEd(et.dataset.gc || (tt && tt.dataset.k)); return; }
 			var ab = e.target.closest("[data-act]"); if (ab) { var tl = ab.closest(".tm-dp__tile"); if (tl) dpAct(ab.dataset.ak || tl.dataset.k, ab.dataset.act); return; }
+			var fb = e.target.closest("[data-dpface]"); if (fb) { setFace(fb.dataset.dpface, true); return; }
 			var b = e.target.closest("[data-d]"); if (b) { if (b.dataset.d === "close") closeDisplay(); else if (b.dataset.d === "snd") toggleAllSound(); else if (b.dataset.d === "fs") toggleScreen(); else if (b.dataset.d === "pickclose") closePick(); else if (b.dataset.d === "pick") { var pk = $("tm-dp-pick"); pk.hidden = !pk.hidden; if (!pk.hidden) drawPick(); } return; }
 			if (e.target.matches("#tm-dp-pick input[type=checkbox]")) {
 				var cur = S.display || dpSelected(dpItems()), k = e.target.dataset.k, i = cur.indexOf(k); cur = cur.slice(); if (e.target.checked && i < 0) cur.push(k); else if (!e.target.checked && i >= 0) cur.splice(i, 1);
@@ -886,6 +952,7 @@
 		}
 		var bg = tile.querySelector(".tm-dpg__big"); if (bg && !bg.hasAttribute("data-edt")) { bg.setAttribute("data-edt", ""); bg.setAttribute("role", "button"); bg.tabIndex = 0; bg.title = "Click to change this alarm"; }
 		tile.querySelector("[data-gnow]").textContent = new Date(now).toLocaleTimeString();
+		var gh = tile.querySelector(".tm-dpg__big"); if (gh && S.dpFace !== "digital") dialSet(dialBox(gh), { k: "clk", d: new Date(now), al: rows[0] && rows[0].nx ? rows[0].nx : 0 });
 		rows.forEach(function (r) { var el = tile.querySelector('[data-gc="' + r.i.key.replace(/"/g, "") + '"]'); if (el) { var v = r.nx ? alarmCd(r.a, true) : "off"; if (el.textContent !== v) el.textContent = v; } });
 	}
 	function renderDisplay() {
@@ -898,12 +965,13 @@
 			dpKeys = keys; grid.className = "tm-dp__grid tm-dp__n" + Math.min(shown.length, 9);
 			grid.innerHTML = shown.map(function (i) { var grip = shown.length > 1 ? '<button type="button" class="tm-grip" title="Drag to rearrange (or focus and use the arrow keys)" aria-label="Move ' + esc(i.label || "alarms") + ': drag, or use the arrow keys">\u283f</button>' : "";
 				if (i.kind === "AlarmGroup") return '<div class="tm-dp__tile tm-dp__group" data-k="alarms" data-members="' + esc(i.alarms.map(function (a) { return a.key; }).join(",")) + '">' + grip + muteBtn(i.alarms.map(function (a) { return a.key; }).join(",")) + '<div data-g></div></div>';
-				return '<div class="tm-dp__tile" data-k="' + esc(i.key) + '">' + grip + pinBtn(i.key, "tm-tabpin--dp") + (i.kind === "Stopwatch" ? "" : muteBtn(i.key)) + '<div class="tm-dp__l">' + esc(i.label) + '</div><div class="tm-dp__t" data-t' + (/^[ta]:/.test(i.key) ? ' data-edt role="button" tabindex="0" title="Click to adjust"' : "") + '></div><div class="tm-dp__t2" data-t2></div><div class="tm-dp__s" data-s></div><div class="tm-dp__b"><i data-b></i></div><div class="tm-dp__ctl" data-ctl></div></div>'; }).join("");
+				return '<div class="tm-dp__tile" data-k="' + esc(i.key) + '">' + grip + pinBtn(i.key, "tm-tabpin--dp") + (i.kind === "Stopwatch" ? "" : muteBtn(i.key)) + '<div class="tm-dp__l">' + esc(i.label) + '</div>' + (i.dial ? '<div class="tm-dial" data-dial></div>' : "") + '<div class="tm-dp__t" data-t' + (/^[ta]:/.test(i.key) ? ' data-edt role="button" tabindex="0" title="Click to adjust"' : "") + '></div><div class="tm-dp__t2" data-t2></div><div class="tm-dp__s" data-s></div><div class="tm-dp__b"><i data-b></i></div><div class="tm-dp__ctl" data-ctl></div></div>'; }).join("");
 		}
 		shown.forEach(function (i) {
 			var tile = grid.querySelector('.tm-dp__tile[data-k="' + i.key.replace(/"/g, "") + '"]'); if (!tile) return;
 			if (i.kind === "AlarmGroup") { tile.className = "tm-dp__tile tm-dp__group is-run"; tile.dataset.members = i.alarms.map(function (a) { return a.key; }).join(","); var mb = tile.querySelector("[data-mute]"); if (mb) mb.dataset.mute = tile.dataset.members; dpGroupFill(tile, i); return; }
-			tile.className = "tm-dp__tile is-" + i.state + (i.phase ? " ph-" + i.phase : "") + (i.kind === "Alarm" ? " is-clock" : "");
+			tile.className = "tm-dp__tile is-" + i.state + (i.phase ? " ph-" + i.phase : "") + (i.kind === "Alarm" ? " is-clock" : "") + (i.dial ? "" : " no-dial");
+			if (i.dial && S.dpFace !== "digital") dialSet(tile.querySelector("[data-dial]"), i.dial);
 			tile.querySelector("[data-t]").textContent = i.time; var t2 = tile.querySelector("[data-t2]"); t2.hidden = !i.time2; if (t2.textContent !== (i.time2 || "")) t2.textContent = i.time2 || ""; tile.classList.toggle("has-t2", !!i.time2); tile.querySelector("[data-s]").textContent = i.sub || i.kind + (i.state === "pause" ? " · paused" : i.state === "done" ? " · done" : "");
 			var cl = tile.querySelector("[data-ctl]"), ch = dpCtl(i.key); if (cl._h !== ch) { cl._h = ch; cl.innerHTML = ch; }
 				var b = tile.querySelector(".tm-dp__b"); b.style.visibility = i.pct >= 0 ? "visible" : "hidden"; tile.querySelector("[data-b]").style.width = Math.max(0, Math.min(100, i.pct)).toFixed(1) + "%";
@@ -913,7 +981,7 @@
 	function openDisplay() {
 		var el = ensureDisplay(); dpOpen = true; dpKeys = ""; el.hidden = false; $("tm-dp-pick").hidden = true; document.body.classList.add("tm-dp-on");
 		if (!S.display) { var items = dpItems(), act = dpSelected(items); if (!act.length) { S.display = items.filter(function (i) { return /^[tsp]/.test(i.key) && i.key !== "iv" && i.key !== "po"; }).map(function (i) { return i.key; }); } }
-		renderDisplay(); drawRing(); updateDpFs(); if (S.fs === "screen") enterScreen();
+		applyFace(); renderDisplay(); drawRing(); updateDpFs(); if (S.fs === "screen") enterScreen();
 		if ("wakeLock" in navigator && !lock) navigator.wakeLock.request("screen").then(function (l) { lock = l; l.addEventListener("release", function () { lock = null; }); }, function () {});
 	}
 	function closeDisplay() { closeEd(); dpOpen = false; var el = $("tm-dp"); if (el) el.hidden = true; document.body.classList.remove("tm-dp-on"); leaveScreen(); updateAwake(); }
@@ -945,7 +1013,7 @@
 	document.addEventListener("fullscreenchange", function () { drawFsBar(); updateDpFs(); });
 
 	/* ---------- settings ---------- */
-	function fillSettings() { $("tm-sound").value = S.sound; $("tm-repeat").value = String(S.repeat); $("tm-vol").value = S.vol; $("tm-opt-title").checked = S.optTitle; $("tm-opt-awake").checked = S.optAwake; $("tm-opt-notify").checked = S.optNotify; $("tm-opt-tenths").checked = S.optTenths; $("tm-opt-speak").checked = S.optSpeak; $("tm-opt-speakall").checked = S.optSpeakAll; $("tm-opt-leave").checked = S.optLeave; $("tm-voicef").hidden = !SAY || !S.optSpeak; }
+	function fillSettings() { $("tm-sound").value = S.sound; $("tm-repeat").value = String(S.repeat); $("tm-vol").value = S.vol; $("tm-opt-title").checked = S.optTitle; $("tm-opt-awake").checked = S.optAwake; $("tm-opt-notify").checked = S.optNotify; $("tm-opt-tenths").checked = S.optTenths; $("tm-opt-speak").checked = S.optSpeak; $("tm-opt-speakall").checked = S.optSpeakAll; $("tm-opt-leave").checked = S.optLeave; $("tm-voicef").hidden = !SAY || !S.optSpeak; applyFace(); }
 	$("tm-sound").onchange = function () { S.sound = this.value; save(); if (typeof testT !== "undefined" && testT) { stopSound(); testDone(); } };
 	$("tm-repeat").onchange = function () { S.repeat = +this.value; save(); };
 			$("tm-vol").oninput = function () { S.vol = +this.value; save(); };
@@ -957,6 +1025,8 @@
 		var ms = playOnce(S.sound); if (!ms) return; $("tm-test").textContent = "■ Stop"; testT = setTimeout(testDone, ms);
 	};
 	$("tm-opt-compact").onchange = function () { setCompact(this.checked); };
+	$("tm-face-sel").onchange = function () { setFace(this.value); };
+	$("tm-dpface-sel").onchange = function () { setFace(this.value, true); };
 	$("tm-opt-title").onchange = function () { S.optTitle = this.checked; updateTitle(); save(); refreshPins(); };
 	function refreshPins() {
 		[].forEach.call(document.querySelectorAll("[data-pinslot]"), function (sl) { if (!sl.firstChild) sl.innerHTML = pinBtn(sl.dataset.pinslot); });
@@ -1024,6 +1094,13 @@
 		if (t !== lastTitle) { document.title = t; lastTitle = t; }
 	}
 
+	function paintDials(now) {
+		if (visible.indexOf("cd") >= 0) [].forEach.call(document.querySelectorAll("#tm-timers .tm-timer"), function (card) { var t = findTimer(card.dataset.id); if (t) dialSet(dialBox(card.querySelector("[data-face]")), { k: "cd", f: t.total > 0 ? remaining(t) / t.total : 0, el: t.total - remaining(t), st: t.st }); });
+		if (visible.indexOf("sw") >= 0) [].forEach.call(document.querySelectorAll("#tm-sws .tm-swc"), function (card) { var w = findSw(card.dataset.id); if (w) dialSet(dialBox(card.querySelector("[data-face]")), { k: "sw", ms: swElapsed(w), st: w.st }); });
+		if (visible.indexOf("al") >= 0 && $("tm-al-now")) { var nx = 0; S.alarms.forEach(function (a) { var n = a.on && alarmNext(a); if (n && (!nx || n < nx)) nx = n; }); dialSet(dialBox($("tm-al-now")), { k: "clk", d: new Date(now), al: nx }); }
+		if (visible.indexOf("po") >= 0 && $("tm-po-face")) { var p = S.po, L = poLen(p.phase), r = poRemaining(); dialSet(dialBox($("tm-po-face")), { k: "cd", f: L ? r / L : 0, el: L - r, st: p.st, ph: p.phase === "focus" ? "" : "brk" }); }
+		if (visible.indexOf("iv") >= 0 && $("tm-iv-face")) { var v = S.iv, at = TM.itvAt(ivPlan(), ivElapsed()), idle = v.st === "idle" && !v.base; dialSet(dialBox($("tm-iv-face")), { k: "cd", f: at.done ? 0 : idle ? 1 : at.left / at.seg.ms, el: at.done || idle ? 0 : at.into, st: v.st, ph: !at.done && !idle ? at.seg.phase : "" }); }
+	}
 	/* ---------- the tick ---------- */
 	var cache = {};
 	function tick() {
@@ -1064,6 +1141,7 @@
 		if (visible.indexOf("po") >= 0 && p.st === "run") poFace();
 		if (visible.indexOf("iv") >= 0 && v.st === "run") ivFace();
 		if (visible.indexOf("ev") >= 0) { var sk = Math.floor(now / 1000); if (cache.ev !== sk) { cache.ev = sk; [].forEach.call(document.querySelectorAll("#tm-events .tm-event"), function (card) { var e = S.ev.filter(function (x) { return x.id === card.dataset.id; })[0]; if (e) { var pp = TM.dhms(e.at - now); card.classList.toggle("is-past", pp.past); card.querySelector("[data-evface]").innerHTML = evFace(pp); } }); } }
+		if (S.face !== "digital") paintDials(now);
 		if (dpOpen) renderDisplay();
 		updateTitle();
 	}
@@ -1103,7 +1181,13 @@
 		if (ms) { var t0 = S.timers[0].st === "idle" ? S.timers[0] : (S.timers.push(newTimer(ms)), S.timers[S.timers.length - 1]); t0.total = t0.rem = ms; t0.label = (q.get("label") || "").slice(0, 60); if (q.get("start") === "1") { t0.st = "run"; t0.end = Date.now() + ms; } renderTimers(); }
 	}
 	if (q.get("date") && $("tm-events")) { var at = TM.parseDateTime(q.get("date"), q.get("time") || ""); if (at && !S.ev.some(function (x) { return x.at === at && x.name === (q.get("name") || ""); })) { S.ev.push({ id: uid(), name: (q.get("name") || "").slice(0, 60), at: at }); renderEvents(); } }
-	if (q.toString()) history.replaceState(null, "", location.pathname);
+	/* drop the timer's own settings from the address bar, but leave ad / campaign tags (gclid, utm_*...): track.js reads them and removes them itself */
+	if (q.toString()) {
+		var keep = new URLSearchParams();
+		q.forEach(function (v, k) { if (/^(gclid|gbraid|wbraid|gad_source|gad_campaignid|msclkid|fbclid)$/i.test(k) || /^utm_/i.test(k)) keep.append(k, v); });
+		var ks = keep.toString();
+		history.replaceState(null, "", location.pathname + (ks ? "?" + ks : "") + location.hash);
+	}
 	if (S.win || q.get("window") === "1") setWin(true);
 	save(); updateAwake();
 	if (q.get("display") === "1") setTimeout(function () { try { openDisplay(); } catch (e) {} }, 300);
