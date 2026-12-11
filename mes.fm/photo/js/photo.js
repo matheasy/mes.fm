@@ -5887,10 +5887,10 @@ var MESPixel = (function () {
 			if (found) { st.list = F.sortFonts(F.filter(fonts, st.q, st.cat, st.src, recent(), { google: st.g }), st.sort); render(keepScroll); PE.toast("Found " + found.name + " on your computer: it is in the list now."); return; }
 			if (qq.length >= 3 && !st.list.some(function (f) { return f.src !== "google"; })) {
 				var hn = el("div", "pe-fp-none pe-fp-hint");
-				hn.innerHTML = "<b>" + esc(qq) + "</b> was not found on this computer. Type the font's name exactly as Windows or your Mac shows it (Windows: Settings › Fonts; some names have an extra word, like “Rg”)." +
+				hn.innerHTML = "<b>" + esc(qq) + "</b> was not found on this computer. Type the font's <b>whole</b> name (a browser can only check full names), as Windows or your Mac shows it (Windows: Settings › Fonts; some names have an extra word, like “Rg”). A font file you only downloaded is not installed yet: double-click it and press <b>Install</b>, then reload this page, or use it straight away with <b>Load a font file…</b>." +
 					(window.queryLocalFonts ? " Or press <b>Show all fonts on my computer</b> below." : "") +
 					(/firefox/i.test(navigator.userAgent) ? " Firefox hides fonts you installed yourself in private windows and with Strict tracking protection." : "") +
-					" You can always use <b>Load a font file…</b> below.";
+					"";
 				listEl.insertBefore(hn, listEl.firstChild);
 			}
 			/* most people scroll rather than type: say at the top that typing a name also looks for it on this computer */
