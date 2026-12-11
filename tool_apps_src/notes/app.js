@@ -313,7 +313,18 @@
 		if (b.t === "img") { var im = el.querySelector("img"); if (b.key) blobUrl(b.key).then(function (u) { if (u) im.src = u; }); else if (b.src) im.src = b.src; }
 		if (b.t === "video" && b.key) blobUrl(b.key).then(function (u) { if (u) el.querySelector("video").src = u; });
 		if (b.t === "math") typeset(el.querySelector(".nt-math"), b.tex);
+		if (b.t === "text") inlinePics(el);
 		return el;
+	}
+	/* pictures inside a text box keep their file in the blob store (data-key); blob: links die with the tab */
+	function inlinePics(el) { el.querySelectorAll(".nt-tx img[data-key]").forEach(function (im) { blobUrl(im.getAttribute("data-key")).then(function (u) { if (u) im.src = u; }); }); }
+	/* "#id" links inside text boxes jump to that place on the page (a table of contents) */
+	function jumpTo(id) {
+		var t = null; try { t = blocksEl.querySelector('.nt-tx [id="' + id.replace(/["\\]/g, "") + '"]'); } catch (e) { t = null; }
+		if (!t) { toast("That part of the page isn't here any more."); return; }
+		var r = t.getBoundingClientRect(), sr = scroll.getBoundingClientRect();
+		scroll.scrollTo({ top: scroll.scrollTop + r.top - sr.top - 24, left: Math.max(0, scroll.scrollLeft + r.left - sr.left - 60), behavior: "smooth" });
+		t.classList.remove("nt-flash"); void t.offsetWidth; t.classList.add("nt-flash"); setTimeout(function () { t.classList.remove("nt-flash"); }, 1800);
 	}
 	function blockEl(id) { return blocksEl.querySelector('.nt-blk[data-id="' + id + '"]'); }
 	function renderPage() {
@@ -570,8 +581,9 @@
 				if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TITLE|META|LINK|SVG|MATH|NOSCRIPT|TEMPLATE|BUTTON|INPUT|SELECT|TEXTAREA|FORM)$/.test(tag)) return;
 				if (!OK[tag]) { walk(n, dst); return; }
 				var el = document.createElement(tag === "FONT" ? "span" : tag === "STRIKE" ? "s" : tag.toLowerCase());
-				if (tag === "A") { var h = n.getAttribute("href") || ""; if (/^(https?:|mailto:)/i.test(h)) { el.setAttribute("href", h); el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); } }
+				if (tag === "A") { var h = n.getAttribute("href") || ""; if (/^#[\w-]{1,80}$/.test(h)) el.setAttribute("href", h); else if (/^(https?:|mailto:)/i.test(h)) { el.setAttribute("href", h); el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); } }
 				if (tag === "IMG") { var s = n.getAttribute("src") || ""; if (!/^(data:image\/|blob:|https:)/i.test(s)) return; el.setAttribute("src", s); var k = n.getAttribute("data-key"); if (k) el.setAttribute("data-key", k); if (n.getAttribute("width")) el.setAttribute("width", n.getAttribute("width")); }
+				var nid = n.getAttribute("id"); if (nid && /^t-[\w-]{1,80}$/.test(nid)) el.setAttribute("id", nid);
 				if (tag === "FONT" && n.getAttribute("color")) el.style.color = n.getAttribute("color");
 				if ((tag === "TD" || tag === "TH") && n.getAttribute("colspan")) el.setAttribute("colspan", n.getAttribute("colspan"));
 				var st = n.getAttribute("style"); if (st) st.split(";").forEach(function (d) { var i = d.indexOf(":"); if (i < 0) return; var k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).trim(); if (STY.test(k) && !/url\(|expression/i.test(v)) el.style.setProperty(k, v); });
@@ -630,7 +642,8 @@
 	var wasFocused = null;
 	blocksEl.addEventListener("pointerdown", function (e) { wasFocused = document.activeElement; var el = e.target.closest(".nt-blk"); if (el) { var b = N.find(page.blocks, el.dataset.id); if (b) lastSpot = { x: b.x, y: b.y + el.offsetHeight + 16 }; } }, true);
 	blocksEl.addEventListener("click", function (e) {
-		var a = e.target.closest(".nt-tx a"); if (a && (e.ctrlKey || e.metaKey || wasFocused !== a.closest(".nt-tx"))) { e.preventDefault(); window.open(a.href, "_blank", "noopener"); return; }
+		var a = e.target.closest(".nt-tx a"), hr = a && a.getAttribute("href") || ""; if (/^#./.test(hr)) { e.preventDefault(); jumpTo(decodeURIComponent(hr.slice(1))); return; }
+		if (a && (e.ctrlKey || e.metaKey || wasFocused !== a.closest(".nt-tx"))) { e.preventDefault(); window.open(a.href, "_blank", "noopener"); return; }
 		var btn = e.target.closest(".nt-bh button"); if (!btn) return;
 		var el = btn.closest(".nt-blk"), b = N.find(page.blocks, el.dataset.id);
 		if (btn.dataset.a === "del") removeBlock(b.id);
@@ -970,8 +983,8 @@
 		setTimeout(function () { window.print(); setTimeout(function () { box.remove(); document.body.classList.remove("nt-printing"); }, 500); }, 200);
 	}
 	function pageHtmlFile() {
-		if (!page) return; var box = pageClone(), imgs = box.querySelectorAll("img.nt-im, video"), m = N.find(L.pages, page.id) || {};
-		var jobs = Array.prototype.map.call(imgs, function (el) { var b = N.find(page.blocks, el.closest(".nt-blk").dataset.id); if (!b || !b.key) return Promise.resolve(); return blobGet(b.key).then(function (bl) { if (!bl) return; return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { el.setAttribute("src", fr.result); res(); }; fr.readAsDataURL(bl); }); }); });
+		if (!page) return; var box = pageClone(), imgs = box.querySelectorAll("img.nt-im, video, .nt-tx img[data-key]"), m = N.find(L.pages, page.id) || {};
+		var jobs = Array.prototype.map.call(imgs, function (el) { var ik = el.getAttribute("data-key"), b = ik ? { key: ik } : N.find(page.blocks, el.closest(".nt-blk").dataset.id); if (!b || !b.key) return Promise.resolve(); return blobGet(b.key).then(function (bl) { if (!bl) return; return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { el.setAttribute("src", fr.result); res(); }; fr.readAsDataURL(bl); }); }); });
 		Promise.all(jobs).then(function () {
 			var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(m.title || "Note") + '</title><style>body{margin:24px;font:16px/1.45 system-ui,Arial,sans-serif}.nt-blk img,.nt-blk video{width:100%;height:100%;object-fit:contain}.nt-emb iframe{width:100%;height:100%;border:0}.nt-tx{padding:3px 6px}</style></head><body>' + box.outerHTML + "</body></html>";
 			download(new Blob([html], { type: "text/html" }), (m.title || "note").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) + ".html");

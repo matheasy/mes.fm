@@ -188,7 +188,7 @@
 		var secsFound = [];
 		function listBooks() {
 			stat("Reading your notebooks…");
-			all("sections?$select=id,displayName,lastModifiedDateTime&$expand=parentNotebook($select=id,displayName,color)&$top=100").then(function (secs) {
+			all("sections?$select=id,displayName,lastModifiedDateTime&$expand=parentNotebook($select=id,displayName)&$top=100").then(function (secs) {
 				secsFound = secs; var byBook = {};
 				secs.forEach(function (s) { var b = s.parentNotebook || { id: "?", displayName: "Notebook" }; (byBook[b.id] = byBook[b.id] || { b: b, s: [] }).s.push(s); });
 				var html = Object.keys(byBook).map(function (k) { var g = byBook[k]; return '<div class="nt-onbook"><b>📓 ' + esc(g.b.displayName) + '</b>' + g.s.map(function (s) { return '<label class="nt-onsec"><input type="checkbox" value="' + esc(s.id) + '"> ' + esc(s.displayName) + "</label>"; }).join("") + "</div>"; }).join("");
@@ -250,10 +250,21 @@
 				if (tag === "IFRAME") { var u = el.getAttribute("data-original-src") || el.getAttribute("src") || ""; var p = pos(el); page.blocks.push({ id: N.uid(), t: "embed", url: u, x: p.x, y: p.y, w: +el.getAttribute("width") || 560, h: +el.getAttribute("height") || 315 }); return; }
 				if (tag === "OBJECT") { var p2 = pos(el); page.blocks.push({ id: N.uid(), t: "embed", url: "https://www.onenote.com", name: "Attached file: " + (el.getAttribute("data-attachment") || "file") + " (open it in OneNote)", x: p2.x, y: p2.y, w: 420, h: 66 }); return; }
 				var p3 = pos(el), imgs = el.querySelectorAll("img"), dy = 0;
-				Array.prototype.forEach.call(imgs, function (im) { var w = +im.getAttribute("width") || 400; addImg(im, { x: p3.x, y: p3.y + dy, w: w }); dy += (+im.getAttribute("height") || w * 0.6) + 10; im.remove(); });
 				el.querySelectorAll("iframe, object").forEach(function (x) { x.remove(); });
-				var inner = api.sanitize(el.innerHTML || "");
-				if (N.htmlText(inner).trim() || /<(img|table|hr)/i.test(inner)) page.blocks.push({ id: N.uid(), t: "text", x: p3.x, y: p3.y + dy, w: p3.w || 624, html: inner });
+				/* a box of only pictures: each picture becomes its own block; text with pictures in it: the pictures stay in their place in the text */
+				if (!N.htmlText(el.innerHTML || "").trim()) {
+					Array.prototype.forEach.call(imgs, function (im) { var w = +im.getAttribute("width") || 400; addImg(im, { x: p3.x, y: p3.y + dy, w: w }); dy += (+im.getAttribute("height") || w * 0.6) + 10; im.remove(); });
+					return;
+				}
+				var tb = { id: N.uid(), t: "text", x: p3.x, y: p3.y, w: p3.w || 624, html: "" }, pics = [];
+				Array.prototype.forEach.call(imgs, function (im) {
+					var src = im.getAttribute("data-fullres-src") || im.getAttribute("src") || "";
+					if (/^data:image\//.test(src)) return;
+					if (!/^https:\/\/graph\.microsoft\.com\//.test(src) && !mock) { if (!/^https:/.test(src)) im.remove(); return; }
+					pics.push(graph(src, true).then(function (r) { return r.blob(); }).then(function (bl) { return api.addBlob(bl).then(function (key) { im.setAttribute("data-key", key); im.setAttribute("src", URL.createObjectURL(bl)); }); }).catch(function () { im.replaceWith(doc.createTextNode("[a picture could not be copied]")); }));
+				});
+				page.blocks.push(tb);
+				jobs.push(Promise.all(pics).then(function () { tb.html = api.sanitize(el.innerHTML || ""); }));
 				y0 = Math.max(y0, top + 60);
 			});
 			page.ink.forEach(function (s) { for (var i = 1; i < s.p.length; i += 3) s.p[i] += 40; });
