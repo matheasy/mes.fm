@@ -28,6 +28,7 @@ function collect() {
 	Object.keys(S.SIDES).forEach((k) => keys.add(S.SIDES[k].label));
 	Object.keys(S.TYPES).forEach((k) => keys.add(S.TYPES[k]));
 	Object.keys(S.COUNTRY).forEach((k) => keys.add(S.COUNTRY[k]));
+	S.SHIP_TYPES.forEach((t) => keys.add(t[1]));
 	const D = require(path.join(SRC, 'data.js')).DATA; (D.phases || []).forEach((p) => keys.add(p.label));
 	const SG = require(path.join(SRC, '..', 'signals', 'lib.js')); SG.WAR_COSTS.forEach((w) => { keys.add(w[2]); keys.add(w[3]); });
 	const API = require(path.join(SRC, '..', '..', 'mes.fm', 'api', 'iran-war.js')); API.PRICES.forEach((p) => keys.add(p[2]));

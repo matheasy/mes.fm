@@ -460,7 +460,7 @@ APPS = {
                     tag="Where strikes were reported, what happened to Hormuz shipping and energy, with every source linked.", accent="#4a5d73", dark="#2f3e4f", tint="#e5ebf2",
                     desc="Free Iran war tracker: a map of reported strikes on Iran and by Iran and its allies in the June 2025 and 2026 wars, each dated and linked to its source; ships through the Strait of Hormuz each day (IMF PortWatch); reported damage to energy sites; oil and gas prices; published US cost estimates; prediction-market odds; news headlines and official statements.",
                     meta_desc="Iran war tracker: map of reported strikes both ways with sources, Strait of Hormuz ship traffic, energy damage, oil prices, war costs and news.",
-                    js_v="1", lib_from=["signals"], js_parts=["data.js"], pre_js=["/main_js/panel-view.js"],
+                    js_v="2", lib_from=["signals"], js_parts=["data.js"], pre_js=["/main_js/panel-view.js"],
                     nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals?tab=geo'>Signals</a></li>",
                     menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals?tab=geo\">MES Market Signals</a></li>"),
     # MES Debt Clock (2026-10-25, mes.fm/debt-clock): US / world / Canada government debt as running estimates (last official figure + average change over a stated window).

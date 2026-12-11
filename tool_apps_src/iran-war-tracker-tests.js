@@ -68,6 +68,9 @@ ok(pw.length === 3 && pw[0][0] === '2026-02-26' && pw[2][1] === 3, 'portwatch pa
 ok(I.avg(pw, '2026-02-26', '2026-02-27') === 61 && I.avg(pw, '2026-02-26', '2026-02-27', 2) === 30.5 && I.avg(pw, '2030-01-01', '2030-01-02') === null, 'avg');
 assert.throws(() => I.parsePortWatch({}));
 ok(I.addDays('2026-02-28', 1) === '2026-03-01', 'addDays');
+const bk = I.bucket([['2026-12-07', 2, 1], ['2026-12-08', 4, 3], ['2026-12-14', 6, null]], 'week'); ok(bk.length === 2 && bk[0][0] === '2026-12-07' && bk[0][1] === 3 && bk[0][2] === 2 && bk[1][2] === null, 'weekly buckets');
+const bm = I.bucket([['2026-11-30', 2], ['2026-12-01', 4], ['2026-12-31', 6]], 'month'); ok(bm.length === 2 && bm[1][0] === '2026-12-01' && bm[1][1] === 5 && bm[1].days === 2, 'monthly buckets');
+const pw2 = I.parsePortWatch({ features: [{ attributes: { date: '2026-12-06', n_total: 2, n_tanker: 1, n_container: 0, n_dry_bulk: 0, n_general_cargo: 1, n_roro: 0, capacity_tanker: 39815 } }] }); ok(pw2[0].join() === '2026-12-06,2,1,0,0,1,0,39815', 'portwatch ship types');
 // T
 I.L = { s: { 'Up to {d}': 'تا {d}' } }; ok(I.T('Up to {d}', { d: 'x' }) === 'تا x' && I.T('Other') === 'Other', 'T'); I.L = null;
 

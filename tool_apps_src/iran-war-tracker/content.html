@@ -30,6 +30,10 @@
 				<div class="iw-bars" id="iw-bars" aria-hidden="true"></div>
 			</div>
 			<div class="tu-card iw-det" id="iw-det" hidden></div>
+			<div class="iw-two">
+				<div class="tu-card"><b>{{tr:Listed strikes by month}}</b><div class="iw-chart" id="iw-month"></div></div>
+				<div class="tu-card"><b>{{tr:Where the listed strikes were}}</b><div id="iw-ctry"></div></div>
+			</div>
 			<div class="tu-card">
 				<div class="iw-chead"><b>{{tr:Every listed event}}</b><button type="button" class="tu-btn tu-btn--ghost iw-sm" id="iw-sort">{{tr:Newest first}}</button></div>
 				<div class="iw-tablewrap"><table class="iw-table" id="iw-list"></table></div>
@@ -39,10 +43,19 @@
 
 		<section class="iw-panel" id="iw-p-hormuz" role="tabpanel" hidden>
 			<div class="tu-card">
-				<div class="iw-chead"><b>{{tr:Ships through the Strait of Hormuz each day}}</b><div class="tu-seg iw-range" id="iw-hr"><button type="button" data-r="120">{{tr:4 months}}</button><button type="button" data-r="400">{{tr:1 year}}</button><button type="button" data-r="9999">{{tr:All}}</button></div></div>
+				<b>{{tr:The Strait of Hormuz, before the war and now}}</b>
+				<div class="iw-two" id="iw-straits"></div>
+				<p class="tu-note">{{tr:Each moving ship stands for one ship a day (at most 70 are drawn). Orange: tankers; blue: other ships. A sketch, not a live map.}}</p>
+			</div>
+			<div class="tu-card">
+				<div class="iw-chead"><b>{{tr:Ships through the Strait of Hormuz a day, by type}}</b><div class="tu-seg iw-range" id="iw-hr"><button type="button" data-r="120">{{tr:4 months}}</button><button type="button" data-r="400">{{tr:1 year}}</button><button type="button" data-r="9999">{{tr:All}}</button></div></div>
 				<div class="iw-tiles" id="iw-htiles"></div>
 				<div class="iw-chart" id="iw-hchart"></div>
-				<p class="tu-note">{{tr:Source: IMF PortWatch (daily transit calls counted from ship positions). The newest days can change as more data arrives.}}</p>
+				<p class="tu-note">{{tr:Weekly averages (monthly for All). Shaded: the war periods.}} {{tr:Source: IMF PortWatch (daily transit calls counted from ship positions). The newest days can change as more data arrives.}}</p>
+			</div>
+			<div class="iw-two">
+				<div class="tu-card"><b>{{tr:Average ships a day, by month}}</b><div class="iw-chart" id="iw-hmonth"></div></div>
+				<div class="tu-card"><b>{{tr:Tanker capacity through the strait}}</b><div class="iw-chart" id="iw-hcap"></div><p class="tu-note">{{tr:Million tonnes of carrying capacity (deadweight) a day, weekly average: roughly how much oil and gas the passing tankers could carry.}}</p></div>
 			</div>
 			<div class="tu-card">
 				<b>{{tr:Live ship positions}}</b>
@@ -55,7 +68,7 @@
 		<section class="iw-panel" id="iw-p-energy" role="tabpanel" hidden>
 			<div class="tu-card">
 				<div class="iw-chead"><b>{{tr:Oil and gas prices}}</b><div class="tu-seg iw-range" id="iw-pr"><button type="button" data-r="120">{{tr:4 months}}</button><button type="button" data-r="400">{{tr:1 year}}</button><button type="button" data-r="9999">{{tr:2 years}}</button></div></div>
-				<div class="tu-seg iw-pk" id="iw-pk"></div>
+				<div class="iw-pk" id="iw-pk" role="group" aria-label="{{tr:Choose a price}}"></div>
 				<div class="iw-tiles" id="iw-ptiles"></div>
 				<div class="iw-chart" id="iw-pchart"></div>
 				<p class="tu-note">{{tr:Daily closing prices of futures (Yahoo Finance). Shaded: the war periods. A price move has many causes; the dates are shown, not a cause.}}</p>

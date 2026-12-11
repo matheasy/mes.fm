@@ -306,8 +306,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq__n"] {vertical-align:middle;}
 
 	/* MES Iran War Tracker. Colours are --iw-* custom properties, restated for dark mode under html body.dark-mode #iw.iw */
-	#iw.iw {--iw-line:#d8dee6;--iw-card:#ffffff;--iw-soft:#f3f6f9;--iw-mut:#5b6573;--iw-txt:#1f2937;--iw-acc:#4a5d73;--iw-war:rgba(220,38,38,.09);}
-	html body.dark-mode #iw.iw {--iw-line:#344150;--iw-card:#1b222b;--iw-soft:#232c37;--iw-mut:#a9b4c2;--iw-txt:#e6e9ee;--iw-acc:#9fb3c8;--iw-war:rgba(248,113,113,.13);}
+	#iw.iw {--iw-seac:#cfe3f3;--iw-landc:#ece4d4;--iw-lanec:#7ea6c9;--iw-line:#d8dee6;--iw-card:#ffffff;--iw-soft:#f3f6f9;--iw-mut:#5b6573;--iw-txt:#1f2937;--iw-acc:#4a5d73;--iw-war:rgba(220,38,38,.09);}
+	html body.dark-mode #iw.iw {--iw-seac:#14304a;--iw-landc:#2e3440;--iw-lanec:#3f6d96;--iw-line:#344150;--iw-card:#1b222b;--iw-soft:#232c37;--iw-mut:#a9b4c2;--iw-txt:#e6e9ee;--iw-acc:#9fb3c8;--iw-war:rgba(248,113,113,.13);}
 	:where(#iw) :is(div, span, p, li, td, th, small, b, label, section, article) {color:inherit;}
 	#iw [hidden] {display:none !important;}
 	#iw {color:var(--iw-txt);}
@@ -412,8 +412,37 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #iw .tu-seg button[aria-pressed=true] {background:#9fb3c8;color:#0b0f14;border-color:#9fb3c8;}
 	.maplibregl-popup-content .iw-pp {font-size:13px;line-height:1.45;color:#1f2937;}
 	.maplibregl-popup-content .iw-pp p {margin:.3em 0;color:#1f2937;}
+
+	/* visuals (2026-12-10 round 2) */
+	#iw .iw-two {display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 22em), 1fr));gap:.8em;margin:.6em 0;}
+	#iw .iw-two > .tu-card {margin:0;}
+	#iw .iw-strait {margin:0;border:1px solid var(--iw-line);border-radius:12px;overflow:hidden;background:var(--iw-card);}
+	#iw .iw-strait figcaption {display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .6em;padding:.5em .7em;}
+	#iw .iw-strait figcaption span {font-size:.85em;color:var(--iw-mut);width:100%;}
+	#iw .iw-strait figcaption b {font-size:1.4em;}
+	#iw .iw-strait figcaption small {color:var(--iw-mut);font-size:.8em;}
+	#iw .iw-strait svg {display:block;width:100%;height:auto;}
+	#iw .iw-sea {fill:var(--iw-seac);}
+	#iw .iw-land {fill:var(--iw-landc);stroke:var(--iw-line);stroke-width:1;}
+	#iw .iw-lane {fill:none;stroke:var(--iw-lanec);stroke-width:1.2;stroke-dasharray:4 5;}
+	#iw .iw-mapl {font-size:13px;fill:var(--iw-mut);font-weight:600;}
+	#iw .iw-mapw {font-style:italic;font-weight:400;}
+	#iw .iw-spark {display:block;width:100%;height:30px;margin-top:.35em;}
+	#iw .iw-tile {position:relative;}
+	#iw .iw-pk {display:grid;grid-template-columns:repeat(auto-fill, minmax(10.5em, 1fr));gap:.5em;margin-bottom:.7em;}
+	#iw .iw-ptile {display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:.1em;padding:.55em .7em;border:1px solid var(--iw-line);border-radius:10px;background:var(--iw-card);cursor:pointer;font:inherit;color:var(--iw-txt);}
+	#iw .iw-ptile[aria-pressed=true] {border-color:var(--iw-acc);box-shadow:0 0 0 2px var(--iw-acc) inset;}
+	#iw .iw-ptile .iw-tile__v {font-size:1.15em;}
+	#iw .iw-up {color:#b45309;}
+	#iw .iw-dn {color:#15803d;}
+	html body.dark-mode #iw .iw-up {color:#fbbf24;}
+	html body.dark-mode #iw .iw-dn {color:#4ade80;}
+	#iw .iw-leg {display:flex;flex-wrap:wrap;gap:.3em .9em;font-size:.84em;margin-bottom:.3em;}
+	#iw .iw-leg i {display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-inline-end:.3em;vertical-align:-.05em;}
+	#iw .iw-cbar {grid-template-columns:minmax(0, 11em) 1fr 2.4em;}
+	#iw .iw-cbar .iw-bar__b {height:.8em;}
 	/* right-to-left pages: the map, charts and numbers stay left to right */
-	#iw[dir=rtl] .iw-stage, #iw[dir=rtl] .iw-chart, #iw[dir=rtl] .iw-bars, #iw[dir=rtl] .iw-time input {direction:ltr;}
+	#iw[dir=rtl] .iw-stage, #iw[dir=rtl] .iw-chart, #iw[dir=rtl] .iw-strait svg, #iw[dir=rtl] .iw-bars, #iw[dir=rtl] .iw-time input {direction:ltr;}
 	@media (max-width: 640px) {
 		#iw .iw-stage {height:var(--mes-gh, 62vh);}
 		#iw .iw-tabs [role=tab] {padding:.45em .55em;font-size:.92em;}
@@ -421,6 +450,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#iw .iw-table {font-size:.84em;}
 		#iw .iw-d {display:block;min-width:0;}
 	}
+	#iw .iw-table td[lang=en] {min-width:16em;}
 
 
 	@media print {
@@ -552,6 +582,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #iw .tu-seg button[aria-pressed=true]{background:#405063}
 	body.dark-mode .maplibregl-popup-content .iw-pp{color:#ced3da}
 	body.dark-mode .maplibregl-popup-content .iw-pp p{color:#ced3da}
+	body.dark-mode #iw .iw-up{color:#f7a364}
+	body.dark-mode #iw .iw-dn{color:#73e89f}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -796,6 +828,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="iw-bars" id="iw-bars" aria-hidden="true"></div>
 			</div>
 			<div class="tu-card iw-det" id="iw-det" hidden></div>
+			<div class="iw-two">
+				<div class="tu-card"><b>Aylara göre listelenen saldırılar</b><div class="iw-chart" id="iw-month"></div></div>
+				<div class="tu-card"><b>Listelenen saldırılar nerede oldu</b><div id="iw-ctry"></div></div>
+			</div>
 			<div class="tu-card">
 				<div class="iw-chead"><b>Listedeki tüm olaylar</b><button type="button" class="tu-btn tu-btn--ghost iw-sm" id="iw-sort">En yeni önce</button></div>
 				<div class="iw-tablewrap"><table class="iw-table" id="iw-list"></table></div>
@@ -805,10 +841,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<section class="iw-panel" id="iw-p-hormuz" role="tabpanel" hidden>
 			<div class="tu-card">
-				<div class="iw-chead"><b>Hürmüz Boğazı'ndan her gün geçen gemiler</b><div class="tu-seg iw-range" id="iw-hr"><button type="button" data-r="120">4 ay</button><button type="button" data-r="400">1 yıl</button><button type="button" data-r="9999">Tümü</button></div></div>
+				<b>Hürmüz Boğazı: savaştan önce ve şimdi</b>
+				<div class="iw-two" id="iw-straits"></div>
+				<p class="tu-note">Hareket eden her gemi günde bir gemiyi temsil eder (en fazla 70 çizilir). Turuncu: tankerler; mavi: diğer gemiler. Bir taslaktır, canlı harita değildir.</p>
+			</div>
+			<div class="tu-card">
+				<div class="iw-chead"><b>Hürmüz Boğazı'ndan günlük geçen gemiler, türe göre</b><div class="tu-seg iw-range" id="iw-hr"><button type="button" data-r="120">4 ay</button><button type="button" data-r="400">1 yıl</button><button type="button" data-r="9999">Tümü</button></div></div>
 				<div class="iw-tiles" id="iw-htiles"></div>
 				<div class="iw-chart" id="iw-hchart"></div>
-				<p class="tu-note">Kaynak: IMF PortWatch (gemi konumlarından sayılan günlük geçişler). Son günlerin rakamları daha fazla veri geldikçe değişebilir.</p>
+				<p class="tu-note">Haftalık ortalamalar (Tümü seçiliyken aylık). Gölgeli: savaş dönemleri. Kaynak: IMF PortWatch (gemi konumlarından sayılan günlük geçişler). Son günlerin rakamları daha fazla veri geldikçe değişebilir.</p>
+			</div>
+			<div class="iw-two">
+				<div class="tu-card"><b>Aylara göre günlük ortalama gemi sayısı</b><div class="iw-chart" id="iw-hmonth"></div></div>
+				<div class="tu-card"><b>Boğazdan geçen tanker kapasitesi</b><div class="iw-chart" id="iw-hcap"></div><p class="tu-note">Günlük milyon ton taşıma kapasitesi (ölü ağırlık), haftalık ortalama: geçen tankerlerin aşağı yukarı ne kadar petrol ve gaz taşıyabileceği.</p></div>
 			</div>
 			<div class="tu-card">
 				<b>Canlı gemi konumları</b>
@@ -821,7 +866,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<section class="iw-panel" id="iw-p-energy" role="tabpanel" hidden>
 			<div class="tu-card">
 				<div class="iw-chead"><b>Petrol ve gaz fiyatları</b><div class="tu-seg iw-range" id="iw-pr"><button type="button" data-r="120">4 ay</button><button type="button" data-r="400">1 yıl</button><button type="button" data-r="9999">2 yıl</button></div></div>
-				<div class="tu-seg iw-pk" id="iw-pk"></div>
+				<div class="iw-pk" id="iw-pk" role="group" aria-label="Bir fiyat seçin"></div>
 				<div class="iw-tiles" id="iw-ptiles"></div>
 				<div class="iw-chart" id="iw-pchart"></div>
 				<p class="tu-note">Vadeli işlemlerin günlük kapanış fiyatları (Yahoo Finance). Gölgeli: savaş dönemleri. Bir fiyat hareketinin birçok nedeni vardır; tarihler gösterilir, bir neden değil.</p>
@@ -945,7 +990,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/iran-war-tracker/js/i18n-tr.js?v=ed04c6f0" defer></script><script src="/iran-war-tracker/js/iran-war-tracker.js?v=1" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/iran-war-tracker/js/i18n-tr.js?v=2f0e28d1" defer></script><script src="/iran-war-tracker/js/iran-war-tracker.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

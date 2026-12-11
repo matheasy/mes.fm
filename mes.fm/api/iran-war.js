@@ -43,7 +43,7 @@ const IRAN_OFFICIAL = [
   { id: 'wh', name: 'The White House', url: 'https://www.whitehouse.gov/news/feed/', strict: true },
 ];
 const PRICES = [['brent', 'BZ=F', 'Brent crude (barrel)'], ['wti', 'CL=F', 'WTI crude (barrel)'], ['ng', 'NG=F', 'US natural gas (Henry Hub, MMBtu)'], ['ttf', 'TTF=F', 'Dutch TTF gas (MWh, €)'], ['gold', 'GC=F', 'Gold (oz)']];
-const PORTWATCH = 'https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portname%3D%27Strait+of+Hormuz%27&outFields=date,n_total,n_tanker&orderByFields=date+DESC&resultRecordCount=1200&f=json';
+const PORTWATCH = 'https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portname%3D%27Strait+of+Hormuz%27&outFields=date,n_total,n_tanker,n_container,n_dry_bulk,n_general_cargo,n_roro,capacity_tanker&orderByFields=date+DESC&resultRecordCount=1200&f=json';
 
 async function feedList(list, lang, n) {
   const got = await Promise.allSettled(list.map((f) => text(f.url, 7000, { 'user-agent': 'Mozilla/5.0 (compatible; mes.fm-iran-war/1.0)' })

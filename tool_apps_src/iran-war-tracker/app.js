@@ -20,6 +20,16 @@
 	var ext = function (u, t) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + t + '</a>'; };
 	var dfmt = function (s, long) { if (!s) return ''; var d = new Date(s.length === 10 ? s + 'T12:00:00Z' : s); return isNaN(d) ? s : d.toLocaleDateString(LOC, long ? { year: 'numeric', month: 'long', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' }); };
 	var nfmt = function (v, d) { return v == null || !isFinite(v) ? '—' : Number(v).toLocaleString(LOC, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+	// money in words the page's language uses: "$42 billion", "420亿美元", "42 Milliarden US-Dollar" (Intl compact long + a translatable "${n}")
+	var usd = function (v) { var n; try { n = new Intl.NumberFormat(LOC, { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 1 }).format(v); } catch (e) { n = nfmt(v / 1e9, 1) + ' billion'; } return T('${n}', { n: n }); };
+	// tiny line + area chart for tiles (no axes)
+	function spark(pts, col, w, h) {
+		pts = (pts || []).filter(function (p) { return p[1] != null; }); if (pts.length < 2) return '';
+		w = w || 120; h = h || 30;
+		var mn = Infinity, mx = -Infinity; pts.forEach(function (p) { mn = Math.min(mn, p[1]); mx = Math.max(mx, p[1]); }); if (mx === mn) mx = mn + 1;
+		var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + (i / (pts.length - 1) * w).toFixed(1) + ' ' + (h - 2 - (p[1] - mn) / (mx - mn) * (h - 4)).toFixed(1); }).join('');
+		return '<svg class="iw-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + 'L' + w + ' ' + h + 'L0 ' + h + 'Z" fill="' + col + '" opacity=".14"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>';
+	}
 	var src = function (n) { return data && data.sources[n] && data.sources[n].ok ? data.sources[n].data : null; };
 	var errBox = function (n) { var s = data && data.sources[n]; return '<p class="tu-note iw-err">' + esc(T('Could not load this right now. It will try again on the next refresh.')) + (s && s.error ? ' <small>(' + esc(s.error) + ')</small>' : '') + '</p>'; };
 	var today = new Date().toISOString().slice(0, 10);
@@ -59,12 +69,12 @@
 		tiles.push(['', T('Listed strikes in 2026'), nfmt(c.on + c.by), T('{a} on Iran · {b} by Iran & allies', { a: nfmt(c.on), b: nfmt(c.by) }), 'map']);
 		if (h && h.rows && h.rows.length) {
 			var r = h.rows, last = r[r.length - 1][0], now7 = I.avg(r, I.addDays(last, -6), last), pre = I.avg(r, I.addDays(start, -90), I.addDays(start, -1));
-			tiles.push(['', T('Ships through Hormuz a day'), nfmt(now7, 0), T('last 7 days; {n} a day before the war', { n: nfmt(pre, 0) }), 'hormuz']);
+			tiles.push(['', T('Ships through Hormuz a day'), nfmt(now7, 1), T('last 7 days; {n} a day before the war', { n: nfmt(pre, 0) }), 'hormuz', spark(I.bucket(r.slice(-400), 'week').map(function (x) { return [x[0], x[1]]; }), '#ea580c')]);
 		}
 		var p = src('prices'), br = p && p.filter(function (x) { return x.k === 'brent'; })[0];
-		if (br) tiles.push(['', T('Brent crude'), '$' + nfmt(br.price, 2), T('{p} since 27 Feb 2026', { p: pctSince(br.spark, '2026-02-27') }), 'energy']);
-		if (SG && SG.WAR_COSTS) { var w = SG.WAR_COSTS[SG.WAR_COSTS.length - 1]; tiles.push(['', T('Latest US cost estimate'), '$' + nfmt(w[1], w[1] % 1 ? 1 : 0) + ' ' + T('billion'), dfmt(w[0]), 'costs']); }
-		$('iw-strip').innerHTML = tiles.map(function (x) { return '<button type="button" class="iw-tile" data-go="' + x[4] + '"><span class="iw-tile__l">' + esc(x[1]) + '</span><span class="iw-tile__v">' + esc(x[2]) + '</span><span class="iw-tile__s">' + esc(x[3]) + '</span></button>'; }).join('');
+		if (br) tiles.push(['', T('Brent crude'), '$' + nfmt(br.price, 2), T('{p} since 27 Feb 2026', { p: pctSince(br.spark, '2026-02-27') }), 'energy', spark(br.spark.slice(-260), '#64748b')]);
+		if (SG && SG.WAR_COSTS) { var w = SG.WAR_COSTS[SG.WAR_COSTS.length - 1]; tiles.push(['', T('Latest US cost estimate'), usd(w[1] * 1e9), dfmt(w[0]), 'costs', spark(SG.WAR_COSTS.map(function (x) { return [x[0], x[1]]; }), '#9b1c31')]); }
+		$('iw-strip').innerHTML = tiles.map(function (x) { return '<button type="button" class="iw-tile" data-go="' + x[4] + '"><span class="iw-tile__l">' + esc(x[1]) + '</span><span class="iw-tile__v">' + esc(x[2]) + '</span><span class="iw-tile__s">' + esc(x[3]) + '</span>' + (x[5] || '') + '</button>'; }).join('');
 	}
 	$('iw-strip').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { showTab(b.getAttribute('data-go')); $('iw-tabs').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
 	function pctSince(sp, ymd) {
@@ -164,7 +174,17 @@
 			var key = st.war + st.side;
 			if (refit && key !== lastFit && list.length) { lastFit = key; fit(list); }
 		}
-		legend(); listTable(); details();
+		legend(); listTable(); details(); mapCharts(list);
+	}
+	function mapCharts(list) {
+		var by = {};
+		list.forEach(function (e) { var m = e.date.slice(0, 7), x = by[m] || (by[m] = [0, 0]); x[I.grpOf(e) === 'on' ? 0 : 1]++; });
+		var ms = Object.keys(by).sort(), rows = [];
+		if (ms.length) { var d = new Date(ms[0] + '-01T00:00:00Z'), end = ms[ms.length - 1]; for (; d.toISOString().slice(0, 7) <= end; d.setUTCMonth(d.getUTCMonth() + 1)) { var k = d.toISOString().slice(0, 7), x = by[k] || [0, 0], lab = d.toLocaleDateString(LOC, { month: 'short', year: '2-digit', timeZone: 'UTC' }); rows.push([lab, x[0], '#4f46e5', lab + ': ' + T('{a} on Iran · {b} by Iran & allies', { a: x[0], b: x[1] }), x[1], '#ea580c']); } }
+		if (rows.length) barChart($('iw-month'), rows, { label: T('Listed strikes by month'), vals: true, h: 180, leg: [[T('Strikes on Iran'), '#4f46e5'], [T('Strikes by Iran & allies'), '#ea580c']] }); else $('iw-month').innerHTML = '<p class="tu-note">' + esc(T('No events match these filters.')) + '</p>';
+		var cc = {}; list.forEach(function (e) { cc[e.cc] = (cc[e.cc] || 0) + 1; });
+		var ks = Object.keys(cc).sort(function (a, b) { return cc[b] - cc[a]; }), mx = ks.length ? cc[ks[0]] : 1;
+		$('iw-ctry').innerHTML = ks.map(function (k) { return '<div class="iw-bar iw-cbar"><span class="iw-bar__l">' + esc(T(I.COUNTRY[k] || k)) + '</span><span class="iw-bar__b"><i style="width:' + (cc[k] / mx * 100).toFixed(1) + '%"></i></span><b>' + nfmt(cc[k]) + '</b></div>'; }).join('');
 	}
 	function fit(list) {
 		var b = [180, 90, -180, -90]; list.forEach(function (e) { b[0] = Math.min(b[0], e.lon); b[1] = Math.min(b[1], e.lat); b[2] = Math.max(b[2], e.lon); b[3] = Math.max(b[3], e.lat); });
@@ -275,17 +295,99 @@
 	function linksRow(list) { return list.map(function (l) { return ext(l[1], esc(l[0]) + ' &#8599;'); }).join(''); }
 	$('iw-ships').innerHTML = linksRow(I.SHIP_LINKS);
 	rangeSeg('iw-hr', 'hr', function () { drawHormuz(); });
+	// the Strait drawn as a little map with moving ships: one ship on screen = one ship a day (at most 70). SVG animateMotion, so it costs no
+	// JavaScript per frame; people who ask for less motion get the ships standing still along the lanes.
+	var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var LANE_OUT = 'M-20 120 C120 112 220 96 300 98 C380 100 470 132 620 142', LANE_IN = 'M620 158 C470 148 380 116 300 114 C220 112 120 128 -20 136';
+	function straitSvg(n, tank, title, big, sub) {
+		var N = Math.max(0, Math.min(70, Math.round(n))), dur = 16, ships = '';
+		var shape = 'M-7 -2.6 L4 -2.6 L8 0 L4 2.6 L-7 2.6 Z';
+		for (var i = 0; i < N; i++) {
+			var isT = Math.floor((i + 1) * tank) > Math.floor(i * tank), col = isT ? '#ea580c' : '#2563eb', lane = i % 2 ? LANE_IN : LANE_OUT;
+			var off = ((i * 0.6180339887) % 1) * dur;
+			if (reduceMotion) { var pos = (i * 0.6180339887) % 1, x = 20 + pos * 560, y = i % 2 ? 130 - Math.sin(pos * Math.PI) * 18 + 6 : 120 - Math.sin(pos * Math.PI) * 20; ships += '<path d="' + shape + '" fill="' + col + '" transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ')' + (i % 2 ? ' rotate(180)' : '') + '"/>'; }
+			else ships += '<path d="' + shape + '" fill="' + col + '"><animateMotion dur="' + dur + 's" repeatCount="indefinite" rotate="auto" begin="-' + off.toFixed(2) + 's" path="' + lane + '"/></path>';
+		}
+		return '<figure class="iw-strait"><figcaption><span>' + esc(title) + '</span><b>' + esc(big) + '</b><small>' + esc(sub) + '</small></figcaption>' +
+			'<svg viewBox="0 0 600 230" role="img" aria-label="' + esc(title + ': ' + big) + '" dir="ltr">' +
+			'<rect width="600" height="230" class="iw-sea"/>' +
+			'<path class="iw-land" d="M0 0 H600 V78 C560 84 520 96 470 96 C430 96 400 74 352 66 C318 60 292 70 262 72 C220 75 180 62 130 70 C80 78 40 64 0 70 Z"/>' +
+			'<path class="iw-land" d="M232 230 C246 206 262 178 286 162 C298 154 312 150 322 154 C334 160 336 178 344 192 C360 214 420 214 470 206 C520 198 560 200 600 202 V230 Z"/>' +
+			'<path class="iw-land" d="M300 84 C320 80 352 84 372 90 C360 96 330 96 300 92 Z"/>' +
+			'<path d="' + LANE_OUT + '" class="iw-lane"/><path d="' + LANE_IN + '" class="iw-lane"/>' +
+			'<text x="430" y="40" class="iw-mapl">' + esc(T('Iran')) + '</text><text x="420" y="225" class="iw-mapl">' + esc(T('Oman (Musandam)')) + '</text>' +
+			'<text x="70" y="165" class="iw-mapl iw-mapw">' + esc(T('Persian Gulf')) + '</text><text x="490" y="182" class="iw-mapl iw-mapw">' + esc(T('Gulf of Oman')) + '</text>' +
+			ships + (N ? '' : '<text x="300" y="128" class="iw-mapl" text-anchor="middle">' + esc(T('No ships')) + '</text>') + '</svg></figure>';
+	}
+	// stacked areas of the ship types, weekly averages
+	function stackChart(el, rows, types, opt) {
+		opt = opt || {};
+		var w = Math.max(280, el.clientWidth || 640), h = opt.h || 240, pl = 40, pr = 12, pt = 12, pb = 26;
+		if (!rows.length) { el.innerHTML = ''; return; }
+		var t0 = Date.parse(rows[0][0]), t1 = Date.parse(rows[rows.length - 1][0]) || t0 + 1, mx = 1;
+		rows.forEach(function (r) { var s = 0; types.forEach(function (t) { s += r[t[0]] || 0; }); mx = Math.max(mx, s); });
+		mx *= 1.08;
+		var X = function (d) { return pl + (Date.parse(d) - t0) / (t1 - t0 || 1) * (w - pl - pr); }, Y = function (v) { return pt + (1 - v / mx) * (h - pt - pb); };
+		var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" role="img" aria-label="' + esc(opt.label || '') + '">';
+		(D.phases || []).forEach(function (p) { if (!p.war) return; var a = X(p.from < rows[0][0] ? rows[0][0] : p.from), b = X(!p.to || p.to > rows[rows.length - 1][0] ? rows[rows.length - 1][0] : p.to); if (p.from <= rows[rows.length - 1][0] && b > a) svg += '<rect x="' + a.toFixed(1) + '" y="' + pt + '" width="' + (b - a).toFixed(1) + '" height="' + (h - pt - pb) + '" class="iw-war"/>'; });
+		for (var g = 0; g <= 4; g++) { var v = mx * g / 4, yy = Y(v); svg += '<line x1="' + pl + '" x2="' + (w - pr) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" class="iw-grid"/><text x="' + (pl - 5) + '" y="' + (yy + 4).toFixed(1) + '" class="iw-tick iw-r">' + esc(nfmt(v)) + '</text>'; }
+		var base = rows.map(function () { return 0; });
+		types.forEach(function (t) {
+			var top = rows.map(function (r, i) { return base[i] + (r[t[0]] || 0); });
+			var d = rows.map(function (r, i) { return (i ? 'L' : 'M') + X(r[0]).toFixed(1) + ' ' + Y(top[i]).toFixed(1); }).join('') + rows.slice().reverse().map(function (r, j) { var i = rows.length - 1 - j; return 'L' + X(r[0]).toFixed(1) + ' ' + Y(base[i]).toFixed(1); }).join('') + 'Z';
+			svg += '<path d="' + d + '" fill="' + t[2] + '" opacity=".85"/>'; base = top;
+		});
+		var months = Math.max(1, Math.round((t1 - t0) / (30.4 * 864e5))), every = months > 18 ? 6 : months > 8 ? 3 : 1, dd = new Date(t0); dd.setUTCDate(1); dd.setUTCMonth(dd.getUTCMonth() + 1);
+		for (; dd.getTime() <= t1; dd.setUTCMonth(dd.getUTCMonth() + every)) svg += '<text x="' + X(dd.toISOString().slice(0, 10)).toFixed(1) + '" y="' + (h - 8) + '" class="iw-tick iw-c">' + esc(dd.toLocaleDateString(LOC, { month: 'short', year: '2-digit', timeZone: 'UTC' })) + '</text>';
+		svg += '<line class="iw-hair" x1="0" x2="0" y1="' + pt + '" y2="' + (h - pb) + '" visibility="hidden"/></svg><div class="iw-tip" hidden></div>';
+		el.innerHTML = '<div class="iw-leg">' + types.map(function (t) { return '<span><i style="background:' + t[2] + '"></i>' + esc(T(t[1])) + '</span>'; }).join('') + '</div>' + svg;
+		var sv = el.querySelector('svg'), tip = el.querySelector('.iw-tip'), hair = el.querySelector('.iw-hair');
+		sv.addEventListener('pointermove', function (ev) {
+			var r = sv.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * w, best = null, bd = Infinity;
+			rows.forEach(function (row) { var dx = Math.abs(X(row[0]) - px); if (dx < bd) { bd = dx; best = row; } });
+			if (!best) return; var sum = 0; types.forEach(function (t) { sum += best[t[0]] || 0; });
+			tip.innerHTML = '<b>' + esc(opt.month ? new Date(best[0] + 'T12:00:00Z').toLocaleDateString(LOC, { month: 'long', year: 'numeric', timeZone: 'UTC' }) : T('week of {d}', { d: dfmt(best[0]) })) + '</b><br>' + esc(T('All ships')) + ': <b>' + nfmt(sum, 1) + '</b>' + types.slice().reverse().map(function (t) { return '<br><span style="color:' + t[2] + '">&#9632;</span> ' + esc(T(t[1])) + ': ' + nfmt(best[t[0]], 1); }).join('');
+			tip.hidden = false; hair.setAttribute('visibility', 'visible'); hair.setAttribute('x1', X(best[0])); hair.setAttribute('x2', X(best[0]));
+			var tx = ev.clientX - r.left + 12; if (tx + tip.offsetWidth > r.width) tx = ev.clientX - r.left - tip.offsetWidth - 12; tip.style.left = Math.max(0, tx) + 'px'; tip.style.top = '30px';
+		});
+		sv.addEventListener('pointerleave', function () { tip.hidden = true; hair.setAttribute('visibility', 'hidden'); });
+	}
+	// vertical bars: rows = [[label, value, colour, tooltip], ...]
+	function barChart(el, rows, opt) {
+		opt = opt || {};
+		var w = Math.max(280, el.clientWidth || 640), h = opt.h || 200, pl = 34, pr = 8, pt = 14, pb = 28, n = rows.length || 1, bw = (w - pl - pr) / n, mx = 1;
+		rows.forEach(function (r) { mx = Math.max(mx, (r[1] || 0) + (r[4] || 0)); }); mx *= 1.1;
+		var Y = function (v) { return pt + (1 - v / mx) * (h - pt - pb); };
+		var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" role="img" aria-label="' + esc(opt.label || '') + '">';
+		for (var g = 0; g <= 3; g++) { var v = mx * g / 3; svg += '<line x1="' + pl + '" x2="' + (w - pr) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="iw-grid"/><text x="' + (pl - 4) + '" y="' + (Y(v) + 4).toFixed(1) + '" class="iw-tick iw-r">' + esc(nfmt(v)) + '</text>'; }
+		var every = Math.ceil(n / Math.max(1, Math.floor((w - pl) / 46)));
+		rows.forEach(function (r, i) {
+			var x = pl + i * bw + bw * 0.15, ww = bw * 0.7, a = r[1] || 0, b = r[4] || 0;
+			svg += '<g><title>' + esc(r[3]) + '</title>';
+			if (a) svg += '<rect x="' + x.toFixed(1) + '" y="' + Y(a).toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + (Y(0) - Y(a)).toFixed(1) + '" rx="2" fill="' + r[2] + '"/>';
+			if (b) svg += '<rect x="' + x.toFixed(1) + '" y="' + Y(a + b).toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + (Y(a) - Y(a + b)).toFixed(1) + '" rx="2" fill="' + r[5] + '"/>';
+			if (opt.vals && bw >= 24 && (a + b) > 0) svg += '<text x="' + (x + ww / 2).toFixed(1) + '" y="' + (Y(a + b) - 3).toFixed(1) + '" class="iw-tick iw-c">' + esc(nfmt(a + b, opt.dec || 0)) + '</text>';
+			svg += '</g>';
+			if (i % every === 0) svg += '<text x="' + (x + ww / 2).toFixed(1) + '" y="' + (h - 9) + '" class="iw-tick iw-c">' + esc(r[0]) + '</text>';
+		});
+		el.innerHTML = (opt.leg ? '<div class="iw-leg">' + opt.leg.map(function (l) { return '<span><i style="background:' + l[1] + '"></i>' + esc(l[0]) + '</span>'; }).join('') + '</div>' : '') + svg + '</svg>';
+	}
 	function drawHormuz() {
 		var h = src('hormuz');
-		if (!h) { $('iw-htiles').innerHTML = ''; $('iw-hchart').innerHTML = data ? errBox('hormuz') : ''; }
+		if (!h) { ['iw-htiles', 'iw-straits', 'iw-hmonth', 'iw-hcap'].forEach(function (id) { $(id).innerHTML = ''; }); $('iw-hchart').innerHTML = data ? errBox('hormuz') : ''; }
 		else {
-			var r = h.rows, last = r[r.length - 1][0], start = SG ? SG.WAR_START : '2026-02-28';
-			var pre = I.avg(r, I.addDays(start, -90), I.addDays(start, -1)), w7 = I.avg(r, I.addDays(last, -6), last), t7 = I.avg(r, I.addDays(last, -6), last, 2), tpre = I.avg(r, I.addDays(start, -90), I.addDays(start, -1), 2);
+			var r = h.rows, last = r[r.length - 1][0], start = SG ? SG.WAR_START : '2026-02-28', p0 = I.addDays(start, -90), p1 = I.addDays(start, -1), l0 = I.addDays(last, -6);
+			var pre = I.avg(r, p0, p1), w7 = I.avg(r, l0, last), t7 = I.avg(r, l0, last, 2), tpre = I.avg(r, p0, p1, 2);
 			var ch = pre ? (w7 / pre - 1) * 100 : null;
+			$('iw-straits').innerHTML = straitSvg(pre, pre ? tpre / pre : 0.5, T('Before the war'), T('{n} ships a day', { n: nfmt(pre, 0) }), T('average of the 90 days before 28 Feb 2026')) +
+				straitSvg(w7, w7 ? t7 / w7 : 0, T('Last 7 days'), T('{n} ships a day', { n: nfmt(w7, 1) }), T('to {d}', { d: dfmt(last) }));
 			$('iw-htiles').innerHTML = tile(T('Ships a day, last 7 days'), nfmt(w7, 1), T('to {d}', { d: dfmt(last) })) + tile(T('Ships a day before the war'), nfmt(pre, 0), T('average of the 90 days before 28 Feb 2026')) +
 				tile(T('Change'), ch == null ? '—' : (ch > 0 ? '+' : '−') + nfmt(Math.abs(ch), 0) + '%', '') + tile(T('Tankers a day, last 7 days'), nfmt(t7, 1), T('{n} before the war', { n: nfmt(tpre, 0) }));
-			var rows = cut(r, st.hr);
-			lineChart($('iw-hchart'), [{ name: T('All ships'), col: '#2563eb', pts: rows.map(function (x) { return [x[0], x[1]]; }) }, { name: T('Tankers'), col: '#ea580c', pts: rows.map(function (x) { return [x[0], x[2]]; }) }], { zero: true, label: T('Ships through the Strait of Hormuz each day') });
+			var rows = cut(r, st.hr), wk = I.bucket(rows, st.hr > 450 ? 'month' : 'week');
+			stackChart($('iw-hchart'), wk, I.SHIP_TYPES, { label: T('Ships a day by type'), month: st.hr > 450 });
+			var mon = I.bucket(cut(r, 760), 'month');
+			barChart($('iw-hmonth'), mon.map(function (m) { var lab = new Date(m[0] + 'T12:00:00Z').toLocaleDateString(LOC, { month: 'short', year: '2-digit', timeZone: 'UTC' }); return [lab, m[2], '#ea580c', lab + ': ' + nfmt(m[1], 1) + ' (' + T('Tankers') + ' ' + nfmt(m[2], 1) + ')', (m[1] || 0) - (m[2] || 0), '#2563eb']; }), { label: T('Average ships a day, by month'), vals: true, leg: [[T('Tankers'), '#ea580c'], [T('Other ships'), '#2563eb']] });
+			lineChart($('iw-hcap'), [{ name: T('Tankers'), col: '#ea580c', pts: I.bucket(rows, 'week').map(function (x) { return [x[0], x[7] == null ? null : x[7] / 1e6]; }) }], { zero: true, dec: 1, h: 190, label: T('Tanker capacity through the strait') });
 		}
 		$('iw-hodds').innerHTML = marketsHtml(allMarkets().filter(function (m) { return /hormuz|kharg|blockade|strait/i.test(m.title + ' ' + (m.sub || '')); }), 'hormuz');
 	}
@@ -300,7 +402,10 @@
 		if (!p) { $('iw-pk').innerHTML = ''; $('iw-ptiles').innerHTML = ''; $('iw-pchart').innerHTML = data ? errBox('prices') : ''; }
 		else {
 			if (!p.some(function (x) { return x.k === st.pk; })) st.pk = p[0].k;
-			$('iw-pk').innerHTML = p.map(function (x) { return '<button type="button" data-k="' + x.k + '" aria-pressed="' + (x.k === st.pk) + '">' + esc(T(x.name)) + '</button>'; }).join('');
+			$('iw-pk').innerHTML = p.map(function (x) {
+				var cu = x.k === 'ttf' ? '€' : '$', since = pctSince(x.spark, '2026-02-27'), up = /^\+/.test(since);
+				return '<button type="button" class="iw-ptile" data-k="' + x.k + '" aria-pressed="' + (x.k === st.pk) + '"><span class="iw-tile__l">' + esc(T(x.name)) + '</span><span class="iw-tile__v">' + esc(cu + nfmt(x.price, 2)) + '</span><span class="iw-tile__s ' + (up ? 'iw-up' : 'iw-dn') + '">' + esc(T('{p} since 27 Feb 2026', { p: since })) + '</span>' + spark(cut(x.spark, 400), PCOL[x.k] === '#111827' ? '#64748b' : PCOL[x.k]) + '</button>';
+			}).join('');
 			var x = p.filter(function (q) { return q.k === st.pk; })[0], cur = x.k === 'ttf' ? '€' : '$';
 			$('iw-ptiles').innerHTML = tile(T('Latest'), cur + nfmt(x.price, 2), dfmt(x.date)) + tile(T('Since 27 Feb 2026'), pctSince(x.spark, '2026-02-27'), T('the day before the 2026 war')) + tile(T('Since 12 Jun 2025'), pctSince(x.spark, '2025-06-12'), T('the day before the June 2025 war'));
 			var col = x.k === 'brent' && isDark() ? '#e5e7eb' : PCOL[x.k] || '#2563eb';
@@ -319,9 +424,9 @@
 		var W = SG && SG.WAR_COSTS || [];
 		var el = $('iw-cchart'), w = Math.max(280, el.clientWidth || 600), bh = 30, h = W.length * (bh + 8) + 8, mx = Math.max.apply(null, W.map(function (x) { return x[1]; }).concat([1])), lw = Math.min(150, w * 0.32);
 		var s = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" role="img" aria-label="' + esc(T('Published estimates of what the 2026 war has cost the United States')) + '">';
-		W.forEach(function (x, i) { var y = 8 + i * (bh + 8), bw = (w - lw - 70) * x[1] / mx; s += '<text x="' + (lw - 8) + '" y="' + (y + bh / 2 + 4) + '" class="iw-tick iw-r">' + esc(dfmt(x[0])) + '</text><rect x="' + lw + '" y="' + y + '" width="' + bw.toFixed(1) + '" height="' + bh + '" rx="4" fill="#9b1c31"/><text x="' + (lw + bw + 6).toFixed(1) + '" y="' + (y + bh / 2 + 4) + '" class="iw-tick">$' + esc(nfmt(x[1], x[1] % 1 ? 1 : 0)) + ' ' + esc(T('billion')) + '</text>'; });
+		W.forEach(function (x, i) { var y = 8 + i * (bh + 8), bw = (w - lw - 70) * x[1] / mx; s += '<text x="' + (lw - 8) + '" y="' + (y + bh / 2 + 4) + '" class="iw-tick iw-r">' + esc(dfmt(x[0])) + '</text><rect x="' + lw + '" y="' + y + '" width="' + bw.toFixed(1) + '" height="' + bh + '" rx="4" fill="#9b1c31"/><text x="' + (lw + bw + 6).toFixed(1) + '" y="' + (y + bh / 2 + 4) + '" class="iw-tick">' + esc(usd(x[1] * 1e9)) + '</text>'; });
 		el.innerHTML = s + '</svg>';
-		$('iw-clist').innerHTML = '<ul class="iw-items">' + W.slice().reverse().map(function (x) { return '<li><span class="iw-d">' + esc(dfmt(x[0])) + '</span><b>$' + esc(nfmt(x[1], x[1] % 1 ? 1 : 0)) + ' ' + esc(T('billion')) + '</b> · ' + esc(T(x[2])) + ': ' + esc(T(x[3])) + ' ' + ext(x[4], esc(T('Source')) + ' &#8599;') + '</li>'; }).join('') + '</ul>';
+		$('iw-clist').innerHTML = '<ul class="iw-items">' + W.slice().reverse().map(function (x) { return '<li><span class="iw-d">' + esc(dfmt(x[0])) + '</span><b>' + esc(usd(x[1] * 1e9)) + '</b> · ' + esc(T(x[2])) + ': ' + esc(T(x[3])) + ' ' + ext(x[4], esc(T('Source')) + ' &#8599;') + '</li>'; }).join('') + '</ul>';
 	}
 
 	/* ---------- prediction markets ---------- */

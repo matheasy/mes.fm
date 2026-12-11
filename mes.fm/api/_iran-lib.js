@@ -106,7 +106,8 @@
 	};
 	I.isWarMarket = function (title) { return /\b(iran\w*|tehran|hormuz|khamenei|irgc|israel)\b/i.test(String(title || '')) && !/\belection|\bprime minister of|\bnominee\b|\bapproval\b|eurovision/i.test(String(title || '')); };
 
-	// IMF PortWatch daily chokepoint transits (ArcGIS JSON) -> [[ymd, total, tanker], ...] oldest first
+	// IMF PortWatch daily chokepoint transits (ArcGIS JSON) -> [[ymd, total, tanker, container, dry bulk, general cargo, ro-ro, tanker capacity (dwt tonnes)], ...] oldest first
+	I.SHIP_TYPES = [[2, 'Tankers', '#ea580c'], [3, 'Container ships', '#2563eb'], [4, 'Dry bulk', '#a16207'], [5, 'General cargo', '#16a34a'], [6, 'Car carriers (ro-ro)', '#9333ea']];
 	I.parsePortWatch = function (j) {
 		var f = j && j.features; if (!Array.isArray(f)) throw new Error('no features');
 		var out = [];
@@ -116,8 +117,8 @@
 			if (typeof d === 'number') ymd = new Date(d).toISOString().slice(0, 10);
 			else if (typeof d === 'string') { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d) || /^(\d{4})\/(\d\d)\/(\d\d)/.exec(d); if (m) ymd = m[1] + '-' + m[2] + '-' + m[3]; }
 			if (!ymd && a.year && a.month && a.day) ymd = a.year + '-' + ('0' + a.month).slice(-2) + '-' + ('0' + a.day).slice(-2);
-			var n = +a.n_total, t = +a.n_tanker;
-			if (ymd && isFinite(n)) out.push([ymd, n, isFinite(t) ? t : null]);
+			var n = +a.n_total, v = function (k) { var x = a[k]; return x == null || !isFinite(+x) ? null : +x; };
+			if (ymd && isFinite(n)) out.push([ymd, n, v('n_tanker'), v('n_container'), v('n_dry_bulk'), v('n_general_cargo'), v('n_roro'), v('capacity_tanker')]);
 		});
 		out.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
 		var dd = []; out.forEach(function (r) { if (!dd.length || dd[dd.length - 1][0] !== r[0]) dd.push(r); });
@@ -128,6 +129,16 @@
 	I.avg = function (rows, from, to, col) {
 		var s = 0, n = 0; (rows || []).forEach(function (r) { if (r[0] >= from && r[0] <= to && r[col || 1] != null) { s += r[col || 1]; n++; } });
 		return n ? s / n : null;
+	};
+	// one value a week (Monday-start weeks) or a month: averages of each column over the period -> [[first ymd, col1, col2 ...], ...]
+	I.bucket = function (rows, kind) {
+		var out = [], cur = null, key = function (d) { if (kind === 'month') return d.slice(0, 7); var t = Date.parse(d + 'T00:00:00Z'), wd = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - wd * 864e5).toISOString().slice(0, 10); };
+		(rows || []).forEach(function (r) {
+			var k = key(r[0]);
+			if (!cur || cur.k !== k) { cur = { k: k, n: 0, s: [], c: [], w: 0 }; out.push(cur); }
+			cur.n++; cur.w = Math.max(cur.w, r.length); for (var i = 1; i < r.length; i++) { if (r[i] != null) { cur.s[i] = (cur.s[i] || 0) + r[i]; cur.c[i] = (cur.c[i] || 0) + 1; } }
+		});
+		return out.map(function (b) { var row = [kind === 'month' ? b.k + '-01' : b.k]; for (var i = 1; i < b.w; i++) row.push(b.c[i] ? b.s[i] / b.c[i] : null); row.days = b.n; return row; });
 	};
 	I.addDays = function (ymd, n) { return new Date(Date.parse(ymd + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); };
 
