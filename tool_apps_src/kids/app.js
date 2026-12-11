@@ -86,6 +86,9 @@
 		if (w.t === "num") return '<span class="kd-cnum">' + w.v + "</span>";
 		if (w.t === "group") return groupHtml(w.e, w.n).replace('class="kd-grp"', 'class="kd-grp" data-fs="' + (w.n <= 1 ? 1 : w.n <= 2 ? 2 : w.n <= 4 ? 3 : 4) + '"');
 		if (w.t === "shape") return shapeSvg(w.name);
+		if (w.t === "pic") return S.pics === "photo" && w.ph ? '<img class="kd-photo" src="' + esc(w.ph) + '" alt="" decoding="async" draggable="false">' : '<span class="kd-cemo">' + esc(w.e) + "</span>";
+		if (w.t === "emoji") return '<span class="kd-cemo">' + esc(w.e) + '</span><span class="kd-cw">' + esc(w.w) + "</span>";
+		if (w.t === "word") return '<span class="kd-cword">' + esc(w.w) + "</span>";
 		return "";
 	}
 	function choiceHtml(it) {
@@ -202,6 +205,7 @@
 	function sayCard(it, opts) {
 		opts = opts || {};
 		stopAll(); var tk = token;
+		if (K.isStory && K.isStory(it)) return say(K.storyText(it, true), tk);
 		var isAnimal = it.cat === "animals", rec = isAnimal && S.snd ? K.soundFor(it) : "";
 		var text = K.speakText(it, { count: S.count, soundWord: false });
 		var p = opts.soundOnly ? Promise.resolve() : say(text, tk);
@@ -239,11 +243,19 @@
 		$("kd-qz").hidden = true; cardEl.hidden = false;
 		picEl.innerHTML = picHtml(it);
 		picEl.setAttribute("aria-label", "Say it again: " + it.word);
-		wordEl.textContent = K.label(it, S.lcase);
-		wordEl.classList.toggle("kd-hide", !S.showWord);
-		subEl.textContent = S.showWord ? K.subLabel(it) : "";
+		var story = K.isStory && K.isStory(it);
+		cardEl.classList.toggle("kd-story", !!story);
+		if (story) {   // Bible story page: picture, the story's title, the page text, and the verse on the last page
+			wordEl.textContent = it.word; wordEl.classList.remove("kd-hide");
+			subEl.innerHTML = '<p class="kd-stext">' + esc(it.text) + "</p>" + (it.verse ? '<p class="kd-verse"><span>' + esc(it.verse) + "</span> <cite>" + esc(it.ref) + "</cite></p>" : "");
+			posEl.textContent = "Page " + it.page + " of " + it.pages;
+		} else {
+			wordEl.textContent = K.label(it, S.lcase);
+			wordEl.classList.toggle("kd-hide", !S.showWord);
+			subEl.textContent = S.showWord ? K.subLabel(it) : "";
+			posEl.textContent = (idx + 1) + " / " + order.length;
+		}
 		$("kd-snd").hidden = S.mute || !(it.cat === "animals" && (it.snd || it.sw));
-		posEl.textContent = (idx + 1) + " / " + order.length;
 		cardEl.classList.remove("kd-in", "kd-l", "kd-r"); void cardEl.offsetWidth;
 		cardEl.classList.add(lastDir < 0 ? "kd-l" : lastDir > 0 ? "kd-r" : "kd-in");
 		if (speak && S.auto && unlocked) sayCard(it);
@@ -287,7 +299,7 @@
 	var mq = null, lastKey = "";
 	function renderMath(speak) {
 		cardEl.hidden = true; $("kd-qz").hidden = false; $("kd-snd").hidden = true;
-		mq = K.mathQ(S.age, null, lastKey, S.quizN); lastKey = mq.key; mq.solved = false;
+		mq = (MODE.story ? K.bibleQ : K.mathQ)(S.age, null, lastKey, S.quizN); lastKey = mq.key; mq.solved = false;
 		var pic = $("kd-mq"); pic.innerHTML = mq.parts.map(partHtml).join(""); pic.hidden = !mq.parts.length;
 		pic.setAttribute("data-kind", mq.kind);
 		var box = $("kd-choices"); box.innerHTML = ""; box.style.setProperty("--kd-n", mq.choices.length); box.setAttribute("data-n", mq.choices.length);
@@ -347,7 +359,20 @@
 		}
 		setTimeout(function () { b.innerHTML = ""; }, 1300);
 	}
+	// Bible page: "Read a story" = the story cards; "Quiz" = the age-based Bible questions (the math page's question engine)
+	function bibleTab(p, user) {
+		var q = p === "quiz";
+		play_ = q ? "math" : "learn"; stopAll(); clearTimeout(advT);
+		$("kd-m-learn").setAttribute("aria-selected", String(!q)); $("kd-m-quiz").setAttribute("aria-selected", String(q));
+		$("kd-ages").hidden = !q; $("kd-score").hidden = !q; $("kd-stars").textContent = stars;
+		$("kd-say").innerHTML = q ? '<span aria-hidden="true">🔊</span> Ask again' : '<span aria-hidden="true">🔊</span> Read it again';
+		$("kd-shuf").hidden = true; $("kd-back").hidden = q; $("kd-prev").hidden = q; $("kd-list").hidden = q;
+		$("kd-fwd").innerHTML = q ? 'New one <span aria-hidden="true">▶</span>' : 'Next <span aria-hidden="true">▶</span>';
+		if (q) lastKey = "";
+		if (user) unlock(); render(true);
+	}
 	function setPlay(p, user) {
+		if (MODE.story) return bibleTab(p, user);
 		play_ = p; stopAll(); clearTimeout(advT);
 		$("kd-m-learn").setAttribute("aria-selected", p === "learn"); $("kd-m-quiz").setAttribute("aria-selected", p === "quiz");
 		$("kd-score").hidden = p !== "quiz"; $("kd-stars").textContent = stars;
@@ -397,12 +422,12 @@
 	var lstEl = $("kd-lst"), lstQ = $("kd-lst-q"), lstGrid = $("kd-lst-grid"), lstFocus = null;
 	function catName(c) { for (var i = 0; i < K.CATS.length; i++) if (K.CATS[i].id === c) return K.CATS[i].icon + " " + K.CATS[i].name; return c; }
 	function fold(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
-	function lstText(it) { return fold([it.word, it.letter, it.ex, it.nw, it.n, it.sw, catName(it.cat)].join(" ")); }
+	function lstText(it) { return fold([it.word, it.letter, it.ex, it.nw, it.n, it.sw, it.text, it.verse, it.ref, catName(it.cat)].join(" ")); }
 	function lstItems() {
 		var ids = pool.slice(), byCat = {};
 		ids.forEach(function (id) { var it = K.BY_ID[id]; (byCat[it.cat] = byCat[it.cat] || []).push(it); });
 		return Object.keys(byCat).map(function (c) {
-			var a = byCat[c]; if (c !== "letters" && c !== "numbers") a.sort(function (x, y) { return x.word.localeCompare(y.word); });
+			var a = byCat[c]; if (c !== "letters" && c !== "numbers" && !MODE.story) a.sort(function (x, y) { return x.word.localeCompare(y.word); });
 			return { cat: c, items: a };
 		});
 	}
@@ -549,7 +574,8 @@
 		$("kd-count").textContent = pool.length + " cards";
 		var hasLetters = on.indexOf("letters") >= 0, hasNum = on.indexOf("numbers") >= 0, hasAnimals = on.indexOf("animals") >= 0;
 		$("kd-row-num").hidden = !hasNum; $("kd-row-count").hidden = !hasNum; $("kd-sec-snd").hidden = !hasAnimals;
-		$("kd-row-case").hidden = mode === "numbers" || !!MODE.math;
+		$("kd-row-case").hidden = mode === "numbers" || !!MODE.math || !!MODE.story;
+		if (MODE.story) { $("kd-o-order").parentNode.hidden = true; $("kd-o-word").parentNode.hidden = true; $("kd-count").textContent = pool.length / 4 + " stories, " + pool.length + " pages"; }
 		if (MODE.math) { $("kd-row-num").hidden = true; $("kd-row-count").hidden = true; }
 		chk("kd-o-word", "showWord", function () { render(false); });
 		chk("kd-o-count", "count"); chk("kd-o-mute", "mute", muteUi); chk("kd-o-snd", "snd"); chk("kd-o-sw", "sw"); chk("kd-o-auto", "auto");
@@ -670,6 +696,18 @@
 		Array.prototype.forEach.call($("kd-ages").children, function (b) { b.addEventListener("click", function () { setAge(+b.getAttribute("data-age"), true); }); });
 		setAge(S.age, false);
 		render(false);
+	} else if (MODE.story) {
+		var am2 = /[?&]age=([123])\b/.exec(location.search); if (am2) S.age = +am2[1];
+		var sm = /[?&]story=([a-z-]+)/.exec(location.search), si = sm ? order.indexOf("b-" + sm[1] + ":1") : -1;
+		if (si >= 0) idx = si;
+		$("kd-m-learn").innerHTML = '<span aria-hidden="true">📖</span> Read a story';
+		$("kd-m-quiz").innerHTML = '<span aria-hidden="true">❓</span> Bible quiz';
+		$("kd-list").innerHTML = '<span aria-hidden="true">📚</span> All stories';
+		$("kd-lst-h").textContent = "All stories"; $("kd-lst-q").placeholder = "Search, e.g. Noah"; $("kd-lst-q").setAttribute("aria-label", "Search the stories");
+		$("kd-row-case").hidden = true;
+		Array.prototype.forEach.call($("kd-ages").children, function (b) { b.addEventListener("click", function () { setAge(+b.getAttribute("data-age"), true); }); });
+		setAge(S.age, false);
+		bibleTab(q ? "quiz" : "learn", false);
 	} else if (q) setPlay("quiz");
 	if (!synth) hint("This browser can't speak. Pictures and animal recordings still work.");
 	// Offline copies (main_js/offline.js): the "Save pictures and sounds too" button fetches these through the page's service worker.

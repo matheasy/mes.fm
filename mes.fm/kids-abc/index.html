@@ -529,7 +529,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#kd[data-mode="math"] .kd-nomath {display:none !important;}
 	@media (max-width:640px) {#kd .kd-quiz .kd-choices .kd-choice.kd-mchoice {font-size:min(24vw, 14vh, 6rem);} #kd .kd-quiz .kd-choices[data-n="4"] .kd-choice.kd-mchoice {font-size:min(28vw, 12vh, 6rem);}}
 	@media (max-width:420px) {#kd .kd-ages button {padding:.25em .55em;font-size:.85em;}}
-	#kd .kd-t6 {background:var(--kd-c6);}
+	#kd .kd-t6 {background:var(--kd-c6);} #kd .kd-t7 {background:var(--kd-c5);}
 
 	#kd #kd-mute[aria-pressed="true"] {border-color:var(--kd-no);}
 	#kd .kd-tbtn[hidden] {display:none;}
@@ -556,6 +556,35 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#kd .kd-lst-s {font-size:.8em;color:var(--kd-mut);text-align:center;}
 	@media (max-width:480px) { #kd .kd-lst-row {grid-template-columns:repeat(auto-fill,minmax(6em,1fr));} #kd .kd-lst-pic {width:4.4em;height:4.4em;} }
 	#kd .kd-seg--ai button small {opacity:.75;font-size:.8em;}
+	/* Bible stories (kids-bible): picture, title, page text and the verse; side by side on wide screens */
+	#kd .kd-card.kd-story {padding:1em 4.4em;max-width:62em;}
+	#kd .kd-card.kd-story .kd-pic {font-size:min(30vw, 30vh, 12rem);}
+	#kd .kd-card.kd-story .kd-photo {width:1.3em;height:1.3em;}
+	#kd .kd-card.kd-story .kd-word {font-size:clamp(1.3rem, 4.2vw, 2.3rem);letter-spacing:0;margin-top:.25em;}
+	#kd .kd-card.kd-story .kd-sub {min-height:0;color:var(--kd-ink);}
+	#kd .kd-stext {margin:.2em auto 0;font-size:clamp(1.15rem, 3.4vw, 1.85rem);font-weight:700;line-height:1.38;max-width:28em;color:var(--kd-word);}
+	#kd .kd-verse {margin:.55em auto 0;font-size:clamp(1rem, 2.6vw, 1.35rem);font-weight:600;line-height:1.4;max-width:30em;color:var(--kd-mut);font-style:italic;}
+	#kd .kd-verse span:before {content:"\201C";} #kd .kd-verse span:after {content:"\201D";}
+	#kd .kd-verse cite {font-style:normal;font-weight:800;white-space:nowrap;}
+	@media (min-width:900px) {
+		#kd .kd-card.kd-story {display:grid;grid-template-columns:auto minmax(0, 1fr);grid-template-rows:auto 1fr;column-gap:1.4em;text-align:left;align-items:start;}
+		#kd .kd-card.kd-story .kd-pic {grid-row:1 / span 2;font-size:min(24vw, 44vh, 18rem);align-self:center;}
+		#kd .kd-card.kd-story .kd-word {align-self:end;}
+		#kd .kd-card.kd-story .kd-stext, #kd .kd-card.kd-story .kd-verse {margin-left:0;}
+	}
+	#kd .kd-wrap.kd-on .kd-card.kd-story .kd-pic {font-size:min(30vw, 46vh, 22rem);}
+	#kd .kd-wrap.kd-on .kd-stext {font-size:clamp(1.2rem, min(3.6vw, 4.2vh), 2.4rem);}
+	#kd .kd-choice .kd-cemo {font-size:.6em;line-height:1;display:block;}
+	#kd .kd-choice .kd-cw {display:block;font-size:.13em;font-weight:800;color:var(--kd-ink);margin-top:.25em;line-height:1.15;text-align:center;}
+	#kd .kd-choices[data-kind="thing"] .kd-choice {flex-direction:column;}
+	#kd .kd-choices[data-kind="name"] .kd-choice {aspect-ratio:auto;min-height:1em;padding:.12em .15em;}
+	#kd .kd-choice .kd-cword {font-size:max(1.4rem, .3em);font-weight:900;font-family:var(--kd-font);color:var(--kd-ink);line-height:1.15;text-align:center;overflow-wrap:anywhere;}
+	@media (max-width:640px) {
+		#kd .kd-card.kd-story {padding:.8em .7em 2.2em;width:100%;}
+		#kd .kd-stage:has(.kd-card.kd-story:not([hidden])) .kd-side {display:none;}
+		#kd .kd-card.kd-story .kd-pic {font-size:min(52vw, 34vh, 12rem);}
+		#kd .kd-card.kd-story .kd-photo {width:1.25em;height:1.25em;}
+	}
 
 
 	@media print {
@@ -725,13 +754,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                 <a class="calculator-title-link" href='/kids'>
                                     <p class="calculator-title">MES Kids</p>
                                 </a>
-                                <p class="tag-line">Talking flashcards, animal sounds, ABC, counting and math.</p>                            </div>
+                                <p class="tag-line">Talking flashcards, animal sounds, ABC, counting, math and Bible stories.</p>                            </div>
 
                             <div class="social-container"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li></a></li>
     <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a>                            </div>                                                        </div>
                         <div class="info-bar-container" role="navigation" aria-label="Primary">
                             <ul id="info-bar" class="info-bar shadow">
-                                <li class="info-bar__item"><a class="info-bar__item__text" href='/kids'>Home</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-flashcards'>Flashcards</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-animal-sounds'>Animal Sounds</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-abc'>ABC</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-shapes'>Shapes</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-numbers'>Numbers</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-math'>Math</a></li>                                    <li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/calculators'>Calculators</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/tools'>Tools</a></li>                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
+                                <li class="info-bar__item"><a class="info-bar__item__text" href='/kids'>Home</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-flashcards'>Flashcards</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-animal-sounds'>Animal Sounds</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-abc'>ABC</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-shapes'>Shapes</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-numbers'>Numbers</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-math'>Math</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/kids-bible'>Bible Stories</a></li>                                    <li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/calculators'>Calculators</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/tools'>Tools</a></li>                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
                                     <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='https://mes.fm/donate.html'>Donate</a></li><li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' rel="nofollow" href='https://matheasy.substack.com/'>Subscribe</a></li>
                                     <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li></ul>
                         </div>
@@ -894,7 +923,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                         <div class="button button--navbar" id="navbar-button" style="position:relative;">Site Navigation<span class="dropdown-symbol dropdown-symbol--dark" style="position:absolute;right:0.75em;top:50%;transform:translateY(-50%);margin-left:0;">&#9660;</span></div>    <ul id="navbar" class="navbar">
     <li class="navbar__item navbar__item--social"><div class="social-container social-container--navbar"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
     <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a></div></li>
-        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/kids">Home</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-flashcards">Flashcards</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-animal-sounds">Animal Sounds</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-abc">ABC</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-shapes">Shapes &amp; Colours</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-numbers">Numbers</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-math">Math</a></li>    <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/kids">Home</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-flashcards">Flashcards</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-animal-sounds">Animal Sounds</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-abc">ABC</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-shapes">Shapes &amp; Colours</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-numbers">Numbers</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-math">Math</a></li><li class="navbar__item"><a class="navbar__link" href="/kids-bible">Bible Stories</a></li>    <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
     <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
     <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
     <!-- MOBILE-APPS-DROPDOWN-REMOVED: every linked app was a dead App Store / Play Store listing (lapsed developer account) -- add an entry back here for each app once it is relaunched -->
@@ -944,7 +973,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:3
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/kids/js/kids.js?v=13" defer></script>
+	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/kids/js/kids.js?v=14" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

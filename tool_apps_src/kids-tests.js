@@ -1,6 +1,6 @@
 // node tool_apps_src/kids-tests.js  -- MES Kids (tool_apps_src/kids/lib.js)
 "use strict";
-const K = require("./kids/lib.js"), fs = require("fs"), path = require("path");
+const K = require("./kids/bible.js"), fs = require("fs"), path = require("path");
 let n = 0, bad = 0;
 function ok(c, m) { n++; if (!c) { bad++; console.log("FAIL", m); } }
 
@@ -153,8 +153,10 @@ ok(2 * r1 >= chord && 2 * r2 >= chord && Math.abs(r1 - r2) > 2, "crescent arcs f
 	ok(keys.size === L.length, "voice clip keys are unique (" + L.length + ")");
 	let miss = [];
 	const need = (t) => K.vSentences(t).forEach((x) => { if (!have.has(x)) miss.push(x); });
-	K.ITEMS.forEach((it) => { need(K.speakText(it, { count: true })); need(K.speakText(it, { count: false })); need(K.findPrompt(it)); need(K.gentle(it)); for (let i = 0; i < 8; i++) need(K.praise(it, () => i / 8)); });
+	K.ITEMS.forEach((it) => { if (it.story) { need(K.storyText(it, true)); return; } need(K.speakText(it, { count: true })); need(K.speakText(it, { count: false })); need(K.findPrompt(it)); need(K.gentle(it)); for (let i = 0; i < 8; i++) need(K.praise(it, () => i / 8)); });
 	for (let i = 0; i < 8; i++) need(K.cheer(() => i / 8));
+	// Bible quiz: every question, answer line and gentle "try again" line of every age, over many seeds
+	for (let a = 1; a <= 3; a++) for (let sd = 1; sd < 300; sd++) for (const nc of [2, 3, 4]) { const q = K.bibleQ(a, K.rng(sd * 7 + a), "", nc); need(q.say); need(q.right); q.choices.forEach((c) => { if (c.no) need(c.no); }); }
 	ok(!miss.length, "every card line has clips: " + miss.slice(0, 5).join(" | "));
 	ok(JSON.stringify(K.vSentences("Who says moo? Find the cow!")) === '["Who says moo?","Find the cow!"]' && K.vSentences("One, two, three!").length === 1, "sentence split");
 	ok(K.clean({ ai: "nope" }).ai === "af_heart" && K.clean({ ai: "" }).ai === "" && K.clean({ ai: "bf_emma" }).ai === "bf_emma", "ai voice setting is checked");
@@ -163,5 +165,39 @@ ok(2 * r1 >= chord && 2 * r2 >= chord && Math.abs(r1 - r2) > 2, "crescent arcs f
 	for (const [vid] of K.AI_VOICES) { const f = path.join(vdir, vid, "index.json"); if (!fs.existsSync(f)) continue; const j = JSON.parse(fs.readFileSync(f, "utf8")); ok(j.keys.length === keys.size && j.keys.every((k) => keys.has(k) && fs.existsSync(path.join(vdir, vid, k + ".mp3"))), vid + " clips match the lines"); }
 }
 
+
+// ---------- Bible stories (bible.js) ----------
+{
+	ok(K.BIBLE.length === 14, "14 Bible stories");
+	ok(K.MODES.bible && K.MODES.bible.cats.length === 14 && K.MODES.bible.order, "bible mode: every story, in order");
+	const kjv = /\b(thou|thy|hath|ye|unto|spake|LORD)\b/;
+	K.BIBLE.forEach((s) => {
+		ok(s.pages.length === 4, "4 pages " + s.id);
+		ok(s.verse && /^(Genesis|Exodus|Psalm|Jonah|Daniel|Luke|Mark|John) \d+:\d+$/.test(s.ref), "verse + reference " + s.id);
+		ok(K.deck("bible", [s.cat]).join() === s.pages.join(), "deck of one story in page order " + s.id);
+		const last = K.BY_ID[s.pages[3]];
+		ok(last.verse === s.verse && K.verseSay(last).indexOf("LORD") < 0, "verse on the last page, LORD said as Lord " + s.id);
+		ok(K.coverPage(s) >= 1 && K.coverPage(s) <= 4, "cover page " + s.id);
+		s.pages.forEach((id) => { const it = K.BY_ID[id]; ok(it.text.length < 170, "short page text " + id); ok(it.ph === "/kids/img/bible/" + it.key + ".jpg?v=1", "photo path " + id); ok(fs.existsSync(path.join(__dirname, "../mes.fm/kids/img/bible/" + it.key + ".jpg")), "photo file " + id); ok(!kjv.test(it.text), "own words, not KJV, on " + id); });
+	});
+	ok(K.sayRef("Genesis 1:1") === "Genesis chapter 1, verse 1" && K.sayRef("Psalm 23:1") === "Psalm 23, verse 1", "references read out");
+	// quiz: no fail state, exactly one right answer, no repeats, the right answer is always there, every age
+	for (let a = 1; a <= 3; a++) {
+		const seen = new Set(); let last = "";
+		for (let sd = 1; sd < 400; sd++) for (const nc of [2, 3, 4]) {
+			const q = K.bibleQ(a, K.rng(sd * 13 + a), last, nc);
+			ok(q.choices.length === nc, "bible q " + a + " has " + nc + " choices");
+			ok(q.choices.filter((c) => !c.no).length === 1 && !q.choices[q.ans].no, "one right answer " + a);
+			ok(new Set(q.choices.map((c) => c.v)).size === nc, "no repeated choice " + a);
+			ok(q.choices.every((c, k) => k === q.ans || /Try again!$/.test(c.no)), "gentle try again " + a);
+			ok(q.key !== last || sd === 1, "no same question twice in a row " + a);
+			last = q.key; seen.add(q.key);
+			if (a === 1) q.choices.forEach((c) => ok(c.show.t === "pic" && fs.existsSync(path.join(__dirname, "../mes.fm" + c.show.ph.split("?")[0])), "story picture exists " + c.v));
+		}
+		ok(seen.size >= (a === 1 ? 14 : a === 2 ? 16 : 20), "every question comes up, age " + a + " (" + seen.size + ")");
+	}
+	K.BTHINGS.forEach((t) => ok(K.BIBLE_BY[t[0]], "thing question story " + t[0]));
+	K.BNAMES.forEach((t) => ok(K.BIBLE_BY[t[0]] && t[3].indexOf(t[2]) < 0, "name question " + t[1]));
+}
 console.log(bad ? bad + " of " + n + " checks FAILED" : "all " + n + " checks passed");
 process.exit(bad ? 1 : 0);

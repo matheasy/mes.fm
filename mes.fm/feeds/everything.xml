@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 10 Dec 2026 03:03:56 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 11 Dec 2026 06:15:00 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Iran War Tracker</title>
+    <link>https://mes.fm/iran-war-tracker</link>
+    <guid isPermaLink="true">https://mes.fm/iran-war-tracker</guid>
+    <pubDate>Fri, 11 Dec 2026 06:15:00 GMT</pubDate>
+    <category>Tools</category>
+    <description>A map of reported strikes both ways, each with its source, ships through the Strait of Hormuz each day, energy damage, oil prices, war costs, odds and news. In 13 languages.</description>
+    <media:thumbnail url="https://mes.fm/img/iran-war-tracker-logo.png"/>
+  </item>
   <item>
     <title>Market Cap</title>
     <link>https://mes.fm/market-cap</link>
@@ -722,15 +731,6 @@
     <category>Tools</category>
     <description>Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations or comments. Up next list, save for later, resume, speed.</description>
     <media:thumbnail url="https://mes.fm/img/watch-logo.png"/>
-  </item>
-  <item>
-    <title>GTA 6 Hub</title>
-    <link>https://mes.fm/gta</link>
-    <guid isPermaLink="true">https://mes.fm/gta</guid>
-    <pubDate>Sat, 07 Nov 2026 20:17:45 GMT</pubDate>
-    <category>Tools</category>
-    <description>Unofficial GTA 6 tools: the unlock time in your time zone, how long the 212 GB download takes, a stunt jump simulator and the latest news.</description>
-    <media:thumbnail url="https://mes.fm/img/gta-logo.png"/>
   </item>
 </channel>
 </rss>

@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-09T20:03:56-07:00",
-   "newest": "Market Cap",
+   "updated": "2026-12-10T23:15:00-07:00",
+   "newest": "Iran War Tracker",
    "latest": [
+    {
+     "t": "Iran War Tracker",
+     "l": "https://mes.fm/iran-war-tracker",
+     "d": "2026-12-10"
+    },
     {
      "t": "Market Cap",
      "l": "https://mes.fm/market-cap",
@@ -31,11 +36,6 @@
      "t": "Notes",
      "l": "https://mes.fm/notes",
      "d": "2026-12-07"
-    },
-    {
-     "t": "CRM",
-     "l": "https://mes.fm/crm",
-     "d": "2026-12-07"
     }
    ]
   },
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-09T20:03:56-07:00",
-   "newest": "Market Cap",
+   "updated": "2026-12-10T23:15:00-07:00",
+   "newest": "Iran War Tracker",
    "latest": [
+    {
+     "t": "Iran War Tracker",
+     "l": "https://mes.fm/iran-war-tracker",
+     "d": "2026-12-10"
+    },
     {
      "t": "Market Cap",
      "l": "https://mes.fm/market-cap",
@@ -70,11 +75,6 @@
      "t": "CRM",
      "l": "https://mes.fm/crm",
      "d": "2026-12-07"
-    },
-    {
-     "t": "Midterm Grade Calculator",
-     "l": "https://mes.fm/midterm-grade-calculator",
-     "d": "2026-12-06"
     }
    ]
   },

@@ -12,7 +12,7 @@ import path from "node:path";
 import os from "node:os";
 
 const here = path.dirname(new URL(import.meta.url).pathname);
-const K = createRequire(import.meta.url)(path.join(here, "lib.js"));
+const K = createRequire(import.meta.url)(path.join(here, "bible.js"));   // bible.js loads lib.js and adds the Bible stories
 const arg = (n) => { const a = process.argv.find((x) => x.startsWith("--" + n + "=")); const i = process.argv.indexOf("--" + n); return a ? a.split("=")[1] : i > 0 ? process.argv[i + 1] : null; };
 const kdir = arg("kokoro"); if (!kdir) { console.error("--kokoro <path to node_modules/kokoro-js> is required"); process.exit(1); }
 const only = (arg("only") || "").split(",").filter(Boolean), force = process.argv.includes("--force");

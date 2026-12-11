@@ -486,6 +486,7 @@
 		var seen = {}, out = [];
 		function add(text, letter) { vSentences(text).forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push([x, !!letter && /(^|[^A-Za-z'])[A-Z](?![A-Za-z'])/.test(x)]); } }); }
 		ITEMS.forEach(function (it) {
+			if (it.story) return;   // Bible story pages: their lines come from api.extraLines (bible.js)
 			var L = it.cat === "letters";
 			add(speakText(it, { count: true }), L); add(speakText(it, { count: false }), L); add(speakText(it, { soundWord: true }), L);
 			add(findPrompt(it), L); add(gentle(it), L); add(praise(it, function () { return 0; }), L);
@@ -493,6 +494,7 @@
 		});
 		PRAISE.forEach(function (p) { add(p); });
 		["Hello! Look, a cow. Moo!", "Hello! Let's play.", "Try again!"].forEach(function (t) { add(t); });
+		if (api.extraLines) api.extraLines().forEach(function (t) { add(t); });
 		return out;
 	}
 

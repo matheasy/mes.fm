@@ -463,6 +463,7 @@
     { "source": "/:k(shapes-and-colors|shapes-and-colours|kids-colors|kids-colours)", "destination": "/kids-shapes", "permanent": true },
     { "source": "/:k(counting|kids-counting|counting-for-kids)", "destination": "/kids-numbers", "permanent": true },
     { "source": "/:k(kids-maths|math-for-kids|math-games-for-kids|toddler-math|preschool-math)", "destination": "/kids-math", "permanent": true },
+    { "source": "/:k(bible-stories|bible-stories-for-kids|kids-bible-stories|bible-for-kids|childrens-bible|bible-quiz-for-kids|kids-bible-quiz|bible-kids)", "destination": "/kids-bible", "permanent": true },
     { "source": "/:k(yt-audio|audio-analyzer|youtube-audio-analyzer|youtube-loudness|loudness-meter|lufs-meter|lufs|audio-loudness|loudness-checker|lufs-checker|video-loudness)", "destination": "/youtube-audio", "permanent": true },
     { "source": "/:k(microphone-test|mic|mic-check|audio-test)", "destination": "/mic-test", "permanent": true },
     { "source": "/:k(pwned|password-leak|have-i-been-pwned|is-my-password-safe|password-checker|password-breach|password-breach-check|pwned-passwords|leaked-password|password-leaked|check-my-password)", "destination": "/password-check", "permanent": true },

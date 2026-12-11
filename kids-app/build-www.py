@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 build-www.py -- assemble kids-app/www/ (MES Kids, fm.mes.kids) from the live MES Kids pages: the hub mes.fm/kids and the six activities
-(kids-flashcards, kids-animal-sounds, kids-abc, kids-shapes, kids-numbers, kids-math), all run by one script, kids/js/kids.js.
+(kids-flashcards, kids-animal-sounds, kids-abc, kids-shapes, kids-numbers, kids-math, kids-bible), all run by one script, kids/js/kids.js.
 
 Each page keeps its tool block <div class="tu kd" id="kd">, the page's inline CSS and the script, inside a small app header (back arrow
 to the hub, menu). Web-only parts (site header, sidebar, comments, main.js, track.js, the FAQ text, the width switch) are left out.
@@ -35,6 +35,7 @@ PAGES = [  # (site folder, app file, title)
     ("kids-shapes", "shapes.html", "Shapes & Colours"),
     ("kids-numbers", "numbers.html", "Numbers"),
     ("kids-math", "math.html", "Math"),
+    ("kids-bible", "bible.html", "Bible Stories"),
 ]
 
 
@@ -156,7 +157,7 @@ def page(fname: str, title: str, css: str, tool: str, scripts: str) -> str:
 <nav id="menu" aria-label="Menu for grown-ups">
   <div class="sec">Games</div>
   <a href="index.html">All games</a><a href="flashcards.html">Flashcards</a><a href="animal-sounds.html">Animal Sounds</a><a href="abc.html">ABC</a>
-  <a href="shapes.html">Shapes &amp; Colours</a><a href="numbers.html">Numbers</a><a href="math.html">Math</a>
+  <a href="shapes.html">Shapes &amp; Colours</a><a href="numbers.html">Numbers</a><a href="math.html">Math</a><a href="bible.html">Bible Stories</a>
   <div class="sec">For grown-ups (opens the browser)</div>
   <a href="%(ext)s/kids" target="_blank" rel="noopener">MES Kids website</a>
   <a href="%(ext)s/privacy-policy#kids-app" target="_blank" rel="noopener">Privacy Policy</a>
