@@ -397,6 +397,7 @@ Notes for AI tools:
 - [MES Math Q/A 73: What is Thermal Expansion?](https://mes.fm/math-qa-73-thermal-expansion): MES Math Q/A 73: what is thermal expansion? Why materials grow when heated (ΔL = α L ΔT) and why atoms are easier to pull apart than to push together.
 - [MES Math Q/A 74 Stats](https://mes.fm/math-qa-74-stats): MES Math Q/A 74 livestream stats: views, watch time and audience numbers for the livestream. Mirrored from Hive and Telegram.
 - [MES Math Q/A 74: What are Lüders bands?](https://mes.fm/math-qa-74-luders-bands): MES Math Q/A 74: what are Lüders bands? Why stretched mild steel yields in one slanted band that creeps along the bar at about 55° while the force stays flat.
+- [MES Math Q/A 75 Stats](https://mes.fm/math-qa-75-stats): MES Math Q/A 75 livestream stats: views, watch time and audience numbers for the livestream. Mirrored from Hive and Telegram.
 - [MES Math Q/A 75: What is an Ufer ground?](https://mes.fm/math-qa-75-ufer-ground): MES Math Q/A 75 livestream, Wednesday December 9, 2026 at 10:30 AM Pacific: what is an Ufer ground?
 - [MES Math Q/A 7: How are Crop Circles Formed?](https://mes.fm/math-qa-7-crop-circles): MES Math Q/A 7 livestream: How are Crop Circles Formed? Math and physics questions answered live. Mirrored from the Hive blockchain.
 - [MES Math Q/A 8: What are High Frequency Radio Waves?](https://mes.fm/math-qa-8-high-frequency-radio-waves): MES Math Q/A 8 livestream: What are High Frequency Radio Waves? Math and physics questions answered live. Mirrored from the Hive blockchain.

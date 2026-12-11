@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 10 Dec 2026 03:00:52 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 03:03:56 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Market Cap</title>
+    <link>https://mes.fm/market-cap</link>
+    <guid isPermaLink="true">https://mes.fm/market-cap</guid>
+    <pubDate>Thu, 10 Dec 2026 03:03:56 GMT</pubDate>
+    <category>Tools</category>
+    <description>The biggest companies, cryptocurrencies, gold and silver ranked live by market value: list, treemap, and an animated race of the leaders since 2010.</description>
+    <media:thumbnail url="https://mes.fm/img/market-cap-logo.png"/>
+  </item>
   <item>
     <title>Watermark Remover &amp; Magic Eraser</title>
     <link>https://mes.fm/watermark-remover</link>
@@ -722,15 +731,6 @@
     <category>Tools</category>
     <description>Unofficial GTA 6 tools: the unlock time in your time zone, how long the 212 GB download takes, a stunt jump simulator and the latest news.</description>
     <media:thumbnail url="https://mes.fm/img/gta-logo.png"/>
-  </item>
-  <item>
-    <title>Stunt Jump Simulator</title>
-    <link>https://mes.fm/gta-stunt-jump-simulator</link>
-    <guid isPermaLink="true">https://mes.fm/gta-stunt-jump-simulator</guid>
-    <pubDate>Sat, 07 Nov 2026 20:17:45 GMT</pubDate>
-    <category>Tools</category>
-    <description>Jump cars, bikes and monster trucks over gaps and canyons with real suspension physics: airtime, rotation, landing g-force and the speed window for a clean landing.</description>
-    <media:thumbnail url="https://mes.fm/img/gta-stunt-jump-simulator-logo.png"/>
   </item>
 </channel>
 </rss>

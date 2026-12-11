@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 10 Dec 2026 03:00:52 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 03:03:56 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Market Cap</title>
+    <link>https://mes.fm/market-cap</link>
+    <guid isPermaLink="true">https://mes.fm/market-cap</guid>
+    <pubDate>Thu, 10 Dec 2026 03:03:56 GMT</pubDate>
+    <category>Tools</category>
+    <description>The biggest companies, cryptocurrencies, gold and silver ranked live by market value: list, treemap, and an animated race of the leaders since 2010.</description>
+    <media:thumbnail url="https://mes.fm/img/market-cap-logo.png"/>
+  </item>
   <item>
     <title>Watermark Remover &amp; Magic Eraser</title>
     <link>https://mes.fm/watermark-remover</link>
@@ -452,15 +461,6 @@
     <category>Calculators</category>
     <description>Animal speeds (running, flying, swimming), strength, jumps and falls scaled to human size.</description>
     <media:thumbnail url="https://mes.fm/img/relative-speed-calculator-logo.png"/>
-  </item>
-  <item>
-    <title>Party Invitations &amp; RSVP</title>
-    <link>https://mes.fm/party</link>
-    <guid isPermaLink="true">https://mes.fm/party</guid>
-    <pubDate>Sat, 07 Nov 2026 19:53:11 GMT</pubDate>
-    <category>Tools</category>
-    <description>Make a themed invitation, send one link and see who&#x27;s coming: Going / Maybe / Can&#x27;t go, plus-ones, waitlist, what to bring. No sign-up for anyone.</description>
-    <media:thumbnail url="https://mes.fm/img/party-logo.png"/>
   </item>
 </channel>
 </rss>

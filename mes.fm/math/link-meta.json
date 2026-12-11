@@ -2065,6 +2065,24 @@
       }
     ]
   },
+  "https://mes.fm/math-qa-75-stats": {
+    "image": "https://mes.fm/math-qa-75-stats/img/stats-screen.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://inleo.io/threads/view/mes/re-leothreads-3bp1oelqq"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35768"
+      },
+      {
+        "label": "More math links",
+        "href": "https://mes.fm/math"
+      }
+    ]
+  },
   "https://mes.fm/math-qa-74-stats": {
     "image": "https://mes.fm/math-qa-74-stats/img/stats-screen.jpg",
     "watchLinks": [],
