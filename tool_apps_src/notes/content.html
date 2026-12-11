@@ -14,7 +14,8 @@
 			</div>
 			<div class="nt-penopt" id="nt-penopt" hidden>
 				<span class="nt-swatches" id="nt-swatches"></span>
-				<label class="nt-mini" title="Pen size"><span>Size</span> <input type="range" id="nt-size" min="0.5" max="24" step="0.1"> <b id="nt-sizev"></b></label>
+				<label class="nt-mini" title="Pen size"><span>Size</span> <input type="range" id="nt-size" min="0.5" max="24" step="0.1"></label><input type="number" class="nt-sizen" id="nt-sizev" min="0.3" max="60" step="0.1" inputmode="decimal" aria-label="Pen size (type a number)" title="Type a size (0.3 to 60)">
+				<button type="button" class="nt-b nt-pohide" id="nt-pohide" title="Hide this strip. Click the pen you are using (or View ▾) to show it again.">✕</button>
 			</div>
 			<span class="nt-sep"></span>
 			<button type="button" class="nt-b" id="nt-undo" title="Undo (Ctrl+Z)">↶</button>
@@ -63,6 +64,8 @@
 					<div class="nt-seg" id="nt-bgseg"><button type="button" data-bg="none">None</button><button type="button" data-bg="lines">Lines</button><button type="button" data-bg="grid">Grid</button><button type="button" data-bg="dots">Dots</button></div>
 					<div class="nt-mh">Pen</div>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-press"> Thicker when I press harder</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-autopen"> A pen writes even in Type mode (Esc goes back to Type)</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-popt"> Show the colour and size strip under the pens</label>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-finger"> Draw with a finger too (else a finger scrolls)</label>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-cur"> Show where the pen is while it hovers</label>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-mcur"> Big pointer for the mouse too (for recordings)</label>
@@ -71,12 +74,15 @@
 			</div>
 			<button type="button" class="nt-b nt-rec" id="nt-recbtn" title="Record your notes as a video (R)">● <span class="nt-lbl">Record</span></button>
 			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><button type="button" class="nt-b" id="nt-recpause">❚❚</button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button></span>
+			<button type="button" class="nt-b" id="nt-hidebar" title="Hide this toolbar (B). Bring it back with the ⌄ tab at the top of the page, or B.">⌃</button>
 			<div class="nt-dd">
 				<button type="button" class="nt-b" id="nt-filebtn" aria-expanded="false" aria-controls="nt-filemenu">💾 <span class="nt-lbl">Save</span> ▾</button>
 				<div class="nt-menu nt-menu--r" id="nt-filemenu" hidden>
 					<div class="nt-state" id="nt-state">Saved in this browser.</div>
 					<div class="nt-mh">Keep them in your cloud</div>
 					<div class="nt-cloudrow" id="nt-cloudrow"></div>
+					<button type="button" data-file="cloudopen">☁ Open my notes from OneDrive, Dropbox or Google Drive</button>
+					<p class="tu-note nt-mnote">On another computer: press the button above, sign in to the same account and pick your notes file. Pictures and videos are inside the file.</p>
 					<div class="nt-mh">Files</div>
 					<button type="button" data-file="backup">⬇ Download all notes (.mesnotes)</button>
 					<button type="button" data-file="restore">⬆ Open a .mesnotes file (adds to these)</button>
@@ -88,11 +94,12 @@
 			</div>
 		</div>
 
+		<button type="button" class="nt-showbar" id="nt-showbar" hidden title="Show the toolbar (B)">⌄ <span>Toolbar</span></button>
 		<div class="nt-body" id="nt-body">
 			<aside class="nt-side" id="nt-side" aria-label="Notebooks and sections">
 				<div class="nt-sidetools">
 					<button type="button" class="nt-b nt-sb" id="nt-flip" title="Move the lists to the other side">⇄ <span>Other side</span></button>
-					<button type="button" class="nt-b nt-sb" id="nt-hidep" title="Hide the lists (\). Bring them back with ☰ or the tab at the edge of the page.">‹ <span>Hide</span></button>
+					<button type="button" class="nt-b nt-sb" id="nt-hidep" title="Hide this list (the page list stays). Bring it back with ☰ at the top of the page list, or the tab at the edge of the page.">‹ <span>Hide</span></button>
 				</div>
 				<div class="nt-book">
 					<button type="button" class="nt-bookbtn" id="nt-bookbtn" aria-expanded="false"><span class="nt-bookdot" id="nt-bookdot"></span><span id="nt-bookname">Notebook</span> ▾</button>
@@ -104,7 +111,7 @@
 				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" aria-label="Width of the notebook list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
 			<aside class="nt-pagesp" id="nt-pagesp" aria-label="Pages">
-				<div class="nt-phead"><span id="nt-sechead">Pages</span><button type="button" class="nt-b nt-addp" id="nt-addpage" title="New page (Ctrl+N)">＋ Page</button></div>
+				<div class="nt-phead"><button type="button" class="nt-b nt-sb" id="nt-showside" title="Show the notebook and section list" hidden>☰</button><span id="nt-sechead">Pages</span><button type="button" class="nt-b nt-addp" id="nt-addpage" title="New page (Ctrl+N)">＋ Page</button><button type="button" class="nt-b nt-sb" id="nt-hidepg" title="Hide the page list (the notebook list stays)">‹</button></div>
 				<div class="nt-plist" id="nt-plist" role="listbox" aria-label="Pages"></div>
 				<div class="nt-grip nt-grip--pages" id="nt-pgrip" role="separator" aria-orientation="vertical" aria-label="Width of the page list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
@@ -150,8 +157,12 @@
 			<label class="nt-chk"><input type="checkbox" id="nt-rhide"> Hide the notebook and page lists while recording</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rcount"> Count down 3, 2, 1 before it starts</label>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
+			<details class="nt-keys" id="nt-rkeysbox"><summary>⌨ Keyboard shortcuts for recording</summary>
+				<p class="tu-note">Press <b>Change</b>, then the key (or key combination) you want. Function keys such as <kbd>F4</kbd> also work while you type in a text box.</p>
+				<div class="nt-keylist" id="nt-rkeys"></div>
+			</details>
 			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
-			<p class="tu-note">Nothing is uploaded: the video is made in your browser. Keys while recording: <kbd>R</kbd> stop, <kbd>P</kbd> pause. From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
+			<p class="tu-note">Nothing is uploaded: the video is made in your browser. From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
 			<div id="nt-rdone" hidden>
 				<h3 class="nt-h3">Your recording</h3>
 				<video id="nt-rvideo" controls playsinline></video>

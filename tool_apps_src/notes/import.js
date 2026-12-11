@@ -13,12 +13,16 @@
 		function stat(t) { $("nt-impstat").textContent = t; }
 
 		/* ---------- backup zip ---------- */
+		var warnedLinks = 0;
 		function makeBackup() {
-			return api.flushAll().then(api.pagesAll).then(function (pages) {
+			return (api.localizeAll ? api.localizeAll().catch(function () { return 0; }) : Promise.resolve(0)).then(function (fails) {
+				if (fails && fails !== warnedLinks) { warnedLinks = fails; api.toast(fails + (fails > 1 ? " pictures are" : " picture is") + " only a link to another website (it could not be copied in), so on other computers it shows only if that site lets it."); }
+				return api.flushAll();
+			}).then(api.pagesAll).then(function (pages) {
 				var L = api.lib(), keys = N.blobKeys(pages);
 				Object.keys(pages).forEach(function (k) { pages[k].ink.forEach(function (s) { delete s._b; }); });
 				var files = [{ name: "notes.json", data: new TextEncoder().encode(JSON.stringify(N.backup(L, pages))) }];
-				return keys.reduce(function (pr, k) { return pr.then(function () { return api.blobGet(k).then(function (b) { if (!b || b.size > 80 * 1048576) return; return b.arrayBuffer().then(function (ab) { files.push({ name: "blobs/" + k + "|" + (b.type || "application/octet-stream").replace(/[^\w.+\/-]/g, ""), data: new Uint8Array(ab) }); }); }); }); }, Promise.resolve()).then(function () { return I.zipStore(files); });
+				return keys.reduce(function (pr, k) { return pr.then(function () { return api.blobGet(k).then(function (b) { if (!b) return; if (b.size > 80 * 1048576) { api.toast("A video over 80 MB is kept only in this browser (too big for the notes file)."); return; } return b.arrayBuffer().then(function (ab) { files.push({ name: "blobs/" + k + "|" + (b.type || "application/octet-stream").replace(/[^\w.+\/-]/g, ""), data: new Uint8Array(ab) }); }); }); }); }, Promise.resolve()).then(function () { return I.zipStore(files); });
 			});
 		}
 		function readBackup(u8) {

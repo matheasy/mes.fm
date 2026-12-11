@@ -8,8 +8,47 @@
 	window.NTRecord = function (api) {
 		var $ = api.$, R = window.MESRec, ui = api.ui;
 		if (!R) return;
-		var KEY = "mes-notes:rec", o = { what: "page", mic: "default", sys: true, cam: false, hide: true, count: true, fmt: "mp4" };
+		var KEY = "mes-notes:rec", o = { what: "page", mic: "default", sys: true, cam: false, hide: true, count: true, fmt: "mp4", keys: null };
 		try { Object.assign(o, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* ignore */ }
+		/* keyboard shortcuts for recording: MES's own default is F4 = pause / resume, everything else off */
+		var KEYACTS = [["pause", "Pause / resume"], ["start", "Start / stop recording"], ["restart", "Start the take again (throw this one away)"], ["shot", "Screenshot of the page (PNG)"]];
+		if (!o.keys || typeof o.keys !== "object") o.keys = { pause: "F4", start: "", restart: "", shot: "" };
+		function keyName(e) {
+			var k = e.key; if (!k || /^(Control|Shift|Alt|Meta|OS|Dead|Unidentified|Process)$/.test(k)) return "";
+			if (k === " ") k = "Space"; else if (k.length === 1) k = k.toUpperCase();
+			return (e.ctrlKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey ? "Shift+" : "") + (e.metaKey ? "Cmd+" : "") + k;
+		}
+		var capturing = "";
+		function paintKeys() {
+			var box = $("nt-rkeys"); if (!box) return;
+			box.innerHTML = KEYACTS.map(function (a) { var k = o.keys[a[0]] || ""; return '<div class="nt-keyrow"><span>' + api.esc(a[1]) + '</span><kbd class="nt-kname' + (k ? "" : " is-off") + '">' + (capturing === a[0] ? "Press a key…" : api.esc(k || "Off")) + '</kbd><button type="button" class="nt-b" data-kset="' + a[0] + '">' + (capturing === a[0] ? "Cancel" : "Change") + '</button>' + (k ? '<button type="button" class="nt-b" data-koff="' + a[0] + '" title="Turn this shortcut off">Off</button>' : "") + "</div>"; }).join("") +
+				'<div class="nt-keyrow"><button type="button" class="nt-b" data-kdef="1">Back to MES settings (F4 = pause, the rest off)</button></div>';
+		}
+		$("nt-rkeys").addEventListener("click", function (e) {
+			var b = e.target.closest("button"); if (!b) return;
+			if (b.dataset.kset) capturing = capturing === b.dataset.kset ? "" : b.dataset.kset;
+			else if (b.dataset.koff) { o.keys[b.dataset.koff] = ""; save(); }
+			else if (b.dataset.kdef) { o.keys = { pause: "F4", start: "", restart: "", shot: "" }; capturing = ""; save(); }
+			paintKeys();
+		});
+		/* one listener, before the page's own keys: catches a new shortcut while "Press a key…" shows, then runs the shortcuts */
+		window.addEventListener("keydown", function (e) {
+			if (capturing) {
+				if (e.key === "Escape") { capturing = ""; paintKeys(); e.preventDefault(); e.stopPropagation(); return; }
+				var n = keyName(e); if (!n) return;
+				e.preventDefault(); e.stopPropagation();
+				Object.keys(o.keys).forEach(function (a) { if (o.keys[a] === n) o.keys[a] = ""; });
+				o.keys[capturing] = n; capturing = ""; save(); paintKeys(); return;
+			}
+			var name = keyName(e); if (!name || e.repeat) return;
+			var act = Object.keys(o.keys).filter(function (a) { return o.keys[a] === name; })[0]; if (!act) return;
+			var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+			/* plain letters, digits and Space stay typing keys while you type in a box */
+			if (typing && !/^F\d+$/.test(name) && !/^(Ctrl|Alt|Cmd)\+/.test(name)) return;
+			if (!rec && act !== "start") return;
+			e.preventDefault(); e.stopPropagation();
+			if (act === "pause") pause(); else if (act === "start") { if (rec) stop(); else start(); } else if (act === "restart") restart(); else if (act === "shot") shot();
+		}, true);
 		function save() { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } }
 		var canShare = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
 		var rec = null, timer = new R.Timer(), tick = 0, last = null, camStream = null, meterStop = null, panesBefore = true;
@@ -22,6 +61,7 @@
 			$("nt-rsyslab").textContent = o.what === "page" ? "Record the sound of videos playing on the page" : "Record the computer's sound (if your browser offers it)";
 			$("nt-rsys").checked = o.sys; $("nt-rcam").checked = o.cam; $("nt-rhide").checked = o.hide; $("nt-rcount").checked = o.count; $("nt-rfmt").value = o.fmt;
 			$("nt-rhide").closest("label").hidden = o.what !== "page";
+			paintKeys();
 		}
 		$("nt-rwhat").onclick = function (e) { var b = e.target.closest("button"); if (b) { o.what = b.dataset.v; save(); paint(); } };
 		[["nt-rsys", "sys"], ["nt-rcam", "cam"], ["nt-rhide", "hide"], ["nt-rcount", "count"]].forEach(function (x) { $(x[0]).onchange = function () { o[x[1]] = this.checked; save(); if (x[1] === "cam") camera(o.cam); }; });
@@ -79,7 +119,7 @@
 		$("nt-rgo").onclick = start;
 		$("nt-recstop").onclick = function () { stop(); };
 		$("nt-recpause").onclick = function () { pause(); };
-		api.recKey = function (k) { if (!rec) { if (k === "r" && document.activeElement === document.body) { $("nt-recbtn").click(); return true; } return false; } if (k === "r") stop(); else if (k === "p") pause(); return true; };
+		api.recKey = function () { return false; };
 
 		function start() {
 			if (meterStop) meterStop();
@@ -126,19 +166,42 @@
 			var mr;
 			try { mr = new MediaRecorder(stream, pick ? { mimeType: pick.type, videoBitsPerSecond: R.bitrate(w, h, 30, 1), audioBitsPerSecond: 160000 } : {}); }
 			catch (e) { disp.getTracks().forEach(function (t) { t.stop(); }); api.toast("Could not start recording: " + e.message); return; }
-			var chunks = [];
-			mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-			mr.onstop = function () {
+			var chunks = [], again = false;
+			function hook(m) {
+				m.ondataavailable = function (e) { if (e.data && e.data.size && !again) chunks.push(e.data); };
+				m.onstop = function () {
+					if (again) {
+						/* "start again": same screen, microphone and sound, a fresh recorder; the old take is thrown away */
+						again = false; chunks = [];
+						try { var m2 = new MediaRecorder(stream, pick ? { mimeType: pick.type, videoBitsPerSecond: R.bitrate(w, h, 30, 1), audioBitsPerSecond: 160000 } : {}); } catch (x) { api.toast("Could not start again: " + x.message); finish(); return; }
+						hook(m2); if (rec) rec.mr = m2; m2.start(1000); timer.start(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; mark(); api.toast("Started again: the last take was thrown away.");
+						return;
+					}
+					finish();
+				};
+			}
+			hook(mr);
+			function finish() {
 				disp.getTracks().forEach(function (t) { t.stop(); }); if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); if (ac) ac.close();
 				var type = (pick && pick.type) || mr.mimeType || "video/webm", blob = new Blob(chunks, { type: type.split(";")[0] }), ext = R.extOf(type);
 				done(blob, R.fileName("Notes recording", new Date(), ext), timer.elapsed(performance.now()));
-			};
-			rec = { mr: mr, disp: disp, mic: mic };
+			}
+			rec = { mr: mr, disp: disp, mic: mic, again: function () { again = true; try { rec.mr.stop(); } catch (x) { again = false; } } };
 			mr.start(1000); timer.start(performance.now());
 			$("nt-recbtn").hidden = true; $("nt-recbar").hidden = false; $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚";
 			clearInterval(tick); tick = setInterval(function () { $("nt-rectime").textContent = R.fmtTime(timer.elapsed(performance.now())); }, 250);
 			$("nt-rectime").textContent = "0:00"; mark();
 			if (pick && pick.fallback) api.toast("Recording as WebM (this browser can't make MP4).");
+		}
+		function restart() { if (!rec || !rec.again) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
+		/* a picture of what is being recorded (the cropped page, or the shared screen), saved as a PNG */
+		function shot() {
+			if (!rec) return; var vt = rec.disp.getVideoTracks()[0]; if (!vt) return;
+			var grab = window.ImageCapture ? new window.ImageCapture(vt).grabFrame() : new Promise(function (res, rej) { var v = document.createElement("video"); v.muted = true; v.playsInline = true; v.srcObject = new MediaStream([vt]); v.onloadeddata = function () { createImageBitmap(v).then(function (b) { v.srcObject = null; res(b); }, rej); }; v.play().catch(rej); });
+			grab.then(function (bm) {
+				var c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height; c.getContext("2d").drawImage(bm, 0, 0);
+				c.toBlob(function (b) { if (!b) return; var d = new Date(), p = function (x) { return (x < 10 ? "0" : "") + x; }; api.download(b, "Notes screenshot " + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + "." + p(d.getMinutes()) + "." + p(d.getSeconds()) + ".png"); api.toast("Screenshot saved."); }, "image/png");
+			}).catch(function (e) { api.toast("Could not take the screenshot: " + (e.message || e)); });
 		}
 		function pause() {
 			if (!rec) return;

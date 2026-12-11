@@ -9,7 +9,7 @@
 	function $(id) { return document.getElementById(id); }
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 	var UKEY = "mes-notes:ui";
-	var ui = { tool: "type", pen: 0, pens: N.PENS.map(function (p) { return Object.assign({ k: "pen" }, p); }), press: true, finger: false, cur: true, mcur: false, light: false, panes: true, sw: 0, pw: 0, z: 1, right: false, toc: false, tocm: "", tw: 0 };
+	var ui = { tool: "type", pen: 0, pens: N.PENS.map(function (p) { return Object.assign({ k: "pen" }, p); }), press: true, finger: false, cur: true, mcur: false, light: false, panes: true, sw: 0, pw: 0, z: 1, right: false, toc: false, tocm: "", tw: 0, hs: false, hp: false, nobar: false, popt: true, autopen: true };
 	try { var u0 = JSON.parse(localStorage.getItem(UKEY) || "null"); if (u0) { ui = Object.assign(ui, u0); if (!Array.isArray(ui.pens) || !ui.pens.length) ui.pens = N.PENS.slice(); } } catch (e) { /* ignore */ }
 	function saveUi() { try { localStorage.setItem(UKEY, JSON.stringify(ui)); } catch (e) { /* ignore */ } }
 
@@ -78,6 +78,23 @@
 		clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, undo ? 7000 : 2600);
 	}
 
+	/* ---------- in-page questions (window.prompt / confirm leave full screen and Fill window, so the page asks itself) ---------- */
+	function ask(o) {
+		return new Promise(function (res) {
+			var prevFocus = document.activeElement, d = document.createElement("div");
+			d.className = "nt-pop nt-ask"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+			d.innerHTML = '<div class="nt-pophead"><h2>' + esc(o.title || "") + '</h2><button type="button" class="nt-b" data-x aria-label="Cancel">✕</button></div>' + (o.text ? '<p class="nt-asktext">' + esc(o.text) + "</p>" : "") +
+				(o.confirm ? "" : '<input type="text" class="nt-askin" autocomplete="off" spellcheck="false">') +
+				'<div class="nt-popacts"><button type="button" class="tu-btn ' + (o.danger ? "nt-dangerbtn" : "tu-btn--primary") + '" data-ok>' + esc(o.ok || "OK") + '</button><button type="button" class="tu-btn tu-btn--ghost" data-x>Cancel</button></div>';
+			root.appendChild(d);
+			var inp = d.querySelector("input");
+			if (inp) { inp.value = o.value || ""; if (o.placeholder) inp.placeholder = o.placeholder; setTimeout(function () { inp.focus(); inp.select(); }, 0); } else setTimeout(function () { d.querySelector("[data-ok]").focus(); }, 0);
+			function end(v) { d.remove(); if (prevFocus && prevFocus.focus && o.refocus !== false) { try { prevFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } res(v); }
+			d.addEventListener("click", function (e) { if (e.target.closest("[data-ok]")) end(inp ? inp.value : true); else if (e.target.closest("[data-x]")) end(inp ? null : false); });
+			d.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); end(inp ? null : false); } else if (e.key === "Enter" && (inp || e.target.closest("[data-ok]"))) { e.preventDefault(); end(inp ? inp.value : true); } });
+		});
+	}
+
 	/* ---------- panes ---------- */
 	function book() { return N.find(L.books, cur.book) || L.books[0]; }
 	function paintBook() {
@@ -126,8 +143,8 @@
 		var items = [{ head: "Notebooks" }];
 		L.books.forEach(function (b) { items.push({ html: '<span style="display:inline-block;width:0.8em;height:1em;border-radius:2px;vertical-align:-2px;margin-right:0.6em;background:' + esc(b.color) + '"></span>' + esc(b.name) + (b.id === cur.book ? " ✓" : ""), f: function () { openBook(b.id); } }); });
 		items.push("-");
-		items.push({ t: "＋ New notebook", f: function () { var n = prompt("Name of the new notebook", "New notebook"); if (!n) return; var t = now(), b = { id: N.uid(), name: n.trim().slice(0, 120) || "Notebook", color: N.COLORS[L.books.length % N.COLORS.length], c: t, u: t }; L.books.push(b); var s = { id: N.uid(), book: b.id, name: "New section", color: N.COLORS[0], o: 1, c: t, u: t }; L.secs.push(s); touchLib(); openBook(b.id); } });
-		items.push({ t: "✎ Rename this notebook", f: function () { var b = book(), n = prompt("Notebook name", b.name); if (n && n.trim()) { b.name = n.trim().slice(0, 120); b.u = now(); touchLib(); paintBook(); } } });
+		items.push({ t: "＋ New notebook", f: function () { ask({ title: "New notebook", value: "New notebook", ok: "Make it" }).then(function (n) { if (!n || !n.trim()) return; var t = now(), b = { id: N.uid(), name: n.trim().slice(0, 120) || "Notebook", color: N.COLORS[L.books.length % N.COLORS.length], c: t, u: t }; L.books.push(b); var s = { id: N.uid(), book: b.id, name: "New section", color: N.COLORS[0], o: 1, c: t, u: t }; L.secs.push(s); touchLib(); openBook(b.id); }); } });
+		items.push({ t: "✎ Rename this notebook", f: function () { var b = book(); ask({ title: "Notebook name", value: b.name, ok: "Rename" }).then(function (n) { if (n && n.trim()) { b.name = n.trim().slice(0, 120); b.u = now(); touchLib(); paintBook(); } }); } });
 		items.push({ t: "🎨 Notebook colour", f: function () { colorMenu($("nt-bookbtn"), function (c) { var b = book(); b.color = c; b.u = now(); touchLib(); paintBook(); }); } });
 		if (L.books.length > 1) items.push({ t: "🗑 Delete this notebook", danger: true, f: function () { delBook(book().id); } });
 		menuAt($("nt-bookbtn"), items);
@@ -135,7 +152,9 @@
 	function delBook(id) {
 		var b = N.find(L.books, id); if (!b || L.books.length < 2) return;
 		var secs = L.secs.filter(function (s) { return s.book === id; }), pages = L.pages.filter(function (p) { return secs.some(function (s) { return s.id === p.sec; }); });
-		if (!confirm('Delete the notebook "' + b.name + '" with its ' + secs.length + " sections and " + pages.length + " pages?")) return;
+		ask({ confirm: true, danger: true, title: "Delete this notebook?", text: 'The notebook "' + b.name + '" with its ' + secs.length + " sections and " + pages.length + " pages. You can undo it right after.", ok: "Delete" }).then(function (yes) { if (yes) delBook2(b, secs, pages); });
+	}
+	function delBook2(b, secs, pages) {
 		var snap = JSON.stringify({ b: b, secs: secs, pages: pages }), t = now();
 		L.books = L.books.filter(function (x) { return x !== b; }); L.secs = L.secs.filter(function (s) { return secs.indexOf(s) < 0; }); L.pages = L.pages.filter(function (p) { return pages.indexOf(p) < 0; });
 		[b].concat(secs, pages).forEach(function (x) { L.tomb[x.id] = t; });
@@ -159,21 +178,26 @@
 		if (N.secsOf(L, cur.book).length > 1) items.push({ t: "🗑 Delete section", danger: true, f: function () { delSec(id); } });
 		menuAt({ getBoundingClientRect: function () { return { left: e.clientX, bottom: e.clientY, top: e.clientY }; } }, items);
 	});
-	function renameSec(id) { var s = N.find(L.secs, id), n = s && prompt("Section name", s.name); if (n && n.trim()) { s.name = n.trim().slice(0, 120); s.u = now(); touchLib(); paintSecs(); } }
+	function renameSec(id) { var s = N.find(L.secs, id); if (!s) return; ask({ title: "Section name", value: s.name, ok: "Rename" }).then(function (n) { if (n && n.trim()) { s.name = n.trim().slice(0, 120); s.u = now(); touchLib(); paintSecs(); } }); }
 	function delSec(id) {
 		var s = N.find(L.secs, id); if (!s) return;
 		var pages = L.pages.filter(function (p) { return p.sec === id; });
-		if (pages.length && !confirm('Delete the section "' + s.name + '" and its ' + pages.length + " pages?")) return;
-		var t = now(), snap = JSON.stringify({ s: s, pages: pages });
+		if (pages.length) { ask({ confirm: true, danger: true, title: "Delete this section?", text: 'The section "' + s.name + '" and its ' + pages.length + " pages. You can undo it right after.", ok: "Delete" }).then(function (yes) { if (yes) delSec2(s, pages); }); return; }
+		delSec2(s, pages);
+	}
+	function delSec2(s, pages) {
+		var id = s.id, t = now(), snap = JSON.stringify({ s: s, pages: pages });
 		L.secs = L.secs.filter(function (x) { return x !== s; }); L.pages = L.pages.filter(function (p) { return p.sec !== id; });
 		L.tomb[id] = t; pages.forEach(function (p) { L.tomb[p.id] = t; });
 		touchLib(); var first = N.secsOf(L, cur.book)[0]; openSec(first ? first.id : "");
 		toast("Section deleted.", function () { var o = JSON.parse(snap); delete L.tomb[o.s.id]; o.s.u = now(); L.secs.push(o.s); o.pages.forEach(function (p) { delete L.tomb[p.id]; p.u = now(); L.pages.push(p); }); touchLib(); openSec(o.s.id); });
 	}
 	$("nt-addsec").onclick = function () {
-		var n = prompt("Name of the new section", "New section"); if (!n) return;
-		var t = now(), list = N.secsOf(L, cur.book), s = { id: N.uid(), book: cur.book, name: n.trim().slice(0, 120) || "Section", color: N.COLORS[(list.length + 1) % N.COLORS.length], o: N.nextOrder(list), c: t, u: t };
-		L.secs.push(s); touchLib(); openSec(s.id);
+		ask({ title: "New section", value: "New section", ok: "Make it" }).then(function (n) {
+			if (!n) return;
+			var t = now(), list = N.secsOf(L, cur.book), s = { id: N.uid(), book: cur.book, name: n.trim().slice(0, 120) || "Section", color: N.COLORS[(list.length + 1) % N.COLORS.length], o: N.nextOrder(list), c: t, u: t };
+			L.secs.push(s); touchLib(); openSec(s.id);
+		});
 	};
 	function dnd(box, sel, kind) {
 		box.addEventListener("dragstart", function (e) { var b = e.target.closest(sel); if (!b) return; dragItem = { kind: kind, id: b.dataset.id }; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", b.textContent); } catch (x) { /* ignore */ } });
@@ -318,6 +342,49 @@
 	}
 	/* pictures inside a text box keep their file in the blob store (data-key); blob: links die with the tab */
 	function inlinePics(el) { el.querySelectorAll(".nt-tx img[data-key]").forEach(function (im) { blobUrl(im.getAttribute("data-key")).then(function (u) { if (u) im.src = u; }); }); }
+	/* pictures must live in the blob store (and so in the .mesnotes file), not only as a link: a picture pasted from OneNote on the
+	   web or another site points at an address that may need that site's sign-in, and a blob: address dies with the tab. These copy
+	   such pictures in (straight, or through mes.fm/api/image-fetch when the site blocks it) and give them a data-key. */
+	var picFail = {};
+	function grabPic(src) {
+		if (!src || picFail[src]) return Promise.resolve("");
+		var direct = /^(data:image\/|blob:)/i.test(src) ? fetch(src) : /^https:/i.test(src) ? fetch(src, { mode: "cors", credentials: "omit" }) : Promise.reject(new Error("no"));
+		function ok(r) { if (!r.ok) throw new Error(r.status); return r.blob().then(function (b) { if (!/^image\//.test(b.type) && b.type) throw new Error("not a picture"); return b; }); }
+		return direct.then(ok).catch(function () { if (!/^https:/i.test(src)) throw new Error("gone"); return fetch("/api/image-fetch?url=" + encodeURIComponent(src)).then(ok); })
+			.then(function (b) { return addBlob(b); }).catch(function () { picFail[src] = 1; return ""; });
+	}
+	function fixHtml(html) {
+		if (!/<img/i.test(html || "")) return Promise.resolve(null);
+		var box = document.createElement("div"); box.innerHTML = html; var fail = 0, todo = [];
+		box.querySelectorAll("img").forEach(function (im) { if (!im.getAttribute("data-key")) todo.push(im); });
+		if (!todo.length) return Promise.resolve(null);
+		return Promise.all(todo.map(function (im) { return grabPic(im.getAttribute("src")).then(function (k) { if (k) { im.setAttribute("data-key", k); im.setAttribute("src", urls[k]); } else fail++; }); })).then(function () { return { html: box.innerHTML, fail: fail, changed: todo.length > fail }; });
+	}
+	/* the pictures in one text box on screen (right after a paste) */
+	function fixInline(tx) {
+		var todo = Array.prototype.filter.call(tx.querySelectorAll("img"), function (im) { return !im.getAttribute("data-key"); });
+		if (!todo.length) return;
+		Promise.all(todo.map(function (im) { return grabPic(im.getAttribute("src")).then(function (k) { if (k && im.isConnected) { im.setAttribute("data-key", k); im.setAttribute("src", urls[k]); return 1; } return 0; }); })).then(function (r) {
+			var el = tx.closest(".nt-blk"); if (el && syncText(el)) touchPage(true);
+			if (r.indexOf(0) >= 0) toast("A picture is only a link to another website and could not be copied in: it may not show on other computers.");
+		});
+	}
+	/* every page: run before the notes file is made, so all pictures travel with it */
+	function localizeAll() {
+		syncAllText();
+		return flushPage().then(pagesAll).then(function (all) {
+			var fails = 0;
+			return Object.keys(all).reduce(function (pr, id) {
+				return pr.then(function () {
+					var p = all[id], ch = false;
+					return Promise.all((p.blocks || []).map(function (b) {
+						if (b.t === "img" && !b.key && b.src) return grabPic(b.src).then(function (k) { if (k) { b.key = k; delete b.src; ch = true; } else fails++; });
+						if (b.t === "text") return fixHtml(b.html).then(function (r) { if (!r) return; fails += r.fail; if (r.changed) { b.html = r.html; ch = true; } });
+					})).then(function () { if (!ch) return; return pagePut(p).then(function () { if (page && page.id === id) { page.blocks = p.blocks; var st = scroll.scrollTop, sl = scroll.scrollLeft; renderPage(); scroll.scrollTop = st; scroll.scrollLeft = sl; } }); });
+				});
+			}, Promise.resolve()).then(function () { return fails; });
+		});
+	}
 	/* "#id" links inside text boxes jump to that place on the page (a table of contents) */
 	function jumpTo(id) {
 		var t = null; try { t = blocksEl.querySelector('.nt-tx [id="' + id.replace(/["\\]/g, "") + '"]'); } catch (e) { t = null; }
@@ -400,12 +467,12 @@
 	function paintTools() {
 		$("nt-pens").innerHTML = ui.pens.map(function (p, i) { return '<button type="button" class="nt-b nt-pen' + (p.k === "hl" ? " is-hl" : "") + (ui.tool === "pen" && ui.pen === i ? " is-on" : "") + '" data-pen="' + i + '" title="' + (p.k === "hl" ? "Highlighter" : "Pen") + " " + (i + 1) + ' (double-click to change)"><i style="background:' + esc(inkColor(p.c)) + '"></i></button>'; }).join("") + '<button type="button" class="nt-b" id="nt-addpen" title="Add a pen">＋</button>';
 		root.querySelectorAll(".nt-tool").forEach(function (b) { b.classList.toggle("is-on", b.dataset.tool === ui.tool); });
-		var showOpt = ui.tool === "pen"; $("nt-penopt").hidden = !showOpt;
+		var showOpt = ui.tool === "pen" && ui.popt !== false; $("nt-penopt").hidden = !showOpt;
 		if (showOpt) {
 			var p = curPen(), cols = ["auto", "#d62828", "#1e6fd9", "#2e9d3b", "#8e44ad", "#e67e22", "#ffd400", "#ff66c4", "#00b8d4", "#ffffff"];
 			$("nt-swatches").innerHTML = cols.map(function (c) { return '<button type="button" class="nt-sw' + (p.c === c ? " is-on" : "") + '" data-c="' + c + '" title="' + (c === "auto" ? "Black (white in dark mode)" : c) + '" style="background:' + (c === "auto" ? "linear-gradient(135deg,#111 50%,#eee 50%)" : c) + '"></button>'; }).join("") + '<span class="nt-sw nt-swc" title="Any colour"><input type="color" id="nt-anyc" value="' + (/^#[0-9a-f]{6}$/i.test(p.c) ? p.c : "#000000") + '"></span>' +
 				'<button type="button" class="nt-b" id="nt-pkind" title="Pen or highlighter">' + (p.k === "hl" ? "▮ Highlighter" : "✎ Pen") + "</button>" + (ui.pens.length > 1 ? '<button type="button" class="nt-b" id="nt-pdel" title="Remove this pen">🗑</button>' : "");
-			$("nt-size").value = p.s; $("nt-sizev").textContent = (+p.s).toFixed(1);
+			$("nt-size").value = Math.min(24, p.s); if (document.activeElement !== $("nt-sizev")) $("nt-sizev").value = +(+p.s).toFixed(1);
 			placePenopt();
 		}
 		root.classList.toggle("nt-inking", !!INK[ui.tool]);
@@ -427,17 +494,23 @@
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.tool) setTool(b.dataset.tool);
-		else if (b.dataset.pen != null) { var i = +b.dataset.pen; if (ui.tool === "pen" && ui.pen === i) return; setTool("pen", i); }
+		else if (b.dataset.pen != null) { var i = +b.dataset.pen; if (ui.tool === "pen" && ui.pen === i) { ui.popt = ui.popt === false; $("nt-o-popt").checked = ui.popt; saveUi(); paintTools(); return; } setTool("pen", i); }
 		else if (b.id === "nt-addpen") { ui.pens.push({ c: "#1e6fd9", s: 2.2, k: "pen" }); setTool("pen", ui.pens.length - 1); }
 	});
 	$("nt-penopt").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return; var p = curPen();
+		if (b.id === "nt-pohide") { ui.popt = false; $("nt-o-popt").checked = false; saveUi(); paintTools(); toast("Colour strip hidden. Click the pen you are using to show it again."); return; }
 		if (b.dataset.c) { p.c = b.dataset.c; } else if (b.id === "nt-pkind") { p.k = p.k === "hl" ? "pen" : "hl"; p.s = p.k === "hl" ? Math.max(p.s, 10) : Math.min(p.s, 4); } else if (b.id === "nt-pdel") { ui.pens.splice(ui.pen, 1); ui.pen = 0; }
 		saveUi(); paintTools();
 	});
 	$("nt-penopt").addEventListener("input", function (e) { if (e.target.id === "nt-anyc") { curPen().c = e.target.value; saveUi(); var pb = root.querySelector(".nt-pen.is-on i"); if (pb) pb.style.background = e.target.value; } });
 	$("nt-penopt").addEventListener("change", function (e) { if (e.target.id === "nt-anyc") paintTools(); });
-	$("nt-size").addEventListener("input", function () { curPen().s = +this.value; $("nt-sizev").textContent = (+this.value).toFixed(1); saveUi(); });
+	$("nt-size").addEventListener("input", function () { curPen().s = +this.value; $("nt-sizev").value = +(+this.value).toFixed(1); saveUi(); });
+	/* a size can also be typed (0.3 to 60, past the slider's 24) */
+	function typedSize(commit) { var el = $("nt-sizev"), v = parseFloat(String(el.value).replace(",", ".")); if (!isFinite(v) || v <= 0) { if (commit) el.value = +(+curPen().s).toFixed(1); return; } v = Math.max(0.3, Math.min(60, Math.round(v * 10) / 10)); curPen().s = v; $("nt-size").value = Math.min(24, v); if (commit) el.value = v; saveUi(); }
+	$("nt-sizev").addEventListener("input", function () { typedSize(false); });
+	$("nt-sizev").addEventListener("change", function () { typedSize(true); });
+	$("nt-sizev").addEventListener("keydown", function (e) { if (e.key === "Enter") { typedSize(true); this.blur(); } e.stopPropagation(); });
 
 	/* ---------- undo ---------- */
 	var hist = [], redo = [];
@@ -476,6 +549,8 @@
 		pointers[e.pointerId] = e;
 		if (e.pointerType === "pen") penSeen = now();
 		var tool = spaceHand || e.button === 1 ? "hand" : ui.tool;
+		/* a pen touching the page in Type / Hand mode writes (like OneNote); Esc goes back to Type. Not on a box's bar, handles or buttons. */
+		if (e.pointerType === "pen" && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; }
 		if (isEraserEnd(e)) tool = "eraser";
 		var touchNoDraw = e.pointerType === "touch" && (!ui.finger || now() - penSeen < 3000);
 		if (tool === "hand" || (INK[tool] && touchNoDraw)) {
@@ -500,6 +575,7 @@
 		showCursor(e, true); drawLive();
 	});
 	pg.addEventListener("pointermove", function (e) {
+		if (pinch && e.pointerType === "touch") return;
 		if (panning && e.pointerId === panning.id) { scroll.scrollLeft = panning.sl - (e.clientX - panning.x); scroll.scrollTop = panning.st - (e.clientY - panning.y); return; }
 		if (!live || e.pointerId !== live.id) return;
 		var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
@@ -516,6 +592,7 @@
 		if (panning && e.pointerId === panning.id) { panning = null; return; }
 		if (typeDown && e.type === "pointerup") { var td = typeDown; typeDown = null; if (Math.hypot(e.clientX - td.x, e.clientY - td.y) < 6 && ui.tool === "type") newTextAt(td.p); return; }
 		if (!live || e.pointerId !== live.id) return;
+		if (pinch && e.pointerType === "touch") { live = null; drawLive(); return; }
 		var l = live; live = null;
 		if (l.tool === "eraser") { if (!l.hit) hist.pop(); else touchPage(true); return; }
 		if (l.tool === "move") { if (!l.moved) hist.pop(); else touchPage(true); placeSelbar(); return; }
@@ -523,7 +600,11 @@
 		if (l.tool === "laser") { l.s.t = now(); laser.push(l.s); drawLive(); fadeLaser(); return; }
 		snap();
 		var s = l.s; s.p = N.round(N.thin(s.p, 0.6 / ui.z));
-		page.ink.push(s); drawLive(); drawInkNow(); touchPage(true);
+		/* the finished stroke goes onto the page canvas first, and the live canvas (drawn straight to the screen, "desynchronized")
+		   is only cleared two frames later, once the page canvas is on screen: clearing it at once made the stroke blink off and on */
+		page.ink.push(s); drawInkNow(); live = { tool: "done", s: s, pred: null, id: -1 }; drawLive(); live = null;
+		requestAnimationFrame(function () { requestAnimationFrame(function () { if (!live) drawLive(); }); });
+		touchPage(true);
 	}
 	var typeDown = null;
 	pg.addEventListener("pointerup", endPointer); pg.addEventListener("pointercancel", endPointer);
@@ -622,13 +703,66 @@
 		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function () { if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); hist.pop(); touchPage(true); } }, 150); return; }
 		if (syncText(el)) touchPage(true);
 	});
+	/* typing "- ", "* " or "1. " at the start of a line makes a bulleted / numbered list (also "- words" + Enter);
+	   Tab / Shift+Tab move a list item in / out; Enter on an empty item ends the list (the browser does that). */
+	function caretRange() { var sl = getSelection(); return sl.rangeCount ? sl.getRangeAt(0) : null; }
+	function inList(node, tx) { for (var n = node; n && n !== tx; n = n.parentNode) if (n.nodeName === "LI") return n; return null; }
+	var BLOCKS = /^(DIV|P|LI|H1|H2|H3|H4|PRE|BLOCKQUOTE|UL|OL|TD|TH)$/;
+	/* the text of the line from its start to the caret, and the point where the line starts */
+	function lineStart(tx, r) {
+		var node = r.startContainer, off = r.startOffset, txt = "";
+		if (node.nodeType === 1) { if (off > 0 && node.childNodes[off - 1]) { node = node.childNodes[off - 1]; off = node.nodeType === 3 ? node.nodeValue.length : 0; if (node.nodeType !== 3) return null; } else return { text: "", node: r.startContainer, off: 0 }; }
+		txt = node.nodeValue.slice(0, off); var sNode = node, sOff = 0;
+		for (var n = node; ;) {
+			var prev = n.previousSibling;
+			while (!prev && n.parentNode && n.parentNode !== tx && !BLOCKS.test(n.parentNode.nodeName)) { n = n.parentNode; prev = n.previousSibling; }
+			if (!prev || prev.nodeName === "BR" || (prev.nodeType === 1 && BLOCKS.test(prev.nodeName))) break;
+			txt = (prev.textContent || "") + txt; if (prev.nodeType === 3) { sNode = prev; sOff = 0; } else { var w = document.createTreeWalker(prev, NodeFilter.SHOW_TEXT), f = w.nextNode(); if (f) { sNode = f; sOff = 0; } }
+			n = prev;
+		}
+		return { text: txt, node: sNode, off: sOff };
+	}
+	var MARK = /^\s*([-*•]|(\d{1,3})[.)])$/;
+	function makeList(tx, r, ls, m, keepEnter) {
+		var rr = document.createRange(); rr.setStart(ls.node, ls.off); rr.setEnd(r.startContainer, r.startOffset);
+		var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rr);
+		if (!rr.collapsed) document.execCommand("delete");
+		var num = !!m[2]; document.execCommand(num ? "insertOrderedList" : "insertUnorderedList");
+		if (num && +m[2] > 1) { var c = caretRange(), li = c && inList(c.startContainer, tx), ol = li && li.parentNode; if (ol && ol.nodeName === "OL") ol.setAttribute("start", m[2]); }
+		return true;
+	}
+	blocksEl.addEventListener("keydown", function (e) {
+		var tx = e.target.closest && e.target.closest(".nt-tx"); if (!tx || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+		var r = caretRange(); if (!r || !tx.contains(r.startContainer)) return;
+		var li = inList(r.startContainer, tx);
+		if (e.key === "Tab") { if (!li) return; e.preventDefault(); document.execCommand(e.shiftKey ? "outdent" : "indent"); return; }
+		if (li || !r.collapsed) return;
+		if (e.key === " ") {
+			var ls = lineStart(tx, r), m = ls && MARK.exec(ls.text); if (!m) return;
+			e.preventDefault(); makeList(tx, r, ls, m);
+		} else if (e.key === "Enter" && !e.shiftKey) {
+			var ls2 = lineStart(tx, r); if (!ls2) return;
+			var m2 = /^\s*([-*•]|(\d{1,3})[.)])\s+(\S[\s\S]*)$/.exec(ls2.text); if (!m2) return;
+			e.preventDefault();
+			var mk = /^\s*([-*•]|\d{1,3}[.)])\s+/.exec(ls2.text)[0].length, n2 = ls2.node, o2 = ls2.off;
+			/* remove only the marker, keep the words */
+			var w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT); w.currentNode = n2; var rest = mk, cn = n2, co = o2;
+			while (cn && rest > 0) { var avail = cn.nodeValue.length - co; if (avail >= rest) { co += rest; rest = 0; break; } rest -= avail; cn = w.nextNode(); co = 0; }
+			var dr = document.createRange(); dr.setStart(n2, o2); dr.setEnd(cn || n2, co); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(dr); document.execCommand("delete");
+			document.execCommand(m2[2] ? "insertOrderedList" : "insertUnorderedList");
+			var c2 = caretRange(), li2 = c2 && inList(c2.startContainer, tx);
+			if (m2[2] && +m2[2] > 1 && li2 && li2.parentNode.nodeName === "OL") li2.parentNode.setAttribute("start", m2[2]);
+			if (li2) { var end = document.createRange(); end.selectNodeContents(li2); end.collapse(false); sl.removeAllRanges(); sl.addRange(end); }
+			document.execCommand("insertParagraph");
+		}
+	});
 	var txTimer = 0;
 	blocksEl.addEventListener("input", function (e) { var el = e.target.closest(".nt-t-text"); if (!el) return; clearTimeout(txTimer); txTimer = setTimeout(function () { if (syncText(el)) { touchPage(true); layout(); } }, 500); });
 	blocksEl.addEventListener("paste", function (e) {
 		var tx = e.target.closest(".nt-tx"); if (!tx) return;
 		var cd = e.clipboardData, files = cd && Array.prototype.filter.call(cd.files || [], function (f) { return /^image\//.test(f.type); });
 		if (files && files.length) { e.preventDefault(); var el = tx.closest(".nt-blk"), b = textBlock(el.dataset.id); lastSpot = { x: b.x, y: b.y + el.offsetHeight + 12 }; addImages(files); return; }
-		var h = cd && cd.getData("text/html"); if (h) { e.preventDefault(); document.execCommand("insertHTML", false, sanitize(h.replace(/^[\s\S]*<!--StartFragment-->|<!--EndFragment-->[\s\S]*$/g, ""))); }
+		var h = cd && cd.getData("text/html"); if (h) { e.preventDefault(); document.execCommand("insertHTML", false, sanitize(h.replace(/^[\s\S]*<!--StartFragment-->|<!--EndFragment-->[\s\S]*$/g, ""))); fixInline(tx); }
 	});
 	function linkify(tx) {
 		var w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), list = [], n;
@@ -707,7 +841,17 @@
 	$("nt-fmt").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-cmd]"); if (!b) return;
 		var tx = editing(); if (!tx) { toast("Click in a text box first."); return; }
-		if (b.dataset.cmd === "link") { var u = prompt("Link address", "https://"); if (u && /^(https?:\/\/|mailto:)/i.test(u.trim())) document.execCommand("createLink", false, u.trim()); }
+		if (b.dataset.cmd === "link") {
+			var sl = getSelection(), rg = sl.rangeCount ? sl.getRangeAt(0).cloneRange() : null;
+			ask({ title: "Link", text: rg && !rg.collapsed ? "Address for the selected words:" : "Address (the link's own address is shown as its text):", value: "https://", ok: "Add link", refocus: false }).then(function (u) {
+				tx.focus(); if (rg) { var s2 = getSelection(); s2.removeAllRanges(); s2.addRange(rg); }
+				u = (u || "").trim(); if (!u) return; if (!/^(https?:\/\/|mailto:|#)/i.test(u)) u = /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u) ? "https://" + u : "";
+				if (!u) { toast("That is not a web address."); return; }
+				if (rg && rg.collapsed) document.execCommand("insertHTML", false, '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + "</a>&nbsp;");
+				else document.execCommand("createLink", false, u);
+				syncText(tx.closest(".nt-blk")); touchPage(true);
+			});
+		}
 		else document.execCommand(b.dataset.cmd, false, null);
 	});
 	$("nt-block").addEventListener("change", function () { var tx = editing(); if (tx) document.execCommand("formatBlock", false, this.value); this.value = "div"; });
@@ -733,7 +877,7 @@
 		else if (k === "pdf") $("nt-fpdf").click();
 		else if (k === "math") editMath(null);
 		else if (k === "space") { snap(); var y = scroll.scrollTop / ui.z + stage.clientHeight / ui.z / 2; page.blocks.forEach(function (x) { if (x.y > y) x.y += 300; }); page.ink.forEach(function (s) { if (N.strokeBox(s).y > y) { for (var i = 1; i < s.p.length; i += 3) s.p[i] += 300; s._b = null; } }); renderPage(); touchPage(true); toast("Moved everything below the middle of the screen down."); }
-		else if (k === "link") { var u = prompt("Paste a link: YouTube, Vimeo, Odysee, Rumble (embed link) or any web page"); if (u) addLink(u); }
+		else if (k === "link") { ask({ title: "Video or link", text: "Paste a link: YouTube, Vimeo, Odysee, Rumble (embed link) or any web page.", placeholder: "https://", ok: "Add" }).then(function (u) { if (u && u.trim()) addLink(u.trim()); }); }
 	});
 	function addLink(u) {
 		var e = N.embedFor(u); if (!e) { toast("That is not a web link."); return; }
@@ -818,9 +962,9 @@
 	/* ---------- view options ---------- */
 	function paintBg() { root.querySelectorAll("#nt-bgseg button").forEach(function (b) { b.classList.toggle("is-on", !!page && b.dataset.bg === page.bg); }); }
 	$("nt-bgseg").onclick = function (e) { var b = e.target.closest("button"); if (!b || !page) return; snap(); page.bg = b.dataset.bg; pg.className = "nt-page bg-" + page.bg; paintBg(); touchPage(true); };
-	[["nt-o-press", "press"], ["nt-o-finger", "finger"], ["nt-o-cur", "cur"], ["nt-o-mcur", "mcur"], ["nt-o-light", "light"]].forEach(function (x) {
-		$(x[0]).checked = !!ui[x[1]];
-		$(x[0]).onchange = function () { ui[x[1]] = this.checked; saveUi(); if (x[1] === "light") { root.classList.toggle("nt-lightpage", ui.light); paintTools(); } drawInk(); };
+	[["nt-o-press", "press"], ["nt-o-autopen", "autopen"], ["nt-o-popt", "popt"], ["nt-o-finger", "finger"], ["nt-o-cur", "cur"], ["nt-o-mcur", "mcur"], ["nt-o-light", "light"]].forEach(function (x) {
+		$(x[0]).checked = x[1] === "autopen" || x[1] === "popt" ? ui[x[1]] !== false : !!ui[x[1]];
+		$(x[0]).onchange = function () { ui[x[1]] = this.checked; saveUi(); if (x[1] === "light") { root.classList.toggle("nt-lightpage", ui.light); paintTools(); } if (x[1] === "popt") paintTools(); drawInk(); };
 	});
 	root.classList.toggle("nt-lightpage", !!ui.light);
 	function zoomTo(z, cx, cy) {
@@ -831,20 +975,55 @@
 	}
 	$("nt-zin").onclick = function () { zoomTo(ui.z * 1.2); }; $("nt-zout").onclick = function () { zoomTo(ui.z / 1.2); }; $("nt-zv").onclick = function () { zoomTo(1); };
 	scroll.addEventListener("wheel", function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); var r = scroll.getBoundingClientRect(); zoomTo(ui.z * Math.pow(1.0015, -e.deltaY), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+	/* two fingers on a touch screen (Surface, iPad, phones): pinch to zoom, move to scroll. Touch events, not pointer events, so the
+	   browser's own pinch (which would zoom the whole site) can be stopped. A stroke a first finger had started is dropped. */
+	var pinch = null;
+	function tdist(a, b) { return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1; }
+	stage.addEventListener("touchstart", function (e) {
+		if (e.touches.length !== 2) return;
+		var a = e.touches[0], b = e.touches[1], r = scroll.getBoundingClientRect();
+		pinch = { d: tdist(a, b), z: ui.z, cx: (a.clientX + b.clientX) / 2 - r.left, cy: (a.clientY + b.clientY) / 2 - r.top };
+		pinch.px = (scroll.scrollLeft + pinch.cx) / ui.z; pinch.py = (scroll.scrollTop + pinch.cy) / ui.z;
+		panning = null; if (live && live.tool !== "move") { live = null; drawLive(); }
+		e.preventDefault();
+	}, { passive: false });
+	stage.addEventListener("touchmove", function (e) {
+		if (!pinch || e.touches.length !== 2) return;
+		e.preventDefault();
+		var a = e.touches[0], b = e.touches[1], r = scroll.getBoundingClientRect(), cx = (a.clientX + b.clientX) / 2 - r.left, cy = (a.clientY + b.clientY) / 2 - r.top;
+		var z = Math.max(0.25, Math.min(4, Math.round(pinch.z * tdist(a, b) / pinch.d * 100) / 100));
+		if (z !== ui.z) { ui.z = z; layout(); }
+		scroll.scrollLeft = pinch.px * z - cx; scroll.scrollTop = pinch.py * z - cy; drawInkNow(); placeSelbar();
+	}, { passive: false });
+	function pinchEnd(e) { if (pinch && e.touches.length < 2) { pinch = null; saveUi(); } }
+	stage.addEventListener("touchend", pinchEnd); stage.addEventListener("touchcancel", pinchEnd);
+
 	function narrow() { return root.clientWidth <= 760 || window.innerWidth <= 760; }
 	function paintPanes() {
+		if (ui.panes && ui.hs && ui.hp) { ui.panes = false; ui.hs = ui.hp = false; }
 		root.classList.toggle("nt-nopanes", !ui.panes); root.classList.toggle("nt-right", !!ui.right);
+		root.classList.toggle("nt-noside", !!(ui.panes && ui.hs)); root.classList.toggle("nt-nopages", !!(ui.panes && ui.hp));
 		$("nt-panes").setAttribute("aria-pressed", ui.panes ? "true" : "false");
-		$("nt-showp").hidden = !!ui.panes;
+		$("nt-showp").hidden = !!ui.panes && !ui.hs && !ui.hp;
+		$("nt-showside").hidden = !(ui.panes && ui.hs);
+		$("nt-hidepg").firstChild.nodeValue = ui.right ? "›" : "‹";
+		root.classList.toggle("nt-nobar", !!ui.nobar); $("nt-showbar").hidden = !ui.nobar;
 		$("nt-hidep").firstChild.nodeValue = ui.right ? "› " : "‹ ";
 		$("nt-tocp").hidden = !ui.toc; $("nt-tocbtn").setAttribute("aria-pressed", ui.toc ? "true" : "false");
 		[["sw", "--nt-sw"], ["pw", "--nt-pw"], ["tw", "--nt-tw"]].forEach(function (k) { if (ui[k[0]]) root.style.setProperty(k[1], ui[k[0]] + "px"); else root.style.removeProperty(k[1]); });
 		if (ui.toc) paintToc();
 	}
-	function setPanes(on) { ui.panes = on; if (on && narrow()) ui.toc = false; saveUi(); paintPanes(); }
+	function setPanes(on) { ui.panes = on; ui.hs = ui.hp = false; if (on && narrow()) ui.toc = false; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); }
+	/* each list can be hidden on its own; hiding the last one shown hides both (☰ / the edge tab bring them back) */
+	function hideCol(k) { ui[k] = true; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); }
+	function setBar(on) { ui.nobar = !on; saveUi(); paintPanes(); closeMenus(); setTimeout(function () { placePenopt(); layout(); drawInkNow(); }, 0); if (!on) toast("Toolbar hidden. Press B or the ⌄ tab at the top to bring it back."); }
 	function setToc(on) { ui.toc = on; if (on && narrow()) ui.panes = false; saveUi(); paintPanes(); }
 	$("nt-panes").onclick = function () { setPanes(!ui.panes); };
-	$("nt-hidep").onclick = function () { setPanes(false); };
+	$("nt-hidep").onclick = function () { hideCol("hs"); };
+	$("nt-hidepg").onclick = function () { hideCol("hp"); };
+	$("nt-showside").onclick = function () { ui.hs = false; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); };
+	$("nt-hidebar").onclick = function () { setBar(false); };
+	$("nt-showbar").onclick = function () { setBar(true); };
 	$("nt-showp").onclick = function () { setPanes(true); };
 	$("nt-flip").onclick = function () { ui.right = !ui.right; saveUi(); paintPanes(); toast(ui.right ? "The lists are on the right now." : "The lists are on the left now."); };
 	$("nt-tocbtn").onclick = function () { setToc(!ui.toc); };
@@ -935,12 +1114,22 @@
 		if (mod && (e.key === "k" || e.key === "K") && editing()) { e.preventDefault(); $("nt-fmt").querySelector('[data-cmd="link"]').click(); return; }
 		if (mod && (e.key === "c" || e.key === "C") && sel && !typing) { e.preventDefault(); copySel(); return; }
 		if (mod && (e.key === "s" || e.key === "S")) { e.preventDefault(); flushAll().then(function () { if (api.cloud && api.cloud.linked && api.cloud.linked(api.cloudDoc())) api.cloud.save(api.cloudDoc()); else toast("Saved in this browser."); }); return; }
+		if (e.key === "Escape" && t && t.isContentEditable && t.closest(".nt-tx")) { e.preventDefault(); t.blur(); return; }
 		if (typing || mod || e.altKey) return;
 		if ((e.key === "Delete" || e.key === "Backspace") && sel) { e.preventDefault(); delSel(); return; }
-		if (e.key === "Escape") { if (sel) { sel = null; paintSel(); } closeMenus(); root.querySelectorAll(".nt-pop").forEach(function (p) { p.hidden = true; }); return; }
+		if (e.key === "Escape") {
+			var open = sel || root.querySelector(".nt-ctx") || Array.prototype.some.call(root.querySelectorAll(".nt-pop, .nt-dd > .nt-menu"), function (p) { return !p.hidden; });
+			if (sel) { sel = null; paintSel(); } closeMenus(); root.querySelectorAll(".nt-pop").forEach(function (p) { p.hidden = true; });
+			if (open) return;
+			if (INK[ui.tool]) { setTool("type"); toast("Back to Type. Esc again leaves the full window."); return; }
+			/* the page handles Esc itself (noEsc below): in Type mode it leaves full screen, then Fill window */
+			if (document.fullscreenElement) { document.exitFullscreen().catch(function () { }); return; }
+			if (root.classList.contains("mes-pfill")) { var fb = Array.prototype.filter.call($("nt-bar").querySelectorAll(".mes-pbtn"), function (b) { return /fill|back to the page/i.test(b.textContent + " " + b.title); })[0]; if (fb) fb.click(); }
+			return;
+		}
 		var k = e.key.toLowerCase();
-		if (k === "t") setTool("type"); else if (k === "p") { if (api.recKey && api.recKey("p")) return; setTool("pen", ui.pens[ui.pen] && ui.pens[ui.pen].k === "pen" ? ui.pen : 0); } else if (k === "e") setTool("eraser"); else if (k === "l") setTool("lasso"); else if (k === "k") setTool("laser"); else if (k === "h") setTool("hand");
-		else if (k === "r" && api.recKey) api.recKey("r");
+		if (k === "t") setTool("type"); else if (k === "p") setTool("pen", ui.pens[ui.pen] && ui.pens[ui.pen].k === "pen" ? ui.pen : 0); else if (k === "e") setTool("eraser"); else if (k === "l") setTool("lasso"); else if (k === "k") setTool("laser"); else if (k === "h") setTool("hand");
+		else if (k === "b") setBar(!!ui.nobar);
 		else if (k === "\\") setPanes(!ui.panes); else if (k === "o") setToc(!ui.toc);
 		else if (/^[1-9]$/.test(k) && ui.pens[+k - 1]) setTool("pen", +k - 1);
 	});
@@ -955,6 +1144,7 @@
 	$("nt-filemenu").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-file]"); if (!b) return; closeMenus(); var k = b.dataset.file;
 		if (k === "backup") api.downloadBackup();
+		else if (k === "cloudopen") { if (api.cloud && api.cloud.open) api.cloud.open(); else toast("The cloud script did not load. Reload the page."); }
 		else if (k === "restore") { $("nt-fany").dataset.only = "mesnotes"; $("nt-fany").click(); }
 		else if (k === "print") printPage();
 		else if (k === "html") pageHtmlFile();
@@ -995,10 +1185,10 @@
 	/* ---------- api for record.js / import.js ---------- */
 	var api = {
 		N: N, root: root, stage: stage, toast: toast, esc: esc, $: $, ui: ui, saveUi: saveUi, download: download,
-		lib: function () { return L; }, cur: cur, page: function () { return page; }, setPanes: function (on) { ui.panes = on; paintPanes(); }, panesOn: function () { return ui.panes; },
+		lib: function () { return L; }, cur: cur, page: function () { return page; }, setPanes: function (on) { ui.panes = on; paintPanes(); }, panesOn: function () { return ui.panes; }, ask: ask,
 		blobPut: blobPut, blobGet: blobGet, blobKeys: blobKeys, addBlob: addBlob, pagePut: pagePut, pageGet: pageGet, pagesAll: pagesAll, pageDel: pageDel, kvPut: kvPut, flushAll: flushAll, sanitize: sanitize, imgSize: imgSize,
 		openPop: openPop, closePop: closePop, newPage: newPage, openPage: openPage, openSec: openSec, openBook: openBook, addBlock: addBlock, layout: layout, touchPage: touchPage, touchLib: touchLib,
-		snap: snap, renderPage: renderPage, onChange: function (f) { changeHooks.push(f); },
+		snap: snap, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
 		setLib: function (nl) { L = nl; touchLib(); var b = N.find(L.books, cur.book) ? cur.book : L.books[0].id; cur.book = b; paintBook(); var s = N.find(L.secs, cur.sec) && N.find(L.secs, cur.sec).book === b ? cur.sec : (N.secsOf(L, b)[0] || {}).id; page = null; openSec(s || ""); },
 		cloud: null, cloudDoc: function () { return null; }, cloudDirty: function () { return false; }
 	};
@@ -1018,7 +1208,7 @@
 	}).then(function () {
 		if (window.NTRecord) window.NTRecord(api);
 		if (window.NTImport) window.NTImport(api);
-		if (window.MESPanel) window.MESPanel.add(root, { bar: $("nt-bar"), onChange: function () { setTimeout(function () { layout(); drawInkNow(); }, 60); } });
+		if (window.MESPanel) window.MESPanel.add(root, { bar: $("nt-bar"), noEsc: true, onChange: function () { setTimeout(function () { layout(); drawInkNow(); }, 60); } });
 	});
 	function welcome() {
 		var t = now(), m = { id: N.uid(), sec: cur.sec, title: "Welcome to MES Notes", lv: 0, o: 1, c: t, u: t };

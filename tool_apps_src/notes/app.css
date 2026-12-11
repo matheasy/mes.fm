@@ -57,6 +57,28 @@
 	#nt .nt-side {width:var(--nt-sw, 13.5em); flex:none; display:flex; flex-direction:column; background:var(--nt-side); border-right:1px solid var(--nt-line); position:relative; min-height:0;}
 	#nt .nt-pagesp {width:var(--nt-pw, 15em); flex:none; display:flex; flex-direction:column; background:var(--nt-side2); border-right:1px solid var(--nt-line); position:relative; min-height:0;}
 	#nt.nt-nopanes .nt-side, #nt.nt-nopanes .nt-pagesp {display:none;}
+	#nt.nt-noside .nt-side, #nt.nt-nopages .nt-pagesp {display:none;}
+	#nt.nt-nobar .nt-bar {display:none;}
+	#nt .nt-showbar {position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:30; display:inline-flex; align-items:center; gap:0.35em; padding:0.15em 0.9em 0.3em; border:1px solid var(--nt-line); border-top:0; border-radius:0 0 0.6em 0.6em; background:var(--nt-card); color:var(--nt-ink); font:inherit; font-size:0.82em; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.18); opacity:0.75;}
+	#nt .nt-showbar:hover, #nt .nt-showbar:focus-visible {opacity:1; background:var(--nt-hov);}
+	#nt .nt-showbar[hidden] {display:none;}
+	#nt .nt-sizen {width:4.2em; padding:0.15em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-paper); color:var(--nt-ink); font:inherit; font-size:0.85em;}
+	#nt .nt-pohide {font-size:0.85em; opacity:0.75;}
+	#nt .nt-pohide:hover {opacity:1;}
+	#nt .nt-phead #nt-showside[hidden] {display:none;}
+	#nt .nt-phead #nt-sechead {flex:1; min-width:0;}
+	#nt .nt-mnote {margin:0.2em 0.8em 0.5em; font-size:0.8em; max-width:24em;}
+	#nt .nt-scroll {touch-action:pan-x pan-y;}
+	#nt .nt-ask {position:absolute; left:50%; top:4.5em; transform:translateX(-50%); z-index:90; width:min(30em, calc(100% - 1.5em));}
+	#nt .nt-ask .nt-askin {width:100%; box-sizing:border-box; padding:0.45em 0.6em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-paper); color:var(--nt-ink); font:inherit; margin:0.3em 0 0.6em;}
+	#nt .nt-ask .nt-asktext {margin:0.2em 0 0.4em; color:var(--nt-ink);}
+	#nt .nt-dangerbtn {background:#c62828; color:#fff; border-color:#c62828;}
+	#nt .nt-keys {margin:0.5em 0; border:1px solid var(--nt-line); border-radius:0.5em; padding:0.3em 0.6em;}
+	#nt .nt-keys summary {cursor:pointer; font-weight:600; padding:0.2em 0;}
+	#nt .nt-keyrow {display:flex; flex-wrap:wrap; align-items:center; gap:0.4em; padding:0.25em 0; border-top:1px solid var(--nt-line);}
+	#nt .nt-keyrow > span {flex:1 1 14em; min-width:0;}
+	#nt .nt-kname {min-width:5.5em; text-align:center; padding:0.15em 0.5em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-side2); color:var(--nt-ink); font:inherit; font-size:0.85em; font-weight:700;}
+	#nt .nt-kname.is-off {font-weight:400; color:var(--nt-muted);}
 	#nt .nt-book {position:relative; padding:0.5em 0.5em 0.3em;}
 	#nt .nt-bookbtn {display:flex; align-items:center; gap:0.5em; width:100%; background:none; border:1px solid transparent; border-radius:0.4em; padding:0.4em 0.5em; font:inherit; font-weight:700; color:var(--nt-ink); cursor:pointer; text-align:left;}
 	#nt .nt-bookbtn:hover {background:var(--nt-hov);}
@@ -115,6 +137,11 @@
 	#nt .nt-tx {outline:none; padding:3px 6px; min-height:1.5em; font-size:16px; line-height:1.45; word-wrap:break-word; overflow-wrap:anywhere; color:var(--nt-ink);}
 	#nt .nt-tx h1 {font-size:1.7em; margin:0.2em 0;} #nt .nt-tx h2 {font-size:1.4em; margin:0.2em 0;} #nt .nt-tx h3 {font-size:1.2em; margin:0.2em 0;}
 	#nt .nt-tx ul, #nt .nt-tx ol {margin:0.1em 0; padding-left:1.6em;}
+	/* the site's reset takes the bullets and numbers off every list: give them back inside text boxes */
+	#nt .nt-tx ul {list-style:disc outside;} #nt .nt-tx ul ul {list-style-type:circle;} #nt .nt-tx ul ul ul {list-style-type:square;}
+	#nt .nt-tx ol {list-style:decimal outside;} #nt .nt-tx ol ol {list-style-type:lower-alpha;} #nt .nt-tx ol ol ol {list-style-type:lower-roman;}
+	#nt .nt-tx li {display:list-item; margin:0.05em 0;}
+	#nt .nt-tx li::marker {color:var(--nt-ink);}
 	#nt .nt-tx p {margin:0;}
 	#nt .nt-tx pre {background:var(--nt-side2); padding:0.4em 0.6em; border-radius:0.3em; white-space:pre-wrap; font-size:0.9em;}
 	#nt .nt-tx a {color:#2563eb; text-decoration:underline;}
@@ -211,6 +238,8 @@
 		#nt.nt-right .nt-pagesp {left:auto; right:min(var(--nt-sw, 13.5em), 46vw); box-shadow:-4px 0 14px rgba(0,0,0,0.2);}
 		#nt .nt-side {max-width:46vw;}
 		#nt .nt-pagesp {left:min(var(--nt-sw, 13.5em), 46vw); max-width:calc(100% - min(var(--nt-sw, 13.5em), 46vw) - 2.5em);}
+		#nt.nt-noside .nt-pagesp {left:0; max-width:calc(100% - 2.5em);}
+		#nt.nt-right.nt-noside .nt-pagesp {left:auto; right:0;}
 		#nt .nt-tocp {position:absolute; right:0; top:0; bottom:0; z-index:16; max-width:82%; box-shadow:-4px 0 14px rgba(0,0,0,0.2);}
 		#nt.nt-right .nt-tocp {right:auto; left:0; box-shadow:4px 0 14px rgba(0,0,0,0.2);}
 		#nt .nt-sidetools span {display:none;}
@@ -223,3 +252,8 @@
 		body.nt-printing > *:not(#nt-print) {display:none !important;}
 		#nt-print {position:relative !important; display:block !important;}
 	}
+	/* while recording the "show the toolbar" tab is invisible until the pointer is on it, so it stays out of the video */
+	html[data-mes-rec] #nt .nt-showbar {opacity:0;}
+	html[data-mes-rec=""] #nt .nt-showbar {opacity:0.75;}
+	html[data-mes-rec] #nt .nt-showbar:hover, html[data-mes-rec] #nt .nt-showbar:focus-visible {opacity:1;}
+	#nt .nt-pop kbd {background:var(--nt-side2); color:var(--nt-ink); border:1px solid var(--nt-line); border-radius:0.3em; padding:0 0.35em; font:inherit; font-size:0.9em;}
