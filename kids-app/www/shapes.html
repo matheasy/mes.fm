@@ -532,7 +532,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#kd[data-mode="math"] .kd-nomath {display:none !important;}
 	@media (max-width:640px) {#kd .kd-quiz .kd-choices .kd-choice.kd-mchoice {font-size:min(24vw, 14vh, 6rem);} #kd .kd-quiz .kd-choices[data-n="4"] .kd-choice.kd-mchoice {font-size:min(28vw, 12vh, 6rem);}}
 	@media (max-width:420px) {#kd .kd-ages button {padding:.25em .55em;font-size:.85em;}}
-	#kd .kd-t6 {background:var(--kd-c6);}
+	#kd .kd-t6 {background:var(--kd-c6);} #kd .kd-t7 {background:var(--kd-c5);}
 
 	#kd #kd-mute[aria-pressed="true"] {border-color:var(--kd-no);}
 	#kd .kd-tbtn[hidden] {display:none;}
@@ -559,6 +559,35 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#kd .kd-lst-s {font-size:.8em;color:var(--kd-mut);text-align:center;}
 	@media (max-width:480px) { #kd .kd-lst-row {grid-template-columns:repeat(auto-fill,minmax(6em,1fr));} #kd .kd-lst-pic {width:4.4em;height:4.4em;} }
 	#kd .kd-seg--ai button small {opacity:.75;font-size:.8em;}
+	/* Bible stories (kids-bible): picture, title, page text and the verse; side by side on wide screens */
+	#kd .kd-card.kd-story {padding:1em 4.4em;max-width:62em;}
+	#kd .kd-card.kd-story .kd-pic {font-size:min(30vw, 30vh, 12rem);}
+	#kd .kd-card.kd-story .kd-photo {width:1.3em;height:1.3em;}
+	#kd .kd-card.kd-story .kd-word {font-size:clamp(1.3rem, 4.2vw, 2.3rem);letter-spacing:0;margin-top:.25em;}
+	#kd .kd-card.kd-story .kd-sub {min-height:0;color:var(--kd-ink);}
+	#kd .kd-stext {margin:.2em auto 0;font-size:clamp(1.15rem, 3.4vw, 1.85rem);font-weight:700;line-height:1.38;max-width:28em;color:var(--kd-word);}
+	#kd .kd-verse {margin:.55em auto 0;font-size:clamp(1rem, 2.6vw, 1.35rem);font-weight:600;line-height:1.4;max-width:30em;color:var(--kd-mut);font-style:italic;}
+	#kd .kd-verse span:before {content:"\201C";} #kd .kd-verse span:after {content:"\201D";}
+	#kd .kd-verse cite {font-style:normal;font-weight:800;white-space:nowrap;}
+	@media (min-width:900px) {
+		#kd .kd-card.kd-story {display:grid;grid-template-columns:auto minmax(0, 1fr);grid-template-rows:auto 1fr;column-gap:1.4em;text-align:left;align-items:start;}
+		#kd .kd-card.kd-story .kd-pic {grid-row:1 / span 2;font-size:min(24vw, 44vh, 18rem);align-self:center;}
+		#kd .kd-card.kd-story .kd-word {align-self:end;}
+		#kd .kd-card.kd-story .kd-stext, #kd .kd-card.kd-story .kd-verse {margin-left:0;}
+	}
+	#kd .kd-wrap.kd-on .kd-card.kd-story .kd-pic {font-size:min(30vw, 46vh, 22rem);}
+	#kd .kd-wrap.kd-on .kd-stext {font-size:clamp(1.2rem, min(3.6vw, 4.2vh), 2.4rem);}
+	#kd .kd-choice .kd-cemo {font-size:.6em;line-height:1;display:block;}
+	#kd .kd-choice .kd-cw {display:block;font-size:.13em;font-weight:800;color:var(--kd-ink);margin-top:.25em;line-height:1.15;text-align:center;}
+	#kd .kd-choices[data-kind="thing"] .kd-choice {flex-direction:column;}
+	#kd .kd-choices[data-kind="name"] .kd-choice {aspect-ratio:auto;min-height:1em;padding:.12em .15em;}
+	#kd .kd-choice .kd-cword {font-size:max(1.4rem, .3em);font-weight:900;font-family:var(--kd-font);color:var(--kd-ink);line-height:1.15;text-align:center;overflow-wrap:anywhere;}
+	@media (max-width:640px) {
+		#kd .kd-card.kd-story {padding:.8em .7em 2.2em;width:100%;}
+		#kd .kd-stage:has(.kd-card.kd-story:not([hidden])) .kd-side {display:none;}
+		#kd .kd-card.kd-story .kd-pic {font-size:min(52vw, 34vh, 12rem);}
+		#kd .kd-card.kd-story .kd-photo {width:1.25em;height:1.25em;}
+	}
 
 
 	@media print {
@@ -736,7 +765,7 @@ html.kd-lock #app-bar,html.kd-lock #app-foot{display:none !important;}
 <nav id="menu" aria-label="Menu for grown-ups">
   <div class="sec">Games</div>
   <a href="index.html">All games</a><a href="flashcards.html">Flashcards</a><a href="animal-sounds.html">Animal Sounds</a><a href="abc.html">ABC</a>
-  <a href="shapes.html">Shapes &amp; Colours</a><a href="numbers.html">Numbers</a><a href="math.html">Math</a>
+  <a href="shapes.html">Shapes &amp; Colours</a><a href="numbers.html">Numbers</a><a href="math.html">Math</a><a href="bible.html">Bible Stories</a>
   <div class="sec">For grown-ups (opens the browser)</div>
   <a href="https://mes.fm/kids" target="_blank" rel="noopener">MES Kids website</a>
   <a href="https://mes.fm/privacy-policy#kids-app" target="_blank" rel="noopener">Privacy Policy</a>
