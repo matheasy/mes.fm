@@ -247,6 +247,7 @@
       hero.innerHTML = '<div class="dh-hmain"><div class="dh-hcond">The weather could not be loaded. Press Refresh now, or see ' +
         '<a href="' + esc(($('wxTodayLink') || {}).href || 'https://weather.com') + '" target="_blank" rel="noopener">weather.com</a>.</div></div>';
       $('dhHourly').innerHTML = ''; $('dhHourTbl').innerHTML = '';
+      if ($('dhWeek')) $('dhWeek').innerHTML = ''; if ($('dhWeekTbl')) $('dhWeekTbl').innerHTML = '';
       return;
     }
     var day = fc.isDay == null ? true : !!fc.isDay;
@@ -280,6 +281,7 @@
         '<div class="dh-hhl">High <b>' + tS(hi) + '</b> &nbsp; Low <b>' + tS(lo) + '</b></div>' + rng + '</div>' +
       '</div><div class="dh-chips">' + chips.join('') + '</div>';
     renderHourly(fc);
+    renderWeek(fc);
     renderNowTable(fc);
   }
   function renderHourly(fc) {
@@ -341,6 +343,56 @@
         '<td>' + (wv != null ? cbar(windArrow(wd) + wind(wv) + ' <span class="tb-mut">' + compass(wd) + '</span>', wv / wmax, 'var(--tb-wind)') : '—') + '</td></tr>';
     }
     tb.innerHTML = '<table class="dh-gtbl tb-rich"><thead><tr><th>Hour</th><th>Conditions</th><th>Temp</th><th>Feels</th><th>Rain</th><th>Cloud</th><th>Wind</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  // 7-day forecast: one row a day (day, icon, rain chance, low, a bar from low to high on the week's scale, high) + its table form
+  function dayName(iso, i) {
+    if (i === 0) return 'Today';
+    var d = new Date(iso + 'T12:00:00Z');
+    return i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' });
+  }
+  function dayDate(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }); }
+  function rainAmt(mm) { return mm == null ? '' : unit === 'F' ? (mm / 25.4).toFixed(2) + ' in' : mm.toFixed(1) + ' mm'; }
+  function renderWeek(fc) {
+    var el = $('dhWeek'), tb = $('dhWeekTbl'), d = fc.daily;
+    if (!el) return;
+    if (!d || !d.time || !d.time.length) { el.innerHTML = ''; if (tb) tb.innerHTML = ''; return; }
+    var n = Math.min(7, d.time.length), lo = 1e9, hi = -1e9, i;
+    for (i = 0; i < n; i++) {
+      if (d.loF[i] != null) lo = Math.min(lo, d.loF[i]);
+      if (d.hiF[i] != null) hi = Math.max(hi, d.hiF[i]);
+    }
+    if (hi - lo < 4) { var m = (hi + lo) / 2; lo = m - 2; hi = m + 2; }
+    var cur = fc.curTempF, rows = '', trows = '', wmax = 15;
+    for (i = 0; i < n; i++) if (d.wind && d.wind[i] != null) wmax = Math.max(wmax, d.wind[i]);
+    for (i = 0; i < n; i++) {
+      var l = d.loF[i], h = d.hiF[i], code = d.code ? d.code[i] : null, p = d.pop ? d.pop[i] : null;
+      var bar = '';
+      if (l != null && h != null) {
+        var a = (l - lo) / (hi - lo) * 100, b = (h - lo) / (hi - lo) * 100;
+        bar = '<i style="left:' + a.toFixed(1) + '%;width:' + Math.max(2, b - a).toFixed(1) + '%;background:linear-gradient(90deg,' + tempColF(l) + ',' + tempColF(h) + ')"></i>';
+        if (i === 0 && cur != null) bar += '<u style="left:' + (clamp01((cur - lo) / (hi - lo)) * 100).toFixed(1) + '%" title="Now ' + tSU(cur) + '"></u>';
+      }
+      rows += '<div class="dh-wrow' + (i === 0 ? ' dh-wtoday' : '') + '" title="' + esc(wText(code)) + '">' +
+        '<span class="dh-wday"><b>' + dayName(d.time[i], i) + '</b><small>' + dayDate(d.time[i]) + '</small></span>' +
+        '<span class="dh-wic" aria-hidden="true">' + wIcon(code, true) + '</span>' +
+        '<span class="dh-wpop">' + (p != null && p >= 10 ? '💧' + Math.round(p) + '%' : '') + '</span>' +
+        '<span class="dh-wlo">' + tS(l) + '</span>' +
+        '<span class="dh-wbar" aria-hidden="true">' + bar + '</span>' +
+        '<span class="dh-whi">' + tS(h) + '</span>' +
+        '<span class="dh-vis">' + esc(wText(code)) + ', high ' + tSU(h) + ', low ' + tSU(l) + (p != null ? ', ' + Math.round(p) + '% chance of rain' : '') + '</span>' +
+        '</div>';
+      var uv = d.uv ? d.uv[i] : null, pr = d.precip ? d.precip[i] : null, wv = d.wind ? d.wind[i] : null;
+      trows += '<tr class="' + (i === 0 ? 'tb-now' : '') + '"><td class="tb-hour">' + dayName(d.time[i], i) + ' <span class="tb-mut">' + dayDate(d.time[i]) + '</span></td>' +
+        '<td class="tb-cond"><span class="tb-ic" aria-hidden="true">' + wIcon(code, true) + '</span>' + esc(wText(code)) + '</td>' +
+        '<td>' + tempCell(h, lo, hi) + '</td><td>' + tempCell(l, lo, hi) + '</td>' +
+        '<td>' + (p != null ? cbar(Math.round(p) + '%', p / 100, 'var(--tb-rain)') : '—') + '</td>' +
+        '<td>' + (pr != null ? cbar(rainAmt(pr), pr / 25, 'var(--tb-rain)') : '—') + '</td>' +
+        '<td>' + (wv != null ? cbar(wind(wv), wv / wmax, 'var(--tb-wind)') : '—') + '</td>' +
+        '<td>' + (uv != null ? '<span class="tb-pill" style="background:' + uvBand(uv)[2] + '">' + uv.toFixed(1) + '</span> <span class="tb-mut">' + uvBand(uv)[1] + '</span>' : '—') + '</td></tr>';
+    }
+    el.innerHTML = '<div class="dh-wlist" role="list" aria-label="7-day forecast">' + rows.replace(/<div class="dh-wrow/g, '<div role="listitem" class="dh-wrow') + '</div>';
+    if (tb) tb.innerHTML = '<table class="dh-gtbl tb-rich"><thead><tr><th>Day</th><th>Conditions</th><th>High</th><th>Low</th><th>Rain chance</th><th>Rain</th><th>Wind max</th><th>UV max</th></tr></thead><tbody>' + trows + '</tbody></table>';
   }
 
   // the "Weather now" key-value table: same numbers as before, now with icons, bars and the °C / °F choice
