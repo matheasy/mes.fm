@@ -219,6 +219,8 @@
 					" You can always use <b>Load a font file…</b> below.";
 				listEl.insertBefore(hn, listEl.firstChild);
 			}
+			/* most people scroll rather than type: say at the top that typing a name also looks for it on this computer */
+			if (!qq && st.src !== "google" && st.src !== "recent") { var tip = el("div", "pe-fp-tip"); tip.setAttribute("role", "presentation"); tip.textContent = "Font missing? Type its name in the search box above: it is looked for on your computer too."; listEl.insertBefore(tip, listEl.firstChild); }
 			if (!st.list.length && !listEl.querySelector(".pe-fp-hint")) listEl.innerHTML = '<div class="pe-fp-none">No font matches. Try another word or "All".</div>';
 			var has = {}; st.list.forEach(function (f) { has[F.letterOf(f.name)] = 1; }); Array.prototype.forEach.call(abcEl.children, function (b) { b.disabled = !has[b.dataset.l]; }); lastL = "";
 			cnt.textContent = st.list.length + (st.list.length === 1 ? " font" : " fonts"); st.hi = Math.max(0, Math.min(st.hi, st.list.length - 1)); hilite(false);
