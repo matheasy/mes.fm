@@ -621,6 +621,7 @@ body.dark-mode #tm .tm-dial {--tmd-face:#1d232d;--tmd-rim:#3a4250;--tmd-tick:#5b
 .tm-dp.f-both .tm-dp__tile.is-clock .tm-dp__t {font-size:0.7em;}
 .tm-dp .tm-dpg__hero .tm-dial {width:min(22vmin,40%);}
 .tm-dp .tm-facesel button {background:var(--dp7);color:var(--dp13);border:1px solid var(--dp4);padding:0.35em 0.7em;font:inherit;font-size:0.85em;cursor:pointer;} .tm-dp .tm-facesel button:first-child {border-radius:0.5em 0 0 0.5em;} .tm-dp .tm-facesel button:last-child {border-radius:0 0.5em 0.5em 0;} .tm-dp .tm-facesel button[aria-pressed="true"] {background:var(--dp3);color:#fff;border-color:var(--dp3);}
+.tu .tm-sec__time {display:inline-block;margin-left:0.6em;padding:0.05em 0.5em;border-radius:0.5em;background:rgba(0,0,0,0.18);font-variant-numeric:tabular-nums;font-weight:800;} .tu .tm-sec__time[hidden] {display:none;}
 
 
 	@media print {
@@ -800,6 +801,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tmd.tmd-ph-brk .tmd-sec,body.dark-mode .tmd.tmd-ph-work .tmd-sec{fill:#78e29f}
 	body.dark-mode .tmd.tmd-ph-rest .tmd-sec{fill:#639bf8}
 	body.dark-mode .tmd.tmd-ph-prep .tmd-sec{fill:#efbe6c}
+	body.dark-mode .tu .tm-sec__time{background:rgba(82,82,82,0.18)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1047,6 +1049,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<label class="tm-check"><input type="checkbox" id="tm-opt-speak"> Read messages aloud: add one with the 🗣 button on a timer or alarm (e.g. &ldquo;Your driver&rsquo;s licence test is in 30 minutes&rdquo;)</label>
 				<label class="tm-check"><input type="checkbox" id="tm-opt-speakall"> Also read the timer&rsquo;s name when it has no message (&ldquo;Tea is done&rdquo;)</label>
 				<label class="tm-check"><input type="checkbox" id="tm-opt-leave"> Warn me if I close this tab while a timer or alarm is set</label>
+				<label class="tm-check"><input type="checkbox" id="tm-opt-headtimes"> Show the times on a folded (collapsed) timer&rsquo;s bar</label>
 				<label class="tm-check"><input type="checkbox" id="tm-opt-compact"> Compact view: hide the hint text and the "add another" buttons</label>
 			</div>
 			<div class="tu-row tm-facerow"><div class="tu-field" style="flex:1 1 11em;"><label for="tm-face-sel">Clock face on the page</label><select id="tm-face-sel" class="tu-select"><option value="digital">Digital (numbers)</option><option value="analog">Analog (a dial)</option><option value="both">Both</option></select></div>
@@ -1151,7 +1154,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:1
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/main_js/say-aloud.js?v=1" defer></script><script src="/timer/js/timer.js?v=31" defer></script>
+	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/main_js/say-aloud.js?v=1" defer></script><script src="/timer/js/timer.js?v=32" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
