@@ -27,6 +27,16 @@
 		F.GOOGLE.forEach(function (x) { add(x[0], x[1], "google"); });
 	}
 	PE.fontList = function () { build(); return fonts; };
+	/* try a typed name (and its usual Windows / Mac endings) on this computer; a hit is added to the list and remembered */
+	function localByName(q) {
+		build(); var base = q.replace(/\s+/g, " ").trim(), tc = base.replace(/\b\w/g, function (c) { return c.toUpperCase(); }), tries = [];
+		[tc, base].forEach(function (b) { tries.push(b, b + " Rg", b + " Regular", b + " Std", b + " Pro", b + " MT"); });
+		for (var i = 0; i < tries.length; i++) {
+			var n = tries[i], had = byName[n.toLowerCase()]; if (had && had.src !== "google") return null;
+			if (installed(n)) { var f = had || add(n, F.guessCat(n), "local"); if (had) { had.src = "local"; had.pv = null; } var l = sget().lfonts || []; if (l.indexOf(n) < 0) { l.push(n); sset({ lfonts: l.slice(-3000) }); } return f; }
+		}
+		return null;
+	}
 	PE.on("fonts", function () { if (!fonts) return; (PE.FONTS || []).forEach(function (x) { if (/ \(yours\)$/.test(x[1])) { var f = add(x[1].replace(/ \(yours\)$/, ""), "sans", "file", x[0]); f.src = "file"; f.value = x[0]; } }); });
 	/* Chrome / Edge: every font on the computer (asks for permission once); the names are kept in this browser so the list is there next time */
 	function queryLocal() {
@@ -196,7 +206,20 @@
 				var meta = el("span", "pe-frow-m"); meta.textContent = (sample ? f.name + " · " : "") + (f.src === "google" ? "Google" : f.src === "file" ? "your file" : f.src === "basic" ? "basic" : "this computer"); r.appendChild(meta);
 				r.title = f.name + (f.src === "google" ? " (Google Fonts: loaded when you pick it)" : ""); paintRow(r); frag.appendChild(r);
 			});
-			listEl.appendChild(frag); if (!st.list.length) listEl.innerHTML = '<div class="pe-fp-none">No font matches. Try another word or "All".</div>';
+			listEl.appendChild(frag);
+			/* a font that is installed but not on our list of common names (Firefox / Opera have no way to list every font): the name typed in the
+			   search box is tried on the computer itself, also with the endings Windows often adds ("Nasalization" is installed as "Nasalization Rg") */
+			var qq = st.q.trim(), found = qq.length >= 3 && !byName[qq.toLowerCase()] ? localByName(qq) : null;
+			if (found) { st.list = F.sortFonts(F.filter(fonts, st.q, st.cat, st.src, recent(), { google: st.g }), st.sort); render(keepScroll); PE.toast("Found " + found.name + " on your computer: it is in the list now."); return; }
+			if (qq.length >= 3 && !st.list.some(function (f) { return f.src !== "google"; })) {
+				var hn = el("div", "pe-fp-none pe-fp-hint");
+				hn.innerHTML = "<b>" + esc(qq) + "</b> was not found on this computer. Type the font's name exactly as Windows or your Mac shows it (Windows: Settings › Fonts; some names have an extra word, like “Rg”)." +
+					(window.queryLocalFonts ? " Or press <b>Show all fonts on my computer</b> below." : "") +
+					(/firefox/i.test(navigator.userAgent) ? " Firefox hides fonts you installed yourself in private windows and with Strict tracking protection." : "") +
+					" You can always use <b>Load a font file…</b> below.";
+				listEl.insertBefore(hn, listEl.firstChild);
+			}
+			if (!st.list.length && !listEl.querySelector(".pe-fp-hint")) listEl.innerHTML = '<div class="pe-fp-none">No font matches. Try another word or "All".</div>';
 			var has = {}; st.list.forEach(function (f) { has[F.letterOf(f.name)] = 1; }); Array.prototype.forEach.call(abcEl.children, function (b) { b.disabled = !has[b.dataset.l]; }); lastL = "";
 			cnt.textContent = st.list.length + (st.list.length === 1 ? " font" : " fonts"); st.hi = Math.max(0, Math.min(st.hi, st.list.length - 1)); hilite(false);
 			sset({ fpick: { cat: st.cat, src: st.src, sample: sampleIn.value.trim(), g: st.g, sort2: st.sort, hv: st.hv } }); setTimeout(scanVisible, 0);
