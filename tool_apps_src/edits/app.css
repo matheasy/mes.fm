@@ -153,6 +153,7 @@ html body.dark-mode #ed .ed-grip {color:var(--ed-mute);}
 #ed .ed-tctl[aria-pressed="true"] {border-color:var(--ed-acc); color:var(--ed-acc); font-weight:600;}
 #ed .ed-tfind {width:11em;}
 #ed .ed-tab.is-pin {border-width:2px;}
+#ed .ed-tab.is-hid {opacity:.62; border-style:dashed;}
 #ed .ed-pinmk {font-size:0.8em; margin-right:0.25em;}
 html body.dark-mode #ed .ed-tctl, html body.dark-mode #ed .ed-tfind {background:var(--ed-bg); color:var(--ed-fg); border-color:var(--ed-line);}
 html body.dark-mode #ed .ed-tctl[aria-pressed="true"] {color:#ff8fb1; border-color:#ff8fb1;}

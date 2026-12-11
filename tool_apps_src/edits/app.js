@@ -297,7 +297,7 @@
         pendingRender = false;
         qPos = {}; queueList().forEach(function (x, i) { qPos[x.id] = i + 1; });
         $("ed-qnote").hidden = pref.k !== "queue";
-        var c = E.counts(items), kinds = E.kindsOf(items, userKinds());
+        var c = E.counts(items, hideKs()), kinds = E.kindsOf(items, userKinds());
         if (pref.k !== "all" && pref.k !== "queue" && kinds.indexOf(pref.k) < 0) pref.k = "fix";
         paintTabs(kinds, c);
         var ks = $("ed-kind"), kh = kinds.slice().sort(byName).map(function (k) { return '<option value="' + esc(k) + '">' + esc(KN(k)) + "</option>"; }).join("");
@@ -309,7 +309,7 @@
         $("ed-fstar").checked = !!pref.star; $("ed-sort").value = pref.sort; $("ed-sort").disabled = pref.k === "queue";
         $("ed-cols").value = String(pref.cols || 1); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false; $("ed-liveon").checked = pref.live !== false; $("ed-clon").checked = pref.cl !== false; $("ed-rallon").checked = !!pref.rall;
         paintTools();
-        var f = { k: pref.k, st: pref.st, sort: pref.sort, star: pref.star, tool: pref.tool, q: $("ed-q").value };
+        var f = { k: pref.k, st: pref.st, sort: pref.sort, star: pref.star, tool: pref.tool, q: $("ed-q").value, hide: hideKs() };
         var list = E.filter(items, f);
         var L = $("ed-list");
         L.innerHTML = list.map(itemHtml).join("");
@@ -525,10 +525,12 @@
     function paintTabs(kinds, c) {
         var box = $("ed-tablist"), many = kinds.length + 2 > 9, find = $("ed-tfind"), q = many ? E.kindSlug(find.value).replace(/-/g, "") : "";
         $("ed-tfwrap").hidden = !many;
-        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + '" title="' + (meta.mode !== "custom" ? "Lists are sorted (dragging one switches to My order)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span>" + (meta.mode === "routine" && c["rt:" + k] ? ' <span class="ed-n" title="routine items">🔁' + c["rt:" + k] + "</span>" : "") + "</button>"; };
+        var tab = function (k, label) { var pin = meta.pins.indexOf(k) >= 0, hid = (meta.hidden || []).indexOf(k) >= 0; return '<button type="button" role="tab" class="ed-tab' + (pin ? " is-pin" : "") + (hid ? " is-hid" : "") + '" title="' + (meta.mode !== "custom" ? "Lists are sorted (dragging one switches to My order)" : "Drag to change the order (phone: press and hold, then drag; or Alt + ← →)") + '" data-k="' + esc(k) + '" aria-selected="' + (k === pref.k) + '">' + (pin ? '<span class="ed-pinmk" aria-label="pinned">📌</span>' : "") + (hid ? '<span class="ed-pinmk" aria-label="hidden list" title="Hidden list">🙈</span>' : "") + label + ' <span class="ed-n">' + (c[k] || "") + "</span>" + (meta.mode === "routine" && c["rt:" + k] ? ' <span class="ed-n" title="routine items">🔁' + c["rt:" + k] + "</span>" : "") + "</button>"; };
         var ICON = { fix: "🔧 ", app: "💡 ", mirror: "🪞 ", other: "🗒 " };
         var keys = E.sortTabs(kinds.concat(["all", "queue"]), meta, lsJson(ORDER_KEY, []), c);
         var hidden = 0;
+        var hl = meta.hidden || [], nh = keys.filter(function (k) { return hl.indexOf(k) >= 0; }).length;
+        if (!pref.showHid) keys = keys.filter(function (k) { return k === pref.k || hl.indexOf(k) < 0; });
         if (pref.hideEmpty) keys = keys.filter(function (k) { var keep = k === "all" || k === "queue" || k === pref.k || c[k] > 0; if (!keep) hidden++; return keep; });
         if (q) keys = keys.filter(function (k) { var n = k === "all" ? "all" : k === "queue" ? "queue" : KN(k); return k === pref.k || E.kindSlug(n).replace(/-/g, "").indexOf(q) >= 0 || k.replace(/[-\/]/g, "").indexOf(q) >= 0; });
         var own = meta.icons || {}, ic = function (k, d) { return own[k] ? esc(own[k]) + " " : d; };
@@ -541,7 +543,23 @@
         $("ed-torder").value = meta.mode;
         var hb = $("ed-tempty"); hb.setAttribute("aria-pressed", pref.hideEmpty ? "true" : "false");
         hb.textContent = pref.hideEmpty ? "👁 Show empty" + (hidden ? " (" + hidden + ")" : "") : "🙈 Hide empty";
+        var tl = $("ed-thide"), hon = hl.indexOf(pref.k) >= 0, can = pref.k !== "all" && pref.k !== "queue";
+        tl.hidden = !can; tl.textContent = hon ? "👁 Unhide list" : "🗄 Hide list"; tl.setAttribute("aria-pressed", hon ? "true" : "false");
+        var sh = $("ed-tshowhid"); sh.hidden = !nh;
+        sh.textContent = pref.showHid ? "🙈 Hide hidden lists" : "👁 Hidden lists (" + nh + ")"; sh.setAttribute("aria-pressed", pref.showHid ? "true" : "false");
     }
+    /* Hidden lists (meta.hidden): put away for archive / long-term research. No tab and left out of All (the Queue still shows
+       queued items from them) until "Hidden lists (N)" shows them again; the items themselves are untouched. */
+    function hideKs() { return pref.showHid ? [] : (meta.hidden || []); }
+    $("ed-thide").onclick = function () {
+        var k = pref.k; if (k === "all" || k === "queue") return;
+        meta.hidden = meta.hidden || []; var i = meta.hidden.indexOf(k);
+        if (i >= 0) { meta.hidden.splice(i, 1); saveMeta("“" + KN(k) + "” shows again"); return; }
+        meta.hidden.push(k); var name = KN(k);
+        if (!pref.showHid) { pref.k = "all"; savePref(); syncKind(); }
+        saveMeta("“" + name + "” is hidden: its items stay, find it under “Hidden lists”");
+    };
+    $("ed-tshowhid").onclick = function () { pref.showHid = !pref.showHid; savePref(); $("ed-tablist").__html = null; render(); };
     $("ed-tempty").onclick = function () {
         pref.hideEmpty = !pref.hideEmpty; savePref(); $("ed-tablist").__html = null; render();
         toast(pref.hideEmpty ? "Lists with no open items are hidden" : "Showing every list");

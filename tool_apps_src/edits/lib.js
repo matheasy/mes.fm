@@ -31,7 +31,10 @@
         if (Array.isArray(m.pins)) m.pins.slice(0, 100).forEach(function (k) { if (typeof k === "string" && (okKind(k) || k === "all" || k === "queue") && pins.indexOf(k) < 0) pins.push(k); });
         var icons = {};
         if (m.icons && typeof m.icons === "object") Object.keys(m.icons).slice(0, 300).forEach(function (k) { var ic = cleanIcon(m.icons[k]); if ((okKind(k) || k === "all" || k === "queue") && ic) icons[k] = ic; });
-        return { names: names, pins: pins, icons: icons, mode: ORDER_MODES.indexOf(m.mode) >= 0 ? m.mode : "custom" };
+        /* hidden = lists put away (archive / long-term research): no tab, left out of All, until "Show hidden" (2026-12-10) */
+        var hidden = [];
+        if (Array.isArray(m.hidden)) m.hidden.slice(0, 300).forEach(function (k) { if (typeof k === "string" && okKind(k) && hidden.indexOf(k) < 0) hidden.push(k); });
+        return { names: names, pins: pins, icons: icons, hidden: hidden, mode: ORDER_MODES.indexOf(m.mode) >= 0 ? m.mode : "custom" };
     }
     /* A list's own icon (meta.icons): an emoji or a few characters the user picked; no markup, at most 8 UTF-16 units. */
     function cleanIcon(s) { s = String(s == null ? "" : s).replace(/[\u0000-\u001f<>&"'`]/g, "").replace(/\s+/g, "").trim(); return s && s.length <= 8 ? s : ""; }
@@ -237,6 +240,7 @@
         var out = items.filter(function (it) {
             if (f.k === "queue") { if (!it.qo) return false; }
             else if (f.k && f.k !== "all" && it.k !== f.k) return false;
+            else if (f.k === "all" && f.hide && f.hide.indexOf(it.k) >= 0) return false;
             var st = f.st || "open";
             if (st === "open" ? !(it.st === "todo" || it.st === "doing") : st !== "all" && it.st !== st) return false;
             if (f.star && !it.star) return false;
@@ -269,9 +273,9 @@
         if (next == null) return prev + 1;
         return (prev + next) / 2;
     }
-    function counts(items) {
+    function counts(items, hide) {
         var c = { fix: 0, app: 0, mirror: 0, other: 0, all: 0, queue: 0, todo: 0, doing: 0, done: 0, wont: 0 };
-        items.forEach(function (it) { c[it.st]++; if (it.rt) c["rt:" + it.k] = (c["rt:" + it.k] || 0) + 1; if (it.st === "todo" || it.st === "doing") { c[it.k] = (c[it.k] || 0) + 1; c.all++; if (it.qo) c.queue++; } });
+        items.forEach(function (it) { c[it.st]++; if (it.rt) c["rt:" + it.k] = (c["rt:" + it.k] || 0) + 1; if (it.st === "todo" || it.st === "doing") { c[it.k] = (c[it.k] || 0) + 1; if (!hide || hide.indexOf(it.k) < 0) c.all++; if (it.qo) c.queue++; } });
         return c;
     }
     /* The tabs in the order the user dragged them into: keys found in `order` first (in that order), the rest after in their usual order. */

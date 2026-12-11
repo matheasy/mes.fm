@@ -460,6 +460,7 @@ html body.dark-mode #ed .ed-grip {color:var(--ed-mute);}
 #ed .ed-tctl[aria-pressed="true"] {border-color:var(--ed-acc); color:var(--ed-acc); font-weight:600;}
 #ed .ed-tfind {width:11em;}
 #ed .ed-tab.is-pin {border-width:2px;}
+#ed .ed-tab.is-hid {opacity:.62; border-style:dashed;}
 #ed .ed-pinmk {font-size:0.8em; margin-right:0.25em;}
 html body.dark-mode #ed .ed-tctl, html body.dark-mode #ed .ed-tfind {background:var(--ed-bg); color:var(--ed-fg); border-color:var(--ed-line);}
 html body.dark-mode #ed .ed-tctl[aria-pressed="true"] {color:#ff8fb1; border-color:#ff8fb1;}
@@ -716,7 +717,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	<div class="tu ed" data-page-modes="3" id="ed">
 		<div class="ed-tabs" role="tablist" aria-label="Which list">
 			<span class="ed-tablist" id="ed-tablist"></span>
-			<span class="ed-tabctl"><span id="ed-tfwrap" hidden><input type="search" id="ed-tfind" class="ed-tfind" placeholder="Find a list…" aria-label="Find a list" autocomplete="off"></span><button type="button" class="ed-tctl" id="ed-tempty" aria-pressed="false" title="Hide lists that have no open items (the list you are on always shows)">🙈 Hide empty</button><button type="button" class="ed-tctl" id="ed-tpin" aria-pressed="false">📌 Pin</button><button type="button" class="ed-tctl" id="ed-ticon" title="Choose an icon for this list" aria-haspopup="dialog">🎨 Icon</button><select id="ed-torder" class="ed-tctl" aria-label="Tab order" data-native><option value="custom">My order</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="most">Most open items</option><option value="least">Fewest open items</option><option value="routine">Lists with routine items first</option></select></span>
+			<span class="ed-tabctl"><span id="ed-tfwrap" hidden><input type="search" id="ed-tfind" class="ed-tfind" placeholder="Find a list…" aria-label="Find a list" autocomplete="off"></span><button type="button" class="ed-tctl" id="ed-tempty" aria-pressed="false" title="Hide lists that have no open items (the list you are on always shows)">🙈 Hide empty</button><button type="button" class="ed-tctl" id="ed-tpin" aria-pressed="false">📌 Pin</button><button type="button" class="ed-tctl" id="ed-thide" aria-pressed="false" title="Put this list away (archive / long-term research): no tab and not in All; its items are kept">🗄 Hide list</button><button type="button" class="ed-tctl" id="ed-tshowhid" aria-pressed="false" hidden title="Show or hide the lists you put away">👁 Hidden lists</button><button type="button" class="ed-tctl" id="ed-ticon" title="Choose an icon for this list" aria-haspopup="dialog">🎨 Icon</button><select id="ed-torder" class="ed-tctl" aria-label="Tab order" data-native><option value="custom">My order</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="most">Most open items</option><option value="least">Fewest open items</option><option value="routine">Lists with routine items first</option></select></span>
 			<span class="ed-sync" id="ed-sync" aria-live="polite"></span>
 		</div>
 
@@ -858,7 +859,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js" defer></script><script src="/edits/js/edits.js?v=17" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js" defer></script><script src="/edits/js/edits.js?v=18" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

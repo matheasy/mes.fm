@@ -217,5 +217,13 @@ t('backup file', () => {
   r = E.apply(m, { op: 'update', id: it.id, st: 'done' }, 330); assert.strictEqual(r.put.length, 1); assert.strictEqual(r.body.item.st, 'done');
   const c = E.cleanItem({ id: 'abcdef1', t: 'x', rt: 1, rn: 4, rl: 9, of: 'zzzzzz1' }, 1); assert.strictEqual(c.rt, true); assert.strictEqual(c.rn, 4); assert.strictEqual(c.of, 'zzzzzz1');
 }
+{ // hidden lists (2026-12-10)
+  assert.deepStrictEqual(E.cleanMeta({ hidden: ["research", "all", "research", "bad--x"] }).hidden, ["research"]);
+  const it = [{ id: "a", k: "research", st: "todo", t: "x", c: 1, u: 1, rs: [] }, { id: "b", k: "fix", st: "todo", t: "y", c: 2, u: 2, rs: [], qo: 1 }, { id: "c", k: "research", st: "todo", t: "z", c: 3, u: 3, rs: [], qo: 2 }];
+  assert.strictEqual(E.filter(it, { k: "all", hide: ["research"] }).length, 1);
+  assert.strictEqual(E.filter(it, { k: "queue", hide: ["research"] }).length, 2);
+  assert.strictEqual(E.filter(it, { k: "research", hide: ["research"] }).length, 2);
+  const c = E.counts(it, ["research"]); assert.strictEqual(c.all, 1); assert.strictEqual(c.research, 2);
+}
 console.log("edits meta tests passed");
 })().catch((e) => { console.error(e); process.exit(1); });
