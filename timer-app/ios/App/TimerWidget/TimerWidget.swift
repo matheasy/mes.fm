@@ -32,10 +32,10 @@ struct TimerLiveActivity: Widget {
                 ForEach(Array(ctx.state.items.enumerated()), id: \.offset) { _, it in
                     // the time is the main, big line (like the phone's own Clock app); the name under it
                     HStack(alignment: .center, spacing: 12) {
-                        Image(systemName: it.frozen != nil ? "pause.circle.fill" : it.start != nil ? "stopwatch" : "timer").font(.title2).foregroundColor(accent)
+                        Image(systemName: it.frozen != nil ? "pause.circle.fill" : it.start != nil ? "stopwatch" : it.text == "Alarm" ? "alarm" : "timer").font(.title2).foregroundColor(accent)
                         VStack(alignment: .leading, spacing: 0) {
                             TimeText(item: it, stale: ctx.isStale).font(.system(size: ctx.state.items.count > 1 ? 30 : 40, weight: .regular)).foregroundColor(it.frozen != nil ? .secondary : .white).lineLimit(1).minimumScaleFactor(0.6)
-                            Text(it.text.isEmpty ? it.title : it.title + " · " + it.text).font(.subheadline).foregroundColor(.secondary).lineLimit(1)
+                            Text(it.text.isEmpty || it.text == "Alarm" ? it.title : it.title + " · " + it.text).font(.subheadline).foregroundColor(.secondary).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                     }

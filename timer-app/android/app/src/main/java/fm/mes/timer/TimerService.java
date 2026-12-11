@@ -91,7 +91,7 @@ public class TimerService extends Service {
         if (pm != null && !pm.isInteractive()) return true;
         tickN++;
         // more than 4 running notifications would pass Android's 5-updates-a-second limit: then each updates every other second
-        if (keep.length() > 4 && tickN % 2 == 0) return true;
+        if (keep.length() > 3 && tickN % 2 == 0) return true;   // + the group summary
         int want = fgIdFor(keep, now);
         if (want != fgId && want != 0) goForeground();
         TimerLive.postAll(this);

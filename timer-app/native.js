@@ -31,7 +31,7 @@
 	var KEY = "mes-timer:v1", OKEY = "mes-timer-app:opts", MAXN = 60, asked = false;
 
 	/* ---------- options ---------- */
-	var O = { live: true, alerts: true, ring: true, style: "auto", icon: "stack", iconV: 2 };
+	var O = { live: true, alerts: true, ring: true, style: "auto", icon: "stack", iconV: 2, alarms: "12h" };
 	try { var so = JSON.parse(localStorage.getItem(OKEY) || "null"); if (so) Object.keys(O).forEach(function (k) { if (typeof so[k] === typeof O[k]) O[k] = so[k]; }); if (so && so.iconV !== 2 && O.icon === "big") O.icon = "stack"; O.iconV = 2; } catch (e) {}
 	function saveO() { try { localStorage.setItem(OKEY, JSON.stringify(O)); } catch (e) {} }
 
@@ -103,6 +103,15 @@
 		(S.sws || []).forEach(function (w, i) {
 			if (w.st === "run" || (withPaused && w.st === "pause" && w.base > 0)) out.push({ key: "s:" + w.id, kind: "s", label: w.label || (S.sws.length > 1 ? "Stopwatch " + (i + 1) : ""), st: w.st, startAt: w.startAt, base: w.base || 0, title: w.label || "Stopwatch", start: w.startAt - (w.base || 0), text: "Stopwatch running" });
 		});
+		// alarms that are on: shown as a countdown to the ring ("12h" = when it rings within 12 hours, or its Countdown box is ticked)
+		if (O.alarms !== "off") (S.alarms || []).forEach(function (a, i) {
+			if (!a.on) return;
+			var at = a.snooze > now ? a.snooze : a.at; if (!at || at <= now) return;
+			if (O.alarms === "12h" && !a.cd && at - now > 12 * 3600000) return;
+			if (O.alarms === "cd" && !a.cd) return;
+			var d = new Date(at), hh = d.getHours(), when = (hh % 12 || 12) + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes() + (hh < 12 ? " a.m." : " p.m."), nm = (a.snooze > now ? "Snoozed" : "Alarm") + " " + when + (a.label ? " · " + a.label : "");
+			out.push({ key: "a:" + a.id, kind: "a", label: nm, st: "run", end: at, mute: mu("a:" + a.id), title: nm, text: "Alarm" });
+		});
 		out.sort(function (a, b) { return (a.st === "run" ? 0 : 1) - (b.st === "run" ? 0 : 1) || (a.end || 9e15) - (b.end || 9e15); });
 		return out.slice(0, 6);
 	}
@@ -118,9 +127,10 @@
 			function patch(S) {
 				S.muted = S.muted || [];
 				keys.forEach(function (key) {
-					var c = ch[key], m = /^([ts]):(.+)$/.exec(key), x = null;
+					var c = ch[key], m = /^([tsa]):(.+)$/.exec(key), x = null;
 					if (m && m[1] === "t") x = (S.timers || []).filter(function (t) { return t.id === m[2]; })[0];
 					else if (m && m[1] === "s") x = (S.sws || []).filter(function (w) { return w.id === m[2]; })[0];
+					else if (m && m[1] === "a") { var al = (S.alarms || []).filter(function (a) { return a.id === m[2]; })[0]; if (al && c.st === "gone") { al.on = false; al.at = 0; al.snooze = 0; } x = null; }
 					else if (key === "po") x = S.po; else if (key === "iv") x = S.iv;
 					if (x) {
 						if (c.st === "gone") {
@@ -274,6 +284,12 @@
 			var showIcon = function () { il.style.display = sel.value === "chip" ? "none" : "block"; };
 			sel.addEventListener("change", showIcon); showIcon();
 		}
+		var al = document.createElement("label"); al.className = "tm-check"; al.style.display = "block"; al.style.margin = ".3em 0";
+		al.appendChild(document.createTextNode(android ? "Alarms in the status bar: " : "Alarms on the lock screen: "));
+		var asel = document.createElement("select"); asel.id = "tm-app-alarms"; asel.style.maxWidth = "100%";
+		[["12h", "When the alarm rings within 12 hours"], ["all", "Every alarm that is on"], ["cd", "Only alarms with Countdown ticked"], ["off", "Never"]].forEach(function (o) { var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; asel.appendChild(op); });
+		asel.value = O.alarms; asel.addEventListener("change", function () { O.alarms = asel.value; saveO(); liveSig = ""; liveUpdate(true); });
+		al.appendChild(asel); box.appendChild(al);
 		var st = document.createElement("p"); st.id = "tm-app-status"; st.style.cssText = "font-size:.85em;margin:.3em 0 .6em;opacity:.85;";
 		box.appendChild(st);
 		note.parentNode.insertBefore(box, note.nextSibling);

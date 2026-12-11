@@ -103,7 +103,7 @@
 	function newSw() { return { id: uid(), label: "", st: "idle", startAt: 0, base: 0, laps: [] }; }
 	function newAlarm() { return { id: uid(), time: "", label: "", say: "", daily: false, cd: false, on: false, at: 0, snooze: 0 }; }
 	var S = {
-		show: ["cd", "sw", "al"], display: null, muted: [], order: ["cd", "sw", "al", "po", "iv", "ev"], layout: "auto", zoom: 1, fit: false, win: false, nobar: false, fs: "win", collapsed: {}, sound: "friendly", vol: 80, repeat: 1, optTitle: true, compact: false, titleSrc: "auto", optAwake: true, optNotify: false, optTenths: false, optSpeak: true, optSpeakAll: false, optLeave: true, voice: "", face: "digital", dpFace: "digital",
+		show: ["cd", "sw", "al"], display: null, muted: [], order: ["cd", "sw", "al", "po", "iv", "ev"], layout: "auto", zoom: 1, fit: false, win: false, nobar: false, fs: "win", collapsed: {}, sound: "friendly", vol: 80, repeat: 1, optTitle: true, compact: false, titleSrc: "auto", optAwake: true, optNotify: false, optTenths: false, optSpeak: true, optSpeakAll: false, optLeave: true, voice: "", face: "digital", dpFace: "digital", headTimes: true,
 		timers: [newTimer(300000)], sws: [newSw()], alarms: [newAlarm()],
 		po: { label: "", focus: 25, short: 5, long: 15, rounds: 4, auto: true, phase: "focus", round: 1, st: "idle", end: 0, rem: 25 * 60000, day: "", done: 0 },
 		iv: { label: "", prep: 10, work: 20, rest: 10, rounds: 8, st: "idle", startAt: 0, base: 0 },
@@ -119,7 +119,7 @@
 			S.vol = num(s.vol, 80, 0, 100); if (s.repeat === 0 || s.repeat === 1 || s.repeat === 3) S.repeat = s.repeat;
 			if (typeof s.voice === "string") S.voice = s.voice.slice(0, 300);
 			if (/^(digital|analog|both)$/.test(s.face)) S.face = s.face; if (/^(digital|analog|both)$/.test(s.dpFace)) S.dpFace = s.dpFace;
-			["optTitle", "optAwake", "optNotify", "optTenths", "compact", "optSpeak", "optSpeakAll", "optLeave"].forEach(function (k) { if (typeof s[k] === "boolean") S[k] = s[k]; });
+			["optTitle", "optAwake", "optNotify", "optTenths", "compact", "optSpeak", "optSpeakAll", "optLeave", "headTimes"].forEach(function (k) { if (typeof s[k] === "boolean") S[k] = s[k]; });
 			if (Array.isArray(s.show)) S.show = s.show.filter(function (v) { return PANELS[v]; });
 			if (Array.isArray(s.order)) { var o = s.order.filter(function (v) { return PANELS[v]; }); ORDER.forEach(function (v) { if (o.indexOf(v) < 0) o.push(v); }); S.order = o; }
 			S.layout = s.layout === "stack" ? "stack" : "auto";
@@ -272,7 +272,7 @@
 		$("tm-secs").className = "tm-secs" + (SOLO ? " tm-solo" : "") + " tm-n" + visible.length + (!SOLO && S.layout !== "stack" ? " tm-row" : "");
 		$("tm-secs").innerHTML = visible.map(function (v) {
 			var col = !SOLO && S.collapsed[v];
-			return '<section class="tu-card tm-sec' + (col ? " is-collapsed" : "") + '" data-v="' + v + '" id="tm-s-' + v + '">' + (SOLO ? "" : '<div class="tm-sec__h">' + (CUSTOM && visible.length > 1 ? '<button type="button" class="tm-grip" title="Drag to move this timer" aria-label="Move ' + PANELS[v][0] + ': drag, or use the arrow keys" data-grip="sec">⠿</button>' : "") + '<button type="button" class="tm-sec__t" aria-expanded="' + !col + '">' + PANELS[v][0] + '</button><a class="tm-sec__l" href="' + PANELS[v][1] + '" title="Open ' + PANELS[v][0] + ' on its own page">Full page ↗</a></div>') + '<div class="tm-sec__b tm-fsable" id="tm-b-' + v + '" data-v="' + v + '">' + BODY[v] + "</div></section>";
+			return '<section class="tu-card tm-sec' + (col ? " is-collapsed" : "") + '" data-v="' + v + '" id="tm-s-' + v + '">' + (SOLO ? "" : '<div class="tm-sec__h">' + (CUSTOM && visible.length > 1 ? '<button type="button" class="tm-grip" title="Drag to move this timer" aria-label="Move ' + PANELS[v][0] + ': drag, or use the arrow keys" data-grip="sec">⠿</button>' : "") + '<button type="button" class="tm-sec__t" aria-expanded="' + !col + '">' + PANELS[v][0] + '<span class="tm-sec__time" data-ht hidden></span></button><a class="tm-sec__l" href="' + PANELS[v][1] + '" title="Open ' + PANELS[v][0] + ' on its own page">Full page ↗</a></div>') + '<div class="tm-sec__b tm-fsable" id="tm-b-' + v + '" data-v="' + v + '">' + BODY[v] + "</div></section>";
 		}).join("");
 		drawAddBar(); applyZoom();
 		bindPanels(); renderAll(); scheduleFit();
@@ -1013,7 +1013,7 @@
 	document.addEventListener("fullscreenchange", function () { drawFsBar(); updateDpFs(); });
 
 	/* ---------- settings ---------- */
-	function fillSettings() { $("tm-sound").value = S.sound; $("tm-repeat").value = String(S.repeat); $("tm-vol").value = S.vol; $("tm-opt-title").checked = S.optTitle; $("tm-opt-awake").checked = S.optAwake; $("tm-opt-notify").checked = S.optNotify; $("tm-opt-tenths").checked = S.optTenths; $("tm-opt-speak").checked = S.optSpeak; $("tm-opt-speakall").checked = S.optSpeakAll; $("tm-opt-leave").checked = S.optLeave; $("tm-voicef").hidden = !SAY || !S.optSpeak; applyFace(); }
+	function fillSettings() { $("tm-sound").value = S.sound; $("tm-repeat").value = String(S.repeat); $("tm-vol").value = S.vol; $("tm-opt-title").checked = S.optTitle; $("tm-opt-awake").checked = S.optAwake; $("tm-opt-notify").checked = S.optNotify; $("tm-opt-tenths").checked = S.optTenths; $("tm-opt-speak").checked = S.optSpeak; $("tm-opt-speakall").checked = S.optSpeakAll; $("tm-opt-leave").checked = S.optLeave; $("tm-opt-headtimes").checked = S.headTimes; $("tm-voicef").hidden = !SAY || !S.optSpeak; applyFace(); }
 	$("tm-sound").onchange = function () { S.sound = this.value; save(); if (typeof testT !== "undefined" && testT) { stopSound(); testDone(); } };
 	$("tm-repeat").onchange = function () { S.repeat = +this.value; save(); };
 			$("tm-vol").oninput = function () { S.vol = +this.value; save(); };
@@ -1025,6 +1025,7 @@
 		var ms = playOnce(S.sound); if (!ms) return; $("tm-test").textContent = "■ Stop"; testT = setTimeout(testDone, ms);
 	};
 	$("tm-opt-compact").onchange = function () { setCompact(this.checked); };
+	$("tm-opt-headtimes").onchange = function () { S.headTimes = this.checked; save(); tick(); };
 	$("tm-face-sel").onchange = function () { setFace(this.value); };
 	$("tm-dpface-sel").onchange = function () { setFace(this.value, true); };
 	$("tm-opt-title").onchange = function () { S.optTitle = this.checked; updateTitle(); save(); refreshPins(); };
@@ -1101,6 +1102,24 @@
 		if (visible.indexOf("po") >= 0 && $("tm-po-face")) { var p = S.po, L = poLen(p.phase), r = poRemaining(); dialSet(dialBox($("tm-po-face")), { k: "cd", f: L ? r / L : 0, el: L - r, st: p.st, ph: p.phase === "focus" ? "" : "brk" }); }
 		if (visible.indexOf("iv") >= 0 && $("tm-iv-face")) { var v = S.iv, at = TM.itvAt(ivPlan(), ivElapsed()), idle = v.st === "idle" && !v.base; dialSet(dialBox($("tm-iv-face")), { k: "cd", f: at.done ? 0 : idle ? 1 : at.left / at.seg.ms, el: at.done || idle ? 0 : at.into, st: v.st, ph: !at.done && !idle ? at.seg.phase : "" }); }
 	}
+	/* times on a collapsed panel's bar (what is running or paused inside it), so a folded timer still shows its time */
+	function headTimes(v, now) {
+		var o = [], p2 = TM.pad;
+		if (v === "cd") S.timers.forEach(function (t) { if (t.st === "run" || t.st === "pause" || t.st === "done") o.push((t.st === "pause" ? "❚❚ " : "") + (t.st === "done" ? "0:00" : TM.clock(remaining(t), true, false))); });
+		else if (v === "sw") S.sws.forEach(function (w) { if (w.st !== "idle") { var q = TM.parts(swElapsed(w), false); o.push((w.st === "pause" ? "❚❚ " : "") + (q.h ? q.h + ":" + p2(q.m) : p2(q.m)) + ":" + p2(q.s)); } });
+		else if (v === "al") S.alarms.forEach(function (a) { var c = a.on && alarmNext(a) ? alarmCd(a, true) : ""; if (c) o.push("⏰ " + c); });
+		else if (v === "po") { var p = S.po; if (p.st !== "idle") o.push((p.st === "pause" ? "❚❚ " : "") + TM.clock(poRemaining(), true, false)); }
+		else if (v === "iv") { var iv = S.iv; if (iv.st !== "idle") { var at = TM.itvAt(ivPlan(), ivElapsed()); o.push((iv.st === "pause" ? "❚❚ " : "") + (at.done ? "done" : TM.clock(at.left, true, false))); } }
+		else if (v === "ev") S.ev.slice().sort(function (a, b) { return a.at - b.at; }).forEach(function (e) { var d = TM.dhms(e.at - now); if (!d.past) o.push((d.d ? d.d + "d " : "") + p2(d.h) + ":" + p2(d.m) + ":" + p2(d.s)); });
+		return o.length > 3 ? o.slice(0, 3).join(" · ") + " +" + (o.length - 3) : o.join(" · ");
+	}
+	function paintHeadTimes(now) {
+		[].forEach.call(document.querySelectorAll(".tm-sec"), function (sec) {
+			var el = sec.querySelector("[data-ht]"); if (!el) return;
+			var t = S.headTimes && sec.classList.contains("is-collapsed") ? headTimes(sec.dataset.v, now) : "";
+			if (el.textContent !== t) el.textContent = t; el.hidden = !t;
+		});
+	}
 	/* ---------- the tick ---------- */
 	var cache = {};
 	function tick() {
@@ -1142,6 +1161,7 @@
 		if (visible.indexOf("iv") >= 0 && v.st === "run") ivFace();
 		if (visible.indexOf("ev") >= 0) { var sk = Math.floor(now / 1000); if (cache.ev !== sk) { cache.ev = sk; [].forEach.call(document.querySelectorAll("#tm-events .tm-event"), function (card) { var e = S.ev.filter(function (x) { return x.id === card.dataset.id; })[0]; if (e) { var pp = TM.dhms(e.at - now); card.classList.toggle("is-past", pp.past); card.querySelector("[data-evface]").innerHTML = evFace(pp); } }); } }
 		if (S.face !== "digital") paintDials(now);
+		paintHeadTimes(now);
 		if (dpOpen) renderDisplay();
 		updateTitle();
 	}

@@ -29,6 +29,9 @@ import java.util.Locale;
  *   {key:"s:<id>", kind:"s", label, st, startAt, base}                              stopwatch
  *   {key:"po",     kind:"po", label, phase, st, end, rem, mute}                     Pomodoro
  *   {key:"iv",     kind:"iv", label, st, startAt, base, segs:[[title, ms],...], mute} interval workout
+ *   {key:"a:<id>", kind:"a", label, st:"run", end, mute}                           alarm: counts down to the ring (Turn off, Sound)
+ * Two or more shown at once (time-in-the-icon style): they form one group whose summary carries ONE status-bar icon with every
+ * time stacked (the status bar shows one icon per app / group, so separate icons never all showed).
  * A button press changes the item here (and the phone alarms), and is recorded in "changes" (final state per key) for the page
  * to take over (native.js: takeChanges on resume, or the "liveChanged" event while the page runs).
  *
@@ -194,7 +197,7 @@ final class TimerLive {
             return label.isEmpty() ? ph : ph + " · " + label;
         }
         if (!label.isEmpty()) return label;
-        return "s".equals(k) ? "Stopwatch" : "po".equals(k) ? "Pomodoro" : "Countdown";
+        return "s".equals(k) ? "Stopwatch" : "po".equals(k) ? "Pomodoro" : "a".equals(k) ? "Alarm" : "Countdown";
     }
 
     /* ---------- notifications ---------- */
@@ -251,6 +254,8 @@ final class TimerLive {
             .setDeleteIntent(actPi(c, key, "hide"))
             .setSortKey((run ? (up ? "1" : "0") : "2") + String.format(Locale.US, "%013d", up ? 0 : ms));   // countdowns (soonest first), stopwatches, paused
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_LOW);
+        boolean grp = big && shownCount(c, now) > 1;
+        if (grp) b.setGroup(GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY);
         if (big) {
             b.setSmallIcon(statusIcon(c, ms, up));
             if (Build.VERSION.SDK_INT >= 24) {
@@ -272,9 +277,95 @@ final class TimerLive {
             }
         }
         // buttons, like the phone's own Clock app: Pause / Resume, Cancel, Sound on / off
-        b.addAction(new Notification.Action.Builder(null, run ? "Pause" : "Resume", actPi(c, key, run ? "pause" : "resume")).build());
-        b.addAction(new Notification.Action.Builder(null, "Cancel", actPi(c, key, "cancel")).build());
+        if ("a".equals(k)) {
+            b.addAction(new Notification.Action.Builder(null, "Turn off", actPi(c, key, "cancel")).build());
+        } else {
+            b.addAction(new Notification.Action.Builder(null, run ? "Pause" : "Resume", actPi(c, key, run ? "pause" : "resume")).build());
+            b.addAction(new Notification.Action.Builder(null, "Cancel", actPi(c, key, "cancel")).build());
+        }
         if (!up) b.addAction(new Notification.Action.Builder(null, it.optBoolean("mute") ? "Sound on" : "Sound off", actPi(c, key, "mute")).build());
+        return b.build();
+    }
+
+    static final String GROUP = "fm.mes.timer.live";
+    static final int SUMMARY_ID = BASE + 950;
+
+    /** How many items postAll shows now (not gone, not finished, not swiped away). */
+    static int shownCount(Context c, long now) { return shownItems(c, now).size(); }
+    static java.util.List<JSONObject> shownItems(Context c, long now) {
+        java.util.List<JSONObject> out = new java.util.ArrayList<>();
+        JSONArray a = items(c);
+        JSONObject hidden = obj(c, "hidden");
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject it = a.optJSONObject(i);
+            if (it == null || "gone".equals(it.optString("st")) || finished(it, now)) continue;
+            if (sig(it).equals(hidden.optString(it.optString("key"), "\u0000"))) continue;
+            out.add(it);
+        }
+        // running first, then the soonest to end, stopwatches last
+        java.util.Collections.sort(out, (x, y) -> {
+            int rx = "run".equals(x.optString("st")) ? 0 : 1, ry = "run".equals(y.optString("st")) ? 0 : 1;
+            if (rx != ry) return rx - ry;
+            int sx = "s".equals(x.optString("kind")) ? 1 : 0, sy = "s".equals(y.optString("kind")) ? 1 : 0;
+            if (sx != sy) return sx - sy;
+            return Long.compare(shownMs(x, now), shownMs(y, now));
+        });
+        return out;
+    }
+
+    /** One short line per item for the shared icon: 45s, 9:12, 1h05. */
+    static String shortLine(long ms, boolean up) {
+        long s = up ? ms / 1000 : (ms + 999) / 1000, h = s / 3600, m = s % 3600 / 60, r = s % 60;
+        if (h > 0) return h + "h" + String.format(Locale.US, "%02d", m);
+        if (m == 0) return r + "s";
+        return m + ":" + String.format(Locale.US, "%02d", r);
+    }
+
+    /** Up to three lines stacked in one square icon. */
+    static Icon multiIcon(Context c, java.util.List<String> lines) {
+        int px = Math.max(64, Math.round(24 * c.getResources().getDisplayMetrics().density));
+        Bitmap bm = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFFFFFFF);
+        p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        android.graphics.Rect r = new android.graphics.Rect();
+        p.setTextSize(100f);
+        p.getTextBounds("0123456789", 0, 10, r);
+        int n = Math.max(1, Math.min(3, lines.size()));
+        float gapY = px * (n == 3 ? 0.06f : 0.08f), lineH = (px - gapY * (n - 1)) / n;
+        float size = lineH * 100f / r.height();
+        for (int i = 0; i < n; i++) {
+            String t = lines.get(i);
+            p.setTextSize(size); p.setTextScaleX(1f);
+            p.getTextBounds(t, 0, t.length(), r);
+            float sx = r.width() > px ? px / (float) r.width() : 1f;
+            p.setTextScaleX(sx);
+            float x = (px - r.width() * sx) / 2f - r.left * sx;
+            cv.drawText(t, x, lineH * (i + 1) + gapY * i, p);
+        }
+        return Icon.createWithBitmap(bm);
+    }
+
+    /** The group summary: its icon is the one the status bar shows, with every time in it. */
+    static Notification summary(Context c, java.util.List<JSONObject> shown, long now) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        StringBuilder text = new StringBuilder();
+        boolean anyRun = false;
+        for (JSONObject it : shown) {
+            boolean up = "s".equals(it.optString("kind"));
+            long ms = shownMs(it, now);
+            if (lines.size() < 3) lines.add(shortLine(ms, up));
+            if (text.length() > 0) text.append(" · ");
+            text.append(title(it, now)).append(" ").append(fmt(ms, up));
+            if ("run".equals(it.optString("st"))) anyRun = true;
+        }
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, TimerAlarms.CH_RUN) : new Notification.Builder(c);
+        b.setSmallIcon(multiIcon(c, lines)).setContentTitle(shown.size() + " timers").setContentText(text.toString())
+            .setGroup(GROUP).setGroupSummary(true).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+            .setOnlyAlertOnce(true).setShowWhen(false).setOngoing(anyRun).setColor(0xFFA86706)
+            .setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(TimerAlarms.openAppPi(c)).setSortKey("0");
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_LOW);
         return b.build();
     }
 
@@ -364,6 +455,11 @@ final class TimerLive {
                 if (id > BASE && id <= BASE + 901 && !want.contains(id)) nm.cancel(id);
             }
         } catch (Exception ignored) {}
+        try {
+            java.util.List<JSONObject> shown = shownItems(c, now);
+            if (big && shown.size() > 1) nm.notify(SUMMARY_ID, summary(c, shown, now));
+            else nm.cancel(SUMMARY_ID);
+        } catch (Exception ignored) {}
         prefs(c).edit().putString("posted", nowPosted.toString()).apply();
     }
 
@@ -375,6 +471,7 @@ final class TimerLive {
         java.util.Iterator<String> ks = posted.keys();
         while (ks.hasNext()) nm.cancel(idFor(ks.next()));
         for (int k = 0; k < 8; k++) nm.cancel(BASE + k);   // ids used by version 1.0.1
+        nm.cancel(SUMMARY_ID);
         prefs(c).edit().putString("items", "[]").putString("posted", "{}").apply();
     }
 

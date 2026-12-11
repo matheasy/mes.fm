@@ -48,7 +48,7 @@ public class TimerStatusPlugin: CAPPlugin, CAPBridgedPlugin {
                     call.resolve(); return
                 }
                 let state = TimerActivityAttributes.ContentState(items: items)
-                let stale = items.compactMap { $0.end }.min().map { Date(timeIntervalSince1970: $0 + 2) }
+                let stale = items.compactMap { $0.end }.max().map { Date(timeIntervalSince1970: $0 + 2) }
                 let content = ActivityContent(state: state, staleDate: stale)
                 if let a = current.first {
                     await a.update(content)
