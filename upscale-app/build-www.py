@@ -205,7 +205,7 @@ def main() -> None:
         ("· you can also paste (Ctrl+V)", '<span class="pc-only">· you can also paste (Ctrl+V)</span>'),
         ("⬇ Download all (ZIP)", "⬇ Save all"),
         ("<b>Drop pictures here</b> or click to choose", "<b>Make a picture bigger and sharper</b>"),
-        ("Drag the line to compare · wheel or pinch to zoom · drag to move · Esc closes", "Drag the line to compare · pinch to zoom · drag to move"),
+        ("Drag the line to compare · wheel or pinch to zoom · drag to move · right-click to copy the picture you clicked · Esc closes", "Drag the line to compare · pinch to zoom · drag to move"),
         ("⬇ Download</button>", "⬇ Save</button>"),
         ("Your pictures are upscaled inside your browser with an AI model that runs on your own computer or phone (on the graphics chip when the browser allows it). Nothing is uploaded. See an offensive or harmful result? Press <b>⚑ Report</b> on it and tell us. Want to touch it up afterwards? Every result has an <b>Edit</b> button that opens it in the <a href=\"/photo\">MES Photo Editor</a>.",
          "Your pictures are upscaled on this phone with an AI model that runs on the phone itself (on the graphics chip when it can). Nothing is uploaded. See an offensive or harmful result? Press <b>⚑ Report</b> on it and tell us."),
