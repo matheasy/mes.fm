@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BASE_PATH } from '@/lib/basePath';
 import { DEFAULT_CHORES, normalizeChores, type Chore, type Chores } from '@/lib/strategy/chores';
 import { firstFriday } from '@/lib/strategy/bands';
+import Fold from '@/components/strategy/Fold';
 
 /**
  * First-Friday chores on mes.fm/strategy: claim rewards and similar, ticked once a month. Saved with the
@@ -39,7 +40,7 @@ function readLS(): Chores | null {
   }
 }
 
-export default function ChoresPanel({ server, loaded }: { server: Chores | null | undefined; loaded: boolean }) {
+export default function ChoresPanel({ server, loaded, due }: { server: Chores | null | undefined; loaded: boolean; due: boolean }) {
   const [c, setC] = useState<Chores | null>(null);
   const [month, setMonth] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
@@ -115,15 +116,16 @@ export default function ChoresPanel({ server, loaded }: { server: Chores | null 
     setDraft({ label: '', url: '', note: '' });
   };
 
+  const allDone = doneN === c.items.length && c.items.length > 0;
+  const monthName = new Date(`${month}T12:00:00`).toLocaleDateString('en-US', { month: 'long' });
   return (
-    <div className="panel flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="stat-label">First-Friday chores · {new Date(`${month}T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
-          <p className="mt-1 text-lg font-semibold text-gray-100">
-            {doneN === c.items.length && c.items.length ? '✓ All done this month' : `${doneN} of ${c.items.length} done`}
-          </p>
-        </div>
+    <Fold
+      id="chores"
+      title="Chores"
+      defaultOpen={due && !allDone}
+      tone={allDone ? 'done' : due ? 'accent' : undefined}
+      summary={allDone ? `✓ All done for ${monthName}` : `${doneN} of ${c.items.length} done for ${monthName}`}
+      right={
         <div className="flex flex-wrap items-center gap-2">
           {save && <span className="text-xs text-gray-500">{save === 'saving' ? 'Saving…' : save === 'saved' ? 'Saved' : 'Saved in this browser only'}</span>}
           {doneN > 0 && (
@@ -135,17 +137,18 @@ export default function ChoresPanel({ server, loaded }: { server: Chores | null 
             {edit ? 'Done editing' : '✎ Edit list'}
           </button>
         </div>
-      </div>
+      }
+    >
       <div className="h-1.5 rounded bg-bg-border/50">
         <div className="h-1.5 rounded bg-gain transition-all" style={{ width: `${c.items.length ? (doneN / c.items.length) * 100 : 0}%` }} />
       </div>
 
-      <ul className="flex flex-col divide-y divide-bg-border/60">
+      <ul className={edit ? 'flex flex-col divide-y divide-bg-border/60' : 'grid gap-x-6 lg:grid-cols-2'}>
         {c.items.map((it, n) => {
           const t = ticks[it.id];
           const open = editing === it.id;
           return (
-            <li key={it.id} className="flex flex-col gap-1.5 py-2">
+            <li key={it.id} className={`flex flex-col gap-1 ${edit ? 'py-2' : 'border-b border-bg-border/40 py-1.5'}`}>
               <div className="flex items-start gap-3">
                 <input type="checkbox" checked={!!t} onChange={() => toggle(it.id)} className="mt-1 h-4 w-4 shrink-0 accent-[rgb(var(--c-gain))]" aria-label={`Done: ${it.label}`} />
                 <div className="min-w-0 flex-1">
@@ -157,13 +160,13 @@ export default function ChoresPanel({ server, loaded }: { server: Chores | null 
                     ) : (
                       <span className={`font-semibold ${t ? 'text-gray-500 line-through' : 'text-gray-100'}`}>{it.label}</span>
                     )}
-                    {it.url && <span className="truncate text-xs text-gray-500">{host(it.url)}</span>}
+                    {it.url && edit && <span className="truncate text-xs text-gray-500">{host(it.url)}</span>}
                     {t && <span className="text-xs text-gain">done {new Date(t.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>}
                   </div>
                   {!open && it.note && <p className="mt-0.5 whitespace-pre-wrap text-sm text-gray-400">{it.note}</p>}
                   {!open && !edit && (
-                    <button type="button" className="mt-0.5 text-xs text-gray-500 hover:text-accent" onClick={() => setEditing(it.id)}>
-                      {it.note ? 'Edit note' : '+ Note'}
+                    <button type="button" className="text-xs text-gray-600 hover:text-accent" onClick={() => setEditing(it.id)}>
+                      {it.note ? 'Edit note' : '+ note'}
                     </button>
                   )}
                   {open && (
@@ -230,6 +233,6 @@ export default function ChoresPanel({ server, loaded }: { server: Chores | null 
           Earlier: {months.map((m) => `${new Date(`${m}T12:00:00`).toLocaleDateString('en-US', { month: 'short' })} ${Object.keys(c.done[m] ?? {}).length}/${c.items.length}`).join(' · ')}
         </p>
       )}
-    </div>
+    </Fold>
   );
 }

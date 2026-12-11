@@ -12,7 +12,7 @@ import { CASH_EXTRA, SOV_SYMBOLS, STABLE_SYMBOLS } from '@/lib/sections';
  *  - Store of Value: Bitcoin in every form, XRP, TGLD (any wallet)
  *  - Liquidity: the Main wallet's PancakeSwap position + its CAKE farm rewards (BNB Chain)
  *  - Random Wallets: hand-entered, never in the snapshot
- *  - Cash LP: stablecoins (HBD, USDT, USDC ...), the Magi (altera.magi.eco) BTC/HBD pool, and ACE +
+ *  - Cash LP: stablecoins (HBD, USDT, USDC ...), the Magi (alterawallet.com) BTC/HBD pool, and ACE +
  *    SURGE on Hive Engine
  *  - Tokens: everything else, per token (summed across wallets), when it is worth $10 or more
  */
@@ -134,7 +134,7 @@ export async function cashSnapshot(): Promise<BucketSnapshot> {
     if (h.kind === 'lp') {
       pools.push({
         key: `${h.lp?.pool ?? h.symbol} pool`,
-        name: `${h.lp?.pool ?? h.symbol} pool (Magi, altera.magi.eco)`,
+        name: `${h.lp?.pool ?? h.symbol} pool (Magi, alterawallet.com)`,
         amount: null,
         valueUsd: h.valueUsd ?? 0,
         legs: h.lp?.legs ?? [],

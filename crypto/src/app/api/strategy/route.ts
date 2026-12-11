@@ -3,6 +3,7 @@ import { redisClient } from '@/lib/cache';
 import { normalize, type LogEntry, type Settings } from '@/lib/strategy/model';
 import { normalize3, type Settings3 } from '@/lib/strategy/bands';
 import { normalizeChores, type Chores } from '@/lib/strategy/chores';
+import { normalizeBots, normalizeSky, type BotChecks, type SkySnap } from '@/lib/strategy/extras';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,12 +13,14 @@ export const dynamic = 'force-dynamic';
  * as the other finance pages (mes.fm/middleware.js gates /finance/...). With no Redis (local dev) it
  * answers `{ data: null }` and the page keeps everything in the browser instead.
  *
- * POST bodies: { settings3 } (the band strategy, 2026-11-27) | { settings } (old v2) | { add: LogEntry } | { remove: id } | { chores }
+ * POST bodies: { settings3 } (the band strategy, 2026-11-27) | { settings } (old v2) | { add: LogEntry } | { remove: id } | { chores } | { bots } | { sky }
  */
 const SKEY = 'strategy:v1:settings';
 const LKEY = 'strategy:v1:log';
 const S3KEY = 'strategy:v3:settings';
 const CKEY = 'strategy:v1:chores';
+const BKEY = 'strategy:v1:bots';
+const SKYKEY = 'strategy:v1:sky';
 const MAX_LOG = 2000;
 
 export interface StrategyStore {
@@ -26,6 +29,10 @@ export interface StrategyStore {
   log: LogEntry[];
   /** first-Friday chores (claim rewards ...); null = never saved, the page shows the defaults */
   chores?: Chores | null;
+  /** monthly AI / MikeFA trading checks */
+  bots?: BotChecks | null;
+  /** quarterly sky snapshots, newest first */
+  sky?: SkySnap[] | null;
 }
 
 function cleanEntry(e: unknown): LogEntry | null {
@@ -55,8 +62,8 @@ function cleanEntry(e: unknown): LogEntry | null {
 export async function GET() {
   const r = redisClient();
   if (!r) return NextResponse.json({ data: null }, { headers: { 'Cache-Control': 'no-store' } });
-  const [s, s3, l, c] = await Promise.all([r.get<Settings>(SKEY), r.get<Settings3>(S3KEY), r.get<LogEntry[]>(LKEY), r.get<Chores>(CKEY)]);
-  const data: StrategyStore = { settings: s ? normalize(s) : null, settings3: s3 ? normalize3(s3) : null, log: Array.isArray(l) ? l : [], chores: c ? normalizeChores(c) : null };
+  const [s, s3, l, c, bo, sk] = await Promise.all([r.get<Settings>(SKEY), r.get<Settings3>(S3KEY), r.get<LogEntry[]>(LKEY), r.get<Chores>(CKEY), r.get<BotChecks>(BKEY), r.get<SkySnap[]>(SKYKEY)]);
+  const data: StrategyStore = { settings: s ? normalize(s) : null, settings3: s3 ? normalize3(s3) : null, log: Array.isArray(l) ? l : [], chores: c ? normalizeChores(c) : null, bots: bo ? normalizeBots(bo) : null, sky: sk ? normalizeSky(sk) : null };
   return NextResponse.json({ data }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
@@ -75,6 +82,16 @@ export async function POST(request: Request) {
     const c = normalizeChores(body.chores);
     await r.set(CKEY, c);
     return NextResponse.json({ data: { chores: c } });
+  }
+  if (body.bots) {
+    const b = normalizeBots(body.bots);
+    await r.set(BKEY, b);
+    return NextResponse.json({ data: { bots: b } });
+  }
+  if (body.sky) {
+    const k = normalizeSky(body.sky);
+    await r.set(SKYKEY, k);
+    return NextResponse.json({ data: { sky: k } });
   }
   if (body.settings3) {
     const s = normalize3(body.settings3);

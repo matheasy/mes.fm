@@ -7,7 +7,7 @@ import type { GroupKey, SourceId } from './types';
  */
 
 /**
- * Hive account name - one identity spanning Hive L1, Hive Engine (layer 2) and Magi (altera.magi.eco).
+ * Hive account name - one identity spanning Hive L1, Hive Engine (layer 2) and Magi (alterawallet.com).
  * Other Hive accounts tracked the same way (mestruth, mathiew, artgrafiken) have their own GROUPS
  * entry below instead of a named constant - the group's own `address` field is the source of truth.
  */

@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
 import FreshNote from '@/components/FreshNote';
-import ChoresPanel from '@/components/strategy/Chores';
+import ChoresPanel, { choreMonth } from '@/components/strategy/Chores';
+import BotsPanel from '@/components/strategy/Bots';
+import SkyPanel from '@/components/strategy/Sky';
 import { useStoredThenLive } from '@/hooks/useStoredThenLive';
 import { fetchApiResult } from '@/lib/apiFetcher';
 import { BASE_PATH } from '@/lib/basePath';
@@ -147,6 +149,12 @@ function ActionRow({ n, a, done, tax, onDone, onSkip }: { n: number; a: Action; 
         <p><span className="text-loss">Sell</span> <span className="text-gray-200">{legs(a.sells) || '—'}</span></p>
         <p><span className="text-gain">Buy</span> <span className="text-gray-200">{legs(a.buys) || '—'}</span></p>
       </div>
+      {a.to === 'cash' && (
+        <p className="text-xs text-gray-400">
+          💧 If practical, put some of it into the BTC / HBD liquidity pool on Magi:{' '}
+          <a href="https://alterawallet.com" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">alterawallet.com ↗</a>
+        </p>
+      )}
       {tax && tax.length > 0 && (
         <p className="text-xs text-gray-400">
           Tax:{' '}
@@ -364,11 +372,32 @@ export default function StrategyPage() {
             <Chip tone={sch.kind === 'quarter' ? 'accent' : 'muted'}>📊 Review · {sch.kind === 'quarter' ? 'today' : day(sch.nextQuarter)}</Chip>
           </div>
         )}
+        {sch && (
+          <p className="text-sm text-gray-400">
+            <span className="text-gray-500">Today: </span>
+            {sch.kind === 'none' && 'nothing. Next look is Friday.'}
+            {sch.kind === 'week' && 'just look at the mix below. No trades.'}
+            {(isMoveDay || overdue) && (
+              <>
+                <a href="#chores" className="text-accent hover:underline">chores</a> ·{' '}
+                <a href="#moves" className="text-accent hover:underline">moves</a> (Liquidity profit → SOV is part of them) ·{' '}
+                <a href="#bots" className="text-accent hover:underline">trading bots</a>
+                {sch.kind === 'quarter' && (
+                  <>
+                    {' '}· <a href="#sky" className="text-accent hover:underline">sky snapshot</a> · quarter review
+                  </>
+                )}
+              </>
+            )}
+          </p>
+        )}
         <FreshNote savedAt={sov.savedAt ?? cash.savedAt} updating={sov.updating || cash.updating} error={sov.error ?? cash.error} />
       </div>
 
       {/* first-Friday chores: claim rewards etc. */}
-      <ChoresPanel server={store.data?.chores} loaded={store.data !== undefined || !!store.error} />
+      <ChoresPanel server={store.data?.chores} loaded={store.data !== undefined || !!store.error} due={isMoveDay || overdue} />
+      <BotsPanel server={store.data?.bots} loaded={store.data !== undefined || !!store.error} month={now ? choreMonth(now) : ''} due={isMoveDay || overdue} />
+      <SkyPanel server={store.data?.sky} loaded={store.data !== undefined || !!store.error} due={sch?.kind === 'quarter'} totalUsd={holdings?.all ?? null} mood={Number.isFinite(risk.score) ? risk.score : null} />
 
       {/* mix */}
       {plan && tNow && (
@@ -401,7 +430,7 @@ export default function StrategyPage() {
 
       {/* moves */}
       {plan && (
-        <div className="panel flex flex-col gap-3">
+        <div id="moves" className="panel flex scroll-mt-20 flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="stat-label">{actNow ? 'Moves for today' : `Preview · moves for ${sch ? day(sch.nextMoveDay) : 'move day'}`}</p>
             <button type="button" className={btn} onClick={copyPlan} disabled={!plan.actions.length}>{copied ? 'Copied' : 'Copy plan'}</button>

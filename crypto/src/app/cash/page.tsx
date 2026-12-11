@@ -11,7 +11,7 @@ export default function CashPage() {
       intro={
         <>
           Your cash-like holdings: every stablecoin (HBD on Hive and Magi, USDT, USDC ...) outside the AI Trading and MikeFA wallets, the BTC/HBD
-          liquidity pool on Magi (altera.magi.eco), and ACE and SURGE on Hive Engine. Balances come from{' '}
+          liquidity pool on Magi (alterawallet.com), and ACE and SURGE on Hive Engine. Balances come from{' '}
           <a href="https://mes.fm/assets" className="text-accent hover:underline">
             mes.fm/assets
           </a>

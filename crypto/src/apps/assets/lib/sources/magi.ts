@@ -7,7 +7,7 @@ import { fetchHePrices } from './hiveEngine';
 import { constantProductValueUsd } from './poolValue';
 
 /**
- * Magi Network (formerly VSC; the altera.magi.eco wallet) - a layer that settles on Hive. An
+ * Magi Network (formerly VSC; the alterawallet.com wallet) - a layer that settles on Hive. An
  * account is the DID `hive:<name>`. Three things live there:
  *  - HIVE / HBD balances (liquid, HBD savings, HIVE staked for consensus) via `getAccountBalance`
  *  - bridged BTC, in the BTC-mapping contract's state (key `a-<did>`, value = sats, hex)
