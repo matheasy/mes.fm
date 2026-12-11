@@ -24,7 +24,7 @@ VERSION = "1.0"
 NAME = "MES Falling Blocks"
 ACCENT = "#6d28d9"
 THREE = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
-IOS_ID = ""   # App Store Connect app id (set once the app record exists)
+IOS_ID = "6845909584"   # App Store Connect app id (MES Falling Blocks)
 
 
 def balanced(fragment: str) -> str:
