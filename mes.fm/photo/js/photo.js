@@ -5713,11 +5713,12 @@ var MESPixel = (function () {
 	}
 	PE.on("fonts", function () { if (!fonts) return; (PE.FONTS || []).forEach(function (x) { if (/ \(yours\)$/.test(x[1])) { var f = add(x[1].replace(/ \(yours\)$/, ""), "sans", "file", x[0]); f.src = "file"; f.value = x[0]; } }); });
 	/* Chrome / Edge: every font on the computer (asks for permission once); the names are kept in this browser so the list is there next time */
+	var askedAll = false;   // once per page load (after the first allow the browser does not ask again), so fonts installed later are found too
 	function queryLocal() {
 		if (!window.queryLocalFonts) { PE.toast("This browser can't list every font. Fonts it can find on your computer are already in the list."); return Promise.resolve(0); }
 		return window.queryLocalFonts().then(function (fd) {
 			build(); var seen = {}, names = []; fd.forEach(function (d) { if (d.family && !seen[d.family]) { seen[d.family] = 1; names.push(d.family); } });
-			var n0 = fonts.length; names.forEach(function (n) { var f = byName[n.toLowerCase()]; if (f && f.src === "google") { f.src = "local"; f.pv = null; } else add(n, F.guessCat(n), "local"); }); sset({ lfonts: names.slice(0, 3000) });
+			var n0 = fonts.length; names.forEach(function (n) { var f = byName[n.toLowerCase()]; if (f && f.src === "google") { f.src = "local"; f.pv = null; } else add(n, F.guessCat(n), "local"); }); sset({ lfonts: names.slice(0, 3000), lfAll: 1 }); askedAll = true;
 			PE.toast(names.length + " fonts on this computer" + (fonts.length > n0 ? " (" + (fonts.length - n0) + " new in the list)" : "")); return names.length;
 		}).catch(function (x) { PE.toast(x && x.name === "NotAllowedError" ? "The browser did not allow it (you can allow fonts in the site settings)" : "Could not read the fonts: " + (x && x.message || x)); return 0; });
 	}
@@ -5884,8 +5885,20 @@ var MESPixel = (function () {
 			/* a font that is installed but not on our list of common names (Firefox / Opera have no way to list every font): the name typed in the
 			   search box is tried on the computer itself, also with the endings Windows often adds ("Nasalization" is installed as "Nasalization Rg") */
 			var qq = st.q.trim(), found = qq.length >= 3 && !byName[qq.toLowerCase()] ? localByName(qq) : null;
-			if (found) { st.list = F.sortFonts(F.filter(fonts, st.q, st.cat, st.src, recent(), { google: st.g }), st.sort); render(keepScroll); PE.toast("Found " + found.name + " on your computer: it is in the list now."); return; }
-			if (qq.length >= 3 && !st.list.some(function (f) { return f.src !== "google"; })) {
+			/* found: show it whatever kind / source filter is on (its kind is only a guess from the name, so "Display" could hide it) */
+			if (found) { st.cat = "all"; if (st.src === "google" || st.src === "recent") st.src = "all"; render(keepScroll); PE.toast("Found " + found.name + " on your computer: it is in the list now."); return; }
+			var hiddenHere = qq.length >= 3 ? F.filter(fonts, st.q, "all", "all", recent(), { google: false }).filter(function (f) { return st.list.indexOf(f) < 0; }) : [];
+			if (hiddenHere.length && !st.list.some(function (f) { return f.src !== "google"; })) {
+				var hh = el("button", "pe-fp-none pe-fp-hint pe-fp-more"); hh.type = "button";
+				hh.innerHTML = "On your computer, but hidden by the filters: <b>" + esc(hiddenHere.slice(0, 4).map(function (f) { return f.name; }).join(", ")) + "</b>" + (hiddenHere.length > 4 ? " and " + (hiddenHere.length - 4) + " more" : "") + ". Click to show them.";
+				hh.addEventListener("click", function () { st.cat = "all"; st.src = "all"; st.hi = 0; render(); });
+				listEl.insertBefore(hh, listEl.firstChild);
+			} else if (qq.length >= 3 && !st.list.some(function (f) { return f.src !== "google"; }) && window.queryLocalFonts && !askedAll) {
+				/* Chrome / Edge / Brave / Opera can list every installed font (the browser asks once): a search with nothing on this computer
+				   asks for that list by itself, so part of a name ("nasa") also finds it. Typing counts as the click the browser needs. */
+				askedAll = true; var wt = el("div", "pe-fp-none pe-fp-hint"); wt.textContent = "Looking through all the fonts on your computer… (your browser may ask to allow it)"; listEl.insertBefore(wt, listEl.firstChild);
+				queryLocal().then(function () { if (pop) render(true); });
+			} else if (qq.length >= 3 && !st.list.some(function (f) { return f.src !== "google"; })) {
 				var hn = el("div", "pe-fp-none pe-fp-hint");
 				hn.innerHTML = "<b>" + esc(qq) + "</b> was not found on this computer. Type the font's <b>whole</b> name (a browser can only check full names), as Windows or your Mac shows it (Windows: Settings › Fonts; some names have an extra word, like “Rg”). A font file you only downloaded is not installed yet: double-click it and press <b>Install</b>, then reload this page, or use it straight away with <b>Load a font file…</b>." +
 					(window.queryLocalFonts ? " Or press <b>Show all fonts on my computer</b> below." : "") +

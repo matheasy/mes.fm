@@ -429,3 +429,4 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	#pe .pe-fp-abc button:hover:not(:disabled) {background:var(--pe-hover);}
 	#pe .pe-fp-abc button:disabled {opacity:0.3;cursor:default;}
 	#pe .pe-fp-tip {padding:0.45em 0.8em; font-size:0.85em; color:var(--pe-dim); border-bottom:1px solid var(--pe-line, rgba(128,128,128,0.3));}
+	#pe .pe-fp-more {display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--pe-line); color:var(--pe-text); font:inherit; cursor:pointer;} #pe .pe-fp-more:hover {background:var(--pe-hover);}
