@@ -17,16 +17,17 @@
 
 			<div class="bk-view" id="bk-view">
 				<div class="bk-vbar" id="bk-vbar">
-					<span class="bk-vbtns" role="group" aria-label="Game"><button type="button" class="bk-vb bk-vb--go" id="bk-new" title="New game (N)">▶ New game</button><button type="button" class="bk-vb" id="bk-pause" title="Pause (P or Esc)">❚❚ Pause</button></span>
-					<span class="bk-vbtns" role="group" aria-label="View"><span class="tu-seg bk-dim" id="bk-dim" role="group" aria-label="2D or 3D"><button type="button" data-v="2d" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></span><span class="bk-vbtns" id="bk-cam" hidden><button type="button" class="bk-vb" id="bk-orbit" aria-pressed="false" title="One finger turns the view instead of moving pieces">🎥 Turn view</button><button type="button" class="bk-vb" id="bk-camreset" title="Back to the front view (double-click)">↺ Front view</button></span><button type="button" class="bk-vb" id="bk-mus" aria-pressed="false" aria-label="Music">♫</button><button type="button" class="bk-vb" id="bk-snd" aria-pressed="true" title="Sound on / off (M)">🔊</button><button type="button" class="bk-vb" id="bk-setbtn" aria-expanded="false" aria-controls="bk-settings" title="Controls and settings">⚙ Settings</button></span>
+					<span class="bk-vbtns" role="group" aria-label="Game"><button type="button" class="bk-vb bk-vb--go" id="bk-new" title="New game (N)">▶︎ New game</button><button type="button" class="bk-vb" id="bk-pause" title="Pause (P or Esc)">❚❚ Pause</button></span>
+					<span class="bk-vbtns" role="group" aria-label="View"><span class="tu-seg bk-dim" id="bk-dim" role="group" aria-label="2D or 3D"><button type="button" data-v="2d" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></span><span class="bk-vbtns" id="bk-cam" hidden><button type="button" class="bk-vb" id="bk-orbit" aria-pressed="false" title="One finger turns the view instead of moving pieces">🎥 Turn view</button><button type="button" class="bk-vb" id="bk-camreset" title="Back to the front view (double-click)">↺ Front view</button></span><button type="button" class="bk-vb" id="bk-mus" aria-pressed="false" aria-label="Music">♫</button><button type="button" class="bk-vb" id="bk-snd" aria-pressed="true" title="Sound on / off (M)">🔊</button><button type="button" class="bk-vb" id="bk-setbtn" aria-expanded="false" aria-controls="bk-settings" title="Controls and settings">⚙ Settings</button><button type="button" class="bk-vb" id="bk-mh" title="Hide these buttons for a bigger board (☰ on the board brings them back)">⌃ Hide menu</button></span>
 				</div>
 				<div class="bk-stage" id="bk-stage" tabindex="0" aria-label="Falling Blocks board. Arrow keys move, Up rotates, Space drops, C holds, P pauses." data-mes-grip="mes-blocks:h" data-mes-grip-min="320">
 					<div class="bk-3d" id="bk-3d" hidden></div>
 					<canvas id="bk-cv" class="bk-cv"></canvas>
 					<div class="bk-ov" id="bk-ov" hidden></div>
+					<div class="bk-fab" id="bk-fab"><button type="button" data-f="pause" aria-label="Pause" hidden>❚❚</button><button type="button" data-f="menu" aria-label="Show the menu">☰</button></div>
 				</div>
 				<div class="bk-touch" id="bk-touch" hidden>
-					<button type="button" data-k="hold" aria-label="Hold">Hold</button><button type="button" data-k="ccw" aria-label="Rotate left">⟲</button><button type="button" data-k="cw" aria-label="Rotate right">⟳</button><button type="button" data-k="L" aria-label="Move left">◀</button><button type="button" data-k="sd" aria-label="Soft drop">▼</button><button type="button" data-k="R" aria-label="Move right">▶</button><button type="button" data-k="hd" class="bk-thd" aria-label="Hard drop">⤓ Drop</button>
+					<button type="button" data-k="hold" aria-label="Hold">Hold</button><button type="button" data-k="ccw" aria-label="Rotate left">⟲</button><button type="button" data-k="cw" aria-label="Rotate right">⟳</button><button type="button" data-k="L" aria-label="Move left">◀︎</button><button type="button" data-k="sd" aria-label="Soft drop">▼</button><button type="button" data-k="R" aria-label="Move right">▶︎</button><button type="button" class="bk-tf" data-f="pause" aria-label="Pause">❚❚</button><button type="button" data-k="hd" class="bk-thd" aria-label="Hard drop">⤓ Drop</button><button type="button" class="bk-tf" data-f="menu" aria-label="Show or hide the menu">☰</button>
 				</div>
 				<p class="bk-status" id="bk-status" role="status" aria-live="polite"></p>
 				<div class="bk-after" id="bk-after" hidden></div>
@@ -42,6 +43,12 @@
 					<div class="tu-field bk-f-num"><label for="bk-music">Music</label><select id="bk-music" class="tu-input"><option value="">Off</option><option value="korobeiniki">Korobeiniki (Russian folk song)</option><option value="beat">MES beat</option></select></div>
 					<div class="tu-field bk-f-num"><label for="bk-vol">Volume</label><input id="bk-vol" type="range" min="0" max="1" step="0.05"></div>
 				</div>
+				<div class="tu-row bk-bgrow">
+					<div class="tu-field bk-f-bg"><span class="tu-label">Background picture</span>
+						<div class="bk-bgbtns"><button type="button" class="tu-btn" id="bk-bgpick">🖼 Choose a picture…</button><button type="button" class="tu-btn" id="bk-bgrm" hidden>Remove it</button><input type="file" id="bk-bgfile" accept="image/*" hidden></div></div>
+					<div class="tu-field bk-f-num" id="bk-bgseef" hidden><label for="bk-bgsee">See the picture through the well</label><input id="bk-bgsee" type="range" min="0" max="0.9" step="0.05"></div>
+				</div>
+				<p class="tu-note bk-bgnote">Your own picture behind the game. It stays in this browser only (nothing is uploaded).</p>
 				<div class="bk-checks">
 					<label><input type="checkbox" id="bk-ghost"> Ghost piece (where it will land)</label>
 					<label><input type="checkbox" id="bk-grid"> Grid lines</label>

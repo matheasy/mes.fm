@@ -19,7 +19,7 @@
 
 	/* ---------- settings + stats ---------- */
 	var S = { md: "m", lv: 1, view: "2d", das: 133, arr: 10, sdf: "20", tc: "both", vol: 0.55, snd: true, ghost: true, grid: true, music: "",
-		name: "", bot: "2", lbk: "d", stats: { games: 0, lines: 0, pieces: 0, quads: 0, tspins: 0, ms: 0 }, best: { s: [], u: [], m: [], d: {} }, last: null };
+		name: "", bot: "2", lbk: "d", bgsee: 0.35, mh: false, stats: { games: 0, lines: 0, pieces: 0, quads: 0, tspins: 0, ms: 0 }, best: { s: [], u: [], m: [], d: {} }, last: null };
 	try { var saved = JSON.parse(localStorage.getItem(LS) || "null"); if (saved && typeof saved === "object") for (var k in S) if (saved[k] !== undefined) S[k] = saved[k]; } catch (e) {}
 	if (S.music === true) S.music = "beat"; else if (!S.music) S.music = "";
 	function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
@@ -139,6 +139,36 @@
 	}
 	function musicRestart() { mus.i = 0; mus.left = 0; mus.e = 0; }
 
+	/* ---------- your own background picture (kept in this browser only, localStorage "mes-blocks:bg" as a JPEG data URL) ---------- */
+	var BG_KEY = "mes-blocks:bg", BGIMG = null;
+	function bgApply() {
+		var u = null; try { u = localStorage.getItem(BG_KEY); } catch (e) {}
+		BGIMG = u || null;
+		var st = $("bk-stage");
+		st.style.backgroundImage = u ? 'url("' + u + '")' : "";
+		st.classList.toggle("bk-hasbg", !!u);
+		$("bk-bgrm").hidden = !u; $("bk-bgseef").hidden = !u;
+		$("bk-bgsee").value = S.bgsee;
+	}
+	function bgFromFile(f) {
+		if (!f || !/^image\//.test(f.type || "image/")) { toast("That isn't a picture."); return; }
+		var url = URL.createObjectURL(f), im = new Image();
+		im.onload = function () {
+			var tries = [[1600, 0.84], [1200, 0.78], [900, 0.72], [640, 0.7]], ok = false;
+			for (var i = 0; i < tries.length && !ok; i++) {
+				var m = tries[i][0], k = Math.min(1, m / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+				c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+				var x = c.getContext("2d"); x.fillStyle = "#0b0e17"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+				try { localStorage.setItem(BG_KEY, c.toDataURL("image/jpeg", tries[i][1])); ok = true; } catch (e) {}
+			}
+			URL.revokeObjectURL(url);
+			if (!ok) { toast("The picture is too big to keep in this browser."); return; }
+			bgApply(); toast("Background picture set. It stays in this browser only.");
+		};
+		im.onerror = function () { URL.revokeObjectURL(url); toast("That picture could not be opened."); };
+		im.src = url;
+	}
+
 	/* ---------- the run (current game) ---------- */
 	var run = { g: null, state: "idle", mode: "m", daily: null, t0: 0, goAt: 0, pausedAt: 0, pausedTotal: 0, msgs: [], flash: null, race: null, bot: null, replay: null, lastCount: -1, rec: null };
 	var view = $("bk-view"), stage = $("bk-stage"), cv = $("bk-cv"), ctx = cv.getContext("2d");
@@ -161,6 +191,7 @@
 		$("bk-das").value = S.das; $("bk-arr").value = S.arr; $("bk-sdf").value = S.sdf; $("bk-tc").value = S.tc; $("bk-vol").value = S.vol;
 		$("bk-ghost").checked = !!S.ghost; $("bk-grid").checked = !!S.grid; $("bk-music").value = S.music || ""; $("bk-mus").setAttribute("aria-pressed", S.music ? "true" : "false"); $("bk-mus").title = "Music: " + ({ korobeiniki: "Korobeiniki", beat: "MES beat" }[S.music] || "off") + " (click to change)";
 		$("bk-touch").hidden = !(COARSE && S.tc !== "swipe");
+		$("bk-view").classList.toggle("bk-tbtn", !$("bk-touch").hidden);
 		$("bk-rname").value = S.name || ""; $("bk-bot").value = S.bot;
 	}
 	$("bk-md").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.md = b.getAttribute("data-v"); save(); setupUi(); if (run.state !== "play") newGame(); });
@@ -177,6 +208,40 @@
 	$("bk-grid").addEventListener("change", function () { S.grid = this.checked; save(); });
 	$("bk-mus").addEventListener("click", function () { var order = ["", "korobeiniki", "beat"]; $("bk-music").value = order[(order.indexOf(S.music || "") + 1) % 3]; $("bk-music").dispatchEvent(new Event("change")); toast("Music: " + ({ korobeiniki: "Korobeiniki (Russian folk song)", beat: "MES beat" }[S.music] || "off")); setupUi(); });
 	$("bk-music").addEventListener("change", function () { S.music = this.value; save(); musicRestart(); setBeat(run.state === "play"); if (S.music && run.state !== "play") { setBeat(true); setTimeout(function () { if (run.state !== "play") setBeat(false); }, 4000); } });
+
+	$("bk-bgpick").addEventListener("click", function () { $("bk-bgfile").click(); });
+	$("bk-bgfile").addEventListener("change", function () { bgFromFile(this.files && this.files[0]); this.value = ""; });
+	$("bk-bgrm").addEventListener("click", function () { try { localStorage.removeItem(BG_KEY); } catch (e) {} bgApply(); toast("Background picture removed."); });
+	$("bk-bgsee").addEventListener("input", function () { S.bgsee = Math.max(0, Math.min(0.9, +this.value || 0)); save(); });
+	/* hide the menu (buttons above the board) for more room; the small buttons on the board bring it back */
+	function menuUi() {
+		view.classList.toggle("bk-mh", !!S.mh);
+		var tb = $("bk-touch").querySelector('[data-f="menu"]'); tb.textContent = S.mh ? "☰" : "⌃"; tb.setAttribute("aria-label", S.mh ? "Show the menu" : "Hide the menu");
+		setTimeout(layout, 30);
+	}
+	$("bk-mh").addEventListener("click", function () { S.mh = true; save(); menuUi(); toast("Menu hidden. Tap ☰ on the board to show it again."); });
+	function fabAct(f) {
+		if (f === "menu") { S.mh = !S.mh; save(); menuUi(); }
+		else if (run.state === "play") pause(true);
+		else if (run.state === "paused") pause(false);
+		else if (run.state === "idle" || run.state === "over") newGame();
+	}
+	$("bk-fab").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) fabAct(b.getAttribute("data-f")); });
+	/* no text selection / copy bubble from fast taps or long presses on the game (iPhone, Android) */
+	view.addEventListener("selectstart", function (e) { if (!(e.target.closest && e.target.closest("input, textarea, .bk-after"))) e.preventDefault(); });
+	$("bk-touch").addEventListener("touchstart", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+	$("bk-fab").addEventListener("touchstart", function (e) { e.stopPropagation(); }, { passive: true });
+	/* fewer ads while a game runs: no anchor / in-page auto ads over the board, and no new ad requests until the game stops */
+	var gaming = null;
+	function gamingUi() {
+		var on = run.state === "count" || run.state === "play" || run.state === "paused";
+		if (on === gaming) return;
+		gaming = on;
+		document.documentElement.classList.toggle("bk-gaming", on);
+		try { (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = on ? 1 : 0; } catch (e) {}
+		$("bk-fab").querySelector('[data-f="pause"]').hidden = !on;
+		var tp2 = $("bk-touch").querySelector('[data-f="pause"]'); tp2.textContent = on ? (run.state === "paused" ? "▶︎" : "❚❚") : "▶︎";
+	}
 
 	/* ---------- starting / stopping ---------- */
 	function newGame(opts) {
@@ -203,11 +268,12 @@
 		if (on && run.state === "play") {
 			if (run.race && !run.bot) return;   // a live race can't be paused
 			run.state = "paused"; run.pausedAt = now(); resetInput(); setBeat(false);
-			showOv("<b>Paused</b><p>Press P, Esc or the button to carry on.</p><button type=\"button\" class=\"bk-ovbtn\" data-o=\"resume\">▶ Resume</button>");
+			showOv("<b>Paused</b><p>Press P, Esc or the button to carry on.</p><button type=\"button\" class=\"bk-ovbtn\" data-o=\"resume\">▶︎ Resume</button>");
 		} else if (!on && run.state === "paused") {
 			run.pausedTotal += now() - run.pausedAt; run.pausedAt = 0; run.state = "play"; $("bk-ov").hidden = true; setBeat(true); stage.focus({ preventScroll: true });
 		}
-		$("bk-pause").textContent = run.state === "paused" ? "▶ Resume" : "❚❚ Pause";
+		$("bk-pause").textContent = run.state === "paused" ? "▶︎ Resume" : "❚❚ Pause";
+		[].slice.call(view.querySelectorAll('[data-f="pause"]')).forEach(function (b) { b.textContent = run.state === "paused" ? "▶︎" : "❚❚"; });
 	}
 	function showOv(html) { var o = $("bk-ov"); o.innerHTML = html; o.hidden = false; }
 	$("bk-ov").addEventListener("click", function (e) {
@@ -328,7 +394,13 @@
 	document.addEventListener("keyup", function (e) { var k = KEYS[e.key]; if (k && k !== "pause") release(k); });
 
 	/* touch buttons */
-	[].slice.call($("bk-touch").querySelectorAll("button")).forEach(function (b) {
+	[].slice.call($("bk-touch").querySelectorAll("button[data-f]")).forEach(function (b) {
+		b.addEventListener("pointerdown", function (e) { e.preventDefault(); b.classList.add("on"); });
+		b.addEventListener("pointerup", function (e) { e.preventDefault(); b.classList.remove("on"); fabAct(b.getAttribute("data-f")); });
+		b.addEventListener("pointercancel", function () { b.classList.remove("on"); });
+		b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+	});
+	[].slice.call($("bk-touch").querySelectorAll("button[data-k]")).forEach(function (b) {
 		var k = b.getAttribute("data-k");
 		b.addEventListener("pointerdown", function (e) { e.preventDefault(); b.classList.add("on"); try { b.setPointerCapture(e.pointerId); } catch (er) {} press(k); });
 		var up = function () { b.classList.remove("on"); release(k); };
@@ -378,11 +450,24 @@
 			return;
 		}
 		if (S.tc === "btn") return;
-		var cell = Math.max(14, L.c * 0.85), dx = e.clientX - p.sx;
-		while (dx >= cell) { press("R"); release("R"); p.sx += cell; dx -= cell; p.moved = true; }
-		while (dx <= -cell) { press("L"); release("L"); p.sx -= cell; dx += cell; p.moved = true; }
-		var dy = e.clientY - p.y0, dt = now() - p.t0;
-		if (!p.sd && dy > cell * 1.4 && dy / Math.max(1, dt) < 0.5 && Math.abs(e.clientX - p.x0) < cell * 1.5) { p.sd = true; press("sd"); }
+		var cell = Math.max(14, L.c * 0.85), tx = e.clientX - p.x0, ty = e.clientY - p.y0;
+		// decide once per drag whether it is a sideways drag or a downward / upward one, so a flick down never nudges the piece
+		// sideways (fingers drift a little while flicking) and a sideways drag never turns into a soft drop
+		if (!p.ax) {
+			var lim = Math.max(10, cell * 0.45);
+			if (Math.abs(tx) < lim && Math.abs(ty) < lim) return;
+			p.ax = Math.abs(ty) > Math.abs(tx) * 0.9 ? "y" : "x";
+			p.sx = p.x0;
+		}
+		if (p.ax === "x") {
+			var dx = e.clientX - p.sx;
+			while (dx >= cell) { press("R"); release("R"); p.sx += cell; dx -= cell; p.moved = true; }
+			while (dx <= -cell) { press("L"); release("L"); p.sx -= cell; dx += cell; p.moved = true; }
+			return;
+		}
+		var dy = ty, dt = now() - p.t0;
+		p.moved = true;
+		if (!p.sd && dy > cell * 1.4 && dy / Math.max(1, dt) < 0.5) { p.sd = true; press("sd"); }
 	});
 	function tEnd(e) {
 		if (e.pointerType === "mouse") { orb = null; return; }
@@ -393,11 +478,11 @@
 		var dx = e.clientX - p.x0, dy = e.clientY - p.y0, dt = now() - p.t0, cell = Math.max(14, L.c * 0.85);
 		if (p.sd) { release("sd"); return; }
 		if (e.type === "pointercancel") return;
-		if (!p.moved && Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 350) {
+		if (!p.ax && dt < 350) {
 			var r = stage.getBoundingClientRect(), k = e.clientX - r.left < r.width / 2 ? "ccw" : "cw";
 			press(k); release(k);
-		} else if (dy > cell * 2 && dy / Math.max(1, dt) > 0.55 && Math.abs(dy) > Math.abs(dx)) { press("hd"); release("hd"); }
-		else if (dy < -cell * 2 && -dy / Math.max(1, dt) > 0.5 && Math.abs(dy) > Math.abs(dx)) { press("hold"); release("hold"); }
+		} else if (p.ax === "y" && dy > cell * 2 && dy / Math.max(1, dt) > 0.55) { press("hd"); release("hd"); }
+		else if (p.ax === "y" && dy < -cell * 2 && -dy / Math.max(1, dt) > 0.5) { press("hold"); release("hold"); }
 	}
 	stage.addEventListener("pointerup", tEnd); stage.addEventListener("pointercancel", tEnd);
 	stage.addEventListener("dblclick", function (e) { if (e.target.closest && e.target.closest(".bk-ov")) return; if (v3) { v3.reset(); camUi(); } });
@@ -442,15 +527,27 @@
 		if (!w || !h) return;
 		var dpr = Math.min(2.5, window.devicePixelRatio || 1);
 		if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-		var opp = !!run.race;
+		var res = (view.classList.contains("bk-mh") || view.classList.contains("mes-pfill")) && $("bk-touch").hidden ? 46 : 0;   // room for the ☰ / ❚❚ buttons
+		var opp = !!run.race, ow = opp ? 6.2 : 0;
 		var side = w < 520 ? 3.5 : w / h < 0.75 ? 4.2 : 5.2;
-		var cols = 10 + side * 2 + (opp ? 6.2 : 0) + 0.8;
-		var c = Math.floor(Math.min(w / cols, (h - 8) / 20.8) * 10) / 10;
+		// side columns (hold + stats left, next right): narrow them (down to 2.7 squares) before the well gets smaller than the height allows
+		var cH = (h - 8) / 20.8, sideFit = (w / cH - 10 - ow - 0.8) / 2;
+		if (sideFit < side) side = Math.max(2.7, sideFit);
+		var c = Math.floor(Math.min(w / (10 + side * 2 + ow + 0.8), cH) * 10) / 10;
+		// tall, narrow screens (a phone held upright): hold / score / next go in a strip above the well when that gives bigger squares
+		var cTop = Math.floor(Math.min(w / 10.8, (h - res - 8) / 24.4) * 10) / 10;
+		var top = !opp && cTop > c * 1.02;
+		if (top) c = cTop;
 		c = Math.max(8, c);
-		var totalW = (10 + side * 2 + (opp ? 6.2 : 0)) * c;
-		L.c = c; L.side = side; L.dpr = dpr; L.w = w; L.h = h; L.opp = opp;
-		L.bx = Math.round((w - totalW) / 2 + side * c);
-		L.by = Math.round((h - 20 * c) / 2 + 0.3 * c);
+		L.c = c; L.side = side; L.dpr = dpr; L.w = w; L.h = h; L.opp = opp; L.top = top; L.fab = res;
+		if (top) {
+			L.bx = Math.round((w - 10 * c) / 2);
+			L.by = Math.round(res + (h - res - 23.6 * c) / 2 + 3.6 * c);
+		} else {
+			var totalW = (10 + side * 2 + ow) * c;
+			L.bx = Math.round((w - totalW) / 2 + side * c);
+			L.by = Math.round((h - 20 * c) / 2 + 0.3 * c);
+		}
 		var b3 = $("bk-3d");
 		if (S.view === "3d") {
 			b3.style.left = "0px"; b3.style.top = "0px"; b3.style.width = w + "px"; b3.style.height = h + "px";
@@ -485,11 +582,11 @@
 		ctx.fillStyle = col || "#c9d1dc"; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
 		ctx.fillText(t, x, y);
 	}
-	function panel(x, y, w, h) { ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; roundRect(x, y, w, h, Math.min(10, w / 8)); ctx.fill(); ctx.stroke(); }
+	function panel(x, y, w, h) { ctx.fillStyle = BGIMG ? "rgba(7,10,18,0.66)" : "rgba(255,255,255,0.05)"; ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; roundRect(x, y, w, h, Math.min(10, w / 8)); ctx.fill(); ctx.stroke(); }
 	function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 	function drawBoard(g, bx, by, c, opts) {
 		opts = opts || {};
-		ctx.fillStyle = "#070a12"; ctx.fillRect(bx, by, 10 * c, 20 * c);
+		ctx.fillStyle = BGIMG ? "rgba(7,10,18," + (1 - S.bgsee) + ")" : "#070a12"; ctx.fillRect(bx, by, 10 * c, 20 * c);
 		if (S.grid && !opts.small) {
 			ctx.strokeStyle = "rgba(255,255,255,0.055)"; ctx.lineWidth = 1; ctx.beginPath();
 			for (var gx = 1; gx < 10; gx++) { ctx.moveTo(bx + gx * c + 0.5, by); ctx.lineTo(bx + gx * c + 0.5, by + 20 * c); }
@@ -508,7 +605,7 @@
 			}
 			// lock-delay hint: the piece dims a little as the half second runs out
 			var fade = 1;
-			if (g.lt >= 0 && g.grounded()) fade = 0.55 + 0.45 * Math.max(0, Math.min(1, (g.lt - g.now) / B.LOCK_US));
+			if (g.lt >= 0 && g.grounded()) fade = 0.82 + 0.18 * Math.max(0, Math.min(1, (g.lt - g.now) / B.LOCK_US));
 			sh.forEach(function (q) { var yy = cur.y + q[1] - HID; if (yy > -1) cell(bx + (cur.x + q[0]) * c, by + yy * c, c, col, yy < 0 ? 0.5 : fade); });
 		}
 		// pending garbage meter on the left edge
@@ -526,14 +623,29 @@
 			if (a > 0) { ctx.fillStyle = "rgba(255,255,255," + (a * 0.85) + ")"; run.flash.rows.forEach(function (r) { ctx.fillRect(bx, by + r * c, 10 * c, c); }); }
 		}
 		// hold + stats (left), next (right)
-		var sw = (L.side - 0.6) * c, lx = bx - L.side * c, rx = bx + 10.6 * c, fs = Math.max(10, c * 0.55);
+		var sw = (L.side - 0.6) * c, lx = bx - L.side * c, rx = bx + 10.6 * c, fs = Math.max(9, Math.min(c * 0.55, sw / 4.6));
+		if (L.top) {
+			// strip above the well: HOLD | score lines | NEXT x3
+			var sy = by - 3.5 * c, shh = 3.2 * c, tf = Math.max(9, c * 0.42);
+			panel(bx, sy, 2.3 * c, shh); label("HOLD", bx + c * 0.2, sy + tf * 1.15, tf * 0.85, "#8d98a8");
+			if (g) mini(g.hold, bx + 1.15 * c, sy + shh * 0.6, c * 0.46, g.holdUsed);
+			panel(bx + 5.5 * c, sy, 4.5 * c, shh); label("NEXT", bx + 5.7 * c, sy + tf * 1.15, tf * 0.85, "#8d98a8");
+			if (g) { mini(g.queue[0], bx + 6.55 * c, sy + shh * 0.6, c * 0.42); mini(g.queue[1], bx + 8.05 * c, sy + shh * 0.6, c * 0.32); mini(g.queue[2], bx + 9.25 * c, sy + shh * 0.6, c * 0.28); }
+			if (g) {
+				var trows = statRows(g).slice(0, 4), tx0 = bx + 2.5 * c, rh = shh / 4;
+				trows.forEach(function (r, j) { var yy = sy + rh * (j + 0.78); label({ "TIME LEFT": "LEFT", "PIECES/S": "PPS" }[r[0]] || r[0], tx0, yy, tf * 0.72, "#8d98a8", "left", 600); label(r[1], bx + 5.3 * c, yy, tf * 0.98, "#f1f3f5", "right", 800); });
+			}
+		} else {
 		panel(lx, by, sw, c * 3.6); label("HOLD", lx + c * 0.35, by + fs * 1.2, fs * 0.85, "#8d98a8");
-		if (g) mini(g.hold, lx + sw / 2, by + c * 2.15, c * 0.78, g.holdUsed);
-		panel(rx, by, sw, c * 13.2); label("NEXT", rx + c * 0.35, by + fs * 1.2, fs * 0.85, "#8d98a8");
-		if (g) for (var i = 0; i < 5; i++) mini(g.queue[i], rx + sw / 2, by + c * (2.2 + i * 2.35), c * (i ? 0.62 : 0.8));
+		if (g) mini(g.hold, lx + sw / 2, by + c * 2.15, Math.min(c * 0.78, (sw - c * 0.3) / 4), g.holdUsed);
+		var ny = L.fab && rx + sw > L.w - 52 ? Math.max(by, L.fab + 4) : by;
+		panel(rx, ny, sw, c * 13.2); label("NEXT", rx + c * 0.35, ny + fs * 1.2, fs * 0.85, "#8d98a8");
+		if (g) for (var i = 0; i < 5; i++) mini(g.queue[i], rx + sw / 2, ny + c * (2.2 + i * 2.35), Math.min(c * (i ? 0.62 : 0.8), (sw - c * 0.3) / 4));
 		if (g) {
 			var rows = statRows(g), y0 = by + c * 4.6;
+			if (BGIMG) panel(lx, y0 - fs * 1.1, sw, Math.min(by + 20 * c, y0 + rows.length * fs * 2.55) - y0 + fs * 0.4);
 			rows.forEach(function (r, j) { var yy = y0 + j * fs * 2.55; if (yy > by + 20 * c) return; label(r[0], lx + c * 0.1, yy, fs * 0.72, "#8d98a8", "left", 600); label(r[1], lx + c * 0.1, yy + fs * 1.15, fs * 1.08, "#f1f3f5", "left", 800); });
+		}
 		}
 		// opponent (race)
 		if (L.opp && run.race) {
@@ -597,6 +709,7 @@
 	function frame() {
 		var t = now();
 		padFrame();
+		gamingUi();
 		if (run.state === "count" && t >= run.goAt) {
 			run.state = "play"; run.t0 = run.goAt; sfx("go"); setBeat(true);
 		} else if (run.state === "count") {
@@ -645,7 +758,7 @@
 			em === "m" ? (g.over === "done" ? "Marathon cleared! " + B.fmtNum(g.score) + " points" : "Game over: " + B.fmtNum(g.score) + " points") : "Game over";
 		var h = "<h3>" + esc(title) + (newBest ? ' <span class="bk-new-best">' + newBest + "</span>" : "") + "</h3>";
 		h += '<div class="bk-res"><span>Lines <b>' + g.lines + "</b></span><span>Pieces <b>" + g.pieces + "</b></span><span>Pieces/s <b>" + g.pps().toFixed(2) + "</b></span><span>Quads <b>" + g.stats.quads + "</b></span><span>T-spins <b>" + (g.stats.tspins + g.stats.minis) + "</b></span><span>Best combo <b>" + Math.max(0, g.stats.maxCombo) + "</b></span><span>Time <b>" + B.fmtTime(g.endMs) + "</b></span></div>";
-		var rec = run.rec, btns = '<button type="button" class="tu-btn tu-btn--primary" data-a="again">▶ Play again</button><button type="button" class="tu-btn" data-a="replay">⟲ Watch replay</button><button type="button" class="tu-btn" data-a="copy">Copy result</button>';
+		var rec = run.rec, btns = '<button type="button" class="tu-btn tu-btn--primary" data-a="again">▶︎ Play again</button><button type="button" class="tu-btn" data-a="replay">⟲ Watch replay</button><button type="button" class="tu-btn" data-a="copy">Copy result</button>';
 		if (rec && rec.mv) btns += '<button type="button" class="tu-btn" data-a="hive">⬢ Save to Hive</button>';
 		h += '<div class="bk-abtns">' + btns + "</div>";
 		if (rec && !rec.mv) h += '<p class="tu-note">This game is too long to save every move to Hive, so it can not be checked for the leaderboard.</p>';
@@ -818,7 +931,7 @@
 		var why = { topout: won ? "the other player topped out" : "you topped out", lines: won ? "you cleared 40 lines first" : "the other player cleared 40 lines first", left: won ? "the other player left" : "you left", timeout: won ? "the other player went quiet" : "you went quiet" }[rc.why] || "";
 		var t = res === "win" ? '<b class="bk-win">You win!</b>' : res === "lose" ? '<b class="bk-lose">You lose</b>' : "<b>Race over</b>";
 		showOv(t + "<p>" + esc(why) + (why ? " · " : "") + run.g.lines + " lines, " + run.g.sent + " sent</p>" +
-			(rc.bot ? '<button type="button" class="bk-ovbtn" data-o="rematch">▶ Again</button>' : '<button type="button" class="bk-ovbtn" data-o="rematch">▶ Rematch</button>') + '<button type="button" class="bk-ovbtn bk-ovbtn--ghost" data-o="close">Close</button>');
+			(rc.bot ? '<button type="button" class="bk-ovbtn" data-o="rematch">▶︎ Again</button>' : '<button type="button" class="bk-ovbtn" data-o="rematch">▶︎ Rematch</button>') + '<button type="button" class="bk-ovbtn bk-ovbtn--ghost" data-o="close">Close</button>');
 	}
 	function raceRematch() {
 		var rc = run.race; $("bk-ov").hidden = true;
@@ -1019,13 +1132,13 @@
 	}
 
 	/* ---------- start ---------- */
-	lvOptions(); setupUi(); camUi();
+	lvOptions(); setupUi(); camUi(); bgApply(); menuUi();
 	wireLogin($("bk-hlogin"));
 	function addPanel() { if (window.MESPanel && !view.__mesPanel) window.MESPanel.add(view, { bar: $("bk-vbar"), stage: stage, onChange: function () { setTimeout(layout, 40); } }); }
 	if (window.MESPanel) addPanel(); else window.addEventListener("load", addPanel);
 	layout();
 	run.g = new B.Game({ seed: "preview", mode: "m" }); run.state = "idle";
-	showOv("<b>MES Falling Blocks</b><p>" + (COARSE ? "Drag to move, tap to turn, flick down to drop." : "← → move, ↑ turns, Space drops, C holds.") + "</p><button type=\"button\" class=\"bk-ovbtn\" data-o=\"new\">▶ Play</button>");
+	showOv("<b>MES Falling Blocks</b><p>" + (COARSE ? "Drag to move, tap to turn, flick down to drop." : "← → move, ↑ turns, Space drops, C holds.") + "</p><button type=\"button\" class=\"bk-ovbtn\" data-o=\"new\">▶︎ Play</button>");
 	if (S.view === "3d") setView("3d");
 	(function joinFromLink() {
 		var id = new URLSearchParams(location.search).get("race");

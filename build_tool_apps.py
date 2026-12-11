@@ -1885,7 +1885,7 @@ APPS = {
                 tag="Seven shapes, one well: clear the lines.", accent="#6d28d9", dark="#4c1d95", tint="#efe7ff",
                 desc="Play a free falling-block puzzle game in your browser: Marathon, Sprint 40 lines, Ultra 2 minutes and Zen, modern rules (7-bag, wall kicks, hold, ghost piece, T-spins, combos, back-to-back), keyboard, touch and gamepad controls, 2D or 3D, a daily race on the same pieces for everyone, live races against a friend or the computer, and a Hive-verified leaderboard.",
                 meta_desc="Free falling-block puzzle game: Marathon, Sprint 40, Ultra and Zen, T-spins, hold and ghost, 2D or 3D, live races and a Hive-verified daily leaderboard.",
-                js_v="6", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
+                js_v="8", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
     # MES Hover Racer (2026-11-30, mes.fm/hover-racer): tool_apps_src/hover-racer (lib.js = MESHover tracks / physics / computer pilots / ghosts,
     # node tests hover-racer-tests.js + hover-racer-api-tests.js; view3d.js = the three.js view; app.js = the page). Original names and art (no F-Zero /
     # Wipeout lookalikes). Hive leaderboard: api/hover.js replays saved Time attack runs with mes.fm/api/_hover-lib.js (make-tables.js writes it).

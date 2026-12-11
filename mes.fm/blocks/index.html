@@ -333,7 +333,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bk .bk-keys p {margin:0.45em 0;line-height:1.55;color:var(--bk-sub);}
 	#bk kbd {display:inline-block;font:inherit;font-size:0.85em;font-weight:700;padding:0.05em 0.45em;border:1px solid var(--bk-line);border-bottom-width:2px;border-radius:5px;background:var(--bk-btn);color:var(--bk-ink);}
 	/* view */
-	#bk .bk-view {background:var(--bk-card);border:1px solid var(--bk-line);border-radius:12px;padding:0.7em;margin:0.9em 0 0.6em;}
+	#bk .bk-view {background:var(--bk-card);border:1px solid var(--bk-line);border-radius:12px;padding:0.7em;margin:0.9em 0 0.6em;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
+	#bk .bk-view .bk-after {-webkit-user-select:text;user-select:text;}
+	#bk .bk-view .bk-vb, #bk .bk-view .tu-seg button {touch-action:manipulation;}
 	#bk .bk-vbar {display:flex;flex-wrap:wrap;gap:0.5em 0.8em;align-items:center;justify-content:space-between;margin-bottom:0.55em;}
 	#bk .bk-vbtns {display:flex;flex-wrap:wrap;gap:0.35em;align-items:center;}
 	#bk .bk-vb {cursor:pointer;font:inherit;font-size:0.88em;font-weight:600;min-height:38px;min-width:38px;padding:0.3em 0.75em;border-radius:8px;border:1px solid var(--bk-line);background:var(--bk-btn);color:var(--bk-ink);}
@@ -342,7 +344,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bk .bk-vb--go:hover {filter:brightness(1.08);background:var(--accent);}
 	#bk .bk-vb[aria-pressed="false"] {opacity:0.6;}
 	#bk .bk-dim button {min-height:38px;}
-	#bk .bk-stage {position:relative;height:var(--mes-gh, min(80vh, 760px));min-height:320px;background:var(--bk-stage);border-radius:10px;overflow:hidden;outline:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+	#bk .bk-stage {background-size:cover;background-position:center;position:relative;height:var(--mes-gh, min(80vh, 760px));min-height:320px;background:var(--bk-stage);border-radius:10px;overflow:hidden;outline:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 	#bk .bk-stage:focus-visible {box-shadow:0 0 0 3px var(--accent);}
 	#bk .bk-cv {position:absolute;inset:0;width:100%;height:100%;display:block;}
 	#bk .bk-3d {position:absolute;}
@@ -357,6 +359,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bk .bk-touch button.on {background:var(--bk-btnh);box-shadow:inset 0 2px 6px rgba(0,0,0,0.25);}
 	#bk .bk-touch [data-k="cw"], #bk .bk-touch [data-k="ccw"] {font-size:1.6em;line-height:1;}
 	#bk .bk-touch .bk-thd {grid-column:1 / -1;background:var(--accent);border-color:var(--accent);color:#fff;font-size:1em;}
+	#bk .bk-touch .bk-tf {display:none;font-size:1.05em;}
+	#bk .bk-touch .bk-tf[data-f="menu"] {font-size:1.35em;}
+	#bk .bk-view.bk-mh .bk-touch .bk-tf, #bk .bk-view.mes-pfill .bk-touch .bk-tf {display:block;}
+	#bk .bk-view.bk-mh .bk-touch .bk-thd, #bk .bk-view.mes-pfill .bk-touch .bk-thd {grid-column:2 / 6;}
+	#bk .bk-view:not(.bk-mh):not(.mes-pfill) .bk-touch .bk-tf {display:none;}
+	/* with the touch buttons on screen, ❚❚ and ☰ sit beside Drop instead of on the board */
+	#bk .bk-view.bk-tbtn .bk-fab {display:none !important;}
 	#bk .bk-status {margin:0.5em 0 0;color:var(--bk-sub);min-height:1.3em;}
 	#bk .bk-after {margin-top:0.7em;border:1px solid var(--bk-okline);background:var(--bk-ok);border-radius:10px;padding:0.8em 0.95em;}
 	#bk .bk-after h3 {margin:0 0 0.4em;font-size:1.15em;}
@@ -386,10 +395,35 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bk .bk-scard h3 {margin:0 0 0.4em;font-size:1em;}
 	#bk .bk-scard ol {margin:0;padding-left:1.4em;}
 	#bk .bk-scard p {margin:0.25em 0;}
+	/* small buttons on the board: pause + show the menu (the ☰ only shows while the menu is hidden) */
+	#bk .bk-fab {position:absolute;top:6px;right:6px;z-index:4;display:flex;gap:6px;}
+	#bk .bk-fab button {cursor:pointer;font:inherit;font-weight:700;font-size:16px;line-height:1;width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(15,19,32,0.72);color:#f1f3f5;touch-action:manipulation;padding:0;}
+	#bk .bk-view:not(.bk-mh) .bk-fab [data-f="menu"] {display:none;}
+	#bk .bk-view:not(.bk-mh):not(.mes-pfill) .bk-fab {display:none;}
+	#bk .bk-view.bk-mh .bk-vbar, #bk .bk-view.bk-mh .bk-status:not(:has(button)) {display:none !important;}
+	#bk .bk-bgbtns {display:flex;flex-wrap:wrap;gap:0.4em;}
+	#bk .bk-f-bg {flex:0 1 auto;}
+	#bk .bk-bgnote {margin:0.2em 0 0.6em;}
+	/* while a game runs: no anchor / in-page auto ads on top of the game */
+	html.bk-gaming ins.adsbygoogle[data-anchor-status], html.bk-gaming ins.adsbygoogle[data-vignette-loaded], html.bk-gaming .google-auto-placed {display:none !important;}
+	#bk .bk-view.mes-pfill .bk-status {min-height:0;font-size:0.85em;margin-top:0.3em;}
+	/* Fill window on a phone: the buttons above the board in one row that scrolls sideways (more room for the board) */
+	@media (max-width:700px) {
+		#bk .bk-view.mes-pfill .bk-vbar {flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin-bottom:0.35em;}
+		#bk .bk-view.mes-pfill .bk-vbar::-webkit-scrollbar {display:none;}
+		#bk .bk-view.mes-pfill .bk-vbar > *, #bk .bk-view.mes-pfill .bk-vbtns, #bk .bk-view.mes-pfill .mes-pbtns {flex-wrap:nowrap !important;flex:0 0 auto;}
+		#bk .bk-view.mes-pfill .bk-vb, #bk .bk-view.mes-pfill .mes-pbtn {white-space:nowrap;}
+	}
+	@media (max-height:760px) {
+		#bk .bk-view.mes-pfill .bk-touch {gap:0.3em;margin-top:0.35em;}
+		#bk .bk-view.mes-pfill .bk-touch button {min-height:44px;}
+	}
 	/* Fill window / full screen: the stage takes the rest of the window */
 	#bk .bk-view.mes-pfill {display:flex;flex-direction:column;border-radius:0;}
 	#bk .bk-view.mes-pfill .bk-stage {flex:1 1 auto;height:auto;min-height:0;}
 	#bk .bk-view.mes-pfill .bk-after, #bk .bk-view.mes-pfill .bk-status {flex:0 0 auto;}
+	/* the result box floats over the bottom of the window instead of squashing the board */
+	#bk .bk-view.mes-pfill .bk-after {position:absolute;left:0.6em;right:0.6em;bottom:calc(0.6em + env(safe-area-inset-bottom, 0px));max-height:62%;overflow:auto;z-index:6;margin:0;box-shadow:0 8px 30px rgba(0,0,0,0.45);}
 	@media (max-width:640px) {
 		#bk .bk-view {padding:0.45em;}
 		#bk .bk-stage {height:var(--mes-gh, min(68vh, calc(100vw * 1.22), 620px));}
@@ -398,7 +432,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	}
 	@media (orientation:landscape) and (max-height:520px) {
 		#bk .bk-touch {grid-template-columns:repeat(7, 1fr);}
-		#bk .bk-touch .bk-thd {grid-column:auto;}
+		#bk .bk-touch .bk-thd, #bk .bk-view.bk-mh .bk-touch .bk-thd, #bk .bk-view.mes-pfill .bk-touch .bk-thd {grid-column:auto;}
+		#bk .bk-view.bk-mh .bk-touch, #bk .bk-view.mes-pfill .bk-touch {grid-template-columns:repeat(9, 1fr);}
 		#bk .bk-touch button {min-height:44px;}
 	}
 	/* dark mode lightens --accent for links; white-text buttons keep the deep violet */
@@ -529,6 +564,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #bk .bk-tabs{border-bottom:2px solid #19004b}
 	body.dark-mode #bk .bk-ov p{color:#949ba8}
 	body.dark-mode #bk .bk-ov .bk-ovbtn--ghost{border:1px solid #586477}
+	body.dark-mode #bk .bk-fab button{border:1px solid rgba(51,51,51,0.25)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -760,16 +796,17 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 			<div class="bk-view" id="bk-view">
 				<div class="bk-vbar" id="bk-vbar">
-					<span class="bk-vbtns" role="group" aria-label="Game"><button type="button" class="bk-vb bk-vb--go" id="bk-new" title="New game (N)">▶ New game</button><button type="button" class="bk-vb" id="bk-pause" title="Pause (P or Esc)">❚❚ Pause</button></span>
-					<span class="bk-vbtns" role="group" aria-label="View"><span class="tu-seg bk-dim" id="bk-dim" role="group" aria-label="2D or 3D"><button type="button" data-v="2d" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></span><span class="bk-vbtns" id="bk-cam" hidden><button type="button" class="bk-vb" id="bk-orbit" aria-pressed="false" title="One finger turns the view instead of moving pieces">🎥 Turn view</button><button type="button" class="bk-vb" id="bk-camreset" title="Back to the front view (double-click)">↺ Front view</button></span><button type="button" class="bk-vb" id="bk-mus" aria-pressed="false" aria-label="Music">♫</button><button type="button" class="bk-vb" id="bk-snd" aria-pressed="true" title="Sound on / off (M)">🔊</button><button type="button" class="bk-vb" id="bk-setbtn" aria-expanded="false" aria-controls="bk-settings" title="Controls and settings">⚙ Settings</button></span>
+					<span class="bk-vbtns" role="group" aria-label="Game"><button type="button" class="bk-vb bk-vb--go" id="bk-new" title="New game (N)">▶︎ New game</button><button type="button" class="bk-vb" id="bk-pause" title="Pause (P or Esc)">❚❚ Pause</button></span>
+					<span class="bk-vbtns" role="group" aria-label="View"><span class="tu-seg bk-dim" id="bk-dim" role="group" aria-label="2D or 3D"><button type="button" data-v="2d" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></span><span class="bk-vbtns" id="bk-cam" hidden><button type="button" class="bk-vb" id="bk-orbit" aria-pressed="false" title="One finger turns the view instead of moving pieces">🎥 Turn view</button><button type="button" class="bk-vb" id="bk-camreset" title="Back to the front view (double-click)">↺ Front view</button></span><button type="button" class="bk-vb" id="bk-mus" aria-pressed="false" aria-label="Music">♫</button><button type="button" class="bk-vb" id="bk-snd" aria-pressed="true" title="Sound on / off (M)">🔊</button><button type="button" class="bk-vb" id="bk-setbtn" aria-expanded="false" aria-controls="bk-settings" title="Controls and settings">⚙ Settings</button><button type="button" class="bk-vb" id="bk-mh" title="Hide these buttons for a bigger board (☰ on the board brings them back)">⌃ Hide menu</button></span>
 				</div>
 				<div class="bk-stage" id="bk-stage" tabindex="0" aria-label="Falling Blocks board. Arrow keys move, Up rotates, Space drops, C holds, P pauses." data-mes-grip="mes-blocks:h" data-mes-grip-min="320">
 					<div class="bk-3d" id="bk-3d" hidden></div>
 					<canvas id="bk-cv" class="bk-cv"></canvas>
 					<div class="bk-ov" id="bk-ov" hidden></div>
+					<div class="bk-fab" id="bk-fab"><button type="button" data-f="pause" aria-label="Pause" hidden>❚❚</button><button type="button" data-f="menu" aria-label="Show the menu">☰</button></div>
 				</div>
 				<div class="bk-touch" id="bk-touch" hidden>
-					<button type="button" data-k="hold" aria-label="Hold">Hold</button><button type="button" data-k="ccw" aria-label="Rotate left">⟲</button><button type="button" data-k="cw" aria-label="Rotate right">⟳</button><button type="button" data-k="L" aria-label="Move left">◀</button><button type="button" data-k="sd" aria-label="Soft drop">▼</button><button type="button" data-k="R" aria-label="Move right">▶</button><button type="button" data-k="hd" class="bk-thd" aria-label="Hard drop">⤓ Drop</button>
+					<button type="button" data-k="hold" aria-label="Hold">Hold</button><button type="button" data-k="ccw" aria-label="Rotate left">⟲</button><button type="button" data-k="cw" aria-label="Rotate right">⟳</button><button type="button" data-k="L" aria-label="Move left">◀︎</button><button type="button" data-k="sd" aria-label="Soft drop">▼</button><button type="button" data-k="R" aria-label="Move right">▶︎</button><button type="button" class="bk-tf" data-f="pause" aria-label="Pause">❚❚</button><button type="button" data-k="hd" class="bk-thd" aria-label="Hard drop">⤓ Drop</button><button type="button" class="bk-tf" data-f="menu" aria-label="Show or hide the menu">☰</button>
 				</div>
 				<p class="bk-status" id="bk-status" role="status" aria-live="polite"></p>
 				<div class="bk-after" id="bk-after" hidden></div>
@@ -785,6 +822,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="tu-field bk-f-num"><label for="bk-music">Music</label><select id="bk-music" class="tu-input"><option value="">Off</option><option value="korobeiniki">Korobeiniki (Russian folk song)</option><option value="beat">MES beat</option></select></div>
 					<div class="tu-field bk-f-num"><label for="bk-vol">Volume</label><input id="bk-vol" type="range" min="0" max="1" step="0.05"></div>
 				</div>
+				<div class="tu-row bk-bgrow">
+					<div class="tu-field bk-f-bg"><span class="tu-label">Background picture</span>
+						<div class="bk-bgbtns"><button type="button" class="tu-btn" id="bk-bgpick">🖼 Choose a picture…</button><button type="button" class="tu-btn" id="bk-bgrm" hidden>Remove it</button><input type="file" id="bk-bgfile" accept="image/*" hidden></div></div>
+					<div class="tu-field bk-f-num" id="bk-bgseef" hidden><label for="bk-bgsee">See the picture through the well</label><input id="bk-bgsee" type="range" min="0" max="0.9" step="0.05"></div>
+				</div>
+				<p class="tu-note bk-bgnote">Your own picture behind the game. It stays in this browser only (nothing is uploaded).</p>
 				<div class="bk-checks">
 					<label><input type="checkbox" id="bk-ghost"> Ghost piece (where it will land)</label>
 					<label><input type="checkbox" id="bk-grid"> Grid lines</label>
@@ -896,7 +939,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/darkroom"><img class="mes-aside__img mes-aside__img--logo" src="/darkroom/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Free Photo Library and RAW Editor, a Lightroom Alternative</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/shapes-calculator"><img class="mes-aside__img mes-aside__img--logo" src="/shapes-calculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Volume, Area and Surface Area Calculator: Cylinder, Sphere, Cone, Box and More</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/hover-racer"><img class="mes-aside__img mes-aside__img--logo" src="/hover-racer/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Hover Racer: Free Anti-Gravity Racing Game in 3D, 500 km/h, Loops and Ghosts</span><span class="mes-aside__tag">Game</span></span></a></li><li><a class="mes-aside__card" href="/shapes-calculator"><img class="mes-aside__img mes-aside__img--logo" src="/shapes-calculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Volume, Area and Surface Area Calculator: Cylinder, Sphere, Cone, Box and More</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -954,7 +997,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/blocks/js/blocks.js?v=6" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/blocks/js/blocks.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
