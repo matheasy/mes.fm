@@ -396,7 +396,7 @@ html body.dark-mode #ai.ai .ai-text a { color: #8fb0ff; }
 #ai .ai-send { min-width: 9em; }
 #ai .ai-modelnote { margin: .45em 0 0; }
 #ai.ai-busy .ai-send { opacity: .7; cursor: progress; }
-#ai .ai-msg { margin-top: .7em; }
+#ai .ai-msg { margin-top: .5em; padding: .45em .8em; font-size: .95em; }
 #ai.ai.ai .ai-msg.err { color: var(--ai-err); }
 #ai.ai.ai .ai-msg.ok { color: var(--ai-ok); }
 #ai .ai-msg .tu-btn { margin-left: .6em; }
@@ -503,8 +503,8 @@ html body.dark-mode #ai.ai .ai-payhide { background: var(--ai-bot); color: var(-
 #ai .ai-sidebtn .ai-cn { font-size: .8em; color: var(--ai-sub); }
 #ai .ai-sidebtn[aria-expanded="true"] { border-color: var(--ai-acc); }
 #ai .ai-curtitle { flex: 1 1 8em; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ai-ink); }
-#ai .ai-wrap { display: grid; grid-template-columns: minmax(13em, 17em) minmax(0, 1fr); gap: .8em; align-items: start; }
-#ai .ai-side-r .ai-wrap { grid-template-columns: minmax(0, 1fr) minmax(13em, 17em); }
+#ai .ai-wrap { display: grid; grid-template-columns: var(--ai-sw, minmax(13em, 17em)) minmax(0, 1fr); gap: .8em; align-items: start; }
+#ai .ai-side-r .ai-wrap { grid-template-columns: minmax(0, 1fr) var(--ai-sw, minmax(13em, 17em)); }
 #ai .ai-side-r .ai-side { order: 2; }
 #ai .ai-side-off .ai-wrap { grid-template-columns: minmax(0, 1fr); }
 #ai .ai-side-off .ai-side { display: none; }
@@ -726,8 +726,13 @@ html body.dark-mode #ai.ai .ai-dettog[aria-expanded="true"] { color: var(--ai-ac
 #ai .ai-stop[hidden], #ai .ai-local[hidden] { display: none !important; }
 #ai .ai-inrow .ai-stop { flex: 0 0 auto; min-height: 2.9em; border: 1px solid var(--ai-err); background: transparent; color: var(--ai-err); font-weight: 700; }
 #ai.ai-busy .ai-inrow .ai-stop { opacity: 1; cursor: pointer; }
-#ai .ai-local { margin-top: .5em; padding: .55em .8em; border: 1px solid var(--ai-line); border-radius: .6em; background: var(--ai-panel); color: var(--ai-ink); font-size: .95em; }
-#ai .ai-local p { margin: .25em 0; }
+#ai .ai-local { margin-top: .4em; padding: .4em .7em; border: 1px solid var(--ai-line); border-radius: .6em; background: var(--ai-panel); color: var(--ai-ink); font-size: .95em; }
+#ai .ai-local p { margin: .2em 0; }
+#ai .ai-local { display: flex; flex-wrap: wrap; align-items: center; column-gap: .9em; }
+#ai .ai-local > p, #ai .ai-local > .ai-lbar { flex: 1 1 100%; }
+#ai .ai-local > .ai-lmain { flex: 1 1 26em; }
+#ai .ai-local > .ai-lbtns { flex: 0 0 auto; margin: .2em 0; }
+#ai .ai-local .ai-lfine { font-size: .8em; opacity: .85; }
 #ai .ai-local .ai-lmain { line-height: 1.45; }
 #ai .ai-local .ai-lask { padding: .3em .5em; border-left: 3px solid var(--ai-acc); background: var(--ai-me); border-radius: .3em; }
 #ai .ai-local .ai-lbad b { color: var(--ai-warn); }
@@ -745,6 +750,89 @@ html body.dark-mode #ai.ai .ai-dettog[aria-expanded="true"] { color: var(--ai-ac
 #ai .ai-wayb { flex: 0 0 auto; white-space: nowrap; font-size: .9em; }
 #ai .ai-h3 { margin: .2em 0 .3em; font-size: 1.05em; }
 @media (max-width: 560px) { #ai .ai-ways li { flex-wrap: wrap; } #ai .ai-wayb { margin-left: 2.2em; } }
+
+/* 🧭 Browser tasks (agent.js) */
+#ai :where(.ai-agt) :is(div, span, p, li, h3, b, summary, label) { color: inherit; }
+#ai .ai-agt { background: var(--ai-panel); color: var(--ai-ink); }
+#ai .ag-ext { border: 1px solid var(--ai-line); border-radius: .6em; padding: .7em .9em; margin: .6em 0; }
+#ai .ag-ext.ok { border-color: #16a34a; color: #15803d; font-weight: 600; }
+#ai .ag-ext ol { margin: .5em 0; padding-left: 1.3em; } #ai .ag-ext li { margin: .4em 0; line-height: 1.5; }
+#ai .ag-ext code { background: rgba(127,127,127,.15); padding: 0 .3em; border-radius: .3em; }
+#ai .ag-bar { display: flex; align-items: center; gap: .7em; margin: .5em 0; font-size: .92em; color: var(--ai-sub); }
+#ai .ag-track { flex: 0 0 9em; height: .6em; border-radius: 1em; background: rgba(127,127,127,.25); overflow: hidden; }
+#ai .ag-fill { height: 100%; background: var(--ai-acc); width: 0; transition: width .3s; }
+#ai .ag-log { max-height: min(60vh, 34em); overflow: auto; border: 1px solid var(--ai-line); border-radius: .6em; padding: .7em .9em; margin: .5em 0; }
+#ai .ag-empty { color: var(--ai-sub); margin: .3em 0; }
+#ai .ag-title { margin: 0 0 .5em; font-size: 1.05em; }
+#ai .ag-u { background: var(--ai-acc); color: var(--ai-acctext); border-radius: .7em; padding: .45em .8em; margin: .5em 0 .5em auto; max-width: 85%; width: fit-content; white-space: pre-wrap; }
+#ai .ag-a { margin: .5em 0; line-height: 1.55; }
+#ai .ag-s { font-size: .92em; margin: .25em 0; padding-left: 1.6em; text-indent: -1.6em; color: var(--ai-sub); }
+#ai .ag-s .ag-ic { display: inline-block; width: 1.4em; text-indent: 0; text-align: center; font-weight: 700; }
+#ai .ag-s.ag-ok .ag-ic { color: #16a34a; } #ai .ag-s.ag-err .ag-ic { color: #dc2626; } #ai .ag-s.ag-no .ag-ic { color: #b45309; }
+#ai .ag-shot { max-width: min(100%, 26em); border: 1px solid var(--ai-line); border-radius: .4em; margin: .3em 0; text-indent: 0; }
+#ai .ag-n { font-size: .92em; margin: .4em 0; font-style: italic; color: var(--ai-sub); }
+#ai .ag-n.err { color: #dc2626; font-style: normal; }
+#ai .ag-ask { border: 2px solid #f59e0b; background: rgba(245,158,11,.1); border-radius: .7em; padding: .7em .9em; margin: .6em 0; }
+#ai .ag-ask p { margin: 0 0 .5em; }
+#ai .ag-askbtns { display: flex; flex-wrap: wrap; gap: .5em; }
+#ai .ag-run { margin: .3em 0; }
+#ai .ag-stop { background: #dc2626; border-color: #dc2626; color: #fff; }
+#ai .ag-small { font-size: .88em; }
+#ai .ag-past { margin-top: .8em; } #ai .ag-past summary { cursor: pointer; font-weight: 700; }
+#ai .ag-past li { margin: .5em 0; } #ai .ag-sum { font-size: .9em; color: var(--ai-sub); white-space: pre-wrap; }
+html body.dark-mode #ai .ag-ext.ok { color: #4ade80; border-color: #22c55e; }
+html body.dark-mode #ai .ag-n.err, html body.dark-mode #ai .ag-s.ag-err .ag-ic { color: #f87171; }
+html body.dark-mode #ai .ag-stop { background: #dc2626; color: #fff; }
+#ai .ag-bar[hidden] { display: none; }
+#ai .ag-ext a.tu-btn--primary, html body.dark-mode #ai .ag-ext a.tu-btn--primary { color: #fff; text-decoration: none; display: inline-block; margin: .1em 0; }
+/* one-line strip of the three ways (replaces the open explainer box on the first screen, 2026-11-30) */
+#ai .ai-brief { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .5em; margin: 0 0 .8em; font-size: .92em; }
+#ai .ai-bway { font: inherit; display: inline-flex; align-items: center; gap: .35em; padding: .35em .8em; border: 1px solid var(--ai-line, #d0d7e2); border-radius: 999px; background: var(--ai-bot, #fff); color: var(--ai-ink, #1f2937); cursor: pointer; line-height: 1.3; }
+#ai .ai-bway:hover, #ai .ai-bway:focus-visible { border-color: #4f46e5; }
+#ai .ai-bhow { font: inherit; margin-left: auto; border: 0; background: none; color: #2f5fd0; text-decoration: underline; cursor: pointer; padding: .35em .2em; }
+html body.dark-mode #ai.ai .ai-bway { background: #1f2430; color: #e6e8ee; border-color: #3a4152; }
+html body.dark-mode #ai.ai .ai-bway:hover { border-color: #8b8cf6; }
+html body.dark-mode #ai.ai .ai-bhow { color: #8fb0ff; }
+@media (max-width: 600px) { #ai .ai-bhow { margin-left: 0; } }
+/* recipes: a row of ready-made jobs above the message box; one opens a small form that writes the message (2026-11-30) */
+#ai .ai-recipes { margin: .2em 0 .55em; }
+#ai .ai-rrow { display: flex; flex-wrap: wrap; gap: .35em; align-items: center; }
+#ai .ai-rlbl { font-weight: 600; white-space: nowrap; font-size: .9em; color: var(--ai-sub); margin-right: .15em; }
+#ai .ai-rchip { white-space: nowrap; flex: 0 0 auto; }
+#ai .ai-rtog { white-space: nowrap; flex: 0 0 auto; opacity: .85; }
+#ai .ai-rtog[data-rshow] { font-weight: 600; opacity: 1; }
+#ai .ai-rchip[aria-pressed="true"] { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+#ai .ai-rform { display: grid; gap: .45em; margin-top: .5em; padding: .7em; border: 1px solid var(--ai-line); border-radius: .6em; background: var(--ai-bot); }
+#ai .ai-rform .tu-input { width: 100%; box-sizing: border-box; font: inherit; }
+#ai .ai-rseg { display: flex; flex-wrap: wrap; gap: .3em; }
+#ai .ai-rseg label { display: inline-flex; align-items: center; gap: .25em; padding: .25em .65em; border: 1px solid var(--ai-line); border-radius: 999px; cursor: pointer; font-size: .92em; }
+#ai .ai-rseg label:has(input:checked) { border-color: #4f46e5; background: #eef0ff; }
+#ai .ai-rseg input { margin: 0; accent-color: #4f46e5; }
+#ai .ai-ract { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; }
+html body.dark-mode #ai.ai .ai-rform { background: #1b1f29; border-color: #3a4152; }
+html body.dark-mode #ai.ai .ai-rseg label { border-color: #3a4152; color: #e6e8ee; }
+html body.dark-mode #ai.ai .ai-rseg label:has(input:checked) { background: #2b2d5c; border-color: #8b8cf6; }
+html body.dark-mode #ai.ai .ai-rchip[aria-pressed="true"] { background: #6366f1; color: #fff; }
+html body.dark-mode #ai.ai .ai-rlbl { color: #b8bdc9; }
+/* drag the list's inner edge to make it wider / narrower (2026-12-01): width in --ai-sw on #ai, saved in localStorage "mes-ai:sw" */
+#ai .ai-app.mes-pfill .ai-side, #ai .ai-chat.mes-pfill .ai-side { position: relative; top: auto; }
+/* Fill window: one scroll per box (log, list), never the whole panel; the side's ＋ New chat sits above its search (2026-12-01) */
+#ai .ai-app.mes-pfill > section:not([hidden]) { overflow: hidden; }
+#ai .ai-snew { width: 100%; justify-content: center; }
+#ai .ai-side-off .ai-snew { display: none; }
+#ai .ai-sgrip { position: absolute; top: 0; bottom: 0; right: -.75em; width: .7em; cursor: col-resize; touch-action: none; z-index: 3; border-radius: .35em; }
+#ai .ai-side-r .ai-sgrip { right: auto; left: -.75em; }
+#ai .ai-sgrip::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 2.6em; transform: translate(-50%, -50%); border-radius: 3px; background: var(--ai-line); opacity: .9; }
+#ai .ai-sgrip:hover::after, #ai .ai-sgrip:focus-visible::after, #ai .ai-sgrip.is-drag::after { background: #6366f1; height: 4.5em; }
+#ai .ai-sgrip:focus-visible { outline: 2px solid #6366f1; outline-offset: 1px; }
+#ai .ai-narrow .ai-sgrip { display: none; }
+#ai.ai-sdrag, #ai.ai-sdrag * { cursor: col-resize !important; user-select: none !important; }
+
+
+/* "Enter sends" tick under each message box (2026-12-01) */
+#ai .ai-ent { display: flex; justify-content: flex-end; align-items: center; gap: .35em; margin: .25em 0 0; font-size: .85em; color: var(--ai-sub); cursor: pointer; user-select: none; }
+#ai .ai-ent input { margin: 0; accent-color: #4f46e5; }
+html body.dark-mode #ai.ai .ai-ent { color: var(--ai-sub); }
 
 
 	@media print {
@@ -879,6 +967,21 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ai .ai-bigpic video{background:#525252}
 	body.dark-mode #ai .ai-nav{background:rgba(82,82,82,0.45)}
 	body.dark-mode #ai .ai-nav:hover{background:rgba(82,82,82,0.70)}
+	body.dark-mode #ai .ag-ext.ok{border-color:#1ee166;color:#73e89f}
+	body.dark-mode #ai .ag-ext code{background:rgba(82,82,82,0.15)}
+	body.dark-mode #ai .ag-track{background:rgba(82,82,82,0.25)}
+	body.dark-mode #ai .ag-s.ag-ok .ag-ic{color:#6fec9d}
+	body.dark-mode #ai .ag-s.ag-err .ag-ic{color:#e87272}
+	body.dark-mode #ai .ag-s.ag-no .ag-ic{color:#f7a364}
+	body.dark-mode #ai .ag-n.err{color:#e87272}
+	body.dark-mode #ai .ag-ask{border:2px solid #c47e08}
+	body.dark-mode #ai .ag-stop{border-color:#b01c1c}
+	body.dark-mode #ai .ai-bway{border:1px solid var(--ai-line, #293242);background:var(--ai-bot, #1a1a1a);color:var(--ai-ink, #ced3da)}
+	body.dark-mode #ai .ai-bway:hover,body.dark-mode #ai .ai-bway:focus-visible{border-color:#2219b3}
+	body.dark-mode #ai .ai-bhow{color:#7a99e1}
+	body.dark-mode #ai .ai-rchip[aria-pressed="true"]{border-color:#2219b3}
+	body.dark-mode #ai .ai-rseg label:has(input:checked){border-color:#2219b3;background:#0e1125}
+	body.dark-mode #ai .ai-sgrip:focus-visible{outline:2px solid #1114bb}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -916,7 +1019,7 @@ body.dark-mode #app-foot a{color:#c7c4ff;}
 #app-foot strong{color:inherit;}
 [hidden]{display:none !important;}
 /* free tiers only */
-#ai-pay,#ai-payshow,#ai-help,#ai-tab-vid,#ai-vid,#ai-cloudrow,#ai-open-text,#ai-cost,#ai-typ,#ai-freeuse,#ai-ifreeuse,[data-det],.ai-det,#ai-attach,#ai-iattach,#ai-irefs,#ai-files{display:none !important;}
+#ai-local,#ai-brief,#ai-howbtn,#ai-tab-agent,#ai-agt,#ai-acct-card,#ai-whochip,.ai-savebox h4:has(.ai-hivelogo),.ai-savebox h4:has(.ai-hivelogo)+.tu-note,#ai-hv-main,#ai-pay,#ai-payshow,#ai-help,#ai-tab-vid,#ai-vid,#ai-cloudrow,#ai-open-text,#ai-cost,#ai-typ,#ai-freeuse,#ai-ifreeuse,[data-det],.ai-det,#ai-attach,#ai-iattach,#ai-irefs,#ai-files{display:none !important;}
 .tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
 #as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
 #as-box{background:#fff;color:#222;width:min(30em,100%);border-radius:16px 16px 0 0;padding:.6em .7em calc(env(safe-area-inset-bottom) + .8em) .7em;box-sizing:border-box;}
@@ -938,20 +1041,23 @@ body.dark-mode #as-box button.p{background:#4f46e5;color:#fff;}
 <nav id="menu" aria-label="Menu">
   <button class="mi" type="button" id="mi-chat" style="border-top:0">💬 Chat</button>
   <button class="mi" type="button" id="mi-img">🖼️ Picture</button>
-  <div class="sec">Help</div>
-  <a href="https://hive-keychain.com" target="_blank" rel="noopener">Get Hive Keychain (to log in)</a>
-  <a href="https://signup.hive.io" target="_blank" rel="noopener">Make a free Hive account</a>
   <div class="sec">About</div>
   <a href="https://mes.fm/privacy-policy#ai-app" target="_blank" rel="noopener">Privacy Policy</a>
   <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
 </nav>
 <main id="app-main">
-<div id="app-intro"><b>Free AI chat and pictures.</b> Log in with your Hive account (through the Hive Keychain app) to get 10 free messages and 3 free pictures every day. No payment, no subscription.</div>
+<div id="app-intro"><b>AI chat and pictures.</b> 10 messages and 3 pictures every day, no account and no sign-in. Nothing to buy: there are no payments or subscriptions in this app.</div>
 <div class="tu ai" id="ai">
 		<div class="tu-card ai-off" id="ai-off" hidden></div>
 
-		<div class="tu-card ai-pay" id="ai-pay">
-			<button type="button" class="ai-payhide" id="ai-payhide" title="Hide this box (the Free &amp; paid link brings it back)">Hide <span aria-hidden="true">✕</span></button>
+		<div class="ai-brief" id="ai-brief" role="group" aria-label="Three ways to use MES AI: two are free">
+			<button type="button" class="ai-bway" data-way="local"><span aria-hidden="true">🖥️</span> Free on this device</button>
+			<button type="button" class="ai-bway" data-way="free"><span aria-hidden="true">🎁</span> <span data-freeday>10</span> free messages a day</button>
+			<button type="button" class="ai-bway" data-way="paid"><span aria-hidden="true">💳</span> Top models, pay per message</button>
+			<button type="button" class="ai-bhow" id="ai-howbtn" aria-expanded="false" aria-controls="ai-pay">How it works <span aria-hidden="true">▾</span></button>
+		</div>
+		<div class="tu-card ai-pay" id="ai-pay" hidden>
+			<button type="button" class="ai-payhide" id="ai-payhide" title="Close">Hide <span aria-hidden="true">✕</span></button>
 			<h2 class="ai-h2">Three ways to use MES AI: two are free</h2>
 			<ul class="ai-ways">
 				<li><span class="ai-wayic" aria-hidden="true">🖥️</span><div><b>Free on this device</b> Small AI models run inside your browser on your own computer. No account, no payment, and nothing you type leaves your device. Weaker than the big models, but fine for quick questions.</div><button type="button" class="ai-mini ai-wayb" data-way="local">Try it</button></li>
@@ -985,6 +1091,7 @@ body.dark-mode #as-box button.p{background:#4f46e5;color:#fff;}
 			<button type="button" role="tab" class="ai-mode" id="ai-tab-chat" aria-selected="true" aria-controls="ai-chat">💬 Chat</button>
 			<button type="button" role="tab" class="ai-mode" id="ai-tab-img" aria-selected="false" aria-controls="ai-img">🖼️ Picture</button>
 			<button type="button" role="tab" class="ai-mode" id="ai-tab-vid" aria-selected="false" aria-controls="ai-vid">🎬 Video</button>
+			<button type="button" role="tab" class="ai-mode" id="ai-tab-agent" aria-selected="false" aria-controls="ai-agt">🧭 Browser</button>
 			<span class="ai-whochip" id="ai-whochip" hidden></span>
 			<button type="button" class="ai-payshow" id="ai-payshow" hidden>ⓘ Free &amp; paid</button>
 		</div>
@@ -999,6 +1106,7 @@ body.dark-mode #as-box button.p{background:#4f46e5;color:#fff;}
 			</div>
 			<div class="ai-wrap">
 			<aside class="ai-side" id="ai-side" aria-label="Your chats">
+				<button type="button" class="tu-btn tu-btn--ghost ai-snew" id="ai-snew">＋ New chat</button>
 				<input type="search" id="ai-csearch" class="tu-input ai-csearch" placeholder="Search chats…" aria-label="Search your chats (names and messages)" autocomplete="off">
 				<div class="ai-stools">
 					<label class="ai-sr" for="ai-csort">Sort</label>
@@ -1009,6 +1117,7 @@ body.dark-mode #as-box button.p{background:#4f46e5;color:#fff;}
 			</aside>
 			<div class="ai-main">
 			<div class="ai-log" id="ai-log" aria-live="polite" data-mes-tsize="mes-ai:fz" data-mes-tsize-label="Text" data-mes-grip="mes-ai:h" data-mes-grip-mode="max" data-mes-grip-min="220"></div>
+			<div class="ai-recipes" id="ai-recipes" aria-label="📋 Recipes"></div>
 			<div class="ai-compose">
 				<div class="ai-files" id="ai-files" hidden aria-live="polite"></div>
 				<label class="ai-sr" for="ai-in">Your message</label>
@@ -1151,26 +1260,51 @@ body.dark-mode #as-box button.p{background:#4f46e5;color:#fff;}
 			</div>
 		</section>
 
+		<section class="tu-card ai-agt" id="ai-agt" role="tabpanel" aria-labelledby="ai-tab-agent" hidden>
+			<h3 class="ai-h2" id="browser">🧭 Let MES AI work in your browser</h3>
+			<p class="tu-note">Give it a job and watch: it opens tabs in its own window, reads pages, clicks and types, and tells you what it did. It asks you before anything is sent, posted, paid or deleted, and never types passwords or card numbers. You pay once per task (a budget in HBD); a task can take many steps.</p>
+			<div class="ag-ext" id="ag-ext"></div>
+			<div class="ag-bar" id="ag-bar" hidden><div class="ag-track"><div class="ag-fill" id="ag-barfill"></div></div><span id="ag-bartxt"></span></div>
+			<div class="ag-log" id="ag-log" aria-live="polite"></div>
+			<div class="ag-ask" id="ag-ask" role="alertdialog" aria-labelledby="ag-asktxt" hidden>
+				<p><b>MES AI wants to:</b> <span id="ag-asktxt"></span></p>
+				<div class="ag-askbtns"><button type="button" class="tu-btn tu-btn--primary" id="ag-allow">✓ Allow</button> <button type="button" class="tu-btn tu-btn--ghost" id="ag-skip">✗ No, skip it</button> <button type="button" class="tu-btn tu-btn--ghost" id="ag-askstop">■ Stop the task</button></div>
+			</div>
+			<div class="ag-run"><button type="button" class="tu-btn ag-stop" id="ag-stop" hidden>■ Stop</button> <button type="button" class="tu-btn tu-btn--ghost" id="ag-cont" hidden>▶ Continue</button></div>
+			<label class="ai-sr" for="ag-in">What should MES AI do in your browser?</label>
+			<div class="ai-inrow">
+				<textarea id="ag-in" class="tu-input ai-in" rows="3" maxlength="8000"></textarea>
+				<button type="button" class="tu-btn tu-btn--primary ai-send" id="ag-go">Pay &amp; start the task</button>
+			</div>
+			<div class="ai-opts" id="ag-opts">
+				<label class="ai-opt"><span>Model</span><select id="ag-model" class="tu-input" data-native></select></label>
+				<label class="ai-opt"><span>Task size</span><select id="ag-plan" class="tu-input" data-native></select></label>
+				<label class="ai-opt ai-enc"><input type="checkbox" id="ag-askall"> <span>Ask me before every click</span></label>
+				<div class="ai-price" id="ag-price" aria-live="polite"></div>
+			</div>
+			<p class="tu-note ag-small">The budget is the most the AI may cost for this task; when it runs out the task stops and you can start a new one. Budget left over stays usable for follow-ups on the same task for 24 hours but is not refunded. Claude Sonnet is cheaper and fine for most tasks; Opus is for hard ones.</p>
+			<button type="button" class="tu-btn tu-btn--ghost" id="ag-new" hidden>＋ New task</button>
+			<details class="ag-past" id="ag-past" hidden><summary>Earlier tasks</summary><ul id="ag-pastlist"></ul><button type="button" class="tu-btn tu-btn--ghost" id="ag-clearpast">Clear this list</button></details>
+		</section>
+
 		<p class="tu-card ai-msg" id="ai-msg" role="status" hidden></p>
 		<div class="ai-undo" id="ai-undo" role="status" hidden></div>
 		</div>
 
 		<div class="tu-card ai-rules">
 			<h3>Rules</h3>
-			<p>By sending a message you agree not to use MES AI for anything illegal, for sexual content involving minors, to harass or threaten people, for malware or attacks on systems you do not own, to make weapons that can cause mass harm, or to pass off made-up pictures of real people as real. The AI companies' own usage policies apply too (<a href="https://www.anthropic.com/legal/aup" target="_blank" rel="noopener">Anthropic</a>, <a href="https://openai.com/policies/usage-policies/" target="_blank" rel="noopener">OpenAI</a>, <a href="https://x.ai/legal/acceptable-use-policy" target="_blank" rel="noopener">xAI</a>), and the AI may refuse. Answers can be wrong: check anything important.</p>
-			<p>Privacy: your messages go from our server to the company that runs the model you picked: Anthropic (Claude), OpenAI (ChatGPT, GPT Image), xAI (Grok Imagine pictures and videos) or, for the cheap models, OpenRouter to make the answer; mes.fm keeps the request for at most an hour (to match it to your payment) and never stores the answer. Your chats and pictures are kept only in this browser. Details in our <a href="https://mes.fm/privacy-policy#mes-ai" target="_blank" rel="noopener">privacy policy</a>.</p>
+			<p>By sending a message you agree not to use MES AI for anything illegal, for sexual content involving minors, to harass or threaten people, for malware or attacks on systems you do not own, to make weapons that can cause mass harm, or to pass off made-up pictures of real people as real. The AI companies' own usage policies apply too, and the AI may refuse. Answers can be wrong: check anything important.</p>
+			<p>Privacy: your messages go from our server to OpenRouter, which passes them to the model you picked (DeepSeek, Qwen or Llama) to make the answer; mes.fm does not store your messages or the answers. Your chats and pictures are kept only on this phone. <a href="https://mes.fm/privacy-policy#ai-app" target="_blank" rel="noopener">Privacy policy</a>.</p>
 		</div>
 	</div>
 	
 </main>
 <div id="app-foot">
-  <p><strong>How it works.</strong> Your messages are sent to mes.fm, which passes them to the AI model you picked (DeepSeek, Qwen or Llama, through OpenRouter) and sends the answer back. Your chats are kept only on this phone. Logging in uses HiveAuth: your Hive keys stay in the Keychain app, MES never sees them.</p>
+  <p><strong>How it works.</strong> Your messages are sent to mes.fm, which passes them to the AI model you picked (DeepSeek, Qwen or Llama, through OpenRouter) and sends the answer back. Your chats are kept only on this phone. There is no account: a random number made by the app counts your daily messages.</p>
   <p><a href="https://mes.fm/privacy-policy#ai-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a></p>
   <p>Version 1.0 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/native.js"></script>
-<script src="js/hive.js"></script>
-<script src="js/hive-store.js"></script>
 <script src="js/link-open.js"></script>
 <script src="js/ai.js"></script>
 <script>
@@ -1203,6 +1337,6 @@ body.dark-mode #as-box button.p{background:#4f46e5;color:#fff;}
   th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
 })();
 </script>
-<script src="js/app-update.js" data-app="ai" data-ios="6838930248" data-android="fm.mes.ai" data-v-ios="1.0" data-v-android="1.0" data-code-android="2"></script>
+<script src="js/app-update.js" data-app="ai" data-ios="6838930248" data-android="fm.mes.ai" data-v-ios="1.0" data-v-android="1.0" data-code-android="4"></script>
 </body>
 </html>

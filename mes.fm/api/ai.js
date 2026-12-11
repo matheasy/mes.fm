@@ -363,6 +363,17 @@ function makeHandler(deps = {}) {
   /* ---------- free daily messages (A.FREE): proof of the Hive account = a Keychain signature of A.freeMessage(acct, day) with a posting key ---------- */
   const freeUsdCap = () => { const v = Number(env.AI_FREE_USD); return Number.isFinite(v) && v >= 0 ? v : A.FREE.usdPerDay; };
   const freeOn = () => !!env.OPENROUTER_API_KEY && freeUsdCap() > 0;
+  /* the MES AI phone app has no account at all (App Store review, Dec 2026: no sign-in through the browser, nothing bought elsewhere):
+     its free messages / pictures are counted per app install (a random id it keeps) and per network, and the app's messages share
+     one small daily budget of their own (env AI_APP_USD, default APP_USD) inside the free budget. The app origin can be faked, so
+     the budget is what bounds the cost. */
+  const APP_USD = 0.25;
+  const appUsdCap = () => { const v = Number(env.AI_APP_USD); return Number.isFinite(v) && v >= 0 ? v : APP_USD; };
+  const appDev = (req, b) => {
+    const o = String((req.headers && req.headers.origin) || '');
+    const d = String((b && b.dev) || '').toLowerCase();
+    return APP_ORIGINS.test(o) && /^[0-9a-f]{32}$/.test(d) ? d : '';
+  };
   async function freeLeft(acct, day) {
     const [n] = await redis([['GET', 'ai:free:' + day + ':' + acct]]);
     return Math.max(0, A.FREE.perDay - (Number(n) || 0));
@@ -382,27 +393,33 @@ function makeHandler(deps = {}) {
   }
   async function free(req, res, b) {
     if (!freeOn()) return send(res, 503, { off: true, error: 'Free messages are not switched on yet.' });
-    const acct = String(b.acct || '').trim().replace(/^@/, '').toLowerCase();
-    if (!A.validName(acct)) return send(res, 400, { error: 'Log in with your Hive account first.' });
-    const today = A.utcDay(now()), day = String(b.day || '');
+    const dev = appDev(req, b);
+    const acct = dev ? 'dev:' + dev : String(b.acct || '').trim().replace(/^@/, '').toLowerCase();
+    if (!dev && !A.validName(acct)) return send(res, 400, { error: 'Log in with your Hive account first.' });
+    const today = A.utcDay(now()), day = dev ? today : String(b.day || '');
     if (day !== today) return send(res, 400, { error: 'resign', resign: true });
-    if (typeof b.sig !== 'string' || !/^[0-9a-f]{130}$/i.test(b.sig)) return send(res, 400, { error: 'resign', resign: true });
+    if (!dev && (typeof b.sig !== 'string' || !/^[0-9a-f]{130}$/i.test(b.sig))) return send(res, 400, { error: 'resign', resign: true });
     const m = A.MODELS[b.model];
     if (!m || !m.free) return send(res, 400, { error: 'Free messages work with the cheap models only.' });
     const err = A.checkMessages(b.messages) || A.checkTextOnly(b.model, b.messages);
     if (err) return send(res, 400, { error: err });
     const messages = A.cleanMessages(b.messages), lang = A.cleanLang(b.lang);
-    if (A.safeTokens(A.systemFor(b.model, lang), messages) > A.FREE.maxIn) return send(res, 400, { long: true, error: 'This chat is too long for a free message. Start a new chat, or pay for this one.' });
-    let ok;
-    try { ok = await signedBy(acct, day, b.sig.toLowerCase()); } catch (e) { return send(res, 502, { error: 'The Hive nodes did not answer. Try again in a moment.' }); }
-    if (!ok) return send(res, 403, { error: 'resign', resign: true });
+    if (A.safeTokens(A.systemFor(b.model, lang), messages) > A.FREE.maxIn) return send(res, 400, { long: true, error: dev ? 'This chat is too long for a free message. Start a new chat.' : 'This chat is too long for a free message. Start a new chat, or pay for this one.' });
+    if (!dev) {
+      let ok;
+      try { ok = await signedBy(acct, day, b.sig.toLowerCase()); } catch (e) { return send(res, 502, { error: 'The Hive nodes did not answer. Try again in a moment.' }); }
+      if (!ok) return send(res, 403, { error: 'resign', resign: true });
+    }
     const iph = sha(ipOf(req) + salt).slice(0, 24), worst = Math.ceil(A.freeWorstUsd(b.model) * 1e6), cap = Math.round(freeUsdCap() * 1e6);
-    const ka = 'ai:free:' + day + ':' + acct, ki = 'ai:freeip:' + day + ':' + iph, kb = 'ai:freeusd:' + day;
-    const [na, , ni, , spent] = await redis([['INCR', ka], ['EXPIRE', ka, '90000'], ['INCR', ki], ['EXPIRE', ki, '90000'], ['INCRBY', kb, String(worst)], ['EXPIRE', kb, '90000']]);
-    const undo = () => redis([['DECR', ka], ['DECR', ki], ['DECRBY', kb, String(worst)]]).catch(() => {});
-    if (Number(na) > A.FREE.perDay) { await undo(); return send(res, 429, { left: 0, error: 'You have used today\'s free messages. They come back at 00:00 UTC; paid messages work now.' }); }
-    if (Number(ni) > A.FREE.perIp) { await undo(); return send(res, 429, { error: 'Too many free messages from this network today. Paid messages work now.' }); }
-    if (Number(spent) > cap) { await undo(); return send(res, 429, { budget: true, error: 'Today\'s free messages for everyone are used up. They come back at 00:00 UTC; paid messages work now.' }); }
+    const ka = 'ai:free:' + day + ':' + acct, ki = 'ai:freeip:' + day + ':' + iph, kb = 'ai:freeusd:' + day, kapp = 'ai:appusd:' + day;
+    const cmds = [['INCR', ka], ['EXPIRE', ka, '90000'], ['INCR', ki], ['EXPIRE', ki, '90000'], ['INCRBY', kb, String(worst)], ['EXPIRE', kb, '90000']];
+    if (dev) cmds.push(['INCRBY', kapp, String(worst)], ['EXPIRE', kapp, '90000']);
+    const [na, , ni, , spent, , appSpent] = await redis(cmds);
+    const undo = () => redis([['DECR', ka], ['DECR', ki], ['DECRBY', kb, String(worst)]].concat(dev ? [['DECRBY', kapp, String(worst)]] : [])).catch(() => {});
+    const later = dev ? ' They come back at 00:00 UTC.' : ' They come back at 00:00 UTC; paid messages work now.';
+    if (Number(na) > A.FREE.perDay) { await undo(); return send(res, 429, { left: 0, error: 'You have used today\'s free messages.' + later }); }
+    if (Number(ni) > A.FREE.perIp) { await undo(); return send(res, 429, { error: 'Too many free messages from this network today.' + (dev ? ' Try again tomorrow.' : ' Paid messages work now.') }); }
+    if (Number(spent) > cap || (dev && Number(appSpent) > Math.round(appUsdCap() * 1e6))) { await undo(); return send(res, 429, { budget: true, error: 'Today\'s free messages for everyone are used up.' + later }); }
     const left = Math.max(0, A.FREE.perDay - Number(na));
     let r;
     try { r = await openrouterCall({ model: b.model, lang, messages }, sha('acct:' + acct + salt).slice(0, 32), A.FREE.maxOut); } catch (e) { await undo(); return send(res, 502, { error: 'Could not reach the AI service. Your free message was not used.' }); }
@@ -416,7 +433,7 @@ function makeHandler(deps = {}) {
     // put back what the worst case reserved beyond the real cost (OpenRouter reports usage.cost in USD)
     if (done && done.ok && done.usage && Number.isFinite(Number(done.usage.cost))) {
       const back = worst - Math.ceil(Number(done.usage.cost) * 1e6);
-      if (back > 0) await redis([['DECRBY', kb, String(back)]]).catch(() => {});
+      if (back > 0) await redis([['DECRBY', kb, String(back)]].concat(dev ? [['DECRBY', kapp, String(back)]] : [])).catch(() => {});
     }
   }
 
@@ -608,24 +625,27 @@ function makeHandler(deps = {}) {
   }
   async function freepic(req, res, b) {
     if (!picsOn()) return send(res, 503, { off: true, error: 'Free pictures are not switched on yet.' });
-    const acct = String(b.acct || '').trim().replace(/^@/, '').toLowerCase();
-    if (!A.validName(acct)) return send(res, 400, { error: 'Log in with your Hive account first.' });
-    const today = A.utcDay(now()), day = String(b.day || '');
+    const dev = appDev(req, b);
+    const acct = dev ? 'dev:' + dev : String(b.acct || '').trim().replace(/^@/, '').toLowerCase();
+    if (!dev && !A.validName(acct)) return send(res, 400, { error: 'Log in with your Hive account first.' });
+    const today = A.utcDay(now()), day = dev ? today : String(b.day || '');
     if (day !== today) return send(res, 400, { error: 'resign', resign: true });
-    if (typeof b.sig !== 'string' || !/^[0-9a-f]{130}$/i.test(b.sig)) return send(res, 400, { error: 'resign', resign: true });
+    if (!dev && (typeof b.sig !== 'string' || !/^[0-9a-f]{130}$/i.test(b.sig))) return send(res, 400, { error: 'resign', resign: true });
     const model = A.FREE.picModel;
     if (!A.freePicOk(b.model, b.quality, (b.refs || []).length)) return send(res, 400, { error: 'Free pictures use ' + A.IMAGES[model].name.replace(/ \(.*\)$/, '') + ' at 1k, without pictures added.' });
     const err = A.checkImage(b.prompt, b.quality, b.size, model);
     if (err) return send(res, 400, { error: err });
-    let ok;
-    try { ok = await signedBy(acct, day, b.sig.toLowerCase()); } catch (e) { return send(res, 502, { error: 'The Hive nodes did not answer. Try again in a moment.' }); }
-    if (!ok) return send(res, 403, { error: 'resign', resign: true });
+    if (!dev) {
+      let ok;
+      try { ok = await signedBy(acct, day, b.sig.toLowerCase()); } catch (e) { return send(res, 502, { error: 'The Hive nodes did not answer. Try again in a moment.' }); }
+      if (!ok) return send(res, 403, { error: 'resign', resign: true });
+    }
     const iph = sha(ipOf(req) + salt).slice(0, 24);
     const ka = 'ai:fpic:' + day + ':' + acct, ki = 'ai:fpicip:' + day + ':' + iph;
     const [na, , ni] = await redis([['INCR', ka], ['EXPIRE', ka, '90000'], ['INCR', ki], ['EXPIRE', ki, '90000']]);
     const undo = () => redis([['DECR', ka], ['DECR', ki]]).catch(() => {});
-    if (Number(na) > A.FREE.pics) { await undo(); return send(res, 429, { left: 0, error: 'You have used today\'s free pictures. They come back at 00:00 UTC; paid pictures work now.' }); }
-    if (Number(ni) > A.FREE.picsIp) { await undo(); return send(res, 429, { error: 'Too many free pictures from this network today. Paid pictures work now.' }); }
+    if (Number(na) > A.FREE.pics) { await undo(); return send(res, 429, { left: 0, error: 'You have used today\'s free pictures. They come back at 00:00 UTC' + (dev ? '.' : '; paid pictures work now.') }); }
+    if (Number(ni) > A.FREE.picsIp) { await undo(); return send(res, 429, { error: 'Too many free pictures from this network today.' + (dev ? ' Try again tomorrow.' : ' Paid pictures work now.') }); }
     const gave = async (res2, msg) => { await undo(); send(res2, 502, { t: 'error', msg: msg.replace(/ Your payment is kept: press Try again\./, ' Your free picture was not used: try again.'), retry: false, free: true }); };
     res.setHeader('X-Free-Left', String(Math.max(0, A.FREE.pics - Number(na))));
     return orimage(res, { prompt: b.prompt, quality: b.quality, size: b.size, refs: [] }, A.IMAGES[model], gave, true);
@@ -709,8 +729,9 @@ function makeHandler(deps = {}) {
         const op = qs.op;
         if (op === 'vfile') return await vfile(req, res, qs);
         if (op === 'free') {
-          const acct = String(qs.acct || '').replace(/^@/, '').toLowerCase();
-          if (!A.validName(acct)) return send(res, 400, { error: 'Bad account.' });
+          const dev = appDev(req, qs);
+          const acct = dev ? 'dev:' + dev : String(qs.acct || '').replace(/^@/, '').toLowerCase();
+          if (!dev && !A.validName(acct)) return send(res, 400, { error: 'Bad account.' });
           const dd = A.utcDay(now());
           return send(res, 200, { on: freeOn(), perDay: A.FREE.perDay, left: freeOn() ? await freeLeft(acct, dd) : 0, day: dd,
             pics: { on: picsOn(), perDay: A.FREE.pics, left: picsOn() ? await picsLeft(acct, dd) : 0 } });

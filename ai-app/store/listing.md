@@ -1,32 +1,33 @@
 # MES AI: store listing
 
-**App name (both stores):** MES AI: Free Chat & Pictures  (28)
+**App name (both stores):** MES AI: Chat & Pictures  (23; was "MES AI: Free Chat & Pictures" until Apple flagged "Free" under 2.3.7, Dec 2026)
 **Short name on the phone:** MES AI
-**Subtitle (iOS, 30):** 10 free AI messages a day
-**Play short description (80):** Free AI chat and pictures: 10 free messages a day with your Hive account.
+**Subtitle (iOS, 30):** AI chat and picture maker
+**Play short description (80):** AI chat and pictures every day. No account, no sign-in, no ads.
 **Category:** iOS Productivity (secondary Utilities) · Play: Productivity
 **Price:** Free. No ads, no in-app purchases, no payments of any kind in the app.
-**Keywords (iOS, 100):** ai chat,chatbot,assistant,ask ai,ai pictures,image generator,hive,free ai,deepseek,qwen,llama,writing
+**Keywords (iOS, 100):** ai chat,chatbot,assistant,ask ai,ai pictures,image generator,deepseek,qwen,llama,ai art,writing help
 **Support URL:** https://mes.fm/contact
-**Marketing URL:** https://mes.fm/ai
+**Marketing URL:** https://mes.fm/mobile-apps (not mes.fm/ai: that page sells paid messages, App Review 3.1.1)
 **Privacy policy URL:** https://mes.fm/privacy-policy#ai-app
 **Copyright:** 2026 Math Easy Solutions
 
 ## Description (both stores)
 
-MES AI is a free AI chat and picture maker for people with a Hive account.
+MES AI is a simple AI chat and picture maker. No account, no sign-in, nothing to buy.
 
-Log in with your Hive account through the Hive Keychain app and get, every day, for free:
-• 10 AI chat messages with fast open models (DeepSeek, Qwen or Llama): questions, explanations, writing, code, maths.
+Every day you get:
+• 10 AI chat messages with fast open models (DeepSeek, Qwen or Llama): questions, explanations, writing, code and maths.
 • 3 AI pictures made from your words.
 
-No subscription, no payment, no ads. Your Hive keys stay in the Keychain app: logging in uses HiveAuth, so MES never sees them. The free messages come back every day at 00:00 UTC.
+The daily messages and pictures come back at 00:00 UTC. There are no in-app purchases, no subscriptions, no ads and no account.
 
-Chats and pictures are kept only on your phone. Save a chat as a file, share it, or back it up to Hive (encrypted) if you want to keep it.
+Your chats and pictures are kept only on your phone. Save a chat as a file or share it when you want to keep it.
 
-Don't have a Hive account yet? Get one free at signup.hive.io and install the Hive Keychain app.
+Made by Math Easy Solutions (mes.fm).
 
-Made by Math Easy Solutions (mes.fm). The same chat runs in any browser at mes.fm/ai.
+## What's new (1.0 build 4/5, Dec 2026)
+No sign-in any more: the Hive login was removed (App Review 4.0 and 3.1.1). 10 messages and 3 pictures a day per install.
 
-## What's new (1.0)
-First release: 10 free AI messages and 3 free AI pictures a day with your Hive account.
+## Earlier (1.0 build 3, Nov 2026, rejected)
+Needed a Hive login through the Keychain app.

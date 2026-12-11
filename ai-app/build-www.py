@@ -16,8 +16,11 @@ billing for paid digital services, so paying per message in HBD stays on the web
 - mes.fm/api/ai itself only answers the app origins for status / free / freepic (paid ops are refused there too);
 - the free "on this device" models (WebLLM) are left out: a WebView gives them no reliable WebGPU / memory.
 
-Hive login = HiveAuth with the Keychain phone app (has:// deep link; no browser extension in an app), from mes.fm's own hive.js.
-The once-a-day free-message signature goes through the same HiveAuth session (challenge_req).
+NO ACCOUNT (Dec 2026): Apple rejected 1.0 build 3 because the Hive login left the app (HiveAuth -> Keychain app / browser, guideline 4)
+and because a login that also pays on the website reads as "content purchased outside the app" (3.1.1). So the app has no login at all:
+APP_MODE_JS puts in a stand-in window.MESHive whose user() is this install, keeps a random install id (localStorage mes-ai:dev) and
+rewrites every free / freepic call to https://mes.fm/api/ai as {dev: id} without acct / sig. The server counts those per install and
+per network and gives the app its own small daily budget (AI_APP_USD, see appDev() in mes.fm/api/ai.js). Hive saving is hidden.
 
 Idempotent: wipes and regenerates www/ each run. Re-run after build_tool_apps.py --only=ai, then `npx cap sync`.
 """
@@ -34,7 +37,7 @@ WWW = APP / "www"
 EXT = "https://mes.fm"
 VERSION = "1.0"
 IOS_ID = "6838930248"   # App Store Connect app id (MES AI: Free Chat & Pictures)
-MAIN_JS = ["hive.js", "hive-store.js", "link-open.js", "omml.js"]
+MAIN_JS = ["link-open.js", "omml.js"]   # no hive.js / hive-store.js: the app has no account (App Review, Dec 2026)
 
 
 def balanced(fragment: str) -> str:
@@ -80,6 +83,30 @@ APP_MODE_JS = r"""
 	if (!A.MODELS[s.model] || !A.MODELS[s.model].free) s.model = "qwen";
 	s.imod = A.FREE.picModel; s.tab = s.tab === "vid" ? "chat" : s.tab;
 	try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {}
+	// no account: this install is the "user"; a random id stands for it on mes.fm/api/ai
+	var DK = "mes-ai:dev", dev = "";
+	try { dev = localStorage.getItem(DK) || ""; } catch (e) {}
+	if (!/^[0-9a-f]{32}$/.test(dev)) {
+		var u8 = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(u8) : u8.forEach(function (x, i) { u8[i] = Math.random() * 256 | 0; });
+		dev = [].map.call(u8, function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+		try { localStorage.setItem(DK, dev); } catch (e) {}
+	}
+	Object.keys(A.IMAGES).forEach(function (k) { A.IMAGES[k].name = A.IMAGES[k].name.replace(/ \(free[^)]*\)/, ""); });
+	var ME = { name: "phone" };
+	window.MESHive = { user: function () { return ME; }, avatar: function () { return ""; }, peakd: function () { return "#"; }, onChange: function () {},
+		keychain: function () { return Promise.resolve(null); }, login: function () { return Promise.resolve(ME); }, logout: function () {},
+		accounts: function () { return []; }, helpHtml: function () { return ""; } };
+	var f0 = window.fetch.bind(window);
+	window.fetch = function (url, init) {
+		var u = String(url || "");
+		if (/^https:\/\/mes\.fm\/api\/ai\b/.test(u)) {
+			u = u.replace(/([?&])acct=[^&]*/, "$1dev=" + dev);
+			if (init && typeof init.body === "string") {
+				try { var b = JSON.parse(init.body); if (b && (b.op === "free" || b.op === "freepic")) { delete b.acct; delete b.sig; delete b.day; b.dev = dev; init = Object.assign({}, init, { body: JSON.stringify(b) }); } } catch (e) {}
+			}
+		}
+		return f0(u, init);
+	};
 })();
 """
 APP_PRUNE_JS = r"""
@@ -133,7 +160,7 @@ body.dark-mode #app-foot a{color:#c7c4ff;}
 #app-foot strong{color:inherit;}
 [hidden]{display:none !important;}
 /* free tiers only */
-#ai-pay,#ai-payshow,#ai-help,#ai-tab-vid,#ai-vid,#ai-cloudrow,#ai-open-text,#ai-cost,#ai-typ,#ai-freeuse,#ai-ifreeuse,[data-det],.ai-det,#ai-attach,#ai-iattach,#ai-irefs,#ai-files{display:none !important;}
+#ai-local,#ai-brief,#ai-howbtn,#ai-tab-agent,#ai-agt,#ai-acct-card,#ai-whochip,.ai-savebox h4:has(.ai-hivelogo),.ai-savebox h4:has(.ai-hivelogo)+.tu-note,#ai-hv-main,#ai-pay,#ai-payshow,#ai-help,#ai-tab-vid,#ai-vid,#ai-cloudrow,#ai-open-text,#ai-cost,#ai-typ,#ai-freeuse,#ai-ifreeuse,[data-det],.ai-det,#ai-attach,#ai-iattach,#ai-irefs,#ai-files{display:none !important;}
 .tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
 #as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
 #as-box{background:#fff;color:#222;width:min(30em,100%);border-radius:16px 16px 0 0;padding:.6em .7em calc(env(safe-area-inset-bottom) + .8em) .7em;box-sizing:border-box;}
@@ -185,19 +212,16 @@ def page(css: str, tool: str) -> str:
 <nav id="menu" aria-label="Menu">
   <button class="mi" type="button" id="mi-chat" style="border-top:0">💬 Chat</button>
   <button class="mi" type="button" id="mi-img">🖼️ Picture</button>
-  <div class="sec">Help</div>
-  <a href="https://hive-keychain.com" target="_blank" rel="noopener">Get Hive Keychain (to log in)</a>
-  <a href="https://signup.hive.io" target="_blank" rel="noopener">Make a free Hive account</a>
   <div class="sec">About</div>
   <a href="%(ext)s/privacy-policy#ai-app" target="_blank" rel="noopener">Privacy Policy</a>
   <a href="%(ext)s/contact" target="_blank" rel="noopener">Contact us</a>
 </nav>
 <main id="app-main">
-<div id="app-intro"><b>Free AI chat and pictures.</b> Log in with your Hive account (through the Hive Keychain app) to get 10 free messages and 3 free pictures every day. No payment, no subscription.</div>
+<div id="app-intro"><b>AI chat and pictures.</b> 10 messages and 3 pictures every day, no account and no sign-in. Nothing to buy: there are no payments or subscriptions in this app.</div>
 %(tool)s
 </main>
 <div id="app-foot">
-  <p><strong>How it works.</strong> Your messages are sent to mes.fm, which passes them to the AI model you picked (DeepSeek, Qwen or Llama, through OpenRouter) and sends the answer back. Your chats are kept only on this phone. Logging in uses HiveAuth: your Hive keys stay in the Keychain app, MES never sees them.</p>
+  <p><strong>How it works.</strong> Your messages are sent to mes.fm, which passes them to the AI model you picked (DeepSeek, Qwen or Llama, through OpenRouter) and sends the answer back. Your chats are kept only on this phone. There is no account: a random number made by the app counts your daily messages.</p>
   <p><a href="%(ext)s/privacy-policy#ai-app" target="_blank" rel="noopener">Privacy Policy</a><a href="%(ext)s/contact" target="_blank" rel="noopener">Contact</a></p>
   <p>Version %(version)s &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
@@ -219,8 +243,8 @@ def patch(s: str, pairs, what: str) -> str:
 
 
 APP_PRICE = """		if (window.MES_AI_APP) { var u0 = who();
-			if (!freeApplies()) { $("ai-price").innerHTML = !u0 ? T("Log in with Hive above for 10 free messages a day") : FREEST.left === 0 ? T("No free messages left today: they come back at 00:00 UTC") : T("Checking your free messages…"); $("ai-send").textContent = T("Send"); }
-			if (!picsApplies()) { $("ai-iprice").innerHTML = !u0 ? T("Log in with Hive above for 3 free pictures a day") : PICST.left === 0 ? T("No free pictures left today: they come back at 00:00 UTC") : T("Checking your free pictures…"); $("ai-make").textContent = T("Create"); }
+			if (!freeApplies()) { $("ai-price").innerHTML = !u0 ? T("Checking your messages for today…") : FREEST.left === 0 ? T("No free messages left today: they come back at 00:00 UTC") : T("Checking your free messages…"); $("ai-send").textContent = T("Send"); }
+			if (!picsApplies()) { $("ai-iprice").innerHTML = !u0 ? T("Checking your pictures for today…") : PICST.left === 0 ? T("No free pictures left today: they come back at 00:00 UTC") : T("Checking your free pictures…"); $("ai-make").textContent = T("Create"); }
 		}
 		$("ai-iattach").hidden ="""
 
@@ -234,6 +258,14 @@ def main() -> None:
     css, tool = extract((SRC / "index.html").read_text(encoding="utf-8"))
     tool = tool.replace("  (Ctrl+Enter sends)", "").replace(" (Ctrl+Enter sends)", "")
     tool = rewrite_links(tool)
+    # the rules card: the app only uses the cheap models through OpenRouter and takes no payments
+    n0 = len(tool)
+    tool = re.sub(r"The AI companies' own usage policies apply too \(.*?\), and", "The AI companies' own usage policies apply too, and", tool, count=1, flags=re.S)
+    tool = re.sub(r"<p>Privacy: your messages go from our server.*?</p>",
+                  "<p>Privacy: your messages go from our server to OpenRouter, which passes them to the model you picked (DeepSeek, Qwen or Llama) to make "
+                  "the answer; mes.fm does not store your messages or the answers. Your chats and pictures are kept only on this phone. "
+                  '<a href="%s/privacy-policy#ai-app" target="_blank" rel="noopener">Privacy policy</a>.</p>' % EXT, tool, count=1, flags=re.S)
+    assert "Privacy: your messages go from our server to OpenRouter" in tool and len(tool) != n0, "rules card changed"
     (WWW / "index.html").write_text(page(css, tool), encoding="utf-8")
 
     js = (SRC / "js" / "ai.js").read_text(encoding="utf-8")
@@ -247,14 +279,18 @@ def main() -> None:
         ('fetch("/api/ai?op=status"', 'fetch("https://mes.fm/api/ai?op=status"'),
         ('"/api/ai?op=vfile&id="', '"https://mes.fm/api/ai?op=vfile&id="'),
         ('"/main_js/omml.js?v=1"', '"js/omml.js"'),
+        ('T("<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.")',
+         '(window.MES_AI_APP ? T("<b>Ask anything.</b> 10 messages a day, short answers.") : T("<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send."))'),
+        ('if (mock) return Promise.resolve({ day: day, sig: new Array(131).join("0") });', 'if (mock || window.MES_AI_APP) return Promise.resolve({ day: day, sig: new Array(131).join("0") });'),
+        ('iq = A.imageQuote($("ai-q").value', 'iq = A.imageQuote(($("ai-q").selectedIndex < 0 && $("ai-q").options.length && ($("ai-q").selectedIndex = 0), $("ai-q").value)'),
         ('(function () { // "Typical costs" table', '(function () { if (window.MES_AI_APP) return; // "Typical costs" table'),
-        ("Each message is paid on its own; the price is next to the Send button.", "Free with your Hive login: 10 messages a day, short answers."),
+        ("Each message is paid on its own; the price is next to the Send button.", "10 messages a day, short answers."),
         ("video: !!j.video, known: true", "video: !!j.video && !window.MES_AI_APP, known: true"),
         ('\t\tsetBusy(true);\n\t\tmsg(T("Getting the exact price…"));',
-         '\t\tif (window.MES_AI_APP) { msg(FREEST.left === 0 ? T("No free messages left today: they come back at 00:00 UTC.") : T("Free messages are not ready yet: log in with Hive above and try again."), "err"); return; }\n\t\tsetBusy(true);\n\t\tmsg(T("Getting the exact price…"));'),
+         '\t\tif (window.MES_AI_APP) { msg(FREEST.left === 0 ? T("No free messages left today: they come back at 00:00 UTC.") : T("Cannot reach MES AI right now: check your internet connection and try again."), "err"); return; }\n\t\tsetBusy(true);\n\t\tmsg(T("Getting the exact price…"));'),
         ('\t\t$("ai-iattach").hidden =', APP_PRICE),
         ('T("<b>Describe a picture</b>, or add pictures to change or combine them. Each picture is paid on its own.")',
-         '(window.MES_AI_APP ? T("<b>Describe a picture.</b> Free with your Hive login: 3 pictures a day.") : T("<b>Describe a picture</b>, or add pictures to change or combine them. Each picture is paid on its own."))'),
+         '(window.MES_AI_APP ? T("<b>Describe a picture.</b> 3 pictures a day.") : T("<b>Describe a picture</b>, or add pictures to change or combine them. Each picture is paid on its own."))'),
         ("""esc(T("Put the person from picture 1 in front of the place in picture 2, matching the light")) + '">' + T("Combine two pictures")""",
          """esc(window.MES_AI_APP ? T("A cosy cabin in snowy mountains at sunset, warm light in the windows") : T("Put the person from picture 1 in front of the place in picture 2, matching the light")) + '">' + (window.MES_AI_APP ? T("Snowy cabin") : T("Combine two pictures"))"""),
         ("""o.innerHTML = T('<b>MES AI is coming soon.</b> The page is ready; the AI services are being connected. <a href="?mock=1">Try the demo</a> (simulated payment and answer).');""",
@@ -263,7 +299,13 @@ def main() -> None:
     # the paid picture path (right after the free-picture branch)
     i = js.index('msg(T("Done. Your free picture is shown (kept in this browser)."), "ok");')
     j = js.index("\t\tvar sendRefs = refs.map(", i)
-    js = js[:j] + '\t\tif (window.MES_AI_APP) { setBusy(false); msg(PICST.left === 0 ? T("No free pictures left today: they come back at 00:00 UTC.") : T("Free pictures are 1k, made from your words only: log in with Hive above."), "err"); return; }\n' + js[j:]
+    js = js[:j] + '\t\tif (window.MES_AI_APP) { setBusy(false); msg(PICST.left === 0 ? T("No free pictures left today: they come back at 00:00 UTC.") : T("Pictures are made from your words only, at 1k."), "err"); return; }\n' + js[j:]
+    # no talk of "free" vs paid in the app: everything in it is free, so plain labels (App Review 2.3.7 / 3.1.1, Dec 2026)
+    for old, new in [('T("Send free")', 'T("Send")'), ('T("Create free")', 'T("Create")'),
+                     ('T("🎁 Free: {n}/{m} left today"', 'T("{n}/{m} left today"'), ('T("🎁 Free: {n}/{m} pictures left today"', 'T("{n}/{m} pictures left today"'),
+                     ('T("🎁 Free")', '""')]:
+        assert old in js, "ai.js changed: " + old
+        js = js.replace(old, new)
     assert 'fetch("/api/ai' not in js, "a relative /api/ai call is left"
     (WWW / "js" / "ai.js").write_text(js, encoding="utf-8")
 
