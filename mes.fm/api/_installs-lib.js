@@ -237,9 +237,16 @@
       var ins = r[2] === 'i' ? r[3] + r[5] : r[3];
       tot.ins += ins; if (r[2] === 'i') { tot.iosIns += ins; tot.dl += r[3]; tot.re += r[5]; } else tot.andIns += ins;
       tot.up += r[4]; tot.un += r[6];
-      var day = days[r[0]] || (days[r[0]] = { d: r[0], i: 0, a: 0, dl: 0, re: 0, up: 0, un: 0, byApp: {} });
-      day[r[2]] += ins; day.dl += r[3]; day.re += r[5]; day.up += r[4]; day.un += r[6];
+      var day = days[r[0]] || (days[r[0]] = { d: r[0], i: 0, a: 0, dl: 0, re: 0, up: 0, un: 0, byApp: {}, k: {} });
+      day[r[2]] += ins; if (r[2] === 'i') { day.dl += r[3]; day.re += r[5]; } day.up += r[4]; day.un += r[6];
       day.byApp[r[1]] = (day.byApp[r[1]] || 0) + ins;
+      // every kind per platform and per app, for the chart's "Show:" chooser (day.k[kind][plat or 'app:' + key])
+      var kv = { ins: ins, dl: r[2] === 'i' ? r[3] : 0, re: r[2] === 'i' ? r[5] : 0, up: r[4], un: r[2] === 'a' ? r[6] : 0, act: r[2] === 'a' && r[7] != null ? r[7] : 0 };
+      Object.keys(kv).forEach(function (kk) {
+        if (!kv[kk]) return;
+        var m = day.k[kk] || (day.k[kk] = {});
+        m[r[2]] = (m[r[2]] || 0) + kv[kk]; m['app:' + r[1]] = (m['app:' + r[1]] || 0) + kv[kk];
+      });
       var ap = apps[r[1]] || (apps[r[1]] = { k: r[1], iosIns: 0, andIns: 0, dl: 0, re: 0, up: 0, un: 0, active: null, iosUp: 0, andUp: 0 });
       if (r[2] === 'i') { ap.iosIns += ins; ap.dl += r[3]; ap.re += r[5]; ap.iosUp += r[4]; } else { ap.andIns += ins; ap.un += r[6]; ap.andUp += r[4]; }
       ap.up += r[4];
@@ -267,6 +274,26 @@
       countries: Object.keys(cc).map(function (k) { return cc[k]; }).sort(function (a, b) { return (b.ins - a.ins) || (b.up - a.up) || (a.key < b.key ? -1 : 1); }),
       devices: list(dim.d), os: list(dim.o), versions: list(dim.v)
     };
+  };
+
+  // What the day-by-day chart can show. plats = the platforms that report it (i = iPhone & iPad, a = Android).
+  I.KINDS = [
+    { k: 'ins', label: 'Installs', one: 'install', plats: 'ia', note: 'first downloads + re-downloads on iPhone and iPad, device installs on Android' },
+    { k: 'dl', label: 'First downloads', one: 'first download', plats: 'i', note: 'iPhone and iPad only: an Apple account getting the app for the first time' },
+    { k: 're', label: 'Re-downloads', one: 're-download', plats: 'i', note: 'iPhone and iPad only: the same Apple account installing the app again' },
+    { k: 'up', label: 'Updates', one: 'update', plats: 'ia', note: 'people who already had the app getting a new version (both stores)' },
+    { k: 'un', label: 'Uninstalls', one: 'uninstall', plats: 'a', note: 'Android only: Apple does not report uninstalls' },
+    { k: 'act', label: 'Active devices', one: 'active device', plats: 'a', level: true, note: 'Android only: phones and tablets that have the app installed that day (a total, not new each day)' }
+  ];
+  I.kind = function (k) { for (var i = 0; i < I.KINDS.length; i++) if (I.KINDS[i].k === k) return I.KINDS[i]; return I.KINDS[0]; };
+  // kinds that make sense with a platform filter ('' = both)
+  I.kindsFor = function (plat) { return I.KINDS.filter(function (x) { return !plat || x.plats.indexOf(plat) >= 0; }); };
+  // one day's number of a kind, for a platform ('i' | 'a'), an app ('app:pct') or everything ('')
+  I.dayValue = function (day, kind, by) {
+    var m = day && day.k && day.k[kind || 'ins'];
+    if (!m) return 0;
+    if (by) return m[by] || 0;
+    return (m.i || 0) + (m.a || 0);
   };
 
   // newest / oldest day in the dataset

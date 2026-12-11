@@ -294,11 +294,14 @@ function sample(now) {
       const age = di - LAUNCH[a.k], base = SIZE[a.k] * (1 + age / 60) * (new Date(d).getUTCDay() % 6 === 0 ? 0.7 : 1);
       const n = Math.max(0, Math.round(base * (0.5 + rnd())));
       for (let i = 0; i < n; i++) rows.push([a.k, rnd() < 0.85 ? 'dl' : 're', pick(CC, W), rnd() < 0.82 ? 'iPhone' : rnd() < 0.8 ? 'iPad' : 'Desktop', age > 40 ? '1.1' : '1.0', 1]);
-      if (age === 41) for (let i = 0; i < 4 * SIZE[a.k]; i++) rows.push([a.k, 'up', pick(CC, W), 'iPhone', '1.1', 1]);
+      // a new version at day 41 (and 70): most people update in the first days, then a long tail
+      const rel = age >= 70 ? 70 : age >= 41 ? 41 : -1;
+      if (rel >= 0) { const nu = Math.round(SIZE[a.k] * (2 + age / 15) * Math.exp(-(age - rel) / 5) * (0.6 + 0.8 * rnd())); for (let i = 0; i < nu; i++) rows.push([a.k, 'up', pick(CC, W), 'iPhone', age > 70 ? '1.2' : '1.1', 1]); }
       const p = play[a.k] || (play[a.k] = { overview: [], country: [], device: [], os_version: [], app_version: [] });
       const ai = Math.max(0, Math.round(base * 1.4 * (0.5 + rnd()))), un = Math.round(ai * 0.3 * rnd());
       const prev = p.overview.length ? p.overview[p.overview.length - 1][4] : 0;
-      p.overview.push([d, ai, age === 42 ? 3 * SIZE[a.k] : 0, un, prev + ai - un]);
+      const arel = age >= 71 ? 71 : age >= 42 ? 42 : -1, aup = arel >= 0 ? Math.round(SIZE[a.k] * (2.5 + age / 12) * Math.exp(-(age - arel) / 4) * (0.6 + 0.8 * rnd())) : 0;
+      p.overview.push([d, ai, aup, un, prev + ai - un]);
       for (let i = 0; i < ai; i++) {
         p.country.push([d, pick(CC, W), 1, 0]);
         p.device.push([d, pick(['Samsung Galaxy A15', 'Samsung Galaxy S23', 'Google Pixel 8', 'Xiaomi Redmi Note 13', 'OPPO A78', 'Motorola moto g'], [5, 3, 2, 3, 2, 2]), 1, 0]);

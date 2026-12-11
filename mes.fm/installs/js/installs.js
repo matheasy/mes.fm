@@ -237,9 +237,16 @@
       var ins = r[2] === 'i' ? r[3] + r[5] : r[3];
       tot.ins += ins; if (r[2] === 'i') { tot.iosIns += ins; tot.dl += r[3]; tot.re += r[5]; } else tot.andIns += ins;
       tot.up += r[4]; tot.un += r[6];
-      var day = days[r[0]] || (days[r[0]] = { d: r[0], i: 0, a: 0, dl: 0, re: 0, up: 0, un: 0, byApp: {} });
-      day[r[2]] += ins; day.dl += r[3]; day.re += r[5]; day.up += r[4]; day.un += r[6];
+      var day = days[r[0]] || (days[r[0]] = { d: r[0], i: 0, a: 0, dl: 0, re: 0, up: 0, un: 0, byApp: {}, k: {} });
+      day[r[2]] += ins; if (r[2] === 'i') { day.dl += r[3]; day.re += r[5]; } day.up += r[4]; day.un += r[6];
       day.byApp[r[1]] = (day.byApp[r[1]] || 0) + ins;
+      // every kind per platform and per app, for the chart's "Show:" chooser (day.k[kind][plat or 'app:' + key])
+      var kv = { ins: ins, dl: r[2] === 'i' ? r[3] : 0, re: r[2] === 'i' ? r[5] : 0, up: r[4], un: r[2] === 'a' ? r[6] : 0, act: r[2] === 'a' && r[7] != null ? r[7] : 0 };
+      Object.keys(kv).forEach(function (kk) {
+        if (!kv[kk]) return;
+        var m = day.k[kk] || (day.k[kk] = {});
+        m[r[2]] = (m[r[2]] || 0) + kv[kk]; m['app:' + r[1]] = (m['app:' + r[1]] || 0) + kv[kk];
+      });
       var ap = apps[r[1]] || (apps[r[1]] = { k: r[1], iosIns: 0, andIns: 0, dl: 0, re: 0, up: 0, un: 0, active: null, iosUp: 0, andUp: 0 });
       if (r[2] === 'i') { ap.iosIns += ins; ap.dl += r[3]; ap.re += r[5]; ap.iosUp += r[4]; } else { ap.andIns += ins; ap.un += r[6]; ap.andUp += r[4]; }
       ap.up += r[4];
@@ -269,6 +276,26 @@
     };
   };
 
+  // What the day-by-day chart can show. plats = the platforms that report it (i = iPhone & iPad, a = Android).
+  I.KINDS = [
+    { k: 'ins', label: 'Installs', one: 'install', plats: 'ia', note: 'first downloads + re-downloads on iPhone and iPad, device installs on Android' },
+    { k: 'dl', label: 'First downloads', one: 'first download', plats: 'i', note: 'iPhone and iPad only: an Apple account getting the app for the first time' },
+    { k: 're', label: 'Re-downloads', one: 're-download', plats: 'i', note: 'iPhone and iPad only: the same Apple account installing the app again' },
+    { k: 'up', label: 'Updates', one: 'update', plats: 'ia', note: 'people who already had the app getting a new version (both stores)' },
+    { k: 'un', label: 'Uninstalls', one: 'uninstall', plats: 'a', note: 'Android only: Apple does not report uninstalls' },
+    { k: 'act', label: 'Active devices', one: 'active device', plats: 'a', level: true, note: 'Android only: phones and tablets that have the app installed that day (a total, not new each day)' }
+  ];
+  I.kind = function (k) { for (var i = 0; i < I.KINDS.length; i++) if (I.KINDS[i].k === k) return I.KINDS[i]; return I.KINDS[0]; };
+  // kinds that make sense with a platform filter ('' = both)
+  I.kindsFor = function (plat) { return I.KINDS.filter(function (x) { return !plat || x.plats.indexOf(plat) >= 0; }); };
+  // one day's number of a kind, for a platform ('i' | 'a'), an app ('app:pct') or everything ('')
+  I.dayValue = function (day, kind, by) {
+    var m = day && day.k && day.k[kind || 'ins'];
+    if (!m) return 0;
+    if (by) return m[by] || 0;
+    return (m.i || 0) + (m.a || 0);
+  };
+
   // newest / oldest day in the dataset
   I.span = function (ds) {
     var first = null, last = null;
@@ -289,7 +316,7 @@
   var esc = function (s) { var d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; };
   var int = function (v) { return v == null ? '–' : Math.round(v).toLocaleString(); };
   var MOCK = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
-  var ST = { r: '30d', app: '', plat: '', split: 'plat', hide: [] };
+  var ST = { r: '30d', app: '', plat: '', split: 'plat', show: 'ins', hide: [] };
   try { var sv = JSON.parse(localStorage.getItem('mes-installs:v1') || '{}'); if (sv && typeof sv === 'object') ST = Object.assign(ST, sv); } catch (e) {}
   if (!I.RANGES.hasOwnProperty(ST.r)) ST.r = '30d';
   if (!Array.isArray(ST.hide)) ST.hide = [];
@@ -321,10 +348,31 @@
     $('in-plat').onclick = function (e) { var b = e.target.closest('button[data-p]'); if (!b) return; ST.plat = b.dataset.p; save(); render(); };
     $('in-app').onclick = function (e) { var b = e.target.closest('button[data-a]'); if (!b) return; ST.app = b.dataset.a; save(); render(); };
     $('in-split').onclick = function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; ST.split = b.dataset.s; save(); render(); };
+    $('in-show').onclick = function (e) { var b = e.target.closest('button[data-k]'); if (!b) return; setShow(b.dataset.k); };
+    // the tiles with a matching kind pick it too (Installs, First downloads, Updates ...)
+    $('in-tiles').onclick = function (e) { var t = e.target.closest('[data-show]'); if (t) setShow(t.dataset.show); };
+    $('in-tiles').onkeydown = function (e) { var t = e.target.closest('[data-show]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setShow(t.dataset.show); } };
     ['cc', 'dev', 'os', 'ver'].forEach(function (k) { $('m-' + k).onclick = function () { SHOW[k] = SHOW[k] >= 1e6 ? 15 : 1e6; render(); }; });
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (SUM) drawChart(); }, 120); });
     // the height grip under the chart changes its height without a window resize
     if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var hh = $('in-chart').clientHeight; if (hh === lastH) return; lastH = hh; clearTimeout(t); t = setTimeout(function () { if (SUM) drawChart(); }, 80); }).observe($('in-chart')); }
+  }
+
+  function setShow(k) {
+    if (k === ST.show) return;
+    ST.show = I.kind(k).k; save(); render();
+    var sec = $('in-daysec'); if (sec && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // the chosen kind, or Installs when the platform filter has no such numbers (no uninstalls on iPhone ...)
+  function showKind() { var ks = I.kindsFor(ST.plat); for (var i = 0; i < ks.length; i++) if (ks[i].k === ST.show) return ks[i]; return ks[0]; }
+  function showChips() {
+    var cur = showKind();
+    $('in-show').innerHTML = '<span class="in-lab">Show:</span>' + I.kindsFor(ST.plat).map(function (x) {
+      return '<button type="button" class="tu-chip" data-k="' + x.k + '" aria-pressed="' + (x.k === cur.k) + '" title="' + esc(x.note) + '">' + esc(x.label) + '</button>';
+    }).join('');
+    $('in-dayh').textContent = cur.label + ' day by day';
+    $('in-svg').setAttribute('aria-label', cur.label + ' per day');
+    $('in-shownote').innerHTML = '<b>' + esc(cur.label) + '</b> = ' + esc(cur.note) + '.' + (cur.level ? ' The bars show the count on each day; adding days together means nothing here.' : '');
   }
 
   function load() {
@@ -380,7 +428,7 @@
     meta += sp.last ? 'Showing <b>' + I.addDays(from, 0) + '</b> to <b>' + to + '</b>' + (ST.app ? ' · ' + esc(appName(ST.app)) : '') + (ST.plat ? ' · ' + platName(ST.plat) : '') + '.' : 'No install numbers yet.';
     if (DATA.generated) meta += ' <span class="in-dim">Updated ' + new Date(DATA.generated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + '.</span>';
     $('in-meta').innerHTML = meta;
-    tiles(); drawChart(); appTable(); ccTable();
+    showChips(); tiles(); drawChart(); appTable(); ccTable();
     dimTable('dev', SUM.devices, 'Device'); dimTable('os', SUM.os.filter(function (x) { return x.plat === 'a'; }), 'Android version'); dimTable('ver', SUM.versions, 'Version');
     $('in-ossec').hidden = ST.plat === 'i';
   }
@@ -391,15 +439,20 @@
     var p = (cur - prev) / prev * 100;
     return '<small class="' + (p >= 0 ? 'in-up' : 'in-dn') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p).toFixed(Math.abs(p) < 10 ? 1 : 0) + '% vs the ' + DATES.length + ' days before</small>';
   }
-  function tile(v, label, extra, title) { return '<div class="tu-stat"' + (title ? ' title="' + esc(title) + '"' : '') + '><div class="tu-stat__value">' + v + '</div><div class="tu-stat__label">' + esc(label) + '</div>' + (extra || '') + '</div>'; }
+  // pick = the chart kind this tile stands for: the tile is then a button that shows it in the chart
+  function tile(v, label, extra, title, pick) {
+    var a = pick ? ' data-show="' + pick + '" role="button" tabindex="0" aria-pressed="' + (showKind().k === pick) + '"' : '';
+    if (pick) title = (title ? title + '. ' : '') + 'Click to show it in the chart';
+    return '<div class="tu-stat' + (pick ? ' in-pick' : '') + '"' + a + (title ? ' title="' + esc(title) + '"' : '') + '><div class="tu-stat__value">' + v + '</div><div class="tu-stat__label">' + esc(label) + '</div>' + (extra || '') + '</div>';
+  }
   function tiles() {
     var t = SUM.totals, p = PREV && PREV.totals, h = '';
-    h += tile(int(t.ins), 'Installs', change(t.ins, p && p.ins));
+    h += tile(int(t.ins), 'Installs', change(t.ins, p && p.ins), '', 'ins');
     if (ST.plat !== 'a') h += tile(int(t.iosIns), 'iPhone & iPad', change(t.iosIns, p && p.iosIns));
     if (ST.plat !== 'i') h += tile(int(t.andIns), 'Android', change(t.andIns, p && p.andIns));
-    if (ST.plat !== 'a') { h += tile(int(t.dl), 'First-time downloads', '', 'iPhone & iPad: an Apple account getting the app for the first time'); h += tile(int(t.re), 'Re-downloads', '', 'iPhone & iPad: the same Apple account installing again'); }
-    h += tile(int(t.up), 'Updates');
-    if (ST.plat !== 'i') { h += tile(int(t.un), 'Uninstalls', '', 'Android only'); h += tile(int(t.active), 'Active devices', t.activeDay ? '<small>Android, on ' + t.activeDay + '</small>' : '', 'Android phones and tablets with the app installed'); }
+    if (ST.plat !== 'a') { h += tile(int(t.dl), 'First-time downloads', change(t.dl, p && p.dl), 'iPhone & iPad: an Apple account getting the app for the first time', 'dl'); h += tile(int(t.re), 'Re-downloads', change(t.re, p && p.re), 'iPhone & iPad: the same Apple account installing again', 're'); }
+    h += tile(int(t.up), 'Updates', change(t.up, p && p.up), 'People who already had the app getting a new version', 'up');
+    if (ST.plat !== 'i') { h += tile(int(t.un), 'Uninstalls', change(t.un, p && p.un), 'Android only', 'un'); h += tile(int(t.active), 'Active devices', t.activeDay ? '<small>Android, on ' + t.activeDay + '</small>' : '', 'Android phones and tablets with the app installed', 'act'); }
     var rs = ratingSummary();
     if (rs) h += tile(rs.v, 'Rating', '<small>' + esc(rs.note) + '</small>');
     $('in-tiles').innerHTML = h;
@@ -418,28 +471,37 @@
 
   function niceTop(max) { max = max || 1; var step = Math.pow(10, Math.floor(Math.log10(max))); var m = max / step; var nice = [1, 1.2, 1.6, 2, 2.4, 3.2, 4, 6, 8, 10]; for (var i = 0; i < nice.length; i++) if (m <= nice[i] + 1e-9) return nice[i] * step; return 10 * step; }
   function series() {
+    var sk = showKind(), kind = sk.k;
     if (ST.split === 'app') {
       var keys = DATA.apps.map(function (a) { return a.k; }).filter(function (k) { return !ST.app || k === ST.app; });
-      return keys.map(function (k) { return { k: k, name: appName(k), col: appCol(k), v: function (day) { return (day && day.byApp[k]) || 0; } }; });
+      return keys.map(function (k) { return { k: k, name: appName(k), col: appCol(k), v: function (day) { return I.dayValue(day, kind, 'app:' + k); } }; });
     }
     var out = [];
-    if (ST.plat !== 'a') out.push({ k: 'i', name: 'iPhone & iPad', col: css('--in-ios'), v: function (day) { return day ? day.i : 0; } });
-    if (ST.plat !== 'i') out.push({ k: 'a', name: 'Android', col: css('--in-and'), v: function (day) { return day ? day.a : 0; } });
+    if (ST.plat !== 'a' && sk.plats.indexOf('i') >= 0) out.push({ k: 'i', name: 'iPhone & iPad', col: css('--in-ios'), v: function (day) { return I.dayValue(day, kind, 'i'); } });
+    if (ST.plat !== 'i' && sk.plats.indexOf('a') >= 0) out.push({ k: 'a', name: 'Android', col: css('--in-and'), v: function (day) { return I.dayValue(day, kind, 'a'); } });
     return out;
+  }
+  function plural(k, n) { return k.one + (Math.round(n) === 1 ? '' : 's'); }
+  // the day's other numbers (same platform / app filter) under the chosen kind's own in the tooltip
+  function others(day) {
+    var cur = showKind().k, by = ST.plat || '';
+    return I.kindsFor(ST.plat).filter(function (x) { return x.k !== cur; }).map(function (x) {
+      var v = I.dayValue(day, x.k, by); return v ? int(v) + ' ' + plural(x, v) : '';
+    }).filter(Boolean);
   }
   function drawChart() {
     var svg = $('in-svg'), box = $('in-chart'), tip = $('in-tip');
     var byD = {}; SUM.days.forEach(function (x) { byD[x.d] = x; });
-    var ALL = series();
+    var ALL = series(), SK = showKind();
     // totals in this range: the legend lists only series with installs (biggest first, with its count) and the
     // biggest series sits at the bottom of every bar, so the colours stack in the same order on every day
-    ALL.forEach(function (s) { s.tot = 0; DATES.forEach(function (d) { s.tot += s.v(byD[d]); }); });
+    ALL.forEach(function (s) { s.tot = 0; s.last = 0; DATES.forEach(function (d) { var v = s.v(byD[d]); s.tot += v; if (v) s.last = v; }); });
     ALL = ALL.filter(function (s) { return s.tot > 0; }).sort(function (a, b) { return b.tot - a.tot; });
     var S = ALL.filter(function (s) { return ST.hide.indexOf(s.k) < 0; });
     var lg = $('in-legend');
     lg.innerHTML = ALL.map(function (s) {
       var off = ST.hide.indexOf(s.k) >= 0;
-      return '<button type="button" class="in-lg' + (off ? ' is-off' : '') + '" data-k="' + esc(s.k) + '" aria-pressed="' + (off ? 'false' : 'true') + '" title="' + (off ? 'Show' : 'Hide') + ' ' + esc(s.name) + ' (double-click: only this one)"><i class="in-key" style="background:' + s.col + '"></i>' + esc(s.name.replace(/ Calculators?$/, '')) + ' <b>' + int(s.tot) + '</b></button>';
+      return '<button type="button" class="in-lg' + (off ? ' is-off' : '') + '" data-k="' + esc(s.k) + '" aria-pressed="' + (off ? 'false' : 'true') + '" title="' + (off ? 'Show' : 'Hide') + ' ' + esc(s.name) + ' (double-click: only this one)"><i class="in-key" style="background:' + s.col + '"></i>' + esc(s.name.replace(/ Calculators?$/, '')) + ' <b>' + int(SK.level ? s.last : s.tot) + '</b></button>';
     }).join('') + (ST.hide.length ? '<button type="button" class="in-lg in-lg--all" data-k="">Show all</button>' : '');
     lg.onclick = function (e) {
       var b = e.target.closest('button.in-lg'); if (!b) return;
@@ -461,7 +523,7 @@
     var W = box.clientWidth || 600, H = box.clientHeight || 220, padL = 40, padR = 8, padT = 8, padB = 22;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var cMuted = css('--in-muted'), cLine = css('--in-line'), cCard = css('--in-card') || 'transparent';
-    if (!DATES.length) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" font-size="13" fill="' + cMuted + '">No installs yet</text>'; return; }
+    if (!DATES.length || !ALL.length) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" font-size="13" fill="' + cMuted + '">' + (DATES.length ? 'No ' + esc(SK.label.toLowerCase()) + ' in this range' : 'No installs yet') + '</text>'; return; }
     var max = 0; DATES.forEach(function (d) { var t = 0; S.forEach(function (s) { t += s.v(byD[d]); }); max = Math.max(max, t); });
     var top = niceTop(max), iw = W - padL - padR, ih = H - padT - padB, bw = iw / DATES.length;
     var y = function (v) { return padT + ih - v / top * ih; };
@@ -490,13 +552,11 @@
       var dl = new Date(d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
       if (phone) {
         S.slice().sort(function (a, b) { return b.v(day) - a.v(day); }).forEach(function (s) { var v = s.v(day); tot += v; if (v) lines += '<span><i class="in-key" style="background:' + s.col + '"></i>' + esc(s.name) + ' ' + int(v) + '</span>'; });
-        tip.innerHTML = '<b>' + dl + '</b><span>' + int(tot) + ' installs</span>' + lines +
-          (day && day.up ? '<span>' + int(day.up) + ' updates</span>' : '') + (day && day.un ? '<span>' + int(day.un) + ' uninstalls</span>' : '');
+        tip.innerHTML = '<b>' + dl + '</b><span>' + int(tot) + ' ' + plural(SK, tot) + '</span>' + lines + others(day).map(function (x) { return '<span>' + x + '</span>'; }).join('');
         tip.dataset.on = '1';
       } else {
         S.slice().sort(function (a, b) { return b.v(day) - a.v(day); }).forEach(function (s) { var v = s.v(day); tot += v; if (v || S.length < 4) lines += '<br><i class="in-key" style="background:' + s.col + '"></i>' + esc(s.name) + ': ' + int(v); });
-        tip.innerHTML = '<b>' + dl + '</b><br>' + int(tot) + ' installs' + lines +
-          (day && day.up ? '<br>' + int(day.up) + ' updates' : '') + (day && day.un ? '<br>' + int(day.un) + ' uninstalls (Android)' : '');
+        tip.innerHTML = '<b>' + dl + '</b><br>' + int(tot) + ' ' + plural(SK, tot) + lines + others(day).map(function (x) { return '<br><span class="in-dim">' + x + '</span>'; }).join('');
       }
       tip.style.display = phone ? 'flex' : 'block';
       var cr = $('in-cross'); if (cr) { var cx = padL + i * bw + bw / 2; cr.setAttribute('x1', cx); cr.setAttribute('x2', cx); cr.setAttribute('visibility', 'visible'); }

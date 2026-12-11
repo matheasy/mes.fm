@@ -32,7 +32,11 @@
 	.in-sec > .tu-note {margin:0.3em 0 0.7em;}
 	.in-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.4em 1em;margin:0 0 0.5em;}
 	.in-hbtns {display:inline-flex;gap:0.4em;flex-wrap:wrap;margin-left:auto;}
-	.in-split {margin:0 0 0.4em;font-size:0.9em;}
+	.in-split, .in-show {margin:0 0 0.4em;font-size:0.9em;}
+	#in .in-tiles .tu-stat.in-pick {cursor:pointer;transition:box-shadow .15s, border-color .15s;}
+	#in .in-tiles .tu-stat.in-pick:hover {box-shadow:0 0 0 2px color-mix(in srgb, var(--in-ios) 35%, transparent);}
+	#in .in-tiles .tu-stat.in-pick:focus-visible {outline:2px solid var(--in-ios);outline-offset:2px;}
+	#in .in-tiles .tu-stat.in-pick[aria-pressed="true"] {box-shadow:inset 0 -3px 0 var(--in-ios), 0 0 0 1px var(--in-ios);}
 	#in .in-lab {color:var(--in-muted);font-size:0.9em;}
 	.in-chart {position:relative;width:100%;height:var(--mes-gh, 240px);touch-action:pan-y;}
 	.in-chart svg {display:block;width:100%;height:100%;}

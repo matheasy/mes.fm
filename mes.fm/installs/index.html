@@ -339,7 +339,11 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.in-sec > .tu-note {margin:0.3em 0 0.7em;}
 	.in-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.4em 1em;margin:0 0 0.5em;}
 	.in-hbtns {display:inline-flex;gap:0.4em;flex-wrap:wrap;margin-left:auto;}
-	.in-split {margin:0 0 0.4em;font-size:0.9em;}
+	.in-split, .in-show {margin:0 0 0.4em;font-size:0.9em;}
+	#in .in-tiles .tu-stat.in-pick {cursor:pointer;transition:box-shadow .15s, border-color .15s;}
+	#in .in-tiles .tu-stat.in-pick:hover {box-shadow:0 0 0 2px color-mix(in srgb, var(--in-ios) 35%, transparent);}
+	#in .in-tiles .tu-stat.in-pick:focus-visible {outline:2px solid var(--in-ios);outline-offset:2px;}
+	#in .in-tiles .tu-stat.in-pick[aria-pressed="true"] {box-shadow:inset 0 -3px 0 var(--in-ios), 0 0 0 1px var(--in-ios);}
 	#in .in-lab {color:var(--in-muted);font-size:0.9em;}
 	.in-chart {position:relative;width:100%;height:var(--mes-gh, 240px);touch-action:pan-y;}
 	.in-chart svg {display:block;width:100%;height:100%;}
@@ -659,7 +663,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="tu-stats in-tiles" id="in-tiles"></div>
 
 		<section class="tu-card in-sec" id="in-daysec">
-			<div class="in-head"><h2>Installs day by day</h2><span class="in-hbtns" id="in-hbtns"></span></div>
+			<div class="in-head"><h2 id="in-dayh">Installs day by day</h2><span class="in-hbtns" id="in-hbtns"></span></div>
+			<div class="in-tabs in-show" id="in-show" role="group" aria-label="What the bars count"></div>
 			<div class="in-tabs in-split" id="in-split" role="group" aria-label="Split the bars by">
 				<span class="in-lab">Split by:</span>
 				<button type="button" class="tu-chip" data-s="plat" aria-pressed="true">Platform</button>
@@ -667,7 +672,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="in-chart" id="in-chart" data-mes-grip="mes-installs:h" data-mes-grip-min="160"><svg id="in-svg" preserveAspectRatio="none" role="img" aria-label="Installs per day"></svg><div class="in-tip" id="in-tip"></div></div>
 			<div class="in-legend" id="in-legend"></div>
-			<p class="tu-note">Hover or tap a day for its numbers. Click a name under the chart to hide or show it (double-click: only that one). Installs = first downloads + re-downloads on iPhone and iPad, and device installs on Android. Updates are not installs, so they are counted on their own.</p>
+			<p class="tu-note"><span id="in-shownote"></span> Hover or tap a day for its numbers. Use <b>Show</b> (or click a number tile above) to see updates, re-downloads, uninstalls and more instead of installs. Click a name under the chart to hide or show it (double-click: only that one). Updates are not installs, so they are counted on their own.</p>
 		</section>
 
 		<section class="tu-card in-sec" id="in-appsec">
@@ -779,7 +784,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/installs/js/installs.js?v=8" defer></script>
+	<script src="/installs/js/installs.js?v=9" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

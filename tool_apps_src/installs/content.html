@@ -24,7 +24,8 @@
 		<div class="tu-stats in-tiles" id="in-tiles"></div>
 
 		<section class="tu-card in-sec" id="in-daysec">
-			<div class="in-head"><h2>Installs day by day</h2><span class="in-hbtns" id="in-hbtns"></span></div>
+			<div class="in-head"><h2 id="in-dayh">Installs day by day</h2><span class="in-hbtns" id="in-hbtns"></span></div>
+			<div class="in-tabs in-show" id="in-show" role="group" aria-label="What the bars count"></div>
 			<div class="in-tabs in-split" id="in-split" role="group" aria-label="Split the bars by">
 				<span class="in-lab">Split by:</span>
 				<button type="button" class="tu-chip" data-s="plat" aria-pressed="true">Platform</button>
@@ -32,7 +33,7 @@
 			</div>
 			<div class="in-chart" id="in-chart" data-mes-grip="mes-installs:h" data-mes-grip-min="160"><svg id="in-svg" preserveAspectRatio="none" role="img" aria-label="Installs per day"></svg><div class="in-tip" id="in-tip"></div></div>
 			<div class="in-legend" id="in-legend"></div>
-			<p class="tu-note">Hover or tap a day for its numbers. Click a name under the chart to hide or show it (double-click: only that one). Installs = first downloads + re-downloads on iPhone and iPad, and device installs on Android. Updates are not installs, so they are counted on their own.</p>
+			<p class="tu-note"><span id="in-shownote"></span> Hover or tap a day for its numbers. Use <b>Show</b> (or click a number tile above) to see updates, re-downloads, uninstalls and more instead of installs. Click a name under the chart to hide or show it (double-click: only that one). Updates are not installs, so they are counted on their own.</p>
 		</section>
 
 		<section class="tu-card in-sec" id="in-appsec">

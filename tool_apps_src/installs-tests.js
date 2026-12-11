@@ -56,6 +56,21 @@ ok(s.totals.andIns === 10 && s.totals.un === 1 && s.totals.active === 36, 'Andro
 ok(s.countries[0].key === 'US' && s.countries[0].ins === 8 && s.countries[0].i === 5 && s.countries[0].a === 3, 'countries merged across platforms');
 const sI = L.summarize(ds, { plat: 'i', app: 'pct' });
 ok(sI.totals.ins === 5 && sI.totals.andIns === 0 && sI.devices.length === 2, 'filter by platform + app (updates-only device rows have no installs but are kept)');
+// ---- chart kinds ("Show:" chooser)
+const d27 = s.days.filter((x) => x.d === '2026-10-27')[0];
+ok(L.dayValue(d27, 'dl', 'app:pct') === 5 && L.dayValue(d27, 'up', 'i') === 4 && L.dayValue(d27, 're', 'app:bmi') === 1, 'per-kind day numbers by platform and app');
+ok(L.dayValue(d27, 'dl', 'a') === 0 && L.dayValue(d27, 're', 'a') === 0 && L.dayValue(d27, 'un', 'i') === 0, 'first downloads / re-downloads only on iPhone, uninstalls only on Android');
+ok(L.dayValue(null, 'up') === 0 && L.dayValue(d27, 'nope') === 0, 'missing day / kind = 0');
+let kOk = true;
+s.days.forEach((x) => {
+  if (L.dayValue(x, 'ins', 'i') !== x.i || L.dayValue(x, 'ins', 'a') !== x.a || L.dayValue(x, 'ins') !== x.i + x.a) kOk = false;
+  if (L.dayValue(x, 'dl') !== x.dl || L.dayValue(x, 're') !== x.re || L.dayValue(x, 'up') !== x.up || L.dayValue(x, 'un') !== x.un) kOk = false;
+  ['ins', 'dl', 're', 'up', 'un', 'act'].forEach((k) => { let byApp = 0; L.APPS.forEach((a) => { byApp += L.dayValue(x, k, 'app:' + a.k); }); if (byApp !== L.dayValue(x, k)) kOk = false; });
+});
+ok(kOk, 'kinds agree with the day totals, and the per-app numbers add up to the platform numbers');
+ok(L.dayValue(s.days.filter((x) => x.d === '2026-10-26')[0], 'act', 'a') === 30, 'active devices per day (Android)');
+ok(L.kindsFor('').length === L.KINDS.length && L.kindsFor('i').map((k) => k.k).join() === 'ins,dl,re,up' && L.kindsFor('a').map((k) => k.k).join() === 'ins,up,un,act', 'kinds offered per platform filter');
+ok(L.kind('zz').k === 'ins' && L.kind('up').label === 'Updates', 'unknown kind falls back to Installs');
 ok(L.rangeDates('7d', '2026-10-27').length === 7 && L.rangeDates('all', '2026-10-27', '2026-10-20').length === 8, 'range dates');
 
 // ---- JWTs
@@ -148,6 +163,8 @@ global.fetch = async (url, opt) => {
   // sample file is valid
   const sm = JSON.parse(fs.readFileSync(path.join(ROOT, 'installs/data/sample.json'), 'utf8'));
   ok(sm.sample === true && sm.daily.length > 100 && L.summarize(sm, {}).totals.ins > 0, 'sample.json is marked sample and has data');
+  const smS = L.summarize(sm, {});
+  ok(smS.totals.up > 200 && smS.days.filter((x) => L.dayValue(x, 'up') > 0).length > 10, 'sample.json has updates spread over many days');
 
   console.log(passes + ' passed, ' + fails + ' failed');
   process.exit(fails ? 1 : 0);
