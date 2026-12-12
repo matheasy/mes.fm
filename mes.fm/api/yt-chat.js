@@ -46,6 +46,15 @@ async function channel(ch) {
   return { live: false, upcoming: false, why: info.v ? 'chat-closed' : (cid ? 'not-live' : 'no-channel-id') };
 }
 
+// A pasted video link: start reading, and also read the watch page once so the page can say "scheduled" vs "live"
+// (without it a scheduled stream's open chat was reported as live). The watch page failing never stops the chat.
+async function video(v) {
+  const [out, html] = await Promise.all([start(v), get('https://www.youtube.com/watch?v=' + v).catch(() => '')]);
+  const info = C.ytLivePage(html);
+  if (info.v === v) { out.live = !!info.live; out.upcoming = !!info.upcoming; if (info.title) out.title = info.title; }
+  return out;
+}
+
 async function start(v) {
   const page = C.ytChatPage(await get('https://www.youtube.com/live_chat?is_popout=1&v=' + v));
   if (!page || !page.cont) return { v, ended: true, msgs: [], removed: [] };
@@ -78,7 +87,7 @@ module.exports = async function handler(req, res) {
   try {
     let out;
     if (ok('c') && ok('k') && ok('ver')) out = await next(q.c, q.k, q.ver);
-    else if (ok('v')) out = await start(q.v);
+    else if (ok('v')) out = await video(q.v);
     else if (ok('ch')) out = await channel(q.ch);
     else { res.status(400).json({ error: 'bad request' }); return; }
     res.status(200).json(out);
@@ -88,4 +97,5 @@ module.exports = async function handler(req, res) {
 };
 module.exports.channel = channel;
 module.exports.start = start;
+module.exports.video = video;
 module.exports.next = next;

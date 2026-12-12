@@ -294,11 +294,20 @@
 					if (j.ended || !j.c) { status(key, 'yt', label + ': no chat on this video', 'off'); later(poll, 60000); return; }
 					if (ytVideos[j.v] && ytVideos[j.v] !== key) { status(key, 'yt', label + ': same stream as ' + ytVideos[j.v].slice(3), 'off'); later(poll, 120000); return; }
 					ytVideos[j.v] = key; ytInfo[j.v] = { v: j.v, label: label, title: j.title || '' };
-					st = { c: j.c, k: j.k, ver: j.ver, v: j.v };
+					st = { c: j.c, k: j.k, ver: j.ver, v: j.v, up: !!j.upcoming, chk: Date.now(), title: j.title || '' };
 					status(key, 'yt', label + (j.upcoming ? ': scheduled stream, chat open' : ': live') + (j.title ? ' · ' + j.title : ''), 'on', 'https://www.youtube.com/live_chat?is_popout=1&v=' + j.v);
 					apply(j, true); later(poll, clampWait(j.wait));
 				}).catch(function (e) { status(key, 'yt', label + ': ' + e.message + ', retrying', 'err'); later(poll, 15000); });
 				return;
+			}
+			if (st.up && src.v && Date.now() - st.chk > 120000) { // a scheduled stream: every 2 minutes see whether it has gone live
+				st.chk = Date.now();
+				var s0 = st;
+				getJSON('/api/yt-chat?v=' + s0.v).then(function (j) {
+					if (g !== gen || st !== s0 || !j.live) return;
+					s0.up = false;
+					status(key, 'yt', label + ': live' + (s0.title ? ' · ' + s0.title : ''), 'on', 'https://www.youtube.com/live_chat?is_popout=1&v=' + s0.v);
+				}).catch(function () {});
 			}
 			getJSON('/api/yt-chat?c=' + encodeURIComponent(st.c) + '&k=' + encodeURIComponent(st.k) + '&ver=' + encodeURIComponent(st.ver)).then(function (j) {
 				if (g !== gen) return;
