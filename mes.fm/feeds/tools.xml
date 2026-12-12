@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 12 Dec 2026 03:42:46 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 12 Dec 2026 03:46:39 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>World War Odds</title>
+    <link>https://mes.fm/world-war-odds</link>
+    <guid isPermaLink="true">https://mes.fm/world-war-odds</guid>
+    <pubDate>Sat, 12 Dec 2026 03:46:39 GMT</pubDate>
+    <category>Tools</category>
+    <description>What prediction markets pay on Taiwan, NATO and Russia, nuclear tests and other big-power clashes, a calculator to combine them yourself, and the Doomsday Clock.</description>
+    <media:thumbnail url="https://mes.fm/img/world-war-odds-logo.png"/>
+  </item>
   <item>
     <title>Flight Simulator</title>
     <link>https://mes.fm/flight-simulator</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations or comments. Up next list, save for later, resume, speed.</description>
     <media:thumbnail url="https://mes.fm/img/watch-logo.png"/>
-  </item>
-  <item>
-    <title>GTA 6 Hub</title>
-    <link>https://mes.fm/gta</link>
-    <guid isPermaLink="true">https://mes.fm/gta</guid>
-    <pubDate>Sat, 07 Nov 2026 20:17:45 GMT</pubDate>
-    <category>Tools</category>
-    <description>Unofficial GTA 6 tools: the unlock time in your time zone, how long the 212 GB download takes, a stunt jump simulator and the latest news.</description>
-    <media:thumbnail url="https://mes.fm/img/gta-logo.png"/>
   </item>
 </channel>
 </rss>

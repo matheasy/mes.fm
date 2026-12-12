@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 12 Dec 2026 03:42:46 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 12 Dec 2026 03:46:39 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>World War Odds</title>
+    <link>https://mes.fm/world-war-odds</link>
+    <guid isPermaLink="true">https://mes.fm/world-war-odds</guid>
+    <pubDate>Sat, 12 Dec 2026 03:46:39 GMT</pubDate>
+    <category>Tools</category>
+    <description>What prediction markets pay on Taiwan, NATO and Russia, nuclear tests and other big-power clashes, a calculator to combine them yourself, and the Doomsday Clock.</description>
+    <media:thumbnail url="https://mes.fm/img/world-war-odds-logo.png"/>
+  </item>
   <item>
     <title>Flight Simulator</title>
     <link>https://mes.fm/flight-simulator</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>Ron DiFrancesco, the last known survivor from the South Tower on 9/11, says his contact lens melted to his eyes, which sounds more like a cold melting Hutchison Effect than fire.</description>
     <media:thumbnail url="https://mes.fm/911-contact-lens-melted/img/poster.jpg"/>
-  </item>
-  <item>
-    <title>Part 33: Electromagnetic Field Interference on 9/11</title>
-    <link>https://mes.fm/911truth-33-emf-911</link>
-    <guid isPermaLink="true">https://mes.fm/911truth-33-emf-911</guid>
-    <pubDate>Sun, 08 Nov 2026 06:14:06 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>MES compiles over an hour of 9/11 footage with electromagnetic field interference at the WTC, Pentagon and Shanksville: camera glitches, power outages, levitation reports and Earth&#x27;s magnetic field shifting. Mirrored from the Hive blockchain.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/24244XqiweEFHBsrHxS9Y7pu4M9Fq3VTuypqMNFHE3uEUeLmPH7y9mbmMZNAzaG2TJFZ3.jpeg"/>
   </item>
 </channel>
 </rss>

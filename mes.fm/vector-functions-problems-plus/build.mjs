@@ -1554,7 +1554,7 @@ ${LP_CSS}.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
         <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
         <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
         <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
-        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://mes.fm/store">Store</a></li>
         <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
         <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
         <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
@@ -1570,7 +1570,7 @@ ${LP_CSS}.playlist-list-view h2 .lp-a { color: inherit; text-decoration: none; }
         <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/puzzles">Puzzles</a></li>
         <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href="/memes">Memes</a></li>
         <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li>
-        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://teespring.com/stores/mes-store">Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="https://mes.fm/store">Store</a></li>
         <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target="_blank" href="/donate">Donate</a></li>
         <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href="/contact">Contact Us</a></li>
         <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
