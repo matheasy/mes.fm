@@ -16,7 +16,9 @@ function ok(c, m) { n++; if (!c) { bad++; console.log("FAIL " + m); } }
 var mt = JSON.stringify(P.seed("mes")), tt = JSON.stringify(P.seed("truth"));
 ok(/BitChute target ON/.test(mt) && /BitChute target OFF/.test(tt), "BitChute on for @mes, off for Truth");
 ok(/@mes:8/.test(mt) && /@mestruth:9/.test(tt) && !/@mestruth:9/.test(mt), "Odysee channel per channel");
-ok(/\$1 day pass/.test(tt) && !/\$1 day pass/.test(mt), "3Speak Pro warning only for Truth");
+ok(/24-hour Pro/.test(tt) && !/24-hour Pro/.test(mt), "24-hour 3Speak Pro only for Truth");
+ok(/wallet\/mestruth/.test(tt) && /wallet\/mes"/.test(mt), "3Speak wallet link per channel");
+ok(/inleo\.io\/premium/.test(mt) && !/inleo\.io\/premium/.test(tt), "InLeo Premium only for @mes");
 ok(/whip\/mestruth\//.test(tt) && /whip\/mes\//.test(mt), "WHIP account per channel");
 
 var s = P.normalize(null);

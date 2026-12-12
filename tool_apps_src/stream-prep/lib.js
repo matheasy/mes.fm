@@ -30,6 +30,7 @@
 			["days", "Reminder link in the YouTube description", "Make the mes.fm/r/... link on the Reminder page (Next MES Stream fills it in) and paste it into the description.", "https://mes.fm/reminder"],
 			["days", "Trailer page", "Trailer video / mes.fm trailer page up and linked.", ""],
 
+			truth ? null : ["day", "InLeo Premium active (Math Q/A)", "Needed for longer texts and better visibility: threadcasts, upvotes from LeoFinance etc.", "https://inleo.io/premium"],
 			["day", "Hive notes post published", "Draft and post on InLeo first (LEO tokens), then do the edits on PeakD.", "https://inleo.io/"],
 			["day", "mes.fm notes page mirrored", "Mirror the Hive post to its mes.fm page (and the hub list).", ""],
 			["day", "Rumble livestream page", "Legacy page: title, the FULL YouTube description incl. the footer, categories, thumbnail, channel, schedule a Later time. Then YOU tick the two terms boxes and press Submit.", "https://rumble.com/live?template=0"],
@@ -37,12 +38,12 @@
 			["day", "X Producer broadcast scheduled", "Media Studio > Producer: new broadcast, title, scheduled time.", "https://studio.x.com/producer"],
 			["day", "3Speak template saved", "Stream Studio: title, description WITHOUT the MES / Donate footer, thumbnail, tags.", "https://3speak.tv/openpods"],
 			truth
-				? ["day", "3Speak Pro on @mestruth (buy Pro or the $1 day pass)", "OBS streaming to 3Speak needs Pro on that account. @mestruth does not have it: without it the stream stops at 30 minutes.", "https://3speak.tv/openpods"]
-				: ["day", "3Speak Pro still active on @mes", "OBS streaming to 3Speak needs Pro; @mes has it. Check it has not run out.", "https://3speak.tv/openpods"],
+				? ["day", "3Speak Pro for @mestruth: buy the 1-time 24-hour Pro", "OBS streaming to 3Speak needs a Pro account. @mestruth has no Pro: buy the one-time 24-hour Pro in the wallet before the stream (without it the stream stops at 30 minutes).", "https://3speak.tv/wallet/mestruth"]
+				: ["day", "3Speak Pro still active on @mes", "OBS streaming to 3Speak needs a Pro account. @mes has Pro: check in the wallet that it has not run out.", "https://3speak.tv/wallet/mes"],
 			["day", "Telegram MES Links post", "One post with every stream link (YouTube, Rumble, Odysee, X, 3Speak" + (truth ? "" : ", BitChute") + ", notes page).", "https://t.me/meslinks"],
 			["day", "Rumble link added everywhere", "After Rumble Submit: put the stream's own Rumble link in the PeakD post, the mes.fm page and the Telegram post.", ""],
 
-			["hour", "OBS: 3Speak target switched", "Multiple output dock (profile Untitled). WHIP server https://live.3speak.tv/whip/" + c.hive + "/<template> and THIS account's stream secret as the Bearer Token (Dec 9 failed with HTTP 401 = key / account mismatch). Give 3Speak an Opus audio encoder if possible.", ""],
+			["hour", "OBS: 3Speak target switched", "Multiple output dock (profile Untitled). WHIP server https://live.3speak.tv/whip/" + c.hive + "/<template> and THIS account's stream secret as the Bearer Token (Dec 9 failed with HTTP 401 = key / account mismatch, or no Pro on that account). Give 3Speak an Opus audio encoder if possible.", ""],
 			["hour", "OBS: Rumble = this stream's key", "The target still holds the LAST stream's key: paste the new one from the Rumble live page.", ""],
 			["hour", "OBS: Odysee = " + c.odysee + " key", "Switch Odysee's default channel to " + c.odysee + " and copy its stream key into the target.", "https://odysee.com/$/livestream"],
 			truth
