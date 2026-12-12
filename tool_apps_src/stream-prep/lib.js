@@ -52,7 +52,7 @@
 				? ["obs", "OBS: BitChute target OFF", "MES Truth never streams to BitChute (a second BitChute channel costs extra).", ""]
 				: ["obs", "OBS: BitChute target ON", "@mes streams to BitChute.", ""],
 			["obs", "OBS: X and Twitch unchanged", "Leave as they are; just check they are enabled.", ""],
-			["obs", "OBS: encoder settings", "Keyframe interval 2 s, no B-frames, CBR.", ""],
+			["obs", "OBS: encoder settings", "OBS > Settings > Output, Output Mode Advanced, Streaming tab: Rate Control CBR, Keyframe Interval 2 s, B-frames off (Apple VT: untick Use B-Frames; x264: bframes=0 in x264 Options). Targets in the Multiple output dock set to \"use stream encoder\" share these; a target with its own encoder: its Edit window.", ""],
 			["obs", "OBS scenes ready", "Starting soon, main, screen share scenes; sources working.", ""],
 			["hour", "Chat dock: links for this stream", "YouTube = this stream's video link, Odysee channel " + c.odysee + ", Rumble chat popup link (after Submit)" + (truth ? "" : ", BitChute") + ", 3Speak chat link (Templates page, Pro only).", "https://mes.fm/stream-chat/dock"],
 			["hour", "Chat dock: Send as the right YouTube channel", "\"Send as\" = " + (truth ? "MES Truth (@mestruth)" : "Math Easy Solutions (@mes)") + ".", "https://mes.fm/stream-chat/dock"],
