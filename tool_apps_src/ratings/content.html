@@ -19,6 +19,17 @@
 		<ol class="rt-list" id="rt-list" aria-live="polite"></ol>
 		<p class="rt-empty tu-note" id="rt-empty" hidden></p>
 
+		<div class="tu-card rt-own" id="rt-own" hidden>
+			<h2>Every star <small class="rt-ownbadge">only you see this</small></h2>
+			<p class="tu-note" id="rt-ownnote">Signed in with the site password: here are the stars of every page, also below 5 ratings, and each vote.</p>
+			<div class="rt-tabs" role="tablist" aria-label="Owner view" id="rt-otabs">
+				<button type="button" role="tab" data-o="pages" aria-selected="true">Pages</button>
+				<button type="button" role="tab" data-o="log" aria-selected="false">Each vote</button>
+			</div>
+			<input id="rt-oq" type="search" class="tu-input rt-oq" placeholder="Filter pages" autocomplete="off" spellcheck="false" aria-label="Filter pages">
+			<div class="rt-owrap" id="rt-obody"></div>
+		</div>
+
 		<div class="tu-card rt-fb" id="feedback">
 			<h2>Send us feedback</h2>
 			<p>Something missing, broken or confusing? An idea for a new calculator or tool? Write it here and press Send feedback. We read everything; nothing you write is posted on mes.fm.</p>

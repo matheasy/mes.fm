@@ -57,6 +57,8 @@ export const config = {
     '/comments',
     '/comments/:path*',
     '/api/comments-admin',
+    // owner-only star breakdown of every page's ratings + the vote log (shown on /ratings when signed in); /api/rating stays public
+    '/api/rating-admin',
     // owner-only: take bot views of one page out of /stats for a run of days
     '/api/stats-purge',
     // the private list of fixes and new-app ideas (replaces two Telegram groups) and its data

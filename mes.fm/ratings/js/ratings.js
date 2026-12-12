@@ -42,6 +42,47 @@
 			"Live ratings, refreshed every few minutes.";
 	}).catch(function () { $("rt-src").textContent = "Could not load the ratings. Please try again later."; });
 
+	/* owner view (2026-12-12): /api/rating-admin is behind the site password; shown only in a browser that has opened one of the
+	   private pages (localStorage mes-owner = 1) or with ?owner=1. Every page's stars (also under 5 ratings) + each vote since the log began. */
+	var OWN = null, O = { v: "pages", q: "" };
+	(function ownerView() {
+		var me = false; try { me = localStorage.getItem("mes-owner") === "1"; } catch (e) { /* ignore */ }
+		if (/[?&]owner=1\b/.test(location.search)) { me = true; try { localStorage.setItem("mes-owner", "1"); } catch (e) { /* ignore */ } }
+		if (!me) return;
+		var p = local ? ratingsP.then(function (d) { /* local preview: made-up breakdowns from the sample */
+			var pages = (d.pages || []).map(function (x, i) { var h = x.h || [0, 0, 0, x.n > 1 ? 1 : 0, Math.max(0, x.n - (x.n > 1 ? 1 : 0))]; return { p: x.p, n: x.n, h: h, avg: x.avg || 4.5, b: x.b, last: Date.now() - i * 3600e3 }; });
+			return { min: d.min || 5, pages: pages, log: pages.slice(0, 6).map(function (x, i) { return { p: x.p, s: 5 - (i % 3), o: i === 2 ? 3 : 0, t: Date.now() - i * 5400e3 }; }), sample: true };
+		}) : fetch("/api/rating-admin", { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+		Promise.all([p, indexP]).then(function (r) { OWN = r[0]; $("rt-own").hidden = false; if (OWN.sample) $("rt-ownnote").textContent = "Local preview: made-up numbers."; ownRender(); })
+			.catch(function (e) { $("rt-own").hidden = false; $("rt-obody").innerHTML = '<p class="tu-note">' + (e === 401 ? 'Not signed in: open <a href="/ads">a private page</a> with the site password first, then reload this page.' : "Could not load the owner view right now.") + "</p>"; });
+	})();
+	function stars(n) { return '<span class="rt-ost" aria-label="' + n + ' stars">' + "★★★★★".slice(0, n) + '<span class="rt-ostoff">' + "★★★★★".slice(n) + "</span></span>"; }
+	function ownMatch(p) { if (!O.q) return true; var inf = info(p), q = O.q.toLowerCase(); return (inf.t + " " + p).toLowerCase().indexOf(q) >= 0; }
+	function ownRender() {
+		if (!OWN) return;
+		Array.prototype.forEach.call(document.querySelectorAll("#rt-otabs [role=tab]"), function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-o") === O.v)); });
+		var box = $("rt-obody");
+		if (O.v === "pages") {
+			var list = OWN.pages.filter(function (x) { return ownMatch(x.p); });
+			box.innerHTML = '<table class="rt-otable"><thead><tr><th>Page</th><th class="n">Ratings</th><th>Stars (5 → 1)</th><th class="n">Average</th><th class="n">Fair score</th><th>Last rated</th></tr></thead><tbody>' +
+				(list.map(function (x) {
+					var inf = info(x.p), tot = x.n || 1;
+					var bar = [4, 3, 2, 1, 0].map(function (i) { var c = x.h[i] || 0; return c ? '<span class="rt-oseg rt-oseg' + (i + 1) + '" style="flex-grow:' + c + '" title="' + c + " × " + (i + 1) + ' stars">' + c + "</span>" : ""; }).join("");
+					var cnt = [4, 3, 2, 1, 0].map(function (i) { return (i + 1) + "★ " + (x.h[i] || 0); }).join(" · ");
+					return '<tr><td><a href="' + esc(x.p) + '">' + esc(inf.t) + '</a><small>' + esc(x.p) + '</small></td><td class="n">' + fmt(x.n) + '</td><td><div class="rt-obar" title="' + esc(cnt) + '">' + bar + '</div><small>' + esc(cnt) + '</small></td><td class="n"><b>' + (x.avg != null ? x.avg.toFixed(2) : "–") + '</b></td><td class="n">' + (x.b != null ? x.b.toFixed(2) : "–") + "</td><td>" + (x.last ? esc(ago(x.last)) : "–") + "</td></tr>";
+				}).join("") || '<tr><td colspan="6">No rated pages match.</td></tr>') + "</tbody></table>";
+		} else {
+			var lg = (OWN.log || []).filter(function (x) { return ownMatch(x.p); });
+			box.innerHTML = (lg.length ? '<ul class="rt-olog">' + lg.map(function (x) {
+				var inf = info(x.p);
+				return "<li>" + stars(x.s) + ' <a href="' + esc(x.p) + '">' + esc(inf.t) + '</a> <small>' + esc(ago(x.t)) + " · " + esc(new Date(x.t).toLocaleString()) + (x.o ? " · changed from " + x.o + "★" : "") + "</small></li>";
+			}).join("") + "</ul>" : '<p class="tu-note">No votes logged yet.</p>') +
+				'<p class="tu-note">Each vote is logged from Dec 12, 2026 (the newest 1,000 are kept). Earlier votes only show in the Pages tab as star counts.</p>';
+		}
+	}
+	$("rt-otabs").addEventListener("click", function (e) { var b = e.target.closest("[data-o]"); if (!b) return; O.v = b.getAttribute("data-o"); ownRender(); });
+	var oqt; $("rt-oq").addEventListener("input", function () { clearTimeout(oqt); var v = this.value; oqt = setTimeout(function () { O.q = v.trim().slice(0, 80); ownRender(); }, 150); });
+
 	function info(p) { return IDX[p] || { t: p, w: "", c: "more", img: "" }; }
 	function tiles() {
 		var n = 0, s = 0, pages = D.pages.length;

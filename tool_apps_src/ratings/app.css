@@ -50,3 +50,27 @@
 	html body #main-content #rt a.tu-btn--primary:hover, html body #main-content #rt a.tu-btn--primary:focus-visible {background:#92400e;border-color:#92400e;color:#fff;}
 	html body.dark-mode #main-content #rt a.tu-btn--primary {background:#f59e0b;border-color:#f59e0b;color:#1a1a1a;}
 	html body.dark-mode #main-content #rt a.tu-btn--primary:hover, html body.dark-mode #main-content #rt a.tu-btn--primary:focus-visible {background:#fbbf24;border-color:#fbbf24;color:#1a1a1a;}
+
+/* owner view (2026-12-12) */
+#rt .rt-own h2 {display:flex;align-items:center;gap:.5em;flex-wrap:wrap;}
+#rt .rt-ownbadge {font-size:.55em;font-weight:600;padding:.2em .7em;border-radius:999px;background:#fef3c7;color:#92400e;}
+#rt .rt-oq {margin:.6em 0;max-width:22em;}
+#rt .rt-owrap {overflow-x:auto;}
+#rt .rt-otable {width:100%;border-collapse:collapse;font-size:.92em;}
+#rt .rt-otable th, #rt .rt-otable td {padding:.45em .5em;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top;}
+#rt .rt-otable .n {text-align:right;white-space:nowrap;}
+#rt .rt-otable td small {display:block;color:#6b7280;font-size:.8em;margin-top:.15em;}
+#rt .rt-obar {display:flex;min-width:9em;height:1.2em;border-radius:4px;overflow:hidden;background:#e5e7eb;}
+#rt .rt-oseg {display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75em;font-weight:700;min-width:1.4em;}
+#rt .rt-oseg5 {background:#15803d;} #rt .rt-oseg4 {background:#65a30d;} #rt .rt-oseg3 {background:#ca8a04;} #rt .rt-oseg2 {background:#ea580c;} #rt .rt-oseg1 {background:#dc2626;}
+#rt .rt-olog {list-style:none;padding:0;margin:.4em 0;}
+#rt .rt-olog li {padding:.45em 0;border-bottom:1px solid #e5e7eb;}
+#rt .rt-olog small {color:#6b7280;}
+#rt .rt-ost {color:#d97706;letter-spacing:.05em;} #rt .rt-ostoff {color:#d1d5db;}
+html body.dark-mode #rt .rt-otable th, html body.dark-mode #rt .rt-otable td, html body.dark-mode #rt .rt-olog li {border-bottom-color:#374151;}
+html body.dark-mode #rt .rt-otable td small, html body.dark-mode #rt .rt-olog small {color:#9ca3af;}
+html body.dark-mode #rt .rt-obar {background:#374151;}
+html body.dark-mode #rt .rt-oseg {color:#fff;}
+html body.dark-mode #rt .rt-ostoff {color:#4b5563;}
+html body.dark-mode #rt .rt-ost {color:#fbbf24;}
+html body.dark-mode #rt .rt-ownbadge {background:#78350f;color:#fde68a;}

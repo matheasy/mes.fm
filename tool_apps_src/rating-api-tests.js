@@ -1,6 +1,6 @@
 // node tool_apps_src/rating-api-tests.js  -- runs mes.fm/api/rating.js against a fake Redis
 process.env.UPSTASH_REDIS_REST_URL = "http://redis.test"; process.env.UPSTASH_REDIS_REST_TOKEN = "t";
-const kv = new Map(), hashes = new Map(), sets = new Map(), zsets = new Map(), ttl = new Map();
+const kv = new Map(), hashes = new Map(), sets = new Map(), zsets = new Map(), lists = new Map(), ttl = new Map();
 let redisCalls = 0;
 function cmd(c) {
   const [op, k] = c;
@@ -17,7 +17,11 @@ function cmd(c) {
     case "SMEMBERS": return sets.has(k) ? [...sets.get(k)] : [];
     case "ZADD": { const z = zsets.get(k) || new Map(); z.set(c[3], Number(c[2])); zsets.set(k, z); return 1; }
     case "ZREMRANGEBYRANK": return 0;
+    case "LPUSH": { const l = lists.get(k) || []; l.unshift(c[2]); lists.set(k, l); return l.length; }
+    case "LTRIM": { const l = lists.get(k) || []; lists.set(k, l.slice(Number(c[2]), Number(c[3]) + 1)); return "OK"; }
+    case "LRANGE": return (lists.get(k) || []).slice(Number(c[2]), Number(c[3]) + 1);
     case "ZREVRANGE": { const z = zsets.get(k) || new Map(); return [...z.entries()].sort((a, b) => b[1] - a[1]).slice(c[2], c[3] + 1).flatMap(([m, s]) => [m, String(s)]); }
+    case "ZRANGE": { const z = zsets.get(k) || new Map(), e = Number(c[3]); const a = [...z.entries()].sort((x, y) => x[1] - y[1]); return a.slice(Number(c[2]), e < 0 ? a.length + e + 1 : e + 1).flatMap(([m, s]) => [m, String(s)]); }
     default: throw new Error("fake redis: unknown " + op);
   }
 }
@@ -125,5 +129,15 @@ async function get(query) { const { req, res } = mk("GET", { query }); await h(r
   const list = require("../mes.fm/api/_rating-pages.json").p;
   eq(list.length > 1000, true, "allow-list has the site's pages");
   eq(list.filter((p) => /^\/(contact|privacy-policy|donate|ads|search-console)$/.test(p)), [], "private / utility pages not rateable");
+  // owner view (2026-12-12): every vote is logged; /api/rating-admin returns the full star breakdown, also under 5 ratings
+  const log = (lists.get("rt:log") || []).map((x) => JSON.parse(x));
+  eq(log.length > 0 && log.every((x) => x.p && x.s >= 1 && x.s <= 5 && x.t > 0), true, "every vote goes into the owner log");
+  const admin = require("../mes.fm/api/rating-admin.js");
+  let aout = null; const ares = { statusCode: 0, setHeader() {}, status(c) { this.statusCode = c; return this; }, json(o) { aout = o; } };
+  await admin({ method: "GET", query: {}, headers: {} }, ares);
+  eq(ares.statusCode, 200, "admin view answers");
+  eq(!!aout && aout.pages.length > 0 && aout.pages.every((x) => x.h.length === 5 && x.avg != null), true, "admin view: stars of every page, also under 5 ratings");
+  eq(Array.isArray(aout && aout.log) && aout.log.length === log.length, true, "admin view returns the vote log");
   console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);
 })();
+

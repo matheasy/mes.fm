@@ -129,6 +129,8 @@ module.exports = async (req, res) => {
       ['SADD', ipKey, bid], ['EXPIRE', ipKey, IP_TTL],
       ['SADD', 'rt:pages', path],
       ['ZADD', 'rt:recent', now, path], ['ZREMRANGEBYRANK', 'rt:recent', 0, -301],
+      // owner-only vote log (read by api/rating-admin.js behind the site password): page, stars, the stars it replaced, time; newest 1,000
+      ['LPUSH', 'rt:log', JSON.stringify({ p: path, s: stars, o: prev || 0, t: now })], ['LTRIM', 'rt:log', 0, 999],
       ['HGETALL', 'rt:p:' + path]);
     const out = await redis(cmds);
     const last = out && out[out.length - 1];
