@@ -171,3 +171,18 @@ html.sc-overlay-html, html.sc-overlay-html body { background: transparent !impor
 /* settings scroll inside the panel when they are taller than the space (big text sizes, small docks) */
 #sc[data-mode="page"] .sc-setup, #sc[data-mode="dock"] .sc-setup { flex: 0 0 auto; max-height: 55vh; overflow-y: auto; overscroll-behavior: contain; }
 #sc[data-mode="dock"] .sc-bar, #sc[data-mode="dock"] .sc-status, #sc[data-mode="dock"] .sc-send, #sc[data-mode="dock"] .sc-foot { flex: 0 0 auto; }
+
+/* status lines + their "Open chat" links stay readable and reachable at big text sizes (2026-12-12): capped size, and when the
+   top part is hidden ("Hide top" / "Messages only") the links stay as one compact row (platform icon + Open chat) */
+#sc .sc-status { font-size: min(calc(12px * var(--sc-size)), 16px); }
+#sc .sc-status .sc-pf { width: 14px; height: 14px; }
+#sc .sc-open { font-size: max(13px, 1em); padding: 2px 0; }
+#sc.sc-htop .sc-status { display: flex !important; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; padding: 4px 84px 4px 8px; font-size: 13px; }
+#sc.sc-htop .sc-status:empty { display: none !important; }
+#sc.sc-htop .sc-st:not(:has(.sc-open)) { display: none; }
+#sc.sc-htop .sc-sttx { display: none; }
+#sc.sc-htop .sc-st .sc-open { margin-left: 0; }
+#sc.sc-htop .sc-status { font-size: 14px; }
+/* the send box and bottom bar stop growing past ~1.2x, so huge message text doesn't push the chat out of the dock */
+#sc .sc-send { font-size: min(calc(var(--sc-size) * 15px), 18px); }
+#sc .sc-foot, #sc .sc-foot .sc-btn, #sc .sc-send .sc-btn, #sc .sc-send .sc-in, #sc .sc-send .sc-sel, #sc .sc-foot .sc-tip { font-size: min(calc(13px * var(--sc-size)), 16px); }

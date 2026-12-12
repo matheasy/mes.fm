@@ -838,7 +838,7 @@
 		var box = $('sc-status'); if (!box) return;
 		box.innerHTML = '';
 		Object.keys(ST).sort().forEach(function (k) {
-			var s = ST[k], d = el('span', 'sc-st sc-st--' + s.state); d.appendChild(badge(s.p)); d.appendChild(document.createTextNode(s.txt));
+			var s = ST[k], d = el('span', 'sc-st sc-st--' + s.state); d.appendChild(badge(s.p)); d.appendChild(el('span', 'sc-sttx', s.txt));
 			if (s.url && /^https:\/\//.test(s.url)) { var a = el('a', 'sc-open', 'Open chat ↗'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Open ' + C.PLATFORMS[s.p].name + ' chat to reply'; d.appendChild(a); }
 			box.appendChild(d);
 		});
