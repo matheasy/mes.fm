@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/world-war-odds",
+   "title": "World War Odds",
+   "icon": "/img/world-war-odds-logo.png",
+   "desc": "What prediction markets pay on Taiwan, NATO and Russia, nuclear tests and other big-power clashes, a calculator to combine them yourself, and the Doomsday Clock.",
+   "added": "2026-12-11",
+   "kind": "tool"
+  },
+  {
    "href": "/flight-simulator",
    "title": "Flight Simulator",
    "icon": "/img/flight-simulator-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.",
    "added": "2026-11-30",
    "kind": "tool"
-  },
-  {
-   "href": "/sfx",
-   "title": "Sound Effect Maker",
-   "icon": "/img/sfx-logo.png",
-   "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
-   "added": "2026-11-28",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/world-war-odds",
+   "title": "World War Odds",
+   "icon": "/img/world-war-odds-logo.png",
+   "desc": "What prediction markets pay on Taiwan, NATO and Russia, nuclear tests and other big-power clashes, a calculator to combine them yourself, and the Doomsday Clock.",
+   "added": "2026-12-11",
+   "kind": "tool"
+  },
   {
    "href": "/flight-simulator",
    "title": "Flight Simulator",
@@ -251,14 +259,6 @@
    "icon": "/img/midterm-grade-calculator-logo.png",
    "desc": "What you need on your midterm, your grade after it, and high school semester grades.",
    "added": "2026-12-06",
-   "kind": "calculator"
-  },
-  {
-   "href": "/cwa-calculator",
-   "title": "CWA / WAM Calculator",
-   "icon": "/img/cwa-calculator-logo.png",
-   "desc": "Credit weighted average (WAM) of your marks and credit points, grade bands and the marks you need next.",
-   "added": "2026-12-03",
    "kind": "calculator"
   }
  ]

@@ -108,6 +108,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("signals", "Market Signals"),
     ("investment-tracker", "Investment Tracker"),   # 2026-11-23
     ("iran-war-tracker", "Iran War Tracker"),   # 2026-12-10
+    ("world-war-odds", "World War Odds", "/signals"),   # 2026-12-11, Market Signals brand
     ("iran-war-tracker-fa", "ردیاب جنگ ایران"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
     ("iran-war-tracker-ar", "متتبع حرب إيران"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)
     ("iran-war-tracker-es", "Seguimiento de la guerra de Irán"),   # Iran War Tracker in another language (build_tool_apps.py IW_LANG_SLUGS)

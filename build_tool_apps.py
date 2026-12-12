@@ -61,6 +61,8 @@ def _picks_vars(lg, intro, long):
 PICKS_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % (sl, nm.replace("Premier League", "EPL")) for l, sl, nm in PICKS)
 PICKS_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s Picks</a></li>' % (sl, nm) for l, sl, nm in PICKS)
 MAT_BRAND = dict(slug="materials", title="MES Mechanics of Materials", tag="Stress, strain, shear, torsion and bending, with the pictures.")
+SIG_NAV_INFO = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/world-war-odds'>War Odds</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>"
+SIG_NAV_MENU = "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/world-war-odds\">MES World War Odds</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"
 CI_NAV_INFO = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/compound-interest-explained'>Explained</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/loan-calculator'>Loan</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/mortgagecalculator'>Mortgage</a></li>"
 CI_NAV_MENU = "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/compound-interest-explained\">Compound Interest Explained</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/loan-calculator\">Loan Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/mortgagecalculator\">Mortgage Calculator</a></li>"
 BPA_NAV_INFO = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/animal-personality'>Animal Test</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/birthday'>Famous Birthdays</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/zodiac'>Zodiac</a></li>"
@@ -448,9 +450,18 @@ APPS = {
     "signals": dict(title="MES Market Signals", page_title="Market Signals: Fear & Greed, Fed Rate, Yield Curve and Crypto Dashboard",
                     tag="Fear & greed, prices, rates, the Fed and the odds, free in one place.", accent="#277bb6", dark="#1b5c8a", tint="#e3eef8",
                     desc="Free market signals dashboard: the Crypto Fear & Greed Index, a stock-market fear & greed reading, Bitcoin and crypto prices, the S&P 500, gold and oil, the fed funds rate, Treasury yields and the yield curve, the next Fed meeting, prediction-market odds on the economy and on wars and ceasefires, the Doomsday Clock and the day's headlines, each explained in plain English. Not financial advice.",
-                    js_v="8",
-                    nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>",
-                    menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"),
+                    js_v="9",
+                    nav_extra=SIG_NAV_INFO, menu_extra=SIG_NAV_MENU),
+    # MES World War Odds (2026-12-11, mes.fm/world-war-odds; /edits af03d1e04d16): a sub-page of the Market Signals brand (tab 1, "War Odds" in
+    # SIG_NAV_INFO). The prediction markets' own Yes prices on questions closest to a world war (Polymarket; Kalshi had none), grouped by
+    # MESWW.GROUPS; a calculator that only does the visitor's own arithmetic; the Doomsday Clock (MESSig.DOOMSDAY) and MESSig.WAR_COSTS.
+    # Data = mes.fm/api/world-war.js; lib.js shared as mes.fm/api/_ww-lib.js (byte-identical copy). Tests: node tool_apps_src/world-war-odds-tests.js.
+    "world-war-odds": dict(title="MES World War Odds", page_title="World War 3 Odds: What Prediction Markets Say About a World War",
+                    tag="What traders pay on Taiwan, NATO and Russia, nuclear weapons and other big-power clashes.", accent="#277bb6", dark="#1b5c8a", tint="#e3eef8",
+                    desc="Free world war odds page: the prediction markets' own prices on a Chinese invasion or blockade of Taiwan, NATO and Russia, US clashes with Russia or China, nuclear tests and other questions closest to a world war, a calculator to combine them with your own judgement, the Doomsday Clock since 1947 and what the Iran war has cost. Readings, not forecasts.",
+                    meta_desc="World War 3 odds from prediction markets: Taiwan, NATO and Russia, nuclear tests, US-China clashes, a calculator to combine them, and the Doomsday Clock.",
+                    js_v="1", lib_from=["signals"], brand=dict(slug="signals", title="MES Market Signals", tag="Fear & greed, prices, rates, the Fed and the odds, free in one place."), tab=1,
+                    share_img="world-war-odds/img/share.jpg", nav_extra=SIG_NAV_INFO, menu_extra=SIG_NAV_MENU),
     # MES Iran War Tracker (2026-12-10, mes.fm/iran-war-tracker): strike map (hand-entered, dated, each with its source: data.js), Strait of Hormuz
     # transits (IMF PortWatch), energy damage + oil / gas prices, US cost estimates (MESSig.WAR_COSTS via lib_from signals), prediction markets,
     # news and official statements. Live parts = mes.fm/api/iran-war.js (keyless); lib.js shared as mes.fm/api/_iran-lib.js (byte-identical copy).
@@ -460,9 +471,9 @@ APPS = {
                     tag="Where strikes were reported, what happened to Hormuz shipping and energy, with every source linked.", accent="#4a5d73", dark="#2f3e4f", tint="#e5ebf2",
                     desc="Free Iran war tracker: a map of reported strikes on Iran and by Iran and its allies in the June 2025 and 2026 wars, each dated and linked to its source; ships through the Strait of Hormuz each day (IMF PortWatch); reported damage to energy sites; oil and gas prices; published US cost estimates; prediction-market odds; news headlines and official statements.",
                     meta_desc="Iran war tracker: map of reported strikes both ways with sources, Strait of Hormuz ship traffic, energy damage, oil prices, war costs and news.",
-                    js_v="2", lib_from=["signals"], js_parts=["data.js"], pre_js=["/main_js/panel-view.js"],
-                    nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals?tab=geo'>Signals</a></li>",
-                    menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals?tab=geo\">MES Market Signals</a></li>"),
+                    js_v="3", lib_from=["signals"], js_parts=["data.js"], pre_js=["/main_js/panel-view.js"],
+                    nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals?tab=geo'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/world-war-odds'>War Odds</a></li>",
+                    menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals?tab=geo\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/world-war-odds\">MES World War Odds</a></li>"),
     # MES Debt Clock (2026-10-25, mes.fm/debt-clock): US / world / Canada government debt as running estimates (last official figure + average change over a stated window).
     # Data = mes.fm/api/debt.js (one aggregator, keyless: Treasury Fiscal Data, FRED, IMF DataMapper, Statistics Canada, Bank of Canada); lib.js is shared with the API as
     # mes.fm/api/_debt-lib.js (byte-identical copy). Snapshot mes.fm/debt-clock/data/sample.json (`node mes.fm/api/debt.js --write`). Tests: node tool_apps_src/debt-clock-tests.js.

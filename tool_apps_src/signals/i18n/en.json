@@ -207,6 +207,7 @@
 		"MES Smart Money / Dumb Money",
 		"MES Stock F&G {v}",
 		"MES Stock Fear &amp; Greed",
+		"MES World War Odds: every market on Taiwan, NATO and Russia, nuclear weapons and other big-power clashes, and a calculator",
 		"Made from the CFTC’s weekly Commitments of Traders report (legacy, futures only) for four US stock-index futures: E-mini S&P 500, Nasdaq-100, Dow and Russell 2000. Smart money = commercial traders (banks, dealers and big institutions that use futures to hedge). Dumb money = non-reportable positions (traders too small to have to report, mostly individuals). For each market we take each group’s net position (long minus short) as a share of open interest and rank it against the last 156 weeks (3 years): 0 = the most bearish that group has been in 3 years, 100 = the most bullish. The four markets are averaged. Positions are as of Tuesday and published the following Friday, so it is always a few days old. Our own composite, not SentimenTrader’s (theirs is proprietary and uses other inputs).",
 		"Market",
 		"Market cap",

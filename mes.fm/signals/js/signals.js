@@ -242,6 +242,7 @@
 	};
 
 	// Polymarket gamma /events -> [{id, title, url, vol24, end, outcomes:[{label, p}]}]
+	function o_bin(ms) { return ms.length === 1; } // opt.keepLow: a yes / no market at ~0% Yes stays (MES World War Odds shows those too)
 	function jsonArr(x) { if (Array.isArray(x)) return x; try { var a = JSON.parse(x); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 	// opt.dated: a multi-answer event whose answers are dates ("Ceasefire continues through October 31 / November 30 ...") keeps
 	// Polymarket's own order (groupItemThreshold = earliest first) instead of being sorted by chance, and is flagged `dated`.
@@ -270,7 +271,7 @@
 			// leave out events that are over in all but name: past their end date (still settling), or one answer already at ~100%
 			var tEnd = Date.parse(e.endDate || ''), tNow = opt && opt.now != null ? opt.now : Date.now();
 			if (isFinite(tEnd) && tEnd < tNow) return;
-			if (!dated && oc[0].p >= 99.5) return;
+			if (!dated && oc[0].p >= 99.5 && !(opt && opt.keepLow && o_bin(ms))) return;
 			var o = { id: 'pm' + e.id, src: 'Polymarket', cat: cat || '', title: String(e.title || '').slice(0, 160), url: 'https://polymarket.com/event/' + encodeURIComponent(e.slug), vol24: round(num(e.volume24hr), 0), vol: round(num(e.volume), 0), end: e.endDate || null, outcomes: oc.slice(0, dated ? 6 : 5), more: Math.max(0, oc.length - (dated ? 6 : 5)) };
 			if (dated) o.dated = true;
 			if (ms.length === 1 && oc.some(function (x) { return /^yes$/i.test(x.label); })) o.binary = true;

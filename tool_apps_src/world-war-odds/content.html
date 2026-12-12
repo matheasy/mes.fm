@@ -1,0 +1,58 @@
+	<div class="tu ww" id="ww">
+		<p class="ww-disc"><b>Readings, not forecasts.</b> The percentages below are what traders on the prediction market Polymarket are paying for a &ldquo;Yes&rdquo; on each question, shown as they are. They are not a forecast by MES, and markets on rare events are thinly traded and can be far off. The calculator further down only does the arithmetic on numbers you choose.</p>
+		<p class="ww-links"><a href="/signals?tab=geo">&#128200; Market Signals: Geopolitics</a> <a href="/iran-war-tracker">&#128506; Iran War Tracker</a></p>
+		<div class="ww-strip" id="ww-strip" aria-label="Summary"></div>
+
+		<div class="tu-card ww-mkts">
+			<div class="ww-chead">
+				<h2>Questions traders are betting on</h2>
+				<div class="ww-ctl">
+					<input type="search" class="tu-input ww-q" id="ww-q" placeholder="Search questions&hellip;" aria-label="Search questions">
+					<select class="tu-input ww-sort" id="ww-sort" aria-label="Sort">
+						<option value="grp">By topic</option><option value="vol">Most traded</option><option value="p">Highest Yes</option><option value="end">Ending soonest</option>
+					</select>
+				</div>
+			</div>
+			<div class="ww-chips" id="ww-chips" role="group" aria-label="Topics"></div>
+			<div id="ww-list" aria-live="polite"><p class="tu-note">Loading the markets&hellip;</p></div>
+			<p class="tu-note">&ldquo;By&hellip;&rdquo; questions list each date as its own market: the chance for a later date includes the earlier ones. Questions whose date has passed but are not settled yet are left out. Kalshi, the other big US prediction market, had no questions on a world war, nuclear weapons use, NATO and Russia or Taiwan when this page was made (checked <span id="ww-kchk"></span>), so only Polymarket is shown. Tap a question to open it on Polymarket.</p>
+		</div>
+
+		<div class="tu-card ww-calc" id="ww-calc">
+			<h2>Combine the markets yourself</h2>
+			<p class="tu-note">No market asks &ldquo;will there be a world war?&rdquo; at the moment, so this is a way to put one together <b>with your own judgement</b>. Tick the questions you think could lead to a much wider war. For each one, say how likely you think it would be to grow into a world war <i>if</i> it happened. The result is <b>your own estimate</b>, worked out step by step below; it is not a number from MES or from the markets.</p>
+			<div class="ww-crows" id="ww-crows"></div>
+			<div class="ww-own">
+				<label><input type="checkbox" id="ww-own-on"> Add your own number</label>
+				<label>Chance something else happens <input type="number" class="tu-input ww-num" id="ww-own-p" min="0" max="100" step="0.1" value="1" inputmode="decimal">%</label>
+				<label>Grows into a world war <input type="number" class="tu-input ww-num" id="ww-own-w" min="0" max="100" step="1" value="50" inputmode="decimal">%</label>
+			</div>
+			<div class="ww-meth">
+				<span>How to combine:</span>
+				<div class="tu-seg" id="ww-meth" role="group" aria-label="How to combine"><button type="button" data-v="chain" aria-pressed="true">At least one of them</button><button type="button" data-v="highest" aria-pressed="false">Only the biggest one</button></div>
+			</div>
+			<div class="ww-res" id="ww-res"></div>
+			<ol class="ww-steps" id="ww-steps"></ol>
+			<p class="tu-note" id="ww-mnote"></p>
+			<div class="ww-cbtns"><button type="button" class="tu-btn tu-btn--ghost" id="ww-share">&#128279; Copy a link to my numbers</button> <button type="button" class="tu-btn tu-btn--ghost" id="ww-clear">Clear</button></div>
+		</div>
+
+		<div class="ww-two">
+			<div class="tu-card">
+				<h2>The Doomsday Clock since 1947</h2>
+				<div class="ww-dnow" id="ww-dnow"></div>
+				<div class="ww-chart" id="ww-dchart"></div>
+				<p class="tu-note">Set each January by the <i>Bulletin of the Atomic Scientists</i>, a group of scientists, as a symbol of how close they judge the world to be to a man-made catastrophe (nuclear war first, now also climate change, biology and AI). It is their judgement, not a measured chance. <a href="https://thebulletin.org/doomsday-clock/timeline/" rel="noopener">Their timeline</a>.</p>
+			</div>
+			<div class="tu-card">
+				<h2>What the 2026 Iran war has cost the US</h2>
+				<p class="tu-note">Published estimates, each with its date and source. No running total: no source gives a current daily rate.</p>
+				<div id="ww-costs"></div>
+				<p class="tu-note"><a href="/iran-war-tracker?tab=costs">More in the Iran War Tracker &rarr;</a></p>
+			</div>
+		</div>
+
+		<p class="ww-upd" id="ww-upd" aria-live="polite"></p>
+		<p class="tu-note ww-rel">Related: <a href="/signals?tab=geo">MES Market Signals</a> &middot; <a href="/iran-war-tracker">MES Iran War Tracker</a> &middot; <a href="/debt-clock">MES Debt Clock</a> &middot; <a href="/flights">MES Flight Tracker</a> &middot; <a href="/maps">MES Maps</a></p>
+	</div>
+{{SEO}}

@@ -299,3 +299,4 @@ body.dark-mode #sg.sg .sg-cx {background:rgba(0,0,0,0.7);}
 
 	#sg .sg-iwlink {margin:.2em 0 .8em;}
 	#sg .sg-iwlink a {display:inline-block;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:.35em .9em;text-decoration:none;}
+	#sg .sg-iwlink a + a {margin:.35em 0 0 .4em;}

@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Fri, 11 Dec 2026 06:15:00 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 12 Dec 2026 03:42:46 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Flight Simulator</title>
+    <link>https://mes.fm/flight-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/flight-simulator</guid>
+    <pubDate>Sat, 12 Dec 2026 03:42:46 GMT</pubDate>
+    <category>Tools</category>
+    <description>Fly a light plane or a stunt jet in 3D: take off, race through ring courses and dogfight computer planes or friends online. Easy or realistic controls.</description>
+    <media:thumbnail url="https://mes.fm/img/flight-simulator-logo.png"/>
+  </item>
   <item>
     <title>Iran War Tracker</title>
     <link>https://mes.fm/iran-war-tracker</link>
@@ -722,15 +731,6 @@
     <category>9/11 Truth</category>
     <description>MES compiles over an hour of 9/11 footage with electromagnetic field interference at the WTC, Pentagon and Shanksville: camera glitches, power outages, levitation reports and Earth&#x27;s magnetic field shifting. Mirrored from the Hive blockchain.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/24244XqiweEFHBsrHxS9Y7pu4M9Fq3VTuypqMNFHE3uEUeLmPH7y9mbmMZNAzaG2TJFZ3.jpeg"/>
-  </item>
-  <item>
-    <title>Watch</title>
-    <link>https://mes.fm/watch</link>
-    <guid isPermaLink="true">https://mes.fm/watch</guid>
-    <pubDate>Sun, 08 Nov 2026 05:18:10 GMT</pubDate>
-    <category>Tools</category>
-    <description>Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations or comments. Up next list, save for later, resume, speed.</description>
-    <media:thumbnail url="https://mes.fm/img/watch-logo.png"/>
   </item>
 </channel>
 </rss>
