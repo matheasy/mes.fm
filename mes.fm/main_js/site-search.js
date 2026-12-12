@@ -1198,4 +1198,44 @@
         };
         if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 8000 }); else setTimeout(run, 4000);
     })();
+    /* Light / dark button in every Fill window / full screen (2026-12-12): when something covers the window (a tool's own window
+       mode such as the 3D grapher's, a stage-ctl / MESPanel fill, real full screen) the header's #themeToggleBtn is out of reach.
+       A small round button then sits in the bottom-right corner of whatever covers the window (inside it, so it also shows in real
+       full screen) and clicks the header button, so the saved choice and the page's own dark rules stay in step. Skipped where the
+       covering card already has its own theme button (MESPanel's .mes-ptheme). Checked twice a second, only while the tab is visible. */
+    (function fillThemeBtn() {
+        var fb = null;
+        function hdr() { return document.getElementById("themeToggleBtn") || document.getElementById("themeToggle"); }
+        function cover() {
+            var fs = document.fullscreenElement || document.webkitFullscreenElement;
+            if (fs) return fs.tagName === "VIDEO" ? null : fs;
+            var w = window.innerWidth, h = window.innerHeight, el = document.elementFromPoint(w / 2, h / 2);
+            while (el && el !== document.body && el !== document.documentElement) {
+                if (el !== fb) {
+                    var cs = getComputedStyle(el);
+                    if (cs.position === "fixed") { var r = el.getBoundingClientRect(); if (r.width >= w * 0.8 && r.height >= h * 0.7) return el; }
+                }
+                el = el.parentElement;
+            }
+            return null;
+        }
+        function paint() { if (fb) { var d = document.body.classList.contains("dark-mode") || document.body.classList.contains("dark"); fb.textContent = d ? "☀︎" : "☾︎"; fb.title = d ? "Switch to light" : "Switch to dark"; fb.setAttribute("aria-label", fb.title); } }
+        function check() {
+            if (document.hidden) return;
+            var b = hdr(), c = b && cover();
+            var need = !!(c && !c.contains(b) && !c.querySelector(".mes-ptheme:not([hidden])"));
+            if (!need) { if (fb && fb.parentNode) fb.parentNode.removeChild(fb); return; }
+            if (!fb) {
+                fb = document.createElement("button"); fb.type = "button"; fb.id = "mes-fillthemebtn";
+                fb.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:2147483647;width:40px;height:40px;border-radius:50%;border:1px solid rgba(148,163,184,.55);background:rgba(15,23,42,.78);color:#f8fafc;font:20px/1 system-ui,sans-serif;cursor:pointer;opacity:.7;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0;display:flex;align-items:center;justify-content:center";
+                fb.addEventListener("mouseenter", function () { fb.style.opacity = "1"; });
+                fb.addEventListener("mouseleave", function () { fb.style.opacity = ".7"; });
+                fb.addEventListener("click", function () { var t = hdr(); if (t) t.click(); setTimeout(paint, 30); });
+            }
+            if (fb.parentNode !== c) c.appendChild(fb);
+            paint();
+        }
+        setInterval(check, 500);
+        document.addEventListener("fullscreenchange", function () { setTimeout(check, 60); });
+    })();
 })();
