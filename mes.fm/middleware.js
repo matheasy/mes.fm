@@ -63,6 +63,9 @@ export const config = {
     '/edits',
     '/edits/:path*',
     '/api/edits',
+    // the private livestream checklist (before each @mes / MES Truth stream)
+    '/stream-prep',
+    '/stream-prep/:path*',
     // Karo's dashboard for alpinewestcreative.com (stats, Search Console, SEO): pages at /awc/..., data at /api/awc/...
     // (her domain proxies /stats, /search-console, /seo there). Own login: karo / rome (mes / 911 works too).
     // MES Galleries owner page + its data (Karo's login works here too); the client page /galleries and /api/galleries stay public

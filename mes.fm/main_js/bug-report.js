@@ -7,7 +7,7 @@
 (function () {
     "use strict";
     if (window.MESBug) return;
-    var EXCLUDE = /^\/(ads|search-console|earnings|edits|dashboard|polls-stats|installs-admin|portfolio|taxes|sov|lp|assets|random-wallets|finance|mfa|cash|tokens|strategy|summary|awc|galleries-studio|404|f|r|ri)(\/|$)|_https?_/;
+    var EXCLUDE = /^\/(ads|search-console|earnings|edits|stream-prep|dashboard|polls-stats|installs-admin|portfolio|taxes|sov|lp|assets|random-wallets|finance|mfa|cash|tokens|strategy|summary|awc|galleries-studio|404|f|r|ri)(\/|$)|_https?_/;
     var API = "/api/bug-report", HIDE = "mes-bug:hide", MOCK = "mes-bug:mock", MIN_MS = 4000;
     var path = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
     if (EXCLUDE.test(path) || window.Capacitor || document.documentElement.hasAttribute("data-no-rating") ||

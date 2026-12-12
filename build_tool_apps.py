@@ -1595,6 +1595,15 @@ APPS = {
                 js_v="19", no_ads=True, no_comments=True,
                 pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
+    # MES Stream Prep (private, mes.fm/stream-prep, behind the middleware.js password like /edits): the checklist ticked off before each
+    # livestream, per channel (@mes / MES Truth): Days before / Day before / 1 hour before / Going live / After, editable lists (edits go into the
+    # current stream AND the channel's list new streams start from), past streams, notes, JSON backup. localStorage only (mes-stream-prep:v1).
+    # lib.js = MESStreamPrep (seed lists). Tests: node tool_apps_src/stream-prep-tests.js.
+    "stream-prep": dict(title="MES Stream Prep", page_title="MES Stream Prep: Livestream Checklist",
+                tag="Everything to switch before a livestream.", accent="#c0392b", dark="#962d22", tint="#fdecea",
+                desc="Private checklist for MES livestreams: YouTube, Rumble, Odysee, X, 3Speak, BitChute, OBS and chat settings per channel.",
+                js_v="1", no_ads=True, no_comments=True, logo_from="dashboard",
+                head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Polls owner page (private, mes.fm/polls-stats, behind the middleware.js password like /ads): polls made over time, votes, /polls page
     # views, question types, the reported / hidden queue (hide / unhide / keep / delete) and a searchable list of every kept poll, read from
     # api/polls-admin.js (index ZSET poll:all written by api/poll.js); Hive polls made with mes.fm from polls.hivehub.dev. lib.js = MESPollStats.

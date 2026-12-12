@@ -1,0 +1,52 @@
+	<div class="tu sp" id="sp" data-page-modes="3">
+		<nav class="mes-snav" data-cur="prep" aria-label="Stats pages"><a href="/stats">Site stats</a> <a href="/installs">App installs</a> <a href="/seo">SEO Checker</a></nav><script src="/main_js/stat-nav.js"></script>
+		<noscript><p class="tu-note">This page needs JavaScript.</p></noscript>
+
+		<div class="tu-card sp-head">
+			<div class="sp-row">
+				<div class="tu-seg sp-chan" id="sp-chan" role="group" aria-label="Channel">
+					<button type="button" data-ch="mes" aria-pressed="true">@mes (Math Easy Solutions)</button>
+					<button type="button" data-ch="truth" aria-pressed="false">MES Truth (@mestruth)</button>
+				</div>
+				<button type="button" class="tu-btn tu-btn--primary" id="sp-new">＋ New stream</button>
+			</div>
+			<div class="sp-row sp-meta">
+				<label class="sp-f sp-fname"><span>Stream</span><input type="text" id="sp-name" class="tu-input" placeholder="MES Livestream 146: ..." autocomplete="off"></label>
+				<label class="sp-f"><span>Date</span><input type="date" id="sp-date" class="tu-input"></label>
+			</div>
+			<div class="sp-prog" id="sp-prog" aria-live="polite"><div class="sp-bar"><i id="sp-barfill"></i></div><span id="sp-progtxt"></span></div>
+			<div class="sp-row sp-tools">
+				<button type="button" class="tu-chip" id="sp-edit" aria-pressed="false">✎ Edit list</button>
+				<button type="button" class="tu-chip" id="sp-hide" aria-pressed="false">Hide done</button>
+				<button type="button" class="tu-chip" id="sp-fold">Fold all</button>
+				<button type="button" class="tu-chip" id="sp-untick">Untick all</button>
+			</div>
+			<p class="tu-note sp-edithint" id="sp-edithint" hidden>Edit mode: changes go into this stream's list <b>and</b> the <span id="sp-chname"></span> list every new stream starts from. <button type="button" class="sp-link" id="sp-reset">Reset that list to the default</button></p>
+		</div>
+
+		<div id="sp-empty" class="tu-card sp-empty" hidden>
+			<p>No stream yet. Pick the channel above and press <b>＋ New stream</b>.</p>
+		</div>
+
+		<div id="sp-phases"></div>
+
+		<section class="tu-card sp-sec">
+			<h2>Notes for this stream</h2>
+			<textarea id="sp-notes" class="tu-input sp-notes" rows="3" placeholder="Keys used, problems, things to fix next time…"></textarea>
+		</section>
+
+		<section class="tu-card sp-sec">
+			<h2>Past streams</h2>
+			<div id="sp-hist" class="sp-hist"></div>
+		</section>
+
+		<section class="tu-card sp-sec">
+			<h2>Backup</h2>
+			<p class="tu-note">Everything is kept in this browser only. Download a backup to move it to another computer; restoring merges (the newer copy of each stream wins).</p>
+			<div class="sp-row">
+				<button type="button" class="tu-btn" id="sp-dl">⬇ Download backup</button>
+				<button type="button" class="tu-btn" id="sp-up">⬆ Restore backup…</button>
+				<input type="file" id="sp-file" accept=".json,application/json" hidden>
+			</div>
+		</section>
+	</div>
