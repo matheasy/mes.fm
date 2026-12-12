@@ -762,6 +762,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<select class="tu-select" id="tga-per"><option>24</option><option>36</option><option>60</option><option>120</option></select></div>
 				<label class="tga-chk"><input type="checkbox" id="tga-pics" checked> Pictures</label>
 				<label class="tga-chk"><input type="checkbox" id="tga-compact"> Compact</label>
+				<div class="tu-field tu-field--sm"><label class="tu-label" for="tga-tg">Telegram links open in</label>
+					<select class="tu-select" id="tga-tg"><option value="w">Telegram Web (one tab)</option><option value="t">t.me / the Telegram app</option></select></div>
 			</div>
 			<div class="tga-row">
 				<div class="tu-field tu-field--sm"><label class="tu-label" for="tga-sort">Sort by</label>
@@ -870,7 +872,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/telegram/js/telegram.js?v=2" defer></script>
+	<script src="/telegram/js/telegram.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

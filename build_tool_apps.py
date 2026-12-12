@@ -378,7 +378,7 @@ APPS = {
                      tag="Every post of the MES Links channel, searchable.", accent="#0e6f9e", dark="#0b5679", tint="#e1f2fb",
                      desc="Search every post of the MES Links Telegram channel (t.me/meslinks) since 2021: new videos and livestreams, #911Truth, the Hutchison Effect, math, science, crypto and Hive, memes and more. Filter by topic, year, kind of post or the site a post links to.",
                      meta_desc="Search every post of the MES Links Telegram channel (t.me/meslinks): videos, livestreams, 9/11 Truth, Hutchison Effect, math, crypto and memes.",
-                     js_v="2"),
+                     js_v="3"),
     # MES Storage Analyzer (2026-10-29, mes.fm/storage): WinDirStat / DaisyDisk in the browser. lib.js = MESStorage (scan of a FileSystemDirectoryHandle,
     # also run as a Blob Web Worker from its own source; model in typed arrays, squarify, sunburst, lists, CSV/JSON), tests tool_apps_src/storage-tests.js.
     "storage": dict(title="MES Storage Analyzer", page_title="Storage Analyzer: See What Is Taking Up Space in a Folder",

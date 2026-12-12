@@ -7,7 +7,7 @@
 	function $(id) { return document.getElementById(id); }
 	var esc = T.esc, KEY = 'mes-telegram:v1', LKEY = 'mes-telegram:latest', PER = { grid: 36, list: 60 };
 	// view options (this browser only): layout, columns, card size, text, pictures, compact, per page
-	var opt = { lay: 'mas', cols: 0, size: 'm', txt: 'short', pics: 1, compact: 0, per: { grid: 36, list: 60 } }, SIZE_EM = { s: 13, m: 17, l: 23 };
+	var opt = { lay: 'mas', cols: 0, size: 'm', txt: 'short', pics: 1, compact: 0, tg: (window.matchMedia && matchMedia('(pointer: fine)').matches ? 'w' : 't'), per: { grid: 36, list: 60 } }, SIZE_EM = { s: 13, m: 17, l: 23 };
 	var idx = null, chunks = {}, posts = [], allLoaded = false, loading = null, fresh = [], st = T.parseQuery(location.search), shown = [], open = {};
 	try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); if (!/[?&]view=/.test(location.search) && saved.view) st.view = saved.view;
 		if (saved.o) {
@@ -17,6 +17,7 @@
 			if (SIZE_EM[o.size]) opt.size = o.size;
 			if (/^(short|full|none)$/.test(o.txt)) opt.txt = o.txt;
 			opt.pics = o.pics === 0 ? 0 : 1; opt.compact = o.compact ? 1 : 0;
+			if (/^(w|t)$/.test(o.tg)) opt.tg = o.tg;
 			if (o.per) ['grid', 'list'].forEach(function (k) { if ([24, 36, 60, 120].indexOf(o.per[k]) >= 0) opt.per[k] = o.per[k]; });
 		}
 	} catch (e) { }
@@ -158,7 +159,7 @@
 	function drawOpts() {
 		var o = $('tga-opts'); o.dataset.v = st.view; o.dataset.auto = opt.cols ? '0' : '1';
 		$('tga-lay').value = opt.lay; $('tga-cols').value = String(opt.cols); $('tga-size').value = opt.size;
-		$('tga-txt').value = opt.txt; $('tga-per').value = String(opt.per[st.view]); $('tga-pics').checked = !!opt.pics; $('tga-compact').checked = !!opt.compact;
+		$('tga-txt').value = opt.txt; $('tga-per').value = String(opt.per[st.view]); $('tga-pics').checked = !!opt.pics; $('tga-tg').value = opt.tg; $('tga-compact').checked = !!opt.compact;
 	}
 	function setOpt(fn) { var first = (st.pg - 1) * PER[st.view]; fn(); st.pg = Math.floor(first / PER[st.view]) + 1; update(false, true); }
 	$('tga-lay').addEventListener('change', function () { var v = this.value; setOpt(function () { opt.lay = v; }); });
@@ -167,6 +168,19 @@
 	$('tga-txt').addEventListener('change', function () { var v = this.value; setOpt(function () { opt.txt = v; }); });
 	$('tga-per').addEventListener('change', function () { var v = +this.value; setOpt(function () { opt.per[st.view] = v; }); });
 	$('tga-pics').addEventListener('change', function () { var v = this.checked ? 1 : 0; setOpt(function () { opt.pics = v; }); });
+	/* Telegram links (2026-12-12): "Telegram Web" opens every t.me/meslinks link in ONE web.telegram.org tab (window name mes-tgweb),
+	   jumping to the post with Telegram Web's own tg:// address hash, so the next click reuses that tab instead of opening another.
+	   (A page can only reuse a tab it opened itself, so a Telegram Web tab opened by hand is not reused.) "t" = t.me as before. */
+	$('tga-tg').addEventListener('change', function () { var v = this.value; setOpt(function () { opt.tg = v; }); });
+	root.addEventListener('click', function (e) {
+		if (opt.tg !== 'w' || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+		var a = e.target.closest && e.target.closest('a[href^="https://t.me/"]'); if (!a) return;
+		var m = /^https:\/\/t\.me\/([A-Za-z0-9_]{4,})(?:\/(\d+))?\/?$/.exec(a.getAttribute('href') || ''); if (!m) return;
+		e.preventDefault();
+		var tg = 'tg://resolve?domain=' + m[1] + (m[2] ? '&post=' + m[2] : '');
+		var w = window.open('https://web.telegram.org/k/#?tgaddr=' + encodeURIComponent(tg), 'mes-tgweb');
+		if (w) try { w.focus(); } catch (x) { }
+	}, true);
 	$('tga-compact').addEventListener('change', function () { var v = this.checked ? 1 : 0; setOpt(function () { opt.compact = v; }); });
 
 	function render() {
