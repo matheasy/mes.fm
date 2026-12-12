@@ -531,7 +531,7 @@
 		' <span class="sc-chips" id="sc-pfs"></span>',
 		' <button type="button" class="sc-btn" id="sc-paid" aria-pressed="false" title="Show only Super Chats, stickers, memberships, bits, subs and tips">$ Tips only</button>',
 		' <span class="sc-sp"></span>',
-		' <button type="button" class="sc-btn" id="sc-sm" title="Smaller text" aria-label="Smaller text">A-</button><span class="sc-pct" id="sc-pct" title="Text size (click to reset)" role="button" tabindex="0"></span><button type="button" class="sc-btn" id="sc-lg" title="Bigger text" aria-label="Bigger text">A+</button>',
+		' <span class="sc-tsz"><button type="button" class="sc-btn" id="sc-sm" title="Smaller text" aria-label="Smaller text">A-</button><span class="sc-pct" id="sc-pct" title="Text size (click to reset)" role="button" tabindex="0"></span><button type="button" class="sc-btn" id="sc-lg" title="Bigger text" aria-label="Bigger text">A+</button></span>',
 		' <button type="button" class="sc-btn" id="sc-gear" aria-expanded="false" aria-controls="sc-setup" title="Show or hide the settings">⚙ <span id="sc-gearlbl">Settings</span></button>',
 		MODE === 'dock' ? ' <button type="button" class="sc-btn" id="sc-htopon" title="Hide this top part (channels, buttons, settings, status lines) (T)">▴ Hide top</button> <button type="button" class="sc-btn" id="sc-bareon" title="Hide the top and the bottom: only the messages show (B)">⤢ Messages only</button>' : '',
 		'</div>',
