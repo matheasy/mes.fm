@@ -75,7 +75,7 @@
 		var cur = nav.getAttribute("data-cur") || "";
 		var owner = false;
 		try { owner = localStorage.getItem("mes-owner") === "1"; } catch (e) {}
-		PAGES.forEach(function (p) { if (p[0] === cur && p[3]) owner = true; });
+		PAGES.forEach(function (p) { if (p[0] === cur && p[3]) { owner = true; try { localStorage.setItem("mes-owner", "1"); } catch (e) {} } });   // a private page = the owner: show the owner tabs on the public pages too
 		var extras = [].slice.call(nav.querySelectorAll("a.mes-snav-x")).map(function (a) {
 			return { href: a.getAttribute("href"), text: a.textContent.trim(), ext: /^https?:/i.test(a.getAttribute("href") || "") };
 		});

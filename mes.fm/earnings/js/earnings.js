@@ -12,6 +12,8 @@
   var SEOL = ['gc'];
   try { var sv = localStorage.getItem('mes-ads:seo'); if (sv != null) SEOL = sv ? sv.split(',') : []; } catch (e) {}
   SEOL = SEOL.filter(function (x) { return /^(gc|gi|bc|bi)$/.test(x); });
+  var SHOW = { rev: 1, prem: 1, ai: 1, sp: 1 };   // money series on the day chart; hidden ones in localStorage mes-ads:hide
+  try { (localStorage.getItem('mes-ads:hide') || '').split(',').forEach(function (k) { if (k in SHOW) SHOW[k] = 0; }); } catch (e) {}
   var SEON = { gc: 'Google clicks', gi: 'Google impressions', bc: 'Bing clicks', bi: 'Bing impressions' };
   var esc = function (s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; };
   var $ = function (id) { return document.getElementById(id); };
@@ -431,6 +433,14 @@
   var shortN = function (v) { return v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : v >= 1e3 ? +(v / 1e3).toFixed(1) + 'k' : String(Math.round(v)); };
   function paintSeoT() { document.querySelectorAll('#ad-seot button[data-g]').forEach(function (b) { b.setAttribute('aria-pressed', SEOL.indexOf(b.dataset.g) !== -1 ? 'true' : 'false'); }); }
   paintSeoT();
+  function paintShow() { document.querySelectorAll('#ad-shows button[data-s]').forEach(function (b) { b.setAttribute('aria-pressed', SHOW[b.dataset.s] ? 'true' : 'false'); }); }
+  paintShow();
+  $('ad-shows').onclick = function (e) {
+    var b = e.target.closest('button[data-s]'); if (!b) return;
+    SHOW[b.dataset.s] = SHOW[b.dataset.s] ? 0 : 1;
+    try { localStorage.setItem('mes-ads:hide', Object.keys(SHOW).filter(function (k) { return !SHOW[k]; }).join(',')); } catch (x) {}
+    paintShow(); if (DATA) render();
+  };
   $('ad-seot').onclick = function (e) {
     var b = e.target.closest('button[data-g]'); if (!b) return;
     var i = SEOL.indexOf(b.dataset.g);
@@ -484,7 +494,9 @@
     var W = box.clientWidth || 600, H = box.clientHeight || 200, padL = 46, padB = 22, padT = 8, padR = seo.length ? 44 : 8;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     if (!days.length) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" fill="currentColor" font-size="13">No data yet</text>'; svg.style.color = 'var(--ad-muted)'; return; }
-    var max = 0; days.forEach(function (x) { max = Math.max(max, x.rev + (x.prem || 0) + (x.ai || 0), x.spend); });
+    // hidden series are drawn as 0 (and leave the scale), so the bars that stay keep stacking from the axis
+    days = days.map(function (x) { var o = Object.assign({}, x); o.rev = SHOW.rev ? x.rev : 0; o.prem = SHOW.prem ? x.prem : 0; o.ai = SHOW.ai ? x.ai : 0; o.spRaw = x.spend; o.revRaw = x.rev; o.premRaw = x.prem; o.aiRaw = x.ai; return o; });
+    var max = 0; days.forEach(function (x) { max = Math.max(max, x.rev + (x.prem || 0) + (x.ai || 0), SHOW.sp ? x.spend : 0); });
     var nice = niceTop(max);
     var smax = 0; days.forEach(function (x) { var g = gmap[x.d]; if (g) seo.forEach(function (k) { if (g[k] != null) smax = Math.max(smax, g[k]); }); });
     var snice = niceTop(smax);
@@ -518,9 +530,10 @@
     var pts = days.map(function (x, i) { return cx(i).toFixed(1) + ',' + y(x.spend).toFixed(1); });
     var lastToday = days.length > 1 && days[days.length - 1].d === DATA.today;
     var solid = lastToday ? pts.slice(0, -1) : pts;
+    if (!SHOW.sp) { solid = []; lastToday = false; }
     if (solid.length > 1) s += '<polyline points="' + solid.join(' ') + '" fill="none" stroke="' + cSp + '" stroke-width="2.8" stroke-linejoin="round"/>';
     if (lastToday) s += '<polyline points="' + pts.slice(-2).join(' ') + '" fill="none" stroke="' + cSp + '" stroke-width="2.8" stroke-dasharray="5 4"/>';
-    if (days.length === 1) s += '<circle cx="' + pts[0].split(',')[0] + '" cy="' + pts[0].split(',')[1] + '" r="4" fill="' + cSp + '"/>';
+    if (days.length === 1 && SHOW.sp) s += '<circle cx="' + pts[0].split(',')[0] + '" cy="' + pts[0].split(',')[1] + '" r="4" fill="' + cSp + '"/>';
     // search lines: a gap where Search Console has no number yet (it lags 2-3 days), never a drop to 0
     seo.forEach(function (k) {
       var col = cv('--ad-' + k), dash = k.charAt(0) === 'b' ? ' stroke-dasharray="6 4"' : '', run = [], out = '';
@@ -537,14 +550,16 @@
     chartPick({ box: box, read$: $('ad-read'), n: days.length, W: W, padL: padL, bw: bw, cx: cx, y0: padT + ih, y1: padT,
       sel: SEL, setSel: function (i) { SEL = i; }, getSel: function () { return SEL; }, day: function (i) { return days[i].d; },
       dots: function (i) {
-        var x = days[i], gx = gmap[x.d], d = [[y(x.rev + (x.prem || 0) + (x.ai || 0)), cRev], [y(x.spend), cSp]];
+        var x = days[i], gx = gmap[x.d], d = [];
+        if (SHOW.rev || SHOW.prem || SHOW.ai) d.push([y(x.rev + (x.prem || 0) + (x.ai || 0)), cRev]);
+        if (SHOW.sp) d.push([y(x.spend), cSp]);
         seo.forEach(function (k) { if (gx && gx[k] != null) d.push([y2(gx[k]), cv('--ad-' + k)]); });
         return d;
       },
       read: function (i) {
         var x = days[i], gx = gmap[x.d], showB = SEOL.some(function (k) { return k.charAt(0) === 'b'; });
         var h = '<b>' + esc(x.d) + (x.d === DATA.today ? ' (today, so far)' : '') + '</b>' +
-          '<span class="ad-read__s">Earned <b>' + R(money(x.rev)) + '</b>' + (x.prem ? '+ Premium <b>' + PM(money(x.prem)) + '</b>' : '') + (x.ai ? '+ AI <b>' + AI(money(x.ai)) + '</b>' : '') + '</span>' +
+          '<span class="ad-read__s">Earned <b>' + R(money(x.revRaw)) + '</b>' + (x.premRaw ? '+ Premium <b>' + PM(money(x.premRaw)) + '</b>' : '') + (x.aiRaw ? '+ AI <b>' + AI(money(x.aiRaw)) + '</b>' : '') + '</span>' +
           '<span class="ad-read__s">Spent <b>' + C(money(x.spend)) + '</b></span>' +
           '<span class="ad-read__s ad-read__m">' + int(x.pv) + ' views · ' + int(x.clicks) + ' ad clicks</span>';
         if (gx && gx.gc != null) h += '<span class="ad-read__s"><span style="color:var(--ad-gc)">Google ' + int(gx.gc) + ' cl</span><span class="ad-read__m">' + (narrow ? shortN(gx.gi) : int(gx.gi)) + ' impr.' + (gx.gf ? ' (fresh)' : '') + '</span></span>';
