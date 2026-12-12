@@ -415,7 +415,7 @@ SECTIONS = [
   ]),
   ('support', 'Support MES', 'Support MES', 'Store, donations and crypto addresses.', [
     ('Store', [
-      R('MES Store', 'https://mes-store.creator-spring.com/', 'MES shirts and merch.', [('mes.fm/store', 'https://mes.fm/store'), ('On YouTube', 'https://www.youtube.com/@mes/store')]),
+      R('MES Store', 'https://mes-store.creator-spring.com/', 'MES shirts and merch.', [('mes.fm/store', 'https://mes.fm/shop'), ('On YouTube', 'https://www.youtube.com/@mes/store')]),
     ]),
     ('Donate', [
       R('Donate page', 'https://mes.fm/donate', 'All the ways to support MES.'),

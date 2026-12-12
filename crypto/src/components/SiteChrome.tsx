@@ -53,7 +53,7 @@ const MENU_LINKS = [
   { label: 'Tools', href: 'https://mes.fm/tools' },
   { label: 'Puzzles', href: 'https://mes.fm/puzzles' },
   { label: 'Memes', href: 'https://mes.fm/memes' },
-  { label: 'Store', href: 'https://mes.fm/store', external: true },
+  { label: 'Store', href: 'https://mes.fm/shop', external: true },
   { label: 'Subscribe', href: 'https://matheasy.substack.com/', external: true },
   { label: 'Donate', href: 'https://mes.fm/donate', external: true },
   { label: 'Contact Us', href: 'https://mes.fm/contact' },
