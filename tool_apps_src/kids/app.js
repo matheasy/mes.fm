@@ -201,21 +201,57 @@
 			setTimeout(fin, maxMs || 8000);
 		});
 	}
+
+	// ---------- my own voice: a grown-up's recordings, kept only in this browser (IndexedDB "mes-kids-voice", store "clips") ----------
+	// key = MESKids.recKey(card id, "say" | "snd") -> {t, type, ms, blob}; deletes are remembered as tombstones (localStorage "mes-kids:recdel")
+	// so a cloud file / backup merges with another device's (MESKids.recMerge). Nothing is ever sent to mes.fm.
+	var MINE = {}, MINE_URL = {}, MDEL = {}, mineDb = null;
+	try { MDEL = JSON.parse(localStorage.getItem("mes-kids:recdel") || "{}") || {}; } catch (e) { MDEL = {}; }
+	function saveDel() { try { localStorage.setItem("mes-kids:recdel", JSON.stringify(MDEL)); } catch (e) {} }
+	function mdb() {
+		if (mineDb) return mineDb;
+		mineDb = new Promise(function (res, rej) {
+			if (!window.indexedDB) return rej(new Error("no IndexedDB"));
+			var rq = indexedDB.open("mes-kids-voice", 1);
+			rq.onupgradeneeded = function () { rq.result.createObjectStore("clips"); };
+			rq.onsuccess = function () { res(rq.result); }; rq.onerror = function () { rej(rq.error); };
+		});
+		mineDb.catch(function () {});
+		return mineDb;
+	}
+	function mtx(mode_, fn) { return mdb().then(function (db) { return new Promise(function (res, rej) { var tx = db.transaction("clips", mode_), st = tx.objectStore("clips"), out = fn(st); tx.oncomplete = function () { res(out && "result" in out ? out.result : undefined); }; tx.onerror = function () { rej(tx.error); }; }); }); }
+	var mineReady = mdb().then(function (db) {
+		return new Promise(function (res) {
+			var st = db.transaction("clips").objectStore("clips"), rq = st.openCursor();
+			rq.onsuccess = function () { var c = rq.result; if (!c) return res(); var v = c.value; if (v && v.blob) MINE[c.key] = v; c.continue(); };
+			rq.onerror = function () { res(); };
+		});
+	}).catch(function () {}).then(function () { if (cur() && play_ === "learn") $("kd-snd").hidden = !sndShown(cur()); });
+	function mineUrl(key) {
+		if (!S.mine || !MINE[key]) return "";
+		if (!MINE_URL[key]) MINE_URL[key] = URL.createObjectURL(MINE[key].blob);
+		return MINE_URL[key];
+	}
+	function dropUrl(key) { if (MINE_URL[key]) { URL.revokeObjectURL(MINE_URL[key]); delete MINE_URL[key]; } }
+	function putClip(key, v) { MINE[key] = v; dropUrl(key); delete MDEL[key]; saveDel(); return mtx("readwrite", function (st) { st.put(v, key); }); }
+	function delClip(key, t) { delete MINE[key]; dropUrl(key); MDEL[key] = t || Date.now(); saveDel(); return mtx("readwrite", function (st) { st.delete(key); }); }
+	function sndShown(it) { return !S.mute && it && it.cat === "animals" && (it.snd || it.sw || !!mineUrl(K.recKey(it.id, "snd"))); }
 	// The full "say this card" sequence; a newer call cancels an older one
 	function sayCard(it, opts) {
 		opts = opts || {};
 		stopAll(); var tk = token;
-		if (K.isStory && K.isStory(it)) return say(K.storyText(it, true), tk);
-		var isAnimal = it.cat === "animals", rec = isAnimal && S.snd ? K.soundFor(it) : "";
+		if (K.isStory && K.isStory(it)) { var myPage = mineUrl(K.recKey(it.id, "say")); return myPage ? play(myPage, 1, 70000) : say(K.storyText(it, true), tk); }
+		var isAnimal = it.cat === "animals", mySay = mineUrl(K.recKey(it.id, "say")), mySnd = isAnimal ? mineUrl(K.recKey(it.id, "snd")) : "";
+		var rec = isAnimal && (S.snd || opts.soundOnly) ? mySnd || (S.snd ? K.soundFor(it) : "") : "";
 		var text = K.speakText(it, { count: S.count, soundWord: false });
-		var p = opts.soundOnly ? Promise.resolve() : say(text, tk);
+		var p = opts.soundOnly ? Promise.resolve() : mySay ? play(mySay, 1, 70000) : say(text, tk);
 		if (isAnimal) {
 			p = p.then(function () {
 				if (tk !== token) return;
-				if (rec) return play(rec);
+				if (rec) return play(rec, 1, 15000);
 				if (it.sw && (S.sw || opts.soundOnly)) return say(it.sw + "!", tk);
 			}).then(function () {
-				if (tk !== token || opts.soundOnly || !rec || !S.sw || !it.sw) return;
+				if (tk !== token || opts.soundOnly || !rec || !S.sw || !it.sw || mySay || mySnd) return;
 				return say("The " + it.word.toLowerCase() + " says " + it.sw.toLowerCase() + "!", tk);
 			});
 		}
@@ -255,7 +291,7 @@
 			subEl.textContent = S.showWord ? K.subLabel(it) : "";
 			posEl.textContent = (idx + 1) + " / " + order.length;
 		}
-		$("kd-snd").hidden = S.mute || !(it.cat === "animals" && (it.snd || it.sw));
+		$("kd-snd").hidden = !sndShown(it);
 		cardEl.classList.remove("kd-in", "kd-l", "kd-r"); void cardEl.offsetWidth;
 		cardEl.classList.add(lastDir < 0 ? "kd-l" : lastDir > 0 ? "kd-r" : "kd-in");
 		if (speak && S.auto && unlocked) sayCard(it);
@@ -270,7 +306,7 @@
 		var b = $("kd-mute"); if (b) { b.setAttribute("aria-pressed", S.mute ? "true" : "false"); b.innerHTML = S.mute ? '<span aria-hidden="true">🔇</span><span class="kd-tl">Sound off</span>' : '<span aria-hidden="true">🔊</span><span class="kd-tl">Sound on</span>'; }
 		$("kd-say").hidden = !!S.mute;
 		if (S.mute) stopAll();
-		if (cur() && play_ === "learn") $("kd-snd").hidden = S.mute || !(cur().cat === "animals" && (cur().snd || cur().sw));
+		if (cur() && play_ === "learn") $("kd-snd").hidden = !sndShown(cur());
 	}
 	// slideshow
 	var advT;
@@ -335,7 +371,7 @@
 		Array.prototype.forEach.call($("kd-ages").children, function (b) { b.setAttribute("aria-selected", String(+b.getAttribute("data-age") === a)); });
 		if (user) { unlock(); lastKey = ""; render(true); }
 	}
-	function askAgain() { if (play_ === "math") { if (mq) { stopAll(); say(mq.say, token); } return; } var it = cur(); stopAll(); var tk = token; say(K.findPrompt(it), tk).then(function () { if (tk === token && it.cat === "animals" && it.snd && S.snd) play(K.soundFor(it)); }); }
+	function askAgain() { if (play_ === "math") { if (mq) { stopAll(); say(mq.say, token); } return; } var it = cur(); stopAll(); var tk = token; say(K.findPrompt(it), tk).then(function () { if (tk !== token || it.cat !== "animals" || !S.snd) return; var m = mineUrl(K.recKey(it.id, "snd")); if (m || it.snd) play(m || K.soundFor(it)); }); }
 	function pick(btn, it) {
 		if (!quiz || quiz.solved) return;
 		unlocked = true;
@@ -587,7 +623,7 @@
 		seg("kd-o-pics", S.pics, function (v) { S.pics = v; save(); picsUi(); render(false); });
 		seg("kd-o-theme", S.theme, function (v) { S.theme = v; save(); root.setAttribute("data-theme", v); });
 		seg("kd-o-style", S.style, function (v) { var st = K.STYLES[v]; if (!st) return; S.style = v; S.rate = st.rate; S.pitch = st.pitch; save(); stopAll(); unlock(); say("Hello! Look, a cow. Moo!", token); });
-		aiUi();
+		aiUi(); mineUi();
 		$("kd-rate").value = S.rate; rateOut();
 		$("kd-pitch").value = S.pitch; $("kd-pitch-v").textContent = S.pitch.toFixed(2);
 		fillVoices();
@@ -602,7 +638,7 @@
 		lastFocus = document.activeElement; stopAll(); clearTimeout(advT);
 		syncSet(); setEl.hidden = false; $("kd-set-x").focus();
 	}
-	function closeSet(quiet) { if (setEl.hidden) return; setEl.hidden = true; if (!quiet) { render(false); if (lastFocus && lastFocus.focus) lastFocus.focus(); } armAdv(); }
+	function closeSet(quiet) { if (setEl.hidden) return; stopRec(); setEl.hidden = true; if (!quiet) { render(false); if (lastFocus && lastFocus.focus) lastFocus.focus(); } armAdv(); }
 	$("kd-set-x").addEventListener("click", function () { closeSet(); });
 	$("kd-set-done").addEventListener("click", function () { closeSet(); });
 	setEl.addEventListener("click", function (e) { if (e.target === setEl) closeSet(); });
@@ -667,6 +703,155 @@
 	if (window.MESVoicePicker && vsel) window.MESVoicePicker.enhance(vsel, { sample: "Hello! Look, a cow. Moo!" });
 	if (synth) { loadVoices(); try { synth.addEventListener("voiceschanged", loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; } setTimeout(loadVoices, 600); }
 
+
+	// ---------- my own voice: the Grown-ups list (record / play / delete per card), backup file, cloud file ----------
+	var recNow = null, minePainted = false;
+	function fmtS(ms) { return (ms / 1000).toFixed(1).replace(/\.0$/, "") + " s"; }
+	function mineNote(t) { var n = $("kd-mine-note"); if (n) n.textContent = t || ""; }
+	function mineRows() {
+		var q = fold($("kd-mine-q").value).trim().split(/\s+/).filter(Boolean), out = [];
+		var curId = order[idx];
+		pool.forEach(function (id) { var it = K.BY_ID[id], t = lstText(it); if (q.every(function (w) { return t.indexOf(w) >= 0; })) out.push(it); });
+		out.sort(function (a, b) { return (b.id === curId) - (a.id === curId); });   // the card on screen first
+		return out;
+	}
+	function recCtl(it, kind) {
+		var key = K.recKey(it.id, kind), c = MINE[key], on = recNow && recNow.key === key;
+		var lab = kind === "snd" ? "Sound" : it.story ? "Page" : "Word";
+		return '<span class="kd-mine-k" data-key="' + esc(key) + '"><span class="kd-mine-l">' + lab + "</span>" +
+			'<button type="button" class="kd-mbtn kd-mbtn--rec' + (on ? " is-on" : "") + '" data-a="rec" aria-label="' + (on ? "Stop recording" : "Record") + " " + esc(lab.toLowerCase() + ": " + it.word) + '">' + (on ? "■ Stop" : "● Record") + "</button>" +
+			(c ? '<button type="button" class="kd-mbtn" data-a="play" aria-label="Play my recording">▶ ' + esc(fmtS(c.ms || 0)) + '</button><button type="button" class="kd-mbtn kd-mbtn--x" data-a="del" aria-label="Delete my recording">✕</button>' : "") + "</span>";
+	}
+	function paintMine() {
+		var box = $("kd-mine-list"); if (!box) return;
+		var rows = mineRows(), html = "", n = Object.keys(MINE).length;
+		rows.slice(0, 200).forEach(function (it) {
+			html += '<div class="kd-mine-row' + (it.id === order[idx] ? " is-cur" : "") + '"><span class="kd-mine-pic">' + lstPic(it) + '</span><span class="kd-mine-w">' + esc(it.story ? it.word + " · page " + it.page : K.label(it, S.lcase)) + "</span>" +
+				'<span class="kd-mine-c">' + recCtl(it, "say") + (it.cat === "animals" ? recCtl(it, "snd") : "") + "</span></div>";
+		});
+		box.innerHTML = html || '<p class="kd-small">No card matches.</p>';
+		$("kd-mine-n").textContent = n ? n + " recording" + (n > 1 ? "s" : "") + " on this device" : "No recordings yet";
+		minePainted = true;
+	}
+	function pickMime() { var a = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"]; for (var i = 0; i < a.length; i++) try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(a[i])) return a[i]; } catch (e) {} return ""; }
+	function stopRec() { if (recNow && recNow.mr && recNow.mr.state !== "inactive") try { recNow.mr.stop(); } catch (e) {} }
+	function startRec(key) {
+		if (recNow) { var same = recNow.key === key; stopRec(); if (same) return; }
+		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { mineNote("This browser can't record sound. Try Chrome, Edge, Firefox or Safari (on an iPhone or iPad: Safari 14.5 or newer)."); return; }
+		stopAll();
+		var it = K.BY_ID[key.split("|")[0]], max = K.recMaxMs(it);
+		recNow = { key: key, mr: null };
+		paintMine(); mineNote("Getting the microphone…");
+		navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
+			if (!recNow || recNow.key !== key) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+			var mime = pickMime(), chunks = [], mr, t0 = Date.now();
+			try { mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 64000 }) : new MediaRecorder(stream); } catch (e) { mr = new MediaRecorder(stream); }
+			recNow.mr = mr;
+			mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+			mr.onstop = function () {
+				stream.getTracks().forEach(function (t) { t.stop(); });
+				clearInterval(recNow && recNow.tick); clearTimeout(recNow && recNow.cut);
+				var ms = Date.now() - t0, blob = new Blob(chunks, { type: (mr.mimeType || mime || "audio/webm").split(";")[0] === "audio/mp4" ? "audio/mp4" : mr.mimeType || mime || "audio/webm" });
+				recNow = null;
+				if (ms < 350 || blob.size < 200) { mineNote("That was too short: press ● Record, speak, then press ■ Stop."); paintMine(); return; }
+				putClip(key, { t: Date.now(), type: blob.type, ms: ms, blob: blob }).catch(function () { mineNote("Couldn't save the recording in this browser (private window or no storage space?)."); }).then(function () {
+					paintMine(); mineNote("Saved on this device (" + fmtS(ms) + ").");
+					if (!S.mine) { S.mine = true; save(); var c = $("kd-o-mine"); if (c) c.checked = true; }
+					cloudChanged();
+					unlock(); stopAll(); play(MINE_URL[key] || mineUrl(key), 1, 70000);
+					if (cur() && play_ === "learn") $("kd-snd").hidden = !sndShown(cur());
+				});
+			};
+			mr.start(250);
+			recNow.tick = setInterval(function () { mineNote("● Recording " + fmtS(Math.round((Date.now() - t0) / 100) * 100) + " (stops by itself at " + fmtS(max) + ")"); }, 200);
+			recNow.cut = setTimeout(stopRec, max);
+		}, function (e) {
+			recNow = null; paintMine();
+			mineNote(e && e.name === "NotAllowedError" ? "The microphone isn't allowed. Allow it for mes.fm in the browser's site settings (the 🔒 or ⓘ next to the address), then try again." : e && e.name === "NotFoundError" ? "No microphone was found on this device." : "Couldn't start the microphone.");
+		});
+	}
+	$("kd-mine-list").addEventListener("click", function (e) {
+		var b = e.target.closest("button[data-a]"); if (!b) return;
+		var key = b.closest(".kd-mine-k").getAttribute("data-key"), a = b.getAttribute("data-a");
+		if (a === "rec") return startRec(key);
+		if (a === "play") { unlock(); stopAll(); var u = MINE_URL[key] || (MINE[key] ? (MINE_URL[key] = URL.createObjectURL(MINE[key].blob)) : ""); if (S.mute) mineNote("Silent mode is on, so nothing plays. Untick 🔇 No sound at all above to hear it."); else play(u, 1, 70000); return; }
+		if (a === "del") { if (!confirm("Delete this recording? The card goes back to the voice.")) return; delClip(key).then(function () { paintMine(); mineNote("Deleted."); cloudChanged(); if (cur() && play_ === "learn") $("kd-snd").hidden = !sndShown(cur()); }); }
+	});
+	$("kd-mine-q").addEventListener("input", paintMine);
+	// backup file: JSON with the clips as base64 (MESKids.recBackup); restoring merges (newest wins)
+	function b64of(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(",")[1] || ""); }; r.onerror = function () { rej(r.error); }; r.readAsDataURL(blob); }); }
+	function blobOf(b64, type) { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type }); }
+	function mineBackupText() {
+		var keys = Object.keys(MINE), clips = {};
+		return Promise.all(keys.map(function (k) { return b64of(MINE[k].blob).then(function (b) { clips[k] = { t: MINE[k].t, type: MINE[k].type || MINE[k].blob.type, ms: MINE[k].ms || 0, b64: b }; }); })).then(function () { return JSON.stringify(K.recBackup(clips, MDEL)); });
+	}
+	// restore = a backup file the grown-up picked: its recordings come back even if they were deleted here since (no tombstones);
+	// a cloud file is a sync, so a delete made on this device later still wins
+	function mineMergeIn(text, restore) {
+		var inc = K.recRead(text), base = { clips: {}, del: restore ? {} : MDEL };
+		Object.keys(MINE).forEach(function (k) { base.clips[k] = { t: MINE[k].t }; });
+		var m = K.recMerge(base, inc), jobs = [];
+		m.add.forEach(function (k) { var c = inc.clips[k]; jobs.push(putClip(k, { t: restore ? Date.now() : c.t, type: c.type, ms: c.ms, blob: blobOf(c.b64, c.type) })); });
+		m.drop.forEach(function (k) { jobs.push(delClip(k, m.del[k])); });
+		Object.keys(m.del).forEach(function (k) { if (!MINE[k] && (!MDEL[k] || MDEL[k] < m.del[k])) MDEL[k] = m.del[k]; }); saveDel();
+		return Promise.all(jobs).then(function () { paintMine(); if (cur() && play_ === "learn") $("kd-snd").hidden = !sndShown(cur()); return m; });
+	}
+	$("kd-mine-dl").addEventListener("click", function () {
+		if (!Object.keys(MINE).length) { mineNote("There are no recordings to back up yet."); return; }
+		mineBackupText().then(function (txt) {
+			var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = "MES Kids voice.json";
+			document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+			mineNote("Downloaded \"MES Kids voice.json\". Open it with ⬆ Restore a backup on another device.");
+		});
+	});
+	$("kd-mine-file").addEventListener("change", function () {
+		var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+		f.text().then(function (t) { return mineMergeIn(t, true); }).then(function (m) { mineNote("Restored: " + m.add.length + " recording" + (m.add.length === 1 ? "" : "s") + " added or updated" + (m.drop.length ? ", " + m.drop.length + " deleted" : "") + "."); cloudChanged(); }, function (e) { mineNote(e.message || "Couldn't read that file."); });
+	});
+	$("kd-mine-clear").addEventListener("click", function () {
+		var keys = Object.keys(MINE); if (!keys.length) { mineNote("There are no recordings yet."); return; }
+		if (!confirm("Delete all " + keys.length + " recordings on this device? (A cloud copy updates too, if you use one.)")) return;
+		var t = Date.now(); Promise.all(keys.map(function (k) { return delClip(k, t); })).then(function () { paintMine(); mineNote("All recordings deleted."); cloudChanged(); if (cur() && play_ === "learn") $("kd-snd").hidden = !sndShown(cur()); });
+	});
+	// cloud: /main_js/cloud-files.js (loaded when the settings open, or at start when a cloud file is already linked) keeps one file
+	// "MES Kids voice.json" in MES Apps/Kids of the grown-up's own OneDrive / Google Drive / Dropbox (or a synced folder), merged on open
+	var cloud = null, cdoc = { name: "MES Kids voice.json" }, cloudSig = null, cloudP = null, CKEY = "mes-kids:cloud";
+	function mineSig() { var c = {}; Object.keys(MINE).forEach(function (k) { c[k] = { t: MINE[k].t }; }); return K.recSig(c, MDEL); }
+	function cloudKeep() { var l = cloud && cloud.link(cdoc); try { if (l) localStorage.setItem(CKEY, JSON.stringify({ p: l.p, ref: l.ref, name: l.name, ver: l.ver, hid: cdoc.__mclId, dir: l.dir })); } catch (e) {} }
+	function cloudChanged() { if (cloud && cloud.linked(cdoc)) cloud.changed(cdoc); }
+	function cloudLoad() {
+		if (cloudP) return cloudP;
+		cloudP = new Promise(function (res, rej) { if (window.MESCloud) return res(); var sc = document.createElement("script"); sc.src = "/main_js/cloud-files.js?v=3"; sc.onload = res; sc.onerror = function () { rej(new Error("load")); }; document.head.appendChild(sc); }).then(function () {
+			return mineReady.then(function () {
+				cloud = window.MESCloud.attach({
+					app: "kids", folder: "MES Apps/Kids", what: "voice file", title: "MES Kids", defExt: "json", btnClass: "kd-sbtn", mount: $("kd-mine-sync"), before: $("kd-mine-dl"),
+					toast: function (t) { mineNote(t); toast(t); },
+					exts: [".json"], accept: [{ description: "MES Kids voice", accept: { "application/json": [".json"] } }],
+					doc: function () { return cdoc; }, name: function (d) { return d.name || "MES Kids voice.json"; },
+					bytes: function () { return mineBackupText().then(function (t) { return new TextEncoder().encode(t); }); },
+					open: function (u8, name) { cdoc = { name: name }; cloudSig = null; setTimeout(function () { mineMergeIn(new TextDecoder().decode(u8)).then(function (m) { mineNote("Opened " + name + ": " + m.add.length + " recording" + (m.add.length === 1 ? "" : "s") + " added or updated."); cloudKeep(); cloud.changed(cdoc); }, function (e) { mineNote(e.message); }); }, 0); return cdoc; },
+					dirty: function () { return cloudSig !== mineSig(); },
+					markDirty: function () { cloudSig = null; },
+					saved: function (d, name) { d.name = name; cloudSig = mineSig(); cloudKeep(); }
+				});
+				var k = null; try { k = JSON.parse(localStorage.getItem(CKEY) || "null"); } catch (e) {}
+				if (k && k.p !== "file") { cdoc = { name: k.name, __mcl: { p: k.p, ref: k.ref, name: k.name, ver: k.ver, at: Date.now(), dir: k.dir } }; cloudSig = mineSig(); if (cloud.refresh) cloud.refresh(); }
+			});
+		});
+		cloudP.catch(function () { cloudP = null; mineNote("The cloud part didn't load (offline?). Recordings still work on this device."); });
+		return cloudP;
+	}
+	try { if (localStorage.getItem(CKEY) && !window.Capacitor) setTimeout(cloudLoad, 1500); } catch (e) {}
+	function mineUi() {
+		var sec = $("kd-sec-mine"); if (!sec) return;
+		// not on the math page (its questions are made up as you go: nothing fixed to record) and not in the MES Kids app (no microphone
+		// permission there; its privacy policy says it makes no recordings)
+		sec.hidden = !!MODE.math || !!window.Capacitor;
+		if (sec.hidden) return;
+		chk("kd-o-mine", "mine", function () { if (cur() && play_ === "learn") $("kd-snd").hidden = !sndShown(cur()); });
+		mineReady.then(paintMine);
+		cloudLoad();
+	}
 	// ---------- credits ----------
 	var cl = $("kd-credlist");
 	if (cl) {

@@ -199,5 +199,28 @@ ok(2 * r1 >= chord && 2 * r2 >= chord && Math.abs(r1 - r2) > 2, "crescent arcs f
 	K.BTHINGS.forEach((t) => ok(K.BIBLE_BY[t[0]], "thing question story " + t[0]));
 	K.BNAMES.forEach((t) => ok(K.BIBLE_BY[t[0]] && t[3].indexOf(t[2]) < 0, "name question " + t[1]));
 }
+
+// my own voice: keys, merge (newest wins, deletes as tombstones), backup read
+{
+	ok(K.recKey("animals:cow", "say") === "animals:cow|say" && K.recKey("animals:cow", "snd") === "animals:cow|snd" && K.recKey("x", "zz") === "x|say", "recKey");
+	const a = { clips: { "a|say": { t: 10, b64: "AA" }, "b|say": { t: 5, b64: "BB" } }, del: {} };
+	const b = { clips: { "a|say": { t: 20, b64: "A2" }, "c|snd": { t: 3, b64: "CC" } }, del: { "b|say": 8 } };
+	const m = K.recMerge(a, b);
+	ok(m.clips["a|say"].b64 === "A2" && m.clips["c|snd"] && !m.clips["b|say"] && m.del["b|say"] === 8, "merge newest + delete");
+	ok(m.add.sort().join() === "a|say,c|snd" && m.drop.join() === "b|say", "merge add / drop lists");
+	const m2 = K.recMerge(m, { clips: { "a|say": { t: 15, b64: "old" } }, del: { "c|snd": 1 } });
+	ok(m2.clips["a|say"].b64 === "A2" && m2.clips["c|snd"] && !m2.add.length && !m2.drop.length, "older clip / older delete lose");
+	const m3 = K.recMerge({ clips: {}, del: { "d|say": 50 } }, { clips: { "d|say": { t: 60, b64: "D" } } });
+	ok(m3.clips["d|say"] && !m3.del["d|say"], "newer clip beats older delete");
+	ok(K.recSig(m.clips, m.del) === K.recSig(JSON.parse(JSON.stringify(m.clips)), m.del) && K.recSig(m.clips, m.del) !== K.recSig(m2.clips, {}), "recSig");
+	const txt = JSON.stringify(K.recBackup({ "animals:cow|snd": { t: 7, type: "audio/webm;codecs=opus", ms: 1200, b64: "AAAA" }, "bad key": { t: 1, b64: "x" }, "x|say": { t: 2, b64: "<script>" } }, { "y|say": 9, "z": 3 }, 100));
+	const r = K.recRead(txt);
+	ok(r.clips["animals:cow|snd"] && r.clips["animals:cow|snd"].type === "audio/webm;codecs=opus" && Object.keys(r.clips).length === 1, "recRead keeps good clips only");
+	ok(r.del["y|say"] === 9 && !r.del.z, "recRead deletes");
+	let threw = 0; try { K.recRead("{}"); } catch (e) { threw = 1; } ok(threw, "recRead refuses other files");
+	threw = 0; try { K.recRead("not json"); } catch (e) { threw = 1; } ok(threw, "recRead refuses text");
+	ok(K.recMaxMs(K.ITEMS.find(i => i.story)) === 60000 && K.recMaxMs(K.BY_ID["animals:cow"]) === 10000, "recMaxMs");
+	ok(K.clean({}).mine === true && K.clean({ mine: false }).mine === false, "mine setting");
+}
 console.log(bad ? bad + " of " + n + " checks FAILED" : "all " + n + " checks passed");
 process.exit(bad ? 1 : 0);

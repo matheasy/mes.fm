@@ -444,7 +444,7 @@
 	}
 
 	// ---------- Settings ----------
-	var DEFAULTS = { rate: 0.82, pitch: 1.18, style: "teacher", voice: "", auto: true, sw: true, snd: true, showWord: true, lcase: "title", maxNum: 10, count: true, adv: 0, quizN: 3, theme: "bright", age: 2, mute: false, pics: "photo", ai: "af_heart", ailive: false };
+	var DEFAULTS = { rate: 0.82, pitch: 1.18, style: "teacher", voice: "", auto: true, sw: true, snd: true, showWord: true, lcase: "title", maxNum: 10, count: true, adv: 0, quizN: 3, theme: "bright", age: 2, mute: false, pics: "photo", ai: "af_heart", ailive: false, mine: true };
 	function clean(s) {
 		s = s && typeof s === "object" ? s : {};
 		var o = {};
@@ -458,6 +458,7 @@
 		if (s.pics === "photo" || s.pics === "cartoon") o.pics = s.pics;
 		if (s.ai === "" || AI_VOICES.some(function (v) { return v[0] === s.ai; })) o.ai = s.ai;
 		if (typeof s.ailive === "boolean") o.ailive = s.ailive;
+		if (typeof s.mine === "boolean") o.mine = s.mine;
 		o.ord = {};
 		if (s.ord && typeof s.ord === "object") for (var md in MODES) if (s.ord[md] === "order" || s.ord[md] === "shuffle") o.ord[md] = s.ord[md];
 		o.maxNum = [5, 10, 20].indexOf(Number(s.maxNum)) >= 0 ? Number(s.maxNum) : 10;
@@ -470,6 +471,55 @@
 		return o;
 	}
 
+
+	// ---------- My own voice (2026-12-11): a grown-up records the cards on this device ----------
+	// Clips live only in this browser (IndexedDB "mes-kids-voice"), keyed "<card id>|say" (the word / story page) or "<card id>|snd" (an animal's sound).
+	// A backup / cloud file is JSON {app:"mes-kids-voice", v:1, saved, clips:{key:{t, type, ms, b64}}, del:{key:t}}; deletes are kept as tombstones so
+	// two devices merge: for every key the newest of the clip time and the delete time wins.
+	var REC_APP = "mes-kids-voice", REC_KEY_RE = /^[\w:.-]{1,80}\|(say|snd)$/;
+	function recKey(id, kind) { return String(id) + "|" + (kind === "snd" ? "snd" : "say"); }
+	function recSig(clips, del) {
+		var a = [];
+		Object.keys(clips || {}).sort().forEach(function (k) { a.push(k + "@" + clips[k].t); });
+		Object.keys(del || {}).sort().forEach(function (k) { a.push("-" + k + "@" + del[k]); });
+		return a.join(",");
+	}
+	// merge "inc" into "base" ({clips, del}); returns {clips, del, add:[keys whose clip came from inc], drop:[keys deleted by inc]}
+	function recMerge(base, inc) {
+		var clips = {}, del = {}, add = [], drop = [], k;
+		base = base || {}; inc = inc || {};
+		for (k in base.clips || {}) clips[k] = base.clips[k];
+		for (k in base.del || {}) del[k] = base.del[k];
+		for (k in inc.clips || {}) {
+			var c = inc.clips[k];
+			if ((del[k] || 0) >= c.t) continue;
+			if (clips[k] && clips[k].t >= c.t) continue;
+			clips[k] = c; delete del[k]; add.push(k);
+		}
+		for (k in inc.del || {}) {
+			var t = inc.del[k];
+			if (clips[k] && clips[k].t > t) continue;
+			if (clips[k]) drop.push(k);
+			delete clips[k]; if (!del[k] || del[k] < t) del[k] = t;
+		}
+		return { clips: clips, del: del, add: add, drop: drop };
+	}
+	function recBackup(clips, del, now) { return { app: REC_APP, v: 1, saved: now || Date.now(), clips: clips || {}, del: del || {} }; }
+	// read a backup file's text -> {clips, del} with only well-formed entries; throws an Error a person can read for any other file
+	function recRead(text) {
+		var j; try { j = JSON.parse(text); } catch (e) { throw new Error("This is not an MES Kids voice backup file."); }
+		if (!j || j.app !== REC_APP || typeof j.clips !== "object") throw new Error("This is not an MES Kids voice backup file.");
+		var clips = {}, del = {}, k;
+		for (k in j.clips) {
+			var c = j.clips[k];
+			if (!REC_KEY_RE.test(k) || !c || typeof c.b64 !== "string" || c.b64.length > 4e6 || !/^[A-Za-z0-9+\/=]*$/.test(c.b64)) continue;
+			var t = Number(c.t); if (!isFinite(t) || t <= 0) continue;
+			clips[k] = { t: t, type: /^audio\/[\w.+-]+(;\s*codecs=[\w.,"-]+)?$/.test(c.type) ? c.type : "audio/webm", ms: Math.max(0, Math.min(120000, Number(c.ms) || 0)), b64: c.b64 };
+		}
+		for (k in j.del || {}) { var d = Number(j.del[k]); if (REC_KEY_RE.test(k) && isFinite(d) && d > 0) del[k] = d; }
+		return { clips: clips, del: del };
+	}
+	function recMaxMs(it) { return it && it.story ? 60000 : 10000; }
 
 	// ---------- Natural AI voices (2026-11-17) ----------
 	// Every fixed line the cards say is pre-made as a short MP3 per voice with Kokoro-82M (Apache-2.0; the engine of mes.fm/narration) by
@@ -506,6 +556,7 @@
 		caseWord: caseWord, label: label, subLabel: subLabel, speakText: speakText, findPrompt: findPrompt, praise: praise, cheer: cheer, gentle: gentle,
 		soundFor: soundFor, keyToId: keyToId, filterVoices: filterVoices, pickVoice: pickVoice, voiceScore: voiceScore, vKey: vKey, STYLES: STYLES, styleText: styleText,
 		speechFailure: speechFailure, pruneBadVoices: pruneBadVoices, clean: clean,
+		recKey: recKey, recSig: recSig, recMerge: recMerge, recBackup: recBackup, recRead: recRead, recMaxMs: recMaxMs, REC_APP: REC_APP,
 		AI_VOICES: AI_VOICES, AI_SPEED: AI_SPEED, vkey: vkey, vSentences: vSentences, ttsText: ttsText, voiceLines: voiceLines,
 		MATH_AGES: MATH_AGES, MATH_KINDS: MATH_KINDS, mathQ: mathQ, makeQ: makeQ };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;

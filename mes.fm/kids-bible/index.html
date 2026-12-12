@@ -585,6 +585,32 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#kd .kd-card.kd-story .kd-pic {font-size:min(52vw, 34vh, 12rem);}
 		#kd .kd-card.kd-story .kd-photo {width:1.25em;height:1.25em;}
 	}
+	/* My own voice (Grown-ups settings): one row per card with ● Record / ▶ Play / ✕ per thing said */
+	#kd .kd-mine-bar {display:flex;flex-wrap:wrap;align-items:center;gap:.6em;margin:.5em 0;}
+	#kd .kd-mine-bar input {flex:1 1 12em;min-width:0;font:inherit;padding:.45em .7em;border:2px solid var(--kd-btn-line);border-radius:.8em;background:var(--kd-btn);color:var(--kd-btn-ink);}
+	#kd .kd-mine-list {max-height:22em;overflow:auto;border:1px solid var(--kd-line);border-radius:.8em;padding:.2em .4em;}
+	#kd .kd-mine-row {display:flex;flex-wrap:wrap;align-items:center;gap:.4em .6em;padding:.35em .2em;border-bottom:1px solid var(--kd-line);}
+	#kd .kd-mine-row:last-child {border-bottom:0;}
+	#kd .kd-mine-row.is-cur {background:color-mix(in srgb, var(--kd-go) 12%, transparent);border-radius:.6em;}
+	#kd .kd-mine-pic {width:2.6em;height:2.6em;display:flex;align-items:center;justify-content:center;font-size:1.6em;line-height:1;flex:0 0 auto;}
+	#kd .kd-mine-pic img, #kd .kd-mine-pic svg {width:2.6rem;height:2.6rem;object-fit:cover;border-radius:.4em;}
+	#kd .kd-mine-pic .kd-lst-e {font-size:1em;}
+	#kd .kd-mine-w {flex:1 1 7em;font-weight:700;color:var(--kd-ink);min-width:0;}
+	#kd .kd-mine-c {display:flex;flex-wrap:wrap;gap:.4em .9em;}
+	#kd .kd-mine-k {display:inline-flex;align-items:center;gap:.3em;}
+	#kd .kd-mine-l {font-size:.85em;color:var(--kd-mut);}
+	#kd .kd-mbtn {border:2px solid var(--kd-btn-line);background:var(--kd-btn);color:var(--kd-btn-ink);border-radius:.7em;padding:.3em .65em;min-height:38px;cursor:pointer;font:inherit;font-size:.9em;}
+	#kd .kd-mbtn:hover {border-color:var(--kd-sel);}
+	#kd .kd-mbtn--rec {color:#b3261e;font-weight:700;}
+	#kd .kd-mbtn--rec.is-on {background:#b3261e;border-color:#b3261e;color:#fff;animation:kd-recpulse 1s infinite;}
+	#kd .kd-mbtn--x {padding:.3em .55em;}
+	@keyframes kd-recpulse {50% {box-shadow:0 0 0 5px rgba(179,38,30,.25);}}
+	body.dark-mode #kd .kd-mbtn--rec {color:#ff8a80;}
+	body.dark-mode #kd .kd-mbtn--rec.is-on {background:#c62828;border-color:#c62828;color:#fff;}
+	#kd .kd-mine-sync {margin-top:.6em;flex-wrap:wrap;}
+	#kd .kd-mine-up {display:inline-flex;align-items:center;}
+	#kd .kd-mine-sync .mcl-chip {align-self:center;}
+	@media (prefers-reduced-motion: reduce) {#kd .kd-mbtn--rec.is-on {animation:none;}}
 
 
 	@media print {
@@ -709,6 +735,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode #kd{--kd-go:#f15718;--kd-say:#267ae3;--kd-snd:#25e4b4;--kd-ok:#1feab6;--kd-ring:#ff7f0a;--kd-overlay:rgba(98,80,185,0.55);--kd-link:#2d7ddc;--kd-abc:#722fda;--kd-shadow:0 .4em 1.2em rgba(255,173,10,0.14)}
 	body.dark-mode #kd .kd-photo{background:#292215}
+	body.dark-mode #kd .kd-mbtn--rec{color:#e87973}
+	body.dark-mode #kd .kd-mbtn--rec.is-on{border-color:#da2e25}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -885,6 +913,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<div class="kd-row"><button type="button" class="kd-sbtn" id="kd-test">🔊 Test the voice</button><button type="button" class="kd-sbtn" id="kd-vreset">Reset speed and pitch</button></div>
 						<p class="kd-small" id="kd-vnote"></p>
 					</div>
+					<div class="kd-sec" id="kd-sec-mine">
+						<h3>🎙️ My own voice</h3>
+						<p class="kd-small">Record yourself saying the cards (and the animal sounds), and your child hears you instead of the computer voice. The recordings stay <b>only on this device</b>: nothing is sent to mes.fm. To keep them on another phone or computer, save them to your own OneDrive, Google Drive or Dropbox below, or download a backup file.</p>
+						<label class="kd-chk"><input type="checkbox" id="kd-o-mine"> 🎙️ Play my recordings when a card has one (other cards use the voice above)</label>
+						<div class="kd-mine-bar"><input type="search" id="kd-mine-q" placeholder="Find a card, e.g. cow" autocomplete="off" aria-label="Find a card to record"><span class="kd-small" id="kd-mine-n"></span></div>
+						<div class="kd-mine-list" id="kd-mine-list" aria-label="Cards to record"></div>
+						<div class="kd-row kd-mine-sync" id="kd-mine-sync">
+							<button type="button" class="kd-sbtn" id="kd-mine-dl">⬇ Download a backup</button>
+							<label class="kd-sbtn kd-mine-up">⬆ Restore a backup<input type="file" id="kd-mine-file" accept=".json,application/json" hidden></label>
+							<button type="button" class="kd-sbtn" id="kd-mine-clear">🗑 Delete all my recordings</button>
+						</div>
+						<p class="kd-small" id="kd-mine-note" role="status"></p>
+					</div>
 					<div class="kd-sec">
 						<h3>Kid-proof screen</h3>
 						<p class="kd-small"><b>Fill window</b> covers the whole browser window; <b>Full screen</b> covers the whole screen. Inside either one, the page asks before the browser leaves it, the Back button stays on the cards, the Escape key does nothing, and to get out you <b>hold ✕ for 2 seconds</b>. A browser's own shortcuts (closing the tab, switching apps) can't be blocked by a web page: on a phone or tablet, Guided Access (iPhone / iPad) or Screen pinning (Android) locks the device to this page.</p>
@@ -975,7 +1016,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:7
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/kids/js/kids.js?v=14" defer></script>
+	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/kids/js/kids.js?v=15" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

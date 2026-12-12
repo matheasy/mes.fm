@@ -397,6 +397,8 @@
 "type":"Tool"
 },
 "/flight-simulator":{
+"added":"2026-12-11",
+"updated":"2026-12-11",
 "type":"Simulation"
 },
 "/flights":{
@@ -586,7 +588,7 @@
 },
 "/kids":{
 "added":"2026-10-29",
-"updated":"2026-11-25",
+"updated":"2026-12-11",
 "type":"Collection"
 },
 "/la-liga-picks":{

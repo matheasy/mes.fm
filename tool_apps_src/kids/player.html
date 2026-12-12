@@ -114,6 +114,19 @@
 						<div class="kd-row"><button type="button" class="kd-sbtn" id="kd-test">🔊 Test the voice</button><button type="button" class="kd-sbtn" id="kd-vreset">Reset speed and pitch</button></div>
 						<p class="kd-small" id="kd-vnote"></p>
 					</div>
+					<div class="kd-sec" id="kd-sec-mine">
+						<h3>🎙️ My own voice</h3>
+						<p class="kd-small">Record yourself saying the cards (and the animal sounds), and your child hears you instead of the computer voice. The recordings stay <b>only on this device</b>: nothing is sent to mes.fm. To keep them on another phone or computer, save them to your own OneDrive, Google Drive or Dropbox below, or download a backup file.</p>
+						<label class="kd-chk"><input type="checkbox" id="kd-o-mine"> 🎙️ Play my recordings when a card has one (other cards use the voice above)</label>
+						<div class="kd-mine-bar"><input type="search" id="kd-mine-q" placeholder="Find a card, e.g. cow" autocomplete="off" aria-label="Find a card to record"><span class="kd-small" id="kd-mine-n"></span></div>
+						<div class="kd-mine-list" id="kd-mine-list" aria-label="Cards to record"></div>
+						<div class="kd-row kd-mine-sync" id="kd-mine-sync">
+							<button type="button" class="kd-sbtn" id="kd-mine-dl">⬇ Download a backup</button>
+							<label class="kd-sbtn kd-mine-up">⬆ Restore a backup<input type="file" id="kd-mine-file" accept=".json,application/json" hidden></label>
+							<button type="button" class="kd-sbtn" id="kd-mine-clear">🗑 Delete all my recordings</button>
+						</div>
+						<p class="kd-small" id="kd-mine-note" role="status"></p>
+					</div>
 					<div class="kd-sec">
 						<h3>Kid-proof screen</h3>
 						<p class="kd-small"><b>Fill window</b> covers the whole browser window; <b>Full screen</b> covers the whole screen. Inside either one, the page asks before the browser leaves it, the Back button stays on the cards, the Escape key does nothing, and to get out you <b>hold ✕ for 2 seconds</b>. A browser's own shortcuts (closing the tab, switching apps) can't be blocked by a web page: on a phone or tablet, Guided Access (iPhone / iPad) or Screen pinning (Android) locks the device to this page.</p>
