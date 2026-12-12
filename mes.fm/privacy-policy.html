@@ -391,6 +391,22 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	never reach mes.fm, and our server only reads the public record to check it.
 	</p>
 
+	<h2 class="mini-title" id="grade-boards">Class boards (Grade Calculator)</h2>
+
+	<p>
+	The <a href="https://mes.fm/gradecalculator">Grade Calculator</a> keeps your courses in your own browser. If you open a
+	<i>class board</i> and press <i>Post</i>, we store on our server the line you posted: the name or nickname you typed (or none),
+	your course grade, target, the final exam's weight, the grade you need on the final, the times you posted and a short history of
+	your course grade. Anyone with the board's link can see the board; on a board whose maker chose <i>Hide names</i>, names are not
+	shown to anyone. To let you update or remove your own line we keep a scrambled form of a random number your browser makes up
+	for itself; to limit posts from one network we keep a salted, one-way hash of your IP address with a count; your IP address
+	itself is never stored. If you choose to show your Hive account, your browser asks Hive Keychain to sign a short sentence with
+	your posting key; we check the signature against the account's public keys and show the account name, and nothing is posted to
+	the Hive blockchain. You can remove your line at any time, the board's maker can remove any line or delete the board, and a
+	board is deleted 400 days after its last change. Boards must not contain hate, harassment, spam or anyone's private details;
+	names with slurs are refused, anyone can report a board, and a board reported from several networks is hidden until we review it.
+	</p>
+
 	<h2 class="mini-title" id="polls">Polls (website and app)</h2>
 
 	<p>

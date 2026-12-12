@@ -305,6 +305,42 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq"] > div {margin:0.25em 0;}
 .tu [class$="-eq__n"] {vertical-align:middle;}
 
+	/* Grade Calculator class boards (board.js); dark rules use the #gb id so the generated TOOL-DARK block never wins */
+	.tu .gb-check {display:flex;gap:0.45em;align-items:center;margin:0.6em 0 0;font-size:0.92em;}
+	.tu .gb-head {display:flex;flex-wrap:wrap;gap:0.6em 1em;align-items:center;justify-content:space-between;margin-bottom:0.4em;}
+	.tu .gb-title {font-size:1.2em;}
+	.tu .gb-badge {margin-left:0.5em;font-size:0.75em;padding:0.15em 0.6em;border-radius:1em;background:#fde2e1;color:#8a1c14;}
+	.tu .gb-spread {margin:0.2em 0 1em;}
+	.tu .gb-bar {display:grid;grid-template-columns:1.6em 1fr 2.4em;gap:0.5em;align-items:center;margin:0.2em 0;font-size:0.9em;}
+	.tu .gb-bt {height:0.9em;background:#eef0f4;border-radius:0.45em;overflow:hidden;}
+	.tu .gb-bf {display:block;height:100%;border-radius:0.45em;background:var(--accent);}
+	.tu .gb-bf.gb-A {background:#2f8f4e;} .tu .gb-bf.gb-B {background:#2f6fc0;} .tu .gb-bf.gb-C {background:#c08a1e;} .tu .gb-bf.gb-D {background:#d0651e;} .tu .gb-bf.gb-F {background:#c0392b;}
+	.tu .gb-bk {font-weight:700;text-align:center;} .tu .gb-bn {text-align:right;color:#556;}
+	.tu .gb-post {border:1px dashed #c3c9d2;border-radius:0.6em;padding:0.8em 1em;margin:0 0 1em;}
+	.tu .gb-preview {margin:0.3em 0 0.5em;}
+	.tu .gb-hp {position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+	.tu .gb-table td, .tu .gb-table th {white-space:nowrap;}
+	.tu .gb-table tr.gb-me td {background:#e9eaf6;}
+	.tu .gb-you {font-size:0.75em;padding:0.1em 0.5em;border-radius:1em;background:var(--accent);color:#fff;}
+	.tu .gb-ok {color:#2f8f4e;font-weight:700;}
+	.tu .gb-l {font-size:0.8em;color:#667;}
+	.tu .gb-spark {vertical-align:middle;color:var(--accent);}
+	.tu .gb-trend {font-size:0.8em;margin-left:0.3em;color:#667;} .tu .gb-up {color:#2f8f4e;} .tu .gb-down {color:#c0392b;}
+	.tu .gb-x {cursor:pointer;border:1px solid #c3c9d2;background:#fff;color:#b3261e;border-radius:0.4em;padding:0.1em 0.5em;}
+	.tu .gb-link {cursor:pointer;border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font:inherit;}
+	.tu .gb-maker {margin-top:1em;padding-top:0.8em;border-top:1px solid #e3e7ec;}
+	.tu .gb-danger {color:#b3261e !important;}
+	body.dark-mode #gb .gb-bt {background:#2c3038;}
+	body.dark-mode #gb .gb-bn, body.dark-mode #gb .gb-l, body.dark-mode #gb .gb-trend {color:#aab;}
+	body.dark-mode #gb .gb-up, body.dark-mode #gb .gb-ok {color:#6fd08e;} body.dark-mode #gb .gb-down {color:#ff8a7a;}
+	body.dark-mode #gb .gb-post {border-color:#4a505c;}
+	body.dark-mode #gb .gb-table tr.gb-me td {background:#2d3150;}
+	body.dark-mode #gb .gb-x {background:#23262d;border-color:#4a505c;color:#ff8a7a;}
+	body.dark-mode #gb .gb-link, body.dark-mode #gb .gb-spark {color:#a9b0ff;}
+	body.dark-mode #gb .gb-badge {background:#5a1f1a;color:#ffd5cf;}
+	body.dark-mode #gb .gb-maker {border-color:#3a3f48;}
+	body.dark-mode #gb .gb-danger {color:#ff8a7a !important;}
+
 	/* Grade Calculator 2.0 */
 	.tu [hidden] {display:none !important;}
 	.tu #gc-mode {display:flex;flex-wrap:wrap;max-width:100%;}
@@ -536,6 +572,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode .tu .gb-badge{background:#2c1413;color:#ea7970}
+	body.dark-mode .tu .gb-bt{background:#1a1c20}
+	body.dark-mode .tu .gb-bn{color:#9d9da6}
+	body.dark-mode .tu .gb-post{border:1px dashed #3a424d}
+	body.dark-mode .tu .gb-table tr.gb-me td{background:#191a25}
+	body.dark-mode .tu .gb-ok{color:#84d79f}
+	body.dark-mode .tu .gb-l{color:#9a9aa2}
+	body.dark-mode .tu .gb-trend{color:#9a9aa2}
+	body.dark-mode .tu .gb-up{color:#84d79f}
+	body.dark-mode .tu .gb-down{color:#e1837a}
+	body.dark-mode .tu .gb-x{border:1px solid #3a424d;background:#1a1a1a;color:#e87973}
+	body.dark-mode .tu .gb-maker{border-top:1px solid #29323d}
+	body.dark-mode .tu .gb-danger{color:#e87973 !important}
 	body.dark-mode .tu #gc-mode button{border-bottom:1px solid #28323e}
 	body.dark-mode .tu .gc-courses{border-bottom:2px solid #181a3a}
 	body.dark-mode .tu .gc-tab{border:1px solid #3a424d;background:#1a1a1a;color:#bbbbbb}
@@ -588,7 +637,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         {"@context": "https://schema.org", "@type": "WebApplication", "name": "Grade Calculator", "url": "https://mes.fm/gradecalculator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free final grade calculator: find out what grade you need on your final exam to get the course grade you want. Enter your current grade or your assignments, save all your courses, try what-if scores and share your results to another device."}
     </script>
     <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What grade do I need on my final to get an A?", "acceptedAnswer": {"@type": "Answer", "text": "Set the target to 90 (an A- on the common US scale) or 93 (an A), enter your current grade and the final’s weight, and read the result. The table lists every target from 40% to 100% at once."}}, {"@type": "Question", "name": "What grade do I need to pass?", "acceptedAnswer": {"@type": "Answer", "text": "Set the target to your course’s pass mark: often 50% at universities in Canada, the UK and Australia, and 60% or 65% (a D) in many US schools. The answer is the lowest score on the final that still passes the course. Choose the 50% or 60% chip to set it in one tap."}}, {"@type": "Question", "name": "How do I calculate my final grade in a class?", "acceptedAnswer": {"@type": "Answer", "text": "Your final course grade is the weighted average of everything graded: multiply each score by its weight, add them up and divide by the total weight. Choose No, work it out from my assignments and the calculator does it, or use the Weighted Average Calculator for any list of grades and weights."}}, {"@type": "Question", "name": "How much will my final exam affect my grade?", "acceptedAnswer": {"@type": "Answer", "text": "Each point on the final moves your course grade by the final’s weight ÷ 100: on a final worth 40%, ten more points on the exam add four points to the course grade. The What if I score slider shows it for any score."}}, {"@type": "Question", "name": "Can I use it for a midterm?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, but the Midterm Grade Calculator is made for it: it also shows your grade after the midterm and high school semester grades (two quarters plus a midterm exam)."}}, {"@type": "Question", "name": "Can I use it if my final is worth 100%?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. With a weight of 100 your current grade does not matter: you need the target grade itself on the exam."}}, {"@type": "Question", "name": "What if my course uses points instead of percentages?", "acceptedAnswer": {"@type": "Answer", "text": "Enter each assignment’s points earned and points possible as the score and out-of, and its share of the course as the weight. If every assignment simply counts by its points, use Even weights… or the Weighted Average Calculator."}}, {"@type": "Question", "name": "Is my data private?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Everything stays in your browser (localStorage) and only leaves it if you copy a link and share it yourself. Clearing your browser’s site data deletes your courses, so use a backup or a link if they matter."}}]}
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What grade do I need on my final to get an A?", "acceptedAnswer": {"@type": "Answer", "text": "Set the target to 90 (an A- on the common US scale) or 93 (an A), enter your current grade and the final’s weight, and read the result. The table lists every target from 40% to 100% at once."}}, {"@type": "Question", "name": "What grade do I need to pass?", "acceptedAnswer": {"@type": "Answer", "text": "Set the target to your course’s pass mark: often 50% at universities in Canada, the UK and Australia, and 60% or 65% (a D) in many US schools. The answer is the lowest score on the final that still passes the course. Choose the 50% or 60% chip to set it in one tap."}}, {"@type": "Question", "name": "How do I calculate my final grade in a class?", "acceptedAnswer": {"@type": "Answer", "text": "Your final course grade is the weighted average of everything graded: multiply each score by its weight, add them up and divide by the total weight. Choose No, work it out from my assignments and the calculator does it, or use the Weighted Average Calculator for any list of grades and weights."}}, {"@type": "Question", "name": "How much will my final exam affect my grade?", "acceptedAnswer": {"@type": "Answer", "text": "Each point on the final moves your course grade by the final’s weight ÷ 100: on a final worth 40%, ten more points on the exam add four points to the course grade. The What if I score slider shows it for any score."}}, {"@type": "Question", "name": "Can I use it for a midterm?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, but the Midterm Grade Calculator is made for it: it also shows your grade after the midterm and high school semester grades (two quarters plus a midterm exam)."}}, {"@type": "Question", "name": "Can I use it if my final is worth 100%?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. With a weight of 100 your current grade does not matter: you need the target grade itself on the exam."}}, {"@type": "Question", "name": "What if my course uses points instead of percentages?", "acceptedAnswer": {"@type": "Answer", "text": "Enter each assignment’s points earned and points possible as the score and out-of, and its share of the course as the weight. If every assignment simply counts by its points, use Even weights… or the Weighted Average Calculator."}}, {"@type": "Question", "name": "Can I compare my grade with my class?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, with a class board: one person makes a board, sends its link to the class, and each person who wants to adds their own line (a nickname or nothing, or a Hive account proved with Keychain). The board shows the class average, median, letter spread and each line’s grade over time. Only what you post is shared, the maker can hide names for everyone, and you can remove your line any time. Boards are deleted 400 days after their last change."}}, {"@type": "Question", "name": "Is my data private?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Everything stays in your browser (localStorage) and only leaves it if you copy a link and share it yourself, or post your line to a class board. Clearing your browser’s site data deletes your courses, so use a backup or a link if they matter."}}]}
     </script>
     <script type="application/ld+json">
         {"@context": "https://schema.org", "@type": "HowTo", "name": "How to calculate the grade you need on your final exam", "step": [{"@type": "HowToStep", "position": 1, "text": "Find your current grade in the course as a percentage."}, {"@type": "HowToStep", "position": 2, "text": "Find how much the final exam counts for (its weight in %)."}, {"@type": "HowToStep", "position": 3, "text": "Multiply your current grade by (100 - final weight) / 100: these are the points you already have."}, {"@type": "HowToStep", "position": 4, "text": "Subtract them from the course grade you want, divide by the final's weight and multiply by 100."}]}
@@ -878,6 +927,49 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 		</div>
 
+		<h2>Class board: compare with your class</h2>
+		<div class="tu-card" id="gb">
+			<p style="margin:0 0 0.6em;">Make a board for your class, send its link to your classmates, and each person adds their own line: course grade now, target and what they need on the final. Everyone sees the class average, the spread and how each line changes over time. <b>Nothing is shared unless you press Post</b>, and you can remove your line any time.</p>
+			<p class="tu-note" id="gb-msg" aria-live="polite" style="margin:0.4em 0;"></p>
+			<div id="gb-home">
+				<div class="tu-row" style="align-items:flex-end;">
+					<div class="tu-field" style="flex:2 1 14em;"><label for="gb-newname">New board: class name</label><input id="gb-newname" class="tu-input" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Calculus 101, section 3"></div>
+					<div class="tu-field" style="flex:2 1 14em;"><label for="gb-newnote">Note for the class (optional)</label><input id="gb-newnote" class="tu-input" type="text" maxlength="280" autocomplete="off" placeholder="e.g. Final is worth 40%"></div>
+				</div>
+				<label class="gb-check"><input type="checkbox" id="gb-newhide"> Hide names (everyone sees only the numbers)</label>
+				<div class="gc-btns"><button type="button" class="tu-btn tu-btn--primary" id="gb-make">Make a class board</button></div>
+				<div class="tu-row" style="align-items:flex-end;margin-top:0.8em;">
+					<div class="tu-field" style="flex:2 1 14em;"><label for="gb-code-in">Or join one: board code or link</label><input id="gb-code-in" class="tu-input" type="text" maxlength="200" autocomplete="off" placeholder="e.g. k7m2xq"></div>
+					<div class="tu-field" style="flex:0 0 auto;"><button type="button" class="tu-btn tu-btn--ghost" id="gb-join">Open the board</button></div>
+				</div>
+				<div id="gb-mine"></div>
+			</div>
+			<div id="gb-open" hidden>
+				<div class="gb-head"><div><b id="gb-title" class="gb-title"></b> <span class="tu-note">code <b id="gb-code"></b></span><span id="gb-closed" class="gb-badge" hidden>closed</span></div>
+					<div class="gc-btns" style="margin:0;"><button type="button" class="tu-btn tu-btn--primary" id="gb-copy">Copy the board link</button><button type="button" class="tu-btn tu-btn--ghost" id="gb-refresh">Refresh</button><button type="button" class="tu-btn tu-btn--ghost" id="gb-back">My boards</button></div></div>
+				<p class="tu-note" id="gb-note" hidden></p>
+				<div class="tu-stats" id="gb-stats"></div>
+				<div id="gb-spread" class="gb-spread"></div>
+				<div class="gb-post">
+					<span class="tu-label">Post my result</span>
+					<p id="gb-preview" class="gb-preview"></p>
+					<div class="tu-row" style="align-items:flex-end;">
+						<div class="tu-field" style="flex:1 1 12em;"><label for="gb-name">Name or nickname (optional)</label><input id="gb-name" class="tu-input" type="text" maxlength="30" autocomplete="nickname" placeholder="Anonymous"></div>
+						<div class="tu-field" id="gb-hiverow" style="flex:1 1 12em;" hidden><label for="gb-hiveacct">Hive account</label><input id="gb-hiveacct" class="tu-input" type="text" maxlength="17" autocomplete="off" placeholder="your-hive-name"></div>
+					</div>
+					<label class="gb-check"><input type="checkbox" id="gb-usehive"> Show my Hive account instead (proved with a Hive Keychain signature: nothing is posted to Hive)</label>
+					<input type="text" id="gb-hp" class="gb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+					<div class="gc-btns"><button type="button" class="tu-btn tu-btn--primary" id="gb-post">Post / update my line</button><button type="button" class="tu-btn tu-btn--ghost" id="gb-leave" hidden>Remove my line</button></div>
+					<p class="tu-note" id="gb-names-note" style="margin:0.3em 0 0;"></p>
+				</div>
+				<div class="tu-table-wrap"><table class="tu-table gb-table" id="gb-rows"></table></div>
+				<p class="tu-note" style="margin:0.5em 0 0;">Each time you post, your course grade is added to your line's history, so the board keeps a running tally of how the class is doing. <button type="button" class="gb-link" id="gb-forget">Forget this board here</button> &middot; <button type="button" class="gb-link" id="gb-report">Report this board</button></p>
+				<div id="gb-maker" class="gb-maker" hidden><span class="tu-label">You made this board</span>
+					<div class="gc-btns"><button type="button" class="tu-btn tu-btn--ghost" id="gb-m-close"></button><button type="button" class="tu-btn tu-btn--ghost" id="gb-m-names"></button><button type="button" class="tu-btn tu-btn--ghost" id="gb-m-rename">Rename</button><button type="button" class="tu-btn tu-btn--ghost gb-danger" id="gb-m-del">Delete the board</button></div>
+					<p class="tu-note" style="margin:0;">The &times; on a line removes it (spam, or someone who asked). Your maker key is kept in this browser only.</p></div>
+			</div>
+		</div>
+
 		<h2>Save and share</h2>
 		<div class="tu-card" id="gc-save">
 			<p style="margin:0 0 0.6em;"><b>Your courses are saved in this browser automatically.</b> To carry them to another phone or computer, copy a link and open it there. The link holds everything, so there is no account and nothing is uploaded.</p>
@@ -927,8 +1019,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p>Yes. With a weight of 100 your current grade does not matter: you need the target grade itself on the exam.</p>
 			<h4>What if my course uses points instead of percentages?</h4>
 			<p>Enter each assignment&rsquo;s points earned and points possible as the score and out-of, and its share of the course as the weight. If every assignment simply counts by its points, use <em>Even weights&hellip;</em> or the <a href="/weighted-average-calculator">Weighted Average Calculator</a>.</p>
+			<h4>Can I compare my grade with my class?</h4>
+			<p>Yes, with a <em>class board</em>: one person makes a board, sends its link to the class, and each person who wants to adds their own line (a nickname or nothing, or a Hive account proved with Keychain). The board shows the class average, median, letter spread and each line&rsquo;s grade over time. Only what you post is shared, the maker can hide names for everyone, and you can remove your line any time. Boards are deleted 400 days after their last change.</p>
 			<h4>Is my data private?</h4>
-			<p>Yes. Everything stays in your browser (localStorage) and only leaves it if you copy a link and share it yourself. Clearing your browser&rsquo;s site data deletes your courses, so use a backup or a link if they matter.</p>
+			<p>Yes. Everything stays in your browser (localStorage) and only leaves it if you copy a link and share it yourself, or post your line to a class board. Clearing your browser&rsquo;s site data deletes your courses, so use a backup or a link if they matter.</p>
 			<h3>Related calculators</h3>
 			<p><a href="/midterm-grade-calculator">Midterm Grade Calculator</a> &middot; <a href="/weighted-average-calculator">Weighted Average Calculator</a> &middot; <a href="/gpacalculator">GPA Calculator</a> &middot; <a href="/cwa-calculator">CWA / WAM Calculator</a> &middot; <a href="/percentagecalculator">Percentage Calculator</a> &middot; <a href="/gradecalculator/study-tips">Study tips</a> &middot; <a href="/gradecalculator/tutorial">Tutorial</a></p>
 		</div>
@@ -1001,7 +1095,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/meter-drag.js?v=4" defer></script><script src="/gradecalculator/js/gradecalculator.js?v=8" defer></script>
+	<script src="/main_js/meter-drag.js?v=4" defer></script><script src="/gradecalculator/js/gradecalculator.js?v=9" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

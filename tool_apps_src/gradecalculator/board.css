@@ -1,0 +1,35 @@
+	/* Grade Calculator class boards (board.js); dark rules use the #gb id so the generated TOOL-DARK block never wins */
+	.tu .gb-check {display:flex;gap:0.45em;align-items:center;margin:0.6em 0 0;font-size:0.92em;}
+	.tu .gb-head {display:flex;flex-wrap:wrap;gap:0.6em 1em;align-items:center;justify-content:space-between;margin-bottom:0.4em;}
+	.tu .gb-title {font-size:1.2em;}
+	.tu .gb-badge {margin-left:0.5em;font-size:0.75em;padding:0.15em 0.6em;border-radius:1em;background:#fde2e1;color:#8a1c14;}
+	.tu .gb-spread {margin:0.2em 0 1em;}
+	.tu .gb-bar {display:grid;grid-template-columns:1.6em 1fr 2.4em;gap:0.5em;align-items:center;margin:0.2em 0;font-size:0.9em;}
+	.tu .gb-bt {height:0.9em;background:#eef0f4;border-radius:0.45em;overflow:hidden;}
+	.tu .gb-bf {display:block;height:100%;border-radius:0.45em;background:var(--accent);}
+	.tu .gb-bf.gb-A {background:#2f8f4e;} .tu .gb-bf.gb-B {background:#2f6fc0;} .tu .gb-bf.gb-C {background:#c08a1e;} .tu .gb-bf.gb-D {background:#d0651e;} .tu .gb-bf.gb-F {background:#c0392b;}
+	.tu .gb-bk {font-weight:700;text-align:center;} .tu .gb-bn {text-align:right;color:#556;}
+	.tu .gb-post {border:1px dashed #c3c9d2;border-radius:0.6em;padding:0.8em 1em;margin:0 0 1em;}
+	.tu .gb-preview {margin:0.3em 0 0.5em;}
+	.tu .gb-hp {position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+	.tu .gb-table td, .tu .gb-table th {white-space:nowrap;}
+	.tu .gb-table tr.gb-me td {background:var(--tint);}
+	.tu .gb-you {font-size:0.75em;padding:0.1em 0.5em;border-radius:1em;background:var(--accent);color:#fff;}
+	.tu .gb-ok {color:#2f8f4e;font-weight:700;}
+	.tu .gb-l {font-size:0.8em;color:#667;}
+	.tu .gb-spark {vertical-align:middle;color:var(--accent);}
+	.tu .gb-trend {font-size:0.8em;margin-left:0.3em;color:#667;} .tu .gb-up {color:#2f8f4e;} .tu .gb-down {color:#c0392b;}
+	.tu .gb-x {cursor:pointer;border:1px solid #c3c9d2;background:#fff;color:#b3261e;border-radius:0.4em;padding:0.1em 0.5em;}
+	.tu .gb-link {cursor:pointer;border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font:inherit;}
+	.tu .gb-maker {margin-top:1em;padding-top:0.8em;border-top:1px solid #e3e7ec;}
+	.tu .gb-danger {color:#b3261e !important;}
+	body.dark-mode #gb .gb-bt {background:#2c3038;}
+	body.dark-mode #gb .gb-bn, body.dark-mode #gb .gb-l, body.dark-mode #gb .gb-trend {color:#aab;}
+	body.dark-mode #gb .gb-up, body.dark-mode #gb .gb-ok {color:#6fd08e;} body.dark-mode #gb .gb-down {color:#ff8a7a;}
+	body.dark-mode #gb .gb-post {border-color:#4a505c;}
+	body.dark-mode #gb .gb-table tr.gb-me td {background:#2d3150;}
+	body.dark-mode #gb .gb-x {background:#23262d;border-color:#4a505c;color:#ff8a7a;}
+	body.dark-mode #gb .gb-link, body.dark-mode #gb .gb-spark {color:#a9b0ff;}
+	body.dark-mode #gb .gb-badge {background:#5a1f1a;color:#ffd5cf;}
+	body.dark-mode #gb .gb-maker {border-color:#3a3f48;}
+	body.dark-mode #gb .gb-danger {color:#ff8a7a !important;}

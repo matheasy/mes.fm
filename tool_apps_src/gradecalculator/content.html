@@ -87,6 +87,49 @@
 			</div>
 		</div>
 
+		<h2>Class board: compare with your class</h2>
+		<div class="tu-card" id="gb">
+			<p style="margin:0 0 0.6em;">Make a board for your class, send its link to your classmates, and each person adds their own line: course grade now, target and what they need on the final. Everyone sees the class average, the spread and how each line changes over time. <b>Nothing is shared unless you press Post</b>, and you can remove your line any time.</p>
+			<p class="tu-note" id="gb-msg" aria-live="polite" style="margin:0.4em 0;"></p>
+			<div id="gb-home">
+				<div class="tu-row" style="align-items:flex-end;">
+					<div class="tu-field" style="flex:2 1 14em;"><label for="gb-newname">New board: class name</label><input id="gb-newname" class="tu-input" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Calculus 101, section 3"></div>
+					<div class="tu-field" style="flex:2 1 14em;"><label for="gb-newnote">Note for the class (optional)</label><input id="gb-newnote" class="tu-input" type="text" maxlength="280" autocomplete="off" placeholder="e.g. Final is worth 40%"></div>
+				</div>
+				<label class="gb-check"><input type="checkbox" id="gb-newhide"> Hide names (everyone sees only the numbers)</label>
+				<div class="gc-btns"><button type="button" class="tu-btn tu-btn--primary" id="gb-make">Make a class board</button></div>
+				<div class="tu-row" style="align-items:flex-end;margin-top:0.8em;">
+					<div class="tu-field" style="flex:2 1 14em;"><label for="gb-code-in">Or join one: board code or link</label><input id="gb-code-in" class="tu-input" type="text" maxlength="200" autocomplete="off" placeholder="e.g. k7m2xq"></div>
+					<div class="tu-field" style="flex:0 0 auto;"><button type="button" class="tu-btn tu-btn--ghost" id="gb-join">Open the board</button></div>
+				</div>
+				<div id="gb-mine"></div>
+			</div>
+			<div id="gb-open" hidden>
+				<div class="gb-head"><div><b id="gb-title" class="gb-title"></b> <span class="tu-note">code <b id="gb-code"></b></span><span id="gb-closed" class="gb-badge" hidden>closed</span></div>
+					<div class="gc-btns" style="margin:0;"><button type="button" class="tu-btn tu-btn--primary" id="gb-copy">Copy the board link</button><button type="button" class="tu-btn tu-btn--ghost" id="gb-refresh">Refresh</button><button type="button" class="tu-btn tu-btn--ghost" id="gb-back">My boards</button></div></div>
+				<p class="tu-note" id="gb-note" hidden></p>
+				<div class="tu-stats" id="gb-stats"></div>
+				<div id="gb-spread" class="gb-spread"></div>
+				<div class="gb-post">
+					<span class="tu-label">Post my result</span>
+					<p id="gb-preview" class="gb-preview"></p>
+					<div class="tu-row" style="align-items:flex-end;">
+						<div class="tu-field" style="flex:1 1 12em;"><label for="gb-name">Name or nickname (optional)</label><input id="gb-name" class="tu-input" type="text" maxlength="30" autocomplete="nickname" placeholder="Anonymous"></div>
+						<div class="tu-field" id="gb-hiverow" style="flex:1 1 12em;" hidden><label for="gb-hiveacct">Hive account</label><input id="gb-hiveacct" class="tu-input" type="text" maxlength="17" autocomplete="off" placeholder="your-hive-name"></div>
+					</div>
+					<label class="gb-check"><input type="checkbox" id="gb-usehive"> Show my Hive account instead (proved with a Hive Keychain signature: nothing is posted to Hive)</label>
+					<input type="text" id="gb-hp" class="gb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+					<div class="gc-btns"><button type="button" class="tu-btn tu-btn--primary" id="gb-post">Post / update my line</button><button type="button" class="tu-btn tu-btn--ghost" id="gb-leave" hidden>Remove my line</button></div>
+					<p class="tu-note" id="gb-names-note" style="margin:0.3em 0 0;"></p>
+				</div>
+				<div class="tu-table-wrap"><table class="tu-table gb-table" id="gb-rows"></table></div>
+				<p class="tu-note" style="margin:0.5em 0 0;">Each time you post, your course grade is added to your line's history, so the board keeps a running tally of how the class is doing. <button type="button" class="gb-link" id="gb-forget">Forget this board here</button> &middot; <button type="button" class="gb-link" id="gb-report">Report this board</button></p>
+				<div id="gb-maker" class="gb-maker" hidden><span class="tu-label">You made this board</span>
+					<div class="gc-btns"><button type="button" class="tu-btn tu-btn--ghost" id="gb-m-close"></button><button type="button" class="tu-btn tu-btn--ghost" id="gb-m-names"></button><button type="button" class="tu-btn tu-btn--ghost" id="gb-m-rename">Rename</button><button type="button" class="tu-btn tu-btn--ghost gb-danger" id="gb-m-del">Delete the board</button></div>
+					<p class="tu-note" style="margin:0;">The &times; on a line removes it (spam, or someone who asked). Your maker key is kept in this browser only.</p></div>
+			</div>
+		</div>
+
 		<h2>Save and share</h2>
 		<div class="tu-card" id="gc-save">
 			<p style="margin:0 0 0.6em;"><b>Your courses are saved in this browser automatically.</b> To carry them to another phone or computer, copy a link and open it there. The link holds everything, so there is no account and nothing is uploaded.</p>
@@ -136,8 +179,10 @@
 			<p>Yes. With a weight of 100 your current grade does not matter: you need the target grade itself on the exam.</p>
 			<h4>What if my course uses points instead of percentages?</h4>
 			<p>Enter each assignment&rsquo;s points earned and points possible as the score and out-of, and its share of the course as the weight. If every assignment simply counts by its points, use <em>Even weights&hellip;</em> or the <a href="/weighted-average-calculator">Weighted Average Calculator</a>.</p>
+			<h4>Can I compare my grade with my class?</h4>
+			<p>Yes, with a <em>class board</em>: one person makes a board, sends its link to the class, and each person who wants to adds their own line (a nickname or nothing, or a Hive account proved with Keychain). The board shows the class average, median, letter spread and each line&rsquo;s grade over time. Only what you post is shared, the maker can hide names for everyone, and you can remove your line any time. Boards are deleted 400 days after their last change.</p>
 			<h4>Is my data private?</h4>
-			<p>Yes. Everything stays in your browser (localStorage) and only leaves it if you copy a link and share it yourself. Clearing your browser&rsquo;s site data deletes your courses, so use a backup or a link if they matter.</p>
+			<p>Yes. Everything stays in your browser (localStorage) and only leaves it if you copy a link and share it yourself, or post your line to a class board. Clearing your browser&rsquo;s site data deletes your courses, so use a backup or a link if they matter.</p>
 			<h3>Related calculators</h3>
 			<p><a href="/midterm-grade-calculator">Midterm Grade Calculator</a> &middot; <a href="/weighted-average-calculator">Weighted Average Calculator</a> &middot; <a href="/gpacalculator">GPA Calculator</a> &middot; <a href="/cwa-calculator">CWA / WAM Calculator</a> &middot; <a href="/percentagecalculator">Percentage Calculator</a> &middot; <a href="/gradecalculator/study-tips">Study tips</a> &middot; <a href="/gradecalculator/tutorial">Tutorial</a></p>
 		</div>
