@@ -195,6 +195,11 @@
 		"Weekly averages (monthly for All). Shaded: the war periods.": "Trung bình tuần (trung bình tháng khi chọn Tất cả). Tô bóng: các giai đoạn chiến tranh.",
 		"Where the listed strikes were": "Các cuộc tấn công được liệt kê diễn ra ở đâu",
 		"week of {d}": "tuần {d}",
-		"{n} ships a day": "{n} tàu mỗi ngày"
+		"{n} ships a day": "{n} tàu mỗi ngày",
+		"Auto": "Tự động",
+		"Columns": "Cột",
+		"Dashboard": "Bảng điều khiển",
+		"Lay the cards out side by side in columns": "Xếp các thẻ cạnh nhau thành cột",
+		"View:": "Chế độ xem:"
 	}
 }

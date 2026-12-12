@@ -195,6 +195,11 @@
 		"Weekly averages (monthly for All). Shaded: the war periods.": "Promedios semanales (mensuales en Todo). Sombreado: los periodos de guerra.",
 		"Where the listed strikes were": "Dónde fueron los ataques registrados",
 		"week of {d}": "semana del {d}",
-		"{n} ships a day": "{n} barcos al día"
+		"{n} ships a day": "{n} barcos al día",
+		"Auto": "Auto",
+		"Columns": "Columnas",
+		"Dashboard": "Panel",
+		"Lay the cards out side by side in columns": "Coloca las tarjetas una al lado de otra en columnas",
+		"View:": "Vista:"
 	}
 }

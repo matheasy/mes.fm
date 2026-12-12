@@ -452,6 +452,39 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	}
 	#iw .iw-table td[lang=en] {min-width:16em;}
 
+	/* view bar + dashboard layout (2026-12-12) */
+	#iw .iw-dbar {display:flex;flex-wrap:wrap;align-items:center;gap:.35em .5em;margin:0 0 .7em;padding:.4em .55em;border:1px solid var(--iw-line);border-radius:10px;background:var(--iw-soft);font-size:.9em;}
+	#iw .iw-dbar__l {color:var(--iw-mut);}
+	#iw .iw-dsp {flex:1 1 auto;}
+	#iw .iw-dcols {display:inline-flex;align-items:center;gap:.25em;margin-inline-start:.4em;}
+	#iw .iw-dbtn {font:inherit;border:1px solid var(--iw-line);background:var(--iw-card);color:var(--iw-txt);border-radius:999px;padding:.25em .75em;cursor:pointer;min-height:2em;}
+	#iw .iw-dbtn:hover {border-color:var(--iw-acc);}
+	#iw .iw-dbtn[aria-pressed=true] {background:#4a5d73;border-color:#4a5d73;color:#fff;}
+	html body.dark-mode #iw .iw-dbtn[aria-pressed=true] {background:#9fb3c8;border-color:#9fb3c8;color:#0b0f14;}
+	#iw .iw-dcols .iw-dbtn {min-width:2.2em;padding:.25em .55em;}
+	#iw.iw-dash .iw-panel:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fill, minmax(24em, 1fr));grid-auto-flow:row dense;gap:.9em;align-items:start;}
+	#iw.iw-dash[data-cols="1"] .iw-panel:not([hidden]) {grid-template-columns:minmax(0, 1fr);}
+	#iw.iw-dash[data-cols="2"] .iw-panel:not([hidden]) {grid-template-columns:repeat(2, minmax(0, 1fr));}
+	#iw.iw-dash[data-cols="3"] .iw-panel:not([hidden]) {grid-template-columns:repeat(3, minmax(0, 1fr));}
+	#iw.iw-dash[data-cols="4"] .iw-panel:not([hidden]) {grid-template-columns:repeat(4, minmax(0, 1fr));}
+	#iw.iw-dash .iw-panel > * {margin:0;min-width:0;}
+	#iw.iw-dash .iw-panel > .iw-two {display:contents;}
+	#iw.iw-dash .iw-panel > .iw-two > .tu-card {margin:0;min-width:0;}
+	#iw.iw-dash .iw-panel > .iw-ctl, #iw.iw-dash .iw-panel > .iw-types, #iw.iw-dash .iw-panel > .tu-note,
+	#iw.iw-dash .iw-panel > .tu-card:has(.iw-tablewrap), #iw.iw-dash #iw-p-hormuz > .tu-card:first-child,
+	#iw.iw-dash #iw-p-energy > .tu-card:first-child, #iw.iw-dash #iw-p-costs > .tu-card:first-child {grid-column:1 / -1;}
+	#iw.iw-dash #iw-p-map > .iw-view {grid-column:span 2;grid-row:span 3;}
+	#iw.iw-dash #iw-p-map > .iw-det {grid-column:auto;}
+	#iw.iw-dash[data-cols="1"] #iw-p-map > .iw-view {grid-column:1 / -1;grid-row:auto;}
+	#iw.iw-dash #iw-p-hormuz > .tu-card:nth-child(2) {grid-column:span 2;}
+	#iw.iw-dash[data-cols="1"] #iw-p-hormuz > .tu-card:nth-child(2) {grid-column:1 / -1;}
+	#iw.iw-dash .iw-news {columns:22em;column-gap:1.2em;}
+	#iw.mes-pfill {background:var(--iw-card) !important;}
+	html body.dark-mode #iw.mes-pfill {background:#12171d !important;}
+	#iw.mes-pfill .iw-stage {height:var(--mes-gh, min(74vh, 900px));}
+	#iw.mes-pfill > .iw-disc {display:none;}
+	#iw.iw-dash .iw-news li {break-inside:avoid;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -584,6 +617,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .maplibregl-popup-content .iw-pp p{color:#ced3da}
 	body.dark-mode #iw .iw-up{color:#f7a364}
 	body.dark-mode #iw .iw-dn{color:#73e89f}
+	body.dark-mode #iw .iw-dbtn[aria-pressed=true]{background:#405063}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -991,7 +1025,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/iran-war-tracker/js/i18n-ar.js?v=fe641f49" defer></script><script src="/iran-war-tracker/js/iran-war-tracker.js?v=3" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/iran-war-tracker/js/i18n-ar.js?v=48823fa5" defer></script><script src="/iran-war-tracker/js/iran-war-tracker.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

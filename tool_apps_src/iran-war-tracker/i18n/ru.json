@@ -195,6 +195,11 @@
 		"Weekly averages (monthly for All). Shaded: the war periods.": "Средние за неделю (за месяц при выборе «Всё»). Затенено: периоды войны.",
 		"Where the listed strikes were": "Где были указанные удары",
 		"week of {d}": "неделя с {d}",
-		"{n} ships a day": "{n} судов в день"
+		"{n} ships a day": "{n} судов в день",
+		"Auto": "Авто",
+		"Columns": "Колонки",
+		"Dashboard": "Панель",
+		"Lay the cards out side by side in columns": "Расположить карточки рядом в колонках",
+		"View:": "Вид:"
 	}
 }

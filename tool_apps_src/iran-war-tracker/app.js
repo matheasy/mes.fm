@@ -477,6 +477,39 @@
 	$('iw-checked').textContent = T('List checked {d}.', { d: dfmt(D.checked) });
 	if (sel && !evById(sel)) sel = null;
 	if (sel) { var se = evById(sel); if (se && st.war !== 'all' && I.warOf(se) !== st.war) st.war = 'all'; }
+	/* ---------- dashboard view + whole-tool Fill window / Full screen (2026-12-12) ----------
+	   View bar above the tabs: Dashboard (cards in columns, map beside its charts) when the tool is >= 860px wide, Columns Auto / 1-4,
+	   and MESPanel's Fill window / Full screen for the whole tracker. Choice in localStorage mes-iran-war:view = {d, c}. */
+	var VKEY = 'mes-iran-war:view', vw = { d: 1, c: 0 };
+	try { var vs = JSON.parse(localStorage.getItem(VKEY) || 'null'); if (vs) { vw.d = vs.d ? 1 : 0; vw.c = +vs.c || 0; } } catch (e) {}
+	var dbar = document.createElement('div'); dbar.className = 'iw-dbar'; dbar.id = 'iw-dbar';
+	dbar.innerHTML = '<span class="iw-dbar__l">' + esc(T('View:')) + '</span>' +
+		'<button type="button" class="iw-dbtn" id="iw-dash" aria-pressed="false" title="' + esc(T('Lay the cards out side by side in columns')) + '">&#9638; ' + esc(T('Dashboard')) + '</button>' +
+		'<span class="iw-dcols" id="iw-dcols" role="group" aria-label="' + esc(T('Columns')) + '"><span class="iw-dbar__l">' + esc(T('Columns')) + '</span>' +
+		[0, 1, 2, 3, 4].map(function (n) { return '<button type="button" class="iw-dbtn" data-c="' + n + '" aria-pressed="false">' + (n ? n : esc(T('Auto'))) + '</button>'; }).join('') + '</span>' +
+		'<span class="iw-dsp"></span><span id="iw-dpb"></span>';
+	root.insertBefore(dbar, $('iw-tabs'));
+	var lastW = 0;
+	function relayout(force) {
+		var w = root.clientWidth, on = vw.d && w >= 860;
+		var was = root.className;
+		root.classList.toggle('iw-dash', !!on);
+		root.setAttribute('data-cols', vw.c || 'auto');
+		$('iw-dash').setAttribute('aria-pressed', vw.d ? 'true' : 'false');
+		[].forEach.call($('iw-dcols').querySelectorAll('[data-c]'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-c') === vw.c ? 'true' : 'false'); });
+		$('iw-dcols').hidden = !on;
+		if (force || was !== root.className || Math.abs(w - lastW) > 30) {
+			lastW = w;
+			setTimeout(function () { if (map) map.resize(); if (st.tab !== 'map') drawTab(st.tab); else { timeline(); drawTab('map'); } }, 40);
+		}
+	}
+	function saveView() { try { localStorage.setItem(VKEY, JSON.stringify(vw)); } catch (e) {} }
+	$('iw-dash').addEventListener('click', function () { vw.d = vw.d ? 0 : 1; saveView(); relayout(true); });
+	$('iw-dcols').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; vw.c = +b.getAttribute('data-c'); saveView(); relayout(true); });
+	if (window.MESPanel) window.MESPanel.add(root, { bar: $('iw-dpb'), step: false, onChange: function () { relayout(true); } });
+	if (window.ResizeObserver) { var roT = 0; new ResizeObserver(function () { clearTimeout(roT); roT = setTimeout(function () { relayout(false); }, 120); }).observe(root); }
+	relayout(false);
+
 	strip();
 	showTab(st.tab);
 	load();

@@ -195,6 +195,11 @@
 		"Weekly averages (monthly for All). Shaded: the war periods.": "متوسطات أسبوعية (شهرية عند اختيار «الكل»). المظلل: فترات الحرب.",
 		"Where the listed strikes were": "أين وقعت الضربات المدرجة",
 		"week of {d}": "أسبوع {d}",
-		"{n} ships a day": "{n} سفينة يومياً"
+		"{n} ships a day": "{n} سفينة يومياً",
+		"Auto": "تلقائي",
+		"Columns": "الأعمدة",
+		"Dashboard": "لوحة المعلومات",
+		"Lay the cards out side by side in columns": "رتّب البطاقات جنبًا إلى جنب في أعمدة",
+		"View:": "العرض:"
 	}
 }

@@ -195,6 +195,11 @@
 		"Weekly averages (monthly for All). Shaded: the war periods.": "میانگین‌های هفتگی (برای «همه» ماهانه). سایه‌دار: دوره‌های جنگ.",
 		"Where the listed strikes were": "حمله‌های فهرست‌شده کجا بودند",
 		"week of {d}": "هفتهٔ {d}",
-		"{n} ships a day": "{n} کشتی در روز"
+		"{n} ships a day": "{n} کشتی در روز",
+		"Auto": "خودکار",
+		"Columns": "ستون‌ها",
+		"Dashboard": "داشبورد",
+		"Lay the cards out side by side in columns": "کارت‌ها را در ستون‌ها کنار هم بچین",
+		"View:": "نما:"
 	}
 }

@@ -195,6 +195,11 @@
 		"Weekly averages (monthly for All). Shaded: the war periods.": "Rata-rata mingguan (bulanan untuk Semua). Diarsir: masa perang.",
 		"Where the listed strikes were": "Di mana serangan yang tercatat terjadi",
 		"week of {d}": "minggu {d}",
-		"{n} ships a day": "{n} kapal per hari"
+		"{n} ships a day": "{n} kapal per hari",
+		"Auto": "Otomatis",
+		"Columns": "Kolom",
+		"Dashboard": "Dasbor",
+		"Lay the cards out side by side in columns": "Tata kartu berdampingan dalam kolom",
+		"View:": "Tampilan:"
 	}
 }

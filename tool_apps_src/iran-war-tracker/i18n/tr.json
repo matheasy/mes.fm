@@ -195,6 +195,11 @@
 		"Weekly averages (monthly for All). Shaded: the war periods.": "Haftalık ortalamalar (Tümü seçiliyken aylık). Gölgeli: savaş dönemleri.",
 		"Where the listed strikes were": "Listelenen saldırılar nerede oldu",
 		"week of {d}": "{d} haftası",
-		"{n} ships a day": "Günde {n} gemi"
+		"{n} ships a day": "Günde {n} gemi",
+		"Auto": "Otomatik",
+		"Columns": "Sütunlar",
+		"Dashboard": "Pano",
+		"Lay the cards out side by side in columns": "Kartları sütunlarda yan yana diz",
+		"View:": "Görünüm:"
 	}
 }

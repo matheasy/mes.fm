@@ -195,6 +195,11 @@
 		"Weekly averages (monthly for All). Shaded: the war periods.": "साप्ताहिक औसत (सभी चुनने पर मासिक)। छायांकित: युद्ध की अवधि।",
 		"Where the listed strikes were": "सूचीबद्ध हमले कहाँ हुए",
 		"week of {d}": "{d} का सप्ताह",
-		"{n} ships a day": "रोज़ {n} जहाज़"
+		"{n} ships a day": "रोज़ {n} जहाज़",
+		"Auto": "अपने आप",
+		"Columns": "कॉलम",
+		"Dashboard": "डैशबोर्ड",
+		"Lay the cards out side by side in columns": "कार्डों को कॉलमों में साथ-साथ रखें",
+		"View:": "दृश्य:"
 	}
 }
