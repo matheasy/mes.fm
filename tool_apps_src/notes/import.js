@@ -56,17 +56,17 @@
 			exts: [".mesnotes"], accept: [{ description: "MES Notes", accept: { "application/zip": [".mesnotes"] } }],
 			doc: function () { return cdoc; }, name: function (d) { return d.name || "MES Notes.mesnotes"; },
 			bytes: function () { return makeBackup(); },
-			open: function (u8, name) { cdoc = { name: name }; cloudSig = null; setTimeout(function () { try { mergeIn(readBackup(u8), "Opened " + name + ".").then(function () { keep(); if (cloud) cloud.changed(cdoc); }); } catch (e) { api.toast(e.message); } }, 0); return cdoc; },
+			open: function (u8, name) { cdoc = { name: name }; cloudSig = null; setTimeout(function () { try { mergeIn(readBackup(u8), "Opened " + name + ".").then(function () { keep(); if (cloud) cloud.changed(cdoc); if (api.paintState) api.paintState(); }); } catch (e) { api.toast(e.message); } }, 0); return cdoc; },
 			dirty: function () { return cloudSig !== N.sig(api.lib()); },
 			markDirty: function () { cloudSig = null; },
-			saved: function (d, name) { d.name = name; cloudSig = N.sig(api.lib()); keep(); }
+			saved: function (d, name) { d.name = name; cloudSig = N.sig(api.lib()); keep(); if (api.paintState) api.paintState(); }
 		}) : null;
 		function keep() { var l = cloud && cloud.link(cdoc); try { if (l) localStorage.setItem(CKEY, JSON.stringify({ p: l.p, ref: l.ref, name: l.name, ver: l.ver, hid: cdoc.__mclId, dir: l.dir })); } catch (e) { /* ignore */ } }
 		api.cloud = cloud; api.cloudDoc = function () { return cdoc; }; api.cloudDirty = function () { return cloudSig !== N.sig(api.lib()); };
 		(function relink() {
 			var k = null; try { k = JSON.parse(localStorage.getItem(CKEY) || "null"); } catch (e) { /* ignore */ }
 			if (!k || !cloud) return;
-			function put(ref) { cdoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; cloudSig = N.sig(api.lib()); cloud.refresh(); }
+			function put(ref) { cdoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; cloudSig = N.sig(api.lib()); cloud.refresh(); if (api.paintState) api.paintState(); }
 			if (k.p !== "file") return put(k.ref);
 			if (!k.hid || !window.indexedDB) return;
 			var rq = indexedDB.open("mes-cloud", 1); rq.onupgradeneeded = function () { rq.result.createObjectStore("h"); };

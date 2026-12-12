@@ -336,6 +336,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-sel {font:inherit; font-size:0.88em; padding:0.25em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink); max-width:9em;}
 	#nt .nt-zv {min-width:3.6em; font-variant-numeric:tabular-nums;}
 	#nt .nt-rec {color:#d11d1d; font-weight:600;}
+	#nt .nt-b.nt-needcloud {color:var(--nt-acc); font-weight:600; box-shadow:inset 0 0 0 1.5px var(--nt-acc);}
 	html body.dark-mode #nt .nt-rec {color:#ff6b6b;}
 	#nt .nt-recbar {display:inline-flex; align-items:center; gap:0.3em; padding:0 0.3em; border-radius:0.4em; background:#fde8e8; color:#8c1111;}
 	html body.dark-mode #nt .nt-recbar {background:#4a1c1c; color:#ffd2d2;}
@@ -1001,13 +1002,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><button type="button" class="nt-b" id="nt-recpause">❚❚</button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b nt-recshow" id="nt-recshow" title="Show the whole toolbar (B)">⌄ <span class="nt-lbl">Toolbar</span></button></span>
 			<button type="button" class="nt-b" id="nt-hidebar" title="Hide this toolbar (B). Bring it back with the ⌄ tab at the top of the page, or B.">⌃</button>
 			<div class="nt-dd">
-				<button type="button" class="nt-b" id="nt-filebtn" aria-expanded="false" aria-controls="nt-filemenu">💾 <span class="nt-lbl">Save</span> ▾</button>
+				<button type="button" class="nt-b nt-needcloud" id="nt-filebtn" aria-expanded="false" aria-controls="nt-filemenu" title="Open your notes from OneDrive, Dropbox or Google Drive, or save these notes there">📂 <span class="nt-lbl">Open / Save</span> ▾</button>
 				<div class="nt-menu nt-menu--r" id="nt-filemenu" hidden>
 					<div class="nt-state" id="nt-state">Saved in this browser.</div>
-					<div class="nt-mh">Keep them in your cloud</div>
-					<div class="nt-cloudrow" id="nt-cloudrow"></div>
-					<button type="button" data-file="cloudopen">☁ Open my notes from OneDrive, Dropbox or Google Drive</button>
+					<div class="nt-mh">Open my notes</div>
+					<button type="button" data-file="cloudopen">📂 Open my notes from OneDrive, Dropbox or Google Drive</button>
 					<p class="tu-note nt-mnote">On another computer: press the button above, sign in to the same account and pick your notes file. Pictures and videos are inside the file.</p>
+					<div class="nt-mh">Save these notes to your cloud</div>
+					<div class="nt-cloudrow" id="nt-cloudrow"></div>
 					<div class="nt-mh">Files</div>
 					<button type="button" data-file="backup">⬇ Download all notes (.mesnotes)</button>
 					<button type="button" data-file="restore">⬆ Open a .mesnotes file (adds to these)</button>
@@ -1213,7 +1215,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=7" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

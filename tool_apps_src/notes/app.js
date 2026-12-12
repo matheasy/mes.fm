@@ -302,7 +302,12 @@
 
 	/* ---------- page view ---------- */
 	var stage = $("nt-stage"), scroll = $("nt-scroll"), sizer = $("nt-sizer"), pg = $("nt-page"), blocksEl = $("nt-blocks"), inkCv = $("nt-ink"), liveCv = $("nt-live");
-	var ictx = inkCv.getContext("2d"), lctx = liveCv.getContext("2d", { desynchronized: true }) || liveCv.getContext("2d");
+	/* "desynchronized" draws the live stroke straight to the screen (less delay under the pen), but browsers built into
+	   other apps (Electron apps such as the Claude app, WebView2) can show it as a black rectangle. Off there, and off with
+	   localStorage "mes-notes:nodesync" = "1" if a browser ever shows the same. */
+	var noDesync = /Electron|Claude\//.test(navigator.userAgent) || !!(window.chrome && window.chrome.webview);
+	try { if (localStorage.getItem("mes-notes:nodesync") === "1") noDesync = true; } catch (e) { /* ignore */ }
+	var ictx = inkCv.getContext("2d"), lctx = (!noDesync && liveCv.getContext("2d", { desynchronized: true })) || liveCv.getContext("2d");
 	var MINW = 1100, MINH = 1400;
 	function openPage(id, highlight) {
 		syncAllText();
@@ -432,18 +437,26 @@
 		if (s.k === "laser") { ctx.shadowColor = "#ff2a2a"; ctx.shadowBlur = 10; }
 		ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = "round"; ctx.lineJoin = "round";
 		if (n === 1) { ctx.beginPath(); ctx.arc(p[0], p[1], N.widthAt(s.s, p[2], ui.press) / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return; }
-		var all = extra ? p.concat(extra) : p, m = all.length / 3;
-		for (var i = 1; i < m; i++) {
+		var all = extra ? p.concat(extra) : p;
+		segs(ctx, s, all, 1, all.length / 3);
+		ctx.restore();
+	}
+	/* segments i0 .. i1-1 of a pen stroke (segment i ends half-way between points i-1 and i, the last one at the last point).
+	   A segment before the last only depends on the points up to its own, so the live stroke keeps those drawn in a cache
+	   and only draws its newest end each frame. */
+	function segs(ctx, s, all, i0, i1) {
+		var m = all.length / 3, press = ui.press && s.k !== "laser";
+		for (var i = Math.max(1, i0); i < i1; i++) {
 			var a = (i - 1) * 3, b = i * 3;
 			var x0 = i === 1 ? all[0] : (all[a - 3] + all[a]) / 2, y0 = i === 1 ? all[1] : (all[a - 2] + all[a + 1]) / 2;
 			var x1 = i === m - 1 ? all[b] : (all[a] + all[b]) / 2, y1 = i === m - 1 ? all[b + 1] : (all[a + 1] + all[b + 1]) / 2;
-			ctx.lineWidth = N.widthAt(s.s, (all[a + 2] + all[b + 2]) / 2, ui.press && s.k !== "laser");
+			ctx.lineWidth = N.widthAt(s.s, (all[a + 2] + all[b + 2]) / 2, press);
 			ctx.beginPath(); ctx.moveTo(x0, y0);
 			if (i === 1) ctx.lineTo(x1, y1); else ctx.quadraticCurveTo(all[a], all[a + 1], x1, y1);
 			ctx.stroke();
 		}
-		ctx.restore();
 	}
+	function penStyle(ctx, s) { var col = inkColor(s.c); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = "round"; ctx.lineJoin = "round"; }
 	var inkRaf = 0;
 	function drawInk() { if (inkRaf) return; inkRaf = requestAnimationFrame(function () { inkRaf = 0; drawInkNow(); }); }
 	/* The ink is drawn once into a cached band (the screen plus a margin around it) and scrolling only copies the right part
@@ -546,15 +559,16 @@
 	$("nt-undo").onclick = undo; $("nt-redo").onclick = redoIt;
 
 	/* ---------- pointer on the page ---------- */
-	function toPage(e) { var r = pg.getBoundingClientRect(); return { x: (e.clientX - r.left) / ui.z, y: (e.clientY - r.top) / ui.z }; }
+	function toPage(e, r) { r = r || pg.getBoundingClientRect(); return { x: (e.clientX - r.left) / ui.z, y: (e.clientY - r.top) / ui.z }; }
 	var live = null, laser = [], pointers = {}, penSeen = 0, panning = null, spaceHand = false;
 	var cursorEl = $("nt-cursor");
 	function showCursor(e, drawing) {
 		var isPen = e.pointerType === "pen";
 		var want = (ui.tool === "pen" || ui.tool === "laser" || ui.tool === "eraser") && ((isPen && ui.cur) || (!isPen && e.pointerType === "mouse" && ui.mcur));
 		var big = ui.mcur && e.pointerType === "mouse" && !INK[ui.tool];
-		if (!want && !big) { cursorEl.hidden = true; root.classList.remove("nt-hidecur"); return; }
-		var sr = stage.getBoundingClientRect(), p = curPen(), w;
+		if (!want && !big) { if (!cursorEl.hidden) cursorEl.hidden = true; root.classList.remove("nt-hidecur"); return; }
+		/* read the layout before writing any style: a read after a write makes the browser lay the page out again on every pen move */
+		var sr = stageRect(), p = curPen(), w;
 		if (big) { cursorEl.className = "nt-cursor is-big"; cursorEl.style.background = ""; }
 		else {
 			cursorEl.className = "nt-cursor";
@@ -565,7 +579,17 @@
 		cursorEl.style.left = (e.clientX - sr.left) + "px"; cursorEl.style.top = (e.clientY - sr.top) + "px"; cursorEl.hidden = false;
 		root.classList.toggle("nt-hidecur", !big && want);
 	}
-	pg.addEventListener("pointermove", function (e) { if (!live && !panning) showCursor(e, false); });
+	/* the stage only moves when the window is resized or the page scrolls, so its position is kept between pen moves */
+	var stageR = null;
+	function stageRect() { return stageR || (stageR = stage.getBoundingClientRect()); }
+	window.addEventListener("resize", function () { stageR = null; }); window.addEventListener("scroll", function () { stageR = null; }, { passive: true });
+	if (window.ResizeObserver) new ResizeObserver(function () { stageR = null; }).observe(stage);
+	pg.addEventListener("pointermove", function (e) {
+		if (live || panning) return;
+		showCursor(e, false);
+		if (ui.tool === "lasso" && sel) { var p = toPage(e), h = selHandle(p); pg.style.cursor = h ? h.cur : inSelBox(p) ? "move" : ""; }
+		else if (pg.style.cursor) pg.style.cursor = "";
+	});
 	stage.addEventListener("pointerleave", function (e) { cursorEl.hidden = true; if (e.pointerType === "pen") root.classList.remove("nt-penhover"); });
 	/* A pen that hovers over the page (Surface, Wacom...) turns the browser's own pen panning off before it touches: the
 	   browser decides between "scroll" and "draw" when the pen comes down, using the page's touch-action at that moment, so
@@ -578,8 +602,13 @@
 	});
 	stage.addEventListener("pointerdown", function (e) { if (e.pointerType === "touch" && root.classList.contains("nt-penhover") && now() - penSeen > 1500) root.classList.remove("nt-penhover"); }, true);
 	function isEraserEnd(e) { return e.pointerType === "pen" && (e.button === 5 || (e.buttons & 32)); }
+	/* palm rejection: while the pen is writing or hovering over the screen, touches are a hand resting on the glass. They used
+	   to pan the page under the pen, and two of them (a palm and a finger or knuckle) started a pinch, which zoomed and dropped
+	   the stroke being written. */
+	function palm() { return (live && live.pen) || now() - penSeen < 600; }
 	pg.addEventListener("pointerdown", function (e) {
 		if (!page) return;
+		if (e.pointerType === "touch" && palm()) { e.preventDefault(); return; }
 		pointers[e.pointerId] = e;
 		if (e.pointerType === "pen") penSeen = now();
 		var tool = spaceHand || e.button === 1 ? "hand" : ui.tool;
@@ -601,27 +630,52 @@
 		if (e.button !== 0 && !isEraserEnd(e)) return;
 		e.preventDefault();
 		try { pg.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
-		var p = toPage(e);
-		if (tool === "lasso" && sel && inSelBox(p)) { snap(); live = { tool: "move", id: e.pointerId, x: p.x, y: p.y, moved: false }; return; }
-		if (tool === "eraser") { snap(); live = { tool: "eraser", id: e.pointerId, hit: 0 }; eraseAt(p); return; }
-		if (tool === "lasso") { sel = null; paintSel(); live = { tool: "lasso", id: e.pointerId, p: [p.x, p.y] }; return; }
-		var pen = curPen();
-		live = { tool: tool, id: e.pointerId, s: { id: N.uid(), k: tool === "laser" ? "laser" : pen.k, c: tool === "laser" ? "#ff3030" : pen.c, s: tool === "laser" ? 4 : pen.s, p: [p.x, p.y, e.pointerType === "pen" ? e.pressure || 0.5 : 0.5] } };
-		showCursor(e, true); drawLive();
+		var p = toPage(e), isPen = e.pointerType === "pen";
+		if (tool === "lasso" && sel) { var hk = selHandle(p); if (hk) { snap(); live = { tool: "scale", id: e.pointerId, pen: isPen, h: hk, o: selOrig(), moved: false }; return; } }
+		if (tool === "lasso" && sel && inSelBox(p)) { snap(); live = { tool: "move", id: e.pointerId, pen: isPen, x: p.x, y: p.y, moved: false }; return; }
+		if (tool === "eraser") { snap(); live = { tool: "eraser", id: e.pointerId, pen: isPen, hit: 0 }; eraseAt(p); return; }
+		if (tool === "lasso") { sel = null; paintSel(); live = { tool: "lasso", id: e.pointerId, pen: isPen, p: [p.x, p.y] }; return; }
+		var pen = curPen(), pr0 = isPen ? Math.max(0.2, e.pressure || 0.5) : 0.5;
+		live = { tool: tool, id: e.pointerId, pen: isPen, f: { x: p.x, y: p.y, pr: pr0 }, raw: null, s: { id: N.uid(), k: tool === "laser" ? "laser" : pen.k, c: tool === "laser" ? "#ff3030" : pen.c, s: tool === "laser" ? 4 : pen.s, p: [p.x, p.y, pr0] } };
+		sizeCanvases(); drawLive(); showCursor(e, true);
 	});
 	pg.addEventListener("pointermove", function (e) {
 		if (pinch && e.pointerType === "touch") return;
 		if (panning && e.pointerId === panning.id) { scroll.scrollLeft = panning.sl - (e.clientX - panning.x); scroll.scrollTop = panning.st - (e.clientY - panning.y); return; }
 		if (!live || e.pointerId !== live.id) return;
+		var r = pg.getBoundingClientRect(); /* once per move, before anything is written */
 		var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
-		if (live.tool === "eraser") { evs.forEach(function (ev) { eraseAt(toPage(ev)); }); showCursor(e, true); return; }
-		if (live.tool === "move") { var q = toPage(e), dx = q.x - live.x, dy = q.y - live.y; if (dx || dy) { N.moveItems(page, sel, dx, dy); page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) s._b = null; }); sel.blocks.forEach(function (id) { var b = N.find(page.blocks, id), el = blockEl(id); if (b && el) placeBlock(el, b); }); live.x = q.x; live.y = q.y; live.moved = true; drawInkNow(); } return; }
-		if (live.tool === "lasso") { evs.forEach(function (ev) { var q = toPage(ev); live.p.push(q.x, q.y); }); drawLive(); return; }
-		var pts = live.s.p;
-		evs.forEach(function (ev) { var q = toPage(ev); pts.push(q.x, q.y, ev.pointerType === "pen" ? (ev.pressure || 0.5) : 0.5); });
-		live.pred = []; if (e.getPredictedEvents) e.getPredictedEvents().slice(0, 2).forEach(function (ev) { var q = toPage(ev); live.pred.push(q.x, q.y, pts[pts.length - 1]); });
-		showCursor(e, true); drawLive();
+		if (live.tool === "eraser") { evs.forEach(function (ev) { eraseAt(toPage(ev, r)); }); showCursor(e, true); return; }
+		if (live.tool === "scale") { scaleSel(live, toPage(e, r)); return; }
+		if (live.tool === "move") { var q = toPage(e, r), dx = q.x - live.x, dy = q.y - live.y; if (dx || dy) { N.moveItems(page, sel, dx, dy); page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) s._b = null; }); sel.blocks.forEach(function (id) { var b = N.find(page.blocks, id), el = blockEl(id); if (b && el) placeBlock(el, b); }); live.x = q.x; live.y = q.y; live.moved = true; drawInkNow(); } return; }
+		if (live.tool === "lasso") { evs.forEach(function (ev) { var q = toPage(ev, r); live.p.push(q.x, q.y); }); drawLive(); return; }
+		evs.forEach(function (ev) { var q = toPage(ev, r); addPt(live, q.x, q.y, ev.pointerType === "pen" ? (ev.pressure || 0.5) : 0.5); });
+		/* the drawn line runs on to the pen's real position (the filter is a little behind it), and a short way past it
+		   to where the browser predicts the pen will be next. Only one predicted point, and only a short one: further
+		   predictions overshoot on curves and corners and made the end of the line flick about. */
+		var pts = live.s.p, lpr = pts[pts.length - 1], trail = inkTrail && live.tool === "pen" && live.s.k === "pen";
+		live.pred = live.raw ? [live.raw[0], live.raw[1], lpr] : [];
+		if (!trail && e.getPredictedEvents && live.raw) { var pe = e.getPredictedEvents(); if (pe.length) { var pq = toPage(pe[0], r); if (Math.hypot(pq.x - live.raw[0], pq.y - live.raw[1]) * ui.z < 8) live.pred.push(pq.x, pq.y, lpr); } }
+		drawLive(); showCursor(e, true);
+		if (trail) { try { inkTrail.updateInkTrailStartPoint(e, { color: inkColor(live.s.c), diameter: Math.max(1, N.widthAt(live.s.s, lpr, ui.press) * ui.z) }); } catch (x) { /* ignore */ } }
 	});
+	/* Low-latency ink (Edge and Chrome on Windows): the page draws the line up to the pen's latest position, then hands
+	   that point to the browser, which draws the last stretch to the pen tip itself, straight from the pen's newest input,
+	   before the page can. That's how OneNote's ink keeps up with the pen. It replaces the predicted points. Not for the
+	   highlighter or laser (see-through and glowing lines it can't draw), and not where the low-latency canvas is off. */
+	var inkTrail = null;
+	if (!noDesync && navigator.ink && navigator.ink.requestPresenter) navigator.ink.requestPresenter({ presentationArea: liveCv }).then(function (p) { inkTrail = p; }).catch(function () { /* ignore */ });
+	/* The pen's position shakes a little, most of all when it moves slowly (wobbly lines, shaky letters). Each new point is
+	   moved part of the way towards the pen: most of the way when it moves fast (so the line keeps up), less when it moves
+	   slowly (so the shake is smoothed out). The pressure is eased too, so the line's width doesn't flicker. */
+	function addPt(l, x, y, pr) {
+		var f = l.f, d = Math.hypot(x - f.x, y - f.y) * ui.z;
+		l.raw = [x, y];
+		if (d < 0.2) return;
+		var a = Math.min(1, 0.3 + d / 7);
+		f.x += (x - f.x) * a; f.y += (y - f.y) * a; f.pr += (pr - f.pr) * 0.3;
+		l.s.p.push(f.x, f.y, f.pr);
+	}
 	function endPointer(e) {
 		delete pointers[e.pointerId];
 		if (panning && e.pointerId === panning.id) { panning = null; return; }
@@ -631,10 +685,14 @@
 		var l = live; live = null;
 		if (l.tool === "eraser") { if (!l.hit) hist.pop(); else touchPage(true); return; }
 		if (l.tool === "move") { if (!l.moved) hist.pop(); else touchPage(true); placeSelbar(); return; }
+		if (l.tool === "scale") { if (!l.moved) hist.pop(); else { layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
 		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; paintSel(); return; }
 		if (l.tool === "laser") { l.s.t = now(); laser.push(l.s); drawLive(); fadeLaser(); return; }
 		snap();
-		var s = l.s; s.p = N.round(N.thin(s.p, 0.6 / ui.z));
+		var s = l.s;
+		/* the line ends where the pen left the glass, not where the smoothing filter had got to */
+		if (l.raw && Math.hypot(l.raw[0] - l.f.x, l.raw[1] - l.f.y) * ui.z > 0.3) s.p.push(l.raw[0], l.raw[1], l.f.pr);
+		s.p = N.round(N.thin(s.p, 0.6 / ui.z));
 		/* the finished stroke goes onto the page canvas first, and the live canvas (drawn straight to the screen, "desynchronized")
 		   is only cleared two frames later, once the page canvas is on screen: clearing it at once made the stroke blink off and on */
 		page.ink.push(s); if (s.k !== "hl" && band.ok && band.z === ui.z && band.d === dpr) { bctx.setTransform(dpr * ui.z, 0, 0, dpr * ui.z, -band.x * dpr, -band.y * dpr); strokeOn(bctx, s); blitInk(); } else drawInkNow(); live = { tool: "done", s: s, pred: null, id: -1 }; drawLive(); live = null;
@@ -645,10 +703,33 @@
 	pg.addEventListener("pointerup", endPointer); pg.addEventListener("pointercancel", endPointer);
 	var liveDirty = false;
 	function clearLive() { if (!liveDirty) return; liveDirty = false; lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, liveCv.width, liveCv.height); }
+	/* the finished part of the pen line being written, so each pen move draws only its newest end (redrawing every segment
+	   of a long line on every move made the pen lag behind and stutter) */
+	var lcache = { cv: document.createElement("canvas"), n: 1, key: "" }, lcx = lcache.cv.getContext("2d");
+	function liveStroke() {
+		var s = live.s, all = s.p, m = all.length / 3, c = lcache;
+		if (m < 3) { view(lctx); strokeOn(lctx, s, null, live.pred); return; }
+		var key = [s.id, scroll.scrollLeft, scroll.scrollTop, ui.z, dpr, liveCv.width, liveCv.height].join();
+		if (c.key !== key) {
+			c.key = key; c.n = 1;
+			if (c.cv.width !== liveCv.width || c.cv.height !== liveCv.height) { c.cv.width = liveCv.width; c.cv.height = liveCv.height; }
+			else { lcx.setTransform(1, 0, 0, 1, 0, 0); lcx.clearRect(0, 0, c.cv.width, c.cv.height); }
+		}
+		if (m - 1 > c.n) { view(lcx); penStyle(lcx, s); segs(lcx, s, all, c.n, m - 1); c.n = m - 1; }
+		lctx.drawImage(c.cv, 0, 0);
+		view(lctx); lctx.save(); penStyle(lctx, s);
+		var ext = live.pred && live.pred.length ? all.concat(live.pred) : all;
+		segs(lctx, s, ext, c.n, ext.length / 3);
+		lctx.restore();
+	}
 	function drawLive() {
 		liveDirty = true;
-		sizeCanvases(); lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, liveCv.width, liveCv.height); view(lctx);
-		if (live && live.s) strokeOn(lctx, live.s, null, live.pred);
+		var writing = live && live.s && live.tool === "pen" && live.s.k === "pen";
+		if (!writing) sizeCanvases(); /* sizes are checked when the stroke starts, not on every pen move */
+		lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, liveCv.width, liveCv.height);
+		if (writing) liveStroke();
+		view(lctx);
+		if (live && live.s && !writing) strokeOn(lctx, live.s, null, live.pred);
 		if (live && live.tool === "lasso" && live.p.length > 2) { lctx.save(); lctx.setLineDash([6 / ui.z, 5 / ui.z]); lctx.strokeStyle = "#6d3fc4"; lctx.lineWidth = 1.5 / ui.z; lctx.beginPath(); lctx.moveTo(live.p[0], live.p[1]); for (var i = 2; i < live.p.length; i += 2) lctx.lineTo(live.p[i], live.p[i + 1]); lctx.stroke(); lctx.restore(); }
 		var t = now();
 		laser.forEach(function (s) { var a = s.t ? Math.max(0, 1 - (t - s.t - 600) / 700) : 1; if (a <= 0) return; lctx.save(); lctx.globalAlpha = Math.min(1, a); strokeOn(lctx, s); lctx.restore(); });
@@ -669,7 +750,45 @@
 		return isFinite(x0) ? { x: x0 - 6, y: y0 - 6, w: x1 - x0 + 12, h: y1 - y0 + 12 } : null;
 	}
 	function inSelBox(p) { var b = selBox(); return b && p.x >= b.x && p.y >= b.y && p.x <= b.x + b.w && p.y <= b.y + b.h; }
-	function paintSelBox() { var b = selBox(); if (!b) return; ictx.save(); ictx.setLineDash([5 / ui.z, 4 / ui.z]); ictx.strokeStyle = "#6d3fc4"; ictx.lineWidth = 1.5 / ui.z; ictx.strokeRect(b.x, b.y, b.w, b.h); ictx.restore(); }
+	/* resizing: a square on each corner of the selection box. Dragging one scales everything selected (the writing, its
+	   line width, and boxes) about the opposite corner, keeping the shape. */
+	function selCorners(b) { return [[b.x, b.y, b.x + b.w, b.y + b.h, "nwse-resize"], [b.x + b.w, b.y, b.x, b.y + b.h, "nesw-resize"], [b.x, b.y + b.h, b.x + b.w, b.y, "nesw-resize"], [b.x + b.w, b.y + b.h, b.x, b.y, "nwse-resize"]]; }
+	function selHandle(p) {
+		var b = selBox(); if (!b) return null; var r = 14 / ui.z, best = null, bd = Infinity;
+		selCorners(b).forEach(function (c) { var d = Math.hypot(p.x - c[0], p.y - c[1]); if (d <= r && d < bd) { bd = d; best = { cx: c[0], cy: c[1], ax: c[2], ay: c[3], cur: c[4] }; } });
+		return best;
+	}
+	function selOrig() {
+		var o = { ink: {}, blocks: {} };
+		page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) o.ink[s.id] = { p: s.p.slice(), s: s.s }; });
+		page.blocks.forEach(function (b) { if (sel.blocks.indexOf(b.id) >= 0) o.blocks[b.id] = { x: b.x, y: b.y, w: b.w, h: b.h, fs: b.fs }; });
+		return o;
+	}
+	function scaleSel(l, q) {
+		var h = l.h, vx = h.cx - h.ax, vy = h.cy - h.ay, d0 = Math.hypot(vx, vy) || 1;
+		var k = Math.max(0.05, Math.min(20, ((q.x - h.ax) * vx + (q.y - h.ay) * vy) / (d0 * d0)));
+		if (Math.abs(k - (l.k || 1)) < 0.002) return; l.k = k; l.moved = k !== 1;
+		page.ink.forEach(function (s) {
+			var o = l.o.ink[s.id]; if (!o) return;
+			for (var i = 0; i < o.p.length; i += 3) { s.p[i] = h.ax + (o.p[i] - h.ax) * k; s.p[i + 1] = h.ay + (o.p[i + 1] - h.ay) * k; }
+			s.s = Math.max(0.3, Math.min(80, Math.round(o.s * k * 100) / 100)); s._b = null;
+		});
+		page.blocks.forEach(function (b) {
+			var o = l.o.blocks[b.id]; if (!o) return;
+			b.x = Math.round(h.ax + (o.x - h.ax) * k); b.y = Math.round(h.ay + (o.y - h.ay) * k); b.w = Math.max(20, Math.round(o.w * k));
+			if (o.h) b.h = Math.max(20, Math.round(o.h * k));
+			var el = blockEl(b.id); if (!el) return;
+			if (b.t === "text") { b.fs = Math.max(6, Math.min(200, Math.round((o.fs || 16) * k * 10) / 10)); var tx = el.querySelector(".nt-tx"); if (tx) tx.style.fontSize = b.fs + "px"; }
+			placeBlock(el, b);
+		});
+		drawInkNow(); placeSelbar();
+	}
+	function paintSelBox() {
+		var b = selBox(); if (!b) return; ictx.save(); ictx.setLineDash([5 / ui.z, 4 / ui.z]); ictx.strokeStyle = "#6d3fc4"; ictx.lineWidth = 1.5 / ui.z; ictx.strokeRect(b.x, b.y, b.w, b.h);
+		var hs = 11 / ui.z; ictx.setLineDash([]); ictx.fillStyle = "#ffffff";
+		selCorners(b).forEach(function (c) { ictx.fillRect(c[0] - hs / 2, c[1] - hs / 2, hs, hs); ictx.strokeRect(c[0] - hs / 2, c[1] - hs / 2, hs, hs); });
+		ictx.restore();
+	}
 	function paintSel() {
 		blocksEl.querySelectorAll(".nt-blk.is-sel").forEach(function (el) { el.classList.remove("is-sel"); });
 		if (sel) sel.blocks.forEach(function (id) { var el = blockEl(id); if (el) el.classList.add("is-sel"); });
@@ -1019,6 +1138,7 @@
 	function tdist(a, b) { return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1; }
 	stage.addEventListener("touchstart", function (e) {
 		if (e.touches.length !== 2) return;
+		if (palm()) { e.preventDefault(); return; } /* a hand resting on the glass while the pen writes is not a pinch */
 		var a = e.touches[0], b = e.touches[1], r = scroll.getBoundingClientRect();
 		pinch = { d: tdist(a, b), z: ui.z, cx: (a.clientX + b.clientX) / 2 - r.left, cy: (a.clientY + b.clientY) / 2 - r.top };
 		pinch.px = (scroll.scrollLeft + pinch.cx) / ui.z; pinch.py = (scroll.scrollTop + pinch.cy) / ui.z;
@@ -1174,10 +1294,22 @@
 	document.addEventListener("keyup", function (e) { if (e.key === " ") spaceHand = false; });
 
 	/* ---------- save menu ---------- */
+	/* The toolbar button says where the notes are: "Open / Save" (highlighted) until a notes file in OneDrive, Dropbox,
+	   Google Drive or on this computer is linked, then that place's name, with a dot while changes are waiting to be saved
+	   there. It used to always say "Save", though the first thing to do on a new computer is to open the notes file. */
+	var fileBtnHtml = "";
 	function paintState() {
-		var el = $("nt-state"); if (!el) return;
 		var l = api.cloud && api.cloud.link && api.cloud.link(api.cloudDoc());
-		el.textContent = "Saved in this browser." + (l ? " Also kept in " + (l.p === "file" ? l.name : (api.cloud.providers && api.cloud.providers[l.p] ? api.cloud.providers[l.p].name : l.p)) + (api.cloudDirty() ? " (saving soon)." : ".") : " To have your notes on other computers, keep them in your cloud:");
+		var where = l ? (l.p === "file" ? l.name : (api.cloud.providers && api.cloud.providers[l.p] ? api.cloud.providers[l.p].name : l.p)) : "";
+		var dirty = !!l && api.cloudDirty();
+		var el = $("nt-state");
+		if (el) el.textContent = "Saved in this browser." + (l ? " Also kept in " + where + (dirty ? " (saving soon)." : ".") : " To have your notes on other computers, open or keep them in your cloud:");
+		var btn = $("nt-filebtn"); if (!btn) return;
+		var short = l ? (l.p === "file" ? "This PC" : where) : "";
+		var html = l ? "☁ <span class=\"nt-lbl\">" + esc(short) + (dirty ? " •" : "") + "</span> ▾" : "📂 <span class=\"nt-lbl\">Open / Save</span> ▾";
+		if (html !== fileBtnHtml) { fileBtnHtml = html; btn.innerHTML = html; }
+		btn.classList.toggle("nt-needcloud", !l);
+		btn.title = l ? (dirty ? "Changes are being saved to " : "Your notes are saved to ") + where + ". Click for more." : "Open your notes from OneDrive, Dropbox or Google Drive, or save these notes there";
 	}
 	$("nt-filemenu").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-file]"); if (!b) return; closeMenus(); var k = b.dataset.file;
@@ -1231,6 +1363,7 @@
 		setLib: function (nl) { L = nl; touchLib(); var b = N.find(L.books, cur.book) ? cur.book : L.books[0].id; cur.book = b; paintBook(); var s = N.find(L.secs, cur.sec) && N.find(L.secs, cur.sec).book === b ? cur.sec : (N.secsOf(L, b)[0] || {}).id; page = null; openSec(s || ""); },
 		cloud: null, cloudDoc: function () { return null; }, cloudDirty: function () { return false; }
 	};
+	api.paintState = paintState;
 	window.MESNotesApp = api;
 
 	/* ---------- start ---------- */
@@ -1247,13 +1380,14 @@
 	}).then(function () {
 		if (window.NTRecord) window.NTRecord(api);
 		if (window.NTImport) window.NTImport(api);
+		paintState();
 		if (window.MESPanel) window.MESPanel.add(root, { bar: $("nt-bar"), noEsc: true, onChange: function () { setTimeout(function () { layout(); drawInkNow(); }, 60); } });
 	});
 	function welcome() {
 		var t = now(), m = { id: N.uid(), sec: cur.sec, title: "Welcome to MES Notes", lv: 0, o: 1, c: t, u: t };
 		L.pages.push(m); touchLib();
 		var p = N.emptyPage(m.id, t);
-		p.blocks.push({ id: N.uid(), t: "text", x: 48, y: 110, w: 640, html: "<h2>How it works</h2><ul><li><b>Type:</b> click anywhere on the page and start typing. Drag the bar above a box to move it.</li><li><b>Write:</b> pick a pen at the top (or press <b>P</b>, or <b>1</b>-<b>5</b>) and write with your pen, mouse or finger. <b>E</b> erases, <b>L</b> lassos ink to move it, <b>K</b> is a laser pointer that fades.</li><li><b>Add:</b> paste or drop pictures, paste a YouTube link, or use <b>＋ Insert</b> for videos, equations and PDFs.</li><li><b>Record:</b> press <b>● Record</b> to film this page while you write and talk.</li><li>Your notes stay in this browser. Use <b>💾 Save</b> to keep them in OneDrive, Dropbox or Google Drive, or bring in your OneNote notebooks.</li></ul>" });
+		p.blocks.push({ id: N.uid(), t: "text", x: 48, y: 110, w: 640, html: "<h2>How it works</h2><ul><li><b>Type:</b> click anywhere on the page and start typing. Drag the bar above a box to move it.</li><li><b>Write:</b> pick a pen at the top (or press <b>P</b>, or <b>1</b>-<b>5</b>) and write with your pen, mouse or finger. <b>E</b> erases, <b>L</b> lassos ink to move it, <b>K</b> is a laser pointer that fades.</li><li><b>Add:</b> paste or drop pictures, paste a YouTube link, or use <b>＋ Insert</b> for videos, equations and PDFs.</li><li><b>Record:</b> press <b>● Record</b> to film this page while you write and talk.</li><li>Your notes stay in this browser. Use <b>📂 Open / Save</b> to open or keep them in OneDrive, Dropbox or Google Drive, or bring in your OneNote notebooks.</li></ul>" });
 		p.ink.push({ id: N.uid(), k: "pen", c: "#d62828", s: 2.4, p: [700, 150, 0.5, 760, 140, 0.5, 820, 150, 0.5, 860, 175, 0.5] });
 		return pagePut(p).then(function () { return openSec(cur.sec); });
 	}

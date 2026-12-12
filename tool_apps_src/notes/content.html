@@ -76,13 +76,14 @@
 			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><button type="button" class="nt-b" id="nt-recpause">❚❚</button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b nt-recshow" id="nt-recshow" title="Show the whole toolbar (B)">⌄ <span class="nt-lbl">Toolbar</span></button></span>
 			<button type="button" class="nt-b" id="nt-hidebar" title="Hide this toolbar (B). Bring it back with the ⌄ tab at the top of the page, or B.">⌃</button>
 			<div class="nt-dd">
-				<button type="button" class="nt-b" id="nt-filebtn" aria-expanded="false" aria-controls="nt-filemenu">💾 <span class="nt-lbl">Save</span> ▾</button>
+				<button type="button" class="nt-b nt-needcloud" id="nt-filebtn" aria-expanded="false" aria-controls="nt-filemenu" title="Open your notes from OneDrive, Dropbox or Google Drive, or save these notes there">📂 <span class="nt-lbl">Open / Save</span> ▾</button>
 				<div class="nt-menu nt-menu--r" id="nt-filemenu" hidden>
 					<div class="nt-state" id="nt-state">Saved in this browser.</div>
-					<div class="nt-mh">Keep them in your cloud</div>
-					<div class="nt-cloudrow" id="nt-cloudrow"></div>
-					<button type="button" data-file="cloudopen">☁ Open my notes from OneDrive, Dropbox or Google Drive</button>
+					<div class="nt-mh">Open my notes</div>
+					<button type="button" data-file="cloudopen">📂 Open my notes from OneDrive, Dropbox or Google Drive</button>
 					<p class="tu-note nt-mnote">On another computer: press the button above, sign in to the same account and pick your notes file. Pictures and videos are inside the file.</p>
+					<div class="nt-mh">Save these notes to your cloud</div>
+					<div class="nt-cloudrow" id="nt-cloudrow"></div>
 					<div class="nt-mh">Files</div>
 					<button type="button" data-file="backup">⬇ Download all notes (.mesnotes)</button>
 					<button type="button" data-file="restore">⬆ Open a .mesnotes file (adds to these)</button>
