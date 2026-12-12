@@ -15,6 +15,7 @@
 	P.PHASES = [
 		["days", "Days before"],
 		["day", "Day before"],
+		["obs", "OBS (switch per channel)"],
 		["hour", "1 hour before"],
 		["live", "Going live"],
 		["after", "After"]
@@ -38,24 +39,24 @@
 			["day", "X Producer broadcast scheduled", "Media Studio > Producer: new broadcast, title, scheduled time.", "https://studio.x.com/producer"],
 			["day", "3Speak template saved", "Stream Studio: title, description WITHOUT the MES / Donate footer, thumbnail, tags.", "https://3speak.tv/openpods"],
 			truth
-				? ["day", "3Speak Pro for @mestruth: buy the 1-time 24-hour Pro", "OBS streaming to 3Speak needs a Pro account. @mestruth has no Pro: buy the one-time 24-hour Pro in the wallet before the stream (without it the stream stops at 30 minutes).", "https://3speak.tv/wallet/mestruth"]
+				? ["day", "3Speak Pro for @mestruth: buy the 1-time 24-hour Pro", "OBS streaming to 3Speak needs a Pro account. @mestruth has no Pro: buy the one-time 24-hour Pro in the wallet before the stream (without it the stream stops at 30 minutes). The free 24-hour Pro trial was used on 2026-12-11, so from now on it is the paid 24-hour Pro.", "https://3speak.tv/wallet/mestruth"]
 				: ["day", "3Speak Pro still active on @mes", "OBS streaming to 3Speak needs a Pro account. @mes has Pro: check in the wallet that it has not run out.", "https://3speak.tv/wallet/mes"],
 			["day", "Telegram MES Links post", "One post with every stream link (YouTube, Rumble, Odysee, X, 3Speak" + (truth ? "" : ", BitChute") + ", notes page).", "https://t.me/meslinks"],
 			["day", "Rumble link added everywhere", "After Rumble Submit: put the stream's own Rumble link in the PeakD post, the mes.fm page and the Telegram post.", ""],
 
-			["hour", "OBS: 3Speak target switched", "Multiple output dock (profile Untitled). WHIP server https://live.3speak.tv/whip/" + c.hive + "/<template> and THIS account's stream secret as the Bearer Token (Dec 9 failed with HTTP 401 = key / account mismatch, or no Pro on that account). Give 3Speak an Opus audio encoder if possible.", ""],
-			["hour", "OBS: Rumble = this stream's key", "The target still holds the LAST stream's key: paste the new one from the Rumble live page.", ""],
-			["hour", "OBS: Odysee = " + c.odysee + " key", "Switch Odysee's default channel to " + c.odysee + " and copy its stream key into the target.", "https://odysee.com/$/livestream"],
+			["obs", "OBS: YouTube = this broadcast", "Settings > Stream > Manage Broadcast on the right account (" + (truth ? "@mestruth" : "@mes") + "), pick this scheduled broadcast.", ""],
+			["obs", "OBS: 3Speak target switched", "Multiple output dock (profile Untitled). WHIP server https://live.3speak.tv/whip/" + c.hive + "/<template> and THIS account's stream secret as the Bearer Token (Dec 9 failed with HTTP 401 = key / account mismatch, or no Pro on that account). Give 3Speak an Opus audio encoder if possible.", ""],
+			["obs", "OBS: Rumble = this stream's key", "The target still holds the LAST stream's key: paste the new one from the Rumble live page.", ""],
+			["obs", "OBS: Odysee = " + c.odysee + " key", "Switch Odysee's default channel to " + c.odysee + " and copy its stream key into the target.", "https://odysee.com/$/livestream"],
 			truth
-				? ["hour", "OBS: BitChute target OFF", "MES Truth never streams to BitChute (a second BitChute channel costs extra).", ""]
-				: ["hour", "OBS: BitChute target ON", "@mes streams to BitChute.", ""],
-			["hour", "OBS: X and Twitch unchanged", "Leave as they are; just check they are enabled.", ""],
-			["hour", "OBS: YouTube = this broadcast", "Settings > Stream > Manage Broadcast on the right account (" + (truth ? "@mestruth" : "@mes") + "), pick this scheduled broadcast.", ""],
-			["hour", "OBS: encoder settings", "Keyframe interval 2 s, no B-frames, CBR.", ""],
+				? ["obs", "OBS: BitChute target OFF", "MES Truth never streams to BitChute (a second BitChute channel costs extra).", ""]
+				: ["obs", "OBS: BitChute target ON", "@mes streams to BitChute.", ""],
+			["obs", "OBS: X and Twitch unchanged", "Leave as they are; just check they are enabled.", ""],
+			["obs", "OBS: encoder settings", "Keyframe interval 2 s, no B-frames, CBR.", ""],
+			["obs", "OBS scenes ready", "Starting soon, main, screen share scenes; sources working.", ""],
 			["hour", "Chat dock: links for this stream", "YouTube = this stream's video link, Odysee channel " + c.odysee + ", Rumble chat popup link (after Submit)" + (truth ? "" : ", BitChute") + ", 3Speak chat link (Templates page, Pro only).", "https://mes.fm/stream-chat/dock"],
 			["hour", "Chat dock: Send as the right YouTube channel", "\"Send as\" = " + (truth ? "MES Truth (@mestruth)" : "Math Easy Solutions (@mes)") + ".", "https://mes.fm/stream-chat/dock"],
 			["hour", "Mic test", "Level in the green / target band, right mic picked.", "https://mes.fm/mic-test"],
-			["hour", "OBS scenes ready", "Starting soon, main, screen share scenes; sources working.", ""],
 			["hour", "Notes page open", "The mes.fm notes page open in a tab to read from.", ""],
 			["hour", "Test outputs: every target connects", "Start each output once (3Speak first: 401 = wrong secret / account). Stop again before going live if needed.", ""],
 

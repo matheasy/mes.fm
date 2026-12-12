@@ -1602,7 +1602,7 @@ APPS = {
     "stream-prep": dict(title="MES Stream Prep", page_title="MES Stream Prep: Livestream Checklist",
                 tag="Everything to switch before a livestream.", accent="#c0392b", dark="#962d22", tint="#fdecea",
                 desc="Private checklist for MES livestreams: YouTube, Rumble, Odysee, X, 3Speak, BitChute, OBS and chat settings per channel.",
-                js_v="2", no_ads=True, no_comments=True, logo_from="dashboard",
+                js_v="3", no_ads=True, no_comments=True, logo_from="dashboard",
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Polls owner page (private, mes.fm/polls-stats, behind the middleware.js password like /ads): polls made over time, votes, /polls page
     # views, question types, the reported / hidden queue (hide / unhide / keep / delete) and a searchable list of every kept poll, read from
