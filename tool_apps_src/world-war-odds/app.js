@@ -163,6 +163,7 @@
 		// drop picks whose market is gone (closed or renamed)
 		Object.keys(st.sel).forEach(function (id) { if (!M.some(function (m) { return m.id === id; })) delete st.sel[id]; });
 		all();
+		if (window.WWModelUI) window.WWModelUI.markets(M);
 		$('ww-upd').textContent = (p && p.ok ? 'Polymarket prices as of ' + new Date(j.generated).toLocaleString() + (MOCK ? ' (sample data)' : '') + '.' : 'Polymarket did not answer just now: ' + (p && p.error || 'no answer') + '.');
 	}).catch(function (e) { all(); $('ww-list').innerHTML = '<p class="tu-note">Could not load the markets (' + esc(e.message) + '). Try again in a minute.</p>'; });
 	window.MESWWDebug = { state: function () { return st; }, markets: function () { return M; } };

@@ -104,6 +104,132 @@
 		return out;
 	};
 
+	// ---------- the settings model (a model, not a forecast: every number comes from the settings the visitor picks) ----------
+	// Wars counted for the historical base rate (start years). 'ww' = the two world wars only; the broad definition adds the earlier wars
+	// fought among most of the great powers of their day on several continents.
+	W.WARS = [
+		[1618, "Thirty Years' War", 1], [1688, "Nine Years' War", 1], [1701, 'War of the Spanish Succession', 1], [1740, 'War of the Austrian Succession', 1],
+		[1756, "Seven Years' War", 1], [1792, 'French Revolutionary and Napoleonic Wars', 1], [1914, 'First World War', 0], [1939, 'Second World War', 0]
+	];
+	W.HORIZONS = [1, 5, 10, 25];
+	// settings: all whole numbers, so a set of settings is a short code and the same settings always give the same code.
+	//   y0 = first year of the history counted, def = 0 world wars only / 1 broad, nuc = nuclear-age factor %, ten = today's tension %,
+	//   clk = weight % of the Doomsday Clock signal, mkt = weight % of a live world-war market, tr = yearly change in risk in tenths of a %.
+	W.FIELDS = [
+		{ k: 'y0', min: 1600, max: 1990, def: 1815 }, { k: 'def', min: 0, max: 1, def: 0 }, { k: 'nuc', min: 10, max: 300, def: 50 },
+		{ k: 'ten', min: 25, max: 500, def: 150 }, { k: 'clk', min: 0, max: 100, def: 0 }, { k: 'mkt', min: 0, max: 100, def: 0 }, { k: 'tr', min: -100, max: 100, def: 0 }
+	];
+	W.DEFAULTS = {}; W.FIELDS.forEach(function (f) { W.DEFAULTS[f.k] = f.def; });
+	W.modelClean = function (s) {
+		var o = {}; s = s && typeof s === 'object' ? s : {};
+		W.FIELDS.forEach(function (f) { var v = Math.round(+s[f.k]); o[f.k] = isFinite(v) ? Math.max(f.min, Math.min(f.max, v)) : f.def; });
+		return o;
+	};
+	W.modelEncode = function (s) { var c = W.modelClean(s); return W.FIELDS.map(function (f) { return c[f.k]; }).join('_'); };
+	W.modelDecode = function (str) {
+		var a = String(str || '').split('_');
+		if (a.length !== W.FIELDS.length || a.some(function (x) { return !/^-?\d{1,4}$/.test(x); })) return null;
+		var o = {}; W.FIELDS.forEach(function (f, i) { o[f.k] = +a[i]; });
+		var c = W.modelClean(o);
+		return W.modelEncode(c) === String(str) ? c : null;     // out-of-range codes are refused, not quietly changed
+	};
+	W.sameSettings = function (a, b) { return W.modelEncode(a) === W.modelEncode(b); };
+	// ready-made settings ("models") the visitor can flip between; 'mes' is the page's suggested starting point
+	W.PRESETS = [
+		{ id: 'mes', name: 'Suggested', s: { y0: 1815, def: 0, nuc: 50, ten: 150 }, note: 'World wars since 1815, halved for the nuclear age, raised by half for today\'s tensions.' },
+		{ id: 'hist', name: 'History only', s: { y0: 1815, def: 0, nuc: 100, ten: 100 }, note: 'Just the 1815-today rate of world wars, nothing added or taken away.' },
+		{ id: 'long', name: 'Long history', s: { y0: 1600, def: 1, nuc: 50, ten: 100 }, note: 'Every war among most of the great powers since 1600, halved for the nuclear age.' },
+		{ id: 'nuke', name: 'Nuclear peace', s: { y0: 1946, def: 0, nuc: 100, ten: 100 }, note: 'Counts only the years since 1946, when there has been no world war.' },
+		{ id: 'clock', name: 'Doomsday Clock', s: { y0: 1815, def: 0, nuc: 50, ten: 100, clk: 50 }, note: 'Lets the Doomsday Clock (closer than its average) raise the risk.' },
+		{ id: 'rise', name: 'Rising', s: { y0: 1815, def: 0, nuc: 50, ten: 150, tr: 30 }, note: 'The suggested settings with the risk growing 3% a year.' },
+		{ id: 'cool', name: 'Cooling', s: { y0: 1815, def: 0, nuc: 50, ten: 100, tr: -30 }, note: 'No extra tension, and the risk easing 3% a year.' },
+		{ id: 'mkt', name: 'With the market', s: { y0: 1815, def: 0, nuc: 50, ten: 150, mkt: 50 }, note: 'Half the suggested settings, half a live world-war market (when one is open).' }
+	].map(function (p) { p.s = W.modelClean(Object.assign({}, W.DEFAULTS, p.s)); return p; });
+	W.presetOf = function (s) { var c = W.modelEncode(s); for (var i = 0; i < W.PRESETS.length; i++) if (W.modelEncode(W.PRESETS[i].s) === c) return W.PRESETS[i]; return null; };
+
+	// the Doomsday Clock's average setting, weighted by how long each setting stood (seconds), from a [[year, seconds], ...] list
+	W.clockAvg = function (list, year) {
+		var tot = 0, w = 0; list = list || [];
+		for (var i = 0; i < list.length; i++) { var a = list[i][0], b = i + 1 < list.length ? list[i + 1][0] : (year || a + 1); if (b > a) { tot += list[i][1] * (b - a); w += b - a; } }
+		return w ? tot / w : null;
+	};
+	// a live market's Yes price turned into a yearly rate: p% by a date that is `years` away -> -ln(1 - p) / years
+	W.marketRate = function (p, years) {
+		if (!(p > 0) || !(years > 0)) return null;
+		return -Math.log(1 - Math.min(0.99, p / 100)) / Math.max(0.25, years);
+	};
+	// chance within T years when the yearly rate starts at h and changes by g a year (g = 0.03 for +3%): 1 - exp(-cumulative rate)
+	W.chanceWithin = function (h, g, T) {
+		if (!(h > 0) || !(T > 0)) return 0;
+		var H = Math.abs(g) < 1e-9 ? h * T : h * (Math.pow(1 + g, T) - 1) / Math.log(1 + g);
+		return (1 - Math.exp(-H)) * 100;
+	};
+	// ctx = {year, clock: {now: seconds, avg: seconds}, market: {p, years, title}}; returns every step so the page can show the working
+	W.model = function (settings, ctx) {
+		var s = W.modelClean(settings), c = ctx || {}, year = c.year || new Date().getFullYear(), steps = [];
+		var wars = W.WARS.filter(function (x) { return x[0] >= s.y0 && x[0] < year && (s.def || !x[2]); });
+		var T = Math.max(1, year - s.y0), base = (wars.length + 0.5) / T;
+		steps.push(wars.length + ' war' + (wars.length === 1 ? '' : 's') + ' of that kind started in the ' + T + ' years from ' + s.y0 + ' to ' + year + ': (' + wars.length + ' + 0.5) ÷ ' + T + ' = ' + fp(base * 100) + ' a year');
+		var h = base * s.nuc / 100;
+		if (s.nuc !== 100) steps.push('× nuclear-age factor ' + s.nuc + '% = ' + fp(h * 100) + ' a year');
+		h *= s.ten / 100;
+		if (s.ten !== 100) steps.push('× today\'s tension ' + s.ten + '% = ' + fp(h * 100) + ' a year');
+		var clockF = 1;
+		if (s.clk && c.clock && c.clock.now > 0 && c.clock.avg > 0) {
+			clockF = Math.pow(c.clock.avg / c.clock.now, s.clk / 100); h *= clockF;
+			steps.push('× Doomsday Clock (average ' + r(c.clock.avg / 60, 1) + ' min ÷ now ' + r(c.clock.now / 60, 2) + ' min)^' + r(s.clk / 100, 2) + ' = ×' + r(clockF, 2) + ' → ' + fp(h * 100) + ' a year');
+		}
+		var mRate = c.market ? W.marketRate(c.market.p, c.market.years) : null, usedM = false;
+		if (s.mkt && mRate) {
+			h = Math.exp((1 - s.mkt / 100) * Math.log(h) + s.mkt / 100 * Math.log(mRate)); usedM = true;
+			steps.push('blended ' + s.mkt + '% with the market (' + fp(c.market.p) + ' within ' + r(c.market.years, 2) + ' years = ' + fp(mRate * 100) + ' a year) → ' + fp(h * 100) + ' a year');
+		} else if (s.mkt) steps.push('market weight ' + s.mkt + '% not used: no world-war market is open right now');
+		var g = s.tr / 1000;
+		if (g) steps.push('the yearly rate changes by ' + (g > 0 ? '+' : '') + r(g * 100, 1) + '% each year');
+		var p = {};
+		W.HORIZONS.forEach(function (Y) { p[Y] = W.chanceWithin(h, g, Y); });
+		steps.push('chance within T years = 1 − e^(−total rate over T years): ' + W.HORIZONS.map(function (Y) { return Y + ' yr ' + fp(p[Y]); }).join(', '));
+		return { s: s, wars: wars, years: T, base: base, h: h, g: g, clockF: clockF, market: usedM, p: p, steps: steps,
+			at: function (Y) { return W.chanceWithin(h, g, Y); } };
+	};
+
+	// ---------- the shared settings board (api/ww-model.js) ----------
+	W.HIVE_ID = 'mes_wwodds';
+	W.HIVE_W = 3;                       // a Hive-signed vote counts 3 times an anonymous one
+	W.boardScore = function (e) { return (e.a | 0) + W.HIVE_W * (e.h | 0); };
+	W.entryId = function (s) { var c = W.modelEncode(s), x = 5381; for (var i = 0; i < c.length; i++) x = ((x * 33) ^ c.charCodeAt(i)) >>> 0; return 'm' + x.toString(36); };
+	W.cleanName = function (n) {
+		var t = String(n == null ? '' : n).normalize('NFC').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+		if (/(https?:|www\.|\.(com|net|org|io|xyz|ru|cn)\b|@[a-z0-9]|t\.me\/)/i.test(t)) return null;   // no links or handles in names
+		return t;
+	};
+	// slurs are refused in names (same list as api/poll.js); letters spelled out one by one and leetspeak are folded first
+	var SLUR = /(^|[^a-z])(n+i+g+(?:e+r+|a+h?|u+h)s?|f+a+g+(?:o+t+)?s?|k+i+k+e+s?|s+p+i+c+k?s?|w+e+t+b+a+c+k+s?|t+r+a+n+n+(?:y|i+e)s?|r+e+t+a+r+d+s?|g+o+o+k+s?)(?=$|[^a-z])/;
+	var LEET = { '1': 'i', '!': 'i', '|': 'i', '3': 'e', '0': 'o', '@': 'a', '4': 'a', '$': 's', '5': 's', '7': 't' };
+	W.hasSlur = function (t) {
+		var x = String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[1!|30@4$57]/g, function (c) { return LEET[c]; }).replace(/[._*~+-]/g, ' ');
+		x = x.replace(/(?:^|\s)((?:[a-z] ){2,}[a-z])(?=\s|$)/g, function (m, run) { return m.replace(run, run.replace(/ /g, '')); });
+		return SLUR.test(x);
+	};
+	// a Hive custom_json the page asks Keychain to sign: {v:1, a:'pub', s:<code>, n:<name>} or {v:1, a:'vote', id, up}
+	W.hivePub = function (s, name) { return JSON.stringify({ v: 1, a: 'pub', s: W.modelEncode(s), n: W.cleanName(name) || '' }); };
+	W.hiveVote = function (id, up) { return JSON.stringify({ v: 1, a: 'vote', id: String(id), up: up === false ? 0 : 1 }); };
+	// account history -> our ops signed by acct with its posting key alone
+	W.parseHistory = function (entries, acct) {
+		var out = [];
+		(entries || []).forEach(function (e) {
+			var x = e && e[1] || {}, op = x.op;
+			if (!op || op[0] !== 'custom_json' || !op[1] || op[1].id !== W.HIVE_ID) return;
+			var au = op[1].required_posting_auths || [];
+			if (au.length !== 1 || au[0] !== acct || (op[1].required_auths || []).length) return;
+			var j; try { j = typeof op[1].json === 'string' ? JSON.parse(op[1].json) : op[1].json; } catch (er) { return; }
+			if (!j || typeof j !== 'object' || j.v !== 1) return;
+			var ts = String(x.timestamp || '');
+			out.push({ trx: x.trx_id || '', ts: Date.parse(ts + (/Z$/.test(ts) ? '' : 'Z')) || 0, j: j });
+		});
+		return out;
+	};
+
 	// ---------- small helpers ----------
 	W.money = function (v) { if (!isFinite(v) || !v) return ''; return v >= 1e9 ? '$' + r(v / 1e9, 1) + 'B' : v >= 1e6 ? '$' + r(v / 1e6, 1) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : '$' + Math.round(v); };
 	W.daysLeft = function (end, now) { var t = Date.parse(end || ''); if (!isFinite(t)) return null; return Math.max(0, Math.ceil((t - (now == null ? Date.now() : now)) / 864e5)); };

@@ -886,6 +886,132 @@
 		return out;
 	};
 
+	// ---------- the settings model (a model, not a forecast: every number comes from the settings the visitor picks) ----------
+	// Wars counted for the historical base rate (start years). 'ww' = the two world wars only; the broad definition adds the earlier wars
+	// fought among most of the great powers of their day on several continents.
+	W.WARS = [
+		[1618, "Thirty Years' War", 1], [1688, "Nine Years' War", 1], [1701, 'War of the Spanish Succession', 1], [1740, 'War of the Austrian Succession', 1],
+		[1756, "Seven Years' War", 1], [1792, 'French Revolutionary and Napoleonic Wars', 1], [1914, 'First World War', 0], [1939, 'Second World War', 0]
+	];
+	W.HORIZONS = [1, 5, 10, 25];
+	// settings: all whole numbers, so a set of settings is a short code and the same settings always give the same code.
+	//   y0 = first year of the history counted, def = 0 world wars only / 1 broad, nuc = nuclear-age factor %, ten = today's tension %,
+	//   clk = weight % of the Doomsday Clock signal, mkt = weight % of a live world-war market, tr = yearly change in risk in tenths of a %.
+	W.FIELDS = [
+		{ k: 'y0', min: 1600, max: 1990, def: 1815 }, { k: 'def', min: 0, max: 1, def: 0 }, { k: 'nuc', min: 10, max: 300, def: 50 },
+		{ k: 'ten', min: 25, max: 500, def: 150 }, { k: 'clk', min: 0, max: 100, def: 0 }, { k: 'mkt', min: 0, max: 100, def: 0 }, { k: 'tr', min: -100, max: 100, def: 0 }
+	];
+	W.DEFAULTS = {}; W.FIELDS.forEach(function (f) { W.DEFAULTS[f.k] = f.def; });
+	W.modelClean = function (s) {
+		var o = {}; s = s && typeof s === 'object' ? s : {};
+		W.FIELDS.forEach(function (f) { var v = Math.round(+s[f.k]); o[f.k] = isFinite(v) ? Math.max(f.min, Math.min(f.max, v)) : f.def; });
+		return o;
+	};
+	W.modelEncode = function (s) { var c = W.modelClean(s); return W.FIELDS.map(function (f) { return c[f.k]; }).join('_'); };
+	W.modelDecode = function (str) {
+		var a = String(str || '').split('_');
+		if (a.length !== W.FIELDS.length || a.some(function (x) { return !/^-?\d{1,4}$/.test(x); })) return null;
+		var o = {}; W.FIELDS.forEach(function (f, i) { o[f.k] = +a[i]; });
+		var c = W.modelClean(o);
+		return W.modelEncode(c) === String(str) ? c : null;     // out-of-range codes are refused, not quietly changed
+	};
+	W.sameSettings = function (a, b) { return W.modelEncode(a) === W.modelEncode(b); };
+	// ready-made settings ("models") the visitor can flip between; 'mes' is the page's suggested starting point
+	W.PRESETS = [
+		{ id: 'mes', name: 'Suggested', s: { y0: 1815, def: 0, nuc: 50, ten: 150 }, note: 'World wars since 1815, halved for the nuclear age, raised by half for today\'s tensions.' },
+		{ id: 'hist', name: 'History only', s: { y0: 1815, def: 0, nuc: 100, ten: 100 }, note: 'Just the 1815-today rate of world wars, nothing added or taken away.' },
+		{ id: 'long', name: 'Long history', s: { y0: 1600, def: 1, nuc: 50, ten: 100 }, note: 'Every war among most of the great powers since 1600, halved for the nuclear age.' },
+		{ id: 'nuke', name: 'Nuclear peace', s: { y0: 1946, def: 0, nuc: 100, ten: 100 }, note: 'Counts only the years since 1946, when there has been no world war.' },
+		{ id: 'clock', name: 'Doomsday Clock', s: { y0: 1815, def: 0, nuc: 50, ten: 100, clk: 50 }, note: 'Lets the Doomsday Clock (closer than its average) raise the risk.' },
+		{ id: 'rise', name: 'Rising', s: { y0: 1815, def: 0, nuc: 50, ten: 150, tr: 30 }, note: 'The suggested settings with the risk growing 3% a year.' },
+		{ id: 'cool', name: 'Cooling', s: { y0: 1815, def: 0, nuc: 50, ten: 100, tr: -30 }, note: 'No extra tension, and the risk easing 3% a year.' },
+		{ id: 'mkt', name: 'With the market', s: { y0: 1815, def: 0, nuc: 50, ten: 150, mkt: 50 }, note: 'Half the suggested settings, half a live world-war market (when one is open).' }
+	].map(function (p) { p.s = W.modelClean(Object.assign({}, W.DEFAULTS, p.s)); return p; });
+	W.presetOf = function (s) { var c = W.modelEncode(s); for (var i = 0; i < W.PRESETS.length; i++) if (W.modelEncode(W.PRESETS[i].s) === c) return W.PRESETS[i]; return null; };
+
+	// the Doomsday Clock's average setting, weighted by how long each setting stood (seconds), from a [[year, seconds], ...] list
+	W.clockAvg = function (list, year) {
+		var tot = 0, w = 0; list = list || [];
+		for (var i = 0; i < list.length; i++) { var a = list[i][0], b = i + 1 < list.length ? list[i + 1][0] : (year || a + 1); if (b > a) { tot += list[i][1] * (b - a); w += b - a; } }
+		return w ? tot / w : null;
+	};
+	// a live market's Yes price turned into a yearly rate: p% by a date that is `years` away -> -ln(1 - p) / years
+	W.marketRate = function (p, years) {
+		if (!(p > 0) || !(years > 0)) return null;
+		return -Math.log(1 - Math.min(0.99, p / 100)) / Math.max(0.25, years);
+	};
+	// chance within T years when the yearly rate starts at h and changes by g a year (g = 0.03 for +3%): 1 - exp(-cumulative rate)
+	W.chanceWithin = function (h, g, T) {
+		if (!(h > 0) || !(T > 0)) return 0;
+		var H = Math.abs(g) < 1e-9 ? h * T : h * (Math.pow(1 + g, T) - 1) / Math.log(1 + g);
+		return (1 - Math.exp(-H)) * 100;
+	};
+	// ctx = {year, clock: {now: seconds, avg: seconds}, market: {p, years, title}}; returns every step so the page can show the working
+	W.model = function (settings, ctx) {
+		var s = W.modelClean(settings), c = ctx || {}, year = c.year || new Date().getFullYear(), steps = [];
+		var wars = W.WARS.filter(function (x) { return x[0] >= s.y0 && x[0] < year && (s.def || !x[2]); });
+		var T = Math.max(1, year - s.y0), base = (wars.length + 0.5) / T;
+		steps.push(wars.length + ' war' + (wars.length === 1 ? '' : 's') + ' of that kind started in the ' + T + ' years from ' + s.y0 + ' to ' + year + ': (' + wars.length + ' + 0.5) ÷ ' + T + ' = ' + fp(base * 100) + ' a year');
+		var h = base * s.nuc / 100;
+		if (s.nuc !== 100) steps.push('× nuclear-age factor ' + s.nuc + '% = ' + fp(h * 100) + ' a year');
+		h *= s.ten / 100;
+		if (s.ten !== 100) steps.push('× today\'s tension ' + s.ten + '% = ' + fp(h * 100) + ' a year');
+		var clockF = 1;
+		if (s.clk && c.clock && c.clock.now > 0 && c.clock.avg > 0) {
+			clockF = Math.pow(c.clock.avg / c.clock.now, s.clk / 100); h *= clockF;
+			steps.push('× Doomsday Clock (average ' + r(c.clock.avg / 60, 1) + ' min ÷ now ' + r(c.clock.now / 60, 2) + ' min)^' + r(s.clk / 100, 2) + ' = ×' + r(clockF, 2) + ' → ' + fp(h * 100) + ' a year');
+		}
+		var mRate = c.market ? W.marketRate(c.market.p, c.market.years) : null, usedM = false;
+		if (s.mkt && mRate) {
+			h = Math.exp((1 - s.mkt / 100) * Math.log(h) + s.mkt / 100 * Math.log(mRate)); usedM = true;
+			steps.push('blended ' + s.mkt + '% with the market (' + fp(c.market.p) + ' within ' + r(c.market.years, 2) + ' years = ' + fp(mRate * 100) + ' a year) → ' + fp(h * 100) + ' a year');
+		} else if (s.mkt) steps.push('market weight ' + s.mkt + '% not used: no world-war market is open right now');
+		var g = s.tr / 1000;
+		if (g) steps.push('the yearly rate changes by ' + (g > 0 ? '+' : '') + r(g * 100, 1) + '% each year');
+		var p = {};
+		W.HORIZONS.forEach(function (Y) { p[Y] = W.chanceWithin(h, g, Y); });
+		steps.push('chance within T years = 1 − e^(−total rate over T years): ' + W.HORIZONS.map(function (Y) { return Y + ' yr ' + fp(p[Y]); }).join(', '));
+		return { s: s, wars: wars, years: T, base: base, h: h, g: g, clockF: clockF, market: usedM, p: p, steps: steps,
+			at: function (Y) { return W.chanceWithin(h, g, Y); } };
+	};
+
+	// ---------- the shared settings board (api/ww-model.js) ----------
+	W.HIVE_ID = 'mes_wwodds';
+	W.HIVE_W = 3;                       // a Hive-signed vote counts 3 times an anonymous one
+	W.boardScore = function (e) { return (e.a | 0) + W.HIVE_W * (e.h | 0); };
+	W.entryId = function (s) { var c = W.modelEncode(s), x = 5381; for (var i = 0; i < c.length; i++) x = ((x * 33) ^ c.charCodeAt(i)) >>> 0; return 'm' + x.toString(36); };
+	W.cleanName = function (n) {
+		var t = String(n == null ? '' : n).normalize('NFC').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+		if (/(https?:|www\.|\.(com|net|org|io|xyz|ru|cn)\b|@[a-z0-9]|t\.me\/)/i.test(t)) return null;   // no links or handles in names
+		return t;
+	};
+	// slurs are refused in names (same list as api/poll.js); letters spelled out one by one and leetspeak are folded first
+	var SLUR = /(^|[^a-z])(n+i+g+(?:e+r+|a+h?|u+h)s?|f+a+g+(?:o+t+)?s?|k+i+k+e+s?|s+p+i+c+k?s?|w+e+t+b+a+c+k+s?|t+r+a+n+n+(?:y|i+e)s?|r+e+t+a+r+d+s?|g+o+o+k+s?)(?=$|[^a-z])/;
+	var LEET = { '1': 'i', '!': 'i', '|': 'i', '3': 'e', '0': 'o', '@': 'a', '4': 'a', '$': 's', '5': 's', '7': 't' };
+	W.hasSlur = function (t) {
+		var x = String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[1!|30@4$57]/g, function (c) { return LEET[c]; }).replace(/[._*~+-]/g, ' ');
+		x = x.replace(/(?:^|\s)((?:[a-z] ){2,}[a-z])(?=\s|$)/g, function (m, run) { return m.replace(run, run.replace(/ /g, '')); });
+		return SLUR.test(x);
+	};
+	// a Hive custom_json the page asks Keychain to sign: {v:1, a:'pub', s:<code>, n:<name>} or {v:1, a:'vote', id, up}
+	W.hivePub = function (s, name) { return JSON.stringify({ v: 1, a: 'pub', s: W.modelEncode(s), n: W.cleanName(name) || '' }); };
+	W.hiveVote = function (id, up) { return JSON.stringify({ v: 1, a: 'vote', id: String(id), up: up === false ? 0 : 1 }); };
+	// account history -> our ops signed by acct with its posting key alone
+	W.parseHistory = function (entries, acct) {
+		var out = [];
+		(entries || []).forEach(function (e) {
+			var x = e && e[1] || {}, op = x.op;
+			if (!op || op[0] !== 'custom_json' || !op[1] || op[1].id !== W.HIVE_ID) return;
+			var au = op[1].required_posting_auths || [];
+			if (au.length !== 1 || au[0] !== acct || (op[1].required_auths || []).length) return;
+			var j; try { j = typeof op[1].json === 'string' ? JSON.parse(op[1].json) : op[1].json; } catch (er) { return; }
+			if (!j || typeof j !== 'object' || j.v !== 1) return;
+			var ts = String(x.timestamp || '');
+			out.push({ trx: x.trx_id || '', ts: Date.parse(ts + (/Z$/.test(ts) ? '' : 'Z')) || 0, j: j });
+		});
+		return out;
+	};
+
 	// ---------- small helpers ----------
 	W.money = function (v) { if (!isFinite(v) || !v) return ''; return v >= 1e9 ? '$' + r(v / 1e9, 1) + 'B' : v >= 1e6 ? '$' + r(v / 1e6, 1) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : '$' + Math.round(v); };
 	W.daysLeft = function (end, now) { var t = Date.parse(end || ''); if (!isFinite(t)) return null; return Math.max(0, Math.ceil((t - (now == null ? Date.now() : now)) / 864e5)); };
@@ -895,6 +1021,327 @@
 	if (typeof module !== 'undefined' && module.exports) module.exports = W;
 	else root.MESWW = W;
 })(this);
+
+/* MES World War Odds: the settings model at the top of the page (big numbers for 1, 5, 10 and 25 years), its settings, saving them
+   (this browser, a link, Hive) and the shared settings board (api/ww-model.js). Runs before app.js; app.js hands over the live markets
+   with window.WWModelUI.markets(list) so the "with the market" setting can use a world-war market when one is open.
+   Every number here comes from MESWW.model() and the settings shown next to it: a model, not a forecast.
+   Local previews (127.0.0.1 / localhost) and ?mock=1 use an in-browser stand-in for the API (localStorage mes-world-war-odds:mock) and
+   a pretend Hive account. Storage: mes-world-war-odds:model (current code), :models (saved list), :vid (browser id), :votes. */
+(function () {
+	'use strict';
+	var W = window.MESWW, S = window.MESSig, root = document.getElementById('ww');
+	if (!W || !root || !document.getElementById('ww-hero')) return;
+	var $ = function (id) { return document.getElementById(id); };
+	var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+	var MOCK = new URLSearchParams(location.search).get('mock') === '1' || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+	var K = 'mes-world-war-odds:', T0 = Date.now(), HV = window.MESHive || null, HS = window.MESHiveStore || null;
+	var get = function (k, d) { try { var v = JSON.parse(localStorage.getItem(K + k)); return v == null ? d : v; } catch (e) { return d; } };
+	var put = function (k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) {} };
+	var vid = get('vid', '');
+	if (!/^[a-f0-9]{32}$/.test(vid)) { var a = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (x, i) { a[i] = Math.random() * 256; }); vid = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); put('vid', vid); }
+
+	var SUG = W.PRESETS[0].s;
+	var cur = W.modelDecode(get('model', '')) || SUG;
+	var qs = new URLSearchParams(location.search);
+	if (qs.get('m')) { var fromLink = W.modelDecode(qs.get('m')); if (fromLink) cur = fromLink; qs.delete('m'); try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch (e) {} }
+	var market = null, board = [], boardOk = false, boardSort = 'score', votes = get('votes', {}), year = new Date().getFullYear();
+	var clock = S && S.DOOMSDAY ? { now: S.DOOMSDAY_LATEST.seconds, avg: W.clockAvg(S.DOOMSDAY, year) } : null;
+	function ctx() { return { year: year, clock: clock, market: market }; }
+	function big(p) { return p >= 99.95 ? '>99.9%' : (p < 0.1 && p > 0 ? '<0.1' : p < 10 ? (Math.round(p * 10) / 10).toFixed(1) : String(Math.round(p * 10) / 10)) + '%'; }
+	function oneIn(p) { if (!(p > 0)) return ''; var n = 100 / p; return n < 1.05 ? '' : 'about 1 in ' + (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)); }
+	function nameOf(s, n) { var p = W.presetOf(s); return n || (p ? p.name : 'Own settings'); }
+	function toast(t) { var d = $('ww-toast'); d.textContent = t; d.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { d.hidden = true; }, 2600); }
+
+	/* ---------- the big numbers ---------- */
+	function ring(p) {
+		var C = 2 * Math.PI * 42, f = Math.max(0.004, Math.min(1, p / 100));
+		return '<svg class="ww-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="ww-ring__bg"/><circle cx="50" cy="50" r="42" class="ww-ring__fg" stroke-dasharray="' + (C * f).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg>';
+	}
+	function hero() {
+		var m = W.model(cur, ctx()), base = W.model(SUG, ctx()), isSug = W.sameSettings(cur, SUG), pre = W.presetOf(cur);
+		$('ww-hset').textContent = pre ? pre.name : 'your own';
+		$('ww-hgrid').innerHTML = W.HORIZONS.map(function (Y) {
+			var p = m.p[Y], d = p - base.p[Y];
+			return '<div class="ww-hz"><div class="ww-hz__ring">' + ring(p) + '<b class="ww-hz__v">' + big(p) + '</b></div><span class="ww-hz__l">within ' + Y + ' year' + (Y === 1 ? '' : 's') + '</span><span class="ww-hz__s">' + esc(oneIn(p)) +
+				(isSug ? '' : '<br><em class="' + (d >= 0 ? 'ww-up' : 'ww-dn') + '">' + (d >= 0 ? '+' : '−') + big(Math.abs(d)).replace('%', '') + ' pts vs Suggested</em>') + '</span></div>';
+		}).join('');
+		$('ww-hrate').innerHTML = 'Yearly rate in this model: <b>' + W.fp(m.h * 100) + '</b>' + (m.g ? ', changing ' + (m.g > 0 ? '+' : '') + Math.round(m.g * 1000) / 10 + '% a year' : '') + (pre ? ' · ' + esc(pre.note) : '');
+		curve(m, isSug ? null : base);
+		Array.prototype.forEach.call(document.querySelectorAll('#ww-presets [data-pre]'), function (b) { b.setAttribute('aria-pressed', String(!!pre && b.getAttribute('data-pre') === pre.id)); });
+		$('ww-steps2').innerHTML = m.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+		$('ww-warsl').innerHTML = m.wars.length ? m.wars.map(function (x) { return esc(x[1]) + ' (' + x[0] + ')'; }).join(', ') : 'none';
+	}
+	function curve(m, base) {
+		var box = $('ww-hcurve'), w = Math.max(280, box.clientWidth || 600), h = 170, pl = 36, pr = 26, pt = 12, pb = 24, Ymax = 50;
+		var top = Math.max(m.at(Ymax), base ? base.at(Ymax) : 0), cap = top > 60 ? 100 : top > 30 ? 60 : top > 15 ? 30 : 15;
+		var X = function (y) { return pl + y / Ymax * (w - pl - pr); }, Yp = function (p) { return pt + (1 - p / cap) * (h - pt - pb); };
+		var path = function (mm) { var d = ''; for (var y = 0; y <= Ymax; y += 0.5) d += (y ? 'L' : 'M') + X(y).toFixed(1) + ' ' + Yp(mm.at(y)).toFixed(1); return d; };
+		var g = '';
+		for (var k = 0; k <= 4; k++) { var v = cap * k / 4; g += '<line x1="' + pl + '" x2="' + (w - pr) + '" y1="' + Yp(v) + '" y2="' + Yp(v) + '" class="ww-gl"/><text x="' + (pl - 4) + '" y="' + (Yp(v) + 4) + '" text-anchor="end" class="ww-ax">' + v + '%</text>'; }
+		[0, 10, 20, 30, 40, 50].forEach(function (y) { g += '<text x="' + X(y) + '" y="' + (h - 7) + '" text-anchor="middle" class="ww-ax">' + (y ? '+' + y + ' yr' : 'now') + '</text>'; });
+		var fill = path(m) + 'L' + X(Ymax) + ' ' + Yp(0) + 'L' + X(0) + ' ' + Yp(0) + 'Z';
+		var dots = W.HORIZONS.map(function (Y) { return '<circle cx="' + X(Y) + '" cy="' + Yp(m.p[Y]) + '" r="4" class="ww-cdot"/>'; }).join('');
+		box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" role="img" aria-label="Model chance of a world war over the next 50 years with these settings">' + g +
+			'<path d="' + fill + '" class="ww-carea"/>' + (base ? '<path d="' + path(base) + '" class="ww-cbase"/>' : '') + '<path d="' + path(m) + '" class="ww-cline"/>' + dots +
+			'<line class="ww-chair" y1="' + pt + '" y2="' + (h - pb) + '" x1="-9" x2="-9"/></svg><div class="ww-ctip" hidden></div>' +
+			(base ? '<p class="ww-ckey"><span class="ww-k1"></span> these settings <span class="ww-k2"></span> Suggested</p>' : '');
+		var svg = box.querySelector('svg'), tip = box.querySelector('.ww-ctip'), hair = box.querySelector('.ww-chair');
+		var move = function (e) {
+			var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * w, y = Math.max(0, Math.min(Ymax, Math.round((x - pl) / (w - pl - pr) * Ymax)));
+			hair.setAttribute('x1', X(y)); hair.setAttribute('x2', X(y));
+			tip.hidden = false; tip.style.left = Math.min(r.width - 150, Math.max(0, X(y) / w * r.width - 60)) + 'px';
+			tip.innerHTML = 'Within ' + y + ' year' + (y === 1 ? '' : 's') + ': <b>' + big(m.at(y)) + '</b>' + (base ? '<br>Suggested: ' + big(base.at(y)) : '');
+		};
+		svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
+		svg.addEventListener('pointerleave', function () { tip.hidden = true; hair.setAttribute('x1', -9); hair.setAttribute('x2', -9); });
+	}
+
+	/* ---------- settings ---------- */
+	var SL = {
+		y0: { min: 1600, max: 1990, step: 1, txt: function (v) { return 'from ' + v; } },
+		nuc: { min: 10, max: 300, step: 5, txt: function (v) { return '×' + (v / 100).toFixed(2); } },
+		ten: { min: 25, max: 500, step: 5, txt: function (v) { return '×' + (v / 100).toFixed(2); } },
+		clk: { min: 0, max: 100, step: 5, txt: function (v) { return v + '%'; } },
+		mkt: { min: 0, max: 100, step: 5, txt: function (v) { return v + '%'; } },
+		tr: { min: -100, max: 100, step: 5, txt: function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v / 10).toFixed(1) + '% a year'; } }
+	};
+	function paintControls() {
+		Object.keys(SL).forEach(function (k) { var i = $('ww-s-' + k); if (i && +i.value !== cur[k]) i.value = cur[k]; var o = $('ww-o-' + k); if (o) o.textContent = SL[k].txt(cur[k]); });
+		Array.prototype.forEach.call($('ww-s-def').children, function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-v') === cur.def)); });
+		if (clock) $('ww-clkn').textContent = 'The clock stands at ' + Math.round(clock.now) + ' seconds to midnight; its average since 1947 is about ' + Math.round(clock.avg / 60 * 10) / 10 + ' minutes.';
+		$('ww-mktn').textContent = market ? 'Market used: “' + market.title + '” at ' + W.fp(market.p) + ' (Yes).' : 'No world-war market is open on Polymarket right now, so this setting has no effect.';
+	}
+	function setCur(s, noSave) { cur = W.modelClean(s); if (!noSave) put('model', W.modelEncode(cur)); paintControls(); hero(); paintBoard(); }
+	$('ww-presets').innerHTML = W.PRESETS.map(function (p) { return '<button type="button" class="ww-pre" data-pre="' + p.id + '" aria-pressed="false" title="' + esc(p.note) + '">' + esc(p.name) + '</button>'; }).join('');
+	Object.keys(SL).forEach(function (k) { var i = $('ww-s-' + k); i.min = SL[k].min; i.max = SL[k].max; i.step = SL[k].step; });
+
+	/* ---------- saving: this browser, a link, Hive ---------- */
+	function paintSaved() {
+		var L = get('models', []);
+		$('ww-saved').innerHTML = L.length ? L.map(function (x, i) {
+			var s = W.modelDecode(x.s); if (!s) return '';
+			return '<span class="ww-sv"><button type="button" class="ww-svb" data-load="' + i + '">' + esc(x.n) + ' <small>' + big(W.model(s, ctx()).p[10]) + ' in 10 yr</small></button><button type="button" class="ww-svx" data-del="' + i + '" aria-label="Delete ' + esc(x.n) + '">✕</button></span>';
+		}).join('') : '<span class="tu-note">Nothing saved in this browser yet.</span>';
+	}
+	function saveLocal() {
+		var n = ($('ww-sname').value || '').trim().slice(0, 40) || nameOf(cur) + ' ' + new Date().toLocaleDateString();
+		var L = get('models', []).filter(function (x) { return x.n !== n; });
+		L.unshift({ n: n, s: W.modelEncode(cur), at: Date.now() }); put('models', L.slice(0, 30)); paintSaved(); toast('Saved in this browser as “' + n + '”.');
+	}
+	function link() { return location.origin + location.pathname + '?m=' + W.modelEncode(cur); }
+
+	/* Hive: login, keep the saved list on Hive (MESHiveStore), sign a publish / a vote (custom_json mes_wwodds) */
+	function me() { var u = HV && HV.user && HV.user(); return u ? u.name : (MOCK ? (sessionStorage.getItem(K + 'mockacct') || '') : ''); }
+	function paintHive() {
+		var u = me(), box = $('ww-hive');
+		if (u) { box.innerHTML = '<span>Signed in as <b>@' + esc(u) + '</b></span> <button type="button" class="tu-btn tu-btn--ghost" data-h="out">Log out</button>'; }
+		else box.innerHTML = '<input class="tu-input" id="ww-huser" placeholder="Hive username" autocomplete="username" spellcheck="false" aria-label="Hive username"> <button type="button" class="tu-btn" data-h="in">Log in with Hive</button>' +
+			(MOCK ? ' <span class="tu-note">Test copy: any username works and nothing is signed.</span>' : '');
+		Array.prototype.forEach.call(document.querySelectorAll('[data-needhive]'), function (b) { b.disabled = !u; b.title = u ? '' : 'Log in with Hive first'; });
+	}
+	function login() {
+		var n = ($('ww-huser').value || '').trim().replace(/^@/, '').toLowerCase();
+		if (!/^[a-z][a-z0-9.-]{2,15}$/.test(n)) return toast('That is not a Hive username.');
+		if (MOCK && !HV) { sessionStorage.setItem(K + 'mockacct', n); paintHive(); return; }
+		if (MOCK) { sessionStorage.setItem(K + 'mockacct', n); paintHive(); return; }
+		if (!HV) return toast('The Hive helpers did not load: reload the page.');
+		HV.login(n).then(function () { paintHive(); toast('Logged in.'); }, function (e) { toast((e && e.message) || 'Could not log in.'); });
+	}
+	if (HV && HV.onChange) HV.onChange(paintHive);
+	function signJson(json, what) {
+		var u = me();
+		if (MOCK) return Promise.resolve({ trx: 'mock' + Date.now().toString(16), json: json, acct: u });
+		return HV.keychain().then(function (kc) {
+			if (!kc) throw new Error('Hive Keychain is not installed in this browser.');
+			return new Promise(function (ok, no) {
+				kc.requestCustomJson(u, W.HIVE_ID, 'Posting', json, what, function (r) {
+					if (r && r.success) { var x = r.result || {}; ok({ trx: x.id || x.tx_id || x.trx_id || '', acct: u }); }
+					else no(new Error((r && (r.message || (r.error && (r.error.message || r.error)))) || 'Cancelled in Keychain'));
+				});
+			});
+		});
+	}
+	function hiveCheck(act, signed, tries) {
+		var body = MOCK ? { act: act, acct: signed.acct, trx: signed.trx, mockJson: signed.json } : { act: act, acct: signed.acct, trx: signed.trx };
+		return api('POST', body).then(function (r) {
+			if (r.code === 404 && (tries | 0) < 8) return new Promise(function (ok) { setTimeout(function () { ok(hiveCheck(act, signed, (tries | 0) + 1)); }, 3500); });
+			return r;
+		});
+	}
+	function hiveSaveList() {
+		var u = me(), data = { v: 1, list: get('models', []), cur: W.modelEncode(cur) };
+		if (MOCK) { localStorage.setItem(K + 'mockhive:' + u, JSON.stringify(data)); return toast('Saved on (pretend) Hive.'); }
+		if (!HS) return toast('The Hive save helper did not load.');
+		$('ww-hmsg').textContent = 'Waiting for Keychain…';
+		HS.save('world-war-odds', 'models', data, { encrypt: false }).then(function () { $('ww-hmsg').textContent = 'Your saved settings are on Hive (public, under @' + u + ').'; }, function (e) { $('ww-hmsg').textContent = (e && e.message) || 'Not saved.'; });
+	}
+	function mergeLoaded(d) {
+		if (!d || !Array.isArray(d.list)) return toast('No saved settings found.');
+		var L = get('models', []), have = {};
+		L.forEach(function (x) { have[x.n + '|' + x.s] = 1; });
+		d.list.forEach(function (x) { if (x && W.modelDecode(x.s) && !have[x.n + '|' + x.s]) L.push({ n: String(x.n || '').slice(0, 40), s: x.s, at: x.at || Date.now() }); });
+		put('models', L.slice(0, 30)); paintSaved();
+		if (d.cur && W.modelDecode(d.cur)) setCur(W.modelDecode(d.cur));
+		toast('Loaded ' + d.list.length + ' saved setting' + (d.list.length === 1 ? '' : 's') + ' from Hive.');
+	}
+	function hiveLoadList() {
+		var u = me();
+		if (MOCK) return mergeLoaded(JSON.parse(localStorage.getItem(K + 'mockhive:' + u) || 'null'));
+		if (!HS) return toast('The Hive save helper did not load.');
+		$('ww-hmsg').textContent = 'Reading your Hive history…';
+		HS.list(u, { app: 'world-war-odds', name: 'models' }).then(function (es) {
+			es = (es || []).filter(function (e) { return e.complete; }).sort(function (a, b) { return (b.block || 0) - (a.block || 0); });
+			if (!es.length) { $('ww-hmsg').textContent = 'No saved settings found on Hive for @' + u + '.'; return; }
+			return HS.load(es[0]).then(function (d) { $('ww-hmsg').textContent = ''; mergeLoaded(d); });
+		}).catch(function (e) { $('ww-hmsg').textContent = (e && e.message) || 'Could not read Hive.'; });
+	}
+
+	/* ---------- the shared settings board ---------- */
+	function api(method, body) {
+		if (MOCK) return Promise.resolve(mockApi(method, body));
+		var opt = method === 'POST' ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+		return fetch('/api/ww-model' + (method === 'GET' ? '?list=1' : ''), opt).then(function (r) {
+			return r.json().catch(function () { return {}; }).then(function (j) { j.code = r.status; j.ok = r.ok && j.ok !== false; if (!r.ok && !j.error) j.error = 'HTTP ' + r.status; return j; });
+		}, function () { return { ok: false, code: 0, error: 'Could not reach mes.fm' }; });
+	}
+	function mockApi(method, b) {
+		var db = get('mock', null);
+		if (!db) { db = { rows: [] }; [['mes', '', 12, 3, ''], ['nuke', 'Long peace', 6, 1, 'hiveuser'], ['rise', '', 4, 2, ''], ['clock', 'Clock watcher', 2, 0, '']].forEach(function (x) { var p = W.PRESETS.filter(function (q) { return q.id === x[0]; })[0]; db.rows.push({ id: W.entryId(p.s), s: W.modelEncode(p.s), n: x[1], by: x[4], hb: x[4] ? 1 : 0, c: Date.now() - db.rows.length * 864e5, a: x[2], h: x[3], av: [], hv: [] }); }); }
+		var out;
+		if (method === 'GET') out = { ok: true, hw: W.HIVE_W, rows: db.rows };
+		else {
+			var j = b.mockJson ? JSON.parse(b.mockJson) : null, act = b.act;
+			if (act === 'pub' || act === 'hpub') {
+				var code = act === 'pub' ? b.s : j.s, s = W.modelDecode(code), n = W.cleanName(act === 'pub' ? b.n : j.n);
+				if (!s) out = { ok: false, code: 400, error: 'Those settings are not valid.' };
+				else if (n === null || (n && W.hasSlur(n))) out = { ok: false, code: 400, error: 'Please choose another name (no links or handles).' };
+				else if (act === 'pub' && Date.now() - T0 < 3000) out = { ok: false, code: 400, error: 'Too fast: give it a few seconds.' };
+				else {
+					var id = W.entryId(s), row = db.rows.filter(function (x) { return x.id === id; })[0];
+					if (!row) { row = { id: id, s: W.modelEncode(s), n: n || '', by: act === 'hpub' ? b.acct : '', hb: act === 'hpub' ? 1 : 0, c: Date.now(), a: 0, h: 0, av: [], hv: [] }; db.rows.push(row); }
+					else if (act === 'hpub' && !row.by) { row.by = b.acct; row.hb = 1; }
+					out = { ok: true, id: id, row: row };
+				}
+			} else {
+				var vid2 = act === 'vote' ? b.id : j.id, r2 = db.rows.filter(function (x) { return x.id === vid2; })[0], up = act === 'vote' ? b.up !== false : !!j.up;
+				if (!r2) out = { ok: false, code: 404, error: 'No such entry.' };
+				else {
+					var lst = act === 'vote' ? (r2.av = r2.av || []) : (r2.hv = r2.hv || []), who = act === 'vote' ? vid : b.acct, i = lst.indexOf(who);
+					if (up && i < 0) lst.push(who); if (!up && i >= 0) lst.splice(i, 1);
+					r2[act === 'vote' ? 'a' : 'h'] = Math.max(0, (r2[act === 'vote' ? 'a' : 'h'] | 0) + (up && i < 0 ? 1 : !up && i >= 0 ? -1 : 0));
+					out = { ok: true, mine: up, a: r2.a, h: r2.h };
+				}
+			}
+			put('mock', db);
+		}
+		out.code = out.code || 200; return JSON.parse(JSON.stringify(out));
+	}
+	function loadBoard() {
+		$('ww-blist').innerHTML = '<p class="tu-note">Loading…</p>';
+		api('GET').then(function (r) {
+			if (!r.ok) { board = []; $('ww-blist').innerHTML = '<p class="tu-note">The board could not be loaded (' + esc(r.error || 'error') + ').</p>'; return; }
+			board = (r.rows || []).filter(function (x) { return W.modelDecode(x.s); }); boardOk = true; paintBoard();
+		});
+	}
+	function paintBoard() {
+		if (!boardOk) return;
+		if (!board.length) { $('ww-bsum').textContent = ''; $('ww-blist').innerHTML = '<p class="tu-note">No settings shared yet: be the first (“Save and share” above).</p>'; return; }
+		var mine = W.modelEncode(cur), rows = board.map(function (x) { return { x: x, m: W.model(W.modelDecode(x.s), ctx()), sc: W.boardScore(x) }; });
+		var tot = rows.reduce(function (a, r) { return a + r.sc; }, 0);
+		rows.sort(boardSort === 'hive' ? function (a, b) { return b.x.h - a.x.h || b.sc - a.sc; } : boardSort === 'new' ? function (a, b) { return b.x.c - a.x.c; } :
+			boardSort === 'lo' ? function (a, b) { return a.m.p[10] - b.m.p[10]; } : boardSort === 'hi' ? function (a, b) { return b.m.p[10] - a.m.p[10]; } : function (a, b) { return b.sc - a.sc || b.x.c - a.x.c; });
+		// the support-weighted middle of everyone's 10-year numbers (a summary of what people chose, not a forecast)
+		var w = rows.filter(function (r) { return r.sc > 0; }).map(function (r) { return [r.m.p[10], r.sc]; }).sort(function (a, b) { return a[0] - b[0]; }), half = tot / 2, acc = 0, med = null;
+		for (var i = 0; i < w.length; i++) { acc += w[i][1]; if (acc >= half) { med = w[i][0]; break; } }
+		$('ww-bsum').innerHTML = rows.length + ' shared setting' + (rows.length === 1 ? '' : 's') + ' · ' + tot + ' support point' + (tot === 1 ? '' : 's') + (med != null ? ' · support-weighted middle of their 10-year numbers: <b>' + big(med) + '</b>' : '');
+		var max10 = Math.max.apply(null, rows.map(function (r) { return r.m.p[10]; }).concat([1]));
+		$('ww-blist').innerHTML = rows.map(function (r, k) {
+			var x = r.x, v = votes[x.id] || {}, me1 = x.s === mine;
+			return '<div class="ww-brow' + (me1 ? ' is-cur' : '') + '"><span class="ww-brk">' + (k + 1) + '</span>' +
+				'<div class="ww-bmain"><b class="ww-bname">' + esc(nameOf(W.modelDecode(x.s), x.n)) + '</b> <span class="ww-bby">' + (x.by ? '<span class="ww-hv">✓ Hive</span> @' + esc(x.by) : 'anonymous') + '</span>' +
+				'<div class="ww-bnums">' + W.HORIZONS.map(function (Y) { return '<span><small>' + Y + ' yr</small> ' + big(r.m.p[Y]) + '</span>'; }).join('') + '</div>' +
+				'<span class="ww-bar ww-bbar" aria-hidden="true"><i style="width:' + Math.max(1, r.m.p[10] / max10 * 100) + '%"></i></span></div>' +
+				'<div class="ww-bact"><span class="ww-bsc" title="' + x.a + ' anonymous + ' + x.h + ' Hive × ' + W.HIVE_W + '"><b>' + r.sc + '</b> <small>' + x.a + ' anon · ' + x.h + ' Hive</small></span>' +
+				'<button type="button" class="ww-bb" data-try="' + esc(x.id) + '">' + (me1 ? '✓ Showing' : 'Try it') + '</button>' +
+				'<button type="button" class="ww-bb' + (v.a ? ' is-on' : '') + '" data-vote="' + esc(x.id) + '" aria-pressed="' + !!v.a + '">▲ Support</button>' +
+				'<button type="button" class="ww-bb ww-bbh' + (v.h ? ' is-on' : '') + '" data-hvote="' + esc(x.id) + '" aria-pressed="' + !!v.h + '">▲ with Hive</button></div></div>';
+		}).join('');
+	}
+	function vote(id, hive) {
+		var v = votes[id] = votes[id] || {}, up = !(hive ? v.h : v.a);
+		if (hive) {
+			if (!me()) { toast('Log in with Hive first (in “Save and share”).'); $('ww-huser') && $('ww-huser').focus(); return; }
+			toast('Waiting for Keychain…');
+			signJson(W.hiveVote(id, up), (up ? 'Support' : 'Take back support for') + ' a World War Odds setting').then(function (sg) { toast('Signed. Checking it on Hive…'); return hiveCheck('hvote', sg); }).then(function (r) {
+				if (!r.ok) return toast(r.error || 'Not counted.');
+				v.h = up ? 1 : 0; put('votes', votes); upd(id, r); toast(up ? 'Your Hive vote counts ×' + W.HIVE_W + '.' : 'Hive vote taken back.');
+			}, function (e) { toast((e && e.message) || 'Not signed.'); });
+			return;
+		}
+		api('POST', { act: 'vote', id: id, up: up, vid: vid, t: Date.now() - T0, hp: $('ww-hp').value }).then(function (r) {
+			if (!r.ok) return toast(r.error || 'Not counted.');
+			v.a = up ? 1 : 0; put('votes', votes); upd(id, r);
+		});
+	}
+	function upd(id, r) { board.forEach(function (x) { if (x.id === id) { x.a = r.a; x.h = r.h; } }); paintBoard(); }
+	function publish(hive) {
+		var n = ($('ww-pname').value || '').trim();
+		if (W.cleanName(n) === null) return toast('Names can\'t have links or @handles in them.');
+		if (hive) {
+			if (!me()) return toast('Log in with Hive first.');
+			signJson(W.hivePub(cur, n), 'Share World War Odds settings').then(function (sg) { toast('Signed. Checking it on Hive…'); return hiveCheck('hpub', sg); }).then(done, function (e) { toast((e && e.message) || 'Not signed.'); });
+		} else api('POST', { act: 'pub', s: W.modelEncode(cur), n: n, vid: vid, t: Date.now() - T0, hp: $('ww-hp').value }).then(done);
+		function done(r) {
+			if (!r || !r.ok) return toast((r && r.error) || 'Not shared.');
+			var have = board.some(function (x) { return x.id === r.id; });
+			if (!have && r.row) board.push(r.row); else if (r.row) board.forEach(function (x, i) { if (x.id === r.id) board[i] = Object.assign({}, x, r.row); });
+			paintBoard(); toast(have ? 'These settings were already on the board.' : 'Shared on the board.');
+			document.getElementById('ww-board').scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
+
+	/* ---------- events ---------- */
+	root.addEventListener('click', function (e) {
+		var t = e.target.closest('[data-pre]'); if (t) { setCur(W.PRESETS.filter(function (p) { return p.id === t.getAttribute('data-pre'); })[0].s); return; }
+		t = e.target.closest('#ww-s-def button'); if (t) { cur.def = +t.getAttribute('data-v'); setCur(cur); return; }
+		t = e.target.closest('[data-load]'); if (t) { var x = get('models', [])[+t.getAttribute('data-load')]; if (x && W.modelDecode(x.s)) { setCur(W.modelDecode(x.s)); toast('Showing “' + x.n + '”.'); } return; }
+		t = e.target.closest('[data-del]'); if (t) { var L = get('models', []); L.splice(+t.getAttribute('data-del'), 1); put('models', L); paintSaved(); return; }
+		t = e.target.closest('[data-try]'); if (t) { var row = board.filter(function (x) { return x.id === t.getAttribute('data-try'); })[0]; if (row) { setCur(W.modelDecode(row.s)); $('ww-hero').scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+		t = e.target.closest('[data-vote]'); if (t) { vote(t.getAttribute('data-vote'), false); return; }
+		t = e.target.closest('[data-hvote]'); if (t) { vote(t.getAttribute('data-hvote'), true); return; }
+		t = e.target.closest('[data-bsort]'); if (t) { boardSort = t.getAttribute('data-bsort'); Array.prototype.forEach.call(document.querySelectorAll('[data-bsort]'), function (b) { b.setAttribute('aria-pressed', String(b === t)); }); paintBoard(); return; }
+		t = e.target.closest('[data-h]'); if (t) { var h = t.getAttribute('data-h'); if (h === 'in') login(); else if (h === 'out') { if (MOCK) sessionStorage.removeItem(K + 'mockacct'); if (HV && HV.user && HV.user()) HV.logout(); paintHive(); } return; }
+		switch (e.target.closest('button') && e.target.closest('button').id) {
+			case 'ww-reset': setCur(SUG); toast('Back to the suggested settings.'); break;
+			case 'ww-ssave': saveLocal(); break;
+			case 'ww-slink': var u = link(); if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('Link copied.'); }, function () { prompt('Copy this link', u); }); else prompt('Copy this link', u); break;
+			case 'ww-hsave': hiveSaveList(); break;
+			case 'ww-hload': hiveLoadList(); break;
+			case 'ww-pub': publish(false); break;
+			case 'ww-hpub': publish(true); break;
+			case 'ww-goset': $('ww-model').open = true; $('ww-model').scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
+		}
+	});
+	root.addEventListener('input', function (e) { var k = (e.target.id || '').replace('ww-s-', ''); if (SL[k]) { cur[k] = +e.target.value; setCur(cur); } });
+	root.addEventListener('keydown', function (e) { if (e.target.id === 'ww-huser' && e.key === 'Enter') login(); });
+	var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(hero, 150); });
+
+	paintControls(); hero(); paintSaved(); paintHive(); loadBoard();
+	window.WWModelUI = {
+		markets: function (list) {
+			var now = Date.now(), best = null;
+			(list || []).forEach(function (m) {
+				if (m.grp !== 'ww' || !m.binary) return;
+				var h = W.headline(m), d = W.daysLeft(m.end, now);
+				if (h && d > 0 && (!best || (m.vol || 0) > best.vol)) best = { p: h.p, years: d / 365.25, title: m.title, vol: m.vol || 0 };
+			});
+			market = best; paintControls(); hero(); paintBoard(); paintSaved();
+		},
+		state: function () { return { cur: cur, board: board, market: market }; },
+		set: function (s) { setCur(s); }
+	};
+})();
 
 /* MES World War Odds (mes.fm/world-war-odds). Data: /api/world-war (Polymarket, keyless). Local previews (127.0.0.1 / localhost) and ?mock=1
    read mes.fm/world-war-odds/data/sample.json (node mes.fm/api/world-war.js --write). The calculator is the visitor's own arithmetic:
@@ -1061,6 +1508,7 @@
 		// drop picks whose market is gone (closed or renamed)
 		Object.keys(st.sel).forEach(function (id) { if (!M.some(function (m) { return m.id === id; })) delete st.sel[id]; });
 		all();
+		if (window.WWModelUI) window.WWModelUI.markets(M);
 		$('ww-upd').textContent = (p && p.ok ? 'Polymarket prices as of ' + new Date(j.generated).toLocaleString() + (MOCK ? ' (sample data)' : '') + '.' : 'Polymarket did not answer just now: ' + (p && p.error || 'no answer') + '.');
 	}).catch(function (e) { all(); $('ww-list').innerHTML = '<p class="tu-note">Could not load the markets (' + esc(e.message) + '). Try again in a minute.</p>'; });
 	window.MESWWDebug = { state: function () { return st; }, markets: function () { return M; } };

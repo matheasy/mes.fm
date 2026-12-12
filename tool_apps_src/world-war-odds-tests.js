@@ -85,7 +85,7 @@ t('helpers', () => {
 });
 
 t('neutral wording in the page text', () => {
-	const files = ['world-war-odds/content.html', 'world-war-odds/app.js', 'world-war-odds/seo/en.html', 'world-war-odds/lib.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+	const files = ['world-war-odds/content.html', 'world-war-odds/app.js', 'world-war-odds/seo/en.html', 'world-war-odds/lib.js', 'world-war-odds/model.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
 	assert(!/ww3 is coming|world war (3|iii) is (coming|near|likely|inevitable)|war is coming|will start a war|doomed|imminent|prepare for war|buy now|you should (buy|sell|bet)/i.test(files), 'neutral wording only');
 	assert(!/\b(our|MES) (forecast|prediction|odds of)\b/i.test(files), 'no forecast of our own');
 });
@@ -95,6 +95,65 @@ t('sample data for local previews parses and fits', () => {
 	const j = JSON.parse(fs.readFileSync(p, 'utf8'));
 	assert(j.sources.poly.ok && j.sources.poly.data.length >= 5);
 	j.sources.poly.data.forEach((m) => { assert(W.groupOf(m.title) === m.grp, m.title); assert(/^https:\/\/polymarket\.com\//.test(m.url)); assert(W.headline(m)); });
+});
+
+// ---------- the settings model ----------
+const ctx0 = { year: 2026, clock: { now: 85, avg: 405 } };
+t('model: suggested settings give the documented numbers', () => {
+	const m = W.model(W.PRESETS[0].s, ctx0);
+	assert.strictEqual(m.wars.length, 2); assert.strictEqual(m.years, 211);
+	assert(Math.abs(m.base - 2.5 / 211) < 1e-12);
+	assert(Math.abs(m.h - 2.5 / 211 * 0.5 * 1.5) < 1e-12);
+	[[1, 0.885], [5, 4.35], [10, 8.5], [25, 19.9]].forEach(([y, v]) => assert(Math.abs(m.p[y] - v) < 0.05, y + ': ' + m.p[y]));
+	assert(m.steps.length >= 3 && /211 years/.test(m.steps[0]));
+});
+t('model: chanceWithin is 1 - e^-H, rises with time, trend math', () => {
+	assert(Math.abs(W.chanceWithin(0.01, 0, 10) - (1 - Math.exp(-0.1)) * 100) < 1e-9);
+	assert.strictEqual(W.chanceWithin(0, 0, 10), 0);
+	let last = 0; for (let y = 1; y <= 100; y++) { const p = W.chanceWithin(0.01, 0.02, y); assert(p > last && p < 100); last = p; }
+	// a +g trend sums h(1+g)^t over time: compare with a fine numeric sum
+	let H = 0; const g = 0.05, h = 0.01, dt = 1e-4; for (let i = 0; i < 200000; i++) H += h * Math.pow(1 + g, (i + 0.5) * dt) * dt;
+	assert(Math.abs(W.chanceWithin(h, g, 20) - (1 - Math.exp(-H)) * 100) < 1e-4);
+	assert(W.chanceWithin(h, -0.05, 25) < W.chanceWithin(h, 0, 25));
+});
+t('model: each setting moves the numbers the right way', () => {
+	const b = W.model(W.DEFAULTS, ctx0).p[10], set = (k, v) => W.model(Object.assign({}, W.DEFAULTS, { [k]: v }), ctx0).p[10];
+	assert(set('nuc', 100) > b && set('nuc', 20) < b);
+	assert(set('ten', 300) > b && set('ten', 50) < b);
+	assert(W.model(Object.assign({}, W.DEFAULTS, { y0: 1700, def: 1 }), ctx0).p[10] > W.model(Object.assign({}, W.DEFAULTS, { y0: 1700 }), ctx0).p[10]);
+	assert(W.model(Object.assign({}, W.DEFAULTS, { y0: 1600, def: 1 }), ctx0).wars.length === 8);
+	assert(W.model(Object.assign({}, W.DEFAULTS, { y0: 1946 }), ctx0).wars.length === 0);
+	assert(set('clk', 100) > b);                                   // the clock (85 s) is closer than its average
+	assert.strictEqual(W.model(Object.assign({}, W.DEFAULTS, { clk: 100 }), { year: 2026 }).p[10], b);   // no clock data: no effect
+	assert(set('tr', 50) > b && set('tr', -50) < b);
+	// market blend: 50% weight lands between the model and the market (log scale)
+	const mk = { p: 40, years: 1, title: 'x' }, m0 = W.model(W.DEFAULTS, ctx0), mb = W.model(Object.assign({}, W.DEFAULTS, { mkt: 50 }), Object.assign({ market: mk }, ctx0));
+	assert(mb.market && mb.h > m0.h && mb.h < W.marketRate(40, 1));
+	assert(Math.abs(mb.h - Math.sqrt(m0.h * W.marketRate(40, 1))) < 1e-12);
+	assert(!W.model(Object.assign({}, W.DEFAULTS, { mkt: 50 }), ctx0).market);
+	W.PRESETS.forEach((p) => { const m = W.model(p.s, ctx0); W.HORIZONS.forEach((y) => assert(m.p[y] > 0 && m.p[y] < 100, p.id)); });
+});
+t('model: settings codes round-trip and refuse junk', () => {
+	W.PRESETS.forEach((p) => { const c = W.modelEncode(p.s); assert.deepStrictEqual(W.modelDecode(c), p.s, c); assert.strictEqual(W.presetOf(W.modelDecode(c)).id, p.id === 'mkt' ? 'mkt' : p.id); });
+	assert.strictEqual(W.modelEncode(W.PRESETS[0].s), '1815_0_50_150_0_0_0');
+	['', 'x', '1815_0_50_150_0_0', '1815_0_50_150_0_0_0_1', '1815_0_5000_150_0_0_0', '1815_0_50_150_0_0_0.5', '<b>', '1815_0_50_-150_0_0_0'].forEach((c) => assert.strictEqual(W.modelDecode(c), null, c));
+	assert.deepStrictEqual(W.modelClean({ y0: 99999, nuc: 'x', tr: -500 }), Object.assign({}, W.DEFAULTS, { y0: 1990, tr: -100 }));
+	const ids = new Set(W.PRESETS.map((p) => W.entryId(p.s))); assert.strictEqual(ids.size, W.PRESETS.length);
+	W.PRESETS.forEach((p) => assert(/^m[0-9a-z]{1,8}$/.test(W.entryId(p.s))));
+});
+t('names, slurs, Hive JSON and history parsing', () => {
+	assert.strictEqual(W.cleanName('  My  <b>view</b> '), 'My bview/b');
+	['see https://x.y', 'www.spam', 'buy at spam.com', 'follow @bob', 't.me/x'].forEach((n) => assert.strictEqual(W.cleanName(n), null, n));
+	assert(W.hasSlur('f a g') && W.hasSlur('r3tard') && !W.hasSlur('Long peace') && !W.hasSlur('Scunthorpe'));
+	assert.deepStrictEqual(JSON.parse(W.hivePub(W.PRESETS[1].s, 'Hist')), { v: 1, a: 'pub', s: '1815_0_100_100_0_0_0', n: 'Hist' });
+	assert.deepStrictEqual(JSON.parse(W.hiveVote('mabc', false)), { v: 1, a: 'vote', id: 'mabc', up: 0 });
+	const e = (acct, j, extra) => [1, Object.assign({ trx_id: 'a'.repeat(40), timestamp: '2026-12-12T10:00:00', op: ['custom_json', { id: W.HIVE_ID, required_auths: [], required_posting_auths: [acct], json: JSON.stringify(j) }] }, extra || {})];
+	assert.strictEqual(W.parseHistory([e('bob', { v: 1, a: 'vote' })], 'bob').length, 1);
+	assert.strictEqual(W.parseHistory([e('eve', { v: 1 })], 'bob').length, 0);
+	assert.strictEqual(W.parseHistory([e('bob', { v: 2 })], 'bob').length, 0);
+	const act = e('bob', { v: 1 }); act[1].op[1].required_auths = ['bob']; assert.strictEqual(W.parseHistory([act], 'bob').length, 0);
+	assert.strictEqual(W.parseHistory([e('bob', { v: 1 })], 'bob')[0].ts, Date.parse('2026-12-12T10:00:00Z'));
+	assert.strictEqual(W.boardScore({ a: 4, h: 2 }), 4 + 2 * W.HIVE_W);
 });
 
 (async () => {
@@ -116,6 +175,88 @@ t('sample data for local previews parses and fits', () => {
 		assert.strictEqual(code, 200); assert(/s-maxage=600/.test(hdr['Cache-Control']));
 		console.log('ok   aggregator with a fake Polymarket');
 	} catch (e) { fails++; console.log('FAIL aggregator\n  ', e.message); }
+
+	// ---------- settings board API (api/ww-model.js) with a fake Redis + Hive node ----------
+	n++;
+	try {
+		process.env.UPSTASH_REDIS_REST_URL = 'http://redis.test'; process.env.UPSTASH_REDIS_REST_TOKEN = 't';
+		const store = new Map(), sets = new Map(), hs = new Map(), chain = {};
+		const H = (k) => { if (!hs.has(k)) hs.set(k, new Map()); return hs.get(k); }, Z = (k) => { if (!sets.has(k)) sets.set(k, new Set()); return sets.get(k); };
+		const realFetch = global.fetch;
+		global.fetch = async (url, opts) => {
+			if (!/redis\.test/.test(url)) { const q = JSON.parse(opts.body); return { json: async () => ({ result: chain[q.params[0]] || [] }) }; }
+			const out = JSON.parse(opts.body).map((c) => {
+				const [op, k] = c;
+				switch (op) {
+					case 'INCR': { const v = (+store.get(k) || 0) + 1; store.set(k, String(v)); return { result: v }; }
+					case 'EXPIRE': return { result: 1 };
+					case 'SET': if (c.includes('NX') && store.has(k)) return { result: null }; store.set(k, c[2]); return { result: 'OK' };
+					case 'HGET': return { result: H(k).has(c[2]) ? H(k).get(c[2]) : null };
+					case 'HSET': H(k).set(c[2], c[3]); return { result: 1 };
+					case 'HLEN': return { result: H(k).size };
+					case 'HGETALL': return { result: [].concat(...[...H(k).entries()]) };
+					case 'HINCRBY': { const v = (+H(k).get(c[2]) || 0) + +c[3]; H(k).set(c[2], String(v)); return { result: v }; }
+					case 'SADD': { const s = Z(k), had = s.has(c[2]); s.add(c[2]); return { result: had ? 0 : 1 }; }
+					case 'SREM': return { result: Z(k).delete(c[2]) ? 1 : 0 };
+					case 'SISMEMBER': return { result: Z(k).has(c[2]) ? 1 : 0 };
+					case 'SCARD': return { result: Z(k).size };
+				}
+				return { result: null };
+			});
+			return { json: async () => out };
+		};
+		const api = require(path.join(root, 'mes.fm/api/ww-model.js'));
+		const call = async (method, body, ip) => {
+			const res = { code: 0, headers: {}, body: null, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+			await api({ method, query: {}, headers: { 'x-forwarded-for': ip || '1.1.1.1', 'content-type': 'application/json' }, body }, res); return res;
+		};
+		const vid = (i) => String(i).padStart(32, '0').replace(/[^0-9a-f]/g, 'a');
+		const sug = W.modelEncode(W.PRESETS[0].s), idS = W.entryId(W.PRESETS[0].s);
+		let r = await call('POST', { act: 'pub', s: sug, n: 'Mine', vid: vid(1), t: 500 });
+		assert.strictEqual(r.code, 400, 'too fast');
+		r = await call('POST', { act: 'pub', s: sug, n: 'Mine', vid: vid(1), t: 5000, hp: 'x' });
+		assert(r.code === 200 && !H('wwm:e').size, 'honeypot stores nothing');
+		r = await call('POST', { act: 'pub', s: '1815_0_9999_150_0_0_0', n: '', vid: vid(1), t: 5000 }); assert.strictEqual(r.code, 400, 'bad settings');
+		r = await call('POST', { act: 'pub', s: sug, n: 'visit spam.com', vid: vid(1), t: 5000 }); assert.strictEqual(r.code, 400, 'link in name');
+		r = await call('POST', { act: 'pub', s: sug, n: 'k i k e', vid: vid(1), t: 5000 }); assert.strictEqual(r.code, 400, 'slur');
+		r = await call('POST', { act: 'pub', s: sug, n: 'Mine', vid: vid(1), t: 5000 });
+		assert(r.code === 200 && r.body.id === idS && r.body.row.n === 'Mine' && r.body.row.by === '');
+		r = await call('POST', { act: 'pub', s: sug, n: 'Other name', vid: vid(2), t: 5000 });
+		assert.strictEqual(r.body.row.n, 'Mine', 'first name stays');
+		// anonymous votes: one per browser, three browsers per network, take back works
+		r = await call('POST', { act: 'vote', id: idS, up: true, vid: vid(1), t: 5000 }); assert.deepStrictEqual([r.code, r.body.a], [200, 1]);
+		r = await call('POST', { act: 'vote', id: idS, up: true, vid: vid(1), t: 5000 }); assert.strictEqual(r.body.a, 1, 'same browser twice');
+		await call('POST', { act: 'vote', id: idS, vid: vid(2), t: 5000 }); await call('POST', { act: 'vote', id: idS, vid: vid(3), t: 5000 });
+		r = await call('POST', { act: 'vote', id: idS, vid: vid(4), t: 5000 }); assert.strictEqual(r.code, 409, 'fourth browser on one network');
+		r = await call('POST', { act: 'vote', id: idS, vid: vid(4), t: 5000 }, '2.2.2.2'); assert.strictEqual(r.body.a, 4, 'another network');
+		r = await call('POST', { act: 'vote', id: idS, up: false, vid: vid(1), t: 5000 }); assert.strictEqual(r.body.a, 3, 'taken back');
+		r = await call('POST', { act: 'vote', id: 'mnope', vid: vid(1), t: 5000 }); assert.strictEqual(r.code, 404);
+		// Hive: publish and vote from the chain
+		let tn = 0; const putOp = (acct, j, ts) => { const trx = (++tn).toString(16).padStart(40, '0'); (chain[acct] = chain[acct] || []).push([tn, { trx_id: trx, timestamp: new Date(ts || Date.now()).toISOString().slice(0, 19), op: ['custom_json', { id: W.HIVE_ID, required_auths: [], required_posting_auths: [acct], json: JSON.stringify(j) }] }]); return trx; };
+		r = await call('POST', { act: 'hvote', acct: 'alice', trx: 'f'.repeat(40) }); assert.strictEqual(r.code, 404, 'not on chain yet');
+		const tv = putOp('alice', JSON.parse(W.hiveVote(idS, true)));
+		r = await call('POST', { act: 'hvote', acct: 'alice', trx: tv }); assert.deepStrictEqual([r.code, r.body.h, r.body.a], [200, 1, 3]);
+		r = await call('POST', { act: 'hvote', acct: 'alice', trx: tv }); assert.strictEqual(r.code, 409, 'same trx twice');
+		r = await call('POST', { act: 'hvote', acct: 'bob', trx: tv }); assert.strictEqual(r.code, 404, 'someone else\'s trx');
+		r = await call('POST', { act: 'hvote', acct: 'alice', trx: putOp('alice', JSON.parse(W.hiveVote(idS, true))) }); assert.strictEqual(r.body.h, 1, 'one Hive vote per account');
+		r = await call('POST', { act: 'hvote', acct: 'alice', trx: putOp('alice', JSON.parse(W.hiveVote(idS, true)), Date.now() - 3 * 3600e3) }); assert.strictEqual(r.code, 422, 'too old');
+		r = await call('POST', { act: 'hpub', acct: 'alice', trx: putOp('alice', JSON.parse(W.hiveVote(idS, true))) }); assert.strictEqual(r.code, 422, 'wrong kind');
+		const s2 = W.PRESETS[3].s;
+		r = await call('POST', { act: 'hpub', acct: 'bob', trx: putOp('bob', JSON.parse(W.hivePub(s2, 'Peace'))) });
+		assert(r.code === 200 && r.body.row.by === 'bob' && r.body.row.hb === 1 && r.body.row.n === 'Peace');
+		r = await call('POST', { act: 'hpub', acct: 'carol', trx: putOp('carol', JSON.parse(W.hivePub(W.PRESETS[0].s, ''))) });
+		assert.strictEqual(r.body.row.by, 'carol', 'a Hive share claims an anonymous entry');
+		r = await call('POST', { act: 'hvote', acct: 'alice', trx: putOp('alice', JSON.parse(W.hiveVote(idS, false))) }); assert.strictEqual(r.body.h, 0, 'Hive vote taken back');
+		r = await call('GET');
+		assert(r.code === 200 && r.body.hw === W.HIVE_W && r.body.rows.length === 2);
+		const row = r.body.rows.find((x) => x.id === idS); assert.deepStrictEqual([row.a, row.h, row.s], [3, 0, sug]);
+		// rate limit: publishes per network per hour
+		let last; for (let i = 0; i < 8; i++) last = await call('POST', { act: 'pub', s: W.modelEncode(W.PRESETS[i % 8].s), n: '', vid: vid(9), t: 5000 }, '9.9.9.9');
+		assert.strictEqual(last.code, 429, 'publish limit');
+		r = await call('POST', 'x'.repeat(700)); assert.strictEqual(r.code, 400, 'too big');
+		global.fetch = realFetch;
+		console.log('ok   settings board API with a fake Redis + Hive node');
+	} catch (e) { fails++; console.log('FAIL settings board API\n  ', e.stack); }
 	console.log(fails ? 'FAILED ' + fails + ' of ' + n + ' tests' : 'all ' + n + ' world-war-odds tests passed');
 	process.exit(fails ? 1 : 0);
 })();

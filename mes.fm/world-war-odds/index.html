@@ -380,6 +380,109 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#ww a {color:var(--ww-acc);}
 	#ww .ww-ct {color:var(--ww-txt);}
 	@media (max-width:560px) { #ww .ww-dates li {grid-template-columns:minmax(5em, 7em) 1fr 2.8em;} #ww .ww-chead {display:block;} }
+	/* ---------- settings model (model.js) ---------- */
+	#ww.ww {--ww-hero1:#0f2a44;--ww-hero2:#1b4f7a;--ww-ring:#f59e0b;--ww-ringbg:rgba(255,255,255,.16);--ww-up:#b91c1c;--ww-dn:#047857;--ww-cur:#fff7e6;}
+	html body.dark-mode #ww.ww {--ww-hero1:#0b1826;--ww-hero2:#173a5a;--ww-ring:#fbbf24;--ww-ringbg:rgba(255,255,255,.12);--ww-up:#fca5a5;--ww-dn:#6ee7b7;--ww-cur:#2b2618;}
+	#ww .ww-hero {background:linear-gradient(135deg, var(--ww-hero1), var(--ww-hero2));color:#f1f5fb;border-radius:16px;padding:1em 1.1em 1.1em;margin:0 0 1em;box-shadow:0 6px 24px rgba(15,42,68,.25);}
+	#ww .ww-hero :is(h2, p, span, b, small, em, div) {color:inherit;}
+	#ww .ww-hhead {display:flex;flex-wrap:wrap;align-items:center;gap:.4em .8em;}
+	#ww .ww-hhead h2 {margin:0;font-size:1.3em;}
+	#ww .ww-hhead h2 small {font-weight:400;font-size:.72em;opacity:.85;}
+	#ww .ww-badge {display:inline-block;font-size:.75em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#fbbf24;color:#3b2a05 !important;border-radius:999px;padding:.25em .75em;}
+	#ww .ww-hgrid {display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:.6em;margin:.9em 0 .4em;}
+	#ww .ww-hz {display:flex;flex-direction:column;align-items:center;text-align:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:.7em .3em .6em;}
+	#ww .ww-hz__ring {position:relative;width:min(9.5em, 100%);aspect-ratio:1;}
+	#ww .ww-ring {width:100%;height:100%;display:block;}
+	#ww .ww-ring__bg {fill:none;stroke:var(--ww-ringbg);stroke-width:9;}
+	#ww .ww-ring__fg {fill:none;stroke:var(--ww-ring);stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .35s ease;}
+	#ww .ww-hz__v {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(1.25em, 4.2vw, 2.1em);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+	#ww .ww-hz__l {font-weight:700;margin-top:.35em;font-size:1em;}
+	#ww .ww-hz__s {font-size:.8em;opacity:.85;line-height:1.35;min-height:1.1em;}
+	#ww .ww-hz__s em {font-style:normal;font-weight:600;}
+	#ww .ww-hero .ww-up {color:#fecaca;}
+	#ww .ww-hero .ww-dn {color:#a7f3d0;}
+	#ww .ww-hrate {font-size:.92em;margin:.3em 0 .5em;opacity:.95;}
+	#ww .ww-hcurve {position:relative;background:rgba(0,0,0,.14);border-radius:12px;padding:.4em .3em .1em;}
+	#ww .ww-hcurve .ww-gl {stroke:rgba(255,255,255,.14);}
+	#ww .ww-hcurve .ww-ax {fill:rgba(241,245,251,.75);}
+	#ww .ww-carea {fill:rgba(251,191,36,.18);}
+	#ww .ww-cline {fill:none;stroke:var(--ww-ring);stroke-width:2.5;}
+	#ww .ww-cbase {fill:none;stroke:rgba(255,255,255,.7);stroke-width:1.5;stroke-dasharray:5 4;}
+	#ww .ww-cdot {fill:#fff;stroke:var(--ww-ring);stroke-width:2;}
+	#ww .ww-chair {stroke:rgba(255,255,255,.55);stroke-width:1;}
+	#ww .ww-ctip {position:absolute;top:.4em;background:#0b1826;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:.3em .55em;font-size:.82em;pointer-events:none;white-space:nowrap;}
+	#ww .ww-ckey {font-size:.8em;margin:.1em .4em .3em;opacity:.85;}
+	#ww .ww-k1, #ww .ww-k2 {display:inline-block;width:1.4em;height:0;border-top:3px solid var(--ww-ring);vertical-align:middle;margin:0 .2em 0 .6em;}
+	#ww .ww-k2 {border-top:2px dashed rgba(255,255,255,.8);}
+	#ww .ww-presets {display:flex;flex-wrap:wrap;gap:.35em;margin:.7em 0 .3em;}
+	#ww .ww-pre {font:inherit;font-size:.88em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);color:#f1f5fb;border-radius:999px;padding:.32em .8em;cursor:pointer;}
+	#ww .ww-pre:hover {background:rgba(255,255,255,.16);}
+	#ww .ww-pre[aria-pressed=true] {background:#fbbf24;border-color:#fbbf24;color:#3b2a05;font-weight:700;}
+	#ww .ww-hnote {font-size:.88em;line-height:1.5;margin:.4em 0 0;opacity:.92;}
+	#ww .ww-linkb {font:inherit;background:none;border:0;padding:0;color:#fde68a;text-decoration:underline;cursor:pointer;}
+	#ww .ww-model > summary {cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:.3em .8em;}
+	#ww .ww-model > summary::-webkit-details-marker {display:none;}
+	#ww .ww-model > summary h2 {margin:0;}
+	#ww .ww-model > summary h2::before {content:"▸ ";color:var(--ww-mut);}
+	#ww .ww-model[open] > summary h2::before {content:"▾ ";}
+	#ww .ww-sgrid {display:grid;grid-template-columns:repeat(auto-fit, minmax(17em, 1fr));gap:.6em;margin:.7em 0;}
+	#ww .ww-set {background:var(--ww-soft);border:1px solid var(--ww-line);border-radius:10px;padding:.6em .75em;}
+	#ww .ww-set label {display:flex;justify-content:space-between;gap:.5em;font-weight:600;}
+	#ww .ww-set output {font-variant-numeric:tabular-nums;color:var(--ww-acc);font-weight:700;}
+	#ww .ww-set input[type=range] {width:100%;margin:.4em 0 .2em;}
+	#ww .ww-set .tu-note {margin:.2em 0 0;font-size:.82em;}
+	#ww .ww-defseg {margin:.25em 0;}
+	#ww .ww-how {margin:.4em 0;}
+	#ww .ww-how summary {cursor:pointer;font-weight:600;color:var(--ww-acc);}
+	#ww .ww-save {border-top:1px solid var(--ww-line);margin-top:.6em;padding-top:.5em;}
+	#ww .ww-save h3 {margin:.2em 0 .5em;font-size:1.08em;}
+	#ww .ww-srow {display:flex;flex-wrap:wrap;gap:.4em;align-items:center;margin:.4em 0;}
+	#ww .ww-srow .tu-input {flex:1 1 13em;min-width:0;}
+	#ww .ww-saved {display:flex;flex-wrap:wrap;gap:.35em;margin:.3em 0 .6em;}
+	#ww .ww-sv {display:inline-flex;border:1px solid var(--ww-line);border-radius:999px;overflow:hidden;background:var(--ww-soft);}
+	#ww .ww-svb, #ww .ww-svx {font:inherit;font-size:.88em;background:none;border:0;color:var(--ww-txt);padding:.3em .7em;cursor:pointer;}
+	#ww .ww-svb small {color:var(--ww-mut);}
+	#ww .ww-svx {border-left:1px solid var(--ww-line);padding:.3em .55em;color:var(--ww-mut);}
+	#ww .ww-hrow {display:flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:.5em 0;}
+	#ww .ww-hrow #ww-hive {display:flex;flex-wrap:wrap;gap:.4em;align-items:center;}
+	#ww .ww-hlab {font-weight:700;background:#e31337;color:#fff !important;border-radius:6px;padding:.15em .5em;font-size:.85em;}
+	#ww .ww-hp {position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+	#ww .tu-btn:disabled {opacity:.5;cursor:not-allowed;}
+	#ww .ww-board .ww-chips {margin:0;}
+	#ww .ww-bsum {font-size:.9em;color:var(--ww-mut);margin:.4em 0 .6em;}
+	#ww .ww-bsum b {color:var(--ww-txt);}
+	#ww .ww-brow {display:grid;grid-template-columns:2em minmax(0, 1fr) auto;gap:.3em .7em;align-items:center;padding:.6em .5em;border:1px solid var(--ww-line);border-radius:12px;margin-bottom:.45em;background:var(--ww-card);}
+	#ww .ww-brow.is-cur {background:var(--ww-cur);border-color:var(--ww-bar);}
+	#ww .ww-brk {font-weight:800;font-size:1.15em;color:var(--ww-mut);text-align:center;}
+	#ww .ww-bname {font-size:1.02em;}
+	#ww .ww-bby {font-size:.82em;color:var(--ww-mut);}
+	#ww .ww-hv {background:#e31337;color:#fff !important;border-radius:4px;padding:0 .35em;font-weight:700;font-size:.92em;}
+	#ww .ww-bnums {display:flex;flex-wrap:wrap;gap:.2em .9em;margin:.25em 0;font-variant-numeric:tabular-nums;font-weight:700;}
+	#ww .ww-bnums small {color:var(--ww-mut);font-weight:400;}
+	#ww .ww-bbar {display:block;width:100%;max-width:22em;}
+	#ww .ww-bact {display:flex;flex-wrap:wrap;gap:.3em;align-items:center;justify-content:flex-end;}
+	#ww .ww-bsc {text-align:right;margin-right:.3em;line-height:1.1;}
+	#ww .ww-bsc b {font-size:1.35em;display:block;}
+	#ww .ww-bsc small {color:var(--ww-mut);font-size:.75em;}
+	#ww .ww-bb {font:inherit;font-size:.85em;border:1px solid var(--ww-line);background:var(--ww-soft);color:var(--ww-txt);border-radius:8px;padding:.32em .6em;cursor:pointer;white-space:nowrap;}
+	#ww .ww-bb.is-on {background:var(--ww-acc);border-color:var(--ww-acc);color:#fff;}
+	html body.dark-mode #ww .ww-bb.is-on {color:#0f1720;}
+	#ww .ww-bbh.is-on {background:#e31337;border-color:#e31337;color:#fff;}
+	html body.dark-mode #ww .ww-bbh.is-on {color:#fff;}
+	#ww .ww-toast {position:fixed;left:50%;bottom:1.4em;transform:translateX(-50%);z-index:2147483000;background:#0f2a44;color:#fff !important;border-radius:10px;padding:.6em 1em;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:90vw;font-size:.95em;}
+	@media (max-width:700px) {
+		#ww .ww-hgrid {grid-template-columns:repeat(2, minmax(0, 1fr));}
+		#ww .ww-hz__v {font-size:1.7em;}
+		#ww .ww-brow {grid-template-columns:1.6em minmax(0, 1fr);}
+		#ww .ww-bact {grid-column:1 / -1;justify-content:flex-start;}
+		#ww .ww-bsc {text-align:left;margin-right:.5em;}
+		#ww .ww-bsc b {display:inline;}
+	}
+	/* the derived TOOL-DARK block rewrites literal colours: restate the fixed ones */
+	html body.dark-mode #ww .ww-badge, html body.dark-mode #ww .ww-pre[aria-pressed=true] {background:#fbbf24 !important;color:#3b2a05 !important;}
+	html body.dark-mode #ww .ww-hlab, html body.dark-mode #ww .ww-hv {background:#e31337 !important;color:#fff !important;}
+	html body.dark-mode #ww .ww-hero, html body.dark-mode #ww .ww-pre {color:#f1f5fb;}
+	html body.dark-mode #ww .ww-toast {background:#0b1826;color:#fff !important;}
 
 
 	@media print {
@@ -503,6 +606,20 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode #ww.ww{--ww-acc:#3293d7;--ww-bar:#f37616;--ww-doom:#df2a2a;--ww-dooma:rgba(223,42,42,0.12)}
+	body.dark-mode #ww.ww{--ww-hero1:#3686d3;--ww-hero2:#378cd3;--ww-ring:#f5a214;--ww-up:#df2a2a;--ww-dn:#12f7b6}
+	body.dark-mode #ww .ww-badge{color:#f2c769 !important}
+	body.dark-mode #ww .ww-hz{background:rgba(26,26,26,0.07);border:1px solid rgba(51,51,51,0.14)}
+	body.dark-mode #ww .ww-hcurve{background:rgba(82,82,82,0.14)}
+	body.dark-mode #ww .ww-hcurve .ww-gl{stroke:rgba(51,51,51,0.14)}
+	body.dark-mode #ww .ww-carea{fill:rgba(252,208,95,0.18)}
+	body.dark-mode #ww .ww-cbase{stroke:rgba(51,51,51,0.70)}
+	body.dark-mode #ww .ww-chair{stroke:rgba(51,51,51,0.55)}
+	body.dark-mode #ww .ww-ctip{border:1px solid rgba(51,51,51,0.25)}
+	body.dark-mode #ww .ww-k2{border-top:2px dashed rgba(51,51,51,0.80)}
+	body.dark-mode #ww .ww-pre{background:rgba(26,26,26,0.08);border:1px solid rgba(51,51,51,0.30)}
+	body.dark-mode #ww .ww-pre:hover{background:rgba(26,26,26,0.16)}
+	body.dark-mode #ww .ww-pre[aria-pressed=true]{border-color:#c89104;color:#f2c769}
+	body.dark-mode #ww .ww-bbh.is-on{border-color:#eb1439}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -716,8 +833,82 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">World War 3 Odds: What Prediction Markets Say About a World War</h1>                                        <p class="page-description">Free world war odds page: the prediction markets' own prices on a Chinese invasion or blockade of Taiwan, NATO and Russia, US clashes with Russia or China, nuclear tests and other questions closest to a world war, a calculator to combine them with your own judgement, the Doomsday Clock since 1947 and what the Iran war has cost. Readings, not forecasts.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu ww" id="ww">
-		<p class="ww-disc"><b>Readings, not forecasts.</b> The percentages below are what traders on the prediction market Polymarket are paying for a &ldquo;Yes&rdquo; on each question, shown as they are. They are not a forecast by MES, and markets on rare events are thinly traded and can be far off. The calculator further down only does the arithmetic on numbers you choose.</p>
+		<p class="ww-disc"><b>Two kinds of numbers, neither a forecast by MES.</b> The big numbers at the top come from a <b>simple model and the settings shown under them</b>: change a setting and they change. The market percentages further down are what traders on the prediction market Polymarket are paying for a &ldquo;Yes&rdquo; on each question, shown as they are; markets on rare events are thinly traded and can be far off.</p>
 		<p class="ww-links"><a href="/signals?tab=geo">&#128200; Market Signals: Geopolitics</a> <a href="/iran-war-tracker">&#128506; Iran War Tracker</a></p>
+
+		<section class="ww-hero" id="ww-hero" aria-labelledby="ww-hh">
+			<div class="ww-hhead">
+				<span class="ww-badge">A model, not a fact</span>
+				<h2 id="ww-hh">Chance of a world war within&hellip; <small>settings: <b id="ww-hset">Suggested</b></small></h2>
+			</div>
+			<div class="ww-hgrid" id="ww-hgrid"></div>
+			<p class="ww-hrate" id="ww-hrate"></p>
+			<div class="ww-hcurve" id="ww-hcurve"></div>
+			<div class="ww-presets" id="ww-presets" role="group" aria-label="Ready-made settings"></div>
+			<p class="ww-hnote">The model takes how often world wars have started in the past, then multiplies that rate by the factors you set (nuclear weapons, today&rsquo;s tensions, the Doomsday Clock, a live market). These numbers are only as good as those choices: <button type="button" class="ww-linkb" id="ww-goset">change the settings &darr;</button></p>
+		</section>
+
+		<details class="tu-card ww-model" id="ww-model" open>
+			<summary><h2>The model&rsquo;s settings</h2><span class="tu-note">Drag a slider: the numbers at the top change at once.</span></summary>
+			<div class="ww-sgrid">
+				<div class="ww-set">
+					<label for="ww-s-y0">History counted <output id="ww-o-y0"></output></label>
+					<input type="range" id="ww-s-y0">
+					<div class="tu-seg ww-defseg" id="ww-s-def" role="group" aria-label="Which wars count"><button type="button" data-v="0" aria-pressed="true">World wars only</button><button type="button" data-v="1" aria-pressed="false">All great-power wars</button></div>
+					<p class="tu-note">The base rate is (wars + 0.5) &divide; years. Counted now: <span id="ww-warsl"></span>.</p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-nuc">Nuclear-age factor <output id="ww-o-nuc"></output></label>
+					<input type="range" id="ww-s-nuc">
+					<p class="tu-note">Below &times;1 if you think nuclear weapons make great powers less likely to fight each other directly; above &times;1 if you think they add risk.</p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-ten">Today&rsquo;s tension <output id="ww-o-ten"></output></label>
+					<input type="range" id="ww-s-ten">
+					<p class="tu-note">How today compares with an average year in the history counted: &times;1 = average.</p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-tr">Change in risk over time <output id="ww-o-tr"></output></label>
+					<input type="range" id="ww-s-tr">
+					<p class="tu-note">Lets the yearly rate grow or shrink each year, which matters most for the 25-year number.</p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-clk">Doomsday Clock weight <output id="ww-o-clk"></output></label>
+					<input type="range" id="ww-s-clk">
+					<p class="tu-note">Multiplies by (the clock&rsquo;s average &divide; where it stands now) to this power. <span id="ww-clkn"></span></p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-mkt">Live market weight <output id="ww-o-mkt"></output></label>
+					<input type="range" id="ww-s-mkt">
+					<p class="tu-note">Blends the model&rsquo;s yearly rate with the rate implied by a Polymarket world-war question. <span id="ww-mktn"></span></p>
+				</div>
+			</div>
+			<details class="ww-how"><summary>How these numbers are worked out</summary><ol class="ww-steps" id="ww-steps2"></ol><p class="tu-note">Chance within T years = 1 &minus; e<sup>&minus;H</sup>, where H is the yearly rate added up over T years (a Poisson model: each year carries the same small chance unless you set a change over time). It assumes world wars start at random at that rate; history gives very few examples, so small changes to the settings move the numbers a lot.</p></details>
+			<p><button type="button" class="tu-btn tu-btn--ghost" id="ww-reset">&#8634; Back to the suggested settings</button></p>
+
+			<div class="ww-save">
+				<h3>Save and share</h3>
+				<div class="ww-srow"><input class="tu-input" id="ww-sname" maxlength="40" placeholder="Name these settings (optional)" aria-label="Name for these settings"> <button type="button" class="tu-btn" id="ww-ssave">&#128190; Save in this browser</button> <button type="button" class="tu-btn tu-btn--ghost" id="ww-slink">&#128279; Copy a link</button></div>
+				<div class="ww-saved" id="ww-saved"></div>
+				<div class="ww-hrow"><span class="ww-hlab">Hive</span><span id="ww-hive"></span></div>
+				<div class="ww-srow"><button type="button" class="tu-btn tu-btn--ghost" id="ww-hsave" data-needhive>&#9729; Save my list on Hive</button> <button type="button" class="tu-btn tu-btn--ghost" id="ww-hload" data-needhive>Load my list from Hive</button> <span class="tu-note" id="ww-hmsg"></span></div>
+				<div class="ww-srow ww-pubrow"><input class="tu-input" id="ww-pname" maxlength="40" placeholder="Name on the board (optional, no links)" aria-label="Name on the board"> <button type="button" class="tu-btn" id="ww-pub">Share on the board</button> <button type="button" class="tu-btn tu-btn--primary" id="ww-hpub" data-needhive>&#10003; Share, signed with Hive</button></div>
+				<p class="tu-note">The board keeps only the settings and the name you type; the numbers are worked out from the settings. A Hive save or signed share is a public custom_json on your account (id <code>mes_wwodds</code>), using only your posting key through Keychain; it costs no HIVE.</p>
+				<input type="text" id="ww-hp" class="ww-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+			</div>
+		</details>
+
+		<div class="tu-card ww-board" id="ww-board">
+			<div class="ww-chead">
+				<h2>What other people&rsquo;s settings give</h2>
+				<div class="ww-chips" role="group" aria-label="Sort"><button type="button" class="ww-chip" data-bsort="score" aria-pressed="true">Most support</button><button type="button" class="ww-chip" data-bsort="hive" aria-pressed="false">Hive votes</button><button type="button" class="ww-chip" data-bsort="new" aria-pressed="false">Newest</button><button type="button" class="ww-chip" data-bsort="lo" aria-pressed="false">Lowest</button><button type="button" class="ww-chip" data-bsort="hi" aria-pressed="false">Highest</button></div>
+			</div>
+			<p class="ww-bsum" id="ww-bsum"></p>
+			<div id="ww-blist" aria-live="polite"></div>
+			<p class="tu-note">Support = anonymous votes + <b>3 &times; Hive votes</b>. A Hive vote is signed with a Hive account and checked on the blockchain, so it counts more; anonymous votes are limited to one per browser and a few per network. Tap &ldquo;Try it&rdquo; to see any entry&rsquo;s settings at the top.</p>
+		</div>
+		<div class="ww-toast" id="ww-toast" role="status" hidden></div>
+
 		<div class="ww-strip" id="ww-strip" aria-label="Summary"></div>
 
 		<div class="tu-card ww-mkts">
@@ -772,7 +963,28 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<p class="ww-upd" id="ww-upd" aria-live="polite"></p>
 		<p class="tu-note ww-rel">Related: <a href="/signals?tab=geo">MES Market Signals</a> &middot; <a href="/iran-war-tracker">MES Iran War Tracker</a> &middot; <a href="/debt-clock">MES Debt Clock</a> &middot; <a href="/flights">MES Flight Tracker</a> &middot; <a href="/maps">MES Maps</a></p>
 	</div>
-{{SEO}}
+		<div class="tu-seo">
+			<h2>What are the chances of a world war? What the prediction markets are paying</h2>
+			<p>MES World War Odds puts the prediction-market questions closest to a much wider war on one free page: a <strong>Chinese invasion or blockade of Taiwan</strong>, a <strong>NATO&ndash;Russia</strong> or <strong>US&ndash;Russia military clash</strong>, Russia attacking a NATO or EU country, NATO's <strong>Article 5</strong>, <strong>nuclear tests</strong> and new nuclear states, a <strong>US&ndash;China clash</strong>, the Korean peninsula and the US and Iran. Next to them: the <strong>Doomsday Clock</strong> since 1947, the published estimates of what the 2026 Iran war has cost the US, and a calculator for putting the numbers together with your own judgement.</p>
+			<h3>Where the numbers come from</h3>
+			<p>Every percentage is the price traders on <a href="https://polymarket.com/" rel="noopener">Polymarket</a> pay for a &ldquo;Yes&rdquo; share, which pays $1 if the event happens. A price of 4 cents is shown as 4%. We do not change, average or adjust these numbers. The page reads them again every few minutes and links each question to its page on Polymarket, where its exact rules are written out. Kalshi, the other large US prediction market, had no questions on these topics when the page was made.</p>
+			<h3>Is there a &ldquo;World War 3&rdquo; market?</h3>
+			<p>Polymarket has run &ldquo;World War 3 by &hellip;?&rdquo; markets in the past, but none was open when this page was made. If a new one opens, it appears at the top under &ldquo;World war&rdquo; by itself. Until then the closest questions are the ones about clashes between the big military powers and about nuclear weapons.</p>
+			<h3>Where the big numbers at the top come from</h3>
+			<p>They come from a small model, not from MES and not from the markets. It starts from how often world wars have begun in the history you choose to count (by default 2 since 1815, written as (2 + 0.5) &divide; 211 years, about 1.2% a year), multiplies that yearly rate by a <strong>nuclear-age factor</strong>, a <strong>today&rsquo;s tension</strong> factor and, if you give them weight, the <strong>Doomsday Clock</strong> and a live <strong>world-war market</strong>, and can let the rate rise or fall each year. The chance within T years is then 1 &minus; e<sup>&minus;H</sup>, H being the yearly rate added up over T years. The suggested settings (since 1815, nuclear factor &times;0.5, tension &times;1.5) are only a starting point; every step of the working is shown under the settings, and changing any of them changes the numbers.</p>
+			<h3>Saving settings, the board and votes</h3>
+			<p>Your settings can be kept in this browser, copied as a link, saved on your Hive account, or shared on the board, where anyone can try them and support the ones they agree with. Anonymous support is limited to one per browser and a few per network; a vote signed with a Hive account is checked on the blockchain and counts three times. The board shows settings and what they give, not anyone&rsquo;s forecast.</p>
+			<h3>How the calculator works</h3>
+			<p>Tick the questions you think could lead to a much wider war. For each one you say how likely you think it would be to turn into a world war <em>if</em> it happened. The page multiplies the two (market chance &times; your chance), then either works out the chance that <em>at least one</em> of them does (1 minus the chance that none of them does) or takes <em>only the biggest one</em>. Every step of the arithmetic is shown. The result is your own estimate, not a number from MES or from the markets.</p>
+			<h3>Why the &ldquo;at least one&rdquo; result can be too high</h3>
+			<p>It treats the questions as unrelated. Many are not: a Chinese invasion of Taiwan and a US&ndash;China clash could be one and the same event, so adding them up counts that risk twice. &ldquo;Only the biggest one&rdquo; gives the lowest the combined figure could be.</p>
+			<h3>Are prediction markets reliable on wars?</h3>
+			<p>They are one reading among many. Markets on rare events are often thinly traded, a few large traders can move them, and the price includes the cost of tying money up until the end date. Low prices (1&ndash;3%) in particular say little more than &ldquo;traders think it is unlikely in this time&rdquo;. Read each market's rules: &ldquo;invade&rdquo;, &ldquo;clash&rdquo; and &ldquo;military action&rdquo; each have a precise meaning there.</p>
+			<h3>What is the Doomsday Clock?</h3>
+			<p>A symbol set each January since 1947 by the board of the <em>Bulletin of the Atomic Scientists</em>: how close they judge humanity to be to destroying itself, as minutes or seconds to midnight. It was 17 minutes in 1991 and 85 seconds in January 2026, the closest it has been set. It is a judgement by experts, not a measured probability.</p>
+			<h3>Related pages</h3>
+			<p><a href="/signals?tab=geo">MES Market Signals</a> has the wider list of conflict and ceasefire markets with the news; the <a href="/iran-war-tracker">MES Iran War Tracker</a> maps the reported strikes of the Iran wars with their sources. Nothing on these pages is financial advice or advice to trade.</p>
+		</div>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
                                     <div id="comments-box" class="hide">
@@ -840,7 +1052,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:1
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/world-war-odds/js/world-war-odds.js?v=1" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/world-war-odds/js/world-war-odds.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

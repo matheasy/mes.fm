@@ -1,6 +1,80 @@
 	<div class="tu ww" id="ww">
-		<p class="ww-disc"><b>Readings, not forecasts.</b> The percentages below are what traders on the prediction market Polymarket are paying for a &ldquo;Yes&rdquo; on each question, shown as they are. They are not a forecast by MES, and markets on rare events are thinly traded and can be far off. The calculator further down only does the arithmetic on numbers you choose.</p>
+		<p class="ww-disc"><b>Two kinds of numbers, neither a forecast by MES.</b> The big numbers at the top come from a <b>simple model and the settings shown under them</b>: change a setting and they change. The market percentages further down are what traders on the prediction market Polymarket are paying for a &ldquo;Yes&rdquo; on each question, shown as they are; markets on rare events are thinly traded and can be far off.</p>
 		<p class="ww-links"><a href="/signals?tab=geo">&#128200; Market Signals: Geopolitics</a> <a href="/iran-war-tracker">&#128506; Iran War Tracker</a></p>
+
+		<section class="ww-hero" id="ww-hero" aria-labelledby="ww-hh">
+			<div class="ww-hhead">
+				<span class="ww-badge">A model, not a fact</span>
+				<h2 id="ww-hh">Chance of a world war within&hellip; <small>settings: <b id="ww-hset">Suggested</b></small></h2>
+			</div>
+			<div class="ww-hgrid" id="ww-hgrid"></div>
+			<p class="ww-hrate" id="ww-hrate"></p>
+			<div class="ww-hcurve" id="ww-hcurve"></div>
+			<div class="ww-presets" id="ww-presets" role="group" aria-label="Ready-made settings"></div>
+			<p class="ww-hnote">The model takes how often world wars have started in the past, then multiplies that rate by the factors you set (nuclear weapons, today&rsquo;s tensions, the Doomsday Clock, a live market). These numbers are only as good as those choices: <button type="button" class="ww-linkb" id="ww-goset">change the settings &darr;</button></p>
+		</section>
+
+		<details class="tu-card ww-model" id="ww-model" open>
+			<summary><h2>The model&rsquo;s settings</h2><span class="tu-note">Drag a slider: the numbers at the top change at once.</span></summary>
+			<div class="ww-sgrid">
+				<div class="ww-set">
+					<label for="ww-s-y0">History counted <output id="ww-o-y0"></output></label>
+					<input type="range" id="ww-s-y0">
+					<div class="tu-seg ww-defseg" id="ww-s-def" role="group" aria-label="Which wars count"><button type="button" data-v="0" aria-pressed="true">World wars only</button><button type="button" data-v="1" aria-pressed="false">All great-power wars</button></div>
+					<p class="tu-note">The base rate is (wars + 0.5) &divide; years. Counted now: <span id="ww-warsl"></span>.</p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-nuc">Nuclear-age factor <output id="ww-o-nuc"></output></label>
+					<input type="range" id="ww-s-nuc">
+					<p class="tu-note">Below &times;1 if you think nuclear weapons make great powers less likely to fight each other directly; above &times;1 if you think they add risk.</p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-ten">Today&rsquo;s tension <output id="ww-o-ten"></output></label>
+					<input type="range" id="ww-s-ten">
+					<p class="tu-note">How today compares with an average year in the history counted: &times;1 = average.</p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-tr">Change in risk over time <output id="ww-o-tr"></output></label>
+					<input type="range" id="ww-s-tr">
+					<p class="tu-note">Lets the yearly rate grow or shrink each year, which matters most for the 25-year number.</p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-clk">Doomsday Clock weight <output id="ww-o-clk"></output></label>
+					<input type="range" id="ww-s-clk">
+					<p class="tu-note">Multiplies by (the clock&rsquo;s average &divide; where it stands now) to this power. <span id="ww-clkn"></span></p>
+				</div>
+				<div class="ww-set">
+					<label for="ww-s-mkt">Live market weight <output id="ww-o-mkt"></output></label>
+					<input type="range" id="ww-s-mkt">
+					<p class="tu-note">Blends the model&rsquo;s yearly rate with the rate implied by a Polymarket world-war question. <span id="ww-mktn"></span></p>
+				</div>
+			</div>
+			<details class="ww-how"><summary>How these numbers are worked out</summary><ol class="ww-steps" id="ww-steps2"></ol><p class="tu-note">Chance within T years = 1 &minus; e<sup>&minus;H</sup>, where H is the yearly rate added up over T years (a Poisson model: each year carries the same small chance unless you set a change over time). It assumes world wars start at random at that rate; history gives very few examples, so small changes to the settings move the numbers a lot.</p></details>
+			<p><button type="button" class="tu-btn tu-btn--ghost" id="ww-reset">&#8634; Back to the suggested settings</button></p>
+
+			<div class="ww-save">
+				<h3>Save and share</h3>
+				<div class="ww-srow"><input class="tu-input" id="ww-sname" maxlength="40" placeholder="Name these settings (optional)" aria-label="Name for these settings"> <button type="button" class="tu-btn" id="ww-ssave">&#128190; Save in this browser</button> <button type="button" class="tu-btn tu-btn--ghost" id="ww-slink">&#128279; Copy a link</button></div>
+				<div class="ww-saved" id="ww-saved"></div>
+				<div class="ww-hrow"><span class="ww-hlab">Hive</span><span id="ww-hive"></span></div>
+				<div class="ww-srow"><button type="button" class="tu-btn tu-btn--ghost" id="ww-hsave" data-needhive>&#9729; Save my list on Hive</button> <button type="button" class="tu-btn tu-btn--ghost" id="ww-hload" data-needhive>Load my list from Hive</button> <span class="tu-note" id="ww-hmsg"></span></div>
+				<div class="ww-srow ww-pubrow"><input class="tu-input" id="ww-pname" maxlength="40" placeholder="Name on the board (optional, no links)" aria-label="Name on the board"> <button type="button" class="tu-btn" id="ww-pub">Share on the board</button> <button type="button" class="tu-btn tu-btn--primary" id="ww-hpub" data-needhive>&#10003; Share, signed with Hive</button></div>
+				<p class="tu-note">The board keeps only the settings and the name you type; the numbers are worked out from the settings. A Hive save or signed share is a public custom_json on your account (id <code>mes_wwodds</code>), using only your posting key through Keychain; it costs no HIVE.</p>
+				<input type="text" id="ww-hp" class="ww-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+			</div>
+		</details>
+
+		<div class="tu-card ww-board" id="ww-board">
+			<div class="ww-chead">
+				<h2>What other people&rsquo;s settings give</h2>
+				<div class="ww-chips" role="group" aria-label="Sort"><button type="button" class="ww-chip" data-bsort="score" aria-pressed="true">Most support</button><button type="button" class="ww-chip" data-bsort="hive" aria-pressed="false">Hive votes</button><button type="button" class="ww-chip" data-bsort="new" aria-pressed="false">Newest</button><button type="button" class="ww-chip" data-bsort="lo" aria-pressed="false">Lowest</button><button type="button" class="ww-chip" data-bsort="hi" aria-pressed="false">Highest</button></div>
+			</div>
+			<p class="ww-bsum" id="ww-bsum"></p>
+			<div id="ww-blist" aria-live="polite"></div>
+			<p class="tu-note">Support = anonymous votes + <b>3 &times; Hive votes</b>. A Hive vote is signed with a Hive account and checked on the blockchain, so it counts more; anonymous votes are limited to one per browser and a few per network. Tap &ldquo;Try it&rdquo; to see any entry&rsquo;s settings at the top.</p>
+		</div>
+		<div class="ww-toast" id="ww-toast" role="status" hidden></div>
+
 		<div class="ww-strip" id="ww-strip" aria-label="Summary"></div>
 
 		<div class="tu-card ww-mkts">
