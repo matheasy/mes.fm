@@ -867,7 +867,7 @@
     /* "− 1.00× +" speed buttons under every .video-embed (3Speak / YouTube players on mirror pages), main_js/video-speed.js. */
     function vspeedLoader() {
         if (window.MESVideoSpeed || !document.querySelector(".video-embed") || document.getElementById("mes-vspeed-js")) return;
-        var s = document.createElement("script"); s.id = "mes-vspeed-js"; s.src = "/main_js/video-speed.js?v=3"; s.async = true; document.head.appendChild(s);
+        var s = document.createElement("script"); s.id = "mes-vspeed-js"; s.src = "/main_js/video-speed.js?v=4"; s.async = true; document.head.appendChild(s);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vspeedLoader); else vspeedLoader();
     /* 3Speak slow? Quick switch to YouTube + "Watch on YouTube instead" bar under 3Speak players, main_js/speak-fallback.js (2026-11-30). */
