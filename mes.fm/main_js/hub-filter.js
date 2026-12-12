@@ -214,14 +214,17 @@
             var sec = td.closest(".hub-cat"), a = td.querySelector("a.calc-link");
             if (!a || sec.classList.contains("hub-cat--mini")) return;
             var href = a.getAttribute("href"), key = norm(href), c = sec.getAttribute("data-cat");
+            /* the section's own title: on /all several sections share one data-cat ("tools" = Tools · Text & Symbols, Tools · Sky & Space ...) */
+            var st = sec.querySelector(".hub-cat__title"), cn = st ? st.textContent.trim() : (CATNAME[c] || c);
             if (byKey[key]) {   /* the same page listed in two categories: one row, both categories */
                 var o = byKey[key];
-                if (o.cats.indexOf(c) === -1) { o.cats.push(c); o.catName += ", " + (CATNAME[c] || c); o.tr.children[1].textContent = o.catName; o.text += " " + (CATNAME[c] || c).toLowerCase(); }
+                if (o.cats.indexOf(c) === -1) o.cats.push(c);
+                if ((", " + o.catName + ", ").indexOf(", " + cn + ", ") === -1) { o.catName += ", " + cn; o.tr.children[1].textContent = o.catName; o.text += " " + cn.toLowerCase(); }
                 return;
             }
             var img = td.querySelector("img"), t = td.querySelector(".calc__text--title"), d = td.querySelector(".calc__text--desc");
             var title = t ? t.textContent.trim() : key;
-            var r = { key: key, name: title.replace(/^MES\s+/, "").toLowerCase(), cats: [c], catName: CATNAME[c] || c, pop: !!popSet[key],
+            var r = { key: key, name: title.replace(/^MES\s+/, "").toLowerCase(), cats: [c], catName: cn, pop: !!popSet[key],
                 type: "", added: "", updated: "", views: null, rating: null, text: textOf(td) };
             r.text += " " + r.catName.toLowerCase();
             var tr = document.createElement("tr");
@@ -377,7 +380,7 @@
             var msg = [];
             if (miss.length) msg.push("The " + miss.join(" and ") + " could not be loaded right now, so " + (miss.length > 1 ? "those columns show" : "that column shows") + " –.");
             if (smp.length) msg.push("Local preview: the " + smp.join(" and ") + " are sample numbers, not real ones.");
-            msg.push("Views = page views in the last 30 days. A rating average shows once a page has 5 ratings.");
+            msg.push("Views = page views in the last 30 days. A rating average shows once a page has 5 ratings. Sorting by Rating uses a fair score: every page starts as if it already had five 4-star ratings, so one 5-star rating ranks above several ratings that average 4 stars.");
             tnote.innerHTML = esc(msg.join(" ")) + ' <a href="/ratings">Top rated pages</a>';
         });
     }
