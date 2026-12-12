@@ -144,8 +144,26 @@
 			sel.value = L.some(function (x) { return x.v === cur; }) ? cur : 'all';
 		}
 		function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+		/* top-bar button (2026-12-12): one obvious place to sign in, also in the OBS dock; once signed in it just opens the send box */
+		var topBtn = null, gear = $('sc-gear');
+		if (gear && gear.parentNode) {
+			topBtn = el('button', 'sc-btn sc-ytin'); topBtn.type = 'button'; topBtn.id = 'sc-ytin';
+			gear.parentNode.insertBefore(topBtn, gear);
+			topBtn.onclick = function () {
+				P.open = true; saveP();
+				var t = tok();
+				if (t && (mock || live())) { paint(); inp.focus(); box.scrollIntoView({ block: 'nearest' }); return; }
+				signIn().then(function () { inp.focus(); }, function () {});
+			};
+		}
 		function paint() {
 			var t = tok(), who = $('sc-sendwho');
+			if (topBtn) {
+				var inNow = !!(t && (mock || live()));
+				topBtn.innerHTML = '<span class="sc-pf sc-pf--yt"></span> ' + (inNow ? 'Type in YouTube chat' : 'Sign in to YouTube');
+				topBtn.title = inNow ? 'Signed in as ' + (t.name || 'your channel') + ': opens the message box at the bottom' : 'Sign in with Google so you can type in your YouTube live chat from here (Google asks again once an hour)';
+				topBtn.classList.toggle('sc-btn--go', !inNow);
+			}
 			who.innerHTML = '';
 			if (t && (mock || t.a)) {
 				who.appendChild(document.createTextNode('YouTube: ' + (t.name || 'signed in') + ' '));
@@ -171,7 +189,7 @@
 		}
 		function signIn() {
 			note1('Opening Google…');
-			return ready(true).then(function () { note1('Signed in. Your messages go out as the channel you picked.', 'ok'); paint(); whoAmI(); }, function (e) { note1(e.message, e.quiet ? '' : 'err'); throw e; });
+			return ready(true).then(function () { P.open = true; saveP(); note1('Signed in. Type below and press Enter: it goes out as the channel you picked.', 'ok'); paint(); whoAmI(); }, function (e) { note1(e.message, e.quiet ? '' : 'err'); throw e; });
 		}
 		function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight + 2, 140) + 'px'; }
 		function send() {

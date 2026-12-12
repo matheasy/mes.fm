@@ -167,3 +167,7 @@ html.sc-overlay-html, html.sc-overlay-html body { background: transparent !impor
 #sc .sc-bar .sc-pf { width: 14px; height: 14px; }
 #sc .sc-tsz { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex: 0 0 auto; }
 #sc .sc-bar .sc-pct { font-size: 12px; width: 3.6em; min-width: 3.6em; }
+
+/* settings scroll inside the panel when they are taller than the space (big text sizes, small docks) */
+#sc[data-mode="page"] .sc-setup, #sc[data-mode="dock"] .sc-setup { flex: 0 0 auto; max-height: 55vh; overflow-y: auto; overscroll-behavior: contain; }
+#sc[data-mode="dock"] .sc-bar, #sc[data-mode="dock"] .sc-status, #sc[data-mode="dock"] .sc-send, #sc[data-mode="dock"] .sc-foot { flex: 0 0 auto; }

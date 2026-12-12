@@ -588,7 +588,7 @@
 	$('sc-paid').setAttribute('aria-pressed', S.paidOnly ? 'true' : 'false');
 	/* A browser extension that sets font sizes on the page (MES Text Size and the like) beats these buttons: when the size we set does
 	   not show up in the computed size of the button bar, say so. */
-	function probe() { var b = $('sc-sm'); return b ? parseFloat(getComputedStyle(b).fontSize) || 0 : 0; }
+	function probe() { var b = root.querySelector('.sc-list') || $('sc-pct'); return b ? parseFloat(getComputedStyle(b).fontSize) || 0 : 0; }
 	function pct() { $('sc-pct').textContent = Math.round(S.size * 100) + '%'; }
 	function size(d) {
 		var before = probe(), old = S.size;
