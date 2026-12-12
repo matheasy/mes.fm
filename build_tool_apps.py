@@ -620,7 +620,7 @@ APPS = {
     "cas-calculator": dict(title="MES CAS Calculator", page_title="CAS Calculator",
                            tag="Solve, simplify, factor, limits and series.", accent="#334155", dark="#1e293b", tint="#e8ecf1",
                            desc="Free online CAS calculator (computer algebra system): solve equations, systems and inequalities with steps, find every real root of hard equations numerically, simplify, factor, expand, partial fractions, limits, series, sums and matrices.",
-                           js_v="2", pre_js=CAS_JS + ["/main_js/mes-ask.js?v=1"], css_extra=["_cas.css"]),
+                           js_v="3", pre_js=CAS_JS + ["/main_js/mes-ask.js?v=1"], css_extra=["_cas.css"]),
     "derivative-calculator": dict(title="MES Derivative Calculator", page_title="Derivative Calculator",
                                   tag="Derivatives with every step explained.", accent="#c026d3", dark="#86198f", tint="#fae8ff",
                                   desc="Free derivative calculator with steps: differentiate any function using the power, product, quotient and chain rules, get higher-order, partial and implicit derivatives, evaluate at a point and plot f and f′.",

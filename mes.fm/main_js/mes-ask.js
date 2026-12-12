@@ -534,7 +534,8 @@
 		var verbs = { factor: 'factor', factorise: 'factor', factorize: 'factor', expand: 'expand', simplify: 'simplify', 'partial fractions of': 'apart' };
 		for (var k in verbs) if (s.indexOf(k + ' ') === 0) return { op: 'cas', fn: verbs[k], q: tidy(raw.slice(k.length + 1)), said: k + ' ' + tidy(raw.slice(k.length + 1)) };
 		if ((m = /^(?:the )?limit of (.+?) as ([a-z]) (?:goes to|approaches|->|tends to) (\S+)$/i.exec(raw))) return { op: 'cas', fn: 'limit', q: 'limit(' + tidy(m[1]) + ', ' + m[2] + ', ' + m[3].replace(/infinity/i, 'oo') + ')', said: 'limit of ' + tidy(m[1]) + ' as ' + m[2] + ' → ' + m[3] };
-		var c0 = calc(text); if (c0) return { op: 'cas', fn: 'evaluate', q: c0.expr, said: c0.said };
+		// an equation / inequality in words ("x squared minus 4 = 6") is something to solve, even without the word "solve" (2026-12-12)
+		var c0 = calc(text); if (c0) return /[=<>\u2264\u2265\u2260]/.test(c0.expr) ? { op: 'solve', q: c0.expr, said: 'solve ' + c0.said } : { op: 'cas', fn: 'evaluate', q: c0.expr, said: c0.said };
 		return null;
 	}
 

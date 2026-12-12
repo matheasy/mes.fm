@@ -159,6 +159,7 @@
 			if (mode === 'units') return { op: 'units', expr: text };
 			// plain English (main_js/mes-ask.js): "convert 5 km to miles", "factor x^2 - 1", "derivative of x^2 sin x"
 			var w = /[a-z]{3,}\s/i.test(text) && window.MESAsk ? MESAsk.cas(text) : null;
+			if (w && w.op === 'cas' && w.fn === 'evaluate' && /[=<>\u2264\u2265\u2260]/.test(w.q)) w = { op: 'solve', q: w.q };   // an equation in words = solve it
 			if (w) {
 				if (w.op === 'units') { setMode('units', true); return { op: 'units', expr: w.q }; }
 				if (w.op === 'diff') { location.href = '/derivative-calculator?q=' + encodeURIComponent(w.q); return null; }
@@ -168,6 +169,9 @@
 				if (w.op === 'cas' && w.fn === 'limit') { var lm = /^limit\((.+), ([a-z]), (.+)\)$/.exec(w.q); if (lm) { setMode('limit', true); return { op: 'cas', mode: 'limit', expr: lm[1], var: lm[2], at: lm[3], dir: '+-' }; } }
 				if (w.op === 'cas') { setMode('simplify', true); return { op: 'cas', mode: w.fn, expr: w.q, var: p.var }; }
 			}
+			// an equation or inequality typed on another tab (Evaluate, Simplify ...) is clearly meant to be solved: switch to Solve
+			// instead of refusing it ("Type an expression here, not an equation"). Not for units, where = never appears. (2026-12-12)
+			if (mode !== 'solve' && mode !== 'units' && /(^|[^=!<>])=(?!=)|[<>\u2264\u2265\u2260]/.test(text)) { setMode('solve', true); p = { var: '', lo: '', hi: '' }; }
 			if (mode === 'solve') return { op: 'solve', expr: text, var: p.var, lo: p.lo, hi: p.hi };
 			var r = { op: 'cas', mode: mode, expr: text, var: p.var };
 			if (mode === 'simplify') r.mode = p.op || 'simplify';
