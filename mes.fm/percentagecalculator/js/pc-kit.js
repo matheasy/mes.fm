@@ -23,8 +23,22 @@
 	var HAS_DOM = typeof document !== 'undefined';
 
 	/* ---------- arithmetic ---------- */
+	// mixed numbers and fraction characters -> a bracketed sum the parser reads: "83 1/5" -> (83+1/5), "2½" -> (2+1/2), "-1 3/4" -> -(1+3/4).
+	// Without this the space was dropped as a thousands separator and "83 1/5" became 831/5 = 166.2 (old comments review, 2026-12-11).
+	// A whole part written with thousands spaces ("1 200 1/2") stays one number: 1200.5. An improper fraction ("10 7/4") is left as before.
+	var VULGAR = { '\u00bd': '1/2', '\u2153': '1/3', '\u2154': '2/3', '\u00bc': '1/4', '\u00be': '3/4', '\u2155': '1/5', '\u2156': '2/5', '\u2157': '3/5', '\u2158': '4/5',
+		'\u2159': '1/6', '\u215a': '5/6', '\u2150': '1/7', '\u215b': '1/8', '\u215c': '3/8', '\u215d': '5/8', '\u215e': '7/8', '\u2151': '1/9', '\u2152': '1/10' };
+	var VULGAR_RE = /[\u00bc-\u00be\u2150-\u215e\u2044]/;
+	function mixed(src) {
+		var s = String(src == null ? '' : src).replace(/\u2044/g, '/');
+		s = s.replace(/(\d*)[ \u00a0]*([\u00bc-\u00be\u2150-\u215e])/g, function (m, w, f) { return '(' + (w ? w + '+' : '') + VULGAR[f] + ')'; });
+		return s.replace(/(\d{1,3}(?:[ \u00a0]\d{3})+|\d+)[ \u00a0]+(\d+)[ \u00a0]*\/[ \u00a0]*(\d+)(?![\d.,])/g, function (m, w, a, b, at, all) {
+			if (/[\d.,]$/.test(all.slice(0, at))) return m;
+			return Number(a) < Number(b) ? '(' + w.replace(/[ \u00a0]/g, '') + '+' + a + '/' + b + ')' : m;
+		});
+	}
 	function evalExpr(src, plainNum) {
-		var s = String(src == null ? '' : src).replace(/[\s$% €£₹₫¥]/g, '').replace(/[×xX✕·]/g, '*').replace(/[÷:]/g, '/').replace(/[−–]/g, '-');
+		var s = mixed(src).replace(/[\s$% €£₹₫¥]/g, '').replace(/[×xX✕·]/g, '*').replace(/[÷:]/g, '/').replace(/[−–]/g, '-');
 		if (!s || /[^0-9.,+\-*/^()]/.test(s)) return NaN;
 		var i = 0;
 		function peek() { return s.charAt(i); }
@@ -74,6 +88,7 @@
 		} catch (e) { return NaN; }
 	}
 	function isExpr(src) {
+		if (VULGAR_RE.test(String(src == null ? '' : src))) return true;
 		var s = String(src == null ? '' : src).replace(/\s/g, '');
 		return /[+*/^()×÷xX✕]/.test(s.replace(/^[+-]/, '')) || /[\d.)]-/.test(s);
 	}
@@ -612,6 +627,6 @@
 		return { render: render, el: b, dragging: function () { return !!drag; } };
 	}
 
-	root.PCKit = { evalExpr: evalExpr, isExpr: isExpr, smart: smart, refresh: refresh, fit: fit, step: stepBy, solve: solve, chart: chart, spec: spec, niceMax: niceMax };
+	root.PCKit = { evalExpr: evalExpr, isExpr: isExpr, mixed: mixed, smart: smart, refresh: refresh, fit: fit, step: stepBy, solve: solve, chart: chart, spec: spec, niceMax: niceMax };
 	if (typeof module !== 'undefined' && module.exports) module.exports = root.PCKit;
 })(typeof window !== 'undefined' ? window : this);

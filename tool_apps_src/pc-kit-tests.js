@@ -10,6 +10,11 @@ const plain = t => { const s = String(t).replace(/,/g, ''); return /^-?(\d+\.?\d
 [['13/5 + 4', 6.6], ['2(3+4)', 14], ['2^3^2', 512], ['(1+2)*3', 9], ['10 x 3', 30], ['3 ÷ 4', 0.75], ['1,200+5', 1205], ['.5+.5', 1],
  ['-3+1', -2], ['5-', NaN], ['1/0', NaN], ['abc', NaN], ['2+(3', NaN], ['15%+5', 20], ['$10*2', 20], ['7 − 2', 5], ['alert(1)', NaN], ['1e3', NaN]]
   .forEach(([t, v]) => eq(K.evalExpr(t, plain), v, 'evalExpr ' + t));
+// mixed numbers and fraction characters (2026-12-11: "83 1/5" was read as 831/5 = 166.2)
+[['83 1/5', 83.2], ['-1 3/4', -1.75], ['2½', 2.5], ['83 ½', 83.5], ['½', 0.5], ['2 1/2 + 1', 3.5], ['1 200 1/2', 1200.5], ['12 3/4%', 12.75],
+ ['3\u20444', 0.75], ['2 1/2*2', 5], ['10 7/4', 107 / 4], ['5 1/0', NaN], ['1 1/2 1/2', NaN]]
+  .forEach(([t, v]) => eq(K.evalExpr(t, plain), v, 'mixed ' + t));
+[['83 1/5', true], ['2½', true], ['3\u20444', true]].forEach(([t, v]) => eq(K.isExpr(t), v, 'isExpr ' + t));
 [['13/5+4', true], ['-3', false], ['12,5', false], ['5-2', true], ['(4)', true], ['', false], ['--2', false]].forEach(([t, v]) => eq(K.isExpr(t), v, 'isExpr ' + t));
 // chart specs: the numbers drawn and what each handle writes back
 let s = K.spec(2, [200, 10000]);
