@@ -824,6 +824,31 @@
         var s = document.createElement("script"); s.id = "mes-hgrip-js"; s.src = "/main_js/height-grip.js?v=2"; s.async = true; document.head.appendChild(s);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gripLoader); else gripLoader();
+    /* Fill window / Full screen for a whole tool that has no own fill mode (2026-12-12): data-mes-panel on the tool's root element
+       puts a right-aligned bar at its top with main_js/panel-view.js's buttons (Esc closes, light / dark switch inside). */
+    function panelLoader() {
+        var els = document.querySelectorAll("[data-mes-panel]");
+        if (!els.length) return;
+        function go() {
+            if (!window.MESPanel) return;
+            if (!document.getElementById("mes-panelbar-css")) {
+                var st = document.createElement("style"); st.id = "mes-panelbar-css";
+                st.textContent = ".mes-panelbar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.4em;margin:0 0 .6em}.mes-pfill>.mes-panelbar{position:sticky;top:-12px;z-index:5;margin:-12px -16px .6em;padding:8px 16px;background:inherit}.mes-pfill[data-mes-panel] .tu-seo,.mes-pfill[data-mes-panel] .mes-sfbar{display:none!important}";
+                document.head.appendChild(st);
+            }
+            for (var i = 0; i < els.length; i++) {
+                var el = els[i]; if (el.__mesPanel || el.__mesPanelBar) continue;
+                var bar = document.createElement("div"); bar.className = "mes-panelbar"; el.__mesPanelBar = bar;
+                el.insertBefore(bar, el.firstChild);
+                window.MESPanel.add(el, { bar: bar, step: false });
+            }
+        }
+        if (window.MESPanel) return go();
+        var s = document.getElementById("mes-panelview-js");
+        if (!s) { s = document.createElement("script"); s.id = "mes-panelview-js"; s.src = "/main_js/panel-view.js"; s.async = true; document.head.appendChild(s); }
+        s.addEventListener("load", go);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", panelLoader); else panelLoader();
     /* <input list=...> boxes: a choice list that always shows every choice (Chrome's own filters by the text already typed; main_js/pick-list.js). */
     function pickListLoader() {
         if (window.MESPickList || !document.querySelector("input[list]") || document.getElementById("mes-picklist-js")) return;
@@ -965,7 +990,7 @@
             for (var i = 0; i < list.length; i++) {
                 var b = list[i];
                 if (b.classList.contains("mes-fillsc") || b.closest("#mes-barmode, #hdrMorePanel, .mes-fillhint")) continue;
-                if (!b.hasAttribute("data-mes-fill") && !RX.test((b.textContent || "").trim())) continue;
+                if (!b.hasAttribute("data-mes-fill") && !RX.test((b.textContent || "").trim()) && !RX.test(b.getAttribute("aria-label") || "")) continue;
                 if (vis(b)) return b; if (!best) best = b;
             }
             return best;

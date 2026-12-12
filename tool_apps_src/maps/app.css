@@ -188,6 +188,9 @@
 	}
 	@media (prefers-reduced-motion:reduce) {#mp .mp-info {animation:none;} #mp .mp-th {transition:none;}}
 	#mp .mp-tb button.mp-stbtn {width:auto;padding:0 8px;font-size:0.82em;font-weight:600;}
+	#mp .mp-tb button.mp-wbtn {width:auto;padding:0 10px;font-size:0.82em;font-weight:700;white-space:nowrap;background:#1c7ed6;border-color:#1c7ed6;}
+	#mp .mp-tb button.mp-wbtn:hover {background:#1971c2;}
+	#mp.mp-small .mp-tb > button.mp-wbtn {width:34px;padding:0;background:rgba(10,20,35,.72);border-color:rgba(255,255,255,.35);}
 	#mp .mp-tb button.mp-stbtn.on {background:#1c7ed6;border-color:#1c7ed6;}
 	/* buildings (2026-12-01) */
 	#mp .mp-brow {margin:0.4em 0 0.8em;padding:0.6em 0.8em;border:1px solid var(--mp-btnln);border-radius:12px;}
@@ -271,7 +274,8 @@ html body.dark-mode #mp.mp-filled .mp-ftools {background:#15181d;}
 #mp.mp-filled .mp-tabs button {flex:0 0 auto;white-space:nowrap;}
 #mp.mp-small .mp-tbx {background:rgba(10,20,35,.96);}
 #mp.mp-small #mp-png::after {content:" Picture";font-size:0.8em;font-weight:600;}
-#mp.mp-small #mp-fs::after {content:" Full screen";font-size:0.8em;font-weight:600;}
+#mp.mp-small #mp-fill span {display:none;}
+#mp.mp-small #mp-fs span {font-size:0.8em;font-weight:600;}
 #mp.mp-filled .mp-tabs {scrollbar-width:none;}
 #mp.mp-filled .mp-tabs::-webkit-scrollbar {display:none;}
 #mp.mp-small.mp-filled .mp-legend {font-size:0.68em;line-height:1.45;padding:0.25em 0.55em;max-width:min(62%, calc(100% - 60px));opacity:.92;}

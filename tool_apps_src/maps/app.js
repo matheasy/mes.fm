@@ -1412,7 +1412,7 @@
     root.classList.toggle("mp-filled", on);
     document.body.classList.toggle("mp-filling", on);
     $("mp-fill").setAttribute("aria-pressed", on ? "true" : "false");
-    $("mp-fill").title = on ? "Back to the page (Esc)" : "Fill window";
+    $("mp-fill").title = on ? "Back to the page (Esc)" : "Fill window"; var fsp = $("mp-fill").querySelector("span"); if (fsp) fsp.textContent = on ? " Back to page" : " Fill window";
     if (!on) $("mp-stage").style.height = "";
     setTimeout(resize, 30);
   }

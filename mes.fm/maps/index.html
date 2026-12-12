@@ -495,6 +495,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	}
 	@media (prefers-reduced-motion:reduce) {#mp .mp-info {animation:none;} #mp .mp-th {transition:none;}}
 	#mp .mp-tb button.mp-stbtn {width:auto;padding:0 8px;font-size:0.82em;font-weight:600;}
+	#mp .mp-tb button.mp-wbtn {width:auto;padding:0 10px;font-size:0.82em;font-weight:700;white-space:nowrap;background:#1c7ed6;border-color:#1c7ed6;}
+	#mp .mp-tb button.mp-wbtn:hover {background:#1971c2;}
+	#mp.mp-small .mp-tb > button.mp-wbtn {width:34px;padding:0;background:rgba(10,20,35,.72);border-color:rgba(255,255,255,.35);}
 	#mp .mp-tb button.mp-stbtn.on {background:#1c7ed6;border-color:#1c7ed6;}
 	/* buildings (2026-12-01) */
 	#mp .mp-brow {margin:0.4em 0 0.8em;padding:0.6em 0.8em;border:1px solid var(--mp-btnln);border-radius:12px;}
@@ -578,7 +581,8 @@ html body.dark-mode #mp.mp-filled .mp-ftools {background:#15181d;}
 #mp.mp-filled .mp-tabs button {flex:0 0 auto;white-space:nowrap;}
 #mp.mp-small .mp-tbx {background:rgba(10,20,35,.96);}
 #mp.mp-small #mp-png::after {content:" Picture";font-size:0.8em;font-weight:600;}
-#mp.mp-small #mp-fs::after {content:" Full screen";font-size:0.8em;font-weight:600;}
+#mp.mp-small #mp-fill span {display:none;}
+#mp.mp-small #mp-fs span {font-size:0.8em;font-weight:600;}
 #mp.mp-filled .mp-tabs {scrollbar-width:none;}
 #mp.mp-filled .mp-tabs::-webkit-scrollbar {display:none;}
 #mp.mp-small.mp-filled .mp-legend {font-size:0.68em;line-height:1.45;padding:0.25em 0.55em;max-width:min(62%, calc(100% - 60px));opacity:.92;}
@@ -726,6 +730,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #mp .mp-qopts button.no{border-color:#b11b1b}
 	body.dark-mode #mp .mp-qfb.ok{color:#83d894}
 	body.dark-mode #mp .mp-qfb.no{color:#e37878}
+	body.dark-mode #mp .mp-tb button.mp-wbtn{border-color:#1e85e1}
+	body.dark-mode #mp.mp-small .mp-tb > button.mp-wbtn{border-color:rgba(51,51,51,0.35)}
 	body.dark-mode #mp .mp-tb button.mp-stbtn.on{border-color:#1e85e1}
 	body.dark-mode #mp[data-tab="stories"] .mp-sbar{background:#4f4c57}
 	body.dark-mode #mp .mp-sbar button{color:#e0e0e2}
@@ -987,9 +993,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="mp-scapbtn" class="mp-stbtn" data-key="scaps" data-box="mp-o-scaps" title="State and province capitals (shown when you zoom in)" aria-label="Show state and province capitals" aria-pressed="false">State caps</button>
 					<button type="button" id="mp-bldbtn" class="mp-stbtn" title="Buildings: zoom into a city to see every building outline (OpenStreetMap, Google Open Buildings, Microsoft via Overture Maps)" aria-label="Show buildings" aria-pressed="false">Buildings</button>
 					<button type="button" id="mp-png" title="Save as a picture (PNG)" aria-label="Save as a picture">⤓</button>
-					<button type="button" id="mp-fs" title="Full screen" aria-label="Full screen">⛶</button>
+					<button type="button" id="mp-fs" title="Full screen" aria-label="Full screen" class="mp-wbtn">⛶<span> Full screen</span></button>
 					</div>
-					<button type="button" id="mp-fill" title="Fill window" aria-label="Fill window" aria-pressed="false">⤢</button>
+					<button type="button" id="mp-fill" title="Fill window" aria-label="Fill window" aria-pressed="false" class="mp-wbtn">⤢<span> Fill window</span></button>
 				</div>
 				<div class="mp-tip" id="mp-tip" hidden></div>
 				<div class="mp-note" id="mp-note"></div>
@@ -1264,7 +1270,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/select-search.js" defer></script><script src="/maps/js/maps.js?v=11" defer></script>
+	<script src="/main_js/select-search.js" defer></script><script src="/maps/js/maps.js?v=12" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
