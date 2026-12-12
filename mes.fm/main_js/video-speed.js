@@ -80,6 +80,63 @@
         btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     }
 
+    /* View switch (2026-12-12): Default | Wide | Theater + Fill window for every .video-embed, like the main player's own buttons.
+       Wide / Theater set body.video-wide / body.video-theater (aside.css then drops the sidebar below the content, as the page's own
+       buttons do); Theater also makes the player as wide as the window. A player that already has the page's own Wide / Theater
+       buttons only gets Fill window here. Fill window = the player covers the browser window (Esc or Close leaves). */
+    var views = [];
+    function ownToggles(box) { return !!box.querySelector(".theater-toggle-btn"); }
+    function bodyModes() {
+        var w = false, t = false;
+        views.forEach(function (v) { if (v.mode === "wide") w = true; if (v.mode === "theater") t = true; });
+        var pw = document.getElementById("wideToggle"), pt = document.getElementById("theaterToggle");
+        if (pw && pw.getAttribute("aria-pressed") === "true") w = true;
+        if (pt && pt.getAttribute("aria-pressed") === "true") t = true;
+        document.body.classList.toggle("video-wide", w);
+        document.body.classList.toggle("video-theater", t);
+        setTimeout(function () { try { window.dispatchEvent(new Event("resize")); } catch (e) {} }, 300);
+    }
+    function paintView(v) {
+        if (v.seg) [].forEach.call(v.seg.querySelectorAll("[data-m]"), function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-m") === v.mode ? "true" : "false"); });
+        v.box.classList.toggle("mes-vtheatre", v.mode === "theater");
+    }
+    function setView(v, m) {
+        views.forEach(function (o) { if (o !== v && o.mode !== "default") { o.mode = "default"; paintView(o); } });
+        v.mode = m; paintView(v); bodyModes();
+        if (m !== "default") try { v.box.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+    }
+    var filled = null;
+    function setFill(v, on) {
+        if (on && filled && filled !== v) setFill(filled, false);
+        v.box.classList.toggle("mes-vfill", on);
+        document.documentElement.classList.toggle("mes-vfill-on", on);
+        v.fill.textContent = on ? "✕ Close" : "⤢ Fill window";
+        v.fill.setAttribute("aria-pressed", on ? "true" : "false");
+        filled = on ? v : null;
+        try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+        if (!on) try { v.box.scrollIntoView({ block: "center" }); } catch (e) {}
+    }
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && filled && !document.fullscreenElement) { e.preventDefault(); setFill(filled, false); } });
+    function viewCtl(box, bar) {
+        var wrap = document.createElement("span"); wrap.className = "mes-vview"; wrap.setAttribute("role", "group"); wrap.setAttribute("aria-label", "Player size");
+        var v = { box: box, mode: "default", seg: null, fill: null };
+        if (!ownToggles(box)) {
+            var seg = document.createElement("span"); seg.className = "mes-vspeed__g";
+            seg.innerHTML = '<button type="button" data-m="default" title="Normal size">Default</button><button type="button" data-m="wide" title="The page\'s full width (the sidebar moves below)">Wide</button><button type="button" data-m="theater" title="As wide as the browser window">Theater</button>';
+            seg.addEventListener("click", function (e) { var x = e.target.closest("[data-m]"); if (x) setView(v, x.getAttribute("data-m") === v.mode ? "default" : x.getAttribute("data-m")); });
+            v.seg = seg; wrap.appendChild(seg);
+        }
+        var fb = document.createElement("button"); fb.type = "button"; fb.className = "mes-vfill-b"; fb.setAttribute("data-mes-fill", ""); fb.textContent = "⤢ Fill window";
+        fb.title = "Cover the browser window with the video (Esc closes)";
+        fb.addEventListener("click", function () { setFill(v, !box.classList.contains("mes-vfill")); });
+        v.fill = fb; wrap.appendChild(fb);
+        var x = document.createElement("button"); x.type = "button"; x.className = "mes-vfill-x"; x.textContent = "✕ Close (Esc)";
+        x.addEventListener("click", function () { setFill(v, false); });
+        box.appendChild(x);
+        bar.insertBefore(wrap, bar.firstChild);
+        views.push(v); paintView(v);
+    }
+
     function css() {
         if (document.getElementById("mes-vspeed-css")) return;
         var s = document.createElement("style"); s.id = "mes-vspeed-css";
@@ -98,7 +155,25 @@
             "body.dark .mes-vspeed__g,body.dark-mode .mes-vspeed__g{background:#1f2430;border-color:#3a4252}" +
             "body.dark .mes-vspeed button,body.dark-mode .mes-vspeed button{color:#e6e9ef}" +
             "body.dark .mes-vspeed button:hover,body.dark-mode .mes-vspeed button:hover{background:#2b3241}" +
-            "body.dark .mes-vspeed .mes-vspeed__v,body.dark-mode .mes-vspeed .mes-vspeed__v{border-color:#3a4252}";
+            "body.dark .mes-vspeed .mes-vspeed__v,body.dark-mode .mes-vspeed .mes-vspeed__v{border-color:#3a4252}" +
+            ".mes-vspeed{flex-wrap:wrap;row-gap:.45em}" +
+            ".mes-vview{display:inline-flex;align-items:center;gap:.4em;margin-right:auto}" +
+            ".mes-vspeed.has-spfb .mes-vview{margin-right:0}" +
+            ".mes-vview .mes-vspeed__g button{min-width:0;font-weight:600}" +
+            ".mes-vview .mes-vspeed__g button+button{border-left:1px solid #c9ced6}" +
+            ".mes-vview .mes-vspeed__g button[aria-pressed=true]{background:#2563eb;color:#fff}" +
+            ".mes-vview button{white-space:nowrap;flex:0 0 auto}" +
+            ".mes-vview .mes-vfill-b{border:1px solid #2563eb;border-radius:999px;color:#1d4ed8;padding:0 .85em;height:2.1em;font-weight:700}" +
+            "body.dark .mes-vview .mes-vspeed__g button+button,body.dark-mode .mes-vview .mes-vspeed__g button+button{border-color:#3a4252}" +
+            "body.dark .mes-vview .mes-vfill-b,body.dark-mode .mes-vview .mes-vfill-b{border-color:#60a5fa;color:#93c5fd}" +
+            ".video-embed.mes-vtheatre{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-top:0;height:min(85vh,56.25vw);border-radius:0;background:#000}" +
+            ".video-embed.mes-vtheatre video{object-fit:contain}" +
+            ".video-embed.mes-vfill{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;padding:0!important;margin:0!important;border-radius:0!important;background:#000!important;transition:none!important;left:0!important}" +
+            ".video-embed.mes-vfill video,.video-embed.mes-vfill iframe{object-fit:contain}" +
+            ".mes-vfill-x{display:none}" +
+            ".video-embed.mes-vfill .mes-vfill-x{display:inline-flex;align-items:center;position:absolute;top:10px;left:10px;z-index:5;all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:.35em;cursor:pointer;padding:.45em .9em;border-radius:999px;background:rgba(15,23,42,.82);color:#fff;font:600 14px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;position:absolute;top:10px;left:10px;z-index:5}" +
+            "html.mes-vfill-on,html.mes-vfill-on body{overflow:hidden!important}" +
+            "html.mes-vfill-on ins.adsbygoogle[data-anchor-status],html.mes-vfill-on .google-auto-placed,html.mes-vfill-on #compact-nav{display:none!important}";
         document.head.appendChild(s);
     }
 
@@ -118,6 +193,7 @@
         var bs = bar.querySelectorAll("button");
         var b = { box: box, bar: bar, slower: bs[0], val: bs[1], faster: bs[2], p: null };
         box.__mesvsBar = b;
+        viewCtl(box, bar);
         box.parentNode.insertBefore(bar, box.nextSibling);
         joinRow(box);
         holdRepeat(b.slower, function () { step(b, -1); });
