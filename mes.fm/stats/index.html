@@ -310,6 +310,10 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.st .ts-area {opacity:0.12;fill:var(--accent);}
 	.st .ts-line {fill:none;stroke-width:2;stroke:var(--accent);stroke-linejoin:round;stroke-linecap:round;}
 	.st .ts-line.partial {stroke-dasharray:4 3;}
+	.st .ts-ser {transition:opacity .15s;}
+	.st .ts-hasHot .ts-ser {opacity:0.15;}
+	.st .ts-hasHot .ts-ser.ts-hot {opacity:1;}
+	.st .ts-ser.ts-hot .ts-line {stroke-width:3.2;}
 	.st .ts-dot {fill:var(--accent);}
 	.st .ts-dot.partial {fill:#fff;stroke-width:2;stroke:var(--accent);}
 	.st .ts-pt {position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;}
@@ -979,7 +983,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
 	<script src="/main_js/select-search.js" defer></script>
-	<script src="/stats/js/stats.js?v=22" defer></script>
+	<script src="/stats/js/stats.js?v=23" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

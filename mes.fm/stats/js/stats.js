@@ -932,6 +932,7 @@ function renderLineChart(svg, ptsEl, series, mode) {
   });
 
   function lineParts(x, withArea) {
+    parts.push('<g class="ts-ser" data-id="' + escapeHtml(String(x.id)) + '">');
     const pts = x.points.map(function (d, i) { return xAt(i) + ',' + yAt(d.views); });
     const style = ' style="stroke:' + x.color + '"';
     if (withArea) {
@@ -940,6 +941,7 @@ function renderLineChart(svg, ptsEl, series, mode) {
     if (n > 2) parts.push('<path class="ts-line"' + style + ' d="M' + pts.slice(0, -1).join(' L') + '"/>');
     parts.push('<path class="ts-line partial"' + style + ' d="M' + pts.slice(-2).join(' L') + '"/>');
     parts.push('<circle class="ts-dot partial" style="stroke:' + x.color + '" cx="' + xAt(n - 1) + '" cy="' + yAt(x.points[n - 1].views) + '" r="3.5"/>');
+    parts.push('</g>');
   }
 
   if (stacked) {
@@ -949,8 +951,8 @@ function renderLineChart(svg, ptsEl, series, mode) {
       for (let i = 0; i < n; i++) cum[i] += x.points[i].views;
       const upper = cum.map(function (v, i) { return xAt(i) + ',' + yAt(v); });
       const back = lower.map(function (v, i) { return xAt(i) + ',' + yAt(v); }).reverse();
-      parts.push('<path d="M' + upper.join(' L') + ' L' + back.join(' L') + ' Z" style="fill:' + x.color + ';opacity:0.55"/>');
-      parts.push('<path class="ts-line" style="stroke:' + x.color + ';stroke-width:1.2" d="M' + upper.join(' L') + '"/>');
+      parts.push('<g class="ts-ser" data-id="' + escapeHtml(String(x.id)) + '"><path d="M' + upper.join(' L') + ' L' + back.join(' L') + ' Z" style="fill:' + x.color + ';opacity:0.55"/>');
+      parts.push('<path class="ts-line" style="stroke:' + x.color + ';stroke-width:1.2" d="M' + upper.join(' L') + '"/></g>');
     });
     series.filter(function (x) { return x.kind === 'total'; }).forEach(function (x) { lineParts(x, false); });
   } else {
@@ -1444,6 +1446,28 @@ function splitChip(chip, dbl) {
   else hiddenSplit.add(k);
   renderTsChart();
 }
+// Hover a legend chip = that line stands out and the others fade (like /installs). Stacked areas keep their order;
+// plain lines move to the front while hot so they are not hidden under the others.
+function tsHot(id) {
+  const g = tsSvgEl.querySelector('g');
+  tsSvgEl.classList.toggle('ts-hasHot', !!id);
+  tsSvgEl.querySelectorAll('.ts-ser').forEach(function (el) {
+    const on = !!id && el.getAttribute('data-id') === id;
+    el.classList.toggle('ts-hot', on);
+    if (on && g && !tsCur.stacked) g.appendChild(el);
+  });
+}
+function chipId(b) {
+  if (!b || b.classList.contains('off')) return '';
+  if (b.dataset.sp && b.dataset.sp !== 'all') return b.dataset.sp;
+  if (b.dataset.remove) return b.dataset.remove;
+  if (b.dataset.total) return 'total';
+  return '';
+}
+tsLegendEl.addEventListener('mouseover', function (e) { tsHot(chipId(e.target.closest('button'))); });
+tsLegendEl.addEventListener('mouseleave', function () { tsHot(''); });
+tsLegendEl.addEventListener('focusin', function (e) { tsHot(chipId(e.target.closest('button'))); });
+tsLegendEl.addEventListener('focusout', function () { tsHot(''); });
 tsLegendEl.addEventListener('click', function (e) {
   const chip = e.target.closest('button');
   if (!chip) return;

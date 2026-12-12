@@ -317,6 +317,10 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.st .ts-area {opacity:0.12;fill:var(--accent);}
 	.st .ts-line {fill:none;stroke-width:2;stroke:var(--accent);stroke-linejoin:round;stroke-linecap:round;}
 	.st .ts-line.partial {stroke-dasharray:4 3;}
+	.st .ts-ser {transition:opacity .15s;}
+	.st .ts-hasHot .ts-ser {opacity:0.15;}
+	.st .ts-hasHot .ts-ser.ts-hot {opacity:1;}
+	.st .ts-ser.ts-hot .ts-line {stroke-width:3.2;}
 	.st .ts-dot {fill:var(--accent);}
 	.st .ts-dot.partial {fill:#fff;stroke-width:2;stroke:var(--accent);}
 	.st .ts-pt {position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;}
