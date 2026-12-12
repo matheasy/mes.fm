@@ -396,6 +396,9 @@
 "updated":"2026-10-29",
 "type":"Tool"
 },
+"/flight-simulator":{
+"type":"Simulation"
+},
 "/flights":{
 "added":"2026-11-24",
 "updated":"2026-11-24",
