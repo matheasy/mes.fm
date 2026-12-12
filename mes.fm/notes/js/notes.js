@@ -877,9 +877,14 @@ var MESRec = (function () {
 			navigator.mediaDevices.getDisplayMedia(dopt).then(function (s) {
 				disp = s; var vt = s.getVideoTracks()[0];
 				vt.addEventListener("ended", function () { if (rec) stop(); });
-				if (page && window.CropTarget && vt.cropTo) {
-					var settings = vt.getSettings ? vt.getSettings() : {};
-					if (!settings.displaySurface || settings.displaySurface === "browser") return window.CropTarget.fromElement(api.stage).then(function (t) { return vt.cropTo(t); }).catch(function () { api.toast("Your browser filmed the whole tab (it could not keep only the page)."); });
+				var settings = vt.getSettings ? vt.getSettings() : {};
+				if (page && (!settings.displaySurface || settings.displaySurface === "browser")) {
+					/* Element Capture (restrictTo) films only the page and what is inside it: toolbars, menus, toasts and the
+					   record strip above or over it are left out even when they overlap. Region Capture (cropTo) only cuts the
+					   picture to the page's box, so anything drawn over it would still show. */
+					var cropIt = function () { return window.CropTarget && vt.cropTo ? window.CropTarget.fromElement(api.stage).then(function (t) { return vt.cropTo(t); }) : Promise.reject(new Error("no crop")); };
+					var job = window.RestrictionTarget && vt.restrictTo ? window.RestrictionTarget.fromElement(api.stage).then(function (t) { return vt.restrictTo(t); }).catch(cropIt) : cropIt();
+					return job.catch(function () { api.toast("Your browser films the whole tab (it can't keep only the page). Chrome, Edge or Brave on a computer can."); });
 				}
 			}).then(function () { return micStream().catch(function (e) { api.toast("No microphone: " + (e.message || e)); return null; }); }).then(function (m) {
 				mic = m;
@@ -935,7 +940,7 @@ var MESRec = (function () {
 			mr.start(1000); timer.start(performance.now());
 			$("nt-recbtn").hidden = true; $("nt-recbar").hidden = false; $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚";
 			clearInterval(tick); tick = setInterval(function () { $("nt-rectime").textContent = R.fmtTime(timer.elapsed(performance.now())); }, 250);
-			$("nt-rectime").textContent = "0:00"; mark();
+			$("nt-rectime").textContent = "0:00"; mark(); api.recOn(true);
 			if (pick && pick.fallback) api.toast("Recording as WebM (this browser can't make MP4).");
 		}
 		function restart() { if (!rec || !rec.again) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
@@ -958,7 +963,7 @@ var MESRec = (function () {
 			if (!rec) return; var r = rec; rec = null;
 			timer.stop(performance.now()); clearInterval(tick);
 			try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) { /* ignore */ }
-			$("nt-recbtn").hidden = false; $("nt-recbar").hidden = true;
+			$("nt-recbtn").hidden = false; $("nt-recbar").hidden = true; api.recOn(false);
 			if (o.what === "page" && o.hide) api.setPanes(panesBefore);
 			mark();
 		}
@@ -1001,6 +1006,14 @@ var MESRec = (function () {
 			}
 		}
 		window.addEventListener("beforeunload", function (e) { if (rec) { e.preventDefault(); e.returnValue = ""; } });
+		/* while a tab is being shared, Chrome / Edge / Brave keep a page's full screen inside the tab (the address bar stays).
+		   The browser's own full screen (F11, or Fn+F11 / Ctrl+Cmd+F on a Mac) still fills the screen. */
+		var fsTold = false;
+		document.addEventListener("fullscreenchange", function () {
+			if (!rec || !document.fullscreenElement || fsTold) return; fsTold = true;
+			api.toast("While this tab is shared, the browser keeps full screen inside the tab. For the whole screen press F11 (Ctrl+Cmd+F on a Mac).");
+		});
+		$("nt-recshow").onclick = function () { api.showBar(); };
 	};
 })();
 
@@ -1744,18 +1757,42 @@ var MESRec = (function () {
 	}
 	var inkRaf = 0;
 	function drawInk() { if (inkRaf) return; inkRaf = requestAnimationFrame(function () { inkRaf = 0; drawInkNow(); }); }
-	function drawInkNow() {
-		sizeCanvases();
-		ictx.setTransform(1, 0, 0, 1, 0, 0); ictx.clearRect(0, 0, inkCv.width, inkCv.height);
+	/* The ink is drawn once into a cached band (the screen plus a margin around it) and scrolling only copies the right part
+	   of it onto the screen canvas. Redrawing every stroke segment on each scroll event made scrolling stutter on pages with
+	   a lot of writing (the text moved, the ink lagged behind). The band is redrawn when the ink, zoom, size or theme
+	   changes, or when the view scrolls past it. */
+	var band = { cv: document.createElement("canvas"), ok: false }, bctx = band.cv.getContext("2d");
+	var BAND_PX = 14e6;
+	function renderBand() {
+		var vw = stage.clientWidth, vh = stage.clientHeight, z = ui.z, pw = size.w * z, ph = size.h * z;
+		var mx = 0, my = vh, area = function () { return (vw + 2 * mx) * (vh + 2 * my) * dpr * dpr; };
+		while (my > 0 && area() > BAND_PX) my = Math.floor(my * 0.7);
+		if (area() > BAND_PX) my = 0; mx = Math.min(vw * 0.5, Math.max(0, Math.floor((BAND_PX / (dpr * dpr) / (vh + 2 * my) - vw) / 2)));
+		var bx = Math.max(0, Math.min(scroll.scrollLeft - mx, pw - vw - 2 * mx)), by = Math.max(0, Math.min(scroll.scrollTop - my, ph - vh - 2 * my));
+		bx = Math.max(0, Math.floor(bx)); by = Math.max(0, Math.floor(by));
+		var bw = Math.ceil(vw + 2 * mx), bh = Math.ceil(vh + 2 * my);
+		if (band.cv.width !== Math.round(bw * dpr) || band.cv.height !== Math.round(bh * dpr)) { band.cv.width = Math.round(bw * dpr); band.cv.height = Math.round(bh * dpr); }
+		bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, band.cv.width, band.cv.height);
+		band.x = bx; band.y = by; band.w = bw; band.h = bh; band.z = z; band.d = dpr; band.ok = true;
 		if (!page) return;
-		view(ictx);
-		var x0 = scroll.scrollLeft / ui.z, y0 = scroll.scrollTop / ui.z, x1 = x0 + stage.clientWidth / ui.z, y1 = y0 + stage.clientHeight / ui.z;
+		bctx.setTransform(dpr * z, 0, 0, dpr * z, -bx * dpr, -by * dpr);
+		var x0 = bx / z, y0 = by / z, x1 = (bx + bw) / z, y1 = (by + bh) / z;
 		page.ink.forEach(function (s) { if (s.k === "hl") draw(s); });
 		page.ink.forEach(function (s) { if (s.k !== "hl") draw(s); });
-		function draw(s) { var b = s._b || (s._b = N.strokeBox(s)); if (b.x > x1 || b.y > y1 || b.x + b.w < x0 || b.y + b.h < y0) return; strokeOn(ictx, s); }
-		if (sel) paintSelBox();
+		function draw(s) { var b = s._b || (s._b = N.strokeBox(s)); if (b.x > x1 || b.y > y1 || b.x + b.w < x0 || b.y + b.h < y0) return; strokeOn(bctx, s); }
 	}
-	scroll.addEventListener("scroll", function () { drawInkNow(); drawLive(); placeSelbar(); });
+	function blitInk() {
+		sizeCanvases();
+		var sl = scroll.scrollLeft, st = scroll.scrollTop, vw = stage.clientWidth, vh = stage.clientHeight;
+		if (!band.ok || band.z !== ui.z || band.d !== dpr || sl < band.x || st < band.y || sl + vw > band.x + band.w + 0.5 || st + vh > band.y + band.h + 0.5) renderBand();
+		ictx.setTransform(1, 0, 0, 1, 0, 0); ictx.clearRect(0, 0, inkCv.width, inkCv.height);
+		if (!page) return;
+		var sx = Math.round((sl - band.x) * dpr), sy = Math.round((st - band.y) * dpr), w = Math.min(inkCv.width, band.cv.width - sx), h = Math.min(inkCv.height, band.cv.height - sy);
+		if (w > 0 && h > 0) ictx.drawImage(band.cv, sx, sy, w, h, 0, 0, w, h);
+		if (sel) { view(ictx); paintSelBox(); }
+	}
+	function drawInkNow() { band.ok = false; blitInk(); }
+	scroll.addEventListener("scroll", function () { blitInk(); if (live || laser.length) drawLive(); else clearLive(); placeSelbar(); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(function () { layout(); drawInkNow(); }).observe(stage);
 	new MutationObserver(function () { drawInk(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
@@ -1788,7 +1825,7 @@ var MESRec = (function () {
 	window.addEventListener("resize", placePenopt); window.addEventListener("scroll", placePenopt, { passive: true });
 	$("nt-bar").addEventListener("scroll", function () { placePenopt(); root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(placePenopt).observe($("nt-bar"));
-	function setTool(t, pen) { if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
+	function setTool(t, pen) { autoPen = false; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.tool) setTool(b.dataset.tool);
@@ -1840,7 +1877,17 @@ var MESRec = (function () {
 		root.classList.toggle("nt-hidecur", !big && want);
 	}
 	pg.addEventListener("pointermove", function (e) { if (!live && !panning) showCursor(e, false); });
-	stage.addEventListener("pointerleave", function () { cursorEl.hidden = true; });
+	stage.addEventListener("pointerleave", function (e) { cursorEl.hidden = true; if (e.pointerType === "pen") root.classList.remove("nt-penhover"); });
+	/* A pen that hovers over the page (Surface, Wacom...) turns the browser's own pen panning off before it touches: the
+	   browser decides between "scroll" and "draw" when the pen comes down, using the page's touch-action at that moment, so
+	   in Type mode the first stroke used to scroll the page or be cut off after a few millimetres (pointercancel).
+	   Moving the mouse or touchpad again after the pen switched itself on goes back to Type, so clicks reach the text. */
+	var autoPen = false, penHoverT = 0;
+	stage.addEventListener("pointermove", function (e) {
+		if (e.pointerType === "pen") { penSeen = now(); if (!root.classList.contains("nt-penhover")) root.classList.add("nt-penhover"); clearTimeout(penHoverT); penHoverT = setTimeout(function () { if (!live) root.classList.remove("nt-penhover"); }, 2500); return; }
+		if (e.pointerType === "mouse" && !e.buttons && autoPen && !live && ui.tool === "pen" && Math.abs(e.movementX) + Math.abs(e.movementY) > 2) { autoPen = false; setTool("type"); }
+	});
+	stage.addEventListener("pointerdown", function (e) { if (e.pointerType === "touch" && root.classList.contains("nt-penhover") && now() - penSeen > 1500) root.classList.remove("nt-penhover"); }, true);
 	function isEraserEnd(e) { return e.pointerType === "pen" && (e.button === 5 || (e.buttons & 32)); }
 	pg.addEventListener("pointerdown", function (e) {
 		if (!page) return;
@@ -1848,7 +1895,8 @@ var MESRec = (function () {
 		if (e.pointerType === "pen") penSeen = now();
 		var tool = spaceHand || e.button === 1 ? "hand" : ui.tool;
 		/* a pen touching the page in Type / Hand mode writes (like OneNote); Esc goes back to Type. Not on a box's bar, handles or buttons. */
-		if (e.pointerType === "pen" && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; }
+		/* the text box being typed in is left to the pen too, so a tap there puts the cursor in the text */
+		if (e.pointerType === "pen" && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
 		if (isEraserEnd(e)) tool = "eraser";
 		var touchNoDraw = e.pointerType === "touch" && (!ui.finger || now() - penSeen < 3000);
 		if (tool === "hand" || (INK[tool] && touchNoDraw)) {
@@ -1900,13 +1948,16 @@ var MESRec = (function () {
 		var s = l.s; s.p = N.round(N.thin(s.p, 0.6 / ui.z));
 		/* the finished stroke goes onto the page canvas first, and the live canvas (drawn straight to the screen, "desynchronized")
 		   is only cleared two frames later, once the page canvas is on screen: clearing it at once made the stroke blink off and on */
-		page.ink.push(s); drawInkNow(); live = { tool: "done", s: s, pred: null, id: -1 }; drawLive(); live = null;
+		page.ink.push(s); if (s.k !== "hl" && band.ok && band.z === ui.z && band.d === dpr) { bctx.setTransform(dpr * ui.z, 0, 0, dpr * ui.z, -band.x * dpr, -band.y * dpr); strokeOn(bctx, s); blitInk(); } else drawInkNow(); live = { tool: "done", s: s, pred: null, id: -1 }; drawLive(); live = null;
 		requestAnimationFrame(function () { requestAnimationFrame(function () { if (!live) drawLive(); }); });
 		touchPage(true);
 	}
 	var typeDown = null;
 	pg.addEventListener("pointerup", endPointer); pg.addEventListener("pointercancel", endPointer);
+	var liveDirty = false;
+	function clearLive() { if (!liveDirty) return; liveDirty = false; lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, liveCv.width, liveCv.height); }
 	function drawLive() {
+		liveDirty = true;
 		sizeCanvases(); lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, liveCv.width, liveCv.height); view(lctx);
 		if (live && live.s) strokeOn(lctx, live.s, null, live.pred);
 		if (live && live.tool === "lasso" && live.p.length > 2) { lctx.save(); lctx.setLineDash([6 / ui.z, 5 / ui.z]); lctx.strokeStyle = "#6d3fc4"; lctx.lineWidth = 1.5 / ui.z; lctx.beginPath(); lctx.moveTo(live.p[0], live.p[1]); for (var i = 2; i < live.p.length; i += 2) lctx.lineTo(live.p[i], live.p[i + 1]); lctx.stroke(); lctx.restore(); }
@@ -2483,6 +2534,7 @@ var MESRec = (function () {
 	/* ---------- api for record.js / import.js ---------- */
 	var api = {
 		N: N, root: root, stage: stage, toast: toast, esc: esc, $: $, ui: ui, saveUi: saveUi, download: download,
+		recOn: function (on) { root.classList.toggle("nt-recording", !!on); setTimeout(function () { layout(); drawInkNow(); }, 0); }, showBar: function () { setBar(true); },
 		lib: function () { return L; }, cur: cur, page: function () { return page; }, setPanes: function (on) { ui.panes = on; paintPanes(); }, panesOn: function () { return ui.panes; }, ask: ask,
 		blobPut: blobPut, blobGet: blobGet, blobKeys: blobKeys, addBlob: addBlob, pagePut: pagePut, pageGet: pageGet, pagesAll: pagesAll, pageDel: pageDel, kvPut: kvPut, flushAll: flushAll, sanitize: sanitize, imgSize: imgSize,
 		openPop: openPop, closePop: closePop, newPage: newPage, openPage: openPage, openSec: openSec, openBook: openBook, addBlock: addBlock, layout: layout, touchPage: touchPage, touchLib: touchLib,

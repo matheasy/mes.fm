@@ -59,6 +59,14 @@
 	#nt.nt-nopanes .nt-side, #nt.nt-nopanes .nt-pagesp {display:none;}
 	#nt.nt-noside .nt-side, #nt.nt-nopages .nt-pagesp {display:none;}
 	#nt.nt-nobar .nt-bar {display:none;}
+	/* toolbar hidden while recording: a slim strip with only the record controls stays above the page (outside what is filmed) */
+	#nt.nt-nobar.nt-recording .nt-bar {display:flex; flex-wrap:nowrap; justify-content:center; padding:0.15em 0.5em; overflow:visible;}
+	#nt.nt-nobar.nt-recording .nt-bar > :not(#nt-recbar) {display:none !important;}
+	#nt.nt-nobar.nt-recording .nt-showbar {display:none;}
+	#nt .nt-recshow {display:none;}
+	#nt.nt-nobar .nt-recshow {display:inline-flex; color:inherit;}
+	/* its own stacking context, so Element Capture can film just the page */
+	#nt .nt-stage {isolation:isolate;}
 	#nt .nt-showbar {position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:30; display:inline-flex; align-items:center; gap:0.35em; padding:0.15em 0.9em 0.3em; border:1px solid var(--nt-line); border-top:0; border-radius:0 0 0.6em 0.6em; background:var(--nt-card); color:var(--nt-ink); font:inherit; font-size:0.82em; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.18); opacity:0.75;}
 	#nt .nt-showbar:hover, #nt .nt-showbar:focus-visible {opacity:1; background:var(--nt-hov);}
 	#nt .nt-showbar[hidden] {display:none;}
@@ -118,6 +126,7 @@
 	#nt .nt-live {z-index:4;}
 	#nt .nt-page {cursor:text;}
 	#nt.nt-inking .nt-page {cursor:crosshair; touch-action:none;}
+	#nt.nt-penhover .nt-page {touch-action:none;}
 	#nt.nt-inking .nt-blk, #nt.nt-inking .nt-head {pointer-events:none;}
 	#nt.nt-hand .nt-page, #nt.nt-hand .nt-blk {cursor:grab;}
 	#nt.nt-hand .nt-blk, #nt.nt-hand .nt-head {pointer-events:none;}

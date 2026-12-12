@@ -132,9 +132,14 @@
 			navigator.mediaDevices.getDisplayMedia(dopt).then(function (s) {
 				disp = s; var vt = s.getVideoTracks()[0];
 				vt.addEventListener("ended", function () { if (rec) stop(); });
-				if (page && window.CropTarget && vt.cropTo) {
-					var settings = vt.getSettings ? vt.getSettings() : {};
-					if (!settings.displaySurface || settings.displaySurface === "browser") return window.CropTarget.fromElement(api.stage).then(function (t) { return vt.cropTo(t); }).catch(function () { api.toast("Your browser filmed the whole tab (it could not keep only the page)."); });
+				var settings = vt.getSettings ? vt.getSettings() : {};
+				if (page && (!settings.displaySurface || settings.displaySurface === "browser")) {
+					/* Element Capture (restrictTo) films only the page and what is inside it: toolbars, menus, toasts and the
+					   record strip above or over it are left out even when they overlap. Region Capture (cropTo) only cuts the
+					   picture to the page's box, so anything drawn over it would still show. */
+					var cropIt = function () { return window.CropTarget && vt.cropTo ? window.CropTarget.fromElement(api.stage).then(function (t) { return vt.cropTo(t); }) : Promise.reject(new Error("no crop")); };
+					var job = window.RestrictionTarget && vt.restrictTo ? window.RestrictionTarget.fromElement(api.stage).then(function (t) { return vt.restrictTo(t); }).catch(cropIt) : cropIt();
+					return job.catch(function () { api.toast("Your browser films the whole tab (it can't keep only the page). Chrome, Edge or Brave on a computer can."); });
 				}
 			}).then(function () { return micStream().catch(function (e) { api.toast("No microphone: " + (e.message || e)); return null; }); }).then(function (m) {
 				mic = m;
@@ -190,7 +195,7 @@
 			mr.start(1000); timer.start(performance.now());
 			$("nt-recbtn").hidden = true; $("nt-recbar").hidden = false; $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚";
 			clearInterval(tick); tick = setInterval(function () { $("nt-rectime").textContent = R.fmtTime(timer.elapsed(performance.now())); }, 250);
-			$("nt-rectime").textContent = "0:00"; mark();
+			$("nt-rectime").textContent = "0:00"; mark(); api.recOn(true);
 			if (pick && pick.fallback) api.toast("Recording as WebM (this browser can't make MP4).");
 		}
 		function restart() { if (!rec || !rec.again) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
@@ -213,7 +218,7 @@
 			if (!rec) return; var r = rec; rec = null;
 			timer.stop(performance.now()); clearInterval(tick);
 			try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) { /* ignore */ }
-			$("nt-recbtn").hidden = false; $("nt-recbar").hidden = true;
+			$("nt-recbtn").hidden = false; $("nt-recbar").hidden = true; api.recOn(false);
 			if (o.what === "page" && o.hide) api.setPanes(panesBefore);
 			mark();
 		}
@@ -256,5 +261,13 @@
 			}
 		}
 		window.addEventListener("beforeunload", function (e) { if (rec) { e.preventDefault(); e.returnValue = ""; } });
+		/* while a tab is being shared, Chrome / Edge / Brave keep a page's full screen inside the tab (the address bar stays).
+		   The browser's own full screen (F11, or Fn+F11 / Ctrl+Cmd+F on a Mac) still fills the screen. */
+		var fsTold = false;
+		document.addEventListener("fullscreenchange", function () {
+			if (!rec || !document.fullscreenElement || fsTold) return; fsTold = true;
+			api.toast("While this tab is shared, the browser keeps full screen inside the tab. For the whole screen press F11 (Ctrl+Cmd+F on a Mac).");
+		});
+		$("nt-recshow").onclick = function () { api.showBar(); };
 	};
 })();
