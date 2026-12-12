@@ -348,6 +348,29 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu #gc-table .gc-safe, .tu #gc-overview .gc-safe {color:#1f7a3d;}
 	.tu #gc-table .gc-no, .tu #gc-overview .gc-no {color:#b3261e;}
 	.tu #gc-table tr.gc-sel td, .tu #gc-overview tr.gc-sel td {background:#e9eaf6;font-weight:700;}
+	.tu #gc-table {border-collapse:separate;border-spacing:0;}
+	.tu #gc-table th:nth-child(2) {text-align:left;}
+	.tu #gc-table th:nth-child(3), .tu #gc-table td.gc-lv {text-align:right;width:1%;white-space:nowrap;}
+	.tu #gc-table .gc-trow {cursor:pointer;}
+	.tu #gc-table .gc-trow:hover td {background:#e9eaf6;}
+	.tu #gc-table .gc-trow:focus-visible {outline:2px solid var(--accent);outline-offset:-2px;}
+	.tu #gc-table td.gc-tg {white-space:nowrap;width:1%;padding-right:1.2em;}
+	.tu .gc-lt {display:inline-block;min-width:2.3em;text-align:center;padding:0.12em 0.35em;border-radius:0.45em;font-weight:700;font-size:0.9em;color:#fff;margin-right:0.35em;}
+	.tu .gc-lt-A {background:#2e8b57;} .tu .gc-lt-B {background:#2f6fc0;} .tu .gc-lt-C {background:#b7791f;} .tu .gc-lt-D {background:#c2591f;} .tu .gc-lt-F {background:#b3261e;}
+	.tu .gc-nb {display:flex;align-items:center;gap:0.7em;}
+	.tu .gc-nbar {flex:1 1 auto;min-width:4em;height:0.7em;background:#e8ebf0;border-radius:0.35em;overflow:hidden;}
+	.tu .gc-nbar i {display:block;height:100%;border-radius:0.35em;background:#2e9b57;}
+	.tu .gc-l-ok .gc-nbar i {background:#2f6fc0;} .tu .gc-l-hard .gc-nbar i {background:#d18a1a;} .tu .gc-l-vhard .gc-nbar i {background:#d1453b;}
+	.tu .gc-l-no .gc-nbar i {background:repeating-linear-gradient(135deg,#d1453b 0 6px,#e8a29c 6px 12px);}
+	.tu .gc-l-safe .gc-nbar i {background:repeating-linear-gradient(135deg,#2e9b57 0 6px,#a3d9b5 6px 12px);}
+	.tu .gc-nb b {font-weight:600;min-width:6.2em;text-align:right;}
+	.tu .gc-pill {display:inline-block;padding:0.1em 0.6em;border-radius:1em;font-size:0.85em;background:#e8ebf0;color:#3b4552;}
+	.tu .gc-l-safe .gc-pill, .tu .gc-l-easy .gc-pill {background:#dff3e6;color:#1f6b3a;}
+	.tu .gc-l-ok .gc-pill {background:#e1ecfb;color:#1f4f8f;}
+	.tu .gc-l-hard .gc-pill {background:#fcefd9;color:#8a5600;}
+	.tu .gc-l-vhard .gc-pill, .tu .gc-l-no .gc-pill {background:#fbe3e1;color:#9a2a22;}
+	.tu #gc-table tfoot td {font-size:0.92em;color:#4b5563;border-bottom:0;padding-top:0.7em;}
+	@media (max-width: 480px) { .tu #gc-table td.gc-lv, .tu #gc-table th:nth-child(3) {display:none;} .tu .gc-nb b {min-width:5.4em;} }
 	.tu #gc-overview .gc-orow {cursor:pointer;}
 	.tu #gc-overview .gc-orow:hover td {background:#e9eaf6;}
 	.tu #gc-store-note.gc-warn {color:#9a5200;}
@@ -370,6 +393,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.dark-mode #gc #gc-table .gc-safe, body.dark-mode #gc #gc-overview .gc-safe {color:#7bd88f;}
 	body.dark-mode #gc #gc-table .gc-no, body.dark-mode #gc #gc-overview .gc-no {color:#ff8a80;}
 	body.dark-mode #gc #gc-table tr.gc-sel td, body.dark-mode #gc #gc-overview tr.gc-sel td, body.dark-mode #gc #gc-overview .gc-orow:hover td {background:rgba(255,255,255,0.1);}
+	body.dark-mode #gc .gc-nbar {background:#3a3a3a;}
+	body.dark-mode #gc .gc-pill {background:#333;color:#d1d6dc;}
+	body.dark-mode #gc .gc-l-safe .gc-pill, body.dark-mode #gc .gc-l-easy .gc-pill {background:#173a24;color:#8fe0a6;}
+	body.dark-mode #gc .gc-l-ok .gc-pill {background:#1b2f4d;color:#9cc4ff;}
+	body.dark-mode #gc .gc-l-hard .gc-pill {background:#3f2e10;color:#ffc56b;}
+	body.dark-mode #gc .gc-l-vhard .gc-pill, body.dark-mode #gc .gc-l-no .gc-pill {background:#45201c;color:#ff9d94;}
+	body.dark-mode #gc #gc-table .gc-trow:hover td {background:rgba(255,255,255,0.07);}
+	body.dark-mode #gc #gc-table tfoot td {color:#a0a8b3;}
+	body.dark-mode #gc .gc-lt {color:#fff;}
 	body.dark-mode #gc #gc-mode button {border-bottom-color:#444;}
 	@media (max-width: 600px) {
 		.tu .gc-f-n {flex:1 1 calc(100% - 4em);order:0;}
@@ -527,6 +559,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu #gc-table .gc-safe,body.dark-mode .tu #gc-overview .gc-safe{color:#7dde9d}
 	body.dark-mode .tu #gc-table .gc-no,body.dark-mode .tu #gc-overview .gc-no{color:#e87973}
 	body.dark-mode .tu #gc-table tr.gc-sel td,body.dark-mode .tu #gc-overview tr.gc-sel td{background:#191a25}
+	body.dark-mode .tu #gc-table .gc-trow:hover td{background:#191a25}
+	body.dark-mode .tu .gc-nbar{background:#1f2126}
+	body.dark-mode .tu .gc-l-no .gc-nbar i{background:repeating-linear-gradient(135deg,#d1453b 0 6px,#4e2f2c 6px 12px)}
+	body.dark-mode .tu .gc-l-safe .gc-nbar i{background:repeating-linear-gradient(135deg,#2e9b57 0 6px,#324939 6px 12px)}
+	body.dark-mode .tu .gc-pill{background:#1f2126;color:#b3b8be}
+	body.dark-mode .tu .gc-l-safe .gc-pill,body.dark-mode .tu .gc-l-easy .gc-pill{background:#1e2d23;color:#80daa0}
+	body.dark-mode .tu .gc-l-ok .gc-pill{background:#151f2b;color:#79a6e2}
+	body.dark-mode .tu .gc-l-hard .gc-pill{background:#322716;color:#ffc25c}
+	body.dark-mode .tu .gc-l-vhard .gc-pill,body.dark-mode .tu .gc-l-no .gc-pill{background:#2b1715;color:#e18079}
+	body.dark-mode .tu #gc-table tfoot td{color:#a2a7ae}
 	body.dark-mode .tu #gc-overview .gc-orow:hover td{background:#191a25}
 	body.dark-mode .tu #gc-store-note.gc-warn{color:#ffb35c}
 	/* TOOL-DARK:END */
@@ -959,7 +1001,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/meter-drag.js?v=4" defer></script><script src="/gradecalculator/js/gradecalculator.js?v=7" defer></script>
+	<script src="/main_js/meter-drag.js?v=4" defer></script><script src="/gradecalculator/js/gradecalculator.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

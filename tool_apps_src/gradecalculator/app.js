@@ -256,19 +256,32 @@
 	}
 	$("gc-wi").addEventListener("input", function () { var n = GC.num(this.value); if (n != null) $("gc-wi-r").value = Math.max(0, Math.min(100, n)); update(); });
 	$("gc-wi-r").addEventListener("input", function () { $("gc-wi").value = this.value; update(); });
+	function letterFam(t) { var l = GC.letter(t).charAt(0); return "ABCD".indexOf(l) >= 0 ? l : "F"; }
 	function renderTable(R) {
 		var targets = [], t;
 		for (t = 40; t <= 100; t += 5) targets.push(t);
 		if (R.target != null && R.target >= 0 && R.target <= 100 && targets.indexOf(R.target) < 0) { targets.push(R.target); targets.sort(function (a, b) { return a - b; }); }
+		var what = course().mode === "items" && R.pending ? "what is left" : "the final";
 		var rows = targets.map(function (t) {
-			var need = GC.neededFor(R, t), cell, cls = "";
-			if (need <= 1e-9) { cell = "already safe"; cls = "gc-safe"; }
-			else if (need > 100 + 1e-9) { cell = "out of reach"; cls = "gc-no"; }
-			else cell = pct(need);
-			return '<tr' + (R.target === t ? ' class="gc-sel"' : "") + "><td>" + GC.fix(t, 2, true) + "% <small>" + GC.letter(t) + "</small></td><td class=\"" + cls + '">' + cell + "</td></tr>";
+			var need = GC.neededFor(R, t), cell, cls = "", lvl, lab, w;
+			if (need <= 1e-9) { cell = "already safe"; cls = "gc-safe"; lvl = "safe"; lab = "&#10003; secured"; w = 100; }
+			else if (need > 100 + 1e-9) { cell = "out of reach"; cls = "gc-no"; lvl = "no"; lab = "&#10007; needs " + GC.fix(need, 0) + "%"; w = 100; }
+			else { cell = pct(need); w = need; lvl = need < 50 ? "easy" : need < 70 ? "ok" : need < 85 ? "hard" : "vhard"; lab = {easy: "easy", ok: "doable", hard: "hard", vhard: "very hard"}[lvl]; }
+			return '<tr class="gc-trow gc-l-' + lvl + (R.target === t ? " gc-sel" : "") + '" data-t="' + t + '" tabindex="0" title="Set my goal to ' + GC.fix(t, 2, true) + '%">'
+				+ '<td class="gc-tg"><span class="gc-lt gc-lt-' + letterFam(t) + '">' + GC.letter(t) + "</span> " + GC.fix(t, 2, true) + "%</td>"
+				+ '<td class="gc-nd"><div class="gc-nb"><span class="gc-nbar"><i style="width:' + Math.max(0, Math.min(100, w)).toFixed(1) + '%"></i></span><b class="' + cls + '">' + cell + "</b></div></td>"
+				+ '<td class="gc-lv"><span class="gc-pill">' + lab + "</span></td></tr>";
 		}).join("");
-		$("gc-table").innerHTML = "<thead><tr><th>Grade I want in the course</th><th>Needed on " + (course().mode === "items" && R.pending ? "what is left" : "the final") + "</th></tr></thead><tbody>" + rows + "</tbody>";
+		var foot = R.min != null && R.max != null ? '<tfoot><tr><td colspan="3">With 0% on ' + what + ": <b>" + pct(R.min, 1).replace(/\.0%/, "%") + "</b> (" + GC.letter(R.min) + ") &middot; with 100%: <b>" + pct(R.max, 1).replace(/\.0%/, "%") + "</b> (" + GC.letter(R.max) + ")</td></tr></tfoot>" : "";
+		$("gc-table").innerHTML = "<thead><tr><th>Grade I want in the course</th><th>Needed on " + what + "</th><th>How hard</th></tr></thead><tbody>" + rows + "</tbody>" + foot;
 	}
+	function pickRow(e) {
+		var r = e.target.closest(".gc-trow"); if (!r || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
+		if (e.type === "keydown") e.preventDefault();
+		course().target = r.dataset.t; $("gc-target").value = r.dataset.t; syncTargets(); save(); update();
+	}
+	$("gc-table").addEventListener("click", pickRow);
+	$("gc-table").addEventListener("keydown", pickRow);
 	function renderOverview() {
 		var tot = 0, n = 0;
 		var rows = ws.courses.map(function (c) {

@@ -1154,7 +1154,7 @@ APPS = {
                   title="Grade Calculator", page_title="Final Grade Calculator",
                             tag="What do you need on your final exam?", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free final grade calculator: find out what grade you need on your final exam to get the course grade you want. Enter your current grade or your assignments, save all your courses, try what-if scores and share your results to another device.",
-                            pre_js=["/main_js/meter-drag.js?v=4"], js_v="7",
+                            pre_js=["/main_js/meter-drag.js?v=4"], js_v="8",
                             nav_extra=GC_NAV_INFO,
                             menu_extra=GC_NAV_MENU),
     # Weighted Average Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page): lives at /weighted-average-calculator (the old URL is kept: ~2,300 views / 30 days) as a sub-page of the
