@@ -168,7 +168,7 @@
 },
 "/car-sandbox":{
 "added":"2026-11-12",
-"updated":"2026-12-06",
+"updated":"2026-12-11",
 "type":"Simulation"
 },
 "/cas-calculator":{
@@ -793,7 +793,7 @@
 },
 "/percentagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-07",
+"updated":"2026-12-11",
 "type":"Calculator"
 },
 "/period-calculator":{
@@ -948,7 +948,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-12-10",
+"updated":"2026-12-11",
 "type":"Tool"
 },
 "/search-engines":{
