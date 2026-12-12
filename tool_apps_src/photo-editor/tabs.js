@@ -25,7 +25,7 @@
 		if (!t) return; var v = PE.view;
 		t.doc = PE.doc; t.stack = PE.hist.stack; t.idx = PE.hist.idx; t.sel = PE.sel; t.dirty = PE.dirty;
 		t.link = PE.projectLink ? PE.projectLink() : null; t.psd = PE.psdLink ? PE.psdLink() : null; t.psdDirty = PE.psdDirty ? PE.psdDirty() : false;
-		t.view = { zoom: v.zoom, px: v.px, py: v.py, w: v.w, h: v.h, fit: !!PE.autoFit };
+		t.view = { zoom: v.zoom, px: v.px, py: v.py, w: v.w, h: v.h, fit: !!PE.autoFit, grow: !!PE.fitGrow };
 	}
 	function restore(t) {
 		PE.doc = t.doc || null; PE.hist.stack = t.stack || []; PE.hist.idx = t.idx == null ? -1 : t.idx; PE.sel = t.sel || null; if (PE.sel) PE.sel.ver = ++PE.selSeq; PE.dirty = !!t.dirty;
@@ -34,7 +34,7 @@
 		if (PE.setMulti) PE.setMulti([]);
 		PE.emit("sel"); PE.emit("history"); PE.emit("layers"); PE.emit("comps"); PE.emit("active"); PE.emit("docsize");
 		var v = PE.view, s = t.view;
-		if (PE.doc) { if (!s || s.fit || s.w !== v.w || s.h !== v.h) PE.fit(); else { PE.autoFit = false; v.zoom = s.zoom; v.px = s.px; v.py = s.py; PE.emit("view"); } }
+		if (PE.doc) { if (!s || s.fit || s.w !== v.w || s.h !== v.h) PE.fit(null, !!(s && s.fit && s.grow)); else { PE.autoFit = false; v.zoom = s.zoom; v.px = s.px; v.py = s.py; PE.emit("view"); } }
 		if (PE.toolId && /^(crop|layercrop|text)$/.test(PE.toolId)) PE.setTool("move");
 		PE.invalidate(); if (PE.invalidateOverlay) PE.invalidateOverlay(); if (PE.saveState) PE.saveState();
 	}
