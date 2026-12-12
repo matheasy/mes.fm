@@ -34,6 +34,14 @@
 	if (Q.world) { S.world = Q.world; S.g = null; S.car = null; }
 	if (Q.car) S.car = Q.car; if (Q.g != null) S.g = Q.g; if (Q.traffic != null) S.traffic = Q.traffic; if (Q.ai) S.ai = Q.ai; if (Q.weather) S.weather = Q.weather; if (Q.tod != null) S.tod = Q.tod; if (Q.speed) S.speed = Q.speed; if (Q.drive) S.drive = Q.drive;
 	if (!C.WORLDS[S.world]) S.world = "earth";
+	/* MES Flight Simulator (mes.fm/flight-simulator) = this page with data-start="plane": start in the plane on the runway with the Fly box open.
+	   Not saved by itself (only once you change a setting), so Car Sandbox keeps opening in the car you last drove. */
+	var START = root.getAttribute("data-start") || "";
+	if (START === "plane") {
+		if (!Q.world) S.world = "earth";
+		if (Q.g == null) S.g = null;
+		if (!Q.car && !C.isPlane(S.car)) S.car = C.isPlane(S.plane) ? S.plane : "plane";
+	}
 
 	var THREE = null, RAPIER = null;
 	var stage = $("cs-stage"), view = $("cs-view");
@@ -4250,6 +4258,7 @@
 		initRenderer(); parts.init(); setupUI(); setupMapUI(); setupCamDrag();
 		buildWorld(); msg(""); setupNet(); setupQuickHide(); applyShow();
 		if (Q.world || Q.car || Q.g != null) syncUrl();
+		if (START === "plane") setTimeout(function () { var h = $("cs-help"); if (h) h.hidden = true; ppop(true); planeHello(); }, 400);
 		requestAnimationFrame(frame);
 	}).catch(function (e) { console.error(e); msg("The 3D engine could not load (" + (e && e.message || e) + "). Check your connection and reload the page."); });
 

@@ -1,0 +1,1685 @@
+<!DOCTYPE html>    <html lang="en">
+<!-- MES Flight Simulator -- mes.fm/flight-simulator -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
+<head>                    <link rel="icon" href="/flight-simulator/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/flight-simulator" />                    <title>MES Flight Simulator | Math Easy Solutions</title><meta name="theme-color" content="#1d6fb8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flight Simulator"><link rel="apple-touch-icon" href="/flight-simulator/img/logo.png">
+        <meta name="viewport" content="width=device-width, initial-scale=1">	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+        <style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#1d6fb8;color:white;}
+        .button {color:#1d6fb8;border:0.125em solid#1d6fb8;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#1d6fb8; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#1d6fb8; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#1d6fb8;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#1d6fb8;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#1d6fb8;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#155a96;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#1d6fb8;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#1d6fb8;border:0.125em solid#1d6fb8;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#155a96;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#1d6fb8;}
+        .dropdown-symbol--dark {color:#1d6fb8;}
+        .button--active {background-color:#1d6fb8;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+</style>	<style>
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#1d6fb8;--accent-dark:#155a96;--tint:#e2effb;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #e2effb;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#e2effb;border-color:#e2effb;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #e2effb;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#e2effb;border-color:#e2effb;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#e2effb;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#e2effb;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#4e9de3 !important;--accent-dark:#4e9de3 !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+	/* MES Car Sandbox. Stage colours are custom properties, restated for dark mode at the end (the derived TOOL-DARK block would rewrite literals). */
+	#cs [hidden] {display:none !important;}
+	.cs {--cs-ink:#f2f5fa;--cs-dim:#b7c0cf;--cs-glass:rgba(12,16,24,0.62);--cs-line:rgba(255,255,255,0.18);--cs-card:#f6f8fb;--cs-cardline:#dde3ea;--cs-text:#1d2430;}
+	:where(#cs) :is(div, span, p, label, b, i, li, ul, small, section) {color:inherit;}
+	.cs-view {display:flex;flex-direction:column;gap:0.6em;}
+	.cs-top {display:flex;flex-wrap:wrap;align-items:flex-end;gap:0.5em 0.8em;}
+	.cs-sel {display:flex;flex-direction:column;gap:0.15em;font-size:0.85em;font-weight:600;color:var(--cs-text);}
+	.cs-sel select {min-width:10em;}
+	.cs-top .mes-pbtns {margin-left:auto;}
+	.cs-stage {position:relative;width:100%;aspect-ratio:16/9;min-height:320px;max-height:78vh;background:#0b0e14;border-radius:0.6em;overflow:hidden;user-select:none;-webkit-user-select:none;}
+	.cs-canvas {position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;}
+	.cs-canvas:focus-visible {box-shadow:inset 0 0 0 3px #4dabf7;}
+	.mes-pfill .cs-stage {flex:1 1 auto;aspect-ratio:auto;max-height:none;min-height:200px;border-radius:0.4em;}
+	.mes-pside .cs-stage {height:var(--mes-sh, 100vh);aspect-ratio:auto;max-height:none;}
+	.cs-load {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1em;color:var(--cs-ink);font-weight:600;background:radial-gradient(circle at 50% 40%, #233046, #0b0e14);z-index:5;}
+	.cs-hud {position:absolute;left:0.6em;top:0.6em;background:var(--cs-glass);color:var(--cs-ink);border-radius:0.55em;padding:0.45em 0.7em;font-size:0.8em;line-height:1.45;pointer-events:none;min-width:12em;backdrop-filter:blur(4px);}
+	.cs-hcar {font-weight:700;font-size:1.05em;margin-bottom:0.15em;}
+	.cs-hrow {display:flex;align-items:center;gap:0.4em;}
+	.cs-hrow span {color:var(--cs-dim);font-size:0.9em;}
+	.cs-hrow b {font-variant-numeric:tabular-nums;color:var(--cs-ink);}
+	.cs-dbar {display:inline-block;width:5.5em;height:0.5em;border-radius:1em;background:rgba(255,255,255,0.15);overflow:hidden;}
+	.cs-dbar i {display:block;height:100%;width:0;background:#37b24d;transition:width .2s;}
+	.cs-air {font-weight:700;color:#ffd43b;min-height:0;}
+	.cs-air:empty {display:none;}
+	.cs-lap {margin-top:0.3em;padding-top:0.3em;border-top:1px solid rgba(255,255,255,0.15);display:flex;flex-direction:column;}
+	.cs-lap b {font-size:1.15em;font-variant-numeric:tabular-nums;color:#ffd43b;}
+	.cs-lap span {color:var(--cs-dim);font-variant-numeric:tabular-nums;}
+	.cs-speedo {position:absolute;right:0.8em;bottom:0.7em;color:var(--cs-ink);text-align:right;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.6);line-height:1;}
+	.cs-speedo b {font-size:2.6em;font-weight:800;font-variant-numeric:tabular-nums;color:var(--cs-ink);}
+	.cs-speedo span {display:block;font-size:0.85em;color:var(--cs-dim);font-weight:600;}
+	.cs-sbtns {position:absolute;right:0.6em;top:0.6em;display:flex;gap:0.3em;}
+	.cs-sbtns button {cursor:pointer;font:inherit;font-size:0.9em;min-width:2.3em;height:2.3em;padding:0 0.6em;border-radius:0.5em;border:1px solid var(--cs-line);background:var(--cs-glass);color:var(--cs-ink);}
+	.cs-sbtns button:hover {border-color:#fff;}
+	.cs-toast {position:absolute;left:50%;top:16%;transform:translate(-50%,-6px);background:var(--cs-glass);color:var(--cs-ink);padding:0.45em 1em;border-radius:2em;font-weight:700;font-size:0.92em;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;max-width:86%;text-align:center;backdrop-filter:blur(4px);}
+	.cs-toast.show {opacity:1;transform:translate(-50%,0);}
+	.cs-help {position:absolute;left:50%;bottom:0.7em;transform:translateX(-50%);background:var(--cs-glass);color:var(--cs-ink);border-radius:0.6em;padding:0.55em 2.2em 0.55em 0.9em;font-size:0.8em;max-width:min(36em, 92%);backdrop-filter:blur(4px);}
+	.cs-help ul {margin:0.3em 0 0;padding-left:1.1em;}
+	.cs-help li {margin:0.1em 0;color:var(--cs-ink);}
+	.cs-help kbd {display:inline-block;min-width:1.4em;text-align:center;padding:0 0.3em;border-radius:0.25em;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.25);color:var(--cs-ink);font:inherit;font-size:0.9em;}
+	.cs-helpx {position:absolute;right:0.3em;top:0.2em;cursor:pointer;border:0;background:transparent;color:var(--cs-ink);font-size:1.3em;line-height:1;}
+	.cs-has-touch .cs-help {display:none;}
+	.cs-touch {position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0.6em;pointer-events:none;}
+	.cs-touch > div {display:flex;gap:0.5em;align-items:flex-end;pointer-events:auto;}
+	.cs-touch button {width:4.2em;height:4.2em;border-radius:1em;border:2px solid rgba(255,255,255,0.35);background:rgba(12,16,24,0.45);color:#fff;font-size:1.15em;touch-action:none;-webkit-tap-highlight-color:transparent;}
+	.cs-touch button.on {background:rgba(77,171,247,0.7);border-color:#fff;}
+	.cs-touch .cs-t-sm {width:3em;height:3em;font-size:0.85em;}
+	.cs-tcol {display:flex;flex-direction:column;gap:0.4em;}
+	#cs-t-gas {height:5.4em;}
+	.cs-has-touch .cs-speedo {bottom:auto;top:0.6em;right:50%;transform:translateX(50%);}
+	.cs-has-touch .cs-speedo b {font-size:1.8em;}
+	@media (max-width:640px) {
+		.cs-hud {font-size:0.68em;min-width:0;}
+		.cs-hrow:nth-child(4), .cs-hcar, #cs-lapbest {display:none;}
+		.cs-touch button {width:3.3em;height:3.3em;font-size:1em;}
+		#cs-t-gas {height:4.4em;}
+		.cs-touch .cs-t-sm {width:2.9em;height:2.9em;}
+		.cs-touch {padding:0.4em;}
+		.cs-sel select {min-width:8em;}
+	}
+	.cs-panel {display:grid;grid-template-columns:repeat(auto-fit, minmax(17em, 1fr));gap:0.7em;}
+	.mes-pside .cs-panel {grid-template-columns:1fr;}
+	.cs-card {background:var(--cs-card);border:1px solid var(--cs-cardline);border-radius:0.6em;padding:0.7em 0.8em;color:var(--cs-text);min-width:0;}
+	.cs-card--wide {grid-column:1 / -1;}
+	.cs-ch {font-weight:700;margin-bottom:0.45em;display:flex;align-items:center;gap:0.5em;flex-wrap:wrap;}
+	.cs-ch2 {margin-top:0.7em;}
+	.cs-gname {font-weight:500;font-size:0.88em;opacity:0.8;}
+	.cs-gpre, .cs-objs {display:flex;flex-wrap:wrap;gap:0.3em;}
+	.cs-gpre button, .cs-objs button {cursor:pointer;font:inherit;font-size:0.85em;padding:0.3em 0.65em;border-radius:2em;border:1px solid var(--cs-cardline);background:#fff;color:var(--cs-text);}
+	.cs-gpre button:hover, .cs-objs button:hover {border-color:var(--accent);}
+	.cs-gpre button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.cs-grow {display:flex;align-items:center;gap:0.5em;margin:0.6em 0 0.3em;}
+	.cs-grow input[type=range] {flex:1;min-width:6em;}
+	.cs-grow input[type=number] {width:5.5em;}
+	.cs-row {display:flex;gap:0.4em;margin-top:0.5em;}
+	.cs-wrapb {flex-wrap:wrap;}
+	.cs-lab {display:flex;flex-direction:column;gap:0.2em;margin-bottom:0.5em;font-size:0.92em;}
+	.cs-checks {display:flex;flex-wrap:wrap;gap:0.4em 1em;margin-top:0.6em;font-size:0.9em;}
+	.cs-checks label {display:inline-flex;align-items:center;gap:0.35em;}
+	.cs-paint {display:flex;flex-wrap:wrap;gap:0.35em;}
+	.cs-paint button {width:1.9em;height:1.9em;border-radius:50%;border:2px solid rgba(0,0,0,0.2);cursor:pointer;}
+	.cs-paint button:hover {transform:scale(1.12);}
+	.cs-rec {margin:0 0 0.3em;font-variant-numeric:tabular-nums;}
+	.cs-mini {cursor:pointer;font:inherit;font-size:0.75em;font-weight:500;padding:0.1em 0.55em;border-radius:1em;border:1px solid var(--cs-cardline);background:transparent;color:inherit;}
+	.tu-note#cs-gfacts {margin:0.4em 0 0;}
+	html body.dark-mode #cs.cs {--cs-card:#20242b;--cs-cardline:#3a414c;--cs-text:#e6eaf0;}
+	html body.dark-mode #cs .cs-gpre button, html body.dark-mode #cs .cs-objs button {background:#2a3038;color:#e6eaf0;border-color:#3a414c;}
+	html body.dark-mode #cs .cs-gpre button[aria-pressed="true"] {background:#ff8a50;border-color:#ff8a50;color:#111;}
+	html body.dark-mode #cs .cs-sel {color:#e6eaf0;}
+	html body.dark-mode #cs .cs-mini {color:#e6eaf0;border-color:#3a414c;}
+	html body.dark-mode #cs .cs-hud, html body.dark-mode #cs .cs-toast, html body.dark-mode #cs .cs-help, html body.dark-mode #cs .cs-sbtns button {background:rgba(12,16,24,0.62);color:#f2f5fa;}
+	html body.dark-mode #cs .cs-speedo b, html body.dark-mode #cs .cs-hrow b, html body.dark-mode #cs .cs-help li, html body.dark-mode #cs .cs-load {color:#f2f5fa;}
+	.cs-pop {position:absolute;right:0.6em;top:3.3em;z-index:6;background:rgba(12,16,24,0.9);color:var(--cs-ink);border:1px solid var(--cs-line);border-radius:0.6em;padding:0.6em 0.8em;font-size:0.82em;display:flex;flex-direction:column;gap:0.25em;max-width:min(20em, 90%);backdrop-filter:blur(6px);}
+	.cs-pop b {margin-top:0.3em;color:var(--cs-ink);}
+	.cs-prow {display:flex;align-items:center;gap:0.4em;color:var(--cs-ink);}
+	.cs-prow input[type=range] {flex:1;min-width:6em;}
+	.cs-pop .cs-mini {align-self:flex-end;margin-top:0.3em;color:var(--cs-ink);border-color:var(--cs-line);}
+	.cs-hide-info .cs-hud > :not(.cs-lap) {display:none !important;}
+	.cs-hide-info .cs-lap {margin-top:0;padding-top:0;border-top:0;}
+	.cs-hide-lap .cs-lap, .cs-hide-speed .cs-speedo, .cs-hide-msg .cs-toast {display:none !important;}
+	.cs-sbtns button[aria-pressed="true"] {background:rgba(224,49,49,0.8);}
+	html body.dark-mode #cs .cs-pop {background:rgba(12,16,24,0.9);color:#f2f5fa;}
+	html body.dark-mode #cs .cs-pop b, html body.dark-mode #cs .cs-prow {color:#f2f5fa;}
+	.cs-replay {position:absolute;left:0.6em;right:0.6em;bottom:0.6em;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:0.4em;background:rgba(12,16,24,0.82);color:var(--cs-ink);border:1px solid var(--cs-line);border-radius:0.6em;padding:0.4em 0.6em;font-size:0.85em;backdrop-filter:blur(6px);}
+	.cs-replay button, .cs-replay select {font:inherit;cursor:pointer;background:rgba(255,255,255,0.1);color:var(--cs-ink);border:1px solid var(--cs-line);border-radius:0.4em;padding:0.25em 0.6em;}
+	.cs-replay select option {color:#111;}
+	.cs-replay input[type=range] {flex:1 1 8em;min-width:6em;}
+	.cs-rplabel {color:#ff6b6b;font-weight:800;letter-spacing:0.05em;animation:csBlink 1.2s infinite;}
+	@keyframes csBlink {50% {opacity:0.35;}}
+	.cs-rptime {font-variant-numeric:tabular-nums;min-width:3.6em;color:var(--cs-ink);}
+	.cs-replaying .cs-touch, .cs-replaying .cs-speedo, .cs-replaying .cs-help, .cs-replaying .cs-hud {display:none !important;}
+	html body.dark-mode #cs .cs-replay {background:rgba(12,16,24,0.82);color:#f2f5fa;}
+	html body.dark-mode #cs .cs-replay button, html body.dark-mode #cs .cs-replay select, html body.dark-mode #cs .cs-rptime {color:#f2f5fa;background:rgba(255,255,255,0.1);}
+	.cs-todr {width:100%;}
+	.cs-todticks {display:flex;justify-content:space-between;font-size:0.72em;opacity:0.7;margin-top:-0.1em;}
+	.cs-pop select {font:inherit;font-size:0.95em;background:rgba(255,255,255,0.1);color:var(--cs-ink);border:1px solid var(--cs-line);border-radius:0.4em;}
+	.cs-pop select option {color:#111;}
+	.cs-pop input[data-tod] {width:100%;}
+	.cs-pop b span {font-weight:500;opacity:0.8;}
+	/* pedals and reset (2026-11-12): labelled, coloured, so it is obvious which is gas */
+	.cs-touch .cs-pedal {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.1em;line-height:1.05;font-family:inherit;}
+	.cs-touch .cs-pedal b {font-size:0.82em;letter-spacing:0.04em;color:#fff;}
+	.cs-touch .cs-pedal small, .cs-touch .cs-t-sm small {font-size:0.5em;opacity:0.85;color:#fff;display:block;line-height:1;}
+	.cs-touch .cs-parr {font-size:1.05em;line-height:1;color:#fff;}
+	.cs-touch #cs-t-gas {background:rgba(47,158,68,0.55);border-color:rgba(140,233,154,0.85);}
+	.cs-touch #cs-t-brake {background:rgba(201,42,42,0.5);border-color:rgba(255,168,168,0.85);}
+	.cs-touch #cs-t-gas.on {background:rgba(64,192,87,0.9);border-color:#fff;}
+	.cs-touch #cs-t-brake.on {background:rgba(240,62,62,0.9);border-color:#fff;}
+	.cs-touch #cs-t-gas.cs-hint {animation:cs-pulse 1.2s ease-in-out infinite;}
+	@keyframes cs-pulse {50% {box-shadow:0 0 0 0.45em rgba(140,233,154,0.45);}}
+	.cs-touch .cs-t-sm {display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:inherit;}
+	.cs-touch .cs-t-reset {background:rgba(250,176,5,0.5);border-color:rgba(255,224,130,0.85);}
+	.cs-has-touch #cs-sreset {display:none;}
+	.cs-unflip {position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:3;cursor:pointer;font:inherit;font-weight:800;font-size:1.15em;padding:0.65em 1.3em;border-radius:2em;border:2px solid #fff;background:rgba(250,176,5,0.92);color:#1a1a1a;box-shadow:0 4px 18px rgba(0,0,0,0.35);}
+	.cs-unflip small {font-weight:600;font-size:0.75em;color:#1a1a1a;}
+	.cs-unflip[hidden] {display:none;}
+	/* narrow picture (side panel open, phone): speed moves under the buttons so it never covers the lap box or the buttons */
+	.cs-narrow .cs-sbtns {flex-wrap:wrap;justify-content:flex-end;max-width:74%;}
+	.cs-narrow.cs-has-touch .cs-speedo, .cs-narrow .cs-speedo {top:var(--cs-spt, 3.4em);bottom:auto;right:0.7em;left:auto;transform:none;margin-top:0;}
+	.cs-narrow .cs-hud {max-width:40%;}
+
+	/* mini-map */
+	.cs-mm {position:absolute;left:0.6em;bottom:0.7em;width:150px;height:150px;z-index:2;}
+	.cs-mm.big {width:230px;height:230px;}
+	.cs-mm canvas {width:100%;height:100%;display:block;cursor:grab;touch-action:none;border-radius:50%;border:2px solid rgba(255,255,255,0.55);box-shadow:0 2px 10px rgba(0,0,0,.45);background:#222;box-sizing:border-box;}
+	.cs-mm.cs-mmdrag canvas {box-shadow:0 0 0 3px #4dabf7, 0 6px 18px rgba(0,0,0,.5);transition:none;cursor:grabbing;}
+	.cs-mm.cs-mmdrag .cs-mmb {opacity:0 !important;}
+	.cs-mmscale {position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none;}
+	/* buttons in an arc outside the circle (placed by mmButtons in app.js) */
+	.cs-mmb {position:absolute;left:0;top:0;width:0;height:0;}
+	.cs-mmb button {position:absolute;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,0.45);background:rgba(12,16,24,0.72);color:#fff;font-size:12px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transform:scale(0.5);transition:opacity .18s, transform .18s;box-shadow:0 1px 4px rgba(0,0,0,.4);backdrop-filter:blur(3px);}
+	.cs-mm.cs-mmnear .cs-mmb button, .cs-mm.cs-mmopen .cs-mmb button, .cs-mmb:focus-within button {opacity:1;pointer-events:auto;transform:none;}
+	.cs-mm.cs-mmnear .cs-mmb button:hover, .cs-mm.cs-mmopen .cs-mmb button:hover {transform:scale(1.15);background:rgba(12,16,24,0.92);}
+	/* touch only: a curved ••• tab just outside the circle (an SVG arc; only the arc itself takes taps) */
+	.cs-mmmore {display:none;position:absolute;padding:0;border:0;background:none;pointer-events:none;cursor:pointer;z-index:1;}
+	.cs-mmmore svg {display:block;overflow:visible;}
+	.cs-mmtab {fill:none;stroke:rgba(12,16,24,0.85);stroke-width:15;stroke-linecap:round;pointer-events:stroke;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
+	.cs-mmdot {fill:#fff;pointer-events:none;}
+	.cs-mm.cs-mmopen .cs-mmtab {stroke:#d9480f;}
+	@media (hover:none) { .cs-mmb button {width:28px;height:28px;} .cs-mmmore {display:block;} }
+	.cs-has-touch .cs-mm {left:auto;right:0.6em;bottom:auto;top:3.4em;width:118px;height:118px;}
+	.cs-has-touch .cs-mm.big {width:170px;height:170px;}
+	.cs-replaying .cs-mm, .cs-hide-map .cs-mm {display:none !important;}
+	.cs-sbtns button[aria-pressed=false]#cs-mapbtn {opacity:0.55;}
+	@media (max-width:640px) { .cs-mm {width:110px;height:110px;} .cs-mm.big {width:160px;height:160px;} }
+	.cs-help {z-index:1;}
+	/* map editor */
+	.cs-ed {position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;background:#11151c;color:var(--cs-ink);font-size:0.86em;}
+	.cs-ed button, .cs-ed select {font:inherit;font-size:0.95em;cursor:pointer;border-radius:0.45em;border:1px solid var(--cs-line);background:rgba(255,255,255,0.08);color:var(--cs-ink);padding:0.3em 0.6em;min-height:2.1em;}
+	.cs-ed select option {color:#111;background:#fff;}
+	.cs-ed button:hover {border-color:#fff;}
+	.cs-ed button[aria-pressed=true] {background:#1c7ed6;border-color:#74c0fc;color:#fff;}
+	.cs-edtop {display:flex;flex-wrap:wrap;align-items:center;gap:0.35em;padding:0.45em 0.5em 0.3em;}
+	.cs-edtools {display:flex;gap:0.25em;}
+	.cs-edsp {flex:1 1 0;}
+	.cs-ed .cs-eddone {background:#2f9e44;border-color:#69db7c;color:#fff;font-weight:700;}
+	.cs-edpal {display:flex;gap:0.3em;overflow-x:auto;padding:0 0.5em 0.4em;scrollbar-width:thin;}
+	.cs-edpal button {white-space:nowrap;flex:0 0 auto;}
+	.cs-edmain {flex:1 1 auto;position:relative;min-height:0;display:flex;}
+	.cs-edmain canvas {flex:1 1 auto;min-width:0;width:100%;height:100%;display:block;touch-action:none;}
+	.cs-edside {width:15em;flex:0 0 auto;overflow-y:auto;padding:0.6em;background:rgba(255,255,255,0.04);border-left:1px solid var(--cs-line);display:flex;flex-direction:column;gap:0.45em;}
+	.cs-edside p {margin:0;color:var(--cs-dim);font-size:0.95em;line-height:1.4;}
+	.cs-edside b {font-size:1.05em;color:var(--cs-ink);}
+	.cs-edprm {display:grid;grid-template-columns:4.6em 1fr 3.6em;align-items:center;gap:0.35em;font-size:0.92em;}
+	.cs-edprm input[type=range] {width:100%;min-width:0;}
+	.cs-edprm output {text-align:right;font-variant-numeric:tabular-nums;color:var(--cs-ink);}
+	.cs-edprm select {grid-column:2 / 4;}
+	.cs-edchk {display:flex;gap:0.4em;align-items:flex-start;font-size:0.95em;}
+	.cs-edbtns {display:flex;flex-wrap:wrap;gap:0.3em;}
+	.cs-ed .cs-eddel {border-color:rgba(255,120,120,0.5);}
+	.cs-edhint {padding:0.35em 0.6em 0.45em;color:var(--cs-dim);font-size:0.88em;border-top:1px solid var(--cs-line);}
+	.cs-editing .cs-hud, .cs-editing .cs-speedo, .cs-editing .cs-sbtns, .cs-editing .cs-touch, .cs-editing .cs-help, .cs-editing .cs-mm, .cs-editing .cs-unflip {display:none !important;}
+	.cs-editing .cs-toast {z-index:9;top:auto;bottom:3em;}
+	@media (max-width:700px) {
+		.cs-edmain {flex-direction:column;}
+		.cs-edside {width:auto;max-height:38%;border-left:0;border-top:1px solid var(--cs-line);}
+		.cs-edhint {display:none;}
+	}
+	html body.dark-mode #cs .cs-ed {background:#11151c;color:#f2f5fa;}
+	html body.dark-mode #cs .cs-ed button, html body.dark-mode #cs .cs-ed select {background:rgba(255,255,255,0.08);color:#f2f5fa;}
+	html body.dark-mode #cs .cs-ed button[aria-pressed=true] {background:#1c7ed6;color:#fff;}
+	html body.dark-mode #cs .cs-ed .cs-eddone {background:#2f9e44;color:#fff;}
+	html body.dark-mode #cs .cs-edside b, html body.dark-mode #cs .cs-edprm output {color:#f2f5fa;}
+	html body.dark-mode #cs .cs-edside p, html body.dark-mode #cs .cs-edhint {color:#b7c0cf;}
+	html body.dark-mode #cs .cs-mmb button {background:rgba(12,16,24,0.75);color:#fff;}
+	@media (max-width:700px) { .cs-editing .cs-stage {aspect-ratio:auto;height:86vh;max-height:none;} }
+	.cs-editing .mes-pfill .cs-stage {height:auto;}
+	.cs-touch .cs-t-launch {width:4.2em;height:4.2em;background:rgba(155,93,229,0.75);border-color:#fff;font-size:1.1em;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cs-pulse 1s infinite alternate;}
+	.cs-t-launch small {font-size:0.55em;}
+	@keyframes cs-pulse {from {transform:scale(1);} to {transform:scale(1.08);}}
+	/* ---------- planes: flight HUD + touch stick / throttle ---------- */
+	.cs-fhud {position:absolute;left:50%;bottom:0.6em;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.3em 0.7em;max-width:min(36em, 64%);background:var(--cs-glass);color:var(--cs-ink);border-radius:0.6em;padding:0.4em 0.6em;font-size:0.8em;line-height:1.35;pointer-events:none;backdrop-filter:blur(4px);z-index:2;}
+	.cs-fhud canvas {width:96px;height:96px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,0.4);}
+	.cs-fcol {display:flex;flex-direction:column;min-width:11em;}
+	.cs-frow {display:flex;align-items:center;gap:0.45em;}
+	.cs-frow span {color:var(--cs-dim);min-width:4.6em;}
+	.cs-frow b {color:var(--cs-ink);font-variant-numeric:tabular-nums;}
+	.cs-fbar {display:inline-block;width:4.5em;height:0.5em;border-radius:0.3em;background:rgba(255,255,255,0.2);overflow:hidden;}
+	.cs-fbar i {display:block;height:100%;width:0;background:#4dabf7;}
+	.cs-fstall {position:absolute;left:50%;top:-2.1em;transform:translateX(-50%);background:#e03131;color:#fff;font-weight:800;letter-spacing:0.15em;padding:0.15em 0.7em;border-radius:0.35em;animation:cs-blink 0.5s steps(2) infinite;}
+	@keyframes cs-blink {50% {opacity:0.25;}}
+	.cs-flesson {flex-basis:100%;text-align:center;font-size:0.92em;color:#ffd8a8;}
+	.cs-flesson:empty {display:none;}
+	.cs-flying .cs-speedo span::after {content:" ground";}
+	.cs-has-touch .cs-fhud {bottom:auto;top:0.5em;left:0.5em;transform:none;font-size:0.68em;max-width:min(26em, 52%);justify-content:flex-start;}
+	.cs-has-touch .cs-flesson {font-size:0.85em;}
+	.cs-flying.cs-has-touch .cs-hud, .cs-flying.cs-has-touch .cs-speedo {display:none !important;}
+	.cs-has-touch .cs-flesson {text-align:left;}
+	.cs-has-touch .cs-fhud canvas {width:64px;height:64px;}
+	.cs-has-touch .cs-fhud .cs-fstall {top:auto;bottom:-2em;}
+	.cs-replaying .cs-fhud, .cs-hide-info .cs-fhud {display:none !important;}
+	.cs-touch > .cs-tfly {display:none;}
+	.cs-flying .cs-touch > .cs-tl, .cs-flying .cs-touch > .cs-tr {display:none;}
+	.cs-flying .cs-touch > .cs-tfly {display:flex;flex:1;justify-content:space-between;align-items:flex-end;}
+	.cs-stick {width:8.5em;height:8.5em;border-radius:50%;border:2px solid rgba(255,255,255,0.4);background:rgba(12,16,24,0.38);position:relative;touch-action:none;flex:none;}
+	.cs-stick::before {content:"";position:absolute;left:50%;top:8%;bottom:8%;width:1px;background:rgba(255,255,255,0.25);}
+	.cs-stick::after {content:"";position:absolute;top:50%;left:8%;right:8%;height:1px;background:rgba(255,255,255,0.25);}
+	.cs-stick i {position:absolute;left:50%;top:50%;width:3.2em;height:3.2em;margin:-1.6em 0 0 -1.6em;border-radius:50%;background:rgba(77,171,247,0.75);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);}
+	.cs-tfr {display:flex;gap:0.45em;align-items:flex-end;}
+	.cs-thr {width:3.4em;height:9em;border-radius:0.9em;border:2px solid rgba(255,255,255,0.4);background:rgba(12,16,24,0.45);position:relative;overflow:hidden;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;color:#fff;font-size:0.85em;padding-top:0.3em;}
+	.cs-thr i {position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(47,158,68,0.75);}
+	.cs-thr b, .cs-thr small {position:relative;color:#fff;line-height:1.1;}
+	.cs-thr small {font-size:0.8em;}
+	.cs-touch #cs-t-flap, .cs-touch #cs-t-fbrk {display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:inherit;font-size:0.72em;}
+	.cs-touch #cs-t-flap small, .cs-touch #cs-t-fbrk small, .cs-touch #cs-t-rudl small, .cs-touch #cs-t-rudr small {font-size:0.62em;display:block;color:#fff;opacity:0.85;}
+	.cs-touch #cs-t-rudl, .cs-touch #cs-t-rudr {display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:inherit;}
+	@media (max-width:640px), (max-height:430px) {
+		.cs-stick {width:6.6em;height:6.6em;}
+		.cs-stick i {width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;}
+		.cs-thr {height:7em;width:3em;}
+		.cs-fcol {min-width:9em;}
+	}
+	html body.dark-mode #cs .cs-fhud {background:rgba(12,16,24,0.62);color:#f2f5fa;}
+	html body.dark-mode #cs .cs-frow b {color:#f2f5fa;}
+	html body.dark-mode #cs .cs-frow span {color:#b7c0cf;}
+	html body.dark-mode #cs .cs-flesson {color:#ffd8a8;}
+	/* Restart / Repair on the picture, camera "Behind" (2026-11-25) */
+	.cs-sbtns .cs-brestart {background:rgba(28,126,214,0.78);border-color:rgba(165,216,255,0.9);color:#fff;font-weight:700;}
+	.cs-sbtns .cs-bfix {background:rgba(47,158,68,0.72);border-color:rgba(140,233,154,0.9);color:#fff;font-weight:700;}
+	html body.dark-mode #cs .cs-sbtns .cs-brestart {background:rgba(28,126,214,0.85);color:#fff;}
+	html body.dark-mode #cs .cs-sbtns .cs-bfix {background:rgba(47,158,68,0.8);color:#fff;}
+	.cs-sbtns #cs-camreset {background:rgba(250,176,5,0.88);border-color:#fff;color:#1a1a1a;font-weight:700;}
+	html body.dark-mode #cs .cs-sbtns #cs-camreset {background:rgba(250,176,5,0.9);color:#1a1a1a;}
+	.cs-narrow .cs-bl {display:none;}
+	.cs-pop #cs-night {margin-left:0.4em;padding:0 0.5em;font-size:1em;}
+	.cs-touch .cs-t-reset, .cs-touch .cs-t-reset small {color:#1a1a1a !important;opacity:1 !important;}
+	/* easy flying on touch screens: stick + Take off + speed; no rudder / flaps / brake buttons */
+	.cs-sk {display:none;position:absolute;color:rgba(255,255,255,0.8);font-size:0.62em;font-weight:700;pointer-events:none;text-shadow:0 1px 2px #000;}
+	.cs-peasy .cs-sk {display:block;}
+	.cs-sk-u {top:3%;left:50%;transform:translateX(-50%);} .cs-sk-d {bottom:3%;left:50%;transform:translateX(-50%);}
+	.cs-sk-l {left:5%;top:50%;transform:translateY(-50%);} .cs-sk-r {right:5%;top:50%;transform:translateY(-50%);}
+	.cs-touch .cs-t-toff {display:none;width:auto;height:3em;padding:0 1.1em;border-radius:1.5em;background:rgba(28,126,214,0.9);border-color:#fff;font-size:1.05em;font-weight:800;flex-direction:row;gap:0.35em;align-items:center;justify-content:center;line-height:1;animation:cs-pulse 1.2s ease-in-out infinite alternate;align-self:flex-end;margin-bottom:0.4em;}
+	.cs-touch .cs-t-toff small {font-size:0.85em;font-weight:800;color:#fff;}
+	.cs-thr b {font-size:0.8em;}
+	.cs-peasy.cs-pground .cs-touch .cs-t-toff {display:flex;}
+	.cs-peasy .cs-touch #cs-t-rudl, .cs-peasy .cs-touch #cs-t-rudr, .cs-peasy .cs-touch #cs-t-flap {display:none;}
+	.cs-peasy:not(.cs-pground) .cs-touch #cs-t-fbrk {display:none;}
+	.cs-touch .cs-t-pmode {background:rgba(77,171,247,0.45);font-size:0.72em;}
+	.cs-touch .cs-t-pmode small {font-size:0.62em;display:block;color:#fff;opacity:0.85;}
+	.cs-fhelp {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:rgba(12,16,24,0.9);color:#f2f5fa;border:1px solid rgba(255,255,255,0.3);border-radius:0.8em;padding:0.7em 2.2em 0.7em 1em;font-size:0.86em;max-width:min(30em, 92%);max-height:88%;overflow:auto;backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,0.4);}
+	.cs-fhelp[hidden] {display:none;}
+	.cs-fhelp b, .cs-fhelp li, .cs-fhelp span {color:#f2f5fa;}
+	.cs-fhelp ul {margin:0.35em 0 0.5em;padding-left:1.1em;}
+	.cs-fhelp li {margin:0.15em 0;}
+	.cs-fhelp .cs-helpx {color:#f2f5fa;}
+	.cs-fhelp .cs-mini {color:#f2f5fa;border-color:rgba(255,255,255,0.4);margin-right:0.4em;}
+	.cs-fhelp #cs-fhok {background:#1c7ed6;border-color:#1c7ed6;font-weight:700;}
+	.cs-editing .cs-fhelp, .cs-replaying .cs-fhelp {display:none !important;}
+	html body.dark-mode #cs .cs-fhelp #cs-fhok {background:#1c7ed6;border-color:#1c7ed6;color:#fff;}
+	#cs .cs-card .tu-btn--ghost[aria-pressed="true"] {background:#d9480f;border-color:#d9480f;color:#fff;}
+	html body.dark-mode #cs .cs-card .tu-btn--ghost[aria-pressed="true"] {background:#ff8a50;border-color:#ff8a50;color:#111;}
+	/* Cars pop-up on the picture (2026-11-25) */
+	.cs-cpop {min-width:15em;}
+	.cs-cstep {width:2em;height:2em;flex:none;cursor:pointer;border-radius:0.5em;border:1px solid var(--cs-line);background:rgba(255,255,255,0.1);color:var(--cs-ink);font:inherit;font-weight:700;}
+	.cs-cai {display:flex;flex-direction:column;gap:0.3em;}
+	.cs-cai button {cursor:pointer;text-align:left;font:inherit;padding:0.4em 0.6em;border-radius:0.5em;border:1px solid var(--cs-line);background:rgba(255,255,255,0.08);color:var(--cs-ink);}
+	.cs-cai button[aria-pressed="true"] {background:#d9480f;border-color:#ffa94d;color:#fff;font-weight:700;}
+	.cs-cpop .cs-prow .cs-mini {align-self:auto;margin-top:0.4em;color:var(--cs-ink);border-color:var(--cs-line);}
+	html body.dark-mode #cs .cs-cpop .cs-mini, html body.dark-mode #cs .cs-cai button, html body.dark-mode #cs .cs-cstep {color:#f2f5fa;}
+	html body.dark-mode #cs .cs-cai button[aria-pressed="true"] {color:#fff;}
+
+	/* online with friends */
+	#cs-netbtn.cs-on {background:#1d6f3f;border-color:#3fbf72;}
+	.cs-npop {width:min(21em, 90%);max-width:min(21em, 90%);}
+	.cs-ncol {display:flex;flex-direction:column;gap:0.45em;}
+	.cs-nlab {display:flex;flex-direction:column;gap:0.2em;font-size:0.95em;}
+	.cs-nj {display:flex;gap:0.3em;}
+	.cs-nin {font:inherit;font-size:1em;min-width:0;flex:1;padding:0.35em 0.5em;border-radius:0.4em;border:1px solid var(--cs-line);background:rgba(255,255,255,0.1);color:var(--cs-ink);}
+	.cs-nin::placeholder {color:var(--cs-dim);}
+	.cs-nbtn {cursor:pointer;font:inherit;font-weight:700;padding:0.4em 0.8em;border-radius:0.45em;border:1px solid #f08a4b;background:#d9480f;color:#fff;}
+	.cs-nbtn:hover {background:#e8590c;}
+	.cs-nstat {color:#ffd8a8;min-height:1em;}
+	.cs-npop small {color:var(--cs-dim);line-height:1.35;}
+	.cs-npop small.cs-nstat {color:#ffd8a8;}
+	.cs-ncode {font-size:1.05em;display:flex;align-items:center;gap:0.5em;flex-wrap:wrap;}
+	.cs-ncode b {font-family:ui-monospace, SFMono-Regular, Menlo, monospace;font-size:1.25em;letter-spacing:0.08em;color:#ffd8a8;margin:0;}
+	.cs-nlist {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.2em;}
+	.cs-nlist li {display:flex;align-items:center;gap:0.4em;}
+	.cs-nlist li i {width:0.8em;height:0.8em;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,0.5);}
+	.cs-npop select {padding:0.3em;}
+	.cs-net {position:absolute;left:50%;bottom:0.7em;transform:translateX(-50%);width:min(24em, 64%);display:flex;flex-direction:column;align-items:stretch;gap:0.3em;pointer-events:none;z-index:3;}
+	.cs-nlog {display:flex;flex-direction:column;gap:0.15em;font-size:0.8em;}
+	.cs-nl {background:rgba(12,16,24,0.62);color:#f2f5fa;padding:0.2em 0.6em;border-radius:0.5em;align-self:flex-start;max-width:100%;overflow-wrap:anywhere;transition:opacity 1s;backdrop-filter:blur(4px);}
+	.cs-nl.sys {color:#ffd8a8;font-style:italic;}
+	.cs-nl.old {opacity:0;}
+	.cs-chatting .cs-nl.old {opacity:0.8;}
+	.cs-nform {display:none;gap:0.3em;pointer-events:auto;}
+	.cs-chatting .cs-nform {display:flex;}
+	.cs-nform input {flex:1;min-width:0;font:inherit;font-size:0.9em;padding:0.4em 0.6em;border-radius:0.45em;border:1px solid var(--cs-line);background:rgba(12,16,24,0.85);color:#f2f5fa;}
+	.cs-nform button {font:inherit;font-size:0.9em;cursor:pointer;border-radius:0.45em;border:1px solid #f08a4b;background:#d9480f;color:#fff;padding:0 0.8em;}
+	.cs-nchatbtn {pointer-events:auto;align-self:flex-end;cursor:pointer;font:inherit;width:2.3em;height:2.3em;border-radius:50%;border:1px solid var(--cs-line);background:rgba(12,16,24,0.62);color:#fff;}
+	.cs-chatting .cs-nchatbtn {display:none;}
+	.cs-nboard {align-self:flex-end;background:rgba(12,16,24,0.72);color:#f2f5fa;border-radius:0.55em;padding:0.4em 0.7em;font-size:0.8em;min-width:13em;backdrop-filter:blur(4px);}
+	.cs-nbh {font-weight:700;margin-bottom:0.2em;}
+	.cs-nbr {display:flex;gap:0.4em;align-items:baseline;}
+	.cs-nbr b {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.cs-nbr i {font-style:normal;font-variant-numeric:tabular-nums;color:#ffd8a8;}
+	.cs-nbr.me b {color:#8ce99a;}
+	.cs-ncount {position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:min(7em, 18vw);font-weight:900;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.7);pointer-events:none;z-index:4;}
+	.cs-stage:has(.cs-help:not([hidden])) .cs-net {bottom:4.8em;}
+	.cs-has-touch .cs-net {bottom:auto;top:3.4em;width:min(20em, 56%);}
+	.cs-replaying .cs-net, .cs-editing .cs-net {display:none !important;}
+	html body.dark-mode #cs .cs-npop small {color:#b7c0cf;}
+	html body.dark-mode #cs .cs-npop small.cs-nstat, html body.dark-mode #cs .cs-nl.sys {color:#ffd8a8;}
+	html body.dark-mode #cs .cs-nl, html body.dark-mode #cs .cs-nboard {color:#f2f5fa;}
+
+	/* quick hide: a small ✕ on each on-screen box, a ▸ pill where it was to bring it back */
+	.cs-hx {position:absolute;top:0.25em;right:0.25em;width:1.7em;height:1.7em;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,0.12);color:#f2f5fa;font:inherit;font-size:0.8em;line-height:1;cursor:pointer;pointer-events:auto;opacity:0.7;z-index:1;}
+	.cs-hx:hover, .cs-hx:focus-visible {opacity:1;background:rgba(255,255,255,0.28);}
+	.cs-hud {padding-right:2.2em;}
+	.cs-nlogw {position:relative;align-self:flex-start;max-width:100%;padding-right:1.9em;}
+	.cs-nlogw .cs-hx {top:auto;bottom:0;right:0;}
+	.cs-nlog:empty + .cs-hx, .cs-nlogw:has(.cs-nlog:empty) .cs-hx {display:none;}
+	.cs-hide-chat .cs-nlogw, .cs-hide-chat .cs-nform {display:none !important;}
+	.cs-shpill {position:absolute;z-index:3;cursor:pointer;font:inherit;font-size:0.78em;font-weight:700;padding:0.3em 0.75em;border-radius:1em;border:1px solid var(--cs-line);background:var(--cs-glass);color:var(--cs-ink);backdrop-filter:blur(4px);}
+	.cs-shpill:hover {background:rgba(12,16,24,0.85);}
+	.cs-shhud {left:0.6em;top:0.6em;}
+	.cs-shspeed {right:0.8em;bottom:0.7em;}
+	.cs-has-touch .cs-shspeed {bottom:auto;top:3.4em;right:50%;transform:translateX(50%);}
+	.cs-shboard {position:static;align-self:flex-end;pointer-events:auto;}
+	.cs-nboard {position:relative;padding-right:2.2em;pointer-events:auto;}
+	.cs-nchatbtn {position:relative;}
+	.cs-nchatbtn b {position:absolute;top:-0.35em;right:-0.35em;min-width:1.3em;height:1.3em;border-radius:1em;background:#e03131;color:#fff;font-size:0.7em;line-height:1.3em;text-align:center;}
+	.cs-replaying .cs-shpill, .cs-editing .cs-shpill {display:none !important;}
+	html body.dark-mode #cs .cs-shpill, html body.dark-mode #cs .cs-hx {color:#f2f5fa;}
+	.cs-fhud {padding-right:2.2em;}
+	.cs-cpop select {width:100%;padding:0.3em;}
+	.cs-cpaint {display:flex;flex-wrap:wrap;gap:0.3em;}
+	.cs-cpaint button {width:1.6em;height:1.6em;border-radius:50%;border:2px solid rgba(255,255,255,0.35);cursor:pointer;padding:0;}
+	.cs-cpaint button[aria-pressed="true"] {border-color:#fff;box-shadow:0 0 0 2px #d9480f;}
+	.cs-pop {max-height:calc(100% - 4em);overflow:auto;}
+	/* fold arrows: the picture's button row and the select bar above it */
+	.cs-sbtns .cs-fold {min-width:1.9em;padding:0;font-weight:700;}
+	.cs-hide-btns .cs-sbtns > :not(.cs-fold) {display:none !important;}
+	.cs-topfold {align-self:flex-end;margin-left:auto;cursor:pointer;font:inherit;font-size:0.8em;padding:0.3em 0.7em;border-radius:1em;border:1px solid var(--cs-cardline);background:transparent;color:var(--cs-text);}
+	.cs-hide-top .cs-top .cs-sel {display:none !important;}
+	.cs-hide-top .cs-topfold {margin-left:0;}
+	html body.dark-mode #cs .cs-topfold {color:#e6eaf0;border-color:#3a414c;}
+	/* phones (2026-11-27): Fill window gives the picture the window's height; World / Vehicle / Camera / Weather sit in two compact columns */
+	.mes-pfill:not(.mes-pside) .cs-stage {flex:0 0 auto;height:var(--cs-fh, 70vh);min-height:240px;}
+	@media (max-width:640px) {
+		.mes-pfill .cs-top {display:grid;grid-template-columns:1fr 1fr;gap:0.3em 0.5em;align-items:end;}
+		.mes-pfill .cs-top .cs-sel {font-size:0.75em;}
+		.mes-pfill .cs-top .cs-sel select {min-width:0;width:100%;font-size:1.05em;padding:0.25em 0.3em;}
+		.mes-pfill .cs-top > .cs-topfold {grid-column:1;justify-self:start;font-size:0.85em;}
+		.mes-pfill .cs-top > .mes-pbtns {grid-column:2;justify-self:end;margin:0;font-size:0.78em;white-space:nowrap;}
+	}
+	/* the mini-map sits under the picture's button rows on touch screens (it used to cover Reset / Boost / Brake / Gas on a phone) */
+	.cs-has-touch .cs-mm {top:var(--cs-spt, 3.4em);}
+	@media (max-width:640px) { .cs-has-touch .cs-mm {width:96px;height:96px;} .cs-has-touch .cs-mm.big {width:140px;height:140px;} }
+	/* phone width: the button rows span the whole picture, so the car / flight boxes start under them */
+	.cs-stage .cs-hud.cs-low, .cs-stage .cs-fhud.cs-low {top:var(--cs-spt, 0.5em);}
+	.cs-short.cs-has-touch .cs-mm {width:84px;height:84px;} .cs-short.cs-has-touch .cs-mm.big {width:120px;height:120px;}
+	.cs-narrow.cs-has-touch .cs-mm {top:calc(var(--cs-spt, 3.4em) + 3.1em);}
+	/* flying: the keys on one line inside the flight box (keyboard only) */
+	.cs-fkeys {flex-basis:100%;font-size:0.95em;color:var(--cs-dim);line-height:1.5;pointer-events:auto;text-align:center;}
+	.cs-fkeys b {color:var(--cs-ink);font-weight:700;}
+	.cs-fkx {cursor:pointer;margin-left:0.4em;padding:0 0.3em;border-radius:0.3em;color:var(--cs-ink);}
+	.cs-fkx:hover {background:rgba(255,255,255,0.15);}
+	html body.dark-mode #cs .cs-fkeys {color:#b7c0cf;} html body.dark-mode #cs .cs-fkeys b, html body.dark-mode #cs .cs-fkx {color:#f2f5fa;}
+	/* ---------- dogfight ---------- */
+	.cs-dfc, .cs-ascii {position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
+	.cs-ascii {background:#000;}
+	.cs-df {position:absolute;left:50%;top:3.3em;transform:translateX(-50%);z-index:3;min-width:11em;max-width:min(17em, 46%);background:rgba(12,16,24,0.7);color:#f2f5fa;border-radius:0.6em;padding:0.35em 2em 0.4em 0.7em;font-size:0.8em;line-height:1.35;backdrop-filter:blur(4px);pointer-events:none;}
+	.cs-df .cs-hx {pointer-events:auto;}
+	.cs-dfhead {display:flex;gap:0.8em;align-items:baseline;justify-content:space-between;font-weight:700;}
+	.cs-dfhead b {font-variant-numeric:tabular-nums;font-size:1.15em;}
+	.cs-dfhead b.cs-dflow {color:#ff8a8a;}
+	.cs-dfrows {list-style:none;margin:0.2em 0 0;padding:0;}
+	.cs-dfrows li {display:grid;grid-template-columns:1fr 2.2em 2.2em;gap:0.3em;font-variant-numeric:tabular-nums;}
+	.cs-dfrows li span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.cs-dfrows li b, .cs-dfrows li i {text-align:right;font-style:normal;}
+	.cs-dfrows li i {opacity:0.7;}
+	.cs-dfrows li.cs-dfmine {color:#ffd166;}
+	.cs-dfgun {display:flex;align-items:center;gap:0.4em;margin-top:0.2em;font-size:0.9em;opacity:0.9;}
+	.cs-dfbar {flex:1;height:0.4em;border-radius:0.2em;background:rgba(255,255,255,0.15);overflow:hidden;display:block;}
+	.cs-dfbar i {display:block;height:100%;width:0;background:#ffb44d;transition:width .1s linear;}
+	.cs-dfbar i.cs-jam {background:#ff4d4d;}
+	.cs-dffeed {position:absolute;right:0.6em;top:calc(var(--cs-spt, 3.4em) + 3.8em);z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:0.2em;pointer-events:none;font-size:0.78em;}
+	.cs-dffeed div {background:rgba(12,16,24,0.7);color:#f2f5fa;padding:0.15em 0.6em;border-radius:1em;backdrop-filter:blur(4px);}
+	.cs-dfon .cs-dffeed:empty {display:none;}
+	.cs-dfres {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:rgba(12,16,24,0.92);color:#f2f5fa;border:1px solid rgba(255,255,255,0.3);border-radius:0.8em;padding:0.8em 1em;font-size:0.88em;max-width:min(24em, 92%);max-height:88%;overflow:auto;display:flex;flex-direction:column;gap:0.45em;box-shadow:0 6px 24px rgba(0,0,0,0.4);}
+	.cs-dfres[hidden] {display:none;}
+	.cs-dfres > b {font-size:1.25em;}
+	.cs-dfres table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;}
+	.cs-dfres th, .cs-dfres td {padding:0.2em 0.4em;text-align:left;border-bottom:1px solid rgba(255,255,255,0.12);color:#f2f5fa;}
+	.cs-dfres td:nth-child(n+3), .cs-dfres th:nth-child(n+3) {text-align:right;}
+	.cs-dfres tr.cs-dfmine td {color:#ffd166;font-weight:700;}
+	.cs-touch .cs-t-fire {display:none;}
+	.cs-dfon.cs-flying .cs-touch .cs-t-fire {display:flex;flex-direction:column;align-items:center;justify-content:center;width:4.6em;height:4.6em;border-radius:50%;background:rgba(224,49,49,0.85);border:2px solid #fff;color:#fff;font-size:1.05em;font-weight:800;line-height:1;align-self:flex-end;}
+	.cs-touch .cs-t-fire small {font-size:0.6em;font-weight:800;color:#fff;}
+	.cs-touch .cs-t-fire.on {background:rgba(255,120,60,0.95);transform:scale(0.95);}
+	.cs-dfch {margin-top:0.6em;}
+	.cs-dfon .cs-lap {display:none !important;}
+	@media (max-width:700px) { .cs-df {font-size:0.7em;max-width:52%;} .cs-df .cs-dfrows li:nth-child(n+4) {display:none;} }
+	#cs .cs-df :is(ol, li, span, b, i), #cs .cs-dfres :is(table, thead, tbody, tr), #cs .cs-dffeed :is(div, b), #cs .cs-dfres :is(b, small, th, td) {color:inherit;}
+	#cs .cs-df .cs-dfrows li.cs-dfmine {color:#ffd166;}
+	.cs-narrow .cs-df {top:var(--cs-spt, 3.4em);}
+	#cs .cs-dfres tr.cs-dfmine td {color:#ffd166;}
+
+	/* fly through rings: HUD box, pass / miss message, results */
+	.cs-rg {position:absolute;left:0.6em;top:0.6em;z-index:3;min-width:13em;max-width:min(19em, 46%);background:rgba(12,16,24,0.72);color:#f2f5fa;border-radius:0.6em;padding:0.35em 2em 0.4em 0.7em;font-size:0.8em;line-height:1.35;backdrop-filter:blur(4px);pointer-events:none;}
+	.cs-rg[hidden] {display:none;}
+	.cs-rg .cs-hx, .cs-rg .cs-rgre {pointer-events:auto;}
+	.cs-rghead b {color:#ffd23f;}
+	.cs-rgnums {display:flex;gap:0.8em;align-items:baseline;font-variant-numeric:tabular-nums;flex-wrap:wrap;}
+	.cs-rgnums b {font-size:1.15em;color:#fff;}
+	.cs-rgsub {display:flex;flex-wrap:wrap;gap:0 0.8em;color:#c9d3e0;font-size:0.92em;}
+	.cs-rgsub span:empty {display:none;}
+	.cs-rgre {margin-top:0.3em;font-size:0.9em;}
+	.cs-rgmsg {position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(0.9);z-index:4;font:800 1.5em/1.2 system-ui, sans-serif;color:#6dff8a;text-shadow:0 2px 6px rgba(0,0,0,0.8);opacity:0;transition:opacity 0.2s, transform 0.2s;pointer-events:none;white-space:nowrap;}
+	.cs-rgmsg.show {opacity:1;transform:translate(-50%,-50%) scale(1);}
+	.cs-rgmsg.cs-rgbull {color:#ffd23f;}
+	.cs-rgmsg.cs-rgmiss {color:#ff6b6b;}
+	.cs-rgres td {text-align:left !important;}
+	.cs-rgres td:first-child {color:#c9d3e0;}
+	.cs-rgres td:last-child {text-align:right !important;font-weight:600;}
+	.cs-rgpop select {max-width:11em;}
+	.cs-rgon .cs-df, .cs-rgon .cs-hud, .cs-rgon .cs-shhud, .cs-replaying .cs-rg {display:none !important;}
+	@media (max-width: 600px) { .cs-rg {font-size:0.62em;min-width:0;max-width:40%;padding-right:1.8em;} #cs-rgbest, .cs-rgkey {display:none;} .cs-rgmsg {font-size:1.15em;} }
+	/* the ✈ popover: planes, rings, dogfights */
+	.cs-ppop {max-height:min(32em, 78%);overflow:auto;}
+	.cs-ppop .cs-pwrap {flex-wrap:wrap;gap:0.35em;}
+	.cs-ppop select {max-width:11em;}
+	.cs-ppop .cs-ptog[aria-pressed="true"] {background:#d9480f;color:#fff;border-color:#d9480f;}
+	.cs-ppop small {opacity:0.8;line-height:1.35;}
+	.cs-ppop small:empty {display:none;}
+	#cs-planebtn {box-shadow:inset 0 0 0 2px #ffd23f;font-weight:700;}
+	#cs-planebtn .cs-bl, .cs-narrow #cs-planebtn .cs-bl {display:inline;} /* always labelled: planes, rings and dogfights live here */
+	#cs-planebtn[aria-expanded="true"] {background:#ffd23f;color:#1a1a1a;}
+	.cs-rgbtns {display:flex;gap:0.35em;flex-wrap:wrap;pointer-events:auto;}
+	.cs-rgbtns .cs-rgre[hidden] {display:none;}
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #1d6fb8;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #1d6fb8; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(29,111,184,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#2c8ade;--accent-dark:#288be1}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #0a2b4a}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#15202b;border-color:#0a2b4a}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#15202b;border-color:#0a2b4a}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#15202b}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode .cs{--cs-glass:rgba(92,119,173,0.62)}
+	body.dark-mode .cs-stage{background:#3a4a69}
+	body.dark-mode .cs-load{background:radial-gradient(circle at 50% 40%, #233046, #3a4a69)}
+	body.dark-mode .cs-dbar{background:rgba(26,26,26,0.15)}
+	body.dark-mode .cs-air{color:#ffdb5c}
+	body.dark-mode .cs-lap{border-top:1px solid rgba(51,51,51,0.15)}
+	body.dark-mode .cs-lap b{color:#ffdb5c}
+	body.dark-mode .cs-sbtns button:hover{border-color:#333333}
+	body.dark-mode .cs-help kbd{background:rgba(26,26,26,0.16);border:1px solid rgba(51,51,51,0.25)}
+	body.dark-mode .cs-touch button{border:2px solid rgba(51,51,51,0.35)}
+	body.dark-mode .cs-touch button.on{border-color:#333333}
+	body.dark-mode .cs-gpre button,body.dark-mode .cs-objs button{background:#1a1a1a}
+	body.dark-mode .cs-paint button{border:2px solid rgba(76,76,76,0.20)}
+	body.dark-mode .cs-replay button,body.dark-mode .cs-replay select{background:rgba(26,26,26,0.10)}
+	body.dark-mode .cs-replay select option{color:#eeeeee}
+	body.dark-mode .cs-pop select{background:rgba(26,26,26,0.10)}
+	body.dark-mode .cs-pop select option{color:#eeeeee}
+	body.dark-mode .cs-touch #cs-t-gas{border-color:rgba(30,158,49,0.85)}
+	body.dark-mode .cs-touch #cs-t-brake{border-color:rgba(138,0,0,0.85)}
+	body.dark-mode .cs-touch #cs-t-gas.on{border-color:#333333}
+	body.dark-mode .cs-touch #cs-t-brake.on{border-color:#333333}
+	body.dark-mode .cs-touch .cs-t-reset{border-color:rgba(176,132,0,0.85)}
+	body.dark-mode .cs-unflip{border:2px solid #333333;color:#e5e5e5}
+	body.dark-mode .cs-unflip small{color:#e5e5e5}
+	body.dark-mode .cs-mm canvas{border:2px solid rgba(51,51,51,0.55);background:#525252}
+	body.dark-mode .cs-mmb button{border:1px solid rgba(51,51,51,0.45)}
+	body.dark-mode .cs-mmtab{stroke:rgba(85,113,170,0.85)}
+	body.dark-mode .cs-mm.cs-mmopen .cs-mmtab{stroke:#ef4f10}
+	body.dark-mode .cs-ed{background:#3e4c66}
+	body.dark-mode .cs-ed button,body.dark-mode .cs-ed select{background:rgba(26,26,26,0.08)}
+	body.dark-mode .cs-ed select option{color:#eeeeee;background:#1a1a1a}
+	body.dark-mode .cs-ed button:hover{border-color:#333333}
+	body.dark-mode .cs-ed button[aria-pressed=true]{border-color:#046bbd}
+	body.dark-mode .cs-ed .cs-eddone{border-color:#27a53c}
+	body.dark-mode .cs-edside{background:rgba(26,26,26,0.04)}
+	body.dark-mode .cs-ed .cs-eddel{border-color:rgba(186,0,0,0.50)}
+	body.dark-mode .cs-touch .cs-t-launch{border-color:#333333}
+	body.dark-mode .cs-fbar{background:rgba(26,26,26,0.20)}
+	body.dark-mode .cs-stick{border:2px solid rgba(51,51,51,0.40)}
+	body.dark-mode .cs-stick::before{background:rgba(26,26,26,0.25)}
+	body.dark-mode .cs-stick::after{background:rgba(26,26,26,0.25)}
+	body.dark-mode .cs-stick i{border:2px solid #333333}
+	body.dark-mode .cs-thr{border:2px solid rgba(51,51,51,0.40)}
+	body.dark-mode .cs-sbtns .cs-brestart{border-color:rgba(0,80,141,0.90)}
+	body.dark-mode .cs-sbtns .cs-bfix{border-color:rgba(30,158,49,0.90)}
+	body.dark-mode .cs-sbtns #cs-camreset{border-color:#333333;color:#e5e5e5}
+	body.dark-mode .cs-touch .cs-t-reset,body.dark-mode .cs-touch .cs-t-reset small{color:#e5e5e5 !important}
+	body.dark-mode .cs-touch .cs-t-toff{border-color:#333333}
+	body.dark-mode .cs-fhelp{border:1px solid rgba(51,51,51,0.30)}
+	body.dark-mode .cs-fhelp .cs-mini{border-color:rgba(51,51,51,0.40)}
+	body.dark-mode .cs-fhelp #cs-fhok{border-color:#1e85e1}
+	body.dark-mode #cs .cs-card .tu-btn--ghost[aria-pressed="true"]{border-color:#ef4f10}
+	body.dark-mode .cs-cstep{background:rgba(26,26,26,0.10)}
+	body.dark-mode .cs-cai button{background:rgba(26,26,26,0.08)}
+	body.dark-mode .cs-cai button[aria-pressed="true"]{border-color:#cc6900}
+	body.dark-mode #cs-netbtn.cs-on{border-color:#3fc072}
+	body.dark-mode .cs-nin{background:rgba(26,26,26,0.10)}
+	body.dark-mode .cs-nbtn{border:1px solid #bc5210}
+	body.dark-mode .cs-nlist li i{border:1px solid rgba(51,51,51,0.50)}
+	body.dark-mode .cs-nform button{border:1px solid #bc5210}
+	body.dark-mode .cs-hx{background:rgba(26,26,26,0.12)}
+	body.dark-mode .cs-hx:hover,body.dark-mode .cs-hx:focus-visible{background:rgba(26,26,26,0.28)}
+	body.dark-mode .cs-cpaint button{border:2px solid rgba(51,51,51,0.35)}
+	body.dark-mode .cs-cpaint button[aria-pressed="true"]{border-color:#333333}
+	body.dark-mode .cs-fkx:hover{background:rgba(26,26,26,0.15)}
+	body.dark-mode .cs-ascii{background:#525252}
+	body.dark-mode .cs-dfbar{background:rgba(26,26,26,0.15)}
+	body.dark-mode .cs-dfres{border:1px solid rgba(51,51,51,0.30)}
+	body.dark-mode .cs-dfres th,body.dark-mode .cs-dfres td{border-bottom:1px solid rgba(51,51,51,0.12)}
+	body.dark-mode .cs-dfon.cs-flying .cs-touch .cs-t-fire{border:2px solid #333333}
+	body.dark-mode .cs-rghead b{color:#ffd95c}
+	body.dark-mode .cs-rgsub{color:#919cab}
+	body.dark-mode .cs-rgmsg.cs-rgbull{color:#ffd95c}
+	body.dark-mode .cs-rgres td:first-child{color:#919cab}
+	body.dark-mode .cs-ppop .cs-ptog[aria-pressed="true"]{border-color:#ef4f10}
+	body.dark-mode #cs-planebtn[aria-expanded="true"]{color:#e5e5e5}
+	/* TOOL-DARK:END */
+</style>
+        <meta property="fb:app_id" content="" />
+        <meta name="author" content="Math Easy Solutions Staff">
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mes.fm/flight-simulator" />            <meta property="og:title" content="MES Flight Simulator | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/flight-simulator/img/share.jpg" />        <meta property="og:image:width" content="1200" />        <meta property="og:image:height" content="630" />
+        <meta property="og:description" content="Free online flight simulator: fly a plane or a jet in 3D, race through ring courses and dogfight computer planes or friends. Easy or realistic controls, no download." />
+
+        <meta name="description" content="Free online flight simulator: fly a plane or a jet in 3D, race through ring courses and dogfight computer planes or friends. Easy or realistic controls, no download.">            <meta name="twitter:card" content="summary_large_image">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="twitter:title" content="MES Flight Simulator">
+        <meta name="twitter:description" content="Free online flight simulator: fly a plane or a jet in 3D, race through ring courses and dogfight computer planes or friends. Easy or realistic controls, no download.">
+        <meta name="twitter:image" content="https://mes.fm/flight-simulator/img/share.jpg">
+        <meta name="twitter:image:alt" content="MES Flight Simulator">
+        <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Flight Simulator", "url": "https://mes.fm/flight-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 3D flight simulator in your browser: take off in a light plane or a stunt jet, fly over mountains, forests and a race track, race through ring courses, dogfight computer planes or friends online, and switch between easy flying and realistic controls with stalls, flaps and landings."}
+        </script>            <!-- Google Tag Manager -->
+            <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+            })(window,document,'script','dataLayer','GTM-PL6QNQR');</script>
+            <!-- End Google Tag Manager -->
+<!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js (+ GTM) -->
+    <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+    <script>
+/* autoads-header-gap-guard: guards two gaps against Google Auto ads (in-page ad blocks,
+   class `google-auto-placed`), plus Google's separate "annotation" text-ad
+   formats, which are a different Auto ads mechanism than the in-page blocks
+   above. 1) Logo header <-> nav bar: on desktop, any in-page ad caught here
+   is relocated to just below the whole header+nav+logo-badge complex
+   (before .outer-page-content) and allowed to show if it fills; on mobile
+   (max-width: 768px, this repo's existing responsive breakpoint) it is
+   hidden outright instead -- no ad shows below the nav bar on mobile at
+   all. 2) Comments toggle (#comments-button) <-> comments widget
+   (#comments-box): on every device, any in-page ad caught here is relocated
+   to just after the comments box and allowed to show if it fills.
+   3) Annotation/related-entry chips -- any element carrying the
+   `google-anno-skip` class, which covers every chip variant Google serves
+   (`google-anno-sc` pill/badge tooltips, `goog-rentry` related-entry
+   tooltips, `google-anno-sa-qtx` tooltip text) -- and 4) in-text link ads
+   (`<a class="google-anno">` wrapping a `<span class="google-anno-t">`
+   around an ordinary word, e.g. turning "Calculate" into a
+   double-underlined, clickable ad): both are only guarded inside #header,
+   #footer, the top .info-bar-container nav, or the .side-bar "Site
+   Navigation" widget -- chips are hidden outright there, and in-text links
+   are unwrapped back to plain text there, so the word stays readable
+   without the ad behavior. Elsewhere in the actual page content both are
+   left alone on purpose. Unlike the in-page ad blocks, Google serves many
+   of these chips/links per page load, so removing the guarded-zone ones
+   doesn't cost the page its one shot at an ad the way deleting the in-page
+   block did -- no relocate/poll needed, just hide/unwrap on sight.
+   In the first two cases Google's own placeholder-collapse doesn't reliably
+   fire once we've moved the node, so we poll it: if no real ad iframe shows
+   up within ~2s, we force the reserved space to 0 ourselves, so an unfilled
+   slot never leaves a blank gap. */
+(function () {
+    function isMobile() {
+        return window.matchMedia('(max-width: 768px)').matches;
+    }
+    function isBetween(before, after, el) {
+        if (!before || !after) return false;
+        return !!(before.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+               !!(after.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+    }
+    function collapseIfUnfilled(node) {
+        var attempts = 0;
+        var poll = setInterval(function () {
+            attempts++;
+            if (!node.isConnected) {
+                clearInterval(poll);
+                return;
+            }
+            if (node.querySelector('iframe')) {
+                clearInterval(poll);
+                return;
+            }
+            if (attempts >= 10) {
+                node.style.setProperty('display', 'none', 'important');
+                clearInterval(poll);
+            }
+        }, 200);
+    }
+    function handleHeaderNavZone(node) {
+        var header = document.getElementById('header');
+        var nav = document.querySelector('.info-bar-container');
+        if (!isBetween(header, nav, node)) return false;
+        if (isMobile()) {
+            node.style.setProperty('display', 'none', 'important');
+            return true;
+        }
+        var target = document.querySelector('.outer-page-content');
+        if (target) {
+            target.before(node);
+        } else if (nav) {
+            nav.after(node);
+        }
+        collapseIfUnfilled(node);
+        return true;
+    }
+    function handleCommentsZone(node) {
+        var button = document.getElementById('comments-button');
+        var box = document.getElementById('comments-box');
+        if (!isBetween(button, box, node)) return false;
+        box.after(node);
+        collapseIfUnfilled(node);
+        return true;
+    }
+    function inAnnotationGuardedZone(el) {
+        return !!(el.closest('#header') || el.closest('#footer') || el.closest('.side-bar') || el.closest('.info-bar-container'));
+    }
+    function handleAnnotationChip(node) {
+        if (node.classList && node.classList.contains('google-anno-skip') && inAnnotationGuardedZone(node)) {
+            node.style.setProperty('display', 'none', 'important');
+            return true;
+        }
+        return false;
+    }
+    function handleInTextLinkAd(node) {
+        if (node.classList && node.classList.contains('google-anno') && node.parentNode && inAnnotationGuardedZone(node)) {
+            node.replaceWith(document.createTextNode(node.textContent));
+            return true;
+        }
+        return false;
+    }
+    function handle(node) {
+        if (node.nodeType !== 1) return;
+        if (node.classList && node.classList.contains('google-auto-placed')) {
+            if (handleHeaderNavZone(node)) return;
+            handleCommentsZone(node);
+            return;
+        }
+        if (handleAnnotationChip(node)) return;
+        if (handleInTextLinkAd(node)) return;
+        if (node.querySelectorAll) {
+            node.querySelectorAll('.google-auto-placed').forEach(function (n) {
+                if (handleHeaderNavZone(n)) return;
+                handleCommentsZone(n);
+            });
+            node.querySelectorAll('.google-anno-skip').forEach(function (n) {
+                handleAnnotationChip(n);
+            });
+            node.querySelectorAll('.google-anno').forEach(function (n) {
+                handleInTextLinkAd(n);
+            });
+        }
+    }
+    new MutationObserver(function (mutations) {
+        mutations.forEach(function (m) {
+            m.addedNodes.forEach(handle);
+        });
+    }).observe(document.documentElement, {childList: true, subtree: true});
+})();
+</script>
+    <!-- MES-ASIDE-HEAD --><link rel="stylesheet" href="/main_js/aside.css?v=2"><script>try{if(localStorage.getItem('asideSide')==='left')document.documentElement.classList.add('aside-left')}catch(e){}try{if(localStorage.getItem('pageWide')==='1')document.documentElement.classList.add('page-wide')}catch(e){}try{if(localStorage.getItem('pageMode')==='theatre')document.documentElement.classList.add('page-theatre')}catch(e){}try{if(localStorage.getItem('asideHidden')==='1')document.documentElement.classList.add('aside-hidden')}catch(e){}</script><!-- /MES-ASIDE-HEAD --></head>
+    <body>            <!-- Google Tag Manager (noscript) -->
+            <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PL6QNQR"
+            height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+            <!-- End Google Tag Manager (noscript) -->        <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/flight-simulator" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="/flight-simulator/img/logo.png?v=2"></a>
+  <a class="compact-nav-title" href="/flight-simulator" tabindex="-1">Flight Simulator</a>
+  <ul class="compact-nav-links">
+    <li><a href="/math" tabindex="-1">Math Tutorials</a></li>
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+<div id="outer-container" class="outer-container has-aside">                <div class = "inner-container">                        <div id="header" class="header" role="banner">                                <a class="logo-image-container" href='/flight-simulator'><img height="88" width="88" id="logo" class="logo" alt="MES Flight Simulator logo" src="/flight-simulator/img/logo.png?v=2"></a>
+                            <div class="logo-text-container">
+                                <a class="calculator-title-link" href='/flight-simulator'>
+                                    <p class="calculator-title">MES Flight Simulator</p>
+                                </a>
+                                <p class="tag-line">Take off, race the rings, win the dogfight.</p>                            </div>
+
+                            <div class="social-container"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li></a></li>
+    <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a>                            </div>                                                        </div>
+                        <div class="info-bar-container" role="navigation" aria-label="Primary">
+                            <ul id="info-bar" class="info-bar shadow">
+                                <li class="info-bar__item"><a class="info-bar__item__text" href='/flight-simulator'>Home</a></li>                                    <li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/calculators'>Calculators</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/tools'>Tools</a></li>                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
+                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='https://mes.fm/donate.html'>Donate</a></li><li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' rel="nofollow" href='https://matheasy.substack.com/'>Subscribe</a></li>
+                                    <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li></ul>
+                        </div>
+                                                        <!-- (Responsive) Horizontal -->
+                                                        <div class="outer-page-content">
+                            <div class="page-content" role="main">                                    <div class="color-box"></div>
+                                    <h1 class="page-title">Free Flight Simulator Online: Fly a Plane, Race Rings and Dogfight</h1>                                        <p class="page-description">A free 3D flight simulator in your browser: take off in a light plane or a stunt jet, fly over mountains, forests and a race track, race through ring courses, dogfight computer planes or friends online, and switch between easy flying and realistic controls with stalls, flaps and landings.</p>                                    	<div id="main-content" data-tool data-text-scale>
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<script src="/main_js/panel-view.js" defer></script>
+	<div class="tu cs" id="cs" data-start="plane">
+		<section class="cs-view" id="cs-view" aria-label="Car sandbox">
+			<div class="cs-top" id="cs-pbar">
+				<label class="cs-sel"><span>World</span><select id="cs-world" class="tu-select"></select></label>
+				<label class="cs-sel"><span>Vehicle</span><select id="cs-car" class="tu-select"></select></label>
+				<label class="cs-sel"><span>Camera</span><select id="cs-cam" class="tu-select"></select></label>
+				<label class="cs-sel"><span>Weather</span><select id="cs-wx" class="tu-select"></select></label>
+				<button type="button" class="cs-topfold" id="cs-topfold" aria-expanded="true" title="Hide the world / vehicle / camera / weather boxes">▴ Hide</button>
+			</div>
+			<div class="cs-stage" id="cs-stage">
+				<div class="cs-load" id="cs-load">Loading…</div>
+				<button type="button" class="cs-shpill cs-shhud" id="cs-shhud" hidden title="Show the car box again" aria-label="Show the car and g-force box">▸ Car box</button>
+				<div class="cs-hud" aria-live="off">
+					<button type="button" class="cs-hx" data-hide="hud" title="Hide this box (the ▸ pill brings it back)" aria-label="Hide the car box">✕</button>
+					<div class="cs-hcar" id="cs-hcar"></div>
+					<div class="cs-hrow"><span>Gravity</span><b id="cs-hgrav"></b></div>
+					<div class="cs-hrow"><span>Felt</span><b id="cs-hg">1.0 g</b><span>peak</span><b id="cs-hpeak">0 g</b></div>
+					<div class="cs-hrow"><span>Damage</span><i class="cs-dbar"><i id="cs-dmg"></i></i><b id="cs-hdmg">0%</b></div>
+					<div class="cs-air" id="cs-air"></div>
+					<div class="cs-lap" id="cs-lap" hidden><b id="cs-lapnow"></b><span id="cs-lapbest"></span></div>
+				</div>
+				<div class="cs-speedo"><b id="cs-speed">0</b><span id="cs-sunit">km/h</span></div>
+				<button type="button" class="cs-shpill cs-shspeed" id="cs-shspeed" hidden title="Show the speedometer again" aria-label="Show the speedometer">▸ Speed</button>
+				<div class="cs-fhud" id="cs-fhud" hidden aria-live="off">
+					<button type="button" class="cs-hx" data-hide="hud" title="Hide the flight box (the ▸ pill brings it back)" aria-label="Hide the flight box">✕</button>
+					<canvas id="cs-ahi" width="120" height="120" aria-label="Artificial horizon: pitch and bank"></canvas>
+					<div class="cs-fcol">
+						<div class="cs-frow"><span>Air speed</span><b id="cs-fias">0</b></div>
+						<div class="cs-frow"><span>Height</span><b id="cs-falt">0</b></div>
+						<div class="cs-frow"><span>Climb</span><b id="cs-fvs">0</b></div>
+						<div class="cs-frow"><span>Throttle</span><i class="cs-fbar"><i id="cs-fthr"></i></i><b id="cs-fthrn">0%</b></div>
+						<div class="cs-frow"><span>Flaps</span><b id="cs-fflap">Up</b><span id="cs-fbrk"></span></div>
+					</div>
+					<div class="cs-fstall" id="cs-fstall" hidden>STALL</div>
+					<div class="cs-flesson" id="cs-flesson"></div>
+					<div class="cs-fkeys" id="cs-fkeys"></div>
+				</div>
+				<div class="cs-sbtns">
+					<button type="button" id="cs-mapbtn" title="Show or hide the map" aria-label="Map" aria-pressed="true">🗺</button>
+					<button type="button" id="cs-rpbtn" title="Instant replay of the last 12 seconds (Y)" aria-label="Instant replay">🎬</button>
+					<button type="button" id="cs-mute" title="Sound on / off (M)" aria-label="Sound on or off">🔊</button>
+					<button type="button" id="cs-netbtn" title="Play online with friends: rooms, chat and races" aria-label="Online with friends" aria-expanded="false">🌐<span id="cs-netn"></span><span class="cs-bl"> Online</span></button>
+					<button type="button" id="cs-planebtn" class="cs-bplane" title="Planes: fly, ring courses and dogfights (solo or online)" aria-label="Planes, rings and dogfights" aria-expanded="false">✈<span class="cs-bl"> Fly</span></button>
+					<button type="button" id="cs-carsbtn" title="Computer cars: how many and what they do" aria-label="Computer cars" aria-expanded="false">🚗<span class="cs-bl"> Cars</span></button>
+					<button type="button" id="cs-optbtn" title="Sound volume and what to show on screen" aria-label="Sound and display options" aria-expanded="false">⚙</button>
+					<button type="button" id="cs-camnext" title="Next camera (C)">🎥</button>
+					<button type="button" id="cs-camreset" title="Camera back behind the car (double-click the picture)" hidden>↺🎥<span class="cs-bl"> Behind</span></button>
+					<button type="button" id="cs-sreset" title="Put the car back on its wheels (R)">↺<span class="cs-bl"> Wheels</span></button>
+					<button type="button" id="cs-srepair" class="cs-bfix" title="Repair the car where it is: dents gone, engine like new (X)" aria-label="Repair">🔧<span class="cs-bl"> Repair</span></button>
+					<button type="button" id="cs-restart" class="cs-brestart" title="Restart: everything back to the start, fully repaired (T)" aria-label="Restart">⟲<span class="cs-bl"> Restart</span></button>
+					<button type="button" id="cs-helpbtn" title="How to drive" aria-label="How to drive">?</button>
+					<button type="button" id="cs-btnsfold" class="cs-fold" title="Hide these buttons" aria-label="Hide or show the buttons" aria-expanded="true">▸</button>
+				</div>
+				<div class="cs-mm" id="cs-mm">
+					<canvas id="cs-mmc" title="Open the map editor (B)"></canvas>
+					<span class="cs-mmscale" id="cs-mmscale"></span>
+					<button type="button" class="cs-mmmore" id="cs-mmmore" title="Map buttons" aria-label="Show the map buttons" aria-expanded="false">⋯</button>
+					<div class="cs-mmb" id="cs-mmb">
+						<button type="button" data-mm="in" title="Zoom in" aria-label="Zoom the map in">＋</button>
+						<button type="button" data-mm="out" title="Zoom out" aria-label="Zoom the map out">−</button>
+						<button type="button" data-mm="rot" id="cs-mmrot" aria-label="Map direction">⬆</button>
+						<button type="button" data-mm="big" title="Bigger / smaller map" aria-label="Bigger or smaller map">⤢</button>
+						<button type="button" data-mm="edit" title="Edit the map: ramps, loops, roads (B)" aria-label="Edit the map">✎</button>
+						<button type="button" data-mm="home" id="cs-mmhome" title="Put the map back in its corner" aria-label="Put the map back in its corner" hidden>⌂</button>
+						<button type="button" data-mm="hide" title="Hide the map" aria-label="Hide the map">✕</button>
+					</div>
+				</div>
+				<div class="cs-pop cs-npop" id="cs-npop" hidden>
+					<b>🌐 Online with friends</b>
+					<div id="cs-noff" class="cs-ncol">
+						<label class="cs-nlab">Your name <input type="text" id="cs-nname" class="cs-nin" maxlength="20" placeholder="Driver" autocomplete="nickname"></label>
+						<button type="button" class="cs-nbtn" id="cs-nmake">＋ Make a room</button>
+						<label class="cs-nlab">Or join a friend's room <span class="cs-nj"><input type="text" id="cs-ncode" class="cs-nin" maxlength="120" placeholder="Code, like k7m2pq" autocomplete="off" spellcheck="false"><button type="button" class="cs-nbtn" id="cs-njoin">Join</button></span></label>
+						<small class="cs-nstat" id="cs-nstat2" aria-live="polite"></small>
+						<small>2 to 8 players, connected straight to each other. Some strict school, work or mobile networks block such connections (there is no relay server).</small>
+					</div>
+					<div id="cs-non" class="cs-ncol" hidden>
+						<div class="cs-ncode">Room <b id="cs-ncodeb"></b> <button type="button" class="cs-mini" id="cs-ncopy">🔗 Copy link</button></div>
+						<small class="cs-nstat" id="cs-nstat" aria-live="polite"></small>
+						<ul class="cs-nlist" id="cs-nlist"></ul>
+						<div class="cs-prow" id="cs-nhostrow"><select id="cs-nlaps" aria-label="Laps"><option value="1">1 lap</option><option value="3" selected>3 laps</option><option value="5">5 laps</option><option value="10">10 laps</option></select><button type="button" class="cs-nbtn" id="cs-nstart">🏁 Start a race</button><button type="button" class="cs-mini" id="cs-nstop" hidden>End the race</button></div>
+						<div class="cs-prow" id="cs-nrgrow"><select data-rgcourse aria-label="Ring course"></select><button type="button" class="cs-nbtn" data-rgroom>◎ Ring race for the room</button></div>
+						<div class="cs-prow" id="cs-ndfrow"><select data-dfsec aria-label="Dogfight length"></select><button type="button" class="cs-nbtn" id="cs-ndf">⚔️ Start a dogfight</button><button type="button" class="cs-mini" id="cs-ndfstop" hidden>End the dogfight</button></div>
+						<small id="cs-njoinrow"><span id="cs-nwait"></span></small>
+						<div class="cs-prow"><button type="button" class="cs-mini" id="cs-nleave">Leave the room</button></div>
+					</div>
+					<div class="cs-prow"><button type="button" class="cs-mini" id="cs-npopx">Close</button></div>
+				</div>
+				<div class="cs-net" id="cs-net" hidden>
+					<div class="cs-nboard" id="cs-nboard" hidden></div>
+					<button type="button" class="cs-shpill cs-shboard" id="cs-shboard" hidden title="Show the race board again">▸ 🏁 Race board</button>
+					<div class="cs-nlogw"><button type="button" class="cs-hx" data-hide="chat" title="Hide the chat (💬 ▴ brings it back)" aria-label="Hide the chat">▾</button><div class="cs-nlog" id="cs-nlog" aria-live="polite"></div></div>
+					<form class="cs-nform" id="cs-nform"><input type="text" id="cs-nmsg" maxlength="200" placeholder="Say something… (Enter sends, Esc closes)" autocomplete="off" aria-label="Chat message"><button type="submit">Send</button></form>
+					<button type="button" class="cs-nchatbtn" id="cs-nchatbtn" title="Chat with the room (Enter)" aria-label="Chat">💬<b id="cs-nunread" hidden></b></button>
+				</div>
+				<div class="cs-ncount" id="cs-ncount" hidden></div>
+				<div class="cs-df" id="cs-df" hidden aria-live="off">
+					<button type="button" class="cs-hx" id="cs-dfx" title="End the dogfight" aria-label="End the dogfight">✕</button>
+					<div class="cs-dfhead"><b id="cs-dfclock">⏱ 5:00</b><span id="cs-dfme"></span></div>
+					<ol class="cs-dfrows" id="cs-dfrows"></ol>
+					<div class="cs-dfgun" title="Gun heat: let go of fire before it reaches the end"><span>Guns</span><i class="cs-dfbar"><i id="cs-dfheat"></i></i></div>
+				</div>
+				<div class="cs-dffeed" id="cs-dffeed" aria-live="polite"></div>
+				<div class="cs-dfres" id="cs-dfres" hidden>
+					<b id="cs-dfrest">🏆</b>
+					<table><thead><tr><th>#</th><th>Pilot</th><th>Kills</th><th>Shot down</th></tr></thead><tbody id="cs-dfresl"></tbody></table>
+					<small id="cs-dfresme"></small>
+					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-dfagain">⚔️ Fight again</button><button type="button" class="cs-mini" id="cs-dfresx">Close</button></div>
+				</div>
+				<div class="cs-rg" id="cs-rg" hidden aria-live="off">
+					<button type="button" class="cs-hx" id="cs-rgx" title="End the ring course" aria-label="End the ring course">✕</button>
+					<div class="cs-rghead"><b id="cs-rgname">◎ Rings</b></div>
+					<div class="cs-rgnums"><span id="cs-rgring"></span><b id="cs-rgclock"></b><b id="cs-rgscore"></b></div>
+					<div class="cs-rgsub"><span id="cs-rgcombo"></span><span id="cs-rgmiss"></span><span id="cs-rgbest"></span></div>
+					<div class="cs-rgbtns"><button type="button" class="cs-mini cs-rgre" id="cs-rgre" title="Fly this course again from the start (T)">↺ Restart<span class="cs-rgkey"> (T)</span></button><button type="button" class="cs-mini cs-rgre" id="cs-rglast" title="Back in the air just before the next ring (after a crash or getting lost); the clock keeps running">↺ Last ring</button></div>
+				</div>
+				<div class="cs-rgmsg" id="cs-rgmsg" aria-live="polite"></div>
+				<div class="cs-dfres cs-rgres" id="cs-rgres" hidden>
+					<b id="cs-rgrest">🏁</b>
+					<table><tbody id="cs-rgresl"></tbody></table>
+					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-rgagain">↺ Fly it again</button><button type="button" class="cs-mini" id="cs-rgnext">Next course</button><button type="button" class="cs-mini" id="cs-rgresx">Close</button></div>
+				</div>
+				<div class="cs-toast" id="cs-toast" role="status"></div>
+				<button type="button" class="cs-unflip" id="cs-unflip" hidden>↺ Flip back over <small id="cs-unflipn"></small></button>
+				<div class="cs-replay" id="cs-replay" hidden>
+					<span class="cs-rplabel">● REPLAY</span>
+					<button type="button" id="cs-rpplay" aria-label="Play or pause the replay">❚❚</button>
+					<input type="range" id="cs-rpbar" min="0" max="1000" step="1" value="0" aria-label="Replay position">
+					<span id="cs-rptime" class="cs-rptime"></span>
+					<select id="cs-rpspeed" aria-label="Replay speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option><option value="0.1">⅒×</option></select>
+					<select id="cs-rpcam" aria-label="Replay camera"><option value="tv">TV cameras</option><option value="chase">Chase</option><option value="orbit">Orbit (drag)</option></select>
+					<button type="button" id="cs-rpx">✕ Back to driving</button>
+				</div>
+				<div class="cs-pop cs-ppop" id="cs-ppop" hidden>
+					<b>✈ Fly a plane</b>
+					<div class="cs-prow cs-pwrap"><button type="button" class="cs-mini" data-click="cs-fly" data-close>✈ Light plane</button><button type="button" class="cs-mini" data-click="cs-flyjet" data-close>Stunt jet</button><button type="button" class="cs-mini" data-click="cs-airstart" data-close>☁ Start in the air</button><button type="button" class="cs-mini" data-click="cs-runway" data-close data-flyonly>🛫 Runway</button><button type="button" class="cs-mini" data-click="cs-backcar" data-close data-flyonly>🚗 Back to a car</button></div>
+					<div class="cs-prow cs-pwrap" role="group" aria-label="How hard flying is"><button type="button" class="cs-mini cs-ptog" data-click="cs-peasy">Easy flying</button><button type="button" class="cs-mini cs-ptog" data-click="cs-preal">Realistic</button><button type="button" class="cs-mini" data-click="cs-phow" data-close>How to fly?</button></div>
+					<b>◎ Fly through rings</b>
+					<div class="cs-prow cs-pwrap"><select data-rgcourse aria-label="Ring course"></select><select data-rgplane aria-label="Plane"></select></div>
+					<div class="cs-prow cs-pwrap"><button type="button" class="cs-nbtn" data-rggo>◎ Fly through rings</button><button type="button" class="cs-nbtn" data-rgroom hidden>◎ Ring race for the room</button></div>
+					<b>⚔️ Dogfight</b>
+					<div class="cs-prow cs-pwrap"><select data-dflvl aria-label="Computer pilots"></select><select data-dfn aria-label="How many computer planes"></select></div>
+					<div class="cs-prow cs-pwrap"><select data-dfsec aria-label="Round length"></select><select data-dfplane aria-label="Plane"></select></div>
+					<div class="cs-prow cs-pwrap"><button type="button" class="cs-nbtn" data-click="cs-dfgo" data-close>⚔️ Start a dogfight</button><button type="button" class="cs-nbtn" data-click="cs-ndf" data-close hidden>⚔️ Dogfight for the room</button><button type="button" class="cs-mini" data-click="cs-ndfstop" hidden>End the dogfight</button></div>
+					<small id="cs-ppnote"></small>
+					<div class="cs-prow"><button type="button" class="cs-mini" id="cs-ppopx">Close</button></div>
+				</div>
+				<div class="cs-pop cs-cpop" id="cs-cpop" hidden>
+					<b>Your vehicle</b>
+					<select id="cs-cvcar" aria-label="Your vehicle"></select>
+					<div class="cs-cpaint" id="cs-cpaint" role="group" aria-label="Paint"></div>
+					<b>World</b>
+					<select id="cs-cvworld" aria-label="World"></select>
+					<label class="cs-prow cs-keepcar"><input type="checkbox" data-keepcar> Keep my vehicle when I change world</label>
+					<b>Computer cars: <span id="cs-ctnum">3</span></b>
+					<div class="cs-prow"><button type="button" class="cs-cstep" data-cstep="-1" aria-label="One car fewer">−</button><input type="range" id="cs-ctraffic" min="0" max="12" step="1" aria-label="Number of computer cars"><button type="button" class="cs-cstep" data-cstep="1" aria-label="One more car">＋</button></div>
+					<b>What they do</b>
+					<div class="cs-cai" id="cs-cai" role="group" aria-label="What the computer cars do">
+						<button type="button" data-ai="cruise">🛣 Drive around</button>
+						<button type="button" data-ai="chase">💥 Chase &amp; ram me</button>
+						<button type="button" data-ai="park">🅿 Parked</button>
+					</div>
+					<b>Fly through rings</b>
+					<div class="cs-prow cs-rgpop"><select data-rgcourse aria-label="Ring course"></select><button type="button" class="cs-mini" data-rggo>◎ Fly through rings</button></div>
+					<div class="cs-prow"><button type="button" class="cs-mini" id="cs-cswitch">⇄ Drive one of them (Tab)</button><button type="button" class="cs-mini" id="cs-cpopx">Close</button></div>
+				</div>
+				<div class="cs-pop" id="cs-pop" hidden>
+					<b>Sound</b>
+					<label class="cs-prow"><input type="checkbox" data-snd> Sound on</label>
+					<label class="cs-prow">Volume <input type="range" min="0" max="100" step="1" data-vol aria-label="Volume"><span data-volnum></span></label>
+					<b>Time of day <span data-todlab></span> <button type="button" class="cs-mini" id="cs-night" aria-pressed="false" title="Night / day (N)">🌙</button></b>
+					<input type="range" data-tod min="0" max="24" step="0.05" aria-label="Time of day (hours)">
+					<div class="cs-prow"><button type="button" class="cs-mini" data-cycle>▶ Run the day</button><select data-cyspd aria-label="Length of a day"></select></div>
+					<b>Game</b>
+					<label class="cs-prow">Speed <select data-speed aria-label="Game speed"></select></label>
+					<label class="cs-prow">Cars <select data-drive aria-label="How lively the cars are"></select></label>
+					<b>Look (U)</b>
+					<div class="cs-prow"><select data-look aria-label="Look"><option value="normal">Normal</option><option value="ascii">ASCII (text characters)</option></select><select data-acol aria-label="ASCII colours"><option value="green">Green terminal</option><option value="amber">Amber terminal</option><option value="color">Full colour</option><option value="mono">White</option></select></div>
+					<b>Show on screen</b>
+					<label class="cs-prow"><input type="checkbox" data-show="map"> Map</label>
+					<label class="cs-prow"><input type="checkbox" data-show="info"> Car, gravity, g-force, damage</label>
+					<label class="cs-prow"><input type="checkbox" data-show="lap"> Lap timer</label>
+					<label class="cs-prow"><input type="checkbox" data-show="speed"> Speedometer</label>
+					<label class="cs-prow"><input type="checkbox" data-show="msg"> Messages (jumps, crashes, laps)</label>
+					<label class="cs-prow"><input type="checkbox" data-show="chat"> Online chat</label>
+					<label class="cs-prow"><input type="checkbox" data-show="board"> Race board</label>
+					<label class="cs-prow"><input type="checkbox" data-show="ghost"> Ghost of my best lap</label>
+					<button type="button" class="cs-mini" id="cs-popx">Close</button>
+				</div>
+				<div class="cs-help" id="cs-help">
+					<button type="button" class="cs-helpx" id="cs-helpx" aria-label="Close">×</button>
+					<b>How to drive</b>
+					<ul>
+						<li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys · <kbd>S</kbd> at a stop = reverse</li>
+						<li><kbd>Space</kbd> handbrake (drift) · <kbd>Shift</kbd> boost</li>
+						<li><kbd>R</kbd> back on your wheels · <kbd>X</kbd> 🔧 repair · <kbd>T</kbd> ⟲ restart at the start · <kbd>C</kbd> camera · <kbd>Tab</kbd> drive another car</li>
+						<li>Laps are timed on the track: cross the chequered line, keep to the track, sector times show how you compare with your best, and a see-through ghost car drives your best lap</li>
+						<li>Flip or roll in the air and land on your wheels for a stunt</li>
+						<li>🚗 Cars (top right): how many computer cars and what they do (drive around, chase and ram you, or park) · drag the round map anywhere on the picture (⌂ puts it back)</li>
+						<li><kbd>B</kbd> map editor: place ramps, loops, springs, launch pads, boost strips and draw your own roads · <kbd>L</kbd> fire a launch pad · <kbd>[</kbd> <kbd>]</kbd> slower / faster game</li>
+						<li><kbd>Y</kbd> instant replay of the last 12 s · <kbd>N</kbd> night / day · <kbd>K</kbd> weather</li>
+						<li><kbd>G</kbd> flip gravity · <kbd>O</kbd> drop a random object · <kbd>H</kbd> horn · <kbd>M</kbd> sound · <kbd>P</kbd> pause</li>
+						<li>✈ <kbd>J</kbd> jump into a plane · easy flying: hold <kbd>W</kbd> to take off, <kbd>A</kbd> <kbd>D</kbd> turn, <kbd>W</kbd> / <kbd>S</kbd> climb / dive, let go = level flight, <kbd>Shift</kbd> / <kbd>Z</kbd> faster / slower · <kbd>R</kbd> in the air = wings level</li>
+						<li>Stuck or upside down? Press <kbd>R</kbd> or ↺ Reset (it also flips back by itself after a few seconds)</li>
+						<li>Drag the picture to look around: the camera drifts back behind the car by itself (or double-click) · a game controller works too</li>
+					</ul>
+				</div>
+				<div class="cs-fhelp" id="cs-fhelp" hidden>
+					<button type="button" class="cs-helpx" id="cs-fhelpx" aria-label="Close">×</button>
+					<b>✈ <span id="cs-fhtitle">Easy flying</span></b>
+					<ul id="cs-fhlist"></ul>
+					<div class="cs-row"><button type="button" class="cs-mini" id="cs-fhok">Got it</button><button type="button" class="cs-mini" id="cs-fhmode"></button></div>
+				</div>
+				<div class="cs-ed" id="cs-ed" hidden>
+					<div class="cs-edtop">
+						<div class="cs-edtools" role="group" aria-label="Tools">
+							<button type="button" data-tool="select" title="Select and move (Esc)">✋ Move</button>
+							<button type="button" data-tool="road" title="Draw a road">🛣 Road</button>
+							<button type="button" data-tool="car" title="Choose where your car starts">🚗 Car here</button>
+						</div>
+						<select id="cs-edlay" aria-label="Load a layout"></select>
+						<span class="cs-edsp"></span>
+						<button type="button" data-ed="undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+						<button type="button" data-ed="zout" aria-label="Zoom out">−</button><button type="button" data-ed="zin" aria-label="Zoom in">＋</button><button type="button" data-ed="fit" title="Show the whole world">⤢ All</button>
+						<button type="button" data-ed="done" class="cs-eddone" title="Back to driving (Esc / B)">✓ Done</button>
+					</div>
+					<div class="cs-edpal" id="cs-edpal" role="group" aria-label="Pieces to add"></div>
+					<div class="cs-edmain"><canvas id="cs-edc" aria-label="Map of the world, top view"></canvas><div class="cs-edside" id="cs-edside"></div></div>
+					<div class="cs-edhint" id="cs-edhint"></div>
+				</div>
+				<div class="cs-touch" id="cs-touch" hidden>
+					<div class="cs-tfly" id="cs-tfly">
+						<div class="cs-stick" id="cs-stick" aria-label="Control stick: drag to turn and climb"><i id="cs-knob"></i><span class="cs-sk cs-sk-u">climb</span><span class="cs-sk cs-sk-d">dive</span><span class="cs-sk cs-sk-l">◀</span><span class="cs-sk cs-sk-r">▶</span></div>
+						<button type="button" id="cs-t-toff" class="cs-t-toff" aria-label="Take off">🛫<small>Take off</small></button>
+						<div class="cs-tfr">
+							<div class="cs-tcol"><button type="button" id="cs-t-pmode" class="cs-t-sm cs-t-pmode" aria-label="Easy or realistic flying">Easy<small>flying</small></button><button type="button" id="cs-t-flap" class="cs-t-sm" aria-label="Flaps">Flaps<small id="cs-t-flapn">T/O</small></button><button type="button" id="cs-t-fbrk" class="cs-t-sm" aria-label="Wheel brakes">Brake<small>wheels</small></button><button type="button" id="cs-t-freset" class="cs-t-sm cs-t-reset" aria-label="Level the wings or reset">↺<small>Reset</small></button></div>
+							<button type="button" id="cs-t-fire" class="cs-t-fire" aria-label="Fire the guns">🔥<small>Fire</small></button>
+							<div class="cs-tcol"><button type="button" id="cs-t-rudl" class="cs-t-sm" aria-label="Rudder left">◀<small>Rudder</small></button><button type="button" id="cs-t-rudr" class="cs-t-sm" aria-label="Rudder right">▶<small>Rudder</small></button></div>
+							<div class="cs-thr" id="cs-thr" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="cs-thrfill"></i><b id="cs-thrlab">THR</b><small id="cs-thrn">0%</small></div>
+						</div>
+					</div>
+					<div class="cs-tl"><button type="button" id="cs-t-left" aria-label="Steer left">◀</button><button type="button" id="cs-t-right" aria-label="Steer right">▶</button></div>
+					<div class="cs-tr"><button type="button" id="cs-t-launch" class="cs-t-launch" aria-label="Launch" hidden>🚀<small>Launch</small></button><div class="cs-tcol"><button type="button" id="cs-t-reset" class="cs-t-sm cs-t-reset" aria-label="Reset: put the car back on its wheels">↺<small>Reset</small></button><button type="button" id="cs-t-boost" class="cs-t-sm" aria-label="Boost">⚡<small>Boost</small></button><button type="button" id="cs-t-hb" class="cs-t-sm" aria-label="Handbrake">HB<small>Drift</small></button></div><button type="button" id="cs-t-brake" class="cs-pedal" aria-label="Brake or reverse"><span class="cs-parr">▼</span><b>BRAKE</b><small>hold = reverse</small></button><button type="button" id="cs-t-gas" class="cs-pedal" aria-label="Gas: accelerate"><span class="cs-parr">▲</span><b>GAS</b></button></div>
+				</div>
+			</div>
+			<div class="cs-panel">
+				<div class="cs-card">
+					<div class="cs-ch">Gravity <span class="cs-gname" id="cs-gname"></span></div>
+					<div class="cs-gpre" id="cs-gpre" role="group" aria-label="Gravity presets"></div>
+					<div class="cs-grow"><input type="range" id="cs-g" min="0" max="30" step="0.01" aria-label="Gravity in metres per second squared"><input type="number" id="cs-gnum" class="tu-input" min="0" max="300" step="0.01" aria-label="Gravity (m/s²)"><span>m/s²</span></div>
+					<div class="cs-row"><button type="button" class="tu-btn tu-btn--ghost" id="cs-flip">↕ Flip gravity for 2.5 s (G)</button></div>
+					<p class="tu-note" id="cs-gfacts"></p>
+				</div>
+				<div class="cs-card">
+					<div class="cs-ch">Time of day <span class="cs-gname" data-todlab></span></div>
+					<input type="range" class="cs-todr" data-tod min="0" max="24" step="0.05" aria-label="Time of day (hours)">
+					<div class="cs-todticks" aria-hidden="true"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn tu-btn--ghost" data-cycle>▶ Run the day</button><select class="tu-select" data-cyspd aria-label="Length of a day"></select></div>
+					<p class="tu-note">Drag through sunrise and sunset to see the sun move, the sky change colour and the shadows grow. At dusk the lamp posts and headlights switch on.</p>
+				</div>
+				<div class="cs-card" id="cs-pcard">
+					<div class="cs-ch">✈ Fly a plane <span class="cs-gname" id="cs-pname"></span></div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" id="cs-fly">✈ Fly the light plane (J)</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-flyjet">Stunt jet</button></div>
+					<div class="cs-row cs-wrapb" id="cs-prow" hidden><button type="button" class="tu-btn tu-btn--ghost" id="cs-runway">🛫 To the runway</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-airstart">☁ Start in the air</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-backcar">🚗 Back to a car</button></div>
+					<div class="cs-row cs-wrapb" role="group" aria-label="How hard flying is"><button type="button" class="tu-btn tu-btn--ghost" id="cs-peasy" aria-pressed="true">Easy flying</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-preal" aria-pressed="false">Realistic</button><button type="button" class="cs-mini" id="cs-phow">How to fly?</button></div>
+					<label class="cs-lab"><input type="checkbox" id="cs-pinv"> Invert up / down</label>
+					<div class="cs-ch cs-dfch">◎ Fly through rings</div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" data-rggo>◎ Fly through rings</button><button type="button" class="tu-btn" data-rgroom hidden>◎ Ring race for the room</button><select class="tu-select" data-rgcourse aria-label="Ring course"></select><select class="tu-select" data-rgplane aria-label="Plane"></select></div>
+					<p class="tu-note" id="cs-rgdesc"></p>
+					<p class="tu-note">Glowing rings hang over the world: fly through them in order. The clock starts at the first ring; every missed ring adds 5 seconds. Each ring is worth 100 points, up to 100 more for going through the middle and 50 extra for a bullseye, and rings in a row build a combo (up to ×3). A gold box shows the next ring, or an arrow at the edge when it is off screen; the dashed line runs through the next few. Your best run on each course comes back as a see-through ghost. T flies the course again. Online, the host can start a <b>ring race</b> (✈ button or the 🌐 box): everyone gets the same course and lines up behind the first ring for a countdown; each clock starts at your own first ring, and the race board shows who is ahead. Everything about planes is also under the ✈ Fly button on the picture.</p>
+					<div class="cs-ch cs-dfch">⚔️ Dogfight</div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" id="cs-dfgo">⚔️ Start a dogfight</button><select class="tu-select" id="cs-dflvl" aria-label="Computer pilots"></select><select class="tu-select" id="cs-dfn" aria-label="How many computer planes"></select><select class="tu-select" data-dfsec aria-label="Round length"></select><select class="tu-select" data-dfplane aria-label="Plane"></select></div>
+					<p class="tu-note">Everyone against everyone in the air. Fire with <b>Space</b> or <b>I</b> (gamepad: B, touch: 🔥 Fire). Fly behind a plane and put the gun cross on the green dot in front of it: that is where your bullets meet it. About ten hits bring a plane down; it spirals in and comes back in the air a few seconds later. Holding the trigger too long overheats the guns. Online, the host starts a dogfight from the 🌐 Online box and everyone in the room flies.</p>
+					<p class="tu-note" id="cs-pfacts"></p>
+					<p class="tu-note"><b>Easy flying</b> (the default): press Take off or hold W / ↑, then steer with A / D (or the stick left / right) and climb or dive with W / S (stick up / down). Let go and the plane levels its wings and holds its height; it won't stall and it flares by itself before touching down, so to land just dive gently at the runway. Shift / Z = faster / slower. <b>Realistic</b>: you work the elevator, ailerons, rudder, throttle and flaps yourself. How to take off then: flaps at T/O (V), full throttle (hold Shift), and at lift-off speed pull back gently (S). Lift grows with the square of the air speed, with the air's density and with the wing's angle; push the angle past about 15° and the airflow breaks away from the wing: a stall. Land at a slow sink rate, under 2.5 m/s, for a good landing.</p>
+				</div>
+				<div class="cs-card">
+					<div class="cs-ch">🌐 Online with friends <span class="cs-gname" id="cs-nlabel"></span></div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" id="cs-nopen">🌐 Play online</button></div>
+					<p class="tu-note">Make a room and send the link (or the 6-letter code) to up to 7 friends. Everyone drives on the host's world, gravity and map, sees the others' cars and planes with their names, can bump into them and chat (Enter). On a lap circuit the host can start a race: a countdown on the grid, then everyone's lap times. Each browser runs its own physics and computer cars, so crates and computer cars are only on your own screen. No account and no relay server: the cars talk straight to each other, which some strict networks block.</p>
+				</div>
+				<div class="cs-card">
+					<div class="cs-ch">Other cars</div>
+					<label class="cs-lab">Computer cars: <b id="cs-tnum">3</b><input type="range" id="cs-traffic" min="0" max="12" step="1"></label>
+					<label class="cs-lab">They should <select id="cs-ai" class="tu-select"></select></label>
+					<div class="cs-row"><button type="button" class="tu-btn tu-btn--ghost" id="cs-switch">⇄ Drive another car (Tab)</button></div>
+					<div class="cs-ch cs-ch2">Paint</div>
+					<div class="cs-paint" id="cs-paint"></div>
+				</div>
+				<div class="cs-card cs-card--wide">
+					<div class="cs-ch">Map &amp; track builder</div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" id="cs-edit">✎ Open the map editor (B)</button><select class="tu-select" id="cs-layout" aria-label="Load a layout"></select><button type="button" class="tu-btn tu-btn--ghost" id="cs-mapreset">⟲ Original map</button></div>
+					<div class="cs-ch cs-ch2">Place in front of the car</div>
+					<div class="cs-objs" id="cs-quick"></div>
+					<p class="tu-note">In the editor: drag pieces, turn them, change their size, draw roads and closed circuits (laps are timed on a circuit when the test-track oval is switched off), and copy a link to share your map. Each world keeps its own map in this browser.</p>
+				</div>
+				<div class="cs-card cs-card--wide">
+					<div class="cs-ch">Drop things in front of the car</div>
+					<div class="cs-objs" id="cs-objs"></div>
+					<div class="cs-ch cs-ch2">Set-ups</div>
+					<div class="cs-objs" id="cs-lays"></div>
+					<div class="cs-row"><button type="button" class="tu-btn tu-btn--ghost" id="cs-clear">Clear all objects</button></div>
+				</div>
+				<div class="cs-card">
+					<div class="cs-ch">Car &amp; view</div>
+					<div class="cs-row cs-wrapb">
+						<button type="button" class="tu-btn tu-btn--ghost" onclick="document.getElementById('cs-rpbtn').click()">🎬 Instant replay (Y)</button>
+						<button type="button" class="tu-btn" id="cs-reset">↺ Back on wheels (R)</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="cs-start">⟲ Restart (T)</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="cs-repair">🔧 Repair all (X = mine)</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="cs-pause">❚❚ Pause</button>
+					</div>
+					<div class="cs-checks">
+						<label>Game speed <select class="tu-select" data-speed aria-label="Game speed"></select></label>
+						<label>Cars <select class="tu-select" data-drive aria-label="How lively the cars are"></select></label>
+						<label><input type="checkbox" id="cs-snd" data-snd> Sound</label>
+						<label>Volume <input type="range" min="0" max="100" step="1" data-vol aria-label="Volume"> <span data-volnum></span></label>
+						<label><input type="checkbox" id="cs-dmgon"> Dents &amp; damage</label>
+						<label><input type="checkbox" data-show="ghost"> Ghost of my best lap</label>
+						<label><input type="checkbox" id="cs-shadow"> Shadows</label>
+						<label>Speed in <select id="cs-units" class="tu-select"><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
+						<label>Touch buttons <select id="cs-touchsel" class="tu-select"><option value="auto">Automatic</option><option value="on">Always</option><option value="off">Off</option></select></label>
+					</div>
+					<div class="cs-ch cs-ch2">Show on screen</div>
+					<div class="cs-checks">
+						<label><input type="checkbox" data-show="map"> Map</label>
+						<label><input type="checkbox" data-show="info"> Car &amp; g-force box</label>
+						<label><input type="checkbox" data-show="lap"> Lap timer</label>
+						<label><input type="checkbox" data-show="speed"> Speedometer</label>
+						<label><input type="checkbox" data-show="msg"> Messages</label>
+						<label><input type="checkbox" data-show="chat"> Online chat</label>
+						<label><input type="checkbox" data-show="board"> Race board</label>
+					</div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn tu-btn--ghost" id="cs-png">📷 Save picture</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-link">🔗 Copy link</button></div>
+				</div>
+				<div class="cs-card cs-card--wide">
+					<div class="cs-ch">Your records <button type="button" class="cs-mini" id="cs-recclear">clear</button></div>
+					<p class="cs-rec" id="cs-rec"></p>
+					<label class="cs-prow cs-keepcar"><input type="checkbox" data-keepcar> Keep my vehicle when I change world (off = the best vehicle for each world)</label>
+					<p class="tu-note" id="cs-wdesc"></p>
+				</div>
+			</div>
+		</section>
+
+				<div class="tu-seo">
+			<h2>A free flight simulator in your browser</h2>
+			<p>Take off from a 470 m runway in a light plane or a stunt jet and fly over a 2.4 km world of mountains, forests and a race track, with clouds you can fly through, weather and a sun that rises and sets. Nothing to install: it runs in Chrome, Edge, Safari, Firefox and Brave, on a computer or a phone.</p>
+			<p>Press <b>✈ Fly</b> on the picture for everything flying: the light plane or the jet, starting on the runway or already in the air, easy or realistic controls, <b>ring courses</b> to race through and <b>dogfights</b> against computer planes. With a few friends you can race the rings or dogfight online, no account needed.</p>
+			<h3>Easy flying or the real thing</h3>
+			<p><b>Easy flying</b> (the default) is for anyone: hold W (or push the stick up on a phone) and the plane speeds down the runway and lifts off by itself; the stick then turns and climbs, and when you let go it flies level and holds its height. It will not stall, and it flares and brakes by itself when you land on the runway.</p>
+			<p><b>Realistic flying</b> gives you the elevator, ailerons, rudder, throttle and flaps. Lift grows with the air's density, the wing area, the square of the air speed and the angle at which the wing meets the air, up to about 15 degrees: past that the airflow breaks away from the top of the wing and the plane stalls. Flying slowly needs more power, not less, because of induced drag. A touchdown is graded by how fast you were sinking: under 2.5 m/s is a good landing.</p>
+			<h3>Ring courses</h3>
+			<p>Fly through every ring in order as fast as you can: an easy loop of 12 big rings, a low slalom that skims the ground, a valley run between the mountains, a fast course for the jet and an endless course whose rings get smaller and twistier. Going through the middle of a ring and keeping a streak scores extra points, a missed ring costs 5 seconds, and your best time is kept with a see-through ghost of the run.</p>
+			<h3>Dogfights</h3>
+			<p>Pick Easy, Normal or Ace and up to 7 computer planes, then shoot them down before the time runs out. A green lead mark shows where to aim so the bullets meet a moving plane, the gun overheats if you hold the trigger too long, and a plane goes down after about ten hits. Online, everyone in the room flies against each other and a scoreboard keeps the kills.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>What are the controls?</dt>
+				<dd>On a keyboard: W / S climb and dive (or pitch, in realistic flying), A / D turn, Shift or + for more speed, Z or − for less, Space or I to fire in a dogfight, R levels the wings, T puts you back on the runway. On a phone or tablet a stick, a speed slider and buttons appear on the screen. A game controller works on computers.</dd>
+				<dt>Can I fly on the Moon or Mars?</dt>
+				<dd>You can try. The Moon and Ceres have no air, so the wings lift nothing and the plane can only roll along. Mars has about 1.6% of Earth's air, so the light plane would need over 400 km/h to lift off. At Jupiter's gravity the light plane is too heavy to fly, while the jet still can.</dd>
+				<dt>Can I play with friends?</dt>
+				<dd>Yes. Press 🌐 Online, make a room and send your friends the link. Up to 8 people fly together; the host can start a ring race or a dogfight for everyone. Each browser talks straight to the others (WebRTC), so some strict school or work networks block it.</dd>
+				<dt>Can I drive a car too?</dt>
+				<dd>Yes: this is <a href="/car-sandbox">MES Car Sandbox</a> starting in the plane. Press J or "Back to a car" to drive 19 vehicles, jump ramps, loop the loop and crash into things.</dd>
+				<dt>Is anything saved or uploaded?</dt>
+				<dd>Only your settings, records and ghosts, in your own browser. Nothing is uploaded.</dd>
+			</dl>
+		</div>
+	</div>
+	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
+                                                                        <div id="comments-button" class="hide-div-button button">Comments</div>
+                                    <div id="comments-box" class="hide">
+                                        <div id="fastcomments-widget"></div>                                    </div>
+<!-- MES-BOTTOM-AD -->
+<div class="mes-bottom-ad" data-ad-slot="1532113018" data-ad-mode="rect" style="clear:both;text-align:center;margin:1.5em auto 1.75em;min-height:330px;"><span style="display:block;font-size:11px;line-height:16px;color:#595959;margin-bottom:4px;">Advertisement</span><div class="mes-bottom-ad__slot" style="width:100%;min-height:310px;margin:0 auto;"></div></div>
+<!-- /MES-BOTTOM-AD -->
+                            </div>
+                        <!-- MES-ASIDE -->
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/gta"><img class="mes-aside__img mes-aside__img--logo" src="/gta/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">GTA 6 Hub: Map, Launch Times, Download Time and Stunt Jumps (Unofficial)</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/black-hole-simulator"><img class="mes-aside__img mes-aside__img--logo" src="/black-hole-simulator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Black Hole Simulator: Light Bending, Orbits and Shadow</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/gradecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/gradecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Grade Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<!-- /MES-ASIDE -->
+</div>
+
+                        <!-- side bar -->                            <div class="side-bar">                                    <div class="navbar-container shadow" role="navigation" aria-label="Site menu">
+                                        <div class="button button--navbar" id="navbar-button" style="position:relative;">Site Navigation<span class="dropdown-symbol dropdown-symbol--dark" style="position:absolute;right:0.75em;top:50%;transform:translateY(-50%);margin-left:0;">&#9660;</span></div>    <ul id="navbar" class="navbar">
+    <li class="navbar__item navbar__item--social"><div class="social-container social-container--navbar"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+    <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/flight-simulator">Home</a></li>    <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+    <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+    <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+    <!-- MOBILE-APPS-DROPDOWN-REMOVED: every linked app was a dead App Store / Play Store listing (lapsed developer account) -- add an entry back here for each app once it is relaunched -->
+    <li class="navbar__item"><a target="_blank" class="navbar__link" target='_blank' href="https://teespring.com/stores/mes-store">Store</a></li><li class="navbar__item"><a class="navbar__link" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li></ul>
+                                    </div>                                        <!-- (Responsive) Vertical -->
+
+                            </div>                            <!-- (Responsive) Horizontal -->
+                                            </div><div id="footer" class="footer" role="contentinfo">
+            <div class="footer__item-container">
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/calculators.html">Calculators</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/tools">Tools</a>
+            </div>
+
+            <div class="footer__item footer__item--extra-padding">
+                <a class="footer__text footer__text--title" href="https://mes.fm/mobile-apps">Mobile Apps</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/browser">Extensions</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/all">All Apps</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+            </div>
+        </div>
+        <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+        <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+        <a class="footer__text" target='_blank' href="https://mes.fm/donate.html">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target='_blank' rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+        <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+
+
+        </div>
+
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+        <script>
+        var MES_Vars = {
+            mobile:false,
+            hide_search:false,
+            current_tab:0
+        }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
+	<script src="/car-sandbox/js/car-sandbox.js?v=28" defer></script>
+            <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link is kept longest, so drop from the one before
+  // it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical across every page that has this bar.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script><script src="/main_js/display-controls.js?v=1.7" defer></script><!-- MES-ASIDE-JS --><script src="/main_js/aside.js?v=2" defer></script><!-- /MES-ASIDE-JS --><!-- MES-BOTTOM-AD-JS --><script src="/main_js/bottom-ad.js?v=1" defer></script><!-- /MES-BOTTOM-AD-JS --></body>
+
+</html>

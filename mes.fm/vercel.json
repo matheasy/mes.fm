@@ -243,6 +243,7 @@
     { "source": "/:k(3d-modeling|3d-modeler|3d-model|3d-editor|stl-editor|3d-print|3d-printing|blender-online|tinkercad-alternative)", "destination": "/3d-studio", "permanent": true },
     { "source": "/:k(photo-to-3d|image-to-3d|picture-to-3d|photo-to-stl|image-to-stl|lithophane|lithophane-maker|3d-relief|relief-maker)", "destination": "/3d-studio?photo=1", "permanent": true },
     { "source": "/:k(lego|lego-builder|lego-simulator|virtual-lego|lego-online|build-lego|lego-bridge|bricks|brick|bricks-builder|brick-simulator|building-blocks|virtual-bricks|build-with-bricks|brick-bridge)", "destination": "/brick-builder", "permanent": true },
+    { "source": "/:k(flight-sim|flightsim|flight-simulator-online|free-flight-simulator|plane-game|plane-games|airplane-game|airplane-games|flying-game|flight-game|plane-simulator|airplane-simulator|fly-a-plane|jet-game|dogfight|dogfight-game)", "destination": "/flight-simulator", "permanent": true },
     { "source": "/:k(drive|driving|car-simulator|car-game|driving-simulator|driving-game|3d-driving|3d-car|car-physics|crash-sandbox|demolition-derby|car-crash-game|gravity-car)", "destination": "/car-sandbox", "permanent": true },
     { "source": "/:k(moon-driving|moon-buggy)", "destination": "/car-sandbox?w=moon", "permanent": true },
     { "source": "/lunar-rover", "destination": "/car-sandbox?w=moon&car=rover", "permanent": true },

@@ -1,0 +1,45 @@
+		<div class="tu-seo">
+			<h2>A free 3D car sandbox with real physics</h2>
+			<p>Drive a sports car, SUV, pickup, bus, monster truck, dune buggy, go-kart or lunar rover around an Earth test track, across the craters of the Moon, over the dunes of Mars or on the dwarf planet Ceres. Fly off ramps, loop the loop, ride the half pipe, crash into the computer cars and knock over crate pyramids, brick walls, dominoes, bowling pins and watermelons. Change gravity at any time, from zero to the Sun's, or flip it upside down for a few seconds.</p>
+			<p>Just want to fly? <a href="/flight-simulator">MES Flight Simulator</a> opens this sandbox already in the plane, with ring courses and dogfights up front.</p>
+			<p>Curious what is going on under the bonnet? <a href="/how-a-car-works">MES How a Car Works</a> explains the engine, gearbox, differential, brakes, steering and suspension one system at a time, with moving drawings.</p>
+			<h3>What is really simulated</h3>
+			<p>Every car is a rigid body with four suspension springs, and every loose object has its own mass, friction and bounce (the physics engine is <a href="https://rapier.rs" rel="noopener">Rapier</a>, running in your browser). Two things make the worlds feel different, and both are real physics:</p>
+			<ul>
+				<li><b>Grip comes from weight.</b> A tyre can only push sideways or brake with a force of about its friction coefficient times the load on it. On the Moon a car weighs one sixth of what it does on Earth, so it brakes and corners six times more weakly: stopping from 100 km/h takes about 39 m on Earth and about 240 m on the Moon. Astronauts drove the Apollo rovers at about 10 to 15 km/h for exactly this reason.</li>
+				<li><b>Jumps scale with 1 / g.</b> Leave a ramp at the same speed and angle and you fly six times as far and six times as long on the Moon, and 35 times as far on Ceres. The dust thrown up by the wheels follows the same arcs, and on airless worlds it falls straight back without drifting.</li>
+			</ul>
+			<p>There is also air drag (none on the Moon and Ceres, very little on Mars), rolling resistance, a tapering engine force, and crashes: when a car's velocity changes much faster than gravity and its springs could do it, that is an impact. The felt g-force is shown, the body dents where it was hit, and the engine gets weaker as the damage goes up.</p>
+			<h3>Flying a plane</h3>
+			<p>Pick the light plane or the stunt jet under Vehicle, or press J. The test-track worlds have a 470 m runway north of the oval; any long flat road works too. The flight model is simple but honest: lift grows with the air's density, the wing area, the square of the air speed and the angle at which the wing meets the air, up to about 15 degrees; past that the airflow breaks away from the top of the wing and the plane stalls. Drag has two parts, the plain push of the air and the induced drag that comes with making lift (that is why a plane flying slowly needs more power, not less). Ailerons roll it, the elevator pitches it, the rudder yaws it, flaps give more lift and more drag so it can fly slower, and the plane is stable on its own: let go and it settles into a gentle climb or descent. A touchdown is graded by how fast you were sinking: under 2.5 m/s is a good landing.</p>
+			<p>The worlds make the lesson: on the Moon and Ceres there is no air, so the wings lift nothing and the control surfaces do nothing. Mars has about 1.6% of Earth's air, so the light plane would need over 400 km/h to lift off. At Jupiter's gravity the light plane is too heavy to fly at all, while the jet, with ten times the push, still can. (A real propeller or jet engine needs air too; in this sandbox the engine keeps pushing so you can feel what the wings do.)</p>
+			<h3>Playing online with friends</h3>
+			<p>Press 🌐 Online on the picture, type your name and make a room, then send your friends the link (or the 6-letter code). Up to 8 people can drive together on the host's world, gravity and map. Each browser runs its own physics and sends its car's position about 15 times a second straight to the others (WebRTC, no game server in between), so other players' cars glide smoothly, carry name tags, and you can bump into them. Chat with Enter. On a lap circuit the host can start a race: everyone is put on the grid, a countdown runs, and the board shows everyone's laps and finishing times. Computer cars and loose objects are separate on each screen. Some strict school, work and mobile networks block direct connections between browsers; then joining fails, because there is no relay server.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Why does the car slide so much on the Moon?</dt>
+				<dd>Because friction is proportional to the force pressing the tyres down, and that force is the car's weight. Less gravity means less weight, so less grip, while the car's mass (its resistance to changing direction) is the same.</dd>
+				<dt>What happens at zero gravity?</dt>
+				<dd>Nothing holds the tyres on the ground, so there is no grip at all: the engine can't push and the car just keeps drifting. Bump an object and it floats away in a straight line forever.</dd>
+				<dt>Is the Jupiter world real?</dt>
+				<dd>No: Jupiter has no solid surface. That world is an imaginary flat surface with Jupiter's gravity (24.8 m/s²), so you can feel how heavy everything gets. The suspension squashes, jumps are short and crashes hurt.</dd>
+				<dt>Does it work on a phone?</dt>
+				<dd>Yes. Touch buttons appear on touch screens (steer on the left, pedals on the right), and "Fill window" makes the picture fill the screen. A game controller (gamepad) works on computers.</dd>
+				<dt>How do the lap timer and the ghost work?</dt>
+				<dd>On the test track, crossing the chequered line starts the timer. A lap only counts if you go round all four quarters in order. Your best lap is kept for each car and gravity, and a see-through ghost car replays it while you drive, so you can see exactly where you gain or lose time.</dd>
+				<dt>Does the weather change how the car drives?</dt>
+				<dd>Yes. A wet road gives the tyres about 70% of their dry grip, a thunderstorm about 60% and packed snow only about a third, so you need much more room to stop and must take bends slower. The stopping distance shown under the gravity controls includes it. The Moon and Ceres have no air, so they have no weather at all.</dd>
+				<dt>Can I watch a crash again?</dt>
+				<dd>Yes: the last 12 seconds of every car and object are always kept. Press Y (or the 🎬 button) for an instant replay with TV cameras, a chase camera or an orbit you can drag, in slow motion if you like, and drag the bar to any moment.</dd>
+				<dt>How does the time of day work?</dt>
+				<dd>Pick any hour with the slider, or press "Run the day" and choose how long a whole day takes (from 2 minutes to real time). The sun rises at 6:00, is highest at noon and sets at 18:00; low sun gives long shadows and an orange sky, and on Mars the sunset glows blue, as photographed by NASA’s rovers. On the real Moon a day lasts about 29.5 Earth days.</dd>
+				<dt>What does night driving change?</dt>
+				<dd>The sun goes down, stars come out, the lamp posts along the track glow and your car’s headlights light the road. On the Moon the only light left is earthshine (sunlight reflected off the Earth), so the headlights matter a lot.</dd>
+				<dt>Can I build my own track?</dt>
+				<dd>Yes. Press B (or ✎ on the map) to open the map editor: add springs that throw the car straight up, launch pads that fire when you press L, boost strips, kickers, ramps up to a 30 m mega ramp, gap jumps, table tops, bumps, loops, half pipes, banked walls, blocks and platforms, drag and turn them, change their size, and draw roads. Close a road into a circuit and switch the oval off, and your laps on it are timed, with a ghost of your best lap. "Copy a link to this map" shares the whole layout.</dd>
+				<dt>The game feels slow. Can I speed it up?</dt>
+				<dd>Two settings: Game speed runs time faster or slower (from ¼× slow motion to 3×), and Cars picks Realistic (the real engine and tyre numbers), Lively (more power and grip, the default) or Arcade. Press [ and ] while driving to change the game speed.</dd>
+				<dt>Is anything saved or uploaded?</dt>
+				<dd>Only your settings, records and best-lap ghosts, in your own browser. Nothing is uploaded.</dd>
+			</dl>
+		</div>

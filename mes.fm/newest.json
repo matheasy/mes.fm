@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10",
+ "generated": "2026-12-11",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/flight-simulator",
+   "title": "Flight Simulator",
+   "icon": "/img/flight-simulator-logo.png",
+   "desc": "Fly a light plane or a stunt jet in 3D: take off, race through ring courses and dogfight computer planes or friends online. Easy or realistic controls.",
+   "added": "2026-12-11",
+   "kind": "tool"
+  },
+  {
    "href": "/iran-war-tracker",
    "title": "Iran War Tracker",
    "icon": "/img/iran-war-tracker-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.",
    "added": "2026-11-28",
    "kind": "tool"
-  },
-  {
-   "href": "/ascii",
-   "title": "ASCII Art Camera",
-   "icon": "/img/ascii-logo.png",
-   "desc": "Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.",
-   "added": "2026-11-28",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/flight-simulator",
+   "title": "Flight Simulator",
+   "icon": "/img/flight-simulator-logo.png",
+   "desc": "Fly a light plane or a stunt jet in 3D: take off, race through ring courses and dogfight computer planes or friends online. Easy or realistic controls.",
+   "added": "2026-12-11",
+   "kind": "tool"
+  },
   {
    "href": "/iran-war-tracker",
    "title": "Iran War Tracker",
@@ -252,14 +260,6 @@
    "desc": "Credit weighted average (WAM) of your marks and credit points, grade bands and the marks you need next.",
    "added": "2026-12-03",
    "kind": "calculator"
-  },
-  {
-   "href": "/hand-anatomy",
-   "title": "How Your Hand Works",
-   "icon": "/img/hand-anatomy-logo.png",
-   "desc": "A finger cut lengthwise: pull the tendons and watch the joints bend, cut pulleys to see bowstringing, try trigger finger and claw hand, turn a 3D hand or copy your own with the webcam.",
-   "added": "2026-11-30",
-   "kind": "tool"
   }
  ]
 }

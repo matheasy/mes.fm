@@ -867,7 +867,16 @@ APPS = {
                             head_extra='<link rel="manifest" href="/car-sandbox/manifest.webmanifest"><meta name="theme-color" content="#d9480f">'
                                        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
                                        '<meta name="apple-mobile-web-app-title" content="Car Sandbox"><link rel="apple-touch-icon" href="/car-sandbox/img/logo.png">',
-                            js_v="27"),
+                            js_v="28", vars={"START": "", "SEO": "@seo/car-sandbox.html"}),
+    # MES Flight Simulator (2026-12-11): Car Sandbox's own source + script started in the plane (data-start="plane" on #cs: light plane on the runway,
+    # the Fly box with ring courses + dogfight open). Own title / text (seo/flight-simulator.html) / art. Rebuild with car-sandbox, bump js_v on both.
+    "flight-simulator": dict(title="MES Flight Simulator", page_title="Free Flight Simulator Online: Fly a Plane, Race Rings and Dogfight",
+                            tag="Take off, race the rings, win the dogfight.", accent="#1d6fb8", dark="#155a96", tint="#e2effb",
+                            desc="A free 3D flight simulator in your browser: take off in a light plane or a stunt jet, fly over mountains, forests and a race track, race through ring courses, dogfight computer planes or friends online, and switch between easy flying and realistic controls with stalls, flaps and landings.",
+                            meta_desc="Free online flight simulator: fly a plane or a jet in 3D, race through ring courses and dogfight computer planes or friends. Easy or realistic controls, no download.",
+                            share_img="flight-simulator/img/share.jpg", src="car-sandbox", js_path="car-sandbox/js/car-sandbox.js", js_v="28", vars={"START": "plane", "SEO": "@seo/flight-simulator.html"},
+                            head_extra='<meta name="theme-color" content="#1d6fb8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+                                       '<meta name="apple-mobile-web-app-title" content="Flight Simulator"><link rel="apple-touch-icon" href="/flight-simulator/img/logo.png">'),
     "double-pendulum": dict(title="MES Double Pendulum", page_title="Double Pendulum Simulator: Chaos and the Butterfly Effect",
                             tag="Two arms. One butterfly effect.", accent="#7e22ce", dark="#6b21a8", tint="#f3e8ff",
                             desc="A free double pendulum simulator: drag the balls to set the start, watch the chaotic motion and its colourful trail, launch a fan of copies to see the butterfly effect, read the divergence graph, and explore the fractal chaos map of how long it takes to flip.",
