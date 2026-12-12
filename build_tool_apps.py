@@ -460,7 +460,7 @@ APPS = {
                     tag="What traders pay on Taiwan, NATO and Russia, nuclear weapons and other big-power clashes.", accent="#277bb6", dark="#1b5c8a", tint="#e3eef8",
                     desc="Free world war odds page: the prediction markets' own prices on a Chinese invasion or blockade of Taiwan, NATO and Russia, US clashes with Russia or China, nuclear tests and other questions closest to a world war, a calculator to combine them with your own judgement, the Doomsday Clock since 1947 and what the Iran war has cost. Readings, not forecasts.",
                     meta_desc="World War 3 odds from prediction markets: Taiwan, NATO and Russia, nuclear tests, US-China clashes, a calculator to combine them, and the Doomsday Clock.",
-                    js_v="1", lib_from=["signals"], brand=dict(slug="signals", title="MES Market Signals", tag="Fear & greed, prices, rates, the Fed and the odds, free in one place."), tab=1,
+                    js_v="1", lib_from=["signals"], brand=dict(slug="signals", title="MES Market Signals", tag="Fear & greed, prices, rates, the Fed and the odds, free in one place.", own_look=True), tab=1,
                     share_img="world-war-odds/img/share.jpg", nav_extra=SIG_NAV_INFO, menu_extra=SIG_NAV_MENU),
     # MES Iran War Tracker (2026-12-10, mes.fm/iran-war-tracker): strike map (hand-entered, dated, each with its source: data.js), Strait of Hormuz
     # transits (IMF PortWatch), energy damage + oil / gas prices, US cost estimates (MESSig.WAR_COSTS via lib_from signals), prediction markets,
@@ -2562,10 +2562,11 @@ def build_from_source(slug, cfg, tpl):
         page = page[:nav_home.end()] + cfg["menu_extra"] + page[nav_home.end():]
     if cfg.get("brand"):              # a sub-page of another site (e.g. the channels page of YouTube Money): the other site's logo, name, tagline and Home link
         b = cfg["brand"]
-        for pat in ("/%s/img/logo" % slug,):                      # favicon, header logo, og:image / twitter:image
-            page = page.replace(pat, "/%s/img/logo" % b["slug"])
-        page = page.replace('<p class="calculator-title">%s</p>' % cfg["title"], '<p class="calculator-title">%s</p>' % b["title"], 1)
-        page = page.replace('<p class="tag-line">%s</p>' % cfg["tag"], '<p class="tag-line">%s</p>' % b["tag"], 1)
+        if not b.get("own_look"):          # own_look: keep this page's own logo, favicon, name and tagline (only Home / the header links go to the brand)
+            for pat in ("/%s/img/logo" % slug,):                      # favicon, header logo, og:image / twitter:image
+                page = page.replace(pat, "/%s/img/logo" % b["slug"])
+            page = page.replace('<p class="calculator-title">%s</p>' % cfg["title"], '<p class="calculator-title">%s</p>' % b["title"], 1)
+            page = page.replace('<p class="tag-line">%s</p>' % cfg["tag"], '<p class="tag-line">%s</p>' % b["tag"], 1)
         page = page.replace("<a class=\"calculator-title-link\" href='/%s'>" % slug, "<a class=\"calculator-title-link\" href='/%s'>" % b["slug"], 1)
         page = page.replace("<a class=\"logo-image-container\" href='/%s'>" % slug, "<a class=\"logo-image-container\" href='/%s'>" % b["slug"], 1)
         page = page.replace("href='/%s'>Home</a>" % slug, "href='/%s'>Home</a>" % b["slug"], 1)
