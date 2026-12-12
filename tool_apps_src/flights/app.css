@@ -33,7 +33,7 @@
 	#fl .fl-load {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;color:#334155;padding:1em;text-align:center;}
 	html body.dark-mode #fl .fl-load {color:#dbe3ec;}
 	#fl .fl-load[hidden], #fl .fl-msg[hidden], #fl .fl-info[hidden], #fl .fl-pausebox[hidden], #fl [hidden] {display:none !important;}
-	#fl .fl-msg {position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;max-width:min(36em, calc(100% - 120px));padding:0.45em 0.9em;border-radius:10px;background:var(--fl-glass);color:var(--fl-fg);font-size:0.88em;box-shadow:0 4px 16px rgba(0,0,0,0.18);text-align:center;}
+	#fl .fl-msg {position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;max-width:min(36em, calc(100% - 120px));padding:0.45em 0.9em;border-radius:10px;background:var(--fl-glass);color:var(--fl-fg);font-size:0.88em;box-shadow:0 4px 16px rgba(0,0,0,0.18);text-align:center;font-size:min(0.88em, 15px);}
 	#fl .fl-legend {position:absolute;left:10px;bottom:10px;z-index:4;padding:0.4em 0.6em;border-radius:10px;background:var(--fl-glass);color:var(--fl-fg);font-size:0.72em;width:15em;box-shadow:0 2px 10px rgba(0,0,0,0.15);}
 	#fl .fl-lgbar {height:8px;border-radius:4px;}
 	#fl .fl-lglab {display:flex;justify-content:space-between;margin-top:2px;}
@@ -101,3 +101,11 @@
 		#fl .fl-msg {max-width:calc(100% - 70px);font-size:0.8em;}
 		#fl .fl-table {font-size:0.82em;}
 	}
+
+	/* how to move the map / load another area (2026-12-12) */
+	#fl .fl-hint {position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:0.5em;max-width:calc(100% - 340px);padding:0.35em 0.4em 0.35em 0.8em;border-radius:999px;background:var(--fl-glass);color:var(--fl-fg);font-size:min(0.78em, 13px);box-shadow:0 2px 10px rgba(0,0,0,0.18);}
+	#fl .fl-hint button {border:0;background:transparent;color:inherit;font-size:1.2em;line-height:1;cursor:pointer;padding:0 0.3em;}
+	#fl .fl-hint.is-off {display:none;}
+	#fl .fl-hint b {font-weight:700;}
+	#fl.fl-pick .fl-map canvas {cursor:crosshair;}
+	@media (max-width:760px) {#fl .fl-hint {max-width:calc(100% - 20px);bottom:auto;top:52px;}}

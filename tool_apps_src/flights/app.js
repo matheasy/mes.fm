@@ -206,8 +206,8 @@
 		var msg = '', c = want();
 		if (errMsg) msg = 'The planes could not be loaded: ' + errMsg + ' Trying again every few seconds.';
 		else if (limited) msg = limited;
-		else if (c.partial) msg = 'Zoomed far out: planes are loaded within 250 nautical miles of the middle of the map (the dashed circle). Zoom in, or drag the map, to load another area.';
-		var m = $('fl-msg'); m.hidden = !msg; m.textContent = msg;
+		else if (c.partial) msg = 'Zoomed far out: planes are loaded within 250 nautical miles of the middle of the map (the dashed circle). Click (or tap) any spot to load the planes there, or zoom in.';
+		var m = $('fl-msg'); m.hidden = !msg; m.textContent = msg; hint();
 	}
 	function legend() {
 		var u = S.units === 'metric', stops = [0, 2000, 4000, 6000, 8000, 10000, 20000, 30000, 40000], g = stops.map(function (a, i) { return 'hsl(' + Math.round(F.altHue(a)) + ',88%,48%) ' + Math.round(i / (stops.length - 1) * 100) + '%'; }).join(',');
@@ -364,6 +364,16 @@
 		} catch (e) { toast('Could not search right now: ' + (e.message || e)); }
 	}
 	var toastT = 0;
+	/* the tip line at the bottom of the map: how to move around and load another area */
+	function hint() {
+		var el = $('fl-hint'); if (!el || !map) return;
+		var off = false; try { off = localStorage.getItem('mes-flights:hint') === '1'; } catch (e) {}
+		var c = want(), touch = matchMedia('(pointer: coarse)').matches;
+		el.classList.toggle('is-off', off && !c.partial);
+		$('fl-hinttx').innerHTML = c.partial
+			? (touch ? '<b>Tap a spot</b> to load the planes there · pinch to zoom · drag to move' : '<b>Click a spot</b> to load the planes there · <b>drag</b> to move · <b>scroll</b> to zoom')
+			: (touch ? 'Tap a plane for details · drag to move · pinch to zoom out' : '<b>Click a plane</b> for details · <b>drag</b> the map to move · <b>scroll</b> to zoom · double-click zooms in');
+	}
 	function toast(t) { clearTimeout(toastT); var m = $('fl-msg'); if (!t) { status(); return; } m.hidden = false; m.textContent = t; toastT = setTimeout(status, 7000); }
 
 	/* ---------- filters + map settings UI ---------- */
@@ -438,8 +448,16 @@
 		map.on('moveend', function () { clearTimeout(moveT); moveT = setTimeout(function () { drawCover(); status(); table(); urlSync(); if (want().key !== lastCell) poll(true); }, 600); });
 		map.on('dragstart', function (e) { if (e.originalEvent && follow) { follow = false; info(); } });
 		var pick = function (pt) { var f = map.queryRenderedFeatures([[pt.x - 12, pt.y - 12], [pt.x + 12, pt.y + 12]], { layers: ['fl-pl'] }); return f.length ? f[0].properties.h : null; };
-		map.on('click', function (e) { if (!ready) return; var h = pick(e.point); if (h) select(h, false); else if (sel && !follow) select(null); });
-		map.on('mousemove', function (e) { if (ready) map.getCanvas().style.cursor = pick(e.point) ? 'pointer' : ''; });
+		map.on('click', function (e) {
+			if (!ready) return; var h = pick(e.point);
+			if (h) { select(h, false); return; }
+			if (sel && !follow) { select(null); return; }
+			/* zoomed out = only a 250 nm circle is loaded: a click on the map loads the planes around that spot (2026-12-12) */
+			if (want().partial) { toast('Loading the planes around this spot…'); map.flyTo({ center: e.lngLat, zoom: Math.max(map.getZoom(), 6.2), speed: 1.4 }); }
+		});
+		map.on('zoomend', hint);
+		map.on('mousemove', function (e) { if (ready) map.getCanvas().style.cursor = pick(e.point) ? 'pointer' : (want().partial ? 'crosshair' : ''); });
+		hint(); $('fl-hintx').onclick = function () { try { localStorage.setItem('mes-flights:hint', '1'); } catch (er) {} hint(); };
 		if (window.MESPanel) window.MESPanel.add($('fl-view'), { bar: $('fl-vbtns'), stage: $('fl-stage'), onChange: function () { setTimeout(function () { map.resize(); }, 60); } });
 		if (window.ResizeObserver) new ResizeObserver(function () { map.resize(); }).observe($('fl-stage'));
 		setInterval(function () { if (!paused && !document.hidden && ready) { draw(); } }, 1000);
