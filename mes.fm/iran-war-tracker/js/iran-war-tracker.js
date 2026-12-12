@@ -2533,8 +2533,9 @@
 		map.on('style.load', addLayers);
 		map.on('load', function () { $('iw-load').hidden = true; var l = filt(true); if (l.length && !sel) { lastFit = st.war + st.side; fit(l); } else if (sel) flyTo(sel); });
 		var pick = function (pt) { var f = map.queryRenderedFeatures([[pt.x - 10, pt.y - 10], [pt.x + 10, pt.y + 10]], { layers: ['iw-dots'] }); return f.length ? f[0].properties.i : null; };
+		var pickAll = function (pt) { var f = map.queryRenderedFeatures([[pt.x - 10, pt.y - 10], [pt.x + 10, pt.y + 10]], { layers: ['iw-dots'] }), seen = {}, out = []; f.forEach(function (x) { var i = x.properties.i; if (i && !seen[i]) { seen[i] = 1; out.push(i); } }); return out; };
 		var pickEn = function (pt) { var f = map.queryRenderedFeatures([[pt.x - 10, pt.y - 10], [pt.x + 10, pt.y + 10]], { layers: ['iw-en'] }); return f.length ? f[0].properties.n : null; };
-		map.on('click', function (e) { var id = pick(e.point); if (id) select(id, false); else { var n = pickEn(e.point); if (n != null) energyPopup(+n, e.lngLat); else if (sel) select(null); } });
+		map.on('click', function (e) { var ids = pickAll(e.point), id = ids[0] || null; if (id) { select(id, false); evPopup(id, ids); } else { var n = pickEn(e.point); if (n != null) energyPopup(+n, e.lngLat); else if (sel) select(null); } });
 		map.on('mousemove', function (e) { map.getCanvas().style.cursor = pick(e.point) || pickEn(e.point) != null ? 'pointer' : ''; });
 		if (window.MESPanel) window.MESPanel.add($('iw-view'), { bar: $('iw-vbtns'), stage: $('iw-stage'), onChange: function () { setTimeout(function () { map.resize(); timeline(); }, 60); } });
 		if (window.ResizeObserver) new ResizeObserver(function () { map.resize(); }).observe($('iw-stage'));
@@ -2548,10 +2549,26 @@
 	}
 	$('iw-energy-layer').checked = !!st.elayer;
 	$('iw-energy-layer').addEventListener('change', function () { st.elayer = this.checked; save(); refresh(false); });
+	/* a click on a dot opens the event right on the map (2026-12-12): the detail card under the map is out of sight in Fill window /
+	   full screen. Several events under the pointer = "Also here" buttons that switch the popup. */
+	function evPopup(id, ids) {
+		var e = evById(id); if (!e || !window.maplibregl || !map) return;
+		if (popup) popup.remove();
+		var ph = I.phaseAt(D.phases, e.date), more = (ids || []).filter(function (x) { return x !== id; });
+		var h = '<div class="iw-pp iw-pp--ev"><b>' + esc(e.place) + ', ' + esc(T(I.COUNTRY[e.cc] || e.cc)) + '</b>' +
+			'<p class="iw-meta">' + sideTag(e) + ' <span>' + esc(dfmt(e.date, true)) + '</span> <span>' + I.TYPE_ICON[e.type] + ' ' + esc(T(I.TYPES[e.type] || e.type)) + '</span>' + (ph ? ' <span class="iw-ph">' + esc(T(ph.label)) + '</span>' : '') + '</p>' +
+			'<p dir="ltr" lang="en">' + esc(e.desc) + '</p><p>' + esc(T('Source:')) + ' ' + ext(e.src, esc(e.srcName) + ' &#8599;') + '</p>' +
+			(more.length ? '<div class="iw-pp-more"><small>' + esc(T('Also here:')) + '</small>' + more.slice(0, 8).map(function (x) { var o = evById(x); return o ? '<button type="button" class="iw-linkbtn" data-pp="' + esc(x) + '">' + esc(dfmt(o.date)) + ' &middot; ' + esc(o.place) + '</button>' : ''; }).join('') + '</div>' : '') + '</div>';
+		popup = new maplibregl.Popup({ closeButton: true, maxWidth: '340px', focusAfterOpen: false }).setLngLat([e.lon, e.lat]).setHTML(h).addTo(map);
+		var pe = popup.getElement();
+		pe.addEventListener('click', function (ev) { var b = ev.target.closest('[data-pp]'); if (!b) return; var n = b.getAttribute('data-pp'); select(n, false); evPopup(n, ids); });
+		popup.on('close', function () { if (sel === id && popup && popup.getElement() === pe) { popup = null; } });
+	}
 	function evById(id) { for (var i = 0; i < EV.length; i++) if (EV[i].id === id) return EV[i]; return null; }
 	function flyTo(id) { var e = evById(id); if (e && map) map.flyTo({ center: [e.lon, e.lat], zoom: Math.max(map.getZoom(), 6), duration: 700 }); }
 	function select(id, fly) {
 		sel = id;
+		if (!id && popup) { popup.remove(); popup = null; }
 		var u = new URL(location.href); if (id) u.searchParams.set('e', id); else u.searchParams.delete('e'); history.replaceState(null, '', u.pathname + u.search + u.hash);
 		if (map && mapReady) map.setFilter('iw-sel', ['==', ['get', 'i'], sel || '']);
 		if (id && fly) flyTo(id);

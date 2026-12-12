@@ -485,6 +485,28 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#iw.mes-pfill > .iw-disc {display:none;}
 	#iw.iw-dash .iw-news li {break-inside:avoid;}
 
+	/* event popup on the map (2026-12-12) */
+	.maplibregl-popup-content .iw-pp--ev {max-height:min(46vh, 380px);overflow-y:auto;padding-right:.3em;}
+	.maplibregl-popup-content .iw-pp--ev b {font-size:14px;}
+	.maplibregl-popup-content .iw-pp--ev .iw-meta {display:flex;flex-wrap:wrap;gap:.25em .5em;font-size:12px;color:#475569;}
+	.maplibregl-popup-content .iw-pp--ev .iw-meta span {color:#475569;}
+	.maplibregl-popup-content .iw-pp-more {display:flex;flex-direction:column;align-items:flex-start;gap:.15em;border-top:1px solid #e2e8f0;padding-top:.35em;margin-top:.3em;}
+	.maplibregl-popup-content .iw-pp-more small {color:#64748b;}
+	.maplibregl-popup-content .iw-pp a, .maplibregl-popup-content .iw-pp .iw-linkbtn {color:#1d4ed8;}
+	/* dark popups in dark mode (the derived dark rules made the text light on the white box) */
+	html body.dark-mode #iw .maplibregl-popup-content {background:#1b222b;color:#e6e9ef;box-shadow:0 6px 20px rgba(0,0,0,.55);border:1px solid #344150;}
+	html body.dark-mode #iw .maplibregl-popup-content :is(.iw-pp, .iw-pp p, .iw-pp b, .iw-pp span) {color:#e6e9ef;}
+	html body.dark-mode #iw .maplibregl-popup-content :is(.iw-pp small, .iw-meta, .iw-meta span, .iw-pp-more small) {color:#a9b4c2;}
+	html body.dark-mode #iw .maplibregl-popup-content :is(.iw-pp a, .iw-pp .iw-linkbtn) {color:#93c5fd;}
+	html body.dark-mode #iw .maplibregl-popup-content .iw-pp-more {border-top-color:#344150;}
+	html body.dark-mode #iw .maplibregl-popup-content .iw-side {color:#fff;}
+	html body.dark-mode #iw .maplibregl-popup-close-button {color:#e6e9ef;}
+	html body.dark-mode #iw .maplibregl-popup-close-button:hover {background:#2b3441;}
+	html body.dark-mode #iw .maplibregl-popup-anchor-top .maplibregl-popup-tip, html body.dark-mode #iw .maplibregl-popup-anchor-top-left .maplibregl-popup-tip, html body.dark-mode #iw .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {border-bottom-color:#1b222b;}
+	html body.dark-mode #iw .maplibregl-popup-anchor-bottom .maplibregl-popup-tip, html body.dark-mode #iw .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, html body.dark-mode #iw .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {border-top-color:#1b222b;}
+	html body.dark-mode #iw .maplibregl-popup-anchor-left .maplibregl-popup-tip {border-right-color:#1b222b;}
+	html body.dark-mode #iw .maplibregl-popup-anchor-right .maplibregl-popup-tip {border-left-color:#1b222b;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -618,6 +640,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #iw .iw-up{color:#f7a364}
 	body.dark-mode #iw .iw-dn{color:#73e89f}
 	body.dark-mode #iw .iw-dbtn[aria-pressed=true]{background:#405063}
+	body.dark-mode .maplibregl-popup-content .iw-pp--ev .iw-meta{color:#9ea6b0}
+	body.dark-mode .maplibregl-popup-content .iw-pp--ev .iw-meta span{color:#9ea6b0}
+	body.dark-mode .maplibregl-popup-content .iw-pp-more{border-top:1px solid #202d3f}
+	body.dark-mode .maplibregl-popup-content .iw-pp-more small{color:#969da6}
+	body.dark-mode .maplibregl-popup-content .iw-pp a,body.dark-mode .maplibregl-popup-content .iw-pp .iw-linkbtn{color:#6f90ec}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1025,7 +1052,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/iran-war-tracker/js/iran-war-tracker.js?v=4" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/iran-war-tracker/js/iran-war-tracker.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
