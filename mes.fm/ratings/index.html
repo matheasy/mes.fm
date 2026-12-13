@@ -366,6 +366,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 #rt .rt-otable {width:100%;border-collapse:collapse;font-size:.92em;}
 #rt .rt-otable th, #rt .rt-otable td {padding:.45em .5em;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top;}
 #rt .rt-otable .n {text-align:right;white-space:nowrap;}
+#rt .rt-otable .rt-osort {all:unset;cursor:pointer;font-weight:700;white-space:nowrap;border-radius:4px;padding:0 .15em;}
+#rt .rt-otable .rt-osort:hover, #rt .rt-otable .rt-osort:focus-visible {text-decoration:underline;outline:2px solid #b45309;outline-offset:1px;}
+#rt .rt-otable .rt-osort.is-on {color:#b45309;}
+html body.dark-mode #rt .rt-otable .rt-osort.is-on {color:#fbbf24;}
 #rt .rt-otable td small {display:block;color:#6b7280;font-size:.8em;margin-top:.15em;}
 #rt .rt-obar {display:flex;min-width:9em;height:1.2em;border-radius:4px;overflow:hidden;background:#e5e7eb;}
 #rt .rt-oseg {display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75em;font-weight:700;min-width:1.4em;}
@@ -507,6 +511,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #rt .rt-tabs button[aria-selected="true"]{border-color:#f3700c}
 	body.dark-mode #rt .rt-ownbadge{background:#3f3719;color:#f19d6a}
 	body.dark-mode #rt .rt-otable th,body.dark-mode #rt .rt-otable td{border-bottom:1px solid #2c313a}
+	body.dark-mode #rt .rt-otable .rt-osort:hover,body.dark-mode #rt .rt-otable .rt-osort:focus-visible{outline:2px solid #f3700c}
+	body.dark-mode #rt .rt-otable .rt-osort.is-on{color:#f7a364}
 	body.dark-mode #rt .rt-otable td small{color:#9a9da2}
 	body.dark-mode #rt .rt-obar{background:#242629}
 	body.dark-mode #rt .rt-olog li{border-bottom:1px solid #2c313a}
@@ -680,7 +686,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/ratings/js/ratings.js?v=2" defer></script>
+	<script src="/ratings/js/ratings.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -64,7 +64,13 @@
 		var box = $("rt-obody");
 		if (O.v === "pages") {
 			var list = OWN.pages.filter(function (x) { return ownMatch(x.p); });
-			box.innerHTML = '<table class="rt-otable"><thead><tr><th>Page</th><th class="n">Ratings</th><th>Stars (5 → 1)</th><th class="n">Average</th><th class="n">Fair score</th><th>Last rated</th></tr></thead><tbody>' +
+			var key = OSORT[O.s] || OSORT.last, dir = O.d;
+			list.sort(function (a, b) { var A = key(a), B = key(b), r = typeof A === "string" ? A.localeCompare(B) : (A - B); return (r * dir) || ((b.last || 0) - (a.last || 0)); });
+			var th = function (k, label, cls) {
+				var on = O.s === k, arrow = on ? (O.d > 0 ? " ▲" : " ▼") : "";
+				return '<th class="' + (cls || "") + '" aria-sort="' + (on ? (O.d > 0 ? "ascending" : "descending") : "none") + '"><button type="button" class="rt-osort' + (on ? " is-on" : "") + '" data-s="' + k + '" title="Sort by ' + label + '">' + label + arrow + "</button></th>";
+			};
+			box.innerHTML = '<table class="rt-otable"><thead><tr>' + th("page", "Page") + th("n", "Ratings", "n") + th("five", "Stars (5 → 1)") + th("avg", "Average", "n") + th("b", "Fair score", "n") + th("last", "Last rated") + "</tr></thead><tbody>" +
 				(list.map(function (x) {
 					var inf = info(x.p), tot = x.n || 1;
 					var bar = [4, 3, 2, 1, 0].map(function (i) { var c = x.h[i] || 0; return c ? '<span class="rt-oseg rt-oseg' + (i + 1) + '" style="flex-grow:' + c + '" title="' + c + " × " + (i + 1) + ' stars">' + c + "</span>" : ""; }).join("");
@@ -73,13 +79,35 @@
 				}).join("") || '<tr><td colspan="6">No rated pages match.</td></tr>') + "</tbody></table>";
 		} else {
 			var lg = (OWN.log || []).filter(function (x) { return ownMatch(x.p); });
-			box.innerHTML = (lg.length ? '<ul class="rt-olog">' + lg.map(function (x) {
+			var LS = { new: function (a, b) { return b.t - a.t; }, old: function (a, b) { return a.t - b.t; }, hi: function (a, b) { return b.s - a.s || b.t - a.t; }, lo: function (a, b) { return a.s - b.s || b.t - a.t; } };
+			lg.sort(LS[O.ls] || LS.new);
+			var lsb = function (k, l) { return '<button type="button" class="rt-chip" data-ls="' + k + '" aria-pressed="' + ((O.ls || "new") === k) + '">' + l + "</button>"; };
+			box.innerHTML = '<div class="rt-chips rt-olsort">Sort: ' + lsb("new", "Newest") + lsb("old", "Oldest") + lsb("hi", "Most stars") + lsb("lo", "Fewest stars") + "</div>" + (lg.length ? '<ul class="rt-olog">' + lg.map(function (x) {
 				var inf = info(x.p);
 				return "<li>" + stars(x.s) + ' <a href="' + esc(x.p) + '">' + esc(inf.t) + '</a> <small>' + esc(ago(x.t)) + " · " + esc(new Date(x.t).toLocaleString()) + (x.o ? " · changed from " + x.o + "★" : "") + "</small></li>";
 			}).join("") + "</ul>" : '<p class="tu-note">No votes logged yet.</p>') +
 				'<p class="tu-note">Each vote is logged from Dec 12, 2026 (the newest 1,000 are kept). Earlier votes only show in the Pages tab as star counts.</p>';
 		}
 	}
+	/* sortable owner table (2026-12-13): click a heading; again = other direction; kept in localStorage mes-ratings:osort */
+	var OSORT = {
+		page: function (x) { return (info(x.p).t || x.p).toLowerCase(); },
+		n: function (x) { return x.n || 0; },
+		five: function (x) { var h = x.h || []; return (h[4] || 0) * 1e6 + (h[3] || 0) * 1e3 - (h[0] || 0) - (h[1] || 0); },
+		avg: function (x) { return x.avg != null ? x.avg : -1; },
+		b: function (x) { return x.b != null ? x.b : -1; },
+		last: function (x) { return x.last || 0; }
+	};
+	try { var os = JSON.parse(localStorage.getItem("mes-ratings:osort") || "null"); if (os && OSORT[os.s]) { O.s = os.s; O.d = os.d === 1 ? 1 : -1; } } catch (e) { /* ignore */ }
+	if (!O.s) { O.s = "last"; O.d = -1; }
+	$("rt-obody").addEventListener("click", function (e) {
+		var ls = e.target.closest("[data-ls]"); if (ls) { O.ls = ls.getAttribute("data-ls"); ownRender(); return; }
+		var b = e.target.closest("[data-s]"); if (!b) return;
+		var k = b.getAttribute("data-s");
+		if (O.s === k) O.d = -O.d; else { O.s = k; O.d = k === "page" ? 1 : -1; }
+		try { localStorage.setItem("mes-ratings:osort", JSON.stringify({ s: O.s, d: O.d })); } catch (e2) { /* ignore */ }
+		ownRender();
+	});
 	$("rt-otabs").addEventListener("click", function (e) { var b = e.target.closest("[data-o]"); if (!b) return; O.v = b.getAttribute("data-o"); ownRender(); });
 	var oqt; $("rt-oq").addEventListener("input", function () { clearTimeout(oqt); var v = this.value; oqt = setTimeout(function () { O.q = v.trim().slice(0, 80); ownRender(); }, 150); });
 

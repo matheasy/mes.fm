@@ -59,6 +59,10 @@
 #rt .rt-otable {width:100%;border-collapse:collapse;font-size:.92em;}
 #rt .rt-otable th, #rt .rt-otable td {padding:.45em .5em;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top;}
 #rt .rt-otable .n {text-align:right;white-space:nowrap;}
+#rt .rt-otable .rt-osort {all:unset;cursor:pointer;font-weight:700;white-space:nowrap;border-radius:4px;padding:0 .15em;}
+#rt .rt-otable .rt-osort:hover, #rt .rt-otable .rt-osort:focus-visible {text-decoration:underline;outline:2px solid #b45309;outline-offset:1px;}
+#rt .rt-otable .rt-osort.is-on {color:#b45309;}
+html body.dark-mode #rt .rt-otable .rt-osort.is-on {color:#fbbf24;}
 #rt .rt-otable td small {display:block;color:#6b7280;font-size:.8em;margin-top:.15em;}
 #rt .rt-obar {display:flex;min-width:9em;height:1.2em;border-radius:4px;overflow:hidden;background:#e5e7eb;}
 #rt .rt-oseg {display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75em;font-weight:700;min-width:1.4em;}
