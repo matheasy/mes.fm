@@ -472,7 +472,7 @@ APPS = {
                     tag="Where strikes were reported, what happened to Hormuz shipping and energy, with every source linked.", accent="#4a5d73", dark="#2f3e4f", tint="#e5ebf2",
                     desc="Free Iran war tracker: a map of reported strikes on Iran and by Iran and its allies in the June 2025 and 2026 wars, each dated and linked to its source; ships through the Strait of Hormuz each day (IMF PortWatch); reported damage to energy sites; oil and gas prices; published US cost estimates; prediction-market odds; news headlines and official statements.",
                     meta_desc="Iran war tracker: map of reported strikes both ways with sources, Strait of Hormuz ship traffic, energy damage, oil prices, war costs and news.",
-                    js_v="6", lib_from=["signals"], js_parts=["data.js"], pre_js=["/main_js/panel-view.js"],
+                    js_v="7", lib_from=["signals"], js_parts=["data.js"], pre_js=["/main_js/panel-view.js"],
                     nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals?tab=geo'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/world-war-odds'>War Odds</a></li>",
                     menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals?tab=geo\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/world-war-odds\">MES World War Odds</a></li>"),
     # MES Debt Clock (2026-10-25, mes.fm/debt-clock): US / world / Canada government debt as running estimates (last official figure + average change over a stated window).
@@ -501,7 +501,7 @@ APPS = {
                     tag="Every plane in the sky near you, live, free and without an account.", accent="#0e5aa7", dark="#0a3f78", tint="#dbeafe",
                     desc="Free live flight tracker: see the planes flying near you or anywhere on a world map, coloured by altitude and moving almost in real time. Click a plane for its flight number, registration, aircraft type, altitude, speed, climb rate, squawk, usual route and the trail it has flown; follow it, filter by altitude, military, helicopters or emergencies, and search by callsign or registration. Open ADS-B data from adsb.lol.",
                     meta_desc="Free live flight tracker map: planes near you by altitude, with flight number, aircraft type, route, speed and trail. Search by callsign. No sign-up.",
-                    js_v="2", pre_js=["/main_js/panel-view.js"]),
+                    js_v="3", pre_js=["/main_js/panel-view.js"]),
     "debt-clock": dict(title="MES Debt Clock", page_title="Debt Clock: US National Debt, World Debt and Canada's Debt, Live Estimate",
                        tag="The national debt, ticking: from official figures, with the maths shown.", accent="#9b1c31", dark="#6b1220", tint="#f9e3e6",
                        desc="Free live debt clock: a running estimate of the US national debt from the Treasury's daily figures, plus world government debt and Canada's federal debt, the share per person, household and taxpayer, debt-to-GDP, interest per second, the deficit, and charts back to 1790. Every number shows its source and how it is estimated.",
