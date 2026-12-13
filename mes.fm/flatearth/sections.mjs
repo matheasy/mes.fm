@@ -31,7 +31,7 @@ export const SECTIONS = [
     id: "flatearth-posts",
     title: "Posts",
     items: [
-  { href: "https://mes.fm/freemason-flat-earther", title: "Freemason Flat Earther? Cameron ThomMASON with Username @holisticnut33 🫓🌚👀" },
+  { href: "https://mes.fm/freemason-flat-earther", title: "Freemason Flat Earther? Cameron ThoMASON with Username @holisticnut33 🫓🌚👀" },
   { href: "https://mes.fm/tim-pool-flat-earth-dave-clowns", title: "Tim Pool Interviews Flat Earth Dave — Not Even His Lowest Interview" },
   { href: "https://mes.fm/richard-gage-flat-earth", title: "Mr. Richard Gage Doesn't Know if the Earth Is Round or Flat" },
     ],
