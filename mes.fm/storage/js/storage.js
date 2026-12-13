@@ -1521,7 +1521,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 		h += '<p><b>' + N(gs.length) + (gs.length === 1 ? ' set</b> of files has' : ' sets</b> of files have') + ' exactly the same size (' + N(files) + ' files). If they are copies, keeping one of each would free up to <b>' + B(waste) + '</b>. Same size doesn\'t prove same contents:</p>';
 		if (hashRun && !hashRun.done) h += '<div class="st-hashbar"><b id="st-hashfill"></b></div><p id="st-hashtxt" class="tu-note">Reading…</p><div class="tu-row"><button type="button" class="tu-btn tu-btn--ghost" id="st-hashstop">Stop</button></div>';
 		else if (mode === 'demo') h += '<p class="tu-note">The made-up example has no real files to read, so contents can\'t be checked. Scan a real folder to try it.</p>';
-		else h += '<div class="tu-row"><button type="button" class="tu-btn tu-btn--primary" id="st-hash">Check contents (reads these files)</button></div><p class="tu-note">This reads the ' + N(files) + ' files above (' + B(totalOf(gs)) + ') on your computer to compare fingerprints. Nothing is uploaded. Big folders can take a while.</p>';
+		else if (src && src.kind === 'native') h += '<p class="tu-note">The app only reads names and sizes, not what is inside the files, so open two files of a set to see if they really are the same.</p>';
+		else h += '<div class="tu-row"><button type="button" class="tu-btn tu-btn--primary" id="st-hash">Check contents (reads these files)</button></div><p class="tu-note">This reads the ' + N(files) + ' files above (' + B(totalOf(gs)) + ') ' + (isPhone ? 'on this device' : 'on your computer') + ' to compare fingerprints. Nothing is uploaded. Big folders can take a while.</p>';
 		return h + gs.slice(0, 150).map(groupHtml).join('') + (gs.length > 150 ? '<p class="tu-note">The 150 biggest sets are shown.</p>' : '');
 	}
 	function totalOf(gs) { var t = 0; gs.forEach(function (g) { t += g.size * g.ids.length; }); return t; }
