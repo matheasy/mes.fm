@@ -708,7 +708,7 @@
 },
 "/mortgagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-04",
+"updated":"2026-12-12",
 "type":"Calculator"
 },
 "/narration":{
@@ -988,7 +988,7 @@
 },
 "/site-index":{
 "added":"2026-10-03",
-"updated":"2026-12-06",
+"updated":"2026-12-12",
 "type":"Tool"
 },
 "/site-traffic":{
