@@ -1840,6 +1840,11 @@
 	/* ---- search + builder wiring ---------------------------------------- */
 
 	searchEl.addEventListener("input", applySearch);
+	/* ?q=word opens the page already searching (used by the /edits list-icon picker, 2026-12-12). */
+	try {
+		var q0 = new URLSearchParams(location.search).get("q");
+		if (q0) { searchEl.value = q0.slice(0, 60); applySearch(); }
+	} catch (e) {}
 
 	$("emo-builder-copy").addEventListener("click", function () {
 		if (!builderInput.value) return;

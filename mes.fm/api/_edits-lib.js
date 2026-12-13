@@ -23,11 +23,12 @@
     function kindName(k, names) { if (names && typeof names[k] === "string" && names[k]) return names[k]; if (KIND_NAME[k]) return KIND_NAME[k]; var s = String(k).replace(/-/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); }
     function kindOne(k, names) { return (names && names[k]) || KIND_ONE[k] || kindName(k); }
     /* Tab settings kept on the server (edits:meta), so every device shows the same: names, pinned lists, order mode (custom = dragged, az = A-Z). */
+    /* Built-in lists (fix, app, mirror, other) keep their slug but may show any name the user picks (2026-12-12). */
     function cleanName(name) { return String(name || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40); }
     function cleanMeta(m) {
         m = m && typeof m === "object" ? m : {};
         var names = {}, pins = [];
-        if (m.names && typeof m.names === "object") Object.keys(m.names).slice(0, 300).forEach(function (k) { var n = cleanName(m.names[k]); if (okKind(k) && n && kindSlug(n) === k) names[k] = n; });
+        if (m.names && typeof m.names === "object") Object.keys(m.names).slice(0, 300).forEach(function (k) { var n = cleanName(m.names[k]); if (okKind(k) && n && (kindSlug(n) === k || KINDS.indexOf(k) >= 0)) names[k] = n; });
         if (Array.isArray(m.pins)) m.pins.slice(0, 100).forEach(function (k) { if (typeof k === "string" && (okKind(k) || k === "all" || k === "queue") && pins.indexOf(k) < 0) pins.push(k); });
         var icons = {};
         if (m.icons && typeof m.icons === "object") Object.keys(m.icons).slice(0, 300).forEach(function (k) { var ic = cleanIcon(m.icons[k]); if ((okKind(k) || k === "all" || k === "queue") && ic) icons[k] = ic; });

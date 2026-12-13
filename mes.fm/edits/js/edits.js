@@ -23,11 +23,12 @@
     function kindName(k, names) { if (names && typeof names[k] === "string" && names[k]) return names[k]; if (KIND_NAME[k]) return KIND_NAME[k]; var s = String(k).replace(/-/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); }
     function kindOne(k, names) { return (names && names[k]) || KIND_ONE[k] || kindName(k); }
     /* Tab settings kept on the server (edits:meta), so every device shows the same: names, pinned lists, order mode (custom = dragged, az = A-Z). */
+    /* Built-in lists (fix, app, mirror, other) keep their slug but may show any name the user picks (2026-12-12). */
     function cleanName(name) { return String(name || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40); }
     function cleanMeta(m) {
         m = m && typeof m === "object" ? m : {};
         var names = {}, pins = [];
-        if (m.names && typeof m.names === "object") Object.keys(m.names).slice(0, 300).forEach(function (k) { var n = cleanName(m.names[k]); if (okKind(k) && n && kindSlug(n) === k) names[k] = n; });
+        if (m.names && typeof m.names === "object") Object.keys(m.names).slice(0, 300).forEach(function (k) { var n = cleanName(m.names[k]); if (okKind(k) && n && (kindSlug(n) === k || KINDS.indexOf(k) >= 0)) names[k] = n; });
         if (Array.isArray(m.pins)) m.pins.slice(0, 100).forEach(function (k) { if (typeof k === "string" && (okKind(k) || k === "all" || k === "queue") && pins.indexOf(k) < 0) pins.push(k); });
         var icons = {};
         if (m.icons && typeof m.icons === "object") Object.keys(m.icons).slice(0, 300).forEach(function (k) { var ic = cleanIcon(m.icons[k]); if ((okKind(k) || k === "all" || k === "queue") && ic) icons[k] = ic; });
@@ -693,19 +694,33 @@
     }
     var qPos = {};
     function queueList() { return items.filter(function (x) { return x.qo && (x.st === "todo" || x.st === "doing"); }).sort(function (a, b) { return a.qo - b.qo; }); }
+    /* #mh370, #new-apps, #queue, #all in the address opens that list (slug or shown name); the hash follows the list you pick, so it can be bookmarked / shared (2026-12-12). */
+    var hashK = hashNow();
+    function hashNow() { try { return decodeURIComponent(location.hash.slice(1)).trim(); } catch (e) { return ""; } }
+    function hashMatch(h, kinds) {
+        var low = h.toLowerCase(), sl = E.kindSlug(h);
+        if (low === "all" || low === "queue") return low;
+        if (kinds.indexOf(h) >= 0) return h;
+        if (kinds.indexOf(sl) >= 0) return sl;
+        return kinds.filter(function (k) { return KN(k).toLowerCase() === low || E.kindSlug(KN(k)) === sl; })[0] || "";
+    }
+    function setHash(k) { var want = k ? "#" + k : ""; if (location.hash !== want && history.replaceState) history.replaceState(null, "", location.pathname + location.search + want); }
+    window.addEventListener("hashchange", function () { var h = hashNow(); if (h && h !== pref.k) { hashK = h; render(); } });
     function render() {
         pendingRender = false;
         qPos = {}; queueList().forEach(function (x, i) { qPos[x.id] = i + 1; });
         $("ed-qnote").hidden = pref.k !== "queue";
         var c = E.counts(items, hideKs()), kinds = E.kindsOf(items, userKinds());
+        if (hashK) { var hk = hashMatch(hashK, kinds); if (hk) { pref.k = hk; pref.tool = ""; hashK = ""; savePref(); setTimeout(syncKind, 0); } }
         if (pref.k !== "all" && pref.k !== "queue" && kinds.indexOf(pref.k) < 0) pref.k = "fix";
+        if (!hashK) setHash(pref.k);
         paintTabs(kinds, c);
         var ks = $("ed-kind"), kh = kinds.slice().sort(byName).map(function (k) { return '<option value="' + esc(k) + '">' + esc(KN(k)) + "</option>"; }).join("");
         if (ks.__html !== kh) { var kv = ks.value; ks.innerHTML = kh; ks.__html = kh; if (kv) ks.value = kv; }
         if (window.MESSelect && !ks.__ss && ks.options.length >= 10) MESSelect.enhance(ks, { placeholder: "Find a list…", noun: "lists" });
         root.querySelectorAll(".ed-chip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.st === pref.st ? "true" : "false"); });
-        $("ed-addlbl").textContent = pref.k === "app" ? "New app idea" : pref.k === "fix" ? "New fix" : pref.k === "mirror" ? "New mirror to make" : pref.k === "all" || pref.k === "queue" ? "New item" : "New item in " + KN(pref.k);
-        $("ed-listact").hidden = !isUserList(pref.k);
+        $("ed-addlbl").textContent = meta.names[pref.k] && E.KINDS.indexOf(pref.k) >= 0 ? "New item in " + KN(pref.k) : pref.k === "app" ? "New app idea" : pref.k === "fix" ? "New fix" : pref.k === "mirror" ? "New mirror to make" : pref.k === "all" || pref.k === "queue" ? "New item" : "New item in " + KN(pref.k);
+        $("ed-listact").hidden = pref.k === "all" || pref.k === "queue"; $("ed-dellist").hidden = !isUserList(pref.k);
         $("ed-fstar").checked = !!pref.star; $("ed-sort").value = pref.sort; $("ed-sort").disabled = pref.k === "queue";
         $("ed-cols").value = String(pref.cols || 1); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false; $("ed-liveon").checked = pref.live !== false; $("ed-clon").checked = pref.cl !== false; $("ed-rallon").checked = !!pref.rall;
         paintTools();
@@ -942,7 +957,7 @@
     root.querySelector(".ed-tabs").addEventListener("click", function (e) {
         if (Date.now() - tabDragged < 400) { e.preventDefault(); return; }
         if (e.target.closest("#ed-newlist")) { newList(); return; }
-        var b = e.target.closest(".ed-tab"); if (!b) return; pref.k = b.dataset.k; pref.tool = ""; savePref(); render(); syncKind();
+        var b = e.target.closest(".ed-tab"); if (!b) return; hashK = ""; pref.k = b.dataset.k; pref.tool = ""; savePref(); render(); syncKind();
     });
     function paintTabs(kinds, c) {
         var box = $("ed-tablist"), many = kinds.length + 2 > 9, find = $("ed-tfind"), q = many ? E.kindSlug(find.value).replace(/-/g, "") : "";
@@ -992,7 +1007,7 @@
             .catch(function (e) { toast(e.message || "Couldn't save the list settings"); });
     }
     /* What the user typed as a list name, kept when it differs from the plain one made from the slug (so "AI" stays "AI", not "Ai"). */
-    function keepName(k, typed) { var n = E.cleanName(typed); if (n && E.kindSlug(n) === k && n !== E.kindName(k)) meta.names[k] = n; else delete meta.names[k]; }
+    function keepName(k, typed) { var n = E.cleanName(typed); if (n && (E.kindSlug(n) === k || E.KINDS.indexOf(k) >= 0) && n !== E.KIND_NAME[k] && n !== E.kindName(k, {})) meta.names[k] = n; else delete meta.names[k]; }
     $("ed-tpin").onclick = function () {
         var k = pref.k, i = meta.pins.indexOf(k);
         if (i >= 0) meta.pins.splice(i, 1); else meta.pins.push(k);
@@ -1000,6 +1015,16 @@
     };
     /* List icon: pick an emoji (or type one) for the list you are on; kept in meta.icons on the server. */
     var ICON_CHOICES = ["🔧","🛠️","💡","🪞","🗒","🗂","📋","⭐","🔥","✅","📌","🚀","🎨","🎮","🧮","📈","💰","🪙","🐝","🎬","🎵","📷","📝","📚","🧪","⚛️","🌍","🗺️","🏠","🚗","❤️","🤖","🔍","📣","🧹","⏰"];
+    var emojiP = null;
+    function emojiList() {
+        if (!emojiP) emojiP = fetch("/emoji/js/emoji.js").then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.text(); }).then(function (t) {
+            var out = [], seen = {}, re = /\{ c: "([^"]+)", n: "([^"]*)"(?:, k: "([^"]*)")?/g, m;
+            while ((m = re.exec(t))) if (!seen[m[1]]) { seen[m[1]] = 1; out.push({ c: m[1], n: m[2].toLowerCase(), k: (m[3] || "").toLowerCase() }); }
+            if (!out.length) throw new Error("no emoji");
+            return out;
+        }).catch(function (e) { emojiP = null; throw e; });
+        return emojiP;
+    }
     $("ed-ticon").onclick = function (e) {
         e.stopPropagation();
         var old = $("ed-iconpop"); if (old) { old.remove(); return; }
@@ -1007,7 +1032,8 @@
         var pop = document.createElement("div"); pop.id = "ed-iconpop"; pop.className = "ed-iconpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Icon for this list");
         pop.innerHTML = '<div class="ed-iconhd">Icon for “' + esc(k === "all" ? "All" : k === "queue" ? "Queue" : KN(k)) + '”</div><div class="ed-icongrid">'
             + ICON_CHOICES.map(function (c) { return '<button type="button" class="ed-iconbtn' + (c === cur ? " is-on" : "") + '" data-ic="' + c + '" aria-label="' + c + '">' + c + "</button>"; }).join("")
-            + '</div><div class="ed-iconrow"><input type="text" id="ed-iconown" maxlength="8" placeholder="Or type / paste one" aria-label="Your own icon" value="' + esc(cur) + '"><button type="button" class="ed-tctl" id="ed-iconok">Use</button><button type="button" class="ed-tctl" id="ed-icondef">Default</button></div>';
+            + '</div><div class="ed-iconrow"><input type="search" id="ed-iconq" placeholder="Search all emoji…" aria-label="Search all emoji (from the MES Emoji Copier)"></div><div class="ed-icongrid" id="ed-iconres" hidden></div>'
+            + '<div class="ed-iconrow"><input type="text" id="ed-iconown" maxlength="8" placeholder="Or type / paste one" aria-label="Your own icon" value="' + esc(cur) + '"><button type="button" class="ed-tctl" id="ed-iconok">Use</button><button type="button" class="ed-tctl" id="ed-icondef">Default</button></div>';
         this.parentNode.appendChild(pop);
         var set = function (v) {
             var c = E.cleanIcon(v); meta.icons = meta.icons || {};
@@ -1015,6 +1041,23 @@
             pop.remove(); saveMeta(c ? "Icon set" : "Icon back to the default");
         };
         pop.addEventListener("click", function (ev) { ev.stopPropagation(); var b = ev.target.closest("[data-ic]"); if (b) set(b.getAttribute("data-ic")); });
+        /* Search every emoji of mes.fm/emoji: its list (c = emoji, n = name, k = keywords) is read from the page's own script the first time you type. */
+        var qT = 0;
+        $("ed-iconq").oninput = function () {
+            var q = this.value.trim().toLowerCase(), res = $("ed-iconres");
+            clearTimeout(qT);
+            qT = setTimeout(function () {
+                if (!q) { res.hidden = true; res.innerHTML = ""; return; }
+                emojiList().then(function (list) {
+                    var words = q.split(/\s+/), hits = list.filter(function (e) { var t = e.n + " " + e.k; return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 56);
+                    res.hidden = false;
+                    res.innerHTML = hits.length ? hits.map(function (e) { return '<button type="button" class="ed-iconbtn" data-ic="' + esc(e.c) + '" title="' + esc(e.n) + '" aria-label="' + esc(e.n) + '">' + esc(e.c) + "</button>"; }).join("")
+                        : '<span class="ed-note" style="grid-column:1/-1">No emoji called that.</span>';
+                    res.insertAdjacentHTML("beforeend", '<a class="ed-note" style="grid-column:1/-1" href="/emoji?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">More on the Emoji Copier ↗</a>');
+                }, function () { res.hidden = false; res.innerHTML = '<a class="ed-note" style="grid-column:1/-1" href="/emoji?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Search on the Emoji Copier ↗</a>'; });
+            }, 150);
+        };
+        $("ed-iconq").onkeydown = function (ev) { if (ev.key === "Enter") { var b = $("ed-iconres").querySelector("[data-ic]"); if (b) set(b.getAttribute("data-ic")); } };
         $("ed-iconok").onclick = function () { set($("ed-iconown").value); };
         $("ed-icondef").onclick = function () { set(""); };
         $("ed-iconown").onkeydown = function (ev) { if (ev.key === "Enter") set(this.value); if (ev.key === "Escape") pop.remove(); };
@@ -1036,9 +1079,15 @@
     function saveKinds(a) { lsSet(KINDS_KEY, JSON.stringify(a)); }
     /* Rename: every item moves to the new list slug (the name shown is made from it). */
     $("ed-rename").onclick = function () {
-        var old = pref.k; if (!isUserList(old)) return;
+        var old = pref.k; if (old === "all" || old === "queue") return;
         var name = prompt("New name for the list “" + KN(old) + "” (letters, digits, spaces and / are fine, e.g. 9/11):", KN(old));
         if (name == null) return;
+        if (!isUserList(old)) {
+            /* Built-in list (Fixes, New apps, Mirrors, Other): only the name shown changes; its items stay where they are. Empty = the default name. */
+            var nm = E.cleanName(name), sl = E.kindSlug(nm);
+            if (nm && sl !== old && E.kindsOf(items, userKinds()).indexOf(sl) >= 0) { toast("There is already a list called “" + KN(sl) + "”."); return; }
+            keepName(old, nm); saveMeta(nm ? "Renamed to “" + KN(old) + "”" : "Name back to “" + KN(old) + "”"); return;
+        }
         var k = E.kindSlug(name);
         if (!E.okKind(k)) { toast("Use at least two characters for the name."); return; }
         if (k === old) { if (E.cleanName(name) !== KN(old)) { keepName(k, name); saveMeta("Renamed to “" + KN(k) + "”"); } else toast("That is already its name."); return; }

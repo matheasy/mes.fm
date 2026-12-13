@@ -209,3 +209,5 @@ html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(-
 
 #ed .ed-rhide {margin-left:auto;}
 #ed .ed-rfolded {opacity:0.9;}
+#ed #ed-iconres {max-height:12em; overflow:auto; margin-top:0.45em;}
+#ed #ed-iconres a.ed-note {padding:0.3em 0.1em;}
