@@ -2484,7 +2484,18 @@
 	var ML = ['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/', 'https://unpkg.com/maplibre-gl@5.24.1/dist/'];
 	function loadScript(s) { return new Promise(function (ok, no) { var e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = no; document.head.appendChild(e); }); }
 	function loadCss(h) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); }
-	async function loadML() { for (var i = 0; i < ML.length; i++) { try { loadCss(ML[i] + 'maplibre-gl.css'); await loadScript(ML[i] + 'maplibre-gl.js'); if (window.maplibregl) return; } catch (e) { /* next */ } } throw new Error('map'); }
+	/* Arabic, Persian and Hebrew place names on the map need MapLibre's RTL text plugin: without it the letters are drawn
+	   backwards and unjoined (العراق came out as separate letters in reverse). Lazy: only fetched once such a label is drawn. */
+	function loadRTL() {
+		try {
+			if (!window.maplibregl || !maplibregl.setRTLTextPlugin) return;
+			if (maplibregl.getRTLTextPluginStatus && maplibregl.getRTLTextPluginStatus() !== 'unavailable') return;
+			maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true).catch(function () {
+				try { maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js', true); } catch (e) { /* ignore */ }
+			});
+		} catch (e) { /* labels stay as they are */ }
+	}
+	async function loadML() { for (var i = 0; i < ML.length; i++) { try { loadCss(ML[i] + 'maplibre-gl.css'); await loadScript(ML[i] + 'maplibre-gl.js'); if (window.maplibregl) { loadRTL(); return; } } catch (e) { /* next */ } } throw new Error('map'); }
 	var isDark = function () { return document.body.classList.contains('dark-mode'); };
 	var styleUrl = function () { return 'https://tiles.openfreemap.org/styles/' + (isDark() ? 'dark' : 'positron'); };
 	function addLayers() {
