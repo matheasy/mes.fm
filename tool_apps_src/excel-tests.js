@@ -253,7 +253,11 @@ eq(O.lookCss({ color: "000000" }, true).css.indexOf("color:#000000") < 0, true, 
 // chart drawing
 var ch0 = { title: "T", legend: "r", axes: { 1: { id: "1", kind: "cat" }, 2: { id: "2", kind: "val", grid: true } }, plots: [] };
 var svg = O.chartSvg(ch0, { title: "T", plots: [{ type: "bar", dir: "col", grouping: "clustered", gap: 150, overlap: 0, axes: ["1", "2"], series: [{ name: "A", values: [1, 2, 3], cats: ["x", "y", "z"], color: "4472C4" }, { name: "B", values: [3, null, 1], cats: ["x", "y", "z"], color: "ED7D31" }] }] }, { w: 400, h: 240 });
-eq([(svg.match(/<rect/g) || []).length, /<svg/.test(svg), svg.indexOf(">T<") > 0], [1 + 5 + 2, true, true], "column chart: background + 5 bars + 2 legend swatches");
+eq([(svg.replace(/<defs>[\s\S]*?<\/defs>/g, "").match(/<rect/g) || []).length, /<svg/.test(svg), svg.indexOf(">T<") > 0], [1 + 5 + 2, true, true], "column chart: background + 5 bars + 2 legend swatches");
+// scatter: two value axes; the vertical one is the left / right one, the horizontal min cuts the data, date labels use the axis format
+var chS = { legend: "t", axes: { 10: { id: "10", kind: "val", pos: "b", min: 45969, fmt: "mmm\\/yyyy", linked: false }, 11: { id: "11", kind: "val", pos: "l", min: 0.25, fmt: "h:mm" } }, plots: [] };
+var svgS = O.chartSvg(chS, { plots: [{ type: "scatter", style: "lineMarker", axes: ["10", "11"], series: [{ name: "Sleep", values: [0.3, 0.32, 0.35], xs: [45900, 46000, 46100], color: "4472C4", dash: "sysDash" }] }] }, { w: 600, h: 300, fmt: function (v, f) { return /h:mm/.test(f || "") ? "7:12" : /yyyy/.test(f || "") ? "Nov/2025" : String(v); } });
+eq([/clipPath/.test(svgS), /stroke-dasharray/.test(svgS), /\d:\d\d</.test(svgS), /20\d\d</.test(svgS)], [true, true, true, true], "scatter chart: y axis from the left axis (times), dates across, clipped, dashed");
 var pie = O.chartSvg({ legend: null, axes: {} }, { title: null, plots: [{ type: "pie", axes: [], series: [{ name: "P", values: [1, 1, 2], cats: ["a", "b", "c"], ptColors: ["111111", "222222", "333333"], color: "111111" }] }] }, { w: 300, h: 200 });
 eq((pie.match(/<path/g) || []).length, 3, "pie slices");
 eq(O.nice(0, 207, 5).ticks, [0, 50, 100, 150, 200, 250], "nice axis ticks");

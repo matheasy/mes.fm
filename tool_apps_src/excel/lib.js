@@ -918,11 +918,12 @@
 		if (ta === 1) return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 		return a < b ? -1 : a > b ? 1 : 0;
 	}
-	var FILTER_OPS = { contains: "contains", notcontains: "does not contain", eq: "equals", neq: "is not", begins: "begins with", ends: "ends with", gt: ">", ge: "≥", lt: "<", le: "≤", blank: "is empty", notblank: "is not empty" };
+	var FILTER_OPS = { contains: "contains", notcontains: "does not contain", eq: "equals", neq: "is not", begins: "begins with", ends: "ends with", gt: ">", ge: "≥", lt: "<", le: "≤", blank: "is empty", notblank: "is not empty", "in": "shows" };
 	function matchFilter(value, text, f) {
 		var t = (text == null ? "" : String(text)), lo = t.toLowerCase(), q = String(f.v == null ? "" : f.v), ql = q.toLowerCase().trim();
 		var empty = value == null || value === "";
 		switch (f.op) {
+			case "in": return (f.vals || []).indexOf(t.trim()) >= 0;   // a ticked-values list (table header menu), by the shown text
 			case "blank": return empty;
 			case "notblank": return !empty;
 			case "contains": return lo.indexOf(ql) >= 0;
@@ -950,7 +951,7 @@
 		for (var r = start; r < opts.nrows; r++) {
 			if (hid && hid(r)) continue;
 			var ok = true;
-			if (hasF) for (var i = 0; i < opts.filters.length; i++) { var f = opts.filters[i]; if (!matchFilter(opts.value(r, f.c), opts.text(r, f.c), f)) { ok = false; break; } }
+			if (hasF) for (var i = 0; i < opts.filters.length; i++) { var f = opts.filters[i]; if (f.r1 != null && (r < f.r1 || r > f.r2)) continue; if (!matchFilter(opts.value(r, f.c), opts.text(r, f.c), f)) { ok = false; break; } }
 			if (ok) rows.push(r);
 		}
 		if (hasS) {

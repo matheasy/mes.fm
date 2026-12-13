@@ -1244,11 +1244,17 @@
             }
             return null;
         }
+        // the covering tool shows a light / dark button of its own (e.g. /excel's ☀ in its top bar): no second one (2026-12-13)
+        function ownTheme(c) {
+            var bs = c.querySelectorAll("button[title],button[aria-label]");
+            for (var i = 0; i < bs.length; i++) { var x = bs[i]; if (x === fb || !x.offsetParent) continue; if (/\b(switch|toggle)\b.*\b(light|dark)\b|\bdark mode\b/i.test(x.title || x.getAttribute("aria-label") || "")) return true; }
+            return false;
+        }
         function paint() { if (fb) { var d = document.body.classList.contains("dark-mode") || document.body.classList.contains("dark"); fb.textContent = d ? "☀︎" : "☾︎"; fb.title = d ? "Switch to light" : "Switch to dark"; fb.setAttribute("aria-label", fb.title); } }
         function check() {
             if (document.hidden) return;
             var b = hdr(), c = b && cover();
-            var need = !!(c && !c.contains(b) && !c.querySelector(".mes-ptheme:not([hidden])"));
+            var need = !!(c && !c.contains(b) && !c.querySelector(".mes-ptheme:not([hidden])") && !ownTheme(c));
             if (!need) { if (fb && fb.parentNode) fb.parentNode.removeChild(fb); return; }
             if (!fb) {
                 fb = document.createElement("button"); fb.type = "button"; fb.id = "mes-fillthemebtn";

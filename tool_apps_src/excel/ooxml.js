@@ -415,7 +415,8 @@
 			header: x.a.headerRowCount !== "0", totals: on(x.a.totalsRowCount) || +(x.a.totalsRowCount || 0) > 0 || on(x.a.totalsRowShown, false) && +(x.a.totalsRowCount || 0) > 0,
 			style: si ? si.a.name : "", rowStripes: si ? on(si.a.showRowStripes, false) : false, colStripes: si ? on(si.a.showColumnStripes, false) : false,
 			firstCol: si ? on(si.a.showFirstColumn, false) : false, lastCol: si ? on(si.a.showLastColumn, false) : false,
-			columns: kids(kid(x, "tableColumns"), "tableColumn").map(function (c) { return c.a.name; })
+			columns: kids(kid(x, "tableColumns"), "tableColumn").map(function (c) { return c.a.name; }),
+			filter: !!kid(x, "autoFilter")
 		};
 	}
 
@@ -556,17 +557,18 @@
 		var o = {}, sf = kid(sp, "solidFill"), ln = kid(sp, "ln");
 		if (sf) o.fill = dmlColor(sf, theme);
 		if (kid(sp, "noFill")) o.noFill = true;
-		if (ln) { var lf = kid(ln, "solidFill"); if (lf) o.line = dmlColor(lf, theme); if (kid(ln, "noFill")) o.noLine = true; if (ln.a.w) o.lw = +ln.a.w / 12700; }
+		if (ln) { var lf = kid(ln, "solidFill"); if (lf) o.line = dmlColor(lf, theme); if (kid(ln, "noFill")) o.noLine = true; if (ln.a.w) o.lw = +ln.a.w / 12700; var pd = kid(ln, "prstDash"); if (pd && pd.a.val && pd.a.val !== "solid") o.dash = pd.a.val; }
 		var gf = kid(sp, "gradFill"); if (gf && !o.fill) { var gs = all(gf, "gs")[0]; if (gs) o.fill = dmlColor(gs, theme); }
 		return o;
 	}
+	var chartClipN = 0;
 	function parseChart(s, theme) {
 		var x = xml(s), ch = kid(x, "chart");
 		if (!ch) return null;
 		var out = { title: null, autoDel: on(val(kid(ch, "autoTitleDeleted"))), legend: null, plots: [], axes: {}, visOnly: val(kid(ch, "plotVisOnly")) !== "0" };
 		var t = kid(ch, "title");
 		if (t) { out.title = richText(path(t, "tx", "rich")) || null; var tr = path(t, "tx", "strRef"); if (tr) out.titleRef = dataRef(path(t, "tx")); if (!out.title && !tr) out.title = ""; }
-		var lg = kid(ch, "legend"); if (lg) out.legend = val(kid(lg, "legendPos")) || "r";
+		var lg = kid(ch, "legend"); if (lg) { out.legend = val(kid(lg, "legendPos")) || "r"; var lml = path(lg, "layout", "manualLayout"); if (lml) { var lnum = function (k) { var e = kid(lml, k); return e ? +val(e) : null; }, ly = lnum("y"), lw2 = lnum("w"), lh = lnum("h"), lx2 = lnum("x"); if (ly != null && lw2 != null && lw2 > 0.45 && (lh == null || lh < 0.4)) out.legend = ly + (lh || 0) / 2 < 0.5 ? "t" : "b"; else if (lx2 != null && lw2 != null && lw2 < 0.45) out.legend = lx2 + lw2 / 2 < 0.5 ? "l" : "r"; } }
 		var cs = kid(x, "spPr"); if (cs) { var csf = kid(cs, "solidFill"); if (csf) out.bg = dmlColor(csf, theme); if (kid(cs, "noFill")) out.noBg = true; }
 		var pa = kid(ch, "plotArea"); if (!pa) return out;
 		pa.c.forEach(function (p) {
@@ -667,7 +669,7 @@
 		if (L.b) css += "font-weight:700;";
 		if (L.i) css += "font-style:italic;";
 		if (L.u || L.s) css += "text-decoration:" + (L.u ? "underline " : "") + (L.s ? "line-through" : "") + ";";
-		if (L.sz && L.sz !== 11) css += "font-size:" + Math.max(7, Math.min(20, L.sz * 96 / 72 * 0.92)).toFixed(1) + "px;";
+		if (L.sz && L.sz !== 11) css += "font-size:calc(" + Math.max(7, Math.min(20, L.sz * 96 / 72 * 0.92)).toFixed(1) + "px * var(--xl-z, 1));";
 		if (L.font && !/^(Calibri|Aptos( Narrow)?|Arial)$/i.test(L.font)) css += "font-family:'" + L.font.replace(/'/g, "") + "',Calibri,Carlito,sans-serif;";
 		if (L.ha) { var ha = { center: "center", centerContinuous: "center", right: "right", left: "left", justify: "justify", distributed: "center", fill: "left" }[L.ha]; if (ha) css += "text-align:" + ha + ";"; }
 		if (L.indent) css += "padding-left:" + (4 + L.indent * 9) + "px;";
@@ -679,7 +681,7 @@
 			if (b.b) sh.push("inset 0 -" + b.b.w + "px 0 0 " + col(b.b));
 			if (sh.length) css += "box-shadow:" + sh.join(",") + ";";
 		}
-		return { css: css, fill: !!fill, ha: L.ha || null, wrap: !!L.wrap, va: L.vaAlign || null, shadow: !!(L.bd && (L.bd.l || L.bd.r || L.bd.t || L.bd.b)) };
+		return { css: css, sz: L.sz || 11, b: !!L.b, fill: !!fill, ha: L.ha || null, wrap: !!L.wrap, va: L.vaAlign || null, shadow: !!(L.bd && (L.bd.l || L.bd.r || L.bd.t || L.bd.b)) };
 	}
 
 	/* ---------- conditional formatting ---------- */
@@ -836,17 +838,25 @@
 				items.slice(0, Math.floor((bottom - top) / (fs + 5))).forEach(function (it, i) { var y = Math.max(top, ly0) + i * (fs + 5); o.push(legendItem(lx, y, it, fs, ink, Math.floor((maxW - 18) / (fs * 0.55)))); });
 				if (lp === "l") left += maxW + 6; else right -= maxW + 6;
 			} else {
-				var rowY = lp === "t" ? top + 2 : bottom - fs - 2, x = left, perRow = [];
-				var widths = items.map(function (it) { return 18 + Math.min(String(it.name).length, 28) * fs * 0.55 + 10; }), total = widths.reduce(function (a, b) { return a + b; }, 0);
-				x = Math.max(left, (W - total) / 2);
-				items.forEach(function (it, i) { if (x + widths[i] > right && perRow.length) return; o.push(legendItem(x, rowY, it, fs, ink, 28)); x += widths[i]; perRow.push(i); });
-				if (lp === "t") top += fs + 10; else bottom -= fs + 10;
+				var widths = items.map(function (it) { return 18 + Math.min(String(it.name).length, 28) * fs * 0.55 + 10; }), rowsL = [[]], rw = 0, avail = right - left;
+				items.forEach(function (it, i) { if (rw + widths[i] > avail && rowsL[rowsL.length - 1].length) { rowsL.push([]); rw = 0; } rowsL[rowsL.length - 1].push(i); rw += widths[i]; });
+				rowsL = rowsL.slice(0, Math.max(1, Math.floor((bottom - top) * 0.4 / (fs + 5))));
+				var lh2 = rowsL.length * (fs + 5);
+				rowsL.forEach(function (row, k) {
+					var tot = row.reduce(function (a, i) { return a + widths[i]; }, 0), x = Math.max(left, left + (avail - tot) / 2), rowY = (lp === "t" ? top + 2 : bottom - lh2 - 2) + k * (fs + 5);
+					row.forEach(function (i) { o.push(legendItem(x, rowY, items[i], fs, ink, 28)); x += widths[i]; });
+				});
+				if (lp === "t") top += lh2 + 8; else bottom -= lh2 + 8;
 			}
 		}
 		if (isPie) { o.push(pieSvg(plots[0], left, top, right, bottom, ink, fs, fmt, bg)); o.push("</svg>"); return o.join(""); }
 		if (plots[0].type === "radar") { o.push(radarSvg(plots[0], left, top, right, bottom, ink, mute, gridC, fs, fmt)); o.push("</svg>"); return o.join(""); }
 		// value scales: primary + optional secondary
-		var axisOf = function (p, kind) { var ax = p.axes.map(function (id) { return ch.axes[id]; }).filter(Boolean); return ax.filter(function (a) { return kind === "val" ? a.kind === "val" : a.kind !== "val"; })[0] || (kind === "val" ? ax[ax.length - 1] : ax[0]) || {}; };
+		var axisOf = function (p, kind) {
+			var ax = p.axes.map(function (id) { return ch.axes[id]; }).filter(Boolean);
+			if (p.type === "scatter" && ax.length > 1) { var side = function (a) { return a.pos === "l" || a.pos === "r"; }, y = ax.filter(side)[0] || ax[1], xx = ax.filter(function (a) { return !side(a); })[0] || ax[0]; return (kind === "val" ? y : xx) || {}; }
+			return ax.filter(function (a) { return kind === "val" ? a.kind === "val" : a.kind !== "val"; })[0] || (kind === "val" ? ax[ax.length - 1] : ax[0]) || {};
+		};
 		var scatter = plots[0].type === "scatter", horiz = plots[0].type === "bar" && plots[0].dir === "bar";
 		var prim = axisOf(plots[0], "val"), groups = [{ ax: prim, plots: [] }, { ax: null, plots: [] }];
 		plots.forEach(function (p) { var va = axisOf(p, "val"); if (va && prim && va.id !== prim.id && p !== plots[0]) { groups[1].ax = va; groups[1].plots.push(p); } else groups[0].plots.push(p); });
@@ -875,7 +885,7 @@
 		var cats = [], nCat = 0;
 		plots.forEach(function (p) { p.series.forEach(function (s) { nCat = Math.max(nCat, s.values.length); if (!cats.length && s.cats && s.cats.length) cats = s.cats; }); });
 		var xsc = null;
-		if (scatter) { var xl = Infinity, xh = -Infinity; plots[0].series.forEach(function (s) { (s.xs || []).forEach(function (v) { if (isNum(v)) { xl = Math.min(xl, v); xh = Math.max(xh, v); } }); }); if (xl === Infinity) { xl = 1; xh = nCat; } var xa = axisOf(plots[0], "cat"); if (xa.min != null) xl = xa.min; if (xa.max != null) xh = xa.max; xsc = nice(xl, xh, Math.max(3, Math.floor((right - left) / 70))); }
+		if (scatter) { var xl = Infinity, xh = -Infinity; plots[0].series.forEach(function (s) { (s.xs || []).forEach(function (v) { if (isNum(v)) { xl = Math.min(xl, v); xh = Math.max(xh, v); } }); }); if (xl === Infinity) { xl = 1; xh = nCat; } var xa = axisOf(plots[0], "cat"); if (xa.min != null) xl = xa.min; if (xa.max != null) xh = xa.max; xsc = nice(xl, xh, Math.max(3, Math.floor((right - left) / 70))); if (xa.min != null) xsc.lo = xa.min; if (xa.max != null) xsc.hi = xa.max; xsc.ticks = xsc.ticks.filter(function (t) { return t >= xsc.lo - 1e-9 && t <= xsc.hi + 1e-9; }); }
 		var valAxW = Math.max.apply(null, sc0.ticks.map(function (t) { return String(f0(t)).length; })) * fs * 0.55 + 8;
 		var catLabelW = horiz ? Math.min(W * 0.3, Math.max.apply(null, [3].concat(cats.map(function (c) { return String(c == null ? "" : c).length; }))) * fs * 0.55 + 8) : 0;
 		var vTitle = prim && prim.title, cTitle = (axisOf(plots[0], "cat") || {}).title;
@@ -885,6 +895,7 @@
 		var rotate = false;
 		if (!horiz && !scatter && nCat) { var slot = (pr - pl) / nCat, longest = Math.max.apply(null, [1].concat(cats.map(function (c) { return String(c == null ? "" : c).length; }))); if (longest * fs * 0.55 > slot * 1.05) { rotate = true; pb -= Math.min(H * 0.25, longest * fs * 0.4); } }
 		if (pr - pl < 20 || pb - pt < 20) { o.push("</svg>"); return o.join(""); }
+		var clipId = "xlclip" + (++chartClipN); o.push('<defs><clipPath id="' + clipId + '"><rect x="' + (pl - 3) + '" y="' + (pt - 3) + '" width="' + (pr - pl + 6) + '" height="' + (pb - pt + 6) + '"/></clipPath></defs>');
 		var vy = function (sc, v) { var t = (v - sc.lo) / (sc.hi - sc.lo || 1); return horiz ? pl + t * (pr - pl) : pb - t * (pb - pt); };
 		// grid + value axis labels
 		sc0.ticks.forEach(function (t) {
@@ -907,7 +918,7 @@
 		var catPos = function (i, area) { if (horiz) return catRev ? pt + (i + 0.5) * slotW : pb - (i + 0.5) * slotW; return area ? pl + (nCat > 1 ? i * (pr - pl) / (nCat - 1) : (pr - pl) / 2) : pl + (i + 0.5) * slotW; };
 		var lineMode = plots.every(function (p) { return p.type === "line" || p.type === "area"; }) && plots.some(function (p) { return p.type === "area"; });
 		if (scatter) {
-			xsc.ticks.forEach(function (t) { var x = pl + (t - xsc.lo) / (xsc.hi - xsc.lo || 1) * (pr - pl); o.push('<text x="' + x + '" y="' + (pb + fs + 3) + '" text-anchor="middle" fill="' + mute + '">' + svgEsc(fmtShort(t)) + "</text>"); if ((axisOf(plots[0], "cat") || {}).grid) o.push('<line x1="' + x + '" y1="' + pt + '" x2="' + x + '" y2="' + pb + '" stroke="' + gridC + '"/>'); });
+			xsc.ticks.forEach(function (t) { var x = pl + (t - xsc.lo) / (xsc.hi - xsc.lo || 1) * (pr - pl); var xa2 = axisOf(plots[0], "cat") || {}; if (!xa2.deleted) o.push('<text x="' + x + '" y="' + (pb + fs + 3) + '" text-anchor="middle" fill="' + mute + '">' + svgEsc(xa2.fmt && xa2.fmt !== "General" ? fmt(t, xa2.fmt) : fmtShort(t)) + "</text>"); if ((axisOf(plots[0], "cat") || {}).grid) o.push('<line x1="' + x + '" y1="' + pt + '" x2="' + x + '" y2="' + pb + '" stroke="' + gridC + '"/>'); });
 		} else if (!(axisOf(plots[0], "cat") || {}).deleted) {
 			var every = Math.max(1, Math.ceil(nCat / Math.max(1, Math.floor((horiz ? pb - pt : pr - pl) / (rotate ? fs * 1.3 : fs * 2.2)))));
 			for (var ci = 0; ci < nCat; ci += every) {
@@ -968,11 +979,12 @@
 						var segs = [], cur = [];
 						pts.forEach(function (q) { if (q) cur.push(q[0].toFixed(1) + "," + q[1].toFixed(1)); else { if (cur.length) segs.push(cur); cur = []; } });
 						if (cur.length) segs.push(cur);
-						segs.forEach(function (sg) { o.push('<polyline points="' + sg.join(" ") + '" fill="none" stroke="#' + s.color + '" stroke-width="' + (s.lw || 2.2) + '" stroke-linejoin="round" stroke-linecap="round"/>'); });
+						var dsh = s.dash ? ' stroke-dasharray="' + (/dot/i.test(s.dash) && !/dash/i.test(s.dash) ? "1.5,3" : /long/i.test(s.dash) ? "9,4" : "5,4") + '"' : "";
+						segs.forEach(function (sg) { o.push('<polyline points="' + sg.join(" ") + '" fill="none" stroke="#' + s.color + '" stroke-width="' + (s.lw || 2.2) + '"' + dsh + ' stroke-linejoin="round" stroke-linecap="round" clip-path="url(#' + clipId + ')"/>'); });
 					}
 					var mk = s.marker && s.marker !== "none" || (scatter && s.marker !== "none") || noLine;
-					if (mk && pts.length < 400) pts.forEach(function (q) { if (q) o.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + Math.max(2.5, fs * 0.28) + '" fill="#' + (s.markerFill || s.color) + '"><title>' + svgEsc(s.name + ": " + (scatter ? fmtShort(s.xs && s.xs[q[3]]) + ", " : cats[q[3]] != null ? cats[q[3]] + ", " : "") + fmt(q[2], s.fmt)) + "</title></circle>"); });
-					else if (pts.length < 400) pts.forEach(function (q) { if (q) o.push('<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="5" fill="transparent"><title>' + svgEsc(s.name + ": " + (cats[q[3]] != null ? cats[q[3]] + ", " : "") + fmt(q[2], s.fmt)) + "</title></circle>"); });
+					if (mk && pts.length < 400) pts.forEach(function (q) { if (q) o.push('<circle clip-path="url(#' + clipId + ')" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + Math.max(2.5, fs * 0.28) + '" fill="#' + (s.markerFill || s.color) + '"><title>' + svgEsc(s.name + ": " + (scatter ? fmtShort(s.xs && s.xs[q[3]]) + ", " : cats[q[3]] != null ? cats[q[3]] + ", " : "") + fmt(q[2], s.fmt)) + "</title></circle>"); });
+					else if (pts.length < 400) pts.forEach(function (q) { if (q) o.push('<circle clip-path="url(#' + clipId + ')" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="5" fill="transparent"><title>' + svgEsc(s.name + ": " + (cats[q[3]] != null ? cats[q[3]] + ", " : "") + fmt(q[2], s.fmt)) + "</title></circle>"); });
 					if ((s.labels || p.labels) && (s.labels || p.labels).val) pts.forEach(function (q) { if (q) o.push('<text x="' + q[0] + '" y="' + (q[1] - 6) + '" text-anchor="middle" fill="' + ink + '" font-size="' + (fs - 1) + '">' + svgEsc(fmt(q[2], s.fmt)) + "</text>"); });
 				});
 			});

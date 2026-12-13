@@ -144,7 +144,14 @@
 			</div>
 			<div class="xl-sheets" id="xl-sheets">
 				<div class="xl-stabs" id="xl-stabs" role="tablist" aria-label="Sheets"></div>
+				<button type="button" class="xl-ib xl-shid" id="xl-shid" hidden></button>
 				<button type="button" class="xl-ib" id="xl-sadd" title="Add a sheet" aria-label="Add a sheet">+</button>
+				<div class="xl-zoom" id="xl-zoom" role="group" aria-label="Zoom">
+					<button type="button" class="xl-ib" id="xl-zout" title="Zoom out (Ctrl + minus, or Ctrl + mouse wheel)" aria-label="Zoom out">&minus;</button>
+					<input type="range" id="xl-zr" min="25" max="400" step="5" value="100" aria-label="Zoom">
+					<button type="button" class="xl-ib xl-zpct" id="xl-zpct" title="Back to 100%">100%</button>
+					<button type="button" class="xl-ib" id="xl-zin" title="Zoom in (Ctrl + plus, or Ctrl + mouse wheel)" aria-label="Zoom in">+</button>
+				</div>
 			</div>
 			<div class="xl-status" id="xl-status" aria-live="polite"></div>
 		</div>
