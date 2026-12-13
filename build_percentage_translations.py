@@ -664,6 +664,21 @@ _BIG = {
 BIG_JS = {code: dict(zip(BIG_KEYS, vals)) for code, vals in _BIG.items()}
 assert all(len(v) == len(BIG_KEYS) for v in _BIG.values())
 
+# "How?" on the formula buttons and the word-problem line under the calculations (2026-12-12, /edits 4e8c57bbc321)
+_HOW = {
+"es": ["¿Cómo?", "Mostrar cómo se calcula", "¿Atascado con un problema escrito? Escríbelo con palabras arriba o mira las <a class=\"link\" href=\"#pc-guides\">guías paso a paso</a>."],
+"pt": ["Como?", "Mostrar como é calculado", "Travado num problema escrito? Escreva-o em palavras acima ou veja os <a class=\"link\" href=\"#pc-guides\">guias passo a passo</a>."],
+"id": ["Caranya?", "Tunjukkan cara menghitungnya", "Bingung dengan soal cerita? Ketik dengan kata-kata di atas, atau lihat <a class=\"link\" href=\"#pc-guides\">panduan langkah demi langkah</a>."],
+"fr": ["Comment ?", "Montrer comment c’est calculé", "Bloqué sur un problème ? Écrivez-le en mots plus haut ou consultez les <a class=\"link\" href=\"#pc-guides\">guides pas à pas</a>."],
+"de": ["Wie?", "Zeigen, wie es gerechnet wird", "Hängen Sie an einer Textaufgabe? Schreiben Sie sie oben in Worten oder lesen Sie die <a class=\"link\" href=\"#pc-guides\">Schritt-für-Schritt-Anleitungen</a>."],
+"hi": ["कैसे?", "दिखाएँ कि जवाब कैसे निकला", "शब्दों वाले सवाल में अटके हैं? ऊपर उसे शब्दों में लिखें या <a class=\"link\" href=\"#pc-guides\">चरण-दर-चरण गाइड</a> देखें।"],
+"vi": ["Cách tính?", "Xem cách tính ra kết quả", "Vướng một bài toán có lời văn? Gõ nó bằng lời ở trên hoặc xem <a class=\"link\" href=\"#pc-guides\">hướng dẫn từng bước</a>."],
+"tr": ["Nasıl?", "Nasıl hesaplandığını göster", "Bir problemde mi takıldınız? Yukarıda kelimelerle yazın ya da <a class=\"link\" href=\"#pc-guides\">adım adım rehberlere</a> bakın."],
+"ja": ["求め方", "答えの求め方を表示", "文章題でお困りですか？上の欄に言葉で入力するか、<a class=\"link\" href=\"#pc-guides\">ステップごとのガイド</a>をご覧ください。"],
+"ar": ["كيف؟", "اعرض طريقة الحساب", "هل علقت في مسألة كلامية؟ اكتبها بالكلمات في الأعلى أو اطلع على <a class=\"link\" href=\"#pc-guides\">الأدلة خطوة بخطوة</a>."],
+}
+HOW_JS = {code: {"How?": v[0], "Show how the answer is worked out": v[1]} for code, v in _HOW.items()}
+
 def esc(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
 
@@ -886,11 +901,14 @@ def translate(src, code):
     links = "".join('<a href="/%s/%s">%s</a>' % (L["slug"], T["g"][k]["slug"], esc(bidi(T["g"][k]["h1"]))) for k in ("of", "whatpct", "change", "diff", "reverse", "discount", "pofp"))
     box = ('<!-- PC-GUIDES --><style>.pcs-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5em,1fr));gap:0.5em;margin:0.5em 0 0.3em}.pcs-rel a{display:block;padding:0.55em 0.8em;border:1px solid #b9cbe0;border-radius:0.4em;color:#1d5a91;font-weight:700;text-decoration:none;line-height:1.3}.pcs-rel a:hover{background:#eef6fd}'
            'html body.dark-mode .pcs-rel a{color:#9fcbf2;border-color:#4a5868}html body.dark-mode .pcs-rel a:hover{background:#2f3b48}</style>'
-           '<div class="box-border"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">%s</div></div><!-- /PC-GUIDES -->\n\t' % (T["ui"]["more"], links))
+           '<div class="box-border" id="pc-guides"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">%s</div></div><!-- /PC-GUIDES -->\n\t' % (T["ui"]["more"], links))
     a = h.index('<div class="hide-div-button button selected">%s</div>' % L["notes_btn"])
     h = h[:a] + box + h[a:]
+    # the English word-problem line under the calculations -> this language's line, linking the guide box above
+    h, nst = re.subn(r"<!-- PC-STUCK -->.*?<!-- /PC-STUCK -->", lambda m: '<!-- PC-STUCK --><p class="pc-stuck">%s</p><!-- /PC-STUCK -->' % _HOW[code][2], h, flags=re.S)
+    assert nst == 1, code
     # strings for js/percentagecalculator.js (must exist before it loads)
-    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg.update(BIG_JS[code]); cfg = dict(MINE_JS[code], **cfg); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
+    cfg = dict(L["js"]); cfg.update(SAY_JS[code]); cfg.update(CHART_JS[code]); cfg.update(KIT_JS[code]); cfg.update(BIG_JS[code]); cfg.update(HOW_JS[code]); cfg = dict(MINE_JS[code], **cfg); cfg["__dec"] = L["dec"]; cfg["__path"] = "/" + L["slug"]; cfg["__say"] = {str(k): v for k, v in SAY[code].items()}
     rep('<script src="/percentagecalculator/js/pc-kit.js',   # all page scripts are deferred (2026-12-05), so this inline one runs first
         '<script>window.PC_I18N = %s;</script><script src="/percentagecalculator/js/pc-kit.js' % json.dumps(cfg, ensure_ascii=False))
     if L.get("rtl"):
@@ -899,8 +917,8 @@ def translate(src, code):
         rep('<div id="main-content">', '<div id="main-content" dir="rtl">')
         rep('<div class="hide-div-button button selected">%s</div>\n\t<div class="box-border">' % L["notes_btn"],
             '<div class="hide-div-button button selected" dir="rtl">%s</div>\n\t<div class="box-border" dir="rtl">' % L["notes_btn"])
-        rep('<div class="box-border"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">' % T["ui"]["more"],
-            '<div class="box-border" dir="rtl"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">' % T["ui"]["more"])
+        rep('<div class="box-border" id="pc-guides"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">' % T["ui"]["more"],
+            '<div class="box-border" id="pc-guides" dir="rtl"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">' % T["ui"]["more"])
         rep("</head>", RTL_CSS + "</head>")
     h = put_shared(h, code)
     h = h.replace("<!DOCTYPE html>", "<!DOCTYPE html><!-- GENERATED by build_percentage_translations.py from percentagecalculator/index.html: do not edit by hand -->", 1) \

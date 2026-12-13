@@ -40,7 +40,7 @@ $(document).ready(function(){
 			preciseAnswer: function(a) {
 				var b = Math.abs(a);
 				switch(true) {
-					case b >= 10000000:
+					case b >= 1e12:                                       // plain numbers (with thousands separators, see calcRow) up to a trillion
 						a = CALCULATOR.convertToScientific(a);
 		            	return a;
 		            case b >= 1:
@@ -273,6 +273,12 @@ $(document).ready(function(){
 					case 10: CALCULATOR.calcAnswer9(inputs); break;
 				}
 				if (DEC !== '.') [inputs['answer'], inputs['formula']].forEach(function ($e) { $e.html($e.html().replace(/(\d)\.(\d)/g, '$1' + DEC + '$2')); });   // 12.5 -> 12,5
+				[inputs['answer'], inputs['formula']].forEach(function ($e) { var h = $e.html(), g = CALCULATOR.group(h); if (g !== h) $e.html(g); });   // 1234567.5 -> 1,234,567.5
+			},
+			// thousands separators in an answer / formula: whole-number parts of 4+ digits (never digits after the decimal mark)
+			GSEP: DEC === ',' ? (/^fr/.test(document.documentElement.lang || '') ? '\u00a0' : '.') : ',',
+			group: function (h) {
+				return String(h).replace(/(^|[^\d.,\u00a0])(\d{4,})(?=[^\d]|$)/g, function (m, pre, d) { return pre + d.replace(/\B(?=(\d{3})+(?!\d))/g, CALCULATOR.GSEP); });
 			},
 			calcAll: function () { $('.input-row').each(function () { CALCULATOR.calcRow(this); }); },
 
@@ -426,6 +432,9 @@ $(document).ready(function(){
 		clearTimeout(CALCULATOR._st); CALCULATOR._st = setTimeout(CALCULATOR.save, 250);
 	});
 
+	// the "?" buttons read "How?" (readers missed a bare "?"); clones made by "+" copy the label
+	$('.question-mark-button').each(function () { this.textContent = T('How?'); this.classList.add('pc-how'); this.title = T('Show how the answer is worked out'); this.setAttribute('role', 'button'); this.setAttribute('tabindex', '0'); this.setAttribute('aria-label', T('Show how the answer is worked out')); });
+	$(document).on('keydown', '.question-mark-button', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).click(); } });
 	$(document).on('click', '.question-mark-button', function () {
 		// the "?" sits inside the row's .eq-text wrapper, so the formula box is a sibling of the wrapper, not of the button
 		$(this).closest(".input-row").children(".box-container").toggleClass("hide");
