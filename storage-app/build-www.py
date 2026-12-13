@@ -23,7 +23,7 @@ EXT = "https://mes.fm"
 VERSION = "1.0"
 NAME = "MES Storage"
 ACCENT = "#0d7a5f"
-IOS_ID = ""   # App Store Connect app id (MES Storage): fill in once the record exists
+IOS_ID = "6846637645"   # App Store Connect app id (MES Storage)
 
 
 def balanced(fragment: str) -> str:
