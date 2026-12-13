@@ -549,15 +549,29 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 	var locParsed = null;      // the dropped cloud-status list, kept for "Scan again" (in memory only)
 	var hasPicker = typeof window.showDirectoryPicker === 'function';
 	var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	var isAndroid = /Android/i.test(navigator.userAgent), isPhone = isIOS || isAndroid;
+	/* phones: Android Chrome / Brave have no folder picker for web pages (the folder input opens the normal file picker), iPhone Safari neither.
+	   Picking many files still works, so "Choose files" leads there and the folder button hides. */
+	/* MES Storage app (Capacitor): window.MESStorageNative = {pick(), scan(id, onProgress), cancel(), list(), forget(id), space(), platform}
+	   gives a real folder picker + scan on phones. Unset on the website. */
+	var NS = window.MESStorageNative || null;
+	var dirOK = !isPhone && ('webkitdirectory' in document.createElement('input') || hasPicker);
 
 	/* ---------- what this browser can do ---------- */
 	(function how() {
 		var t;
-		if (hasPicker) t = 'This browser can open a folder directly: the scan runs in the background, empty folders show up and very big folders work. It only gets permission to <b>view</b> the folder, for this tab.';
-		else if (navigator.brave) t = '<b>Brave</b> has the faster way switched off. This page will use the browser\'s "upload a folder" window instead: nothing is uploaded, but Brave may say "upload" and empty folders won\'t show. To switch the faster way on, open <code>brave://flags/#file-system-access-api</code>, set it to Enabled and restart Brave.';
-		else if (isIOS) t = 'On iPhone and iPad, Safari can\'t open folders from a web page. Please use a computer (or try the made-up example).';
+		if (NS) t = NS.platform === 'android' ? 'Pick a folder such as <b>DCIM</b> (camera photos), <b>Pictures</b>, <b>Movies</b>, <b>Music</b> or <b>Documents</b>. Android lets an app read only the folders you pick, and never the top of the storage, <b>Download</b> or other apps\' private data, so pick one folder at a time. The app only <b>views</b> the folder: nothing is changed, deleted or uploaded.'
+			: 'Pick a folder in <b>On My iPhone</b>, <b>iCloud Drive</b> or another place in the Files app. iPhone apps can only see folders you pick: the Photos library, other apps and the system are never visible to any app, so this can\'t show everything on your phone. Phone storage in total is below. Nothing is changed, deleted or uploaded.';
+		else if (hasPicker && isAndroid) t = 'Pick a folder such as <b>DCIM</b> (camera photos), <b>Pictures</b>, <b>Movies</b> or <b>Download</b>. Android doesn\'t let any page or app open the top of the phone\'s storage, so pick one folder at a time. The page only gets permission to <b>view</b> it, for this tab. <b>Choose files</b> picks single files instead.';
+		else if (hasPicker) t = 'This browser can open a folder directly: the scan runs in the background, empty folders show up and very big folders work. It only gets permission to <b>view</b> the folder, for this tab.';
+		else if (navigator.brave && !isPhone) t = '<b>Brave</b> has the faster way switched off. This page will use the browser\'s "upload a folder" window instead: nothing is uploaded, but Brave may say "upload" and empty folders won\'t show. To switch the faster way on, open <code>brave://flags/#file-system-access-api</code>, set it to Enabled and restart Brave.';
+		else if (isIOS) t = 'On iPhone and iPad a web page can\'t open a whole folder. Use <b>Choose files</b> to pick photos, videos or files (from Photos or the Files app) and see which are the biggest, try the made-up example, or use a computer for whole folders.';
+		else if (isAndroid) t = 'On Android a web page can\'t open a whole folder. Use <b>Choose files</b> to pick many files at once (photos, videos, downloads) and see which are the biggest, try the made-up example, or use a computer for whole folders.';
 		else t = 'This browser will show its "upload a folder" window. Nothing is uploaded: the page only reads the list of files. The browser may ask you to confirm, and empty folders won\'t show up.';
 		$('st-how').innerHTML = t;
+		if (NS) { $('st-drop').querySelector('.st-droptext').innerHTML = '<b>See what fills a folder</b>'; nativeRecent(); nativeSpace(); }
+		else if (isPhone && !hasPicker) { $('st-choose').hidden = true; $('st-files').classList.remove('tu-btn--ghost'); $('st-files').classList.add('tu-btn--primary', 'st-big'); $('st-drop').querySelector('.st-droptext').innerHTML = '<b>Pick files to see their sizes</b>'; }
+		else if (!dirOK && !hasPicker) $('st-files').hidden = true;
 	})();
 
 	/* ---------- progress ---------- */
@@ -582,7 +596,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 		[].forEach.call(document.querySelectorAll('#st .st-refresh'), function (b) {
 			b.textContent = refreshing && busy ? '⏹ ' + N((lastP && lastP.files) || 0) + ' files… (stop)' : '↻ Refresh';
 			b.classList.toggle('st-busy', !!(refreshing && busy));
-			b.title = refreshing && busy ? 'Adding up sizes again. Click to stop.' : (src && src.kind === 'handle' ? 'Scan the folder again to see your changes' : 'Pick the folder again to see your changes');
+			b.title = refreshing && busy ? 'Adding up sizes again. Click to stop.' : (src && (src.kind === 'handle' || src.kind === 'native') ? 'Scan the folder again to see your changes' : 'Pick the folder again to see your changes');
 		});
 	}
 	function addRefresh() {
@@ -597,6 +611,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 		if (busy) { if (refreshing) busy.cancel(); return; }
 		if (!src || !M) return;
 		if (src.kind === 'demo') { toast('The made-up example has nothing to refresh.'); return; }
+		if (src.kind === 'native') { refreshing = { zoom: L.pathOf(M, zoom), sel: sel >= 0 ? L.pathOf(M, sel) : '', total: M.total[0], files: M.files[0] }; nativeScan(src.id, src.name); return; }
 		if (src.kind !== 'handle') { toast('This browser can\'t look at the folder again by itself: pick it again.'); $('st-choose').click(); return; }
 		refreshing = { zoom: L.pathOf(M, zoom), sel: sel >= 0 ? L.pathOf(M, sel) : '', total: M.total[0], files: M.files[0] };
 		var h = src.h, go = function () { scanFromHandle(h); };
@@ -641,6 +656,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 		} catch (e) { if (w) { w.terminate(); w = null; } mainThread(); }
 	}
 	$('st-choose').onclick = function () {
+		if (NS) { NS.pick().then(function (r) { if (r && r.id) nativeScan(r.id, r.name || 'Folder'); }, function (e) { toast('Could not open the folder picker: ' + (e && e.message || e)); }); return; }
 		if (!hasPicker) { $('st-dirinput').value = ''; $('st-dirinput').click(); return; }
 		window.showDirectoryPicker({ id: 'mes-storage', mode: 'read' }).then(scanFromHandle, function (e) {
 			if (e && e.name === 'AbortError') return;
@@ -653,7 +669,54 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 		src = { kind: 'input' };
 		fromFileList(Array.prototype.slice.call(fl));
 	};
-	function fromFileList(arr) {
+	/* MES Storage app: the phone's own folder picker and scan */
+	function nativeScan(id, name) {
+		src = { kind: 'native', id: id, name: name };
+		showProg(true);
+		var cancelled = false;
+		busy = { cancel: function () { cancelled = true; NS.cancel(); } };
+		NS.scan(id, onProg).then(function (r) {
+			busy = null;
+			if (cancelled || r.cancelled) { refreshing = null; paintRefresh(); showProg(false); toast('Cancelled.'); return; }
+			var items = r.rows.map(function (x) { return { path: name + '/' + x[0], size: x[1], mtime: x[2], dir: !!x[3] }; });
+			var raw = L.fromPaths(items, name); raw.errors = (r.errors || []).map(function (e) { return { path: e[0] ? name + '/' + e[0] : name, why: e[1] }; });
+			finish(raw, 'paths'); nativeRecent();
+		}, function (e) { busy = null; refreshing = null; paintRefresh(); showProg(false); toast(e && e.message || String(e)); nativeRecent(); });
+	}
+	function nativeRecent() {
+		if (!NS) return;
+		var box = $('st-recent');
+		if (!box) { box = document.createElement('div'); box.id = 'st-recent'; box.className = 'st-recent'; $('st-how').parentNode.insertBefore(box, $('st-how')); }
+		NS.list().then(function (l) {
+			if (!l || !l.length) { box.innerHTML = ''; return; }
+			box.innerHTML = '<div class="st-rlab">Folders you picked before:</div>' + l.map(function (f, k) { return '<span class="st-rchip"><button type="button" class="tu-btn tu-btn--ghost st-small" data-rk="' + k + '">' + esc(f.name) + '</button><button type="button" class="st-rx" data-rx="' + k + '" aria-label="Forget ' + esc(f.name) + '">×</button></span>'; }).join('');
+			box.onclick = function (e) {
+				var a = e.target.closest('[data-rk]'), x = e.target.closest('[data-rx]');
+				if (a) nativeScan(l[+a.getAttribute('data-rk')].id, l[+a.getAttribute('data-rk')].name);
+				else if (x) NS.forget(l[+x.getAttribute('data-rx')].id).then(nativeRecent);
+			};
+		});
+	}
+	function nativeSpace() {
+		var q = document.querySelector('#st .st-quota'); if (!q) return;
+		q.innerHTML = '<h2 class="st-h">Phone storage</h2><div id="st-space">Checking…</div>' +
+			'<p class="tu-note">' + (NS.platform === 'android' ? 'To see every app\'s size and clean up: Settings &gt; Storage (or Settings &gt; Apps). The Files by Google app can also free space.' : 'To see every app\'s size, and Photos and system data: Settings &gt; General &gt; iPhone Storage. Only that screen can show everything; no app can.') + '</p>';
+		NS.space().then(function (s) {
+			var el = $('st-space'); if (!el) return;
+			if (!s || !(s.total > 0)) { el.textContent = 'The phone didn\'t report its storage.'; return; }
+			var used = s.total - (s.free || 0), pc = L.pct(used, s.total);
+			el.innerHTML = '<div class="st-space"><div class="st-sbar"><b style="width:' + pc.toFixed(1) + '%"></b></div>' +
+				'<div class="st-stats"><div class="st-stat"><b>' + B(s.free || 0) + '</b><span>free</span></div><div class="st-stat"><b>' + B(used) + '</b><span>used (' + L.fmtPct(pc) + ')</span></div><div class="st-stat"><b>' + B(s.total) + '</b><span>in total</span></div></div></div>';
+		}, function () { var el = $('st-space'); if (el) el.textContent = 'The phone didn\'t report its storage.'; });
+	}
+	/* plain multi-file picker (phones): every picked file sits in one made-up folder */
+	$('st-files').onclick = function () { $('st-fileinput').value = ''; $('st-fileinput').click(); };
+	$('st-fileinput').onchange = function () {
+		var fl = this.files; if (!fl || !fl.length) return;
+		src = { kind: 'files' };
+		fromFileList(Array.prototype.slice.call(fl), 'Picked files');
+	};
+	function fromFileList(arr, root) {
 		showProg(true);
 		var items = [], k = 0, cancelled = false, bytes = 0, dirs = Object.create(null), nd = 0;
 		busy = { cancel: function () { cancelled = true; } };
@@ -661,7 +724,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 			if (cancelled) { busy = null; showProg(false); toast('Cancelled.'); return; }
 			var end = Math.min(arr.length, k + 4000);
 			for (; k < end; k++) {
-				var f = arr[k], p = f.webkitRelativePath || f.name;
+				var f = arr[k], p = f.webkitRelativePath || (root || 'Picked files') + '/' + f.name;
 				items.push({ path: p, size: f.size, mtime: f.lastModified, file: f }); bytes += f.size;
 				var d = p.slice(0, p.lastIndexOf('/')); if (!dirs[d]) { dirs[d] = 1; nd++; }
 			}
@@ -794,6 +857,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 		if (!M.loc && P.col === 'where') P.col = 'folder';
 		if (!M.loc && P.tab === 'local') P.tab = 'big';
 		$('st-pick').hidden = true; $('st-res').hidden = false;
+		if ((isPhone || NS) && !M.loc) $('st-cloudsec').hidden = true;   /* the cloud check needs a Mac / Windows command */
 		if (M.n < 2) toast('The folder is empty, or the browser showed none of its files.');
 		renderAll();
 		setTimeout(function () { $('st-rootname').scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30);
@@ -801,8 +865,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 	$('st-new').onclick = function () { $('st-res').hidden = true; $('st-pick').hidden = false; M = null; $('st-pick').scrollIntoView({ block: 'center' }); };
 	$('st-again').onclick = function () {
 		if (!src) return;
-		if (src.kind === 'handle') doRefresh();
+		if (src.kind === 'handle' || src.kind === 'native') doRefresh();
 		else if (src.kind === 'demo') $('st-demo').click();
+		else if (src.kind === 'files') { toast('Pick the files again.'); $('st-files').click(); }
 		else { toast('The browser needs you to pick the folder again.'); $('st-choose').click(); }
 	};
 
@@ -1600,6 +1665,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 
 	/* ---------- reports ---------- */
 	function download(name, text, type) {
+		if (window.MESAppSave) { window.MESAppSave(new Blob([text], { type: type }), name); return; }
 		var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: type }));
 		a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
 	}

@@ -1,6 +1,6 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu st" id="st">
-		<p class="st-honest"><b>Private:</b> this page looks at a folder on your computer and adds up the file sizes. It never opens or reads your files (unless you ask it to check for exact duplicates), and nothing is uploaded: everything happens in this browser tab.</p>
+		<p class="st-honest"><b>Private:</b> this page looks at a folder (or files) you pick and adds up the file sizes. It never opens or reads your files (unless you ask it to check for exact duplicates), and nothing is uploaded: everything happens in this browser tab.</p>
 
 		<section class="tu-card st-pick" id="st-pick">
 			<div class="st-drop" id="st-drop" tabindex="-1">
@@ -8,9 +8,11 @@
 				<div class="st-droptext"><b>Drop a folder here</b> or</div>
 				<div class="st-pickbtns">
 					<button type="button" class="tu-btn tu-btn--primary st-big" id="st-choose">Choose a folder</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="st-files">Choose files</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="st-demo">Try a made-up example</button>
 				</div>
 				<input type="file" id="st-dirinput" webkitdirectory directory multiple hidden>
+				<input type="file" id="st-fileinput" multiple hidden>
 				<p class="st-how" id="st-how">Checking what this browser can do…</p>
 			</div>
 		</section>

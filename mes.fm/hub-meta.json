@@ -951,6 +951,11 @@
 "updated":"2026-12-04",
 "type":"Calculator"
 },
+"/scan":{
+"added":"2026-12-12",
+"updated":"2026-12-12",
+"type":"Tool"
+},
 "/search":{
 "added":"2026-09-28",
 "updated":"2026-12-12",
@@ -1016,6 +1021,11 @@
 "updated":"2026-11-28",
 "type":"Game"
 },
+"/solstice":{
+"added":"2026-12-12",
+"updated":"2026-12-12",
+"type":"Tool"
+},
 "/space-shuttle-simulator":{
 "added":"2026-11-19",
 "updated":"2026-11-19",
@@ -1058,7 +1068,7 @@
 },
 "/storage":{
 "added":"2026-10-29",
-"updated":"2026-11-27",
+"updated":"2026-12-12",
 "type":"Tool"
 },
 "/stream-chat":{

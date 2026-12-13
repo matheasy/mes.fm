@@ -444,6 +444,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.st-empty {color:var(--st-muted);padding:0.6em 0;}
 	.st-estout {font-variant-numeric:tabular-nums;}
 	.st-quota p {line-height:1.5;}
+	#st input[type=file][hidden] {display:none !important;}
+	.st-recent {margin:0.8em 0 0.2em;display:flex;flex-wrap:wrap;gap:0.4em;justify-content:center;align-items:center;}
+	.st-rlab {width:100%;font-size:0.9em;color:var(--st-muted);}
+	.st-rchip {display:inline-flex;align-items:center;}
+	.st-rx {font:inherit;border:0;background:transparent;color:var(--st-muted);cursor:pointer;padding:0.2em 0.45em;font-size:1.1em;}
+	.st-sbar {height:14px;border-radius:7px;background:var(--st-bartrack);overflow:hidden;margin:0.4em 0 0.8em;}
+	.st-sbar b {display:block;height:100%;background:var(--st-bar);}
 	@media (max-width:900px) {
 		.st-chartwrap {grid-template-columns:minmax(0, 1fr);}
 		.st-info {min-height:0;}
@@ -891,7 +898,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                     <h1 class="page-title">Storage Analyzer: See What Is Taking Up Space in a Folder</h1>                                        <p class="page-description">Free disk usage analyzer in your browser, like WinDirStat or DaisyDisk: pick a folder and see what takes up the space as a sunburst or treemap, with a folder table, largest files, file types, old and large files, duplicates, empty folders, and which OneDrive / iCloud / Dropbox files are only in the cloud. Nothing is uploaded.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu st" id="st">
-		<p class="st-honest"><b>Private:</b> this page looks at a folder on your computer and adds up the file sizes. It never opens or reads your files (unless you ask it to check for exact duplicates), and nothing is uploaded: everything happens in this browser tab.</p>
+		<p class="st-honest"><b>Private:</b> this page looks at a folder (or files) you pick and adds up the file sizes. It never opens or reads your files (unless you ask it to check for exact duplicates), and nothing is uploaded: everything happens in this browser tab.</p>
 
 		<section class="tu-card st-pick" id="st-pick">
 			<div class="st-drop" id="st-drop" tabindex="-1">
@@ -899,9 +906,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="st-droptext"><b>Drop a folder here</b> or</div>
 				<div class="st-pickbtns">
 					<button type="button" class="tu-btn tu-btn--primary st-big" id="st-choose">Choose a folder</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="st-files">Choose files</button>
 					<button type="button" class="tu-btn tu-btn--ghost" id="st-demo">Try a made-up example</button>
 				</div>
 				<input type="file" id="st-dirinput" webkitdirectory directory multiple hidden>
+				<input type="file" id="st-fileinput" multiple hidden>
 				<p class="st-how" id="st-how">Checking what this browser can do…</p>
 			</div>
 		</section>
@@ -1130,7 +1139,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/storage/js/storage.js?v=5" defer></script>
+	<script src="/storage/js/storage.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
