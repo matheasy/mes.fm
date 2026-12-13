@@ -451,6 +451,11 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	}
 	.tu #gc-mode {width:fit-content;max-width:100%;}
 
+.tu .gc-ex {margin:0 0 0.7em;padding:0.45em 0.75em;border-radius:8px;background:#eef0fa;color:#2f3566;font-size:0.95em;}
+body.dark-mode #gc .gc-ex {background:#262a45;color:#d6daf5;}
+.tu .gc-qm {display:inline-block;width:1.2em;height:1.2em;line-height:1.2em;text-align:center;border-radius:50%;background:#575fab;color:#fff;font-size:0.75em;font-weight:700;cursor:help;vertical-align:1px;}
+.tu .gc-fwhelp {margin:0.5em 0 0;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -620,6 +625,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu #gc-table tfoot td{color:#a2a7ae}
 	body.dark-mode .tu #gc-overview .gc-orow:hover td{background:#191a25}
 	body.dark-mode .tu #gc-store-note.gc-warn{color:#ffb35c}
+	body.dark-mode .tu .gc-ex{background:#141621;color:#8f96cc}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -865,15 +871,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" data-mode="items" aria-pressed="false">No, work it out from my assignments</button>
 			</div>
 
-			<div id="gc-known" class="tu-row" style="margin-top:1em;">
+			<div id="gc-known" style="margin-top:1em;">
+			<p class="gc-ex"><b>Example:</b> now 82%, final worth 30%, want 80% &rarr; you need <b>75.3%</b> on the final.</p>
+			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:11em;">
 					<label for="gc-cur">My current grade</label>
 					<div class="tu-suffix"><input id="gc-cur" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 78"><span>%</span></div>
 				</div>
 				<div class="tu-field tu-field--sm" style="flex-basis:11em;">
-					<label for="gc-fw">Weight of the final exam</label>
-					<div class="tu-suffix"><input id="gc-fw" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 40"><span>%</span></div>
+					<label for="gc-fw" title="How much of the whole course grade the final counts for">Weight of the final exam <span class="gc-qm" aria-hidden="true">?</span></label>
+					<div class="tu-suffix"><input id="gc-fw" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 40" aria-describedby="gc-fw-help" title="How much of the whole course grade the final counts for"><span>%</span></div>
 				</div>
+			</div>
+			<p class="tu-note gc-fwhelp" id="gc-fw-help"><b>Weight of the final</b> = how much of the whole course grade the final exam counts for (see your syllabus, e.g. &ldquo;Final exam 30%&rdquo;). It is not what the exam is marked out of.</p>
 			</div>
 
 			<div id="gc-items" hidden>

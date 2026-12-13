@@ -25,15 +25,19 @@
 				<button type="button" data-mode="items" aria-pressed="false">No, work it out from my assignments</button>
 			</div>
 
-			<div id="gc-known" class="tu-row" style="margin-top:1em;">
+			<div id="gc-known" style="margin-top:1em;">
+			<p class="gc-ex"><b>Example:</b> now 82%, final worth 30%, want 80% &rarr; you need <b>75.3%</b> on the final.</p>
+			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:11em;">
 					<label for="gc-cur">My current grade</label>
 					<div class="tu-suffix"><input id="gc-cur" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 78"><span>%</span></div>
 				</div>
 				<div class="tu-field tu-field--sm" style="flex-basis:11em;">
-					<label for="gc-fw">Weight of the final exam</label>
-					<div class="tu-suffix"><input id="gc-fw" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 40"><span>%</span></div>
+					<label for="gc-fw" title="How much of the whole course grade the final counts for">Weight of the final exam <span class="gc-qm" aria-hidden="true">?</span></label>
+					<div class="tu-suffix"><input id="gc-fw" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 40" aria-describedby="gc-fw-help" title="How much of the whole course grade the final counts for"><span>%</span></div>
 				</div>
+			</div>
+			<p class="tu-note gc-fwhelp" id="gc-fw-help"><b>Weight of the final</b> = how much of the whole course grade the final exam counts for (see your syllabus, e.g. &ldquo;Final exam 30%&rdquo;). It is not what the exam is marked out of.</p>
 			</div>
 
 			<div id="gc-items" hidden>
