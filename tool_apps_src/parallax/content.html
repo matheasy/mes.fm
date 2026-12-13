@@ -1,0 +1,122 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+	<div class="tu px" id="px">
+		<div class="tu-card px-start" id="px-start">
+			<div class="px-drop" id="px-drop" tabindex="0" role="button" aria-label="Add pictures">
+				<b>Drop pictures here</b> or <button type="button" class="tu-btn tu-btn--primary" id="px-add">＋ Add pictures</button>
+				<span class="px-or">One photo: the AI splits it into layers. Several PNG cut-outs: each one becomes a card at its own distance.</span>
+				<span class="px-or"><button type="button" class="tu-btn tu-btn--ghost" id="px-sample">☁ Try the sample (clouds over the sea)</button> <button type="button" class="tu-btn tu-btn--ghost" id="px-paste">📋 Paste a picture</button></span>
+			</div>
+			<input type="file" id="px-file" accept="image/*" multiple hidden>
+		</div>
+
+		<div class="tu-card px-view" id="px-view">
+			<div class="px-bar">
+				<button type="button" class="px-play" id="px-play" aria-label="Play (Space)" title="Play (Space)">▶</button>
+				<span class="px-time" id="px-time">0:00.0</span>
+				<div class="px-scrub" id="px-scrub"><input type="range" id="px-t" min="0" max="1000" value="0" aria-label="Time"><div class="px-ticks" id="px-ticks"></div></div>
+				<span class="px-time" id="px-dur">0:06.0</span>
+				<div class="tu-seg px-vseg" id="px-vmode" role="group" aria-label="What to show">
+					<button type="button" data-v="cam" aria-pressed="false">Camera</button><button type="button" data-v="both" aria-pressed="true">Camera + scene</button><button type="button" data-v="scene" aria-pressed="false">Scene</button>
+				</div>
+				<span class="px-vbtns" id="px-vbtns"></span>
+			</div>
+			<div class="px-stage" id="px-stage" data-mes-grip="mes-parallax:h" data-mes-grip-min="260">
+				<canvas id="px-cv" aria-label="Camera view and the scene of cards" role="img"></canvas>
+				<div class="px-lab px-lab--cam" id="px-labcam">What the camera sees</div>
+				<div class="px-lab px-lab--scene" id="px-labscene">The scene: cards at their distances</div>
+				<div class="px-empty" id="px-empty">Add a picture, or try the sample, to start.</div>
+				<div class="px-warn" id="px-warn" hidden></div>
+				<div class="px-busy" id="px-busy" hidden><div class="px-busy-in"><b id="px-busyt">Working…</b><div class="px-prog"><i id="px-busyp"></i></div><button type="button" class="tu-btn tu-btn--ghost" id="px-cancel">Cancel</button></div></div>
+			</div>
+			<div class="px-hint" id="px-hint">Camera view: drag = move the camera, Shift + drag = turn it, wheel = forward / back (changes the keyframe you are on). Scene view: drag to look round, wheel to zoom. Click a card to pick it.</div>
+		</div>
+
+		<div class="px-cols">
+			<div class="tu-card px-move">
+				<h3 class="px-h">🎥 Camera move</h3>
+				<div class="px-pre" id="px-pre"></div>
+				<div class="px-grid">
+					<label class="tu-field"><span class="tu-label">Length</span><span class="px-rng"><input type="range" id="px-dur-r" min="1" max="30" step="0.5"><output id="px-dur-o"></output></span></label>
+					<label class="tu-field"><span class="tu-label">Strength</span><span class="px-rng"><input type="range" id="px-amt" min="0.1" max="3" step="0.05"><output id="px-amt-o"></output></span></label>
+					<label class="tu-field"><span class="tu-label">Focus distance</span><span class="px-rng"><input type="range" id="px-focus" min="0" max="1" step="0.001"><output id="px-focus-o"></output></span></label>
+					<label class="tu-field"><span class="tu-label">Lens (field of view)</span><span class="px-rng"><input type="range" id="px-fov" min="15" max="100" step="1"><output id="px-fov-o"></output></span></label>
+					<label class="tu-field"><span class="tu-label">Easing</span><select id="px-ease" class="tu-input"></select></label>
+					<div class="tu-field"><span class="tu-label">Options</span><span class="px-checks"><label><input type="checkbox" id="px-loop"> Go and come back</label><label><input type="checkbox" id="px-rev"> Other direction</label></span></div>
+				</div>
+				<details class="px-keys" id="px-keysbox">
+					<summary>Keyframes <span class="tu-note" id="px-keysnote"></span></summary>
+					<div class="px-krow"><button type="button" class="tu-btn" id="px-kprev" title="Previous keyframe">◀</button><button type="button" class="tu-btn" id="px-knext" title="Next keyframe">▶</button><button type="button" class="tu-btn" id="px-kadd">＋ Keyframe here</button><button type="button" class="tu-btn" id="px-kdel">✕ Delete this one</button><button type="button" class="tu-btn tu-btn--ghost" id="px-kreset">↺ Back to the preset</button></div>
+					<table class="px-ktab"><thead><tr><th>Time</th><th>Left / right</th><th>Up / down</th><th>Forward</th><th>Turn</th><th>Tilt</th><th>Lens</th><th>Ease</th></tr></thead><tbody id="px-kbody"></tbody></table>
+				</details>
+			</div>
+
+			<div class="tu-card px-cards">
+				<h3 class="px-h">🃏 Cards <span class="tu-note" id="px-ccount"></span></h3>
+				<ul class="px-clist" id="px-clist"></ul>
+				<div class="px-sel" id="px-sel" hidden>
+					<div class="px-selh"><b id="px-selname"></b></div>
+					<div class="px-grid">
+						<label class="tu-field"><span class="tu-label">Distance</span><span class="px-rng"><input type="range" id="px-cd" min="0" max="1" step="0.001"><output id="px-cd-o"></output></span></label>
+						<label class="tu-field"><span class="tu-label">Size</span><span class="px-rng"><input type="range" id="px-cs" min="20" max="300" step="1"><output id="px-cs-o"></output></span></label>
+						<label class="tu-field"><span class="tu-label">Left / right</span><span class="px-rng"><input type="range" id="px-cx" min="-1.5" max="1.5" step="0.005"><output id="px-cx-o"></output></span></label>
+						<label class="tu-field"><span class="tu-label">Up / down</span><span class="px-rng"><input type="range" id="px-cy" min="-1.5" max="1.5" step="0.005"><output id="px-cy-o"></output></span></label>
+						<label class="tu-field"><span class="tu-label">Opacity</span><span class="px-rng"><input type="range" id="px-co" min="0" max="1" step="0.01"><output id="px-co-o"></output></span></label>
+					</div>
+					<div class="px-ai" id="px-ai">
+						<b>🪄 Make 3D from this picture (AI depth)</b>
+						<div class="px-grid">
+							<div class="tu-field"><span class="tu-label">How</span><div class="tu-seg" id="px-aim" role="group"><button type="button" data-v="split" aria-pressed="true">Split into cards</button><button type="button" data-v="bend" aria-pressed="false">Bend into 3D</button></div></div>
+							<label class="tu-field px-aisplit"><span class="tu-label">Cards</span><span class="px-rng"><input type="range" id="px-ain" min="2" max="6" step="1" value="4"><output id="px-ain-o"></output></span></label>
+							<label class="tu-field"><span class="tu-label">Depth: nearest / farthest</span><span class="px-rng"><input type="range" id="px-aid" min="1.5" max="20" step="0.5" value="5"><output id="px-aid-o"></output></span></label>
+							<label class="tu-field px-aibend"><span class="tu-label">Tear at edges</span><select id="px-ait" class="tu-input"><option value="1.12">Clean cut (best)</option><option value="1.3">A little</option><option value="0">Never (stretch)</option></select></label>
+						</div>
+						<button type="button" class="tu-btn tu-btn--primary" id="px-aigo">🪄 Make it 3D</button>
+						<span class="tu-note">The first time, a small AI model (about <span id="px-aimb">27</span> MB) comes from huggingface.co and stays in this browser. Your picture is not uploaded.</span>
+					</div>
+					<div class="px-selact"><button type="button" class="tu-btn" id="px-cfill">⤢ Fill the frame</button><button type="button" class="tu-btn" id="px-cdup">⧉ Copy</button><button type="button" class="tu-btn" id="px-cphoto">🖌 Edit in Photo Editor</button><button type="button" class="tu-btn tu-btn--ghost" id="px-cdel">🗑 Remove</button></div>
+				</div>
+				<div class="px-cact"><button type="button" class="tu-btn" id="px-add2">＋ Add pictures</button><button type="button" class="tu-btn" id="px-edges">⤢ Fill edges</button><button type="button" class="tu-btn tu-btn--ghost" id="px-clear">New scene</button></div>
+				<label class="px-bgrow"><span class="tu-label">Background colour</span> <input type="color" id="px-bg"></label>
+			</div>
+		</div>
+
+		<div class="tu-card px-out">
+			<h3 class="px-h">🎬 Make the video</h3>
+			<div class="px-grid">
+				<label class="tu-field"><span class="tu-label">Size</span><select id="px-size" class="tu-input"></select></label>
+				<label class="tu-field"><span class="tu-label">Frames a second</span><select id="px-fps" class="tu-input"><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
+			</div>
+			<div class="px-act">
+				<button type="button" class="tu-btn tu-btn--primary" id="px-rec">🎬 Make MP4</button>
+				<button type="button" class="tu-btn" id="px-png">🖼 Save this frame (PNG)</button>
+			</div>
+			<div class="px-result" id="px-result" hidden>
+				<video id="px-vid" controls playsinline loop></video>
+				<div class="px-act"><button type="button" class="tu-btn tu-btn--primary" id="px-dl">⬇ Download</button><button type="button" class="tu-btn" id="px-tovideo">🎞 Send to Video Editor</button><span class="tu-note" id="px-rinfo"></span></div>
+			</div>
+			<p class="tu-note">The video is made frame by frame in your browser (Chrome, Edge, Brave, Safari 16.4+), so it is smooth even on a slow computer. Nothing is uploaded.</p>
+		</div>
+
+		<div class="tu-seo">
+			<h2>Fake 3D from flat pictures: the parallax "card" trick</h2>
+			<p>MES 3D Photo &amp; Parallax turns flat pictures into a camera move with depth. Each picture becomes a flat card standing at its own distance from the camera. Seen from the start, the cards line up into one picture. When the camera moves, near cards slide across the frame faster than far ones. That difference is <b>parallax</b>, and your eyes read it as depth. Documentaries call this the 2.5D or "Ken Burns in 3D" effect. It is also how a video can be rebuilt from flat photo cards in a 3D program, as in the MH370 cloud-card explainers.</p>
+			<h3>How to use it</h3>
+			<ol>
+				<li><b>Add pictures.</b> One ordinary photo is enough: pick it, then press <b>Make it 3D</b> and the AI splits it into cards by depth. Or add a background photo plus PNG cut-outs (clouds, people, a plane) and set each card's distance yourself.</li>
+				<li><b>Pick a camera move</b>: push in, slide sideways, rise up, swing round, sway or the vertigo zoom. Change the length and strength, or open <b>Keyframes</b> and drag in the camera view to make your own path.</li>
+				<li>Watch <b>Camera + scene</b>: on the left what the camera sees, on the right the cards at their distances and the camera moving past them.</li>
+				<li>Press <b>Make MP4</b>, then download it or send it straight to the MES Video Editor to add voice, titles and music.</li>
+			</ol>
+			<h3>Questions</h3>
+			<dl>
+				<dt>How does the AI know what is near and far?</dt><dd>It uses Depth Anything V2 Small, an open AI model (Apache-2.0 licence) that guesses the depth of every pixel from one photo. It runs in your browser. Split into cards cuts the picture into layers of about the same size from far to near; each layer gets the parts behind nearer things painted in from around them, so there is something believable to see when a near card slides away.</dd>
+				<dt>Split into cards or Bend into 3D?</dt><dd>Split gives clean flat layers, like a pop-up book or the classic documentary look. Bend turns the whole picture into one surface shaped by its depth: smoother for landscapes and faces, but edges of near things tear open (a filled-in background sits behind them).</dd>
+				<dt>Why do I see the edge of the picture during the move?</dt><dd>The camera has moved far enough to look past the farthest card. Press <b>Fill edges</b>: the farthest card grows just enough to cover the whole move. Or lower the strength.</dd>
+				<dt>What is the focus distance?</dt><dd>The distance of the point the camera turns round (Swing round, Rise up, Vertigo). Cards at the focus distance stay still in the picture; nearer ones move one way and farther ones the other.</dd>
+				<dt>Is it the same as 3D Studio's Photo to 3D?</dt><dd>No. <a href="/3d-studio?photo=1">3D Studio</a> turns a photo into a relief you can 3D print. This page makes camera-move videos.</dd>
+				<dt>Where is my work kept?</dt><dd>The cards and the camera move are saved in this browser (IndexedDB), so they are still there after a refresh. Press New scene to start again.</dd>
+			</dl>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

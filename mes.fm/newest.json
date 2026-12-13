@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11",
+ "generated": "2026-12-12",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/parallax",
+   "title": "3D Photo & Parallax",
+   "icon": "/img/parallax-logo.png",
+   "desc": "Fake 3D camera moves from flat pictures: AI splits a photo into depth layers, or use your own cut-outs as cards. Push in, slide, swing round, save an MP4.",
+   "added": "2026-12-12",
+   "kind": "tool"
+  },
+  {
    "href": "/world-war-odds",
    "title": "World War Odds",
    "icon": "/img/world-war-odds-logo.png",
@@ -186,17 +194,17 @@
    "desc": "See how a house is wired: switches, stairway switches, overloads that trip the breaker, short circuits, GFCI / RCD shock protection and solar panels.",
    "added": "2026-11-30",
    "kind": "tool"
-  },
-  {
-   "href": "/password-check",
-   "title": "Password Breach Check",
-   "icon": "/img/password-check-logo.png",
-   "desc": "Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.",
-   "added": "2026-11-30",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/parallax",
+   "title": "3D Photo & Parallax",
+   "icon": "/img/parallax-logo.png",
+   "desc": "Fake 3D camera moves from flat pictures: AI splits a photo into depth layers, or use your own cut-outs as cards. Push in, slide, swing round, save an MP4.",
+   "added": "2026-12-12",
+   "kind": "tool"
+  },
   {
    "href": "/world-war-odds",
    "title": "World War Odds",
@@ -252,14 +260,6 @@
    "desc": "Contacts, companies, a drag-and-drop deals pipeline and follow-up reminders. Private, synced to your own cloud or Hive.",
    "added": "2026-12-07",
    "kind": "tool"
-  },
-  {
-   "href": "/midterm-grade-calculator",
-   "title": "Midterm Grade Calculator",
-   "icon": "/img/midterm-grade-calculator-logo.png",
-   "desc": "What you need on your midterm, your grade after it, and high school semester grades.",
-   "added": "2026-12-06",
-   "kind": "calculator"
   }
  ]
 }

@@ -94,7 +94,7 @@
 				+ '<label class="td-chk td-f--w"><input type="checkbox" id="td-p3-inv"> Flip the heights (high becomes low)</label>'
 				+ '</div>'
 				+ '<p class="td-hint" id="td-p3-info"></p>'
-				+ '<p class="td-hint td-p3-ai">AI depth guesses shape from one photo: it is a relief (like a carving), not a full model you can walk round. First use downloads a small AI model (about ' + DEPTH.mb(!!navigator.gpu) + ' MB, + ' + SEG.mb(!!navigator.gpu) + ' MB for "Subject only") from huggingface.co and keeps it in this browser.</p>'
+				+ '<p class="td-hint td-p3-ai">AI depth guesses shape from one photo: it is a relief (like a carving), not a full model you can walk round. First use downloads a small AI model (about ' + DEPTH.mb(!!navigator.gpu) + ' MB, + ' + SEG.mb(!!navigator.gpu) + ' MB for "Subject only") from huggingface.co and keeps it in this browser. Want a moving 3D camera shot of a photo instead (a video, not a print)? Try <a href="/parallax" target="_blank" rel="noopener">3D Photo &amp; Parallax</a>.</p>'
 				+ '<div class="td-btns"><button type="button" class="td-b td-b--pri" id="td-p3-add" disabled>➕ Add to my model</button><button type="button" class="td-b" data-close>Cancel</button></div>'
 				+ '</div></div>', 'td-dlg--wide td-dlg--p3', function () { token++; d = null; document.removeEventListener('paste', onPaste); });
 			setForm(); bind(); document.addEventListener('paste', onPaste);

@@ -506,6 +506,8 @@
 			if (c.link) it("Unlink (move them apart)", "", function () { V.unlink(VE.P, c.id); VE.commit("Unlink"); });
 			else { var lp = V.linkCandidate(VE.P, csel); if (lp) it("Link video and sound", "", function () { VE.linkBack(lp); }); }
 			if (!c.link && c.type === "video" && VE.hasSound(c)) it("Separate video and audio", K + "Shift+A", function () { VE.separate(sel); });
+			var pm = c.media && VE.media(c.media);
+			if (pm && pm.kind === "image") { sep(); it("Make a 3D parallax move from this picture…", "", function () { sendToParallax(pm); }); }
 			if (c.media && !V.isGfx(c)) { sep(); it("Show in Media", "", function () { VE.showInMedia(c); }, !VE.media(c.media)); it("Change media file…", "", function () { VE.changeMedia(c); }); }
 			sep();
 			it("Select everything on " + tname, "", function () { VE.sel = V.onTrack(VE.P, tr.id).map(function (q) { return q.id; }); VE.emit("select"); });
@@ -1939,6 +1941,18 @@
 		if (!w) return null;
 		try { w.document.title = "Waiting for the export..."; w.document.body.style.cssText = "font:16px Arial,sans-serif;background:#11151c;color:#e2e8f0;padding:2em;line-height:1.5"; w.document.body.innerHTML = "<h2>MES Video Compressor</h2><p>Waiting for the MES Video Editor to finish exporting <b></b>.</p><p>Keep this tab open: the video opens here by itself when it is done.</p>"; w.document.querySelector("b").textContent = name; } catch (e) { /* ignore */ }
 		return w;
+	}
+	// a picture clip's file to MES 3D Photo & Parallax (/parallax): it opens there as a card; its MP4 comes back with "Send to Video Editor"
+	async function sendToParallax(m) {
+		var tab = null; try { tab = window.open("about:blank", "_blank"); } catch (e) { tab = null; }
+		try {
+			var blob = m.file || await VE.idbGet("blobs", "m:" + m.id); if (!blob) throw new Error("the picture is not in this browser any more");
+			var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), db = await handoffDb();
+			await new Promise(function (res, rej) { var t = db.transaction("h", "readwrite"); t.objectStore("h").put({ t: Date.now(), files: [{ name: m.name || "picture.png", type: blob.type || "image/png", blob: blob }] }, id); t.oncomplete = res; t.onerror = function () { rej(t.error); }; });
+			db.close();
+			var url = "/parallax?handoff=" + encodeURIComponent(id);
+			if (tab && !tab.closed) tab.location.href = url; else location.href = url;
+		} catch (e) { if (tab) { try { tab.close(); } catch (x) { /* ignore */ } } toast("Could not open the picture in 3D Photo & Parallax: " + (e && e.message || e)); }
 	}
 	function handoffDb() { return new Promise(function (res, rej) { var r = indexedDB.open("mes-handoff", 1); r.onupgradeneeded = function () { r.result.createObjectStore("h"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
 	async function sendToCompressor(handle, blob, name, tab) {

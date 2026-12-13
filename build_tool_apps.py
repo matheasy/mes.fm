@@ -1005,6 +1005,14 @@ APPS = {
                 desc="Free sound effect maker for games and videos: make 8-bit coin, laser, explosion, jump, power up and hit sounds, change every setting with sliders, see the waveform and pitch, and download a WAV file. Runs in your browser, nothing is uploaded.",
                 meta_desc="Free 8-bit sound effect maker: coin, laser, explosion, jump and power up sounds, every setting on a slider, download WAV. Runs in your browser.",
                 js_v="1", lib_from=["image-converter"]),
+    # MES 3D Photo & Parallax (2026-12-12, /edits c8d2d750c1f0): flat pictures as cards at different distances + a moving camera (parallax, the
+    # MH370 "3D cards" trick), AI depth (Depth Anything V2 Small) splits one photo into cards or bends it, MP4 via WebCodecs, hand-off to /video.
+    # lib.js = MESPar (node: tool_apps_src/parallax-tests.js).
+    "parallax": dict(title="MES 3D Photo &amp; Parallax", page_title="3D Photo &amp; Parallax Maker: Fake 3D Camera Moves from Flat Pictures",
+                     tag="Turn flat pictures into a 3D camera move. Free, in your browser.", accent="#0e7490", dark="#155e75", tint="#e0f2f7",
+                     desc="Free 3D photo and parallax maker: put flat pictures on cards at different distances, or let AI split one photo into depth layers, then move the camera past them (push in, slide, swing round, vertigo zoom) and save an MP4. See the camera and the scene of cards side by side, send the video to the MES Video Editor. Nothing is uploaded.",
+                     meta_desc="Free 3D photo / parallax maker: AI splits a photo into depth layers or use your own cut-outs, move the camera past them and save an MP4. Nothing uploaded.",
+                     js_v="1", lib_from=["image-converter"]),
     # MES ASCII Camera (2026-11-28): webcam / photo / video / pasted picture -> live ASCII art with /main_js/ascii-art.js (MESAscii). Copy text / HTML, PNG, .txt, WebM recording.
     "ascii": dict(title="MES ASCII Camera", page_title="ASCII Art Camera: Turn Your Webcam or a Photo into Text Art",
                   tag="Live ASCII art from your camera, a photo or a video.", accent="#15803d", dark="#166534", tint="#e3f4e8",
@@ -1808,7 +1816,7 @@ APPS = {
                       tag="Build 3D models from shapes and print them. No sign-up.", accent="#2563eb", dark="#1d4ed8", tint="#e0ecff",
                       desc="Free online 3D modeling app for beginners and 3D printing: add boxes, cylinders, spheres, 3D text and more, cut holes, group shapes, revolve and extrude your own drawings, start from templates like a name keychain, phone stand or gear, check that it fits your printer and is watertight, estimate filament and cost, and export STL, 3MF, OBJ or GLB. Runs in your browser: nothing is uploaded.",
                       meta_desc="Free online 3D modeler for beginners: build models from shapes, holes and 3D text, check them for 3D printing and export STL or 3MF. Runs in your browser, nothing uploaded.",
-                      js_v="6", js_parts=["templates.js", "photo3d.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"]),
+                      js_v="7", js_parts=["templates.js", "photo3d.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"]),
     # MES Brick Builder (2026-11-10): 3D building-brick simulator with example builds, bridges and a simple strength test. lib = MESBrick (tests: node tool_apps_src/brick-builder-tests.js), examples in templates.js
     "brick-builder": dict(title="MES Brick Builder", page_title="Brick Builder: Free 3D Building Brick Simulator with Bridges and Strength Test",
                       tag="Build with virtual bricks in 3D. Test how strong your bridge is.", accent="#c2410c", dark="#9a3412", tint="#ffedd5",
@@ -1824,7 +1832,7 @@ APPS = {
     "video": dict(title="MES Video Editor", page_title="Free Online Video Editor: Cut, Join, Add Titles, Clean Up Sound",
                        tag="Cut, join, add titles, clean up the sound. No upload.", accent="#be123c", dark="#9f1239", tint="#fde4ea",
                        desc="Free online video editor in your browser: put videos, sound and pictures on a multi-track timeline, trim and split clips, join many videos in order, add titles and overlays, cross-fade, remove background noise, even out the loudness and export MP4 up to 4K. Opens AVI, MKV, WMV and MOV too. Nothing is uploaded.",
-                       js_v="105", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/select-search.js?v=1", "/main_js/mic-pick.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js", "core.js", "preview.js", "timeline.js", "export.js"]),
+                       js_v="106", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/select-search.js?v=1", "/main_js/mic-pick.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js", "core.js", "preview.js", "timeline.js", "export.js"]),
     # MES Font Preview and Finder (2026-10-19): text in every font the browser really has (+ optional Google Fonts), effects, PNG / CSS export, compare, and a picture matcher. lib.js = MESFont (node tests tool_apps_src/fonts-tests.js).
     "fonts": dict(title="MES Font Preview and Finder", page_title="Font Preview: See Your Text in Every Font, and Find a Font from a Picture",
                   tag="See your text in every font.", accent="#7c2d92", dark="#5f2070", tint="#f3e5f8",

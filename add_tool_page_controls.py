@@ -331,6 +331,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("upscale", "Upscale"),   # also built by build_tool_apps.py
     ("watermark-remover", "Watermark Remover"),   # also built by build_tool_apps.py
     ("ascii", "ASCII Camera"),
+    ("parallax", "3D Photo &amp; Parallax"),
     ("sfx", "Sound Effect Maker"),
     ("record", "Screen Recorder"),
     ("3d-fluid-simulator", "3D Fluid Simulator"),   # also built by build_tool_apps.py (wide page, WebGL2 smoke)

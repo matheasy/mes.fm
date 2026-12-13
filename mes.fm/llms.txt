@@ -76,6 +76,7 @@ Notes for AI tools:
 - [Countdown Timer](https://mes.fm/countdown-timer): Free online countdown timer: type a time or tap a preset, run several labelled timers at once, go full screen and pick your alarm sound.
 - [Event Reminder](https://mes.fm/reminder): Free event reminder link: make one link for a livestream, class or meeting and share it.
 - [MES 3D Fluid Simulator](https://mes.fm/3d-fluid-simulator): A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir.
+- [MES 3D Photo & Parallax](https://mes.fm/parallax): Free 3D photo / parallax maker: AI splits a photo into depth layers or use your own cut-outs, move the camera past them and save an MP4. Nothing uploaded.
 - [MES AI](https://mes.fm/ai): Free AI chat that runs privately in your browser, 10 free messages a day with Hive, or Claude, ChatGPT and Grok paid per message in HBD. No plan, no sign-up.
 - [MES AI Detector](https://mes.fm/ai-detector): Free AI detector for pictures, videos and text, plus a was-it-copied check. Reads C2PA Content Credentials and AI labels, checks text patterns. Evidence, not guesses.
 - [MES Atomic Clock Simulator](https://mes.fm/atomic-clock-simulator): Free atomic clock simulator: see how a caesium clock locks a quartz oscillator to atoms, tune Ramsey fringes in a fountain clock, race quartz against rubidium, caesium...
