@@ -1669,7 +1669,7 @@ APPS = {
                  tag="Scan documents to a clean PDF with your camera. Free, private, no watermark.", accent="#2563eb", dark="#1d4ed8", tint="#e8effd",
                  desc="Free online document scanner: scan pages with your phone or webcam, or use photos. It finds the paper's edges, flattens pages shot at an angle, straightens the text, removes shadows and makes clean colour, greyscale or black-and-white scans. Save a searchable PDF, pictures or the text. Everything runs on your device: nothing is uploaded.",
                  meta_desc="Free document scanner: scan pages to PDF with your phone or webcam. Auto edges, flatten, remove shadows, black and white, searchable text. Nothing uploaded.",
-                 js_v="1", lib_from=["image-converter"], pre_js=["/main_js/link-open.js?v=2"], vars={"SEO": "@seo.html"}, tab=8,
+                 js_v="2", lib_from=["image-converter"], pre_js=["/main_js/link-open.js?v=2", "/main_js/cloud-files.js?v=3"], vars={"SEO": "@seo.html"}, tab=8,
                  nav_extra=PDF_NAV_INFO, menu_extra=PDF_NAV_MENU),
     "pdf-tools": dict(title="PDF Tools", page_title="Free PDF Tools: Edit, Merge, Split, Compress and Convert", tag="Free, private PDF tools.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                     desc="Free online PDF tools that run in your browser: edit and sign, merge, split, organize pages, compress, and convert PDFs to images and images to PDF. Private: files are never uploaded. No sign-up, no watermark.",

@@ -155,3 +155,8 @@ html body.dark-mode #sc .sc-edok { background: #22c55e; color: #052e14; }
 #sc .sc-edtools > * { min-width: 0; max-width: 100%; }
 #sc .sc-edtools[data-for="crop"] { flex-wrap: nowrap; overflow-x: auto; }
 #sc .sc-edtools[data-for="crop"] .tu-btn { flex: none; white-space: nowrap; }
+
+/* ☁ Cloud card (2026-12-13) */
+#sc .sc-cloud { margin-top: 12px; }
+#sc .sc-cnote { display: block; font-size: .9em; opacity: .8; margin: 4px 0 8px; }
+#sc .sc-cloudrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

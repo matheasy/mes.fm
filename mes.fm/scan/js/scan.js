@@ -405,7 +405,7 @@ var MESImg = (function () {
 (function () {
 	"use strict";
 	var S = window.MESScan, root = document.getElementById("sc"); if (!S || !root) return;
-	var PDFLIB = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js", TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
+	var PDFLIB = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js", PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/", TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
 	var MAXSRC = 2600, KEY = "mes-scan:v1";
 	var LANGS = [["eng", "English"], ["spa", "Español"], ["fra", "Français"], ["deu", "Deutsch"], ["ita", "Italiano"], ["por", "Português"], ["nld", "Nederlands"], ["pol", "Polski"], ["tur", "Türkçe"], ["vie", "Tiếng Việt"], ["ind", "Bahasa Indonesia"], ["rus", "Русский"], ["ukr", "Українська"], ["ara", "العربية"], ["fas", "فارسی"], ["hin", "हिन्दी"], ["chi_sim", "中文 (简体)"], ["chi_tra", "中文 (繁體)"], ["jpn", "日本語"], ["kor", "한국어"], ["tha", "ไทย"]];
 	var QUAL = { small: [1600, 0.72], normal: [2200, 0.82], best: [3000, 0.9] };
@@ -447,9 +447,32 @@ var MESImg = (function () {
 			.then(function (bmp) { var w = bmp.width, h = bmp.height, k = Math.min(1, MAXSRC / Math.max(w, h)), c = canvas(w * k, h * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); if (bmp.close) bmp.close(); return c; });
 	}
 	function addCanvas(c, openIt) { var pg = newPage(c, detect(c)); pages.push(pg); thumb(pg); show(); save(); if (openIt) openEdit(pages.length - 1); return pg; }
+	var rev = 0;
+	function isPdf(f) { return f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""); }
+	/* a PDF's pages come in as pictures (pdf.js), as they are: whole page, look "Original", no straightening (2026-12-13) */
+	function addPdf(src, name) {
+		progress(0, "Opening " + (name || "the PDF") + "…");
+		return (src.arrayBuffer ? src.arrayBuffer() : Promise.resolve(src)).then(function (buf) {
+			return lib(PDFJS + "pdf.min.js", "pdfjsLib").then(function (P) {
+				P.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+				return P.getDocument({ data: new Uint8Array(buf) }).promise;
+			});
+		}).then(function (pdf) {
+			var n = pdf.numPages, chain = Promise.resolve();
+			if (n > 200) { toast("This PDF has " + n + " pages: the first 200 are opened.", 6000); n = 200; }
+			for (var i = 1; i <= n; i++) (function (i) { chain = chain.then(function () { return pdf.getPage(i).then(function (pp) {
+				var v0 = pp.getViewport({ scale: 1 }), k = Math.min(3, MAXSRC / Math.max(v0.width, v0.height)), v = pp.getViewport({ scale: k }), c = canvas(v.width, v.height), x = c.getContext("2d");
+				x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+				return pp.render({ canvasContext: x, viewport: v }).promise.then(function () { var pg = newPage(c, null); pg.look = "original"; pg.straight = false; pg.angle = 0; pages.push(pg); thumb(pg); progress(i / n); });
+			}); }); })(i);
+			return chain.then(function () { if (pdf.destroy) pdf.destroy(); show(); save(); });
+		}).catch(function (e) { toast("Could not open " + (name || "the PDF") + ": " + ((e && e.message) || e), 6000); }).then(function () { progress(); });
+	}
 	function addFiles(list) {
-		var files = Array.prototype.filter.call(list || [], function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif|bmp|avif)$/i.test(f.name || ""); });
-		if (!files.length) { toast("Choose photos (JPG, PNG, WebP…)."); return Promise.resolve(); }
+		var all = Array.prototype.slice.call(list || []), pdfs = all.filter(isPdf);
+		var files = all.filter(function (f) { return !isPdf(f) && (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif|bmp|avif)$/i.test(f.name || "")); });
+		if (pdfs.length) return pdfs.reduce(function (pr, f) { return pr.then(function () { return addPdf(f, f.name); }); }, Promise.resolve()).then(function () { return files.length ? addFiles(files) : null; });
+		if (!files.length) { toast("Choose photos (JPG, PNG, WebP…) or a PDF."); return Promise.resolve(); }
 		progress(0, "Opening " + files.length + " picture" + (files.length > 1 ? "s" : "") + "…");
 		var chain = Promise.resolve();
 		files.forEach(function (f, i) { chain = chain.then(function () { return loadImage(f).then(function (c) { addCanvas(c); progress((i + 1) / files.length); }); }).catch(function (e) { toast(e.message || String(e), 5000); }); });
@@ -522,6 +545,7 @@ var MESImg = (function () {
 	function kv(mode, fn) { return idb().then(function (db) { return new Promise(function (ok, no) { var t = db.transaction("kv", mode), out = fn(t.objectStore("kv")); t.oncomplete = function () { db.close(); ok(out && out.result !== undefined ? out.result : out); }; t.onerror = function () { db.close(); no(t.error); }; }); }); }
 	var saveT = 0;
 	function save() {
+		rev++; if (window.MESScanChanged) window.MESScanChanged();
 		clearTimeout(saveT); saveT = setTimeout(function () {
 			if (!pages.length) { kv("readwrite", function (s) { s.delete("doc"); }).catch(function () {}); return; }
 			Promise.all(pages.map(function (pg) { return pg.blob ? Promise.resolve(pg.blob) : toBlob(pg.src, "image/jpeg", 0.92).then(function (b) { pg.blob = b; return b; }); })).then(function (blobs) {
@@ -545,7 +569,7 @@ var MESImg = (function () {
 	}).catch(function () {});
 	$("sc-clear").addEventListener("click", function () {
 		if (!pages.length || !confirm("Delete these " + pages.length + " pages and start a new scan?")) return;
-		pages = []; docName = ""; show(); save(); $("sc-textbox").hidden = true;
+		pages = []; docName = ""; show(); save(); $("sc-textbox").hidden = true; if (window.MESScanUnlink) window.MESScanUnlink();
 	});
 
 	/* ---------- camera ---------- */
@@ -886,6 +910,43 @@ var MESImg = (function () {
 		for (var y = 0; y < H; y++) for (var xx = 0; xx < W; xx++) { var u = S.apply(Hi, xx + 0.5, y + 0.5); if (u[0] >= 0 && u[0] < 850 && u[1] >= 0 && u[1] < 1100) { var si = ((u[1] | 0) * 850 + (u[0] | 0)) * 4, o = (y * W + xx) * 4, sh = 0.72 + 0.28 * Math.min(1, (xx - 300) / 700); d[o] = pd[si] * sh; d[o + 1] = pd[si + 1] * sh; d[o + 2] = pd[si + 2] * sh * 0.95; } }
 		x.putImageData(img, 0, 0); addCanvas(c, true);
 	});
+
+	/* ---------- ☁ Cloud (2026-12-13): keep the scan saved as a PDF in OneDrive / Google Drive / Dropbox / a file on this computer
+	   (cloud-files.js MESCloud.attach, folder MES Apps/Scans). Saves the PDF with the Save-or-share settings; auto-save after changes
+	   (cloud-files' own setting). Opening a PDF from the cloud replaces the scan with its pages. Link kept in localStorage mes-scan:cloud
+	   and brought back with "Open it" after a reload. Not in the app build (data-web). */
+	var CKEY = "mes-scan:cloud", cdoc = { name: "" }, cloudRev = -1, cloudOpening = false;
+	var cloud = window.MESCloud && $("sc-cloudrow") ? window.MESCloud.attach({
+		app: "scan", folder: "MES Apps/Scans", what: "PDF", title: "MES Scanner", defExt: "pdf", btnClass: "tu-btn", mount: $("sc-cloudrow"), replaces: true,
+		toast: function (t) { toast(t, 4000); },
+		exts: [".pdf"], accept: [{ description: "PDF", accept: { "application/pdf": [".pdf"] } }],
+		doc: function () { return cdoc; },
+		name: function () { return fileBase() + ".pdf"; },
+		bytes: function () { if (!pages.length) return Promise.reject(new Error("Scan or add a page first.")); settings(); return makePdf($("sc-ocrpdf").checked).then(function (b) { progress(); return b; }); },
+		open: function (u8, name) {
+			cdoc = { name: name }; cloudOpening = true;
+			pages = []; docName = String(name || "Scan").replace(/\.pdf$/i, ""); $("sc-textbox").hidden = true;
+			setTimeout(function () { addPdf(u8, name).then(function () { cloudOpening = false; cloudRev = rev; keep(); }); }, 0);
+			return cdoc;
+		},
+		dirty: function () { return cloudRev !== rev; },
+		markDirty: function () { cloudRev = -1; },
+		saved: function (d, name) { d.name = name; cloudRev = rev; keep(); }
+	}) : null;
+	function keep() { var l = cloud && cloud.link(cdoc); try { if (l) localStorage.setItem(CKEY, JSON.stringify({ p: l.p, ref: l.ref, name: l.name, ver: l.ver, hid: cdoc.__mclId, dir: l.dir })); } catch (e) {} }
+	window.MESScanUnlink = function () { cdoc = { name: "" }; cloudRev = -1; try { localStorage.removeItem(CKEY); } catch (e) {} if (cloud) cloud.refresh(); };
+	window.MESScanRelink = function () {
+		var k = null; try { k = JSON.parse(localStorage.getItem(CKEY) || "null"); } catch (e) {}
+		if (!k || !cloud) return;
+		function put(ref) { cdoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; cloudRev = rev; cloud.refresh(); }
+		if (k.p !== "file") return put(k.ref);
+		if (!k.hid || !window.indexedDB) return;
+		var rq = indexedDB.open("mes-cloud", 1); rq.onupgradeneeded = function () { rq.result.createObjectStore("h"); };
+		rq.onsuccess = function () { try { var g = rq.result.transaction("h").objectStore("h").get(k.hid); g.onsuccess = function () { if (g.result) { g.result.__mclId = k.hid; put(g.result); } }; } catch (e) {} };
+	};
+	var cT = 0;
+	window.MESScanChanged = function () { if (!cloud || cloudOpening || !cloud.linked(cdoc)) return; clearTimeout(cT); cT = setTimeout(function () { if (!working) cloud.changed(cdoc); }, 3000); };
+	if (window.MESCloud === undefined && $("sc-cloudrow")) $("sc-cloudrow").innerHTML = '<p class="tu-note">The cloud script did not load. Reload the page to try again.</p>';
 	// a picture handed over from another MES page (Gallery, Photo Editor ...)
 	if (window.MESImg && window.MESImg.handoffReceive) try { window.MESImg.handoffReceive().then(function (fs) { if (fs && fs.length) addFiles(fs); }).catch(function () {}); } catch (e) {}
 	if (/[?&]camera=1/.test(location.search) && camSupported()) $("sc-cambtn").focus();

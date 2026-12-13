@@ -2,8 +2,8 @@
 	<div class="tu sc" id="sc">
 		<div class="sc-start" id="sc-start">
 			<button type="button" class="sc-big sc-big--cam" id="sc-cambtn"><span class="sc-bi" aria-hidden="true">📷</span><b>Scan with the camera</b><span>Point at a page, tap to shoot. Add as many pages as you like.</span></button>
-			<button type="button" class="sc-big" id="sc-pickbtn"><span class="sc-bi" aria-hidden="true">🖼️</span><b>Choose photos</b><span>Photos of documents, receipts, whiteboards… (or drop / paste them here)</span></button>
-			<input type="file" id="sc-file" accept="image/*,.heic,.heif" multiple hidden>
+			<button type="button" class="sc-big" id="sc-pickbtn"><span class="sc-bi" aria-hidden="true">🖼️</span><b>Choose photos</b><span>Photos of documents, receipts, whiteboards… or a PDF (or drop / paste them here)</span></button>
+			<input type="file" id="sc-file" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple hidden>
 			<input type="file" id="sc-snap" accept="image/*" capture="environment" hidden>
 			<p class="sc-private">🔒 Everything happens on your own device: the pictures are never uploaded. <button type="button" class="sc-link" id="sc-sample">Try a sample page</button></p>
 		</div>
@@ -54,6 +54,7 @@
 			</div>
 			<p class="tu-note">More PDF tools: <a href="/pdf">sign or fill it in</a> · <a href="/merge-pdf">merge</a> · <a href="/compress-pdf">compress</a> · <a href="/pdf-tools">all PDF tools</a></p>
 		</div>
+		<div class="tu-card sc-cloud" data-web><b>☁ Keep it in the cloud</b> <span class="sc-cnote">Save the scan as a PDF to OneDrive, Google Drive, Dropbox or a file on this computer, kept up to date as you change the pages. Or open a PDF from there.</span><div class="sc-cloudrow" id="sc-cloudrow"></div></div>
 
 		<!-- camera -->
 		<div class="sc-cam" id="sc-cam" hidden role="dialog" aria-label="Camera">
