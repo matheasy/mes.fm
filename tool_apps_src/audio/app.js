@@ -142,7 +142,7 @@
 		stopAll(); var b = busy(files.length === 1 ? T("Opening {name}", { name: files[0].name }) : T("Opening {n} files", { n: files.length })), i = 0, added = 0, firstEmpty = !S.tracks.length;
 		function next() {
 			if (i >= files.length || b.signal.aborted) {
-				b.done(); if (added) { if (firstEmpty) { S.name = files[0].name.replace(/\.[^.]+$/, ""); zoomFit(); } commit(added > 1 ? T("Open {n} files", { n: added }) : T("Open {name}", { name: files[0].name })); }
+				b.done(); if (added) { if (firstEmpty) { S.name = files[0].name.replace(/\.[^.]+$/, ""); zoomFit(); } commit(added > 1 ? T("Open {n} files", { n: added }) : T("Open {name}", { name: files[0].name }));  runTask(); }
 				return;
 			}
 			var f = files[i++]; b.set((i - 1) / files.length, T("Decoding {name}", { name: f.name }));
@@ -364,8 +364,8 @@
 	function deleteTrack(id) { stopAll(); var t = trackById(id); S.tracks = S.tracks.filter(function (x) { return x.id !== id; }); S.selT = S.selT.filter(function (x) { return x !== id; }); commit(T("Delete track {name}", { name: t ? t.name : "" })); }
 
 	/* ---------------- UI sync ---------------- */
-	function afterChange() { renderHeads(); updateEmpty(); syncUi(); draw(); simpleSync(); }
-	function afterSel() { renderHeads(); draw(); simpleSync(); }
+	function afterChange() { renderHeads(); updateEmpty(); syncUi(); draw(); simpleSync(); qbarSync(); }
+	function afterSel() { renderHeads(); draw(); simpleSync(); qbarSync(); }
 	function updateEmpty() { $("au-empty").hidden = S.tracks.length > 0; }
 	function syncUi() {
 		$("au-undo").disabled = !H.canUndo(); $("au-redo").disabled = !H.canRedo();
@@ -1034,6 +1034,9 @@
 		$("aus-all").onclick = function () { selectAll(); simpleSync(); };
 		$("aus-noise").onclick = function () { if (!S.tracks.length) return; applyFx(fxById("noise"), { model: "deepfilter", strength: 100, hum: "auto" }); };
 		$("aus-enh").onclick = function () { var fx = fxById("enhance"); applyFx(fx, defaultsOf(fx)); };
+		$("aus-loud").onclick = function () { quickFx("loud"); };
+		$("aus-fin").onclick = function () { if (S.sel && S.sel.b > S.sel.a) quickFx("fadein"); else quickFade("in"); };
+		$("aus-fout").onclick = function () { if (S.sel && S.sel.b > S.sel.a) quickFx("fadeout"); else quickFade("out"); };
 		$("aus-save").onclick = function () { simpleSave("save"); }; $("aus-share").onclick = function () { simpleSave("share"); };
 		$("aus-tone").onclick = testClip; $("aus-full").onclick = function () { setSimple(false, true); }; $("aus-back").onclick = function () { setSimple(true, true); };
 		if (simpleMQ && simpleMQ.addEventListener) simpleMQ.addEventListener("change", function () { setSimple(simpleWanted(), false); });
@@ -1243,6 +1246,52 @@
 			}
 		}
 		if (a) { e.preventDefault(); a.fn(); }
+	});
+
+	/* ---------------- "What do you want to do?" tasks + the quick bar of common jobs (so nobody has to hunt in the menus) ---------------- */
+	var task = null;
+	function quickFx(id) { var fx = fxById(id); if (fx) applyFx(fx, defaultsOf(fx)); }
+	/* fade the first / last few seconds in one click (2 s in, 3 s out, never more than a third of the audio) */
+	function quickFade(dir) {
+		var end = projEnd(); if (!end) return; var len = Math.min(Math.round((dir === "in" ? 2 : 3) * S.sr), Math.floor(end / 3)); if (len < 1) return;
+		S.sel = dir === "in" ? { a: 0, b: len } : { a: end - len, b: end }; S.selT = S.tracks.map(function (t) { return t.id; });
+		quickFx(dir === "in" ? "fadein" : "fadeout");
+	}
+	function runTask() {
+		var t = task; task = null; if (!t || !S.tracks.length) return;
+		if (t === "clean") openFx("enhance");
+		else if (t === "loud") openFx("loud");
+		else if (t === "mp3") { EX_LS.fmt = "mp3"; store("export", EX_LS); openExport(); }
+		else if (t === "cut") toast(T("Drag across the waveform to pick a part, then press Delete or Keep only this in the bar above the tracks."));
+	}
+	Array.prototype.forEach.call(document.querySelectorAll("#au-tasks [data-task]"), function (b) {
+		b.onclick = function () { var t = b.getAttribute("data-task"); if (t === "rec") { task = null; toggleRec(); return; } task = t; $("au-file").click(); };
+	});
+	function qbarSync() {
+		var q = $("au-qbar"); if (!q) return; var has = S.tracks.length > 0 && !rec; q.hidden = !has; if (!has) return;
+		var h, sel = S.sel && S.sel.b > S.sel.a;
+		function b(act, label, cls, tip) { return '<button type="button" class="au-btn' + (cls ? " " + cls : "") + '" data-q="' + act + '"' + (tip ? ' title="' + esc(tip) + '"' : "") + ">" + esc(label) + "</button>"; }
+		if (sel) {
+			h = '<span class="au-q-l">' + T("<b>Selected</b> {len}:", { len: esc(fmt(S.sel.b - S.sel.a, 2)) }) + "</span>" +
+				b("play", T("▶ Play it")) + b("del", T("🗑 Delete"), "", T("Delete the selection (Delete)")) + b("trim", T("✂ Keep only this"), "", T("Delete everything outside the selection")) +
+				b("sil", T("🔇 Silence")) + b("fin", T("◢ Fade in")) + b("fout", T("◣ Fade out")) + b("gain", T("🔊 Louder / quieter")) + b("noise", T("✨ Clean this part"), "au-btn--magic") +
+				b("clear", T("✕ Clear selection"), "au-q-x");
+		} else {
+			h = '<span class="au-q-l">' + esc(T("Tip: drag across the waveform to pick a part to delete, keep, fade or change.")) + "</span>" +
+				b("noise", T("✨ Remove noise"), "au-btn--magic") + b("loud", T("📏 Make louder"), "", T("Set a normal loudness for the whole recording")) +
+				b("fstart", T("◢ Fade in the start")) + b("fend", T("◣ Fade out the end")) + b("export", T("⬇ Save as MP3 / WAV"), "au-btn--primary au-q-x");
+		}
+		if (q.innerHTML !== h) q.innerHTML = h;
+	}
+	$("au-qbar").addEventListener("click", function (e) {
+		var t = e.target.closest ? e.target.closest("[data-q]") : null; if (!t) return; var k = t.getAttribute("data-q");
+		if (k === "play") { if (S.sel) playFrom(S.sel.a, S.sel.b); }
+		else if (k === "del") doDelete(); else if (k === "trim") doTrim(); else if (k === "sil") doSilence();
+		else if (k === "fin") quickFx("fadein"); else if (k === "fout") quickFx("fadeout");
+		else if (k === "gain") openFx("gain"); else if (k === "noise") openFx("noise"); else if (k === "loud") openFx("loud");
+		else if (k === "fstart") quickFade("in"); else if (k === "fend") quickFade("out");
+		else if (k === "export") openExport();
+		else if (k === "clear") { S.sel = null; afterSel(); }
 	});
 
 	/* ---------------- drop / buttons ---------------- */

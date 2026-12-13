@@ -37,6 +37,11 @@
 					<button type="button" class="au-s-btn au-s-magic" id="aus-noise">{{tr:✨ Remove noise}}</button>
 					<button type="button" class="au-s-btn au-s-magic" id="aus-enh">{{tr:🎙️ Enhance speech}}</button>
 				</div>
+				<div class="au-s-row au-s-wrap au-s-three">
+					<button type="button" class="au-s-btn" id="aus-loud">{{tr:📏 Make louder}}</button>
+					<button type="button" class="au-s-btn" id="aus-fin" title="{{tr:Fade in the selection, or the first 2 seconds}}">{{tr:◢ Fade in}}</button>
+					<button type="button" class="au-s-btn" id="aus-fout" title="{{tr:Fade out the selection, or the last 3 seconds}}">{{tr:◣ Fade out}}</button>
+				</div>
 				<div class="au-s-row au-s-wrap au-s-save">
 					<select id="aus-fmt" aria-label="{{tr:File type}}"><option value="m4a">{{tr:M4A (small, good)}}</option><option value="mp3">MP3</option><option value="wav">{{tr:WAV (largest)}}</option></select>
 					<button type="button" class="au-s-btn au-s-primary" id="aus-share" hidden>{{tr:📤 Share}}</button>
@@ -67,6 +72,7 @@
 		</div>
 		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>{{tr:Recording}}</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="{{tr:Microphone}}" title="{{tr:Switch microphone while recording}}"><option value="">{{tr:Device default microphone}}</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="{{tr:Throw this take away and start recording again (Backspace)}}">{{tr:↺ Start over}}</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">{{tr:⏹ Stop recording}}</button></div>
 		<div class="au-cmpbar" id="au-cmpbar" hidden></div>
+		<div class="au-qbar" id="au-qbar" hidden></div>
 		<div class="au-main">
 			<div class="au-tl" id="au-tl">
 				<div class="au-rulerrow"><div class="au-corner"><button type="button" class="au-btn au-btn--sm" id="au-addtrack" title="{{tr:Add an empty track}}">{{tr:+ Track}}</button></div><canvas class="au-ruler" id="au-ruler" aria-label="{{tr:Timeline: click to move the playhead, drag to select}}"></canvas></div>
@@ -77,9 +83,16 @@
 				<div class="au-hbar"><span id="au-vrange">0:00 – 0:00</span><button type="button" class="au-hsa" id="au-hsl" title="{{tr:Scroll left (Shift+wheel)}}" aria-label="{{tr:Scroll left}}">◀</button><div class="au-hsb" id="au-hsb" role="scrollbar" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" aria-label="{{tr:Scroll the timeline}}" title="{{tr:Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls.}}"><div class="au-hst" id="au-hst"></div></div><button type="button" class="au-hsa" id="au-hsr" title="{{tr:Scroll right (Shift+wheel)}}" aria-label="{{tr:Scroll right}}">▶</button><span id="au-zoomlab"></span></div>
 				<div class="au-empty" id="au-empty">
 					<div class="au-empty-in">
-						<div class="au-empty-t">{{tr:Free online audio editor}}</div>
-						<div class="au-empty-s">{{tr:Open or drop audio (MP3, WAV, M4A, OGG, FLAC) or a video (MP4, MOV, WebM, AVI, MKV, WMV) to edit its sound. Remove background noise with AI, cut, fade, set the loudness and export. Everything stays on your device.}}</div>
-						<div class="au-empty-b"><button type="button" class="au-btn au-btn--primary" id="au-e-open">{{tr:Open audio or video}}</button> <button type="button" class="au-btn" id="au-e-rec">{{tr:⏺ Record}}</button> <button type="button" class="au-btn" id="au-e-tone">{{tr:Try a noisy test clip}}</button> <button type="button" class="au-btn" id="au-e-free">{{tr:Find free sounds}}</button></div>
+						<div class="au-empty-t">{{tr:What do you want to do?}}</div>
+						<div class="au-tasks" id="au-tasks">
+							<button type="button" class="au-task" data-task="clean"><b>🎙️ {{tr:Clean up a voice recording}}</b><span>{{tr:Remove background noise and hum, make the voice clear and even}}</span></button>
+							<button type="button" class="au-task" data-task="cut"><b>✂ {{tr:Cut or trim}}</b><span>{{tr:Delete the parts you don't want, keep only the good part}}</span></button>
+							<button type="button" class="au-task" data-task="loud"><b>🔊 {{tr:Make it louder}}</b><span>{{tr:Bring a quiet recording up to a normal level}}</span></button>
+							<button type="button" class="au-task" data-task="mp3"><b>🎵 {{tr:Convert to MP3}}</b><span>{{tr:Turn audio or a video's sound into an MP3, WAV or M4A}}</span></button>
+							<button type="button" class="au-task" data-task="rec"><b>⏺ {{tr:Record my voice}}</b><span>{{tr:Record with your microphone, then edit and save it}}</span></button>
+						</div>
+						<div class="au-empty-s">{{tr:Or open or drop audio (MP3, WAV, M4A, OGG, FLAC) or a video (MP4, MOV, WebM, AVI, MKV, WMV). Everything stays on your device.}}</div>
+						<div class="au-empty-b"><button type="button" class="au-btn au-btn--primary" id="au-e-open">{{tr:Open audio or video}}</button> <button type="button" class="au-btn" id="au-e-rec" hidden>{{tr:⏺ Record}}</button> <button type="button" class="au-btn" id="au-e-tone">{{tr:Try a noisy test clip}}</button> <button type="button" class="au-btn" id="au-e-free">{{tr:Find free sounds}}</button></div>
 						<div class="au-empty-r" id="au-restore" hidden></div>
 					</div>
 				</div>

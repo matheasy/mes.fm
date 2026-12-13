@@ -402,11 +402,22 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 /* empty state */
 .au-empty { position: absolute; inset: 28px 0 0 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--au-bg); z-index: 5; }
-.au-empty-in { max-width: 560px; text-align: center; }
+.au-empty-in { max-width: 900px; text-align: center; }
 .au-empty-t { font-size: 1.5em; font-weight: 700; margin-bottom: 6px; }
 .au-empty-s { color: var(--au-dim); margin-bottom: 14px; }
 .au-empty-b { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .au-empty-r { margin-top: 14px; }
+.au-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.6em, 1fr)); gap: 8px; margin: 10px 0 14px; text-align: left; }
+.au-task { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--au-line); background: var(--au-panel); color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.au-task b { font-size: 1.05em; }
+.au-task span { color: var(--au-dim); font-size: 0.88em; line-height: 1.35; }
+.au-task:hover, .au-task:focus-visible { border-color: var(--au-acc); outline: none; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+.au-qbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; background: var(--au-panel); border-bottom: 1px solid var(--au-line); font-size: 0.92em; }
+.au-qbar .au-q-l { color: var(--au-dim); margin-inline-end: 4px; }
+.au-qbar .au-q-l b { color: inherit; }
+.au-qbar .au-btn { padding: 4px 10px; }
+.au-qbar .au-q-x { margin-inline-start: auto; }
+.au.au-simple-on .au-qbar { display: none !important; }
 .au-drop { position: absolute; inset: 0; z-index: 40; background: rgba(3, 105, 161, 0.35); border: 3px dashed var(--au-acc); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4em; font-weight: 700; pointer-events: none; }
 
 /* side panel */
@@ -556,6 +567,7 @@ body.au-noscroll { overflow: hidden; }
 .au-s-row { display: flex; gap: 8px; align-items: center; }
 .au-s-wrap { flex-wrap: wrap; }
 .au-s-wrap > .au-s-btn { flex: 1 1 calc(50% - 8px); }
+.au-s-three > .au-s-btn { flex: 1 1 calc(33% - 8px); }
 .au-s-main > * { flex: 1 1 0; }
 #au .au-s-rec { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border-radius: 14px; border: 2px solid var(--au-rec); background: #2a1215; color: #fff; font-size: 1.15em; font-weight: 700; flex: 1.4 1 0; }
 #au .au-s-rec[aria-pressed=true] { background: #b91c1c; animation: au-s-pulse 1.2s ease-in-out infinite; }
@@ -1032,6 +1044,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" class="au-s-btn au-s-magic" id="aus-noise">✨ சத்தம் நீக்கு</button>
 					<button type="button" class="au-s-btn au-s-magic" id="aus-enh">🎙️ பேச்சை மேம்படுத்து</button>
 				</div>
+				<div class="au-s-row au-s-wrap au-s-three">
+					<button type="button" class="au-s-btn" id="aus-loud">📏 ஒலியை அதிகரி</button>
+					<button type="button" class="au-s-btn" id="aus-fin" title="தேர்வு அல்லது முதல் 2 வினாடிகளில் ஃபேட் இன்">◢ ஃபேட் இன்</button>
+					<button type="button" class="au-s-btn" id="aus-fout" title="தேர்வு அல்லது கடைசி 3 வினாடிகளில் ஃபேட் அவுட்">◣ ஃபேட் அவுட்</button>
+				</div>
 				<div class="au-s-row au-s-wrap au-s-save">
 					<select id="aus-fmt" aria-label="கோப்பு வகை"><option value="m4a">M4A (சிறியது, நல்லது)</option><option value="mp3">MP3</option><option value="wav">WAV (மிகப் பெரியது)</option></select>
 					<button type="button" class="au-s-btn au-s-primary" id="aus-share" hidden>📤 பகிர்</button>
@@ -1062,6 +1079,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>பதிவாகிறது</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="மைக்ரோஃபோன்" title="பதிவின் போது மைக்ரோஃபோனை மாற்று"><option value="">சாதனத்தின் இயல்பு மைக்ரோஃபோன்</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="இந்தப் பதிவை நீக்கிவிட்டு மீண்டும் பதிவு செய் (Backspace)">↺ மீண்டும் தொடங்கு</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ பதிவை நிறுத்து</button></div>
 		<div class="au-cmpbar" id="au-cmpbar" hidden></div>
+		<div class="au-qbar" id="au-qbar" hidden></div>
 		<div class="au-main">
 			<div class="au-tl" id="au-tl">
 				<div class="au-rulerrow"><div class="au-corner"><button type="button" class="au-btn au-btn--sm" id="au-addtrack" title="காலி டிராக்கைச் சேர்">+ டிராக்</button></div><canvas class="au-ruler" id="au-ruler" aria-label="டைம்லைன்: பிளேஹெட்டை நகர்த்த கிளிக், தேர்ந்தெடுக்க இழுங்கள்"></canvas></div>
@@ -1072,9 +1090,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="au-hbar"><span id="au-vrange">0:00 – 0:00</span><button type="button" class="au-hsa" id="au-hsl" title="இடப்பக்கம் உருட்டு (Shift+சக்கரம்)" aria-label="இடப்பக்கம் உருட்டு">◀</button><div class="au-hsb" id="au-hsb" role="scrollbar" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" aria-label="டைம்லைனை நகர்த்து" title="பக்கவாட்டில் உருட்ட இழுக்கவும். Shift+சக்கரம் அல்லது பக்கவாட்டு ஸ்வைப்பும் உருட்டும்."><div class="au-hst" id="au-hst"></div></div><button type="button" class="au-hsa" id="au-hsr" title="வலப்பக்கம் உருட்டு (Shift+சக்கரம்)" aria-label="வலப்பக்கம் உருட்டு">▶</button><span id="au-zoomlab"></span></div>
 				<div class="au-empty" id="au-empty">
 					<div class="au-empty-in">
-						<div class="au-empty-t">இலவச ஆன்லைன் ஆடியோ எடிட்டர்</div>
-						<div class="au-empty-s">ஆடியோவை (MP3, WAV, M4A, OGG, FLAC) அல்லது வீடியோவை (MP4, MOV, WebM, AVI, MKV, WMV) திறந்து அல்லது இங்கே விட்டு அதன் ஒலியை எடிட் செய்யுங்கள். AI மூலம் பின்னணிச் சத்தத்தை நீக்குங்கள், வெட்டுங்கள், ஃபேட் செய்யுங்கள், ஒலியளவை அமைத்து எக்ஸ்போர்ட் செய்யுங்கள். எல்லாமே உங்கள் சாதனத்திலேயே இருக்கும்.</div>
-						<div class="au-empty-b"><button type="button" class="au-btn au-btn--primary" id="au-e-open">ஆடியோ அல்லது வீடியோவைத் திற</button> <button type="button" class="au-btn" id="au-e-rec">⏺ பதிவு</button> <button type="button" class="au-btn" id="au-e-tone">சத்தமான சோதனை கிளிப்பை முயலுங்கள்</button> <button type="button" class="au-btn" id="au-e-free">இலவச ஒலிகளைத் தேடு</button></div>
+						<div class="au-empty-t">நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?</div>
+						<div class="au-tasks" id="au-tasks">
+							<button type="button" class="au-task" data-task="clean"><b>🎙️ குரல் பதிவைச் சுத்தம் செய்</b><span>பின்னணி இரைச்சலையும் ரீங்காரத்தையும் நீக்கி, குரலைத் தெளிவாக்கும்</span></button>
+							<button type="button" class="au-task" data-task="cut"><b>✂ வெட்டு அல்லது ஒழுங்கு செய்</b><span>வேண்டாத பகுதிகளை நீக்கி, நல்ல பகுதியை மட்டும் வைக்கவும்</span></button>
+							<button type="button" class="au-task" data-task="loud"><b>🔊 ஒலியை அதிகரி</b><span>மெல்லிய பதிவை இயல்பான ஒலியளவுக்கு உயர்த்தவும்</span></button>
+							<button type="button" class="au-task" data-task="mp3"><b>🎵 MP3 ஆக மாற்று</b><span>ஆடியோ அல்லது வீடியோவின் ஒலியை MP3, WAV அல்லது M4A ஆக மாற்றவும்</span></button>
+							<button type="button" class="au-task" data-task="rec"><b>⏺ என் குரலைப் பதிவு செய்</b><span>மைக்ரோஃபோனில் பதிவு செய்து, திருத்திச் சேமிக்கவும்</span></button>
+						</div>
+						<div class="au-empty-s">அல்லது ஆடியோ (MP3, WAV, M4A, OGG, FLAC) அல்லது வீடியோ (MP4, MOV, WebM, AVI, MKV, WMV) திறக்கவும் அல்லது இங்கே விடவும். எல்லாம் உங்கள் சாதனத்திலேயே இருக்கும்.</div>
+						<div class="au-empty-b"><button type="button" class="au-btn au-btn--primary" id="au-e-open">ஆடியோ அல்லது வீடியோவைத் திற</button> <button type="button" class="au-btn" id="au-e-rec" hidden>⏺ பதிவு</button> <button type="button" class="au-btn" id="au-e-tone">சத்தமான சோதனை கிளிப்பை முயலுங்கள்</button> <button type="button" class="au-btn" id="au-e-free">இலவச ஒலிகளைத் தேடு</button></div>
 						<div class="au-empty-r" id="au-restore" hidden></div>
 					</div>
 				</div>
@@ -1116,7 +1141,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/bmicalculator"><img class="mes-aside__img mes-aside__img--logo" src="/bmicalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">BMI Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/debt-clock"><img class="mes-aside__img mes-aside__img--logo" src="/debt-clock/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Debt Clock: US National Debt, World Debt and Canada's Debt, Live Estimate</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/gpacalculator"><img class="mes-aside__img mes-aside__img--logo" src="/gpacalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">GPA Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/gpacalculator"><img class="mes-aside__img mes-aside__img--logo" src="/gpacalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">GPA Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/debt-clock"><img class="mes-aside__img mes-aside__img--logo" src="/debt-clock/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Debt Clock: US National Debt, World Debt and Canada's Debt, Live Estimate</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -1174,7 +1199,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/audio/js/i18n-ta.js?v=05eaf600" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=18" defer></script>
+	<script src="/audio/js/i18n-ta.js?v=c826b943" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=19" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

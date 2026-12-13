@@ -402,11 +402,22 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 /* empty state */
 .au-empty { position: absolute; inset: 28px 0 0 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--au-bg); z-index: 5; }
-.au-empty-in { max-width: 560px; text-align: center; }
+.au-empty-in { max-width: 900px; text-align: center; }
 .au-empty-t { font-size: 1.5em; font-weight: 700; margin-bottom: 6px; }
 .au-empty-s { color: var(--au-dim); margin-bottom: 14px; }
 .au-empty-b { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .au-empty-r { margin-top: 14px; }
+.au-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.6em, 1fr)); gap: 8px; margin: 10px 0 14px; text-align: left; }
+.au-task { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--au-line); background: var(--au-panel); color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.au-task b { font-size: 1.05em; }
+.au-task span { color: var(--au-dim); font-size: 0.88em; line-height: 1.35; }
+.au-task:hover, .au-task:focus-visible { border-color: var(--au-acc); outline: none; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+.au-qbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; background: var(--au-panel); border-bottom: 1px solid var(--au-line); font-size: 0.92em; }
+.au-qbar .au-q-l { color: var(--au-dim); margin-inline-end: 4px; }
+.au-qbar .au-q-l b { color: inherit; }
+.au-qbar .au-btn { padding: 4px 10px; }
+.au-qbar .au-q-x { margin-inline-start: auto; }
+.au.au-simple-on .au-qbar { display: none !important; }
 .au-drop { position: absolute; inset: 0; z-index: 40; background: rgba(3, 105, 161, 0.35); border: 3px dashed var(--au-acc); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4em; font-weight: 700; pointer-events: none; }
 
 /* side panel */
@@ -556,6 +567,7 @@ body.au-noscroll { overflow: hidden; }
 .au-s-row { display: flex; gap: 8px; align-items: center; }
 .au-s-wrap { flex-wrap: wrap; }
 .au-s-wrap > .au-s-btn { flex: 1 1 calc(50% - 8px); }
+.au-s-three > .au-s-btn { flex: 1 1 calc(33% - 8px); }
 .au-s-main > * { flex: 1 1 0; }
 #au .au-s-rec { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border-radius: 14px; border: 2px solid var(--au-rec); background: #2a1215; color: #fff; font-size: 1.15em; font-weight: 700; flex: 1.4 1 0; }
 #au .au-s-rec[aria-pressed=true] { background: #b91c1c; animation: au-s-pulse 1.2s ease-in-out infinite; }
@@ -1032,6 +1044,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" class="au-s-btn au-s-magic" id="aus-noise">✨ Remove noise</button>
 					<button type="button" class="au-s-btn au-s-magic" id="aus-enh">🎙️ Enhance speech</button>
 				</div>
+				<div class="au-s-row au-s-wrap au-s-three">
+					<button type="button" class="au-s-btn" id="aus-loud">📏 Make louder</button>
+					<button type="button" class="au-s-btn" id="aus-fin" title="Fade in the selection, or the first 2 seconds">◢ Fade in</button>
+					<button type="button" class="au-s-btn" id="aus-fout" title="Fade out the selection, or the last 3 seconds">◣ Fade out</button>
+				</div>
 				<div class="au-s-row au-s-wrap au-s-save">
 					<select id="aus-fmt" aria-label="File type"><option value="m4a">M4A (small, good)</option><option value="mp3">MP3</option><option value="wav">WAV (largest)</option></select>
 					<button type="button" class="au-s-btn au-s-primary" id="aus-share" hidden>📤 Share</button>
@@ -1062,6 +1079,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 		<div class="au-recbar" id="au-recbar" hidden><span class="au-recdot"></span><b>Recording</b><span id="au-rect">0:00</span><canvas class="au-meter" id="au-recmeter" width="160" height="14"></canvas><select class="au-micsel" id="au-recmic" aria-label="Microphone" title="Switch microphone while recording"><option value="">Device default microphone</option></select><button type="button" class="au-btn au-btn--sm" id="au-recredo" title="Throw this take away and start recording again (Backspace)">↺ Start over</button><button type="button" class="au-btn au-btn--sm" id="au-recstop">⏹ Stop recording</button></div>
 		<div class="au-cmpbar" id="au-cmpbar" hidden></div>
+		<div class="au-qbar" id="au-qbar" hidden></div>
 		<div class="au-main">
 			<div class="au-tl" id="au-tl">
 				<div class="au-rulerrow"><div class="au-corner"><button type="button" class="au-btn au-btn--sm" id="au-addtrack" title="Add an empty track">+ Track</button></div><canvas class="au-ruler" id="au-ruler" aria-label="Timeline: click to move the playhead, drag to select"></canvas></div>
@@ -1072,9 +1090,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="au-hbar"><span id="au-vrange">0:00 – 0:00</span><button type="button" class="au-hsa" id="au-hsl" title="Scroll left (Shift+wheel)" aria-label="Scroll left">◀</button><div class="au-hsb" id="au-hsb" role="scrollbar" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" aria-label="Scroll the timeline" title="Drag to scroll sideways. Shift+wheel or a sideways swipe also scrolls."><div class="au-hst" id="au-hst"></div></div><button type="button" class="au-hsa" id="au-hsr" title="Scroll right (Shift+wheel)" aria-label="Scroll right">▶</button><span id="au-zoomlab"></span></div>
 				<div class="au-empty" id="au-empty">
 					<div class="au-empty-in">
-						<div class="au-empty-t">Free online audio editor</div>
-						<div class="au-empty-s">Open or drop audio (MP3, WAV, M4A, OGG, FLAC) or a video (MP4, MOV, WebM, AVI, MKV, WMV) to edit its sound. Remove background noise with AI, cut, fade, set the loudness and export. Everything stays on your device.</div>
-						<div class="au-empty-b"><button type="button" class="au-btn au-btn--primary" id="au-e-open">Open audio or video</button> <button type="button" class="au-btn" id="au-e-rec">⏺ Record</button> <button type="button" class="au-btn" id="au-e-tone">Try a noisy test clip</button> <button type="button" class="au-btn" id="au-e-free">Find free sounds</button></div>
+						<div class="au-empty-t">What do you want to do?</div>
+						<div class="au-tasks" id="au-tasks">
+							<button type="button" class="au-task" data-task="clean"><b>🎙️ Clean up a voice recording</b><span>Remove background noise and hum, make the voice clear and even</span></button>
+							<button type="button" class="au-task" data-task="cut"><b>✂ Cut or trim</b><span>Delete the parts you don't want, keep only the good part</span></button>
+							<button type="button" class="au-task" data-task="loud"><b>🔊 Make it louder</b><span>Bring a quiet recording up to a normal level</span></button>
+							<button type="button" class="au-task" data-task="mp3"><b>🎵 Convert to MP3</b><span>Turn audio or a video's sound into an MP3, WAV or M4A</span></button>
+							<button type="button" class="au-task" data-task="rec"><b>⏺ Record my voice</b><span>Record with your microphone, then edit and save it</span></button>
+						</div>
+						<div class="au-empty-s">Or open or drop audio (MP3, WAV, M4A, OGG, FLAC) or a video (MP4, MOV, WebM, AVI, MKV, WMV). Everything stays on your device.</div>
+						<div class="au-empty-b"><button type="button" class="au-btn au-btn--primary" id="au-e-open">Open audio or video</button> <button type="button" class="au-btn" id="au-e-rec" hidden>⏺ Record</button> <button type="button" class="au-btn" id="au-e-tone">Try a noisy test clip</button> <button type="button" class="au-btn" id="au-e-free">Find free sounds</button></div>
 						<div class="au-empty-r" id="au-restore" hidden></div>
 					</div>
 				</div>
@@ -1174,7 +1199,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=18" defer></script>
+	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/denoise.js?v=2" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/audio/js/audio.js?v=19" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

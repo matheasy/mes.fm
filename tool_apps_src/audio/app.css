@@ -95,11 +95,22 @@
 
 /* empty state */
 .au-empty { position: absolute; inset: 28px 0 0 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--au-bg); z-index: 5; }
-.au-empty-in { max-width: 560px; text-align: center; }
+.au-empty-in { max-width: 900px; text-align: center; }
 .au-empty-t { font-size: 1.5em; font-weight: 700; margin-bottom: 6px; }
 .au-empty-s { color: var(--au-dim); margin-bottom: 14px; }
 .au-empty-b { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .au-empty-r { margin-top: 14px; }
+.au-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.6em, 1fr)); gap: 8px; margin: 10px 0 14px; text-align: left; }
+.au-task { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--au-line); background: var(--au-panel); color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.au-task b { font-size: 1.05em; }
+.au-task span { color: var(--au-dim); font-size: 0.88em; line-height: 1.35; }
+.au-task:hover, .au-task:focus-visible { border-color: var(--au-acc); outline: none; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+.au-qbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; background: var(--au-panel); border-bottom: 1px solid var(--au-line); font-size: 0.92em; }
+.au-qbar .au-q-l { color: var(--au-dim); margin-inline-end: 4px; }
+.au-qbar .au-q-l b { color: inherit; }
+.au-qbar .au-btn { padding: 4px 10px; }
+.au-qbar .au-q-x { margin-inline-start: auto; }
+.au.au-simple-on .au-qbar { display: none !important; }
 .au-drop { position: absolute; inset: 0; z-index: 40; background: rgba(3, 105, 161, 0.35); border: 3px dashed var(--au-acc); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4em; font-weight: 700; pointer-events: none; }
 
 /* side panel */
@@ -249,6 +260,7 @@ body.au-noscroll { overflow: hidden; }
 .au-s-row { display: flex; gap: 8px; align-items: center; }
 .au-s-wrap { flex-wrap: wrap; }
 .au-s-wrap > .au-s-btn { flex: 1 1 calc(50% - 8px); }
+.au-s-three > .au-s-btn { flex: 1 1 calc(33% - 8px); }
 .au-s-main > * { flex: 1 1 0; }
 #au .au-s-rec { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border-radius: 14px; border: 2px solid var(--au-rec); background: #2a1215; color: #fff; font-size: 1.15em; font-weight: 700; flex: 1.4 1 0; }
 #au .au-s-rec[aria-pressed=true] { background: #b91c1c; animation: au-s-pulse 1.2s ease-in-out infinite; }

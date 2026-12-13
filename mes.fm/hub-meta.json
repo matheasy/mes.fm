@@ -58,7 +58,7 @@
 },
 "/audio":{
 "added":"2026-10-28",
-"updated":"2026-12-06",
+"updated":"2026-12-12",
 "type":"Tool"
 },
 "/baby-feeding-log":{
@@ -772,6 +772,8 @@
 "type":"Calculator"
 },
 "/parallax":{
+"added":"2026-12-12",
+"updated":"2026-12-12",
 "type":"Tool"
 },
 "/party":{
