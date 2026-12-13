@@ -165,6 +165,9 @@ def ex_grade(e, p):
     return ("%s out of %s?" % (fmt(e), fmt(p)), "%s ÷ %s × 100 = <b>%s%%</b> (%s)." % (fmt(e), fmt(p), p2(r), letter(r)), 1, e, p)
 
 
+BETWEEN = [(13, 24, 20.35), (0, 50, 30), (60, 100, 85), (150, 120, 135), (32, 212, 98.6), (10, 20, 25)]   # also the translated pages' examples
+
+
 def ex_between(a, b, x):
     r = (x - a) / (b - a) * 100
     where = " (before the start)" if r < 0 else " (past the end)" if r > 100 else ""
@@ -432,7 +435,8 @@ GUIDES.append(dict(   # 2026-12-12, /edits 4e8c57bbc321: a reader asked "if 13 i
            "Subtract the start from the end: 24 − 13 = 11. That is the whole way.",
            "Divide and multiply by 100: 7.35 ÷ 11 × 100 = 66.82%.",
            "A result below 0% means the value is before the start; above 100% means it is past the end."],
-    examples=[ex_between(13, 24, 20.35), ex_between(0, 50, 30), ex_between(60, 100, 85), ex_between(150, 120, 135), ex_between(32, 212, 98.6), ex_between(10, 20, 25)],
+    triples=BETWEEN,
+    examples=[ex_between(*t) for t in BETWEEN],
     faq=[("If 13 is 0% and 24 is 100%, what percent is 20.35?", "66.82%. The way from 13 to 24 is 11; 20.35 is 7.35 along it, and 7.35 ÷ 11 × 100 = 66.82."),
          ("How do I find the value at a given percent?", "Turn it around: X = A + percent ÷ 100 × (B − A). 40% of the way from 13 to 24 is 13 + 0.4 × 11 = 17.4."),
          ("Does it work when the numbers go down?", "Yes. If the start is bigger than the end (weight from 150 to a goal of 120), the same formula works: 135 is (135 − 150) ÷ (120 − 150) × 100 = 50% of the way."),
@@ -582,7 +586,7 @@ def ctx(code):
 
 
 def guides_for(code):
-    """The guides in this language: same kinds, numbers and order as GUIDES (translated pages have the first seven only)."""
+    """The guides in this language: same kinds, numbers and order as GUIDES (translated pages: the first seven + "between")."""
     if code == "en":
         return GUIDES
     C = ctx(code); T = C["T"]; f = C["fmt"]; out = []
@@ -590,7 +594,27 @@ def guides_for(code):
         k = g["kind"]
         if k not in T["g"]:
             continue
-        t = dict(T["g"][k]); t.update(kind=k, eq=g["eq"], default=g["default"])
+        t = dict(T["g"][k]); t.update(kind=k, eq=g["eq"], default=g["default"], extra=g.get("extra", False))
+        if g.get("deep"):
+            t["deep"] = g["deep"]
+        if k == "between":                             # three numbers per example: start (0%), end (100%), value
+            qt, ht = T["ex"][k]; exs = []
+            for a, b, x in g["triples"]:
+                r = (x - a) / (b - a) * 100
+                v = dict(a=f(a), b=f(b), x=f(x), xa=f(round(x - a, 10)), ba=f(b - a), r=f(round(r + 1e-12, 2)),
+                         where=(" (%s)" % T["bw"][0]) if r < 0 else (" (%s)" % T["bw"][1]) if r > 100 else "")
+                fill = lambda s_: re.sub(r"\{(\w+)\}", lambda m: v[m.group(1)], s_)
+                exs.append((fill(qt), fill(ht), g["eq"], round(x - a, 10), round(b - a, 10)))
+            t["examples"] = exs
+            if C["rtl"]:
+                for key in ("intro", "answer", "formula", "h1", "tab"):
+                    t[key] = iso(t[key])
+                t["labels"] = tuple(iso(x) for x in t["labels"])
+                t["steps"] = [iso(s_) for s_ in t["steps"]]
+                t["faq"] = [(iso(q), iso(a_)) for q, a_ in t["faq"]]
+                t["examples"] = [(iso(q), iso(h_), eq, a, b) for q, h_, eq, a, b in exs]
+            out.append(t)
+            continue
         pairs = T.get("pairs", {}).get(k) or [(x[3], x[4]) for x in g["examples"]]
         if T.get("pairs", {}).get(k):
             t["default"] = pairs[0]                    # the calculator starts with this language's own first example (₹800, 800.000 ₫ ...)
@@ -668,7 +692,7 @@ def body(C, G, g, urls):
     out.append('<div class="pcg-calc" data-kind="%s" data-eq="%d" data-main="%s">' % (g["kind"], g["eq"], M))
     out.append('<nav class="pcg-tabs" aria-label="%s">%s<a class="pcg-tab pcg-tab--all" href="%s">%s</a></nav>' % (U["tabs_label"], "".join(tab(x) for x in main_g), M, U["all_tab"]))
     if extra_g:
-        out.append('<nav class="pcg-tabs pcg-tabs--more" aria-label="More percentage guides"><span class="pcg-more-l">More guides:</span>%s</nav>' % "".join(tab(x) for x in extra_g))
+        out.append('<nav class="pcg-tabs pcg-tabs--more" aria-label="%s"><span class="pcg-more-l">%s</span>%s</nav>' % (U.get("more_guides", "More guides:").rstrip(": ：").strip(), U.get("more_guides", "More guides:"), "".join(tab(x) for x in extra_g)))
     out.append('<div class="pcg-head"><h2 class="header2 header2--top">%s</h2><span class="pcg-arrows">'
                '<button type="button" class="pcg-arrow pcg-prev" title="%s" aria-label="%s">%s</button><span class="pcg-pos"></span>'
                '<button type="button" class="pcg-arrow pcg-next" title="%s" aria-label="%s">%s</button>'

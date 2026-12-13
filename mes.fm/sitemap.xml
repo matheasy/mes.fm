@@ -20,7 +20,7 @@
   <url><loc>https://mes.fm/3d-perspective-projecting-a-rectangle</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/3d-perspective-projection-formula</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/3d-perspective-sight-lines</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://mes.fm/3d-studio</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://mes.fm/3d-studio</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/3speak-ad-revenue-sharing</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/8-ball</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/9-ball</loc><lastmod>2026-12-11</lastmod></url>
@@ -314,6 +314,7 @@
   <url><loc>https://mes.fm/calcul-pourcentage/difference-en-pourcentage</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calcul-pourcentage/pourcentage-d-un-nombre</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calcul-pourcentage/pourcentage-d-un-pourcentage</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/calcul-pourcentage/pourcentage-entre-deux-nombres</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calcul-pourcentage/pourcentage-inverse</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calcul-pourcentage/quel-pourcentage</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentagem</loc><lastmod>2026-12-12</lastmod></url>
@@ -322,6 +323,7 @@
   <url><loc>https://mes.fm/calculadora-de-porcentagem/diferenca-percentual</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentagem/porcentagem-de-porcentagem</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentagem/porcentagem-de-um-numero</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/calculadora-de-porcentagem/porcentagem-entre-dois-numeros</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentagem/porcentagem-inversa</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentagem/que-porcentagem-e</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentaje</loc><lastmod>2026-12-12</lastmod></url>
@@ -330,6 +332,7 @@
   <url><loc>https://mes.fm/calculadora-de-porcentaje/diferencia-porcentual</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentaje/porcentaje-de-un-numero</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentaje/porcentaje-de-un-porcentaje</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/calculadora-de-porcentaje/porcentaje-entre-dos-numeros</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentaje/porcentaje-inverso</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-de-porcentaje/que-porcentaje-es</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/calculadora-gpa</loc><lastmod>2026-12-11</lastmod></url>
@@ -687,6 +690,7 @@
   <url><loc>https://mes.fm/hasibat-nisba-mawiya/hasibat-alkhasm</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/hasibat-nisba-mawiya/kam-bilmia</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/hasibat-nisba-mawiya/nisba-aksiya</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/hasibat-nisba-mawiya/nisba-bayna-raqamayn</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/hasibat-nisba-mawiya/nisba-min-adad</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/hasibat-nisba-mawiya/nisba-min-nisba</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/hasibat-nisba-mawiya/nisbat-altaghayyur</loc><lastmod>2026-12-12</lastmod></url>
@@ -823,6 +827,7 @@
   <url><loc>https://mes.fm/kalkulator-persen/kenaikan-persen</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/kalkulator-persen/persen-dari-angka</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/kalkulator-persen/persen-dari-persen</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/kalkulator-persen/persen-di-antara-dua-angka</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/kalkulator-persen/persen-terbalik</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/kalkulator-persen/selisih-persen</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/keplers-laws</loc><lastmod>2026-12-11</lastmod></url>
@@ -1388,6 +1393,7 @@
   <url><loc>https://mes.fm/pdf-to-jpg</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/pdf-tools</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/percent-keisan</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/percent-keisan/futatsu-no-kazu-no-aida</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/percent-keisan/kazu-no-percent</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/percent-keisan/moto-no-kazu</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/percent-keisan/nan-percent</loc><lastmod>2026-12-12</lastmod></url>
@@ -1397,6 +1403,7 @@
   <url><loc>https://mes.fm/percent-keisan/zougen-ritsu</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/percentage-calculator-hindi</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/percentage-calculator-hindi/chhoot-calculator</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/percentage-calculator-hindi/do-sankhyaon-ke-beech-pratishat</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/percentage-calculator-hindi/kitna-pratishat</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/percentage-calculator-hindi/pratishat-antar</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/percentage-calculator-hindi/pratishat-ka-pratishat</loc><lastmod>2026-12-12</lastmod></url>
@@ -1628,6 +1635,7 @@
   <url><loc>https://mes.fm/prozentrechner/grundwert-berechnen</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/prozentrechner/prozent-von-einer-zahl</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/prozentrechner/prozent-von-prozent</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/prozentrechner/prozent-zwischen-zwei-zahlen</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/prozentrechner/prozentuale-differenz</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/prozentrechner/prozentuale-veraenderung</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/prozentrechner/rabattrechner</loc><lastmod>2026-12-12</lastmod></url>
@@ -1996,11 +2004,12 @@
   <url><loc>https://mes.fm/tinh-phan-tram/chenh-lech-phan-tram</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/tinh-phan-tram/phan-tram-cua-mot-so</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/tinh-phan-tram/phan-tram-cua-phan-tram</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/tinh-phan-tram/phan-tram-giua-hai-so</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/tinh-phan-tram/phan-tram-tang-giam</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/tinh-phan-tram/tinh-giam-gia</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/tinh-phan-tram/tinh-nguoc-phan-tram</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/tip-calculator</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://mes.fm/tools</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://mes.fm/tools</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/tracking</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/transcript</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/translate</loc><lastmod>2026-12-11</lastmod></url>
@@ -2079,7 +2088,7 @@
   <url><loc>https://mes.fm/vectors-review-traces</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/vectors-review-vector-basics</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/vectors-true-false-quiz</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://mes.fm/video</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://mes.fm/video</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/videospeed</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/videospeed-extension-tutorial</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/volume-booster</loc><lastmod>2026-12-11</lastmod></url>
@@ -2114,6 +2123,7 @@
   <url><loc>https://mes.fm/youtubemoney/youtubers/roman-atwood-makes-millions-from-youtube</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/yuri-bezmenov-ideological-subversion-quote</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://mes.fm/yuzde-hesaplama</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://mes.fm/yuzde-hesaplama/iki-sayi-arasinda-yuzde</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/yuzde-hesaplama/indirim-hesaplama</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/yuzde-hesaplama/sayinin-yuzdesi</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://mes.fm/yuzde-hesaplama/ters-yuzde</loc><lastmod>2026-12-12</lastmod></url>

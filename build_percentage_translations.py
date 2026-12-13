@@ -898,7 +898,7 @@ def translate(src, code):
     import percentage_guides_i18n as GI
     T = GI.LANGS[code]
     bidi = GI.iso if L.get("rtl") else (lambda s: s)
-    links = "".join('<a href="/%s/%s">%s</a>' % (L["slug"], T["g"][k]["slug"], esc(bidi(T["g"][k]["h1"]))) for k in ("of", "whatpct", "change", "diff", "reverse", "discount", "pofp"))
+    links = "".join('<a href="/%s/%s">%s</a>' % (L["slug"], T["g"][k]["slug"], esc(bidi(T["g"][k]["h1"]))) for k in ("of", "whatpct", "change", "diff", "reverse", "discount", "pofp", "between"))
     box = ('<!-- PC-GUIDES --><style>.pcs-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5em,1fr));gap:0.5em;margin:0.5em 0 0.3em}.pcs-rel a{display:block;padding:0.55em 0.8em;border:1px solid #b9cbe0;border-radius:0.4em;color:#1d5a91;font-weight:700;text-decoration:none;line-height:1.3}.pcs-rel a:hover{background:#eef6fd}'
            'html body.dark-mode .pcs-rel a{color:#9fcbf2;border-color:#4a5868}html body.dark-mode .pcs-rel a:hover{background:#2f3b48}</style>'
            '<div class="box-border" id="pc-guides"><h2 class="header2 header2--top">%s</h2><div class="pcs-rel">%s</div></div><!-- /PC-GUIDES -->\n\t' % (T["ui"]["more"], links))
