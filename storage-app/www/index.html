@@ -448,7 +448,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.st-estout {font-variant-numeric:tabular-nums;}
 	.st-quota p {line-height:1.5;}
 	#st input[type=file][hidden] {display:none !important;}
-	#st.st-phone [data-how], #st.st-phone [data-col="where"] {display:none !important;}
+	#st.st-phone [data-how], #st.st-phone [data-col="where"], #st.st-phone .st-copy {display:none !important;}
 	.st-recent {margin:0.8em 0 0.2em;display:flex;flex-wrap:wrap;gap:0.4em;justify-content:center;align-items:center;}
 	.st-rlab {width:100%;font-size:0.9em;color:var(--st-muted);}
 	.st-rchip {display:inline-flex;align-items:center;}
@@ -472,6 +472,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		.st-cb small {grid-column:1 / -1;}
 		.st-cbtns {margin-left:0;}
 		.st-rings input {width:5em;}
+		.st-lbig th:nth-child(1), .st-lbig td:nth-child(1), .st-lbig th:nth-child(4), .st-lbig td:nth-child(4) {display:none;}
+		.st-ltbl {font-size:0.92em;}
+		.st-ltbl td:first-child, .st-lbig td:nth-child(2) {word-break:normal;overflow-wrap:anywhere;}
 	}
 	body.dark-mode #st.st {--st-fg:#e3e7ec;--st-muted:#a7b1bd;--st-line:#343a42;--st-card:#1f2329;--st-soft:#24292f;--st-hover:#2a313a;--st-drop:#1c2422;--st-dropb:#3f6b5e;--st-bar:#34d399;--st-bartrack:#343a42;--st-honest:#15261f;--st-honestb:#2d4d41;--st-err:#f87171;--st-chartbg:#15181c;--st-tag:#2f3742;}
 	body.dark-mode #st .tu-card {background:var(--st-card);border-color:var(--st-line);}
@@ -722,7 +725,7 @@ body.dark-mode #app-foot a{color:#c4b5fd;}
 #app-foot strong{color:inherit;}
 .up-drop-s .pc-only{display:none;}
 .up-cmp{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
-.tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
+.tu-toast{color:#fff !important;-webkit-text-fill-color:#fff;z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
 /* save sheet (native.js) */
 #as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
 #as-box{background:#fff;color:#222;width:min(30em,100%);border-radius:16px 16px 0 0;padding:.6em .7em calc(env(safe-area-inset-bottom) + .8em) .7em;box-sizing:border-box;}

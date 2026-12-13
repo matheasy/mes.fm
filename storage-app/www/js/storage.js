@@ -1452,7 +1452,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage
 					'</tbody></table></div>' : '<p class="st-empty">Nothing here is downloaded: it is all in the cloud.</p>');
 		} else if (P.tab === 'big') {
 			var big = L.largestFiles(M, 50, zoom);
-			h = big.length ? '<div class="tu-table-wrap"><table class="tu-table st-ltbl"><thead><tr><th>#</th><th>File</th><th class="st-num">Size</th><th class="st-num">Share</th><th class="st-num">Last changed</th></tr></thead><tbody>' +
+			h = big.length ? '<div class="tu-table-wrap"><table class="tu-table st-ltbl st-lbig"><thead><tr><th>#</th><th>File</th><th class="st-num">Size</th><th class="st-num">Share</th><th class="st-num">Last changed</th></tr></thead><tbody>' +
 				big.map(function (i, k) { return '<tr><td>' + (k + 1) + '</td><td>' + itemCell(i) + '</td><td class="st-num">' + B(M.size[i]) + '</td><td class="st-num">' + L.fmtPct(L.pct(M.size[i], tot)) + '</td><td class="st-num">' + L.fmtDate(M.mtime[i]) + '</td></tr>'; }).join('') +
 				'</tbody></table></div>' : '<p class="st-empty">No files here.</p>';
 		} else if (P.tab === 'types') {
