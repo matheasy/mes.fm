@@ -889,5 +889,6 @@ var MESImg = (function () {
 	// a picture handed over from another MES page (Gallery, Photo Editor ...)
 	if (window.MESImg && window.MESImg.handoffReceive) try { window.MESImg.handoffReceive().then(function (fs) { if (fs && fs.length) addFiles(fs); }).catch(function () {}); } catch (e) {}
 	if (/[?&]camera=1/.test(location.search) && camSupported()) $("sc-cambtn").focus();
+	window.MESScanAdd = addFiles;
 	window.MESScanDebug = { pages: function () { return pages; }, open: openEdit, close: closeEdit, render: render, add: addCanvas, cam: function () { return cam; }, sample: function () { $("sc-sample").click(); } };
 })();

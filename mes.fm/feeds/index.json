@@ -9,9 +9,19 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-12T22:10:31-07:00",
-   "newest": "3D Photo & Parallax",
+   "updated": "2026-12-12T23:00:56-07:00",
+   "newest": "Solstice & Seasons",
    "latest": [
+    {
+     "t": "Solstice & Seasons",
+     "l": "https://mes.fm/solstice",
+     "d": "2026-12-12"
+    },
+    {
+     "t": "Document Scanner",
+     "l": "https://mes.fm/scan",
+     "d": "2026-12-12"
+    },
     {
      "t": "3D Photo & Parallax",
      "l": "https://mes.fm/parallax",
@@ -26,16 +36,6 @@
      "t": "Flight Simulator",
      "l": "https://mes.fm/flight-simulator",
      "d": "2026-12-11"
-    },
-    {
-     "t": "Iran War Tracker",
-     "l": "https://mes.fm/iran-war-tracker",
-     "d": "2026-12-10"
-    },
-    {
-     "t": "Market Cap",
-     "l": "https://mes.fm/market-cap",
-     "d": "2026-12-09"
     }
    ]
   },
@@ -48,9 +48,19 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-12T22:10:31-07:00",
-   "newest": "3D Photo & Parallax",
+   "updated": "2026-12-12T23:00:56-07:00",
+   "newest": "Solstice & Seasons",
    "latest": [
+    {
+     "t": "Solstice & Seasons",
+     "l": "https://mes.fm/solstice",
+     "d": "2026-12-12"
+    },
+    {
+     "t": "Document Scanner",
+     "l": "https://mes.fm/scan",
+     "d": "2026-12-12"
+    },
     {
      "t": "3D Photo & Parallax",
      "l": "https://mes.fm/parallax",
@@ -65,16 +75,6 @@
      "t": "Flight Simulator",
      "l": "https://mes.fm/flight-simulator",
      "d": "2026-12-11"
-    },
-    {
-     "t": "Iran War Tracker",
-     "l": "https://mes.fm/iran-war-tracker",
-     "d": "2026-12-10"
-    },
-    {
-     "t": "Market Cap",
-     "l": "https://mes.fm/market-cap",
-     "d": "2026-12-09"
     }
    ]
   },

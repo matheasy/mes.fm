@@ -5,13 +5,31 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 13 Dec 2026 05:10:31 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 13 Dec 2026 06:00:56 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Solstice &amp; Seasons</title>
+    <link>https://mes.fm/solstice</link>
+    <guid isPermaLink="true">https://mes.fm/solstice</guid>
+    <pubDate>Sun, 13 Dec 2026 06:00:56 GMT</pubDate>
+    <category>Tools</category>
+    <description>Earth&#x27;s tilt in 3D: why we have seasons, this year&#x27;s solstices and equinoxes, day length and the sun&#x27;s path where you live.</description>
+    <media:thumbnail url="https://mes.fm/img/solstice-logo.png"/>
+  </item>
+  <item>
+    <title>Document Scanner</title>
+    <link>https://mes.fm/scan</link>
+    <guid isPermaLink="true">https://mes.fm/scan</guid>
+    <pubDate>Sun, 13 Dec 2026 05:54:54 GMT</pubDate>
+    <category>Tools</category>
+    <description>Scan pages to PDF with your phone or webcam: finds the edges, flattens, removes shadows, black and white, searchable text. Nothing is uploaded.</description>
+    <media:thumbnail url="https://mes.fm/img/scan-logo.png"/>
+  </item>
   <item>
     <title>3D Photo &amp; Parallax</title>
     <link>https://mes.fm/parallax</link>
@@ -443,24 +461,6 @@
     <category>Calculators</category>
     <description>de Broglie wavelength, photon energy, the uncertainty principle, tunnelling probability, particle in a box, the Bohr model, Compton shift and blackbody radiation, with every formula shown.</description>
     <media:thumbnail url="https://mes.fm/img/quantum-logo.png"/>
-  </item>
-  <item>
-    <title>Quantum Lab</title>
-    <link>https://mes.fm/quantum</link>
-    <guid isPermaLink="true">https://mes.fm/quantum</guid>
-    <pubDate>Tue, 10 Nov 2026 17:31:19 GMT</pubDate>
-    <category>Tools</category>
-    <description>Watch a wave packet tunnel through a barrier, build double-slit stripes one particle at a time, run a Bell test on entangled pairs, send atoms through Stern-Gerlach magnets and explore hydrogen orbitals.</description>
-    <media:thumbnail url="https://mes.fm/img/quantum-logo.png"/>
-  </item>
-  <item>
-    <title>Billiards: 8-Ball, 9-Ball &amp; Snooker</title>
-    <link>https://mes.fm/billiards</link>
-    <guid isPermaLink="true">https://mes.fm/billiards</guid>
-    <pubDate>Mon, 09 Nov 2026 21:26:27 GMT</pubDate>
-    <category>Tools</category>
-    <description>Pool and snooker with real spin physics, against the computer, a friend or a Hive player, plus trick-shot challenges.</description>
-    <media:thumbnail url="https://mes.fm/img/billiards-logo.png"/>
   </item>
 </channel>
 </rss>

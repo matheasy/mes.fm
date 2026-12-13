@@ -365,7 +365,7 @@ html body.dark-mode #sc .sc-chips button[aria-pressed="true"] { background: #256
 
 /* camera: the whole window */
 body.sc-camon { overflow: hidden; }
-body.sc-camon ins.adsbygoogle, body.sc-camon #compact-nav { visibility: hidden !important; }
+body.sc-camon ins[data-ad-client], body.sc-camon #compact-nav { visibility: hidden !important; }
 #sc .sc-cam { position: fixed; inset: 0; z-index: 2147483000; background: #000; color: #fff; display: flex; flex-direction: column; }
 #sc .sc-cam video { flex: 1; width: 100%; min-height: 0; object-fit: contain; background: #000; }
 #sc .sc-cam #sc-live { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: 100%; height: calc(100% - var(--sc-bot, 110px)); pointer-events: none; }
@@ -460,6 +460,8 @@ html body.dark-mode #sc .sc-edok { background: #22c55e; color: #052e14; }
 }
 @media (pointer: coarse) { #sc .sc-grip { display: none; } }
 #sc .sc-edtools > * { min-width: 0; max-width: 100%; }
+#sc .sc-edtools[data-for="crop"] { flex-wrap: nowrap; overflow-x: auto; }
+#sc .sc-edtools[data-for="crop"] .tu-btn { flex: none; white-space: nowrap; }
 
 
 	@media print {
@@ -913,8 +915,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="sc-edbusy" id="sc-edbusy" hidden>…</div>
 			</div>
 			<div class="sc-edtools" data-for="crop">
-				<button type="button" class="tu-btn" id="sc-redetect">🔍 Find the edges</button>
-				<button type="button" class="tu-btn" id="sc-whole">⬜ Whole picture</button>
+				<button type="button" class="tu-btn" id="sc-redetect">🔍 Find edges</button>
+				<button type="button" class="tu-btn" id="sc-whole">⬜ Whole photo</button>
 				<button type="button" class="tu-btn" id="sc-rl" aria-label="Turn left">↺</button>
 				<button type="button" class="tu-btn" id="sc-rr" aria-label="Turn right">↻</button>
 				<span class="sc-tip">Drag the round corners to the paper's corners.</span>

@@ -14,5 +14,6 @@
   "car":     { "android": 1,  "name": "1.0" },
   "upscale": { "android": 1,  "name": "1.0" },
   "ai":      { "android": 4,  "name": "1.0" },
-  "blocks":  { "android": 1,  "name": "1.0" }
+  "blocks":  { "android": 1,  "name": "1.0" },
+  "scan":    { "android": 1,  "name": "1.0" }
 }
