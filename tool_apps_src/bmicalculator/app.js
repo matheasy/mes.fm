@@ -120,7 +120,7 @@
 			stat(t("ponderal"), fx(BM.ponderal(kg, cm), 1), t("ponderalSub"));
 		var v, vv = { cat: esc(cn), catl: esc(lowerFirst(cn)), min: wt(N.min), max: wt(N.max), lo: wt(R.lo), hi: wt(R.hi) };
 		v = t(N.dir === "none" ? "verdictNormal" : N.dir === "gain" ? "verdictGain" : "verdictLose", vv);
-		$("bm-verdict").innerHTML = v + '<br><small class="bm-small">' + t("verdictSmall") + "</small>";
+		$("bm-verdict").innerHTML = v + (N.dir === "lose" ? '<p class="bm-muscle">' + t("verdictMuscle") + "</p>" : "") + '<small class="bm-small">' + t("verdictSmall") + " " + t("verdictKids") + "</small>";
 		$("bm-verdict").className = "tu-card bm-verdict is-" + cat.group;
 		// gauge
 		var bands = bandColors(S), prev = GAUGE.min, h = '<div class="bm-bar">';

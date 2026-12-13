@@ -45,7 +45,7 @@ for (const code of I.langs) {
 			eq(typeof v, "string", code + "." + k + " type");
 			if (!optional[k]) eq(v.trim().length > 0, true, code + "." + k + " empty");
 			if (k !== "verdictGain" && k !== "verdictLose") eq(ph(v), ph(e), code + "." + k + " placeholders");
-			else eq(/\{min\}/.test(v) && /\{max\}/.test(v) && /\{cat\}|\{catl\}/.test(v), true, code + "." + k + " placeholders");
+			else eq(/\{min\}/.test(v) && /\{lo\}/.test(v) && /\{hi\}/.test(v) && !/\{max\}/.test(v) && /\{cat\}|\{catl\}/.test(v), true, code + "." + k + " placeholders (smallest change first, no wide range)");
 			if (/^(ph|notePh|chartAria|deleteAria|langLabel)/.test(k)) eq(v.indexOf('"'), -1, code + "." + k + " no double quote (attribute)");
 		} else if (Array.isArray(e)) {
 			eq(Array.isArray(v) && v.length === e.length, true, code + "." + k + " array");
