@@ -165,6 +165,14 @@ def ex_grade(e, p):
     return ("%s out of %s?" % (fmt(e), fmt(p)), "%s ÷ %s × 100 = <b>%s%%</b> (%s)." % (fmt(e), fmt(p), p2(r), letter(r)), 1, e, p)
 
 
+def ex_between(a, b, x):
+    r = (x - a) / (b - a) * 100
+    where = " (before the start)" if r < 0 else " (past the end)" if r > 100 else ""
+    return ("If %s is 0%% and %s is 100%%, what percent is %s?" % (fmt(a), fmt(b), fmt(x)),
+            "(%s − %s) ÷ (%s − %s) × 100 = %s ÷ %s × 100 = <b>%s%%</b>%s." % (fmt(x), fmt(a), fmt(b), fmt(a), fmt(x - a), fmt(b - a), p2(r), where),
+            1, round(x - a, 10), round(b - a, 10))
+
+
 GUIDES = [
     dict(
         slug="what-is-x-percent-of-y", kind="of", eq=2, tab="X% of Y",
@@ -411,7 +419,29 @@ GUIDES = [
     ),
 ]
 
-KIND_JS = {"of", "whatpct", "change", "diff", "reverse", "discount", "pofp", "frac", "markup", "points", "tip", "avgpct", "grade"}
+GUIDES.append(dict(   # 2026-12-12, /edits 4e8c57bbc321: a reader asked "if 13 is 0% and 24 is 100%, what % is 20.35?"
+    slug="percent-between-two-numbers", tab="% between A and B", kind="between", eq=1, extra=True,
+    title="Percent Between Two Numbers: Where Does X Sit From A to B?",
+    h1="Percent Between Two Numbers (A = 0%, B = 100%)",
+    desc="If 13 is 0% and 24 is 100%, what percent is 20.35? (20.35 − 13) ÷ (24 − 13) × 100 = 66.82%. Free calculator for where a value sits between two numbers.",
+    labels=("Start: the number that is 0% (A)", "End: the number that is 100% (B)", "Your value (X)"), default=(13, 24, 20.35), deep=(1, 7.35, 11),
+    intro="Progress between a start and a goal, a score on a scale that doesn't start at zero, a temperature between two set points: when one number counts as 0% and another as 100%, this finds the percent for any value in between (or beyond). It is also called linear interpolation, or min-max scaling.",
+    answer="<b>Percent = (X − A) ÷ (B − A) × 100</b>, where A is the 0% number and B the 100% number. Example: if 13 is 0% and 24 is 100%, then 20.35 is (20.35 − 13) ÷ (24 − 13) × 100 = 7.35 ÷ 11 × 100 = <b>66.82%</b>.",
+    formula="Percent = (X − A) ÷ (B − A) × 100",
+    steps=["Subtract the start from your value: 20.35 − 13 = 7.35. That is how far along you are.",
+           "Subtract the start from the end: 24 − 13 = 11. That is the whole way.",
+           "Divide and multiply by 100: 7.35 ÷ 11 × 100 = 66.82%.",
+           "A result below 0% means the value is before the start; above 100% means it is past the end."],
+    examples=[ex_between(13, 24, 20.35), ex_between(0, 50, 30), ex_between(60, 100, 85), ex_between(150, 120, 135), ex_between(32, 212, 98.6), ex_between(10, 20, 25)],
+    faq=[("If 13 is 0% and 24 is 100%, what percent is 20.35?", "66.82%. The way from 13 to 24 is 11; 20.35 is 7.35 along it, and 7.35 ÷ 11 × 100 = 66.82."),
+         ("How do I find the value at a given percent?", "Turn it around: X = A + percent ÷ 100 × (B − A). 40% of the way from 13 to 24 is 13 + 0.4 × 11 = 17.4."),
+         ("Does it work when the numbers go down?", "Yes. If the start is bigger than the end (weight from 150 to a goal of 120), the same formula works: 135 is (135 − 150) ÷ (120 − 150) × 100 = 50% of the way."),
+         ("Why do I get more than 100% or a negative percent?", "Your value is outside the range: past the end gives more than 100%, before the start gives less than 0%."),
+         ("Is this the same as X is what percent of Y?", "Only when the start is 0. Otherwise subtract the start first; the Percentage Calculator's first calculation then does the rest with (X − A) and (B − A).")],
+    see=[("/percentagecalculator/x-is-what-percent-of-y", "X is what percent of Y"), ("/percentagecalculator/percent-increase-calculator", "Percent change")],
+))
+
+KIND_JS = {"of", "whatpct", "change", "diff", "reverse", "discount", "pofp", "frac", "markup", "points", "tip", "avgpct", "grade", "between"}
 RELATED_TOOLS = [("/tip-calculator", "Tip calculator"), ("/vatcalculator", "VAT calculator"),
                  ("/gradecalculator", "Grade calculator"), ("/compound-interest-calculator", "Compound interest calculator")]
 
@@ -616,8 +646,9 @@ def more_links(C, G, cur):
 
 def body(C, G, g, urls):
     U, M, f = C["ui"], C["main"], C["fmt"]
-    a, b = g["default"]
-    la, lb = g["labels"]
+    a, b = g["default"][:2]
+    la, lb = g["labels"][:2]
+    lc = g["labels"][2] if len(g["labels"]) > 2 else None
     dv = lambda v: v if isinstance(v, str) else f(v)
     rtl = ' dir="rtl"' if C.get("rtl") else ""
     auto = ' dir="auto"' if C.get("rtl") else ""
@@ -647,6 +678,8 @@ def body(C, G, g, urls):
     row = '<label>%s<input class="pcg-a" type="text" inputmode="%s" autocomplete="off" value="%s"></label>' % (e(la), mode, dv(a))
     if lb is not None:
         row += '<label>%s<input class="pcg-b" type="text" inputmode="%s" autocomplete="off" value="%s"></label>' % (e(lb), mode, dv(b))
+    if lc is not None:
+        row += '<label>%s<input class="pcg-c" type="text" inputmode="%s" autocomplete="off" value="%s"></label>' % (e(lc), mode, dv(g["default"][2]))
     out.append('<div class="pcg-row">%s</div>' % row)
     out.append('<div class="pcg-out" aria-live="polite"%s></div><div class="pcg-steps"%s></div>' % (auto, auto))
     d_eq, d_a, d_b = g.get("deep") or (g["eq"], a, b)
@@ -721,7 +754,7 @@ def build(shell, code, g):
     rep(r"</head>", CSS + alt_head + jsonld(C, g, url) + "</head>")
     rep(r'<h1 class="page-title">.*?</div>(?=\s*<!-- PC \(Responsive/Rectangle\) Matched Content -->)',
         '<h1 class="page-title"%s>%s</h1>%s' % (' dir="rtl"' if C.get("rtl") else "", e(g["h1"]), body(C, G, g, urls)), 1, re.S)
-    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS -->%s<script src="/percentagecalculator/js/pc-kit.js?v=8" defer></script><script src="/percentagecalculator/js/guides.js?v=5" defer></script></body>' % js, 1)
+    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS -->%s<script src="/percentagecalculator/js/pc-kit.js?v=8" defer></script><script src="/percentagecalculator/js/guides.js?v=6" defer></script></body>' % js, 1)
     assert "guides.js" in h
     h = h.replace("<!DOCTYPE html>", "<!DOCTYPE html><!-- GENERATED by build_percentage_guides.py: do not edit by hand -->", 1)
     return h

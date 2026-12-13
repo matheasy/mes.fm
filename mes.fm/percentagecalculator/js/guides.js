@@ -4,7 +4,8 @@
    several calculations of the same type, flipped with ‹ ›, + New, × delete, and a compare list. Kept in localStorage
    mes-pcguide:<kind> = {c: current index, l: [[a, b], ...]} (shared by the English and translated pages of that type).
    "Open in the Percentage Calculator" sends every calculation: <main page>?eq=N&a=..&b=..&a=..&b=.. (js/percentagecalculator.js fills them).
-   2026-12-03: kinds frac (one input) / markup / points / tip / avgpct (lists) / grade for the English-only guides; a kind may return a third
+   2026-12-03: kinds frac (one input) / markup / points / tip / avgpct (lists) / grade for the English-only guides
+   (2026-12-12: between = three inputs, .pcg-c, stored as [a, b, c]); a kind may return a third
    item [a, b] = the numbers sent to the main calculator. PCG_I18N.__loc = the locale for number formatting (Arabic pages: en-US, Western digits).
    Typed Arabic-Indic, Persian, Devanagari and full-width digits are read too.
    2026-12-04 (js/pc-kit.js, loaded first): the same picture as under the main calculator's calculations (drag either number, or the ring),
@@ -78,6 +79,11 @@
 			return ['Weighted ' + f2(w) + '%  ·  simple ' + f2(s) + '%',
 				'(' + cs.map(f).join(' + ') + ') ÷ (' + ns.map(f).join(' + ') + ') × 100 = ' + f2(w) + '%', [sc, sn]];
 		},
+		between: function (a, b, x) {          // where x sits on the way from a (0%) to b (100%); sent to calculation 1 as "x − a is what % of b − a"
+			if (a === b) return null; var r = (x - a) / (b - a) * 100;
+			var where = r < 0 ? '  (' + T('before the start') + ')' : r > 100 ? '  (' + T('past the end') + ')' : '';
+			return [f2(r) + '%' + where, '(' + f(x) + ' − ' + f(a) + ') ÷ (' + f(b) + ' − ' + f(a) + ') × 100 = ' + f(x - a) + ' ÷ ' + f(b - a) + ' × 100 = ' + f2(r) + '%', [x - a, b - a]];
+		},
 		grade: function (e, p) {
 			if (!p) return null; var r = e / p * 100;
 			return [f2(r) + '%  (' + (r >= 90 ? 'A' : r >= 80 ? 'B' : r >= 70 ? 'C' : r >= 60 ? 'D' : 'F') + ')', f(e) + ' ÷ ' + f(p) + ' × 100 = ' + f2(r) + '%'];
@@ -115,15 +121,17 @@
 	Array.prototype.forEach.call(document.querySelectorAll('.pcg-calc'), function (box) {
 		var kindName = box.getAttribute('data-kind'), kind = KINDS[kindName], eq = box.getAttribute('data-eq');
 		var main = box.getAttribute('data-main') || '/percentagecalculator';
-		var ia = box.querySelector('.pcg-a'), ib = box.querySelector('.pcg-b');
+		var ia = box.querySelector('.pcg-a'), ib = box.querySelector('.pcg-b'), ic = box.querySelector('.pcg-c'), three = !!ic;
 		var out = box.querySelector('.pcg-out'), steps = box.querySelector('.pcg-steps'), open = box.querySelector('.pcg-open');
 		var prev = box.querySelector('.pcg-prev'), next = box.querySelector('.pcg-next'), add = box.querySelector('.pcg-add'), del = box.querySelector('.pcg-del');
 		var pos = box.querySelector('.pcg-pos'), listEl = box.querySelector('.pcg-list');
 		if (!kind || !ia) return;
 		var one = !ib, rtl = !!box.closest('[dir=rtl]');
-		if (one) ib = { value: '', focus: function () {}, select: function () {}, addEventListener: function () {} };
+		var stub = function () { return { value: '', focus: function () {}, select: function () {}, addEventListener: function () {} }; };
+		if (one) ib = stub();
+		if (!three) ic = stub();
 		var KEY = 'mes-pcguide:' + kindName;
-		var S = load(KEY) || { c: 0, l: [[ia.value, ib.value]] }, saved = !!load(KEY);
+		var S = load(KEY) || { c: 0, l: [three ? [ia.value, ib.value, ic.value] : [ia.value, ib.value]] }, saved = !!load(KEY);
 		if (S.c >= S.l.length || S.c < 0) S.c = 0;
 		function calc(p) {
 			if (kind.list) {
@@ -132,15 +140,16 @@
 				var rl = kind(la, lb); return rl ? { a: rl[2][0], b: rl[2][1], r: rl } : null;
 			}
 			var a = SMART ? SMART.num(p[0]) : num(p[0]), b = one ? 0 : SMART ? SMART.num(p[1]) : num(p[1]);
-			if (isNaN(a) || isNaN(b)) return null;
-			var r = kind(a, b);
+			var c = three ? (SMART ? SMART.num(p[2]) : num(p[2])) : 0;
+			if (isNaN(a) || isNaN(b) || isNaN(c)) return null;
+			var r = kind(a, b, c);
 			return r && r[2] ? { a: r[2][0], b: r[2][1], r: r } : { a: a, b: b, r: r };
 		}
 		function save() { if (saved || S.l.length > 1) { saved = true; store(KEY, S); } }
 		function paint() {
 			var cur = S.l[S.c], x = calc(cur);
 			out.textContent = x && x.r ? x.r[0] : kind.list ? (cur[0] ? T('Give one group size for each percent, or leave the sizes empty') : '')
-				: one ? (cur[0] ? T('Type a number') : '') : (cur[0] && cur[1] ? T('Type two numbers') : '');
+				: one ? (cur[0] ? T('Type a number') : '') : three ? (cur[0] && cur[1] && cur[2] ? T('Type three numbers (the start and the end must differ)') : '') : (cur[0] && cur[1] ? T('Type two numbers') : '');
 			steps.textContent = x && x.r ? x.r[1] : '';
 			var ok = S.l.map(calc).filter(function (y) { return y && y.r; });
 			var q = ok.map(function (y) { return 'a=' + encodeURIComponent(String(+y.a.toPrecision(12))) + '&b=' + encodeURIComponent(String(+y.b.toPrecision(12))); }).join('&');
@@ -155,7 +164,7 @@
 				S.l.forEach(function (p, i) {
 					var y = calc(p), b = document.createElement('button');
 					b.type = 'button'; b.className = 'pcg-li'; if (i === S.c) b.setAttribute('aria-current', 'true');
-					b.textContent = (i + 1) + '.  ' + (p[0] || '…') + (one ? '' : ' · ' + (p[1] || '…')) + '  →  ' + (y && y.r ? y.r[0] : '–');
+					b.textContent = (i + 1) + '.  ' + (p[0] || '…') + (one ? '' : ' · ' + (p[1] || '…')) + (three ? ' · ' + (p[2] || '…') : '') + '  →  ' + (y && y.r ? y.r[0] : '–');
 					if (rtl) b.dir = 'auto';
 					b.addEventListener('click', function () { go(i); });
 					listEl.appendChild(b);
@@ -184,7 +193,7 @@
 				}
 			});
 		}
-		if (SMART && !kind.list) { K.smart(ia, SMART); if (!one) K.smart(ib, SMART); }
+		if (SMART && !kind.list) { K.smart(ia, SMART); if (!one) K.smart(ib, SMART); if (three) K.smart(ic, SMART); }
 		(function tools() {
 			var bar = document.createElement('div'); bar.className = 'pcg-tools';
 			var ch = null;
@@ -213,20 +222,20 @@
 			var head = box.querySelector('.pcg-head');
 			if (head) head.parentNode.insertBefore(bar, head); else box.insertBefore(bar, box.firstChild);
 		})();
-		function go(i) { S.c = (i + S.l.length) % S.l.length; ia.value = S.l[S.c][0]; ib.value = S.l[S.c][1]; save(); paint(); if (K) { K.refresh(ia); if (!one) K.refresh(ib); } }
-		function edit() { S.l[S.c] = [ia.value, ib.value]; save(); paint(); }
-		ia.addEventListener('input', edit); ib.addEventListener('input', edit);
+		function go(i) { S.c = (i + S.l.length) % S.l.length; ia.value = S.l[S.c][0]; ib.value = S.l[S.c][1]; if (three) ic.value = S.l[S.c][2] || ''; save(); paint(); if (K) { K.refresh(ia); if (!one) K.refresh(ib); if (three) K.refresh(ic); } }
+		function edit() { S.l[S.c] = three ? [ia.value, ib.value, ic.value] : [ia.value, ib.value]; save(); paint(); }
+		ia.addEventListener('input', edit); ib.addEventListener('input', edit); ic.addEventListener('input', edit);
 		prev.addEventListener('click', function () { go(S.c - 1); });
 		next.addEventListener('click', function () { go(S.c + 1); });
 		add.addEventListener('click', function () {
 			if (S.l.length >= 30) return;
-			S.l.splice(S.c + 1, 0, [S.l[S.c][0], S.l[S.c][1]]); saved = true; go(S.c + 1); ib.focus(); ib.select();
+			S.l.splice(S.c + 1, 0, S.l[S.c].slice()); saved = true; go(S.c + 1); (three ? ic : ib).focus(); (three ? ic : ib).select();
 		});
 		del.addEventListener('click', function () {
 			if (S.l.length < 2) return;
 			S.l.splice(S.c, 1); if (S.c >= S.l.length) S.c = S.l.length - 1; go(S.c);
 		});
-		ia.value = S.l[S.c][0]; ib.value = S.l[S.c][1];
+		ia.value = S.l[S.c][0]; ib.value = S.l[S.c][1]; if (three) ic.value = S.l[S.c][2] || '';
 		paint();
 	});
 })();
