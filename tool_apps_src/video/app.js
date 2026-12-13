@@ -1246,6 +1246,48 @@
 		rmin = rmin == null ? min : rmin; rmax = rmax == null ? max : rmax; var v = val === "" ? rmin : Math.min(rmax, Math.max(rmin, +val || 0));
 		return '<div class="vd-f vd-sl" title="' + esc(title || "") + '"><span>' + label + '</span><div class="vd-slrow"><input type="range" class="vd-rng" data-for="' + id + '" aria-label="' + esc(label) + '" min="' + rmin + '" max="' + rmax + '" step="' + step + '" value="' + v + '"><span class="vd-slnum"><input type="number" id="' + id + '" value="' + val + '" step="' + step + '"' + (min != null ? ' min="' + min + '"' : "") + (max != null ? ' max="' + max + '"' : "") + ' aria-label="' + esc(label) + '">' + (unit ? "<em>" + unit + "</em>" : "") + "</span></div></div>";
 	}
+	// 3D parallax look of a picture clip (fake 3D: AI depth cards + a camera move over the clip, drawn by MESParallax in the compositor)
+	function isPic(c) { var m = c && c.media && VE.media(c.media); return !!(m && m.kind === "image" && !V.isGroup(c)); }
+	function pxSection(c) {
+		var a = V.pxOf(c) || Object.assign({ on: false, preset: "push", amt: 1, mode: "split", n: 4, ratio: 5 }, c.px || {}, { on: false });
+		var h = '<div class="vd-sec"><b>3D parallax look</b><label class="vd-chk"><input type="checkbox" id="vd-x-on"' + (a.on ? " checked" : "") + '> Fake 3D: the camera moves past the picture</label>';
+		if (!a.on) return h + '<p class="vd-sub">AI cuts the picture into layers by depth; near ones slide past far ones while the camera moves over the clip\'s length. It shows in the preview and the exported video.</p></div>';
+		h += '<label class="vd-f"><span>Camera move</span><select id="vd-x-pre">' + V.PX_PRESETS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === a.preset ? " selected" : "") + ">" + esc(q[1]) + "</option>"; }).join("") + "</select></label>";
+		h += sld("vd-x-amt", "Strength", Math.round(a.amt * 100), 5, 10, 300, "%", "How far the camera moves", 10, 300);
+		h += '<div class="vd-row">' + tog("vd-x-loop", "Go and come back", a.loop, "The camera returns to the start by the end of the clip") + tog("vd-x-dir", "Other direction", a.dir < 0, "Move the other way") + "</div>";
+		h += '<div class="vd-f"><span>3D from</span>' + seg("vd-x-mode", [["split", "Cards", "Cut into flat layers by depth"], ["bend", "Bent", "One surface shaped by the depth"]], a.mode, "How the 3D is made") + "</div>";
+		if (a.mode === "split") h += sld("vd-x-n", "Cards", a.n, 1, 2, 6, "", "How many layers", 2, 6);
+		h += sld("vd-x-ratio", "Depth", a.ratio, 0.5, 1.5, 20, "x", "How much farther the back is than the front: more = stronger 3D", 1.5, 20);
+		var E = window.MESParallax, m = VE.media(c.media), key = m ? V.pxKey(m.id, a) : "", st = E && key ? E.status(key) : "";
+		h += '<p class="vd-sub" id="vd-x-st">' + (!E ? "Loading the 3D engine…" : st === "ready" ? "Ready. Play to see it." : st === "error" ? "Could not make it: " + esc(E.error(key)) : "Preparing (the first time downloads a small AI model, about 27-50 MB)…") + "</p>";
+		h += '<div class="vd-row"><button type="button" class="vd-btn" id="vd-x-open" title="More control: your own cut-outs, keyframes, card distances">Open in 3D Photo &amp; Parallax…</button></div>';
+		return h + "</div>";
+	}
+	function bindPx(c) {
+		var A = function () { c.px = Object.assign({ on: true, preset: "push", amt: 1, mode: "split", n: 4, ratio: 5 }, c.px || {}); return c.px; };
+		var ck = insp.querySelector("#vd-x-on"); if (!ck) return;
+		ck.onchange = function () { A().on = ck.checked; if (ck.checked) loadPx(); VE.commit(ck.checked ? "3D parallax look" : "No 3D parallax"); renderInsp(); };
+		var pre = insp.querySelector("#vd-x-pre"); if (pre) pre.onchange = function () { A().preset = pre.value; VE.commit("3D parallax move"); };
+		[["vd-x-amt", "amt", 0.01, 0.1, 3, "3D parallax strength"], ["vd-x-n", "n", 1, 2, 6, "3D parallax cards"], ["vd-x-ratio", "ratio", 1, 1.5, 20, "3D parallax depth"]].forEach(function (q) {
+			var el = insp.querySelector("#" + q[0]); if (!el) return;
+			var set = function (v) { A()[q[1]] = V.clamp(v * q[2], q[3], q[4]); };
+			if (q[1] === "amt") INSP_LIVE[q[0]] = [set, q[5]];
+			el.onchange = function () { var v = parseFloat(el.value); if (!isFinite(v)) return renderInsp(); set(v); VE.commit(q[5]); renderInsp(); };
+		});
+		[["vd-x-loop", "loop"]].forEach(function (q) { var b = insp.querySelector("#" + q[0]); if (b) b.onclick = function () { A()[q[1]] = !A()[q[1]]; VE.commit("3D parallax"); renderInsp(); }; });
+		var dr = insp.querySelector("#vd-x-dir"); if (dr) dr.onclick = function () { A().dir = A().dir < 0 ? 1 : -1; VE.commit("3D parallax direction"); renderInsp(); };
+		insp.querySelectorAll("#vd-x-mode [data-v]").forEach(function (b) { b.onclick = function () { A().mode = b.getAttribute("data-v"); VE.commit("3D parallax mode"); renderInsp(); }; });
+		var op = insp.querySelector("#vd-x-open"); if (op) op.onclick = function () { var m = VE.media(c.media); if (m) sendToParallax(m); };
+		if (V.pxOf(c)) loadPx().then(function () { VE.pxPrepare(c); });
+	}
+	var pxLoading = null;
+	function loadPx() {
+		if (window.MESParallax) return Promise.resolve();
+		if (!pxLoading) pxLoading = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/parallax/js/parallax-engine.js?v=1"; sc.onload = function () { ok(); try { VE.preview.draw(); } catch (e) { /* not ready */ } if (VE.selected().length) renderInsp(); }; sc.onerror = function () { pxLoading = null; ok(); }; document.head.appendChild(sc); });
+		return pxLoading;
+	}
+	VE.loadPx = loadPx;
+	VE.on("pxstatus", function (x) { var el = $("vd-x-st"); if (el) el.textContent = x.error ? "Could not make it: " + x.error : x.text || "Ready. Play to see it."; });
 	// ASCII art look of a video / picture / group clip (drawn by MESAscii in the compositor)
 	function asciiSection(c) {
 		var a = V.asciiOf(c) || { on: false, cols: (c.ascii && c.ascii.cols) || 100, set: (c.ascii && c.ascii.set) || "standard", color: (c.ascii && c.ascii.color) || "mono", invert: false, scan: false };
@@ -1355,6 +1397,7 @@
 			h += "</fieldset>";
 			h += '<div class="vd-row"><button type="button" class="vd-btn vd-sm" data-pos="center">Centre</button><button type="button" class="vd-btn vd-sm" data-pos="fit">Fit the frame</button>' + (!V.isGfx(c) ? '<button type="button" class="vd-btn vd-sm" data-pos="fill">Fill the frame</button><button type="button" class="vd-btn vd-sm" data-pos="pip">Corner (picture in picture)</button>' : "") + "</div></div>";
 		}
+		if (isPic(c)) h += pxSection(c);
 		if (c.type !== "audio" && c.type !== "text" && c.type !== "shape") h += asciiSection(c);
 		if (c.type !== "audio") h += animSection(c);
 		if (V.isGroup(c)) { h += groupSound(c); var gsnd = soundsIn([c]); if (gsnd.length) h += soundSection(gsnd, c); }
@@ -1503,7 +1546,7 @@
 		setNum("vd-i-x", function (v) { setP("x", v / 100); }, "Position"); setNum("vd-i-y", function (v) { setP("y", v / 100); }, "Position"); setNum("vd-i-scale", function (v) { setP("scale", V.clamp(v / 100, 0.01, 40)); }, "Size"); setNum("vd-i-op", function (v) { setP("op", V.clamp(v / 100, 0, 1)); }, "Opacity");
 		setNum("vd-i-rot", function (v) { setP("rot", V.clamp(v, -3600, 3600)); }, "Turn");
 		["l", "r", "t", "b"].forEach(function (k) { setNum("vd-i-c" + k, function (v) { setP("c" + k, V.clamp(v / 100, 0, 0.95)); }, "Crop"); });
-		bindAscii(c);
+		bindAscii(c); bindPx(c);
 		insp.querySelectorAll("[data-pos]").forEach(function (b) { b.onclick = function () { var a = b.getAttribute("data-pos"), m = VE.media(c.media); c.x = 0.5; c.y = 0.5; if (a === "fit") c.scale = 1; if (a === "fill" && m && m.w) c.scale = Math.max(VE.P.w / m.w, VE.P.h / m.h) / Math.min(VE.P.w / m.w, VE.P.h / m.h); if (a === "pip") { c.scale = 0.3; c.x = 0.82; c.y = 0.8; } if (a === "center" && c.type === "text") c.y = 0.5; VE.commit("Position"); }; });
 		if (c.type === "shape") {
 			var S = c.shape, sl = function () { VE.preview.draw(); };
@@ -2959,7 +3002,7 @@
 			{ id: "pip", ico: "&#9703;", name: "Picture in picture", desc: "Small, bottom right" }, { id: "pipl", ico: "&#9702;", name: "Picture in picture", desc: "Small, bottom left" },
 			{ id: "centre", ico: "&#10753;", name: "Centre", desc: "Back to the middle" }, { id: "half", ico: "&#9681;", name: "Half see-through", desc: "Opacity 50%" },
 			{ id: "solid", ico: "&#9679;", name: "Solid", desc: "Opacity 100%" }, { id: "nocrop", ico: "&#8862;", name: "Reset crop", desc: "Show it all again" },
-			{ id: "ascii", ico: "&#9618;", name: "ASCII art", desc: "The picture made of letters" }, { id: "noascii", ico: "&#9634;", name: "No ASCII look", desc: "Back to the normal picture" }
+			{ id: "px3d", ico: "&#9636;", name: "3D parallax", desc: "Fake 3D camera move through a picture (AI depth)" }, { id: "nopx3d", ico: "&#9634;", name: "No 3D parallax", desc: "Back to the flat picture" }, { id: "ascii", ico: "&#9618;", name: "ASCII art", desc: "The picture made of letters" }, { id: "noascii", ico: "&#9634;", name: "No ASCII look", desc: "Back to the normal picture" }
 		],
 		anim: V.ANIM_PRESETS.map(function (q) { return { id: q.id, name: q.name, desc: q.desc, ico: ANIM_ICO[q.id] || "&#10148;" }; })
 	};
@@ -3013,6 +3056,8 @@
 				case "nocrop": c.crop = { l: 0, t: 0, r: 0, b: 0 }; break;
 				case "ascii": if (c.type !== "text" && c.type !== "shape") { c.ascii = Object.assign({ cols: 100, set: "standard", color: "mono" }, c.ascii || {}, { on: true }); loadAscii(); } break;
 				case "noascii": if (c.ascii) c.ascii.on = false; break;
+				case "px3d": if (isPic(c)) { c.px = Object.assign({ preset: "push", amt: 1, mode: "split", n: 4, ratio: 5 }, c.px || {}, { on: true }); loadPx(); } break;
+				case "nopx3d": if (c.px) c.px.on = false; break;
 			}
 		});
 		if (cd.id === "xfade" && !list.some(function (c) { return c.xin > 0; })) toast("A cross-fade needs the clip to start right where another clip on its track ends.");

@@ -1,0 +1,383 @@
+/* MESPar: pure maths for MES 3D Photo & Parallax (mes.fm/parallax). No DOM, runs in node (tests: node tool_apps_src/parallax-tests.js).
+ * Scene units: the camera starts at the origin looking down -Z, y up. A "card" is a flat picture facing the start camera; it covers a
+ * rectangle of the start frame (frame coordinates -1..1 across and up) at a distance, so from the start camera every card lines up into one
+ * picture whatever its distance (the trick of 3D "card" scenes). Moving the camera makes near cards slide more than far ones: parallax. */
+(function (root) {
+	"use strict";
+	var M = {};
+	function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+	function lerp(a, b, t) { return a + (b - a) * t; }
+	M.clamp = clamp; M.lerp = lerp;
+
+	M.EASE = {
+		linear: function (t) { return t; },
+		smooth: function (t) { return t * t * (3 - 2 * t); },
+		"in": function (t) { return t * t; },
+		out: function (t) { return 1 - (1 - t) * (1 - t); }
+	};
+	M.EASE_NAMES = { smooth: "Smooth", linear: "Steady", "in": "Speed up", out: "Slow down" };
+
+	/* ---------- camera poses: {x, y, z, yaw, pitch, roll (degrees), fov (vertical, degrees)} ---------- */
+	M.POSE0 = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, fov: 50 };
+	var PK = ["x", "y", "z", "yaw", "pitch", "roll", "fov"];
+	M.PK = PK;
+	function pose(p) { var o = {}; PK.forEach(function (k) { var v = p && +p[k]; o[k] = isFinite(v) ? v : M.POSE0[k]; }); o.fov = clamp(o.fov, 5, 140); return o; }
+	M.pose = pose;
+
+	/* the camera's look direction from yaw (turn left +) and pitch (up +) */
+	M.lookDir = function (yaw, pitch) {
+		var a = yaw * Math.PI / 180, b = pitch * Math.PI / 180;
+		return [-Math.sin(a) * Math.cos(b), Math.sin(b), -Math.cos(a) * Math.cos(b)];
+	};
+	/* yaw / pitch that look from point p at point q */
+	M.lookAt = function (p, q) {
+		var dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], h = Math.sqrt(dx * dx + dz * dz);
+		return { yaw: Math.atan2(-dx, -dz) * 180 / Math.PI, pitch: Math.atan2(dy, h) * 180 / Math.PI };
+	};
+
+	/* ---------- camera move presets -> keyframes [{t, ease, ...pose}] ----------
+	 * o: {dur (s), amt (0..2, strength), focus (distance of the point the camera turns round), fov, dir (+1 / -1), loop (back again)} */
+	M.PRESETS = [
+		{ id: "push", name: "Push in", icon: "⬆", desc: "Move towards the picture" },
+		{ id: "pull", name: "Pull out", icon: "⬇", desc: "Move back from the picture" },
+		{ id: "slide", name: "Slide sideways", icon: "↔", desc: "Like a camera on rails: near cards pass faster" },
+		{ id: "rise", name: "Rise up", icon: "⤴", desc: "Crane up, looking at the same spot" },
+		{ id: "orbit", name: "Swing round", icon: "↻", desc: "Arc round the focus point" },
+		{ id: "sway", name: "Gentle sway", icon: "∿", desc: "Small left-right drift, loops forever" },
+		{ id: "vertigo", name: "Vertigo zoom", icon: "◎", desc: "Push in while zooming out: the focus stays the same size" },
+		{ id: "diag", name: "Drift across", icon: "↗", desc: "Push in and slide at once" },
+		{ id: "still", name: "Still", icon: "■", desc: "No move" }
+	];
+	M.presetKeys = function (id, o) {
+		o = o || {};
+		var dur = clamp(+o.dur || 6, 0.5, 120), a = clamp(isFinite(+o.amt) ? +o.amt : 1, 0, 3), F = clamp(+o.focus || 8, 0.5, 1e4), fov = clamp(+o.fov || 50, 5, 140), s = o.dir < 0 ? -1 : 1, ease = o.ease || "smooth";
+		var P0 = pose({ fov: fov }), keys = [], k;
+		function key(t, p, e) { var q = pose(Object.assign({}, P0, p)); q.t = t; q.ease = e || ease; return q; }
+		var reach = F * 0.25 * a; // how far the camera travels: a quarter of the focus distance at strength 1
+		if (id === "push") keys = [key(0, {}), key(dur, { z: -reach })];
+		else if (id === "pull") keys = [key(0, { z: -reach }), key(dur, {})];
+		else if (id === "slide") keys = [key(0, { x: -reach * 0.6 * s }), key(dur, { x: reach * 0.6 * s })];
+		else if (id === "rise") {
+			var y1 = reach * 0.6, la = M.lookAt([0, y1, 0], [0, 0, -F]);
+			keys = [key(0, {}), key(dur, { y: y1, pitch: la.pitch })];
+		} else if (id === "orbit") {
+			var ang = 14 * a * s, n = 6; keys = [];
+			for (k = 0; k <= n; k++) {
+				var th = (-ang + 2 * ang * k / n) * Math.PI / 180, px = F * Math.sin(th), pz = -F + F * Math.cos(th);
+				keys.push(key(dur * k / n, { x: px, z: pz, yaw: th * 180 / Math.PI }, "linear"));
+			}
+			keys[0].ease = "linear";
+		} else if (id === "sway") {
+			var w = reach * 0.35, n2 = 8; keys = [];
+			for (k = 0; k <= n2; k++) keys.push(key(dur * k / n2, { x: w * Math.sin(2 * Math.PI * k / n2) * s, y: w * 0.25 * Math.sin(4 * Math.PI * k / n2) }, "smooth"));
+		} else if (id === "vertigo") {
+			var z1 = -Math.min(reach * 1.4, F * 0.7), f1 = M.vertigoFov(fov, F, -z1);
+			keys = [key(0, {}), key(dur, { z: z1, fov: f1 })];
+		} else if (id === "diag") keys = [key(0, { x: -reach * 0.35 * s, y: -reach * 0.1 }), key(dur, { x: reach * 0.35 * s, y: reach * 0.1, z: -reach * 0.8 })];
+		else keys = [key(0, {}), key(dur, {})];
+		if (o.loop && id !== "sway" && keys.length > 1) {
+			var back = keys.slice(0, -1).reverse().map(function (q) { var c = Object.assign({}, q); c.t = 2 * dur - q.t; return c; });
+			keys = keys.concat(back);
+		}
+		return keys;
+	};
+	/* the field of view that keeps a thing at distance F the same size after the camera moved dz towards it */
+	M.vertigoFov = function (fov0, F, dz) {
+		var t = Math.tan(fov0 * Math.PI / 360) * F / Math.max(1e-6, F - dz);
+		return clamp(Math.atan(t) * 360 / Math.PI, 5, 140);
+	};
+
+	M.sortKeys = function (keys) { return (keys || []).slice().sort(function (a, b) { return a.t - b.t; }); };
+	M.duration = function (keys) { return keys && keys.length ? keys[keys.length - 1].t : 0; };
+	/* camera pose at time t (keys sorted); each key's ease shapes the stretch that ENDS at it */
+	M.camAt = function (keys, t) {
+		if (!keys || !keys.length) return pose({});
+		if (t <= keys[0].t) return pose(keys[0]);
+		var last = keys[keys.length - 1]; if (t >= last.t) return pose(last);
+		for (var i = 1; i < keys.length; i++) if (t <= keys[i].t) break;
+		var a = keys[i - 1], b = keys[i], f = (t - a.t) / Math.max(1e-9, b.t - a.t), e = (M.EASE[b.ease] || M.EASE.smooth)(clamp(f, 0, 1)), o = {};
+		PK.forEach(function (k) { o[k] = lerp(+a[k] || 0, +b[k] || 0, e); });
+		return pose(o);
+	};
+
+	/* ---------- cards ---------- */
+	/* world centre and size of a card: frame rect {u0, v0, u1, v1} in -1..1 at distance d, start camera fov (vertical) and frame aspect */
+	M.cardRect = function (c, fov, aspect) {
+		var th = Math.tan(clamp(fov, 5, 140) * Math.PI / 360), d = Math.max(1e-4, +c.d || 1), sz = (c.size || 100) / 100;
+		var hw = d * th * aspect, hh = d * th, cu = (c.u0 + c.u1) / 2, cv = (c.v0 + c.v1) / 2;
+		return { x: cu * hw + (c.dx || 0) * hw, y: cv * hh + (c.dy || 0) * hh, z: -d, w: (c.u1 - c.u0) * hw * sz, h: (c.v1 - c.v0) * hh * sz };
+	};
+	/* the frame rect that shows a picture of size pw x ph whole and centred inside a frame of aspect A (contain, or cover = fill) */
+	M.fitRect = function (pw, ph, A, cover) {
+		var pa = pw / ph, w = 1, h = 1;
+		if ((pa > A) !== !!cover) h = A / pa; else w = pa / A;
+		return { u0: -w, v0: -h, u1: w, v1: h };
+	};
+
+	/* how much bigger the farthest card must be (x its frame rect) so the moving camera never sees past its edges. keys: camera keys,
+	 * d: distance of that card, fov / aspect: the start camera (the moving camera uses its own fov from the keys) */
+	M.overscan = function (keys, d, fov, aspect, steps) {
+		steps = steps || 40; var T = M.duration(keys), th0 = Math.tan(fov * Math.PI / 360), hw = d * th0 * aspect, hh = d * th0, need = 1;
+		for (var i = 0; i <= steps; i++) {
+			var p = M.camAt(keys, T * i / steps), th = Math.tan(p.fov * Math.PI / 360), f = M.basis(p);
+			for (var cx = -1; cx <= 1; cx += 2) for (var cy = -1; cy <= 1; cy += 2) {
+				var r = [f.f[0] + f.r[0] * cx * th * aspect + f.u[0] * cy * th, f.f[1] + f.r[1] * cx * th * aspect + f.u[1] * cy * th, f.f[2] + f.r[2] * cx * th * aspect + f.u[2] * cy * th];
+				if (r[2] >= -1e-6) return Infinity; // looks away from / along the plane
+				var s = (-d - p.z) / r[2]; if (s <= 0) return Infinity;
+				var X = p.x + r[0] * s, Y = p.y + r[1] * s;
+				need = Math.max(need, Math.abs(X) / hw, Math.abs(Y) / hh);
+			}
+		}
+		return need;
+	};
+	/* camera basis: forward f, right r, up u (roll applied) */
+	M.basis = function (p) {
+		var f = M.lookDir(p.yaw, p.pitch), r = [-f[2], 0, f[0]], rl = Math.hypot(r[0], r[2]) || 1; r = [r[0] / rl, 0, r[2] / rl];
+		var u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+		var a = (p.roll || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+		var r2 = [r[0] * c + u[0] * s, r[1] * c + u[1] * s, r[2] * c + u[2] * s], u2 = [u[0] * c - r[0] * s, u[1] * c - r[1] * s, u[2] * c - r[2] * s];
+		return { f: f, r: r2, u: u2 };
+	};
+
+	/* ---------- depth (Depth Anything gives relative inverse depth: bigger = nearer) ---------- */
+	/* normalise to 0 (far) .. 1 (near) between the 2nd and 98th percentiles */
+	M.normDepth = function (d) {
+		var n = d.length, s = Float32Array.from(d).sort(), lo = s[Math.floor(n * 0.02)], hi = s[Math.min(n - 1, Math.floor(n * 0.98))], r = hi - lo || 1, o = new Float32Array(n);
+		for (var i = 0; i < n; i++) o[i] = clamp((d[i] - lo) / r, 0, 1);
+		return o;
+	};
+	/* 0..1 nearness -> distance between near and far (even in 1 / distance, like real parallax) */
+	M.depthToDist = function (v, near, far) { return 1 / lerp(1 / far, 1 / near, clamp(v, 0, 1)); };
+	/* resample a w x h float grid to W x H (bilinear) */
+	M.resample = function (g, w, h, W, H) {
+		var o = new Float32Array(W * H);
+		for (var y = 0; y < H; y++) {
+			var fy = H > 1 ? y * (h - 1) / (H - 1) : 0, y0 = Math.floor(fy), y1 = Math.min(h - 1, y0 + 1), ty = fy - y0;
+			for (var x = 0; x < W; x++) {
+				var fx = W > 1 ? x * (w - 1) / (W - 1) : 0, x0 = Math.floor(fx), x1 = Math.min(w - 1, x0 + 1), tx = fx - x0;
+				o[y * W + x] = lerp(lerp(g[y0 * w + x0], g[y0 * w + x1], tx), lerp(g[y1 * w + x0], g[y1 * w + x1], tx), ty);
+			}
+		}
+		return o;
+	};
+	/* box blur of a float grid (radius r), used to soften depth before cutting */
+	M.blur = function (g, w, h, r) {
+		if (r < 1) return Float32Array.from(g);
+		var t = new Float32Array(w * h), o = new Float32Array(w * h), x, y, k, s, c;
+		for (y = 0; y < h; y++) for (x = 0; x < w; x++) { s = 0; c = 0; for (k = -r; k <= r; k++) { var xx = x + k; if (xx >= 0 && xx < w) { s += g[y * w + xx]; c++; } } t[y * w + x] = s / c; }
+		for (y = 0; y < h; y++) for (x = 0; x < w; x++) { s = 0; c = 0; for (k = -r; k <= r; k++) { var yy = y + k; if (yy >= 0 && yy < h) { s += t[yy * w + x]; c++; } } o[y * w + x] = s / c; }
+		return o;
+	};
+	/* n-1 cut levels that split the nearness values into n layers of about equal area */
+	M.cutLevels = function (v, n) {
+		var s = Float32Array.from(v).sort(), out = [];
+		for (var k = 1; k < n; k++) out.push(s[Math.floor(s.length * k / n)]);
+		for (k = 1; k < out.length; k++) if (out[k] <= out[k - 1]) out[k] = out[k - 1] + 1e-4;
+		return out;
+	};
+	/* which layer (0 = farthest) a nearness value is in */
+	M.layerOf = function (v, cuts) { var k = 0; while (k < cuts.length && v >= cuts[k]) k++; return k; };
+	/* fill the pixels where mask is 0 from their neighbours (push-pull: averages at halving sizes, then back down). rgba is changed in place */
+	M.fillHoles = function (rgba, w, h, mask) {
+		var lv = [], i, cur = { w: w, h: h, c: new Float32Array(w * h * 3), k: new Uint8Array(w * h) };
+		for (i = 0; i < w * h; i++) if (mask[i]) { cur.k[i] = 1; cur.c[i * 3] = rgba[i * 4]; cur.c[i * 3 + 1] = rgba[i * 4 + 1]; cur.c[i * 3 + 2] = rgba[i * 4 + 2]; }
+		lv.push(cur);
+		while (cur.w > 1 || cur.h > 1) { // pull: average of the known pixels of each 2 x 2 block
+			var nw = Math.max(1, Math.ceil(cur.w / 2)), nh = Math.max(1, Math.ceil(cur.h / 2)), nx = { w: nw, h: nh, c: new Float32Array(nw * nh * 3), k: new Uint8Array(nw * nh) }, n = new Float32Array(nw * nh);
+			for (var y = 0; y < cur.h; y++) for (var x = 0; x < cur.w; x++) {
+				var si = y * cur.w + x; if (!cur.k[si]) continue; var di = (y >> 1) * nw + (x >> 1);
+				n[di]++; nx.c[di * 3] += cur.c[si * 3]; nx.c[di * 3 + 1] += cur.c[si * 3 + 1]; nx.c[di * 3 + 2] += cur.c[si * 3 + 2];
+			}
+			for (i = 0; i < nw * nh; i++) if (n[i]) { nx.k[i] = 1; nx.c[i * 3] /= n[i]; nx.c[i * 3 + 1] /= n[i]; nx.c[i * 3 + 2] /= n[i]; }
+			lv.push(nx); cur = nx;
+		}
+		if (!cur.k[0]) return rgba; // nothing known at all
+		for (var L = lv.length - 2; L >= 0; L--) { // push: unknown pixels take the (already filled) coarser level, sampled smoothly
+			var a = lv[L], b = lv[L + 1];
+			for (var yy = 0; yy < a.h; yy++) for (var xx = 0; xx < a.w; xx++) {
+				var p = yy * a.w + xx; if (a.k[p]) continue;
+				var fx = clamp((xx + 0.5) / 2 - 0.5, 0, b.w - 1), fy = clamp((yy + 0.5) / 2 - 0.5, 0, b.h - 1), x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(b.w - 1, x0 + 1), y1 = Math.min(b.h - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
+				for (var ch = 0; ch < 3; ch++) a.c[p * 3 + ch] = lerp(lerp(b.c[(y0 * b.w + x0) * 3 + ch], b.c[(y0 * b.w + x1) * 3 + ch], tx), lerp(b.c[(y1 * b.w + x0) * 3 + ch], b.c[(y1 * b.w + x1) * 3 + ch], tx), ty);
+			}
+			for (i = 0; i < a.w * a.h; i++) a.k[i] = 1;
+		}
+		for (i = 0; i < w * h; i++) if (!mask[i]) { rgba[i * 4] = lv[0].c[i * 3]; rgba[i * 4 + 1] = lv[0].c[i * 3 + 1]; rgba[i * 4 + 2] = lv[0].c[i * 3 + 2]; }
+		return rgba;
+	};
+	/* split one picture into n depth cards. rgba: Uint8ClampedArray w x h, v: nearness 0..1 per pixel (same size), opt {feather (px), grow (px)}.
+	 * Card k (0 = farthest) is opaque where the picture is at layer k or nearer: its own pixels where it is layer k, and the nearer parts filled
+	 * in from around them, so when a near card slides there is something believable behind it. Returns [{rgba, level: average nearness}] */
+	M.splitDepth = function (rgba, w, h, v, n, opt) {
+		opt = opt || {}; n = clamp(n | 0, 2, 8);
+		var cuts = M.cutLevels(v, n), lay = new Uint8Array(w * h), i, out = [], feather = opt.feather == null ? 1.5 : opt.feather, grow = opt.grow == null ? 2 : opt.grow;
+		for (i = 0; i < w * h; i++) lay[i] = M.layerOf(v[i], cuts);
+		for (var k = 0; k < n; k++) {
+			var own = new Uint8Array(w * h), cover = new Float32Array(w * h), sum = 0, cnt = 0;
+			for (i = 0; i < w * h; i++) { own[i] = lay[i] === k ? 1 : 0; cover[i] = lay[i] >= k ? 1 : 0; if (own[i]) { sum += v[i]; cnt++; } }
+			// grow a little so neighbouring cards overlap (no hairline gaps), then soften the edge
+			if (k > 0 && grow > 0) { cover = M.blur(cover, w, h, Math.round(grow)); for (i = 0; i < w * h; i++) cover[i] = cover[i] > 0.01 ? 1 : 0; }
+			if (k > 0 && feather > 0) cover = M.blur(cover, w, h, Math.max(1, Math.round(feather)));
+			var px = new Uint8ClampedArray(rgba);
+			M.fillHoles(px, w, h, own);
+			for (i = 0; i < w * h; i++) px[i * 4 + 3] = k === 0 ? rgba[i * 4 + 3] : Math.round(rgba[i * 4 + 3] * clamp(cover[i], 0, 1));
+			out.push({ rgba: px, level: cnt ? sum / cnt : (k + 0.5) / n, share: cnt / (w * h) });
+		}
+		return out;
+	};
+	/* positions for a bent card ("3D photo"): a gw x gh grid of vertices on the rays of the start camera, each at the distance its depth says.
+	 * rect: frame rect of the card, v: nearness grid of the same gw x gh, near / far: distances. Also returns the triangles to drop where
+	 * the depth jumps more than tear (ratio of distances): those are the edges of near things. */
+	M.bentMesh = function (v, gw, gh, rect, near, far, fov, aspect, tear) {
+		var th = Math.tan(fov * Math.PI / 360), pos = new Float32Array(gw * gh * 3), uv = new Float32Array(gw * gh * 2), dist = new Float32Array(gw * gh), idx = [];
+		for (var y = 0; y < gh; y++) for (var x = 0; x < gw; x++) {
+			var i = y * gw + x, fu = lerp(rect.u0, rect.u1, x / (gw - 1)), fv = lerp(rect.v1, rect.v0, y / (gh - 1)), d = M.depthToDist(v[i], near, far);
+			dist[i] = d; pos[i * 3] = fu * th * aspect * d; pos[i * 3 + 1] = fv * th * d; pos[i * 3 + 2] = -d;
+			uv[i * 2] = x / (gw - 1); uv[i * 2 + 1] = 1 - y / (gh - 1);
+		}
+		var T = tear > 1 ? tear : Infinity, dropped = 0;
+		function ok(a, b, c) { var mx = Math.max(dist[a], dist[b], dist[c]), mn = Math.min(dist[a], dist[b], dist[c]); return mx / mn <= T; }
+		for (y = 0; y < gh - 1; y++) for (x = 0; x < gw - 1; x++) {
+			var a = y * gw + x, b = a + 1, c = a + gw, e = c + 1;
+			if (ok(a, c, b)) idx.push(a, c, b); else dropped++;
+			if (ok(b, c, e)) idx.push(b, c, e); else dropped++;
+		}
+		return { pos: pos, uv: uv, index: idx, dropped: dropped };
+	};
+
+	/* ---------- output ---------- */
+	M.SIZES = [["1920x1080", "1920 × 1080 (HD, wide)"], ["1280x720", "1280 × 720"], ["3840x2160", "3840 × 2160 (4K)"], ["1080x1920", "1080 × 1920 (phone, tall)"], ["1080x1080", "1080 × 1080 (square)"], ["1080x1350", "1080 × 1350 (4:5)"]];
+	M.parseSize = function (s) { var m = /^(\d+)x(\d+)$/.exec(String(s || "")); return m ? { w: +m[1], h: +m[2] } : { w: 1920, h: 1080 }; };
+	M.fmtTime = function (t) { t = Math.max(0, +t || 0); var m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1); };
+	/* H.264 level string for a size and frame rate (avc1.6400xx, High profile) */
+	M.avcCodec = function (w, h, fps) {
+		var mbs = Math.ceil(w / 16) * Math.ceil(h / 16), rate = mbs * fps, L = [["28", 8192, 245760], ["2a", 8704, 522240], ["32", 22080, 589824], ["33", 36864, 983040], ["34", 36864, 2073600]];
+		for (var i = 0; i < L.length; i++) if (mbs <= L[i][1] && rate <= L[i][2]) return "avc1.6400" + L[i][0];
+		return "avc1.640034";
+	};
+	M.bitrate = function (w, h, fps) { return Math.round(clamp(w * h * fps * 0.11, 2e6, 6e7)); };
+
+	/* settings saved in localStorage */
+	M.DEF = { preset: "push", dur: 6, amt: 1, focus: 8, fov: 50, dir: 1, loop: false, ease: "smooth", view: "both", size: "1920x1080", fps: 30, bg: "#0b1220", aspect: "16:9" };
+	M.cleanSettings = function (s) {
+		var o = Object.assign({}, M.DEF); s = s || {};
+		if (M.PRESETS.some(function (p) { return p.id === s.preset; })) o.preset = s.preset;
+		["dur", "amt", "focus", "fov", "fps"].forEach(function (k) { if (isFinite(+s[k])) o[k] = +s[k]; });
+		o.dur = clamp(o.dur, 0.5, 120); o.amt = clamp(o.amt, 0, 3); o.focus = clamp(o.focus, 0.5, 1e4); o.fov = clamp(o.fov, 10, 120); o.fps = [24, 25, 30, 50, 60].indexOf(o.fps) >= 0 ? o.fps : 30;
+		o.dir = s.dir < 0 ? -1 : 1; o.loop = !!s.loop; o.ease = M.EASE[s.ease] ? s.ease : "smooth";
+		o.view = ["cam", "both", "scene"].indexOf(s.view) >= 0 ? s.view : "both";
+		if (M.SIZES.some(function (z) { return z[0] === s.size; })) o.size = s.size;
+		if (/^#[0-9a-f]{6}$/i.test(s.bg || "")) o.bg = s.bg;
+		return o;
+	};
+	M.aspectOf = function (size) { var z = M.parseSize(size); return z.w / z.h; };
+
+	if (typeof module !== "undefined" && module.exports) module.exports = M;
+	root.MESPar = M;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* MESParallax: the 3D Photo & Parallax look as an engine other pages can use (the MES Video Editor draws its "3D parallax look" with it).
+ * Served as /parallax/js/parallax-engine.js = lib.js (MESPar) + this file (build_tool_apps.py extra_js). three.js 0.170.0 and the AI depth
+ * model (Depth Anything V2 Small through transformers.js 3.7.6, same browser cache as /parallax and 3D Studio) load on first use.
+ *   MESParallax.prepare(key, image, {mode: "split"|"bend", n, ratio, depthKey}, onProgress) -> Promise<prep> (same key = same promise)
+ *   MESParallax.get(key) -> prep or null;  MESParallax.status(key) -> "ready" | "busy" | "error" | ""
+ *   MESParallax.frame(prep, look {preset, amt, dir, loop, ease, fov}, u (0..1 through the move), w, h) -> canvas (drawImage it right away)
+ * Depth grids are kept in IndexedDB "mes-parallax" / "kv" under "depth:<depthKey>", so a reload does not run the AI again. */
+(function () {
+	"use strict";
+	var P = window.MESPar; if (!P || window.MESParallax) return;
+	var THREE = null, R = null, canvas = null, preps = {}, jobs = {}, errs = {}, imp;
+	try { imp = new Function("u", "return import(u)"); } catch (e) { imp = null; }
+	var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", TFLIB = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/transformers.min.js", DEPTH_ID = "onnx-community/depth-anything-v2-small";
+	var TF = null, depthModel = null, FAR = 20;
+	function loadThree() { if (THREE) return Promise.resolve(THREE); if (!imp) return Promise.reject(new Error("modules not supported")); return imp(THREE_URL).catch(function () { return imp("https://unpkg.com/three@0.170.0/build/three.module.min.js"); }).then(function (m) { THREE = m; return m; }); }
+	function gpuF16() { if (!navigator.gpu) return Promise.resolve(false); return navigator.gpu.requestAdapter().then(function (a) { return !!(a && a.features && a.features.has("shader-f16")); }).catch(function () { return false; }); }
+	function getDepth(prog) {
+		if (depthModel) return depthModel;
+		return (depthModel = imp(TFLIB).then(function (m) { TF = m; return gpuF16(); }).then(function (gpu) {
+			function load(o) { return TF.pipeline("depth-estimation", DEPTH_ID, o); }
+			return load({ progress_callback: prog, dtype: gpu ? "fp16" : "q8", device: gpu ? "webgpu" : "wasm" }).catch(function (e) { if (!gpu) throw e; return load({ progress_callback: prog, dtype: "q8", device: "wasm" }); });
+		}).catch(function (e) { depthModel = null; throw e; }));
+	}
+	/* ---------- depth cache ---------- */
+	function db() { return new Promise(function (res, rej) { var r = indexedDB.open("mes-parallax", 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+	function dget(k) { return db().then(function (d) { return new Promise(function (res) { var tx = d.transaction("kv", "readonly"), g = tx.objectStore("kv").get(k); g.onsuccess = function () { res(g.result || null); }; g.onerror = function () { res(null); }; tx.oncomplete = function () { d.close(); }; }); }).catch(function () { return null; }); }
+	function dput(k, v) { return db().then(function (d) { return new Promise(function (res) { var tx = d.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = function () { d.close(); res(); }; tx.onerror = function () { d.close(); res(); }; }); }).catch(function () { }); }
+	function toCanvas(img, max) {
+		var w = img.width || img.naturalWidth || img.videoWidth, h = img.height || img.naturalHeight || img.videoHeight, s = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+		c.width = Math.max(2, Math.round(w * s)); c.height = Math.max(2, Math.round(h * s)); var x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, c.width, c.height);
+		return { c: c, w: c.width, h: c.height, rgba: x.getImageData(0, 0, c.width, c.height).data };
+	}
+	function rgbaCanvas(rgba, w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba), w, h), 0, 0); return c; }
+	// nearness 0..1 for the picture (w x h): from the cache or the AI
+	function depthFor(dk, src, prog) {
+		return (dk ? dget("depth:" + dk) : Promise.resolve(null)).then(function (hit) {
+			if (hit && hit.d && hit.w) return hit;
+			if (!imp) throw new Error("this browser cannot load the AI model");
+			return getDepth(prog).then(function (run) { if (prog) prog({ status: "depth" }); return run(TF.RawImage.fromCanvas(toCanvas(src, 768).c)); }).then(function (out) {
+				var t = out.predicted_depth, dims = t.dims, h = dims[dims.length - 2], w = dims[dims.length - 1];
+				return Promise.resolve(t.data).then(function (data) {
+					var nd = P.normDepth(Float32Array.from(data)), W = Math.min(w, 384), H = Math.max(2, Math.round(W * h / w)), g = { d: P.resample(nd, w, h, W, H), w: W, h: H };
+					if (dk) dput("depth:" + dk, g); return g;
+				});
+			});
+		});
+	}
+	/* ---------- preparing a picture: its cards (or bent mesh) as a three.js group ---------- */
+	function texOf(c) { var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
+	function build(img, g, o) {
+		var work = toCanvas(img, 1280), A = work.w / work.h, near = FAR / o.ratio, group = new THREE.Group(), rect = { u0: -1, v0: -1, u1: 1, v1: 1 }, far = null, fov = 50;
+		var v = P.blur(P.resample(g.d, g.w, g.h, work.w, work.h), work.w, work.h, 1);
+		if (o.mode === "bend") {
+			var sm = toCanvas(img, 640), bv = P.blur(P.resample(g.d, g.w, g.h, sm.w, sm.h), sm.w, sm.h, 1), back = P.splitDepth(sm.rgba, sm.w, sm.h, bv, 3, { feather: 0, grow: 0 })[0];
+			for (var i = 3; i < back.rgba.length; i += 4) back.rgba[i] = 255;
+			far = plane(rgbaCanvas(back.rgba, sm.w, sm.h), FAR * 1.03);
+			var gw = Math.max(16, Math.min(240, Math.round(work.w / 5))), gh = Math.max(9, Math.round(gw * work.h / work.w)), gv = P.blur(P.resample(g.d, g.w, g.h, gw, gh), gw, gh, 1);
+			var bm = P.bentMesh(gv, gw, gh, rect, near, FAR, fov, A, 1.12), mid = (near + FAR) / 2;
+			for (var k = 2; k < bm.pos.length; k += 3) bm.pos[k] += mid;
+			var geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(bm.pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(bm.uv, 2)); geo.setIndex(bm.index);
+			var mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texOf(work.c), transparent: true, depthWrite: true, alphaTest: 0.05, side: THREE.DoubleSide })); mesh.position.z = -mid; group.add(mesh);
+		} else {
+			var parts = P.splitDepth(work.rgba, work.w, work.h, v, o.n, { feather: 1.5, grow: 2 });
+			parts.forEach(function (pt, k2) { var m = plane(rgbaCanvas(pt.rgba, work.w, work.h), k2 === 0 ? FAR : +P.depthToDist(pt.level, near, FAR).toPrecision(3)); if (k2 === 0) far = m; });
+		}
+		function plane(cv, d) {
+			var r = P.cardRect({ u0: -1, v0: -1, u1: 1, v1: 1, d: d }, fov, A), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texOf(cv), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+			m.scale.set(r.w, r.h, 1); m.position.set(r.x, r.y, r.z); m.userData.base = [r.w, r.h]; m.userData.d = d; group.add(m); return m;
+		}
+		return { group: group, aspect: A, near: near, far: far, fov: fov, scene: null, lookKey: "" };
+	}
+	function prepare(key, img, o, prog) {
+		if (preps[key]) return Promise.resolve(preps[key]);
+		if (jobs[key]) return jobs[key];
+		o = Object.assign({ mode: "split", n: 4, ratio: 5 }, o || {}); o.n = P.clamp(o.n | 0 || 4, 2, 6); o.ratio = P.clamp(+o.ratio || 5, 1.5, 20);
+		delete errs[key];
+		jobs[key] = loadThree().then(function () { return depthFor(o.depthKey, img, prog); }).then(function (g) {
+			var pr = build(img, g, o), sc = new THREE.Scene(); sc.add(pr.group); pr.scene = sc; preps[key] = pr; delete jobs[key]; return pr;
+		}).catch(function (e) { delete jobs[key]; errs[key] = (e && e.message) || String(e); throw e; });
+		return jobs[key];
+	}
+	var cam = null;
+	function frame(pr, look, u, w, h) {
+		if (!R) { canvas = document.createElement("canvas"); R = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setClearColor(0x000000, 0); cam = new THREE.PerspectiveCamera(50, 1, 0.02, 1e5); cam.rotation.order = "YXZ"; }
+		look = look || {};
+		var focus = pr.near * 1.6, keys = P.presetKeys(look.preset || "push", { dur: 1, amt: look.amt == null ? 1 : look.amt, focus: focus, fov: pr.fov, dir: look.dir, loop: !!look.loop, ease: look.ease || "smooth" });
+		var lk = JSON.stringify([look.preset, look.amt, look.dir, !!look.loop]);
+		if (pr.lookKey !== lk && pr.far && pr.far.userData.base) { // grow the farthest card so the move never shows past it
+			var need = P.overscan(keys, pr.far.userData.d, pr.fov, pr.aspect), s = isFinite(need) ? Math.max(1, need * 1.02) : 1.5;
+			pr.far.scale.set(pr.far.userData.base[0] * s, pr.far.userData.base[1] * s, 1); pr.lookKey = lk;
+		}
+		w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h));
+		if (canvas.width !== w || canvas.height !== h) R.setSize(w, h, false);
+		var p = P.camAt(keys, P.clamp(u, 0, 1));
+		cam.aspect = w / h; cam.position.set(p.x, p.y, p.z); cam.rotation.set(p.pitch * Math.PI / 180, p.yaw * Math.PI / 180, p.roll * Math.PI / 180, "YXZ"); cam.fov = p.fov; cam.updateProjectionMatrix();
+		R.clear(); R.render(pr.scene, cam);
+		return canvas;
+	}
+	window.MESParallax = {
+		prepare: prepare, frame: frame, loadThree: loadThree,
+		get: function (k) { return preps[k] || null; },
+		status: function (k) { return preps[k] ? "ready" : jobs[k] ? "busy" : errs[k] ? "error" : ""; },
+		error: function (k) { return errs[k] || ""; },
+		drop: function (k) { var p = preps[k]; if (!p) return; p.group.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); delete preps[k]; }
+	};
+})();

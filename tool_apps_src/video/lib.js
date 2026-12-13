@@ -183,6 +183,16 @@
 	};
 	// the options MESAscii.render takes for a w x h picture (rows from the picture's shape: letters are about twice as tall as wide)
 	V.asciiOpt = function (a, w, h) { return { cols: a.cols, rows: Math.max(2, Math.round(a.cols * (h / Math.max(1, w)) / 2)), set: a.set, color: a.color, invert: a.invert, scanlines: a.scan }; };
+	/* ---------- 3D parallax look of a picture clip (fake 3D: AI depth cards + a camera move over the clip's length), drawn by
+	   /parallax/js/parallax-engine.js (MESParallax) in the compositor, so preview = export ---------- */
+	V.PX_PRESETS = [["push", "Push in"], ["pull", "Pull out"], ["slide", "Slide sideways"], ["rise", "Rise up"], ["orbit", "Swing round"], ["sway", "Gentle sway"], ["vertigo", "Vertigo zoom"], ["diag", "Drift across"]];
+	V.pxOf = function (c) {
+		var a = c && c.px; if (!a || !a.on) return null;
+		var pre = V.PX_PRESETS.some(function (q) { return q[0] === a.preset; }) ? a.preset : "push";
+		return { on: true, preset: pre, amt: V.clamp(isFinite(+a.amt) ? +a.amt : 1, 0.1, 3), dir: a.dir < 0 ? -1 : 1, loop: !!a.loop, mode: a.mode === "bend" ? "bend" : "split", n: V.clamp(Math.round(+a.n || 4), 2, 6), ratio: V.clamp(+a.ratio || 5, 1.5, 20) };
+	};
+	// the key a prepared picture is kept under (changing cards / depth / mode prepares it again; the camera move does not)
+	V.pxKey = function (mediaId, a) { return mediaId + "|" + a.mode + "|" + (a.mode === "bend" ? 0 : a.n) + "|" + a.ratio; };
 	// search the captions' words (case and accents ignored); empty = every caption. -> [{id, t (jump here), s, hl: [[from, to], ...] in s}]
 	function fold(s) { var out = "", map = []; for (var i = 0; i < s.length; i++) { var f = s[i].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); for (var k = 0; k < f.length; k++) { out += f[k]; map.push(i); } } return { s: out, map: map }; }
 	V.capSearch = function (p, q) {

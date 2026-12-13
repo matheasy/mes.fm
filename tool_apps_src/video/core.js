@@ -493,6 +493,7 @@
 				s = { img: gc.canvas, w: W, h: H };
 			} else s = src(pre ? Object.assign({}, c, { id: pre + c.id }) : c, L[j].src);
 			if (!s || !s.img) continue;
+			if (c.px && c.px.on) s = pxSrc(c, s, t, opt);
 			if (c.ascii && c.ascii.on) s = asciiSrc(c, s, pre + c.id);
 			var r = V.place(s.w, s.h, pos, W, H), turned = !!pos.rot;
 			if (turned) { ctx.save(); ctx.translate(r.dx + r.dw / 2, r.dy + r.dh / 2); ctx.rotate(pos.rot * Math.PI / 180); ctx.translate(-(r.dx + r.dw / 2), -(r.dy + r.dh / 2)); }
@@ -506,6 +507,37 @@
 		}
 		return L;
 	}
+	// a picture clip with the 3D parallax look: its depth cards seen by a camera moving over the clip's length (window.MESParallax,
+	// /parallax/js/parallax-engine.js). Until the picture is prepared (AI depth, first time ~27-50 MB model) the flat picture shows.
+	function pxSrc(c, s, t, opt) {
+		var E = window.MESParallax, a = V.pxOf(c), m = VE.media(c.media); if (!a || !m || m.kind !== "image" || s.rot) return s;
+		if (!E) { if (VE.loadPx) VE.loadPx(); return s; }
+		var key = V.pxKey(m.id, a), pr = E.get(key);
+		if (!pr) { VE.pxPrepare(c); return s; }
+		var len = Math.max(1e-3, V.end(c) - c.start), u = (t - c.start) / len, cap = opt && opt.export ? 2048 : 1280, k = Math.min(1, cap / Math.max(s.w, s.h));
+		try { return { img: E.frame(pr, a, u, s.w * k, s.h * k), w: s.w, h: s.h }; } catch (e) { return s; }
+	}
+	var pxNote = {};
+	// prepare clip c's picture for its parallax look (once per picture + settings); the preview redraws when it is ready
+	VE.pxPrepare = function (c, onProgress) {
+		var E = window.MESParallax, a = V.pxOf(c), m = VE.media(c.media); if (!E || !a || !m || m.kind !== "image" || !m.bitmap) return Promise.resolve(null);
+		var key = V.pxKey(m.id, a), st = E.status(key);
+		if (st === "error" && !onProgress) return Promise.resolve(null);
+		var job = E.prepare(key, m.bitmap, { mode: a.mode, n: a.n, ratio: a.ratio, depthKey: m.id }, function (pg) {
+			var txt = pg && pg.status === "depth" ? "Working out the depth of " + m.name + "…" : pg && pg.file && pg.total ? "Downloading the AI depth model (only the first time)…" : null;
+			if (txt && pxNote[key] !== txt) { pxNote[key] = txt; VE.emit("pxstatus", { key: key, text: txt }); }
+			if (onProgress && pg && pg.total) onProgress(pg.loaded / pg.total);
+		});
+		if (st !== "busy") job.then(function () { delete pxNote[key]; VE.emit("pxstatus", { key: key, text: "" }); try { VE.preview.draw(); } catch (e) { /* not ready */ } },
+			function (e) { VE.emit("pxstatus", { key: key, text: "", error: (e && e.message) || String(e) }); VE.emit("notice", "The 3D parallax look could not be made for " + m.name + ": " + ((e && e.message) || e)); });
+		return job;
+	};
+	// before an export: every picture with the look prepared
+	VE.pxAll = async function (onProgress) {
+		var cl = VE.flat(VE.root).clips.filter(function (c) { return c.px && c.px.on; }); if (!cl.length) return;
+		if (VE.loadPx) await VE.loadPx();
+		for (var j = 0; j < cl.length; j++) { try { await VE.pxPrepare(cl[j], onProgress ? function (x) { onProgress((j + x) / cl.length); } : null); } catch (e) { /* the flat picture is used */ } }
+	};
 	// a clip with the ASCII look: its frame turned into letters on a canvas of the same size (window.MESAscii, loaded by the page)
 	function asciiSrc(c, s, key) {
 		var A = window.MESAscii, a = V.asciiOf(c); if (!A || !a) return s;

@@ -89,5 +89,13 @@ var cs = P.cleanSettings({ preset: "nope", dur: 999, fps: 7, view: "x", bg: "red
 ok(cs.preset === "push" && cs.dur === 120 && cs.fps === 30 && cs.view === "both" && cs.bg === "#0b1220" && cs.size === "1080x1920", "cleanSettings");
 near(P.aspectOf("1080x1920"), 0.5625, 1e-9, "aspect");
 
+// the Video Editor's 3D parallax look settings
+global.window = global.window || {}; var V = require("./video/lib.js"); V = V.MESVed || V;
+ok(V.pxOf({}) === null && V.pxOf({ px: { on: false } }) === null, "pxOf off");
+var px = V.pxOf({ px: { on: true, preset: "nope", amt: 9, n: 1, ratio: 0, mode: "x" } });
+ok(px.preset === "push" && px.amt === 3 && px.n === 2 && px.ratio === 5 && px.mode === "split", "pxOf cleans " + JSON.stringify(px));
+ok(V.PX_PRESETS.every(function (q) { return P.PRESETS.some(function (r) { return r.id === q[0]; }); }), "video presets exist in MESPar");
+ok(V.pxKey("m1", px) !== V.pxKey("m1", Object.assign({}, px, { n: 3 })) && V.pxKey("m1", px) === V.pxKey("m1", Object.assign({}, px, { preset: "orbit", amt: 2 })), "pxKey: cards change it, the move does not");
+
 console.log((bad ? bad + " of " : "all ") + n + " checks " + (bad ? "FAILED" : "passed"));
 process.exit(bad ? 1 : 0);
