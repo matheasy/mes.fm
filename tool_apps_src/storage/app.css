@@ -138,6 +138,7 @@
 	.st-estout {font-variant-numeric:tabular-nums;}
 	.st-quota p {line-height:1.5;}
 	#st input[type=file][hidden] {display:none !important;}
+	#st.st-phone [data-how], #st.st-phone [data-col="where"] {display:none !important;}
 	.st-recent {margin:0.8em 0 0.2em;display:flex;flex-wrap:wrap;gap:0.4em;justify-content:center;align-items:center;}
 	.st-rlab {width:100%;font-size:0.9em;color:var(--st-muted);}
 	.st-rchip {display:inline-flex;align-items:center;}

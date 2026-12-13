@@ -34,6 +34,7 @@
 	/* MES Storage app (Capacitor): window.MESStorageNative = {pick(), scan(id, onProgress), cancel(), list(), forget(id), space(), platform}
 	   gives a real folder picker + scan on phones. Unset on the website. */
 	var NS = window.MESStorageNative || null;
+	if (isPhone || NS) $('st').classList.add('st-phone');   /* no Finder / Explorer help, no cloud-or-here colours on phones */
 	var dirOK = !isPhone && ('webkitdirectory' in document.createElement('input') || hasPicker);
 
 	/* ---------- what this browser can do ---------- */
@@ -669,6 +670,7 @@
 	function baseOf() { if (!M) return ''; var r = M.names[0], b = P.bases && P.bases[OS + '|' + r]; return b != null ? b : L.guessRootPath(OS, r); }
 	function fullOf(i) { var b = baseOf(); return b ? L.fullPath(OS, b, L.pathOf(M, i)) : ''; }
 	function howHtml(i, inDlg) {
+		if (isPhone || NS) return '';
 		var r = esc(M.names[0]), b = baseOf(), f = fullOf(i), isF = !M.isDir[i], mac = OS === 'mac', guessed = !(P.bases && (OS + '|' + M.names[0]) in P.bases) && !!b;
 		var first = b ? 'Press <b>📋 Copy full path</b>.' : 'First type where <b>' + r + '</b> is on this computer in the box below and press <b>Save</b>. Then press <b>📋 Copy full path</b>.';
 		var steps = mac ? [
@@ -753,9 +755,9 @@
 	function copyShort(i) { copyText(L.pathOf(M, i), 'Copied the short path (it starts at ' + M.names[0] + ').'); }
 	function fileIcon(i) { return ['🎬', '🖼️', '🎵', '📄', '🗜️', '🧩', '📦', '🗄️', '📄'][M.cat[i]] || '📄'; }
 	function copyPath(i) {
-		var f = fullOf(i), t = f || L.pathOf(M, i);
-		if (!f) { openHow(i); return; }   /* no location yet: show the box to add it (works in Fill window / full screen too) */
-		function ok() { toast(f ? 'Copied the full path. ' + (OS === 'mac' ? 'In Finder press Cmd+Shift+G, paste, Return.' : 'Paste it into the File Explorer address bar.') : 'Copied: ' + t + '. It starts at the folder you picked: open "How to open this" beside the chart to add where that folder is.'); }
+		var f = isPhone || NS ? '' : fullOf(i), t = f || L.pathOf(M, i);
+		if (!f && !(isPhone || NS)) { openHow(i); return; }   /* no location yet: show the box to add it (works in Fill window / full screen too) */
+		function ok() { toast(f ? 'Copied the full path. ' + (OS === 'mac' ? 'In Finder press Cmd+Shift+G, paste, Return.' : 'Paste it into the File Explorer address bar.') : 'Copied: ' + t + (isPhone || NS ? '.' : '. It starts at the folder you picked: open "How to open this" beside the chart to add where that folder is.')); }
 		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { prompt('Copy this path:', t); });
 		else prompt('Copy this path:', t);
 	}
