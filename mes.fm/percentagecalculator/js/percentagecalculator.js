@@ -1124,7 +1124,8 @@ $(document).ready(function(){
 			if (PCChart) setTimeout(PCChart.renderAll, 0);
 		}
 		// .pc-multi = the calculations really are side by side now (drag-to-reorder then works in two directions)
-		function multi() { var n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length; grid.classList.toggle('pc-multi', n > 1); }
+		// count with .pc-multi off: its 'wide' spans (grid-column: span 2) add an implicit column in a 1-column grid, so 4 -> 1 stayed side by side (2026-12-13)
+		function multi() { var had = grid.classList.contains('pc-multi'); if (had) grid.classList.remove('pc-multi'); var n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length; grid.classList.toggle('pc-multi', n > 1); }
 		if (window.ResizeObserver) new ResizeObserver(function () { multi(); }).observe(grid); else $(window).on('resize', multi);
 		function saveView() { var o = {}; if (V.c !== 'a') o.c = V.c; if (V.s === 0) o.s = 0; if (V.w && Object.keys(V.w).length) o.w = V.w; if (Object.keys(o).length) CALCULATOR.writeJ(VKEY, o); else try { localStorage.removeItem(VKEY); } catch (e) {} }
 		var pop = null;
