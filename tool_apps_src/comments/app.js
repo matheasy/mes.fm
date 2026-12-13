@@ -11,7 +11,7 @@
 	var $ = function (id) { return document.getElementById(id); };
 	var all = [], hide = {}, f = { s: "look", q: "", pg: "", sort: "new" }, shown = 50;
 	var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-	var CHIPS = [["look", "Needs a look"], ["all", "All"], ["live", "New comments"], ["ok", "Shown"], ["spam", "Spam"], ["removed", "Removed"], ["archived", "Earlier comments"]];
+	var CHIPS = [["look", "Needs a look"], ["all", "All"], ["live", "New comments"], ["ok", "Shown"], ["spam", "Spam"], ["removed", "Removed"], ["hive", "Hive accounts"], ["archived", "Earlier comments"]];
 
 	function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
 	function day(ms) { var d = new Date(ms); return MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
@@ -119,7 +119,8 @@
 	function row(c) {
 		var r = el("div", "cm-row" + (c.arch ? " is-arch" : ""));
 		var hd = el("div", "cm-hd");
-		hd.appendChild(el("span", "cm-n", c.n || "Someone"));
+		if (c.h) { var ha = el("a", "cm-n", "@" + c.h); ha.href = "https://peakd.com/@" + encodeURIComponent(c.h); ha.target = "_blank"; ha.rel = "noopener"; hd.appendChild(ha); hd.appendChild(el("span", "cm-b", "Hive")); }
+		else hd.appendChild(el("span", "cm-n", c.n || "Someone"));
 		if (c.a) hd.appendChild(el("span", "cm-b", "✓ MES"));
 		var label = c.arch ? (c.s === "hidden" ? "hidden from site" : "earlier comment") : { ok: "shown", held: "needs a look", spam: "spam", removed: "removed" }[c.s] || c.s;
 		hd.appendChild(el("span", "cm-pill s-" + c.s, label));

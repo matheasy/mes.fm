@@ -31,6 +31,15 @@ ok(C.filter(L, { s: 'spam' }).length === 1 && C.filter(L, { s: 'archived' }).len
 ok(C.filter(L, { q: 'gpa' }).map((c) => c.id).join() === '1,3', 'filter search');
 const t = C.tally(L, 10);
 ok(t.live === 3 && t.arch === 1 && t.spam === 1 && t.reported === 1, 'tally');
+// Hive sign-in rules
+const D = C.day(Date.now()), SIG = 'f'.repeat(130);
+ok(C.validHive('mes') && C.validHive('hive.blog') && !C.validHive('mes.fm') && !C.validHive('ab') && !C.validHive('Mes') && !C.validHive('a.b.c') && !C.validHive('1abc'), 'validHive');
+ok(C.hiveMessage('mes', 5) === 'mes.fm comments: I am @mes (day 5)', 'hiveMessage');
+ok(C.cleanHive({ acct: '@MES', day: D, sig: SIG }, Date.now()).acct === 'mes', 'cleanHive');
+ok(C.cleanHive({ acct: 'mes', day: D - 1, sig: SIG }, Date.now()) && !C.cleanHive({ acct: 'mes', day: D - 2, sig: SIG }, Date.now()), 'yesterday ok, older refused');
+ok(!C.cleanHive({ acct: 'mes', day: D, sig: 'abc' }, Date.now()) && !C.cleanHive({ acct: 'mes', day: D + 1, sig: SIG }, Date.now()), 'bad sig / future day');
+ok(C.pub({ id: 'x', n: '@mes', t: 'hi', d: 1, h: 'mes', ih: 'z', k: 'z' }).h === 'mes' && !('ih' in C.pub({ id: 'x', h: 'mes', ih: 'z' })), 'pub keeps h only');
+ok(C.filter([{ id: '1', n: '@ann', t: 'a', pg: '/x', d: 1, s: 'ok', h: 'ann' }, { id: '2', n: 'Bo', t: 'b', pg: '/x', d: 2, s: 'ok' }], { s: 'hive' }).length === 1, 'filter hive');
 
 // APIs with a fake Upstash
 const db = new Map();
@@ -71,6 +80,14 @@ function call(h, method, body, url, ip) {
   });
 }
 const K = 'a'.repeat(32), K2 = 'b'.repeat(32);
+// fake Hive: @ann has posting key STM_ANN; a "signature" is valid when it is sha256(msg + key) padded to 130 hex
+const crypto = require('crypto');
+const fakeSig = (msg, key) => (crypto.createHash('sha256').update(msg + key).digest('hex') + '0'.repeat(130)).slice(0, 130);
+let rpcCalls = 0;
+api._t.deps.rpc = async (m, p) => { rpcCalls++; const a = p[0][0]; return a === 'ann' || a === 'bob' ? [{ name: a, posting: { key_auths: [['STM_' + a.toUpperCase(), 1]] } }] : []; };
+api._t.deps.verify = (msg, sig, key) => fakeSig(msg, key) === sig;
+const today = Math.floor(Date.now() / 86400000);
+const annHive = { acct: 'ann', day: today, sig: fakeSig(C.hiveMessage('ann', today), 'STM_ANN') };
 (async () => {
   let r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', n: 'Ann', t: 'Is 3.5 good?', k: K, ms: 5000 });
   ok(r.code === 200 && r.body.comment && !r.body.held, 'new comment shown');
@@ -103,6 +120,33 @@ const K = 'a'.repeat(32), K2 = 'b'.repeat(32);
   for (const ip of ['5.5.5.1', '5.5.5.2', '5.5.5.3']) await call(api, 'POST', { act: 'report', id: id1, k: K2 }, null, ip);
   r = await call(api, 'GET', null, '/api/comments?page=/gpacalculator');
   ok(!r.body.comments.some((c) => c.id === id1), '3 reports -> held');
+  // Hive sign-in
+  r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', n: 'Fake Name', t: 'Signed with Hive!', k: K, ms: 5000, hive: annHive }, null, '8.8.8.1');
+  ok(r.code === 200 && r.body.comment.h === 'ann' && r.body.comment.n === '@ann', 'hive comment: h + @name (typed name ignored)');
+  const hid = r.body.comment.id;
+  r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', t: 'Second signed one', k: K, ms: 5000, hive: annHive }, null, '8.8.8.1');
+  ok(r.code === 200 && rpcCalls === 1, 'signature verdict cached');
+  r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', t: 'pretending to be ann', k: K, ms: 5000, hive: { acct: 'ann', day: today, sig: 'e'.repeat(130) } }, null, '8.8.8.2');
+  ok(r.code === 401 && r.body.resign, 'wrong signature refused');
+  r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', t: 'ann as bob', k: K, ms: 5000, hive: { acct: 'bob', day: today, sig: annHive.sig } }, null, '8.8.8.2');
+  ok(r.code === 401, "ann's signature does not work for bob");
+  r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', t: 'old sign-in', k: K, ms: 5000, hive: { acct: 'ann', day: today - 3, sig: annHive.sig } }, null, '8.8.8.2');
+  ok(r.code === 401 && r.body.resign, 'stale day -> sign again');
+  r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', t: 'hive spam www.spam.xyz', k: K, ms: 5000, hive: annHive }, null, '8.8.8.3');
+  ok(r.body.held, 'hive comment with a link still held');
+  // edit after the 15 minutes: guest key alone refused, Hive signature of the same account works, another account does not
+  const stored = JSON.parse(db.get('cmt:c:' + hid)); stored.d -= 3600000; db.set('cmt:c:' + hid, JSON.stringify(stored));
+  r = await call(api, 'POST', { act: 'edit', id: hid, k: K, t: 'late edit' });
+  ok(r.code === 403, 'late edit without Hive refused');
+  const bobHive = { acct: 'bob', day: today, sig: fakeSig(C.hiveMessage('bob', today), 'STM_BOB') };
+  r = await call(api, 'POST', { act: 'edit', id: hid, k: K2, t: 'bob edits ann', hive: bobHive });
+  ok(r.code === 403, 'another Hive account cannot edit');
+  r = await call(api, 'POST', { act: 'edit', id: hid, k: K2, t: 'Signed with Hive (edited later)', hive: annHive });
+  ok(r.code === 200 && r.body.comment.e && r.body.comment.h === 'ann', 'hive owner edits any time from any browser');
+  r = await call(api, 'GET', null, '/api/comments?page=/gpacalculator');
+  ok(r.body.comments.some((c) => c.h === 'ann' && c.n === '@ann'), 'GET shows h');
+  r = await call(api, 'POST', { act: 'del', id: hid, k: K2, hive: annHive });
+  ok(r.code === 200, 'hive owner deletes');
   // rate limit: 6 an hour
   let last;
   for (let i = 0; i < 7; i++) last = await call(api, 'POST', { act: 'new', page: '/gpacalculator', t: 'comment number ' + i, k: K, ms: 5000 }, null, '7.7.7.7');

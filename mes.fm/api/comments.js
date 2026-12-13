@@ -6,7 +6,11 @@
 // GET  ?page=/path&count=1    -> {n}  (shown comments; the Comments bar adds the archived ones itself)
 // POST {act:"new", page, n, t, p?, k, ms, hp} -> {comment, held}  k = random 32-hex browser key (only its SHA-256 is stored;
 //                                              it lets that browser edit / delete the comment for 15 minutes)
-// POST {act:"edit", id, k, t}  /  {act:"del", id, k}
+// POST {act:"edit", id, k, t, hive?}  /  {act:"del", id, k, hive?}
+//      hive = {acct, day, sig} (optional, on "new" too): a Keychain posting-key signature of C.hiveMessage(acct, day), day = today or
+//      yesterday (UTC). Checked against the account's posting keys (api/ai.js hiveVerify); the verdict is cached in cmt:hv:<hash> for 2 days.
+//      A signed comment is stored with h = account and n = "@account" (shown with the Hive avatar), and its writer can edit / delete it
+//      at any time with a fresh signature. Same rules otherwise (slurs, links held, rate limits).
 // POST {act:"report", id, k}  -> {ok}      one report per network; REPORT_HOLD networks put the comment on hold
 //
 // No accounts: a name (optional) and the comment. Slurs are refused; anything with a link, an e-mail address, a phone number or a
@@ -54,6 +58,34 @@ async function readBody(req) {
   if (raw.length > 8000) throw new Error('too big');
   return JSON.parse(raw || '{}');
 }
+// overridable in tests: signature check + Hive RPC
+const deps = {
+  verify: (msg, sig, key) => require('./ai').hiveVerify(msg, sig, key),
+  rpc: (m, p) => require('./premium').rpc(m, p),
+};
+async function hiveOk(h) {
+  const ck = 'cmt:hv:' + sha(h.acct + '|' + h.day + '|' + h.sig).slice(0, 32);
+  const r = await redis([['GET', ck]]);
+  if (r[0] && r[0].result === '1') return true;
+  let accts;
+  try { accts = await deps.rpc('condenser_api.get_accounts', [[h.acct]]); } catch (e) { throw new Error('hive nodes'); }
+  const a = Array.isArray(accts) && accts[0];
+  if (!a || a.name !== h.acct || !a.posting) return false;
+  const msg = C.hiveMessage(h.acct, h.day);
+  const ok = (a.posting.key_auths || []).some((ka) => { try { return deps.verify(msg, h.sig, ka[0]); } catch (e) { return false; } });
+  if (ok) await redis([['SET', ck, '1', 'EX', 172800]]);
+  return ok;
+}
+/** null = no Hive part; {acct} = proved; {error, code} otherwise */
+async function checkHive(b, now) {
+  if (b.hive == null) return null;
+  const h = C.cleanHive(b.hive, now);
+  if (!h) return { error: 'the Hive sign-in has expired: sign in again', code: 401 };
+  let ok;
+  try { ok = await hiveOk(h); } catch (e) { return { error: 'could not reach Hive to check your sign-in; try again', code: 502 }; }
+  return ok ? { acct: h.acct } : { error: 'Hive could not confirm the signature for @' + h.acct, code: 401 };
+}
+
 async function getComment(id) {
   const r = await redis([['GET', 'cmt:c:' + id]]);
   try { return r[0].result ? JSON.parse(r[0].result) : null; } catch (e) { return null; }
@@ -96,8 +128,11 @@ async function handler(req, res) {
       if (b.hp) return send(res, 200, { comment: null, held: true });   // honeypot: say nothing useful
       if (!C.KEY_RE.test(String(b.k || ''))) return send(res, 400, { error: 'bad key' });
       if (!(Number(b.ms) >= C.MIN_MS)) return send(res, 400, { error: 'please take a moment before posting' });
-      const v = C.cleanNew(b);
+      const hv = await checkHive(b, now);
+      if (hv && hv.error) return send(res, hv.code, { error: hv.error, resign: true });
+      const v = C.cleanNew(hv ? Object.assign({}, b, { n: '' }) : b);
       if (v.error) return send(res, 400, { error: v.error });
+      if (hv) v.c.n = '@' + hv.acct;
       if (!knownPage(v.c.pg)) return send(res, 400, { error: 'comments are not open on this page' });
       const hour = Math.floor(now / 3600000), day = Math.floor(now / 86400000);
       const dupKey = 'cmt:dup:' + sha(v.c.t.toLowerCase().replace(/\s+/g, ' ')).slice(0, 24);
@@ -113,6 +148,7 @@ async function handler(req, res) {
         if (!par || par.pg !== v.c.pg) return send(res, 400, { error: 'the comment you are replying to is gone' });
       }
       const c = { id: newId(), pg: v.c.pg, n: v.c.n, t: v.c.t, p: v.c.p, d: now, s: v.look ? 'held' : 'ok', r: 0, ih, k: sha(String(b.k)) };
+      if (hv) c.h = hv.acct;
       await redis([['SET', 'cmt:c:' + c.id, JSON.stringify(c)], ['ZADD', 'cmt:p:' + c.pg, now, c.id], ['ZADD', 'cmt:all', now, c.id]]);
       return send(res, 200, { comment: C.pub(c), held: c.s !== 'ok' });
     }
@@ -134,7 +170,13 @@ async function handler(req, res) {
         }
         return send(res, 200, { ok: true });
       }
-      if (c.k !== sha(String(b.k)) || now - c.d > C.EDIT_MS) return send(res, 403, { error: 'this comment can no longer be changed here' });
+      let mayChange = c.k === sha(String(b.k)) && now - c.d <= C.EDIT_MS;
+      if (!mayChange && c.h && b.hive != null) {
+        const hv = await checkHive(b, now);
+        if (hv && hv.error) return send(res, hv.code, { error: hv.error, resign: true });
+        mayChange = !!(hv && hv.acct === c.h);
+      }
+      if (!mayChange) return send(res, 403, { error: 'this comment can no longer be changed here' });
       if (b.act === 'del') {
         await redis([['DEL', 'cmt:c:' + id, 'cmt:rep:' + id], ['ZREM', 'cmt:p:' + c.pg, id], ['ZREM', 'cmt:all', id]]);
         return send(res, 200, { ok: true });
@@ -153,4 +195,4 @@ async function handler(req, res) {
   }
 }
 module.exports = handler;
-module.exports._t = { list };
+module.exports._t = { list, deps };

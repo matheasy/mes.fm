@@ -3,7 +3,8 @@
    byte-identical copy mes.fm/api/_comments-lib.js (cp after editing; tool_apps_src/comments-tests.js checks).
 
    A comment: {id, pg (page path), n (name), t (text), p (parent id or ""), d (ms), s (status), a (1 = by MES),
-               e (edited ms, optional), r (reports), ih (salted IP hash), k (SHA-256 of the writer's browser key)}
+               e (edited ms, optional), r (reports), ih (salted IP hash), k (SHA-256 of the writer's browser key),
+               h (Hive account, optional: the writer proved it with a Keychain signature of C.hiveMessage; the name is then "@" + h)}
    Status s: "ok" shown | "held" waiting for a look (links, many reports) | "spam" | "removed". Only "ok" is public. */
 (function (root) {
   'use strict';
@@ -19,6 +20,22 @@
   C.ID_RE = /^[a-z0-9]{10}$/;
   C.KEY_RE = /^[a-f0-9]{32}$/;
   C.PARENT_RE = /^[A-Za-z0-9_-]{6,20}$/;   // a live id, or an archived FastComments id
+  C.SIG_RE = /^[0-9a-f]{130}$/i;
+
+  /* Hive sign-in (2026-12-12): once a day the widget asks Keychain / HiveAuth to sign this text with the posting key; the server
+     checks it against the account's posting keys (api/ai.js hiveVerify), caches the verdict, and the comment carries h = account.
+     A signed-in writer can edit / delete their own comments at any time (a guest only for EDIT_MS). */
+  C.day = function (ms) { return Math.floor(ms / 86400000); };
+  C.validHive = function (a) { return typeof a === 'string' && /^[a-z][a-z0-9.-]{1,14}[a-z0-9]$/.test(a) && a.split('.').every(function (p) { return p.length >= 3 && /^[a-z]/.test(p); }); };
+  C.hiveMessage = function (acct, day) { return 'mes.fm comments: I am @' + acct + ' (day ' + day + ')'; };
+  /** {acct, day, sig} from a request, or null; day must be today or yesterday (UTC days) */
+  C.cleanHive = function (h, now) {
+    if (!h || typeof h !== 'object') return null;
+    var acct = String(h.acct || '').toLowerCase().replace(/^@/, '');
+    var day = Number(h.day), today = C.day(now);
+    if (!C.validHive(acct) || !C.SIG_RE.test(String(h.sig || '')) || !(day === today || day === today - 1)) return null;
+    return { acct: acct, day: day, sig: String(h.sig).toLowerCase() };
+  };
 
   // slurs only (same list as api/poll.js): refused outright
   var BLOCK = /(^|[^a-z])(n+i+g+(?:e+r+|a+h?|u+h)s?|f+a+g+(?:o+t+)?s?|k+i+k+e+s?|s+p+i+c+k?s?|w+e+t+b+a+c+k+s?|t+r+a+n+n+(?:y|i+e)s?|r+e+t+a+r+d+s?|g+o+o+k+s?)(?=$|[^a-z])/;
@@ -75,6 +92,7 @@
     var o = { id: c.id, p: c.p || '', n: c.n, t: c.t, d: c.d };
     if (c.a) o.a = 1;
     if (c.e) o.e = c.e;
+    if (c.h) o.h = c.h;
     return o;
   };
 
@@ -102,11 +120,12 @@
         if (f.s === 'reported') { if (!(c.r > 0)) return false; }
         else if (f.s === 'archived') { if (!c.arch) return false; }
         else if (f.s === 'live') { if (c.arch) return false; }
+        else if (f.s === 'hive') { if (!c.h) return false; }
         else if (c.s !== f.s) return false;
       }
       if (f.pg && c.pg !== f.pg) return false;
       if (words.length) {
-        var hay = (c.n + ' ' + c.t + ' ' + c.pg).toLowerCase();
+        var hay = (c.n + ' ' + c.t + ' ' + c.pg + (c.h ? ' @' + c.h + ' hive' : '')).toLowerCase();
         for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
       }
       return true;
@@ -115,7 +134,7 @@
 
   /** counts for the tiles */
   C.tally = function (list, now) {
-    var t = { live: 0, ok: 0, held: 0, spam: 0, removed: 0, reported: 0, d30: 0, arch: 0, archHidden: 0, pages: 0 };
+    var t = { live: 0, ok: 0, held: 0, spam: 0, removed: 0, reported: 0, d30: 0, arch: 0, archHidden: 0, pages: 0, hive: 0 };
     var pages = {};
     list.forEach(function (c) {
       if (c.arch) { t.arch++; if (c.s !== 'ok') t.archHidden++; }
@@ -123,6 +142,7 @@
         t.live++;
         t[c.s] = (t[c.s] || 0) + 1;
         if (c.r > 0) t.reported++;
+        if (c.h) t.hive++;
         if (now - c.d < 30 * 86400000) t.d30++;
       }
       if (c.s === 'ok') pages[c.pg] = 1;
