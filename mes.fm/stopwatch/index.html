@@ -1027,6 +1027,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<div class="tu-card tm-settings" id="tm-settings">
 			<div class="tu-label">Sound and options</div>
+			<p class="tu-note" style="margin-top:0;">Works the same on laptops, phones and tablets, and keeps counting in a background tab: it reads your device&rsquo;s clock instead of counting ticks, so it never drifts.</p>
 			<div class="tu-row" style="align-items:flex-end;">
 				<div class="tu-field" style="flex:1 1 13em;"><label for="tm-sound">When time is up</label>
 					<select id="tm-sound" class="tu-select">
@@ -1034,6 +1035,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<option value="annoying">Annoying (alarm clock)</option>
 						<option value="beep">Beeps</option>
 						<option value="chime">Chime</option>
+						<option value="bell">Soft bell</option>
+						<option value="birds">Birds</option>
+						<option value="digital">Digital watch</option>
+						<option value="gong">Gong</option>
 						<option value="off">Silent</option>
 					</select></div>
 				<div class="tu-field" style="flex:1 1 9em;"><label for="tm-repeat">Repeat</label>
@@ -1150,7 +1155,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:2
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/main_js/say-aloud.js?v=1" defer></script><script src="/timer/js/timer.js?v=33" defer></script>
+	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/main_js/say-aloud.js?v=1" defer></script><script src="/timer/js/timer.js?v=34" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -172,12 +172,26 @@
 		g.gain.setValueAtTime(0.0001, c.currentTime + start); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (peak || 0.5) * vol()), c.currentTime + start + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
 		o.connect(g); g.connect(c.destination); o.start(c.currentTime + start); o.stop(c.currentTime + start + dur + 0.05); live.push(o); o.onended = function () { var k = live.indexOf(o); if (k >= 0) live.splice(k, 1); };
 	}
+	/* a tone that glides from f0 to f1 (bird chirps) */
+	function sweep(f0, f1, start, dur, peak) {
+		var c = snd.ctx; if (!c || S.sound === "off") return;
+		var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + start; o.type = "sine";
+		o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+		g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (peak || 0.3) * vol()), t + dur * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+		o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05); live.push(o); o.onended = function () { var k = live.indexOf(o); if (k >= 0) live.splice(k, 1); };
+	}
+	/* struck metal: a few inharmonic partials that ring out (bell, gong) */
+	function strike(base, ratios, start, dur, peak) { ratios.forEach(function (r, i) { tone(base * r, start, dur / (1 + i * 0.35), "sine", peak / (1 + i * 0.6)); }); }
 	function cue(freq, dur) { unlock(); tone(freq, 0, dur || 0.18, "sine", 0.5); }   // short cue beeps (interval timer, pomodoro phase change)
 	function playOnce(kind) {
 		unlock();
 		if (kind === "off") return 0;
 		if (kind === "beep") { for (var i = 0; i < 3; i++) tone(880, i * 0.28, 0.16, "square", 0.25); return 1300; }
 		if (kind === "chime") { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.32, 1.2, "sine", 0.45); }); return 2600; }
+		if (kind === "bell") { strike(880, [1, 2.76, 5.4, 8.93], 0, 2.6, 0.4); strike(880, [1, 2.76, 5.4], 1.1, 2.4, 0.3); return 3700; }
+		if (kind === "birds") { [[2600, 4200, 0, 0.09], [2800, 4400, 0.13, 0.09], [4300, 2500, 0.32, 0.14], [3000, 4600, 0.75, 0.08], [3100, 4700, 0.86, 0.08], [3200, 4800, 0.97, 0.08], [4500, 2900, 1.12, 0.18], [2400, 3600, 1.6, 0.1], [3800, 2300, 1.74, 0.16]].forEach(function (b) { sweep(b[0], b[1], b[2], b[3], 0.25); }); return 2200; }
+		if (kind === "digital") { for (var j = 0; j < 4; j++) { tone(4000, j * 0.5, 0.07, "square", 0.12); tone(4000, j * 0.5 + 0.12, 0.07, "square", 0.12); } return 2100; }
+		if (kind === "gong") { strike(110, [1, 1.47, 2.09, 2.56, 3.18, 4.3], 0, 6, 0.55); return 6000; }
 		var a = snd.audio[kind]; if (!a) return 0;
 		try { a.volume = vol(); a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
 		return (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 6000) + 400;
