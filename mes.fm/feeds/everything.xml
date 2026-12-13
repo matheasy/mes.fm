@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 12 Dec 2026 03:46:39 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 13 Dec 2026 05:10:31 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>3D Photo &amp; Parallax</title>
+    <link>https://mes.fm/parallax</link>
+    <guid isPermaLink="true">https://mes.fm/parallax</guid>
+    <pubDate>Sun, 13 Dec 2026 05:10:31 GMT</pubDate>
+    <category>Tools</category>
+    <description>Fake 3D camera moves from flat pictures: AI splits a photo into depth layers, or use your own cut-outs as cards. Push in, slide, swing round, save an MP4.</description>
+    <media:thumbnail url="https://mes.fm/img/parallax-logo.png"/>
+  </item>
   <item>
     <title>World War Odds</title>
     <link>https://mes.fm/world-war-odds</link>
@@ -722,15 +731,6 @@
     <category>MES Truth</category>
     <description>9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes</description>
     <media:thumbnail url="https://i.ytimg.com/vi/e_L09-nZq6g/hqdefault.jpg"/>
-  </item>
-  <item>
-    <title>9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes</title>
-    <link>https://mes.fm/911-contact-lens-melted</link>
-    <guid isPermaLink="true">https://mes.fm/911-contact-lens-melted</guid>
-    <pubDate>Sun, 08 Nov 2026 06:14:06 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>Ron DiFrancesco, the last known survivor from the South Tower on 9/11, says his contact lens melted to his eyes, which sounds more like a cold melting Hutchison Effect than fire.</description>
-    <media:thumbnail url="https://mes.fm/911-contact-lens-melted/img/poster.jpg"/>
   </item>
 </channel>
 </rss>

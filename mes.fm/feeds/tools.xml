@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 12 Dec 2026 03:46:39 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 13 Dec 2026 05:10:31 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>3D Photo &amp; Parallax</title>
+    <link>https://mes.fm/parallax</link>
+    <guid isPermaLink="true">https://mes.fm/parallax</guid>
+    <pubDate>Sun, 13 Dec 2026 05:10:31 GMT</pubDate>
+    <category>Tools</category>
+    <description>Fake 3D camera moves from flat pictures: AI splits a photo into depth layers, or use your own cut-outs as cards. Push in, slide, swing round, save an MP4.</description>
+    <media:thumbnail url="https://mes.fm/img/parallax-logo.png"/>
+  </item>
   <item>
     <title>World War Odds</title>
     <link>https://mes.fm/world-war-odds</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Pool and snooker with real spin physics, against the computer, a friend or a Hive player, plus trick-shot challenges.</description>
     <media:thumbnail url="https://mes.fm/img/billiards-logo.png"/>
-  </item>
-  <item>
-    <title>Watch</title>
-    <link>https://mes.fm/watch</link>
-    <guid isPermaLink="true">https://mes.fm/watch</guid>
-    <pubDate>Sun, 08 Nov 2026 05:18:10 GMT</pubDate>
-    <category>Tools</category>
-    <description>Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations or comments. Up next list, save for later, resume, speed.</description>
-    <media:thumbnail url="https://mes.fm/img/watch-logo.png"/>
   </item>
 </channel>
 </rss>

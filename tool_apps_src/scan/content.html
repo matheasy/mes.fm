@@ -1,0 +1,110 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu sc" id="sc">
+		<div class="sc-start" id="sc-start">
+			<button type="button" class="sc-big sc-big--cam" id="sc-cambtn"><span class="sc-bi" aria-hidden="true">📷</span><b>Scan with the camera</b><span>Point at a page, tap to shoot. Add as many pages as you like.</span></button>
+			<button type="button" class="sc-big" id="sc-pickbtn"><span class="sc-bi" aria-hidden="true">🖼️</span><b>Choose photos</b><span>Photos of documents, receipts, whiteboards… (or drop / paste them here)</span></button>
+			<input type="file" id="sc-file" accept="image/*,.heic,.heif" multiple hidden>
+			<input type="file" id="sc-snap" accept="image/*" capture="environment" hidden>
+			<p class="sc-private">🔒 Everything happens on your own device: the pictures are never uploaded. <button type="button" class="sc-link" id="sc-sample">Try a sample page</button></p>
+		</div>
+
+		<div class="tu-card sc-restore" id="sc-restore" hidden><span id="sc-restore-t"></span> <button type="button" class="tu-btn tu-btn--primary" id="sc-restore-y">Open it</button> <button type="button" class="tu-btn tu-btn--ghost" id="sc-restore-n">Start a new scan</button></div>
+
+		<div class="tu-card sc-doc" id="sc-doc" hidden>
+			<div class="sc-dochead">
+				<label class="sc-namef"><span class="tu-label">Name</span><input type="text" class="tu-input" id="sc-name" maxlength="80" autocomplete="off"></label>
+				<span class="sc-count" id="sc-count"></span>
+			</div>
+			<div class="sc-pages" id="sc-pages" aria-label="Pages: drag to change the order"></div>
+			<div class="sc-addrow">
+				<button type="button" class="tu-btn" id="sc-addcam">📷 Add pages (camera)</button>
+				<button type="button" class="tu-btn" id="sc-addfile">🖼️ Add photos</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="sc-clear">🗑 Start over</button>
+			</div>
+			<div class="sc-allrow"><span class="tu-label">Look for every page</span>
+				<div class="sc-chips" id="sc-alllook" role="group" aria-label="Look for every page"></div>
+			</div>
+		</div>
+
+		<div class="tu-card sc-out" id="sc-out" hidden>
+			<h2 class="sc-h">Save or share</h2>
+			<div class="sc-optgrid">
+				<label class="tu-field"><span class="tu-label">Page size</span>
+					<select class="tu-input" id="sc-size"><option value="fit">Same as the paper</option><option value="a4">A4</option><option value="letter">Letter (US)</option><option value="legal">Legal (US)</option></select></label>
+				<label class="tu-field"><span class="tu-label">Quality</span>
+					<select class="tu-input" id="sc-q"><option value="small">Smaller file (for email)</option><option value="normal" selected>Normal</option><option value="best">Best (for printing)</option></select></label>
+				<label class="tu-field"><span class="tu-label">Margin</span>
+					<select class="tu-input" id="sc-margin"><option value="0">None</option><option value="18">Small</option><option value="36">Wide</option></select></label>
+				<label class="tu-field sc-ocrf"><span class="tu-label">Search text in the PDF</span>
+					<span class="sc-ck"><input type="checkbox" id="sc-ocrpdf"> Read the words so you can search and copy them (slower)</span>
+					<select class="tu-input" id="sc-lang" aria-label="Language of the text"></select></label>
+			</div>
+			<div class="sc-btns">
+				<button type="button" class="tu-btn tu-btn--primary sc-main" id="sc-pdf">⬇ Save PDF</button>
+				<button type="button" class="tu-btn" id="sc-share" hidden>📤 Share</button>
+				<button type="button" class="tu-btn" id="sc-jpg">🖼 Pictures (JPG)</button>
+				<button type="button" class="tu-btn" id="sc-png">PNG</button>
+				<button type="button" class="tu-btn" id="sc-text">🔤 Get the text</button>
+				<button type="button" class="tu-btn" id="sc-topdf" data-web>✍️ Open in PDF Editor</button>
+			</div>
+			<div class="sc-prog" id="sc-prog" hidden><div class="sc-bar"><i id="sc-bar"></i></div><span id="sc-progt"></span></div>
+			<div class="sc-textbox" id="sc-textbox" hidden>
+				<div class="sc-textbar"><b>Text from the pages</b> <button type="button" class="tu-btn tu-btn--ghost" id="sc-copytext">📋 Copy</button> <button type="button" class="tu-btn tu-btn--ghost" id="sc-savetext">⬇ .txt</button> <button type="button" class="tu-btn tu-btn--ghost" id="sc-trtext" data-web>🌐 Translate</button></div>
+				<textarea class="tu-input" id="sc-ocrout" rows="10" spellcheck="false" data-mes-tsize="mes-scan:tfz"></textarea>
+			</div>
+			<p class="tu-note">More PDF tools: <a href="/pdf">sign or fill it in</a> · <a href="/merge-pdf">merge</a> · <a href="/compress-pdf">compress</a> · <a href="/pdf-tools">all PDF tools</a></p>
+		</div>
+
+		<!-- camera -->
+		<div class="sc-cam" id="sc-cam" hidden role="dialog" aria-label="Camera">
+			<video id="sc-video" playsinline muted autoplay></video>
+			<canvas id="sc-live" aria-hidden="true"></canvas>
+			<div class="sc-camtop">
+				<button type="button" class="sc-cb" id="sc-camx" aria-label="Close the camera">✕</button>
+				<span class="sc-camhint" id="sc-camhint">Fit the page in the picture</span>
+				<button type="button" class="sc-cb" id="sc-torch" hidden aria-label="Light">🔦</button>
+				<button type="button" class="sc-cb" id="sc-flip" hidden aria-label="Switch camera">🔄</button>
+			</div>
+			<div class="sc-cambot">
+				<label class="sc-auto"><input type="checkbox" id="sc-autoshot"> Auto</label>
+				<button type="button" class="sc-shutter" id="sc-shoot" aria-label="Take the picture"><i></i></button>
+				<button type="button" class="sc-done" id="sc-camdone"><span class="sc-dthumb" id="sc-dthumb"></span><b id="sc-dn">Done</b></button>
+			</div>
+			<div class="sc-flash" id="sc-flash"></div>
+		</div>
+
+		<!-- one page: corners + look -->
+		<div class="sc-ed" id="sc-ed" hidden role="dialog" aria-label="Edit page">
+			<div class="sc-edtop">
+				<button type="button" class="sc-cb" id="sc-edx" aria-label="Cancel">✕</button>
+				<span class="sc-edpg" id="sc-edpg"></span>
+				<div class="sc-edtabs" role="tablist"><button type="button" role="tab" data-tab="crop" aria-selected="true">✂ Corners</button><button type="button" role="tab" data-tab="look" aria-selected="false">🎨 Look</button></div>
+				<button type="button" class="sc-edok" id="sc-edok">✓ Done</button>
+			</div>
+			<div class="sc-edstage" id="sc-edstage">
+				<canvas id="sc-edcv"></canvas>
+				<svg id="sc-edsvg" aria-hidden="true"></svg>
+				<canvas id="sc-loupe" width="120" height="120" hidden></canvas>
+				<div class="sc-edbusy" id="sc-edbusy" hidden>…</div>
+			</div>
+			<div class="sc-edtools" data-for="crop">
+				<button type="button" class="tu-btn" id="sc-redetect">🔍 Find the edges</button>
+				<button type="button" class="tu-btn" id="sc-whole">⬜ Whole picture</button>
+				<button type="button" class="tu-btn" id="sc-rl" aria-label="Turn left">↺</button>
+				<button type="button" class="tu-btn" id="sc-rr" aria-label="Turn right">↻</button>
+				<span class="sc-tip">Drag the round corners to the paper's corners.</span>
+			</div>
+			<div class="sc-edtools" data-for="look" hidden>
+				<div class="sc-chips" id="sc-looks" role="group" aria-label="Look"></div>
+				<div class="sc-sliders">
+					<label>Brightness <input type="range" id="sc-br" min="-60" max="60" value="0"></label>
+					<label>Contrast <input type="range" id="sc-ct" min="-50" max="80" value="0"></label>
+					<label id="sc-bwl">Ink <input type="range" id="sc-bw" min="0" max="100" value="50"></label>
+					<label class="sc-ck"><input type="checkbox" id="sc-straight" checked> Straighten the text</label>
+					<button type="button" class="tu-btn tu-btn--ghost" id="sc-lookall">Use this look on every page</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="tu-seo">{{SEO}}</div>
+	</div>
