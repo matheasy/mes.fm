@@ -14,6 +14,7 @@
   C.MIN_MS = 3000;                 // ms on the page before a comment is accepted
   C.REPORT_HOLD = 3;               // reports from this many networks put a comment on hold
   C.STATUSES = ['ok', 'held', 'spam', 'removed'];
+  C.FILE_ONLY = /^[^\s\/\\]{1,80}\.(jpe?g|png|gif|webp|heic|heif|bmp|tiff?|pdf|docx?|xlsx?|mp4|mov|mp3|m4a|wav|zip)$/i;
   C.PATH_RE = /^\/[A-Za-z0-9\-._~\/%]{0,180}$/;
   C.ID_RE = /^[a-z0-9]{10}$/;
   C.KEY_RE = /^[a-f0-9]{32}$/;
@@ -60,6 +61,8 @@
     var t = C.text(b.t, C.MAX_TEXT, true);
     if (t === null) return { error: typeof b.t === 'string' ? 'the comment is too long (' + C.MAX_TEXT + ' characters at most)' : 'type a comment' };
     if (t.length < 2) return { error: 'type a comment' };
+    /* only a file name ("1000041162.jpg"): someone trying to attach a picture, which the box can't take (2026-12-12) */
+    if (C.FILE_ONLY.test(t)) return { error: "pictures and files can't be added here: please type your comment in words" };
     if (/^(mes|math easy solutions|matheasysolutions|admin|moderator)$/i.test(n)) return { error: 'please pick another name' };
     if (C.hasSlur(t) || C.hasSlur(n)) return { error: 'that comment has a word we do not allow' };
     var p = b.p == null || b.p === '' ? '' : String(b.p);
