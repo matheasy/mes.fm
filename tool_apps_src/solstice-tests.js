@@ -1,0 +1,86 @@
+/* node tool_apps_src/solstice-tests.js : MESSeason maths, checked against known values and Astronomy Engine */
+"use strict";
+var S = require("./solstice/lib.js"), vm = require("vm"), fs = require("fs"), path = require("path");
+vm.runInThisContext(fs.readFileSync(path.join(__dirname, "../mes.fm/moon/js/astronomy.browser.min.js"), "utf8"));
+var A = globalThis.Astronomy, n = 0, bad = 0;
+function ok(c, m) { n++; if (!c) { bad++; console.log("FAIL", m); } }
+function near(a, b, t, m) { ok(Math.abs(a - b) <= t, m + ": " + a + " vs " + b); }
+
+// declination at the exact solstices / equinoxes from Astronomy Engine
+[2024, 2026, 2030, 2050].forEach(function (y) {
+	var s = A.Seasons(y);
+	near(S.decl(S.sun(s.jun_solstice.date).lon), S.TILT, 0.02, y + " June solstice decl");
+	near(S.decl(S.sun(s.dec_solstice.date).lon), -S.TILT, 0.02, y + " Dec solstice decl");
+	near(S.decl(S.sun(s.mar_equinox.date).lon), 0, 0.02, y + " March equinox decl");
+	near(S.sun(s.sep_equinox.date).lon, 180, 0.02, y + " Sept equinox longitude");
+});
+// sun longitude vs Astronomy Engine on many days (geocentric apparent ecliptic longitude)
+for (var i = 0; i < 365; i += 7) {
+	var d = new Date(Date.UTC(2026, 0, 1 + i, 6));
+	var e = A.Ecliptic(A.GeoVector(A.Body.Sun, d, true));
+	near(S.wrap180(S.sun(d).lon - e.elon), 0, 0.02, "sun lon day " + i);
+	near(S.sun(d).r, A.GeoVector(A.Body.Sun, d, true).Length(), 0.0003, "sun distance day " + i);
+	// subsolar point vs Astronomy Engine's own equator-of-date sun position
+	var eq = A.Equator(A.Body.Sun, d, new A.Observer(0, 0, 0), true, true), st = A.SiderealTime(d) * 15;
+	var ss = S.subsolar(d);
+	near(ss.lat, eq.dec, 0.05, "subsolar lat " + i);
+	near(S.wrap180(ss.lon - (eq.ra * 15 - st)), 0, 0.1, "subsolar lon " + i);
+}
+// perihelion in early January, aphelion early July
+var aps = A.SearchPlanetApsis(A.Body.Earth, new Date(Date.UTC(2026, 0, 1)));
+ok(aps.time.date.getUTCMonth() === 0 && aps.kind === 0, "perihelion January");
+near(S.sun(aps.time.date).r, 0.9833, 0.0005, "perihelion distance");
+// day length
+near(S.dayLength(0, 0), 12.12, 0.03, "equator equinox day length");
+near(S.dayLength(0, 0, 0), 12, 1e-9, "equator geometric day");
+near(S.dayLength(51.51, S.TILT), 16.63, 0.05, "London midsummer");
+near(S.dayLength(51.51, -S.TILT), 7.83, 0.05, "London midwinter");
+near(S.dayLength(66.6, S.TILT, 0), 24, 1e-9, "Arctic circle midnight sun");
+near(S.dayLength(-66.6, S.TILT, 0), 0, 1e-9, "Antarctic circle polar night");
+near(S.dayLength(80, 10), 24, 1e-9, "80N spring 24 h");
+near(S.dayLength(90, -1), 0, 1e-9, "north pole winter");
+near(S.dayLength(-90, -1), 24, 1e-9, "south pole summer");
+// symmetry: north in June = south in December
+[10, 30, 45, 60, 65].forEach(function (lat) { near(S.dayLength(lat, 20, 0) + S.dayLength(lat, -20, 0), 24, 1e-9, "symmetry " + lat); });
+// noon altitude
+near(S.noonAlt(S.TILT, S.TILT), 90, 1e-9, "tropic sun overhead");
+near(S.noonAlt(51.5, 0), 38.5, 1e-9, "London equinox noon");
+near(S.altAz(51.5, 0, 0).alt, 38.5, 1e-9, "altAz noon = noonAlt");
+near(S.altAz(51.5, 0, 0).az, 180, 1e-6, "noon azimuth south");
+near(S.altAz(-33.9, 0, 0).az, 0, 1e-6, "southern noon azimuth north");
+near(S.altAz(40, 0, -90).az, 90, 0.5, "equinox sunrise due east");
+near(S.altAz(40, 0, 90).az, 270, 0.5, "equinox sunset due west");
+ok(S.altAz(40, 10, -30).az < 180 && S.altAz(40, 10, 30).az > 180, "morning east, afternoon west");
+var p = S.sunPath(45, 20, 10); ok(p.length === 145 && Math.abs(Math.max.apply(null, p.map(function (q) { return q.alt; })) - 65) < 1e-6, "sun path peak");
+// sunrise from the path matches halfDay
+var H = S.halfDay(45, 20, 0); near(S.altAz(45, 20, H).alt, 0, 1e-6, "halfDay hits horizon");
+// insolation
+near(S.insolation(0, 0, 1), S.S0 / Math.PI, 0.01, "equator equinox insolation");
+near(S.insolation(90, S.TILT, 1.0167), S.S0 * Math.sin(S.TILT * S.D2R) / (1.0167 * 1.0167), 0.01, "pole summer insolation");
+ok(S.insolation(90, S.TILT, 1.0167) > S.insolation(0, S.TILT, 1.0167), "pole beats equator at midsummer (24 h of sun)");
+near(S.insolation(80, -15, 1), 0, 1e-9, "polar night no sun");
+ok(S.insolation(45, 23, 1.0167) > 2 * S.insolation(45, -23, 0.9833), "tilt beats distance: 45N summer >> winter despite aphelion");
+// light per square metre
+near(S.spread(30), 2, 1e-9, "30 degree sun spreads over 2 m2");
+near(S.perSquareMetre(90, 1), S.S0, 1e-9, "overhead sun");
+near(S.perSquareMetre(-5, 1), 0, 0, "below horizon");
+// tilt what-ifs
+near(S.decl(90, 0), 0, 1e-12, "no tilt, no declination");
+near(S.dayLength(60, S.decl(90, 0), 0), 12, 1e-9, "no tilt: 12 h everywhere");
+near(S.decl(90, 90), 90, 1e-9, "tilt 90: sun over the pole");
+var c = S.circles(23.44); near(c.arctic, 66.56, 1e-9, "arctic circle"); near(c.tropicS, -23.44, 1e-9, "tropic");
+// seasons
+ok(S.seasonAt(100) === "summer" && S.seasonAt(100, true) === "winter", "season names");
+ok(S.seasonAt(10) === "spring" && S.seasonAt(280) === "winter", "season names 2");
+// formatting + links
+ok(S.fmtHours(16.5) === "16 h 30 min", "fmtHours"); ok(/never sets/.test(S.fmtHours(24)), "fmtHours 24");
+ok(S.fmtClock(365) === "6:05" && S.fmtClock(-10) === "23:50", "fmtClock");
+var q = S.toQuery({ d: "2026-06-21", lat: 49.28, lon: -123.12, tilt: 45 }), back = S.fromQuery(q);
+ok(back.d === "2026-06-21" && back.lat === 49.28 && back.tilt === 45, "query round trip " + q);
+ok(S.toQuery({ tilt: S.TILT }) === "", "default tilt left out");
+ok(S.fromQuery("?lat=999&tilt=-4&d=bad").lat === 90 && S.fromQuery("?tilt=-4").tilt === 0 && !S.fromQuery("?d=bad").d, "query clamps");
+ok(S.yearSeries(2028, function (d, i) { return i; }).length === 366, "leap year series");
+ok(S.dayOfYear(new Date(Date.UTC(2026, 11, 31, 23))) === 364, "day of year");
+S.PLACES.forEach(function (p) { ok(p[1] >= -90 && p[1] <= 90 && p[2] >= -180 && p[2] <= 180, "place " + p[0]); });
+console.log(n + " checks, " + bad + " failed");
+process.exit(bad ? 1 : 0);

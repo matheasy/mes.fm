@@ -1,0 +1,120 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+	<script src="/main_js/panel-view.js" defer></script>
+	<div class="tu so" id="so">
+		<section class="so-view" id="so-view" aria-label="3D view of the Earth going round the Sun">
+			<div class="so-bar" id="so-bar">
+				<div class="so-seg" role="group" aria-label="Camera" id="so-cam">
+					<button type="button" data-c="over" aria-pressed="true">Overview</button><button type="button" data-c="top" aria-pressed="false">From above</button><button type="button" data-c="sun" aria-pressed="false">From the Sun</button><button type="button" data-c="earth" aria-pressed="false">Follow Earth</button>
+				</div>
+				<details class="so-showm" id="so-showm"><summary>👁 Show</summary><div class="so-showp">
+					<label><input type="checkbox" data-s="ghosts" checked> The four season Earths</label>
+					<label><input type="checkbox" data-s="circles" checked> Arctic circles &amp; tropics</label>
+					<label><input type="checkbox" data-s="axis" checked> Earth's axis</label>
+					<label><input type="checkbox" data-s="months" checked> Months on the orbit</label>
+					<label><input type="checkbox" data-s="labels" checked> Labels</label>
+					<label><input type="checkbox" data-s="pin" checked> Your place (red pin)</label>
+					<label><input type="checkbox" data-s="hud" checked> Info box</label>
+				</div></details>
+			</div>
+			<div class="so-stage" id="so-stage">
+				<div class="so-3d" id="so-3d" data-mes-grip="mes-solstice:h" data-mes-grip-min="260">
+					<div class="so-load" id="so-load">Loading the 3D view…</div>
+					<div class="so-labs" id="so-labs" aria-hidden="true"></div>
+					<div class="so-hud" id="so-hud" aria-live="off"></div>
+					<div class="so-note">Not to scale: the real Earth would be a speck 23,000 Earth-widths from the Sun.</div>
+				</div>
+			</div>
+			<div class="so-time" id="so-time">
+				<div class="so-trow">
+					<button type="button" class="so-play" id="so-play" title="Play / pause (Space)" aria-label="Play">▶</button>
+					<label class="so-sel"><span>Speed</span><select id="so-speed" class="tu-select">
+						<option value="1">Real time</option><option value="600">10 min a second</option><option value="3600">1 hour a second</option><option value="86400" selected>1 day a second</option><option value="604800">1 week a second</option><option value="2629800">1 month a second</option>
+					</select></label>
+					<input type="date" id="so-date" class="tu-input so-dateinp" aria-label="Date">
+					<button type="button" class="tu-btn tu-btn--ghost so-sm" id="so-now">Now</button>
+					<span class="so-jump" id="so-jump" role="group" aria-label="Jump to"></span>
+				</div>
+				<label class="so-slide"><span>Day of the year</span><input type="range" id="so-day" min="0" max="364" step="1" value="0"><b id="so-dayv"></b></label>
+				<label class="so-slide"><span>Time of day <small id="so-tz"></small></span><input type="range" id="so-tod" min="0" max="1439" step="5" value="720"><b id="so-todv"></b></label>
+			</div>
+		</section>
+
+		<div class="so-grid">
+			<div class="tu-card so-card" id="so-evc">
+				<h2 class="so-h">Solstices &amp; equinoxes <select id="so-year" class="tu-select so-ysel" aria-label="Year"></select></h2>
+				<p class="tu-note">Exact moments in your time zone (<span id="so-tzname"></span>). Click one to see the Earth then.</p>
+				<div id="so-events" class="so-events"></div>
+			</div>
+
+			<div class="tu-card so-card" id="so-here">
+				<h2 class="so-h">Stand here</h2>
+				<div class="so-place">
+					<select id="so-place" class="tu-select" aria-label="Place"></select>
+					<button type="button" class="tu-btn tu-btn--ghost so-sm" id="so-geo">📍 My location</button>
+				</div>
+				<div class="so-ll">
+					<label>Latitude <input type="text" inputmode="decimal" id="so-lat" class="tu-input" value="49.28" data-step="1"></label>
+					<label>Longitude <input type="text" inputmode="decimal" id="so-lon" class="tu-input" value="-123.12" data-step="1"></label>
+				</div>
+				<div class="so-tiles" id="so-tiles" data-mes-speak="solstice"></div>
+				<p class="tu-note" id="so-herenote"></p>
+			</div>
+
+			<div class="tu-card so-card so-wide" id="so-skyc">
+				<h2 class="so-h">The sun's path across your sky</h2>
+				<p class="tu-note">Height of the sun above the horizon through the day, looking all the way round. Gold = the chosen date; dashed = the solstices and equinoxes. The dot is the time of day.</p>
+				<div class="so-chart" id="so-sky"></div>
+			</div>
+
+			<div class="tu-card so-card so-wide" id="so-yearc">
+				<h2 class="so-h">Over the year at your place</h2>
+				<div class="so-seg so-seg--light" role="group" aria-label="What to plot" id="so-ywhat">
+					<button type="button" data-w="day" aria-pressed="true">Day length</button><button type="button" data-w="sun" aria-pressed="false">Sunshine per m²</button><button type="button" data-w="noon" aria-pressed="false">Noon sun height</button><button type="button" data-w="dist" aria-pressed="false">Distance to the Sun</button>
+				</div>
+				<div class="so-chart" id="so-year-ch"></div>
+				<p class="tu-note" id="so-yearnote"></p>
+			</div>
+
+			<div class="tu-card so-card" id="so-tiltc">
+				<h2 class="so-h">What if the tilt were different?</h2>
+				<label class="so-slide"><span>Axial tilt</span><input type="range" id="so-tilt" min="0" max="90" step="0.5" value="23.44"><b id="so-tiltv"></b></label>
+				<div class="so-chips" id="so-tchips">
+					<button type="button" data-t="0">0° (no seasons)</button><button type="button" data-t="23.44">23.44° (Earth)</button><button type="button" data-t="25.19">25.2° (Mars)</button><button type="button" data-t="45">45°</button><button type="button" data-t="82.2">82° (Uranus-like)</button><button type="button" data-t="90">90°</button>
+				</div>
+				<div id="so-tiltout" class="so-tiltout"></div>
+			</div>
+
+			<div class="tu-card so-card" id="so-lightc">
+				<h2 class="so-h">Why tilt makes seasons: light per square metre</h2>
+				<div class="so-chart" id="so-beam"></div>
+				<div id="so-lightout"></div>
+			</div>
+		</div>
+
+		<div class="tu-seo">
+			<h2>Why do we have seasons?</h2>
+			<p>Earth's spin axis is tilted about <b>23.44°</b> from straight up out of its orbit, and it keeps pointing the same way in space (toward Polaris) all year. So for half the year the northern half leans toward the Sun and for the other half it leans away. Leaning toward the Sun gives two things at once: the sun climbs higher in the sky, so each square metre of ground gets more light, and the days are longer. That is summer. Leaning away gives a low sun and short days: winter. The southern half always has the opposite season.</p>
+			<p>It is <b>not</b> the distance to the Sun. Earth is closest to the Sun (perihelion) in early January, during the northern winter, and farthest (aphelion) in early July. The distance changes by only about 3.3%, which changes sunshine by about 7% (light falls off with the square of the distance), while the tilt changes the daily sunshine at 45° latitude by about three times between summer and winter.</p>
+			<h3>Solstices and equinoxes</h3>
+			<dl>
+				<dt>What is a solstice?</dt>
+				<dd>The moment the Sun is straight overhead at its farthest north (the Tropic of Cancer, about 23.44° N, around June 21) or farthest south (the Tropic of Capricorn, around December 21). The June solstice is the longest day in the northern half and the shortest in the southern half; the December solstice is the other way round. "Solstice" comes from Latin for "sun stands still": the noon sun stops moving north or south for a few days before turning back.</dd>
+				<dt>What is an equinox?</dt>
+				<dd>The two moments, around March 20 and September 22, when the Sun is straight overhead at the equator. Day and night are then close to 12 hours everywhere. (Days are actually a few minutes longer than 12 hours, because air bends sunlight over the horizon and sunrise is counted from the top of the Sun, not its middle.)</dd>
+				<dt>Why are the dates not the same every year?</dt>
+				<dd>A year is about 365.2422 days, not 365. So each solstice comes about 6 hours later than the year before, then jumps back a day after a leap year. That is why the June solstice can be on June 20 or 21, and the time differs by time zone too.</dd>
+				<dt>What are the Arctic and Antarctic circles?</dt>
+				<dd>The latitudes 90° minus the tilt (about 66.56°). Beyond them the Sun stays up for at least one whole day around midsummer (the midnight sun) and stays down for at least one whole day around midwinter (polar night). Move the tilt slider and they move with it.</dd>
+				<dt>What are the tropics?</dt>
+				<dd>The latitudes equal to the tilt (about 23.44° N and S). Only between them can the Sun ever be straight overhead.</dd>
+				<dt>Does the tilt change?</dt>
+				<dd>Slowly. It swings between about 22.1° and 24.5° over roughly 41,000 years, and is now shrinking by about 0.013° a century. The direction the axis points also turns once in about 26,000 years (precession), which slowly moves the date of perihelion through the calendar.</dd>
+				<dt>Why is the hottest weather weeks after the solstice?</dt>
+				<dd>Land and especially the oceans take time to warm up and cool down, so the warmest and coldest weeks usually come about a month after the solstices (the "lag of the seasons").</dd>
+				<dt>How exact is this page?</dt>
+				<dd>The solstice, equinox, perihelion and aphelion times come from Astronomy Engine (Don Cross, MIT licence), good to about a minute. Day length, sun height and the sun's path use standard formulas good to a minute or so (with the usual 0.833° for air bending and the size of the Sun); real sunrise also depends on hills, height and weather. "Sunshine per m²" is at the top of the air, before clouds and haze. Times at your place are local solar time (sun highest at 12:00).</dd>
+			</dl>
+			<p>See also: <a href="/solar-system-today">Solar System Today</a> (where every planet is now), <a href="/moon">Moon</a>, <a href="/calendar">Calendar</a>, <a href="/clock">Clock</a>.</p>
+		</div>
+	</div>

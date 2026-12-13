@@ -701,8 +701,16 @@ APPS = {
     "solar-system-today": dict(no_sidebar=True, title="MES Solar System Today", page_title="Solar System Today",
                                tag="Where Earth, the Moon and planets are today.", accent="#3730a3", dark="#292477", tint="#e6e5f8",
                                desc="See where Earth, the Moon, the Sun and the planets are in the solar system today, or on any date: an interactive 3D-style map you can rotate and play forward or backward in time, with distances, light travel times, retrograde planets, eclipses and oppositions.",
-                               js_v="4", pre_js=["/moon/js/astronomy.browser.min.js"], js_parts=["view.js"],
+                               js_v="5", pre_js=["/moon/js/astronomy.browser.min.js"], js_parts=["view.js"],
                                extra_js={"orrery-embed.js": ["lib.js", "view.js", "embed.js"]}),
+    # Solstice & Seasons (2026-12-12, /edits 13a21ab01a1e): 3D Sun + Earth with the tilt fixed in space (three.js 0.170.0 via import map, Earth texture from the
+    # Space Shuttle simulator's map.js = SXMap), exact solstices / equinoxes / perihelion from Astronomy Engine, "stand here" day length, sun path, tilt what-if.
+    # lib.js = MESSeason (node-tested: tool_apps_src/solstice-tests.js). Tools sidebar, Wide by default, Fill window via panel-view.js.
+    "solstice": dict(title="MES Solstice & Seasons", page_title="Solstice and Seasons: Earth's Tilt in 3D",
+                     tag="Why seasons happen, and when the solstices are.", accent="#c2570c", dark="#9a3412", tint="#ffedd5",
+                     desc="See why we have seasons in 3D: the Earth goes round the Sun with its axis tilted 23.44 degrees. Exact solstice and equinox times for this year in your time zone, day length, sunrise and the sun's path at your place, sunshine per square metre, and what would happen with no tilt or a 90 degree tilt.",
+                     meta_desc="Earth's tilt and the seasons in 3D: exact solstice and equinox times in your time zone, day length and the sun's path at your place, and a what-if tilt slider.",
+                     js_v="1", pre_js=["/moon/js/astronomy.browser.min.js", "/main_js/select-search.js"], js_parts=["../space-shuttle-simulator/map.js"]),
     # Fluid Simulator: incompressible Navier-Stokes in 2D (stable-fluids solver with MacCormack advection, node-tested: tool_apps_src/fluid-simulator-tests.js).
     # lib.js = solver + scenarios, app.js = UI + canvas. Wide page (like the graphing calculators), not in add_sidebar.py.
     "fluid-simulator": dict(title="MES Fluid Simulator", page_title="Fluid Simulator: Navier-Stokes in 2D",

@@ -46,7 +46,7 @@ GAME_GROUPS = [
 SIM_GROUPS = [
     ("space", "Space, time &amp; relativity", {"black-hole-simulator", "orbit-simulator", "space-shuttle-simulator", "redshift-simulator",
         "time-dilation", "metric-tensor", "faster-than-light-shadow-simulator", "michelson-morley-experiment", "atomic-clock-simulator",
-        "fountain-clock", "solar-system-today"}),
+        "fountain-clock", "solar-system-today", "solstice"}),
     ("fields", "Light, fields &amp; quantum", {"quantum", "quantum-computing", "quantum-cryptography", "spin-simulator", "spin-half",
         "negative-index", "hologram", "light-in-a-medium", "photoelectric-effect-simulator", "maxwell-vortices", "spin-wave-field",
         "quaternions", "electromagnetic-fields-simulator", "magnetic-isopotentials", "hutchison-effect-simulator", "grounding-rod-simulator", "home-wiring"}),

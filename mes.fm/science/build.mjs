@@ -181,6 +181,15 @@ const PAGES = [
     tileLabel: "Solar System Today",
   },
   {
+    // Tile only: links to the Solstice & Seasons tool. Icon = img/solstice-icon.jpg (900x600 crop of the tool's share image).
+    slug: "solstice",
+    section: "tools",
+    href: "/solstice",
+    iconVersion: 1,
+    tileOnly: true,
+    tileLabel: "Solstice & Seasons",
+  },
+  {
     // Tile only: no page is written; links to the tool. Icon = img/faster-than-light-shadow-simulator-icon.jpg (900x600 crop of the tool's share image).
     slug: "faster-than-light-shadow-simulator",
     section: "tools",

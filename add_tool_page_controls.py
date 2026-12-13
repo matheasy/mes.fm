@@ -328,6 +328,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("editor-audio", "Audio Editor", "/editor-audio"),   # MES Audio Editor in another language (build_tool_apps.py AU_LANG_SLUGS)
     ("darkroom", "Darkroom"),
     ("image-converter", "Image Converter"),   # also built by build_tool_apps.py
+    ("scan", "Scanner"),   # also built by build_tool_apps.py
     ("upscale", "Upscale"),   # also built by build_tool_apps.py
     ("watermark-remover", "Watermark Remover"),   # also built by build_tool_apps.py
     ("ascii", "ASCII Camera"),
@@ -356,6 +357,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("neuron-simulator", "Neuron Simulator"),
     ("spin-simulator", "Spin Simulator"),
     ("gyroscope-simulator", "Gyroscope Simulator"),
+    ("solstice", "Solstice & Seasons"),
     ("spin-half", "Spin-½ Lab"),
     ("quaternions", "Quaternion Lab"),
     ("maxwell-vortices", "Maxwell's Vortices"),

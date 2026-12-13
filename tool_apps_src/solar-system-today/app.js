@@ -119,6 +119,7 @@
 		return '<h4>Right now <span class="ss-small">' + esc(fmtDay(d) + " · " + fmtClock(d)) + "</span></h4><dl class=\"ss-dl\" style=\"margin-top:0\">" +
 			"<dt>Earth</dt><dd>" + S.fmtAU(e.r) + " AU from the Sun (" + km(e.r) + "), moving at " + S.speedKms("earth", d).toFixed(1) + " km/s</dd>" +
 			"<dt>Year</dt><dd>Day " + doy(d) + " of " + (d.getFullYear() % 4 === 0 && (d.getFullYear() % 100 !== 0 || d.getFullYear() % 400 === 0) ? 366 : 365) + " · " + se[0] + " (" + se[1] + " in the south)" + (nextEv ? " · " + nextEv.label.toLowerCase() + " " + rel(d, nextEv.t) : "") + "</dd>" +
+			"<dt>Seasons</dt><dd><a href=\"/solstice?d=" + d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) + "\">Earth's tilt in 3D, solstices and day length →</a></dd>" +
 			"<dt>Sun</dt><dd>in " + sv.con + " as seen from Earth · light takes " + S.lightTime(sv.au) + "</dd>" +
 			"<dt>Moon</dt><dd>" + mi.name + " · " + Math.round(mi.frac * 100) + "% lit · " + Math.round(mi.dist).toLocaleString() + " km away" + (mi.orbit ? " (" + mi.orbit + ")" : "") + "</dd>" +
 			"<dt>Next</dt><dd>new moon " + (mi.nextNew ? rel(d, mi.nextNew) : "—") + ", full moon " + (mi.nextFull ? rel(d, mi.nextFull) : "—") + "</dd></dl>" +
