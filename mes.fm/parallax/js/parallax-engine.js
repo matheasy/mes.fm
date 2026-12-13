@@ -244,6 +244,38 @@
 		return { pos: pos, uv: uv, index: idx, dropped: dropped };
 	};
 
+	/* ---------- cut-out masks (Uint8Array w*h, 1 = picked) ---------- */
+	/* fill a closed polygon (points [[x, y], ...] in pixels) into mask with val (even-odd rule, pixel centres) */
+	M.polyFill = function (mask, w, h, pts, val) {
+		if (!pts || pts.length < 3) return mask; val = val == null ? 1 : val;
+		var ymin = h, ymax = -1, i; pts.forEach(function (p) { ymin = Math.min(ymin, p[1]); ymax = Math.max(ymax, p[1]); });
+		for (var y = Math.max(0, Math.floor(ymin)); y <= Math.min(h - 1, Math.ceil(ymax)); y++) {
+			var yc = y + 0.5, xs = [];
+			for (i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= yc) !== (b[1] <= yc)) xs.push(a[0] + (yc - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
+			xs.sort(function (p, q) { return p - q; });
+			for (i = 0; i + 1 < xs.length; i += 2) { var x0 = Math.max(0, Math.ceil(xs[i] - 0.5)), x1 = Math.min(w - 1, Math.floor(xs[i + 1] - 0.5)); for (var x = x0; x <= x1; x++) mask[y * w + x] = val; }
+		}
+		return mask;
+	};
+	/* a round brush dab of radius r at (cx, cy) */
+	M.stamp = function (mask, w, h, cx, cy, r, val) {
+		var r2 = r * r; for (var y = Math.max(0, Math.floor(cy - r)); y <= Math.min(h - 1, Math.ceil(cy + r)); y++) for (var x = Math.max(0, Math.floor(cx - r)); x <= Math.min(w - 1, Math.ceil(cx + r)); x++) { var dx = x + 0.5 - cx, dy = y + 0.5 - cy; if (dx * dx + dy * dy <= r2) mask[y * w + x] = val; }
+		return mask;
+	};
+	/* dabs every r/3 along a stroke from a to b */
+	M.stroke = function (mask, w, h, a, b, r, val) { var d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d / Math.max(1, r / 3))); for (var i = 0; i <= n; i++) M.stamp(mask, w, h, a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, r, val); return mask; };
+	M.maskCount = function (mask) { var n = 0; for (var i = 0; i < mask.length; i++) if (mask[i]) n++; return n; };
+	/* soft alpha 0..1 from a mask: feather f px (0 = hard) */
+	M.feather = function (mask, w, h, f) { var a = Float32Array.from(mask, function (v) { return v ? 1 : 0; }); return f >= 1 ? M.blur(a, w, h, Math.round(f)) : a; };
+	/* pick pixels by depth: nearness v (w*h, 0 far .. 1 near) at or above lo (and at or below hi) */
+	M.depthPick = function (v, lo, hi) { var o = new Uint8Array(v.length); hi = hi == null ? 1 : hi; for (var i = 0; i < v.length; i++) o[i] = v[i] >= lo && v[i] <= hi ? 1 : 0; return o; };
+	/* grow (r > 0) or shrink (r < 0) a mask by |r| px (square) */
+	M.grow = function (mask, w, h, r) {
+		if (!r) return Uint8Array.from(mask); var a = M.blur(Float32Array.from(mask, function (v) { return v ? 1 : 0; }), w, h, Math.abs(r)), o = new Uint8Array(w * h);
+		for (var i = 0; i < o.length; i++) o[i] = r > 0 ? (a[i] > 1e-6 ? 1 : 0) : (a[i] > 1 - 1e-6 ? 1 : 0);
+		return o;
+	};
+
 	/* ---------- output ---------- */
 	M.SIZES = [["1920x1080", "1920 × 1080 (HD, wide)"], ["1280x720", "1280 × 720"], ["3840x2160", "3840 × 2160 (4K)"], ["1080x1920", "1080 × 1920 (phone, tall)"], ["1080x1080", "1080 × 1080 (square)"], ["1080x1350", "1080 × 1350 (4:5)"]];
 	M.parseSize = function (s) { var m = /^(\d+)x(\d+)$/.exec(String(s || "")); return m ? { w: +m[1], h: +m[2] } : { w: 1920, h: 1080 }; };
@@ -373,8 +405,61 @@
 		R.clear(); R.render(pr.scene, cam);
 		return canvas;
 	}
+	/* ---------- AI fill (LaMa inpainting, Apache-2.0, OpenCV's ONNX build; same file + Cache API cache as the Photo Editor's object eraser) ----------
+	 * inpaint(canvas, mask (w*h, non-zero = fill), onProgress) -> Promise<canvas>: a window round the masked area (with context) goes through the
+	 * model at 512 x 512 and back; only the masked pixels (grown 2 px, feathered) change. A huge area is filled at lower detail. */
+	var ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.all.min.js", LAMA = "https://huggingface.co/opencv/inpainting_lama/resolve/main/inpainting_lama_2025jan.onnx", LAMA_MB = 92.6, ortP = null, lamaP = null, lamaProv = "";
+	function ortLoad() { return window.ort ? Promise.resolve(window.ort) : (ortP = ortP || new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = ORT; sc.onload = function () { res(window.ort); }; sc.onerror = function () { ortP = null; rej(new Error("could not load the AI engine (offline?)")); }; document.head.appendChild(sc); })); }
+	function modelBytes(prog) {
+		var cp = window.caches ? caches.open("mes-photo-editor-models").catch(function () { return null; }) : Promise.resolve(null);
+		return cp.then(function (cache) {
+			return (cache ? cache.match(LAMA) : Promise.resolve(null)).then(function (hit) {
+				if (hit) return hit.arrayBuffer();
+				return fetch(LAMA).then(function (r) {
+					if (!r.ok) throw new Error("model download failed (" + r.status + ")");
+					var total = +r.headers.get("content-length") || LAMA_MB * 1e6, rd = r.body.getReader(), got = 0, parts = [];
+					function pump() { return rd.read().then(function (x) { if (x.done) return; parts.push(x.value); got += x.value.length; if (prog) prog({ file: "lama", loaded: got, total: total }); return pump(); }); }
+					return pump().then(function () { var buf = new Uint8Array(got), q = 0; parts.forEach(function (a) { buf.set(a, q); q += a.length; }); if (cache) cache.put(LAMA, new Response(buf, { headers: { "content-type": "application/octet-stream" } })).catch(function () { }); return buf.buffer; });
+				});
+			});
+		});
+	}
+	function lamaSession(prog, wasm) {
+		if (lamaP && !wasm) return lamaP;
+		lamaP = Promise.all([ortLoad(), modelBytes(prog)]).then(function (r) {
+			var ort = r[0], tries = wasm || !navigator.gpu ? ["wasm"] : ["webgpu", "wasm"];
+			function next(i) { return ort.InferenceSession.create(r[1], { executionProviders: [tries[i]] }).then(function (s) { lamaProv = tries[i]; return { s: s, ort: ort }; }, function (e) { if (i + 1 < tries.length) return next(i + 1); throw e; }); }
+			return next(0);
+		}).catch(function (e) { lamaP = null; throw e; });
+		return lamaP;
+	}
+	function inpaint(src, mask, prog) {
+		var W = src.width, H = src.height, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, x, y, i;
+		for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (mask[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+		var out = document.createElement("canvas"); out.width = W; out.height = H; out.getContext("2d").drawImage(src, 0, 0);
+		if (x1 < 0) return Promise.resolve(out);
+		var bw = x1 - x0 + 1, bh = y1 - y0 + 1, S = Math.max(512, Math.max(bw, bh) + Math.max(96, Math.round(Math.max(bw, bh) * 0.6))), ww = Math.min(S, W), wh = Math.min(S, H);
+		var wx = Math.round(Math.min(Math.max(0, (x0 + x1) / 2 - ww / 2), W - ww)), wy = Math.round(Math.min(Math.max(0, (y0 + y1) / 2 - wh / 2), H - wh));
+		var a512 = document.createElement("canvas"); a512.width = a512.height = 512; var ax = a512.getContext("2d", { willReadFrequently: true }); ax.imageSmoothingQuality = "high"; ax.drawImage(src, wx, wy, ww, wh, 0, 0, 512, 512);
+		var wm = new Float32Array(ww * wh); for (y = 0; y < wh; y++) for (x = 0; x < ww; x++) wm[y * ww + x] = mask[(y + wy) * W + x + wx] ? 1 : 0;
+		var m512 = P.resample(wm, ww, wh, 512, 512), n = 512 * 512, ad = ax.getImageData(0, 0, 512, 512).data, img = new Float32Array(3 * n), mk = new Float32Array(n), gm = P.blur(m512, 512, 512, 2);
+		for (i = 0; i < n; i++) { img[i] = ad[i * 4] / 255; img[n + i] = ad[i * 4 + 1] / 255; img[2 * n + i] = ad[i * 4 + 2] / 255; mk[i] = gm[i] > 0.02 ? 1 : 0; }
+		return lamaSession(prog).then(function (o) {
+			if (prog) prog({ status: "fill", provider: lamaProv });
+			function run(o2) { var fe = { image: new o2.ort.Tensor("float32", img, [1, 3, 512, 512]), mask: new o2.ort.Tensor("float32", mk, [1, 1, 512, 512]) }; return o2.s.run(fe); }
+			return run(o).catch(function (e) { if (lamaProv !== "webgpu") throw e; return lamaSession(null, true).then(run); });
+		}).then(function (res) {
+			var r = res.output.data, rc = document.createElement("canvas"); rc.width = rc.height = 512; var rx = rc.getContext("2d"), id = rx.createImageData(512, 512);
+			for (var k = 0; k < n; k++) { id.data[k * 4] = r[k]; id.data[k * 4 + 1] = r[n + k]; id.data[k * 4 + 2] = r[2 * n + k]; id.data[k * 4 + 3] = 255; } rx.putImageData(id, 0, 0);
+			var bk = document.createElement("canvas"); bk.width = ww; bk.height = wh; var bx = bk.getContext("2d"); bx.imageSmoothingQuality = "high"; bx.drawImage(rc, 0, 0, ww, wh);
+			var soft = P.blur(P.blur(wm, ww, wh, 2).map(function (v) { return v > 0.01 ? 1 : 0; }), ww, wh, 2), sc = document.createElement("canvas"); sc.width = ww; sc.height = wh; var sx = sc.getContext("2d"), sd = sx.createImageData(ww, wh);
+			for (var j = 0; j < soft.length; j++) { sd.data[j * 4 + 3] = Math.round(soft[j] * 255); } sx.putImageData(sd, 0, 0);
+			bx.globalCompositeOperation = "destination-in"; bx.drawImage(sc, 0, 0);
+			out.getContext("2d").drawImage(bk, wx, wy); return out;
+		});
+	}
 	window.MESParallax = {
-		prepare: prepare, frame: frame, loadThree: loadThree,
+		prepare: prepare, frame: frame, loadThree: loadThree, inpaint: inpaint, lamaMB: LAMA_MB, provider: function () { return lamaProv; }, depthFor: depthFor,
 		get: function (k) { return preps[k] || null; },
 		status: function (k) { return preps[k] ? "ready" : jobs[k] ? "busy" : errs[k] ? "error" : ""; },
 		error: function (k) { return errs[k] || ""; },

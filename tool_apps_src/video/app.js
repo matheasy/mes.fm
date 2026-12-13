@@ -1283,7 +1283,7 @@
 	var pxLoading = null;
 	function loadPx() {
 		if (window.MESParallax) return Promise.resolve();
-		if (!pxLoading) pxLoading = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/parallax/js/parallax-engine.js?v=1"; sc.onload = function () { ok(); try { VE.preview.draw(); } catch (e) { /* not ready */ } if (VE.selected().length) renderInsp(); }; sc.onerror = function () { pxLoading = null; ok(); }; document.head.appendChild(sc); });
+		if (!pxLoading) pxLoading = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/parallax/js/parallax-engine.js?v=2"; sc.onload = function () { ok(); try { VE.preview.draw(); } catch (e) { /* not ready */ } if (VE.selected().length) renderInsp(); }; sc.onerror = function () { pxLoading = null; ok(); }; document.head.appendChild(sc); });
 		return pxLoading;
 	}
 	VE.loadPx = loadPx;

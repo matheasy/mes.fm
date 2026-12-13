@@ -96,8 +96,61 @@
 		R.clear(); R.render(pr.scene, cam);
 		return canvas;
 	}
+	/* ---------- AI fill (LaMa inpainting, Apache-2.0, OpenCV's ONNX build; same file + Cache API cache as the Photo Editor's object eraser) ----------
+	 * inpaint(canvas, mask (w*h, non-zero = fill), onProgress) -> Promise<canvas>: a window round the masked area (with context) goes through the
+	 * model at 512 x 512 and back; only the masked pixels (grown 2 px, feathered) change. A huge area is filled at lower detail. */
+	var ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.all.min.js", LAMA = "https://huggingface.co/opencv/inpainting_lama/resolve/main/inpainting_lama_2025jan.onnx", LAMA_MB = 92.6, ortP = null, lamaP = null, lamaProv = "";
+	function ortLoad() { return window.ort ? Promise.resolve(window.ort) : (ortP = ortP || new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = ORT; sc.onload = function () { res(window.ort); }; sc.onerror = function () { ortP = null; rej(new Error("could not load the AI engine (offline?)")); }; document.head.appendChild(sc); })); }
+	function modelBytes(prog) {
+		var cp = window.caches ? caches.open("mes-photo-editor-models").catch(function () { return null; }) : Promise.resolve(null);
+		return cp.then(function (cache) {
+			return (cache ? cache.match(LAMA) : Promise.resolve(null)).then(function (hit) {
+				if (hit) return hit.arrayBuffer();
+				return fetch(LAMA).then(function (r) {
+					if (!r.ok) throw new Error("model download failed (" + r.status + ")");
+					var total = +r.headers.get("content-length") || LAMA_MB * 1e6, rd = r.body.getReader(), got = 0, parts = [];
+					function pump() { return rd.read().then(function (x) { if (x.done) return; parts.push(x.value); got += x.value.length; if (prog) prog({ file: "lama", loaded: got, total: total }); return pump(); }); }
+					return pump().then(function () { var buf = new Uint8Array(got), q = 0; parts.forEach(function (a) { buf.set(a, q); q += a.length; }); if (cache) cache.put(LAMA, new Response(buf, { headers: { "content-type": "application/octet-stream" } })).catch(function () { }); return buf.buffer; });
+				});
+			});
+		});
+	}
+	function lamaSession(prog, wasm) {
+		if (lamaP && !wasm) return lamaP;
+		lamaP = Promise.all([ortLoad(), modelBytes(prog)]).then(function (r) {
+			var ort = r[0], tries = wasm || !navigator.gpu ? ["wasm"] : ["webgpu", "wasm"];
+			function next(i) { return ort.InferenceSession.create(r[1], { executionProviders: [tries[i]] }).then(function (s) { lamaProv = tries[i]; return { s: s, ort: ort }; }, function (e) { if (i + 1 < tries.length) return next(i + 1); throw e; }); }
+			return next(0);
+		}).catch(function (e) { lamaP = null; throw e; });
+		return lamaP;
+	}
+	function inpaint(src, mask, prog) {
+		var W = src.width, H = src.height, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, x, y, i;
+		for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (mask[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+		var out = document.createElement("canvas"); out.width = W; out.height = H; out.getContext("2d").drawImage(src, 0, 0);
+		if (x1 < 0) return Promise.resolve(out);
+		var bw = x1 - x0 + 1, bh = y1 - y0 + 1, S = Math.max(512, Math.max(bw, bh) + Math.max(96, Math.round(Math.max(bw, bh) * 0.6))), ww = Math.min(S, W), wh = Math.min(S, H);
+		var wx = Math.round(Math.min(Math.max(0, (x0 + x1) / 2 - ww / 2), W - ww)), wy = Math.round(Math.min(Math.max(0, (y0 + y1) / 2 - wh / 2), H - wh));
+		var a512 = document.createElement("canvas"); a512.width = a512.height = 512; var ax = a512.getContext("2d", { willReadFrequently: true }); ax.imageSmoothingQuality = "high"; ax.drawImage(src, wx, wy, ww, wh, 0, 0, 512, 512);
+		var wm = new Float32Array(ww * wh); for (y = 0; y < wh; y++) for (x = 0; x < ww; x++) wm[y * ww + x] = mask[(y + wy) * W + x + wx] ? 1 : 0;
+		var m512 = P.resample(wm, ww, wh, 512, 512), n = 512 * 512, ad = ax.getImageData(0, 0, 512, 512).data, img = new Float32Array(3 * n), mk = new Float32Array(n), gm = P.blur(m512, 512, 512, 2);
+		for (i = 0; i < n; i++) { img[i] = ad[i * 4] / 255; img[n + i] = ad[i * 4 + 1] / 255; img[2 * n + i] = ad[i * 4 + 2] / 255; mk[i] = gm[i] > 0.02 ? 1 : 0; }
+		return lamaSession(prog).then(function (o) {
+			if (prog) prog({ status: "fill", provider: lamaProv });
+			function run(o2) { var fe = { image: new o2.ort.Tensor("float32", img, [1, 3, 512, 512]), mask: new o2.ort.Tensor("float32", mk, [1, 1, 512, 512]) }; return o2.s.run(fe); }
+			return run(o).catch(function (e) { if (lamaProv !== "webgpu") throw e; return lamaSession(null, true).then(run); });
+		}).then(function (res) {
+			var r = res.output.data, rc = document.createElement("canvas"); rc.width = rc.height = 512; var rx = rc.getContext("2d"), id = rx.createImageData(512, 512);
+			for (var k = 0; k < n; k++) { id.data[k * 4] = r[k]; id.data[k * 4 + 1] = r[n + k]; id.data[k * 4 + 2] = r[2 * n + k]; id.data[k * 4 + 3] = 255; } rx.putImageData(id, 0, 0);
+			var bk = document.createElement("canvas"); bk.width = ww; bk.height = wh; var bx = bk.getContext("2d"); bx.imageSmoothingQuality = "high"; bx.drawImage(rc, 0, 0, ww, wh);
+			var soft = P.blur(P.blur(wm, ww, wh, 2).map(function (v) { return v > 0.01 ? 1 : 0; }), ww, wh, 2), sc = document.createElement("canvas"); sc.width = ww; sc.height = wh; var sx = sc.getContext("2d"), sd = sx.createImageData(ww, wh);
+			for (var j = 0; j < soft.length; j++) { sd.data[j * 4 + 3] = Math.round(soft[j] * 255); } sx.putImageData(sd, 0, 0);
+			bx.globalCompositeOperation = "destination-in"; bx.drawImage(sc, 0, 0);
+			out.getContext("2d").drawImage(bk, wx, wy); return out;
+		});
+	}
 	window.MESParallax = {
-		prepare: prepare, frame: frame, loadThree: loadThree,
+		prepare: prepare, frame: frame, loadThree: loadThree, inpaint: inpaint, lamaMB: LAMA_MB, provider: function () { return lamaProv; }, depthFor: depthFor,
 		get: function (k) { return preps[k] || null; },
 		status: function (k) { return preps[k] ? "ready" : jobs[k] ? "busy" : errs[k] ? "error" : ""; },
 		error: function (k) { return errs[k] || ""; },

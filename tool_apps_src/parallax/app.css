@@ -73,3 +73,23 @@ html body.dark-mode #px .px-pre button[aria-pressed="true"] { color: #0b1220; }
 	#px .px-cols { grid-template-columns: 1fr; }
 }
 html body #px.px :is(summary, th, td, h3) { color: var(--px-ink); }
+.px-cut { position: fixed; inset: 0; z-index: 2147483000; background: #0b1220; color: #e5e7eb; display: flex; flex-direction: column; font: 14px/1.35 Arial, sans-serif; }
+.px-cut[hidden] { display: none; }
+html body #px-cut :is(b, span, label, button), html body #px-cut { color: #e5e7eb; }
+html body #px-cut .px-cut-info { color: #a7b0bf; }
+.px-cut-bar, .px-cut-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #111827; border-bottom: 1px solid #1f2937; }
+.px-cut-act { border-top: 1px solid #1f2937; border-bottom: 0; }
+.px-cut button { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; border-radius: 7px; padding: 6px 10px; font: inherit; cursor: pointer; }
+.px-cut button:hover { border-color: #67e8f9; }
+.px-cut .px-seg { display: inline-flex; }
+.px-cut .px-seg button { border-radius: 0; margin-left: -1px; }
+.px-cut .px-seg button:first-child { border-radius: 7px 0 0 7px; }
+.px-cut .px-seg button:last-child { border-radius: 0 7px 7px 0; }
+.px-cut .px-seg button[aria-pressed="true"], .px-cut .px-cut-go { background: #0e7490; border-color: #0e7490; color: #fff; }
+.px-cut-f { display: inline-flex; align-items: center; gap: 5px; }
+.px-cut-f input[type=range] { width: 90px; }
+.px-cut-sp { flex: 1; }
+.px-cut-info { flex: 1 1 14em; color: #a7b0bf; }
+.px-cut-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; background: repeating-conic-gradient(#1e293b 0 25%, #0f172a 0 50%) 0 0 / 20px 20px; cursor: crosshair; }
+.px-cut-stage canvas { position: absolute; left: 0; top: 0; }
+body.px-cutting { overflow: hidden; }

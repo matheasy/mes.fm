@@ -89,6 +89,17 @@ var cs = P.cleanSettings({ preset: "nope", dur: 999, fps: 7, view: "x", bg: "red
 ok(cs.preset === "push" && cs.dur === 120 && cs.fps === 30 && cs.view === "both" && cs.bg === "#0b1220" && cs.size === "1080x1920", "cleanSettings");
 near(P.aspectOf("1080x1920"), 0.5625, 1e-9, "aspect");
 
+// cut-out masks
+var mw = 20, mh = 10, mm = new Uint8Array(mw * mh); P.polyFill(mm, mw, mh, [[2, 2], [12, 2], [12, 8], [2, 8]], 1);
+ok(P.maskCount(mm) === 60, "square polygon fills 10x6: " + P.maskCount(mm)); ok(mm[2 * mw + 2] === 1 && mm[1 * mw + 2] === 0 && mm[2 * mw + 12] === 0, "polygon edges");
+var tri = P.polyFill(new Uint8Array(mw * mh), mw, mh, [[0, 0], [20, 0], [0, 10]], 1); ok(Math.abs(P.maskCount(tri) - 100) <= 6, "triangle area ~100: " + P.maskCount(tri));
+var dot = P.stamp(new Uint8Array(400), 20, 20, 10, 10, 3, 1); ok(Math.abs(P.maskCount(dot) - Math.PI * 9) <= 4, "dab area ~28: " + P.maskCount(dot));
+var line = P.stroke(new Uint8Array(400), 20, 20, [2, 10], [18, 10], 1.5, 1); ok(line[10 * 20 + 10] === 1 && line[0] === 0, "stroke");
+P.stamp(dot, 20, 20, 10, 10, 3, 0); ok(P.maskCount(dot) === 0, "erase dab");
+var g2 = P.grow(mm, mw, mh, 1); ok(P.maskCount(g2) === 96, "grow 1px: " + P.maskCount(g2)); ok(P.maskCount(P.grow(mm, mw, mh, -1)) === 32, "shrink 1px");
+var fa = P.feather(mm, mw, mh, 2); ok(fa[5 * mw + 7] === 1 && fa[5 * mw + 2] < 1 && fa[5 * mw + 2] > 0, "feather softens the edge only");
+var dp = P.depthPick(Float32Array.from([0, 0.3, 0.6, 0.9]), 0.5); ok(dp.join("") === "0011", "depthPick");
+
 // the Video Editor's 3D parallax look settings
 global.window = global.window || {}; var V = require("./video/lib.js"); V = V.MESVed || V;
 ok(V.pxOf({}) === null && V.pxOf({ px: { on: false } }) === null, "pxOf off");

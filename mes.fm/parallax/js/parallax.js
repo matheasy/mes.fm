@@ -362,6 +362,38 @@ var MESImg = (function () {
 		return { pos: pos, uv: uv, index: idx, dropped: dropped };
 	};
 
+	/* ---------- cut-out masks (Uint8Array w*h, 1 = picked) ---------- */
+	/* fill a closed polygon (points [[x, y], ...] in pixels) into mask with val (even-odd rule, pixel centres) */
+	M.polyFill = function (mask, w, h, pts, val) {
+		if (!pts || pts.length < 3) return mask; val = val == null ? 1 : val;
+		var ymin = h, ymax = -1, i; pts.forEach(function (p) { ymin = Math.min(ymin, p[1]); ymax = Math.max(ymax, p[1]); });
+		for (var y = Math.max(0, Math.floor(ymin)); y <= Math.min(h - 1, Math.ceil(ymax)); y++) {
+			var yc = y + 0.5, xs = [];
+			for (i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= yc) !== (b[1] <= yc)) xs.push(a[0] + (yc - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
+			xs.sort(function (p, q) { return p - q; });
+			for (i = 0; i + 1 < xs.length; i += 2) { var x0 = Math.max(0, Math.ceil(xs[i] - 0.5)), x1 = Math.min(w - 1, Math.floor(xs[i + 1] - 0.5)); for (var x = x0; x <= x1; x++) mask[y * w + x] = val; }
+		}
+		return mask;
+	};
+	/* a round brush dab of radius r at (cx, cy) */
+	M.stamp = function (mask, w, h, cx, cy, r, val) {
+		var r2 = r * r; for (var y = Math.max(0, Math.floor(cy - r)); y <= Math.min(h - 1, Math.ceil(cy + r)); y++) for (var x = Math.max(0, Math.floor(cx - r)); x <= Math.min(w - 1, Math.ceil(cx + r)); x++) { var dx = x + 0.5 - cx, dy = y + 0.5 - cy; if (dx * dx + dy * dy <= r2) mask[y * w + x] = val; }
+		return mask;
+	};
+	/* dabs every r/3 along a stroke from a to b */
+	M.stroke = function (mask, w, h, a, b, r, val) { var d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d / Math.max(1, r / 3))); for (var i = 0; i <= n; i++) M.stamp(mask, w, h, a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, r, val); return mask; };
+	M.maskCount = function (mask) { var n = 0; for (var i = 0; i < mask.length; i++) if (mask[i]) n++; return n; };
+	/* soft alpha 0..1 from a mask: feather f px (0 = hard) */
+	M.feather = function (mask, w, h, f) { var a = Float32Array.from(mask, function (v) { return v ? 1 : 0; }); return f >= 1 ? M.blur(a, w, h, Math.round(f)) : a; };
+	/* pick pixels by depth: nearness v (w*h, 0 far .. 1 near) at or above lo (and at or below hi) */
+	M.depthPick = function (v, lo, hi) { var o = new Uint8Array(v.length); hi = hi == null ? 1 : hi; for (var i = 0; i < v.length; i++) o[i] = v[i] >= lo && v[i] <= hi ? 1 : 0; return o; };
+	/* grow (r > 0) or shrink (r < 0) a mask by |r| px (square) */
+	M.grow = function (mask, w, h, r) {
+		if (!r) return Uint8Array.from(mask); var a = M.blur(Float32Array.from(mask, function (v) { return v ? 1 : 0; }), w, h, Math.abs(r)), o = new Uint8Array(w * h);
+		for (var i = 0; i < o.length; i++) o[i] = r > 0 ? (a[i] > 1e-6 ? 1 : 0) : (a[i] > 1 - 1e-6 ? 1 : 0);
+		return o;
+	};
+
 	/* ---------- output ---------- */
 	M.SIZES = [["1920x1080", "1920 × 1080 (HD, wide)"], ["1280x720", "1280 × 720"], ["3840x2160", "3840 × 2160 (4K)"], ["1080x1920", "1080 × 1920 (phone, tall)"], ["1080x1080", "1080 × 1080 (square)"], ["1080x1350", "1080 × 1350 (4:5)"]];
 	M.parseSize = function (s) { var m = /^(\d+)x(\d+)$/.exec(String(s || "")); return m ? { w: +m[1], h: +m[2] } : { w: 1920, h: 1080 }; };
@@ -392,6 +424,166 @@ var MESImg = (function () {
 	if (typeof module !== "undefined" && module.exports) module.exports = M;
 	root.MESPar = M;
 })(typeof window !== "undefined" ? window : globalThis);
+
+/* MESParallax: the 3D Photo & Parallax look as an engine other pages can use (the MES Video Editor draws its "3D parallax look" with it).
+ * Served as /parallax/js/parallax-engine.js = lib.js (MESPar) + this file (build_tool_apps.py extra_js). three.js 0.170.0 and the AI depth
+ * model (Depth Anything V2 Small through transformers.js 3.7.6, same browser cache as /parallax and 3D Studio) load on first use.
+ *   MESParallax.prepare(key, image, {mode: "split"|"bend", n, ratio, depthKey}, onProgress) -> Promise<prep> (same key = same promise)
+ *   MESParallax.get(key) -> prep or null;  MESParallax.status(key) -> "ready" | "busy" | "error" | ""
+ *   MESParallax.frame(prep, look {preset, amt, dir, loop, ease, fov}, u (0..1 through the move), w, h) -> canvas (drawImage it right away)
+ * Depth grids are kept in IndexedDB "mes-parallax" / "kv" under "depth:<depthKey>", so a reload does not run the AI again. */
+(function () {
+	"use strict";
+	var P = window.MESPar; if (!P || window.MESParallax) return;
+	var THREE = null, R = null, canvas = null, preps = {}, jobs = {}, errs = {}, imp;
+	try { imp = new Function("u", "return import(u)"); } catch (e) { imp = null; }
+	var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", TFLIB = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/transformers.min.js", DEPTH_ID = "onnx-community/depth-anything-v2-small";
+	var TF = null, depthModel = null, FAR = 20;
+	function loadThree() { if (THREE) return Promise.resolve(THREE); if (!imp) return Promise.reject(new Error("modules not supported")); return imp(THREE_URL).catch(function () { return imp("https://unpkg.com/three@0.170.0/build/three.module.min.js"); }).then(function (m) { THREE = m; return m; }); }
+	function gpuF16() { if (!navigator.gpu) return Promise.resolve(false); return navigator.gpu.requestAdapter().then(function (a) { return !!(a && a.features && a.features.has("shader-f16")); }).catch(function () { return false; }); }
+	function getDepth(prog) {
+		if (depthModel) return depthModel;
+		return (depthModel = imp(TFLIB).then(function (m) { TF = m; return gpuF16(); }).then(function (gpu) {
+			function load(o) { return TF.pipeline("depth-estimation", DEPTH_ID, o); }
+			return load({ progress_callback: prog, dtype: gpu ? "fp16" : "q8", device: gpu ? "webgpu" : "wasm" }).catch(function (e) { if (!gpu) throw e; return load({ progress_callback: prog, dtype: "q8", device: "wasm" }); });
+		}).catch(function (e) { depthModel = null; throw e; }));
+	}
+	/* ---------- depth cache ---------- */
+	function db() { return new Promise(function (res, rej) { var r = indexedDB.open("mes-parallax", 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+	function dget(k) { return db().then(function (d) { return new Promise(function (res) { var tx = d.transaction("kv", "readonly"), g = tx.objectStore("kv").get(k); g.onsuccess = function () { res(g.result || null); }; g.onerror = function () { res(null); }; tx.oncomplete = function () { d.close(); }; }); }).catch(function () { return null; }); }
+	function dput(k, v) { return db().then(function (d) { return new Promise(function (res) { var tx = d.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = function () { d.close(); res(); }; tx.onerror = function () { d.close(); res(); }; }); }).catch(function () { }); }
+	function toCanvas(img, max) {
+		var w = img.width || img.naturalWidth || img.videoWidth, h = img.height || img.naturalHeight || img.videoHeight, s = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+		c.width = Math.max(2, Math.round(w * s)); c.height = Math.max(2, Math.round(h * s)); var x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, c.width, c.height);
+		return { c: c, w: c.width, h: c.height, rgba: x.getImageData(0, 0, c.width, c.height).data };
+	}
+	function rgbaCanvas(rgba, w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba), w, h), 0, 0); return c; }
+	// nearness 0..1 for the picture (w x h): from the cache or the AI
+	function depthFor(dk, src, prog) {
+		return (dk ? dget("depth:" + dk) : Promise.resolve(null)).then(function (hit) {
+			if (hit && hit.d && hit.w) return hit;
+			if (!imp) throw new Error("this browser cannot load the AI model");
+			return getDepth(prog).then(function (run) { if (prog) prog({ status: "depth" }); return run(TF.RawImage.fromCanvas(toCanvas(src, 768).c)); }).then(function (out) {
+				var t = out.predicted_depth, dims = t.dims, h = dims[dims.length - 2], w = dims[dims.length - 1];
+				return Promise.resolve(t.data).then(function (data) {
+					var nd = P.normDepth(Float32Array.from(data)), W = Math.min(w, 384), H = Math.max(2, Math.round(W * h / w)), g = { d: P.resample(nd, w, h, W, H), w: W, h: H };
+					if (dk) dput("depth:" + dk, g); return g;
+				});
+			});
+		});
+	}
+	/* ---------- preparing a picture: its cards (or bent mesh) as a three.js group ---------- */
+	function texOf(c) { var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
+	function build(img, g, o) {
+		var work = toCanvas(img, 1280), A = work.w / work.h, near = FAR / o.ratio, group = new THREE.Group(), rect = { u0: -1, v0: -1, u1: 1, v1: 1 }, far = null, fov = 50;
+		var v = P.blur(P.resample(g.d, g.w, g.h, work.w, work.h), work.w, work.h, 1);
+		if (o.mode === "bend") {
+			var sm = toCanvas(img, 640), bv = P.blur(P.resample(g.d, g.w, g.h, sm.w, sm.h), sm.w, sm.h, 1), back = P.splitDepth(sm.rgba, sm.w, sm.h, bv, 3, { feather: 0, grow: 0 })[0];
+			for (var i = 3; i < back.rgba.length; i += 4) back.rgba[i] = 255;
+			far = plane(rgbaCanvas(back.rgba, sm.w, sm.h), FAR * 1.03);
+			var gw = Math.max(16, Math.min(240, Math.round(work.w / 5))), gh = Math.max(9, Math.round(gw * work.h / work.w)), gv = P.blur(P.resample(g.d, g.w, g.h, gw, gh), gw, gh, 1);
+			var bm = P.bentMesh(gv, gw, gh, rect, near, FAR, fov, A, 1.12), mid = (near + FAR) / 2;
+			for (var k = 2; k < bm.pos.length; k += 3) bm.pos[k] += mid;
+			var geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(bm.pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(bm.uv, 2)); geo.setIndex(bm.index);
+			var mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texOf(work.c), transparent: true, depthWrite: true, alphaTest: 0.05, side: THREE.DoubleSide })); mesh.position.z = -mid; group.add(mesh);
+		} else {
+			var parts = P.splitDepth(work.rgba, work.w, work.h, v, o.n, { feather: 1.5, grow: 2 });
+			parts.forEach(function (pt, k2) { var m = plane(rgbaCanvas(pt.rgba, work.w, work.h), k2 === 0 ? FAR : +P.depthToDist(pt.level, near, FAR).toPrecision(3)); if (k2 === 0) far = m; });
+		}
+		function plane(cv, d) {
+			var r = P.cardRect({ u0: -1, v0: -1, u1: 1, v1: 1, d: d }, fov, A), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texOf(cv), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+			m.scale.set(r.w, r.h, 1); m.position.set(r.x, r.y, r.z); m.userData.base = [r.w, r.h]; m.userData.d = d; group.add(m); return m;
+		}
+		return { group: group, aspect: A, near: near, far: far, fov: fov, scene: null, lookKey: "" };
+	}
+	function prepare(key, img, o, prog) {
+		if (preps[key]) return Promise.resolve(preps[key]);
+		if (jobs[key]) return jobs[key];
+		o = Object.assign({ mode: "split", n: 4, ratio: 5 }, o || {}); o.n = P.clamp(o.n | 0 || 4, 2, 6); o.ratio = P.clamp(+o.ratio || 5, 1.5, 20);
+		delete errs[key];
+		jobs[key] = loadThree().then(function () { return depthFor(o.depthKey, img, prog); }).then(function (g) {
+			var pr = build(img, g, o), sc = new THREE.Scene(); sc.add(pr.group); pr.scene = sc; preps[key] = pr; delete jobs[key]; return pr;
+		}).catch(function (e) { delete jobs[key]; errs[key] = (e && e.message) || String(e); throw e; });
+		return jobs[key];
+	}
+	var cam = null;
+	function frame(pr, look, u, w, h) {
+		if (!R) { canvas = document.createElement("canvas"); R = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setClearColor(0x000000, 0); cam = new THREE.PerspectiveCamera(50, 1, 0.02, 1e5); cam.rotation.order = "YXZ"; }
+		look = look || {};
+		var focus = pr.near * 1.6, keys = P.presetKeys(look.preset || "push", { dur: 1, amt: look.amt == null ? 1 : look.amt, focus: focus, fov: pr.fov, dir: look.dir, loop: !!look.loop, ease: look.ease || "smooth" });
+		var lk = JSON.stringify([look.preset, look.amt, look.dir, !!look.loop]);
+		if (pr.lookKey !== lk && pr.far && pr.far.userData.base) { // grow the farthest card so the move never shows past it
+			var need = P.overscan(keys, pr.far.userData.d, pr.fov, pr.aspect), s = isFinite(need) ? Math.max(1, need * 1.02) : 1.5;
+			pr.far.scale.set(pr.far.userData.base[0] * s, pr.far.userData.base[1] * s, 1); pr.lookKey = lk;
+		}
+		w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h));
+		if (canvas.width !== w || canvas.height !== h) R.setSize(w, h, false);
+		var p = P.camAt(keys, P.clamp(u, 0, 1));
+		cam.aspect = w / h; cam.position.set(p.x, p.y, p.z); cam.rotation.set(p.pitch * Math.PI / 180, p.yaw * Math.PI / 180, p.roll * Math.PI / 180, "YXZ"); cam.fov = p.fov; cam.updateProjectionMatrix();
+		R.clear(); R.render(pr.scene, cam);
+		return canvas;
+	}
+	/* ---------- AI fill (LaMa inpainting, Apache-2.0, OpenCV's ONNX build; same file + Cache API cache as the Photo Editor's object eraser) ----------
+	 * inpaint(canvas, mask (w*h, non-zero = fill), onProgress) -> Promise<canvas>: a window round the masked area (with context) goes through the
+	 * model at 512 x 512 and back; only the masked pixels (grown 2 px, feathered) change. A huge area is filled at lower detail. */
+	var ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.all.min.js", LAMA = "https://huggingface.co/opencv/inpainting_lama/resolve/main/inpainting_lama_2025jan.onnx", LAMA_MB = 92.6, ortP = null, lamaP = null, lamaProv = "";
+	function ortLoad() { return window.ort ? Promise.resolve(window.ort) : (ortP = ortP || new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = ORT; sc.onload = function () { res(window.ort); }; sc.onerror = function () { ortP = null; rej(new Error("could not load the AI engine (offline?)")); }; document.head.appendChild(sc); })); }
+	function modelBytes(prog) {
+		var cp = window.caches ? caches.open("mes-photo-editor-models").catch(function () { return null; }) : Promise.resolve(null);
+		return cp.then(function (cache) {
+			return (cache ? cache.match(LAMA) : Promise.resolve(null)).then(function (hit) {
+				if (hit) return hit.arrayBuffer();
+				return fetch(LAMA).then(function (r) {
+					if (!r.ok) throw new Error("model download failed (" + r.status + ")");
+					var total = +r.headers.get("content-length") || LAMA_MB * 1e6, rd = r.body.getReader(), got = 0, parts = [];
+					function pump() { return rd.read().then(function (x) { if (x.done) return; parts.push(x.value); got += x.value.length; if (prog) prog({ file: "lama", loaded: got, total: total }); return pump(); }); }
+					return pump().then(function () { var buf = new Uint8Array(got), q = 0; parts.forEach(function (a) { buf.set(a, q); q += a.length; }); if (cache) cache.put(LAMA, new Response(buf, { headers: { "content-type": "application/octet-stream" } })).catch(function () { }); return buf.buffer; });
+				});
+			});
+		});
+	}
+	function lamaSession(prog, wasm) {
+		if (lamaP && !wasm) return lamaP;
+		lamaP = Promise.all([ortLoad(), modelBytes(prog)]).then(function (r) {
+			var ort = r[0], tries = wasm || !navigator.gpu ? ["wasm"] : ["webgpu", "wasm"];
+			function next(i) { return ort.InferenceSession.create(r[1], { executionProviders: [tries[i]] }).then(function (s) { lamaProv = tries[i]; return { s: s, ort: ort }; }, function (e) { if (i + 1 < tries.length) return next(i + 1); throw e; }); }
+			return next(0);
+		}).catch(function (e) { lamaP = null; throw e; });
+		return lamaP;
+	}
+	function inpaint(src, mask, prog) {
+		var W = src.width, H = src.height, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, x, y, i;
+		for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (mask[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+		var out = document.createElement("canvas"); out.width = W; out.height = H; out.getContext("2d").drawImage(src, 0, 0);
+		if (x1 < 0) return Promise.resolve(out);
+		var bw = x1 - x0 + 1, bh = y1 - y0 + 1, S = Math.max(512, Math.max(bw, bh) + Math.max(96, Math.round(Math.max(bw, bh) * 0.6))), ww = Math.min(S, W), wh = Math.min(S, H);
+		var wx = Math.round(Math.min(Math.max(0, (x0 + x1) / 2 - ww / 2), W - ww)), wy = Math.round(Math.min(Math.max(0, (y0 + y1) / 2 - wh / 2), H - wh));
+		var a512 = document.createElement("canvas"); a512.width = a512.height = 512; var ax = a512.getContext("2d", { willReadFrequently: true }); ax.imageSmoothingQuality = "high"; ax.drawImage(src, wx, wy, ww, wh, 0, 0, 512, 512);
+		var wm = new Float32Array(ww * wh); for (y = 0; y < wh; y++) for (x = 0; x < ww; x++) wm[y * ww + x] = mask[(y + wy) * W + x + wx] ? 1 : 0;
+		var m512 = P.resample(wm, ww, wh, 512, 512), n = 512 * 512, ad = ax.getImageData(0, 0, 512, 512).data, img = new Float32Array(3 * n), mk = new Float32Array(n), gm = P.blur(m512, 512, 512, 2);
+		for (i = 0; i < n; i++) { img[i] = ad[i * 4] / 255; img[n + i] = ad[i * 4 + 1] / 255; img[2 * n + i] = ad[i * 4 + 2] / 255; mk[i] = gm[i] > 0.02 ? 1 : 0; }
+		return lamaSession(prog).then(function (o) {
+			if (prog) prog({ status: "fill", provider: lamaProv });
+			function run(o2) { var fe = { image: new o2.ort.Tensor("float32", img, [1, 3, 512, 512]), mask: new o2.ort.Tensor("float32", mk, [1, 1, 512, 512]) }; return o2.s.run(fe); }
+			return run(o).catch(function (e) { if (lamaProv !== "webgpu") throw e; return lamaSession(null, true).then(run); });
+		}).then(function (res) {
+			var r = res.output.data, rc = document.createElement("canvas"); rc.width = rc.height = 512; var rx = rc.getContext("2d"), id = rx.createImageData(512, 512);
+			for (var k = 0; k < n; k++) { id.data[k * 4] = r[k]; id.data[k * 4 + 1] = r[n + k]; id.data[k * 4 + 2] = r[2 * n + k]; id.data[k * 4 + 3] = 255; } rx.putImageData(id, 0, 0);
+			var bk = document.createElement("canvas"); bk.width = ww; bk.height = wh; var bx = bk.getContext("2d"); bx.imageSmoothingQuality = "high"; bx.drawImage(rc, 0, 0, ww, wh);
+			var soft = P.blur(P.blur(wm, ww, wh, 2).map(function (v) { return v > 0.01 ? 1 : 0; }), ww, wh, 2), sc = document.createElement("canvas"); sc.width = ww; sc.height = wh; var sx = sc.getContext("2d"), sd = sx.createImageData(ww, wh);
+			for (var j = 0; j < soft.length; j++) { sd.data[j * 4 + 3] = Math.round(soft[j] * 255); } sx.putImageData(sd, 0, 0);
+			bx.globalCompositeOperation = "destination-in"; bx.drawImage(sc, 0, 0);
+			out.getContext("2d").drawImage(bk, wx, wy); return out;
+		});
+	}
+	window.MESParallax = {
+		prepare: prepare, frame: frame, loadThree: loadThree, inpaint: inpaint, lamaMB: LAMA_MB, provider: function () { return lamaProv; }, depthFor: depthFor,
+		get: function (k) { return preps[k] || null; },
+		status: function (k) { return preps[k] ? "ready" : jobs[k] ? "busy" : errs[k] ? "error" : ""; },
+		error: function (k) { return errs[k] || ""; },
+		drop: function (k) { var p = preps[k]; if (!p) return; p.group.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); delete preps[k]; }
+	};
+})();
 
 /* MES 3D Photo & Parallax (mes.fm/parallax): flat pictures as cards at different distances, a camera moving past them (parallax),
  * AI depth (Depth Anything V2 Small, Apache-2.0, through transformers.js 3.7.6, same model and browser cache as 3D Studio's Photo to 3D)
@@ -786,6 +978,21 @@ var MESImg = (function () {
 	syncAi.forEach(function (f) { f(); });
 	function workPixels(cvs, max) { var s = Math.min(1, max / Math.max(cvs.width, cvs.height)), c = document.createElement("canvas"); c.width = Math.max(2, Math.round(cvs.width * s)); c.height = Math.max(2, Math.round(cvs.height * s)); var x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(cvs, 0, 0, c.width, c.height); return { c: c, w: c.width, h: c.height, rgba: x.getImageData(0, 0, c.width, c.height).data }; }
 	function rgbaCanvas(rgba, w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba), w, h), 0, 0); return c; }
+	// AI fill behind near things for split cards: card k's hidden part (everything nearer than its layer) painted in by LaMa from the whole picture
+	function aiFillParts(parts, work, v, n) {
+		var cuts = P.cutLevels(v, n), lay = new Uint8Array(v.length), i; for (i = 0; i < v.length; i++) lay[i] = P.layerOf(v[i], cuts);
+		var chain = Promise.resolve();
+		parts.forEach(function (pt, k) {
+			if (k >= n - 1) return;
+			chain = chain.then(function () {
+				if (cancelled) throw new Error("cancel");
+				var mask = new Uint8Array(v.length); for (i = 0; i < v.length; i++) mask[i] = lay[i] > k ? 1 : 0;
+				return MESParallax.inpaint(work.c, P.grow(mask, work.w, work.h, 2), function (pg) { if (pg && pg.total) busy(true, "Downloading the AI fill model (" + Math.round(pg.total / 1e6) + " MB, only the first time)…", pg.loaded / pg.total * 0.5); else if (pg && pg.status === "fill") busy(true, "AI fill behind layer " + (k + 1) + " of " + (n - 1) + (pg.provider === "wasm" ? " (about 15 s each here)…" : "…"), 0.5 + 0.5 * k / (n - 1)); })
+					.then(function (cv) { var d = cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, work.w, work.h).data; for (var j = 0; j < v.length; j++) if (lay[j] > k) { pt.rgba[j * 4] = d[j * 4]; pt.rgba[j * 4 + 1] = d[j * 4 + 1]; pt.rgba[j * 4 + 2] = d[j * 4 + 2]; } });
+			});
+		});
+		return chain.catch(function (e) { if (e && e.message === "cancel") throw e; toast("AI fill did not work here (" + (e && e.message || e) + "): used the quick fill.", 6000); });
+	}
 	$("px-aigo").onclick = function () {
 		var c = selected(); if (!c || c.kind === "bent") return;
 		cancelled = false; busy(true, "Loading the AI depth model…", 0);
@@ -803,11 +1010,18 @@ var MESImg = (function () {
 					var nd = P.normDepth(Float32Array.from(data)), R2 = +$("px-aid").value, far = c.d, near = far / R2, made = [];
 					if (aiMode === "split") {
 						var v = P.blur(P.resample(nd, dw, dh, work.w, work.h), work.w, work.h, 1), n = +$("px-ain").value, parts = P.splitDepth(work.rgba, work.w, work.h, v, n, { feather: 1.5, grow: 2 });
+						if ($("px-aifill").value === "ai" && window.MESParallax) return aiFillParts(parts, work, v, n).then(function () { return finishSplit(parts); });
+						return finishSplit(parts);
+					}
+					function finishSplit(parts) {
+						var n = parts.length;
 						parts.forEach(function (pt, k) {
 							made.push(addCard({ name: c.name + " · " + (k === 0 ? "far" : k === n - 1 ? "near" : "layer " + (k + 1)), canvas: rgbaCanvas(pt.rgba, work.w, work.h), w: c.w, h: c.h, u0: c.u0, v0: c.v0, u1: c.u1, v1: c.v1, fit: c.fit, size: c.size, dx: c.dx, dy: c.dy, d: +P.depthToDist(pt.level, near, far).toPrecision(3) }));
 						});
 						made[0].d = far;
-					} else {
+						return done();
+					}
+					{
 						var gw = Math.max(16, Math.min(240, Math.round(work.w / 5))), gh = Math.max(9, Math.round(gw * work.h / work.w)), gv = P.blur(P.resample(nd, dw, dh, gw, gh), gw, gh, 1);
 						var sm = workPixels(c.canvas, 640), bv = P.blur(P.resample(nd, dw, dh, sm.w, sm.h), sm.w, sm.h, 1), back = P.splitDepth(sm.rgba, sm.w, sm.h, bv, 3, { feather: 0, grow: 0 })[0];
 						for (var i = 3; i < back.rgba.length; i += 4) back.rgba[i] = 255;
@@ -815,14 +1029,115 @@ var MESImg = (function () {
 						var tear = +$("px-ait").value;
 						made.push(addCard({ name: c.name, canvas: c.canvas, w: c.w, h: c.h, u0: c.u0, v0: c.v0, u1: c.u1, v1: c.v1, fit: c.fit, kind: "bent", d: far, bend: { v: gv, gw: gw, gh: gh, near: near, far: far, tear: tear } }));
 					}
+					return done();
+					function done() {
 					var i0 = cards.indexOf(c); if (i0 >= 0) cards.splice(i0, 1);
 					selId = made[made.length - 1].id; S.focus = +(near * 1.6).toPrecision(3); if (custom) custom = null;
 					busy(false); cardsChanged(true); moveChanged(); fillEdges(false); play(true);
 					toast(aiMode === "split" ? "Split into " + made.length + " cards. Change each card's distance in the list." : "Bent into 3D with a filled background behind it.");
+					}
 				});
 			});
 		}).catch(function (e) { busy(false); if (e && e.message === "cancel") return; toast("The AI depth did not work here: " + (e && e.message || e), 7000); });
 	};
+
+	/* ---------- ✂ cut-out editor: lasso / brush / eraser / pick by depth on one card, then a nearer card or a hole, with AI fill behind ---------- */
+	var CUT = { c: null, mask: null, w: 0, h: 0, tool: "lasso", k: 1, ox: 0, oy: 0, path: null, last: null, ov: null, undo: [] };
+	var cutCv = $("px-cut-cv"), cutStage = $("px-cut-stage");
+	function cutOpen() {
+		var c = selected(); if (!c) return; if (c.kind === "bent") { toast("Cut-outs work on flat cards. Split the picture into cards instead of bending it."); return; }
+		play(false); CUT.c = c; CUT.w = c.canvas.width; CUT.h = c.canvas.height; CUT.mask = new Uint8Array(CUT.w * CUT.h); CUT.undo = []; CUT.dv = null;
+		$("px-cut-depth").value = 0; $("px-cut").hidden = false; document.body.classList.add("px-cutting"); $("px-cut-h").textContent = "✂ Cut out: " + c.name;
+		cutFit(); cutInfo();
+	}
+	function cutClose() { $("px-cut").hidden = true; document.body.classList.remove("px-cutting"); CUT.c = null; CUT.mask = null; }
+	function cutFit() {
+		if (!CUT.c) return; var W = cutStage.clientWidth, H = cutStage.clientHeight, k = Math.min((W - 20) / CUT.w, (H - 20) / CUT.h);
+		CUT.k = k; CUT.ox = Math.round((W - CUT.w * k) / 2); CUT.oy = Math.round((H - CUT.h * k) / 2);
+		var dpr = Math.min(2, window.devicePixelRatio || 1); cutCv.width = Math.round(W * dpr); cutCv.height = Math.round(H * dpr); cutCv.style.width = W + "px"; cutCv.style.height = H + "px";
+		CUT.ov = document.createElement("canvas"); CUT.ov.width = CUT.w; CUT.ov.height = CUT.h; cutMaskImg(); cutDraw();
+	}
+	function cutMaskImg() { // the red see-through overlay of the picked pixels
+		var x = CUT.ov.getContext("2d"), id = x.createImageData(CUT.w, CUT.h), m = CUT.mask;
+		for (var i = 0; i < m.length; i++) if (m[i]) { id.data[i * 4] = 239; id.data[i * 4 + 1] = 68; id.data[i * 4 + 2] = 68; id.data[i * 4 + 3] = 120; }
+		x.putImageData(id, 0, 0);
+	}
+	function cutDraw() {
+		var x = cutCv.getContext("2d"), dpr = cutCv.width / cutStage.clientWidth; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cutCv.width, cutCv.height);
+		x.imageSmoothingQuality = "high"; x.drawImage(CUT.c.canvas, CUT.ox, CUT.oy, CUT.w * CUT.k, CUT.h * CUT.k); x.drawImage(CUT.ov, CUT.ox, CUT.oy, CUT.w * CUT.k, CUT.h * CUT.k);
+		if (CUT.path && CUT.path.length > 1) { x.strokeStyle = "#facc15"; x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath(); CUT.path.forEach(function (p, i) { var X = CUT.ox + p[0] * CUT.k, Y = CUT.oy + p[1] * CUT.k; if (i) x.lineTo(X, Y); else x.moveTo(X, Y); }); x.stroke(); x.setLineDash([]); }
+		if (CUT.hover && CUT.tool !== "lasso") { x.strokeStyle = "#fff"; x.lineWidth = 1; x.beginPath(); x.arc(CUT.hover[0], CUT.hover[1], +$("px-cut-size").value * CUT.k / 2, 0, Math.PI * 2); x.stroke(); }
+	}
+	function cutInfo() { var n = P.maskCount(CUT.mask), pct = n / CUT.mask.length * 100; $("px-cut-info").textContent = n ? "Picked " + (pct < 1 ? pct.toFixed(1) : Math.round(pct)) + "% of the picture. Ctrl+Z undoes." : "Draw round a part of the picture with the lasso, or paint over it. Pick by depth selects everything nearer than a point."; $("px-cut-new").disabled = $("px-cut-del").disabled = !n; }
+	function cutPush() { CUT.undo.push(Uint8Array.from(CUT.mask)); if (CUT.undo.length > 30) CUT.undo.shift(); }
+	function cutPt(e) { var b = cutStage.getBoundingClientRect(); return [(e.clientX - b.left - CUT.ox) / CUT.k, (e.clientY - b.top - CUT.oy) / CUT.k]; }
+	$("px-cut-tool").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; CUT.tool = b.dataset.v; Array.prototype.forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); }); };
+	cutStage.addEventListener("pointerdown", function (e) {
+		if (!CUT.c || e.button > 0) return; cutStage.setPointerCapture(e.pointerId); cutPush(); var p = cutPt(e);
+		if (CUT.tool === "lasso") CUT.path = [p]; else { var r = +$("px-cut-size").value / 2; P.stamp(CUT.mask, CUT.w, CUT.h, p[0], p[1], r, CUT.tool === "erase" || e.altKey ? 0 : 1); CUT.last = p; cutMaskImg(); }
+		CUT.down = true; cutDraw();
+	});
+	cutStage.addEventListener("pointermove", function (e) {
+		if (!CUT.c) return; var b = cutStage.getBoundingClientRect(); CUT.hover = [e.clientX - b.left, e.clientY - b.top];
+		if (CUT.down) { var p = cutPt(e); if (CUT.tool === "lasso") CUT.path.push(p); else { P.stroke(CUT.mask, CUT.w, CUT.h, CUT.last, p, +$("px-cut-size").value / 2, CUT.tool === "erase" || e.altKey ? 0 : 1); CUT.last = p; cutMaskImg(); } }
+		cutDraw();
+	});
+	cutStage.addEventListener("pointerup", function (e) {
+		if (!CUT.down) return; CUT.down = false;
+		if (CUT.tool === "lasso" && CUT.path) { if (CUT.path.length > 2) P.polyFill(CUT.mask, CUT.w, CUT.h, CUT.path, e.altKey ? 0 : 1); CUT.path = null; cutMaskImg(); }
+		cutDraw(); cutInfo();
+	});
+	cutStage.addEventListener("pointerleave", function () { CUT.hover = null; if (CUT.c) cutDraw(); });
+	$("px-cut-inv").onclick = function () { cutPush(); for (var i = 0; i < CUT.mask.length; i++) CUT.mask[i] = CUT.mask[i] ? 0 : 1; cutMaskImg(); cutDraw(); cutInfo(); };
+	$("px-cut-clear").onclick = function () { cutPush(); CUT.mask.fill(0); cutMaskImg(); cutDraw(); cutInfo(); };
+	$("px-cut-close").onclick = cutClose;
+	$("px-ccut").onclick = cutOpen;
+	window.addEventListener("resize", function () { if (CUT.c) cutFit(); });
+	document.addEventListener("keydown", function (e) {
+		if (!CUT.c) return;
+		if (e.key === "Escape") { e.preventDefault(); cutClose(); return; }
+		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); var u = CUT.undo.pop(); if (u) { CUT.mask = u; cutMaskImg(); cutDraw(); cutInfo(); } return; }
+		var k = { l: "lasso", b: "brush", e: "erase" }[e.key.toLowerCase()]; if (k && !/INPUT|SELECT/.test(e.target.tagName)) { var bt = document.querySelector('#px-cut-tool [data-v="' + k + '"]'); if (bt) bt.click(); }
+	}, true);
+	var depthT = 0;
+	$("px-cut-depth").oninput = function () {
+		var v = +this.value / 100, E = window.MESParallax; clearTimeout(depthT); if (!CUT.c || !E) return;
+		depthT = setTimeout(function () {
+			var go = function () { var g = CUT.dv; if (!v) return; cutPush(); var d = P.resample(g.d, g.w, g.h, CUT.w, CUT.h); CUT.mask = P.depthPick(d, 1 - v); cutMaskImg(); cutDraw(); cutInfo(); };
+			if (CUT.dv) return go();
+			$("px-cut-info").textContent = "Working out the depth (the first time downloads a small AI model)…";
+			E.depthFor(null, CUT.c.canvas).then(function (g) { CUT.dv = g; go(); }).catch(function (er) { $("px-cut-info").textContent = "The AI depth did not work here: " + (er && er.message || er); });
+		}, 200);
+	};
+	function cutAlpha(src, alpha, keep) { // copy of src with its alpha times alpha (keep) or times 1 - alpha (remove)
+		var w = src.width, h = src.height, o = document.createElement("canvas"); o.width = w; o.height = h; var x = o.getContext("2d", { willReadFrequently: true }); x.drawImage(src, 0, 0);
+		var id = x.getImageData(0, 0, w, h); for (var i = 0; i < alpha.length; i++) id.data[i * 4 + 3] = Math.round(id.data[i * 4 + 3] * (keep ? alpha[i] : 1 - alpha[i])); x.putImageData(id, 0, 0); return o;
+	}
+	function fillBehind(src, mask, useAi, say) { // the card with the masked area painted in (AI, or the quick blur fill)
+		var quick = function () { var w = src.width, h = src.height, x = src.getContext ? null : null, c2 = document.createElement("canvas"); c2.width = w; c2.height = h; var cx = c2.getContext("2d", { willReadFrequently: true }); cx.drawImage(src, 0, 0); var id = cx.getImageData(0, 0, w, h), known = new Uint8Array(w * h); for (var i = 0; i < known.length; i++) known[i] = mask[i] ? 0 : 1; P.fillHoles(id.data, w, h, known); cx.putImageData(id, 0, 0); return c2; };
+		if (!useAi || !window.MESParallax) return Promise.resolve(quick());
+		var files = 0;
+		return MESParallax.inpaint(src, mask, function (pg) { if (pg && pg.total) { files = pg.loaded / pg.total; say("Downloading the AI fill model (" + Math.round(pg.total / 1e6) + " MB, only the first time)…", files * 0.8); } else if (pg && pg.status === "fill") say("AI is filling in the hole" + (pg.provider === "wasm" ? " (about 15 seconds on this device)…" : "…"), 0.85); })
+			.catch(function (e) { toast("AI fill did not work here (" + (e && e.message || e) + "): used the quick fill.", 6000); return quick(); });
+	}
+	function cutApply(asCard) {
+		var c = CUT.c; if (!c || !P.maskCount(CUT.mask)) return;
+		var w = CUT.w, h = CUT.h, alpha = P.feather(CUT.mask, w, h, +$("px-cut-feather").value), mask = CUT.mask, useAi = $("px-cut-ai").checked;
+		var hole = P.grow(mask, w, h, 3);
+		busy(true, asCard ? "Making the new card…" : "Cutting…", 0.1); $("px-busy").style.zIndex = 2147483600; $("px-busy").style.position = "fixed"; cancelled = false;
+		var piece = asCard ? cutAlpha(c.canvas, alpha, true) : null;
+		var say = function (t, f) { busy(true, t, f); };
+		(asCard ? fillBehind(c.canvas, hole, useAi, say) : Promise.resolve(cutAlpha(c.canvas, alpha, false))).then(function (rest) {
+			if (cancelled) return;
+			replaceCanvas(c, rest);
+			if (asCard) { var n = addCard({ name: c.name.split(" · ")[0] + " · cut-out", canvas: piece, w: c.w, h: c.h, u0: c.u0, v0: c.v0, u1: c.u1, v1: c.v1, fit: c.fit, size: c.size, dx: c.dx, dy: c.dy, d: +(c.d * 0.6).toPrecision(3) }); selId = n.id; }
+			busy(false); $("px-busy").style.position = ""; $("px-busy").style.zIndex = ""; cutClose(); cardsChanged(true); moveChanged();
+			toast(asCard ? "New card in front at " + fmtD(c.d * 0.6) + ". Change its distance in the list." : "Removed from “" + c.name + "”.");
+		}).catch(function (e) { busy(false); $("px-busy").style.position = ""; $("px-busy").style.zIndex = ""; toast("Could not cut it out: " + (e && e.message || e)); });
+	}
+	function replaceCanvas(c, cv) { if (c.tex) c.tex.dispose(); c.tex = null; c.canvas = cv; c.thumb = null; c.blob = null; }
+	$("px-cut-new").onclick = function () { cutApply(true); };
+	$("px-cut-del").onclick = function () { cutApply(false); };
 
 	/* ---------- pointer: drag the camera (camera view) or look round the scene (scene view), click = pick a card ---------- */
 	function regionAt(x, y) {

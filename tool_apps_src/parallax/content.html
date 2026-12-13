@@ -69,12 +69,13 @@
 							<div class="tu-field"><span class="tu-label">How</span><div class="tu-seg" id="px-aim" role="group"><button type="button" data-v="split" aria-pressed="true">Split into cards</button><button type="button" data-v="bend" aria-pressed="false">Bend into 3D</button></div></div>
 							<label class="tu-field px-aisplit"><span class="tu-label">Cards</span><span class="px-rng"><input type="range" id="px-ain" min="2" max="6" step="1" value="4"><output id="px-ain-o"></output></span></label>
 							<label class="tu-field"><span class="tu-label">Depth: nearest / farthest</span><span class="px-rng"><input type="range" id="px-aid" min="1.5" max="20" step="0.5" value="5"><output id="px-aid-o"></output></span></label>
+							<label class="tu-field px-aisplit"><span class="tu-label">Behind near things</span><select id="px-aifill" class="tu-input"><option value="quick">Quick blur fill</option><option value="ai">AI fill (better, slower)</option></select></label>
 							<label class="tu-field px-aibend"><span class="tu-label">Tear at edges</span><select id="px-ait" class="tu-input"><option value="1.12">Clean cut (best)</option><option value="1.3">A little</option><option value="0">Never (stretch)</option></select></label>
 						</div>
 						<button type="button" class="tu-btn tu-btn--primary" id="px-aigo">🪄 Make it 3D</button>
 						<span class="tu-note">The first time, a small AI model (about <span id="px-aimb">27</span> MB) comes from huggingface.co and stays in this browser. Your picture is not uploaded.</span>
 					</div>
-					<div class="px-selact"><button type="button" class="tu-btn" id="px-cfill">⤢ Fill the frame</button><button type="button" class="tu-btn" id="px-cdup">⧉ Copy</button><button type="button" class="tu-btn" id="px-cphoto">🖌 Edit in Photo Editor</button><button type="button" class="tu-btn tu-btn--ghost" id="px-cdel">🗑 Remove</button></div>
+					<div class="px-selact"><button type="button" class="tu-btn tu-btn--primary" id="px-ccut">✂ Cut out…</button><button type="button" class="tu-btn" id="px-cfill">⤢ Fill the frame</button><button type="button" class="tu-btn" id="px-cdup">⧉ Copy</button><button type="button" class="tu-btn" id="px-cphoto">🖌 Edit in Photo Editor</button><button type="button" class="tu-btn tu-btn--ghost" id="px-cdel">🗑 Remove</button></div>
 				</div>
 				<div class="px-cact"><button type="button" class="tu-btn" id="px-add2">＋ Add pictures</button><button type="button" class="tu-btn" id="px-edges">⤢ Fill edges</button><button type="button" class="tu-btn tu-btn--ghost" id="px-clear">New scene</button></div>
 				<label class="px-bgrow"><span class="tu-label">Background colour</span> <input type="color" id="px-bg"></label>
@@ -115,8 +116,30 @@
 				<dt>Why do I see the edge of the picture during the move?</dt><dd>The camera has moved far enough to look past the farthest card. Press <b>Fill edges</b>: the farthest card grows just enough to cover the whole move. Or lower the strength.</dd>
 				<dt>What is the focus distance?</dt><dd>The distance of the point the camera turns round (Swing round, Rise up, Vertigo). Cards at the focus distance stay still in the picture; nearer ones move one way and farther ones the other.</dd>
 				<dt>Is it the same as 3D Studio's Photo to 3D?</dt><dd>No. <a href="/3d-studio?photo=1">3D Studio</a> turns a photo into a relief you can 3D print. This page makes camera-move videos.</dd>
+				<dt>How do I cut out one thing by hand?</dt><dd>Pick its card and press <b>✂ Cut out</b>. Draw round it with the lasso (or paint over it with the brush), then <b>Make it a nearer card</b>: it becomes its own card in front, and the AI fills the hole it leaves in the picture behind, so nothing shows a gap when the camera moves. <b>Pick by depth</b> selects everything nearer than a point using the AI depth, which you can then tidy with the brush and eraser.</dd>
+				<dt>What does AI fill do?</dt><dd>It paints in what is probably behind a cut-out or a near layer, from the picture around it. It uses LaMa, an open AI model (Apache-2.0, about 93 MB the first time, shared with the Photo Editor's object eraser), in your browser. Big areas come out softer; small ones look natural.</dd>
 				<dt>Where is my work kept?</dt><dd>The cards and the camera move are saved in this browser (IndexedDB), so they are still there after a refresh. Press New scene to start again.</dd>
 			</dl>
+		</div>
+	</div>
+	<div class="px-cut" id="px-cut" hidden role="dialog" aria-modal="true" aria-labelledby="px-cut-h">
+		<div class="px-cut-bar">
+			<b id="px-cut-h">✂ Cut out</b>
+			<div class="px-seg" id="px-cut-tool" role="group" aria-label="Tool"><button type="button" data-v="lasso" aria-pressed="true" title="Draw round the part you want (L)">◌ Lasso</button><button type="button" data-v="brush" aria-pressed="false" title="Paint over it (B)">🖌 Brush</button><button type="button" data-v="erase" aria-pressed="false" title="Take paint away (E)">⌫ Eraser</button></div>
+			<label class="px-cut-f">Brush <input type="range" id="px-cut-size" min="2" max="200" value="30"></label>
+			<label class="px-cut-f">Soft edge <input type="range" id="px-cut-feather" min="0" max="12" value="2"></label>
+			<label class="px-cut-f" id="px-cut-depthl" title="Pick everything nearer than this, using the AI depth">Pick by depth <input type="range" id="px-cut-depth" min="0" max="100" value="0"></label>
+			<button type="button" id="px-cut-inv" title="Swap picked and not picked">⇄ Invert</button>
+			<button type="button" id="px-cut-clear">Clear</button>
+			<span class="px-cut-sp"></span>
+			<button type="button" id="px-cut-close" title="Close (Esc)">✕</button>
+		</div>
+		<div class="px-cut-stage" id="px-cut-stage"><canvas id="px-cut-cv"></canvas></div>
+		<div class="px-cut-act">
+			<span class="px-cut-info" id="px-cut-info">Draw round a part of the picture with the lasso, or paint over it.</span>
+			<label class="px-cut-f"><input type="checkbox" id="px-cut-ai" checked> Fill the hole with AI</label>
+			<button type="button" class="px-cut-go" id="px-cut-new">＋ Make it a nearer card</button>
+			<button type="button" id="px-cut-del">Remove it from this card</button>
 		</div>
 	</div>
 	<script src="/main_js/panel-view.js?v=1" defer></script>
