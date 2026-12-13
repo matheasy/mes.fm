@@ -178,6 +178,24 @@
       }
     ]
   },
+  "https://mes.fm/livestream-145-stats": {
+    "image": "https://mes.fm/livestream-145-stats/img/livestream-145-stats.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-167922/@mestruth/re-leothreads-qycr9tgj"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35773"
+      },
+      {
+        "label": "All livestreams",
+        "href": "https://mes.fm/livestreams"
+      }
+    ]
+  },
   "https://mes.fm/livestream-145-trailer-mh370x-3d-images": {
     "image": "https://images.3speak.tv/images/1796526143328-8126e892cd6773a7.webp",
     "watchLinks": [
