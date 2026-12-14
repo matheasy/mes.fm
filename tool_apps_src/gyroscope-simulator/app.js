@@ -20,6 +20,7 @@
 		{ k: 'mu', label: 'Friction μ', unit: '', min: 0, max: 1, step: 0.01, note: 'estimate' },
 		{ k: 'bm', label: 'Base mass (ice block or turning base)', unit: 'g', min: 1, max: 500, step: 1, log: true },
 		{ k: 'tipr', label: 'Tip radius a', unit: 'mm', min: 0, max: 10, step: 0.5, note: '0 = sharp point' },
+		{ k: 'tipk', label: 'Round tip', seg: [['spin', 'Spins with the top'], ['still', 'Gyroscope: does not spin']] },
 		{ k: 'rmodel', label: 'Rising model', seg: [['main', 'Mainstream'], ['claude', 'Claude AI', true], ['mes', 'MES', true], ['owen', 'Owen Liang', true]] },
 		{ k: 'stop', label: 'Spin friction: spin stops after', unit: 's', min: 5, max: 3600, step: 1, log: true, off: true, note: 'model', tu: true },
 		{ k: 'start', label: 'Start', seg: [['auto', 'Automatic'], ['tip', 'Tip still'], ['com', 'Centre of mass still']] },
@@ -85,7 +86,7 @@
 	function buildQuick() {
 		var box = $('gy-simctl'), html = '';
 		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q' + (q.more ? ' gy-qx' : '') + '" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="' + (f.unit ? 'tu-suffix ' : '') + 'gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" class="gy-qn" inputmode="decimal" autocomplete="off" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span>' + (f.tu ? '<button type="button" class="gy-tu" title="Seconds or minutes">min</button>' : '') + '</label>'; });
-		html += '<label class="gy-qnear" id="gy-qnear">closest to <select id="gy-qnsel" aria-label="Surface: picking one sets μ">' + G.SURFACES.filter(function (o) { return isFinite(o.mu); }).map(function (o) { return '<option value="' + o.id + '">' + o.name + ' (' + o.mu + ')</option>'; }).join('') + '</select></label><label class="gy-q"><span>Tip sits</span><select id="gy-qmount" aria-label="Where the tip sits">' + G.MOUNTS.map(function (o) { return '<option value="' + o.id + '">' + o.name + '</option>'; }).join('') + '</select></label>';
+		html += '<label class="gy-qnear" id="gy-qnear">closest to <select id="gy-qnsel" aria-label="Surface: picking one sets μ">' + G.SURFACES.filter(function (o) { return isFinite(o.mu); }).map(function (o) { return '<option value="' + o.id + '">' + o.name + ' (' + o.mu + ')</option>'; }).join('') + '</select></label><label class="gy-q" id="gy-qtipkw"><span>Round tip</span><select id="gy-qtipk" aria-label="Round tip"><option value="spin">Spins with the top</option><option value="still">Gyroscope: does not spin</option></select></label><label class="gy-q"><span>Tip sits</span><select id="gy-qmount" aria-label="Where the tip sits">' + G.MOUNTS.map(function (o) { return '<option value="' + o.id + '">' + o.name + '</option>'; }).join('') + '</select></label>';
 		html += '<label class="gy-q"><span>Rising model</span><select id="gy-qrm" aria-label="Rising model"><option value="main">Mainstream</option><option value="claude" disabled>Claude AI (later)</option><option value="mes" disabled>MES (later)</option><option value="owen" disabled>Owen Liang (later)</option></select></label><span class="gy-rmnote" id="gy-qrmnote"></span>';
 		html += '<label class="gy-q gy-qx"><span>Start</span><select id="gy-qstart" aria-label="Start">' + FIELDS.filter(function (x) { return x.k === 'start'; })[0].seg.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></label>';
 		html += '<button type="button" class="gy-mini gy-qmorebtn" id="gy-qmore" aria-expanded="false">More ▾</button>';
@@ -114,6 +115,7 @@
 		$('gy-qnsel').addEventListener('change', function () { var sf = G.surface(this.value); if (!sf) return; U.surf = sf.id; U.mu = sf.mu; changed(); });
 		$('gy-qrm').addEventListener('change', function () { U.rmodel = this.value; changed(); });
 		$('gy-qstart').addEventListener('change', function () { U.start = this.value; changed(); });
+		$('gy-qtipk').addEventListener('change', function () { U.tipk = this.value; changed(); });
 		var qm = $('gy-qmore'), showMore = function (on) { box.classList.toggle('gy-qmoreon', on); qm.textContent = on ? 'Less ▴' : 'More ▾'; qm.setAttribute('aria-expanded', on); qm.title = on ? 'Hide mass, disc size, centre height and start' : 'Show mass, disc size, centre height and start'; };
 		try { showMore(localStorage.getItem('mes-gyroscope:qmore') === '1'); } catch (e) { showMore(false); }
 		qm.addEventListener('click', function () { var on = !box.classList.contains('gy-qmoreon'); showMore(on); try { localStorage.setItem('mes-gyroscope:qmore', on ? '1' : '0'); } catch (e) {} });
@@ -133,10 +135,11 @@
 			if (q.k === 'mu') { i.el.hidden = held(); i.el.querySelector('span').textContent = U.mount === 'block' ? 'Block on surface μ' : 'Surface friction μ'; }
 			if (q.k === 'bm') { i.el.hidden = !(U.mount === 'turn' || U.mount === 'block'); i.el.querySelector('span').textContent = U.mount === 'turn' ? 'Turning post + cup mass' : 'Ice block mass'; }
 		});
-		$('gy-qrm').value = U.rmodel || 'main'; $('gy-qstart').value = U.start || 'auto';
+		$('gy-qrm').value = U.rmodel || 'main'; $('gy-qstart').value = U.start || 'auto'; $('gy-qtipk').value = U.tipk || 'spin'; $('gy-qtipkw').hidden = U.mount !== 'surface';
 		document.querySelectorAll('.gy-rmnote').forEach(function (el) { var pp = G.si(U), rs = Math.round(G.rpm(G.riseSpin(pp)));
-			el.innerHTML = U.tipr > 0 ? 'rounded tip: rises if the spin is above <b>' + rs.toLocaleString('en-US') + ' rpm</b> (equation 17) · ' + (pp.w3 > G.riseSpin(pp) ? 'yours is above it' : 'yours is below it, so it sinks') : '<b>sharp tip: cannot rise in this model.</b> Set a tip radius above 0'; el.classList.toggle('gy-rmnote--warn', !(U.tipr > 0)); });
-		document.querySelectorAll('.gy-model').forEach(function (b) { b.innerHTML = 'Model: disc on a <b>weightless stem</b>, ' + (U.tipr > 0 ? '<b>rounded tip</b> a = ' + U.tipr + ' mm' : 'sharp tip') + ' ⓘ'; });
+			var gyt = U.tipk === 'still' && U.mount === 'surface';
+			el.innerHTML = gyt ? '<b>gyroscope tip: only the rotor spins, so it cannot rise in this model</b>' + (U.tipr > 0 ? ' (the ball rolls round a ' + fx(U.tipr * Math.sin(pp.th) * Math.cos(pp.th), 1) + ' mm circle)' : '') : U.tipr > 0 ? 'rounded tip: rises if the spin is above <b>' + rs.toLocaleString('en-US') + ' rpm</b> (equation 17) · ' + (pp.w3 > G.riseSpin(pp) ? 'yours is above it' : 'yours is below it, so it sinks') : '<b>sharp tip: cannot rise in this model.</b> Set a tip radius above 0'; el.classList.toggle('gy-rmnote--warn', !G.canRise(pp)); });
+		document.querySelectorAll('.gy-model').forEach(function (b) { b.innerHTML = 'Model: disc on a <b>weightless stem</b>, ' + (U.tipr > 0 ? '<b>' + (U.tipk === 'still' && U.mount === 'surface' ? 'gyroscope tip (not spinning)' : 'rounded tip') + '</b> a = ' + U.tipr + ' mm' : 'sharp tip') + ' ⓘ'; });
 		var dim = held(); $('gy-qmount').value = U.mount || 'surface';
 		var ns = $('gy-qnsel'), nb = nearest(U.mu);
 		$('gy-qnear').hidden = dim;
@@ -152,6 +155,7 @@
 			else { var mx = f.k === 'tilt' ? mt : f.max; i.r.value = Math.round(sliderPos(f, Math.min(U[f.k], mx))); if (document.activeElement !== i.n) i.n.value = fmtIn(f, U[f.k]); fitBox(i.n); }
 			if (f.k === 'mu' || f.k === 'surf') i.el.hidden = held();
 			if (f.k === 'start') i.el.hidden = U.mount !== 'surface';
+			if (f.k === 'tipk') i.el.hidden = U.mount !== 'surface';
 			if (f.k === 'bm') i.el.hidden = !(U.mount === 'turn' || U.mount === 'block');
 		});
 		inputs.tilt.n.max = mt;
@@ -174,7 +178,7 @@
 	function sig(v, n) { if (!isFinite(v)) return '–'; if (v === 0) return '0'; var a = Math.abs(v), d = Math.max(0, (n || 3) - 1 - Math.floor(Math.log10(a))); return v.toFixed(Math.min(d, 8)); }
 	function e6(v) { return sig(v * 1e6, 3) + ' ×10⁻⁶'; }
 	function eqb(n) { return '<button type="button" class="gy-eqb" data-proof="pf' + n + '" title="Show the proof of (' + n + ')">(' + n + ')</button>'; }
-	function V(label, val, note, cls) { return '<div class="gy-v' + (cls ? ' ' + cls : '') + '"><span class="gy-vl">' + label + '</span><b>' + val + '</b>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; }
+	function V(label, val, note, cls) { return '<div class="gy-v' + (cls ? ' ' + cls : '') + '"><span class="gy-vl">' + label + '</span><b>' + val + '</b>' + (note ? '<small title="' + String(note).replace(/<[^>]*>/g, '').replace(/"/g, '&quot;') + '">' + note + '</small>' : '') + '</div>'; }
 	function setVals(id, html) { var el = root.querySelector('[data-vals="' + id + '"]'); if (el) el.innerHTML = html; }
 	function turns(W) { return isFinite(W) && W > 0 ? fx(2 * Math.PI / W, 2) + ' s per turn' : ''; }
 
@@ -206,6 +210,7 @@
 	function quickOmega() { var el = $('gy-qom'); if (!el) return; el.innerHTML = 'Precession it gives: <b>' + (ex && ex.ok ? fx(ex.slow, 2) + ' rad/s · ' + fx(2 * Math.PI / ex.slow, 2) + ' s per turn' : 'none (spin too low)') + '</b>'; }
 	function riseVals() {
 		var el = root.querySelector('[data-vals="rise"]'); if (!el) return;
+		if (P.gyro && P.a > 0) { el.innerHTML = V('Your tip', 'gyroscope tip', 'it does not spin, so (16) has no a ω₃ part: no rising', 'gy-v--warn') + V('Rolling circle of the ball', fx(P.a * Math.sin(P.th) * Math.cos(P.th) * 1000, 2) + ' mm', 'a sin θ cos θ, when friction stops the sliding'); return; }
 		if (!(P.a > 0)) { el.innerHTML = V('Your tip', 'sharp point', 'set Tip radius above 0 (or press Try it) to see rising', 'gy-v--warn'); return; }
 		var rs = G.riseSpin(P), Wf = G.fastOmega(P), r = G.riseRate(P, P.th);
 		el.innerHTML = V('Lowest spin that rises ' + eqb(17), fx(G.rpm(rs), 0) + ' rpm', P.w3 > rs ? 'your spin is above it' : 'your spin is below it: it sinks', P.w3 > rs ? '' : 'gy-v--warn') +
@@ -537,7 +542,7 @@
 		var sum = d.querySelector('summary'), body = d.querySelector('.gy-pb');
 		$('gy-poph').textContent = sum ? sum.textContent : 'Proof';
 		$('gy-popb').innerHTML = body ? body.innerHTML : '';
-		lastFocus = document.activeElement; pop.hidden = false; $('gy-popx').focus();
+		lastFocus = document.activeElement; pop.classList.remove('gy-pop--keys', 'gy-pop--fig'); pop.hidden = false; $('gy-popx').focus();
 	}
 	/* any diagram or proof picture: "Bigger" opens it large in the same window */
 	function openFig(fig) {
@@ -554,7 +559,7 @@
 		});
 	}
 	root.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.gy-figx'); if (!b) return; e.preventDefault(); openFig(b.closest('figure')); });
-	function closeProof() { pop.classList.remove('gy-pop--fig'); pop.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+	function closeProof() { pop.classList.remove('gy-pop--fig', 'gy-pop--keys'); pop.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 	root.addEventListener('click', function (e) { var b = e.target.closest('[data-proof]'); if (b) { e.preventDefault(); openProof(b.getAttribute('data-proof')); } });
 	$('gy-popx').addEventListener('click', closeProof);
 	pop.addEventListener('click', function (e) { if (e.target === pop) closeProof(); });
@@ -566,7 +571,9 @@
 		if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
 		var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c: c, w: w, h: h };
 	}
-	var run = null, rows = [], cur = 0, playing = false, speed = 1, lastFrame = 0, spinAng = 0, cam = { yaw: -0.7, pitch: 0.38, zoom: 1 }, computeTimer = 0, dirty = true;
+	var CAM0 = { yaw: -0.7, pitch: 0.38, zoom: 1, px: 0, py: 0 };
+	var run = null, rows = [], cur = 0, playing = false, speed = 1, lastFrame = 0, spinAng = 0, cam = Object.assign({}, CAM0), computeTimer = 0, dirty = true, OVY = 0;
+	try { var sp0 = +localStorage.getItem('mes-gyroscope:speed'); if (sp0 > 0) speed = sp0; } catch (e) { /* */ }
 	function startRun() {
 		clearTimeout(computeTimer);
 		run = G.runner(P, {}); rows = run.rows; CAMC = null; cur = 0; spinAng = 0; dirty = true;
@@ -609,7 +616,7 @@
 		var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), d = [cp * Math.sin(cam.yaw), -cp * Math.cos(cam.yaw), sp];
 		var foc = [FOC[0], FOC[1], P.l * 0.45], pos = [foc[0] + Dc * d[0], foc[1] + Dc * d[1], foc[2] + Dc * d[2]];
 		var f = [-d[0], -d[1], -d[2]], r = norm(cross(f, [0, 0, 1])), u = cross(r, f), F = 0.32 * Math.min(W, H) * Dc / ext * cam.zoom;
-		return { pos: pos, Dc: Dc, z: function (q) { return (q[0] - pos[0]) * f[0] + (q[1] - pos[1]) * f[1] + (q[2] - pos[2]) * f[2]; }, p: function (q) { var x = q[0] - pos[0], y = q[1] - pos[1], z = q[2] - pos[2], zz = x * f[0] + y * f[1] + z * f[2]; return [W / 2 + F * (x * r[0] + y * r[1] + z * r[2]) / zz, H / 2 - F * (x * u[0] + y * u[1] + z * u[2]) / zz]; } };
+		return { pos: pos, Dc: Dc, z: function (q) { return (q[0] - pos[0]) * f[0] + (q[1] - pos[1]) * f[1] + (q[2] - pos[2]) * f[2]; }, p: function (q) { var x = q[0] - pos[0], y = q[1] - pos[1], z = q[2] - pos[2], zz = x * f[0] + y * f[1] + z * f[2]; return [W / 2 + cam.px + F * (x * r[0] + y * r[1] + z * r[2]) / zz, H / 2 + cam.py + OVY - F * (x * u[0] + y * u[1] + z * u[2]) / zz]; } };
 	}
 	function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 	function norm(a) { var n = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; }
@@ -718,12 +725,12 @@
 		var rr = P.l * Math.sin(P.th), ctr0 = run.mode === 'com' ? [r0.x, r0.y] : [r0.tx, r0.ty], i1 = idx(row.t), i;
 		var travel = Math.hypot(FOC[0] - ctr0[0], FOC[1] - ctr0[1]) > rr * 0.5, ctr = travel ? FOC : ctr0;
 		var ext = travel ? rr * 3 : Math.max(rr * 1.35, runExt(ctr0) * 1.12);
-		var s = Math.min(W, H) / 2 / ext * 0.9, X = function (v) { return W / 2 + (v - ctr[0]) * s; }, Y = function (v) { return H / 2 - (v - ctr[1]) * s; };
-		var st = ext > 0.08 ? 0.02 : 0.01;
+		var s = Math.min(W, H) / 2 / ext * 0.9 * TV.z, X = function (v) { return W / 2 + TV.px + (v - ctr[0]) * s; }, Y = function (v) { return H / 2 + TV.py - (v - ctr[1]) * s; };
+		var ee = ext / TV.z, st = ee > 0.08 ? 0.02 : ee > 0.015 ? 0.01 : 0.002;
 		c.strokeStyle = 'rgba(180,210,255,.1)'; c.lineWidth = 1;
-		var gx = Math.floor((ctr[0] - ext * 1.6) / st) * st, gy = Math.floor((ctr[1] - ext * 1.6) / st) * st;
-		for (var g = 0; g <= ext * 3.4 / st + 1; g++) { c.beginPath(); c.moveTo(X(gx + g * st), 0); c.lineTo(X(gx + g * st), H); c.stroke(); c.beginPath(); c.moveTo(0, Y(gy + g * st)); c.lineTo(W, Y(gy + g * st)); c.stroke(); }
-		c.fillStyle = 'rgba(200,215,240,.75)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('grid ' + st * 100 + ' cm', 6, 14);
+		var gr = (Math.max(W, H) / s + Math.hypot(TV.px, TV.py) / s) * 0.6, gx = Math.floor((ctr[0] - gr) / st) * st, gy = Math.floor((ctr[1] - gr) / st) * st;
+		for (var g = 0; g <= 2 * gr / st + 1; g++) { c.beginPath(); c.moveTo(X(gx + g * st), 0); c.lineTo(X(gx + g * st), H); c.stroke(); c.beginPath(); c.moveTo(0, Y(gy + g * st)); c.lineTo(W, Y(gy + g * st)); c.stroke(); }
+		c.fillStyle = 'rgba(200,215,240,.75)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('grid ' + (st >= 0.01 ? st * 100 + ' cm' : st * 1000 + ' mm'), 6, 14);
 		if (!travel) { c.setLineDash([5, 4]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(X(ctr[0]), Y(ctr[1]), rr * s, 0, 7); c.stroke(); c.setLineDash([]); }
 		else { c.fillStyle = 'rgba(253,230,138,.9)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('following the top: it is travelling', 6, Math.round(30 * FS)); }
 		if (P.tip === 'block') { var hb2 = P.bb / 2 * s; c.fillStyle = 'rgba(186,230,253,.18)'; c.strokeStyle = 'rgba(224,242,254,.7)'; c.lineWidth = 1.5; c.fillRect(X(row.bx || 0) - hb2, Y(row.by || 0) - hb2, 2 * hb2, 2 * hb2); c.strokeRect(X(row.bx || 0) - hb2, Y(row.by || 0) - hb2, 2 * hb2, 2 * hb2); }
@@ -748,7 +755,7 @@
 			['9', 'Centre of mass: m a = m g + N + f', true],
 			['14', 'Turning about the centre of mass: (6) in the top\'s own axes (Euler\'s equations), with I₃ and I₁c from (1), (2)', true],
 			['4', 'Torques worked out as r × F from the actual forces (step 1 of proof (4))', true],
-			['12', 'Friction' + (P.a > 0 ? ' at the contact point under the ball' : '') + ': ' + (U.mount === 'dimple' ? 'tip held in a fixed dimple' : U.mount === 'turn' ? 'spindle end held in the stand\'s cup; the post turns freely and takes the spin friction' : U.mount === 'block' ? 'tip held in the ice block; the block sticks if μ(N) is enough, else slides with μN against its sliding' : 'sticks if μN is enough, else μN against the sliding') + ' · now: ' + (U.surf === 'dimple' ? 'held' : (stuck ? 'sticking' : 'sliding')), true],
+			['12', 'Friction' + (P.a > 0 ? ' at the contact point under the ball' + (P.gyro && U.mount === 'surface' ? ' (gyroscope tip: the ball turns with the frame, not the rotor)' : '') : '') + ': ' + (U.mount === 'dimple' ? 'tip held in a fixed dimple' : U.mount === 'turn' ? 'spindle end held in the stand\'s cup; the post turns freely and takes the spin friction' : U.mount === 'block' ? 'tip held in the ice block; the block sticks if μ(N) is enough, else slides with μN against its sliding' : 'sticks if μN is enough, else μN against the sliding') + ' · now: ' + (U.surf === 'dimple' ? 'held' : (stuck ? 'sticking' : 'sliding')), true],
 			['14', 'N = whatever keeps the tip on the surface (must stay above 0)', true],
 			['15', P.stop > 0 ? 'Spin friction: a steady torque τ₀ = I₃ω₀ / ' + (P.stop >= 120 ? fx(P.stop / 60, 1) + ' min' : P.stop + ' s') + ' along the axis, against the spin' : 'Spin friction: off', true]
 		].filter(function (u) { return u[0] !== '15' || P.stop > 0; }).map(function (u) { return '<div class="gy-use"><button type="button" class="gy-eqb" data-proof="pf' + u[0] + '">(' + (u[0] === '14' ? '6' : u[0]) + ')</button><span>' + u[1] + '</span></div>'; }).join('');
@@ -766,15 +773,15 @@
 			V('Formula ' + eqb(7) + ' · exact ' + eqb(run.mode === 'com' ? 11 : 8), fx(G.fastOmega(P, row.w3), 3) + ' · ' + (exNow.ok ? fx(exNow.slow, 3) : '–') + ' rad/s', 'exact at the tilt now') +
 			(P.stop > 0 ? V('Spin now ' + eqb(15), fx(G.rpm(row.w3), 0) + ' rpm', 'formula (15): ' + fx(G.rpm(G.spinAt(P, row.t)), 0) + ' rpm') : '') +
 			V('Tilt θ', fx(row.th * R2D, 2) + '°', 'start ' + fx(P.th * R2D, 2) + '°') +
-			V('Tilt changing ' + eqb(P.a > 0 ? 16 : 13), fx(thd * R2D, 2) + ' °/s', sliding ? (P.a > 0 ? 'formula (16): ' + fx(G.riseRate(P, row.th, row.w3) * R2D, 2) + ' °/s' : 'formula (13): ' + fx(P.mu * P.mgl / (P.I3 * Math.max(row.w3, 1e-6)) * R2D, 2) + ' °/s') : (P.stop > 0 ? '+ = sinking, − = rising' : 'tip not sliding: (13) says 0')) +
+			V('Tilt changing ' + eqb(G.canRise(P) ? 16 : 13), fx(thd * R2D, 2) + ' °/s', sliding ? (G.canRise(P) ? 'formula (16): ' + fx(G.riseRate(P, row.th, row.w3) * R2D, 2) + ' °/s' : 'formula (13): ' + fx(P.mu * P.mgl / (P.I3 * Math.max(row.w3, 1e-6)) * R2D, 2) + ' °/s') : (P.stop > 0 ? '+ = sinking, − = rising' : 'tip not sliding: (13) says 0')) +
 			V('Centre of mass: height', fx(row.z * 1000, 2) + ' mm', 'start ' + fx(r0.z * 1000, 2) + ' mm (= l cos θ)') +
 			V('Centre of mass: flat distance', fx(comR * 1000, 1) + ' mm', run.mode === 'com' ? 'from where it started (B: stays 0)' : 'from the tip\'s start (A: l sin θ = ' + fx(P.l * Math.sin(P.th) * 1000, 1) + ')') +
-			V(P.a > 0 ? 'Contact point sliding' : 'Tip sliding speed', fx(row.slip * 1000, 1) + ' mm/s', U.mount !== 'surface' ? 'held in the dimple' : (sliding ? (P.a > 0 ? (row.th < (rows[Math.max(0, i - 10)].th) ? 'sliding forward: friction lifts the top' : 'sliding: friction lowers the top') : 'sliding') : (P.a > 0 ? 'not sliding: the ball rolls, no rising' : 'not sliding'))) +
+			V(P.a > 0 ? 'Contact point sliding' : 'Tip sliding speed', fx(row.slip * 1000, 1) + ' mm/s', U.mount !== 'surface' ? 'held in the dimple' : (sliding ? (G.canRise(P) ? (row.th < (rows[Math.max(0, i - 10)].th) ? 'sliding forward: friction lifts the top' : 'sliding: friction lowers the top') : 'sliding') : (P.a > 0 ? 'not sliding: the ball rolls' + (G.canRise(P) ? ', no rising' : '') : 'not sliding'))) +
 			V('Friction ' + eqb(10), fx(f / (P.m * P.g), 3) + ' × m g', U.mount !== 'surface' ? 'held: no limit' : 'limit μN = ' + fx(cap / (P.m * P.g), 3) + ' × m g') +
 			(P.tip === 'block' ? V('Ice block', fx((row.bv || 0) * 1000, 1) + ' mm/s', (row.bstick ? 'still: friction ' + fx((row.Fb || 0) / (P.m * P.g), 3) + ' × m g, limit μ(m + m_block)g = ' + fx(P.mu * (P.m + P.mb) / P.m, 3) + ' × m g' : 'sliding') + ' · moved ' + fx(Math.hypot(row.bx || 0, row.by || 0) * 1000, 1) + ' mm', row.bstick ? '' : 'gy-v--warn') : '') +
 			(P.tip === 'turn' ? V('Stand post turning', fx(G.rpm(row.wbase || 0), 0) + ' rpm', P.stop > 0 ? 'spun up by the spin friction it takes' : 'turn spin friction on to see it spin up') : '') +
 			V('Push of the surface N', row.N > 0 ? fx(row.N / (P.m * P.g), 3) + ' × m g' : 'in the air', row.N > 0 ? 'must stay above 0' : 'the top has hopped off the surface', row.N > 0 ? '' : 'gy-v--warn') +
-			V('Centre of mass speed', fx(Math.hypot(row.vx, row.vy) * 1000, 0) + ' mm/s', P.a > 0 && row.stick ? 'ball rolling: ≈ a ω₃ sin θ = ' + fx(P.a * row.w3 * Math.sin(row.th) * 1000, 0) + ' mm/s' : 'flat speed');
+			V('Centre of mass speed', fx(Math.hypot(row.vx, row.vy) * 1000, 0) + ' mm/s', G.canRise(P) && row.stick ? 'ball rolling: ≈ a ω₃ sin θ = ' + fx(P.a * row.w3 * Math.sin(row.th) * 1000, 0) + ' mm/s' : 'flat speed');
 	}
 
 	function drawAll() {
@@ -783,7 +790,7 @@
 		draw3d(row); drawTop(row); readouts(row);
 		$('gy-clock').innerHTML = clock(row.t);
 		var tEnd = rows[rows.length - 1].t; $('gy-scrub').value = tEnd > 0 ? Math.round(cur / tEnd * 1000) : 0;
-		dirty = false;
+		showMark(); dirty = false;
 	}
 	var lastRo = 0;
 	function frame(ts) {
@@ -805,22 +812,200 @@
 	function setPlay(on) { if (on) $('gy-play').classList.remove('gy-wait'); playing = on; $('gy-play').textContent = on ? '❚❚ Pause' : '▶ Play'; $('gy-play').setAttribute('aria-pressed', String(on)); }
 	$('gy-play').addEventListener('click', function () { if (!playing && rows.length && run.done && cur >= rows[rows.length - 1].t) cur = 0; setPlay(!playing); });
 	$('gy-restart').addEventListener('click', function () { cur = 0; spinAng = 0; drawAll(); });
-	$('gy-speed').addEventListener('change', function () { speed = +this.value; });
+	/* ---------------- playback speed, marker, keys (like the MES Video Speed Controller: [ ] 0.05×, Z / X 1 s, Y 1×, P 2×, M / J marker) ---------------- */
+	var SPMIN = 0.05, SPMAX = 100, prevSpeed = 1, mark = null, flashT = 0;
+	function spTxt(v) { return (v >= 10 ? v.toFixed(1) : v.toFixed(2)) + '×'; }
+	function flash(t) { var el = $('gy-flash'); if (!el) return; el.textContent = t; el.classList.add('is-on'); clearTimeout(flashT); flashT = setTimeout(function () { el.classList.remove('is-on'); }, 900); }
+	function setSpeed(v, quiet) {
+		v = Math.round(Math.max(SPMIN, Math.min(SPMAX, v)) * 100) / 100; if (v !== speed) prevSpeed = speed; speed = v;
+		$('gy-spdv').textContent = spTxt(v); try { localStorage.setItem('mes-gyroscope:speed', String(v)); } catch (e) { /* */ }
+		if (!quiet) flash(spTxt(v));
+	}
+	function toggleSpeed(v) { if (Math.abs(speed - v) < 1e-9) setSpeed(prevSpeed === v ? 1 : prevSpeed); else setSpeed(v); }
+	function seekBy(dt) { if (!rows.length) return; cur = Math.max(0, Math.min(rows[rows.length - 1].t, cur + dt)); dirty = true; drawAll(); flash((dt < 0 ? '« ' : '» ') + Math.abs(dt) + ' s'); }
+	function showMark() { var m = $('gy-mark'); if (!m) return; var te = rows.length ? rows[rows.length - 1].t : 0; m.hidden = mark === null || !(te > 0); if (!m.hidden) m.style.left = (Math.min(1, mark / te) * 100) + '%'; }
+	setSpeed(speed, true);
+	/* hold − / + to keep changing; the middle button opens a list (or type a speed) */
+	(function () {
+		function hold(btn, dir) {
+			var t1 = 0, t2 = 0;
+			function stop() { clearTimeout(t1); clearInterval(t2); }
+			btn.addEventListener('pointerdown', function (e) { if (e.button) return; setSpeed(speed + dir * kAmt(dir < 0 ? 'slower' : 'faster')); t1 = setTimeout(function () { t2 = setInterval(function () { setSpeed(speed + dir * kAmt(dir < 0 ? 'slower' : 'faster')); }, 90); }, 450); });
+			['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { btn.addEventListener(ev, stop); });
+			btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setSpeed(speed + dir * kAmt(dir < 0 ? 'slower' : 'faster')); } });
+		}
+		hold($('gy-spdm'), -1); hold($('gy-spdp'), 1);
+		var pop = $('gy-spdpop'), btn = $('gy-spdv'), PRE = [0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 5, 10, 30, 60];
+		function close() { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+		btn.addEventListener('click', function (e) {
+			e.stopPropagation(); if (!pop.hidden) { close(); return; }
+			pop.innerHTML = PRE.map(function (v) { return '<button type="button" data-v="' + v + '"' + (Math.abs(v - speed) < 1e-9 ? ' aria-pressed="true"' : '') + '>' + spTxt(v) + '</button>'; }).join('') + '<label>Type: <input type="text" inputmode="decimal" id="gy-spdin" value="' + speed + '" aria-label="Type a speed"></label>';
+			pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+			var inp = $('gy-spdin'); inp.addEventListener('keydown', function (ev) { ev.stopPropagation(); if (ev.key === 'Enter') { var v = readNum(inp.value.replace(/[x×]/gi, '')); if (v > 0) setSpeed(v); close(); } if (ev.key === 'Escape') close(); });
+		});
+		pop.addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('button[data-v]'); if (b) { setSpeed(+b.getAttribute('data-v')); close(); } });
+		document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target)) close(); });
+	})();
+
+	/* keyboard shortcuts, changeable (saved in localStorage mes-gyroscope:keys as {action: {k: [keys], n: amount}}) */
+	var KACT = [
+		['play', 'Play / pause', 'Playback', ['Space']],
+		['restart', 'Back to the start', 'Playback', ['R']],
+		['back', 'Rewind (seconds of the run)', 'Playback', ['Z'], 1],
+		['fwd', 'Advance (seconds of the run)', 'Playback', ['X'], 1],
+		['slower', 'Decrease speed', 'Speed', ['['], 0.05],
+		['faster', 'Increase speed', 'Speed', [']'], 0.05],
+		['reset', 'Reset speed (press again: back)', 'Speed', ['Y'], 1],
+		['pref', 'Preferred speed (press again: back)', 'Speed', ['P'], 2],
+		['mark', 'Set marker', 'Marker', ['M']],
+		['jump', 'Jump to marker', 'Marker', ['J']],
+		['ctl', 'Show / hide the controls', 'View', ['V']],
+		['tv', 'View from above: right, left, below, hidden', 'View', ['T']],
+		['fill', 'Fill window', 'View', ['F']],
+		['fs', 'Full screen', 'View', ['Shift+F']],
+		['keys', 'Show / change these keys', 'View', ['?']]
+	];
+	var kCustom = {}; try { kCustom = JSON.parse(localStorage.getItem('mes-gyroscope:keys') || '{}') || {}; } catch (e) { kCustom = {}; }
+	function kSave() { try { if (Object.keys(kCustom).length) localStorage.setItem('mes-gyroscope:keys', JSON.stringify(kCustom)); else localStorage.removeItem('mes-gyroscope:keys'); } catch (e) { /* */ } }
+	function kDef(a) { for (var i = 0; i < KACT.length; i++) if (KACT[i][0] === a) return KACT[i]; return null; }
+	function kKeys(a) { var c = kCustom[a]; return c && c.k ? c.k.slice() : kDef(a)[3].slice(); }
+	function kAmt(a) { var c = kCustom[a], d = kDef(a)[4]; return c && c.n > 0 ? c.n : d; }
+	function kTidy(a) { var c = kCustom[a]; if (!c) return; var d = kDef(a); if (c.k && c.k.join('|') === d[3].join('|')) delete c.k; if (c.n !== undefined && (!(c.n > 0) || c.n === d[4])) delete c.n; if (!Object.keys(c).length) delete kCustom[a]; }
+	function kSetKeys(a, list) { kCustom[a] = kCustom[a] || {}; kCustom[a].k = list; kTidy(a); }
+	function kMap() { var m = {}; KACT.forEach(function (d) { kKeys(d[0]).forEach(function (k) { m[k] = d[0]; }); }); return m; }
+	function kName(e) { var k = e.key; if (k === ' ' || k === 'Spacebar') return 'Space'; if (/^[a-z]$/i.test(k)) return (e.shiftKey ? 'Shift+' : '') + k.toUpperCase(); return k; }
+	function kLabel(k) { return k === 'Space' ? 'Space' : k.replace('Shift+', 'Shift + '); }
+	function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+	var KRUN = {
+		play: function (e) { if (e.repeat) return; $('gy-play').click(); },
+		restart: function () { $('gy-restart').click(); flash('↺ Start'); },
+		back: function () { seekBy(-kAmt('back')); }, fwd: function () { seekBy(kAmt('fwd')); },
+		slower: function () { setSpeed(speed - kAmt('slower')); }, faster: function () { setSpeed(speed + kAmt('faster')); },
+		reset: function () { toggleSpeed(kAmt('reset')); }, pref: function () { toggleSpeed(kAmt('pref')); },
+		mark: function () { mark = cur; showMark(); flash('Marker at ' + tm(cur, 1)); },
+		jump: function () { if (mark === null) { flash('No marker yet (M sets one)'); return; } cur = Math.min(mark, rows.length ? rows[rows.length - 1].t : 0); drawAll(); flash('» marker ' + tm(cur, 1)); },
+		ctl: function () { $('gy-tgc').click(); },
+		tv: function () { var o = ['right', 'left', 'below', 'off'], s2 = $('gy-tv'); s2.value = o[(o.indexOf(s2.value) + 1) % 4]; s2.dispatchEvent(new Event('change')); flash('View from above: ' + s2.options[s2.selectedIndex].text); },
+		fill: function () { clickPanel(0); }, fs: function () { clickPanel(1); },
+		keys: function () { openKeys(); }
+	};
+	function clickPanel(n) { var bs = $('gy-simbar').querySelectorAll('.mes-pbtn'); if (bs[n]) bs[n].click(); }
+	/* keys work while the simulator is on screen (or fills the window), never while typing in a box */
+	var simVis = 0;
+	if (window.IntersectionObserver) new IntersectionObserver(function (en) { simVis = en[0].intersectionRatio; }, { threshold: [0, 0.2, 0.4, 0.6] }).observe($('gy-sim'));
+	document.addEventListener('keydown', function (e) {
+		if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+		var t = e.target, tn = (t && t.tagName) || '';
+		if (/^(INPUT|TEXTAREA|SELECT)$/.test(tn) || (t && t.isContentEditable)) return;
+		if (!pop.hidden && !$('gy-pop').classList.contains('gy-pop--keys')) return;
+		var sim = $('gy-sim'), full = sim.classList.contains('mes-pfill') || document.fullscreenElement === sim;
+		if (!full && simVis < 0.2 && !sim.contains(document.activeElement)) return;
+		if (!$('gy-pop').hidden) { if (kName(e) !== '?' && kMap()[kName(e)] !== 'keys') return; }
+		var n = kName(e), m = kMap(), plain = /^Shift\+/.test(n) ? n.slice(6) : null, a = m[n] || (plain && m[plain]);
+		if (!a) return;
+		if (t && t.tagName === 'BUTTON' && (n === 'Space') && sim.contains(t) && t.id !== 'gy-play') return; /* Space on a focused button presses it */
+		e.preventDefault(); KRUN[a](e);
+	});
+	function openKeys() {
+		var wait = null, note = '';
+		function row(d) {
+			var a = d[0], ks = kKeys(a), chg = !!kCustom[a];
+			return '<div class="gy-krow' + (chg ? ' is-chg' : '') + '" data-a="' + a + '"><span class="gy-kname">' + esc(d[1]) + '</span><span class="gy-kkeys">' +
+				ks.map(function (k, i) { var w = wait && wait.a === a && wait.i === i; return '<span class="gy-kchip' + (w ? ' is-wait' : '') + '"><button type="button" class="gy-kset" data-i="' + i + '" title="Click, then press the new key">' + (w ? 'Press a key…' : '<kbd>' + esc(kLabel(k)) + '</kbd>') + '</button><button type="button" class="gy-kdel" data-i="' + i + '" aria-label="Remove ' + esc(kLabel(k)) + '">&times;</button></span>'; }).join('') +
+				(wait && wait.a === a && wait.i === -1 ? '<span class="gy-kchip is-wait"><button type="button" class="gy-kset">Press a key…</button></span>' : '') +
+				'<button type="button" class="gy-kadd" title="Add another key for this">+ key</button></span>' +
+				(d[4] !== undefined ? '<label class="gy-kamt">' + (a === 'back' || a === 'fwd' ? 'seconds' : a === 'slower' || a === 'faster' ? 'by' : 'speed') + ' <input type="text" inputmode="decimal" value="' + kAmt(a) + '" data-a="' + a + '" aria-label="Amount for ' + esc(d[1]) + '"></label>' : '<span class="gy-kamt"></span>') +
+				'<button type="button" class="gy-krst" title="Back to ' + esc(d[3].map(kLabel).join(' or ') + (d[4] !== undefined ? ', ' + d[4] : '')) + '"' + (chg ? '' : ' hidden') + '>&#8634;</button></div>';
+		}
+		function paint() {
+			var h = '', grp = '';
+			KACT.forEach(function (d) { if (d[2] !== grp) { grp = d[2]; h += '<h4>' + esc(grp) + '</h4>'; } h += row(d); });
+			$('gy-klist').innerHTML = h; $('gy-knote').textContent = note; $('gy-knote').hidden = !note; $('gy-kreset').disabled = !Object.keys(kCustom).length;
+			var w = $('gy-klist').querySelector('.is-wait .gy-kset'); if (w) w.focus();
+		}
+		$('gy-poph').textContent = 'Keyboard shortcuts';
+		$('gy-popb').innerHTML = '<p>The same setup as the MES Video Speed Controller. Keys work while the simulator is on screen. Click a key, then press the new one; <b>+ key</b> adds a second key, &times; removes one. Change the amounts in the boxes.</p><p class="gy-knote" id="gy-knote" role="status" hidden></p><div class="gy-klist" id="gy-klist"></div><p class="gy-kfoot"><button type="button" class="gy-btn" id="gy-kreset">Back to MES\'s setup</button> <button type="button" class="gy-btn gy-btn--pri" id="gy-kdone">Done</button></p>';
+		lastFocus = document.activeElement; $('gy-pop').classList.add('gy-pop--keys'); $('gy-pop').hidden = false;
+		function onKey(e) {
+			if ($('gy-pop').hidden) { window.removeEventListener('keydown', onKey, true); return; }
+			if (!wait) return;
+			e.preventDefault(); e.stopImmediatePropagation();
+			if (e.key === 'Escape') { wait = null; note = ''; paint(); return; }
+			if (e.ctrlKey || e.metaKey || e.altKey) { note = 'Ctrl, Cmd and Alt are not used here: press a key on its own (Shift is fine).'; paint(); return; }
+			if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
+			if (/^(Tab|Enter|Escape|Arrow.*)$/.test(e.key)) { note = kLabel(e.key) + ' is kept for moving around the page. Pick another key.'; paint(); return; }
+			var n = kName(e), a = wait.a, list = kKeys(a), other = kMap()[n]; note = '';
+			if (other && other !== a) { kSetKeys(other, kKeys(other).filter(function (k) { return k !== n; })); note = kLabel(n) + ' was on “' + kDef(other)[1] + '”; that one has ' + (kKeys(other).length ? 'only ' + kKeys(other).map(kLabel).join(' or ') : 'no key') + ' now.'; }
+			var old = wait.i >= 0 ? list[wait.i] : null; list = list.filter(function (k) { return k !== n; });
+			if (old !== null) { var at = list.indexOf(old); if (at >= 0) list[at] = n; else list.push(n); } else list.push(n);
+			kSetKeys(a, list); kSave(); wait = null; paint();
+		}
+		window.addEventListener('keydown', onKey, true);
+		$('gy-klist').addEventListener('click', function (e) {
+			var r = e.target.closest('.gy-krow'), b = e.target.closest('button'); if (!r || !b) return; var a = r.getAttribute('data-a');
+			if (b.classList.contains('gy-kset')) { var i = b.hasAttribute('data-i') ? +b.getAttribute('data-i') : -1; wait = wait && wait.a === a && wait.i === i ? null : { a: a, i: i }; }
+			else if (b.classList.contains('gy-kadd')) wait = { a: a, i: -1 };
+			else if (b.classList.contains('gy-kdel')) { var l = kKeys(a); l.splice(+b.getAttribute('data-i'), 1); kSetKeys(a, l); kSave(); wait = null; note = l.length ? '' : '“' + kDef(a)[1] + '” has no key now.'; }
+			else if (b.classList.contains('gy-krst')) { delete kCustom[a]; var m = kMap(); kDef(a)[3].forEach(function (k) { var o = m[k]; if (o && o !== a) kSetKeys(o, kKeys(o).filter(function (x) { return x !== k; })); }); kSave(); wait = null; note = ''; }
+			paint();
+		});
+		$('gy-klist').addEventListener('change', function (e) { var inp = e.target.closest('input[data-a]'); if (!inp) return; var a = inp.getAttribute('data-a'), v = readNum(inp.value); kCustom[a] = kCustom[a] || {}; kCustom[a].n = v > 0 ? v : undefined; kTidy(a); kSave(); paint(); });
+		$('gy-klist').addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT') e.stopPropagation(); });
+		$('gy-kreset').onclick = function () { kCustom = {}; kSave(); wait = null; note = 'Every key is back to MES\'s setup.'; paint(); };
+		$('gy-kdone').onclick = function () { closeProof(); };
+		paint(); $('gy-popx').focus();
+	}
+	$('gy-keys').addEventListener('click', openKeys);
 	$('gy-scrub').addEventListener('input', function () { if (!rows.length) return; cur = rows[rows.length - 1].t * this.value / 1000; drawAll(); });
 	(function () {
-		var cv = $('gy-3d'), pts = {}, last = null, pinch = 0;
-		cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; last = [e.clientX, e.clientY]; });
+		/* drag = turn the view; right-drag, middle-drag, Shift-drag or two fingers = move it; wheel / pinch = zoom (towards the pointer); double-click = back to normal */
+		var cv = $('gy-3d'), pts = {}, last = null, pinch = 0, mid = null, pan = false;
+		cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+		cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; last = [e.clientX, e.clientY]; pan = e.button === 1 || e.button === 2 || e.shiftKey; cv.style.cursor = pan ? 'move' : 'grabbing'; if (e.button === 1) e.preventDefault(); });
 		cv.addEventListener('pointermove', function (e) {
 			if (!pts[e.pointerId]) return; pts[e.pointerId] = [e.clientX, e.clientY];
 			var ids = Object.keys(pts);
-			if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) cam.zoom = Math.max(0.3, Math.min(5, cam.zoom * d / pinch)); pinch = d; }
-			else if (last) { cam.yaw -= (e.clientX - last[0]) * 0.008; cam.pitch = Math.max(0.05, Math.min(1.5, cam.pitch + (e.clientY - last[1]) * 0.006)); last = [e.clientX, e.clientY]; }
+			if (ids.length === 2) {
+				var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+				if (pinch) zoomAt(d / pinch, m[0], m[1]);
+				if (mid) { cam.px += m[0] - mid[0]; cam.py += m[1] - mid[1]; }
+				pinch = d; mid = m; last = null;
+			} else if (last) {
+				var dx = e.clientX - last[0], dy = e.clientY - last[1];
+				if (pan) { cam.px += dx; cam.py += dy; }
+				else { cam.yaw -= dx * 0.008; cam.pitch = Math.max(0.05, Math.min(1.5, cam.pitch + dy * 0.006)); }
+				last = [e.clientX, e.clientY];
+			}
+			dirty = true;
+		});
+		function up(e) { delete pts[e.pointerId]; pinch = 0; mid = null; last = null; cv.style.cursor = ''; var ids = Object.keys(pts); if (ids.length === 1) last = pts[ids[0]].slice(); }
+		cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+		/* zoom about a screen point: the point under the pointer stays put */
+		function zoomAt(k, x, y) {
+			var nz = Math.max(0.2, Math.min(12, cam.zoom * k)); k = nz / cam.zoom; if (k === 1) return;
+			var r = cv.getBoundingClientRect(), ox = x - r.left - r.width / 2 - cam.px, oy = y - r.top - r.height / 2 - cam.py - OVY;
+			cam.px -= ox * (k - 1); cam.py -= oy * (k - 1); cam.zoom = nz; dirty = true;
+		}
+		cv.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0012), e.clientX, e.clientY); }, { passive: false });
+		cv.addEventListener('dblclick', function () { cam = Object.assign({}, CAM0); dirty = true; flash('View reset'); });
+	})();
+	/* the view from above: drag to move, wheel / pinch to zoom, double-click = back to normal */
+	var TV = { z: 1, px: 0, py: 0 };
+	(function () {
+		var cv = $('gy-top'), pts = {}, last = null, pinch = 0;
+		cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
+		function zoomAt(k, x, y) { var nz = Math.max(0.3, Math.min(30, TV.z * k)); k = nz / TV.z; var r = cv.getBoundingClientRect(), ox = x - r.left - r.width / 2 - TV.px, oy = y - r.top - r.height / 2 - TV.py; TV.px -= ox * (k - 1); TV.py -= oy * (k - 1); TV.z = nz; dirty = true; }
+		cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; last = [e.clientX, e.clientY]; });
+		cv.addEventListener('pointermove', function (e) {
+			if (!pts[e.pointerId]) return; pts[e.pointerId] = [e.clientX, e.clientY]; var ids = Object.keys(pts);
+			if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; last = null; }
+			else if (last) { TV.px += e.clientX - last[0]; TV.py += e.clientY - last[1]; last = [e.clientX, e.clientY]; }
 			dirty = true;
 		});
 		function up(e) { delete pts[e.pointerId]; pinch = 0; last = null; }
 		cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-		cv.addEventListener('wheel', function (e) { e.preventDefault(); cam.zoom = Math.max(0.3, Math.min(5, cam.zoom * Math.exp(-e.deltaY * 0.0012))); dirty = true; }, { passive: false });
-		cv.addEventListener('dblclick', function () { cam = { yaw: -0.7, pitch: 0.38, zoom: 1 }; dirty = true; });
+		cv.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0012), e.clientX, e.clientY); }, { passive: false });
+		cv.addEventListener('dblclick', function () { TV.z = 1; TV.px = TV.py = 0; dirty = true; });
 	})();
 
 	/* text size of everything in the simulator box (also in Fill window / full screen), saved */
@@ -839,31 +1024,94 @@
 		apply();
 	})();
 
-	/* hide the controls row / the laws + numbers (saved) */
+	/* layout of the simulator box (saved in mes-gyroscope:view):
+	   l = top | side | over; c = controls hidden; n = laws + answers hidden; up = laws + answers 'under' the picture or in the side 'panel';
+	   tv = view from above right | left | below | off; spr / spb = share of the 3D view (side by side / stacked); ph = share of the side panel for the controls;
+	   sw = side panel width (px); sr = side panel on the right */
 	(function () {
-		var sim = $('gy-sim'), st = {};
-		try { st = JSON.parse(localStorage.getItem('mes-gyroscope:view') || '{}'); } catch (e) { /* */ }
+		var sim = $('gy-sim'), grid = $('gy-simgrid'), head = $('gy-head'), uses = sim.querySelector('.gy-uses'), pg = $('gy-pgrip'), st = {};
+		try { st = JSON.parse(localStorage.getItem('mes-gyroscope:view') || '{}') || {}; } catch (e) { /* */ }
+		var side = document.createElement('div'); side.className = 'gy-side'; side.id = 'gy-side';
+		var swg = document.createElement('div'); swg.className = 'gy-swgrip'; swg.id = 'gy-swgrip'; swg.tabIndex = 0; swg.setAttribute('role', 'separator'); swg.setAttribute('aria-orientation', 'vertical'); swg.setAttribute('aria-label', 'Drag to make the side panel wider or narrower'); swg.title = 'Drag to make the side panel wider or narrower · double-click: back to normal';
+		function save() { try { localStorage.setItem('mes-gyroscope:view', JSON.stringify(st)); } catch (e) { /* */ } }
+		var up = '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 6.5L6 2l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', dn = up.replace('M1.5 6.5L6 2l4.5 4.5', 'M1.5 1.5L6 6l4.5-4.5');
+		function eff() { var tv = st.tv || 'right'; return (tv === 'right' || tv === 'left') && grid.clientWidth && grid.clientWidth < 560 ? 'below' : tv; }
 		function apply() {
-			sim.classList.toggle('gy-noctl', !!st.c); sim.classList.toggle('gy-nonum', !!st.n);
-			$('gy-tgc').setAttribute('aria-pressed', String(!st.c)); $('gy-tgn').setAttribute('aria-pressed', String(!st.n));
-			var up = '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 6.5L6 2l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', dn = up.replace('M1.5 6.5L6 2l4.5 4.5', 'M1.5 1.5L6 6l4.5-4.5');
-			$('gy-tgc').innerHTML = st.c ? dn : up; $('gy-tgn').innerHTML = st.n ? up : dn;
-			if (sim.classList.contains('gy-lay-over')) { $('gy-tgc').innerHTML = st.c ? dn : up; }
+			var l = st.l || 'top', isSide = l === 'side', where = st.n ? 'off' : (st.up || (isSide ? 'panel' : 'under'));
+			if (!isSide && where === 'panel') where = 'under';
+			sim.classList.toggle('gy-lay-side', isSide); sim.classList.toggle('gy-lay-over', l === 'over');
+			sim.classList.toggle('gy-noctl', !!st.c); sim.classList.toggle('gy-nonum', where === 'off'); sim.classList.toggle('gy-up-panel', where === 'panel'); sim.classList.toggle('gy-side-r', isSide && !!st.sr);
+			/* move the parts: the side panel holds the controls (and the laws + answers when they go there) */
+			if (isSide) {
+				if (side.parentNode !== sim) sim.insertBefore(side, sim.firstChild);
+				side.appendChild(head);
+				if (where === 'panel') { side.appendChild(pg); side.appendChild(uses); } else { sim.appendChild(pg); sim.appendChild(uses); }
+				if (swg.parentNode !== sim) sim.insertBefore(swg, side.nextSibling);
+			} else {
+				sim.insertBefore(head, sim.firstChild);
+				if (side.parentNode) side.parentNode.removeChild(side);
+				if (swg.parentNode) swg.parentNode.removeChild(swg);
+				sim.appendChild(pg); sim.appendChild(uses);
+			}
+			sim.style.setProperty('--gy-sw', (st.sw || 340) + 'px');
+			sim.style.setProperty('--gy-ph', Math.round((st.ph || 0.55) * 100) + '%');
+			var tv = eff(); ['right', 'left', 'below', 'off'].forEach(function (k) { sim.classList.toggle('gy-tv-' + k, tv === k); });
+			var a = tv === 'below' ? (st.spb || 0.6) : (st.spr || 0.66); grid.style.setProperty('--gy-a', a + 'fr'); grid.style.setProperty('--gy-b', (1 - a) + 'fr');
+			$('gy-lay').value = l; $('gy-tv').value = st.tv || 'right';
+			var us = $('gy-up'); us.value = where; us.querySelector('[value=panel]').disabled = !isSide; us.querySelector('[value=panel]').textContent = isSide ? 'In the side panel' : 'In the side panel (side layout)';
+			$('gy-sflip').hidden = !isSide; $('gy-sflip').title = st.sr ? 'Put the side panel on the left' : 'Put the side panel on the right';
+			$('gy-tgc').setAttribute('aria-pressed', String(!st.c)); $('gy-tgn').setAttribute('aria-pressed', String(where !== 'off'));
+			$('gy-tgc').innerHTML = st.c ? dn : up; $('gy-tgn').innerHTML = where === 'off' ? up : dn;
 			$('gy-tgc').title = $('gy-tgc').ariaLabel = st.c ? 'Show the controls' : 'Hide the controls';
-			$('gy-tgn').title = $('gy-tgn').ariaLabel = st.n ? 'Show the laws and numbers' : 'Hide the laws and numbers';
-			try { localStorage.setItem('mes-gyroscope:view', JSON.stringify(st)); } catch (e) { /* */ }
-			dirty = true;
+			$('gy-tgn').title = $('gy-tgn').ariaLabel = where === 'off' ? 'Show the laws and answers' : 'Hide the laws and answers';
+			sizeSide(); save(); dirty = true; setTimeout(function () { sizeSide(); dirty = true; }, 80);
 		}
+		/* the side panel is as tall as the picture (scrolls inside) */
+		function sizeSide() { if (side.parentNode && !sim.classList.contains('mes-pfill')) side.style.height = Math.max(260, grid.offsetHeight) + 'px'; else side.style.height = ''; }
+		if (window.ResizeObserver) new ResizeObserver(function () { sizeSide(); var e = eff(); if (!sim.classList.contains('gy-tv-' + e)) setTimeout(apply, 0); dirty = true; }).observe(grid);
 		$('gy-tgc').addEventListener('click', function () { st.c = !st.c; apply(); });
-		/* layout: bar on top (default), side panel, or controls over the picture (they fade when the mouse is still) */
-		function lay() { var l = st.l || 'top'; sim.classList.toggle('gy-lay-side', l === 'side'); sim.classList.toggle('gy-lay-over', l === 'over'); $('gy-lay').value = l; apply(); dirty = true; setTimeout(function () { dirty = true; }, 80); }
-		$('gy-lay').addEventListener('change', function () { st.l = this.value; try { localStorage.setItem('mes-gyroscope:view', JSON.stringify(st)); } catch (e) { /* */ } lay(); });
+		$('gy-tgn').addEventListener('click', function () { st.n = !(st.n || sim.classList.contains('gy-nonum')) ; if (!st.n && st.up === 'off') st.up = ''; apply(); });
+		$('gy-lay').addEventListener('change', function () { st.l = this.value; apply(); });
+		$('gy-tv').addEventListener('change', function () { st.tv = this.value; apply(); });
+		$('gy-up').addEventListener('change', function () { if (this.value === 'off') st.n = true; else { st.n = false; st.up = this.value; } apply(); });
+		$('gy-sflip').addEventListener('click', function () { st.sr = !st.sr; apply(); });
+		/* drag helper for the three grips */
+		function grip(el, axis, get, set, reset) {
+			var id = null, p0 = 0, v0 = 0;
+			el.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); id = e.pointerId; p0 = axis === 'x' ? e.clientX : e.clientY; v0 = get(); try { el.setPointerCapture(id); } catch (x) { /* */ } el.classList.add('is-drag'); });
+			el.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; set(v0, (axis === 'x' ? e.clientX : e.clientY) - p0); apply(); });
+			function end(e) { if (e.pointerId !== id) return; id = null; el.classList.remove('is-drag'); }
+			el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+			el.addEventListener('dblclick', function () { reset(); apply(); });
+			el.addEventListener('keydown', function (e) { var k = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (e.key === 'Home' || e.key === 'Enter') { reset(); apply(); e.preventDefault(); return; } if (!k) return; e.preventDefault(); set(get(), k * (e.shiftKey ? 80 : 20)); apply(); });
+		}
+		function frac(v) { return Math.max(0.15, Math.min(0.85, v)); }
+		grip($('gy-split'), 'x', function () { return eff() === 'below' ? (st.spb || 0.6) : (st.spr || 0.66); }, function (v0, d) {
+			var tv = eff(), size = tv === 'below' ? grid.clientHeight : grid.clientWidth; if (!size) return;
+			if (tv === 'below') st.spb = frac(v0 + d / size); else st.spr = frac(v0 + (tv === 'left' ? -d : d) / size);
+		}, function () { delete st.spb; delete st.spr; });
+		/* the split grip moves along x side by side, along y when stacked */
+		$('gy-split').addEventListener('pointerdown', function (e) { if (eff() === 'below') { e.stopImmediatePropagation(); belowDrag(e); } }, true);
+		function belowDrag(e) {
+			var el = $('gy-split'), id = e.pointerId, y0 = e.clientY, v0 = st.spb || 0.6; e.preventDefault(); try { el.setPointerCapture(id); } catch (x) { /* */ } el.classList.add('is-drag');
+			function mv(ev) { if (ev.pointerId !== id) return; st.spb = frac(v0 + (ev.clientY - y0) / Math.max(1, grid.clientHeight)); apply(); }
+			function end(ev) { if (ev.pointerId !== id) return; el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); el.classList.remove('is-drag'); }
+			el.addEventListener('pointermove', mv); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+		}
+		grip(pg, 'y', function () { return st.ph || 0.55; }, function (v0, d) { var h = side.clientHeight || 1; st.ph = frac(v0 + d / h); }, function () { delete st.ph; });
+		grip(swg, 'x', function () { return st.sw || 340; }, function (v0, d) { var max = Math.max(260, sim.clientWidth - 320); st.sw = Math.round(Math.max(220, Math.min(max, v0 + (st.sr ? -d : d)))); }, function () { delete st.sw; });
+		/* over the picture: the panel fades when the mouse is still; the picture moves down so the top is not under the panel */
 		var fadeT = 0;
-		function wake() { sim.classList.remove('gy-faded'); clearTimeout(fadeT); fadeT = setTimeout(function () { if (sim.classList.contains('gy-lay-over') && !sim.querySelector('.gy-head:hover, .gy-head :focus')) sim.classList.add('gy-faded'); }, 2500); }
-		sim.addEventListener('pointermove', wake); sim.addEventListener('focusin', wake); sim.addEventListener('pointerdown', wake);
-		lay(); wake();
-		$('gy-tgn').addEventListener('click', function () { st.n = !st.n; apply(); });
-		apply();
+		function overOff() {
+			if (!sim.classList.contains('gy-lay-over') || sim.classList.contains('gy-noctl') || sim.classList.contains('gy-faded')) return 0;
+			var cv = $('gy-3d').getBoundingClientRect(), hb = head.getBoundingClientRect();
+			return Math.max(0, Math.min(cv.height * 0.4, hb.bottom - cv.top)) / 2;
+		}
+		function wake() { sim.classList.remove('gy-faded'); OVY = overOff(); dirty = true; clearTimeout(fadeT); fadeT = setTimeout(function () { if (sim.classList.contains('gy-lay-over') && !sim.querySelector('.gy-head:hover, .gy-head :focus')) { sim.classList.add('gy-faded'); OVY = 0; dirty = true; } }, 2500); }
+		sim.addEventListener('pointermove', function (e) { if (!e.buttons) wake(); }); sim.addEventListener('focusin', wake);
+		var oldApply = apply; apply = function () { oldApply(); OVY = overOff(); };
+		apply(); wake();
+		window.MESGyroView = { st: st, apply: function () { apply(); } };
 	})();
 
 	/* ---------------- wiring ---------------- */

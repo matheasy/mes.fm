@@ -25,23 +25,30 @@
 						<div class="gy-simbar" id="gy-simbar">
 							<button type="button" id="gy-play" class="gy-btn gy-btn--pri" aria-pressed="false">▶ Play</button>
 							<button type="button" id="gy-restart" class="gy-btn" title="Back to the start">↺ Start</button>
-							<label class="gy-inl">Speed <select id="gy-speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option></select></label>
-							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
+							<span class="gy-spd" role="group" aria-label="Playback speed"><button type="button" class="gy-btn" id="gy-spdm" title="Slower (key [ )" aria-label="Slower">−</button><button type="button" class="gy-btn gy-spdv" id="gy-spdv" title="Playback speed: click for a list, or type one" aria-haspopup="true" aria-expanded="false">1.00×</button><button type="button" class="gy-btn" id="gy-spdp" title="Faster (key ] )" aria-label="Faster">+</button><span class="gy-spdpop" id="gy-spdpop" hidden></span></span>
+							<span class="gy-scrubw"><input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run"><span class="gy-mark" id="gy-mark" hidden title="Marker (key J jumps here)"></span></span>
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
 							<span class="gy-fsz" role="group" aria-label="Text size"><button type="button" class="gy-btn" id="gy-fsm" title="Smaller text">A−</button><button type="button" class="gy-btn gy-fsv" id="gy-fsr" title="Normal size">100%</button><button type="button" class="gy-btn" id="gy-fsp" title="Bigger text">A+</button></span>
 							<label class="gy-inl">Layout <select id="gy-lay"><option value="top">Bar on top</option><option value="side">Side panel</option><option value="over">Over the picture</option></select></label>
+							<label class="gy-inl">Top view <select id="gy-tv" title="Where the view from above goes (key T)"><option value="right">Right</option><option value="left">Left</option><option value="below">Below</option><option value="off">Hidden</option></select></label>
+							<label class="gy-inl">Laws &amp; answers <select id="gy-up"><option value="under">Under the picture</option><option value="panel">In the side panel</option><option value="off">Hidden</option></select></label>
+							<button type="button" class="gy-btn" id="gy-sflip" hidden>⇄ Side</button>
+							<button type="button" class="gy-btn" id="gy-keys" title="Keyboard shortcuts: see and change them (key ?)">⌨ Keys</button>
 						</div>
 						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
 						</div>
 						<button type="button" class="gy-edge gy-edge--top" id="gy-tgc" aria-pressed="true"></button>
-						<div class="gy-simgrid" data-mes-stage="1">
+						<div class="gy-simgrid" id="gy-simgrid" data-mes-stage="1" data-mes-grip="mes-gyroscope:gh" data-mes-grip-min="220">
 							<div class="gy-view"><canvas id="gy-3d" tabindex="0" role="img" aria-label="3D view of the top. Drag to turn the view, scroll or pinch to zoom."></canvas>
 								<div class="gy-status" id="gy-status" aria-live="polite"></div>
-								<div class="gy-vhint"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">blue line = path of the centre of mass</b> · Drag to turn · scroll to zoom · the drawn spin is slowed down so you can see it</div></div>
+								<div class="gy-flash" id="gy-flash" aria-live="polite"></div>
+								<div class="gy-vhint"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">blue line = path of the centre of mass</b> · drag to turn · right-drag, Shift-drag or two fingers to move · scroll or pinch to zoom · double-click resets · the drawn spin is slowed down so you can see it</div></div>
+							<div class="gy-split" id="gy-split" role="separator" tabindex="0" aria-label="Drag to share the space between the two views" title="Drag to resize · double-click: back to normal"></div>
 							<div class="gy-view gy-view--top"><canvas id="gy-top" role="img" aria-label="Seen from above: the path of the tip and of the centre of mass"></canvas>
-								<div class="gy-vhint gy-vhint--key"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">centre of mass</b> <span class="gy-dot gy-dot--tip"></span><b class="gy-ktip">tip</b> · dashed = circle of radius l sin θ</div></div>
+								<div class="gy-vhint gy-vhint--key"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">centre of mass</b> <span class="gy-dot gy-dot--tip"></span><b class="gy-ktip">tip</b> · dashed = circle of radius l sin θ · drag to move, scroll to zoom</div></div>
 						</div>
 						<button type="button" class="gy-edge gy-edge--bot" id="gy-tgn" aria-pressed="true"></button>
+						<div class="gy-pgrip" id="gy-pgrip" role="separator" tabindex="0" aria-label="Drag to share the side panel between the controls and the laws" title="Drag to resize · double-click: back to normal"></div>
 						<div class="gy-uses">
 							<div class="gy-usecol"><div class="gy-usesh">Laws the simulator uses every step</div>
 							<div id="gy-uses"></div></div>
@@ -340,6 +347,8 @@
 						<p>A bigger ball, a lighter top or a shorter stem all make rising easier. A sharp point (<span class="mes-tex">\(a = 0\)</span>) never rises.</p>
 					</div></details>
 					<p><b>When does it stop rising?</b> Only while the contact point <b>slides</b>. As the tilt gets smaller the sliding slows (it goes with <span class="mes-tex">\(\sin\theta\)</span>), and the centre of mass starts to move. Once friction can stop the sliding altogether, the ball <b>rolls</b> round a small circle instead, nothing slides, and the tilt stops changing. In the simulator this usually happens at a tilt of 5° to 30°, depending on <span class="mes-tex">\(\mu\)</span> and the spin. <b>A rolling ball tip carries the top along</b>, like a wheel, at about <span class="mes-tex">\(a\,\omega_3\sin\theta\)</span>: 2 m/s for a 3 mm ball at 12,000 rpm. Getting there, the friction can make the top skip off the surface for moments. That is what this hard-contact model gives; a real tip and surface give a little and lose energy in each bump, so a real top wanders and skitters, but less. The views follow the top so it stays on screen. With spin friction on, the spin keeps falling, and below (17) the top sinks again.</p>
+					<p id="s2gyro"><span class="gy-src gy-src--mdl">Model choice</span> <b>A gyroscope's round tip</b> (<i>Round tip: Gyroscope, does not spin</i>). In a toy gyroscope only the rotor spins. The round tip is on the frame, and the frame only turns as the axis moves. For this tip the simulator gives the ball the frame's turning, <span class="mes-tex">\(\boldsymbol\omega - \omega_3\,\hat e_3\)</span>, instead of the whole top's <span class="mes-tex">\(\boldsymbol\omega\)</span>, and it holds the frame (taken as weightless) from turning about its own axis, so the twist that friction puts on the frame does not reach the rotor. Then the <span class="mes-tex">\(a\,\omega_3\)</span> part of (16) is gone: the spin does not scrub the contact point, and <b>a gyroscope tip cannot rise in this model</b>, whatever its radius.</p>
+					<p><b>Is that the same as a sharp tip (a = 0)?</b> Almost, but not quite. <span class="gy-src gy-src--der">Derived here</span> The pivot is the ball's centre, <span class="mes-tex">\(a\)</span> above the surface, and as the axis goes round, the frame turns at <span class="mes-tex">\(\Omega(\hat z - \cos\theta\,\hat e_3)\)</span>. With the ball's centre still, its bottom point would then slide at <span class="mes-tex">\(a\,\Omega\sin\theta\cos\theta\)</span>; when friction can stop that, the ball <b>rolls</b> instead and its centre goes round a small circle of radius about <span class="mes-tex">\(a\sin\theta\cos\theta\)</span> (1.5 mm for a 3 mm ball at 45°). Nothing slides, so nothing is lost, and the tilt stays where it was, just as for a sharp tip held by friction. <span class="gy-src gy-src--mdl">Model choice</span> Left out: the frame's own mass and the drag of the rotor's bearing, which in a real gyroscope slowly turn the frame about its axis.</p>
 					<div class="gy-vals" data-vals="rise"></div>
 				</section>
 

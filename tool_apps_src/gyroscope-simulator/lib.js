@@ -19,8 +19,10 @@
 
 	/* Defaults in page units. surf = surface id from SURFACES (sets mu; "dimple" = tip held in one spot).
 	   start: auto = the steady start the surface allows (tip still if friction can hold it, else centre of mass still). */
-	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', stop: 0, stopU: 's', tipr: 0, mount: 'surface', bm: 15, rmodel: 'main', g: 9.81, T: 30 };
-	/* tipr = radius of a rounded (ball) tip in mm, 0 = sharp point. h = from the bottom of the tip to the disc centre along the axis.
+	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', stop: 0, stopU: 's', tipr: 0, tipk: 'spin', mount: 'surface', bm: 15, rmodel: 'main', g: 9.81, T: 30 };
+	/* tipk: 'spin' = the ball tip is part of the spinning top (a spinning top); 'still' = the ball is on a frame that does not spin about the axis,
+	   only the rotor inside does (a gyroscope). Model choice for 'still': the frame is weightless and does not turn about its own axis.
+	   tipr = radius of a rounded (ball) tip in mm, 0 = sharp point. h = from the bottom of the tip to the disc centre along the axis.
 	   The lever arm used everywhere, p.l, is from the ball's centre to the centre of mass: l = h - a. rmodel: rising model (only 'main' = mainstream for now). */
 
 	/* Coefficients of friction, metal tip on the surface. Typical values from the Engineering ToolBox table
@@ -46,7 +48,7 @@
 	/* page units -> SI */
 	G.si = function (u) {
 		var p = {};
-		p.m = u.m / 1000; p.R = u.D / 2000; p.t = u.t / 1000; p.a = Math.max(0, Math.min((+u.tipr || 0), u.h * 0.8)) / 1000; p.l = u.h / 1000 - p.a;
+		p.m = u.m / 1000; p.R = u.D / 2000; p.t = u.t / 1000; p.a = Math.max(0, Math.min((+u.tipr || 0), u.h * 0.8)) / 1000; p.l = u.h / 1000 - p.a; p.gyro = u.tipk === 'still';
 		p.w3 = u.rpm * 2 * PI / 60; p.th = u.tilt * D2R; p.g = u.g || 9.81; p.T = u.T || 30;
 		var mt = u.mount || (u.surf === 'dimple' ? 'dimple' : 'surface');
 		p.tip = mt === 'dimple' ? 'fixed' : mt === 'turn' ? 'turn' : mt === 'block' ? 'block' : 'glass';
@@ -112,12 +114,13 @@
 		return slip > 0 ? -mag : (slip < 0 ? mag : 0);
 	};
 	/* spin above which a rounded tip rises (fast top): a w3 > Omega l with Omega = m g l / (I3 w3)  =>  w3 > l sqrt(m g / (a I3)) */
-	G.riseSpin = function (p) { return p.a > 0 ? p.l * Math.sqrt(p.m * p.g / (p.a * p.I3)) : Infinity; };
+	G.canRise = function (p) { return p.a > 0 && !p.gyro; };
+	G.riseSpin = function (p) { return G.canRise(p) ? p.l * Math.sqrt(p.m * p.g / (p.a * p.I3)) : Infinity; };
 	/* which steady start: 'tip' (tip still, I1 root) or 'com' (centre of mass still, I1c root) */
 	G.startMode = function (p, want) {
 		if (want === 'tip' || want === 'com') return want;
 		if (p.held) return 'tip';
-		if (p.a > 0) return 'com'; /* a ball tip cannot stay put while it spins: its contact point slides */
+		if (G.canRise(p)) return 'com'; /* a ball tip cannot stay put while it spins: its contact point slides */
 		var s = G.steady(p.I1, p.I3, p.w3, p.mgl, p.th);
 		return s.ok && p.mu >= G.muHold(s.slow, p.l, p.th, p.g) ? 'tip' : 'com';
 	};
@@ -177,7 +180,10 @@
 		var R = qmat(q), e3 = [R[2], R[5], R[8]], wb = [y[10], y[11], y[12]], ww = mv(R, wb);
 		var sB = [-p.l * e3[0], -p.l * e3[1], -p.l * e3[2]]; /* ball centre (or sharp tip) from the centre of mass */
 		var s = p.held || !p.a ? sB : [sB[0], sB[1], sB[2] - p.a]; /* contact point from the centre of mass: straight below the ball centre */
-		var v = [y[3], y[4], y[5]], tipV = [v[0] + ww[1] * s[2] - ww[2] * s[1], v[1] + ww[2] * s[0] - ww[0] * s[2], v[2] + ww[0] * s[1] - ww[1] * s[0]];
+		/* gyroscope tip (p.gyro): the ball is on the frame, which turns with the axis but not about it: its angular velocity is w minus the spin part w3 e3 */
+		var gyr = p.gyro && p.a > 0 && !p.held, dz = [s[0] - sB[0], s[1] - sB[1], s[2] - sB[2]];
+		var wt = gyr ? [ww[0] - wb[2] * e3[0], ww[1] - wb[2] * e3[1], ww[2] - wb[2] * e3[2]] : ww; /* angular velocity of the ball */
+		var v = [y[3], y[4], y[5]], vB = cross(ww, sB), vD = cross(wt, dz), tipV = [v[0] + vB[0] + vD[0], v[1] + vB[1] + vD[1], v[2] + vB[2] + vD[2]];
 		var tipP = [y[0] + s[0], y[1] + s[1], y[2] + s[2]];
 		var MU = p.mu, bx = y[13] || 0, by = y[14] || 0, bvx = y[15] || 0, bvy = y[16] || 0, wbase = y[17] || 0;
 		var az = p.held ? p.a : 0; /* height the held point (ball centre) or the contact point must stay at */
@@ -193,9 +199,15 @@
 		var Iw = [I[0] * wb[0], I[1] * wb[1], I[2] * wb[2]], gyro = cross(wb, Iw);
 		function acc(C) { /* C = contact force at the tip (world) -> [v dot, alpha body, tip acceleration] */
 			var vd = [C[0] / p.m, C[1] / p.m, C[2] / p.m - p.g];
-			var tc = cross(s, C), tq = [tq0[0] + tc[0], tq0[1] + tc[1], tq0[2] + tc[2]], tb = mtv(R, tq);
+			var tc = cross(s, C);
+			if (gyr) { var ta = dot(tc, e3); tc = [tc[0] - ta * e3[0], tc[1] - ta * e3[1], tc[2] - ta * e3[2]]; } /* the twist about the axis goes into the frame (held from turning), not the rotor */
+			var tq = [tq0[0] + tc[0], tq0[1] + tc[1], tq0[2] + tc[2]], tb = mtv(R, tq);
 			var ab = [(tb[0] - gyro[0]) / I[0], (tb[1] - gyro[1]) / I[1], (tb[2] - gyro[2]) / I[2]], aw = mv(R, ab);
-			var a1 = cross(aw, s), a2 = cross(ww, cross(ww, sB)); /* the contact point moves over the ball: its sliding changes by a_cm + alpha x s + w x (w x sB) */
+			var a2 = cross(ww, cross(ww, sB)), a1;
+			if (gyr) { /* ball's angular acceleration = d/dt of (w - w3 e3) = R (alpha_b with no 3 part + w_b x w_f,b) */
+				var af = mv(R, [ab[0] - wb[2] * wb[1], ab[1] + wb[2] * wb[0], 0]), x1 = cross(aw, sB), x2 = cross(af, dz);
+				a1 = [x1[0] + x2[0], x1[1] + x2[1], x1[2] + x2[2]];
+			} else a1 = cross(aw, s); /* the contact point moves over the ball: its sliding changes by a_cm + alpha x s + w x (w x sB) */
 			return { vd: vd, ab: ab, pa: [vd[0] + a1[0] + a2[0], vd[1] + a1[1] + a2[1], vd[2] + a1[2] + a2[2]] };
 		}
 		var a0 = acc([0, 0, 0]), C, slip = Math.hypot(tipV[0], tipV[1]), Nraw;

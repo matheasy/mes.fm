@@ -498,7 +498,7 @@
 },
 "/gyroscope-simulator":{
 "added":"2026-11-24",
-"updated":"2026-12-13",
+"updated":"2026-12-14",
 "type":"Simulation"
 },
 "/hand-anatomy":{

@@ -86,5 +86,16 @@ ok(Math.hypot(Lb.bx, Lb.by) < 0.05, "block on a frictionless table circles near 
 var pbh = P({ mount: "block", tipr: 3, mu: 0.6, rpm: 5000, T: 3 }), rbh = G.runner(pbh, {}).all();
 ok(Math.hypot(rbh.rows[rbh.rows.length - 1].bx, rbh.rows[rbh.rows.length - 1].by) < 1e-4, "block with enough friction stays still");
 
+/* gyroscope tip (round tip that does not spin): never rises; with enough friction it rolls without sliding (energy kept), on a small circle */
+var pgy = P({ tipr: 3, tipk: "still", surf: "x", mu: 0.6, rpm: 2500, tilt: 45, T: 10 }), rgy = G.runner(pgy, {}).all(), Lg = rgy.rows[rgy.rows.length - 1];
+ok(!G.canRise(pgy) && G.riseSpin(pgy) === Infinity, "gyroscope tip: (17) gives no rising spin");
+near((Lg.E - rgy.rows[0].E) / rgy.rows[0].E, 0, 1e-5, "gyroscope tip held by friction: energy kept (it rolls)");
+ok(Math.abs(Lg.th - pgy.th) < 0.6 * Math.PI / 180, "gyroscope tip: tilt stays within 0.6 degrees");
+var gxs = rgy.rows.filter(function (r) { return r.t > 2; }).map(function (r) { return [r.tx, r.ty]; }), gw = 0;
+gxs.forEach(function (a) { gxs.forEach(function (b) { gw = Math.max(gw, Math.hypot(a[0] - b[0], a[1] - b[1])); }); });
+near(gw / 2, pgy.a * Math.sin(pgy.th) * Math.cos(pgy.th), 0.5e-3, "gyroscope tip: ball rolls round a circle of radius about a sin th cos th");
+var pgy2 = P({ tipr: 3, tipk: "still", surf: "x", mu: 0.4, rpm: 6000, T: 4 }), rgy2 = G.runner(pgy2, {}).all();
+ok(rgy2.rows[rgy2.rows.length - 1].th >= pgy2.th - 0.002, "gyroscope tip at 6000 rpm does not rise");
+
 console.log(pass + " passed, " + fail + " failed");
 if (fail) process.exit(1);

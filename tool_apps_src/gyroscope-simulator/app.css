@@ -72,20 +72,12 @@
 	.gy-inl select {font:inherit;padding:0.15em 0.3em;border-radius:0.35em;border:1px solid var(--gy-cardb);background:var(--gy-eqb);color:var(--gy-ink);}
 	#gy-scrub {flex:1;min-width:8em;accent-color:var(--accent);}
 	.gy-clock {font-variant-numeric:tabular-nums;font-size:0.9em;min-width:4.5em;text-align:right;}
-	.gy-simgrid {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0.5em;}
-	@media (max-width: 720px) {.gy-simgrid {grid-template-columns:1fr;}}
-	.gy-view {position:relative;height:26em;border-radius:0.5em;overflow:hidden;background:var(--gy-bg);border:1px solid var(--gy-line);}
-	.gy-view--top {height:26em;}
-	@media (max-width: 720px) {.gy-view {height:20em;} .gy-view--top {height:16em;}}
-	.gy-view canvas {position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;}
+						.gy-view canvas {position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;}
 	#gy-3d {touch-action:none;cursor:grab;}
 	.gy-vhint {position:absolute;left:0.5em;bottom:0.35em;right:0.5em;font-size:0.72em;color:var(--gy-dim);pointer-events:none;}
 	.gy-status {position:absolute;left:0.6em;top:0.5em;right:0.6em;font-size:0.82em;color:var(--gy-tx);pointer-events:none;text-shadow:0 1px 2px #000;}
-	.gy-ro {display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:0.45em;margin-top:0.55em;}
-	.gy-sim.mes-pfill .gy-view {height:auto;min-height:18em;}
-	.gy-sim.mes-pfill .gy-simgrid {flex:1;min-height:0;}
-	.gy-sim.mes-pfill .gy-view {height:100%;}
-	.gy-srcs ol li {margin-bottom:0.35em;}
+			.gy-sim.mes-pfill .gy-simgrid {flex:1;min-height:0;}
+		.gy-srcs ol li {margin-bottom:0.35em;}
 
 	/* 2026-12-13: numbered equations, proofs, simulator law list */
 	.gy-eqrow {display:flex;align-items:center;gap:0.6em;}
@@ -174,15 +166,6 @@
 	#gy .gy-rmnote--warn {color:#b45309;} html body.dark-mode #gy .gy-rmnote--warn {color:#fbbf24;}
 	.gy-warnline {padding:0.45em 0.7em;border-left:4px solid #d97706;background:rgba(217,119,6,.1);border-radius:0.3em;}
 	/* layouts of the simulator box */
-	#gy .gy-sim.gy-lay-side {display:grid !important;grid-template-columns:minmax(15em, 21em) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:0.8em;align-items:start;}
-	#gy .gy-sim.gy-lay-side > .gy-head {grid-column:1;grid-row:1;}
-	#gy .gy-sim.gy-lay-side > .gy-uses {grid-column:1;grid-row:2;max-height:none;}
-	#gy .gy-sim.gy-lay-side > .gy-simgrid {grid-column:2;grid-row:1 / span 3;position:sticky;top:0;}
-	#gy .gy-sim.gy-lay-side > .gy-edge {display:none;}
-	#gy .gy-sim.gy-lay-side .gy-simctl {flex-direction:column;align-items:stretch;}
-	#gy .gy-sim.gy-lay-side .gy-simgrid {grid-template-columns:1fr;}
-	#gy .gy-sim.mes-pfill.gy-lay-side {overflow:auto;}
-	#gy .gy-sim.mes-pfill.gy-lay-side .gy-view {height:calc(50vh - 1.2em);}
 	#gy .gy-sim.gy-lay-over {position:relative;}
 	#gy .gy-sim.gy-lay-over > .gy-head {position:absolute;top:0.9em;left:0.9em;right:0.9em;z-index:6;padding:0.4em 0.6em;border-radius:0.6em;background:rgba(11,18,32,.82);border:1px solid rgba(124,178,255,.25);color:#e8ecf5;transition:opacity .4s;}
 	#gy .gy-sim.gy-lay-over > .gy-head .gy-simbar {margin-bottom:0.3em;}
@@ -222,8 +205,91 @@
 	#gy .gy-simctl.gy-qmoreon .gy-qx {display:inline-flex;}
 	#gy .gy-simctl.gy-qmoreon .gy-qx[hidden] {display:none;}
 	#gy .gy-qmorebtn {align-self:center;font-weight:600;}
-	/* laws and live answers side by side when there is room */
-	@media (min-width: 1000px) {
-		#gy .gy-sim:not(.gy-lay-side) .gy-uses {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 1.6em;align-items:start;}
-		#gy .gy-sim.gy-nonum .gy-uses {display:none;}
-	}
+	/* 2026-12-14: the two views share the box: view from above right / left / below / hidden, with a grip between them */
+	.gy-simgrid {display:grid;height:var(--mes-gh, 27em);grid-template-columns:minmax(0,var(--gy-a,2fr)) 10px minmax(0,var(--gy-b,1fr));grid-template-rows:minmax(0,1fr);}
+	.gy-sim.gy-tv-below .gy-simgrid {height:var(--mes-gh, 42em);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--gy-a,3fr)) 10px minmax(0,var(--gy-b,2fr));}
+	.gy-sim.gy-tv-off .gy-simgrid {grid-template-columns:minmax(0,1fr);}
+	.gy-sim.gy-tv-off .gy-view--top, .gy-sim.gy-tv-off .gy-split {display:none;}
+	.gy-sim.gy-tv-left .gy-view--top {order:-2;} .gy-sim.gy-tv-left .gy-split {order:-1;}
+	.gy-sim.gy-tv-left .gy-simgrid {grid-template-columns:minmax(0,var(--gy-b,1fr)) 10px minmax(0,var(--gy-a,2fr));}
+	.gy-view {position:relative;height:100%;min-height:0;border-radius:0.5em;overflow:hidden;background:var(--gy-bg);border:1px solid var(--gy-line);}
+	.gy-split {position:relative;cursor:col-resize;touch-action:none;outline:none;}
+	.gy-split::before {content:"";position:absolute;left:3px;right:3px;top:50%;height:46px;margin-top:-23px;border-radius:3px;background:rgba(127,140,160,.45);}
+	.gy-sim.gy-tv-below .gy-split {cursor:row-resize;}
+	.gy-sim.gy-tv-below .gy-split::before {top:3px;bottom:3px;height:auto;left:50%;width:46px;margin:0 0 0 -23px;}
+	.gy-split:hover::before, .gy-split:focus-visible::before, .gy-split.is-drag::before, .gy-pgrip:hover::before, .gy-pgrip.is-drag::before, .gy-pgrip:focus-visible::before, .gy-swgrip:hover::before, .gy-swgrip.is-drag::before, .gy-swgrip:focus-visible::before {background:var(--accent);}
+	.gy-sim.mes-pfill .gy-simgrid {height:auto;flex:1;min-height:0;}
+	/* playback speed − 1.00× + with a list, marker on the time bar, big speed note on the picture */
+	.gy-spd {display:inline-flex;gap:0.15em;position:relative;align-items:center;}
+	.gy-spd .gy-btn {padding:0.3em 0.6em;}
+	.gy-spdv {min-width:4.4em;font-variant-numeric:tabular-nums;font-weight:700;}
+	.gy-spdpop {position:absolute;top:calc(100% + 4px);left:0;z-index:30;display:grid;grid-template-columns:repeat(4,auto);gap:0.25em;padding:0.45em;border-radius:0.5em;background:var(--gy-eqb);border:1px solid var(--gy-cardb);box-shadow:0 6px 20px rgba(0,0,0,.25);}
+	.gy-spdpop[hidden] {display:none;}
+	.gy-spdpop button {font:inherit;font-size:0.85em;padding:0.2em 0.45em;border-radius:0.35em;border:1px solid var(--gy-cardb);background:transparent;color:var(--gy-ink);cursor:pointer;font-variant-numeric:tabular-nums;}
+	#gy .gy-spdpop button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.gy-spdpop label {grid-column:1 / -1;font-size:0.85em;display:flex;gap:0.4em;align-items:center;}
+	.gy-spdpop input {width:5em;font:inherit;padding:0.15em 0.3em;border:1px solid var(--gy-cardb);border-radius:0.35em;background:var(--gy-eqb);color:var(--gy-ink);}
+	.gy-scrubw {position:relative;flex:1;min-width:8em;display:flex;align-items:center;}
+	.gy-scrubw #gy-scrub {width:100%;min-width:0;}
+	.gy-mark {position:absolute;top:-2px;width:3px;height:calc(100% + 4px);margin-left:-1px;background:#f59e0b;border-radius:2px;pointer-events:none;}
+	.gy-flash {position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);padding:0.25em 0.7em;border-radius:0.4em;background:rgba(0,0,0,.6);color:#fff;font-size:1.5em;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity .25s;}
+	#gy .gy-flash {color:#fff;}
+	.gy-flash.is-on {opacity:1;}
+	#gy-3d {cursor:grab;}
+	/* laws + answers: several columns, one line per answer (the note is cut to one line; hover shows all of it) */
+	.gy-uses {margin-top:0.5em;}
+	.gy-usesh {font-size:0.82em;margin:0.4em 0 0.25em;}
+	#gy-uses {grid-template-columns:repeat(auto-fill,minmax(19em,1fr));gap:0.15em 1.2em;}
+	#gy-uses .gy-use {font-size:0.82em;line-height:1.3;}
+	.gy-ro {display:grid;grid-template-columns:repeat(auto-fill,minmax(14.5em,1fr));gap:0.25em;margin-top:0.1em;}
+	.gy-ro .gy-v {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:0.5em;align-items:baseline;padding:0.2em 0.5em;font-size:0.8em;line-height:1.3;}
+	.gy-ro .gy-v .gy-vl {grid-column:1;min-width:0;}
+	.gy-ro .gy-v b {grid-column:2;font-size:1.08em;text-align:right;white-space:nowrap;}
+	.gy-ro .gy-v small {grid-column:1 / -1;font-size:0.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+	.gy-ro .gy-v .gy-eqb {font-size:0.85em;}
+	.gy-pgrip {display:none;}
+	/* side panel: resizable width (grip), left or right, controls + (optionally) laws and answers in it, split by a grip */
+	#gy .gy-sim.gy-lay-side {display:grid !important;grid-template-columns:var(--gy-sw,340px) 10px minmax(0,1fr);grid-template-rows:auto auto auto;align-items:start;}
+	#gy .gy-sim.gy-lay-side.gy-side-r {grid-template-columns:minmax(0,1fr) 10px var(--gy-sw,340px);}
+	#gy .gy-sim.gy-lay-side > .gy-side {grid-column:1;grid-row:1 / span 2;display:flex;flex-direction:column;min-height:0;overflow:hidden;position:sticky;top:0;}
+	#gy .gy-sim.gy-lay-side > .gy-swgrip {grid-column:2;grid-row:1 / span 2;align-self:stretch;position:relative;cursor:col-resize;touch-action:none;outline:none;}
+	.gy-swgrip::before {content:"";position:absolute;top:50%;left:3px;right:3px;height:46px;margin-top:-23px;border-radius:3px;background:rgba(127,140,160,.45);}
+	#gy .gy-sim.gy-lay-side > .gy-simgrid {grid-column:3;grid-row:1;}
+	#gy .gy-sim.gy-lay-side > .mes-hgrip {grid-column:3;grid-row:2;}
+	#gy .gy-sim.gy-lay-side > .gy-uses {grid-column:1 / -1;grid-row:3;}
+	#gy .gy-sim.gy-lay-side.gy-side-r > .gy-side, #gy .gy-sim.gy-lay-side.gy-side-r > .gy-swgrip {grid-column:3;} #gy .gy-sim.gy-lay-side.gy-side-r > .gy-swgrip {grid-column:2;}
+	#gy .gy-sim.gy-lay-side.gy-side-r > .gy-simgrid, #gy .gy-sim.gy-lay-side.gy-side-r > .mes-hgrip {grid-column:1;}
+	#gy .gy-sim.gy-lay-side > .gy-edge {display:none;}
+	#gy .gy-side > .gy-head {flex:1 1 auto;min-height:0;overflow:auto;padding-right:0.3em;}
+	#gy .gy-sim.gy-up-panel .gy-side > .gy-head {flex:0 0 var(--gy-ph,55%);}
+	#gy .gy-sim.gy-up-panel .gy-side > .gy-pgrip {display:block;flex:0 0 10px;position:relative;cursor:row-resize;touch-action:none;outline:none;}
+	.gy-pgrip::before {content:"";position:absolute;left:50%;top:3px;bottom:3px;width:46px;margin-left:-23px;border-radius:3px;background:rgba(127,140,160,.45);}
+	#gy .gy-side > .gy-uses {flex:1 1 0;min-height:0;overflow:auto;margin:0;padding-right:0.3em;}
+	#gy .gy-side #gy-uses, #gy .gy-side .gy-ro {grid-template-columns:1fr;}
+	#gy .gy-sim.gy-noctl .gy-side > .gy-head {display:none;} #gy .gy-sim.gy-noctl .gy-side > .gy-pgrip {display:none;}
+	#gy .gy-sim.gy-lay-side .gy-simctl {flex-direction:column;align-items:stretch;}
+	#gy .gy-sim.mes-pfill.gy-lay-side {grid-template-rows:minmax(0,1fr) auto auto;overflow:auto;}
+	#gy .gy-sim.mes-pfill.gy-lay-side > .gy-side {height:auto;align-self:stretch;}
+	#gy .gy-sim.mes-pfill.gy-lay-side > .gy-simgrid {height:100%;align-self:stretch;}
+	@media (max-width: 720px) {#gy .gy-sim.gy-lay-side, #gy .gy-sim.gy-lay-side.gy-side-r {display:block !important;} #gy .gy-sim.gy-lay-side > .gy-side {height:auto !important;position:static;max-height:60vh;} #gy .gy-sim.gy-lay-side > .gy-swgrip {display:none;}}
+	/* over the picture: a narrower panel, so more of the top stays in view */
+	#gy .gy-sim.gy-lay-over > .gy-head {right:auto;max-width:min(46em, calc(100% - 1.8em));}
+	#gy .gy-sim.gy-lay-over .gy-simgrid {height:var(--mes-gh, 34em);}
+	#gy .gy-sim.gy-lay-over.gy-tv-below .gy-simgrid {height:var(--mes-gh, 48em);}
+	/* keyboard shortcuts window */
+	#gy-pop.gy-pop--keys #gy-poph::after {content:none;}
+	.gy-klist h4 {margin:0.8em 0 0.3em;font-size:0.9em;color:var(--gy-mut);}
+	.gy-krow {display:grid;grid-template-columns:minmax(0,1fr) auto 7.5em 1.8em;gap:0.5em;align-items:center;padding:0.25em 0.3em;border-radius:0.4em;}
+	.gy-krow.is-chg {background:var(--gy-tbb);}
+	.gy-kname {font-size:0.92em;}
+	.gy-kkeys {display:flex;flex-wrap:wrap;gap:0.3em;justify-content:flex-end;}
+	.gy-kchip {display:inline-flex;border:1px solid var(--gy-cardb);border-radius:0.4em;overflow:hidden;}
+	.gy-kchip button, .gy-kadd, .gy-krst {font:inherit;font-size:0.85em;border:0;background:transparent;color:var(--gy-ink);cursor:pointer;padding:0.15em 0.45em;}
+	.gy-kchip.is-wait {border-color:var(--accent);}
+	.gy-kadd {border:1px dashed var(--gy-cardb);border-radius:0.4em;color:var(--gy-mut);}
+	#gy .gy-kchip kbd {font:inherit;font-weight:700;color:var(--gy-ink);background:transparent;}
+	.gy-kamt {font-size:0.85em;display:flex;gap:0.3em;align-items:center;color:var(--gy-mut);}
+	.gy-kamt input {width:4em;font:inherit;padding:0.1em 0.3em;border:1px solid var(--gy-cardb);border-radius:0.35em;background:var(--gy-eqb);color:var(--gy-ink);}
+	.gy-knote {padding:0.4em 0.6em;border-left:4px solid #d97706;background:rgba(217,119,6,.1);border-radius:0.3em;}
+	.gy-kfoot {display:flex;gap:0.5em;justify-content:flex-end;margin-top:0.8em;}
+	@media (max-width: 560px) {.gy-krow {grid-template-columns:1fr auto;} .gy-kamt {grid-column:1;}}
