@@ -14,7 +14,7 @@
 	/* ---------------- parameter fields ---------------- */
 	var FIELDS = [
 		{ k: 'rpm', label: 'Spin', unit: 'rpm', min: 300, max: 20000, step: 10, log: true },
-		{ k: 'tilt', label: 'Tilt at the start θ', unit: '°', min: 5, max: 60, step: 0.5 },
+		{ k: 'tilt', label: 'Tilt at the start θ', unit: '°', min: 5, max: 90, step: 0.5 },
 		{ k: 'mount', label: 'Where the tip sits', seg: G.MOUNTS.map(function (o) { return [o.id, o.name]; }) },
 		{ k: 'surf', label: 'Surface', surf: true },
 		{ k: 'mu', label: 'Friction μ', unit: '', min: 0, max: 1, step: 0.01, note: 'estimate' },
@@ -125,7 +125,7 @@
 			var i = qin[q.k]; i.r.value = Math.round(sliderPos(q.f, U[q.k]));
 			if (document.activeElement !== i.v) i.v.value = fmtIn(q.f, U[q.k]); fitBox(i.v);
 			if (q.k === 'mu') { i.el.hidden = held(); i.el.querySelector('span').textContent = U.mount === 'block' ? 'Block on surface μ' : 'Surface friction μ'; }
-			if (q.k === 'bm') { i.el.hidden = !(U.mount === 'turn' || U.mount === 'block'); i.el.querySelector('span').textContent = U.mount === 'turn' ? 'Turning base mass' : 'Ice block mass'; }
+			if (q.k === 'bm') { i.el.hidden = !(U.mount === 'turn' || U.mount === 'block'); i.el.querySelector('span').textContent = U.mount === 'turn' ? 'Turning post + cup mass' : 'Ice block mass'; }
 		});
 		$('gy-qrm').value = U.rmodel || 'main';
 		document.querySelectorAll('.gy-rmnote').forEach(function (el) { var pp = G.si(U), rs = Math.round(G.rpm(G.riseSpin(pp)));
@@ -395,7 +395,7 @@
 		var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1220'); g.addColorStop(1, '#16233d'); c.fillStyle = g; c.fillRect(0, 0, W, H);
 		/* glass: square with a 1 cm grid */
 		/* fixed to the ground (centred on where the tip started), sized once for the whole run, so it never moves */
-		var FZ = P.tip === 'block' ? -P.bs : P.tip === 'turn' ? -0.006 : 0; /* the floor sits under the block or the turning base */
+		var FZ = P.tip === 'block' ? -P.bs : P.tip === 'turn' ? -P.post : 0; /* the floor sits under the block or the turning base */
 		/* a big floor fixed to the ground: lines every 1 cm (every 10 cm brighter) at fixed places, fading out with distance, so there is no edge to jump */
 		var FR = pj.Dc * 1.3, step = 0.01, near = pj.Dc * 0.12, k0x = Math.floor((FOC[0] - FR) / step), k0y = Math.floor((FOC[1] - FR) / step), nk = Math.ceil(2 * FR / step), SEG = 10;
 		c.lineWidth = 1;
@@ -425,13 +425,19 @@
 			faces.forEach(function (f) { var nx = f[0][0] + f[1][0], ny = f[0][1] + f[1][1]; if (nx * (pj.pos[0] - bx0) + ny * (pj.pos[1] - by0) <= 0) return;
 				poly(c, [cz(f[0][0] * hb, f[0][1] * hb, 0), cz(f[1][0] * hb, f[1][1] * hb, 0), cz(f[1][0] * hb, f[1][1] * hb, -P.bs), cz(f[0][0] * hb, f[0][1] * hb, -P.bs)]); c.fillStyle = 'rgba(186,230,253,.35)'; c.fill(); c.strokeStyle = 'rgba(224,242,254,.6)'; c.lineWidth = 1; c.stroke(); });
 			poly(c, [cz(-hb, -hb, 0), cz(hb, -hb, 0), cz(hb, hb, 0), cz(-hb, hb, 0)]); c.fillStyle = 'rgba(224,242,254,.45)'; c.fill(); c.strokeStyle = 'rgba(240,249,255,.8)'; c.stroke();
-		} else if (P.tip === 'turn') { /* the turning base: a disc of radius 30 mm with spokes so its turning shows */
-			var tr = 0.03, TS = 32, top0 = [], bot0 = [];
-			for (var ti = 0; ti < TS; ti++) { var an = ti / TS * 2 * Math.PI; top0.push(P3([tr * Math.cos(an), tr * Math.sin(an), 0])); bot0.push(P3([tr * Math.cos(an), tr * Math.sin(an), -0.006])); }
-			poly(c, bot0); c.fillStyle = '#334155'; c.fill(); poly(c, top0); c.fillStyle = '#475569'; c.fill(); c.strokeStyle = '#94a3b8'; c.lineWidth = 1; c.stroke();
-			for (ti = 0; ti < 6; ti++) { var ang = (row.pb || 0) + ti * Math.PI / 3, e0 = P3([0, 0, 0]), e1 = P3([tr * Math.cos(ang), tr * Math.sin(ang), 0]); c.strokeStyle = ti ? '#cbd5e1' : '#fbbf24'; c.lineWidth = ti ? 1 : 2; c.beginPath(); c.moveTo(e0[0], e0[1]); c.lineTo(e1[0], e1[1]); c.stroke(); }
+		} else if (P.tip === 'turn') { /* a gyro stand: tripod on the table, a post that turns in its hub, a cup on top holding the spindle end */
+			var H = P.post, hubZ = -H + 0.006, legs = 0.06, blue = '#2563eb';
+			for (var lg = 0; lg < 3; lg++) { var la = lg * 2 * Math.PI / 3 + 0.3, l0 = P3([0, 0, hubZ]), l1 = P3([legs * Math.cos(la), legs * Math.sin(la), -H + 0.004]);
+				c.strokeStyle = '#9ca3af'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(l0[0], l0[1]); c.lineTo(l1[0], l1[1]); c.stroke(); c.fillStyle = blue; c.beginPath(); c.arc(l1[0], l1[1], 4, 0, 7); c.fill(); }
+			var hb0 = P3([0, 0, hubZ]); c.fillStyle = blue; c.beginPath(); c.arc(hb0[0], hb0[1], 7, 0, 7); c.fill();
+			var p0 = P3([0, 0, hubZ]), p1 = P3([0, 0, -0.008]); c.strokeStyle = '#d1d5db'; c.lineWidth = 3; c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.stroke();
+			/* the cup, with a stripe that turns with the post */
+			var cr = 0.006, CS = 20, ctop = [], cbot = [];
+			for (var ci = 0; ci < CS; ci++) { var an = ci / CS * 2 * Math.PI; ctop.push(P3([cr * Math.cos(an), cr * Math.sin(an), 0])); cbot.push(P3([cr * Math.cos(an), cr * Math.sin(an), -0.01])); }
+			poly(c, cbot); c.fillStyle = '#1d4ed8'; c.fill(); poly(c, ctop); c.fillStyle = blue; c.fill();
+			var sa = row.pb || 0, s0 = P3([cr * Math.cos(sa), cr * Math.sin(sa), 0]), s1 = P3([cr * Math.cos(sa), cr * Math.sin(sa), -0.01]); c.strokeStyle = '#fbbf24'; c.lineWidth = 2; c.beginPath(); c.moveTo(s0[0], s0[1]); c.lineTo(s1[0], s1[1]); c.stroke();
 		}
-		c.fillStyle = 'rgba(0,0,0,.35)'; poly(c, rimB.map(function (q) { return P3([q[0], q[1], P.tip === 'block' ? FZ : 0]); })); c.fill();
+		c.fillStyle = 'rgba(0,0,0,.35)'; poly(c, rimB.map(function (q) { return P3([q[0], q[1], P.tip === 'block' || P.tip === 'turn' ? FZ : 0]); })); c.fill();
 		/* trails: tip on the glass and centre of mass, last 3 s */
 		var i1 = idx(row.t), i0 = Math.max(0, i1 - nr(3));
 		/* trail: only the part near the top and in front of the camera (a top that travels leaves the rest behind) */
@@ -509,7 +515,7 @@
 			['9', 'Centre of mass: m a = m g + N + f', true],
 			['14', 'Turning about the centre of mass: (6) in the top\'s own axes (Euler\'s equations), with I₃ and I₁c from (1), (2)', true],
 			['4', 'Torques worked out as r × F from the actual forces (step 1 of proof (4))', true],
-			['12', 'Friction' + (P.a > 0 ? ' at the contact point under the ball' : '') + ': ' + (U.mount === 'dimple' ? 'tip held in a fixed dimple' : U.mount === 'turn' ? 'tip held in a dimple; the base turns freely and takes the spin friction' : U.mount === 'block' ? 'tip held in the ice block; the block sticks if μ(N) is enough, else slides with μN against its sliding' : 'sticks if μN is enough, else μN against the sliding') + ' · now: ' + (U.surf === 'dimple' ? 'held' : (stuck ? 'sticking' : 'sliding')), true],
+			['12', 'Friction' + (P.a > 0 ? ' at the contact point under the ball' : '') + ': ' + (U.mount === 'dimple' ? 'tip held in a fixed dimple' : U.mount === 'turn' ? 'spindle end held in the stand\'s cup; the post turns freely and takes the spin friction' : U.mount === 'block' ? 'tip held in the ice block; the block sticks if μ(N) is enough, else slides with μN against its sliding' : 'sticks if μN is enough, else μN against the sliding') + ' · now: ' + (U.surf === 'dimple' ? 'held' : (stuck ? 'sticking' : 'sliding')), true],
 			['14', 'N = whatever keeps the tip on the surface (must stay above 0)', true],
 			['15', P.stop > 0 ? 'Spin friction: a steady torque τ₀ = I₃ω₀ / ' + (P.stop >= 120 ? fx(P.stop / 60, 1) + ' min' : P.stop + ' s') + ' along the axis, against the spin' : 'Spin friction: off', true]
 		].filter(function (u) { return u[0] !== '15' || P.stop > 0; }).map(function (u) { return '<div class="gy-use"><button type="button" class="gy-eqb" data-proof="pf' + u[0] + '">(' + (u[0] === '14' ? '6' : u[0]) + ')</button><span>' + u[1] + '</span></div>'; }).join('');
@@ -533,7 +539,7 @@
 			V(P.a > 0 ? 'Contact point sliding' : 'Tip sliding speed', fx(row.slip * 1000, 1) + ' mm/s', U.mount !== 'surface' ? 'held in the dimple' : (sliding ? (P.a > 0 ? (row.th < (rows[Math.max(0, i - 10)].th) ? 'sliding forward: friction lifts the top' : 'sliding: friction lowers the top') : 'sliding') : (P.a > 0 ? 'not sliding: the ball rolls, no rising' : 'not sliding'))) +
 			V('Friction ' + eqb(10), fx(f / (P.m * P.g), 3) + ' × m g', U.mount !== 'surface' ? 'held: no limit' : 'limit μN = ' + fx(cap / (P.m * P.g), 3) + ' × m g') +
 			(P.tip === 'block' ? V('Ice block', fx((row.bv || 0) * 1000, 1) + ' mm/s', (row.bstick ? 'still: friction ' + fx((row.Fb || 0) / (P.m * P.g), 3) + ' × m g, limit μ(m + m_block)g = ' + fx(P.mu * (P.m + P.mb) / P.m, 3) + ' × m g' : 'sliding') + ' · moved ' + fx(Math.hypot(row.bx || 0, row.by || 0) * 1000, 1) + ' mm', row.bstick ? '' : 'gy-v--warn') : '') +
-			(P.tip === 'turn' ? V('Turning base', fx(G.rpm(row.wbase || 0), 0) + ' rpm', P.stop > 0 ? 'spun up by the spin friction it takes' : 'turn spin friction on to see it spin up') : '') +
+			(P.tip === 'turn' ? V('Stand post turning', fx(G.rpm(row.wbase || 0), 0) + ' rpm', P.stop > 0 ? 'spun up by the spin friction it takes' : 'turn spin friction on to see it spin up') : '') +
 			V('Push of the surface N', row.N > 0 ? fx(row.N / (P.m * P.g), 3) + ' × m g' : 'in the air', row.N > 0 ? 'must stay above 0' : 'the top has hopped off the surface', row.N > 0 ? '' : 'gy-v--warn') +
 			V('Centre of mass speed', fx(Math.hypot(row.vx, row.vy) * 1000, 0) + ' mm/s', P.a > 0 && row.stick ? 'ball rolling: ≈ a ω₃ sin θ = ' + fx(P.a * row.w3 * Math.sin(row.th) * 1000, 0) + ' mm/s' : 'flat speed');
 	}

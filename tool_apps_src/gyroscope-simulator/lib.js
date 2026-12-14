@@ -38,7 +38,7 @@
 	G.MOUNTS = [
 		{ id: 'surface', name: 'On the surface' },
 		{ id: 'dimple', name: 'In a dimple, fixed base' },
-		{ id: 'turn', name: 'In a dimple, base free to turn' },
+		{ id: 'turn', name: 'In a cup on a stand that turns' },
 		{ id: 'block', name: 'In a dimple on an ice block' }
 	];
 	G.surface = function (id) { for (var i = 0; i < G.SURFACES.length; i++) if (G.SURFACES[i].id === id) return G.SURFACES[i]; return null; };
@@ -52,7 +52,8 @@
 		p.tip = mt === 'dimple' ? 'fixed' : mt === 'turn' ? 'turn' : mt === 'block' ? 'block' : 'glass';
 		p.held = p.tip !== 'glass'; p.mu = (p.tip === 'fixed' || p.tip === 'turn') ? Infinity : +u.mu;
 		/* base: ice block of mass bm (cube of ice, 917 kg/m^3) or a turning disc of mass bm and radius 30 mm */
-		p.mb = Math.max(0.001, (+u.bm || 15) / 1000); p.bs = Math.cbrt(p.mb / 917); p.Ib = 0.5 * p.mb * 0.03 * 0.03;
+		p.mb = Math.max(0.001, (+u.bm || 15) / 1000); p.bs = Math.cbrt(p.mb / 917); p.Ib = 0.5 * p.mb * 0.006 * 0.006; /* turning part of a gyro stand: post + cup, radius ~6 mm */
+		p.post = p.tip === 'turn' ? 0.05 : 0; /* the stand holds the pivot 50 mm above the table */
 		p.b = 0; p.kp = 0; /* no air drag or precession friction in this step */
 		var I = G.inertia(p.m, p.R, p.t, p.l); p.I3 = I.I3; p.I1c = I.I1c; p.I1 = I.I1;
 		/* (15) spin friction: a steady torque tau0 along the axis that would stop the spin after u.stop seconds (0 = off) */
@@ -98,7 +99,7 @@
 	/* tilt at which the disc rim touches the surface: tan(th) = (l - t/2) / R */
 	G.fallTilt = function (p) {
 		/* lowest point of the disc rim: a + (l - t/2) cos(th) - R sin(th) = 0 (a = 0: tan th = (l - t/2) / R) */
-		var f = function (th) { return p.a + (p.l - p.t / 2) * Math.cos(th) - p.R * Math.sin(th); }, lo = 0, hi = Math.PI / 2;
+		var f = function (th) { return (p.post || 0) + p.a + (p.l - p.t / 2) * Math.cos(th) - p.R * Math.sin(th); }, lo = 0, hi = Math.PI / 2;
 		if (f(hi) > 0) return hi;
 		for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; if (f(mid) > 0) lo = mid; else hi = mid; }
 		return lo;
@@ -164,6 +165,7 @@
 		return { y: [x[0], x[1], x[2], v[0], v[1], v[2], q[0], q[1], q[2], q[3], wb[0], wb[1], wb[2], 0, 0, bv0[0], bv0[1], 0, 0], W0: W, I1e: I1e, mode: mode, note: note };
 	};
 
+	var HUB = 2e-7, HUB0 = 2e-6; /* N m s, N m: friction in a stand's hub (model choice: a little viscous + a little dry drag on the turning post) */
 	var BW = 300; /* constraint stabilisation (Baumgarte), rad/s */
 	var STICK_V = 0.002; /* m/s: a tip sliding slower than this may stick (if friction can hold it) */
 	var DELTA_SPIN = 1.0; /* rad/s: below this the dry spin friction is smoothed */
@@ -253,7 +255,7 @@
 		}
 		var a = acc(C);
 		var qd = qmul(q, [0, wb[0], wb[1], wb[2]]);
-		var wbd = p.tip === 'turn' && p.Ib > 0 ? ts * e3[2] / p.Ib : 0; /* the base takes the spin friction's reaction */
+		var wbd = p.tip === 'turn' && p.Ib > 0 ? (ts * e3[2] - HUB * wbase - HUB0 * wbase / Math.sqrt(wbase * wbase + 1)) / p.Ib : 0; /* the base takes the spin friction's reaction */
 		if (info) { info.bx = bx; info.by = by; info.bv = Math.hypot(bvx, bvy); info.bstick = bstick; info.Fb = Fb; info.wbase = wbase; info.C = C; info.N = Nraw; info.slip = slip; info.stick = stick; info.phd = phd; info.w3 = w3; info.e3 = e3; info.tip = tipP; info.ww = ww; }
 		return [v[0], v[1], v[2], a.vd[0], a.vd[1], a.vd[2], qd[0] / 2, qd[1] / 2, qd[2] / 2, qd[3] / 2, a.ab[0], a.ab[1], a.ab[2], bvx, bvy, abx, aby, wbd, wbase];
 	};
