@@ -15,6 +15,7 @@ export const SECTIONS = [
     id: "conspiracy-posts",
     title: "Posts",
     items: [
+  { href: "https://mes.fm/shooter-swastika-islamic-center", title: "Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔", image: "https://mes.fm/shooter-swastika-islamic-center/img/cnn-swastika-body-armor.jpg" },
   { href: "https://mes.fm/freemason-flat-earther", title: "Freemason Flat Earther? Cameron ThoMASON with Username @holisticnut33 🫓🌚👀" },
   { href: "https://mes.fm/space-hands-race", title: "Space Arms Race Commander Rockin' the Illuminati Space Hands Sign 🛰🛸🫶👀", image: "https://mes.fm/space-hands-race/img/space-hands-race.jpg" },
   { href: "https://mes.fm/yuri-bezmenov-ideological-subversion-quote", title: "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality", image: "https://mes.fm/yuri-bezmenov-ideological-subversion-quote/img/thumb.jpg" },

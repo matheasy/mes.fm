@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 03:23:45 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 03:24:05 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Hive Security Check</title>
+    <link>https://mes.fm/hive-security</link>
+    <guid isPermaLink="true">https://mes.fm/hive-security</guid>
+    <pubDate>Mon, 14 Dec 2026 03:24:05 GMT</pubDate>
+    <category>Tools</category>
+    <description>Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.</description>
+    <media:thumbnail url="https://mes.fm/img/hive-security-logo.png"/>
+  </item>
   <item>
     <title>Screenshot</title>
     <link>https://mes.fm/screenshot</link>
@@ -721,15 +730,6 @@
     <pubDate>Tue, 10 Nov 2026 17:31:19 GMT</pubDate>
     <category>Calculators</category>
     <description>de Broglie wavelength, photon energy, the uncertainty principle, tunnelling probability, particle in a box, the Bohr model, Compton shift and blackbody radiation, with every formula shown.</description>
-    <media:thumbnail url="https://mes.fm/img/quantum-logo.png"/>
-  </item>
-  <item>
-    <title>Quantum Lab</title>
-    <link>https://mes.fm/quantum</link>
-    <guid isPermaLink="true">https://mes.fm/quantum</guid>
-    <pubDate>Tue, 10 Nov 2026 17:31:19 GMT</pubDate>
-    <category>Tools</category>
-    <description>Watch a wave packet tunnel through a barrier, build double-slit stripes one particle at a time, run a Bell test on entangled pairs, send atoms through Stern-Gerlach magnets and explore hydrogen orbitals.</description>
     <media:thumbnail url="https://mes.fm/img/quantum-logo.png"/>
   </item>
 </channel>

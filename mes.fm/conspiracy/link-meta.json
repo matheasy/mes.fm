@@ -316,6 +316,22 @@
       {
         "label": "Telegram",
         "href": "https://t.me/meslinks/35766"
+      },
+      {
+        "label": "Follow MES Truth",
+        "href": "https://peakd.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 2",
+        "href": "https://www.youtube.com/@mestruth"
+      },
+      {
+        "label": "Follow MES Truth 3",
+        "href": "https://mes.fm/truth"
+      },
+      {
+        "label": "MES Conspiracy",
+        "href": "https://mes.fm/conspiracy"
       }
     ]
   },
@@ -538,6 +554,20 @@
       {
         "label": "More conspiracy links",
         "href": "https://mes.fm/conspiracy"
+      }
+    ]
+  },
+  "https://mes.fm/shooter-swastika-islamic-center": {
+    "image": "https://mes.fm/shooter-swastika-islamic-center/img/cnn-swastika-body-armor.jpg",
+    "watchLinks": [],
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-124838/@mestruth/re-peaksnaps-tq0rlz"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35774"
       }
     ]
   },
