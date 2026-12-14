@@ -780,6 +780,7 @@
 		{ id: "custom", name: "Custom", desc: "Then move it in the preview", at: "here" },
 		{ id: "zoomin", name: "Zoom in", desc: "1.5× bigger", at: "here" }, { id: "zoomout", name: "Zoom out", desc: "Back to the full frame", at: "here" },
 		{ id: "zoompan", name: "Zoom-n-pan", desc: "Draw a box on the preview", at: "here", rect: true },
+		{ id: "autozoom", name: "Auto zoom on clicks", desc: "Zooms to each click of a screen recording", at: "here" },
 		{ id: "slidein-l", name: "Slide in", desc: "From the left", at: "start" }, { id: "slidein-r", name: "Slide in", desc: "From the right", at: "start" },
 		{ id: "slidein-b", name: "Slide in", desc: "From below", at: "start" }, { id: "slideout-l", name: "Slide out", desc: "To the left", at: "end" },
 		{ id: "slideout-r", name: "Slide out", desc: "To the right", at: "end" }, { id: "fadein", name: "Fade in", desc: "From see-through", at: "start" },
@@ -1411,6 +1412,154 @@
 	V.History.prototype.redo = function () { if (this.i >= this.stack.length - 1) return null; this.i++; return this.stack[this.i]; };
 	V.History.prototype.canUndo = function () { return this.i > 0; };
 	V.History.prototype.canRedo = function () { return this.i < this.stack.length - 1; };
+
+
+	/* ---------- cursor effects for screen recordings (like OpenScreen): highlight, click ripples, a drawn cursor, auto zoom on clicks ----------
+	   Recorded cursor data belongs to the media file (m.cur, written by the recorder that made it: MES Notes "This notes page"); clicks marked by
+	   hand in the editor belong to the clip (c.mk, undoable). Data: { v:1, p:[ms,x,y, ...] moves, k:[ms,x,y,button, ...] clicks, hid } with x, y
+	   in 0..10000 over the whole picture of the file and ms = time in the file. Drawn by the compositor, so preview = export. */
+	V.CUR_K = 10000;
+	function rows(a, n, max) {
+		var out = []; if (!Array.isArray(a)) return out;
+		for (var i = 0; i + n <= a.length && out.length < max; i += n) {
+			var r = [], bad = false;
+			for (var j = 0; j < n; j++) { var x = +a[i + j]; if (!isFinite(x)) { bad = true; break; } r.push(Math.round(x)); }
+			if (bad || r[0] < 0) continue;
+			r[1] = V.clamp(r[1], -2000, 12000); r[2] = V.clamp(r[2], -2000, 12000); if (n === 4) r[3] = V.clamp(r[3], 0, 2);
+			out.push(r);
+		}
+		out.sort(function (x, y) { return x[0] - y[0]; });
+		return out;
+	}
+	function flatten(r) { var o = []; r.forEach(function (q) { o.push.apply(o, q); }); return o; }
+	// cursor data read from a recorder / storage: sane numbers, sorted by time; null when there is nothing
+	V.cursorClean = function (d) {
+		if (!d || typeof d !== "object") return null;
+		var p = flatten(rows(d.p, 3, 400000)), k = flatten(rows(d.k, 4, 20000));
+		if (!p.length && !k.length) return null;
+		return { v: 1, p: p, k: k, hid: !!d.hid, src: String(d.src || "").slice(0, 20) };
+	};
+	// the data a clip draws with: the file's recording plus the clicks marked by hand on the clip (c.mk = [[ms, x, y], ...])
+	V.curData = function (cur, mk) {
+		var hand = Array.isArray(mk) ? mk.filter(function (q) { return Array.isArray(q) && q.length >= 3; }).map(function (q) { return [q[0], q[1], q[2], 0]; }) : [];
+		if (!cur && !hand.length) return null;
+		if (!hand.length) return cur;
+		var k = rows((cur ? cur.k : []).concat(flatten(hand)), 4, 20000);
+		return { v: 1, p: cur ? cur.p : [], k: flatten(k), hid: cur ? cur.hid : false, src: cur ? cur.src : "hand" };
+	};
+	// index of the last row (stride n) with time <= ms, or -1
+	function lastAt(a, n, ms) {
+		var lo = 0, hi = a.length / n - 1, r = -1;
+		while (lo <= hi) { var m = (lo + hi) >> 1; if (a[m * n] <= ms) { r = m; lo = m + 1; } else hi = m - 1; }
+		return r;
+	}
+	// raw position at ms (0..10000): the pointer stays where it was during a long gap and moves only in the last 60 ms before the next sample
+	function rawAt(p, ms) {
+		var n = p.length / 3, i = lastAt(p, 3, ms);
+		if (i < 0) return [p[1], p[2]];
+		if (i >= n - 1) return [p[i * 3 + 1], p[i * 3 + 2]];
+		var t0 = p[i * 3], t1 = p[i * 3 + 3], a = Math.max(t0, t1 - 60), u = t1 > a ? V.clamp((ms - a) / (t1 - a), 0, 1) : 1;
+		return [p[i * 3 + 1] + (p[i * 3 + 4] - p[i * 3 + 1]) * u, p[i * 3 + 2] + (p[i * 3 + 5] - p[i * 3 + 2]) * u];
+	}
+	// where the cursor is at ms in the file: { x, y (0..1 of the picture), idle (ms since it last moved or clicked) }, or null.
+	// smooth = window in ms (0 = none): a weighted average of the positions around ms, so a jittery hand looks like a glide
+	V.cursorAt = function (d, ms, smooth) {
+		if (!d) return null;
+		var ki = d.k.length ? lastAt(d.k, 4, ms) : -1, lastClick = ki >= 0 ? d.k[ki * 4] : -Infinity;
+		if (!d.p.length) { if (ki < 0) return null; return { x: d.k[ki * 4 + 1] / V.CUR_K, y: d.k[ki * 4 + 2] / V.CUR_K, idle: ms - lastClick, click: true }; }
+		var x = 0, y = 0;
+		if (smooth > 0) {
+			var wsum = 0, N = 9;
+			for (var j = 0; j < N; j++) { var off = (j / (N - 1) - 0.5) * smooth, w = 1 - Math.abs(off) / (smooth * 0.5 + 1e-9) * 0.75, q = rawAt(d.p, ms + off); x += q[0] * w; y += q[1] * w; wsum += w; }
+			x /= wsum; y /= wsum;
+		} else { var r = rawAt(d.p, ms); x = r[0]; y = r[1]; }
+		var pi = lastAt(d.p, 3, ms), moved = pi >= 0 ? d.p[pi * 3] : -Infinity;
+		// a sample is written only when the pointer moves, so the time since the last one (or the last click) is how long it has been still
+		return { x: x / V.CUR_K, y: y / V.CUR_K, idle: ms - Math.max(moved, lastClick) };
+	};
+	// clicks that happened in the last dur ms before ms: [{ x, y, age (ms), b }]
+	V.clicksAt = function (d, ms, dur) {
+		var out = []; if (!d || !d.k.length) return out;
+		for (var i = lastAt(d.k, 4, ms); i >= 0; i--) { var age = ms - d.k[i * 4]; if (age > dur) break; out.push({ x: d.k[i * 4 + 1] / V.CUR_K, y: d.k[i * 4 + 2] / V.CUR_K, age: age, b: d.k[i * 4 + 3] }); }
+		return out;
+	};
+	// picture point (0..1 of a mw x mh file) -> frame pixels for a clip placed as r = V.place(...); k = frame px per file px
+	V.mediaToFrame = function (r, mx, my, mw, mh) { var kx = r.dw / Math.max(1e-9, r.sw), ky = r.dh / Math.max(1e-9, r.sh); return { x: r.dx + (mx * mw - r.sx) * kx, y: r.dy + (my * mh - r.sy) * ky, k: kx }; };
+	// frame pixels -> picture point (0..1); rot = the clip's turn in degrees (about the middle of r)
+	V.frameToMedia = function (r, fx, fy, mw, mh, rot) {
+		if (rot) { var q = V.rotPt(fx, fy, r.dx + r.dw / 2, r.dy + r.dh / 2, -rot); fx = q.x; fy = q.y; }
+		return { x: (r.sx + (fx - r.dx) * r.sw / Math.max(1e-9, r.dw)) / mw, y: (r.sy + (fy - r.dy) * r.sh / Math.max(1e-9, r.dh)) / mh };
+	};
+	// a clip's cursor-effect settings (c.cfx), defaults filled in; cursor = draw our own (bigger) cursor, on by default when the recording hid the real one
+	V.CFX_COLORS = ["#facc15", "#ef4444", "#22c55e", "#3b82f6", "#ffffff", "#a855f7"];
+	V.cfxOf = function (c, d) {
+		var o = Object.assign({ on: true, hl: true, ripple: true, cursor: !!(d && d.hid), size: 1, color: "#facc15", smooth: true, idle: true }, c && c.cfx || {});
+		o.on = o.on !== false; o.size = V.clamp(isFinite(+o.size) ? +o.size : 1, 0.3, 4); if (!/^#[0-9a-f]{6}$/i.test(o.color)) o.color = "#facc15";
+		return o;
+	};
+	V.RIPPLE_MS = 650; V.IDLE_MS = 2500;
+	// what to draw at ms for settings o: { pos: {x,y} or null, a (0..1: fades out when the cursor rests), ripples: [{x,y,u (0..1 grown)}] }
+	V.cfxFrame = function (d, ms, o) {
+		if (!d || !o || !o.on) return null;
+		var cur = V.cursorAt(d, ms, o.smooth ? 110 : 0), a = 1;
+		if (cur && o.idle && !cur.click) a = 1 - V.clamp((cur.idle - V.IDLE_MS) / 500, 0, 1);
+		if (cur && cur.click) a = 1 - V.clamp((cur.idle - 900) / 400, 0, 1);   // no movement recorded: show the spot only around each click
+		var rip = o.ripple ? V.clicksAt(d, ms, V.RIPPLE_MS).map(function (q) { return { x: q.x, y: q.y, u: q.age / V.RIPPLE_MS }; }) : [];
+		return { pos: cur && a > 0 ? { x: cur.x, y: cur.y } : null, a: a, ripples: rip };
+	};
+
+	/* auto zoom on clicks: clicks close together in time are one "session" (zoom in a little before the first, hold, pan to each new spot,
+	   zoom out after the last); returns plain animations (kind "autozoom") that are edited like any other afterwards */
+	V.AUTOZOOM = { zoom: 2, lead: 0.4, hold: 1.4, tin: 0.7, tout: 0.7, gap: 2.5, ease: "inout" };
+	// sessions in clip seconds: [{ a, b, stops: [{ t, x, y }] }] (x, y = 0..1 of the file's picture)
+	V.autoZoomPlan = function (d, c, o) {
+		o = Object.assign({}, V.AUTOZOOM, o || {});
+		if (!d || !d.k.length) return [];
+		var sp = c.speed || 1, len = V.dur(c), pts = [];
+		for (var i = 0; i < d.k.length; i += 4) { var s = d.k[i] / 1000; if (s < c.in - 1e-6 || s > c.out + 1e-6) continue; pts.push({ t: (s - c.in) / sp, x: d.k[i + 1] / V.CUR_K, y: d.k[i + 2] / V.CUR_K }); }
+		var out = [], cur = null, near = 0.3 / o.zoom;   // a click this far from the stop's centre (share of the picture) gets its own stop (a pan)
+		pts.forEach(function (p) {
+			var a = Math.max(0, p.t - o.lead - o.tin);
+			if (cur && (p.t - cur.last <= o.gap || a < cur.last + o.hold + o.tout)) {
+				var st = cur.stops[cur.stops.length - 1];
+				if (Math.hypot(p.x - st.x, p.y - st.y) <= near) { st.n++; st.x += (p.x - st.x) / st.n; st.y += (p.y - st.y) / st.n; }
+				else cur.stops.push({ t: p.t, x: p.x, y: p.y, n: 1 });
+				cur.last = p.t; return;
+			}
+			if (cur) out.push(cur);
+			cur = { a: a, last: p.t, stops: [{ t: p.t, x: p.x, y: p.y, n: 1 }] };
+		});
+		if (cur) out.push(cur);
+		return out.map(function (s) { return { a: s.a, b: Math.min(len, s.last + o.hold + o.tout), stops: s.stops.map(function (q) { return { t: q.t, x: q.x, y: q.y }; }) }; });
+	};
+	// the animations for a plan: s = the clip's own state, mw x mh the file, W x H the frame
+	V.autoZoomAnims = function (plan, c, mw, mh, W, H, o) {
+		o = Object.assign({}, V.AUTOZOOM, o || {});
+		var s = V.baseState(c), pos = { x: s.x, y: s.y, scale: s.scale, crop: { l: s.cl, t: s.ct, r: s.cr, b: s.cb } }, r = V.place(mw, mh, pos, W, H), len = V.dur(c), out = [];
+		function rectAt(q) { var f = V.mediaToFrame(r, q.x, q.y, mw, mh); return V.frameRect(f.x, f.y, W / o.zoom, W, H); }
+		plan.forEach(function (ses) {
+			var end = -1;
+			ses.stops.forEach(function (q, i) {
+				var d = o.tin, t = Math.max(0, q.t - o.lead - d);
+				if (i > 0) t = Math.max(t, end + 0.05);
+				if (t + d > len) d = Math.max(0.1, len - t);
+				if (t >= len - 0.05) return;
+				out.push({ id: V.uid("a"), t: Math.round(t * 1000) / 1000, d: Math.round(d * 1000) / 1000, ease: o.ease, kind: "autozoom", to: V.zoomToRect(s, rectAt(q), W, H) });
+				end = t + d;
+			});
+			if (end < 0) return;
+			var last = ses.stops[ses.stops.length - 1].t, ot = Math.max(end + 0.05, last + o.hold), od = o.tout;
+			if (ot + od > len) { ot = Math.max(end + 0.02, len - od); od = Math.max(0.1, len - ot); }
+			if (ot < len - 0.05) out.push({ id: V.uid("a"), t: Math.round(ot * 1000) / 1000, d: Math.round(od * 1000) / 1000, ease: o.ease, kind: "autozoom", to: { x: s.x, y: s.y, scale: s.scale } });
+		});
+		return out;
+	};
+	// a clip's animations with the auto zooms replaced (other animations kept when they don't overlap a new zoom)
+	V.withAutoZoom = function (c, auto) {
+		var keep = (c.anims || []).filter(function (a) { return a.kind !== "autozoom" && !auto.some(function (z) { return a.t < z.t + z.d && z.t < a.t + a.d; }); });
+		var all = keep.concat(auto).sort(function (x, y) { return x.t - y.t; });
+		return all.length ? all : null;
+	};
 
 	if (typeof module !== "undefined" && module.exports) module.exports = V;
 	root.MESVed = V;

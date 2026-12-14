@@ -932,7 +932,7 @@
 	   brave://flags/#file-system-access-api); elsewhere every save is a download. The link survives a reload (handle in IndexedDB). */
 	var proj = { h: null, name: "", lm: 0, savedRev: -1 }, FSA = !!window.showSaveFilePicker, rev = 0;
 	VE.on("change", function (label) { rev++; if (label === "restore") { proj.savedRev = rev; cloudRev = rev; } projState(); if (cloud) cloud.changed(vdoc); renderSync(); });   // the autosave coming back is not a new change
-	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, only: !!m.only || undefined }; }) }; }
+	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, only: !!m.only || undefined, cur: m.cur || undefined }; }) }; }
 	function projBlob() { return new Blob([JSON.stringify(projData(), null, 1)], { type: "application/json" }); }
 	function projFileName() { return (VE.P.name || "video").replace(/[\\/:*?"<>|]+/g, "-").replace(/(\.mesvideo)+$/i, "") + ".mesvideo"; }
 	function linkProject(h, lm) {
@@ -1032,6 +1032,7 @@
 				var blob = await VE.idbGet("blobs", "m:" + x.id).catch(function () { return null; });
 				var m = Object.assign({}, x, { state: blob ? "working" : "missing", status: blob ? "Opening..." : "Missing: add " + (x.origName || x.name) + " to relink it." });
 				if (blob) m.file = blob instanceof File ? blob : new File([blob], x.name);
+				m.cur = V.cursorClean(x.cur);
 				bin.push(m);
 			}
 			VE.bin = bin; VE.leaveGroup(0); VE.root = p; VE.sel = []; VE.hist = new V.History(200); VE.hist.push(JSON.stringify(p));
@@ -1443,6 +1444,7 @@
 		}
 		if (isPic(c)) h += pxSection(c);
 		if (c.type !== "audio" && c.type !== "text" && c.type !== "shape") h += asciiSection(c);
+		if ((c.type === "video" || isPic(c)) && !V.isGroup(c)) h += cursorSection(c);
 		if (c.type !== "audio") h += animSection(c);
 		if (V.isGroup(c)) { h += groupSound(c); var gsnd = soundsIn([c]); if (gsnd.length) h += soundSection(gsnd, c); }
 		h += linkSection(c);
@@ -1535,6 +1537,54 @@
 		insp.querySelectorAll("#vd-a-color [data-v]").forEach(function (b) { b.onclick = function () { A().color = b.getAttribute("data-v"); VE.commit("ASCII colours"); renderInsp(); }; });
 		[["vd-a-inv", "invert"], ["vd-a-scan", "scan"]].forEach(function (q) { var b = insp.querySelector("#" + q[0]); if (b) b.onclick = function () { A()[q[1]] = !A()[q[1]]; VE.commit("ASCII look"); renderInsp(); }; });
 	}
+	/* cursor effects of a screen recording + auto zoom on clicks (V.cfxOf / V.autoZoomPlan in lib.js, drawn by the compositor) */
+	function cursorSection(c) {
+		var m = VE.media(c.media), rec = m && m.cur, d = V.curData(rec, c.mk), o = V.cfxOf(c, d), nk = d ? d.k.length / 4 : 0, nm = (c.mk || []).length, marking = P.marking === c.id;
+		var h = '<div class="vd-sec" id="vd-cfxsec"><b>Cursor &amp; clicks</b>';
+		h += '<p class="vd-sub">' + (rec ? "Recorded with the cursor: " + (rec.p.length / 3) + " positions, " + (rec.k.length / 4) + " click" + (rec.k.length === 4 ? "" : "s") + "." : "No cursor data in this file (MES Notes records it with &ldquo;This notes page&rdquo;). Mark the clicks yourself: play the video and click where the cursor clicks.") + (nm ? " Marked by hand: " + nm + "." : "") + "</p>";
+		h += '<div class="vd-row"><button type="button" class="vd-btn vd-sm' + (marking ? " vd-primary" : "") + '" id="vd-cf-mark" aria-pressed="' + marking + '">' + (marking ? "&#10003; Marking clicks (Esc stops)" : "&#9673; Mark clicks on the preview") + "</button>" + (nm ? '<button type="button" class="vd-btn vd-sm" id="vd-cf-undo">Remove the last marked</button><button type="button" class="vd-btn vd-sm" id="vd-cf-clear">Remove all marked</button>' : "") + "</div>";
+		if (!d) return h + "</div>";
+		h += '<label class="vd-chk"><input type="checkbox" id="vd-cf-on"' + (o.on ? " checked" : "") + "> Show cursor effects</label>";
+		if (o.on) {
+			h += '<div class="vd-row">' + (d.p.length ? tog("vd-cf-hl", "Highlight", o.hl, "A soft circle where the cursor is") : "") + tog("vd-cf-rip", "Click rings", o.ripple, "A ring grows where it clicks") + (d.p.length ? tog("vd-cf-cur", "Big cursor", o.cursor, "Draw our own bigger cursor (best when the recording hid the real one)") + tog("vd-cf-sm", "Smooth", o.smooth, "Glide instead of following every shake of the hand") + tog("vd-cf-idle", "Hide when still", o.idle, "Fade the highlight out when the cursor rests") : "") + "</div>";
+			h += sld("vd-cf-size", "Size", Math.round(o.size * 100), 5, 30, 400, "%", "", 30, 300);
+			h += '<div class="vd-f"><span>Colour</span><div class="vd-swr" role="group" aria-label="Effect colour">' + V.CFX_COLORS.map(function (q) { return '<button type="button" data-cfc="' + q + '" style="background:' + q + '" aria-label="' + q + '" aria-pressed="' + (o.color === q) + '"></button>'; }).join("") + '<label class="vd-swc" title="Any colour"><input type="color" id="vd-cf-col" value="' + o.color + '" aria-label="Any colour"></label></div></div>';
+		}
+		if (nk) {
+			var az = UI.az || 2, nz = (c.anims || []).filter(function (a) { return a.kind === "autozoom"; }).length;
+			h += '<p class="vd-sub"><b>Auto zoom on clicks</b>: zooms in a little before each click, pans to the next one, zooms out after. Makes ordinary animations you can change or delete afterwards.</p>';
+			h += '<div class="vd-f"><span>Zoom</span>' + seg("vd-cf-az", [["1.5", "1.5×"], ["2", "2×"], ["2.5", "2.5×"], ["3", "3×"]], String(az), "How far to zoom in") + "</div>";
+			h += '<div class="vd-row"><button type="button" class="vd-btn vd-sm vd-primary" id="vd-cf-zoom">' + (nz ? "Make the auto zooms again" : "&#8853; Auto zoom on clicks") + "</button>" + (nz ? '<button type="button" class="vd-btn vd-sm" id="vd-cf-unzoom">Remove auto zooms (' + nz + ")</button>" : "") + "</div>";
+		}
+		return h + "</div>";
+	}
+	function bindCursor(c) {
+		var sec = insp.querySelector("#vd-cfxsec"); if (!sec) return;
+		var F = function () { var m = VE.media(c.media), d = V.curData(m && m.cur, c.mk); c.cfx = Object.assign({}, V.cfxOf(c, d), c.cfx || {}); return c.cfx; };
+		function on(id, fn) { var el = sec.querySelector("#" + id); if (el) el.onclick = fn; }
+		on("vd-cf-mark", function () { if (P.marking === c.id) P.setMarking(null); else { P.setMarking(c.id); if (!V.active(c, VE.t)) P.seek(c.start); toast("Click on the preview where the cursor clicks. Play the video and click along, or move the playhead and click. Esc stops.", 6000); } renderInsp(); });
+		on("vd-cf-undo", function () { if (!c.mk || !c.mk.length) return; var near = c.mk.slice().sort(function (a, b) { return Math.abs(a[0] / 1000 - V.srcAt(c, VE.t)) - Math.abs(b[0] / 1000 - V.srcAt(c, VE.t)); })[0]; c.mk = c.mk.filter(function (q) { return q !== near; }); if (!c.mk.length) c.mk = null; VE.commit("Remove a marked click"); });
+		on("vd-cf-clear", function () { c.mk = null; VE.commit("Remove marked clicks"); });
+		var ck = sec.querySelector("#vd-cf-on"); if (ck) ck.onchange = function () { F().on = ck.checked; VE.commit(ck.checked ? "Cursor effects" : "No cursor effects"); };
+		[["vd-cf-hl", "hl"], ["vd-cf-rip", "ripple"], ["vd-cf-cur", "cursor"], ["vd-cf-sm", "smooth"], ["vd-cf-idle", "idle"]].forEach(function (q) { on(q[0], function () { var f = F(); f[q[1]] = !f[q[1]]; VE.commit("Cursor effects"); }); });
+		var sz = sec.querySelector("#vd-cf-size");
+		if (sz) { INSP_LIVE["vd-cf-size"] = [function (v) { F().size = V.clamp(v / 100, 0.3, 4); }, "Cursor effect size"]; sz.onchange = function () { var v = parseFloat(sz.value); if (!isFinite(v)) return renderInsp(); F().size = V.clamp(v / 100, 0.3, 4); VE.commit("Cursor effect size"); }; }
+		sec.querySelectorAll("[data-cfc]").forEach(function (b) { b.onclick = function () { F().color = b.getAttribute("data-cfc"); VE.commit("Cursor effect colour"); }; });
+		var col = sec.querySelector("#vd-cf-col"); if (col) col.onchange = function () { F().color = col.value; VE.commit("Cursor effect colour"); };
+		sec.querySelectorAll("#vd-cf-az [data-v]").forEach(function (b) { b.onclick = function () { UI.az = +b.getAttribute("data-v"); saveUI(); renderInsp(); }; });
+		on("vd-cf-zoom", function () { VE.autoZoom(c); });
+		on("vd-cf-unzoom", function () { var L = (c.anims || []).filter(function (a) { return a.kind !== "autozoom"; }); c.anims = L.length ? L : null; VE.commit("Remove auto zooms"); });
+	}
+	// make the auto zoom animations of clip c from its clicks (recorded + marked); replaces earlier auto zooms
+	VE.autoZoom = function (c, quiet) {
+		var m = VE.media(c.media), d = V.curData(m && m.cur, c.mk);
+		if (!m || !m.w || !d || !d.k.length) { if (!quiet) toast("This clip has no clicks yet: mark them first (properties on the right: Cursor & clicks)."); return 0; }
+		var o = { zoom: UI.az || 2 }, plan = V.autoZoomPlan(d, c, o), an = V.autoZoomAnims(plan, c, m.w, m.h, VE.P.w, VE.P.h, o);
+		if (!an.length) { if (!quiet) toast("None of the clicks are inside the part of the file this clip shows."); return 0; }
+		c.anims = V.withAutoZoom(c, an); VE.commit("Auto zoom on clicks");
+		if (!quiet) toast("Auto zoom: " + plan.length + " zoom" + (plan.length === 1 ? "" : "s") + " on " + (d.k.length / 4) + " click" + (d.k.length === 4 ? "" : "s") + ". They are animations on the clip now: drag their arrows on the timeline or move the clip at their ends to change them.", 7000);
+		return an.length;
+	};
 	// /main_js/ascii-art.js (window.MESAscii) loads after the page; the preview redraws once it is there
 	var asciiLoading = null;
 	function loadAscii() {
@@ -1543,6 +1593,8 @@
 		return asciiLoading;
 	}
 	VE.loadAscii = loadAscii;
+	VE.on("cursor", function (m) { if (VE.selected().length) renderInsp(); toast(m.name + " was recorded with the cursor: its clips get a highlight and click rings. Select a clip for Auto zoom on clicks (Cursor & clicks, on the right).", 7000); });
+	VE.on("marking", function () { if (VE.selected().length) renderInsp(); });
 	setTimeout(loadAscii, 1200);
 	function wireRanges() {
 		insp.querySelectorAll(".vd-rng[data-for]").forEach(function (r) {
@@ -1590,7 +1642,7 @@
 		setNum("vd-i-x", function (v) { setP("x", v / 100); }, "Position"); setNum("vd-i-y", function (v) { setP("y", v / 100); }, "Position"); setNum("vd-i-scale", function (v) { setP("scale", V.clamp(v / 100, 0.01, 40)); }, "Size"); setNum("vd-i-op", function (v) { setP("op", V.clamp(v / 100, 0, 1)); }, "Opacity");
 		setNum("vd-i-rot", function (v) { setP("rot", V.clamp(v, -3600, 3600)); }, "Turn");
 		["l", "r", "t", "b"].forEach(function (k) { setNum("vd-i-c" + k, function (v) { setP("c" + k, V.clamp(v / 100, 0, 0.95)); }, "Crop"); });
-		bindAscii(c); bindPx(c);
+		bindAscii(c); bindPx(c); bindCursor(c);
 		insp.querySelectorAll("[data-pos]").forEach(function (b) { b.onclick = function () { var a = b.getAttribute("data-pos"), m = VE.media(c.media); c.x = 0.5; c.y = 0.5; if (a === "fit") c.scale = 1; if (a === "fill" && m && m.w) c.scale = Math.max(VE.P.w / m.w, VE.P.h / m.h) / Math.min(VE.P.w / m.w, VE.P.h / m.h); if (a === "pip") { c.scale = 0.3; c.x = 0.82; c.y = 0.8; } if (a === "center" && c.type === "text") c.y = 0.5; VE.commit("Position"); }; });
 		if (c.type === "shape") {
 			var S = c.shape, sl = function () { VE.preview.draw(); };
@@ -2299,7 +2351,7 @@
 			case "f": case "F": if (e.shiftKey) $("vd-fs").click(); else setPv(!app.classList.contains("vd-pvfill")); break;
 			case "+": case "=": VE.tl.zoom(VE.pps * 1.5); break; case "-": case "_": VE.tl.zoom(VE.pps / 1.5); break;
 			case "w": case "W": setWin(!UI.win); break;
-			case "Escape": if (P.picking()) P.cancelPick(); else if (app.classList.contains("vd-pvfill")) setPv(false); else if (UI.win) setWin(false); else if (VE.sel.length || !VE.path().length) { VE.sel = []; VE.emit("select"); } else VE.leaveGroup(); break;
+			case "Escape": if (P.picking()) P.cancelPick(); else if (P.marking) P.setMarking(null); else if (app.classList.contains("vd-pvfill")) setPv(false); else if (UI.win) setWin(false); else if (VE.sel.length || !VE.path().length) { VE.sel = []; VE.emit("select"); } else VE.leaveGroup(); break;
 			default: h = false;
 		}
 		if (h) e.preventDefault();
@@ -3024,7 +3076,7 @@
 		{ id: "pixelate", name: "Hide (pixelate)", desc: "Blur out a name or face", shape: { k: "pixelate", w: 0.2, h: 0.12, round: 0, px: 0.025 }, svg: '<g fill="#94a3b8"><rect x="8" y="10" width="7" height="7"/><rect x="22" y="10" width="7" height="7" fill="#64748b"/><rect x="15" y="17" width="7" height="7" fill="#cbd5e1"/><rect x="29" y="17" width="7" height="7"/><rect x="8" y="24" width="7" height="7" fill="#64748b"/><rect x="22" y="24" width="7" height="7" fill="#cbd5e1"/><rect x="15" y="10" width="7" height="7" fill="#475569"/><rect x="29" y="10" width="7" height="7" fill="#cbd5e1"/><rect x="15" y="24" width="7" height="7" fill="#94a3b8"/><rect x="29" y="24" width="7" height="7" fill="#475569"/><rect x="8" y="17" width="7" height="7" fill="#475569"/><rect x="22" y="17" width="7" height="7" fill="#94a3b8"/></g>' },
 		{ id: "badge", name: "Number badge", desc: "Step 1, 2, 3 ...", x: 0.2, y: 0.25, shape: { k: "badge", h: 0.1, fill: "#1d4ed8", color: "#1d4ed8", n: 1 }, svg: '<circle cx="22" cy="20" r="14" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><text x="22" y="26" text-anchor="middle" font-family="Arial" font-weight="700" font-size="17" fill="#fff">1</text>' }
 	];
-	var ANIM_ICO = { zoomin: "&#8853;", zoomout: "&#8854;", zoompan: "&#11034;", "slidein-l": "&#8680;", "slidein-r": "&#8678;", "slidein-b": "&#8679;", "slideout-l": "&#8678;", "slideout-r": "&#8680;", fadein: "&#9680;", fadeout: "&#9681;", scaleup: "&#10530;", scaledown: "&#10529;", popin: "&#10040;", spin: "&#10227;", tilt: "&#8635;", custom: "&#10148;" };
+	var ANIM_ICO = { autozoom: "&#9673;", zoomin: "&#8853;", zoomout: "&#8854;", zoompan: "&#11034;", "slidein-l": "&#8680;", "slidein-r": "&#8678;", "slidein-b": "&#8679;", "slideout-l": "&#8678;", "slideout-r": "&#8680;", fadein: "&#9680;", fadeout: "&#9681;", scaleup: "&#10530;", scaledown: "&#10529;", popin: "&#10040;", spin: "&#10227;", tilt: "&#8635;", custom: "&#10148;" };
 	var CARDS = {
 		titles: TITLES.map(function (t) { return { id: t.id, name: t.name, desc: t.desc, title: t }; }),
 		timers: TIMERS.map(function (t) { return { id: t.id, name: t.name, desc: t.desc, title: t }; }),
@@ -3065,6 +3117,7 @@
 		if (cat === "anim") {
 			var tgt = (clips || VE.selected()).filter(function (c) { var tr = V.track(VE.P, c.track); return c.type !== "audio" && !(tr && tr.lock); })[0];
 			if (!tgt) { toast("Select a video, picture or title first (or drag the animation onto one)."); return; }
+			if (cd.id === "autozoom") { VE.sel = [tgt.id]; VE.emit("select"); VE.autoZoom(tgt); return; }
 			VE.addAnim(cd.id, tgt, drop && drop.t != null ? drop.t : null); return;
 		}
 		var list = (clips || VE.selected()).filter(function (c) { var tr = V.track(VE.P, c.track); return !(tr && tr.lock); });

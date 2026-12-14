@@ -128,7 +128,7 @@
 			if (page) { dopt.preferCurrentTab = true; dopt.selfBrowserSurface = "include"; dopt.video.displaySurface = "browser"; }
 			else { dopt.selfBrowserSurface = "exclude"; dopt.systemAudio = o.sys ? "include" : "exclude"; dopt.monitorTypeSurfaces = "include"; dopt.surfaceSwitching = "include"; dopt.video.displaySurface = "monitor"; }
 			if (o.sys) dopt.audio.suppressLocalAudioPlayback = false;
-			var disp, mic;
+			var disp, mic; curBox = null;
 			navigator.mediaDevices.getDisplayMedia(dopt).then(function (s) {
 				disp = s; var vt = s.getVideoTracks()[0];
 				vt.addEventListener("ended", function () { if (rec) stop(); });
@@ -139,7 +139,7 @@
 					   picture to the page's box, so anything drawn over it would still show. */
 					var cropIt = function () { return window.CropTarget && vt.cropTo ? window.CropTarget.fromElement(api.stage).then(function (t) { return vt.cropTo(t); }) : Promise.reject(new Error("no crop")); };
 					var job = window.RestrictionTarget && vt.restrictTo ? window.RestrictionTarget.fromElement(api.stage).then(function (t) { return vt.restrictTo(t); }).catch(cropIt) : cropIt();
-					return job.catch(function () { api.toast("Your browser films the whole tab (it can't keep only the page). Chrome, Edge or Brave on a computer can."); });
+					return job.then(function () { curBox = "stage"; }, function () { curBox = "tab"; api.toast("Your browser films the whole tab (it can't keep only the page). Chrome, Edge or Brave on a computer can."); });
 				}
 			}).then(function () { return micStream().catch(function (e) { api.toast("No microphone: " + (e.message || e)); return null; }); }).then(function (m) {
 				mic = m;
@@ -189,14 +189,45 @@
 			function finish() {
 				disp.getTracks().forEach(function (t) { t.stop(); }); if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); if (ac) ac.close();
 				var type = (pick && pick.type) || mr.mimeType || "video/webm", blob = new Blob(chunks, { type: type.split(";")[0] }), ext = R.extOf(type);
-				done(blob, R.fileName("Notes recording", new Date(), ext), timer.elapsed(performance.now()));
+				var log = curStop(); done(blob, R.fileName("Notes recording", new Date(), ext), timer.elapsed(performance.now()));
+				if (log) curSave(blob.size, log);
 			}
-			rec = { mr: mr, disp: disp, mic: mic, again: function () { again = true; try { rec.mr.stop(); } catch (x) { again = false; } } };
-			mr.start(1000); timer.start(performance.now());
+			rec = { mr: mr, disp: disp, mic: mic, again: function () { again = true; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
+			mr.start(1000); timer.start(performance.now()); curStart();
 			$("nt-recbtn").hidden = true; $("nt-recbar").hidden = false; $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚";
 			clearInterval(tick); tick = setInterval(function () { $("nt-rectime").textContent = R.fmtTime(timer.elapsed(performance.now())); }, 250);
 			$("nt-rectime").textContent = "0:00"; mark(); api.recOn(true);
 			if (pick && pick.fallback) api.toast("Recording as WebM (this browser can't make MP4).");
+		}
+		/* cursor and clicks of a "This notes page" recording, for the Video Editor's cursor effects and auto zoom (mes.fm/video): positions in
+		   0..10000 over what is filmed (the page box when the browser keeps only the page, else the whole tab), times in ms of the recording
+		   (pauses left out). Kept in IndexedDB "mes-cursor" under the file's size in bytes, so the editor finds it when the file is handed
+		   over or opened later from a folder. Nothing is uploaded. */
+		var curBox = null, curLog = null, curLast = null;
+		function curPt(e) {
+			var b = curBox === "stage" ? api.stage.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+			if (b.width < 2 || b.height < 2) return null;
+			return [Math.round((e.clientX - b.left) / b.width * 10000), Math.round((e.clientY - b.top) / b.height * 10000)];
+		}
+		function curOn(e) {
+			if (!curLog || !rec || rec.mr.state !== "recording") return;
+			var q = curPt(e); if (!q) return; var t = Math.round(timer.elapsed(performance.now()));
+			if (e.type === "pointerdown") { curLog.k.push(t, q[0], q[1], e.button === 2 ? 2 : e.button === 1 ? 1 : 0); curLog.p.push(t, q[0], q[1]); curLast = [t, q[0], q[1]]; return; }
+			if (curLast && t - curLast[0] < 33) return;   // ~30 positions a second, only while it moves
+			if (curLast && Math.abs(q[0] - curLast[1]) < 4 && Math.abs(q[1] - curLast[2]) < 4) return;
+			curLog.p.push(t, q[0], q[1]); curLast = [t, q[0], q[1]];
+		}
+		function curStart() { curLog = curBox ? { p: [], k: [] } : null; curLast = null; if (!curLog) return; document.addEventListener("pointermove", curOn, { capture: true, passive: true }); document.addEventListener("pointerdown", curOn, { capture: true, passive: true }); }
+		function curStop() { document.removeEventListener("pointermove", curOn, true); document.removeEventListener("pointerdown", curOn, true); var l = curLog; curLog = null; return l && (l.p.length || l.k.length) ? l : null; }
+		function curSave(size, log) {
+			if (!window.indexedDB) return;
+			var r = indexedDB.open("mes-cursor", 1); r.onupgradeneeded = function () { r.result.createObjectStore("c"); };
+			r.onsuccess = function () {
+				var db = r.result, tx = db.transaction("c", "readwrite"), st = tx.objectStore("c"), now = Date.now(), cr = st.openCursor();
+				cr.onsuccess = function () { var c = cr.result; if (!c) return; if (!c.value || now - c.value.at > 90 * 86400e3) c.delete(); c.continue(); };
+				st.put({ v: 1, at: now, src: "notes", p: log.p, k: log.k, hid: false }, String(size));
+				tx.oncomplete = function () { db.close(); }; tx.onerror = function () { db.close(); };
+			};
 		}
 		function restart() { if (!rec || !rec.again) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
 		/* a picture of what is being recorded (the cropped page, or the shared screen), saved as a PNG */

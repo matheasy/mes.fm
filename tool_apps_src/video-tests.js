@@ -584,5 +584,54 @@ ok(V.customSlot(3, 12, 1, 10) === null && V.customSlot(3, -1, 1, 10) === null, "
 	ok(/3\n00:00:06,000 --> 00:00:07,000\nInside two/.test(srt), "caption cut where the group ends");
 	ok(V.capCues(p).length === 3 && /^WEBVTT/.test(V.toVTT(p)), "VTT too");
 }
+// cursor effects: data cleaning, position, clicks, mapping, auto zoom
+{
+	const d = V.cursorClean({ p: [200, 5000, 5000, 0, 1000, 1000, 100, 2000, 2000, "x", 1, 1], k: [1500, 9000, 1000, 0, 500, 2000, 2000, 7], hid: 1 });
+	eq(d.p, [0, 1000, 1000, 100, 2000, 2000, 200, 5000, 5000], "moves sorted, bad row dropped");
+	eq(d.k, [500, 2000, 2000, 2, 1500, 9000, 1000, 0], "clicks sorted, button clamped");
+	ok(d.hid === true && V.cursorClean({ p: [], k: [] }) === null && V.cursorClean(null) === null, "empty -> null");
+	const a = V.cursorAt(d, 100, 0); near(a.x, 0.2, 1e-9, "position at a sample"); near(a.idle, 0, 1e-9, "just moved");
+	// gap 100 -> 200: still until 140, then moves
+	near(V.cursorAt(d, 130, 0).x, 0.2, 1e-9, "holds during a gap"); near(V.cursorAt(d, 170, 0).x, 0.35, 1e-9, "moves in the last 60 ms");
+	near(V.cursorAt(d, 5000, 0).x, 0.5, 1e-9, "after the end: last spot"); near(V.cursorAt(d, 5000, 0).idle, 3500, 1e-9, "idle since the last click");
+	const sm = V.cursorAt(d, 100, 110); ok(sm.x > 0.18 && sm.x < 0.26, "smoothed stays near (" + sm.x + ")");
+	const cl = V.clicksAt(d, 1600, 650); ok(cl.length === 1 && Math.abs(cl[0].age - 100) < 1e-9 && cl[0].x === 0.9, "recent click found");
+	ok(V.clicksAt(d, 3000, 650).length === 0, "old clicks gone");
+	const only = V.curData(null, [[300, 4000, 6000]]); ok(only && only.p.length === 0 && only.k.length === 4, "hand clicks alone");
+	const ca = V.cursorAt(only, 500, 110); ok(ca.click && Math.abs(ca.x - 0.4) < 1e-9, "no moves: the last click is the spot");
+	ok(V.cfxFrame(only, 2000, V.cfxOf({}, only)).a === 0, "hand click spot fades after a while");
+	const both = V.curData(d, [[1000, 1, 2]]); eq(both.k.slice(4, 8), [1000, 1, 2, 0], "hand click merged in time order");
+	ok(V.cfxOf({}, d).cursor === true && V.cfxOf({ cfx: { cursor: false } }, d).cursor === false && V.cfxOf({ cfx: { size: 99 } }, null).size === 4, "settings");
+	const f = V.cfxFrame(d, 1700, V.cfxOf({}, d)); ok(f.ripples.length === 1 && f.ripples[0].u > 0.3 && f.ripples[0].u < 0.32, "ripple grows");
+	ok(V.cfxFrame(d, 9000, V.cfxOf({}, d)).a === 0 && V.cfxFrame(d, 9000, V.cfxOf({ cfx: { idle: false } }, d)).a === 1, "hides when still (unless turned off)");
+	// mapping both ways, with crop, scale and a turn
+	const r = V.place(1920, 1080, { x: 0.4, y: 0.6, scale: 1.7, crop: { l: 0.1, t: 0.05, r: 0, b: 0.2 } }, 1280, 720);
+	const fp = V.mediaToFrame(r, 0.3, 0.7, 1920, 1080), back = V.frameToMedia(r, fp.x, fp.y, 1920, 1080);
+	near(back.x, 0.3, 1e-9, "frame -> picture x"); near(back.y, 0.7, 1e-9, "frame -> picture y");
+	const r0 = V.place(1920, 1080, { x: 0.5, y: 0.5, scale: 1 }, 1920, 1080), mid = V.mediaToFrame(r0, 0.25, 0.5, 1920, 1080);
+	near(mid.x, 480, 1e-9, "full frame mapping"); near(mid.k, 1, 1e-9, "scale 1");
+	const rt = V.rotPt(mid.x, mid.y, 960, 540, 30), bk = V.frameToMedia(r0, rt.x, rt.y, 1920, 1080, 30); near(bk.x, 0.25, 1e-9, "undoes the turn");
+	// auto zoom: two clicks close together + one later far away
+	const z = V.cursorClean({ k: [2000, 2000, 2000, 0, 2600, 2100, 2050, 0, 3500, 8000, 8000, 0, 12000, 5000, 5000, 0] });
+	const c = clip({ start: 10, in: 1, out: 15 });
+	const plan = V.autoZoomPlan(z, c);
+	ok(plan.length === 2, "two sessions (" + plan.length + ")");
+	ok(plan[0].stops.length === 2, "far click in the first session is a pan");
+	near(plan[0].stops[0].t, 1, 1e-9, "clip time of the first click (file 2 s, clip starts at 1 s)");
+	ok(Math.abs(plan[0].stops[0].x - 0.205) < 1e-9, "close clicks averaged");
+	const an = V.autoZoomAnims(plan, c, 1920, 1080, 1920, 1080);
+	ok(an.length === 5 && an.every(a => a.kind === "autozoom"), "in, pan, out + in, out (" + an.length + ")");
+	ok(an.every((a, i) => i === 0 || a.t >= an[i - 1].t + an[i - 1].d - 1e-9), "animations don't overlap");
+	near(an[0].to.scale, 2, 1e-9, "zoom 2x"); near(an[2].to.scale, 1, 1e-9, "back to the full picture");
+	const s1 = V.stateAt(Object.assign({}, c, { anims: an }), an[0].t + an[0].d + 0.01), rr = V.place(1920, 1080, { x: s1.x, y: s1.y, scale: s1.scale }, 1920, 1080);
+	const sp = V.mediaToFrame(rr, 0.205, 0.2025, 1920, 1080); ok(sp.x >= 0 && sp.x <= 1920 && sp.y >= 0 && sp.y <= 1080, "the clicked spot is on screen when zoomed in");
+	const corner = V.mediaToFrame(rr, 0, 0, 1920, 1080); ok(corner.x <= 1e-6 && corner.y <= 1e-6, "zoom box kept inside the picture (no black edge)");
+	ok(V.autoZoomPlan(z, clip({ in: 20, out: 30 })).length === 0, "clicks outside the clip are skipped");
+	const sp2 = V.autoZoomPlan(z, clip({ start: 0, in: 0, out: 20, speed: 2 })); near(sp2[0].stops[0].t, 1, 1e-9, "speed halves the clip times");
+	const other = { id: "o", t: 0.1, d: 0.2, kind: "fadein", to: { op: 1 } }, keep = { id: "k", t: 13.5, d: 0.3, kind: "spin", to: { rot: 360 } }, old = { id: "z", t: 13, d: 1, kind: "autozoom", to: { scale: 3 } };
+	const merged = V.withAutoZoom(Object.assign({}, c, { anims: [other, keep, old] }), an);
+	ok(!merged.some(a => a.id === "z"), "old auto zooms replaced"); ok(merged.some(a => a.id === "k"), "other animations kept"); ok(!merged.some(a => a.id === "o"), "overlapping one dropped");
+	ok(V.animName(an[0]) === "Auto zoom on clicks", "named");
+}
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

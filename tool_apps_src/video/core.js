@@ -104,7 +104,7 @@
 	VE.idbDel = function (store, k) { return tx(store, "readwrite", function (s) { s.delete(k); }); };
 	function binMeta() {
 		return VE.bin.filter(function (m) { return m.state === "ready" || m.state === "working" || m.state === "missing"; }).map(function (m) {   // missing ones too: their names are what relinks them after a reload
-			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only };
+			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, cur: m.cur || null };
 		});
 	}
 	var saveTimer = null;
@@ -133,6 +133,7 @@
 	function status(m, s, pct) { m.status = s; if (pct != null) m.pct = pct; VE.emit("binItem", m); }
 	// make a media item usable: decode / analyse / convert. fresh = it came from the user just now (store its file)
 	VE.prepare = async function (m, fresh) {
+		var size0 = m.file && m.file.size;   // before a conversion: the recorder kept the cursor data under the size of the file it made
 		try {
 			if (m.kind === "image") {
 				var bmp = await createImageBitmap(m.file); m.bitmap = bmp; m.w = bmp.width; m.h = bmp.height; m.dur = Infinity;
@@ -161,6 +162,7 @@
 			m.url = m.url || URL.createObjectURL(m.file);
 			m.state = "ready"; m.status = ""; delete m.err;
 			VE.emit("binItem", m); VE.emit("mediaReady", m); VE.save();
+			if (m.kind === "video" && !m.cur && size0) VE.cursorFor(size0).then(function (d) { if (!d || m.cur) return; m.cur = d; VE.emit("binItem", m); VE.emit("cursor", m); VE.save(); try { VE.preview.draw(); } catch (e) { /* not ready */ } });
 			if (m.kind === "video" && !m.thumbTimes) VE.makeThumbs(m).catch(function () { /* thumbnails are optional */ });
 			else if (m.kind === "video" && m.thumbTimes) VE.loadThumbs(m);
 			if (m.kind === "video" && m.hasAudio && (!m.peaks || !m.wave || m.wave.r !== V.WAVE_RATE)) VE.makePeaks(m).catch(function () { /* optional */ });
@@ -168,6 +170,15 @@
 			m.state = "error"; m.status = (e && e.message) || "This file could not be used."; if (window.console) console.error("[video editor]", e);
 			VE.emit("binItem", m);
 		}
+	};
+	// cursor data a MES recorder kept for a file of this many bytes (IndexedDB "mes-cursor", written by MES Notes' recorder) -> cleaned data or null
+	VE.cursorFor = function (size) {
+		return new Promise(function (res) {
+			if (!window.indexedDB) return res(null);
+			var r = indexedDB.open("mes-cursor", 1); r.onupgradeneeded = function () { r.result.createObjectStore("c"); };
+			r.onerror = function () { res(null); };
+			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("c").objectStore("c").get(String(size)); g.onsuccess = function () { db.close(); res(V.cursorClean(g.result)); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
+		});
 	};
 	// mp4box: sample tables of the first video and audio tracks -> { ok, dur, w, h, fps, rot, vt, at } (vt / at hold codec, description, and per-sample arrays in decode order)
 	VE.analyzeMp4 = function (file) {
@@ -503,9 +514,42 @@
 					ctx.drawImage(tmp.canvas, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
 				} else ctx.drawImage(s.img, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
 			} catch (e) { /* a frame that is not ready yet */ }
+			if (!V.isGroup(c) && (c.mk || (VE.media(c.media) || {}).cur)) drawCfx(ctx, c, r, s, L[j].src);
 			if (turned) ctx.restore();
 		}
 		return L;
+	}
+	/* cursor effects of a screen recording (V.cfxFrame): a soft highlight where the cursor is, rings where it clicked, optionally our own
+	   bigger cursor (for recordings that hid the real one). Drawn over the clip's picture, inside its box, scaled with it (so a zoom makes them
+	   bigger too, like the cursor in the video) */
+	function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
+	var ARROW = [[0, 0], [0, 17], [4.2, 13.2], [7, 19.6], [9.8, 18.4], [7.2, 12.2], [12.4, 12.2]];
+	function drawCfx(ctx, c, r, s, src) {
+		var m = VE.media(c.media), d = V.curData(m && m.cur, c.mk); if (!d) return;
+		var o = V.cfxOf(c, d); if (!o.on) return;
+		var f = V.cfxFrame(d, src * 1000, o); if (!f || (!f.pos && !f.ripples.length)) return;
+		var ga = ctx.globalAlpha, base = 0.018 * s.w * o.size;
+		ctx.save(); ctx.beginPath(); ctx.rect(r.dx, r.dy, r.dw, r.dh); ctx.clip();
+		f.ripples.forEach(function (q) {
+			var p = V.mediaToFrame(r, q.x, q.y, s.w, s.h), e = 1 - Math.pow(1 - q.u, 3), rad = base * p.k * (0.5 + 1.9 * e), a = Math.pow(1 - q.u, 1.4);
+			ctx.globalAlpha = ga * a; ctx.fillStyle = rgba(o.color, 0.22); ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+			ctx.lineWidth = Math.max(1, base * p.k * 0.2 * (1 - 0.5 * q.u)); ctx.strokeStyle = o.color; ctx.stroke();
+		});
+		if (f.pos) {
+			var p = V.mediaToFrame(r, f.pos.x, f.pos.y, s.w, s.h), rad2 = base * p.k * 1.35;
+			if (o.hl) {
+				ctx.globalAlpha = ga * f.a; var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad2);
+				g.addColorStop(0, rgba(o.color, 0.5)); g.addColorStop(0.65, rgba(o.color, 0.32)); g.addColorStop(1, rgba(o.color, 0));
+				ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad2, 0, Math.PI * 2); ctx.fill();
+			}
+			if (o.cursor) {
+				var u = base * p.k / 9;
+				ctx.globalAlpha = ga * f.a; ctx.beginPath(); ARROW.forEach(function (q, i) { var x = p.x + q[0] * u, y = p.y + q[1] * u; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath();
+				ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 3 * u; ctx.shadowOffsetY = u;
+				ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.shadowColor = "transparent"; ctx.lineWidth = Math.max(1, 1.1 * u); ctx.lineJoin = "round"; ctx.strokeStyle = "#111111"; ctx.stroke();
+			}
+		}
+		ctx.restore(); ctx.globalAlpha = ga;
 	}
 	// a picture clip with the 3D parallax look: its depth cards seen by a camera moving over the clip's length (window.MESParallax,
 	// /parallax/js/parallax-engine.js). Until the picture is prepared (AI depth, first time ~27-50 MB model) the flat picture shows.

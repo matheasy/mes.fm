@@ -383,6 +383,11 @@
 			ctx.font = "700 " + Math.round(13 * dpr) + "px Arial, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; var msg = "Drag a box over the part to zoom to · Esc cancels", mw = ctx.measureText(msg).width;
 			ctx.fillStyle = "rgba(2,6,23,0.85)"; ctx.fillRect(CW / 2 - mw / 2 - 8 * dpr, 8 * dpr, mw + 16 * dpr, 22 * dpr); ctx.fillStyle = "#fde68a"; ctx.fillText(msg, CW / 2, 12 * dpr); ctx.restore();
 		}
+		if (P.marking && !pick) {
+			ctx.save(); ctx.font = "700 " + Math.round(13 * dpr) + "px Arial, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+			var mmsg = "Marking clicks: click where the cursor clicks (play and click along) · Esc stops", mmw = ctx.measureText(mmsg).width;
+			ctx.fillStyle = "rgba(2,6,23,0.85)"; ctx.fillRect(CW / 2 - mmw / 2 - 8 * dpr, 8 * dpr, mmw + 16 * dpr, 22 * dpr); ctx.fillStyle = "#fde68a"; ctx.fillText(mmsg, CW / 2, 12 * dpr); ctx.restore();
+		}
 		if (!VE.P.clips.length) {
 			ctx.save(); ctx.fillStyle = "#94a3b8"; ctx.font = Math.round(Math.min(fh / 18, 22 * dpr)) + "px Arial, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
 			ctx.fillText("Add videos, sound or pictures, then drag them onto the timeline", fx + fw / 2, fy + fh / 2); ctx.restore();
@@ -427,6 +432,19 @@
 	// zoom-n-pan: let the person draw a box of the frame's shape on the preview; cb(rect in frame px) or cb(null) when cancelled
 	P.pickRect = function (cb) { if (P.playing) P.pause(); pick = { cb: cb, r: null }; cv.style.cursor = "crosshair"; draw(); };
 	P.picking = function () { return !!pick; };
+	/* "mark clicks": while on, a click on the preview over the clip adds a click (for its ripple and the auto zoom) at the playhead, at that
+	   spot of its picture. Works while playing too, so a person can click along with the video. P.marking = the clip id */
+	P.marking = null;
+	P.setMarking = function (id) { P.marking = id || null; cv.style.cursor = P.marking ? "crosshair" : ""; draw(); VE.emit("marking"); };
+	function markAt(pt) {
+		var c = V.clip(VE.P, P.marking); if (!c || !V.active(c, VE.t)) { VE.emit("notice", c ? "Move the playhead onto the clip to mark its clicks." : "That clip is gone."); if (!c) P.setMarking(null); return true; }
+		var m = VE.media(c.media), r = m && VE.rectOf(ctx, c, VE.P.w, VE.P.h); if (!r) return true;
+		var q = V.frameToMedia(r, pt.x, pt.y, m.w, m.h, r.rot);
+		if (q.x < 0 || q.y < 0 || q.x > 1 || q.y > 1) { VE.emit("notice", "Click on the clip's picture."); return true; }
+		c.mk = (c.mk || []).concat([[Math.round(V.srcAt(c, VE.t) * 1000), Math.round(q.x * V.CUR_K), Math.round(q.y * V.CUR_K)]]).sort(function (a, b) { return a[0] - b[0]; });
+		VE.commit("Mark a click"); draw();
+		return true;
+	}
 	P.cancelPick = function () { if (!pick) return; var cb = pick.cb; pick = null; cv.style.cursor = ""; draw(); cb(null); };
 
 	/* ---------- pointer: move / resize / turn clips, pan (middle button, Space, empty pasteboard, two fingers), pinch and Ctrl+wheel zoom ---------- */
@@ -456,6 +474,7 @@
 		if (e.button > 0) return;
 		var pt = toFrame(e);
 		if (pick) { pick.p0 = pt; pick.r = null; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+		if (P.marking && markAt(pt)) { e.preventDefault(); return; }
 		if (P.playing) P.pause();
 		var PW = VE.P.w, PH = VE.P.h, L = V.layersAt(VE.P, VE.t), hitC = null, mode = "move", sel = VE.selected()[0], tol = 9 * dpr;
 		if (sel && sel.type !== "audio" && V.active(sel, VE.t)) {
