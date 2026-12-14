@@ -19,7 +19,9 @@
 
 	/* Defaults in page units. surf = surface id from SURFACES (sets mu; "dimple" = tip held in one spot).
 	   start: auto = the steady start the surface allows (tip still if friction can hold it, else centre of mass still). */
-	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', stop: 0, g: 9.81, T: 30 };
+	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', stop: 0, tipr: 0, rmodel: 'main', g: 9.81, T: 30 };
+	/* tipr = radius of a rounded (ball) tip in mm, 0 = sharp point. h = from the bottom of the tip to the disc centre along the axis.
+	   The lever arm used everywhere, p.l, is from the ball's centre to the centre of mass: l = h - a. rmodel: rising model (only 'main' = mainstream for now). */
 
 	/* Coefficients of friction, metal tip on the surface. Typical values from the Engineering ToolBox table
 	   "Friction - Coefficients for Common Materials and Surfaces" (range = the table's range, mu = the value we use). */
@@ -37,7 +39,7 @@
 	/* page units -> SI */
 	G.si = function (u) {
 		var p = {};
-		p.m = u.m / 1000; p.R = u.D / 2000; p.t = u.t / 1000; p.l = u.h / 1000;
+		p.m = u.m / 1000; p.R = u.D / 2000; p.t = u.t / 1000; p.a = Math.max(0, Math.min((+u.tipr || 0), u.h * 0.8)) / 1000; p.l = u.h / 1000 - p.a;
 		p.w3 = u.rpm * 2 * PI / 60; p.th = u.tilt * D2R; p.g = u.g || 9.81; p.T = u.T || 30;
 		p.tip = u.surf === 'dimple' ? 'fixed' : 'glass'; p.mu = p.tip === 'fixed' ? Infinity : +u.mu;
 		p.b = 0; p.kp = 0; /* no air drag or precession friction in this step */
@@ -83,11 +85,27 @@
 	/* (15) spin with a steady friction torque tau0: w3(t) = w0 - tau0 t / I3 */
 	G.spinAt = function (p, t) { return Math.max(0, p.w3 - p.tau0 * t / p.I3); };
 	/* tilt at which the disc rim touches the surface: tan(th) = (l - t/2) / R */
-	G.fallTilt = function (p) { return Math.atan2(Math.max(1e-6, p.l - p.t / 2), p.R); };
+	G.fallTilt = function (p) {
+		/* lowest point of the disc rim: a + (l - t/2) cos(th) - R sin(th) = 0 (a = 0: tan th = (l - t/2) / R) */
+		var f = function (th) { return p.a + (p.l - p.t / 2) * Math.cos(th) - p.R * Math.sin(th); }, lo = 0, hi = Math.PI / 2;
+		if (f(hi) > 0) return hi;
+		for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; if (f(mid) > 0) lo = mid; else hi = mid; }
+		return lo;
+	};
+	/* (16) rounded tip of radius a (fast top, centre of mass nearly still): the contact point slides at sin(th) (a w3 - Omega l) along e_phi.
+	   Forward sliding (a w3 > Omega l) makes friction lift the top: d(th)/dt = -mu m g (l + a cos th) / (I3 w3); backward: +mu m g (l + a cos th) / (I3 w3). */
+	G.riseRate = function (p, th, w3, W) {
+		w3 = w3 === undefined ? p.w3 : w3; W = W === undefined ? G.fastOmega(p, w3) : W;
+		var slip = p.a * w3 - W * p.l, mag = p.mu * p.m * p.g * (p.l + p.a * Math.cos(th)) / (p.I3 * w3);
+		return slip > 0 ? -mag : (slip < 0 ? mag : 0);
+	};
+	/* spin above which a rounded tip rises (fast top): a w3 > Omega l with Omega = m g l / (I3 w3)  =>  w3 > l sqrt(m g / (a I3)) */
+	G.riseSpin = function (p) { return p.a > 0 ? p.l * Math.sqrt(p.m * p.g / (p.a * p.I3)) : Infinity; };
 	/* which steady start: 'tip' (tip still, I1 root) or 'com' (centre of mass still, I1c root) */
 	G.startMode = function (p, want) {
 		if (want === 'tip' || want === 'com') return want;
 		if (p.tip === 'fixed') return 'tip';
+		if (p.a > 0) return 'com'; /* a ball tip cannot stay put while it spins: its contact point slides */
 		var s = G.steady(p.I1, p.I3, p.w3, p.mgl, p.th);
 		return s.ok && p.mu >= G.muHold(s.slow, p.l, p.th, p.g) ? 'tip' : 'com';
 	};
@@ -122,8 +140,8 @@
 		if (s.ok) W = s.slow; else { W = G.fastOmega(p); note = 'nosteady'; }
 		var q = qFromTilt(th, 0), R = qmat(q);
 		var ww = [e3[0] * (p.w3 - W * Math.cos(th)), e3[1] * (p.w3 - W * Math.cos(th)), e3[2] * (p.w3 - W * Math.cos(th)) + W];
-		var wb = mtv(R, ww), x = [p.l * e3[0], p.l * e3[1], p.l * e3[2]], v = [0, 0, 0];
-		if (mode === 'tip') v = cross(ww, x); /* tip at rest: centre of mass goes round it */
+		var wb = mtv(R, ww), x = [p.l * e3[0], p.l * e3[1], p.a + p.l * e3[2]], v = [0, 0, 0];
+		if (mode === 'tip') v = cross(ww, [x[0], x[1], x[2] - p.a]); /* tip (ball centre) at rest: centre of mass goes round it */
 		return { y: [x[0], x[1], x[2], v[0], v[1], v[2], q[0], q[1], q[2], q[3], wb[0], wb[1], wb[2]], W0: W, I1e: I1e, mode: mode, note: note };
 	};
 
@@ -136,7 +154,8 @@
 		var q = [y[6], y[7], y[8], y[9]], qn = Math.hypot(q[0], q[1], q[2], q[3]);
 		q = [q[0] / qn, q[1] / qn, q[2] / qn, q[3] / qn];
 		var R = qmat(q), e3 = [R[2], R[5], R[8]], wb = [y[10], y[11], y[12]], ww = mv(R, wb);
-		var s = [-p.l * e3[0], -p.l * e3[1], -p.l * e3[2]]; /* tip offset from centre of mass (world) */
+		var sB = [-p.l * e3[0], -p.l * e3[1], -p.l * e3[2]]; /* ball centre (or sharp tip) from the centre of mass */
+		var s = p.tip === 'fixed' || !p.a ? sB : [sB[0], sB[1], sB[2] - p.a]; /* contact point from the centre of mass: straight below the ball centre */
 		var v = [y[3], y[4], y[5]], tipV = [v[0] + ww[1] * s[2] - ww[2] * s[1], v[1] + ww[2] * s[0] - ww[0] * s[2], v[2] + ww[0] * s[1] - ww[1] * s[0]];
 		var tipP = [y[0] + s[0], y[1] + s[1], y[2] + s[2]];
 		var w3 = wb[2], c = e3[2], s2 = Math.max(1 - c * c, Math.pow(Math.sin(3 * D2R), 2));
@@ -152,7 +171,7 @@
 			var vd = [C[0] / p.m, C[1] / p.m, C[2] / p.m - p.g];
 			var tc = cross(s, C), tq = [tq0[0] + tc[0], tq0[1] + tc[1], tq0[2] + tc[2]], tb = mtv(R, tq);
 			var ab = [(tb[0] - gyro[0]) / I[0], (tb[1] - gyro[1]) / I[1], (tb[2] - gyro[2]) / I[2]], aw = mv(R, ab);
-			var a1 = cross(aw, s), a2 = cross(ww, cross(ww, s));
+			var a1 = cross(aw, s), a2 = cross(ww, cross(ww, sB)); /* the contact point moves over the ball: its sliding changes by a_cm + alpha x s + w x (w x sB) */
 			return { vd: vd, ab: ab, pa: [vd[0] + a1[0] + a2[0], vd[1] + a1[1] + a2[1], vd[2] + a1[2] + a2[2]] };
 		}
 		var a0 = acc([0, 0, 0]), C, slip = Math.hypot(tipV[0], tipV[1]), Nraw;

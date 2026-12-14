@@ -31,7 +31,7 @@
 	.gy-fl small {font-weight:400;color:var(--gy-mut);}
 	.gy-frow {display:flex;gap:0.4em;align-items:center;}
 	.gy-frow input[type=range] {flex:1;min-width:0;accent-color:var(--accent);}
-	.gy-frow input[type=number] {width:5.6em;font:inherit;font-size:0.9em;padding:0.2em 0.3em;border:1px solid var(--gy-cardb);border-radius:0.35em;background:var(--gy-eqb);color:var(--gy-ink);}
+	.gy-frow .gy-sfx > input {width:5.6em;font:inherit;font-size:0.9em;padding:0.2em 0.3em;border:1px solid var(--gy-cardb);border-radius:0.35em;background:var(--gy-eqb);color:var(--gy-ink);}
 	.gy-frow .gy-u {font-size:0.82em;color:var(--gy-mut);min-width:3.2em;}
 	.gy-seg {display:flex;flex-wrap:wrap;gap:0.3em;}
 	.gy-seg button {font:inherit;font-size:0.84em;padding:0.3em 0.7em;border-radius:999px;border:1px solid var(--gy-cardb);background:transparent;color:var(--gy-ink);cursor:pointer;}
@@ -143,11 +143,10 @@
 	.gy-qu {color:var(--gy-mut);min-width:2em;}
 	/* unit inside the number box */
 	#gy .gy-sfx {display:inline-block;position:relative;flex:none;}
-	#gy .gy-sfx > input {width:7.2em;padding-right:2.4em;box-sizing:border-box;}
-	#gy .gy-sfx.gy-nou > input {padding-right:1.8em;width:7.2em;}
+	#gy .gy-sfx > input {width:7.2em;min-width:6em;padding-right:2.4em;box-sizing:border-box;font-variant-numeric:tabular-nums;}
+	#gy .gy-sfx.gy-nou > input {padding-right:1.8em;}
 	#gy .gy-sfx > span:not(.ns-st) {color:var(--gy-mut);font-size:0.85em;}
-	#gy .gy-frow .gy-sfx > input {width:7.2em;}
-	/* hide the controls (top) or the laws + numbers (bottom) */
+		/* hide the controls (top) or the laws + numbers (bottom) */
 	#gy .gy-sim.gy-noctl .gy-simctl, #gy .gy-sim.gy-nonum .gy-uses {display:none;}
 	.gy-model {font:inherit;font-size:0.84em;padding:0.2em 0.7em;border-radius:999px;border:1px solid #d97706;background:rgba(217,119,6,.12);color:var(--gy-ink);cursor:pointer;}
 	html body.dark-mode #gy .gy-model {border-color:#fbbf24;background:rgba(251,191,36,.14);color:#fde68a;}
@@ -168,3 +167,6 @@
 	.gy-edge--bot {border-top:0;border-radius:0 0 0.6em 0.6em;margin-top:-1px;position:relative;z-index:1;}
 	.gy-edge:hover {color:#fff;background:#16233d;}
 	#gy .gy-sim.gy-noctl .gy-edge--top, #gy .gy-sim.gy-nonum .gy-edge--bot {background:var(--accent);border-color:var(--accent);color:#fff;}
+	@keyframes gyGlow {0%,100% {box-shadow:0 0 0 0 rgba(34,184,216,.0);} 50% {box-shadow:0 0 0 5px rgba(34,184,216,.45);}}
+	#gy .gy-btn--pri.gy-wait {animation:gyGlow 1.4s ease-in-out infinite;}
+	@media (prefers-reduced-motion: reduce) {#gy .gy-btn--pri.gy-wait {animation:none;outline:2px solid #22b8d8;}}

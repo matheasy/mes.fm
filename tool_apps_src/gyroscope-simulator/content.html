@@ -14,7 +14,7 @@
 			<div class="gy-main">
 				<h2 class="gy-h" id="step1">Step 1: how fast a spinning top precesses, and where its centre of mass goes</h2>
 				<p>A top spinning fast does not fall straight over. Its axis turns slowly round the vertical instead. That turning is <b>precession</b>. Below, every equation is numbered, and every one has a <b>step-by-step proof</b> under it (click "Proof"). The simulator at the end says which numbered equations it uses and checks the others against itself.</p>
-				<nav class="gy-toc" aria-label="Parts of step 1"><a href="#s1a">1a The top</a> <a href="#s1b">1b Forces and torque</a> <a href="#s1c">1c Angular momentum</a> <a href="#s1d">1d Precession (fast top)</a> <a href="#s1e">1e Precession (exact)</a> <a href="#s1f">1f Centre of mass and the surface</a> <a href="#s1g">1g Simulator</a> <a href="#s1src">Sources</a></nav>
+				<nav class="gy-toc" aria-label="Parts of step 1"><a href="#s1a">1a The top</a> <a href="#s1b">1b Forces and torque</a> <a href="#s1c">1c Angular momentum</a> <a href="#s1d">1d Precession (fast top)</a> <a href="#s1e">1e Precession (exact)</a> <a href="#s1f">1f Centre of mass and the surface</a> <a href="#s2">Step 2: Rising</a> <a href="#s1g">Simulator</a> <a href="#s1src">Sources</a></nav>
 
 				<!-- 1a -->
 				<section class="gy-sec" id="s1a">
@@ -244,6 +244,48 @@
 					<div class="gy-vals" data-vals="com"></div>
 				</section>
 
+				<!-- step 2 -->
+				<section class="gy-sec" id="s2">
+					<h3>Step 2: how a top rises (rising model: Mainstream)</h3>
+					<p><span class="gy-src gy-src--mdl">Model choice</span> In step 1 the tip was a sharp point, and sliding friction could only lower the top (13). Real tops that rise have a <b>rounded tip</b>: a small ball of radius <span class="mes-tex">\(a\)</span> on the end of the stem. Now <span class="mes-tex">\(l\)</span> is measured from the ball's centre <span class="mes-tex">\(B\)</span> to the centre of mass, and the ball touches the surface at the point <span class="mes-tex">\(P\)</span> straight below <span class="mes-tex">\(B\)</span>. The other rising models (Claude AI, MES, Owen Liang) come in later steps.</p>
+					<p><button type="button" class="gy-btn gy-btn--pri" id="gy-tryrise">Try it: rounded tip a = 3 mm on wood, spin 2500 rpm</button></p>
+					<div class="gy-two">
+						<div>
+							<p>The key: the ball is <b>off the spin axis at the contact point</b>. The spin carries the bottom of the ball sideways, so the contact point slides even when the ball's centre stays put. Friction pushes back on it, and that push has a lever arm that tilts the top <b>up</b>.</p>
+							<div class="gy-eqrow"><div class="gy-eq gy-eq--key mes-tex">\( \displaystyle \frac{d\theta}{dt} \approx -\,\frac{\mu\,m g\,(l + a\cos\theta)}{I_3\,\omega_3} \quad\text{while}\quad a\,\omega_3 > \Omega\,l \)</div><span class="gy-n">(16)</span></div>
+							<p class="gy-cap">the rising rate: minus = the tilt gets smaller, the top stands up <span class="gy-src gy-src--der">Derived here</span>; the same idea as Jellett (1872) and Perry's <i>Spinning Tops</i> <span class="gy-src gy-src--tb">[8], [9]</span></p>
+						</div>
+						<figure class="gy-fig"><svg id="gy-balldiag" viewBox="0 0 320 300" role="img" aria-label="The ball tip, its contact point, the sliding and the friction"></svg><figcaption>The ball tip, enlarged. The spin slides the contact point forward; friction pushes it back.</figcaption></figure>
+					</div>
+					<details class="gy-proof" id="pf16"><summary>Proof of (16)</summary><div class="gy-pb">
+						<ol>
+							<li><b>Where the contact point is.</b> A ball always touches a flat surface straight below its centre. From the centre of mass: <span class="mes-tex">\(\mathbf s = -l\,\hat{\mathbf e}_3 - a\,\hat{\mathbf z}\)</span>.</li>
+							<li><b>How fast the bit of ball touching the surface moves.</b> For a turning body, a point at <span class="mes-tex">\(\mathbf s\)</span> from the centre of mass moves at <span class="mes-tex">\(\mathbf v_{cm} + \boldsymbol\omega\times\mathbf s\)</span>. Take the centre of mass still (as in case B of 1f) and <span class="mes-tex">\(\boldsymbol\omega = \Omega\hat{\mathbf z} + \dot\psi\,\hat{\mathbf e}_3\)</span> with <span class="mes-tex">\(\dot\psi \approx \omega_3\)</span> (fast top).</li>
+							<li>Cross products, using <span class="mes-tex">\(\hat{\mathbf z}\times\hat{\mathbf e}_3 = \sin\theta\,\hat{\mathbf e}_\phi\)</span> (proof 8, step 6), <span class="mes-tex">\(\hat{\mathbf e}_3\times\hat{\mathbf e}_3 = 0\)</span>, <span class="mes-tex">\(\hat{\mathbf z}\times\hat{\mathbf z} = 0\)</span>:
+								<span class="mes-tex">\(\Omega\hat{\mathbf z}\times(-l\hat{\mathbf e}_3) = -\Omega l\sin\theta\,\hat{\mathbf e}_\phi\)</span> and <span class="mes-tex">\(\omega_3\hat{\mathbf e}_3\times(-a\hat{\mathbf z}) = +a\,\omega_3\sin\theta\,\hat{\mathbf e}_\phi\)</span>; the other two terms are 0.</li>
+							<li>So the contact point slides at <span class="mes-tex">\(\mathbf v_P = (a\,\omega_3 - \Omega l)\sin\theta\;\hat{\mathbf e}_\phi\)</span>. If <span class="mes-tex">\(a\omega_3 > \Omega l\)</span> it slides <b>forward</b> (the way the top precesses). With <span class="mes-tex">\(a = 0\)</span> this is step 2 of proof (13): backward.</li>
+							<li>(12): friction is against the sliding: <span class="mes-tex">\(\mathbf f = -\mu N\,\hat{\mathbf e}_\phi\)</span>.</li>
+							<li><b>Its torque about the centre of mass:</b> <span class="mes-tex">\(\mathbf s\times\mathbf f = \mu N\,\big(l\,\hat{\mathbf e}_3\times\hat{\mathbf e}_\phi + a\,\hat{\mathbf z}\times\hat{\mathbf e}_\phi\big)\)</span>.</li>
+							<li>From proof (13), step 4: <span class="mes-tex">\(\hat{\mathbf e}_3\times\hat{\mathbf e}_\phi = -\hat{\mathbf e}_\theta\)</span>. With <span class="mes-tex">\(\hat{\mathbf z} = \cos\theta\,\hat{\mathbf e}_3 - \sin\theta\,\hat{\mathbf e}_\theta\)</span>: <span class="mes-tex">\(\hat{\mathbf z}\times\hat{\mathbf e}_\phi = -\cos\theta\,\hat{\mathbf e}_\theta - \sin\theta\,(\hat{\mathbf e}_\theta\times\hat{\mathbf e}_\phi) = -\cos\theta\,\hat{\mathbf e}_\theta - \sin\theta\,\hat{\mathbf e}_3\)</span>.</li>
+							<li>So <span class="mes-tex">\(\mathbf s\times\mathbf f = -\mu N\,(l + a\cos\theta)\,\hat{\mathbf e}_\theta \;-\; \mu N a\sin\theta\,\hat{\mathbf e}_3\)</span>. The first part points the way the tilt gets <b>smaller</b>; the second slows the spin a little.</li>
+							<li>(6) along <span class="mes-tex">\(\hat{\mathbf e}_\theta\)</span>, as in proof (13), step 5: <span class="mes-tex">\(I_3\omega_3\,\dot\theta = -\mu N(l + a\cos\theta)\)</span>. With <span class="mes-tex">\(N \approx mg\)</span> that is (16). ∎</li>
+						</ol>
+						<p>If <span class="mes-tex">\(a\omega_3 < \Omega l\)</span> the sliding is backward, friction flips, and the same steps give the same size with a plus sign: the top sinks, like (13).</p>
+					</div></details>
+					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \omega_3 \;>\; l\,\sqrt{\frac{m g}{a\,I_3}} \)</div><span class="gy-n">(17)</span></div>
+					<p class="gy-cap">the spin above which a rounded tip rises <span class="gy-src gy-src--der">Derived here</span></p>
+					<details class="gy-proof" id="pf17"><summary>Proof of (17)</summary><div class="gy-pb">
+						<ol>
+							<li>(16) needs <span class="mes-tex">\(a\,\omega_3 > \Omega\,l\)</span>.</li>
+							<li>Put in the precession of a fast top, (7): <span class="mes-tex">\(\Omega = mgl/(I_3\omega_3)\)</span>. Then <span class="mes-tex">\(a\,\omega_3 > \dfrac{m g\,l^2}{I_3\,\omega_3}\)</span>.</li>
+							<li>Multiply by <span class="mes-tex">\(\omega_3/a\)</span> (both positive): <span class="mes-tex">\(\omega_3^2 > \dfrac{m g\,l^2}{a\,I_3}\)</span>. Take the square root. ∎</li>
+						</ol>
+						<p>A bigger ball, a lighter top or a shorter stem all make rising easier. A sharp point (<span class="mes-tex">\(a = 0\)</span>) never rises.</p>
+					</div></details>
+					<p><b>When does it stop rising?</b> Only while the contact point <b>slides</b>. As the tilt gets smaller the sliding slows (it goes with <span class="mes-tex">\(\sin\theta\)</span>), and the centre of mass starts to move. Once friction can stop the sliding altogether, the ball <b>rolls</b> round a small circle instead, nothing slides, and the tilt stops changing. In the simulator this usually happens at a tilt of 5° to 30°, depending on <span class="mes-tex">\(\mu\)</span> and the spin. With spin friction on, the spin keeps falling, and below (17) the top sinks again.</p>
+					<div class="gy-vals" data-vals="rise"></div>
+				</section>
+
 				<!-- 1g -->
 				<section class="gy-sec" id="s1g">
 					<h3>1g. The simulator</h3>
@@ -298,6 +340,8 @@
 						<li>J. R. Taylor, <i>Classical Mechanics</i> (2005), Ch. 1 Newton's laws and friction, Ch. 3 angular momentum, Ch. 10 rigid bodies.</li>
 						<li>D. Halliday, R. Resnick, J. Walker, <i>Fundamentals of Physics</i>, Ch. 10 (moments of inertia, parallel-axis rule).</li>
 						<li>Engineering ToolBox, "Friction - Coefficients for Common Materials and Surfaces" (engineeringtoolbox.com): ice-steel 0.03, PTFE-steel 0.05-0.2, glass-metal greased 0.2-0.3, wood-metal 0.2-0.6, glass-metal clean 0.5-0.7.</li>
+						<li>J. H. Jellett, <i>A Treatise on the Theory of Friction</i> (1872): friction at the tip is what makes a top rise.</li>
+						<li>J. Perry, <i>Spinning Tops</i> (1890): the rising top explained with a rounded peg.</li>
 					</ol>
 					<p><b>Our own choices on this page</b> (no paper behind them): the disc-on-a-weightless-spindle top, the sharp tip, one friction number for sticking and sliding, starting the top already in steady precession, and "falls when the rim touches the surface".</p>
 				</section>

@@ -63,5 +63,16 @@ var mid = r.rows[1000]; near(mid.w3 / G.spinAt(ps, mid.t), 1, 0.01, "spin fricti
 var rose = false; r.rows.forEach(function (q, k) { if (k > 0 && q.th < ps.th - 1e-3) rose = true; });
 ok(!rose && r.end === "fell", "spin friction with a sharp tip: sinks and falls, never rises");
 
+/* (16) / (17) rounded tip: rises while the contact point slides forward, at the rate of (16); sharp tip never rises */
+[[0.03, 2500], [0.1, 2500], [0.1, 6000]].forEach(function (o) {
+	var pr = P({ tipr: 3, surf: "x", mu: o[0], rpm: o[1], T: 2 }), rr = G.runner(pr, {}).all(), A = rr.rows[5], B = rr.rows[25];
+	ok(rr.mode === "com", "rounded tip starts with the centre of mass still");
+	near(((B.th - A.th) / (B.t - A.t)) / G.riseRate(pr, (A.th + B.th) / 2, A.w3), 1, 0.15, "rounded tip: rising rate = (16) " + JSON.stringify(o));
+	ok(rr.rows[rr.rows.length - 1].th < pr.th - 0.1, "rounded tip rises " + JSON.stringify(o));
+});
+var pl = P({ tipr: 3, surf: "x", mu: 0.2, rpm: 800 });
+ok(pl.w3 < G.riseSpin(pl) && G.runner(pl, {}).all().end === "fell", "below the spin of (17) a rounded tip sinks and falls");
+near(G.fallTilt(P({ tipr: 0 })), Math.atan2(0.040 - 0.003, 0.025), 1e-9, "rim-touch tilt with a sharp tip = atan((l - t/2)/R)");
+
 console.log(pass + " passed, " + fail + " failed");
 if (fail) process.exit(1);
