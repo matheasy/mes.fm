@@ -165,7 +165,7 @@ function parse(body, today) {
   if (!days.length && !sums.length && !dims.length) return { error: 'nothing to store' };
   const fresh = String((body.meta || {}).fresh || '');
   const meta = {
-    property: String((body.meta || {}).property || '').slice(0, 100),
+    property: String((body.meta || {}).property || '').slice(0, 200),
     tz: String((body.meta || {}).tz || '').slice(0, 60),
     fresh: DATE.test(fresh) ? fresh : null,
   };
@@ -193,6 +193,35 @@ async function handler(req, res) {
   }
   const p = parse(body, new Date().toISOString().slice(0, 10));
   if (p.error) return res.status(400).json({ error: p.error });
+  // another Search Console property (creator profile / other site): ?prop=<slug> or meta.prop, stored under gp:<slug>:
+  const slug = (req.query && req.query.prop) || (body.meta && body.meta.prop);
+  if (slug) {
+    if (SITE.site().id !== 'mes') return res.status(400).json({ error: 'prop only on /api/search-console-ingest' });
+    const s = SITE.propSite(slug);
+    if (!s) return res.status(400).json({ error: 'bad prop' });
+    if (s.id !== 'awc') {
+      try { await pipeline([['HSET', 'gscprops', s.prop, JSON.stringify(propInfo(body.meta, s.prop))]]); } catch (e) { return res.status(502).json({ error: 'storage failed' }); }
+    }
+    return SITE.runIn(s, () => store(p, res));
+  }
+  return store(p, res);
+}
+
+// What the property tabs show: { name, platform, handle, url, at }
+function propInfo(meta, slug) {
+  meta = meta || {};
+  const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
+  const platform = str(meta.platform, 20).toLowerCase();
+  return {
+    name: str(meta.name, 80) || slug,
+    platform: /^(youtube|instagram|tiktok|x|site)$/.test(platform) ? platform : 'site',
+    handle: str(meta.handle, 80),
+    url: str(meta.property, 200),
+    at: new Date().toISOString(),
+  };
+}
+
+async function store(p, res) {
   // Upstash caps a request at ~1 MB: send in batches well under that.
   try {
     const cmds = p.days.map(([d, json]) => ['SET', `gscdash:day:${d}`, json, 'EX', String(TTL)])
@@ -220,3 +249,4 @@ async function handler(req, res) {
 module.exports = handler;
 module.exports.parse = parse;
 module.exports.sameKey = sameKey;
+module.exports.propInfo = propInfo;

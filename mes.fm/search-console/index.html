@@ -557,6 +557,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#gs .gs-nread {border-style:solid;color:#c2410c;max-width:20em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 	body.dark-mode #gs .gs-nread {color:#fb923c;}
 	#gs {--mcn-bg:var(--gs-card);}
+	/* property tabs (mes.fm, Karo's site, YouTube / TikTok / Instagram / X creator profiles); no Bing for those, no AI-export panel */
+	.gs-props {margin:0 0 0.7em;padding:0 0 0.6em;border-bottom:1px solid var(--gs-line);}
+	#gs .gs-prop {font-weight:600;}
+	#gs .gs-plat {font-weight:400;font-size:0.82em;color:var(--gs-muted);}
+	#gs .gs-prop[aria-pressed="true"] .gs-plat {color:inherit;opacity:0.85;}
+	#gs.gs-nobing [data-s="bing"], #gs.gs-nobing [data-s="both"], #gs.gs-nobing .gs-tilerow:has(#gs-tiles-b), #gs.gs-nobing .gs-dot--b {display:none !important;}
+	#gs.gs-prop #gs-aisec {display:none;}
 
 
 	@media print {
@@ -751,6 +758,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                     <h1 class="page-title">Search Console: Google and Bing Search Performance</h1>                                        <p class="page-description">Private dashboard: Google Search Console and Bing Webmaster clicks, impressions, CTR and average position for mes.fm, by day, query, page, country and device.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu gs" id="gs" data-page-modes="3">
 		<nav class="mes-snav" data-cur="sc" aria-label="Stats pages"><a href="/stats">Site stats</a> <a href="/installs">App installs</a> <a href="/seo">SEO Checker</a> <a class="mes-snav-x" href="https://search.google.com/search-console" target="_blank" rel="noopener">Google</a> <a class="mes-snav-x" href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing</a></nav><script src="/main_js/stat-nav.js"></script>
+		<div class="gs-tabs gs-props" id="gs-props" role="tablist" aria-label="Search Console property" hidden></div>
 		<div class="gs-top">
 			<div class="gs-tabs" data-rangebar role="group" aria-label="Range"></div>
 			<div class="gs-tabs" role="group" aria-label="Compare">
@@ -938,7 +946,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/search-console/js/search-console.js?v=10" defer></script>
+	<script src="/search-console/js/search-console.js?v=11" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

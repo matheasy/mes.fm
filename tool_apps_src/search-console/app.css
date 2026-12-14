@@ -250,3 +250,10 @@
 	#gs .gs-nread {border-style:solid;color:#c2410c;max-width:20em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 	body.dark-mode #gs .gs-nread {color:#fb923c;}
 	#gs {--mcn-bg:var(--gs-card);}
+	/* property tabs (mes.fm, Karo's site, YouTube / TikTok / Instagram / X creator profiles); no Bing for those, no AI-export panel */
+	.gs-props {margin:0 0 0.7em;padding:0 0 0.6em;border-bottom:1px solid var(--gs-line);}
+	#gs .gs-prop {font-weight:600;}
+	#gs .gs-plat {font-weight:400;font-size:0.82em;color:var(--gs-muted);}
+	#gs .gs-prop[aria-pressed="true"] .gs-plat {color:inherit;opacity:0.85;}
+	#gs.gs-nobing [data-s="bing"], #gs.gs-nobing [data-s="both"], #gs.gs-nobing .gs-tilerow:has(#gs-tiles-b), #gs.gs-nobing .gs-dot--b {display:none !important;}
+	#gs.gs-prop #gs-aisec {display:none;}

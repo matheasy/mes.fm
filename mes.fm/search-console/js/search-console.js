@@ -314,6 +314,11 @@
   try { localStorage.setItem('mes-owner', '1'); } catch (e) {} // this page is behind the password: /stats and /seo then show the private links
   var LS = function (k, d, re) { var v = d; try { v = localStorage.getItem('mes-gsc:' + k) || d; } catch (e) {} return re && !re.test(v) ? d : v; };
   var SAVE = function (k, v) { try { localStorage.setItem('mes-gsc:' + k, v); } catch (e) {} };
+  // Search Console property shown: '' = mes.fm, 'awc' = alpinewestcreative.com, else a slug the props script sent (YouTube /
+  // TikTok / Instagram / X creator profiles ...). ?prop= in the address wins over the saved choice.
+  var PROP = (function () { var m = location.search.match(/[?&]prop=([a-z0-9-]{2,41})/); return m ? m[1] : LS('prop', '', /^[a-z0-9-]{0,41}$/); })();
+  var PROPS = null;
+  var withProp = function (url) { return PROP ? url + (url.indexOf('?') === -1 ? '?' : '&') + 'prop=' + encodeURIComponent(PROP) : url; };
   var RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7', '7 days'], ['28', '28 days'], ['90', '90 days'], ['365', '365 days']];
   var RANGE = LS('range', '28', /^(today|yesterday|7|28|90|365)$/);
   var CMP = LS('cmp', '1') === '1';
@@ -328,15 +333,15 @@
   // ticked table rows drawn as their own lines in the Day by day chart (like /stats): at most 8, colour = the tick box
   var LCOL = ['#e8710a', '#d01884', '#188038', '#b06000', '#c5221f', '#6d4c41', '#7a7f86', '#00a3a3'];
   var MAXL = 8, LINES = [], LDATA = {}, LERR = '';
-  try { LINES = JSON.parse(LS('lines', '[]')); } catch (e) { LINES = []; }
+  try { LINES = JSON.parse(LS('lines' + (PROP ? ':' + PROP : ''), '[]')); } catch (e) { LINES = []; }
   if (!Array.isArray(LINES)) LINES = [];
   LINES = LINES.filter(function (l) { return l && /^(query|page|country|device)$/.test(l.dim) && typeof l.v === 'string' && typeof l.k === 'string' && typeof l.c === 'string'; }).slice(0, MAXL);
   var HIDETOT = LS('hidetot', '0') === '1';
   // Lines | Stacked (clicks or impressions only) and the "rest of the site" band under / above the ticked rows
   var STACK = LS('stack', 'lines', /^(lines|stack)$/), REST = LS('rest', '1') === '1';
   var lkey = function (l) { return l.dim + '\u0001' + l.k; };
-  var ctxKey = function () { return RANGE + '|' + JSON.stringify(FILTERS); };
-  function saveLines() { SAVE('lines', JSON.stringify(LINES)); }
+  var ctxKey = function () { return PROP + '|' + RANGE + '|' + JSON.stringify(FILTERS); };
+  function saveLines() { SAVE('lines' + (PROP ? ':' + PROP : ''), JSON.stringify(LINES)); }
   function freeColor() { var used = LINES.map(function (l) { return l.c; }); return LCOL.filter(function (c) { return used.indexOf(c) === -1; })[0] || LCOL[0]; }
   var MOCK = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
   var $ = function (id) { return document.getElementById(id); };
@@ -523,7 +528,7 @@
     var seq = ++loadSeq;
     $('gs-meta').textContent = 'Loading…';
     var url = '/api/search-console?range=' + RANGE + (FILTERS.length ? '&f=' + encodeURIComponent(JSON.stringify(FILTERS)) : '');
-    getJSON(url).then(function (d) { if (seq !== loadSeq) return; DATA = d; render(); loadLines(); })
+    getJSON(withProp(url)).then(function (d) { if (seq !== loadSeq) return; DATA = d; render(); loadLines(); })
       .catch(function (e) { if (seq === loadSeq) $('gs-meta').textContent = 'Could not load the data (' + e.message + ').'; });
   }
   // per-row lines: only the ones not loaded yet for this range + filters are asked for
@@ -535,7 +540,7 @@
     var seq = ++lineSeq;
     var url = '/api/search-console?range=' + RANGE + (FILTERS.length ? '&f=' + encodeURIComponent(JSON.stringify(FILTERS)) : '') +
       '&lines=' + encodeURIComponent(JSON.stringify(miss.map(function (l) { return { dim: l.dim, v: l.v }; })));
-    getJSON(url).then(function (d) {
+    getJSON(withProp(url)).then(function (d) {
       if (seq !== lineSeq || ctx !== ctxKey()) return;
       LERR = d.error || '';
       (d.lines || []).forEach(function (x, j) { var l = miss[j]; if (l) LDATA[ctx + '|' + lkey(l)] = { daily: x.daily || [], basis: x.basis }; });
@@ -562,14 +567,17 @@
   // ---- setup / not set up yet
   function setupHtml() {
     var g = DATA.google || {}, b = DATA.bing || {}, out = '';
-    if (!g.setup) out += '<div class="tu-card gs-setup"><h2>Google Search Console: not set up yet</h2><ol>' +
+    if (!g.setup && PROP && PROP !== 'awc') out += '<div class="tu-card gs-setup"><h2>No numbers for this property yet</h2><p>They come from the second Apps Script, ' +
+      '<code>google-ads/search-console-props-script.js</code> (steps at its top): it sends every Search Console property of the account except mes.fm and alpinewestcreative.com. ' +
+      'Google only has numbers from the day a profile was verified in Search Console.</p></div>';
+    else if (!g.setup) out += '<div class="tu-card gs-setup"><h2>Google Search Console: not set up yet</h2><ol>' +
       '<li>Open <a href="https://script.google.com/" target="_blank" rel="noopener">script.google.com</a> → New project, name it “MES Search Console page”, paste <code>google-ads/search-console-gsc-script.js</code> from the repo over Code.gs.</li>' +
       '<li>Project Settings → tick “Show appsscript.json manifest file in editor”, then put the three <code>oauthScopes</code> from the top of the script into <code>appsscript.json</code>.</li>' +
       '<li>Project Settings → Script properties → <code>INGEST_KEY</code> = the same key as the AdSense script (Vercel env <code>EARNINGS_INGEST_KEY</code>).</li>' +
       '<li>Run <code>backfill()</code> once with the Google account that owns mes.fm in Search Console (16 months of days, then the day-by-day breakdowns), then run <code>installTrigger()</code> once (every hour after that).</li>' +
       '<li>If the property is a URL-prefix one, change <code>PROPERTY</code> in the script to <code>https://mes.fm/</code>.</li></ol></div>';
     else if (g.error) out += '<div class="tu-card gs-setup"><h2>Google</h2><p>' + esc(g.error) + '</p></div>';
-    if (!b.setup) out += '<div class="tu-card gs-setup"><h2>Bing Webmaster Tools: not set up yet</h2><ol>' +
+    if (!b.setup && !b.none) out += '<div class="tu-card gs-setup"><h2>Bing Webmaster Tools: not set up yet</h2><ol>' +
       '<li>Open <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster Tools</a> → Settings (gear) → API access → API Key → Generate.</li>' +
       '<li>Vercel → the mes.fm project → Settings → Environment Variables → add <code>BING_WEBMASTER_KEY</code> (plain project-level variable, Production). Optional: <code>BING_SITE_URL</code> if the site is not registered as <code>https://mes.fm/</code>.</li>' +
       '<li>Redeploy. Bing’s numbers are then read live (cached for 6 hours).</li></ol></div>';
@@ -656,6 +664,8 @@
     }
     $('gs-fnote').hidden = !fn.length; $('gs-fnote').textContent = fn.join(' ');
     $('gs-setup').innerHTML = setupHtml();
+    $('gs').classList.toggle('gs-nobing', !!(b && b.none));
+    if (b && b.none && CSRC === 'bing') { CSRC = 'google'; setCsrc('google'); }
     tiles('gs-tiles-g', g); tiles('gs-tiles-b', b, bingFiltered() || b.empty);
     var bn = bingNote(); $('gs-bnote').hidden = !bn; $('gs-bnote').textContent = bn;
     if (TSRC === 'bing' && !bOk() && g.setup) { TSRC = 'google'; setSrc('google'); }
@@ -1440,6 +1450,39 @@
   }
 
   if (FILTERS.length && RANGE === '365') { RANGE = '90'; paintRange(); }
+  // ---- property tabs (mes.fm, Karo's site, YouTube / TikTok / Instagram / X profiles ...)
+  var PLAT = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', site: '' };
+  function paintProps() {
+    var el = $('gs-props'); if (!el) return;
+    var list = PROPS || [];
+    $('gs').classList.toggle('gs-prop', !!PROP);
+    if (list.length < 2) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = list.map(function (p) {
+      var on = (p.id || '') === PROP, plat = PLAT[p.platform] || '';
+      var name = p.handle ? (p.handle.charAt(0) === '@' ? p.handle : '@' + p.handle) : p.name;
+      return '<button type="button" class="tu-chip gs-prop gs-prop--' + esc(p.platform || 'site') + '" role="tab" data-p="' + esc(p.id || '') + '" aria-selected="' + on + '" aria-pressed="' + on + '"' +
+        (p.url ? ' title="' + esc(p.url) + '"' : '') + '>' + (plat ? '<span class="gs-plat">' + plat + '</span> ' : '') + esc(name) + '</button>';
+    }).join('');
+  }
+  $('gs-props').onclick = function (e) {
+    var b = e.target.closest('button[data-p]'); if (!b || b.dataset.p === PROP) return;
+    PROP = b.dataset.p; SAVE('prop', PROP);
+    if (/[?&]prop=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+    FILTERS = []; try { sessionStorage.removeItem('mes-gsc:filters'); } catch (e2) {} paintFilters();
+    try { LINES = JSON.parse(LS('lines' + (PROP ? ':' + PROP : ''), '[]')); } catch (e3) { LINES = []; }
+    if (!Array.isArray(LINES)) LINES = [];
+    DATA = null; paintProps(); load();
+  };
+  paintProps();
+  (MOCK ? Promise.resolve({ props: [{ id: '', name: 'mes.fm', platform: 'site' }, { id: 'awc', name: 'alpinewestcreative.com', platform: 'site' },
+    { id: 'youtube-mes', name: '@mes', platform: 'youtube', handle: '@mes' }, { id: 'tiktok-matheasysolutions', name: '@matheasysolutions', platform: 'tiktok', handle: '@matheasysolutions' }] })
+    : fetch('/api/search-console?props=1', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }))
+    .then(function (d) {
+      PROPS = d && Array.isArray(d.props) ? d.props : null;
+      if (PROPS && PROP && !PROPS.some(function (p) { return (p.id || '') === PROP; })) { PROP = ''; SAVE('prop', ''); DATA = null; load(); }
+      paintProps();
+    }).catch(function () {});
   load();
   loadAi();
 })();

@@ -42,6 +42,8 @@ global.fetch = async (url, opts) => {
       if (op === 'SET') { STORE.set(a[0], a[1]); return { result: 'OK' }; }
       if (op === 'GET') return { result: STORE.has(a[0]) ? STORE.get(a[0]) : null };
       if (op === 'MGET') return { result: a.map((k) => (STORE.has(k) ? STORE.get(k) : null)) };
+      if (op === 'HSET') { const h = STORE.get(a[0]) || {}; h[a[1]] = a[2]; STORE.set(a[0], h); return { result: 1 }; }
+      if (op === 'HGETALL') { const h = STORE.get(a[0]) || {}; return { result: [].concat(...Object.entries(h)) }; }
       return { result: null };
     });
     return { ok: true, json: async () => out };
@@ -469,6 +471,32 @@ const sum = (start, end, extra) => Object.assign({ start, end,
     const html = fs.readFileSync(path.join(__dirname, '..', 'mes.fm', f), 'utf8');
     const nav = (html.match(/<nav class="mes-snav"[\s\S]*?<\/nav>/) || [''])[0];
     ok(nav && /stat-nav\.js/.test(html) && !/\/ads"|\/search-console"|\/dashboard"|\/polls-stats"/.test(nav) && !/Search Console \(private\)/.test(html), f + ': private links only added by stat-nav.js when the owner flag is set');
+  }
+
+  // ---- other Search Console properties (?prop=<slug>): own keys, registry, read back, no Bing, mes.fm untouched
+  {
+    const mesBefore = STORE.get('gscdash:day:2026-10-10');
+    const yt = { source: 'gsc', meta: { property: 'sc-creator-profile:youtube.com/channel/abc', prop: 'youtube-mes', name: '@mes', platform: 'youtube', handle: '@mes' },
+      days: { '2026-10-10': { t: [7, 70, 3], dev: [] } },
+      sums: { '28': { cur: sum('2026-09-13', '2026-10-10', { pages: [['https://www.youtube.com/watch?v=AAA', 5, 50, 2], ['https://www.youtube.com/watch?v=BBB', 2, 20, 4]] }) } } };
+    const r1 = await call(ingest, { method: 'POST', headers: { 'x-ingest-key': process.env.EARNINGS_INGEST_KEY }, query: { prop: 'youtube-mes' }, body: yt });
+    eq(r1.code, 200, 'prop ingest accepted');
+    ok(STORE.has('gp:youtube-mes:gscdash:day:2026-10-10'), 'prop day stored under gp:<slug>:');
+    eq(STORE.get('gscdash:day:2026-10-10'), mesBefore, 'mes.fm day untouched by a prop ingest');
+    ok(JSON.parse(STORE.get('gscprops')['youtube-mes']).platform === 'youtube', 'prop registered in gscprops');
+    const bad = await call(ingest, { method: 'POST', headers: { 'x-ingest-key': process.env.EARNINGS_INGEST_KEY }, query: { prop: 'Bad Slug!' }, body: yt });
+    eq(bad.code, 400, 'bad prop slug refused');
+    const mesSlug = await call(ingest, { method: 'POST', headers: { 'x-ingest-key': process.env.EARNINGS_INGEST_KEY }, query: { prop: 'mes' }, body: yt });
+    eq(mesSlug.code, 400, 'prop slug mes refused');
+    const pl = await call(sc, { query: { props: '1' } });
+    ok(pl.body.props.some((p) => p.id === 'youtube-mes') && pl.body.props[0].id === '' && pl.body.props[1].id === 'awc', 'props list: mes.fm, awc, then sent properties');
+    const before = bingCalls.length;
+    const rd = await call(sc, { query: { prop: 'youtube-mes', range: '28' } });
+    eq(rd.code, 200, 'prop read ok');
+    ok(rd.body.bing && rd.body.bing.none && bingCalls.length === before, 'no Bing for a creator profile');
+    ok(rd.body.google && rd.body.google.setup, 'prop Google data read from its own keys');
+    const pages = JSON.stringify(rd.body.google);
+    ok(/watch\?v=AAA/.test(pages) && /watch\?v=BBB/.test(pages), 'creator page addresses keep their ?v= (two videos stay two rows)');
   }
 
   console.log(pass + ' passed, ' + fail + ' failed');

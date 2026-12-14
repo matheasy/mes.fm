@@ -53,12 +53,13 @@ function datesBetween(a, b) { const out = []; for (let d = a; d <= b && out.leng
 // "https://mes.fm/bmicalculator/?x" -> "/bmicalculator"; other hosts keep their host.
 function normPage(url) {
   let s = String(url || '').trim().replace(/^https?:\/\//i, '');
-  const q = s.search(/[?#]/);
+  const keepQ = SITE.site && SITE.site().keepQuery;
+  const q = keepQ ? s.indexOf('#') : s.search(/[?#]/);
   if (q !== -1) s = s.slice(0, q);
   const slash = s.indexOf('/');
   const host = (slash === -1 ? s : s.slice(0, slash)).toLowerCase().replace(/^www\./, '');
   let path = slash === -1 ? '/' : s.slice(slash);
-  path = path.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+  if (!keepQ) path = path.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
   if (path.length > 1) path = path.replace(/\/+$/, '');
   const own = SITE.site && SITE.site().host ? SITE.site().host.replace(/^www\./, '') : 'mes.fm';
   return host === own || host === '' ? path || '/' : host + path;
@@ -573,7 +574,7 @@ async function respond(q, deps) {
   } catch (e) {
     result.google = { setup: true, error: 'Stored data could not be read.' };
   }
-  if (!deps.bing) result.bing = { setup: false };
+  if (!deps.bing) result.bing = deps.noBing ? { setup: false, none: true } : { setup: false };
   else {
     try {
       const [traffic, queries, pages] = await Promise.all([
@@ -587,11 +588,33 @@ async function respond(q, deps) {
   return { status: 200, body: result };
 }
 
+// ?props=1 -> the property tabs: mes.fm, Karo's site and every property the props script has sent (hash gscprops).
+async function propList() {
+  const out = [{ id: '', name: 'mes.fm', platform: 'site' }, { id: 'awc', name: 'alpinewestcreative.com', platform: 'site' }];
+  try {
+    const r = await redis([['HGETALL', 'gscprops']]);
+    const a = (r[0] && r[0].result) || [];
+    const list = [];
+    for (let i = 0; i + 1 < a.length; i += 2) { const v = pj(a[i + 1]); if (v) list.push(Object.assign({ id: a[i] }, v)); }
+    const order = { youtube: 1, tiktok: 2, instagram: 3, x: 4, site: 5 };
+    list.sort((x, y) => (order[x.platform] || 9) - (order[y.platform] || 9) || String(x.name).localeCompare(String(y.name)));
+    return out.concat(list);
+  } catch (e) { return out; }
+}
+
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   const q = req.query || {};
-  const key = process.env.BING_WEBMASTER_KEY || '';
+  const mesCtx = !SITE.site || SITE.site().id === 'mes';
+  if (q.props != null && mesCtx) return res.status(200).json({ props: await propList() });
+  if (q.prop && mesCtx && SITE.propSite) {
+    const s = SITE.propSite(q.prop);
+    if (!s) return res.status(400).json({ error: 'bad prop' });
+    const q2 = Object.assign({}, q); delete q2.prop;
+    return SITE.runIn(s, () => handler(Object.assign({}, req, { query: q2 }), res));
+  }
+  const key = (SITE.site && SITE.site().id !== 'mes' && !SITE.site().bing) ? '' : (process.env.BING_WEBMASTER_KEY || '');
   const siteUrl = (SITE.site && SITE.site().id !== 'mes') ? SITE.site().bing : (process.env.BING_SITE_URL || 'https://mes.fm/');
 
   // drill-down: the queries of one page (older page versions)
@@ -616,6 +639,7 @@ async function handler(req, res) {
   }
 
   const out = await respond(q, {
+    noBing: !!(SITE.site && SITE.site().id !== 'mes' && !SITE.site().bing),
     mget: mgetChunked,
     bing: key ? (method, extra) => bingCall(method, extra, key, siteUrl).catch((e) => { throw new Error(scrub(e.message, key)); }) : null,
   });
