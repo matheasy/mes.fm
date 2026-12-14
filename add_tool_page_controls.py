@@ -153,6 +153,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("spider-solitaire", "Spider Solitaire", "/solitaire"),   # 2026-11-27
     ("blocks", "Falling Blocks"),   # 2026-11-20
     ("hover-racer", "Hover Racer"),   # 2026-11-30
+    ("droplet", "Droplet"),   # 2026-12-14
     ("click-test", "Click Speed Test"),   # 2026-11-18
     ("connect-four", "Connect Four"),   # 2026-11-07
     ("free-kick", "Free Kicks & Penalties"),   # 2026-11-23
@@ -358,6 +359,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("gta-music", "MES GTA 6 Hub", "/gta"),
     ("neuron-simulator", "Neuron Simulator"),
     ("spin-simulator", "Spin Simulator"),
+    ("multibody-simulator", "Multibody Simulator"),
     ("gyroscope-simulator", "Gyroscope Simulator"),
     ("solstice", "Solstice & Seasons"),
     ("spin-half", "Spin-½ Lab"),

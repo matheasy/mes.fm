@@ -1,0 +1,71 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu dp" id="dp">
+		<div class="dp-view" id="dp-view">
+			<div class="dp-vbar" id="dp-vbar">
+				<span class="dp-vbtns" role="group" aria-label="Game">
+					<button type="button" class="dp-vb dp-vb--go" id="dp-levels" title="Choose a level (L)">☰ Levels</button>
+					<button type="button" class="dp-vb" id="dp-restart" title="Start this level again (R)">↺ Restart</button>
+					<button type="button" class="dp-vb" id="dp-pause" title="Pause (P or Esc)">❚❚ Pause</button>
+					<button type="button" class="dp-vb" id="dp-show" title="Watch the solution of this level">💡 Show me</button>
+					<button type="button" class="dp-vb" id="dp-snd" title="Sound on / off (M)" aria-pressed="true">🔊 Sound</button>
+				</span>
+				<span class="dp-lvname" id="dp-lvname" aria-live="polite"></span>
+			</div>
+			<div class="dp-stage" id="dp-stage" tabindex="0" aria-label="MES Droplet game. Arrow keys or A and D move, Up, W or Space hops, 1, 2 and 3 change form, R restarts." data-mes-grip="mes-droplet:h" data-mes-grip-min="300">
+				<canvas id="dp-cv" class="dp-cv"></canvas>
+				<div class="dp-ov" id="dp-ov" hidden></div>
+			</div>
+			<div class="dp-touch" id="dp-touch">
+				<button type="button" data-k="L" aria-label="Move left">◀</button>
+				<button type="button" data-k="R" aria-label="Move right">▶</button>
+				<button type="button" data-k="J" class="dp-thop" aria-label="Hop">⤒ Hop</button>
+				<button type="button" data-k="W" class="dp-tform" aria-label="Turn into water">💧</button>
+				<button type="button" data-k="I" class="dp-tform" aria-label="Turn into ice">🧊</button>
+				<button type="button" data-k="S" class="dp-tform" aria-label="Turn into steam">☁️</button>
+			</div>
+			<p class="dp-status" id="dp-status" role="status" aria-live="polite"></p>
+		</div>
+
+		<div class="tu-card dp-pick" id="dp-pick">
+			<div class="dp-pickhead"><h2 class="dp-h">Levels</h2><span class="dp-total" id="dp-total"></span></div>
+			<div class="dp-grid" id="dp-grid"></div>
+			<div class="dp-checks">
+				<label><input type="checkbox" id="dp-any"> Let me play any level (not only the next one)</label>
+				<label><input type="checkbox" id="dp-touchon"> Show the touch buttons</label>
+				<button type="button" class="tu-btn" id="dp-reset">Forget my stars and times</button>
+			</div>
+			<div class="dp-keys">
+				<p><b>Keyboard</b>: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> move, <kbd>↑</kbd> <kbd>W</kbd> or <kbd>Space</kbd> hop, <kbd>1</kbd> water, <kbd>2</kbd> ice, <kbd>3</kbd> steam (when you have crystals), <kbd>R</kbd> restart, <kbd>P</kbd> or <kbd>Esc</kbd> pause, <kbd>N</kbd> next level, <kbd>L</kbd> levels, <kbd>M</kbd> sound, <kbd>F</kbd> Fill window.</p>
+				<p><b>Touch</b>: the buttons under the game: ◀ ▶ hold to move, Hop, and 💧 🧊 ☁️ to change form.</p>
+				<p><b>Gamepad</b>: d-pad or stick moves, A hops, X water, Y ice, B steam, Start pauses, Back restarts.</p>
+			</div>
+		</div>
+		<div class="tu-toast" id="dp-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>How to play MES Droplet</h2>
+			<p>You are a drop of water on its way to a thirsty seed. Every level is a small puzzle: get to the seed as water. On the way you can freeze into a block of ice or boil into a puff of steam, and each form moves by its own rules. Pick up the snowflakes and finish inside the par time for three stars.</p>
+			<h3>The three forms</h3>
+			<dl>
+				<dt>💧 Water</dt><dd>Walks, hops one square high and falls. It drips through grates, slips between bars and flows into pipes. It is too light to press a switch or break a cracked floor, and a drain swallows it.</dd>
+				<dt>🧊 Ice</dt><dd>Heavy and slippery: once it starts sliding it keeps going until it bumps into something, and it cannot hop. Its weight presses switches and breaks cracked floors, it stands on grates, and it slides straight over drains.</dd>
+				<dt>☁️ Steam</dt><dd>Light: it rises by itself, through grates and bars, and you can steer it sideways. Fans blow it along, even downwards. It cannot press, break or flow anything.</dd>
+			</dl>
+			<h3>Changing form</h3>
+			<dl>
+				<dt>Heater</dt><dd>Stand on it: ice melts into water, and water boils into steam. Keep moving if you want to stay water, or hop over it (a hop clears two squares).</dd>
+				<dt>Cooler</dt><dd>Water standing on it freezes into ice. Steam that touches it from below or from the side turns back into water and falls.</dd>
+				<dt>Crystals</dt><dd>Some levels give you crystals: press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to become water, ice or steam on the spot. Each change uses one crystal, so think before you spend them.</dd>
+			</dl>
+			<h3>Stars and times</h3>
+			<p>Reaching the seed gives one star, collecting every snowflake a second one, and finishing inside the level's par time a third. Your best time and stars are kept in this browser only. Stuck? "💡 Show me" plays a solution of the level (it doesn't count for stars).</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Can I play it on a phone?</dt><dd>Yes. The touch buttons appear under the game on touch screens, and "Fill window" gives the game the whole screen. It also works with no connection once you have opened it.</dd>
+				<dt>Is every level possible?</dt><dd>Yes. Each level was checked by a small computer solver that plays the game by the same rules, and its solution is what "Show me" plays.</dd>
+				<dt>Is it real physics?</dt><dd>A simplified version on a grid, but the ideas are real: water boils into steam with heat and condenses on something cold, ice is solid and slippery, and warm vapour rises.</dd>
+			</dl>
+			<p>Related: <a href="/blocks">Falling Blocks</a> &middot; <a href="/minesweeper">Minesweeper</a> &middot; <a href="/fluid-simulator">Fluid Simulator</a> &middot; <a href="/tools">All MES tools</a></p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

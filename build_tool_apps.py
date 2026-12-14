@@ -1984,6 +1984,13 @@ APPS = {
                 desc="A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls, and a Hive leaderboard where every run is replayed and checked.",
                 meta_desc="Free 3D anti-gravity racing game: 500 km/h hover ships, loops and corkscrews, boost pads, computer racers, time trials with a ghost of your best lap.",
                 js_v="10", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
+    # MES Droplet (2026-12-14, mes.fm/droplet): tool_apps_src/droplet (lib.js = MESDroplet rules + 18 levels + solver, node tests droplet-tests.js;
+    # app.js = the page, canvas drawing, keyboard / touch / gamepad, stars + best times in localStorage). Original game, own art.
+    "droplet": dict(title="MES Droplet", page_title="Droplet: Water, Ice and Steam Puzzle Platformer, Free Online",
+                tag="Be the water: flow, freeze and float to the seed.", accent="#0b6fb8", dark="#084f85", tint="#e3f1fc",
+                desc="A free physics puzzle platformer in your browser: play a drop of water that freezes into heavy, slippery ice and boils into rising steam. Drip through grates, flow through pipes, press switches and break cracked floors as ice, ride fans as steam, and reach the thirsty seed in 18 hand-made levels with stars, snowflakes and best times. Keyboard, touch and gamepad.",
+                meta_desc="Free puzzle platformer: a water drop that turns into ice and steam. Heaters, coolers, fans, pipes and switches across 18 levels with stars and best times.",
+                js_v="2"),
     # MES Chess (2026-11-12): tool_apps_src/chess (lib.js = MESChess rules + engine + PGN + Hive protocol, also mes.fm/api/_chess-lib.js for api/chess.js:
     # cp after editing; view3d.js = the 3D board and venues (three.js on demand); app.js = the page + the computer's Web Worker). Tests: chess-tests.js, chess-api-tests.js.
     "chess": dict(title="MES Chess", page_title="Chess: Play Free Against the Computer, a Friend, Online or on Hive",
