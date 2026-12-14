@@ -213,3 +213,7 @@
 	.gy-figx:hover {opacity:1;border-color:var(--accent);}
 	.gy-pop--fig .gy-popbox {max-width:min(96vw, 80em);}
 	.gy-bigfig svg {width:100%;height:auto;max-height:78vh;display:block;margin:0 auto;background:var(--gy-eqb);border-radius:0.5em;}
+	/* everything in How it works is the mainstream model (other models come later) */
+	#gy .gy-mainbanner {margin:0.4em 0 1em;padding:0.6em 0.9em;border-left:4px solid var(--accent);background:var(--gy-eqb);border-radius:0.4em;}
+	#gy details.gy-proof > summary::after, #gy-pop #gy-poph::after {content:"Mainstream";margin-left:0.6em;padding:0.05em 0.5em;border-radius:999px;font-size:0.72em;font-weight:600;vertical-align:middle;border:1px solid var(--accent);color:var(--accent);}
+	#gy-pop.gy-pop--fig #gy-poph::after {content:none;}

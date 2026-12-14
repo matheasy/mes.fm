@@ -520,6 +520,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.gy-figx:hover {opacity:1;border-color:var(--accent);}
 	.gy-pop--fig .gy-popbox {max-width:min(96vw, 80em);}
 	.gy-bigfig svg {width:100%;height:auto;max-height:78vh;display:block;margin:0 auto;background:var(--gy-eqb);border-radius:0.5em;}
+	/* everything in How it works is the mainstream model (other models come later) */
+	#gy .gy-mainbanner {margin:0.4em 0 1em;padding:0.6em 0.9em;border-left:4px solid var(--accent);background:var(--gy-eqb);border-radius:0.4em;}
+	#gy details.gy-proof > summary::after, #gy-pop #gy-poph::after {content:"Mainstream";margin-left:0.6em;padding:0.05em 0.5em;border-radius:999px;font-size:0.72em;font-weight:600;vertical-align:middle;border:1px solid var(--accent);color:var(--accent);}
+	#gy-pop.gy-pop--fig #gy-poph::after {content:none;}
 
 
 	@media print {
@@ -919,8 +923,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					</div>
 				</section>
 
-				<div class="tu-seo gy-how" data-fold-label="How it works: every equation, proved step by step">
-				<h2 class="gy-h">How it works: every equation, proved step by step</h2>
+				<div class="tu-seo gy-how" data-fold-label="How it works (mainstream physics): every equation, proved step by step">
+				<h2 class="gy-h">How it works: mainstream physics, every equation proved step by step</h2>
+				<p class="gy-mainbanner"><b>Mainstream model.</b> Everything below is standard textbook (Newtonian) mechanics: the model the simulator uses when <i>Rising model</i> is set to <b>Mainstream</b>. The Claude AI, MES and Owen Liang models will get their own explanations and proofs here when they are added, so the models can be compared side by side.</p>
 				<nav class="gy-toc" aria-label="Parts of How it works"><a href="#s1a">1a The top</a> <a href="#s1b">1b Forces and torque</a> <a href="#s1c">1c Angular momentum</a> <a href="#s1d">1d Precession (fast top)</a> <a href="#s1e">1e Precession (exact)</a> <a href="#s1f">1f Centre of mass and the surface</a> <a href="#s2">Step 2: Rising</a> <a href="#s3">The simulator's laws</a> <a href="#s1src">Sources</a></nav>
 
 				<!-- 1a -->
@@ -1319,7 +1324,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=30" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=31" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
