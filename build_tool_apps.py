@@ -807,11 +807,12 @@ APPS = {
                            js_v="1"),
     # Gyroscope & Spinning Top (reworked 2026-12-06, one step at a time for MES's review): step 1 = precession of a top on glass, derived from
     # dL/dt = torque with claim labels (textbook / derived here / model choice / estimate) + a Newton-Euler simulator (lib.js = MESGyro,
-    # node: tool_apps_src/gyroscope-simulator-tests.js). Old version: git history before 2026-12-06.
-    "gyroscope-simulator": dict(title="MES Gyroscope & Spinning Top", page_title="Spinning Top Physics Step by Step: Precession on Glass, Derived and Simulated",
+    # node: tool_apps_src/gyroscope-simulator-tests.js). Old version: git history before 2026-12-06. 2026-12-13: simplified to precession only (no nutation /
+    # slowing), numbered equations with step-by-step proofs (details + pop-up), surface chips (ice ... glass, dimple), centre-of-mass path.
+    "gyroscope-simulator": dict(title="MES Gyroscope & Spinning Top", page_title="Spinning Top Precession Step by Step: Every Equation Proved and Simulated",
                                 tag="Why doesn't it fall? Every step worked out.", accent="#0e7490", dark="#155e75", tint="#cffafe",
-                                desc="Spinning top physics step by step: the precession of a top on glass worked out from torque and angular momentum, with the exact steady precession, nutation, the sleeping top, sliding on glass and friction slowing it down, every number adjustable, and a simulator that checks each formula.",
-                                js_v="4", pre_js=["/main_js/panel-view.js"]),
+                                desc="How fast a spinning top precesses and where its centre of mass goes, worked out step by step: every equation proved with free body diagrams, on ice, Teflon, wood or glass, with a simulator that shows which laws it uses and checks each formula.",
+                                js_v="5", pre_js=["/main_js/panel-view.js"]),
     # Maxwell's Vortices (2026-11-03): a charge going round is a magnet (3D Biot-Savart: wire, bending, loop, Bohr electron, proton / neutron models, dipole far field),
     # Maxwell's 1861 spinning cells + idle wheels on a square lattice (current, loop, induction, elastic waves), two dipole magnets with Maxwell-stress check
     # (lib.js = MESVortex, node-tested: tool_apps_src/maxwell-vortices-tests.js). Inspired by Chantal Roth's Mechanical Universe demos (credited on the page).

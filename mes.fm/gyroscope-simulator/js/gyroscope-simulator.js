@@ -10,30 +10,46 @@
    orientation as a unit quaternion, fixed-step RK4. The tip contact is a constraint solved every step:
      "fixed": the tip point is held (3 unknown force components, a pivot / dimple),
      "glass": the tip stays on the plane z = 0; Coulomb friction with stick / slip: the tip sticks while the sideways force needed is at most mu N, else slides with friction mu N against the sliding.
-   Model choices (not taken from a paper): spin friction torque = -(tau0 * sat(w3) + b w3) along the axis, precession friction torque = -kp * (w - w3 e3), a drag on the motion of the axis (slows precession and nutation, never the spin). */
+   Step 1 (2026-12-13 simplification): precession only, no spin or precession friction (tau0 = b = kp = 0; the code paths stay for later steps). */
 (function (root) {
 	'use strict';
 	var G = {};
 	var PI = Math.PI, D2R = PI / 180;
 	G.D2R = D2R;
 
-	/* Defaults in page units */
-	G.DEF = { m: 50, D: 50, t: 6, h: 25, rpm: 1500, tilt: 20, start: 'steady', tip: 'glass', mu: 0.15, ts: 0.03, air: 0.1, kp: 2, g: 9.81, T: 180 };
+	/* Defaults in page units. surf = surface id from SURFACES (sets mu; "dimple" = tip held in one spot).
+	   start: auto = the steady start the surface allows (tip still if friction can hold it, else centre of mass still). */
+	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', g: 9.81, T: 30 };
+
+	/* Coefficients of friction, metal tip on the surface. Typical values from the Engineering ToolBox table
+	   "Friction - Coefficients for Common Materials and Surfaces" (range = the table's range, mu = the value we use). */
+	G.SURFACES = [
+		{ id: 'none', name: 'No friction', mu: 0, range: 'ideal', note: 'not a real surface: the limit μ = 0' },
+		{ id: 'ice', name: 'Ice', mu: 0.03, range: '0.03', note: 'steel on clean, dry ice' },
+		{ id: 'ptfe', name: 'Teflon (PTFE)', mu: 0.1, range: '0.05 – 0.2', note: 'PTFE on steel, clean and dry' },
+		{ id: 'gglass', name: 'Greased glass', mu: 0.25, range: '0.2 – 0.3', note: 'glass on metal, greased' },
+		{ id: 'wood', name: 'Wood', mu: 0.4, range: '0.2 – 0.6', note: 'wood on clean metal' },
+		{ id: 'glass', name: 'Glass', mu: 0.6, range: '0.5 – 0.7', note: 'glass on metal, clean and dry' },
+		{ id: 'dimple', name: 'Dimple (tip held)', mu: Infinity, range: '–', note: 'the tip sits in a small dip and cannot slide at all' }
+	];
+	G.surface = function (id) { for (var i = 0; i < G.SURFACES.length; i++) if (G.SURFACES[i].id === id) return G.SURFACES[i]; return null; };
 
 	/* page units -> SI */
 	G.si = function (u) {
 		var p = {};
 		p.m = u.m / 1000; p.R = u.D / 2000; p.t = u.t / 1000; p.l = u.h / 1000;
-		p.w3 = u.rpm * 2 * PI / 60; p.th = u.tilt * D2R; p.start = u.start; p.tip = u.tip;
-		p.mu = u.mu; p.tau0 = u.ts / 1000; p.b = u.air * 1e-6; p.kp = u.kp * 1e-6; p.g = u.g; p.T = u.T || 180;
+		p.w3 = u.rpm * 2 * PI / 60; p.th = u.tilt * D2R; p.g = u.g || 9.81; p.T = u.T || 30;
+		p.tip = u.surf === 'dimple' ? 'fixed' : 'glass'; p.mu = p.tip === 'fixed' ? Infinity : +u.mu;
+		p.tau0 = 0; p.b = 0; p.kp = 0; /* no spin or precession friction in this step */
 		var I = G.inertia(p.m, p.R, p.t, p.l); p.I3 = I.I3; p.I1c = I.I1c; p.I1 = I.I1;
 		p.mgl = p.m * p.g * p.l;
+		p.start = G.startMode(p, u.start || 'auto');
 		return p;
 	};
 	G.rpm = function (w) { return w * 60 / (2 * PI); };
 	G.radps = function (rpm) { return rpm * 2 * PI / 60; };
 
-	/* Moments of inertia of a uniform disc (radius R, thickness t) whose centre is l above the tip.
+	/* (1)-(3) Moments of inertia of a uniform disc (radius R, thickness t) whose centre is l above the tip.
 	   I3  = (1/2) m R^2                     about the symmetry axis
 	   I1c = (1/4) m R^2 + (1/12) m t^2      about a diameter through the centre of mass
 	   I1  = I1c + m l^2                     about a horizontal axis through the tip (parallel-axis theorem) */
@@ -42,11 +58,11 @@
 		return { I3: I3, I1c: I1c, I1: I1c + m * l * l };
 	};
 
-	/* Fast-top (gyroscopic) precession: Omega = m g l / (I3 w3) */
+	/* (7) Fast-top precession: Omega = m g l / (I3 w3) */
 	G.fastOmega = function (p, w3) { return p.mgl / (p.I3 * (w3 === undefined ? p.w3 : w3)); };
 
-	/* Steady precession, exact: I1e cos(th) W^2 - I3 w3 W + m g l = 0.
-	   I1e = I1 (tip held) or I1c (tip free to slide on frictionless glass). Returns both roots; ok = false when the spin is too low. */
+	/* (8) / (11) Steady precession, exact: I cos(th) W^2 - I3 w3 W + m g l = 0, I = I1 (tip still) or I1c (centre of mass still).
+	   Returns both roots; ok = false when the spin is too low. */
 	G.steady = function (I1e, I3, w3, mgl, th) {
 		var c = Math.cos(th), L = I3 * w3;
 		if (Math.abs(c) < 1e-12) return { ok: true, slow: mgl / L, fast: Infinity, disc: L * L };
@@ -57,89 +73,21 @@
 	};
 	/* lowest spin for which steady precession exists at tilt th */
 	G.minSpinSteady = function (I1e, I3, mgl, th) { return 2 * Math.sqrt(Math.max(0, I1e * mgl * Math.cos(th))) / I3; };
-	/* "sleeping" (upright) top is stable when w3 > 2 sqrt(I1e m g l) / I3 */
-	G.sleepSpin = function (I1e, I3, mgl) { return 2 * Math.sqrt(I1e * mgl) / I3; };
-	/* fast top let go from rest at tilt th: nutation rate (rad/s), how far it dips (rad, peak to peak) */
-	G.nutation = function (I1e, I3, w3, mgl, th) {
-		var L = I3 * w3;
-		return { rate: L / I1e, dip: 2 * I1e * mgl * Math.sin(th) / (L * L), avgOmega: mgl / L };
-	};
-	/* friction needed to keep the tip from sliding in steady precession: mu >= W^2 l sin(th) / g */
+	/* (10) friction needed to keep the tip still in steady precession: mu >= W^2 l sin(th) / g */
 	G.muHold = function (W, l, th, g) { return W * W * l * Math.sin(th) / g; };
-	/* tilt at which the disc rim touches the glass: tan(th) = (l - t/2) / R */
+	/* (13) sharp tip sliding with friction mu N (N ~ m g): the tilt grows at d(th)/dt = mu m g l / (I3 w3) (fast top) */
+	G.sinkRate = function (p, mu) { return (mu === undefined ? p.mu : mu) * p.mgl / (p.I3 * p.w3); };
+	/* tilt at which the disc rim touches the surface: tan(th) = (l - t/2) / R */
 	G.fallTilt = function (p) { return Math.atan2(Math.max(1e-6, p.l - p.t / 2), p.R); };
-
-	/* Spin decay with spin friction tau = tau0 + b w (both slow the spin):
-	   I3 dw/dt = -(tau0 + b w)   =>   w(t) = (w0 + tau0/b) e^(-b t / I3) - tau0/b,   stops at t* = (I3/b) ln(1 + b w0 / tau0)
-	   b = 0:  w(t) = w0 - tau0 t / I3,  t* = I3 w0 / tau0 */
-	G.spinAt = function (w0, tau0, b, I3, t) {
-		var w;
-		if (b < 1e-15) w = w0 - tau0 * t / I3;
-		else w = (w0 + tau0 / b) * Math.exp(-b * t / I3) - tau0 / b;
-		return Math.max(0, w);
-	};
-	G.stopTime = function (w0, tau0, b, I3) {
-		if (b < 1e-15) return tau0 > 0 ? I3 * w0 / tau0 : Infinity;
-		if (tau0 <= 0) return Infinity;
-		return (I3 / b) * Math.log(1 + b * w0 / tau0);
-	};
-	/* Tilt growth (fast-top picture): d th/dt = kp m g l sin(th) / (I3 w3)^2.
-	   Without the fast-top shortcut (top assumed to stay in steady slow precession while it slowly sinks), from the vertical angular momentum
-	   Lz = I3 w3 cos(th) + I1e W sin^2(th) and dLz/dt = -tau_s cos(th) - kp W sin^2(th):
-	     d th/dt = sin^2(th) (kp W + I1e (dW/dw3) dw3/dt) / (I3 w3 sin(th) - I1e d(W sin^2 th)/d th),   W = slow root of 1d.
-	   Returns NaN when no steady precession exists any more (spin below the minimum for that tilt). */
-	G.tiltRate = function (p, I1e, th, w3, wdot) {
-		var Wf = function (t, w) { var r = G.steady(I1e, p.I3, w, p.mgl, t); return r.ok ? r.slow : NaN; };
-		var W = Wf(th, w3); if (!isFinite(W)) return NaN;
-		var h = 1e-5, hw = 1e-4 * w3;
-		var dWs = (Wf(th + h, w3) * Math.pow(Math.sin(th + h), 2) - Wf(th - h, w3) * Math.pow(Math.sin(th - h), 2)) / (2 * h);
-		var dWw = (Wf(th, w3 + hw) - Wf(th, w3 - hw)) / (2 * hw);
-		var den = p.I3 * w3 * Math.sin(th) - I1e * dWs;
-		if (!isFinite(dWs) || !isFinite(dWw) || den <= 0) return NaN;
-		var s2 = Math.sin(th) * Math.sin(th);
-		return s2 * (p.kp * W + I1e * dWw * wdot) / den;
-	};
-	/* Curves for the charts: spin (exact closed form), precession and tilt, both the fast-top way (W = m g l / (I3 w3)) and
-	   the exact-steady way (W = slow root, tilt from tiltRate). I1e: I1 (tip held / glass with friction) or I1c (frictionless glass). */
-	G.decayCurves = function (p, Tend, I1e, n) {
-		n = n || 600; I1e = I1e || p.I1;
-		var tStop = G.stopTime(p.w3, p.tau0, p.b, p.I3), T = Math.min(Tend, isFinite(tStop) ? tStop : Tend), dt = T / n, ft = G.fallTilt(p);
-		var out = { t: [], w: [], W: [], th: [], te: [], We: [], the: [], fall: NaN, fallE: NaN };
-		var k = Math.tan(p.th / 2), acc = 0, prev = null, thE = p.th, liveE = true, liveF = true;
-		for (var i = 0; i <= n; i++) {
-			var t = i * dt, wi = G.spinAt(p.w3, p.tau0, p.b, p.I3, t);
-			if (wi <= 1e-9) break;
-			if (liveF) {
-				var f = p.kp * p.mgl / Math.pow(p.I3 * wi, 2);
-				if (prev !== null) acc += 0.5 * (prev + f) * dt;
-				prev = f;
-				var thi = 2 * Math.atan(k * Math.exp(acc));
-				out.t.push(t); out.w.push(wi); out.W.push(G.fastOmega(p, wi)); out.th.push(Math.min(thi, ft));
-				if (thi >= ft) { liveF = false; out.fall = t; }
-			}
-			if (liveE) {
-				var We = G.steady(I1e, p.I3, wi, p.mgl, thE);
-				if (!We.ok || thE >= ft) { liveE = false; out.fallE = t; }
-				else {
-					out.te.push(t); out.We.push(We.slow); out.the.push(thE);
-					/* midpoint step of the tilt equation, with small sub-steps */
-					var sub = 8, hs = dt / sub;
-					for (var j = 0; j < sub && liveE; j++) {
-						var tt = t + j * hs, w1 = G.spinAt(p.w3, p.tau0, p.b, p.I3, tt), wd1 = -(p.tau0 + p.b * w1) / p.I3;
-						var r1 = G.tiltRate(p, I1e, thE, w1, wd1);
-						var w2 = G.spinAt(p.w3, p.tau0, p.b, p.I3, tt + hs / 2), wd2 = -(p.tau0 + p.b * w2) / p.I3;
-						var r2 = G.tiltRate(p, I1e, thE + r1 * hs / 2, w2, wd2);
-						if (!isFinite(r2)) { liveE = false; out.fallE = tt; break; }
-						thE += r2 * hs;
-					}
-				}
-			}
-			if (!liveE && !liveF) break;
-		}
-		return out;
+	/* which steady start: 'tip' (tip still, I1 root) or 'com' (centre of mass still, I1c root) */
+	G.startMode = function (p, want) {
+		if (want === 'tip' || want === 'com') return want;
+		if (p.tip === 'fixed') return 'tip';
+		var s = G.steady(p.I1, p.I3, p.w3, p.mgl, p.th);
+		return s.ok && p.mu >= G.muHold(s.slow, p.l, p.th, p.g) ? 'tip' : 'com';
 	};
 
-	/* ---------------- vectors / quaternions ---------------- */
+/* ---------------- vectors / quaternions ---------------- */
 	function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 	function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 	function qmat(q) { /* rotation matrix (body -> world), row-major 3x3 */
@@ -160,18 +108,18 @@
 	G.qFromTilt = qFromTilt;
 
 	/* ---------------- simulator ---------------- */
-	/* state y = [x y z, vx vy vz, q0 q1 q2 q3, wx wy wz (body frame)]; x = centre of mass, tip at x - l e3 */
+	/* state y = [x y z, vx vy vz, q0 q1 q2 q3, wx wy wz (body frame)]; x = centre of mass, tip at x - l e3.
+	   Starts already in steady precession (no nutation): start 'tip' = tip still, centre of mass going round (root with I1);
+	   start 'com' = centre of mass still, tip going round (root with I1c). */
 	G.initial = function (p) {
-		var th = p.th, e3 = [Math.sin(th), 0, Math.cos(th)], W = 0, note = '', I1e = (p.tip === 'glass' && p.mu === 0) ? p.I1c : p.I1;
-		if (p.start === 'steady') {
-			var s = G.steady(I1e, p.I3, p.w3, p.mgl, th);
-			if (s.ok) W = s.slow; else note = 'nosteady';
-		}
+		var th = p.th, e3 = [Math.sin(th), 0, Math.cos(th)], W = 0, note = '', mode = p.start === 'com' && p.tip !== 'fixed' ? 'com' : 'tip', I1e = mode === 'com' ? p.I1c : p.I1;
+		var s = G.steady(I1e, p.I3, p.w3, p.mgl, th);
+		if (s.ok) W = s.slow; else { W = G.fastOmega(p); note = 'nosteady'; }
 		var q = qFromTilt(th, 0), R = qmat(q);
 		var ww = [e3[0] * (p.w3 - W * Math.cos(th)), e3[1] * (p.w3 - W * Math.cos(th)), e3[2] * (p.w3 - W * Math.cos(th)) + W];
 		var wb = mtv(R, ww), x = [p.l * e3[0], p.l * e3[1], p.l * e3[2]], v = [0, 0, 0];
-		if (!(p.tip === 'glass' && p.mu === 0)) v = cross(ww, x); /* tip at rest: centre of mass goes round it */
-		return { y: [x[0], x[1], x[2], v[0], v[1], v[2], q[0], q[1], q[2], q[3], wb[0], wb[1], wb[2]], W0: W, I1e: I1e, note: note };
+		if (mode === 'tip') v = cross(ww, x); /* tip at rest: centre of mass goes round it */
+		return { y: [x[0], x[1], x[2], v[0], v[1], v[2], q[0], q[1], q[2], q[3], wb[0], wb[1], wb[2]], W0: W, I1e: I1e, mode: mode, note: note };
 	};
 
 	var BW = 300; /* constraint stabilisation (Baumgarte), rad/s */
@@ -265,14 +213,14 @@
 	G.runner = function (p, opt) {
 		opt = opt || {};
 		var dt = opt.dt || 2e-4, rec = opt.rec || 0.01, T = opt.T || p.T, ini = G.initial(p), y = ini.y, t = 0, rows = [], ft = G.fallTilt(p);
-		var r = { rows: rows, done: false, end: '', W0: ini.W0, I1e: ini.I1e, note: ini.note, minN: Infinity, maxSlip: 0, fallTilt: ft };
+		var r = { rows: rows, done: false, end: '', W0: ini.W0, I1e: ini.I1e, mode: ini.mode, note: ini.note, minN: Infinity, maxSlip: 0, fallTilt: ft };
 		var nextRec = 0, unw = 0, lastPh = null;
 		function record() {
 			var info = {}; G.deriv(p, y, info);
 			var e3 = info.e3, th = Math.acos(Math.max(-1, Math.min(1, e3[2]))), ph = Math.atan2(e3[1], e3[0]);
 			if (lastPh !== null) { var dph = ph - lastPh; if (dph > PI) dph -= 2 * PI; if (dph < -PI) dph += 2 * PI; unw += dph; } else unw = ph;
 			lastPh = ph;
-			rows.push({ t: t, th: th, ph: unw, phd: info.phd, w3: info.w3, x: y[0], y: y[1], z: y[2], tx: info.tip[0], ty: info.tip[1], slip: info.slip, N: info.N, E: G.energy(p, y), q: [y[6], y[7], y[8], y[9]] });
+			rows.push({ t: t, th: th, ph: unw, phd: info.phd, w3: info.w3, x: y[0], y: y[1], z: y[2], tx: info.tip[0], ty: info.tip[1], vx: y[3], vy: y[4], slip: info.slip, stick: info.stick, f: Math.hypot(info.C[0], info.C[1]), N: info.N, E: G.energy(p, y), q: [y[6], y[7], y[8], y[9]] });
 			if (t > 0.05) r.minN = Math.min(r.minN, info.N);
 			r.maxSlip = Math.max(r.maxSlip, info.slip);
 			return th;
@@ -290,8 +238,7 @@
 						if (!isFinite(th)) { r.done = true; r.end = 'error'; return true; }
 						if (th >= ft) { r.done = true; r.end = 'fell'; return true; }
 						if (t >= T) { r.done = true; r.end = 'time'; return true; }
-						if (Math.abs(rows[rows.length - 1].w3) < 0.5 && th > 1.2 * p.th) { r.done = true; r.end = 'stopped'; return true; }
-					}
+											}
 				}
 			}
 			return false;
@@ -311,243 +258,245 @@
 	if (typeof module !== 'undefined' && module.exports) module.exports = G; else root.MESGyro = G;
 })(this);
 
-/* Gyroscope & Spinning Top, step 1 (2026-12-06 rework): parameters panel, live numbers for every formula, charts, and the simulator.
-   All physics is in lib.js (MESGyro). */
+/* Gyroscope & Spinning Top, step 1 (simplified 2026-12-13): precession only. Parameters, live numbers for each numbered equation,
+   diagrams drawn at your tilt, proof pop-ups, and the simulator (which says which equations it uses). All physics is in lib.js (MESGyro). */
 (function () {
 	'use strict';
 	var G = window.MESGyro, root = document.getElementById('gy');
 	if (!G || !root) return;
 	var $ = function (id) { return document.getElementById(id); };
-	var KEY = 'mes-gyroscope:v2', D2R = Math.PI / 180, R2D = 180 / Math.PI;
+	var KEY = 'mes-gyroscope:v3', D2R = Math.PI / 180, R2D = 180 / Math.PI;
 	var U = Object.assign({}, G.DEF);
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) Object.keys(G.DEF).forEach(function (k) { if (sv[k] !== undefined) U[k] = sv[k]; }); } catch (e) { /* */ }
 
 	/* ---------------- parameter fields ---------------- */
 	var FIELDS = [
-		{ k: 'm', label: 'Mass', unit: 'g', min: 5, max: 500, step: 1, log: true, note: 'whole top' },
-		{ k: 'D', label: 'Disc diameter', unit: 'mm', min: 10, max: 150, step: 1 },
-		{ k: 't', label: 'Disc thickness', unit: 'mm', min: 1, max: 30, step: 0.5 },
-		{ k: 'h', label: 'Height of disc centre above tip (l)', unit: 'mm', min: 5, max: 100, step: 1 },
-		{ k: 'rpm', label: 'Spin at the start', unit: 'rpm', min: 100, max: 10000, step: 10, log: true },
-		{ k: 'tilt', label: 'Tilt at the start', unit: '°', min: 1, max: 60, step: 0.5 },
-		{ k: 'start', label: 'How it starts', seg: [['steady', 'Already precessing'], ['rest', 'Let go from rest']] },
-		{ k: 'tip', label: 'The tip', seg: [['glass', 'On glass (can slide)'], ['fixed', 'Held in a dimple']] },
-		{ k: 'mu', label: 'Glass friction μ', unit: '', min: 0, max: 1, step: 0.01, only: 'glass', note: 'estimate' },
-		{ k: 'ts', label: 'Spin friction, steady part τ₀', unit: 'mN·m', min: 0, max: 0.5, step: 0.001, note: 'model' },
-		{ k: 'air', label: 'Spin friction, speed part b', unit: 'µN·m·s', min: 0, max: 2, step: 0.01, note: 'model' },
-		{ k: 'kp', label: 'Precession friction kₚ', unit: 'µN·m·s', min: 0, max: 100, step: 0.1, note: 'model' },
-		{ k: 'g', label: 'Gravity g', unit: 'm/s²', min: 1, max: 25, step: 0.01 }
+		{ k: 'rpm', label: 'Spin', unit: 'rpm', min: 300, max: 20000, step: 10, log: true },
+		{ k: 'tilt', label: 'Tilt at the start θ', unit: '°', min: 5, max: 60, step: 0.5 },
+		{ k: 'surf', label: 'Surface', surf: true },
+		{ k: 'mu', label: 'Friction μ', unit: '', min: 0, max: 1, step: 0.01, note: 'estimate' },
+		{ k: 'start', label: 'Start', seg: [['auto', 'Automatic'], ['tip', 'Tip still'], ['com', 'Centre of mass still']] },
+		{ k: 'm', label: 'Mass m', unit: 'g', min: 5, max: 500, step: 1, log: true, note: 'whole top' },
+		{ k: 'D', label: 'Disc diameter D = 2R', unit: 'mm', min: 10, max: 150, step: 1 },
+		{ k: 't', label: 'Disc thickness t', unit: 'mm', min: 1, max: 30, step: 0.5 },
+		{ k: 'h', label: 'Disc centre above the tip l', unit: 'mm', min: 5, max: 120, step: 1 }
 	];
 	var inputs = {};
 	function sliderPos(f, v) { return f.log ? Math.log(v / f.min) / Math.log(f.max / f.min) * 1000 : (v - f.min) / (f.max - f.min) * 1000; }
 	function sliderVal(f, s) { var v = f.log ? f.min * Math.pow(f.max / f.min, s / 1000) : f.min + (f.max - f.min) * s / 1000; return Math.round(v / f.step) * f.step; }
+	function fmtIn(f, v) { var d = f.step < 0.01 ? 3 : f.step < 0.1 ? 2 : f.step < 1 ? 1 : 0; return (+v).toFixed(d); }
 	function buildFields() {
 		var box = $('gy-fields'), html = '';
 		FIELDS.forEach(function (f) {
 			html += '<div class="gy-f" data-k="' + f.k + '"><div class="gy-fl"><span>' + f.label + '</span>' + (f.note ? '<small>' + f.note + '</small>' : '') + '</div>';
-			if (f.seg) html += '<div class="gy-seg" role="group" aria-label="' + f.label + '">' + f.seg.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div>';
-			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><input type="number" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + ' (' + f.unit + ')"><span class="gy-u">' + f.unit + '</span></div>';
+			if (f.surf) html += '<div class="gy-seg gy-surf" role="group" aria-label="Surface">' + G.SURFACES.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="false" title="' + o.note + (isFinite(o.mu) ? ' · μ ' + o.range : '') + '">' + o.name + (isFinite(o.mu) ? ' <small>' + o.mu + '</small>' : '') + '</button>'; }).join('') + '</div><small class="gy-surfnote" id="gy-surfnote"></small>';
+			else if (f.seg) html += '<div class="gy-seg" role="group" aria-label="' + f.label + '">' + f.seg.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div>';
+			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><input type="number" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '"><span class="gy-u">' + f.unit + '</span></div>';
 			html += '</div>';
 		});
 		box.innerHTML = html;
 		FIELDS.forEach(function (f) {
 			var el = box.querySelector('[data-k="' + f.k + '"]');
-			if (f.seg) {
-				el.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { U[f.k] = b.getAttribute('data-v'); changed(); }); });
+			if (f.surf || f.seg) {
+				el.querySelectorAll('button').forEach(function (b) {
+					b.addEventListener('click', function () {
+						var v = b.getAttribute('data-v');
+						if (f.surf) { U.surf = v; var sf = G.surface(v); if (sf && isFinite(sf.mu)) U.mu = sf.mu; }
+						else U[f.k] = v;
+						changed();
+					});
+				});
 				inputs[f.k] = { el: el };
 			} else {
 				var r = el.querySelector('input[type=range]'), n = el.querySelector('input[type=number]');
-				r.addEventListener('input', function () { U[f.k] = sliderVal(f, +r.value); n.value = fmtIn(f, U[f.k]); changed(); });
-				n.addEventListener('change', function () { var v = parseFloat(n.value); if (!isFinite(v)) return; U[f.k] = Math.min(f.max, Math.max(f.min, v)); changed(); });
-				inputs[f.k] = { el: el, r: r, n: n };
+				var set = function (v) {
+					U[f.k] = v;
+					if (f.k === 'mu') { var m = G.SURFACES.filter(function (o) { return isFinite(o.mu) && Math.abs(o.mu - v) < 1e-9; })[0]; U.surf = m ? m.id : 'custom'; }
+					changed();
+				};
+				r.addEventListener('input', function () { set(sliderVal(f, +r.value)); });
+				n.addEventListener('change', function () { var v = parseFloat(n.value); if (!isFinite(v)) return; set(Math.min(f.max, Math.max(f.min, v))); });
+				inputs[f.k] = { el: el, r: r, n: n, f: f };
 			}
 		});
 	}
-	function fmtIn(f, v) { var d = f.step < 0.01 ? 3 : f.step < 0.1 ? 2 : f.step < 1 ? 1 : 0; return (+v).toFixed(d); }
+	function maxTilt() { var p = G.si(Object.assign({}, U, { tilt: 10 })); return Math.floor((G.fallTilt(p) * R2D - 1) * 2) / 2; }
 	function syncFields() {
+		var mt = maxTilt(); if (U.tilt > mt) U.tilt = mt;
 		FIELDS.forEach(function (f) {
 			var i = inputs[f.k];
-			if (f.seg) i.el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === U[f.k])); });
-			else { i.r.value = Math.round(sliderPos(f, U[f.k])); if (document.activeElement !== i.n) i.n.value = fmtIn(f, U[f.k]); }
-			if (f.only) i.el.hidden = U.tip !== f.only;
+			if (f.surf) { i.el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === U.surf)); }); var sf = G.surface(U.surf); $('gy-surfnote').textContent = sf ? sf.note + (isFinite(sf.mu) ? ' (table range ' + sf.range + ')' : '') : 'your own value'; }
+			else if (f.seg) i.el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === U[f.k])); });
+			else { var mx = f.k === 'tilt' ? mt : f.max; i.r.value = Math.round(sliderPos(f, Math.min(U[f.k], mx))); if (document.activeElement !== i.n) i.n.value = fmtIn(f, U[f.k]); }
+			if (f.k === 'mu' || f.k === 'start') i.el.hidden = U.surf === 'dimple';
 		});
+		inputs.tilt.n.max = mt;
+		inputs.tilt.el.querySelector('.gy-fl small') || inputs.tilt.el.querySelector('.gy-fl').insertAdjacentHTML('beforeend', '<small></small>');
+		inputs.tilt.el.querySelector('.gy-fl small').textContent = 'max ' + mt + '° (rim touches)';
 	}
 
-	/* ---------------- number formatting ---------------- */
+	/* ---------------- number formatting: fixed decimals, so digits never jump ---------------- */
+	function fx(v, d) { if (!isFinite(v)) return '–'; var s = (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d); return s; }
 	function sig(v, n) { if (!isFinite(v)) return '–'; if (v === 0) return '0'; var a = Math.abs(v), d = Math.max(0, (n || 3) - 1 - Math.floor(Math.log10(a))); return v.toFixed(Math.min(d, 8)); }
 	function e6(v) { return sig(v * 1e6, 3) + ' ×10⁻⁶'; }
-	function V(label, val, note, warn) { return '<div class="gy-v' + (warn ? ' gy-v--warn' : '') + '">' + label + '<b>' + val + '</b>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; }
-	function rpmS(w) { return sig(G.rpm(w), 4) + ' rpm'; }
-	function omegaS(W) { return isFinite(W) ? sig(W, 3) + ' rad/s' : '–'; }
-	function turnS(W) { return isFinite(W) && W > 0 ? sig(W / (2 * Math.PI), 3) + ' turns/s · ' + sig(2 * Math.PI / W, 3) + ' s per turn' : ''; }
-
-	var P, I1e, curves;
+	function eqb(n) { return '<button type="button" class="gy-eqb" data-proof="pf' + n + '" title="Show the proof of (' + n + ')">(' + n + ')</button>'; }
+	function V(label, val, note, cls) { return '<div class="gy-v' + (cls ? ' ' + cls : '') + '"><span class="gy-vl">' + label + '</span><b>' + val + '</b>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; }
 	function setVals(id, html) { var el = root.querySelector('[data-vals="' + id + '"]'); if (el) el.innerHTML = html; }
+	function turns(W) { return isFinite(W) && W > 0 ? fx(2 * Math.PI / W, 2) + ' s per turn' : ''; }
 
+	var P, ex, muNeed, mode;
 	function updateText() {
-		P = G.si(U); I1e = (U.tip === 'glass' && U.mu === 0) ? P.I1c : P.I1;
-		var th = P.th, w3 = P.w3, Wf = G.fastOmega(P), sH = G.steady(P.I1, P.I3, w3, P.mgl, th), sG = G.steady(P.I1c, P.I3, w3, P.mgl, th);
-		setVals('inertia', V('Spin axis I₃', e6(P.I3) + ' kg·m²') + V('Across the disc I₁c', e6(P.I1c) + ' kg·m²') + V('About the tip I₁', e6(P.I1) + ' kg·m²', 'm l² = ' + e6(P.m * P.l * P.l)) + V('Spin ω₃', sig(w3, 4) + ' rad/s', U.rpm + ' rpm'));
-		setVals('torque', V('m g l', sig(P.mgl * 1000, 3) + ' mN·m') + V('Gravity torque at start', sig(P.mgl * Math.sin(th) * 1000, 3) + ' mN·m', 'm g l sin θ, θ = ' + U.tilt + '°') + V('Spin angular momentum I₃ω₃', e6(P.I3 * w3) + ' kg·m²/s'));
-		setVals('fast', V('Precession Ω ≈ m g l / (I₃ω₃)', omegaS(Wf), turnS(Wf)));
-		var mH = G.minSpinSteady(P.I1, P.I3, P.mgl, th), mG = G.minSpinSteady(P.I1c, P.I3, P.mgl, th);
-		setVals('exact', V('Slow root, tip held (I₁)', sH.ok ? omegaS(sH.slow) : 'none', sH.ok ? sig((sH.slow / Wf - 1) * 100, 2) + '% above the fast-top value' : 'spin too low for this tilt', !sH.ok) +
-			V('Slow root, frictionless glass (I₁c)', sG.ok ? omegaS(sG.slow) : 'none', sG.ok ? sig((sG.slow / Wf - 1) * 100, 2) + '% above the fast-top value' : '', !sG.ok) +
-			V('Fast root, tip held', sH.ok ? omegaS(sH.fast) : 'none', sH.ok ? turnS(sH.fast) : '') +
-			V('Lowest spin for steady precession', rpmS(mH), 'tip held, at ' + U.tilt + '° (frictionless glass: ' + rpmS(mG) + ')', w3 < mH));
-		var nu = G.nutation(I1e, P.I3, w3, P.mgl, th);
-		setVals('nut', V('Nod size Δθ', sig(nu.dip * R2D, 3) + '°') + V('Nod rate', sig(nu.rate / (2 * Math.PI), 3) + ' per second', sig(nu.rate, 3) + ' rad/s') + V('Average precession', omegaS(nu.avgOmega)) + V('Using', U.tip === 'glass' && U.mu === 0 ? 'I₁c (frictionless glass)' : 'I₁ (tip stays put)'));
-		var sl = G.sleepSpin(P.I1, P.I3, P.mgl), slG = G.sleepSpin(P.I1c, P.I3, P.mgl);
-		setVals('sleep', V('Sleeping spin, tip held', rpmS(sl), w3 > sl ? 'your top is above it: it could sleep upright' : 'your top is below it', w3 <= sl) + V('Sleeping spin, frictionless glass', rpmS(slG)));
-		var Ws = sH.ok ? sH.slow : Wf, muN = G.muHold(Ws, P.l, th, P.g);
-		setVals('glass', V('Friction needed to hold the tip', 'μ ≥ ' + sig(muN, 3), 'at the start (Ω = ' + sig(Ws, 3) + ' rad/s)') +
-			V('Your glass', U.tip === 'fixed' ? 'tip held' : 'μ = ' + U.mu, U.tip === 'fixed' ? 'dimple: no sliding' : (U.mu === 0 ? 'frictionless: the tip slides round' : (U.mu >= muN ? 'enough: the tip stays put at first' : 'not enough: the tip slides')), U.tip === 'glass' && U.mu > 0 && U.mu < muN) +
-			V('Tip circle on frictionless glass', sig(P.l * Math.sin(th) * 1000, 3) + ' mm radius', 'l sin θ'));
-		curves = G.decayCurves(P, P.T, I1e);
-		var tS = G.stopTime(w3, P.tau0, P.b, P.I3);
-		setVals('decay', V('Spin would stop at', isFinite(tS) ? sig(tS, 3) + ' s' : 'never', 'from friction alone') +
-			V('Falls (fast-top formula)', isFinite(curves.fall) ? sig(curves.fall, 3) + ' s' : 'not before the spin stops') +
-			V('Falls (without the shortcut)', isFinite(curves.fallE) ? sig(curves.fallE, 3) + ' s' : 'not within ' + P.T + ' s') +
-			V('Rim touches the glass at', sig(G.fallTilt(P) * R2D, 3) + '° tilt'));
+		P = G.si(U);
+		var th = P.th, w3 = P.w3, Wf = G.fastOmega(P), sA = G.steady(P.I1, P.I3, w3, P.mgl, th), sB = G.steady(P.I1c, P.I3, w3, P.mgl, th);
+		mode = P.start; ex = mode === 'com' ? sB : sA;
+		muNeed = sA.ok ? G.muHold(sA.slow, P.l, th, P.g) : NaN;
+		setVals('inertia', V('Spin axis I₃ ' + eqb(1), e6(P.I3) + ' kg·m²') + V('Across, centre I₁c ' + eqb(2), e6(P.I1c) + ' kg·m²') + V('Across, tip I₁ ' + eqb(3), e6(P.I1) + ' kg·m²', 'of which m l² = ' + e6(P.m * P.l * P.l)));
+		setVals('torque', V('m g l', fx(P.mgl * 1000, 2) + ' mN·m') + V('Torque now ' + eqb(4), fx(P.mgl * Math.sin(th) * 1000, 2) + ' mN·m', 'm g l sin θ at θ = ' + U.tilt + '°'));
+		setVals('fast', V('Spin ω₃', fx(w3, 1) + ' rad/s', U.rpm + ' rpm × 2π / 60') + V('Spin angular momentum I₃ω₃ ' + eqb(5), e6(P.I3 * w3) + ' kg·m²/s') + V('Precession Ω ' + eqb(7), fx(Wf, 3) + ' rad/s', turns(Wf), 'gy-v--key'));
+		var mA = G.minSpinSteady(P.I1, P.I3, P.mgl, th);
+		setVals('exact', V('Precession Ω, exact ' + eqb(8), sA.ok ? fx(sA.slow, 3) + ' rad/s' : 'none', sA.ok ? fx((sA.slow / Wf - 1) * 100, 1) + '% above (7) · ' + turns(sA.slow) : 'spin too low for this tilt', sA.ok ? 'gy-v--key' : 'gy-v--warn') +
+			V('Lowest spin for steady precession', fx(G.rpm(mA), 0) + ' rpm', 'at θ = ' + U.tilt + '°, tip still', w3 < mA ? 'gy-v--warn' : ''));
+		var sf = G.surface(U.surf), sname = sf ? sf.name : 'your surface', caseTxt;
+		if (U.surf === 'dimple') caseTxt = 'A: the dimple holds the tip';
+		else if (P.mu === 0) caseTxt = 'B: no friction, the centre of mass stays put';
+		else if (P.mu >= muNeed) caseTxt = 'A: friction can hold the tip still';
+		else caseTxt = 'C: the tip slides and the top sinks';
+		setVals('com', V('Friction needed ' + eqb(10), 'μ ≥ ' + fx(muNeed, 3), 'with Ω from (8)') +
+			V(sname, U.surf === 'dimple' ? 'tip held' : 'μ = ' + fx(P.mu, 2), caseTxt, P.mu > 0 && P.mu < muNeed && U.surf !== 'dimple' ? 'gy-v--warn' : '') +
+			V('Circle radius l sin θ', fx(P.l * Math.sin(th) * 1000, 1) + ' mm', 'centre of mass (A) or tip (B)') +
+			V('Precession, no friction ' + eqb(11), sB.ok ? fx(sB.slow, 3) + ' rad/s' : 'none', 'with I₁c') +
+			V('Sinking if sliding ' + eqb(13), fx(G.sinkRate(P, P.mu) * R2D, 2) + ' °/s', P.mu > 0 && P.mu < muNeed && U.surf !== 'dimple' ? 'your surface: the tip slides' : 'only when the tip slides'));
 	}
 
-	/* ---------------- side-view diagram ---------------- */
-	function diagram() {
-		var svg = $('gy-diagram'), W = 320, H = 300, gy0 = 262, tx = 150;
-		var l = P.l, R = P.R, t = P.t, th = P.th, ext = Math.max(l + t + 0.35 * l, R) + R, s = 205 / ext;
-		var ex = Math.sin(th), ey = -Math.cos(th), px = Math.cos(th), py = Math.sin(th);
+	/* ---------------- SVG diagrams (drawn at your tilt) ---------------- */
+	function arrow(x1, y1, x2, y2, col, w, lab, lx, ly, dash) {
+		var a = Math.atan2(y2 - y1, x2 - x1), h = 9, o = '';
+		o += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + (x2 - Math.cos(a) * h * 0.6) + '" y2="' + (y2 - Math.sin(a) * h * 0.6) + '" style="stroke:' + col + ';stroke-width:' + (w || 2.5) + (dash ? ';stroke-dasharray:5 4' : '') + '"/>';
+		o += '<polygon points="' + x2 + ',' + y2 + ' ' + (x2 - h * Math.cos(a - 0.4)) + ',' + (y2 - h * Math.sin(a - 0.4)) + ' ' + (x2 - h * Math.cos(a + 0.4)) + ',' + (y2 - h * Math.sin(a + 0.4)) + '" style="fill:' + col + '"/>';
+		if (lab) o += '<text x="' + lx + '" y="' + ly + '" style="fill:' + col + ';font-size:13px;font-weight:700">' + lab + '</text>';
+		return o;
+	}
+	function txt(x, y, t, col, size, anchor) { return '<text x="' + x + '" y="' + y + '" style="fill:' + (col || 'var(--gy-ink)') + ';font-size:' + (size || 12) + 'px"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + t + '</text>'; }
+	var CG = 'var(--gy-g)', CN = 'var(--gy-n)', CF = 'var(--gy-f)', CL = 'var(--gy-l)', CA = 'var(--accent)';
+	/* side view of the top: returns geometry */
+	function topSide(tx, gy0, scale) {
+		var l = P.l, R = P.R, t = P.t, th = P.th, s = scale, ex = Math.sin(th), ey = -Math.cos(th), px = Math.cos(th), py = Math.sin(th);
 		var cx = tx + s * l * ex, cy = gy0 + s * l * ey;
 		function pt(a, b) { return [cx + s * (a * ex + b * px), cy + s * (a * ey + b * py)]; }
-		var c = [pt(-t / 2, -R), pt(-t / 2, R), pt(t / 2, R), pt(t / 2, -R)];
-		var top = pt(t / 2 + 0.35 * l, 0), acc = 'var(--accent)';
-		var o = '<line x1="10" y1="' + gy0 + '" x2="310" y2="' + gy0 + '" style="stroke:var(--gy-mut);stroke-width:2"/>';
-		o += '<text x="14" y="' + (gy0 + 18) + '" style="fill:var(--gy-mut);font-size:12px">glass</text>';
-		o += '<line x1="' + tx + '" y1="' + gy0 + '" x2="' + tx + '" y2="' + (gy0 - 205) + '" style="stroke:var(--gy-mut);stroke-dasharray:4 4"/>';
-		o += '<line x1="' + tx + '" y1="' + gy0 + '" x2="' + top[0] + '" y2="' + top[1] + '" style="stroke:var(--gy-ink);stroke-width:3"/>';
-		o += '<polygon points="' + c.map(function (q) { return q.join(','); }).join(' ') + '" style="fill:' + acc + ';fill-opacity:.8;stroke:var(--gy-ink)"/>';
+		var c = [pt(-t / 2, -R), pt(-t / 2, R), pt(t / 2, R), pt(t / 2, -R)], top = pt(t / 2 + 0.35 * l, 0);
+		var o = '<line x1="' + tx + '" y1="' + gy0 + '" x2="' + top[0] + '" y2="' + top[1] + '" style="stroke:var(--gy-ink);stroke-width:3"/>';
+		o += '<polygon points="' + c.map(function (q) { return q.join(','); }).join(' ') + '" style="fill:' + CA + ';fill-opacity:.75;stroke:var(--gy-ink)"/>';
 		o += '<circle cx="' + cx + '" cy="' + cy + '" r="4" style="fill:#fff;stroke:var(--gy-ink)"/>';
-		/* gravity arrow */
-		o += '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy + 46) + '" style="stroke:#dc2626;stroke-width:2.5"/><polygon points="' + (cx - 5) + ',' + (cy + 40) + ' ' + (cx + 5) + ',' + (cy + 40) + ' ' + cx + ',' + (cy + 50) + '" style="fill:#dc2626"/>';
-		o += '<text x="' + (cx + 7) + '" y="' + (cy + 44) + '" style="fill:#dc2626;font-size:13px">mg</text>';
-		/* theta arc */
-		var ar = 46, a0 = -Math.PI / 2, a1 = -Math.PI / 2 + th;
-		o += '<path d="M' + tx + ',' + (gy0 - ar) + ' A' + ar + ',' + ar + ' 0 0 1 ' + (tx + ar * Math.cos(a1)) + ',' + (gy0 + ar * Math.sin(a1)) + '" style="fill:none;stroke:' + acc + ';stroke-width:2"/>';
-		o += '<text x="' + (tx + 54 * Math.cos((a0 + a1) / 2) + 2) + '" y="' + (gy0 + 54 * Math.sin((a0 + a1) / 2) + 4) + '" style="fill:var(--gy-ink);font-size:13px">θ = ' + U.tilt + '°</text>';
-		/* l along the axis, offset to the left */
-		var off = -16, la = [tx + off * px, gy0 + off * py], lb = [cx + off * px, cy + off * py];
+		return { o: o, cx: cx, cy: cy, ex: ex, ey: ey, px: px, py: py, pt: pt, s: s };
+	}
+	function scaleFor(room) { var ext = Math.max(P.l + P.t + 0.35 * P.l, P.R) + P.R; return room / ext; }
+	function diagram() {
+		var gy0 = 262, tx = 150, T = topSide(tx, gy0, scaleFor(205)), o = '';
+		o += '<line x1="10" y1="' + gy0 + '" x2="310" y2="' + gy0 + '" style="stroke:var(--gy-mut);stroke-width:2"/>' + txt(14, gy0 + 18, 'surface', 'var(--gy-mut)');
+		o += '<line x1="' + tx + '" y1="' + gy0 + '" x2="' + tx + '" y2="' + (gy0 - 210) + '" style="stroke:var(--gy-mut);stroke-dasharray:4 4"/>';
+		o += T.o;
+		var ar = 46, a1 = -Math.PI / 2 + P.th;
+		o += '<path d="M' + tx + ',' + (gy0 - ar) + ' A' + ar + ',' + ar + ' 0 0 1 ' + (tx + ar * Math.cos(a1)) + ',' + (gy0 + ar * Math.sin(a1)) + '" style="fill:none;stroke:' + CA + ';stroke-width:2"/>';
+		o += txt(tx - 6, gy0 - ar + 8, 'θ = ' + U.tilt + '°', null, 12, 'end');
+		var off = 14, la = [tx + off * T.px, gy0 + off * T.py], lb = [T.cx + off * T.px, T.cy + off * T.py];
 		o += '<line x1="' + la[0] + '" y1="' + la[1] + '" x2="' + lb[0] + '" y2="' + lb[1] + '" style="stroke:var(--gy-mut);stroke-width:1"/>';
-		o += '<text x="' + ((la[0] + lb[0]) / 2 - 30) + '" y="' + ((la[1] + lb[1]) / 2) + '" style="fill:var(--gy-ink);font-size:12px">l = ' + U.h + ' mm</text>';
-		var dl = pt(t / 2 + 10 / s, -R), dr = pt(t / 2 + 10 / s, R);
+		o += txt((la[0] + lb[0]) / 2 + 8, (la[1] + lb[1]) / 2 + 12, 'l = ' + U.h + ' mm', null, 12);
+		var dr = T.pt(P.t / 2 + 10 / T.s, P.R), dl = T.pt(P.t / 2 + 10 / T.s, -P.R);
 		o += '<line x1="' + dl[0] + '" y1="' + dl[1] + '" x2="' + dr[0] + '" y2="' + dr[1] + '" style="stroke:var(--gy-mut);stroke-width:1"/>';
-		o += '<text x="' + (dr[0] + 4) + '" y="' + (dr[1] - 4) + '" style="fill:var(--gy-ink);font-size:12px">D = ' + U.D + ' mm</text>';
-		o += '<text x="12" y="20" style="fill:var(--gy-ink);font-size:12px">m = ' + U.m + ' g, t = ' + U.t + ' mm</text>';
-		svg.innerHTML = o;
+		o += txt(Math.min(dr[0] + 4, 250), dr[1] - 6, 'D = ' + U.D + ' mm');
+		o += txt(12, 20, 'm = ' + U.m + ' g, t = ' + U.t + ' mm');
+		$('gy-diagram').innerHTML = o;
+	}
+	function fbd() {
+		var gy0 = 250, tx = 120, T = topSide(tx, gy0, scaleFor(170)), o = '';
+		o += '<line x1="10" y1="' + gy0 + '" x2="310" y2="' + gy0 + '" style="stroke:var(--gy-mut);stroke-width:2"/>';
+		o += '<line x1="' + tx + '" y1="' + gy0 + '" x2="' + tx + '" y2="' + (gy0 - 200) + '" style="stroke:var(--gy-mut);stroke-dasharray:4 4"/>';
+		o += T.o;
+		o += arrow(T.cx, T.cy, T.cx, T.cy + 60, CG, 3, 'mg', T.cx + 7, T.cy + 52);
+		o += arrow(tx, gy0, tx, gy0 - 60, CN, 3, 'N', tx - 18, gy0 - 44);
+		o += arrow(tx, gy0, tx - 50, gy0, CF, 3, 'f ?', tx - 52, gy0 + 18, true);
+		/* moving directions at the disc */
+		var e3 = [T.cx + 40 * T.ex, T.cy + 40 * T.ey], et = [T.cx + 40 * T.px, T.cy + 40 * T.py];
+		o += arrow(T.cx, T.cy, e3[0], e3[1], 'var(--gy-ink)', 1.6, 'ê₃', e3[0] + 4, e3[1]);
+		o += arrow(T.cx, T.cy, et[0], et[1], 'var(--gy-ink)', 1.6, 'ê_θ', et[0] + 2, et[1] + 14);
+		o += '<circle cx="270" cy="40" r="9" style="fill:none;stroke:var(--gy-ink);stroke-width:1.6"/><circle cx="270" cy="40" r="2.5" style="fill:var(--gy-ink)"/>' + txt(256, 64, 'ê_φ, τ', null, 12) + txt(232, 78, 'out of the page', 'var(--gy-mut)', 10);
+		o += txt(12, 20, 'Forces on the top at θ = ' + U.tilt + '°');
+		$('gy-fbd').innerHTML = o.replace(/ê_θ/g, 'ê<tspan dy="3" font-size="9">θ</tspan>').replace(/ê_φ/g, 'ê<tspan dy="3" font-size="9">φ</tspan>');
+	}
+	function ldiag() {
+		var o = '', th = P.th, L = 110, px0 = 70, py0 = 240;
+		/* side view */
+		o += txt(10, 18, 'Side view', 'var(--gy-mut)');
+		o += '<line x1="' + px0 + '" y1="' + py0 + '" x2="' + px0 + '" y2="' + (py0 - 140) + '" style="stroke:var(--gy-mut);stroke-dasharray:4 4"/>';
+		var lx = px0 + L * Math.sin(th), ly = py0 - L * Math.cos(th);
+		o += '<line x1="' + lx + '" y1="' + ly + '" x2="' + px0 + '" y2="' + ly + '" style="stroke:var(--gy-mut);stroke-dasharray:3 3"/>' + txt((lx + px0) / 2, ly - 5, 'L sin θ', 'var(--gy-mut)', 11, 'middle');
+		o += arrow(px0, py0, lx, ly, CL, 3, 'L', lx + 4, ly - 2);
+		o += '<line x1="10" y1="' + py0 + '" x2="150" y2="' + py0 + '" style="stroke:var(--gy-mut);stroke-width:2"/>';
+		var ar = 34; o += '<path d="M' + px0 + ',' + (py0 - ar) + ' A' + ar + ',' + ar + ' 0 0 1 ' + (px0 + ar * Math.sin(th)) + ',' + (py0 - ar * Math.cos(th)) + '" style="fill:none;stroke:' + CA + ';stroke-width:1.6"/>' + txt(px0 + 4, py0 - ar - 4, 'θ', null, 12);
+		/* top view */
+		var cx = 235, cy = 150, r = Math.max(30, Math.min(70, L * Math.sin(th))), dphi = 0.45;
+		o += txt(170, 18, 'From above', 'var(--gy-mut)');
+		o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" style="fill:none;stroke:var(--gy-mut);stroke-dasharray:4 4"/>';
+		o += arrow(cx, cy, cx + r, cy, CL, 2.5, '', 0, 0);
+		var bx = cx + r * Math.cos(-dphi), by = cy + r * Math.sin(-dphi);
+		o += '<line x1="' + cx + '" y1="' + cy + '" x2="' + bx + '" y2="' + by + '" style="stroke:' + CL + ';stroke-width:1.5;stroke-dasharray:4 3"/>';
+		o += arrow(cx + r, cy, cx + r, cy - r * dphi, 'var(--gy-tq)', 2.5, 'dL = τ dt', cx + r - 22, cy - r * dphi - 8);
+		o += '<path d="M' + (cx + 26) + ',' + cy + ' A26,26 0 0 0 ' + (cx + 26 * Math.cos(-dphi)) + ',' + (cy + 26 * Math.sin(-dphi)) + '" style="fill:none;stroke:' + CA + ';stroke-width:1.6"/>' + txt(cx + 30, cy - 6, 'dφ', null, 12);
+		o += txt(cx, cy + r + 18, 'radius L sin θ', 'var(--gy-mut)', 11, 'middle');
+		o += '<circle cx="' + cx + '" cy="' + cy + '" r="3" style="fill:var(--gy-ink)"/>';
+		$('gy-ldiag').innerHTML = o;
+	}
+	function cmdiag() {
+		var o = '', r = 52;
+		[[80, 'A. Tip still', true], [240, 'B. No friction', false]].forEach(function (c) {
+			var cx = c[0], cy = 150;
+			o += txt(cx, 30, c[1], null, 13, 'middle');
+			o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" style="fill:none;stroke:' + (c[2] ? 'var(--gy-cm)' : 'var(--gy-tip)') + ';stroke-width:2;stroke-dasharray:5 4"/>';
+			var mx = cx + r * Math.cos(-0.6), my = cy + r * Math.sin(-0.6);
+			if (c[2]) {
+				o += '<circle cx="' + cx + '" cy="' + cy + '" r="5" style="fill:var(--gy-tip)"/><circle cx="' + mx + '" cy="' + my + '" r="6" style="fill:var(--gy-cm)"/>';
+				o += arrow(mx, my, mx + (cx - mx) * 0.55, my + (cy - my) * 0.55, CF, 2.5, 'f', mx - 8, my + 24);
+				o += txt(cx, cy + r + 22, 'centre of mass circles', 'var(--gy-mut)', 11, 'middle') + txt(cx, cy + r + 36, 'friction pulls it in', 'var(--gy-mut)', 11, 'middle');
+			} else {
+				o += '<circle cx="' + cx + '" cy="' + cy + '" r="6" style="fill:var(--gy-cm)"/><circle cx="' + (cx - r * Math.cos(-0.6)) + '" cy="' + (cy - r * Math.sin(-0.6)) + '" r="5" style="fill:var(--gy-tip)"/>';
+				o += txt(cx, cy + r + 22, 'centre of mass stays', 'var(--gy-mut)', 11, 'middle') + txt(cx, cy + r + 36, 'tip circles, f = 0', 'var(--gy-mut)', 11, 'middle');
+			}
+			o += txt(cx, cy - r - 8, 'r = l sin θ', 'var(--gy-mut)', 11, 'middle');
+		});
+		o += '<circle cx="20" cy="280" r="5" style="fill:var(--gy-cm)"/>' + txt(30, 284, 'centre of mass', null, 11) + '<circle cx="150" cy="280" r="5" style="fill:var(--gy-tip)"/>' + txt(160, 284, 'tip', null, 11);
+		$('gy-cmdiag').innerHTML = o;
 	}
 
-	/* ---------------- charts ---------------- */
-	function dark() { return document.body.classList.contains('dark-mode'); }
-	function C(name) {
-		var d = dark();
-		return { blue: d ? '#7cb2ff' : '#1d4ed8', orange: d ? '#fdba74' : '#c2410c', grey: d ? '#9ca3af' : '#6b7280', red: d ? '#f87171' : '#dc2626', green: d ? '#6ee7b7' : '#047857',
-			axis: d ? '#9aa3af' : '#6b7280', grid: d ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.07)', text: d ? '#e5e9ef' : '#1f2937' }[name];
+	/* ---------------- proof pop-up ---------------- */
+	var pop = $('gy-pop'), lastFocus = null;
+	function openProof(id) {
+		var d = $(id); if (!d) return;
+		var sum = d.querySelector('summary'), body = d.querySelector('.gy-pb');
+		$('gy-poph').textContent = sum ? sum.textContent : 'Proof';
+		$('gy-popb').innerHTML = body ? body.innerHTML : '';
+		lastFocus = document.activeElement; pop.hidden = false; $('gy-popx').focus();
 	}
-	function nice(lo, hi, n) {
-		var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / n))), err = span / n / step;
-		if (err >= 7.5) step *= 10; else if (err >= 3.5) step *= 5; else if (err >= 1.5) step *= 2;
-		var out = []; for (var v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
-		return out;
-	}
+	function closeProof() { pop.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+	root.addEventListener('click', function (e) { var b = e.target.closest('[data-proof]'); if (b) { e.preventDefault(); openProof(b.getAttribute('data-proof')); } });
+	$('gy-popx').addEventListener('click', closeProof);
+	pop.addEventListener('click', function (e) { if (e.target === pop) closeProof(); });
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); closeProof(); } }, true);
+
+	/* ---------------- simulator ---------------- */
 	function sizeCanvas(cv) {
 		var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
 		if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
 		var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c: c, w: w, h: h };
 	}
-	function chart(cv, o) {
-		if (!cv || !cv.clientWidth) return null;
-		var z = sizeCanvas(cv), c = z.c, W = z.w, H = z.h, L = 52, Rm = 12, T = 34, B = 34;
-		c.clearRect(0, 0, W, H);
-		var xs = [], ys = [];
-		o.series.forEach(function (s) { for (var i = 0; i < s.x.length; i++) if (isFinite(s.y[i]) && isFinite(s.x[i])) { xs.push(s.x[i]); ys.push(s.y[i]); } });
-		var xmin = o.xmin !== undefined ? o.xmin : Math.min.apply(null, xs.length ? xs : [0]), xmax = o.xmax !== undefined ? o.xmax : Math.max.apply(null, xs.length ? xs : [1]);
-		var ymin = o.ymin !== undefined ? o.ymin : Math.min.apply(null, ys.length ? ys : [0]), ymax = o.ymax !== undefined ? o.ymax : Math.max.apply(null, ys.length ? ys : [1]);
-		if (o.y0 && ymin > 0) ymin = 0;
-		if (ymax - ymin < 1e-12) { ymax += 1; ymin -= o.y0 ? 0 : 1; }
-		if (xmax - xmin < 1e-12) xmax = xmin + 1;
-		var pad = (ymax - ymin) * 0.06; if (!o.ymaxFix) ymax += pad; if (!o.y0 && o.ymin === undefined) ymin -= pad;
-		var X = function (v) { return L + (v - xmin) / (xmax - xmin) * (W - L - Rm); }, Y = function (v) { return T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B); };
-		c.font = '11px system-ui, sans-serif'; c.fillStyle = C('text'); c.strokeStyle = C('grid'); c.lineWidth = 1;
-		nice(ymin, ymax, 5).forEach(function (v) { var y = Y(v); c.beginPath(); c.moveTo(L, y); c.lineTo(W - Rm, y); c.stroke(); c.textAlign = 'right'; c.fillText(+v.toPrecision(4) + '', L - 5, y + 4); });
-		nice(xmin, xmax, Math.max(3, Math.floor((W - L) / 70))).forEach(function (v) { var x = X(v); c.beginPath(); c.moveTo(x, T); c.lineTo(x, H - B); c.stroke(); c.textAlign = 'center'; c.fillText(+v.toPrecision(4) + '', x, H - B + 14); });
-		c.strokeStyle = C('axis'); c.beginPath(); c.moveTo(L, T); c.lineTo(L, H - B); c.lineTo(W - Rm, H - B); c.stroke();
-		c.textAlign = 'center'; c.fillText(o.xlab || '', (L + W - Rm) / 2, H - 6);
-		c.textAlign = 'left'; c.font = 'bold 11px system-ui, sans-serif'; c.fillText(o.title || '', L, 14);
-		c.save(); c.beginPath(); c.rect(L, T, W - L - Rm, H - T - B); c.clip();
-		if (o.band) { c.fillStyle = o.band.col; c.fillRect(L, Y(o.band.y1), W - L - Rm, Y(o.band.y0) - Y(o.band.y1)); }
-		(o.vlines || []).forEach(function (v) { if (!isFinite(v.x)) return; c.strokeStyle = v.col; c.setLineDash(v.dash || [4, 3]); c.beginPath(); c.moveTo(X(v.x), T); c.lineTo(X(v.x), H - B); c.stroke(); c.setLineDash([]); if (v.label) { c.fillStyle = v.col; c.font = '10px system-ui, sans-serif'; c.textAlign = 'left'; c.fillText(v.label, X(v.x) + 3, T + 11); } });
-		o.series.forEach(function (s) {
-			c.strokeStyle = s.col; c.lineWidth = s.w || 2; c.setLineDash(s.dash || []); c.beginPath(); var pen = false;
-			for (var i = 0; i < s.x.length; i++) { var y = s.y[i]; if (!isFinite(y)) { pen = false; continue; } var px = X(s.x[i]), py = Y(y); if (pen) c.lineTo(px, py); else { c.moveTo(px, py); pen = true; } }
-			c.stroke(); c.setLineDash([]);
-		});
-		(o.points || []).forEach(function (p) { if (!isFinite(p.y)) return; c.fillStyle = p.col; c.beginPath(); c.arc(X(p.x), Y(p.y), 5, 0, 7); c.fill(); });
-		if (o.cursor !== undefined) { c.strokeStyle = C('red'); c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(o.cursor), T); c.lineTo(X(o.cursor), H - B); c.stroke(); }
-		c.restore();
-		/* legend: its own row under the title */
-		var lx = L; c.font = '10.5px system-ui, sans-serif'; c.textAlign = 'left';
-		o.series.forEach(function (s) { if (!s.label) return; var tw = c.measureText(s.label).width; c.strokeStyle = s.col; c.setLineDash(s.dash || []); c.lineWidth = 2; c.beginPath(); c.moveTo(lx, 24); c.lineTo(lx + 16, 24); c.stroke(); c.setLineDash([]); c.fillStyle = C('text'); c.fillText(s.label, lx + 20, 28); lx += tw + 32; });
-		return { X: X, Y: Y, xmin: xmin, xmax: xmax, L: L, Rm: Rm, W: W };
-	}
-
-	function chartOmega() {
-		var th = P.th, mH = G.minSpinSteady(P.I1, P.I3, P.mgl, th), lo = Math.max(30, 0.6 * G.rpm(mH)), hi = Math.max(2.5 * U.rpm, 3 * G.rpm(mH)), n = 300;
-		var x = [], f = [], h = [], g = [];
-		for (var i = 0; i <= n; i++) {
-			var r = lo * Math.pow(hi / lo, i / n), w = G.radps(r); x.push(r);
-			f.push(G.fastOmega(P, w));
-			var a = G.steady(P.I1, P.I3, w, P.mgl, th), b = G.steady(P.I1c, P.I3, w, P.mgl, th);
-			h.push(a.ok ? a.slow : NaN); g.push(b.ok ? b.slow : NaN);
-		}
-		var ymax = Math.min(Math.max.apply(null, h.filter(isFinite).concat([1])) * 1.05, G.fastOmega(P, G.radps(lo)) * 1.6);
-		var cur = U.tip === 'glass' && U.mu === 0 ? G.steady(P.I1c, P.I3, P.w3, P.mgl, th) : G.steady(P.I1, P.I3, P.w3, P.mgl, th);
-		chart($('gy-ch-omega'), { title: 'Precession Ω (rad/s) against spin', xlab: 'spin (rpm)', y0: true, ymin: 0, ymax: ymax, ymaxFix: true, xmin: lo, xmax: hi,
-			series: [{ x: x, y: f, col: C('grey'), dash: [5, 4], label: 'fast-top m g l/(I₃ω₃)' }, { x: x, y: h, col: C('blue'), label: 'exact, tip held' }, { x: x, y: g, col: C('orange'), label: 'exact, frictionless glass' }],
-			vlines: [{ x: G.rpm(mH), col: C('red'), label: 'lowest spin (tip held)' }], points: [{ x: U.rpm, y: cur.ok ? cur.slow : G.fastOmega(P), col: C('red') }] });
-	}
-
-	var nutTimer = 0;
-	function chartNut() {
-		clearTimeout(nutTimer);
-		nutTimer = setTimeout(function () {
-			var u = Object.assign({}, U, { start: 'rest', ts: 0, air: 0, kp: 0 }), p = G.si(u), nu = G.nutation(I1e, p.I3, p.w3, p.mgl, p.th);
-			var per = 2 * Math.PI / nu.rate, T = Math.min(3, Math.max(0.3, 10 * per));
-			$('gy-nutT').textContent = sig(T, 2);
-			var r = G.runner(p, { T: T, dt: Math.min(1e-4, per / 150), rec: T / 600 }).all();
-			var x = r.rows.map(function (q) { return q.t; }), y = r.rows.map(function (q) { return q.th * R2D; });
-			chart($('gy-ch-nut'), { title: 'Tilt θ (°) after letting go', xlab: 'time (s)', xmin: 0, xmax: T, ymin: Math.min(p.th * R2D, Math.min.apply(null, y)) - nu.dip * R2D * 0.4, ymax: Math.max(p.th * R2D + nu.dip * R2D, Math.max.apply(null, y)) + nu.dip * R2D * 0.4,
-				band: { y0: p.th * R2D, y1: (p.th + nu.dip) * R2D, col: dark() ? 'rgba(124,178,255,.15)' : 'rgba(29,78,216,.1)' }, series: [{ x: x, y: y, col: C('blue'), label: 'simulator' }] });
-		}, 120);
-	}
-
-	function chartDecay() {
-		var c = curves, tEnd = Math.max(c.t.length ? c.t[c.t.length - 1] : 1, c.te.length ? c.te[c.te.length - 1] : 1);
-		var rpmF = c.w.map(G.rpm);
-		chart($('gy-ch-w'), { title: 'Spin (rpm)', xlab: 'time (s)', y0: true, xmin: 0, xmax: tEnd, series: [{ x: c.t, y: rpmF, col: C('blue'), label: 'ω₃(t)' }] });
-		chart($('gy-ch-W'), { title: 'Precession Ω (rad/s)', xlab: 'time (s)', y0: true, xmin: 0, xmax: tEnd, series: [{ x: c.t, y: c.W, col: C('grey'), dash: [5, 4], label: 'fast-top' }, { x: c.te, y: c.We, col: C('blue'), label: 'no shortcut' }] });
-		chart($('gy-ch-th'), { title: 'Tilt θ (°)', xlab: 'time (s)', xmin: 0, xmax: tEnd, series: [{ x: c.t, y: c.th.map(function (v) { return v * R2D; }), col: C('grey'), dash: [5, 4], label: 'fast-top' }, { x: c.te, y: c.the.map(function (v) { return v * R2D; }), col: C('blue'), label: 'no shortcut' }] });
-	}
-
-	/* ---------------- simulator ---------------- */
-	var run = null, rows = [], cur = 0, playing = false, speed = 1, lastFrame = 0, spinAng = 0, cam = { yaw: -0.7, pitch: 0.38, zoom: 1 }, computeTimer = 0, chartsDirty = true, lastCharts = 0;
+	var run = null, rows = [], cur = 0, playing = false, speed = 1, lastFrame = 0, spinAng = 0, cam = { yaw: -0.7, pitch: 0.38, zoom: 1 }, computeTimer = 0, dirty = true;
 	function startRun() {
 		clearTimeout(computeTimer);
-		run = G.runner(P, {}); rows = run.rows; cur = 0; spinAng = 0; chartsDirty = true;
-		(function work() { var done = run.next(14); chartsDirty = true; if (!done) computeTimer = setTimeout(work, 0); else { chartsDirty = true; drawAll(true); } })();
+		run = G.runner(P, {}); rows = run.rows; cur = 0; spinAng = 0; dirty = true;
+		(function work() { var done = run.next(14); dirty = true; if (!done) computeTimer = setTimeout(work, 0); })();
 	}
-	function rowAt(t) { var i = Math.min(rows.length - 1, Math.max(0, Math.round(t / 0.01))); return rows[i]; }
-	function smoothOmega(i, half) {
-		var a = Math.max(0, i - half), b = Math.min(rows.length - 1, i + half);
-		return b > a ? (rows[b].ph - rows[a].ph) / (rows[b].t - rows[a].t) : rows[i].phd;
-	}
+	function idx(t) { return Math.min(rows.length - 1, Math.max(0, Math.round(t / 0.01))); }
+	function rowAt(t) { return rows[idx(t)]; }
+	function avg(i, half, key) { var a = Math.max(0, i - half), b = Math.min(rows.length - 1, i + half); return b > a ? (rows[b][key] - rows[a][key]) / (rows[b].t - rows[a].t) : NaN; }
 
 	function project(cv) {
 		var W = cv.clientWidth, H = cv.clientHeight, ext = P.l + P.R, Dc = ext * 7;
@@ -613,68 +562,67 @@
 
 	function drawTop(row) {
 		var cv = $('gy-top'); if (!cv.clientWidth) return;
-		var z = sizeCanvas(cv), c = z.c, W = z.w, H = z.h;
+		var z = sizeCanvas(cv), c = z.c, W = z.w, H = z.h, r0 = rows[0];
 		c.fillStyle = '#0b1220'; c.fillRect(0, 0, W, H);
-		var x0 = rows[0].tx, y0 = rows[0].ty, ext = P.l * 1.25, i1 = Math.min(rows.length - 1, Math.round(row.t / 0.01));
-		for (var i = 0; i <= i1; i += 4) { ext = Math.max(ext, Math.abs(rows[i].tx - x0) * 1.15, Math.abs(rows[i].ty - y0) * 1.15, Math.abs(rows[i].x - x0) * 1.15, Math.abs(rows[i].y - y0) * 1.15); }
-		var s = Math.min(W, H) / 2 / ext * 0.92, X = function (v) { return W / 2 + (v - x0) * s; }, Y = function (v) { return H / 2 - (v - y0) * s; };
+		var rr = P.l * Math.sin(P.th), ctr = run.mode === 'com' ? [r0.x, r0.y] : [r0.tx, r0.ty];
+		var ext = rr * 1.35, i1 = idx(row.t);
+		for (var i = 0; i <= i1; i += 4) ext = Math.max(ext, Math.abs(rows[i].tx - ctr[0]) * 1.12, Math.abs(rows[i].ty - ctr[1]) * 1.12, Math.abs(rows[i].x - ctr[0]) * 1.12, Math.abs(rows[i].y - ctr[1]) * 1.12);
+		var s = Math.min(W, H) / 2 / ext * 0.9, X = function (v) { return W / 2 + (v - ctr[0]) * s; }, Y = function (v) { return H / 2 - (v - ctr[1]) * s; };
 		var st = ext > 0.08 ? 0.02 : 0.01;
 		c.strokeStyle = 'rgba(180,210,255,.1)'; c.lineWidth = 1;
-		for (var g = -Math.ceil(ext / st) * st; g <= ext + 1e-9; g += st) { c.beginPath(); c.moveTo(X(x0 + g), 0); c.lineTo(X(x0 + g), H); c.stroke(); c.beginPath(); c.moveTo(0, Y(y0 + g)); c.lineTo(W, Y(y0 + g)); c.stroke(); }
-		c.fillStyle = 'rgba(200,215,240,.7)'; c.font = '10px system-ui, sans-serif'; c.fillText('grid ' + st * 100 + ' cm', 6, 13);
+		for (var g = -Math.ceil(ext / st) * st; g <= ext + 1e-9; g += st) { c.beginPath(); c.moveTo(X(ctr[0] + g), 0); c.lineTo(X(ctr[0] + g), H); c.stroke(); c.beginPath(); c.moveTo(0, Y(ctr[1] + g)); c.lineTo(W, Y(ctr[1] + g)); c.stroke(); }
+		c.fillStyle = 'rgba(200,215,240,.75)'; c.font = '11px system-ui, sans-serif'; c.fillText('grid ' + st * 100 + ' cm', 6, 14);
+		c.setLineDash([5, 4]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(X(ctr[0]), Y(ctr[1]), rr * s, 0, 7); c.stroke(); c.setLineDash([]);
 		var stepI = Math.max(1, Math.floor(i1 / 3000));
-		c.lineWidth = 1.2; c.strokeStyle = 'rgba(251,146,60,.85)'; c.beginPath();
+		c.lineWidth = 1.6; c.strokeStyle = 'rgba(251,146,60,.9)'; c.beginPath();
 		for (i = 0; i <= i1; i += stepI) { if (i) c.lineTo(X(rows[i].tx), Y(rows[i].ty)); else c.moveTo(X(rows[i].tx), Y(rows[i].ty)); } c.stroke();
-		c.strokeStyle = 'rgba(124,178,255,.85)'; c.beginPath();
+		c.strokeStyle = 'rgba(124,178,255,.95)'; c.beginPath();
 		for (i = 0; i <= i1; i += stepI) { if (i) c.lineTo(X(rows[i].x), Y(rows[i].y)); else c.moveTo(X(rows[i].x), Y(rows[i].y)); } c.stroke();
 		var M = G.qmat(row.q), e3 = [M[2], M[5], M[8]];
 		c.strokeStyle = '#e5e7eb'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(row.tx), Y(row.ty)); c.lineTo(X(row.tx + e3[0] * P.l * 1.35), Y(row.ty + e3[1] * P.l * 1.35)); c.stroke();
-		c.fillStyle = '#fb923c'; c.beginPath(); c.arc(X(row.tx), Y(row.ty), 3.5, 0, 7); c.fill();
-		c.fillStyle = '#7cb2ff'; c.beginPath(); c.arc(X(row.x), Y(row.y), 3.5, 0, 7); c.fill();
+		c.fillStyle = '#fb923c'; c.beginPath(); c.arc(X(row.tx), Y(row.ty), 4, 0, 7); c.fill();
+		c.fillStyle = '#7cb2ff'; c.beginPath(); c.arc(X(row.x), Y(row.y), 5, 0, 7); c.fill();
 	}
 
-	function exactAt(t, arrT, arrV) { if (!arrT.length || t > arrT[arrT.length - 1]) return NaN; var i = 0; while (i < arrT.length - 1 && arrT[i + 1] < t) i++; return arrV[i]; }
+	function uses(sliding) {
+		var stuck = !sliding;
+		$('gy-uses').innerHTML = [
+			['9', 'Centre of mass: m a = m g + N + f', true],
+			['14', 'Turning about the centre of mass: (6) in the top\'s own axes (Euler\'s equations), with I₃ and I₁c from (1), (2)', true],
+			['4', 'Torques worked out as r × F from the actual forces (step 1 of proof (4))', true],
+			['12', 'Friction: ' + (U.surf === 'dimple' ? 'tip held (dimple)' : 'sticks if μN is enough, else μN against the sliding') + ' · now: ' + (U.surf === 'dimple' ? 'held' : (stuck ? 'sticking' : 'sliding')), true],
+			['14', 'N = whatever keeps the tip on the surface (must stay above 0)', true]
+		].map(function (u) { return '<div class="gy-use"><button type="button" class="gy-eqb" data-proof="pf' + u[0] + '">(' + (u[0] === '14' ? '6' : u[0]) + ')</button><span>' + u[1] + '</span></div>'; }).join('');
+	}
+	var lastSliding = null;
 	function readouts(row) {
-		var i = Math.round(row.t / 0.01), Wm = smoothOmega(i, 25), sE = G.steady(I1e, P.I3, row.w3, P.mgl, row.th), Wf = G.fastOmega(P, row.w3);
-		var wF = G.spinAt(P.w3, P.tau0, P.b, P.I3, row.t), thE = exactAt(row.t, curves.te, curves.the);
-		var e0 = rows[0].E, endTxt = run.done ? ({ fell: 'fell over (rim touched the glass) at ' + sig(rows[rows.length - 1].t, 3) + ' s', time: 'still spinning at ' + sig(rows[rows.length - 1].t, 3) + ' s (end of run)', stopped: 'stopped', error: 'numbers blew up: try other values' }[run.end] || '') : 'working out the run… ' + sig(rows[rows.length - 1].t, 3) + ' s so far';
-		$('gy-status').textContent = 't = ' + row.t.toFixed(2) + ' s · ' + endTxt + (run.note === 'nosteady' ? ' · spin too low for steady precession: let go from rest instead' : '');
+		var i = idx(row.t), Wm = avg(i, 50, 'ph'), thd = avg(i, 10, 'th'), sliding = U.surf !== 'dimple' && row.slip > 0.002;
+		if (sliding !== lastSliding) { uses(sliding); lastSliding = sliding; }
+		var r0 = rows[0], ended = run.done ? ({ fell: 'fell over (rim touched the surface) at ' + fx(rows[rows.length - 1].t, 2) + ' s', time: 'end of the ' + P.T + ' s run', error: 'numbers blew up: try other values' }[run.end] || '') : 'working out the run… ' + fx(rows[rows.length - 1].t, 1) + ' s so far';
+		$('gy-status').textContent = 't = ' + fx(row.t, 2) + ' s · ' + ended + ' · start: ' + (run.mode === 'com' ? 'centre of mass still' : 'tip still') + (run.note === 'nosteady' ? ' · spin too low for steady precession' : '');
+		var exNow = G.steady(run.mode === 'com' ? P.I1c : P.I1, P.I3, P.w3, P.mgl, row.th);
+		var comFlat = Math.hypot(row.x - r0.x, row.y - r0.y), comR = run.mode === 'com' ? comFlat : Math.hypot(row.x - r0.tx, row.y - r0.ty), f = row.f, cap = P.mu * row.N;
 		$('gy-ro').innerHTML =
-			V('Spin (simulator)', rpmS(row.w3), 'formula 1h: ' + rpmS(wF)) +
-			V('Precession (simulator)', omegaS(Wm), 'averaged over 0.5 s · fast-top ' + sig(Wf, 3) + ' · exact ' + (sE.ok ? sig(sE.slow, 3) : 'none')) +
-			V('Tilt (simulator)', sig(row.th * R2D, 4) + '°', 'formula 1h without shortcut: ' + (isFinite(thE) ? sig(thE * R2D, 4) + '°' : '–')) +
-			V('Tip sliding speed', sig(row.slip * 1000, 3) + ' mm/s', U.tip === 'fixed' ? 'tip held' : (row.slip < 0.002 ? 'sticking' : 'sliding')) +
-			V('Push of the glass N', sig(row.N / (P.m * P.g), 4) + ' × m g', 'must stay above 0 (tip on the glass)') +
-			V('Energy', sig(row.E * 1000, 4) + ' mJ', 'change since start ' + sig((row.E - e0) * 1000, 3) + ' mJ (friction takes it)');
+			V('Precession Ω (simulator)', fx(Wm, 3) + ' rad/s', 'averaged over 1 s', 'gy-v--key') +
+			V('Formula ' + eqb(7) + ' · exact ' + eqb(run.mode === 'com' ? 11 : 8), fx(G.fastOmega(P), 3) + ' · ' + (exNow.ok ? fx(exNow.slow, 3) : '–') + ' rad/s', 'exact at the tilt now') +
+			V('Tilt θ', fx(row.th * R2D, 2) + '°', 'start ' + fx(P.th * R2D, 2) + '°') +
+			V('Tilt changing ' + eqb(13), fx(thd * R2D, 2) + ' °/s', sliding ? 'formula (13): ' + fx(G.sinkRate(P) * R2D, 2) + ' °/s' : 'tip not sliding: (13) says 0') +
+			V('Centre of mass: height', fx(row.z * 1000, 2) + ' mm', 'start ' + fx(r0.z * 1000, 2) + ' mm (= l cos θ)') +
+			V('Centre of mass: flat distance', fx(comR * 1000, 1) + ' mm', run.mode === 'com' ? 'from where it started (B: stays 0)' : 'from the tip\'s start (A: l sin θ = ' + fx(P.l * Math.sin(P.th) * 1000, 1) + ')') +
+			V('Tip sliding speed', fx(row.slip * 1000, 1) + ' mm/s', U.surf === 'dimple' ? 'held in the dimple' : (sliding ? 'sliding' : 'not sliding')) +
+			V('Friction ' + eqb(10), fx(f / (P.m * P.g), 3) + ' × m g', U.surf === 'dimple' ? 'dimple: no limit' : 'limit μN = ' + fx(cap / (P.m * P.g), 3) + ' × m g') +
+			V('Push of the surface N', fx(row.N / (P.m * P.g), 3) + ' × m g', 'must stay above 0');
 	}
 
-	function simCharts() {
-		if (!rows.length) return;
-		var n = rows.length, st = Math.max(1, Math.floor(n / 1400)), t = [], w = [], W = [], th = [], sl = [];
-		for (var i = 0; i < n; i += st) { t.push(rows[i].t); w.push(G.rpm(rows[i].w3)); W.push(smoothOmega(i, 10)); th.push(rows[i].th * R2D); sl.push(rows[i].slip * 1000); }
-		var tEnd = Math.max(rows[n - 1].t, 1), ft = [], fw = [];
-		for (i = 0; i <= 200; i++) { var tt = tEnd * i / 200; ft.push(tt); fw.push(G.rpm(G.spinAt(P.w3, P.tau0, P.b, P.I3, tt))); }
-		var cur0 = cur, cg = function (a) { return a.filter(function (v, k) { return curves.t[k] <= tEnd; }); }, cgE = function (a) { return a.filter(function (v, k) { return curves.te[k] <= tEnd; }); };
-		var o = { xmin: 0, xmax: tEnd, xlab: 'time (s)', cursor: cur0 };
-		hook($('gy-sc-w'), chart($('gy-sc-w'), Object.assign({}, o, { title: 'Spin (rpm)', y0: true, series: [{ x: t, y: w, col: C('blue'), label: 'simulator' }, { x: ft, y: fw, col: C('grey'), dash: [5, 4], label: 'formula' }] })));
-		hook($('gy-sc-W'), chart($('gy-sc-W'), Object.assign({}, o, { title: 'Precession Ω (rad/s)', series: [{ x: t, y: W, col: C('blue'), label: 'simulator' }, { x: cg(curves.t), y: cg(curves.W), col: C('grey'), dash: [5, 4], label: 'fast-top' }, { x: cgE(curves.te), y: cgE(curves.We), col: C('orange'), dash: [5, 4], label: 'no shortcut' }] })));
-		hook($('gy-sc-th'), chart($('gy-sc-th'), Object.assign({}, o, { title: 'Tilt θ (°)', series: [{ x: t, y: th, col: C('blue'), label: 'simulator' }, { x: cg(curves.t), y: cg(curves.th).map(function (v) { return v * R2D; }), col: C('grey'), dash: [5, 4], label: 'fast-top' }, { x: cgE(curves.te), y: cgE(curves.the).map(function (v) { return v * R2D; }), col: C('orange'), dash: [5, 4], label: 'no shortcut' }] })));
-		hook($('gy-sc-slip'), chart($('gy-sc-slip'), Object.assign({}, o, { title: 'Tip sliding speed (mm/s)', y0: true, series: [{ x: t, y: sl, col: C('orange'), label: 'simulator' }] })));
-	}
-	function hook(cv, info) { cv._ci = info; }
-	['gy-sc-w', 'gy-sc-W', 'gy-sc-th', 'gy-sc-slip'].forEach(function (id) {
-		$(id).addEventListener('click', function (e) { var ci = this._ci; if (!ci || !rows.length) return; var r = this.getBoundingClientRect(), x = e.clientX - r.left; cur = Math.max(0, Math.min(rows[rows.length - 1].t, ci.xmin + (x - ci.L) / (ci.W - ci.L - ci.Rm) * (ci.xmax - ci.xmin))); drawAll(true); });
-	});
-
-	function drawAll(forceCharts) {
+	function drawAll() {
 		if (!rows.length) return;
 		var row = rowAt(cur);
 		draw3d(row); drawTop(row); readouts(row);
-		$('gy-clock').textContent = row.t.toFixed(1) + ' s';
+		$('gy-clock').textContent = fx(row.t, 1) + ' s';
 		var tEnd = rows[rows.length - 1].t; $('gy-scrub').value = tEnd > 0 ? Math.round(cur / tEnd * 1000) : 0;
-		var now = performance.now();
-		if (forceCharts || (chartsDirty && now - lastCharts > 400) || (playing && now - lastCharts > 250)) { simCharts(); lastCharts = now; chartsDirty = false; }
+		dirty = false;
 	}
+	var lastRo = 0;
 	function frame(ts) {
 		var dt = lastFrame ? Math.min(0.1, (ts - lastFrame) / 1000) : 0; lastFrame = ts;
 		if (playing && rows.length) {
@@ -683,15 +631,19 @@
 			spinAng += dt * Math.sign(row.w3) * Math.min(Math.abs(row.w3), 9);
 			if (cur >= tEnd && run.done) setPlay(false);
 		}
-		if (playing || chartsDirty) drawAll(false);
+		if (playing || dirty) {
+			var row2 = rowAt(cur); draw3d(row2); drawTop(row2);
+			/* readouts 5 times a second so the numbers can be read */
+			if (ts - lastRo > 200 || !playing) { readouts(row2); lastRo = ts; $('gy-clock').textContent = fx(row2.t, 1) + ' s'; var te = rows[rows.length - 1].t; $('gy-scrub').value = te > 0 ? Math.round(cur / te * 1000) : 0; }
+			dirty = false;
+		}
 		requestAnimationFrame(frame);
 	}
 	function setPlay(on) { playing = on; $('gy-play').textContent = on ? '❚❚ Pause' : '▶ Play'; $('gy-play').setAttribute('aria-pressed', String(on)); }
 	$('gy-play').addEventListener('click', function () { if (!playing && rows.length && run.done && cur >= rows[rows.length - 1].t) cur = 0; setPlay(!playing); });
-	$('gy-restart').addEventListener('click', function () { cur = 0; spinAng = 0; drawAll(true); });
+	$('gy-restart').addEventListener('click', function () { cur = 0; spinAng = 0; drawAll(); });
 	$('gy-speed').addEventListener('change', function () { speed = +this.value; });
-	$('gy-scrub').addEventListener('input', function () { if (!rows.length) return; cur = rows[rows.length - 1].t * this.value / 1000; drawAll(true); });
-	/* camera: drag to turn, wheel / pinch to zoom */
+	$('gy-scrub').addEventListener('input', function () { if (!rows.length) return; cur = rows[rows.length - 1].t * this.value / 1000; drawAll(); });
 	(function () {
 		var cv = $('gy-3d'), pts = {}, last = null, pinch = 0;
 		cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; last = [e.clientX, e.clientY]; });
@@ -700,28 +652,27 @@
 			var ids = Object.keys(pts);
 			if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) cam.zoom = Math.max(0.3, Math.min(5, cam.zoom * d / pinch)); pinch = d; }
 			else if (last) { cam.yaw -= (e.clientX - last[0]) * 0.008; cam.pitch = Math.max(0.05, Math.min(1.5, cam.pitch + (e.clientY - last[1]) * 0.006)); last = [e.clientX, e.clientY]; }
-			drawAll(false);
+			dirty = true;
 		});
 		function up(e) { delete pts[e.pointerId]; pinch = 0; last = null; }
 		cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-		cv.addEventListener('wheel', function (e) { e.preventDefault(); cam.zoom = Math.max(0.3, Math.min(5, cam.zoom * Math.exp(-e.deltaY * 0.0012))); drawAll(false); }, { passive: false });
-		cv.addEventListener('dblclick', function () { cam = { yaw: -0.7, pitch: 0.38, zoom: 1 }; drawAll(false); });
+		cv.addEventListener('wheel', function (e) { e.preventDefault(); cam.zoom = Math.max(0.3, Math.min(5, cam.zoom * Math.exp(-e.deltaY * 0.0012))); dirty = true; }, { passive: false });
+		cv.addEventListener('dblclick', function () { cam = { yaw: -0.7, pitch: 0.38, zoom: 1 }; dirty = true; });
 	})();
 
 	/* ---------------- wiring ---------------- */
 	var chTimer = 0;
+	function statics() { updateText(); diagram(); fbd(); ldiag(); cmdiag(); }
 	function changed() {
 		syncFields();
 		try { localStorage.setItem(KEY, JSON.stringify(U)); } catch (e) { /* */ }
-		updateText(); diagram(); chartOmega(); chartDecay(); chartNut();
+		statics(); lastSliding = null;
 		clearTimeout(chTimer); chTimer = setTimeout(function () { setPlay(false); startRun(); setTimeout(function () { setPlay(true); }, 60); }, 250);
 	}
 	$('gy-reset').addEventListener('click', function () { U = Object.assign({}, G.DEF); changed(); });
-	buildFields(); syncFields(); updateText(); diagram();
-	function redrawStatic() { chartOmega(); chartDecay(); chartNut(); drawAll(true); }
-	requestAnimationFrame(function () { chartOmega(); chartDecay(); chartNut(); startRun(); requestAnimationFrame(frame); });
-	if (window.ResizeObserver) { var ro = new ResizeObserver(function () { clearTimeout(ro._t); ro._t = setTimeout(redrawStatic, 80); }); ro.observe(root); }
-	new MutationObserver(function () { redrawStatic(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-	if (window.MESPanel) MESPanel.add($('gy-sim'), { bar: $('gy-simbar'), stage: root.querySelector('.gy-simgrid'), onChange: function () { setTimeout(function () { drawAll(true); }, 60); } });
-	window.MESGyroDebug = { U: U, P: function () { return P; }, rows: function () { return rows; }, run: function () { return run; }, seek: function (t) { cur = t; drawAll(true); }, finish: function () { run.all(); drawAll(true); } };
+	buildFields(); syncFields(); statics();
+	requestAnimationFrame(function () { startRun(); requestAnimationFrame(frame); });
+	if (window.ResizeObserver) { var ro = new ResizeObserver(function () { dirty = true; }); ro.observe(root); }
+	if (window.MESPanel) MESPanel.add($('gy-sim'), { bar: $('gy-simbar'), stage: root.querySelector('.gy-simgrid'), onChange: function () { setTimeout(function () { dirty = true; }, 60); } });
+	window.MESGyroDebug = { U: U, P: function () { return P; }, rows: function () { return rows; }, run: function () { return run; }, seek: function (t) { cur = t; drawAll(); }, finish: function () { run.all(); drawAll(); }, proof: openProof };
 })();

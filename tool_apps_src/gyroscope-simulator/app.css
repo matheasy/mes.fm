@@ -2,10 +2,13 @@
 	   so the derived dark theme leaves them alone. */
 	.tu [hidden] {display:none !important;}
 	.gy {--gy-bg:#0b1220;--gy-line:#2a3550;--gy-tx:#e8ecf5;--gy-dim:#9aa5bb;--gy-card:#f6f8fb;--gy-cardb:#dfe4ec;--gy-ink:#1f2937;--gy-mut:#5b6472;
-		--gy-tb:#1d4ed8;--gy-tbb:#dbe6ff;--gy-der:#0f766e;--gy-derb:#d5f3ee;--gy-mdl:#9a3412;--gy-mdlb:#ffe7d6;--gy-num:#6b21a8;--gy-numb:#f0e2ff;--gy-eqb:#ffffff;}
+		--gy-tb:#1d4ed8;--gy-tbb:#dbe6ff;--gy-der:#0f766e;--gy-derb:#d5f3ee;--gy-mdl:#9a3412;--gy-mdlb:#ffe7d6;--gy-num:#6b21a8;--gy-numb:#f0e2ff;--gy-eqb:#ffffff;
+		--gy-g:#dc2626;--gy-n:#15803d;--gy-f:#c2410c;--gy-l:#7c3aed;--gy-tq:#b45309;--gy-cm:#2563eb;--gy-tip:#ea580c;--gy-capt:#4b5563;}
 	html body.dark-mode #gy.gy {--gy-bg:#0b1220;--gy-line:#2a3550;--gy-tx:#e8ecf5;--gy-dim:#9aa5bb;--gy-card:#20252d;--gy-cardb:#3a414c;--gy-ink:#e5e9ef;--gy-mut:#aab3c0;
-		--gy-tb:#9cc0ff;--gy-tbb:#1e2b4a;--gy-der:#6ee7d6;--gy-derb:#123a36;--gy-mdl:#ffb38a;--gy-mdlb:#3d2414;--gy-num:#d8b4fe;--gy-numb:#33204a;--gy-eqb:#171b21;}
-	#gy :where(div, span, p, li, b, i, label, figcaption, section, aside, h2, h3, nav, ol, ul, a) {color:inherit;}
+		--gy-tb:#9cc0ff;--gy-tbb:#1e2b4a;--gy-der:#6ee7d6;--gy-derb:#123a36;--gy-mdl:#ffb38a;--gy-mdlb:#3d2414;--gy-num:#d8b4fe;--gy-numb:#33204a;--gy-eqb:#171b21;
+		--gy-g:#f87171;--gy-n:#4ade80;--gy-f:#fb923c;--gy-l:#c4b5fd;--gy-tq:#fbbf24;--gy-cm:#7cb2ff;--gy-tip:#fb923c;--gy-capt:#cbd5e1;}
+	#gy :where(div, span, p, li, b, i, em, strong, small, label, figcaption, section, aside, h2, h3, nav, ol, ul, a, details, summary) {color:inherit;}
+	#gy .gy-proof, #gy .gy-popbox {color:var(--gy-ink);}
 	#gy {color:var(--gy-ink);}
 	#gy a {color:var(--accent);}
 	#gy .tu-label {text-transform:none;letter-spacing:0;}
@@ -57,13 +60,8 @@
 	@media (max-width: 720px) {.gy-two {grid-template-columns:1fr;}}
 	.gy-fig {margin:0;text-align:center;}
 	.gy-fig svg {width:100%;height:auto;max-width:20em;background:var(--gy-card);border:1px solid var(--gy-cardb);border-radius:0.5em;}
-	.gy-fig figcaption {font-size:0.8em;color:var(--gy-mut);margin-top:0.3em;}
-	.gy-chart {position:relative;height:15em;margin:0.5em 0;border-radius:0.5em;border:1px solid var(--gy-cardb);background:var(--gy-eqb);}
-	.gy-chart canvas {position:absolute;inset:0;width:100%;height:100%;display:block;}
-	.gy-charts3 {display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0.5em;}
-	.gy-charts3 .gy-chart, .gy-charts4 .gy-chart {height:13em;margin:0;}
-	.gy-charts4 {display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:0.5em;margin-top:0.6em;}
-	.gy-charts4 canvas {cursor:pointer;}
+	#gy .gy-fig figcaption {font-size:0.84em;color:var(--gy-capt);margin-top:0.35em;}
+	html body.dark-mode #gy.gy .gy-fig figcaption {color:#cbd5e1;}
 
 	.gy-sim {border:1px solid var(--gy-cardb);border-radius:0.6em;padding:0.6em;background:var(--gy-card);}
 	.gy-simbar {display:flex;flex-wrap:wrap;gap:0.45em;align-items:center;margin-bottom:0.5em;}
@@ -87,5 +85,44 @@
 	.gy-sim.mes-pfill .gy-view {height:auto;min-height:18em;}
 	.gy-sim.mes-pfill .gy-simgrid {flex:1;min-height:0;}
 	.gy-sim.mes-pfill .gy-view {height:100%;}
-	.gy-sim.mes-pfill .gy-charts4, .gy-sim.mes-pfill > .tu-note {display:none;}
 	.gy-srcs ol li {margin-bottom:0.35em;}
+
+	/* 2026-12-13: numbered equations, proofs, simulator law list */
+	.gy-eqrow {display:flex;align-items:center;gap:0.6em;}
+	.gy-eqrow .gy-eq {flex:1;min-width:0;margin-bottom:0.2em;}
+	.gy-n {font-weight:700;font-variant-numeric:tabular-nums;color:var(--gy-mut);min-width:2.4em;text-align:right;}
+	.gy-cap {margin:0.1em 0 0.4em;font-size:0.9em;color:var(--gy-mut);}
+	#gy .gy-cap {color:var(--gy-capt);}
+	.gy-proof {margin:0.2em 0 1em;border:1px solid var(--gy-cardb);border-radius:0.5em;background:var(--gy-card);}
+	.gy-proof > summary {cursor:pointer;padding:0.45em 0.8em;font-weight:600;font-size:0.92em;color:var(--accent);}
+	html body.dark-mode #gy .gy-proof > summary {color:#67d4ec;}
+	.gy-pb {padding:0 0.9em 0.6em;}
+	#gy .gy-pb ol, #gy .gy-popbody ol {margin:0.3em 0 0.4em;padding-left:1.6em;list-style:decimal outside;}
+	#gy .gy-pb li, #gy .gy-popbody li {display:list-item;list-style:inherit;}
+	#gy .gy-pb li::marker, #gy .gy-popbody li::marker {font-weight:700;color:var(--accent);}
+	.gy-pb li {margin-bottom:0.45em;line-height:1.65;}
+	.gy-v .gy-vl {display:block;}
+	.gy-v--key {border:2px solid var(--accent);}
+	.gy-eqb {font:inherit;font-size:0.92em;font-weight:700;padding:0 0.35em;margin-left:0.15em;border-radius:0.35em;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;line-height:1.35;}
+	html body.dark-mode #gy .gy-eqb {color:#67d4ec;border-color:#67d4ec;}
+	.gy-eqb:hover {background:var(--gy-tbb);}
+	.gy-k {display:inline-block;font-weight:700;padding:0 0.4em;border-radius:0.3em;color:#fff;}
+	#gy .gy-k--g {background:#dc2626;color:#fff;} #gy .gy-k--n {background:#15803d;color:#fff;} #gy .gy-k--f {background:#c2410c;color:#fff;}
+	.gy-surf button small {opacity:0.75;}
+	.gy-surfnote {font-size:0.78em;color:var(--gy-mut);}
+	.gy-uses {margin-top:0.6em;}
+	.gy-usesh {font-weight:700;font-size:0.9em;margin:0.6em 0 0.3em;}
+	#gy-uses {display:grid;gap:0.3em;}
+	.gy-use {display:flex;gap:0.5em;align-items:baseline;font-size:0.9em;line-height:1.4;}
+	.gy-use .gy-eqb {flex:none;}
+	.gy-ro .gy-v b {font-variant-numeric:tabular-nums;}
+	.gy-dot {display:inline-block;width:0.7em;height:0.7em;border-radius:50%;vertical-align:-0.05em;margin-right:0.25em;}
+	.gy-dot--cm {background:#7cb2ff;} .gy-dot--tip {background:#fb923c;}
+	.gy-pop {position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1em;}
+	.gy-pop[hidden] {display:none !important;}
+	.gy-popbox {background:var(--gy-eqb);color:var(--gy-ink);border:1px solid var(--gy-cardb);border-radius:0.7em;max-width:46em;width:100%;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4);}
+	.gy-pophead {display:flex;justify-content:space-between;align-items:center;gap:0.6em;padding:0.6em 0.9em;border-bottom:1px solid var(--gy-cardb);position:sticky;top:0;background:var(--gy-eqb);}
+	.gy-popbody {padding:0.4em 1em 0.9em;}
+	.gy-popbody ol {padding-left:1.5em;} .gy-popbody li {margin-bottom:0.5em;line-height:1.65;}
+	#gy .gy-vhint {color:var(--gy-dim);}
+	#gy .gy-status {color:var(--gy-tx);}

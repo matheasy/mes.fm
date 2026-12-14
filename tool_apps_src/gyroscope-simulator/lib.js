@@ -10,30 +10,46 @@
    orientation as a unit quaternion, fixed-step RK4. The tip contact is a constraint solved every step:
      "fixed": the tip point is held (3 unknown force components, a pivot / dimple),
      "glass": the tip stays on the plane z = 0; Coulomb friction with stick / slip: the tip sticks while the sideways force needed is at most mu N, else slides with friction mu N against the sliding.
-   Model choices (not taken from a paper): spin friction torque = -(tau0 * sat(w3) + b w3) along the axis, precession friction torque = -kp * (w - w3 e3), a drag on the motion of the axis (slows precession and nutation, never the spin). */
+   Step 1 (2026-12-13 simplification): precession only, no spin or precession friction (tau0 = b = kp = 0; the code paths stay for later steps). */
 (function (root) {
 	'use strict';
 	var G = {};
 	var PI = Math.PI, D2R = PI / 180;
 	G.D2R = D2R;
 
-	/* Defaults in page units */
-	G.DEF = { m: 50, D: 50, t: 6, h: 25, rpm: 1500, tilt: 20, start: 'steady', tip: 'glass', mu: 0.15, ts: 0.03, air: 0.1, kp: 2, g: 9.81, T: 180 };
+	/* Defaults in page units. surf = surface id from SURFACES (sets mu; "dimple" = tip held in one spot).
+	   start: auto = the steady start the surface allows (tip still if friction can hold it, else centre of mass still). */
+	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', g: 9.81, T: 30 };
+
+	/* Coefficients of friction, metal tip on the surface. Typical values from the Engineering ToolBox table
+	   "Friction - Coefficients for Common Materials and Surfaces" (range = the table's range, mu = the value we use). */
+	G.SURFACES = [
+		{ id: 'none', name: 'No friction', mu: 0, range: 'ideal', note: 'not a real surface: the limit μ = 0' },
+		{ id: 'ice', name: 'Ice', mu: 0.03, range: '0.03', note: 'steel on clean, dry ice' },
+		{ id: 'ptfe', name: 'Teflon (PTFE)', mu: 0.1, range: '0.05 – 0.2', note: 'PTFE on steel, clean and dry' },
+		{ id: 'gglass', name: 'Greased glass', mu: 0.25, range: '0.2 – 0.3', note: 'glass on metal, greased' },
+		{ id: 'wood', name: 'Wood', mu: 0.4, range: '0.2 – 0.6', note: 'wood on clean metal' },
+		{ id: 'glass', name: 'Glass', mu: 0.6, range: '0.5 – 0.7', note: 'glass on metal, clean and dry' },
+		{ id: 'dimple', name: 'Dimple (tip held)', mu: Infinity, range: '–', note: 'the tip sits in a small dip and cannot slide at all' }
+	];
+	G.surface = function (id) { for (var i = 0; i < G.SURFACES.length; i++) if (G.SURFACES[i].id === id) return G.SURFACES[i]; return null; };
 
 	/* page units -> SI */
 	G.si = function (u) {
 		var p = {};
 		p.m = u.m / 1000; p.R = u.D / 2000; p.t = u.t / 1000; p.l = u.h / 1000;
-		p.w3 = u.rpm * 2 * PI / 60; p.th = u.tilt * D2R; p.start = u.start; p.tip = u.tip;
-		p.mu = u.mu; p.tau0 = u.ts / 1000; p.b = u.air * 1e-6; p.kp = u.kp * 1e-6; p.g = u.g; p.T = u.T || 180;
+		p.w3 = u.rpm * 2 * PI / 60; p.th = u.tilt * D2R; p.g = u.g || 9.81; p.T = u.T || 30;
+		p.tip = u.surf === 'dimple' ? 'fixed' : 'glass'; p.mu = p.tip === 'fixed' ? Infinity : +u.mu;
+		p.tau0 = 0; p.b = 0; p.kp = 0; /* no spin or precession friction in this step */
 		var I = G.inertia(p.m, p.R, p.t, p.l); p.I3 = I.I3; p.I1c = I.I1c; p.I1 = I.I1;
 		p.mgl = p.m * p.g * p.l;
+		p.start = G.startMode(p, u.start || 'auto');
 		return p;
 	};
 	G.rpm = function (w) { return w * 60 / (2 * PI); };
 	G.radps = function (rpm) { return rpm * 2 * PI / 60; };
 
-	/* Moments of inertia of a uniform disc (radius R, thickness t) whose centre is l above the tip.
+	/* (1)-(3) Moments of inertia of a uniform disc (radius R, thickness t) whose centre is l above the tip.
 	   I3  = (1/2) m R^2                     about the symmetry axis
 	   I1c = (1/4) m R^2 + (1/12) m t^2      about a diameter through the centre of mass
 	   I1  = I1c + m l^2                     about a horizontal axis through the tip (parallel-axis theorem) */
@@ -42,11 +58,11 @@
 		return { I3: I3, I1c: I1c, I1: I1c + m * l * l };
 	};
 
-	/* Fast-top (gyroscopic) precession: Omega = m g l / (I3 w3) */
+	/* (7) Fast-top precession: Omega = m g l / (I3 w3) */
 	G.fastOmega = function (p, w3) { return p.mgl / (p.I3 * (w3 === undefined ? p.w3 : w3)); };
 
-	/* Steady precession, exact: I1e cos(th) W^2 - I3 w3 W + m g l = 0.
-	   I1e = I1 (tip held) or I1c (tip free to slide on frictionless glass). Returns both roots; ok = false when the spin is too low. */
+	/* (8) / (11) Steady precession, exact: I cos(th) W^2 - I3 w3 W + m g l = 0, I = I1 (tip still) or I1c (centre of mass still).
+	   Returns both roots; ok = false when the spin is too low. */
 	G.steady = function (I1e, I3, w3, mgl, th) {
 		var c = Math.cos(th), L = I3 * w3;
 		if (Math.abs(c) < 1e-12) return { ok: true, slow: mgl / L, fast: Infinity, disc: L * L };
@@ -57,89 +73,21 @@
 	};
 	/* lowest spin for which steady precession exists at tilt th */
 	G.minSpinSteady = function (I1e, I3, mgl, th) { return 2 * Math.sqrt(Math.max(0, I1e * mgl * Math.cos(th))) / I3; };
-	/* "sleeping" (upright) top is stable when w3 > 2 sqrt(I1e m g l) / I3 */
-	G.sleepSpin = function (I1e, I3, mgl) { return 2 * Math.sqrt(I1e * mgl) / I3; };
-	/* fast top let go from rest at tilt th: nutation rate (rad/s), how far it dips (rad, peak to peak) */
-	G.nutation = function (I1e, I3, w3, mgl, th) {
-		var L = I3 * w3;
-		return { rate: L / I1e, dip: 2 * I1e * mgl * Math.sin(th) / (L * L), avgOmega: mgl / L };
-	};
-	/* friction needed to keep the tip from sliding in steady precession: mu >= W^2 l sin(th) / g */
+	/* (10) friction needed to keep the tip still in steady precession: mu >= W^2 l sin(th) / g */
 	G.muHold = function (W, l, th, g) { return W * W * l * Math.sin(th) / g; };
-	/* tilt at which the disc rim touches the glass: tan(th) = (l - t/2) / R */
+	/* (13) sharp tip sliding with friction mu N (N ~ m g): the tilt grows at d(th)/dt = mu m g l / (I3 w3) (fast top) */
+	G.sinkRate = function (p, mu) { return (mu === undefined ? p.mu : mu) * p.mgl / (p.I3 * p.w3); };
+	/* tilt at which the disc rim touches the surface: tan(th) = (l - t/2) / R */
 	G.fallTilt = function (p) { return Math.atan2(Math.max(1e-6, p.l - p.t / 2), p.R); };
-
-	/* Spin decay with spin friction tau = tau0 + b w (both slow the spin):
-	   I3 dw/dt = -(tau0 + b w)   =>   w(t) = (w0 + tau0/b) e^(-b t / I3) - tau0/b,   stops at t* = (I3/b) ln(1 + b w0 / tau0)
-	   b = 0:  w(t) = w0 - tau0 t / I3,  t* = I3 w0 / tau0 */
-	G.spinAt = function (w0, tau0, b, I3, t) {
-		var w;
-		if (b < 1e-15) w = w0 - tau0 * t / I3;
-		else w = (w0 + tau0 / b) * Math.exp(-b * t / I3) - tau0 / b;
-		return Math.max(0, w);
-	};
-	G.stopTime = function (w0, tau0, b, I3) {
-		if (b < 1e-15) return tau0 > 0 ? I3 * w0 / tau0 : Infinity;
-		if (tau0 <= 0) return Infinity;
-		return (I3 / b) * Math.log(1 + b * w0 / tau0);
-	};
-	/* Tilt growth (fast-top picture): d th/dt = kp m g l sin(th) / (I3 w3)^2.
-	   Without the fast-top shortcut (top assumed to stay in steady slow precession while it slowly sinks), from the vertical angular momentum
-	   Lz = I3 w3 cos(th) + I1e W sin^2(th) and dLz/dt = -tau_s cos(th) - kp W sin^2(th):
-	     d th/dt = sin^2(th) (kp W + I1e (dW/dw3) dw3/dt) / (I3 w3 sin(th) - I1e d(W sin^2 th)/d th),   W = slow root of 1d.
-	   Returns NaN when no steady precession exists any more (spin below the minimum for that tilt). */
-	G.tiltRate = function (p, I1e, th, w3, wdot) {
-		var Wf = function (t, w) { var r = G.steady(I1e, p.I3, w, p.mgl, t); return r.ok ? r.slow : NaN; };
-		var W = Wf(th, w3); if (!isFinite(W)) return NaN;
-		var h = 1e-5, hw = 1e-4 * w3;
-		var dWs = (Wf(th + h, w3) * Math.pow(Math.sin(th + h), 2) - Wf(th - h, w3) * Math.pow(Math.sin(th - h), 2)) / (2 * h);
-		var dWw = (Wf(th, w3 + hw) - Wf(th, w3 - hw)) / (2 * hw);
-		var den = p.I3 * w3 * Math.sin(th) - I1e * dWs;
-		if (!isFinite(dWs) || !isFinite(dWw) || den <= 0) return NaN;
-		var s2 = Math.sin(th) * Math.sin(th);
-		return s2 * (p.kp * W + I1e * dWw * wdot) / den;
-	};
-	/* Curves for the charts: spin (exact closed form), precession and tilt, both the fast-top way (W = m g l / (I3 w3)) and
-	   the exact-steady way (W = slow root, tilt from tiltRate). I1e: I1 (tip held / glass with friction) or I1c (frictionless glass). */
-	G.decayCurves = function (p, Tend, I1e, n) {
-		n = n || 600; I1e = I1e || p.I1;
-		var tStop = G.stopTime(p.w3, p.tau0, p.b, p.I3), T = Math.min(Tend, isFinite(tStop) ? tStop : Tend), dt = T / n, ft = G.fallTilt(p);
-		var out = { t: [], w: [], W: [], th: [], te: [], We: [], the: [], fall: NaN, fallE: NaN };
-		var k = Math.tan(p.th / 2), acc = 0, prev = null, thE = p.th, liveE = true, liveF = true;
-		for (var i = 0; i <= n; i++) {
-			var t = i * dt, wi = G.spinAt(p.w3, p.tau0, p.b, p.I3, t);
-			if (wi <= 1e-9) break;
-			if (liveF) {
-				var f = p.kp * p.mgl / Math.pow(p.I3 * wi, 2);
-				if (prev !== null) acc += 0.5 * (prev + f) * dt;
-				prev = f;
-				var thi = 2 * Math.atan(k * Math.exp(acc));
-				out.t.push(t); out.w.push(wi); out.W.push(G.fastOmega(p, wi)); out.th.push(Math.min(thi, ft));
-				if (thi >= ft) { liveF = false; out.fall = t; }
-			}
-			if (liveE) {
-				var We = G.steady(I1e, p.I3, wi, p.mgl, thE);
-				if (!We.ok || thE >= ft) { liveE = false; out.fallE = t; }
-				else {
-					out.te.push(t); out.We.push(We.slow); out.the.push(thE);
-					/* midpoint step of the tilt equation, with small sub-steps */
-					var sub = 8, hs = dt / sub;
-					for (var j = 0; j < sub && liveE; j++) {
-						var tt = t + j * hs, w1 = G.spinAt(p.w3, p.tau0, p.b, p.I3, tt), wd1 = -(p.tau0 + p.b * w1) / p.I3;
-						var r1 = G.tiltRate(p, I1e, thE, w1, wd1);
-						var w2 = G.spinAt(p.w3, p.tau0, p.b, p.I3, tt + hs / 2), wd2 = -(p.tau0 + p.b * w2) / p.I3;
-						var r2 = G.tiltRate(p, I1e, thE + r1 * hs / 2, w2, wd2);
-						if (!isFinite(r2)) { liveE = false; out.fallE = tt; break; }
-						thE += r2 * hs;
-					}
-				}
-			}
-			if (!liveE && !liveF) break;
-		}
-		return out;
+	/* which steady start: 'tip' (tip still, I1 root) or 'com' (centre of mass still, I1c root) */
+	G.startMode = function (p, want) {
+		if (want === 'tip' || want === 'com') return want;
+		if (p.tip === 'fixed') return 'tip';
+		var s = G.steady(p.I1, p.I3, p.w3, p.mgl, p.th);
+		return s.ok && p.mu >= G.muHold(s.slow, p.l, p.th, p.g) ? 'tip' : 'com';
 	};
 
-	/* ---------------- vectors / quaternions ---------------- */
+/* ---------------- vectors / quaternions ---------------- */
 	function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 	function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 	function qmat(q) { /* rotation matrix (body -> world), row-major 3x3 */
@@ -160,18 +108,18 @@
 	G.qFromTilt = qFromTilt;
 
 	/* ---------------- simulator ---------------- */
-	/* state y = [x y z, vx vy vz, q0 q1 q2 q3, wx wy wz (body frame)]; x = centre of mass, tip at x - l e3 */
+	/* state y = [x y z, vx vy vz, q0 q1 q2 q3, wx wy wz (body frame)]; x = centre of mass, tip at x - l e3.
+	   Starts already in steady precession (no nutation): start 'tip' = tip still, centre of mass going round (root with I1);
+	   start 'com' = centre of mass still, tip going round (root with I1c). */
 	G.initial = function (p) {
-		var th = p.th, e3 = [Math.sin(th), 0, Math.cos(th)], W = 0, note = '', I1e = (p.tip === 'glass' && p.mu === 0) ? p.I1c : p.I1;
-		if (p.start === 'steady') {
-			var s = G.steady(I1e, p.I3, p.w3, p.mgl, th);
-			if (s.ok) W = s.slow; else note = 'nosteady';
-		}
+		var th = p.th, e3 = [Math.sin(th), 0, Math.cos(th)], W = 0, note = '', mode = p.start === 'com' && p.tip !== 'fixed' ? 'com' : 'tip', I1e = mode === 'com' ? p.I1c : p.I1;
+		var s = G.steady(I1e, p.I3, p.w3, p.mgl, th);
+		if (s.ok) W = s.slow; else { W = G.fastOmega(p); note = 'nosteady'; }
 		var q = qFromTilt(th, 0), R = qmat(q);
 		var ww = [e3[0] * (p.w3 - W * Math.cos(th)), e3[1] * (p.w3 - W * Math.cos(th)), e3[2] * (p.w3 - W * Math.cos(th)) + W];
 		var wb = mtv(R, ww), x = [p.l * e3[0], p.l * e3[1], p.l * e3[2]], v = [0, 0, 0];
-		if (!(p.tip === 'glass' && p.mu === 0)) v = cross(ww, x); /* tip at rest: centre of mass goes round it */
-		return { y: [x[0], x[1], x[2], v[0], v[1], v[2], q[0], q[1], q[2], q[3], wb[0], wb[1], wb[2]], W0: W, I1e: I1e, note: note };
+		if (mode === 'tip') v = cross(ww, x); /* tip at rest: centre of mass goes round it */
+		return { y: [x[0], x[1], x[2], v[0], v[1], v[2], q[0], q[1], q[2], q[3], wb[0], wb[1], wb[2]], W0: W, I1e: I1e, mode: mode, note: note };
 	};
 
 	var BW = 300; /* constraint stabilisation (Baumgarte), rad/s */
@@ -265,14 +213,14 @@
 	G.runner = function (p, opt) {
 		opt = opt || {};
 		var dt = opt.dt || 2e-4, rec = opt.rec || 0.01, T = opt.T || p.T, ini = G.initial(p), y = ini.y, t = 0, rows = [], ft = G.fallTilt(p);
-		var r = { rows: rows, done: false, end: '', W0: ini.W0, I1e: ini.I1e, note: ini.note, minN: Infinity, maxSlip: 0, fallTilt: ft };
+		var r = { rows: rows, done: false, end: '', W0: ini.W0, I1e: ini.I1e, mode: ini.mode, note: ini.note, minN: Infinity, maxSlip: 0, fallTilt: ft };
 		var nextRec = 0, unw = 0, lastPh = null;
 		function record() {
 			var info = {}; G.deriv(p, y, info);
 			var e3 = info.e3, th = Math.acos(Math.max(-1, Math.min(1, e3[2]))), ph = Math.atan2(e3[1], e3[0]);
 			if (lastPh !== null) { var dph = ph - lastPh; if (dph > PI) dph -= 2 * PI; if (dph < -PI) dph += 2 * PI; unw += dph; } else unw = ph;
 			lastPh = ph;
-			rows.push({ t: t, th: th, ph: unw, phd: info.phd, w3: info.w3, x: y[0], y: y[1], z: y[2], tx: info.tip[0], ty: info.tip[1], slip: info.slip, N: info.N, E: G.energy(p, y), q: [y[6], y[7], y[8], y[9]] });
+			rows.push({ t: t, th: th, ph: unw, phd: info.phd, w3: info.w3, x: y[0], y: y[1], z: y[2], tx: info.tip[0], ty: info.tip[1], vx: y[3], vy: y[4], slip: info.slip, stick: info.stick, f: Math.hypot(info.C[0], info.C[1]), N: info.N, E: G.energy(p, y), q: [y[6], y[7], y[8], y[9]] });
 			if (t > 0.05) r.minN = Math.min(r.minN, info.N);
 			r.maxSlip = Math.max(r.maxSlip, info.slip);
 			return th;
@@ -290,8 +238,7 @@
 						if (!isFinite(th)) { r.done = true; r.end = 'error'; return true; }
 						if (th >= ft) { r.done = true; r.end = 'fell'; return true; }
 						if (t >= T) { r.done = true; r.end = 'time'; return true; }
-						if (Math.abs(rows[rows.length - 1].w3) < 0.5 && th > 1.2 * p.th) { r.done = true; r.end = 'stopped'; return true; }
-					}
+											}
 				}
 			}
 			return false;
