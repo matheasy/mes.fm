@@ -52,7 +52,7 @@
 		p.tip = mt === 'dimple' ? 'fixed' : mt === 'turn' ? 'turn' : mt === 'block' ? 'block' : 'glass';
 		p.held = p.tip !== 'glass'; p.mu = (p.tip === 'fixed' || p.tip === 'turn') ? Infinity : +u.mu;
 		/* base: ice block of mass bm (cube of ice, 917 kg/m^3) or a turning disc of mass bm and radius 30 mm */
-		p.mb = Math.max(0.001, (+u.bm || 15) / 1000); p.bs = Math.cbrt(p.mb / 917); p.Ib = 0.5 * p.mb * 0.006 * 0.006; /* turning part of a gyro stand: post + cup, radius ~6 mm */
+		p.mb = Math.max(0.001, (+u.bm || 15) / 1000); var bb = Math.cbrt(p.mb / 917 / 0.5475); p.bb = bb; p.bt = 0.7 * bb; p.bs = 0.75 * bb; /* ice block: slope-sided, bottom bb, top 0.7 bb, height 0.75 bb (volume = mass / 917) */ p.Ib = 0.5 * p.mb * 0.006 * 0.006; /* turning part of a gyro stand: post + cup, radius ~6 mm */
 		p.post = p.tip === 'turn' ? 0.05 : 0; /* the stand holds the pivot 50 mm above the table */
 		p.b = 0; p.kp = 0; /* no air drag or precession friction in this step */
 		var I = G.inertia(p.m, p.R, p.t, p.l); p.I3 = I.I3; p.I1c = I.I1c; p.I1 = I.I1;

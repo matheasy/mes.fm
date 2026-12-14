@@ -52,7 +52,7 @@
 		p.tip = mt === 'dimple' ? 'fixed' : mt === 'turn' ? 'turn' : mt === 'block' ? 'block' : 'glass';
 		p.held = p.tip !== 'glass'; p.mu = (p.tip === 'fixed' || p.tip === 'turn') ? Infinity : +u.mu;
 		/* base: ice block of mass bm (cube of ice, 917 kg/m^3) or a turning disc of mass bm and radius 30 mm */
-		p.mb = Math.max(0.001, (+u.bm || 15) / 1000); p.bs = Math.cbrt(p.mb / 917); p.Ib = 0.5 * p.mb * 0.006 * 0.006; /* turning part of a gyro stand: post + cup, radius ~6 mm */
+		p.mb = Math.max(0.001, (+u.bm || 15) / 1000); var bb = Math.cbrt(p.mb / 917 / 0.5475); p.bb = bb; p.bt = 0.7 * bb; p.bs = 0.75 * bb; /* ice block: slope-sided, bottom bb, top 0.7 bb, height 0.75 bb (volume = mass / 917) */ p.Ib = 0.5 * p.mb * 0.006 * 0.006; /* turning part of a gyro stand: post + cup, radius ~6 mm */
 		p.post = p.tip === 'turn' ? 0.05 : 0; /* the stand holds the pivot 50 mm above the table */
 		p.b = 0; p.kp = 0; /* no air drag or precession friction in this step */
 		var I = G.inertia(p.m, p.R, p.t, p.l); p.I3 = I.I3; p.I1c = I.I1c; p.I1 = I.I1;
@@ -562,10 +562,10 @@
 		var a = Math.atan2(y2 - y1, x2 - x1), h = 9, o = '';
 		o += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + (x2 - Math.cos(a) * h * 0.6) + '" y2="' + (y2 - Math.sin(a) * h * 0.6) + '" style="stroke:' + col + ';stroke-width:' + (w || 2.5) + (dash ? ';stroke-dasharray:5 4' : '') + '"/>';
 		o += '<polygon points="' + x2 + ',' + y2 + ' ' + (x2 - h * Math.cos(a - 0.4)) + ',' + (y2 - h * Math.sin(a - 0.4)) + ' ' + (x2 - h * Math.cos(a + 0.4)) + ',' + (y2 - h * Math.sin(a + 0.4)) + '" style="fill:' + col + '"/>';
-		if (lab) o += '<text x="' + lx + '" y="' + ly + '" style="fill:' + col + ';font-size:13px;font-weight:700">' + lab + '</text>';
+		if (lab) o += '<text class="gy-lab" x="' + lx + '" y="' + ly + '" style="fill:' + col + ';font-size:13px;font-weight:700;stroke:var(--gy-halo);stroke-width:3.2px;paint-order:stroke;stroke-linejoin:round">' + lab + '</text>';
 		return o;
 	}
-	function txt(x, y, t, col, size, anchor) { return '<text x="' + x + '" y="' + y + '" style="fill:' + (col || 'var(--gy-ink)') + ';font-size:' + (size || 12) + 'px"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + t + '</text>'; }
+	function txt(x, y, t, col, size, anchor) { return '<text class="gy-lab" x="' + x + '" y="' + y + '" style="fill:' + (col || 'var(--gy-ink)') + ';font-size:' + (size || 12) + 'px;stroke:var(--gy-halo);stroke-width:3.2px;paint-order:stroke;stroke-linejoin:round"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + t + '</text>'; }
 	var CG = 'var(--gy-g)', CN = 'var(--gy-n)', CF = 'var(--gy-f)', CL = 'var(--gy-l)', CA = 'var(--accent)';
 	/* side view of the top: returns geometry */
 	function topSide(tx, gy0, scale) {
@@ -835,6 +835,26 @@
 			if (FIG[k]) sv.innerHTML = FIG[k]().replace(/ê_θ/g, 'ê<tspan dy="3" font-size="0.75em">θ</tspan><tspan dy="-3"></tspan>').replace(/ê_φ/g, 'ê<tspan dy="3" font-size="0.75em">φ</tspan><tspan dy="-3"></tspan>');
 		});
 	}
+	/* labels in the drawings can be dragged out of the way (double-click puts one back); offsets are kept while the page is open */
+	var LABOFF = {};
+	function keyOf(svg) { return svg.id || svg.getAttribute('data-fig') || ''; }
+	function applyLabels(svg) {
+		var k = keyOf(svg); svg.querySelectorAll('text.gy-lab').forEach(function (t, i) { var o = LABOFF[k + ':' + i]; if (o) t.setAttribute('transform', 'translate(' + o[0] + ',' + o[1] + ')'); });
+	}
+	(function () {
+		var drag = null;
+		root.addEventListener('pointerdown', function (e) {
+			var t = e.target.closest && e.target.closest('text.gy-lab'); if (!t) return; var svg = t.ownerSVGElement; if (!svg) return;
+			var labs = Array.prototype.slice.call(svg.querySelectorAll('text.gy-lab')), i = labs.indexOf(t), k = keyOf(svg) + ':' + i, m = svg.getScreenCTM(); if (!m) return;
+			e.preventDefault(); t.setPointerCapture && t.setPointerCapture(e.pointerId);
+			drag = { t: t, k: k, x: e.clientX, y: e.clientY, s: 1 / m.a, o: (LABOFF[k] || [0, 0]).slice() };
+		});
+		root.addEventListener('pointermove', function (e) { if (!drag) return; var dx = (e.clientX - drag.x) * drag.s, dy = (e.clientY - drag.y) * drag.s; LABOFF[drag.k] = [drag.o[0] + dx, drag.o[1] + dy]; drag.t.setAttribute('transform', 'translate(' + LABOFF[drag.k][0] + ',' + LABOFF[drag.k][1] + ')'); });
+		function end() { drag = null; }
+		root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
+		root.addEventListener('dblclick', function (e) { var t = e.target.closest && e.target.closest('text.gy-lab'); if (!t) return; var svg = t.ownerSVGElement, i = Array.prototype.slice.call(svg.querySelectorAll('text.gy-lab')).indexOf(t); delete LABOFF[keyOf(svg) + ':' + i]; t.removeAttribute('transform'); });
+	})();
+
 	/* ---------------- proof pop-up ---------------- */
 	var pop = $('gy-pop'), lastFocus = null;
 	function openProof(id) {
@@ -937,12 +957,17 @@
 		var NS = 36, rimT = [], rimB = [], rad = [];
 		for (var i = 0; i < NS; i++) { var an = i / NS * 2 * Math.PI, rv = add(add([0, 0, 0], u1, Math.cos(an)), u2, Math.sin(an)); rad.push(rv); var pc = add(cen, rv, Rr); rimT.push(add(pc, e3, t / 2)); rimB.push(add(pc, e3, -t / 2)); }
 		/* shadow */
-		if (P.tip === 'block') { /* the ice block: a cube of side bs whose top is at z = 0 */
-			var hb = P.bs / 2, bx0 = row.bx || 0, by0 = row.by || 0, cz = function (dx, dy, z) { return P3([bx0 + dx, by0 + dy, z]); };
-			var faces = [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]];
-			faces.forEach(function (f) { var nx = f[0][0] + f[1][0], ny = f[0][1] + f[1][1]; if (nx * (pj.pos[0] - bx0) + ny * (pj.pos[1] - by0) <= 0) return;
-				poly(c, [cz(f[0][0] * hb, f[0][1] * hb, 0), cz(f[1][0] * hb, f[1][1] * hb, 0), cz(f[1][0] * hb, f[1][1] * hb, -P.bs), cz(f[0][0] * hb, f[0][1] * hb, -P.bs)]); c.fillStyle = 'rgba(186,230,253,.35)'; c.fill(); c.strokeStyle = 'rgba(224,242,254,.6)'; c.lineWidth = 1; c.stroke(); });
-			poly(c, [cz(-hb, -hb, 0), cz(hb, -hb, 0), cz(hb, hb, 0), cz(-hb, hb, 0)]); c.fillStyle = 'rgba(224,242,254,.45)'; c.fill(); c.strokeStyle = 'rgba(240,249,255,.8)'; c.stroke();
+		if (P.tip === 'block') { /* the ice block: slope-sided like a real melted cube, top at z = 0, wider at the bottom */
+			var bx0 = row.bx || 0, by0 = row.by || 0, ht = P.bt / 2, hb3 = P.bb / 2, H3 = P.bs;
+			var T4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (q) { return [bx0 + q[0] * ht, by0 + q[1] * ht, 0]; }), B4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (q) { return [bx0 + q[0] * hb3, by0 + q[1] * hb3, -H3]; });
+			for (var fi = 0; fi < 4; fi++) {
+				var f2 = (fi + 1) % 4, mx = (T4[fi][0] + T4[f2][0]) / 2 - bx0, my = (T4[fi][1] + T4[f2][1]) / 2 - by0;
+				var mm = Math.hypot(mx, my) || 1, nx = mx / mm * H3, ny = my / mm * H3, nz = hb3 - ht, fc = [bx0 + mx, by0 + my, -H3 / 2]; /* outward normal of the sloped face */
+				if (nx * (pj.pos[0] - fc[0]) + ny * (pj.pos[1] - fc[1]) + nz * (pj.pos[2] - fc[2]) <= 0) continue;
+				poly(c, [P3(T4[fi]), P3(T4[f2]), P3(B4[f2]), P3(B4[fi])]); c.fillStyle = 'rgba(186,230,253,.33)'; c.fill(); c.strokeStyle = 'rgba(224,242,254,.55)'; c.lineWidth = 1; c.stroke();
+			}
+			poly(c, T4.map(P3)); c.fillStyle = 'rgba(224,242,254,.5)'; c.fill(); c.strokeStyle = 'rgba(240,249,255,.85)'; c.stroke();
+			var mp = P3([bx0, by0, 0]); c.fillStyle = 'rgba(15,23,42,.5)'; c.beginPath(); c.arc(mp[0], mp[1], 3, 0, 7); c.fill();
 		} else if (P.tip === 'turn') { /* a gyro stand: tripod on the table, a post that turns in its hub, a cup on top holding the spindle end */
 			var H = P.post, hubZ = -H + 0.006, legs = 0.06, blue = '#2563eb';
 			for (var lg = 0; lg < 3; lg++) { var la = lg * 2 * Math.PI / 3 + 0.3, l0 = P3([0, 0, hubZ]), l1 = P3([legs * Math.cos(la), legs * Math.sin(la), -H + 0.004]);
@@ -1011,7 +1036,7 @@
 		c.fillStyle = 'rgba(200,215,240,.75)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('grid ' + st * 100 + ' cm', 6, 14);
 		if (!travel) { c.setLineDash([5, 4]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(X(ctr[0]), Y(ctr[1]), rr * s, 0, 7); c.stroke(); c.setLineDash([]); }
 		else { c.fillStyle = 'rgba(253,230,138,.9)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('following the top: it is travelling', 6, Math.round(30 * FS)); }
-		if (P.tip === 'block') { var hb2 = P.bs / 2 * s; c.fillStyle = 'rgba(186,230,253,.18)'; c.strokeStyle = 'rgba(224,242,254,.7)'; c.lineWidth = 1.5; c.fillRect(X(row.bx || 0) - hb2, Y(row.by || 0) - hb2, 2 * hb2, 2 * hb2); c.strokeRect(X(row.bx || 0) - hb2, Y(row.by || 0) - hb2, 2 * hb2, 2 * hb2); }
+		if (P.tip === 'block') { var hb2 = P.bb / 2 * s; c.fillStyle = 'rgba(186,230,253,.18)'; c.strokeStyle = 'rgba(224,242,254,.7)'; c.lineWidth = 1.5; c.fillRect(X(row.bx || 0) - hb2, Y(row.by || 0) - hb2, 2 * hb2, 2 * hb2); c.strokeRect(X(row.bx || 0) - hb2, Y(row.by || 0) - hb2, 2 * hb2, 2 * hb2); }
 		var stepI = Math.max(1, Math.floor(i1 / 3000));
 		c.lineWidth = 1.6; c.strokeStyle = 'rgba(251,146,60,.9)'; c.beginPath();
 		for (i = 0; i <= i1; i += stepI) { if (i) c.lineTo(X(rows[i].tx), Y(rows[i].ty)); else c.moveTo(X(rows[i].tx), Y(rows[i].ty)); } c.stroke();
@@ -1153,7 +1178,7 @@
 
 	/* ---------------- wiring ---------------- */
 	var chTimer = 0;
-	function statics() { updateText(); quickOmega(); riseVals(); balldiag(); diagram(); fbd(); ldiag(); cmdiag();  proofFigs();}
+	function statics() { updateText(); quickOmega(); riseVals(); balldiag(); diagram(); fbd(); ldiag(); cmdiag();  proofFigs(); root.querySelectorAll('svg').forEach(applyLabels); }
 	function changed() {
 		syncFields();
 		try { localStorage.setItem(KEY, JSON.stringify(U)); } catch (e) { /* */ }
