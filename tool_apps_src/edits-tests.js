@@ -190,7 +190,7 @@ t('backup file', () => {
     if (mi.icons.fix !== "🛠️" || mi.icons.queue !== "⭐" || mi.icons["zz zz"] || mi.icons.mirror || mi.icons.other !== "🐝" || mi.icons.app !== "b") throw new Error("cleanMeta icons " + JSON.stringify(mi.icons));
     if (E.kindName("ai", m.names) !== "AI" || E.kindName("ai") !== "Ai") throw new Error("kindName names");
     var t = E.sortTabs(["fix", "app", "mirror", "other", "ai", "zebra", "all", "queue"], m, []);
-    if (t.join() !== "mirror,all,queue,ai,fix,app,other,zebra") throw new Error("sortTabs az " + t.join());
+    if (t.join() !== "all,mirror,queue,ai,fix,app,other,zebra") throw new Error("sortTabs az " + t.join());
     var c = E.sortTabs(["fix", "app", "all"], { pins: ["all"] }, ["app"]);
     if (c.join() !== "all,app,fix") throw new Error("sortTabs custom " + c.join());
     // meta op round trip through the API
@@ -240,3 +240,5 @@ t('backup file', () => {
 }
 console.log("edits meta tests passed");
 })().catch((e) => { console.error(e); process.exit(1); });
+// 2026-12-13: All is first even when other lists are pinned
+if (require("./edits/lib.js").sortTabs(["fix", "queue", "all"], { pins: ["fix", "queue"] }, []).join() !== "all,fix,queue") throw new Error("All first");

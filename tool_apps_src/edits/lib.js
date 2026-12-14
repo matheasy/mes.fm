@@ -58,7 +58,10 @@
                 return byName(a, b);
             }));
         } else rest = orderTabs(rest, order);
-        return pinned.concat(rest);
+        var out = pinned.concat(rest);
+        /* 2026-12-13 (owner): All is always the first tab, before the pinned lists, and nothing can be moved in front of it */
+        if (out.indexOf("all") > 0) { out.splice(out.indexOf("all"), 1); out.unshift("all"); }
+        return out;
     }
     function okOrder(v) { return typeof v === "number" ? isFinite(v) && Math.abs(v) < 1e15 : false; }
     var STATE_NAME = { todo: "To do", doing: "Doing", done: "Done", wont: "Won't do" };

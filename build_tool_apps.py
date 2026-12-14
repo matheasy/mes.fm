@@ -1609,8 +1609,8 @@ APPS = {
     "edits": dict(title="MES Edits", page_title="MES Edits: Fixes and New App Ideas",
                 tag="Fixes and new app ideas, in one list.", accent="#b4234f", dark="#8a1a3c", tint="#fdeaf0",
                 desc="Private list of fixes and new app ideas for mes.fm.",
-                js_v="20", no_ads=True, no_comments=True,
-                pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js"],
+                js_v="21", no_ads=True, no_comments=True,
+                pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js", "/main_js/panel-view.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Stream Prep (private, mes.fm/stream-prep, behind the middleware.js password like /edits): the checklist ticked off before each
     # livestream, per channel (@mes / MES Truth): Days before / Day before / 1 hour before / Going live / After, editable lists (edits go into the

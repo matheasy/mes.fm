@@ -434,10 +434,19 @@ html body.dark-mode #ed .ed-tab.ed-tabnew:hover, html body.dark-mode #ed .ed-tab
 #ed .ed-grip:hover, #ed .ed-grip:focus-visible {background:var(--ed-soft); color:var(--ed-fg);}
 #ed .ed-it.is-drag {position:fixed; z-index:2147483000; margin:0; box-shadow:0 12px 32px rgba(0,0,0,0.28); opacity:0.96; pointer-events:none; cursor:grabbing;}
 #ed .ed-ph {border:2px dashed var(--ed-acc); border-radius:0.6em; background:var(--ed-soft); list-style:none;}
-#ed .ed-list.cols-2, #ed .ed-list.cols-3 {display:grid; align-items:start; gap:0.65em;}
+#ed .ed-list.cols-2, #ed .ed-list.cols-3, #ed .ed-list.cols-4, #ed .ed-list.cols-5, #ed .ed-list.cols-6, #ed .ed-list.cols-0 {display:grid; align-items:start; gap:0.65em;}
+#ed .ed-list.cols-4 {grid-template-columns:repeat(4, minmax(0, 1fr));}
+#ed .ed-list.cols-5 {grid-template-columns:repeat(5, minmax(0, 1fr));}
+#ed .ed-list.cols-6 {grid-template-columns:repeat(6, minmax(0, 1fr));}
+#ed .ed-list.cols-0 {grid-template-columns:repeat(auto-fill, minmax(min(100%, 26em), 1fr));}
+#ed .ed-fillbar {display:inline-flex; align-items:center;}
+/* All: always first, can't be dragged, looks different from the lists (2026-12-13) */
+#ed .ed-tab[data-k="all"] {font-weight:700; border:2px solid var(--ed-acc); cursor:pointer; touch-action:auto;}
+#ed .ed-tab[data-k="all"]:not([aria-selected="true"]) {background:color-mix(in srgb, var(--ed-acc) 14%, var(--ed-bg)); color:var(--ed-fg);}
+html body.dark-mode #ed .ed-tab[data-k="all"]:not([aria-selected="true"]) {background:color-mix(in srgb, var(--ed-acc) 22%, var(--ed-bg)); border-color:var(--ed-acc);}
 #ed .ed-list.cols-2 {grid-template-columns:repeat(2, minmax(0, 1fr));}
 #ed .ed-list.cols-3 {grid-template-columns:repeat(3, minmax(0, 1fr));}
-@media (max-width:760px) { #ed .ed-list.cols-2, #ed .ed-list.cols-3 {grid-template-columns:minmax(0, 1fr);} #ed #ed-cols {display:none;} }
+@media (max-width:760px) { #ed .ed-list[class*="cols-"] {grid-template-columns:minmax(0, 1fr);} #ed #ed-cols {display:none;} }
 #ed .ed-txt {max-height:9.5em; overflow:hidden;}
 #ed .ed-it.is-exp .ed-txt {max-height:none;}
 #ed .ed-more-btn {font:inherit; font-size:0.85em; background:none; border:0; padding:0.2em 0; color:#1d5fa8; cursor:pointer; text-decoration:underline;}
@@ -769,7 +778,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<option value="1">1 column</option>
 				<option value="2">2 columns</option>
 				<option value="3">3 columns</option>
+				<option value="4">4 columns</option>
+				<option value="5">5 columns</option>
+				<option value="6">6 columns</option>
+				<option value="0">Auto (as many as fit)</option>
 			</select>
+			<span id="ed-fillbar" class="ed-fillbar"></span>
 			<label class="ed-chk" title="Show a small card (title and picture) for YouTube, X, Hive, mes.fm and other links"><input type="checkbox" id="ed-pvon" checked> 🔗 Link previews</label>
 			<label class="ed-chk" title="While you type a new item, a reply or an edit, show the pictures and link cards of the text under the box"><input type="checkbox" id="ed-liveon" checked> 🖼 Previews while typing</label>
 			<label class="ed-chk" title="Show Claude's replies on the items (untick to see only yours; each item can still show its hidden ones)"><input type="checkbox" id="ed-clon" checked> 🤖 Claude’s replies</label>
@@ -868,7 +882,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js" defer></script><script src="/edits/js/edits.js?v=20" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/edits/js/edits.js?v=21" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -335,13 +335,13 @@
         $("ed-addlbl").textContent = meta.names[pref.k] && E.KINDS.indexOf(pref.k) >= 0 ? "New item in " + KN(pref.k) : pref.k === "app" ? "New app idea" : pref.k === "fix" ? "New fix" : pref.k === "mirror" ? "New mirror to make" : pref.k === "all" || pref.k === "queue" ? "New item" : "New item in " + KN(pref.k);
         $("ed-listact").hidden = pref.k === "all" || pref.k === "queue"; $("ed-dellist").hidden = !isUserList(pref.k);
         $("ed-fstar").checked = !!pref.star; $("ed-sort").value = pref.sort; $("ed-sort").disabled = pref.k === "queue";
-        $("ed-cols").value = String(pref.cols || 1); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false; $("ed-liveon").checked = pref.live !== false; $("ed-clon").checked = pref.cl !== false; $("ed-rallon").checked = !!pref.rall;
+        $("ed-cols").value = String(pref.cols == null ? 1 : pref.cols); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false; $("ed-liveon").checked = pref.live !== false; $("ed-clon").checked = pref.cl !== false; $("ed-rallon").checked = !!pref.rall;
         paintTools();
         var f = { k: pref.k, st: pref.st, sort: pref.sort, star: pref.star, tool: pref.tool, q: $("ed-q").value, hide: hideKs() };
         var list = E.filter(items, f);
         var L = $("ed-list");
         L.innerHTML = list.map(itemHtml).join("");
-        L.className = "ed-list cols-" + (pref.cols || 1);
+        L.className = "ed-list cols-" + (pref.cols == null ? 1 : pref.cols);   // 0 = Auto (as many ~28em columns as fit)
         L.querySelectorAll("textarea.ed-ta").forEach(livePaint);
         pvNext();
         paintMore();
@@ -505,7 +505,7 @@
        end the drag (the tabs wrap onto several rows, so moving one means moving up / down too, which pan-y gave to the page). */
     function liftTab(d) { d.on = true; d.b.classList.add("ed-tabdrag"); try { d.b.setPointerCapture(d.id); } catch (er) {} }
     $("ed-tablist").addEventListener("pointerdown", function (e) {
-        var b = e.target.closest(".ed-tab[data-k]"); if (!b || e.button > 0) return;
+        var b = e.target.closest(".ed-tab[data-k]"); if (!b || e.button > 0 || b.dataset.k === "all") return;   // All stays first
         if (tabDrag && tabDrag.hold) clearTimeout(tabDrag.hold);
         var r = tabBox(b), touch = e.pointerType === "touch";
         var d = tabDrag = { b: b, x: e.clientX, y: e.clientY, ox: e.clientX - r.l, oy: e.clientY - r.t, on: false, id: e.pointerId, touch: touch };
@@ -529,7 +529,7 @@
         }
         e.preventDefault();
         var box = $("ed-tablist"), tabs = [].slice.call(box.querySelectorAll(".ed-tab[data-k]")), best = null, bd = 1e9, cx = e.clientX - d.ox + d.b.offsetWidth / 2, cy = e.clientY - d.oy + d.b.offsetHeight / 2;
-        tabs.forEach(function (t) { if (t === d.b) return; var r = tabBox(t); var dist = Math.hypot(cx - (r.l + r.w / 2), (cy - (r.t + r.h / 2)) * 2); if (dist < bd) { bd = dist; best = t; } });
+        tabs.forEach(function (t) { if (t === d.b || t.dataset.k === "all") return; var r = tabBox(t); var dist = Math.hypot(cx - (r.l + r.w / 2), (cy - (r.t + r.h / 2)) * 2); if (dist < bd) { bd = dist; best = t; } });
         if (best) {
             var r = tabBox(best), after = cx > r.l + r.w / 2, ref = after ? best.nextSibling : best;
             if (after ? best.nextElementSibling !== d.b : best.previousElementSibling !== d.b) {
@@ -555,7 +555,13 @@
             setTimeout(function () { d.b.style.transition = ""; }, 200);
             tabDragged = Date.now(); saveTabOrder();
             var dom = [].map.call($("ed-tablist").querySelectorAll(".ed-tab[data-k]"), function (b) { return b.dataset.k; });
-            meta.pins = dom.filter(function (k) { return meta.pins.indexOf(k) >= 0; });
+            /* 2026-12-13: pinned lists always come first, so a list dropped in among / in front of them becomes pinned there, and a pinned
+               list dropped after an unpinned one is unpinned (otherwise it snapped back and Queue could never reach the front) */
+            var dk = d.b.dataset.k, di = dom.indexOf(dk), isPin = function (k) { return meta.pins.indexOf(k) >= 0; };
+            var pinAfter = dom.slice(di + 1).some(isPin), freeBefore = dom.slice(0, di).some(function (k) { return k !== "all" && !isPin(k); });
+            if (!isPin(dk) && pinAfter) { meta.pins.push(dk); toast("Pinned “" + (dk === "queue" ? "Queue" : KN(dk)) + "” there (pinned lists come first)."); }
+            else if (isPin(dk) && freeBefore) meta.pins = meta.pins.filter(function (k) { return k !== dk; });
+            meta.pins = dom.filter(function (k) { return k !== "all" && meta.pins.indexOf(k) >= 0; });
             if (meta.mode !== "custom") { meta.mode = "custom"; saveMeta("Switched to your own order: tab order saved."); } else if (meta.pins.length) saveMeta("Tab order saved."); else toast("Tab order saved (in this browser).");
         }
         if (pendingRender && !drag && !Object.keys(open).length) load(true);
@@ -563,7 +569,7 @@
     document.addEventListener("pointerup", endTabDrag); document.addEventListener("pointercancel", endTabDrag);
     $("ed-tablist").addEventListener("keydown", function (e) {
         var b = e.target.closest(".ed-tab[data-k]"); if (!b || !e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
-        e.preventDefault(); var box = $("ed-tablist"), tabs = [].slice.call(box.querySelectorAll(".ed-tab[data-k]")), i = tabs.indexOf(b);
+        e.preventDefault(); if (b.dataset.k === "all") return; var box = $("ed-tablist"), tabs = [].slice.call(box.querySelectorAll(".ed-tab[data-k]:not([data-k='all'])")), i = tabs.indexOf(b);
         if (e.key === "ArrowLeft" && i > 0) box.insertBefore(b, tabs[i - 1]); else if (e.key === "ArrowRight" && i < tabs.length - 1) box.insertBefore(b, tabs[i + 1].nextSibling);
         b.focus(); saveTabOrder();
     });
@@ -584,7 +590,7 @@
         if (pref.hideEmpty) keys = keys.filter(function (k) { var keep = k === "all" || k === "queue" || k === pref.k || c[k] > 0; if (!keep) hidden++; return keep; });
         if (q) keys = keys.filter(function (k) { var n = k === "all" ? "all" : k === "queue" ? "queue" : KN(k); return k === pref.k || E.kindSlug(n).replace(/-/g, "").indexOf(q) >= 0 || k.replace(/[-\/]/g, "").indexOf(q) >= 0; });
         var own = meta.icons || {}, ic = function (k, d) { return own[k] ? esc(own[k]) + " " : d; };
-        var h = keys.map(function (k) { return k === "all" ? tab("all", ic("all", "") + "All") : k === "queue" ? tab("queue", ic("queue", "📋 ") + "Queue") : tab(k, ic(k, meta.pins.indexOf(k) >= 0 ? "" : ICON[k] || "🗂 ") + esc(KN(k))); }).join("")
+        var h = keys.map(function (k) { return k === "all" ? tab("all", ic("all", "★ ") + "All") : k === "queue" ? tab("queue", ic("queue", "📋 ") + "Queue") : tab(k, ic(k, meta.pins.indexOf(k) >= 0 ? "" : ICON[k] || "🗂 ") + esc(KN(k))); }).join("")
             + '<button type="button" class="ed-tab ed-tabnew" id="ed-newlist" title="Make a list of your own">＋ List</button>';
         if (box.__html !== h) { box.innerHTML = h; box.__html = h; }
         var pb = $("ed-tpin"), on = meta.pins.indexOf(pref.k) >= 0;
@@ -623,6 +629,7 @@
     function keepName(k, typed) { var n = E.cleanName(typed); if (n && (E.kindSlug(n) === k || E.KINDS.indexOf(k) >= 0) && n !== E.KIND_NAME[k] && n !== E.kindName(k, {})) meta.names[k] = n; else delete meta.names[k]; }
     $("ed-tpin").onclick = function () {
         var k = pref.k, i = meta.pins.indexOf(k);
+        if (k === "all") { toast("All is always first; it doesn't need a pin."); return; }
         if (i >= 0) meta.pins.splice(i, 1); else meta.pins.push(k);
         saveMeta(i >= 0 ? "Unpinned" : "Pinned: it now comes first");
     };
@@ -744,7 +751,9 @@
         e.preventDefault(); MESSelect.enhance(sel, { placeholder: "Find a list…", noun: "lists" });
         var b = sel.parentNode.querySelector(".ss-btn"); if (b) setTimeout(function () { b.click(); }, 0);
     });
-    $("ed-cols").onchange = function () { pref.cols = +this.value || 1; savePref(); render(); };
+    $("ed-cols").onchange = function () { var v = +this.value; pref.cols = isFinite(v) ? v : 1; savePref(); render(); };
+    /* Fill window / Full screen of the whole list (2026-12-13: a dashboard on a very wide screen, with Auto or 4-6 columns) */
+    if (window.MESPanel && $("ed-fillbar")) window.MESPanel.add(root, { bar: $("ed-fillbar"), step: false, title: "MES Edits" });
     $("ed-picedit-on").onchange = function () { pref.picEdit = this.checked; savePref(); };
     $("ed-clon").onchange = function () { pref.cl = this.checked; rShowCl = {}; savePref(); render(); };
     $("ed-rallon").onchange = function () { pref.rall = this.checked; rAll = {}; savePref(); render(); };
