@@ -276,7 +276,7 @@
 		var e3 = [T.cx + 40 * T.ex, T.cy + 40 * T.ey], et = [T.cx + 40 * T.px, T.cy + 40 * T.py];
 		o += arrow(T.cx, T.cy, e3[0], e3[1], 'var(--gy-ink)', 1.6, 'ê₃', e3[0] + 4, e3[1]);
 		o += arrow(T.cx, T.cy, et[0], et[1], 'var(--gy-ink)', 1.6, 'ê_θ', et[0] + 2, et[1] + 14);
-		o += '<circle cx="270" cy="40" r="9" style="fill:none;stroke:var(--gy-ink);stroke-width:1.6"/><circle cx="270" cy="40" r="2.5" style="fill:var(--gy-ink)"/>' + txt(256, 64, 'ê_φ, τ', null, 12) + txt(232, 78, 'out of the page', 'var(--gy-mut)', 10);
+		o += '<g class="gy-lab gy-labg"><circle cx="270" cy="40" r="9" style="fill:var(--gy-halo);stroke:var(--gy-ink);stroke-width:1.6"/><circle cx="270" cy="40" r="2.5" style="fill:var(--gy-ink)"/>' + txt(250, 64, 'ê_φ and τ', null, 12) + txt(206, 78, '⊙ = arrow out of the screen', 'var(--gy-mut)', 10) + '</g>';
 		o += txt(12, 20, 'Forces on the top at θ = ' + U.tilt + '°');
 		$('gy-fbd').innerHTML = o.replace(/ê_θ/g, 'ê<tspan dy="3" font-size="9">θ</tspan>').replace(/ê_φ/g, 'ê<tspan dy="3" font-size="9">φ</tspan>');
 	}
@@ -328,7 +328,8 @@
 	/* ---------------- pictures inside the proofs (drawn at your numbers) ---------------- */
 	function dot(x, y, r, col) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 3.5) + '" style="fill:' + (col || 'var(--gy-ink)') + '"/>'; }
 	function ln(x1, y1, x2, y2, col, w, dash) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + (col || 'var(--gy-mut)') + ';stroke-width:' + (w || 1.4) + (dash ? ';stroke-dasharray:' + dash : '') + '"/>'; }
-	function outOfPage(x, y, lab, col) { col = col || 'var(--gy-ink)'; return '<circle cx="' + x + '" cy="' + y + '" r="8" style="fill:none;stroke:' + col + ';stroke-width:1.6"/>' + dot(x, y, 2.5, col) + (lab ? txt(x + 12, y + 4, lab, col, 11) : ''); }
+	/* ⊙ = an arrow pointing straight out of the screen, toward you. Symbol + label(s) are one group, dragged together. */
+	function outOfPage(x, y, lab, col, sub) { col = col || 'var(--gy-ink)'; return '<g class="gy-lab gy-labg"><circle cx="' + x + '" cy="' + y + '" r="8" style="fill:var(--gy-halo);stroke:' + col + ';stroke-width:1.6"/>' + dot(x, y, 2.5, col) + (lab ? txt(x + 12, y + 4, lab, col, 11) : '') + (sub ? txt(x - 10, y + 22, sub, 'var(--gy-mut)', 9.5) : '') + '</g>'; }
 	var FIG = {
 		rings: function () {
 			var cx = 90, cy = 100, R = 72, r = 44, dr = 9, o = '';
@@ -383,7 +384,7 @@
 			o += ln(10, ty, 230, ty, 'var(--gy-mut)', 2) + ln(tx, ty, tx, ty - 150, 'var(--gy-mut)', 1, '4 4');
 			o += arrow(tx, ty, gx, gy, CL, 2.5, 'r = l ê₃', (tx + gx) / 2 - 62, (ty + gy) / 2 - 6);
 			o += dot(gx, gy, 4.5, 'var(--gy-cm)') + arrow(gx, gy, gx, gy + 60, CG, 2.5, 'F = mg', gx + 8, gy + 40);
-			o += outOfPage(tx - 50, ty - 110, 'τ = r × F', 'var(--gy-tq)') + txt(tx - 62, ty - 92, 'at the tip, out of the page', 'var(--gy-mut)', 9.5);
+			o += outOfPage(tx - 50, ty - 110, 'τ = r × F (about the tip)', 'var(--gy-tq)', '⊙ = arrow out of the screen, toward you');
 			o += txt(tx + 10, ty - 44, 'θ', CA, 12);
 			/* top view inset: lean direction and e_phi */
 			var ix = 268, iy = 70;
@@ -507,20 +508,20 @@
 	var LABOFF = {};
 	function keyOf(svg) { return svg.id || svg.getAttribute('data-fig') || ''; }
 	function applyLabels(svg) {
-		var k = keyOf(svg); svg.querySelectorAll('text.gy-lab').forEach(function (t, i) { var o = LABOFF[k + ':' + i]; if (o) t.setAttribute('transform', 'translate(' + o[0] + ',' + o[1] + ')'); });
+		var k = keyOf(svg); svg.querySelectorAll('.gy-lab').forEach(function (t, i) { var o = LABOFF[k + ':' + i]; if (o) t.setAttribute('transform', 'translate(' + o[0] + ',' + o[1] + ')'); });
 	}
 	(function () {
 		var drag = null;
 		root.addEventListener('pointerdown', function (e) {
-			var t = e.target.closest && e.target.closest('text.gy-lab'); if (!t) return; var svg = t.ownerSVGElement; if (!svg) return;
-			var labs = Array.prototype.slice.call(svg.querySelectorAll('text.gy-lab')), i = labs.indexOf(t), k = keyOf(svg) + ':' + i, m = svg.getScreenCTM(); if (!m) return;
+			var t = e.target.closest && (e.target.closest('g.gy-labg') || e.target.closest('text.gy-lab')); if (!t) return; var svg = t.ownerSVGElement; if (!svg) return;
+			var labs = Array.prototype.slice.call(svg.querySelectorAll('.gy-lab')), i = labs.indexOf(t), k = keyOf(svg) + ':' + i, m = svg.getScreenCTM(); if (!m) return;
 			e.preventDefault(); t.setPointerCapture && t.setPointerCapture(e.pointerId);
 			drag = { t: t, k: k, x: e.clientX, y: e.clientY, s: 1 / m.a, o: (LABOFF[k] || [0, 0]).slice() };
 		});
 		root.addEventListener('pointermove', function (e) { if (!drag) return; var dx = (e.clientX - drag.x) * drag.s, dy = (e.clientY - drag.y) * drag.s; LABOFF[drag.k] = [drag.o[0] + dx, drag.o[1] + dy]; drag.t.setAttribute('transform', 'translate(' + LABOFF[drag.k][0] + ',' + LABOFF[drag.k][1] + ')'); });
 		function end() { drag = null; }
 		root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
-		root.addEventListener('dblclick', function (e) { var t = e.target.closest && e.target.closest('text.gy-lab'); if (!t) return; var svg = t.ownerSVGElement, i = Array.prototype.slice.call(svg.querySelectorAll('text.gy-lab')).indexOf(t); delete LABOFF[keyOf(svg) + ':' + i]; t.removeAttribute('transform'); });
+		root.addEventListener('dblclick', function (e) { var t = e.target.closest && (e.target.closest('g.gy-labg') || e.target.closest('text.gy-lab')); if (!t) return; var svg = t.ownerSVGElement, i = Array.prototype.slice.call(svg.querySelectorAll('.gy-lab')).indexOf(t); delete LABOFF[keyOf(svg) + ':' + i]; t.removeAttribute('transform'); });
 	})();
 
 	/* ---------------- proof pop-up ---------------- */

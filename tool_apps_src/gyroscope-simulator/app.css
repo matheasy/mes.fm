@@ -205,5 +205,6 @@
 	.gy-pfig svg {width:100%;max-width:34em;height:auto;background:var(--gy-eqb);border:1px solid var(--gy-cardb);border-radius:0.5em;}
 	#gy .gy-pfig figcaption {font-size:0.84em;color:var(--gy-capt);margin-top:0.3em;}
 	.gy-popbody .gy-pfig svg {max-width:40em;}
+	#gy .gy-labg, #gy .gy-labg * {cursor:move;}
 	#gy text.gy-lab {cursor:move;user-select:none;-webkit-user-select:none;}
 	.gy-fig svg text.gy-lab, .gy-pfig svg text.gy-lab {touch-action:none;}
