@@ -56,10 +56,10 @@
 	.gy-v b {display:block;font-size:1.12em;font-variant-numeric:tabular-nums;}
 	.gy-v small {color:var(--gy-mut);}
 	.gy-v--warn {border-color:#d97706;}
-	.gy-two {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,17em);gap:1em;align-items:start;}
+	.gy-two {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,24em);gap:1em;align-items:start;}
 	@media (max-width: 720px) {.gy-two {grid-template-columns:1fr;}}
 	.gy-fig {margin:0;text-align:center;}
-	.gy-fig svg {width:100%;height:auto;max-width:20em;background:var(--gy-card);border:1px solid var(--gy-cardb);border-radius:0.5em;}
+	.gy-fig svg {width:100%;height:auto;max-width:26em;background:var(--gy-card);border:1px solid var(--gy-cardb);border-radius:0.5em;}
 	#gy .gy-fig figcaption {font-size:0.84em;color:var(--gy-capt);margin-top:0.35em;}
 	html body.dark-mode #gy.gy .gy-fig figcaption {color:#cbd5e1;}
 
@@ -208,3 +208,8 @@
 	#gy .gy-labg, #gy .gy-labg * {cursor:move;}
 	#gy text.gy-lab {cursor:move;user-select:none;-webkit-user-select:none;}
 	.gy-fig svg text.gy-lab, .gy-pfig svg text.gy-lab {touch-action:none;}
+	/* "Bigger" button on every drawing + the big view */
+	.gy-figx {position:absolute;top:0.35em;right:0.35em;z-index:2;font:inherit;font-size:0.78em;padding:0.15em 0.55em;border-radius:999px;border:1px solid var(--gy-cardb);background:var(--gy-eqb);color:var(--gy-ink);cursor:pointer;opacity:0.85;}
+	.gy-figx:hover {opacity:1;border-color:var(--accent);}
+	.gy-pop--fig .gy-popbox {max-width:min(96vw, 80em);}
+	.gy-bigfig svg {width:100%;height:auto;max-height:78vh;display:block;margin:0 auto;background:var(--gy-eqb);border-radius:0.5em;}

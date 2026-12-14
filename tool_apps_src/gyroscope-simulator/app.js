@@ -533,7 +533,22 @@
 		$('gy-popb').innerHTML = body ? body.innerHTML : '';
 		lastFocus = document.activeElement; pop.hidden = false; $('gy-popx').focus();
 	}
-	function closeProof() { pop.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+	/* any diagram or proof picture: "Bigger" opens it large in the same window */
+	function openFig(fig) {
+		var sv = fig.querySelector('svg'), cap = fig.querySelector('figcaption');
+		$('gy-poph').textContent = cap ? cap.textContent : 'Diagram';
+		$('gy-popb').innerHTML = '<div class="gy-bigfig">' + sv.outerHTML.replace(/ id="[^"]*"/, '') + '</div>';
+		lastFocus = document.activeElement; pop.hidden = false; pop.classList.add('gy-pop--fig'); $('gy-popx').focus();
+	}
+	function addFigButtons() {
+		root.querySelectorAll('figure.gy-fig, figure.gy-pfig').forEach(function (f) {
+			if (f.querySelector('.gy-figx')) return;
+			f.style.position = 'relative';
+			f.insertAdjacentHTML('afterbegin', '<button type="button" class="gy-figx" title="Show this drawing bigger">⤢ Bigger</button>');
+		});
+	}
+	root.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.gy-figx'); if (!b) return; e.preventDefault(); openFig(b.closest('figure')); });
+	function closeProof() { pop.classList.remove('gy-pop--fig'); pop.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 	root.addEventListener('click', function (e) { var b = e.target.closest('[data-proof]'); if (b) { e.preventDefault(); openProof(b.getAttribute('data-proof')); } });
 	$('gy-popx').addEventListener('click', closeProof);
 	pop.addEventListener('click', function (e) { if (e.target === pop) closeProof(); });
@@ -865,7 +880,7 @@
 	root.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.gy-tu'); if (!b) return; e.preventDefault(); U.stopU = U.stopU === 'min' ? 's' : 'min'; syncFields(); try { localStorage.setItem(KEY, JSON.stringify(U)); } catch (x) { /* */ } });
 	root.addEventListener('focusout', function (e) { if (e.target.matches && e.target.matches('.gy-sfx > input')) setTimeout(syncFields, 0); });
 	root.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('.gy-sfx > input')) fitBox(e.target); });
-	buildFields(); buildQuick(); syncFields(); statics();
+	buildFields(); buildQuick(); syncFields(); statics(); addFigButtons();
 	requestAnimationFrame(function () { startRun(); requestAnimationFrame(frame); });
 	if (window.ResizeObserver) { var ro = new ResizeObserver(function () { dirty = true; }); ro.observe(root); }
 	if (window.MESPanel) MESPanel.add($('gy-sim'), { bar: $('gy-simbar'), onChange: function () { setTimeout(function () { dirty = true; }, 60); } });
