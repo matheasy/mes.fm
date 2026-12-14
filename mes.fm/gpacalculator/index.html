@@ -452,6 +452,20 @@ body.dark-mode #gp .gp-lang li a {color:#e7e9ee !important;}
 body.dark-mode #gp .gp-lang li a:hover {background:#2a2f3c;}
 body.dark-mode #gp .gp-lang li a[aria-current] {color:#9fcf6e !important;}
 @media print { .tu .gp-lang, .tu .gp-needchart, #gp-cfrom {display:none !important;} }
+/* "Is my GPA good?" line + the check-the-scale hint (2026-12-13) */
+.tu .gp-mean {margin:0.7em 0 0.2em;padding:0.6em 0.85em;background:#f4f8ee;border-left:4px solid #5a812d;border-radius:0.5em;}
+.tu .gp-mean p {margin:0;color:#2b3a1a;}
+.tu .gp-mean .gp-meanrow {margin-top:0.35em;display:flex;flex-wrap:wrap;gap:0.3em 0.8em;align-items:baseline;}
+.tu .gp-mean small {color:#55603f;}
+.tu .gp-checkscale {font:inherit;font-size:0.9em;background:none;border:0;padding:0;color:#3b6b12;text-decoration:underline;cursor:pointer;text-align:left;}
+.tu .gp-checkscale:hover {color:#24470a;}
+@keyframes gpflash {0% {box-shadow:0 0 0 3px #5a812d;} 100% {box-shadow:0 0 0 3px transparent;}}
+.tu .gp-flash {animation:gpflash 2s ease-out;}
+body.dark-mode #gp .gp-mean {background:#232b18;border-left-color:#9fcf6e;}
+body.dark-mode #gp .gp-mean p {color:#e7e9ee;}
+body.dark-mode #gp .gp-mean small {color:#b7c0a8;}
+body.dark-mode #gp .gp-checkscale {color:#b5e08a;}
+body.dark-mode #gp .gp-checkscale:hover {color:#d3f0b4;}
 
 
 	@media print {
@@ -619,6 +633,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu .gp-lang li a{color:#93a7c8 !important}
 	body.dark-mode .tu .gp-lang li a:hover,body.dark-mode .tu .gp-lang li a:focus{background:#151a1e}
 	body.dark-mode .tu .gp-lang li a[aria-current]{color:#b0d586 !important}
+	body.dark-mode .tu .gp-mean{background:#1c2016;border-left:4px solid #84bd42}
+	body.dark-mode .tu .gp-mean p{color:#afcc8e}
+	body.dark-mode .tu .gp-mean small{color:#b2b8a7}
+	body.dark-mode .tu .gp-checkscale{color:#a9e773}
+	body.dark-mode .tu .gp-checkscale:hover{color:#a4eb70}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -845,8 +864,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<span class="tu-label" id="gp-scale-label">GPA scale</span>
 					<div class="tu-seg" id="gp-scale" role="group" aria-labelledby="gp-scale-label" style="margin-top:0.3em;display:flex;flex-wrap:wrap;">
 						<button type="button" data-scale="4" aria-pressed="true">4.0</button>
+						<button type="button" data-scale="42" aria-pressed="false">4.2</button>
 						<button type="button" data-scale="433" aria-pressed="false">4.33</button>
 						<button type="button" data-scale="5" aria-pressed="false">5.0</button>
+						<button type="button" data-scale="bd" aria-pressed="false">SSC / HSC</button>
 						<button type="button" data-scale="10" aria-pressed="false">10 (CGPA)</button>
 						<button type="button" data-scale="c" aria-pressed="false">Custom</button>
 					</div>
@@ -862,7 +883,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="gp-btns" id="gp-cfrom">
 					<button type="button" class="tu-btn tu-btn--ghost" id="gp-cadd">+ Add a letter</button>
 					<span class="gp-cfl">Start from:</span>
-					<button type="button" class="tu-chip" data-from="4">4.0</button><button type="button" class="tu-chip" data-from="433">4.33</button><button type="button" class="tu-chip" data-from="5">5.0</button><button type="button" class="tu-chip" data-from="10">10</button>
+					<button type="button" class="tu-chip" data-from="4">4.0</button><button type="button" class="tu-chip" data-from="42">4.2</button><button type="button" class="tu-chip" data-from="433">4.33</button><button type="button" class="tu-chip" data-from="5">5.0</button><button type="button" class="tu-chip" data-from="bd">SSC / HSC</button><button type="button" class="tu-chip" data-from="10">10</button>
 				</div>
 			</div>
 			<details class="gp-prior" id="gp-priorbox">
@@ -891,6 +912,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<div id="gp-out" hidden>
 			<div class="tu-stats" id="gp-hero" data-mes-speak="gpa" aria-live="polite"></div>
+			<div class="gp-mean" id="gp-mean" hidden><p id="gp-meantxt"></p><p class="gp-meanrow"><small>A rough guide: every school, college and country sets its own bar.</small> <button type="button" class="gp-checkscale" id="gp-checkscale">Not matching your school? Check the scale and the % cut-offs</button></p></div>
 			<div class="tu-card gp-metercard"><div id="gp-meter"></div></div>
 			<div class="gp-two">
 				<div class="tu-card" id="gp-donutcard"><h3 class="gp-h">Credits by grade</h3><div class="gp-donutwrap" id="gp-donut"></div></div>
@@ -943,8 +965,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>Which scale should I pick?</h3>
 			<ul>
 				<li><b>4.0</b>: the usual scale in US high schools and colleges. A and A+ are both 4.0.</li>
+				<li><b>4.2</b>: like 4.0, but A+ is worth 4.2 (97% and up); some US high schools use it.</li>
 				<li><b>4.33</b>: A+ is worth 4.33 (many Canadian universities and some US colleges); 90% and up is an A+.</li>
 				<li><b>5.0</b>: the Nigerian (NUC) scale and others like it: A = 5 (70% and up), B = 4, C = 3, D = 2, E = 1, F = 0.</li>
+				<li><b>SSC / HSC</b>: the Bangladesh education boards&rsquo; 5-point GPA: A+ = 5 (80% and up), A = 4 (70&ndash;79), A- = 3.5 (60&ndash;69), B = 3 (50&ndash;59), C = 2 (40&ndash;49), D = 1 (33&ndash;39), F below 33%.</li>
 				<li><b>10 (CGPA)</b>: the Indian UGC 10-point scale: O = 10 (90% and up), A+ = 9, A = 8, B+ = 7, B = 6, C = 5, P = 4, F = 0.</li>
 				<li><b>Custom</b>: any other school. Type each letter, its points and the lowest percentage that earns it; your scale is saved and travels with your share link.</li>
 			</ul>
@@ -952,6 +976,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>Reading the charts</h3>
 			<p>The coloured bar under your GPA shows where it sits on the whole scale. <em>Credits by grade</em> shows how many of your credits earned each letter. <em>Effect on GPA</em> in the course table tells you how much higher or lower your GPA is because of each course: a 4-credit C pulls more than a 1-credit C. The strip under <em>Percentage to grade</em> shows the percentage cut-offs of your scale with your percentage grades as dots.</p>
 			<h3>Questions</h3>
+			<h4>Is my GPA good?</h4>
+			<p>It depends on the school and on what you are aiming for, but as a rough guide on the US 4.0 scale: <b>3.7 and up</b> is an A-range average, strong for most colleges and scholarships; <b>3.3&ndash;3.7</b> (about B+ / A-) is very good; <b>3.0&ndash;3.3</b> (a B average) is good, and 3.0 is what many state universities look for; <b>2.5&ndash;3.0</b> is fair; <b>2.0</b> (a C average) is the usual minimum to stay in good standing, and below 2.0 most schools put students on academic probation. Very selective colleges usually look for 3.8 or more. On the Nigerian 5.0 scale a first class is 4.50 and up and a second class upper 3.50&ndash;4.49; in Bangladesh SSC / HSC 5.00 is the top result; on the Indian 10-point scale 6.5 and up is often a first class. The calculator shows a line like this under your GPA for the scale you picked. If its letters do not match your report card, check the scale and the percentage cut-offs: schools differ.</p>
 			<h4>What is a weighted GPA?</h4>
 			<p>A weighted GPA adds a bonus for harder courses. Tick <em>Weighted GPA</em> and mark each course Honors (+0.5) or AP / IB (+1.0). The bonus is not added to an F.</p>
 			<h4>What GPA do I need next term?</h4>
@@ -1030,7 +1056,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/gpacalculator/js/gpacalculator.js?v=8" defer></script>
+	<script src="/gpacalculator/js/gpacalculator.js?v=9" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

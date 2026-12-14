@@ -19,7 +19,7 @@
 		[T("Cumulative, two terms"), { scale: "4", prior: ["3.4", "45"], terms: [["Fall", [["Chem", "A-", "4"], ["Stats", "B", "3"], ["Writing", "A", "3"]]], ["Spring", [["Orgo", "B+", "4"], ["Econ", "A-", "3"]]]] }],
 		[T("10-point CGPA"), { scale: "10", terms: [["Semester 1", [["Maths", "86", "4"], ["Physics", "74", "4"], ["Chemistry", "A+", "3"], ["English", "O", "2"]]]] }]
 	];
-	var SCALE_NAMES = { "4": "4.0", "433": "4.33", "5": "5.0", "10": "10", "c": T("Custom") };
+	var SCALE_NAMES = { "4": "4.0", "42": "4.2", "433": "4.33", "bd": T("SSC / HSC"), "5": "5.0", "10": "10", "c": T("Custom") };
 	function sname(k) { return k === "c" ? T("custom") : SCALE_NAMES[k]; }
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function f2(n) { return GP.fix(n, 2); }
@@ -87,9 +87,9 @@
 		$("gp-priorbox").open = !!(ws.prior.gpa || ws.prior.credits);
 		$("gp-letters").innerHTML = GP.SCALES[ws.scale].letters.map(function (l) { return '<option value="' + esc(l[0]) + '">'; }).join("");
 		$("gp-tname").value = term().name;
-		$("gp-scale-note").textContent = { "4": T("The usual US scale: A = 4.0, 93% and up."), "433": T("A+ = 4.33 (many Canadian and some US colleges)."), "5": T("Nigeria and some other countries: A = 5 (70% and up), E = 1."), "10": T("India (UGC CBCS 10-point CGPA): O = 10 (90% and up), A+ = 9, P = 4."), "c": T("Type your school's own letters, points and percentages below.") }[ws.scale];
+		$("gp-scale-note").textContent = { "4": T("The usual US scale: A = 4.0, 93% and up."), "42": T("Like the 4.0 scale, but A+ = 4.2 (97% and up)."), "433": T("A+ = 4.33 (many Canadian and some US colleges)."), "bd": T("Bangladesh SSC / HSC: A+ = 5 (80% and up), A = 4, A- = 3.5, B = 3, C = 2, D = 1 (33%), F below 33%."), "5": T("Nigeria and some other countries: A = 5 (70% and up), E = 1."), "10": T("India (UGC CBCS 10-point CGPA): O = 10 (90% and up), A+ = 9, P = 4."), "c": T("Type your school's own letters, points and percentages below.") }[ws.scale];
 		$("gp-custom").hidden = ws.scale !== "c"; if (ws.scale === "c") renderCustom();
-		$("gp-wbox").hidden = ws.scale === "5" || ws.scale === "10";
+		$("gp-wbox").hidden = GP.noWeight(ws.scale);
 	}
 	$("gp-scale").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; ws.scale = b.dataset.scale; if (ws.scale === "c") applyCustom(); save(); fillOpts(); renderRows(); update(); });
 	$("gp-weighted").addEventListener("change", function () { ws.weighted = this.checked; save(); renderRows(); update(); });
@@ -124,7 +124,7 @@
 	/* ---------- course rows ---------- */
 	function ptsTxt(g) { return g ? T("{n} pts", { n: f2(g.pts) }) : ""; }
 	function rowHtml(c, i) {
-		var g = GP.parseGrade(c.g, ws.scale), bad = c.g.trim() && !g, W = ws.weighted && ws.scale !== "5" && ws.scale !== "10";
+		var g = GP.parseGrade(c.g, ws.scale), bad = c.g.trim() && !g, W = ws.weighted && !GP.noWeight(ws.scale);
 		return '<div class="gp-row rw-row" data-i="' + i + '"><span class="gp-n rw-num">' + (i + 1) + '</span>' +
 			'<div class="gp-f rw-f rw-name gp-f-n"><label>' + T("Course") + '</label><input class="tu-input" data-k="n" type="text" maxlength="60" autocomplete="off" placeholder="' + T("optional") + '" value="' + esc(c.n) + '"></div>' +
 			'<div class="gp-f rw-f gp-f-g"><label>' + T("Grade") + '</label><input class="tu-input' + (bad ? " gp-bad" : "") + '" data-k="g" type="text" list="gp-letters" autocomplete="off" autocapitalize="characters" placeholder="' + T("A- or 92") + '" value="' + esc(c.g) + '" aria-invalid="' + !!bad + '"></div>' +
@@ -264,8 +264,21 @@
 	/* ---------- results ---------- */
 	function stat(l, v, s, c) { return '<div class="tu-stat' + (c ? " " + c : "") + '"><div class="tu-stat__label">' + l + '</div><div class="tu-stat__value">' + v + '</div><div class="tu-stat__sub">' + s + "</div></div>"; }
 	var last = null;
+	// "Is my GPA good?": one line per tier of GP.meaning (rough guide; every school sets its own bar)
+	var MEANING = {
+		us: [T("Excellent: an A-range average, strong for most colleges and scholarships."), T("Very good: about a B+ / A- average, above what most state universities ask for."), T("Good: about a B average. Many state universities look for 3.0 or more."), T("Fair: about a B- / C+ average, below the 3.0 many colleges look for but above the usual 2.0 minimum."), T("Passing: about a C average. 2.0 is the usual minimum to stay in good standing."), T("Below a C average: under 2.0 most schools put students on academic probation.")],
+		ng: [T("First class (4.50 and up on the NUC scale)."), T("Second class upper (3.50 to 4.49 on the NUC scale)."), T("Second class lower (2.40 to 3.49 on the NUC scale)."), T("Third class (1.50 to 2.39 on the NUC scale)."), T("Pass (1.00 to 1.49 on the NUC scale)."), T("Below a pass (under 1.00).")],
+		bd: [T("GPA 5.00: the top result (A+ in every subject)."), T("Excellent: 4.50 and up, what many top colleges and universities look for."), T("Very good: mostly A grades."), T("Good: a B average or better."), T("Fair: about a C average."), T("A pass, as long as every subject is at least D (33%)."), T("Below a pass.")],
+		"in": [T("Outstanding: the O / A+ range (9 and up)."), T("Excellent: first class with distinction at many universities (often 7.5 or 8 and up)."), T("First class at many universities (often 6.5 and up)."), T("Second class (roughly 5.5 to 6.5)."), T("A pass (4 and up)."), T("Below the pass mark of 4.")],
+		c: [T("The top of your scale (90% of the maximum or more)."), T("Good: 75% to 90% of the maximum."), T("Fair: half to three quarters of the maximum."), T("Low: a quarter to half of the maximum."), T("Very low: under a quarter of the maximum.")]
+	};
+	$("gp-checkscale").addEventListener("click", function () {
+		var tg = $("gp-opttoggle"); if (tg.getAttribute("aria-expanded") === "false") tg.click();
+		var o = $("gp-opts"); o.scrollIntoView({ behavior: "smooth", block: "center" }); o.classList.remove("gp-flash"); void o.offsetWidth; o.classList.add("gp-flash");
+		var b = $("gp-scale").querySelector('[aria-pressed="true"]'); if (b) setTimeout(function () { try { b.focus({ preventScroll: true }); } catch (e) {} }, 400);
+	});
 	function update() {
-		var S = ws.scale, t = GP.term(term().courses, S, ws.weighted && S !== "5" && S !== "10"), all = GP.overall(ws.weighted && (S === "5" || S === "10") ? Object.assign({}, ws, { weighted: false }) : ws), multi = ws.terms.length > 1 || all.hasPrior; last = { t: t, all: all };
+		var S = ws.scale, t = GP.term(term().courses, S, ws.weighted && !GP.noWeight(S)), all = GP.overall(ws.weighted && GP.noWeight(S) ? Object.assign({}, ws, { weighted: false }) : ws), multi = ws.terms.length > 1 || all.hasPrior; last = { t: t, all: all };
 		var ok = t.gpa != null || all.gpa != null;
 		$("gp-empty").hidden = ok; $("gp-out").hidden = !ok; if (!ok) return;
 		var hero = [], scl = T("on the {s} scale", { s: sname(S) });
@@ -274,9 +287,11 @@
 		if (t.gpa != null) hero.push(stat(T("Credits this term"), fc(t.credits), (t.used === 1 ? T("1 course counted") : T("{n} courses counted", { n: t.used })) + (t.skipped ? ", " + T("{n} skipped (check the grade)", { n: t.skipped }) : "")));
 		if (t.gpa != null) hero.push(stat(T("Quality points"), f2(t.qp), T("grade points &times; credits")));
 		$("gp-hero").innerHTML = hero.join("");
+		var mg = multi && all.gpa != null ? all.gpa : t.gpa, mn = GP.meaning(mg, S), mt = mn && MEANING[mn.sys] && MEANING[mn.sys][mn.tier];
+		$("gp-meantxt").innerHTML = mt ? "<b>" + T("Is {g} good?", { g: f2(mg) }) + "</b> " + mt : ""; $("gp-mean").hidden = !mt;
 		$("gp-meter").innerHTML = meter(t.gpa != null ? t.gpa : null, multi ? all.gpa : null);
 		// per-course table + donut
-		var list = GP.rows(term().courses, S, ws.weighted && S !== "5" && S !== "10"), max = GP.SCALES[S].max, maxLift = list.reduce(function (a, r) { return Math.max(a, Math.abs(r.lift || 0)); }, 0.0001);
+		var list = GP.rows(term().courses, S, ws.weighted && !GP.noWeight(S)), max = GP.SCALES[S].max, maxLift = list.reduce(function (a, r) { return Math.max(a, Math.abs(r.lift || 0)); }, 0.0001);
 		$("gp-courses-card").hidden = !list.length;
 		if (list.length) {
 			$("gp-table").innerHTML = "<thead><tr><th>" + T("Course") + "</th><th>" + T("Grade") + "</th><th>" + T("Points") + "</th><th>" + T("Credits") + "</th><th>" + T("Quality points") + '</th><th title="' + T("How much higher or lower your GPA is because of this course") + '">' + T("Effect on GPA") + "</th></tr></thead><tbody>" +

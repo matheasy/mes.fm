@@ -12,8 +12,10 @@
 					<span class="tu-label" id="gp-scale-label">{{tr:GPA scale}}</span>
 					<div class="tu-seg" id="gp-scale" role="group" aria-labelledby="gp-scale-label" style="margin-top:0.3em;display:flex;flex-wrap:wrap;">
 						<button type="button" data-scale="4" aria-pressed="true">4.0</button>
+						<button type="button" data-scale="42" aria-pressed="false">4.2</button>
 						<button type="button" data-scale="433" aria-pressed="false">4.33</button>
 						<button type="button" data-scale="5" aria-pressed="false">5.0</button>
+						<button type="button" data-scale="bd" aria-pressed="false">{{tr:SSC / HSC}}</button>
 						<button type="button" data-scale="10" aria-pressed="false">{{tr:10 (CGPA)}}</button>
 						<button type="button" data-scale="c" aria-pressed="false">{{tr:Custom}}</button>
 					</div>
@@ -29,7 +31,7 @@
 				<div class="gp-btns" id="gp-cfrom">
 					<button type="button" class="tu-btn tu-btn--ghost" id="gp-cadd">{{tr:+ Add a letter}}</button>
 					<span class="gp-cfl">{{tr:Start from:}}</span>
-					<button type="button" class="tu-chip" data-from="4">4.0</button><button type="button" class="tu-chip" data-from="433">4.33</button><button type="button" class="tu-chip" data-from="5">5.0</button><button type="button" class="tu-chip" data-from="10">10</button>
+					<button type="button" class="tu-chip" data-from="4">4.0</button><button type="button" class="tu-chip" data-from="42">4.2</button><button type="button" class="tu-chip" data-from="433">4.33</button><button type="button" class="tu-chip" data-from="5">5.0</button><button type="button" class="tu-chip" data-from="bd">{{tr:SSC / HSC}}</button><button type="button" class="tu-chip" data-from="10">10</button>
 				</div>
 			</div>
 			<details class="gp-prior" id="gp-priorbox">
@@ -58,6 +60,7 @@
 
 		<div id="gp-out" hidden>
 			<div class="tu-stats" id="gp-hero" data-mes-speak="gpa" aria-live="polite"></div>
+			<div class="gp-mean" id="gp-mean" hidden><p id="gp-meantxt"></p><p class="gp-meanrow"><small>{{tr:A rough guide: every school, college and country sets its own bar.}}</small> <button type="button" class="gp-checkscale" id="gp-checkscale">{{tr:Not matching your school? Check the scale and the % cut-offs}}</button></p></div>
 			<div class="tu-card gp-metercard"><div id="gp-meter"></div></div>
 			<div class="gp-two">
 				<div class="tu-card" id="gp-donutcard"><h3 class="gp-h">{{tr:Credits by grade}}</h3><div class="gp-donutwrap" id="gp-donut"></div></div>

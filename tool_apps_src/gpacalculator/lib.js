@@ -8,6 +8,10 @@
 		"4": { max: 4.0, name: "4.0",
 			letters: [["A+", 4.0], ["A", 4.0], ["A-", 3.7], ["B+", 3.3], ["B", 3.0], ["B-", 2.7], ["C+", 2.3], ["C", 2.0], ["C-", 1.7], ["D+", 1.3], ["D", 1.0], ["D-", 0.7], ["F", 0]],
 			pct: [[93, 4.0], [90, 3.7], [87, 3.3], [83, 3.0], [80, 2.7], [77, 2.3], [73, 2.0], [70, 1.7], [67, 1.3], [65, 1.0], [0, 0]] },
+		// 4.2 scale: like 4.0 but A+ = 4.2 (97% and up); some US high schools and colleges
+		"42": { max: 4.2, name: "4.2",
+			letters: [["A+", 4.2], ["A", 4.0], ["A-", 3.7], ["B+", 3.3], ["B", 3.0], ["B-", 2.7], ["C+", 2.3], ["C", 2.0], ["C-", 1.7], ["D+", 1.3], ["D", 1.0], ["D-", 0.7], ["F", 0]],
+			pct: [[97, 4.2], [93, 4.0], [90, 3.7], [87, 3.3], [83, 3.0], [80, 2.7], [77, 2.3], [73, 2.0], [70, 1.7], [67, 1.3], [65, 1.0], [0, 0]] },
 		"433": { max: 4.33, name: "4.33",
 			letters: [["A+", 4.33], ["A", 4.0], ["A-", 3.67], ["B+", 3.33], ["B", 3.0], ["B-", 2.67], ["C+", 2.33], ["C", 2.0], ["C-", 1.67], ["D+", 1.33], ["D", 1.0], ["D-", 0.67], ["F", 0]],
 			pct: [[90, 4.33], [85, 4.0], [80, 3.67], [77, 3.33], [73, 3.0], [70, 2.67], [67, 2.33], [63, 2.0], [60, 1.67], [55, 1.33], [50, 1.0], [0, 0]] },
@@ -15,6 +19,10 @@
 		"5": { max: 5.0, name: "5.0",
 			letters: [["A", 5], ["B", 4], ["C", 3], ["D", 2], ["E", 1], ["F", 0]],
 			pct: [[70, 5], [60, 4], [50, 3], [45, 2], [40, 1], [0, 0]] },
+		// Bangladesh SSC / HSC (education boards): A+ 80-100 = 5, A 70-79 = 4, A- 60-69 = 3.5, B 50-59 = 3, C 40-49 = 2, D 33-39 = 1, F below 33
+		"bd": { max: 5.0, name: "SSC / HSC",
+			letters: [["A+", 5], ["A", 4], ["A-", 3.5], ["B", 3], ["C", 2], ["D", 1], ["F", 0]],
+			pct: [[80, 5], [70, 4], [60, 3.5], [50, 3], [40, 2], [33, 1], [0, 0]] },
 		// India UGC 10-point CGPA (O 90+, A+ 80-89, A 70-79, B+ 60-69, B 50-59, C 45-49, P 40-44, F below 40)
 		"10": { max: 10, name: "10",
 			letters: [["O", 10], ["A+", 9], ["A", 8], ["B+", 7], ["B", 6], ["C", 5], ["P", 4], ["F", 0]],
@@ -22,7 +30,9 @@
 		// the person's own scale (setCustom): starts as a copy of the 4.0 scale
 		"c": null
 	};
-	var KEYS = ["4", "433", "5", "10", "c"];
+	var KEYS = ["4", "42", "433", "5", "bd", "10", "c"];
+	// scales with no Honors / AP bonus
+	function noWeight(k) { return k === "5" || k === "10" || k === "bd"; }
 	var BONUS = { r: 0, h: 0.5, a: 1.0 };
 
 	function num(v) {
@@ -89,6 +99,19 @@
 		var P = sc(scale).pct, out = [];
 		for (var i = P.length - 1; i >= 0; i--) out.push({ from: P[i][0], to: i ? P[i - 1][0] : 100, pts: P[i][1], label: letterFor(P[i][1], scale) });
 		return out.filter(function (b) { return b.to > b.from || b.from >= 100; });
+	}
+	// roughly what a GPA means on its scale: { sys: "us" | "ng" | "bd" | "in" | "c", tier: 0 (best) .. } (the page turns it into words)
+	// us (4.0 / 4.2 / 4.33, A = 4): 3.7+ A range, 3.3+ B+ / A-, 3.0+ B, 2.5+ B- / C+, 2.0+ C, below 2.0
+	// ng (Nigeria NUC classes): 4.5+ First class, 3.5+ 2:1, 2.4+ 2:2, 1.5+ Third, 1.0+ Pass, below
+	// bd (SSC / HSC): 5.00 GPA-5, 4.5+, 4.0+, 3.0+, 2.0+, 1.0+ (pass), below
+	// in (10-point CGPA): 9+, 8+, 6.5+, 5.5+, 4+ (pass), below; c (custom): share of the maximum 0.9 / 0.75 / 0.5 / 0.25
+	var MEAN = { us: [3.7, 3.3, 3.0, 2.5, 2.0], ng: [4.5, 3.5, 2.4, 1.5, 1.0], bd: [5 - 1e-9, 4.5, 4.0, 3.0, 2.0, 1.0], "in": [9, 8, 6.5, 5.5, 4] };
+	function meaning(gpa, scale) {
+		if (gpa == null || !isFinite(gpa)) return null;
+		var sys = scale === "5" ? "ng" : scale === "bd" ? "bd" : scale === "10" ? "in" : scale === "c" ? "c" : "us", cuts = sys === "c" ? [0.9, 0.75, 0.5, 0.25].map(function (f) { return f * (sc("c").max || 4); }) : MEAN[sys];
+		var g = Math.round(gpa * 100) / 100, i = 0;
+		while (i < cuts.length && g < cuts[i] - 1e-9) i++;
+		return { sys: sys, tier: i };
 	}
 	// 0 (worst) .. 1 (best) for colouring
 	function frac(pts, scale) { var m = sc(scale).max || 4; return Math.max(0, Math.min(1, pts / m)); }
@@ -207,6 +230,6 @@
 		ws.terms[0].courses = courses; return ws;
 	}
 
-	var GP = { SCALES: SCALES, KEYS: KEYS, cleanCustom: cleanCustom, setCustom: setCustom, bands: bands, frac: frac, rows: rows, byLetter: byLetter, trend: trend, needCurve: needCurve, num: num, fix: fix, parseGrade: parseGrade, letterFor: letterFor, term: term, overall: overall, planNeeded: planNeeded, blankCourse: blankCourse, blankTerm: blankTerm, blankWs: blankWs, encode: encode, decode: decode, fromOldShare: fromOldShare };
+	var GP = { SCALES: SCALES, KEYS: KEYS, noWeight: noWeight, meaning: meaning, cleanCustom: cleanCustom, setCustom: setCustom, bands: bands, frac: frac, rows: rows, byLetter: byLetter, trend: trend, needCurve: needCurve, num: num, fix: fix, parseGrade: parseGrade, letterFor: letterFor, term: term, overall: overall, planNeeded: planNeeded, blankCourse: blankCourse, blankTerm: blankTerm, blankWs: blankWs, encode: encode, decode: decode, fromOldShare: fromOldShare };
 	if (typeof module !== "undefined" && module.exports) module.exports = GP; else root.GP = GP;
 })(typeof window !== "undefined" ? window : globalThis);

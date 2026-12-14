@@ -452,6 +452,20 @@ body.dark-mode #gp .gp-lang li a {color:#e7e9ee !important;}
 body.dark-mode #gp .gp-lang li a:hover {background:#2a2f3c;}
 body.dark-mode #gp .gp-lang li a[aria-current] {color:#9fcf6e !important;}
 @media print { .tu .gp-lang, .tu .gp-needchart, #gp-cfrom {display:none !important;} }
+/* "Is my GPA good?" line + the check-the-scale hint (2026-12-13) */
+.tu .gp-mean {margin:0.7em 0 0.2em;padding:0.6em 0.85em;background:#f4f8ee;border-left:4px solid #5a812d;border-radius:0.5em;}
+.tu .gp-mean p {margin:0;color:#2b3a1a;}
+.tu .gp-mean .gp-meanrow {margin-top:0.35em;display:flex;flex-wrap:wrap;gap:0.3em 0.8em;align-items:baseline;}
+.tu .gp-mean small {color:#55603f;}
+.tu .gp-checkscale {font:inherit;font-size:0.9em;background:none;border:0;padding:0;color:#3b6b12;text-decoration:underline;cursor:pointer;text-align:left;}
+.tu .gp-checkscale:hover {color:#24470a;}
+@keyframes gpflash {0% {box-shadow:0 0 0 3px #5a812d;} 100% {box-shadow:0 0 0 3px transparent;}}
+.tu .gp-flash {animation:gpflash 2s ease-out;}
+body.dark-mode #gp .gp-mean {background:#232b18;border-left-color:#9fcf6e;}
+body.dark-mode #gp .gp-mean p {color:#e7e9ee;}
+body.dark-mode #gp .gp-mean small {color:#b7c0a8;}
+body.dark-mode #gp .gp-checkscale {color:#b5e08a;}
+body.dark-mode #gp .gp-checkscale:hover {color:#d3f0b4;}
 
 
 	@media print {
@@ -619,6 +633,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu .gp-lang li a{color:#93a7c8 !important}
 	body.dark-mode .tu .gp-lang li a:hover,body.dark-mode .tu .gp-lang li a:focus{background:#151a1e}
 	body.dark-mode .tu .gp-lang li a[aria-current]{color:#b0d586 !important}
+	body.dark-mode .tu .gp-mean{background:#1c2016;border-left:4px solid #84bd42}
+	body.dark-mode .tu .gp-mean p{color:#afcc8e}
+	body.dark-mode .tu .gp-mean small{color:#b2b8a7}
+	body.dark-mode .tu .gp-checkscale{color:#a9e773}
+	body.dark-mode .tu .gp-checkscale:hover{color:#a4eb70}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -845,8 +864,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<span class="tu-label" id="gp-scale-label">GPA स्केल</span>
 					<div class="tu-seg" id="gp-scale" role="group" aria-labelledby="gp-scale-label" style="margin-top:0.3em;display:flex;flex-wrap:wrap;">
 						<button type="button" data-scale="4" aria-pressed="true">4.0</button>
+						<button type="button" data-scale="42" aria-pressed="false">4.2</button>
 						<button type="button" data-scale="433" aria-pressed="false">4.33</button>
 						<button type="button" data-scale="5" aria-pressed="false">5.0</button>
+						<button type="button" data-scale="bd" aria-pressed="false">SSC / HSC</button>
 						<button type="button" data-scale="10" aria-pressed="false">10 (CGPA)</button>
 						<button type="button" data-scale="c" aria-pressed="false">कस्टम</button>
 					</div>
@@ -862,7 +883,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="gp-btns" id="gp-cfrom">
 					<button type="button" class="tu-btn tu-btn--ghost" id="gp-cadd">+ ग्रेड अक्षर जोड़ें</button>
 					<span class="gp-cfl">यहाँ से शुरू करें:</span>
-					<button type="button" class="tu-chip" data-from="4">4.0</button><button type="button" class="tu-chip" data-from="433">4.33</button><button type="button" class="tu-chip" data-from="5">5.0</button><button type="button" class="tu-chip" data-from="10">10</button>
+					<button type="button" class="tu-chip" data-from="4">4.0</button><button type="button" class="tu-chip" data-from="42">4.2</button><button type="button" class="tu-chip" data-from="433">4.33</button><button type="button" class="tu-chip" data-from="5">5.0</button><button type="button" class="tu-chip" data-from="bd">SSC / HSC</button><button type="button" class="tu-chip" data-from="10">10</button>
 				</div>
 			</div>
 			<details class="gp-prior" id="gp-priorbox">
@@ -891,6 +912,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<div id="gp-out" hidden>
 			<div class="tu-stats" id="gp-hero" data-mes-speak="gpa" aria-live="polite"></div>
+			<div class="gp-mean" id="gp-mean" hidden><p id="gp-meantxt"></p><p class="gp-meanrow"><small>यह मोटा अंदाज़ा है: हर स्कूल, कॉलेज और देश अपना पैमाना तय करता है।</small> <button type="button" class="gp-checkscale" id="gp-checkscale">आपके स्कूल से मेल नहीं खाता? पैमाना और % सीमाएँ जाँचें</button></p></div>
 			<div class="tu-card gp-metercard"><div id="gp-meter"></div></div>
 			<div class="gp-two">
 				<div class="tu-card" id="gp-donutcard"><h3 class="gp-h">ग्रेड के हिसाब से क्रेडिट</h3><div class="gp-donutwrap" id="gp-donut"></div></div>
@@ -943,8 +965,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>कौन-सा स्केल चुनूँ?</h3>
 			<ul>
 				<li><b>4.0</b>: अमेरिकी हाई स्कूल और कॉलेजों में आम स्केल। A और A+ दोनों 4.0 हैं।</li>
+				<li><b>4.2</b>: 4.0 जैसा, पर A+ = 4.2 (97% और ऊपर); कुछ अमेरिकी हाई स्कूल इसे इस्तेमाल करते हैं।</li>
 				<li><b>4.33</b>: A+ का मान 4.33 होता है (कई कनाडाई विश्वविद्यालय और कुछ अमेरिकी कॉलेज); 90% और ऊपर A+ है।</li>
 				<li><b>5.0</b>: नाइजीरिया (NUC) और उसी तरह के स्केल: A = 5 (70% और ऊपर), B = 4, C = 3, D = 2, E = 1, F = 0।</li>
+				<li><b>SSC / HSC</b>: बांग्लादेश शिक्षा बोर्डों का 5-पॉइंट GPA: A+ = 5 (80% और ऊपर), A = 4 (70&ndash;79), A- = 3.5 (60&ndash;69), B = 3 (50&ndash;59), C = 2 (40&ndash;49), D = 1 (33&ndash;39), 33% से कम पर F।</li>
 				<li><b>10 (CGPA)</b>: भारत का UGC 10-पॉइंट स्केल: O = 10 (90% और ऊपर), A+ = 9, A = 8, B+ = 7, B = 6, C = 5, P = 4, F = 0।</li>
 				<li><b>कस्टम</b>: कोई भी दूसरा स्कूल। हर अक्षर, उसके पॉइंट और उसे पाने के लिए सबसे कम प्रतिशत डालें; आपका स्केल सेव रहता है और आपके शेयर लिंक के साथ चलता है।</li>
 			</ul>
@@ -952,6 +976,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>चार्ट कैसे पढ़ें</h3>
 			<p>आपके GPA के नीचे की रंगीन पट्टी दिखाती है कि वह पूरे स्केल पर कहाँ है। <em>ग्रेड के हिसाब से क्रेडिट</em> दिखाता है कि आपके कितने क्रेडिट पर कौन-सा अक्षर मिला। कोर्स तालिका में <em>GPA पर असर</em> बताता है कि हर कोर्स की वजह से आपका GPA कितना ऊपर या नीचे है: 4 क्रेडिट का C, 1 क्रेडिट के C से ज़्यादा नीचे खींचता है। <em>प्रतिशत से ग्रेड</em> के नीचे की पट्टी आपके स्केल की प्रतिशत कट-ऑफ दिखाती है, और आपके प्रतिशत वाले ग्रेड बिंदुओं के रूप में।</p>
 			<h3>सवाल</h3>
+			<h4>क्या मेरा GPA अच्छा है?</h4>
+			<p>यह स्कूल और आपके लक्ष्य पर निर्भर है, पर अमेरिकी 4.0 पैमाने पर मोटा अंदाज़ा: <b>3.7 और ऊपर</b> A श्रेणी का औसत है, ज़्यादातर कॉलेजों और स्कॉलरशिप के लिए मज़बूत; <b>3.3&ndash;3.7</b> (लगभग B+ / A-) बहुत अच्छा; <b>3.0&ndash;3.3</b> (B औसत) अच्छा, और कई सरकारी विश्वविद्यालय 3.0 चाहते हैं; <b>2.5&ndash;3.0</b> ठीक-ठाक; <b>2.0</b> (C औसत) अच्छी स्थिति में बने रहने के लिए आम न्यूनतम है, और 2.0 से कम पर ज़्यादातर स्कूल छात्र को प्रोबेशन पर रखते हैं। बहुत चुनिंदा कॉलेज अक्सर 3.8 या ज़्यादा चाहते हैं। नाइजीरिया के 5.0 पैमाने पर प्रथम श्रेणी 4.50 और ऊपर है और द्वितीय श्रेणी उच्च 3.50&ndash;4.49; बांग्लादेश SSC / HSC में 5.00 सबसे ऊँचा परिणाम है; भारत के 10-पॉइंट पैमाने पर 6.5 और ऊपर अक्सर प्रथम श्रेणी होता है। कैलकुलेटर आपके चुने पैमाने के हिसाब से आपके GPA के नीचे ऐसी ही एक पंक्ति दिखाता है। अगर अक्षर आपकी रिपोर्ट कार्ड से मेल नहीं खाते, तो पैमाना और प्रतिशत सीमाएँ जाँचें: हर स्कूल अलग होता है।</p>
 			<h4>वेटेड GPA क्या है?</h4>
 			<p>वेटेड GPA में कठिन कोर्स के लिए बोनस जुड़ता है। <em>वेटेड GPA</em> पर टिक करें और हर कोर्स को ऑनर्स (+0.5) या AP / IB (+1.0) चिह्नित करें। F पर बोनस नहीं जुड़ता।</p>
 			<h4>अगले टर्म में मुझे कितना GPA चाहिए?</h4>
@@ -972,7 +998,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/draw"><img class="mes-aside__img mes-aside__img--logo" src="/draw/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Drawing Pad: Draw, Sketch and Doodle Online Free</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/transcript"><img class="mes-aside__img mes-aside__img--logo" src="/transcript/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">YouTube Transcript and Chapter Timestamps Generator</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/photo"><img class="mes-aside__img mes-aside__img--logo" src="/photo/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Free Online Photo Editor with Layers</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/transcript"><img class="mes-aside__img mes-aside__img--logo" src="/transcript/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">YouTube Transcript and Chapter Timestamps Generator</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -1030,7 +1056,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/gpacalculator/js/i18n-hi.js?v=8710a5e1" defer></script><script src="/gpacalculator/js/gpacalculator.js?v=8" defer></script>
+	<script src="/gpacalculator/js/i18n-hi.js?v=0fe87f50" defer></script><script src="/gpacalculator/js/gpacalculator.js?v=9" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

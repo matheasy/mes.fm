@@ -145,3 +145,17 @@ body.dark-mode #gp .gp-lang li a {color:#e7e9ee !important;}
 body.dark-mode #gp .gp-lang li a:hover {background:#2a2f3c;}
 body.dark-mode #gp .gp-lang li a[aria-current] {color:#9fcf6e !important;}
 @media print { .tu .gp-lang, .tu .gp-needchart, #gp-cfrom {display:none !important;} }
+/* "Is my GPA good?" line + the check-the-scale hint (2026-12-13) */
+.tu .gp-mean {margin:0.7em 0 0.2em;padding:0.6em 0.85em;background:#f4f8ee;border-left:4px solid #5a812d;border-radius:0.5em;}
+.tu .gp-mean p {margin:0;color:#2b3a1a;}
+.tu .gp-mean .gp-meanrow {margin-top:0.35em;display:flex;flex-wrap:wrap;gap:0.3em 0.8em;align-items:baseline;}
+.tu .gp-mean small {color:#55603f;}
+.tu .gp-checkscale {font:inherit;font-size:0.9em;background:none;border:0;padding:0;color:#3b6b12;text-decoration:underline;cursor:pointer;text-align:left;}
+.tu .gp-checkscale:hover {color:#24470a;}
+@keyframes gpflash {0% {box-shadow:0 0 0 3px #5a812d;} 100% {box-shadow:0 0 0 3px transparent;}}
+.tu .gp-flash {animation:gpflash 2s ease-out;}
+body.dark-mode #gp .gp-mean {background:#232b18;border-left-color:#9fcf6e;}
+body.dark-mode #gp .gp-mean p {color:#e7e9ee;}
+body.dark-mode #gp .gp-mean small {color:#b7c0a8;}
+body.dark-mode #gp .gp-checkscale {color:#b5e08a;}
+body.dark-mode #gp .gp-checkscale:hover {color:#d3f0b4;}

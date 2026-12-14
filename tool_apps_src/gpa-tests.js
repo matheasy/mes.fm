@@ -45,4 +45,12 @@ eq(GP.rows([{ g: "A", c: "3" }], "4", false)[0].lift, null, "single course no li
 eq(GP.byLetter(R, "4").map(x => x.label), ["A", "C"], "byLetter order"); eq(GP.byLetter(R, "4")[0].credits, 3, "byLetter credits");
 w = GP.blankWs(); w.prior = { gpa: "3", credits: "10" }; w.terms = [{ name: "T", courses: [{ g: "A", c: "10" }] }];
 eq(GP.trend(w)[0].cum, 3.5, "trend cum"); eq(GP.needCurve(GP.overall(w), "4", "3.6", 5)[4][1], (3.6 * 25 - 70) / 5, "need curve");
+// 4.2 + Bangladesh SSC / HSC scales, meaning tiers
+eq(GP.parseGrade("97", "42").pts, 4.2, "97 on 4.2"); eq(GP.parseGrade("96", "42").pts, 4.0, "96 on 4.2"); eq(GP.parseGrade("A+", "42").pts, 4.2, "A+ 4.2"); eq(GP.letterFor(4.2, "42"), "A+", "4.2 = A+");
+eq(GP.parseGrade("80", "bd").pts, 5, "80 SSC"); eq(GP.parseGrade("79", "bd").pts, 4, "79 SSC"); eq(GP.parseGrade("65", "bd").pts, 3.5, "65 SSC"); eq(GP.parseGrade("55", "bd").pts, 3, "55 SSC");
+eq(GP.parseGrade("45", "bd").pts, 2, "45 SSC"); eq(GP.parseGrade("33", "bd").pts, 1, "33 SSC"); eq(GP.parseGrade("32", "bd").pts, 0, "32 SSC"); eq(GP.parseGrade("A-", "bd").pts, 3.5, "A- SSC"); eq(GP.letterFor(3.5, "bd"), "A-", "3.5 SSC = A-");
+eq(GP.noWeight("bd"), true, "no weight SSC"); eq(GP.noWeight("42"), false, "weight 4.2");
+ws = GP.blankWs(); ws.scale = "bd"; eq(GP.decode(GP.encode(ws)).scale, "bd", "bd in link"); ws.scale = "42"; eq(GP.decode(GP.encode(ws)).scale, "42", "42 in link");
+eq(GP.meaning(3.36, "4"), { sys: "us", tier: 1 }, "3.36 = B+ tier"); eq(GP.meaning(3.1, "4").tier, 2, "3.1 B"); eq(GP.meaning(3.7, "4"), { sys: "us", tier: 0 }, "3.7 top"); eq(GP.meaning(1.9, "4").tier, 5, "1.9 low"); eq(GP.meaning(3.995, "433").tier, 0, "rounds");
+eq(GP.meaning(5, "bd").tier, 0, "GPA-5"); eq(GP.meaning(4.94, "bd").tier, 1, "4.94 SSC"); eq(GP.meaning(4.6, "5"), { sys: "ng", tier: 0 }, "first class"); eq(GP.meaning(7, "10"), { sys: "in", tier: 2 }, "7 CGPA"); eq(GP.meaning(null, "4"), null, "no gpa");
 console.log(f ? f + " of " + n + " FAILED" : "all " + n + " passed"); process.exit(f ? 1 : 0);
