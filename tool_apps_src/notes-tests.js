@@ -76,4 +76,17 @@ eq(T2[3].t, "plain words here", "toc first line of a text box");
 var T3 = N.tocItems({ blocks: [{ id: "z", t: "text", x: 0, y: 0, html: "only text" }] });
 eq(T3.length === 1 && T3[0].lv === 4, true, "toc with no headings lists the boxes");
 eq(N.tocItems(null), [], "toc empty page");
+
+// auto-calculate (OneNote-style "=" then space), with the MES Calculator's safe evaluator
+var MC = require("./calculator/lib.js"), ac = function (l) { var r = N.autoCalc(l, MC.evaluate, MC.fmt); return r ? r.text : null; };
+eq(ac("4*5+sqrt(9) + sin(pi*3) ="), "23", "autocalc owner's example");
+eq(ac("4*5="), "20", "autocalc no spaces"); eq(ac("2^10 ="), "1024", "power"); eq(ac("5! ="), "120", "factorial");
+eq(ac("ln(e)+log(100) ="), "3", "ln log"); eq(ac("abs(-3)*round(2.6)="), "9", "abs round"); eq(ac("cos(pi) ="), "-1", "radians");
+eq(ac("10% of 50 ="), "5", "percent of"); eq(ac("0.1+0.2="), "0.3", "float noise"); eq(ac("6÷3×2 ="), "4", "÷ ×");
+eq(ac("Total: 4*5 ="), "20", "after a label"); eq(ac("Rent is 1200*12 ="), "14400", "after words"); eq(ac("sqrt(16) ="), "4", "function alone");
+eq(ac("4*5 = "), "20", "trailing space (Enter)"); eq(ac("x ="), null, "a letter"); eq(ac("Year 2026 ="), null, "bare number");
+eq(ac("a == b ="), null, "== text"); eq(ac("1/0 ="), null, "divide by zero"); eq(ac("hello world ="), null, "words");
+eq(ac("x <="), null, "<="); eq(ac("no equals"), null, "no ="); eq(ac("e-mail ="), null, "e-mail");
+eq(N.calcInsert("4*5=", "20"), "20", "insert no space"); eq(N.calcInsert("4*5 =", "20"), " 20", "insert copies space");
+eq(N.calcInsert("4*5 = ", "20"), "20", "insert after typed space");
 console.log((n - bad) + "/" + n + " passed"); if (bad) process.exit(1);

@@ -352,6 +352,42 @@
 	};
 	N.sig = function (L) { var s = 0; L.books.concat(L.secs, L.pages).forEach(function (x) { s = (s * 31 + x.u + x.id.length) % 1e15; }); return s + ":" + L.pages.length + ":" + Object.keys(L.tomb).length; };
 
+	/* Type maths, then "=" and a space (or Enter): like OneNote, the sum before the "=" is worked out.
+	 * line = the text of the line up to the caret (it must end with "=", spaces allowed before it);
+	 * evaluate = a safe expression evaluator (the MES Calculator's MC.evaluate, radians like OneNote); fmt formats the number.
+	 * Returns {expr, value, text} or null when there is nothing to work out. */
+	N.CALC_MAX = 200;
+	N.autoCalc = function (line, evaluate, fmt) {
+		if (typeof line !== "string" || typeof evaluate !== "function") return null;
+		line = line.replace(/\u00a0/g, " ");
+		var m = /^([\s\S]*?)\s*=\s*$/.exec(line);
+		if (!m) return null;
+		var s = m[1];
+		if (!s || /[=<>≠≤≥]$/.test(s) || /!=\s*$/.test(line)) return null;   // ==, <=, >=, != are not sums (but "5! =" is)
+		if (s.length > N.CALC_MAX) s = s.slice(s.length - N.CALC_MAX);
+		for (var i = 0; i < s.length; i++) {
+			if (i > 0 && !/[\s:;=?"“”'‘’]/.test(s[i - 1])) continue;    // a sum starts at the line start or after a space / colon / "="
+			var ex = s.slice(i).trim();
+			if (!ex || !/^[-+(\d.√π]|^[a-z]/i.test(ex)) continue;
+			// a sum needs an operator or a function call; a bare number or word is not worked out ("Year 2026 =", "x =")
+			if (!/[\d)πe.]\s*[-+*/^×÷·%!]|[-+*/^×÷·]\s*[\d(.a-zπ√]|[a-z]\s*\(|√|^-\s*[\d(]/i.test(ex)) continue;
+			if (/[=<>]/.test(ex)) continue;
+			var v;
+			try { v = evaluate(ex, { deg: false }); } catch (e) { continue; }
+			if (typeof v === "bigint") v = Number(v);
+			if (typeof v !== "number" || !isFinite(v)) return null;
+			var txt = fmt ? fmt(v) : String(+v.toPrecision(12));
+			return { expr: ex, value: v, text: txt };
+		}
+		return null;
+	};
+	/* what to put after the "=": "4*5=" -> "20", "4*5 =" -> " 20" (copies the space before the "=") */
+	N.calcInsert = function (line, text) {
+		line = line.replace(/\u00a0/g, " ");
+		var m = /(\s?)=\s*$/.exec(line), spaced = !!(m && m[1]), after = /=\s+$/.test(line);
+		return (spaced && !after ? " " : "") + text;
+	};
+
 	root.MESNotes = N;
 	if (typeof module === "object" && module.exports) module.exports = N;
 })(typeof window !== "undefined" ? window : globalThis);

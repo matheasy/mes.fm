@@ -888,8 +888,42 @@
 		if (num && +m[2] > 1) { var c = caretRange(), li = c && inList(c.startContainer, tx), ol = li && li.parentNode; if (ol && ol.nodeName === "OL") ol.setAttribute("start", m[2]); }
 		return true;
 	}
+	/* ---------- auto-calculate: "4*5+sqrt(9) =" then a space (or Enter) types the answer, like OneNote ---------- */
+	var lastCalc = null;
+	function nb(t) { return t.replace(/\u00a0/g, " "); }   /* the browser turns a typed trailing space into a no-break space */
+	function calcOn() { return ui.calc !== false && typeof MC !== "undefined" && MC.evaluate; }
+	function tryCalc(tx, r, key) {
+		var ls = lineStart(tx, r); if (!ls) return false;
+		var line = ls.text; if (key === " " && !/=$/.test(line)) return false;
+		var res = N.autoCalc(line, MC.evaluate, MC.fmt); if (!res) return false;
+		var ins = N.calcInsert(line, res.text) + (key === " " ? " " : "");
+		document.execCommand("insertText", false, ins);
+		var c = caretRange(), node = c && c.startContainer, end = c && c.startOffset;
+		lastCalc = null;
+		if (node && node.nodeType === 3 && end >= ins.length && nb(node.nodeValue.slice(end - ins.length, end)) === ins) lastCalc = { tx: tx, node: node, start: end - ins.length, end: end, ins: ins, typed: key === " " ? " " : "" };
+		ui.calcN = (ui.calcN || 0) + 1; saveUi();
+		if (ui.calcN <= 5) {
+			toast(res.expr + " = " + res.text + (ui.calcN === 1 ? " · Worked out for you (turn it off in View)" : ""), undoCalc);
+			var t = $("nt-toast"); if (t) { var a = document.createElement("a"); a.href = "/calculator?q=" + encodeURIComponent(res.expr); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Calculator ↗"; a.style.marginLeft = ".6em"; t.appendChild(a); }
+		}
+		return true;
+	}
+	function undoCalc() {
+		var lc = lastCalc; lastCalc = null; if (!lc || !lc.node.isConnected || nb(lc.node.nodeValue.slice(lc.start, lc.end)) !== lc.ins) return false;
+		lc.tx.focus(); var rr = document.createRange(); rr.setStart(lc.node, lc.start); rr.setEnd(lc.node, lc.end);
+		var sl = getSelection(); sl.removeAllRanges(); sl.addRange(rr);
+		if (lc.typed) document.execCommand("insertText", false, lc.typed); else document.execCommand("delete");
+		return true;
+	}
 	blocksEl.addEventListener("keydown", function (e) {
-		var tx = e.target.closest && e.target.closest(".nt-tx"); if (!tx || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+		var tx = e.target.closest && e.target.closest(".nt-tx"); if (!tx || e.isComposing) return;
+		if (lastCalc && (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z")) { if (undoCalc()) { e.preventDefault(); e.stopPropagation(); return; } }
+		if (!/^(Shift|Control|Alt|Meta)$/.test(e.key)) lastCalc = null;
+		if (e.ctrlKey || e.metaKey || e.altKey) return;
+		if ((e.key === " " || (e.key === "Enter" && !e.shiftKey)) && calcOn()) {
+			var rc = caretRange();
+			if (rc && rc.collapsed && tx.contains(rc.startContainer) && tryCalc(tx, rc, e.key)) { if (e.key === " ") { e.preventDefault(); return; } }
+		}
 		var r = caretRange(); if (!r || !tx.contains(r.startContainer)) return;
 		var li = inList(r.startContainer, tx);
 		if (e.key === "Tab") { if (!li) return; e.preventDefault(); document.execCommand(e.shiftKey ? "outdent" : "indent"); return; }
@@ -1119,8 +1153,8 @@
 	/* ---------- view options ---------- */
 	function paintBg() { root.querySelectorAll("#nt-bgseg button").forEach(function (b) { b.classList.toggle("is-on", !!page && b.dataset.bg === page.bg); }); }
 	$("nt-bgseg").onclick = function (e) { var b = e.target.closest("button"); if (!b || !page) return; snap(); page.bg = b.dataset.bg; pg.className = "nt-page bg-" + page.bg; paintBg(); touchPage(true); };
-	[["nt-o-press", "press"], ["nt-o-autopen", "autopen"], ["nt-o-popt", "popt"], ["nt-o-finger", "finger"], ["nt-o-cur", "cur"], ["nt-o-mcur", "mcur"], ["nt-o-light", "light"]].forEach(function (x) {
-		$(x[0]).checked = x[1] === "autopen" || x[1] === "popt" ? ui[x[1]] !== false : !!ui[x[1]];
+	[["nt-o-press", "press"], ["nt-o-autopen", "autopen"], ["nt-o-calc", "calc"], ["nt-o-popt", "popt"], ["nt-o-finger", "finger"], ["nt-o-cur", "cur"], ["nt-o-mcur", "mcur"], ["nt-o-light", "light"]].forEach(function (x) {
+		$(x[0]).checked = x[1] === "autopen" || x[1] === "popt" || x[1] === "calc" ? ui[x[1]] !== false : !!ui[x[1]];
 		$(x[0]).onchange = function () { ui[x[1]] = this.checked; saveUi(); if (x[1] === "light") { root.classList.toggle("nt-lightpage", ui.light); paintTools(); } if (x[1] === "popt") paintTools(); drawInk(); };
 	});
 	root.classList.toggle("nt-lightpage", !!ui.light);
