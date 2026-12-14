@@ -266,10 +266,9 @@
 							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
 							<span class="gy-fsz" role="group" aria-label="Text size"><button type="button" class="gy-btn" id="gy-fsm" title="Smaller text">A−</button><button type="button" class="gy-btn gy-fsv" id="gy-fsr" title="Normal size">100%</button><button type="button" class="gy-btn" id="gy-fsp" title="Bigger text">A+</button></span>
-							<button type="button" class="gy-btn gy-tg" id="gy-tgc" aria-pressed="true" title="Show or hide the sliders">▤ Controls</button>
-							<button type="button" class="gy-btn gy-tg" id="gy-tgn" aria-pressed="true" title="Show or hide the laws and numbers under the picture">≡ Numbers</button>
 						</div>
 						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
+						<button type="button" class="gy-edge gy-edge--top" id="gy-tgc" aria-pressed="true"></button>
 						<div class="gy-simgrid" data-mes-stage="1">
 							<div class="gy-view"><canvas id="gy-3d" tabindex="0" role="img" aria-label="3D view of the top. Drag to turn the view, scroll or pinch to zoom."></canvas>
 								<div class="gy-status" id="gy-status" aria-live="polite"></div>
@@ -277,6 +276,7 @@
 							<div class="gy-view gy-view--top"><canvas id="gy-top" role="img" aria-label="Seen from above: the path of the tip and of the centre of mass"></canvas>
 								<div class="gy-vhint gy-vhint--key"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">centre of mass</b> <span class="gy-dot gy-dot--tip"></span><b class="gy-ktip">tip</b> · dashed = circle of radius l sin θ</div></div>
 						</div>
+						<button type="button" class="gy-edge gy-edge--bot" id="gy-tgn" aria-pressed="true"></button>
 						<div class="gy-uses">
 							<div class="gy-usesh">Laws the simulator uses every step</div>
 							<div id="gy-uses"></div>

@@ -752,7 +752,10 @@
 		function apply() {
 			sim.classList.toggle('gy-noctl', !!st.c); sim.classList.toggle('gy-nonum', !!st.n);
 			$('gy-tgc').setAttribute('aria-pressed', String(!st.c)); $('gy-tgn').setAttribute('aria-pressed', String(!st.n));
-			$('gy-tgc').textContent = (st.c ? '▸ Show' : '▤ Hide') + ' controls'; $('gy-tgn').textContent = (st.n ? '▸ Show' : '≡ Hide') + ' numbers';
+			var up = '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 6.5L6 2l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', dn = up.replace('M1.5 6.5L6 2l4.5 4.5', 'M1.5 1.5L6 6l4.5-4.5');
+			$('gy-tgc').innerHTML = st.c ? dn : up; $('gy-tgn').innerHTML = st.n ? up : dn;
+			$('gy-tgc').title = $('gy-tgc').ariaLabel = st.c ? 'Show the controls' : 'Hide the controls';
+			$('gy-tgn').title = $('gy-tgn').ariaLabel = st.n ? 'Show the laws and numbers' : 'Hide the laws and numbers';
 			try { localStorage.setItem('mes-gyroscope:view', JSON.stringify(st)); } catch (e) { /* */ }
 			dirty = true;
 		}

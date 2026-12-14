@@ -456,7 +456,6 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#gy .gy-frow .gy-sfx > input {width:7.2em;}
 	/* hide the controls (top) or the laws + numbers (bottom) */
 	#gy .gy-sim.gy-noctl .gy-simctl, #gy .gy-sim.gy-nonum .gy-uses {display:none;}
-	#gy .gy-tg[aria-pressed="false"] {opacity:0.7;}
 	.gy-model {font:inherit;font-size:0.84em;padding:0.2em 0.7em;border-radius:999px;border:1px solid #d97706;background:rgba(217,119,6,.12);color:var(--gy-ink);cursor:pointer;}
 	html body.dark-mode #gy .gy-model {border-color:#fbbf24;background:rgba(251,191,36,.14);color:#fde68a;}
 	.gy-model--par {display:block;margin:0.4em 0 0.2em;}
@@ -469,6 +468,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#gy .gy-qnear b {color:var(--gy-ink);}
 	#gy .gy-qdim[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
 	html body.dark-mode #gy .gy-qdim[aria-pressed="true"] {background:#0e7490;border-color:#22b8d8;}
+	/* arrow tabs on the picture's top and bottom edge: hide / show the controls and the numbers */
+	.gy-edge {display:block;margin:0 auto;width:3.6em;height:1.25em;padding:0;border:1px solid var(--gy-line);background:var(--gy-bg);color:#9cc8f0;cursor:pointer;line-height:0;}
+	.gy-edge svg {width:0.9em;height:0.6em;}
+	.gy-edge--top {border-bottom:0;border-radius:0.6em 0.6em 0 0;margin-bottom:-1px;position:relative;z-index:1;}
+	.gy-edge--bot {border-top:0;border-radius:0 0 0.6em 0.6em;margin-top:-1px;position:relative;z-index:1;}
+	.gy-edge:hover {color:#fff;background:#16233d;}
+	#gy .gy-sim.gy-noctl .gy-edge--top, #gy .gy-sim.gy-nonum .gy-edge--bot {background:var(--accent);border-color:var(--accent);color:#fff;}
 
 
 	@media print {
@@ -1077,10 +1083,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
 							<span class="gy-fsz" role="group" aria-label="Text size"><button type="button" class="gy-btn" id="gy-fsm" title="Smaller text">A−</button><button type="button" class="gy-btn gy-fsv" id="gy-fsr" title="Normal size">100%</button><button type="button" class="gy-btn" id="gy-fsp" title="Bigger text">A+</button></span>
-							<button type="button" class="gy-btn gy-tg" id="gy-tgc" aria-pressed="true" title="Show or hide the sliders">▤ Controls</button>
-							<button type="button" class="gy-btn gy-tg" id="gy-tgn" aria-pressed="true" title="Show or hide the laws and numbers under the picture">≡ Numbers</button>
 						</div>
 						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
+						<button type="button" class="gy-edge gy-edge--top" id="gy-tgc" aria-pressed="true"></button>
 						<div class="gy-simgrid" data-mes-stage="1">
 							<div class="gy-view"><canvas id="gy-3d" tabindex="0" role="img" aria-label="3D view of the top. Drag to turn the view, scroll or pinch to zoom."></canvas>
 								<div class="gy-status" id="gy-status" aria-live="polite"></div>
@@ -1088,6 +1093,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 							<div class="gy-view gy-view--top"><canvas id="gy-top" role="img" aria-label="Seen from above: the path of the tip and of the centre of mass"></canvas>
 								<div class="gy-vhint gy-vhint--key"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">centre of mass</b> <span class="gy-dot gy-dot--tip"></span><b class="gy-ktip">tip</b> · dashed = circle of radius l sin θ</div></div>
 						</div>
+						<button type="button" class="gy-edge gy-edge--bot" id="gy-tgn" aria-pressed="true"></button>
 						<div class="gy-uses">
 							<div class="gy-usesh">Laws the simulator uses every step</div>
 							<div id="gy-uses"></div>
@@ -1187,7 +1193,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=9" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=10" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

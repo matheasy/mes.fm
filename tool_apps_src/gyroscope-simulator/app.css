@@ -149,7 +149,6 @@
 	#gy .gy-frow .gy-sfx > input {width:7.2em;}
 	/* hide the controls (top) or the laws + numbers (bottom) */
 	#gy .gy-sim.gy-noctl .gy-simctl, #gy .gy-sim.gy-nonum .gy-uses {display:none;}
-	#gy .gy-tg[aria-pressed="false"] {opacity:0.7;}
 	.gy-model {font:inherit;font-size:0.84em;padding:0.2em 0.7em;border-radius:999px;border:1px solid #d97706;background:rgba(217,119,6,.12);color:var(--gy-ink);cursor:pointer;}
 	html body.dark-mode #gy .gy-model {border-color:#fbbf24;background:rgba(251,191,36,.14);color:#fde68a;}
 	.gy-model--par {display:block;margin:0.4em 0 0.2em;}
@@ -162,3 +161,10 @@
 	#gy .gy-qnear b {color:var(--gy-ink);}
 	#gy .gy-qdim[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
 	html body.dark-mode #gy .gy-qdim[aria-pressed="true"] {background:#0e7490;border-color:#22b8d8;}
+	/* arrow tabs on the picture's top and bottom edge: hide / show the controls and the numbers */
+	.gy-edge {display:block;margin:0 auto;width:3.6em;height:1.25em;padding:0;border:1px solid var(--gy-line);background:var(--gy-bg);color:#9cc8f0;cursor:pointer;line-height:0;}
+	.gy-edge svg {width:0.9em;height:0.6em;}
+	.gy-edge--top {border-bottom:0;border-radius:0.6em 0.6em 0 0;margin-bottom:-1px;position:relative;z-index:1;}
+	.gy-edge--bot {border-top:0;border-radius:0 0 0.6em 0.6em;margin-top:-1px;position:relative;z-index:1;}
+	.gy-edge:hover {color:#fff;background:#16233d;}
+	#gy .gy-sim.gy-noctl .gy-edge--top, #gy .gy-sim.gy-nonum .gy-edge--bot {background:var(--accent);border-color:var(--accent);color:#fff;}
