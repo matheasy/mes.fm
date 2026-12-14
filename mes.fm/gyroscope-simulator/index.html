@@ -448,6 +448,18 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #gy .gy-kcm {color:#a5c8ff;} html body.dark-mode #gy .gy-ktip {color:#fdba74;}
 	.gy-qn {width:5.4em;font:inherit;padding:0.15em 0.3em;border:1px solid var(--gy-cardb);border-radius:0.35em;background:var(--gy-eqb);color:var(--gy-ink);font-variant-numeric:tabular-nums;}
 	.gy-qu {color:var(--gy-mut);min-width:2em;}
+	/* unit inside the number box */
+	#gy .gy-sfx {display:inline-block;position:relative;flex:none;}
+	#gy .gy-sfx > input {width:7.2em;padding-right:2.4em;box-sizing:border-box;}
+	#gy .gy-sfx.gy-nou > input {padding-right:1.8em;width:7.2em;}
+	#gy .gy-sfx > span:not(.ns-st) {color:var(--gy-mut);font-size:0.85em;}
+	#gy .gy-frow .gy-sfx > input {width:7.2em;}
+	/* hide the controls (top) or the laws + numbers (bottom) */
+	#gy .gy-sim.gy-noctl .gy-simctl, #gy .gy-sim.gy-nonum .gy-uses {display:none;}
+	#gy .gy-tg[aria-pressed="false"] {opacity:0.7;}
+	.gy-model {font:inherit;font-size:0.84em;padding:0.2em 0.7em;border-radius:999px;border:1px solid #d97706;background:rgba(217,119,6,.12);color:var(--gy-ink);cursor:pointer;}
+	html body.dark-mode #gy .gy-model {border-color:#fbbf24;background:rgba(251,191,36,.14);color:#fde68a;}
+	.gy-model--par {display:block;margin:0.4em 0 0.2em;}
 
 
 	@media print {
@@ -575,6 +587,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .gy-dot--cm{background:#223859}
 	body.dark-mode .gy-pop{background:rgba(82,82,82,0.55)}
 	body.dark-mode #gy .gy-dot--cm{background:#223859}
+	body.dark-mode .gy-model{border:1px solid #f88807}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -795,6 +808,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<!-- ======================= parameters ======================= -->
 			<aside class="tu-card gy-par" id="gy-par" aria-label="The top's numbers">
 				<div class="gy-parhead"><h2>Your top</h2><button type="button" class="gy-mini" id="gy-reset" title="Back to the starting numbers">↺ Reset</button></div>
+				<button type="button" class="gy-model gy-model--par" data-proof="pfm">Model: disc on a <b>weightless stem</b>, sharp tip ⓘ</button>
 				<p class="tu-note gy-parnote">Change any number: every equation, diagram and the simulator update.</p>
 				<div id="gy-fields"></div>
 			</aside>
@@ -815,6 +829,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<figure class="gy-fig"><svg id="gy-diagram" viewBox="0 0 320 300" role="img" aria-label="Side view of the top drawn to scale"></svg><figcaption>Your top, drawn to scale at its starting tilt.</figcaption></figure>
 					</div>
 
+					<details class="gy-proof" id="pfm"><summary>The model in one line: a disc on a weightless stem</summary><div class="gy-pb">
+						<p><span class="gy-src gy-src--mdl">Model choice</span> All the mass is in the disc. The stem (spindle) and its tip weigh nothing, so they add nothing to <span class="mes-tex">\(m\)</span>, <span class="mes-tex">\(I_3\)</span> or <span class="mes-tex">\(I_1\)</span>; the stem only holds the disc a height <span class="mes-tex">\(l\)</span> above a sharp point. That makes it the textbook "heavy symmetric top": the same physics as a gyroscope on a pivot. A real stem has some mass: it would lower the centre of mass a little and add a little to <span class="mes-tex">\(I_1\)</span>; at our sizes that changes the precession by a few percent.</p>
+					</div></details>
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle I_3 = \tfrac12\, m R^2 \)</div><span class="gy-n">(1)</span></div>
 					<p class="gy-cap">about the spin axis <span class="gy-src gy-src--tb">Textbook [6]</span></p>
 					<details class="gy-proof" id="pf1"><summary>Proof of (1)</summary><div class="gy-pb">
@@ -1050,6 +1067,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 							<label class="gy-inl">Speed <select id="gy-speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></label>
 							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
+							<button type="button" class="gy-btn gy-tg" id="gy-tgc" aria-pressed="true" title="Show or hide the sliders">▤ Controls</button>
+							<button type="button" class="gy-btn gy-tg" id="gy-tgn" aria-pressed="true" title="Show or hide the laws and numbers under the picture">≡ Numbers</button>
 						</div>
 						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
 						<div class="gy-simgrid" data-mes-stage="1">
@@ -1158,7 +1177,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=7" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

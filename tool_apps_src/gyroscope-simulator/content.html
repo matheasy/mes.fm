@@ -6,6 +6,7 @@
 			<!-- ======================= parameters ======================= -->
 			<aside class="tu-card gy-par" id="gy-par" aria-label="The top's numbers">
 				<div class="gy-parhead"><h2>Your top</h2><button type="button" class="gy-mini" id="gy-reset" title="Back to the starting numbers">↺ Reset</button></div>
+				<button type="button" class="gy-model gy-model--par" data-proof="pfm">Model: disc on a <b>weightless stem</b>, sharp tip ⓘ</button>
 				<p class="tu-note gy-parnote">Change any number: every equation, diagram and the simulator update.</p>
 				<div id="gy-fields"></div>
 			</aside>
@@ -26,6 +27,9 @@
 						<figure class="gy-fig"><svg id="gy-diagram" viewBox="0 0 320 300" role="img" aria-label="Side view of the top drawn to scale"></svg><figcaption>Your top, drawn to scale at its starting tilt.</figcaption></figure>
 					</div>
 
+					<details class="gy-proof" id="pfm"><summary>The model in one line: a disc on a weightless stem</summary><div class="gy-pb">
+						<p><span class="gy-src gy-src--mdl">Model choice</span> All the mass is in the disc. The stem (spindle) and its tip weigh nothing, so they add nothing to <span class="mes-tex">\(m\)</span>, <span class="mes-tex">\(I_3\)</span> or <span class="mes-tex">\(I_1\)</span>; the stem only holds the disc a height <span class="mes-tex">\(l\)</span> above a sharp point. That makes it the textbook "heavy symmetric top": the same physics as a gyroscope on a pivot. A real stem has some mass: it would lower the centre of mass a little and add a little to <span class="mes-tex">\(I_1\)</span>; at our sizes that changes the precession by a few percent.</p>
+					</div></details>
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle I_3 = \tfrac12\, m R^2 \)</div><span class="gy-n">(1)</span></div>
 					<p class="gy-cap">about the spin axis <span class="gy-src gy-src--tb">Textbook [6]</span></p>
 					<details class="gy-proof" id="pf1"><summary>Proof of (1)</summary><div class="gy-pb">
@@ -261,6 +265,8 @@
 							<label class="gy-inl">Speed <select id="gy-speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></label>
 							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
+							<button type="button" class="gy-btn gy-tg" id="gy-tgc" aria-pressed="true" title="Show or hide the sliders">▤ Controls</button>
+							<button type="button" class="gy-btn gy-tg" id="gy-tgn" aria-pressed="true" title="Show or hide the laws and numbers under the picture">≡ Numbers</button>
 						</div>
 						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
 						<div class="gy-simgrid" data-mes-stage="1">

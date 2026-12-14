@@ -812,7 +812,7 @@ APPS = {
     "gyroscope-simulator": dict(title="MES Gyroscope & Spinning Top", page_title="Spinning Top Precession Step by Step: Every Equation Proved and Simulated",
                                 tag="Why doesn't it fall? Every step worked out.", accent="#0e7490", dark="#155e75", tint="#cffafe",
                                 desc="How fast a spinning top precesses and where its centre of mass goes, worked out step by step: every equation proved with free body diagrams, on ice, Teflon, wood or glass, with a simulator that shows which laws it uses and checks each formula.",
-                                js_v="7", pre_js=["/main_js/panel-view.js", "/main_js/num-step.js"]),
+                                js_v="8", pre_js=["/main_js/panel-view.js", "/main_js/num-step.js"]),
     # Maxwell's Vortices (2026-11-03): a charge going round is a magnet (3D Biot-Savart: wire, bending, loop, Bohr electron, proton / neutron models, dipole far field),
     # Maxwell's 1861 spinning cells + idle wheels on a square lattice (current, loop, induction, elastic waves), two dipole magnets with Maxwell-stress check
     # (lib.js = MESVortex, node-tested: tool_apps_src/maxwell-vortices-tests.js). Inspired by Chantal Roth's Mechanical Universe demos (credited on the page).

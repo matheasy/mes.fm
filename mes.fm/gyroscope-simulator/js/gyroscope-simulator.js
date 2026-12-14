@@ -297,7 +297,7 @@
 			html += '<div class="gy-f" data-k="' + f.k + '"><div class="gy-fl"><span>' + f.label + '</span>' + (f.note ? '<small>' + f.note + '</small>' : '') + '</div>';
 			if (f.surf) html += '<div class="gy-seg gy-surf" role="group" aria-label="Surface">' + G.SURFACES.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="false" title="' + o.note + (isFinite(o.mu) ? ' · μ ' + o.range : '') + '">' + o.name + (isFinite(o.mu) ? ' <small>' + o.mu + '</small>' : '') + '</button>'; }).join('') + '</div><small class="gy-surfnote" id="gy-surfnote"></small>';
 			else if (f.seg) html += '<div class="gy-seg" role="group" aria-label="' + f.label + '">' + f.seg.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div>';
-			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><input type="number" inputmode="decimal"' + (f.off ? ' placeholder="off"' : '') + ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '"><span class="gy-u">' + f.unit + '</span></div>';
+			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="number" inputmode="decimal"' + (f.off ? ' placeholder="off"' : '') + ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '">' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span></div>';
 			html += '</div>';
 		});
 		box.innerHTML = html;
@@ -331,9 +331,10 @@
 	var QC = [{ k: 'rpm', label: 'Spin' }, { k: 'tilt', label: 'Tilt θ' }, { k: 'mu', label: 'Friction μ' }, { k: 'stop', label: 'Spin stops after' }], qin = {};
 	function buildQuick() {
 		var box = $('gy-simctl'), html = '';
-		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><input type="number" class="gy-qn" inputmode="decimal" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '><span class="gy-qu">' + (f.unit || '') + '</span></label>'; });
+		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="number" class="gy-qn" inputmode="decimal" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span></label>'; });
 		html += '<label class="gy-q gy-q--s"><span>Surface</span><select aria-label="Surface">' + G.SURFACES.map(function (o) { return '<option value="' + o.id + '">' + o.name + (isFinite(o.mu) ? ' (' + o.mu + ')' : '') + '</option>'; }).join('') + '<option value="custom">Your own μ</option></select></label>';
 		html += '<span class="gy-qom" id="gy-qom"></span>';
+		html += '<button type="button" class="gy-model" data-proof="pfm" title="What the model leaves out">Model: disc on a <b>weightless stem</b>, sharp tip ⓘ</button>';
 		box.innerHTML = html;
 		QC.forEach(function (q) {
 			var el = box.querySelector('[data-k="' + q.k + '"]'), r = el.querySelector('input');
@@ -540,6 +541,14 @@
 		run = G.runner(P, {}); rows = run.rows; cur = 0; spinAng = 0; dirty = true;
 		(function work() { var done = run.next(14); dirty = true; if (!done) computeTimer = setTimeout(work, 0); })();
 	}
+	/* furthest the tip or centre of mass gets from point ctr over the whole run (cached), so the views keep one scale */
+	var extCache = { n: -1, k: '' , v: 0 };
+	function runExt(ctr) {
+		var k = ctr[0].toFixed(5) + ',' + ctr[1].toFixed(5);
+		if (extCache.n === rows.length && extCache.k === k) return extCache.v;
+		var e = 0; for (var i = 0; i < rows.length; i += 2) { var q = rows[i]; e = Math.max(e, Math.abs(q.tx - ctr[0]), Math.abs(q.ty - ctr[1]), Math.abs(q.x - ctr[0]), Math.abs(q.y - ctr[1])); }
+		extCache = { n: rows.length, k: k, v: e }; return e;
+	}
 	function idx(t) { return Math.min(rows.length - 1, Math.max(0, Math.round(t / 0.01))); }
 	function rowAt(t) { return rows[idx(t)]; }
 	function avg(i, half, key) { var a = Math.max(0, i - half), b = Math.min(rows.length - 1, i + half); return b > a ? (rows[b][key] - rows[a][key]) / (rows[b].t - rows[a].t) : NaN; }
@@ -561,8 +570,9 @@
 		var z = sizeCanvas(cv), c = z.c, W = z.w, H = z.h, pj = project(cv), P3 = pj.p, l = P.l, Rr = P.R, t = P.t;
 		var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1220'); g.addColorStop(1, '#16233d'); c.fillStyle = g; c.fillRect(0, 0, W, H);
 		/* glass: square with a 1 cm grid */
-		var gs = Math.max(0.06, Math.ceil((l + Rr) * 2.2 * 100) / 100), cx0 = row.x, cy0 = row.y, step = 0.01;
-		var gx0 = Math.floor((cx0 - gs) / step) * step, gy0 = Math.floor((cy0 - gs) / step) * step;
+		/* fixed to the ground (centred on where the tip started), sized once for the whole run, so it never moves */
+		var gs = Math.max(0.06, Math.ceil((runExt([0, 0]) + Rr) * 1.15 * 100) / 100), step = 0.01;
+		var gx0 = -gs, gy0 = -gs;
 		poly(c, [P3([gx0, gy0, 0]), P3([gx0 + 2 * gs, gy0, 0]), P3([gx0 + 2 * gs, gy0 + 2 * gs, 0]), P3([gx0, gy0 + 2 * gs, 0])]);
 		c.fillStyle = 'rgba(120,170,230,.10)'; c.fill();
 		c.strokeStyle = 'rgba(180,210,255,.12)'; c.lineWidth = 1;
@@ -611,8 +621,7 @@
 		var z = sizeCanvas(cv), c = z.c, W = z.w, H = z.h, r0 = rows[0];
 		c.fillStyle = '#0b1220'; c.fillRect(0, 0, W, H);
 		var rr = P.l * Math.sin(P.th), ctr = run.mode === 'com' ? [r0.x, r0.y] : [r0.tx, r0.ty];
-		var ext = rr * 1.35, i1 = idx(row.t);
-		for (var i = 0; i <= i1; i += 4) ext = Math.max(ext, Math.abs(rows[i].tx - ctr[0]) * 1.12, Math.abs(rows[i].ty - ctr[1]) * 1.12, Math.abs(rows[i].x - ctr[0]) * 1.12, Math.abs(rows[i].y - ctr[1]) * 1.12);
+		var ext = Math.max(rr * 1.35, runExt(ctr) * 1.12), i1 = idx(row.t), i;
 		var s = Math.min(W, H) / 2 / ext * 0.9, X = function (v) { return W / 2 + (v - ctr[0]) * s; }, Y = function (v) { return H / 2 - (v - ctr[1]) * s; };
 		var st = ext > 0.08 ? 0.02 : 0.01;
 		c.strokeStyle = 'rgba(180,210,255,.1)'; c.lineWidth = 1;
@@ -710,6 +719,22 @@
 		cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 		cv.addEventListener('wheel', function (e) { e.preventDefault(); cam.zoom = Math.max(0.3, Math.min(5, cam.zoom * Math.exp(-e.deltaY * 0.0012))); dirty = true; }, { passive: false });
 		cv.addEventListener('dblclick', function () { cam = { yaw: -0.7, pitch: 0.38, zoom: 1 }; dirty = true; });
+	})();
+
+	/* hide the controls row / the laws + numbers (saved) */
+	(function () {
+		var sim = $('gy-sim'), st = {};
+		try { st = JSON.parse(localStorage.getItem('mes-gyroscope:view') || '{}'); } catch (e) { /* */ }
+		function apply() {
+			sim.classList.toggle('gy-noctl', !!st.c); sim.classList.toggle('gy-nonum', !!st.n);
+			$('gy-tgc').setAttribute('aria-pressed', String(!st.c)); $('gy-tgn').setAttribute('aria-pressed', String(!st.n));
+			$('gy-tgc').textContent = (st.c ? '▸ Show' : '▤ Hide') + ' controls'; $('gy-tgn').textContent = (st.n ? '▸ Show' : '≡ Hide') + ' numbers';
+			try { localStorage.setItem('mes-gyroscope:view', JSON.stringify(st)); } catch (e) { /* */ }
+			dirty = true;
+		}
+		$('gy-tgc').addEventListener('click', function () { st.c = !st.c; apply(); });
+		$('gy-tgn').addEventListener('click', function () { st.n = !st.n; apply(); });
+		apply();
 	})();
 
 	/* ---------------- wiring ---------------- */

@@ -141,3 +141,15 @@
 	html body.dark-mode #gy .gy-kcm {color:#a5c8ff;} html body.dark-mode #gy .gy-ktip {color:#fdba74;}
 	.gy-qn {width:5.4em;font:inherit;padding:0.15em 0.3em;border:1px solid var(--gy-cardb);border-radius:0.35em;background:var(--gy-eqb);color:var(--gy-ink);font-variant-numeric:tabular-nums;}
 	.gy-qu {color:var(--gy-mut);min-width:2em;}
+	/* unit inside the number box */
+	#gy .gy-sfx {display:inline-block;position:relative;flex:none;}
+	#gy .gy-sfx > input {width:7.2em;padding-right:2.4em;box-sizing:border-box;}
+	#gy .gy-sfx.gy-nou > input {padding-right:1.8em;width:7.2em;}
+	#gy .gy-sfx > span:not(.ns-st) {color:var(--gy-mut);font-size:0.85em;}
+	#gy .gy-frow .gy-sfx > input {width:7.2em;}
+	/* hide the controls (top) or the laws + numbers (bottom) */
+	#gy .gy-sim.gy-noctl .gy-simctl, #gy .gy-sim.gy-nonum .gy-uses {display:none;}
+	#gy .gy-tg[aria-pressed="false"] {opacity:0.7;}
+	.gy-model {font:inherit;font-size:0.84em;padding:0.2em 0.7em;border-radius:999px;border:1px solid #d97706;background:rgba(217,119,6,.12);color:var(--gy-ink);cursor:pointer;}
+	html body.dark-mode #gy .gy-model {border-color:#fbbf24;background:rgba(251,191,36,.14);color:#fde68a;}
+	.gy-model--par {display:block;margin:0.4em 0 0.2em;}
