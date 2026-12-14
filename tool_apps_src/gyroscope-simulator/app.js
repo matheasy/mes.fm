@@ -324,6 +324,185 @@
 		$('gy-cmdiag').innerHTML = o;
 	}
 
+
+	/* ---------------- pictures inside the proofs (drawn at your numbers) ---------------- */
+	function dot(x, y, r, col) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 3.5) + '" style="fill:' + (col || 'var(--gy-ink)') + '"/>'; }
+	function ln(x1, y1, x2, y2, col, w, dash) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + (col || 'var(--gy-mut)') + ';stroke-width:' + (w || 1.4) + (dash ? ';stroke-dasharray:' + dash : '') + '"/>'; }
+	function outOfPage(x, y, lab, col) { col = col || 'var(--gy-ink)'; return '<circle cx="' + x + '" cy="' + y + '" r="8" style="fill:none;stroke:' + col + ';stroke-width:1.6"/>' + dot(x, y, 2.5, col) + (lab ? txt(x + 12, y + 4, lab, col, 11) : ''); }
+	var FIG = {
+		rings: function () {
+			var cx = 90, cy = 100, R = 72, r = 44, dr = 9, o = '';
+			o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="fill:var(--gy-card);stroke:var(--gy-ink);stroke-width:1.5"/>';
+			for (var k = 1; k < 8; k++) o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * k / 8) + '" style="fill:none;stroke:var(--gy-cardb);stroke-width:1"/>';
+			o += '<path d="M' + (cx + r + dr) + ',' + cy + ' A' + (r + dr) + ',' + (r + dr) + ' 0 1 0 ' + (cx - r - dr) + ',' + cy + ' A' + (r + dr) + ',' + (r + dr) + ' 0 1 0 ' + (cx + r + dr) + ',' + cy + ' M' + (cx + r) + ',' + cy + ' A' + r + ',' + r + ' 0 1 1 ' + (cx - r) + ',' + cy + ' A' + r + ',' + r + ' 0 1 1 ' + (cx + r) + ',' + cy + 'Z" style="fill:var(--accent);fill-opacity:.55;fill-rule:evenodd"/>';
+			o += outOfPage(cx, cy) + txt(cx - 26, cy + 24, 'axis', 'var(--gy-mut)', 10);
+			o += arrow(cx, cy, cx + R * 0.72, cy - R * 0.69, 'var(--gy-ink)', 1.4, 'R', cx + R * 0.72 + 4, cy - R * 0.69);
+			o += arrow(cx, cy, cx - r * 0.97, cy + r * 0.26, CL, 1.6, 'r', cx - r * 0.55, cy + r * 0.32);
+			o += txt(cx - r - dr - 18, cy - 30, 'dr', CL, 12);
+			/* the ring cut and straightened */
+			var x0 = 178, y0 = 96, Ls = 112;
+			o += arrow(cx + r + 4, cy - 10, x0 - 6, y0 - 4, 'var(--gy-mut)', 1.2, '', 0, 0);
+			o += '<rect x="' + x0 + '" y="' + y0 + '" width="' + Ls + '" height="' + dr + '" style="fill:var(--accent);fill-opacity:.55;stroke:var(--gy-ink)"/>';
+			o += txt(x0 + Ls / 2, y0 - 6, 'length 2πr', null, 11, 'middle') + txt(x0 + Ls + 4, y0 + 8, 'dr', CL, 11);
+			o += txt(x0, y0 + 30, 'area = 2πr · dr', null, 12) + txt(x0, y0 + 46, 'mass dm = σ · 2πr dr', null, 12) + txt(x0, y0 + 62, 'every bit is r from the axis', 'var(--gy-mut)', 11);
+			return o;
+		},
+		slices: function () {
+			var o = '', cx = 70, cy = 105, R = 55;
+			o += txt(10, 18, 'A thin slice, from above', 'var(--gy-mut)', 11);
+			o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="fill:var(--gy-card);stroke:var(--gy-ink)"/>';
+			o += ln(cx - R - 8, cy, cx + R + 10, cy, 'var(--gy-ink)', 1.2) + txt(cx + R + 12, cy + 4, 'x', null, 11) + ln(cx, cy + R + 8, cx, cy - R - 10, 'var(--gy-ink)', 1.2) + txt(cx + 4, cy - R - 10, 'y', null, 11);
+			var px = cx + 32, py = cy - 26;
+			o += ln(px, py, px, cy, CF, 1.4, '3 3') + ln(px, py, cx, py, CL, 1.4, '3 3') + dot(px, py, 3.5, CA) + ln(cx, cy, px, py, 'var(--gy-ink)', 1.4);
+			o += txt(px + 3, py + 18, '|y|', CF, 10) + txt(cx + 8, py - 4, '|x|', CL, 10) + txt(cx + 4, cy - 2, '', null, 10);
+			o += txt(10, 190, 'I(z axis) = I(x axis) + I(y axis)', null, 11);
+			/* side view */
+			var X = 170, Y = 70, W = 130, H = 60;
+			o += txt(170, 18, 'The disc from the side', 'var(--gy-mut)', 11);
+			o += '<rect x="' + X + '" y="' + Y + '" width="' + W + '" height="' + H + '" style="fill:var(--gy-card);stroke:var(--gy-ink)"/>';
+			o += '<rect x="' + X + '" y="' + (Y + 12) + '" width="' + W + '" height="7" style="fill:var(--accent);fill-opacity:.6"/>';
+			o += ln(X - 6, Y + H / 2, X + W + 6, Y + H / 2, 'var(--gy-ink)', 1.2, '5 3') + txt(X + W + 2, Y + H / 2 + 14, 'line across the middle', 'var(--gy-mut)', 9.5, 'end');
+			o += arrow(X + 20, Y + H / 2, X + 20, Y + 16, CL, 1.4, 'z', X + 24, Y + 26) + txt(X + W + 4, Y + 18, 'dz', CA, 11);
+			o += ln(X - 10, Y, X - 10, Y + H, 'var(--gy-mut)', 1) + txt(X - 14, Y + H / 2 + 4, 't', null, 11, 'end');
+			o += txt(X, Y + H + 26, 'slice adds ¼dm R² + dm z²', null, 11);
+			return o;
+		},
+		parallel: function () {
+			var o = '', gx = 110, gy = 80, tx = 110, ty = 160;
+			o += '<ellipse cx="' + gx + '" cy="' + gy + '" rx="85" ry="48" style="fill:var(--gy-card);stroke:var(--gy-ink)"/>';
+			o += outOfPage(gx, gy, 'axis through the centre of mass', 'var(--gy-cm)') + outOfPage(tx, ty, 'axis through the tip', 'var(--gy-tip)');
+			o += arrow(gx, gy + 9, tx, ty - 9, 'var(--gy-ink)', 1.6, 'a (length l)', tx + 8, (gy + ty) / 2 + 4);
+			var bx = gx - 55, by = gy - 18;
+			o += dot(bx, by, 4, CA) + txt(bx - 30, by - 8, 'a bit', CA, 11);
+			o += arrow(gx, gy, bx + 4, by + 2, CL, 1.6, 'ρ', (gx + bx) / 2 - 4, (gy + by) / 2 - 6);
+			o += arrow(tx, ty, bx + 3, by + 4, CF, 1.4, 'ρ − a', bx - 6, (ty + by) / 2 + 10, true);
+			return o;
+		},
+		torque: function () {
+			var o = '', th = P.th, tx = 80, ty = 170, L = 120, gx = tx + L * Math.sin(th), gy = ty - L * Math.cos(th);
+			o += ln(10, ty, 230, ty, 'var(--gy-mut)', 2) + ln(tx, ty, tx, ty - 150, 'var(--gy-mut)', 1, '4 4');
+			o += arrow(tx, ty, gx, gy, CL, 2.5, 'r = l ê₃', (tx + gx) / 2 - 62, (ty + gy) / 2 - 6);
+			o += dot(gx, gy, 4.5, 'var(--gy-cm)') + arrow(gx, gy, gx, gy + 60, CG, 2.5, 'F = mg', gx + 8, gy + 40);
+			o += outOfPage(tx - 50, ty - 110, 'τ = r × F', 'var(--gy-tq)') + txt(tx - 62, ty - 92, 'at the tip, out of the page', 'var(--gy-mut)', 9.5);
+			o += txt(tx + 10, ty - 44, 'θ', CA, 12);
+			/* top view inset: lean direction and e_phi */
+			var ix = 268, iy = 70;
+			o += txt(222, 18, 'From above', 'var(--gy-mut)', 11) + '<circle cx="' + ix + '" cy="' + iy + '" r="36" style="fill:none;stroke:var(--gy-cardb)"/>';
+			o += arrow(ix, iy, ix + 34, iy, CL, 2, 'lean', ix + 4, iy + 14) + arrow(ix, iy, ix, iy - 34, 'var(--gy-tq)', 2, 'ê_φ, τ', ix + 4, iy - 26);
+			o += txt(222, 130, 'τ is flat and at 90°', 'var(--gy-mut)', 10.5) + txt(222, 144, 'to the way it leans', 'var(--gy-mut)', 10.5);
+			return o;
+		},
+		spinL: function () {
+			var o = '', cx = 100, cy = 100, R = 70;
+			o += txt(10, 18, 'Spinning disc, from above', 'var(--gy-mut)', 11);
+			o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" style="fill:var(--gy-card);stroke:var(--gy-ink)"/>';
+			o += '<path d="M' + (cx + 28) + ',' + (cy - 12) + ' A30,30 0 1 0 ' + (cx + 28) + ',' + (cy + 12) + '" style="fill:none;stroke:var(--accent);stroke-width:2"/>' + txt(cx - 22, cy - 34, 'ω₃', CA, 12);
+			o += outOfPage(cx, cy);
+			var r = 52;
+			o += dot(cx + r, cy, 4, CA) + arrow(cx + r, cy, cx + r, cy - 40, CL, 2, 'v', cx + r + 6, cy - 30);
+			o += dot(cx - r, cy, 4, CA) + arrow(cx - r, cy, cx - r, cy + 40, CL, 2, 'v', cx - r - 16, cy + 36);
+			o += ln(cx, cy, cx + r, cy, 'var(--gy-mut)', 1) + txt(cx + r / 2 - 4, cy + 14, 'ρ', null, 11);
+			o += txt(185, 44, 'speed v = ω₃ ρ', CL, 11.5) + txt(185, 62, 'opposite bits:', null, 12) + txt(185, 78, 'sideways parts cancel,', 'var(--gy-mut)', 11) + txt(185, 94, 'along the axis they add:', 'var(--gy-mut)', 11) + txt(185, 114, 'L = Σ dm ρ² ω₃ = I₃ω₃', null, 12) + txt(185, 134, 'pointing out of the page', 'var(--gy-mut)', 11) + txt(185, 148, '(up the axis)', 'var(--gy-mut)', 11);
+			return o;
+		},
+		newton: function () {
+			var o = '', ox = 30, oy = 170, ix = 120, iy = 70, jx = 240, jy = 110;
+			o += dot(ox, oy, 3) + txt(ox - 4, oy + 16, 'O', null, 12);
+			o += arrow(ox, oy, ix, iy, 'var(--gy-mut)', 1.4, 'rᵢ', (ox + ix) / 2 - 18, (oy + iy) / 2) + arrow(ox, oy, jx, jy, 'var(--gy-mut)', 1.4, 'rⱼ', (ox + jx) / 2, (oy + jy) / 2 + 16);
+			o += dot(ix, iy, 6, CA) + dot(jx, jy, 6, CA) + ln(ix, iy, jx, jy, 'var(--gy-cardb)', 1, '4 3');
+			var ux = (jx - ix) / Math.hypot(jx - ix, jy - iy), uy = (jy - iy) / Math.hypot(jx - ix, jy - iy);
+			o += arrow(ix, iy, ix + 50 * ux, iy + 50 * uy, CF, 2.2, 'F (j on i)', ix + 10, iy - 10) + arrow(jx, jy, jx - 50 * ux, jy - 50 * uy, CF, 2.2, '−F (i on j)', jx - 66, jy + 26);
+			o += txt(150, 186, 'rᵢ×F + rⱼ×(−F) = (rᵢ − rⱼ)×F = 0', null, 11, 'middle');
+			return o;
+		},
+		basis: function () {
+			var o = '', th = P.th, ox = 70, oy = 160, Lz = 100;
+			var e3 = [Math.sin(th), -Math.cos(th)], et = [Math.cos(th), Math.sin(th)];
+			o += txt(10, 18, 'ẑ = cos θ ê₃ − sin θ ê_θ', null, 11);
+			o += arrow(ox, oy, ox, oy - Lz, 'var(--gy-ink)', 2.2, 'ẑ', ox - 14, oy - Lz + 6);
+			var a = Lz * Math.cos(th), b = Lz * Math.sin(th);
+			o += arrow(ox, oy, ox + a * e3[0], oy + a * e3[1], CL, 2, 'cos θ ê₃', ox + a * e3[0] + 4, oy + a * e3[1]);
+			o += arrow(ox + a * e3[0], oy + a * e3[1], ox, oy - Lz, CF, 2, '−sin θ ê_θ', ox + a * e3[0] - 52, oy + a * e3[1] - 20);
+			o += ln(ox, oy, ox + 140 * e3[0], oy + 140 * e3[1], 'var(--gy-mut)', 1, '4 3') + txt(ox + 140 * e3[0] + 2, oy + 140 * e3[1], 'axis', 'var(--gy-mut)', 10);
+			/* L parts */
+			var qx = 215, qy = 165, A = 90, B = 36;
+			o += txt(176, 18, 'L = I₃ω₃ ê₃ − I₁Ω sin θ ê_θ', null, 11);
+			o += arrow(qx, qy, qx + A * e3[0], qy + A * e3[1], CL, 2.5, 'I₃ω₃ ê₃', qx + A * e3[0] * 0.5 + 10, qy + A * e3[1] * 0.5 + 12);
+			o += arrow(qx + A * e3[0], qy + A * e3[1], qx + A * e3[0] - B * et[0], qy + A * e3[1] - B * et[1], CF, 2.2, '', 0, 0);
+			o += txt(qx + A * e3[0] + 4, qy + A * e3[1] - 22, '−I₁Ω sin θ ê_θ', CF, 10, 'middle');
+			o += arrow(qx, qy, qx + A * e3[0] - B * et[0], qy + A * e3[1] - B * et[1], 'var(--gy-l)', 1.4, 'L', qx + (A * e3[0] - B * et[0]) * 0.5 - 16, qy + (A * e3[1] - B * et[1]) * 0.5, true);
+			return o;
+		},
+		lever: function () {
+			var o = '', th = P.th, gx = 190, gy = 50, L = 120, tx = gx - L * Math.sin(th), ty = gy + L * Math.cos(th);
+			o += ln(20, ty, 300, ty, 'var(--gy-mut)', 2);
+			o += ln(gx, gy, tx, ty, 'var(--gy-ink)', 3) + dot(gx, gy, 5, 'var(--gy-cm)') + txt(gx + 8, gy, 'centre of mass', 'var(--gy-cm)', 11);
+			o += arrow(tx, ty, tx, ty - 60, CN, 2.6, 'N', tx - 18, ty - 46);
+			o += ln(gx, gy, gx, ty + 10, 'var(--gy-mut)', 1, '4 3') + ln(tx, ty - 70, tx, ty + 10, 'var(--gy-mut)', 1, '4 3');
+			o += ln(tx, ty + 14, gx, ty + 14, CA, 1.6) + txt((tx + gx) / 2, ty + 28, 'lever arm l sin θ', CA, 11, 'middle');
+			o += outOfPage(gx + 50, gy + 50, 'τ = l N sin θ', 'var(--gy-tq)');
+			return o;
+		},
+		coulomb: function () {
+			var o = '', X = 40, Y = 170, W = 250, H = 130, mu = 0.6;
+			o += ln(X, Y, X + W, Y, 'var(--gy-ink)', 1.4) + ln(X, Y, X, Y - H, 'var(--gy-ink)', 1.4);
+			o += txt(X + W, Y + 16, 'sideways push', null, 11, 'end') + txt(X - 6, Y - H - 6, 'friction', null, 11);
+			var k = 110 * mu;
+			o += ln(X, Y, X + k, Y - k, CN, 2.6) + ln(X + k, Y - k, X + W, Y - k, CF, 2.6);
+			o += ln(X, Y - k, X + k, Y - k, 'var(--gy-mut)', 1, '4 3') + txt(X - 6, Y - k + 4, 'μN', null, 12, 'end');
+			o += txt(X + k / 2 + 14, Y - k / 2 + 14, 'not sliding:', CN, 10.5) + txt(X + k / 2 + 14, Y - k / 2 + 27, 'f = push', CN, 10.5);
+			o += txt(X + k + 30, Y - k - 10, 'sliding: f = μN, against the sliding', CF, 10.5);
+			return o;
+		},
+		sink: function () {
+			var o = '', cx = 110, cy = 100, r = 60;
+			o += txt(10, 18, 'From above, centre of mass still', 'var(--gy-mut)', 11);
+			o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" style="fill:none;stroke:var(--gy-tip);stroke-dasharray:5 4"/>';
+			o += dot(cx, cy, 6, 'var(--gy-cm)') + txt(cx + 8, cy + 18, 'centre of mass', 'var(--gy-cm)', 10);
+			o += arrow(cx, cy, cx + 52, cy, CL, 1.6, 'leans this way', cx + 10, cy - 8);
+			var tx = cx - r, ty = cy;
+			o += ln(cx, cy, tx, ty, 'var(--gy-ink)', 2.5) + dot(tx, ty, 5, 'var(--gy-tip)') + txt(tx - 26, ty - 8, 'tip', 'var(--gy-tip)', 11);
+			o += '<path d="M' + (cx + 40) + ',' + (cy - 46) + ' A60,60 0 0 0 ' + (cx - 40) + ',' + (cy - 46) + '" style="fill:none;stroke:var(--accent);stroke-width:1.8"/>' + txt(cx - 10, cy - 66, 'precession', CA, 10.5);
+			o += arrow(tx, ty, tx, ty + 46, 'var(--gy-l)', 2.2, 'tip slides (−ê_φ)', tx + 6, ty + 44);
+			o += arrow(tx, ty, tx, ty - 46, CF, 2.4, 'f = μN (+ê_φ)', tx + 6, ty - 36);
+			o += txt(190, 140, 'about the centre of mass', 'var(--gy-mut)', 10.5) + txt(190, 154, 'this push tips the', 'var(--gy-mut)', 10.5) + txt(190, 168, 'axis down: it sinks', 'var(--gy-mut)', 10.5);
+			return o;
+		},
+		bodyaxes: function () {
+			var o = '', cx = 150, cy = 115;
+			o += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="90" ry="32" style="fill:var(--gy-card);stroke:var(--gy-ink)"/>';
+			o += arrow(cx, cy, cx, cy - 90, CL, 2.4, 'axis 3 (I₃)', cx + 6, cy - 82) + arrow(cx, cy, cx + 82, cy + 12, CF, 2.2, 'axis 1 (I₁c)', cx + 60, cy + 34) + arrow(cx, cy, cx - 70, cy + 22, CN, 2.2, 'axis 2 (I₁c)', cx - 120, cy + 44);
+			o += '<path d="M' + (cx - 30) + ',' + (cy - 60) + ' A34,12 0 1 0 ' + (cx + 30) + ',' + (cy - 60) + '" style="fill:none;stroke:var(--accent);stroke-width:1.8"/>' + txt(cx + 36, cy - 58, 'ω', CA, 12);
+			return o;
+		},
+		spinline: function () {
+			var o = '', X = 40, Y = 170, W = 250, H = 130;
+			o += ln(X, Y, X + W, Y, 'var(--gy-ink)', 1.4) + ln(X, Y, X, Y - H, 'var(--gy-ink)', 1.4);
+			o += txt(X + W, Y + 16, 'time t', null, 11, 'end') + txt(X - 6, Y - H - 6, 'spin ω₃', null, 11);
+			o += ln(X, Y - H + 10, X + W - 30, Y, 'var(--accent)', 2.6) + txt(X - 6, Y - H + 14, 'ω₀', null, 12, 'end') + txt(X + W - 30, Y + 16, 't_stop', null, 11, 'middle');
+			o += txt(X + 110, Y - 80, 'slope = −τ₀ / I₃', CA, 11.5);
+			return o;
+		},
+		risecurve: function () {
+			var o = '', X = 40, Y = 170, W = 250, H = 140, pp = P, ws = isFinite(G.riseSpin(pp)) ? G.riseSpin(pp) : G.radps(1500), wmax = ws * 2.5, f1 = function (w) { return (pp.a || 0.003) * w; }, f2 = function (w) { return pp.mgl * pp.l / (pp.I3 * w); };
+			var ymax = f1(wmax) * 1.1, Xw = function (w) { return X + w / wmax * W; }, Yv = function (v) { return Y - Math.min(v, ymax) / ymax * H; };
+			o += ln(X, Y, X + W, Y, 'var(--gy-ink)', 1.4) + ln(X, Y, X, Y - H, 'var(--gy-ink)', 1.4) + txt(X + W, Y + 16, 'spin ω₃', null, 11, 'end');
+			o += '<rect x="' + Xw(ws) + '" y="' + (Y - H) + '" width="' + (X + W - Xw(ws)) + '" height="' + H + '" style="fill:var(--gy-n);fill-opacity:.12"/>' + txt(Xw(ws) + 6, Y - H + 14, 'rises', CN, 11);
+			var a1 = '', a2 = '';
+			for (var i = 1; i <= 120; i++) { var w = wmax * i / 120; a1 += (i > 1 ? ' L' : 'M') + Xw(w).toFixed(1) + ',' + Yv(f1(w)).toFixed(1); if (f2(w) <= ymax) a2 += (a2 ? ' L' : 'M') + Xw(w).toFixed(1) + ',' + Yv(f2(w)).toFixed(1); }
+			o += '<path d="' + a1 + '" style="fill:none;stroke:var(--accent);stroke-width:2.4"/><path d="' + a2 + '" style="fill:none;stroke:' + CF + ';stroke-width:2.4"/>';
+			o += txt(Xw(wmax) - 4, Yv(f1(wmax)) + 16, 'a ω₃', CA, 12, 'end') + txt(Xw(ws * 1.5), Yv(f2(ws * 1.5)) + 18, 'Ω l = m g l² / (I₃ω₃)', CF, 11);
+			o += ln(Xw(ws), Y, Xw(ws), Y - H, 'var(--gy-mut)', 1, '4 3') + txt(Xw(ws), Y + 16, P.a > 0 ? fx(G.rpm(ws), 0) + ' rpm' : '(17)', null, 11, 'middle');
+			return o;
+		}
+	};
+	function proofFigs() {
+		root.querySelectorAll('svg[data-fig]').forEach(function (sv) {
+			var k = sv.getAttribute('data-fig');
+			if (k.indexOf('copy:') === 0) { var src = $(k.slice(5)); if (src) { sv.setAttribute('viewBox', src.getAttribute('viewBox')); sv.innerHTML = src.innerHTML; } return; }
+			if (FIG[k]) sv.innerHTML = FIG[k]().replace(/ê_θ/g, 'ê<tspan dy="3" font-size="0.75em">θ</tspan><tspan dy="-3"></tspan>').replace(/ê_φ/g, 'ê<tspan dy="3" font-size="0.75em">φ</tspan><tspan dy="-3"></tspan>');
+		});
+	}
 	/* ---------------- proof pop-up ---------------- */
 	var pop = $('gy-pop'), lastFocus = null;
 	function openProof(id) {
@@ -642,7 +821,7 @@
 
 	/* ---------------- wiring ---------------- */
 	var chTimer = 0;
-	function statics() { updateText(); quickOmega(); riseVals(); balldiag(); diagram(); fbd(); ldiag(); cmdiag(); }
+	function statics() { updateText(); quickOmega(); riseVals(); balldiag(); diagram(); fbd(); ldiag(); cmdiag();  proofFigs();}
 	function changed() {
 		syncFields();
 		try { localStorage.setItem(KEY, JSON.stringify(U)); } catch (e) { /* */ }

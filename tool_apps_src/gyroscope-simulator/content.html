@@ -72,6 +72,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle I_3 = \tfrac12\, m R^2 \)</div><span class="gy-n">(1)</span></div>
 					<p class="gy-cap">about the spin axis <span class="gy-src gy-src--tb">Textbook [6]</span></p>
 					<details class="gy-proof" id="pf1"><summary>Proof of (1)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="rings" role="img" aria-label="Cut into thin rings: each ring is straightened into a strip 2πr long and dr wide."></svg><figcaption>Cut into thin rings: each ring is straightened into a strip 2πr long and dr wide.</figcaption></figure>
 						<ol>
 							<li>Cut the disc into thin rings. A ring at distance <span class="mes-tex">\(r\)</span> from the axis, width <span class="mes-tex">\(dr\)</span>, has area <span class="mes-tex">\(2\pi r\,dr\)</span>.</li>
 							<li>The disc's mass per area is <span class="mes-tex">\(\sigma = m/(\pi R^2)\)</span>, so the ring's mass is <span class="mes-tex">\(dm = \sigma\,2\pi r\,dr\)</span>. (The thickness does not matter: every layer is the same distance from the axis.)</li>
@@ -83,6 +84,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle I_{1c} = \tfrac14\, m R^2 + \tfrac1{12}\, m\, t^2 \)</div><span class="gy-n">(2)</span></div>
 					<p class="gy-cap">about a line across the disc through its centre <span class="gy-src gy-src--tb">Textbook [5 Ch. 10], [6]</span></p>
 					<details class="gy-proof" id="pf2"><summary>Proof of (2)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="slices" role="img" aria-label="Left: a paper-thin slice seen from above. Right: the disc from the side, cut into slices of thickness dz."></svg><figcaption>Left: a paper-thin slice seen from above. Right: the disc from the side, cut into slices of thickness dz.</figcaption></figure>
 						<ol>
 							<li><b>A paper-thin slice first.</b> Put the slice in the <span class="mes-tex">\(x\)</span>-<span class="mes-tex">\(y\)</span> plane, axis along <span class="mes-tex">\(z\)</span>. A bit at <span class="mes-tex">\((x, y)\)</span> is <span class="mes-tex">\(\sqrt{x^2+y^2}\)</span> from the <span class="mes-tex">\(z\)</span> axis, <span class="mes-tex">\(|y|\)</span> from the <span class="mes-tex">\(x\)</span> axis and <span class="mes-tex">\(|x|\)</span> from the <span class="mes-tex">\(y\)</span> axis. So <span class="mes-tex">\(I_z = \sum(x^2+y^2)\,dm = I_x + I_y\)</span> (the perpendicular-axis rule, flat bodies only).</li>
 							<li>A round slice looks the same from <span class="mes-tex">\(x\)</span> and <span class="mes-tex">\(y\)</span>, so <span class="mes-tex">\(I_x = I_y = \tfrac12 I_z\)</span>. With (1) for the slice: about any line across it through its centre, <span class="mes-tex">\(\tfrac12\cdot\tfrac12\,dm\,R^2 = \tfrac14\,dm\,R^2\)</span>.</li>
@@ -94,6 +96,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle I_1 = I_{1c} + m\,l^2 \)</div><span class="gy-n">(3)</span></div>
 					<p class="gy-cap">about a sideways line through the <b>tip</b> (parallel-axis rule) <span class="gy-src gy-src--tb">Textbook [6]</span></p>
 					<details class="gy-proof" id="pf3"><summary>Proof of (3)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="parallel" role="img" aria-label="Two parallel axes (both straight out of the page), a distance l apart."></svg><figcaption>Two parallel axes (both straight out of the page), a distance l apart.</figcaption></figure>
 						<ol>
 							<li>Take two parallel lines: one through the centre of mass, one through the tip, a distance <span class="mes-tex">\(l\)</span> apart. Call <span class="mes-tex">\(\mathbf a\)</span> the arrow (length <span class="mes-tex">\(l\)</span>) from the first line to the second, at right angles to both.</li>
 							<li>For each bit, let <span class="mes-tex">\(\boldsymbol\rho\)</span> be its sideways distance arrow from the centre-of-mass line. Its sideways distance arrow from the tip line is <span class="mes-tex">\(\boldsymbol\rho - \mathbf a\)</span>.</li>
@@ -122,6 +125,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \boldsymbol\tau_{\text{tip}} = m\,g\,l\,\sin\theta\;\hat{\mathbf e}_\phi \)</div><span class="gy-n">(4)</span></div>
 					<p class="gy-cap">torque about the tip: size <span class="mes-tex">\(mgl\sin\theta\)</span>, pointing <b>sideways and flat</b>, not down <span class="gy-src gy-src--der">Derived here</span></p>
 					<details class="gy-proof" id="pf4"><summary>Proof of (4)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="torque" role="img" aria-label="r from the tip to the centre of mass, F = mg down; r × F points out of the page (right-hand rule)."></svg><figcaption>r from the tip to the centre of mass, F = mg down; r × F points out of the page (right-hand rule).</figcaption></figure>
 						<ol>
 							<li>Torque of a force <span class="mes-tex">\(\mathbf F\)</span> acting at position <span class="mes-tex">\(\mathbf r\)</span> (measured from the chosen point) is <span class="mes-tex">\(\boldsymbol\tau = \mathbf r\times\mathbf F\)</span> <span class="gy-src gy-src--tb">[5 Ch. 3]</span>.</li>
 							<li>About the tip: <span class="mes-tex">\(N\)</span> and <span class="mes-tex">\(f\)</span> act <b>at</b> the tip, so <span class="mes-tex">\(\mathbf r = 0\)</span> and they give no torque. Only gravity does.</li>
@@ -140,6 +144,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \mathbf L \approx I_3\,\omega_3\;\hat{\mathbf e}_3 \)</div><span class="gy-n">(5)</span></div>
 					<p class="gy-cap">the spin's angular momentum points up the axis (right-hand rule); <span class="mes-tex">\(\omega_3\)</span> = spin in rad/s = rpm × 2π/60 <span class="gy-src gy-src--tb">[5 Ch. 10]</span></p>
 					<details class="gy-proof" id="pf5"><summary>Proof of (5)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="spinL" role="img" aria-label="Bits on opposite sides move opposite ways: their sideways parts cancel, the parts along the axis add."></svg><figcaption>Bits on opposite sides move opposite ways: their sideways parts cancel, the parts along the axis add.</figcaption></figure>
 						<ol>
 							<li>Angular momentum of one bit is <span class="mes-tex">\(\mathbf r\times(dm\,\mathbf v)\)</span>; the body's is the sum over all bits.</li>
 							<li>A bit at distance <span class="mes-tex">\(\rho\)</span> from the axis, spinning at <span class="mes-tex">\(\omega_3\)</span>, moves at speed <span class="mes-tex">\(v = \omega_3\rho\)</span> round the axis.</li>
@@ -151,6 +156,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \frac{d\mathbf L}{dt} = \boldsymbol\tau \)</div><span class="gy-n">(6)</span></div>
 					<p class="gy-cap">Newton's second law for turning, about a point that does not move or about the centre of mass <span class="gy-src gy-src--tb">[1 §1.2], [5 Ch. 3]</span></p>
 					<details class="gy-proof" id="pf6"><summary>Proof of (6)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="newton" role="img" aria-label="Inside forces come in equal and opposite pairs along the line joining two bits, so their torques cancel."></svg><figcaption>Inside forces come in equal and opposite pairs along the line joining two bits, so their torques cancel.</figcaption></figure>
 						<ol>
 							<li><span class="mes-tex">\(\mathbf L = \sum \mathbf r_i\times m_i\mathbf v_i\)</span>. Differentiate with the product rule: <span class="mes-tex">\(\dfrac{d\mathbf L}{dt} = \sum \mathbf v_i\times m_i\mathbf v_i + \sum \mathbf r_i\times m_i\mathbf a_i\)</span>.</li>
 							<li>An arrow crossed with itself is zero, so the first sum is 0.</li>
@@ -172,6 +178,7 @@
 						<figure class="gy-fig"><svg id="gy-ldiag" viewBox="0 0 320 300" role="img" aria-label="The angular momentum arrow going round a flat circle, seen from the side and from above"></svg><figcaption>Side: L at tilt θ. Above: its tip moves round a circle of radius L sin θ.</figcaption></figure>
 					</div>
 					<details class="gy-proof" id="pf7"><summary>Proof of (7)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="copy:gy-ldiag" role="img" aria-label="The tip of L goes round a flat circle of radius L sin θ."></svg><figcaption>The tip of L goes round a flat circle of radius L sin θ.</figcaption></figure>
 						<ol>
 							<li><b>Its length does not change.</b> <span class="mes-tex">\(\dfrac{d}{dt}(\mathbf L\cdot\mathbf L) = 2\,\mathbf L\cdot\dfrac{d\mathbf L}{dt} = 2\,\mathbf L\cdot\boldsymbol\tau = 0\)</span>, because <span class="mes-tex">\(\boldsymbol\tau\)</span> (along <span class="mes-tex">\(\hat{\mathbf e}_\phi\)</span>) is at right angles to <span class="mes-tex">\(\mathbf L\)</span> (along <span class="mes-tex">\(\hat{\mathbf e}_3\)</span>).</li>
 							<li><b>Its height does not change.</b> The up part is <span class="mes-tex">\(L_z = L\cos\theta\)</span> and <span class="mes-tex">\(dL_z/dt = \tau_z = 0\)</span> from (4). Same length and same height means the same tilt: <span class="mes-tex">\(\theta\)</span> stays constant.</li>
@@ -192,6 +199,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \begin{aligned} & I_1\cos\theta\;\Omega^2 \;-\; I_3\,\omega_3\,\Omega \;+\; m g l = 0 \\[4pt] \Rightarrow\;\; & \Omega = \frac{2\,m g l}{I_3\omega_3 + \sqrt{(I_3\omega_3)^2 - 4 I_1\,m g l\cos\theta}} \end{aligned} \)</div><span class="gy-n">(8)</span></div>
 					<p class="gy-cap">the slow (real-life) answer of a quadratic <span class="gy-src gy-src--tb">[1 §5.7], [2 §35]</span>; tip still, so <span class="mes-tex">\(I_1\)</span> about the tip</p>
 					<details class="gy-proof" id="pf8"><summary>Proof of (8)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="basis" role="img" aria-label="The vertical split into the top's own directions, and the two parts of L."></svg><figcaption>The vertical split into the top's own directions, and the two parts of L.</figcaption></figure>
 						<ol>
 							<li><b>How the body turns.</b> Steady precession = turning round the vertical at <span class="mes-tex">\(\Omega\)</span> plus spinning round its own axis at some rate <span class="mes-tex">\(\dot\psi\)</span>: <span class="mes-tex">\(\boldsymbol\omega = \Omega\,\hat{\mathbf z} + \dot\psi\,\hat{\mathbf e}_3\)</span>.</li>
 							<li><b>Split the vertical into the top's own directions.</b> <span class="mes-tex">\(\hat{\mathbf z} = \cos\theta\,\hat{\mathbf e}_3 - \sin\theta\,\hat{\mathbf e}_\theta\)</span>. (Check with <span class="mes-tex">\(\hat{\mathbf e}_3 = (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)\)</span>, <span class="mes-tex">\(\hat{\mathbf e}_\theta = (\cos\theta\cos\phi, \cos\theta\sin\phi, -\sin\theta)\)</span>: the flat parts cancel and the up part is <span class="mes-tex">\(\cos^2\theta + \sin^2\theta = 1\)</span>.)</li>
@@ -215,6 +223,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle m\,\mathbf a_{cm} = m\mathbf g + N\hat{\mathbf z} + \mathbf f \)</div><span class="gy-n">(9)</span></div>
 					<p class="gy-cap"><span class="gy-src gy-src--tb">[5 Ch. 1, Ch. 3]</span> (Newton's laws for a whole body move its centre of mass as if all the mass were there)</p>
 					<details class="gy-proof" id="pf9"><summary>Proof of (9), and what it says for a precessing top</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="copy:gy-fbd" role="img" aria-label="The three forces on the top."></svg><figcaption>The three forces on the top.</figcaption></figure>
 						<ol>
 							<li>Sum Newton's law over all bits: <span class="mes-tex">\(\sum m_i\mathbf a_i = \sum(\text{outside forces}) + \sum(\text{inside forces})\)</span>. Inside forces cancel in pairs (third law).</li>
 							<li>The centre of mass is <span class="mes-tex">\(\mathbf r_{cm} = \sum m_i\mathbf r_i / m\)</span>; differentiating twice, <span class="mes-tex">\(m\,\mathbf a_{cm} = \sum m_i\mathbf a_i\)</span>. That gives (9).</li>
@@ -231,6 +240,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \mu \;\ge\; \frac{\Omega^2\,l\sin\theta}{g} \)</div><span class="gy-n">(10)</span></div>
 					<p class="gy-cap">friction needed to keep the tip still <span class="gy-src gy-src--der">Derived here</span></p>
 					<details class="gy-proof" id="pf10"><summary>Proof of (10)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="copy:gy-cmdiag" role="img" aria-label="Case A: friction pulls the centre of mass toward the middle of its circle."></svg><figcaption>Case A: friction pulls the centre of mass toward the middle of its circle.</figcaption></figure>
 						<ol>
 							<li>Seen from above, the centre of mass is at <span class="mes-tex">\(\mathbf r = r(\cos\Omega t, \sin\Omega t)\)</span> with <span class="mes-tex">\(r = l\sin\theta\)</span>, measured from the tip.</li>
 							<li>Differentiate twice: <span class="mes-tex">\(\mathbf a = -\Omega^2 r(\cos\Omega t, \sin\Omega t) = -\Omega^2\mathbf r\)</span>: size <span class="mes-tex">\(\Omega^2 l\sin\theta\)</span>, pointing back toward the tip's vertical line.</li>
@@ -241,6 +251,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle I_{1c}\cos\theta\;\Omega^2 \;-\; I_3\,\omega_3\,\Omega \;+\; m g l = 0 \)</div><span class="gy-n">(11)</span></div>
 					<p class="gy-cap">same as (8), with <span class="mes-tex">\(I_{1c}\)</span> <span class="gy-src gy-src--der">Derived here</span></p>
 					<details class="gy-proof" id="pf11"><summary>Proof of (11)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="lever" role="img" aria-label="About the centre of mass, N pushes up at the tip with a lever arm l sin θ."></svg><figcaption>About the centre of mass, N pushes up at the tip with a lever arm l sin θ.</figcaption></figure>
 						<ol>
 							<li>About the centre of mass, gravity has no lever arm. <span class="mes-tex">\(N\)</span> acts at the tip, at <span class="mes-tex">\(\mathbf s = -l\,\hat{\mathbf e}_3\)</span> from the centre of mass, and <span class="mes-tex">\(f = 0\)</span>.</li>
 							<li><span class="mes-tex">\(\boldsymbol\tau_{cm} = \mathbf s\times N\hat{\mathbf z} = -lN\,(\hat{\mathbf e}_3\times\hat{\mathbf z})\)</span>. Proof (8) step 6 gives <span class="mes-tex">\(\hat{\mathbf z}\times\hat{\mathbf e}_3 = \sin\theta\,\hat{\mathbf e}_\phi\)</span>; swapping the order flips the sign, <span class="mes-tex">\(\hat{\mathbf e}_3\times\hat{\mathbf z} = -\sin\theta\,\hat{\mathbf e}_\phi\)</span>, so <span class="mes-tex">\(\boldsymbol\tau_{cm} = lN\sin\theta\,\hat{\mathbf e}_\phi\)</span>.</li>
@@ -251,12 +262,14 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \text{sliding: } |\mathbf f| = \mu N \text{, against the sliding}\qquad \text{not sliding: } |\mathbf f| \le \mu N \)</div><span class="gy-n">(12)</span></div>
 					<p class="gy-cap">Coulomb's law of friction <span class="gy-src gy-src--tb">[5 Ch. 1]</span> <span class="gy-src gy-src--mdl">Model choice</span> one <span class="mes-tex">\(\mu\)</span> for both</p>
 					<details class="gy-proof" id="pf12"><summary>Where (12) comes from</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="coulomb" role="img" aria-label="Friction against the sideways push: it matches the push up to μN, then the tip slides and it stays at μN."></svg><figcaption>Friction against the sideways push: it matches the push up to μN, then the tip slides and it stays at μN.</figcaption></figure>
 						<p>(12) is not proved from deeper laws: it is a <b>measured rule</b> (Amontons and Coulomb) that works well for dry surfaces. Real surfaces usually grip a little harder before sliding starts (static <span class="mes-tex">\(\mu\)</span>) than while sliding (kinetic <span class="mes-tex">\(\mu\)</span>). <span class="gy-src gy-src--mdl">Model choice</span> We use one number for both. <span class="gy-src gy-src--num">Estimate</span> The surface values are typical table values (source [7]), not measured on a top.</p>
 					</div></details>
 					<p>Which way friction pushes: start from case B (centre of mass still). The tip sits on the opposite side of the vertical from the way the top leans, so as the axis goes round, the tip slides <b>backwards</b> (along <span class="mes-tex">\(-\hat{\mathbf e}_\phi\)</span>) and friction pushes it along <span class="mes-tex">\(+\hat{\mathbf e}_\phi\)</span>. That push at the tip tilts the top <b>down</b>:</p>
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \frac{d\theta}{dt} \approx \frac{\mu\,m g l}{I_3\,\omega_3} \)</div><span class="gy-n">(13)</span></div>
 					<p class="gy-cap">how fast a sliding sharp tip makes the top sink (fast top, at the start) <span class="gy-src gy-src--der">Derived here</span></p>
 					<details class="gy-proof" id="pf13"><summary>Proof of (13)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="sink" role="img" aria-label="From above: centre of mass still, the tip slides backward, friction pushes it forward."></svg><figcaption>From above: centre of mass still, the tip slides backward, friction pushes it forward.</figcaption></figure>
 						<ol>
 							<li>Start from case B: centre of mass still, tip at <span class="mes-tex">\(\mathbf s = -l\,\hat{\mathbf e}_3\)</span> from it. Its flat part, <span class="mes-tex">\(-l\sin\theta\,\hat{\boldsymbol\rho}\)</span> (<span class="mes-tex">\(\hat{\boldsymbol\rho}\)</span> = flat direction the axis leans), turns at <span class="mes-tex">\(\Omega\)</span>.</li>
 							<li>Its velocity is <span class="mes-tex">\(\Omega\hat{\mathbf z}\times(-l\sin\theta\,\hat{\boldsymbol\rho}) = -\Omega\,l\sin\theta\;\hat{\mathbf e}_\phi\)</span> (because <span class="mes-tex">\(\hat{\mathbf z}\times\hat{\boldsymbol\rho} = \hat{\mathbf e}_\phi\)</span>). So the tip slides along <span class="mes-tex">\(-\hat{\mathbf e}_\phi\)</span>.</li>
@@ -272,6 +285,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \omega_3(t) = \omega_0 - \frac{\tau_0}{I_3}\,t, \qquad \tau_0 = \frac{I_3\,\omega_0}{t_{\text{stop}}} \)</div><span class="gy-n">(15)</span></div>
 					<p class="gy-cap">the spin falls in a straight line <span class="gy-src gy-src--der">Derived here</span>; the precession then follows (7) or (8) with the spin of the moment</p>
 					<details class="gy-proof" id="pf15"><summary>Proof of (15)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="spinline" role="img" aria-label="The spin falls in a straight line and reaches 0 at t_stop."></svg><figcaption>The spin falls in a straight line and reaches 0 at t_stop.</figcaption></figure>
 						<ol>
 							<li>Take (6) along the axis. Gravity's torque (4) points along <span class="mes-tex">\(\hat{\mathbf e}_\phi\)</span>, at right angles to the axis, so it has no part along it. The only torque along the axis is the friction <span class="mes-tex">\(-\tau_0\)</span>.</li>
 							<li>For a round top, the turning of the axis does not change the part of <span class="mes-tex">\(\mathbf L\)</span> along the axis (Euler's third equation, proof (6) applied in the top's own axes: the <span class="mes-tex">\(\boldsymbol\omega\times(I\boldsymbol\omega)\)</span> term has no axis part because the two across moments are equal). So <span class="mes-tex">\(I_3\,d\omega_3/dt = -\tau_0\)</span>.</li>
@@ -298,6 +312,7 @@
 						<figure class="gy-fig"><svg id="gy-balldiag" viewBox="0 0 320 300" role="img" aria-label="The ball tip, its contact point, the sliding and the friction"></svg><figcaption>The ball tip, enlarged. The spin slides the contact point forward; friction pushes it back.</figcaption></figure>
 					</div>
 					<details class="gy-proof" id="pf16"><summary>Proof of (16)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="copy:gy-balldiag" role="img" aria-label="The ball tip: the spin slides the contact point; friction pushes back."></svg><figcaption>The ball tip: the spin slides the contact point; friction pushes back.</figcaption></figure>
 						<ol>
 							<li><b>Where the contact point is.</b> A ball always touches a flat surface straight below its centre. From the centre of mass: <span class="mes-tex">\(\mathbf s = -l\,\hat{\mathbf e}_3 - a\,\hat{\mathbf z}\)</span>.</li>
 							<li><b>How fast the bit of ball touching the surface moves.</b> For a turning body, a point at <span class="mes-tex">\(\mathbf s\)</span> from the centre of mass moves at <span class="mes-tex">\(\mathbf v_{cm} + \boldsymbol\omega\times\mathbf s\)</span>. Take the centre of mass still (as in case B of 1f) and <span class="mes-tex">\(\boldsymbol\omega = \Omega\hat{\mathbf z} + \dot\psi\,\hat{\mathbf e}_3\)</span> with <span class="mes-tex">\(\dot\psi \approx \omega_3\)</span> (fast top).</li>
@@ -315,6 +330,7 @@
 					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \omega_3 \;>\; l\,\sqrt{\frac{m g}{a\,I_3}} \)</div><span class="gy-n">(17)</span></div>
 					<p class="gy-cap">the spin above which a rounded tip rises <span class="gy-src gy-src--der">Derived here</span></p>
 					<details class="gy-proof" id="pf17"><summary>Proof of (17)</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="risecurve" role="img" aria-label="a ω₃ grows with the spin, Ω l falls with it: the top rises where a ω₃ is the bigger."></svg><figcaption>a ω₃ grows with the spin, Ω l falls with it: the top rises where a ω₃ is the bigger.</figcaption></figure>
 						<ol>
 							<li>(16) needs <span class="mes-tex">\(a\,\omega_3 > \Omega\,l\)</span>.</li>
 							<li>Put in the precession of a fast top, (7): <span class="mes-tex">\(\Omega = mgl/(I_3\omega_3)\)</span>. Then <span class="mes-tex">\(a\,\omega_3 > \dfrac{m g\,l^2}{I_3\,\omega_3}\)</span>.</li>
@@ -331,6 +347,7 @@
 					<h3>The simulator's laws</h3>
 					<p>The simulator does not use the answers (7), (8), (10), (11), (13) or (16). It steps these laws forward every 0.2 ms, and its numbers are then compared with those answers.</p>
 					<details class="gy-proof" id="pf14"><summary>How the simulator applies (6): Euler's equations</summary><div class="gy-pb">
+						<figure class="gy-pfig"><svg viewBox="0 0 320 200" data-fig="bodyaxes" role="img" aria-label="Three directions fixed in the top; they turn with it at ω."></svg><figcaption>Three directions fixed in the top; they turn with it at ω.</figcaption></figure>
 						<ol>
 							<li>Use three directions fixed in the top itself: two across the disc and its axis. In those directions <span class="mes-tex">\(\mathbf L = (I_{1c}\,\omega_1,\; I_{1c}\,\omega_2,\; I_3\,\omega_3)\)</span>, about the centre of mass, with (1) and (2).</li>
 							<li>Those directions turn with the top at <span class="mes-tex">\(\boldsymbol\omega\)</span>. Any arrow fixed to something turning at <span class="mes-tex">\(\boldsymbol\omega\)</span> changes at <span class="mes-tex">\(\boldsymbol\omega\times(\text{arrow})\)</span>, so seen from outside: <span class="mes-tex">\(\dfrac{d\mathbf L}{dt} = (\text{change of its three numbers}) + \boldsymbol\omega\times\mathbf L\)</span>.</li>
