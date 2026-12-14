@@ -575,6 +575,13 @@
 			dirty = true;
 		}
 		$('gy-tgc').addEventListener('click', function () { st.c = !st.c; apply(); });
+		/* layout: bar on top (default), side panel, or controls over the picture (they fade when the mouse is still) */
+		function lay() { var l = st.l || 'top'; sim.classList.toggle('gy-lay-side', l === 'side'); sim.classList.toggle('gy-lay-over', l === 'over'); $('gy-lay').value = l; dirty = true; setTimeout(function () { dirty = true; }, 80); }
+		$('gy-lay').addEventListener('change', function () { st.l = this.value; try { localStorage.setItem('mes-gyroscope:view', JSON.stringify(st)); } catch (e) { /* */ } lay(); });
+		var fadeT = 0;
+		function wake() { sim.classList.remove('gy-faded'); clearTimeout(fadeT); fadeT = setTimeout(function () { if (sim.classList.contains('gy-lay-over') && !sim.querySelector('.gy-head:hover, .gy-head :focus')) sim.classList.add('gy-faded'); }, 2500); }
+		sim.addEventListener('pointermove', wake); sim.addEventListener('focusin', wake); sim.addEventListener('pointerdown', wake);
+		lay(); wake();
 		$('gy-tgn').addEventListener('click', function () { st.n = !st.n; apply(); });
 		apply();
 	})();
@@ -596,6 +603,6 @@
 	buildFields(); buildQuick(); syncFields(); statics();
 	requestAnimationFrame(function () { startRun(); requestAnimationFrame(frame); });
 	if (window.ResizeObserver) { var ro = new ResizeObserver(function () { dirty = true; }); ro.observe(root); }
-	if (window.MESPanel) MESPanel.add($('gy-sim'), { bar: $('gy-simbar'), stage: root.querySelector('.gy-simgrid'), onChange: function () { setTimeout(function () { dirty = true; }, 60); } });
+	if (window.MESPanel) MESPanel.add($('gy-sim'), { bar: $('gy-simbar'), onChange: function () { setTimeout(function () { dirty = true; }, 60); } });
 	window.MESGyroDebug = { U: U, P: function () { return P; }, rows: function () { return rows; }, run: function () { return run; }, seek: function (t) { cur = t; drawAll(); }, finish: function () { run.all(); drawAll(); }, proof: openProof };
 })();

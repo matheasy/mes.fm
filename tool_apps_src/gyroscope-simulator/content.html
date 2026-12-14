@@ -302,6 +302,7 @@
 							<li>Bookkeeping only (no physics): the top's orientation is stored as a quaternion, and the steps use the standard 4th-order Runge-Kutta method.</li>
 						</ol></div></details>
 					<div class="gy-sim" id="gy-sim">
+						<div class="gy-head" id="gy-head">
 						<div class="gy-simbar" id="gy-simbar">
 							<button type="button" id="gy-play" class="gy-btn gy-btn--pri" aria-pressed="false">▶ Play</button>
 							<button type="button" id="gy-restart" class="gy-btn" title="Back to the start">↺ Start</button>
@@ -309,8 +310,10 @@
 							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
 							<span class="gy-fsz" role="group" aria-label="Text size"><button type="button" class="gy-btn" id="gy-fsm" title="Smaller text">A−</button><button type="button" class="gy-btn gy-fsv" id="gy-fsr" title="Normal size">100%</button><button type="button" class="gy-btn" id="gy-fsp" title="Bigger text">A+</button></span>
+							<label class="gy-inl">Layout <select id="gy-lay"><option value="top">Bar on top</option><option value="side">Side panel</option><option value="over">Over the picture</option></select></label>
 						</div>
 						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
+						</div>
 						<button type="button" class="gy-edge gy-edge--top" id="gy-tgc" aria-pressed="true"></button>
 						<div class="gy-simgrid" data-mes-stage="1">
 							<div class="gy-view"><canvas id="gy-3d" tabindex="0" role="img" aria-label="3D view of the top. Drag to turn the view, scroll or pinch to zoom."></canvas>

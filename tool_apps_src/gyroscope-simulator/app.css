@@ -173,3 +173,22 @@
 	.gy-rmnote {font-size:0.86em;color:var(--gy-mut);}
 	#gy .gy-rmnote--warn {color:#b45309;} html body.dark-mode #gy .gy-rmnote--warn {color:#fbbf24;}
 	.gy-warnline {padding:0.45em 0.7em;border-left:4px solid #d97706;background:rgba(217,119,6,.1);border-radius:0.3em;}
+	/* layouts of the simulator box */
+	#gy .gy-sim.gy-lay-side {display:grid !important;grid-template-columns:minmax(15em, 21em) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:0.8em;align-items:start;}
+	#gy .gy-sim.gy-lay-side > .gy-head {grid-column:1;grid-row:1;}
+	#gy .gy-sim.gy-lay-side > .gy-uses {grid-column:1;grid-row:2;max-height:none;}
+	#gy .gy-sim.gy-lay-side > .gy-simgrid {grid-column:2;grid-row:1 / span 3;position:sticky;top:0;}
+	#gy .gy-sim.gy-lay-side > .gy-edge {display:none;}
+	#gy .gy-sim.gy-lay-side .gy-simctl {flex-direction:column;align-items:stretch;}
+	#gy .gy-sim.gy-lay-side .gy-simgrid {grid-template-columns:1fr;}
+	#gy .gy-sim.mes-pfill.gy-lay-side {overflow:auto;}
+	#gy .gy-sim.mes-pfill.gy-lay-side .gy-view {height:calc(50vh - 1.2em);}
+	#gy .gy-sim.gy-lay-over {position:relative;}
+	#gy .gy-sim.gy-lay-over > .gy-head {position:absolute;top:0.9em;left:0.9em;right:0.9em;z-index:6;padding:0.4em 0.6em;border-radius:0.6em;background:rgba(11,18,32,.82);border:1px solid rgba(124,178,255,.25);color:#e8ecf5;transition:opacity .4s;}
+	#gy .gy-sim.gy-lay-over > .gy-head .gy-simbar {margin-bottom:0.3em;}
+	#gy .gy-sim.gy-lay-over > .gy-head .gy-simctl {margin:0;}
+	#gy .gy-sim.gy-lay-over.gy-faded > .gy-head {opacity:0.12;}
+	#gy .gy-sim.gy-lay-over.gy-faded > .gy-head:hover {opacity:1;}
+	#gy .gy-sim.gy-lay-over > .gy-edge--top {display:none;}
+	#gy .gy-sim.gy-lay-over .gy-head .gy-btn, #gy .gy-sim.gy-lay-over .gy-head select, #gy .gy-sim.gy-lay-over .gy-head input[type=text] {background:#16233d;color:#e8ecf5;border-color:#2a3550;}
+	#gy .gy-sim.gy-lay-over .gy-head .gy-btn--pri {background:#0e7490;border-color:#22b8d8;color:#fff;}

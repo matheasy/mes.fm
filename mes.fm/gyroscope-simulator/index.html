@@ -480,6 +480,25 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.gy-rmnote {font-size:0.86em;color:var(--gy-mut);}
 	#gy .gy-rmnote--warn {color:#b45309;} html body.dark-mode #gy .gy-rmnote--warn {color:#fbbf24;}
 	.gy-warnline {padding:0.45em 0.7em;border-left:4px solid #d97706;background:rgba(217,119,6,.1);border-radius:0.3em;}
+	/* layouts of the simulator box */
+	#gy .gy-sim.gy-lay-side {display:grid !important;grid-template-columns:minmax(15em, 21em) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:0.8em;align-items:start;}
+	#gy .gy-sim.gy-lay-side > .gy-head {grid-column:1;grid-row:1;}
+	#gy .gy-sim.gy-lay-side > .gy-uses {grid-column:1;grid-row:2;max-height:none;}
+	#gy .gy-sim.gy-lay-side > .gy-simgrid {grid-column:2;grid-row:1 / span 3;position:sticky;top:0;}
+	#gy .gy-sim.gy-lay-side > .gy-edge {display:none;}
+	#gy .gy-sim.gy-lay-side .gy-simctl {flex-direction:column;align-items:stretch;}
+	#gy .gy-sim.gy-lay-side .gy-simgrid {grid-template-columns:1fr;}
+	#gy .gy-sim.mes-pfill.gy-lay-side {overflow:auto;}
+	#gy .gy-sim.mes-pfill.gy-lay-side .gy-view {height:calc(50vh - 1.2em);}
+	#gy .gy-sim.gy-lay-over {position:relative;}
+	#gy .gy-sim.gy-lay-over > .gy-head {position:absolute;top:0.9em;left:0.9em;right:0.9em;z-index:6;padding:0.4em 0.6em;border-radius:0.6em;background:rgba(11,18,32,.82);border:1px solid rgba(124,178,255,.25);color:#e8ecf5;transition:opacity .4s;}
+	#gy .gy-sim.gy-lay-over > .gy-head .gy-simbar {margin-bottom:0.3em;}
+	#gy .gy-sim.gy-lay-over > .gy-head .gy-simctl {margin:0;}
+	#gy .gy-sim.gy-lay-over.gy-faded > .gy-head {opacity:0.12;}
+	#gy .gy-sim.gy-lay-over.gy-faded > .gy-head:hover {opacity:1;}
+	#gy .gy-sim.gy-lay-over > .gy-edge--top {display:none;}
+	#gy .gy-sim.gy-lay-over .gy-head .gy-btn, #gy .gy-sim.gy-lay-over .gy-head select, #gy .gy-sim.gy-lay-over .gy-head input[type=text] {background:#16233d;color:#e8ecf5;border-color:#2a3550;}
+	#gy .gy-sim.gy-lay-over .gy-head .gy-btn--pri {background:#0e7490;border-color:#22b8d8;color:#fff;}
 
 
 	@media print {
@@ -611,6 +630,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #gy .gy-btn--pri.gy-wait{outline:2px solid #23bcdc}
 	body.dark-mode #gy .gy-rmnote--warn{color:#f7a364}
 	body.dark-mode .gy-warnline{border-left:4px solid #f88807}
+	body.dark-mode #gy .gy-sim.gy-lay-over > .gy-head{border:1px solid rgba(0,75,182,0.25)}
+	body.dark-mode #gy .gy-sim.gy-lay-over .gy-head .gy-btn,body.dark-mode #gy .gy-sim.gy-lay-over .gy-head select,body.dark-mode #gy .gy-sim.gy-lay-over .gy-head input[type=text]{border-color:#586fa7}
+	body.dark-mode #gy .gy-sim.gy-lay-over .gy-head .gy-btn--pri{border-color:#23bcdc}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1127,6 +1149,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 							<li>Bookkeeping only (no physics): the top's orientation is stored as a quaternion, and the steps use the standard 4th-order Runge-Kutta method.</li>
 						</ol></div></details>
 					<div class="gy-sim" id="gy-sim">
+						<div class="gy-head" id="gy-head">
 						<div class="gy-simbar" id="gy-simbar">
 							<button type="button" id="gy-play" class="gy-btn gy-btn--pri" aria-pressed="false">▶ Play</button>
 							<button type="button" id="gy-restart" class="gy-btn" title="Back to the start">↺ Start</button>
@@ -1134,8 +1157,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
 							<span class="gy-fsz" role="group" aria-label="Text size"><button type="button" class="gy-btn" id="gy-fsm" title="Smaller text">A−</button><button type="button" class="gy-btn gy-fsv" id="gy-fsr" title="Normal size">100%</button><button type="button" class="gy-btn" id="gy-fsp" title="Bigger text">A+</button></span>
+							<label class="gy-inl">Layout <select id="gy-lay"><option value="top">Bar on top</option><option value="side">Side panel</option><option value="over">Over the picture</option></select></label>
 						</div>
 						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
+						</div>
 						<button type="button" class="gy-edge gy-edge--top" id="gy-tgc" aria-pressed="true"></button>
 						<div class="gy-simgrid" data-mes-stage="1">
 							<div class="gy-view"><canvas id="gy-3d" tabindex="0" role="img" aria-label="3D view of the top. Drag to turn the view, scroll or pinch to zoom."></canvas>
@@ -1246,7 +1271,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=17" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=18" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
