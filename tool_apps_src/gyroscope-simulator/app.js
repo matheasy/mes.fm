@@ -81,12 +81,14 @@
 	}
 
 	/* quick controls inside the simulator box (stay visible in Fill window / full screen) */
-	var QC = [{ k: 'rpm', label: 'Spin' }, { k: 'tilt', label: 'Tilt θ' }, { k: 'tipr', label: 'Tip radius' }, { k: 'stop', label: 'Spin stops after' }, { k: 'mu', label: 'Surface friction μ' }, { k: 'bm', label: 'Base mass' }], qin = {};
+	var QC = [{ k: 'rpm', label: 'Spin' }, { k: 'tilt', label: 'Tilt θ' }, { k: 'tipr', label: 'Tip radius' }, { k: 'stop', label: 'Spin stops after' }, { k: 'mu', label: 'Surface friction μ' }, { k: 'bm', label: 'Base mass' }, { k: 'm', label: 'Mass m', more: 1 }, { k: 'D', label: 'Disc diameter', more: 1 }, { k: 't', label: 'Disc thickness', more: 1 }, { k: 'h', label: 'Centre above tip l', more: 1 }], qin = {};
 	function buildQuick() {
 		var box = $('gy-simctl'), html = '';
-		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="' + (f.unit ? 'tu-suffix ' : '') + 'gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" class="gy-qn" inputmode="decimal" autocomplete="off" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span>' + (f.tu ? '<button type="button" class="gy-tu" title="Seconds or minutes">min</button>' : '') + '</label>'; });
+		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q' + (q.more ? ' gy-qx' : '') + '" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="' + (f.unit ? 'tu-suffix ' : '') + 'gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" class="gy-qn" inputmode="decimal" autocomplete="off" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span>' + (f.tu ? '<button type="button" class="gy-tu" title="Seconds or minutes">min</button>' : '') + '</label>'; });
 		html += '<label class="gy-qnear" id="gy-qnear">closest to <select id="gy-qnsel" aria-label="Surface: picking one sets μ">' + G.SURFACES.filter(function (o) { return isFinite(o.mu); }).map(function (o) { return '<option value="' + o.id + '">' + o.name + ' (' + o.mu + ')</option>'; }).join('') + '</select></label><label class="gy-q"><span>Tip sits</span><select id="gy-qmount" aria-label="Where the tip sits">' + G.MOUNTS.map(function (o) { return '<option value="' + o.id + '">' + o.name + '</option>'; }).join('') + '</select></label>';
 		html += '<label class="gy-q"><span>Rising model</span><select id="gy-qrm" aria-label="Rising model"><option value="main">Mainstream</option><option value="claude" disabled>Claude AI (later)</option><option value="mes" disabled>MES (later)</option><option value="owen" disabled>Owen Liang (later)</option></select></label><span class="gy-rmnote" id="gy-qrmnote"></span>';
+		html += '<label class="gy-q gy-qx"><span>Start</span><select id="gy-qstart" aria-label="Start">' + FIELDS.filter(function (x) { return x.k === 'start'; })[0].seg.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></label>';
+		html += '<button type="button" class="gy-mini gy-qmorebtn" id="gy-qmore" aria-expanded="false">More ▾</button>';
 		html += '<span class="gy-qom" id="gy-qom"></span>';
 		html += '<button type="button" class="gy-model" data-proof="pfm" title="What the model leaves out">Model: disc on a <b>weightless stem</b>, sharp tip ⓘ</button>';
 		box.innerHTML = html;
@@ -111,6 +113,10 @@
 		});
 		$('gy-qnsel').addEventListener('change', function () { var sf = G.surface(this.value); if (!sf) return; U.surf = sf.id; U.mu = sf.mu; changed(); });
 		$('gy-qrm').addEventListener('change', function () { U.rmodel = this.value; changed(); });
+		$('gy-qstart').addEventListener('change', function () { U.start = this.value; changed(); });
+		var qm = $('gy-qmore'), showMore = function (on) { box.classList.toggle('gy-qmoreon', on); qm.textContent = on ? 'Less ▴' : 'More ▾'; qm.setAttribute('aria-expanded', on); qm.title = on ? 'Hide mass, disc size, centre height and start' : 'Show mass, disc size, centre height and start'; };
+		try { showMore(localStorage.getItem('mes-gyroscope:qmore') === '1'); } catch (e) { showMore(false); }
+		qm.addEventListener('click', function () { var on = !box.classList.contains('gy-qmoreon'); showMore(on); try { localStorage.setItem('mes-gyroscope:qmore', on ? '1' : '0'); } catch (e) {} });
 		$('gy-qmount').addEventListener('change', function () { U.mount = this.value; if (U.mount === 'block' && !(U.mu > 0)) U.mu = 0.03; changed(); });
 	}
 	/* the real surface whose friction value is nearest (ratio, so 0.03 is near ice, not near 0) */
@@ -127,7 +133,7 @@
 			if (q.k === 'mu') { i.el.hidden = held(); i.el.querySelector('span').textContent = U.mount === 'block' ? 'Block on surface μ' : 'Surface friction μ'; }
 			if (q.k === 'bm') { i.el.hidden = !(U.mount === 'turn' || U.mount === 'block'); i.el.querySelector('span').textContent = U.mount === 'turn' ? 'Turning post + cup mass' : 'Ice block mass'; }
 		});
-		$('gy-qrm').value = U.rmodel || 'main';
+		$('gy-qrm').value = U.rmodel || 'main'; $('gy-qstart').value = U.start || 'auto';
 		document.querySelectorAll('.gy-rmnote').forEach(function (el) { var pp = G.si(U), rs = Math.round(G.rpm(G.riseSpin(pp)));
 			el.innerHTML = U.tipr > 0 ? 'rounded tip: rises if the spin is above <b>' + rs.toLocaleString('en-US') + ' rpm</b> (equation 17) · ' + (pp.w3 > G.riseSpin(pp) ? 'yours is above it' : 'yours is below it, so it sinks') : '<b>sharp tip: cannot rise in this model.</b> Set a tip radius above 0'; el.classList.toggle('gy-rmnote--warn', !(U.tipr > 0)); });
 		document.querySelectorAll('.gy-model').forEach(function (b) { b.innerHTML = 'Model: disc on a <b>weightless stem</b>, ' + (U.tipr > 0 ? '<b>rounded tip</b> a = ' + U.tipr + ' mm' : 'sharp tip') + ' ⓘ'; });

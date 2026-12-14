@@ -524,6 +524,16 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#gy .gy-mainbanner {margin:0.4em 0 1em;padding:0.6em 0.9em;border-left:4px solid var(--accent);background:var(--gy-eqb);border-radius:0.4em;}
 	#gy details.gy-proof > summary::after, #gy-pop #gy-poph::after {content:"Mainstream";margin-left:0.6em;padding:0.05em 0.5em;border-radius:999px;font-size:0.72em;font-weight:600;vertical-align:middle;border:1px solid var(--accent);color:var(--accent);}
 	#gy-pop.gy-pop--fig #gy-poph::after {content:none;}
+	/* "More" in the bar above the picture: the top's other settings */
+	#gy .gy-simctl .gy-qx {display:none;}
+	#gy .gy-simctl.gy-qmoreon .gy-qx {display:inline-flex;}
+	#gy .gy-simctl.gy-qmoreon .gy-qx[hidden] {display:none;}
+	#gy .gy-qmorebtn {align-self:center;font-weight:600;}
+	/* laws and live answers side by side when there is room */
+	@media (min-width: 1000px) {
+		#gy .gy-sim:not(.gy-lay-side) .gy-uses {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 1.6em;align-items:start;}
+		#gy .gy-sim.gy-nonum .gy-uses {display:none;}
+	}
 
 
 	@media print {
@@ -915,10 +925,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						</div>
 						<button type="button" class="gy-edge gy-edge--bot" id="gy-tgn" aria-pressed="true"></button>
 						<div class="gy-uses">
-							<div class="gy-usesh">Laws the simulator uses every step</div>
-							<div id="gy-uses"></div>
-							<div class="gy-usesh">Answers it is checked against (live)</div>
-							<div class="gy-ro" id="gy-ro" aria-live="off"></div>
+							<div class="gy-usecol"><div class="gy-usesh">Laws the simulator uses every step</div>
+							<div id="gy-uses"></div></div>
+							<div class="gy-usecol"><div class="gy-usesh">Answers it is checked against (live)</div>
+							<div class="gy-ro" id="gy-ro" aria-live="off"></div></div>
 						</div>
 					</div>
 				</section>
@@ -1324,7 +1334,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=31" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=32" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
