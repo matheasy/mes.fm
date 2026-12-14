@@ -489,6 +489,13 @@
 	}
 
 	/* ---------------- number formatting: fixed decimals, so digits never jump ---------------- */
+	/* times: under a minute '12.3 s'; longer '8 min 18.9 s' (status) or '8:18.9' in the clock, with the seconds under it */
+	function tm(t, d) { d = d === undefined ? 1 : d; if (!(t >= 60)) return fx(t, d) + ' s'; var m = Math.floor(t / 60), s = t - 60 * m; return m + ' min ' + fx(s, d) + ' s'; }
+	function clock(t) {
+		if (!(t >= 60)) return fx(t, 1) + ' s';
+		var m = Math.floor(t / 60), s = t - 60 * m, ss = s.toFixed(1); if (+ss >= 60) { m++; ss = '0.0'; }
+		return '<b>' + m + ':' + (+ss < 10 ? '0' : '') + ss + '</b><small>' + fx(t, 0) + ' s</small>';
+	}
 	function fx(v, d) { if (!isFinite(v)) return '–'; var s = (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d); return s; }
 	function sig(v, n) { if (!isFinite(v)) return '–'; if (v === 0) return '0'; var a = Math.abs(v), d = Math.max(0, (n || 3) - 1 - Math.floor(Math.log10(a))); return v.toFixed(Math.min(d, 8)); }
 	function e6(v) { return sig(v * 1e6, 3) + ' ×10⁻⁶'; }
@@ -856,8 +863,8 @@
 	function readouts(row) {
 		var i = idx(row.t), Wm = avg(i, nr(0.5), 'ph'), thd = avg(i, nr(0.1), 'th'), sliding = U.mount === 'surface' && row.slip > 0.002;
 		if (sliding !== lastSliding) { uses(sliding); lastSliding = sliding; }
-		var r0 = rows[0], ended = run.done ? ({ fell: 'fell over (rim touched the surface) at ' + fx(rows[rows.length - 1].t, 2) + ' s', time: 'end of the ' + P.T + ' s run', error: 'numbers blew up: try other values' }[run.end] || '') : 'working out the run… ' + fx(rows[rows.length - 1].t, 1) + ' s so far';
-		$('gy-status').textContent = 't = ' + fx(row.t, 2) + ' s · ' + ended + ' · start: ' + (run.mode === 'com' ? 'centre of mass still' : 'tip still') + (run.note === 'nosteady' ? ' · spin too low for steady precession' : '');
+		var r0 = rows[0], ended = run.done ? ({ fell: 'fell over (rim touched the surface) at ' + tm(rows[rows.length - 1].t), time: 'end of the ' + tm(P.T) + ' run', error: 'numbers blew up: try other values' }[run.end] || '') : 'working out the run… ' + fx(rows[rows.length - 1].t, 1) + ' s so far';
+		$('gy-status').textContent = 't = ' + tm(row.t, 2) + ' · ' + ended + ' · start: ' + (run.mode === 'com' ? 'centre of mass still' : 'tip still') + (run.note === 'nosteady' ? ' · spin too low for steady precession' : '');
 		var exNow = G.steady(run.mode === 'com' ? P.I1c : P.I1, P.I3, row.w3, P.mgl, row.th);
 		var comFlat = Math.hypot(row.x - r0.x, row.y - r0.y), comR = run.mode === 'com' ? comFlat : Math.hypot(row.x - r0.tx, row.y - r0.ty), f = row.f, cap = P.mu * row.N;
 		$('gy-ro').innerHTML =
@@ -880,7 +887,7 @@
 		if (!rows.length) return;
 		var row = rowAt(cur);
 		draw3d(row); drawTop(row); readouts(row);
-		$('gy-clock').textContent = fx(row.t, 1) + ' s';
+		$('gy-clock').innerHTML = clock(row.t);
 		var tEnd = rows[rows.length - 1].t; $('gy-scrub').value = tEnd > 0 ? Math.round(cur / tEnd * 1000) : 0;
 		dirty = false;
 	}
@@ -896,7 +903,7 @@
 		if (playing || dirty) {
 			var row2 = rowAt(cur); draw3d(row2); drawTop(row2);
 			/* readouts 5 times a second so the numbers can be read */
-			if (ts - lastRo > 200 || !playing) { readouts(row2); lastRo = ts; $('gy-clock').textContent = fx(row2.t, 1) + ' s'; var te = rows[rows.length - 1].t; $('gy-scrub').value = te > 0 ? Math.round(cur / te * 1000) : 0; }
+			if (ts - lastRo > 200 || !playing) { readouts(row2); lastRo = ts; $('gy-clock').innerHTML = clock(row2.t); var te = rows[rows.length - 1].t; $('gy-scrub').value = te > 0 ? Math.round(cur / te * 1000) : 0; }
 			dirty = false;
 		}
 		requestAnimationFrame(frame);

@@ -201,7 +201,7 @@ APPS = {
     "share": dict(title="MES Share Launcher", page_title="Share Launcher",
                   tag="Cross-post one video or link to 30+ sites.", accent="#5b3cc4", dark="#43299a", tint="#eeeafb",
                   desc="Free social media share launcher: paste your post once and get ready-to-paste text for X, Facebook, Instagram, TikTok, YouTube, Threads, Bluesky, Reddit and 20+ more sites, with the link placed where each site wants it.",
-                  js_v="25", pre_js=["/main_js/panel-view.js", "/main_js/split-view.js"]),
+                  js_v="26", pre_js=["/main_js/panel-view.js", "/main_js/split-view.js"]),
     # site search: the page is only the results UI; the engine + index loader is /main_js/site-search.js (also the header
     # magnifier on every page), loaded first via pre_js. The index itself comes from build_search_index.py.
     "search": dict(title="MES Site Search", page_title="Site Search",
@@ -266,7 +266,7 @@ APPS = {
     "stream-chat": dict(title="MES Stream Chat", page_title="Stream Chat: YouTube, Twitch, Odysee, Rumble and BitChute Live Chat in One Window (OBS Dock and Overlay)",
                  tag="All your live chats in one place.", accent="#6d28d9", dark="#5b21b6", tint="#ede9fe",
                  desc="Free multistream chat: see your YouTube, Twitch and Odysee live chats in one window with Super Chats, memberships, bits and tips highlighted, then add it to OBS as a chat dock and on-screen overlay. Nothing to install.",
-                 js_parts=["send.js"], js_v="25", pre_js=["/main_js/panel-view.js"]),
+                 js_parts=["send.js"], js_v="26", pre_js=["/main_js/panel-view.js"]),
     # MES Polls (2026-10-31, mes.fm/polls; a poll = mes.fm/v/<id>, vercel.json rewrite to /polls?p=<id>): make a poll and share it. Storage = mes.fm/api/poll.js (Upstash),
     # lib.js = MESPoll (page helpers); tests: node tool_apps_src/polls-tests.js (fake Redis). On localhost the page uses an in-browser stand-in (no /api).
     # MES Mail (2026-11-17, mes.fm/email): quantum-safe encrypted mail between Hive accounts. lib.js = MESMail (X-Wing = ML-KEM-768 + X25519
@@ -682,7 +682,7 @@ APPS = {
     "typing-test": dict(title="MES Typing Test", page_title="Typing Test",
                         tag="How fast and accurate is your typing?", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                         desc="Free typing speed test: measure your words per minute (WPM), accuracy and consistency. Timed, word-count, passage and your-own-text tests, five difficulty levels, a keyboard map of your weak keys, personal bests and challenge links. No sign-up.",
-                        js_v="25", pre_js=["/main_js/ad-quiet.js?v=1"],
+                        js_v="26", pre_js=["/main_js/ad-quiet.js?v=1"],
                         nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test-transcribe'>Transcribe</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test-voice'>Voice</a></li>",
                         menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test-transcribe\">Transcription Typing Test</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test-voice\">Voice Typing Test</a></li>"),
     # Transcription Typing Test (mes.fm/typing-test-transcribe): the text is spoken (Web Speech API) and you type what you hear; scored against the spoken text. A sub-page of the Typing Test
@@ -744,7 +744,7 @@ APPS = {
     "maps": dict(title="MES Maps", page_title="World Map Projections, Globe, Countries and Capitals: Interactive Maps",
                  tag="Every way to flatten the Earth.", accent="#1c7ed6", dark="#1864ab", tint="#d0ebff",
                  desc="Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes and play a geography quiz.",
-                 js_parts=["buildings.js", "stories.js", "story.js"], js_v="25", pre_js=["/main_js/select-search.js"]),
+                 js_parts=["buildings.js", "stories.js", "story.js"], js_v="26", pre_js=["/main_js/select-search.js"]),
     "hologram": dict(title="MES Hologram Simulator", page_title="Hologram Simulator: How Holograms Are Recorded and Played Back",
                      tag="Record light. Play it back in 3D.", accent="#0d9488", dark="#0f766e", tint="#ccfbf1",
                      desc="A free hologram simulator: record the interference fringes of a reference beam and object points live, play the hologram back with real wave optics to see the virtual image, the twin and parallax, explore coherence, compare transmission, reflection, rainbow and embossed holograms and Pepper's ghost, and compute a phase hologram of your own drawing.",
@@ -812,7 +812,7 @@ APPS = {
     "gyroscope-simulator": dict(title="MES Gyroscope & Spinning Top", page_title="Spinning Top Precession Step by Step: Every Equation Proved and Simulated",
                                 tag="Why doesn't it fall? Every step worked out.", accent="#0e7490", dark="#155e75", tint="#cffafe",
                                 desc="How fast a spinning top precesses and where its centre of mass goes, worked out step by step: every equation proved with free body diagrams, on ice, Teflon, wood or glass, with a simulator that shows which laws it uses and checks each formula.",
-                                js_v="25", pre_js=["/main_js/panel-view.js", "/main_js/num-step.js"]),
+                                js_v="26", pre_js=["/main_js/panel-view.js", "/main_js/num-step.js"]),
     # Maxwell's Vortices (2026-11-03): a charge going round is a magnet (3D Biot-Savart: wire, bending, loop, Bohr electron, proton / neutron models, dipole far field),
     # Maxwell's 1861 spinning cells + idle wheels on a square lattice (current, loop, induction, elastic waves), two dipole magnets with Maxwell-stress check
     # (lib.js = MESVortex, node-tested: tool_apps_src/maxwell-vortices-tests.js). Inspired by Chantal Roth's Mechanical Universe demos (credited on the page).
@@ -865,7 +865,7 @@ APPS = {
     "gnm": dict(title="MES German New Medicine Explorer", page_title="German New Medicine (GNM): Interactive Chart of the 5 Biological Laws",
                 tag="Two phases. Three levels. Five laws.", accent="#4d7c0f", dark="#3f6212", tint="#ecfccb",
                 desc="An interactive, visual guide to German New Medicine (GNM) by Dr. Ryke Geerd Hamer: drag a marker along the two-phase chart (DHS, conflict-active phase, conflictolysis, PCL-A, epileptoid crisis, PCL-B), see what GNM expects for psyche, brain relay and organ by germ layer, describe your symptoms in plain words, read a medical report or article (PDF, Word, link) the GNM way, and explore the Five Biological Laws and a glossary.",
-                js_v="25", pre_js=["/main_js/link-open.js?v=2"]),
+                js_v="26", pre_js=["/main_js/link-open.js?v=2"]),
     "neuron-simulator": dict(title="MES Neuron Simulator", page_title="Neuron Simulator: Action Potential, Nerve Conduction and Synapses",
                              tag="Spike, conduct, connect.", accent="#0e7490", dark="#155e75", tint="#cffafe",
                              desc="A free neuron simulator: the Hodgkin-Huxley action potential with sodium and potassium gates, threshold and refractory periods, TTX, TEA, lidocaine, hyperkalaemia and temperature; saltatory conduction along myelinated and unmyelinated axons with multiple sclerosis demyelination and block; EPSP and IPSP summation; the neuromuscular junction with myasthenia gravis and train-of-four; and a Nernst and Goldman equation calculator.",
@@ -991,7 +991,7 @@ APPS = {
                          tag="Cut, clean and export audio. No upload. No sign-up.", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                          desc="Free online audio editor with AI noise removal: open audio or the sound of a video, remove background noise, hum and clicks, cut, fade and arrange tracks, set the loudness to -14 or -16 LUFS and export WAV, MP3 or M4A. Runs in your browser: nothing is uploaded.",
                          meta_desc="Free online audio editor with AI noise removal. Cut, fade, clean up voice, set LUFS loudness and export WAV, MP3 or M4A. Runs in your browser, nothing uploaded.",
-                         js_v="25", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/denoise.js?v=2", "/main_js/mic-pick.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js"]),
+                         js_v="26", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/denoise.js?v=2", "/main_js/mic-pick.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js"]),
     # Bulk Image Converter: PNG / JPEG / WebP in bulk in the browser (canvas), optional resize, ZIP download. lib.js = MESImg (formats, sizes, names, ZIP writer; node-tested: tool_apps_src/image-converter-tests.js), shared with the photo editor.
     "image-converter": dict(title="MES Bulk Image Converter", page_title="Bulk Image Converter: PNG to JPG, JPG to PNG, WebP",
                          tag="Convert many images at once. Nothing is uploaded.", accent="#0f766e", dark="#0b5a54", tint="#e2f3f1",
@@ -1487,13 +1487,13 @@ APPS = {
                       tag="Translate text, photos and PDFs, on your device when it can.", accent="#0b7285", dark="#085563", tint="#e0f3f6",
                       desc="Free translator for text, photos, screenshots and PDFs in about 85 languages. Chrome and Edge translate on your own device, so nothing is sent anywhere; other browsers use a free online service. Reads the text in pictures right in your browser.",
                       meta_desc="Free translator for text, photos and PDFs in 85 languages. Chrome and Edge translate on your device; pictures are read in your browser, never uploaded.",
-                      js_v="25", pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"], vars={"MODE": "translate", "SEO": "@seo/translate.html"},
+                      js_v="26", pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"], vars={"MODE": "translate", "SEO": "@seo/translate.html"},
                       nav_extra=TR_NAV_INFO, menu_extra=TR_NAV_MENU),
     "image-to-text": dict(title="Image to Text (OCR)", page_title="Image to Text: Free OCR in Your Browser",
                           tag="Copy the text out of photos, screenshots and PDFs.", accent="#0b7285", dark="#085563", tint="#e0f3f6", src="translate", js_path="translate/js/translate.js",
                           desc="Free image to text converter (OCR): drop a photo, screenshot, scan or PDF and copy its text, in about 80 languages. The picture is read right in your browser and never uploaded. Fix the text, save it as .txt or translate it.",
                           meta_desc="Free image to text (OCR): copy the text from photos, screenshots and scanned PDFs in 80 languages. Runs in your browser, nothing is uploaded.",
-                          js_v="25", pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"], vars={"MODE": "ocr", "SEO": "@seo/image-to-text.html"}, brand=TR_BRAND, tab=1, share_img="image-to-text/img/logo-big.png",
+                          js_v="26", pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"], vars={"MODE": "ocr", "SEO": "@seo/image-to-text.html"}, brand=TR_BRAND, tab=1, share_img="image-to-text/img/logo-big.png",
                           nav_extra=TR_NAV_INFO, menu_extra=TR_NAV_MENU),
     # MES Pronounce (new 2026-10-26, mes.fm/pronounce; aliases /pronunciation /how-to-pronounce /syllables /ipa ...): hear words and sentences in the device's accents,
     # syllables + stress + IPA + respelling from the CMU Pronouncing Dictionary (shards in mes.fm/pronounce/data/, build_pronounce_data.py), UK forms by hand,
@@ -1799,7 +1799,7 @@ APPS = {
                  tag="Open text, RTF, Markdown and code files in your browser.", accent="#0f766e", dark="#0b5a54", tint="#dff3f0",
                  desc="Free online text file viewer: open .txt, .md, .rtf, .csv, .json, .html, .log and code files in your browser. Read them laid out nicely (Markdown and RTF formatted, CSV as a table) or as code with line numbers and colours, read them aloud, change the font and size, edit and download. Private: nothing is uploaded.",
                  meta_desc="Free text file viewer: open TXT, RTF, Markdown, CSV, JSON and code files in a formatted reading view or a code view with line numbers. Read aloud, edit. No upload.",
-                 js_v="25", pre_js=["/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/split-view.js"]),
+                 js_v="26", pre_js=["/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/split-view.js"]),
     # MES Notes (2026-12-07, mes.fm/notes): OneNote-style notebooks > sections > pages; text boxes anywhere, pen ink with pressure + hover dot,
     # pictures, embedded videos (YouTube / Vimeo / Odysee / Rumble), video files, LaTeX equations, PDF pages to write on; lasso, laser, undo.
     # Record the page (Region Capture) or any screen with mic + sound + camera circle. Import OneNote (Graph, Notes.Read), Word, PDF, files.
@@ -1814,7 +1814,7 @@ APPS = {
                  tag="Open, read and edit Word documents in your browser.", accent="#2b579a", dark="#1e3f73", tint="#e3ebf7",
                  desc="Free online DOCX viewer and editor: open Word documents in your browser with the real page layout, zoom, outline, search, word count, comments and tracked changes. Print or save as PDF, edit the text and download a new .docx, or save as HTML, Markdown or text. Private: nothing is uploaded.",
                  meta_desc="Free DOCX viewer and editor: open Word files with the real page layout, search, word count and comments, edit, then save as .docx, PDF, HTML or text. No upload.",
-                 js_v="25", pre_js=["/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/omml.js?v=1"]),
+                 js_v="26", pre_js=["/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/omml.js?v=1"]),
     # MES Spreadsheet Viewer & Editor (2026-10-30, mes.fm/excel): .xlsx / .xlsm / .xls / .ods / .csv / .tsv read and written by SheetJS CE 0.20.3 (Apache-2.0,
     # self-hosted in /main_js/sheetjs/0.20.3/, loaded on first open), virtualised grid, own formula engine + dependency recalc in lib.js (MESXL, node tests
     # tool_apps_src/excel-tests.js), sort / filter view, rows / columns / sheets, undo, print, recent files + autosave in IndexedDB "mes-excel". Nothing is uploaded.
