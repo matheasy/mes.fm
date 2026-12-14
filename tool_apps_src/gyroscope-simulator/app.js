@@ -17,7 +17,7 @@
 		{ k: 'mu', label: 'Friction μ', unit: '', min: 0, max: 1, step: 0.01, note: 'estimate' },
 		{ k: 'tipr', label: 'Tip radius a', unit: 'mm', min: 0, max: 10, step: 0.5, note: '0 = sharp point' },
 		{ k: 'rmodel', label: 'Rising model', seg: [['main', 'Mainstream'], ['claude', 'Claude AI', true], ['mes', 'MES', true], ['owen', 'Owen Liang', true]] },
-		{ k: 'stop', label: 'Spin friction: spin stops after', unit: 's', min: 5, max: 600, step: 1, log: true, off: true, note: 'model' },
+		{ k: 'stop', label: 'Spin friction: spin stops after', unit: 's', min: 5, max: 3600, step: 1, log: true, off: true, note: 'model', tu: true },
 		{ k: 'start', label: 'Start', seg: [['auto', 'Automatic'], ['tip', 'Tip still'], ['com', 'Centre of mass still']] },
 		{ k: 'm', label: 'Mass m', unit: 'g', min: 5, max: 500, step: 1, log: true, note: 'whole top' },
 		{ k: 'D', label: 'Disc diameter D = 2R', unit: 'mm', min: 10, max: 150, step: 1 },
@@ -27,18 +27,26 @@
 	var inputs = {};
 	function sliderPos(f, v) { if (f.off && !(v > 0)) return 0; if (f.off) return 20 + (Math.log(v / f.min) / Math.log(f.max / f.min)) * 980; return f.log ? Math.log(v / f.min) / Math.log(f.max / f.min) * 1000 : (v - f.min) / (f.max - f.min) * 1000; }
 	function sliderVal(f, s) { if (f.off) { if (s < 20) return 0; var w = f.min * Math.pow(f.max / f.min, (s - 20) / 980); return Math.round(w / f.step) * f.step; } var v = f.log ? f.min * Math.pow(f.max / f.min, s / 1000) : f.min + (f.max - f.min) * s / 1000; return Math.round(v / f.step) * f.step; }
-	function fmtIn(f, v) { if (f.off && !(v > 0)) return ''; var d = f.step < 0.01 ? 3 : f.step < 0.1 ? 2 : f.step < 1 ? 1 : 0; return (+v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+	function fmtIn(f, v) { if (f.off && !(v > 0)) return ''; if (f.tu && U.stopU === 'min') return (Math.round(v / 6) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 }); var d = f.step < 0.01 ? 3 : f.step < 0.1 ? 2 : f.step < 1 ? 1 : 0; return (+v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 	/* typed numbers: 12,000 or 12000 (commas ignored) */
 	function readNum(t) { return parseFloat(String(t).replace(/[,\s]/g, '')); }
+	/* 'spin stops after' typed in the chosen unit; '18 min', '18m', '90s' or '1:30' (min:s) also work */
+	function readStop(t) {
+		t = String(t).trim().toLowerCase();
+		var m = t.match(/^(\d+):(\d{1,2})$/); if (m) return +m[1] * 60 + +m[2];
+		var v = readNum(t.replace(/[a-z]+$/, '')); if (!isFinite(v)) return NaN;
+		if (/m(in)?s?$/.test(t)) return v * 60; if (/s(ec)?s?$/.test(t)) return v;
+		return U.stopU === 'min' ? v * 60 : v;
+	}
 	/* the box grows with what is in it */
-	function fitBox(inp) { var n = Math.max(3, (inp.value || inp.placeholder || '').length); inp.style.width = 'calc(' + (n + 1) + 'ch + ' + (inp.closest('.gy-nou') ? '2.6em' : '4.6em') + ')'; }
+	function fitBox(inp) { var n = Math.max(3, (inp.value || inp.placeholder || '').length); inp.style.width = 'calc(' + (n + 1) + 'ch + ' + (inp.closest('.gy-nou') ? '3.4em' : '4.6em') + ')'; }
 	function buildFields() {
 		var box = $('gy-fields'), html = '';
 		FIELDS.forEach(function (f) {
 			html += '<div class="gy-f" data-k="' + f.k + '"><div class="gy-fl"><span>' + f.label + '</span>' + (f.note ? '<small>' + f.note + '</small>' : '') + '</div>';
 			if (f.surf) html += '<div class="gy-seg gy-surf" role="group" aria-label="Surface">' + G.SURFACES.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="false" title="' + o.note + (isFinite(o.mu) ? ' · μ ' + o.range : '') + '">' + o.name + (isFinite(o.mu) ? ' <small>' + o.mu + '</small>' : '') + '</button>'; }).join('') + '</div><small class="gy-surfnote" id="gy-surfnote"></small>';
 			else if (f.seg) html += '<div class="gy-seg" role="group" aria-label="' + f.label + '">' + f.seg.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="false"' + (o[2] ? ' disabled title="Coming in a later step"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>';
-			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" inputmode="decimal" autocomplete="off"' + (f.off ? ' placeholder="off"' : '') + ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '">' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span></div>';
+			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" inputmode="decimal" autocomplete="off"' + (f.off ? ' placeholder="off"' : '') + ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '">' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span>' + (f.tu ? '<button type="button" class="gy-tu" title="Seconds or minutes">min</button>' : '') + '</div>';
 			html += '</div>';
 		});
 		box.innerHTML = html;
@@ -62,7 +70,7 @@
 					changed();
 				};
 				r.addEventListener('input', function () { set(sliderVal(f, +r.value)); });
-				n.addEventListener('change', function () { var v = readNum(n.value); if (f.off && (n.value === '' || !(v > 0))) { set(0); return; } if (!isFinite(v)) return; set(Math.min(f.max, Math.max(f.min, v))); });
+				n.addEventListener('change', function () { var v = f.tu ? readStop(n.value) : readNum(n.value); if (f.off && (n.value === '' || !(v > 0))) { set(0); return; } if (!isFinite(v)) return; set(Math.min(f.max, Math.max(f.min, v))); });
 				inputs[f.k] = { el: el, r: r, n: n, f: f };
 			}
 		});
@@ -72,8 +80,8 @@
 	var QC = [{ k: 'rpm', label: 'Spin' }, { k: 'tilt', label: 'Tilt θ' }, { k: 'tipr', label: 'Tip radius' }, { k: 'stop', label: 'Spin stops after' }, { k: 'mu', label: 'Surface friction μ' }], qin = {};
 	function buildQuick() {
 		var box = $('gy-simctl'), html = '';
-		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" class="gy-qn" inputmode="decimal" autocomplete="off" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span></label>'; });
-		html += '<span class="gy-qnear" id="gy-qnear"></span><button type="button" class="gy-btn gy-qdim" id="gy-qdim" aria-pressed="false" title="The tip sits in a small dip and cannot slide">Tip held (dimple)</button>';
+		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" class="gy-qn" inputmode="decimal" autocomplete="off" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span>' + (f.tu ? '<button type="button" class="gy-tu" title="Seconds or minutes">min</button>' : '') + '</label>'; });
+		html += '<label class="gy-qnear" id="gy-qnear">closest to <select id="gy-qnsel" aria-label="Surface: picking one sets μ">' + G.SURFACES.filter(function (o) { return isFinite(o.mu); }).map(function (o) { return '<option value="' + o.id + '">' + o.name + ' (' + o.mu + ')</option>'; }).join('') + '</select></label><button type="button" class="gy-btn gy-qdim" id="gy-qdim" aria-pressed="false" title="The tip sits in a small dip and cannot slide">Tip held (dimple)</button>';
 		html += '<label class="gy-q"><span>Rising model</span><select id="gy-qrm" aria-label="Rising model"><option value="main">Mainstream</option><option value="claude" disabled>Claude AI (later)</option><option value="mes" disabled>MES (later)</option><option value="owen" disabled>Owen Liang (later)</option></select></label><span class="gy-rmnote" id="gy-qrmnote"></span>';
 		html += '<span class="gy-qom" id="gy-qom"></span>';
 		html += '<button type="button" class="gy-model" data-proof="pfm" title="What the model leaves out">Model: disc on a <b>weightless stem</b>, sharp tip ⓘ</button>';
@@ -89,7 +97,7 @@
 			});
 			var nb = el.querySelector('.gy-qn');
 			nb.addEventListener('change', function () {
-				var v = readNum(nb.value);
+				var v = q.f.tu ? readStop(nb.value) : readNum(nb.value);
 				if (q.f.off && (nb.value === '' || !(v > 0))) v = 0; else if (!isFinite(v)) return; else v = Math.min(q.k === 'tilt' ? maxTilt() : q.f.max, Math.max(q.f.min, v));
 				U[q.k] = v;
 				if (q.k === 'mu') { var m = G.SURFACES.filter(function (o) { return isFinite(o.mu) && Math.abs(o.mu - v) < 1e-9; })[0]; U.surf = m ? m.id : 'custom'; }
@@ -97,6 +105,7 @@
 			});
 			qin[q.k] = { el: el, r: r, v: nb };
 		});
+		$('gy-qnsel').addEventListener('change', function () { var sf = G.surface(this.value); if (!sf) return; U.surf = sf.id; U.mu = sf.mu; changed(); });
 		$('gy-qrm').addEventListener('change', function () { U.rmodel = this.value; changed(); });
 		$('gy-qdim').addEventListener('click', function () { if (U.surf === 'dimple') { U.surf = 'x'; U.surf = nearest(U.mu).id; } else U.surf = 'dimple'; changed(); });
 	}
@@ -118,7 +127,9 @@
 			el.innerHTML = U.tipr > 0 ? 'rounded tip: rises if the spin is above <b>' + rs.toLocaleString('en-US') + ' rpm</b> (equation 17) · ' + (pp.w3 > G.riseSpin(pp) ? 'yours is above it' : 'yours is below it, so it sinks') : '<b>sharp tip: cannot rise in this model.</b> Set a tip radius above 0'; el.classList.toggle('gy-rmnote--warn', !(U.tipr > 0)); });
 		document.querySelectorAll('.gy-model').forEach(function (b) { b.innerHTML = 'Model: disc on a <b>weightless stem</b>, ' + (U.tipr > 0 ? '<b>rounded tip</b> a = ' + U.tipr + ' mm' : 'sharp tip') + ' ⓘ'; });
 		var dim = U.surf === 'dimple'; $('gy-qdim').setAttribute('aria-pressed', String(dim));
-		$('gy-qnear').innerHTML = dim ? 'tip held: no sliding at all' : 'closest to <b>' + nearest(U.mu).name + '</b> (' + nearest(U.mu).mu + ')';
+		var ns = $('gy-qnsel'), nb = nearest(U.mu);
+		$('gy-qnear').hidden = dim;
+		if (ns) { ns.value = nb.id; ns.title = 'Closest table value: ' + nb.name + ' μ = ' + nb.mu + ' (' + nb.note + ')'; }
 	}
 	function maxTilt() { var p = G.si(Object.assign({}, U, { tilt: 10 })); return Math.floor((G.fallTilt(p) * R2D - 1) * 2) / 2; }
 	function syncFields() {
@@ -135,6 +146,7 @@
 		inputs.tilt.el.querySelector('.gy-fl small') || inputs.tilt.el.querySelector('.gy-fl').insertAdjacentHTML('beforeend', '<small></small>');
 		inputs.tilt.el.querySelector('.gy-fl small').textContent = 'max ' + mt + '° (rim touches)';
 		if (qin.rpm) syncQuick();
+		stopUnits();
 	}
 
 	/* ---------------- number formatting: fixed decimals, so digits never jump ---------------- */
@@ -332,7 +344,9 @@
 		var e = 0; for (var i = 0; i < rows.length; i += 2) { var q = rows[i]; e = Math.max(e, Math.abs(q.tx - ctr[0]), Math.abs(q.ty - ctr[1]), Math.abs(q.x - ctr[0]), Math.abs(q.y - ctr[1])); }
 		extCache = { n: rows.length, k: k, v: e }; return e;
 	}
-	function idx(t) { return Math.min(rows.length - 1, Math.max(0, Math.round(t / 0.01))); }
+	function REC() { return run && run.rec || 0.01; }
+	function nr(sec) { return Math.max(1, Math.round(sec / REC())); } /* rows in that many seconds */
+	function idx(t) { return Math.min(rows.length - 1, Math.max(0, Math.round(t / REC()))); }
 	function rowAt(t) { return rows[idx(t)]; }
 	function avg(i, half, key) { var a = Math.max(0, i - half), b = Math.min(rows.length - 1, i + half); return b > a ? (rows[b][key] - rows[a][key]) / (rows[b].t - rows[a].t) : NaN; }
 
@@ -345,9 +359,9 @@
 			return [sx / n, sy / n];
 		}
 		/* the centre of mass, smoothed over 0.1 s (takes out the shaking) ... */
-		var i1 = idx(t), cur = avg(i1, 5);
+		var i1 = idx(t), cur = avg(i1, nr(0.05));
 		/* ... and the middle of one precession turn round it, at most one precession radius away (a top precessing in place keeps the view still) */
-		var W = Math.abs(run.W0) || G.fastOmega(P), half = Math.max(25, Math.min(200, Math.round(Math.PI / W / 0.01))), mid = avg(i1, half);
+		var W = Math.abs(run.W0) || G.fastOmega(P), half = nr(Math.max(0.25, Math.min(2, Math.PI / W))), mid = avg(i1, half);
 		var dx = mid[0] - cur[0], dy = mid[1] - cur[1], dd = Math.hypot(dx, dy), lim = Math.max(0.005, P.l * Math.sin(P.th));
 		if (dd > lim) { dx *= lim / dd; dy *= lim / dd; }
 		return [cur[0] + dx, cur[1] + dy];
@@ -397,7 +411,7 @@
 		/* shadow */
 		c.fillStyle = 'rgba(0,0,0,.35)'; poly(c, rimB.map(function (q) { return P3([q[0], q[1], 0]); })); c.fill();
 		/* trails: tip on the glass and centre of mass, last 3 s */
-		var i0 = Math.max(0, Math.round(row.t / 0.01) - 300), i1 = Math.round(row.t / 0.01);
+		var i1 = idx(row.t), i0 = Math.max(0, i1 - nr(3));
 		/* trail: only the part near the top and in front of the camera (a top that travels leaves the rest behind) */
 		function trail(pt) {
 			var pen = false; c.beginPath();
@@ -474,12 +488,12 @@
 			['4', 'Torques worked out as r × F from the actual forces (step 1 of proof (4))', true],
 			['12', 'Friction' + (P.a > 0 ? ' at the contact point under the ball' : '') + ': ' + (U.surf === 'dimple' ? 'tip held (dimple)' : 'sticks if μN is enough, else μN against the sliding') + ' · now: ' + (U.surf === 'dimple' ? 'held' : (stuck ? 'sticking' : 'sliding')), true],
 			['14', 'N = whatever keeps the tip on the surface (must stay above 0)', true],
-			['15', P.stop > 0 ? 'Spin friction: a steady torque τ₀ = I₃ω₀ / ' + P.stop + ' s along the axis, against the spin' : 'Spin friction: off', true]
+			['15', P.stop > 0 ? 'Spin friction: a steady torque τ₀ = I₃ω₀ / ' + (P.stop >= 120 ? fx(P.stop / 60, 1) + ' min' : P.stop + ' s') + ' along the axis, against the spin' : 'Spin friction: off', true]
 		].filter(function (u) { return u[0] !== '15' || P.stop > 0; }).map(function (u) { return '<div class="gy-use"><button type="button" class="gy-eqb" data-proof="pf' + u[0] + '">(' + (u[0] === '14' ? '6' : u[0]) + ')</button><span>' + u[1] + '</span></div>'; }).join('');
 	}
 	var lastSliding = null;
 	function readouts(row) {
-		var i = idx(row.t), Wm = avg(i, 50, 'ph'), thd = avg(i, 10, 'th'), sliding = U.surf !== 'dimple' && row.slip > 0.002;
+		var i = idx(row.t), Wm = avg(i, nr(0.5), 'ph'), thd = avg(i, nr(0.1), 'th'), sliding = U.surf !== 'dimple' && row.slip > 0.002;
 		if (sliding !== lastSliding) { uses(sliding); lastSliding = sliding; }
 		var r0 = rows[0], ended = run.done ? ({ fell: 'fell over (rim touched the surface) at ' + fx(rows[rows.length - 1].t, 2) + ' s', time: 'end of the ' + P.T + ' s run', error: 'numbers blew up: try other values' }[run.end] || '') : 'working out the run… ' + fx(rows[rows.length - 1].t, 1) + ' s so far';
 		$('gy-status').textContent = 't = ' + fx(row.t, 2) + ' s · ' + ended + ' · start: ' + (run.mode === 'com' ? 'centre of mass still' : 'tip still') + (run.note === 'nosteady' ? ' · spin too low for steady precession' : '');
@@ -600,6 +614,12 @@
 	}
 	$('gy-tryrise').addEventListener('click', function () { U.tipr = 3; U.surf = 'wood'; U.mu = 0.4; U.rpm = 2500; U.tilt = 45; U.start = 'auto'; changed(); var s = $('gy-sim'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 	$('gy-reset').addEventListener('click', function () { U = Object.assign({}, G.DEF); changed(); });
+	/* seconds / minutes for 'spin stops after' */
+	function stopUnits() {
+		var mn = U.stopU === 'min';
+		root.querySelectorAll('.gy-tu').forEach(function (b) { b.textContent = mn ? 'use s' : 'use min'; b.setAttribute('aria-label', mn ? 'Switch to seconds' : 'Switch to minutes'); var box = b.previousElementSibling, inp = box && box.querySelector('input'), sp = box && box.querySelector('span'); if (inp) { inp.setAttribute('step', mn ? '0.5' : '1'); inp.setAttribute('min', mn ? '0.1' : '5'); inp.setAttribute('max', mn ? '60' : '3600'); } if (sp && !sp.classList.contains('ns-st')) sp.textContent = mn ? 'min' : 's'; });
+	}
+	root.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.gy-tu'); if (!b) return; e.preventDefault(); U.stopU = U.stopU === 'min' ? 's' : 'min'; syncFields(); try { localStorage.setItem(KEY, JSON.stringify(U)); } catch (x) { /* */ } });
 	root.addEventListener('focusout', function (e) { if (e.target.matches && e.target.matches('.gy-sfx > input')) setTimeout(syncFields, 0); });
 	root.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('.gy-sfx > input')) fitBox(e.target); });
 	buildFields(); buildQuick(); syncFields(); statics();

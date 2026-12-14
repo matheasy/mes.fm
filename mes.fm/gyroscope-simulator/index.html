@@ -502,6 +502,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#gy .gy-sim.gy-lay-over > .gy-head {top:1.5em;}
 	#gy .gy-sim.gy-lay-over .gy-head .gy-btn, #gy .gy-sim.gy-lay-over .gy-head select, #gy .gy-sim.gy-lay-over .gy-head input[type=text] {background:#16233d;color:#e8ecf5;border-color:#2a3550;}
 	#gy .gy-sim.gy-lay-over .gy-head .gy-btn--pri {background:#0e7490;border-color:#22b8d8;color:#fff;}
+	.gy-tu {font:inherit;font-size:0.8em;padding:0.15em 0.5em;margin-left:0.3em;border-radius:999px;border:1px solid var(--gy-cardb);background:transparent;color:var(--gy-ink);cursor:pointer;white-space:nowrap;}
+	.gy-qnear select {font:inherit;font-weight:700;padding:0.15em 0.3em;border-radius:0.35em;border:1px solid var(--gy-cardb);background:var(--gy-eqb);color:var(--gy-ink);margin-left:0.25em;}
+	.gy-qnear[hidden] {display:none !important;}
 
 
 	@media print {
@@ -1156,7 +1159,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<div class="gy-simbar" id="gy-simbar">
 							<button type="button" id="gy-play" class="gy-btn gy-btn--pri" aria-pressed="false">▶ Play</button>
 							<button type="button" id="gy-restart" class="gy-btn" title="Back to the start">↺ Start</button>
-							<label class="gy-inl">Speed <select id="gy-speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></label>
+							<label class="gy-inl">Speed <select id="gy-speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option></select></label>
 							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
 							<span class="gy-fsz" role="group" aria-label="Text size"><button type="button" class="gy-btn" id="gy-fsm" title="Smaller text">A−</button><button type="button" class="gy-btn gy-fsv" id="gy-fsr" title="Normal size">100%</button><button type="button" class="gy-btn" id="gy-fsp" title="Bigger text">A+</button></span>
@@ -1274,7 +1277,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=20" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=22" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -19,7 +19,7 @@
 
 	/* Defaults in page units. surf = surface id from SURFACES (sets mu; "dimple" = tip held in one spot).
 	   start: auto = the steady start the surface allows (tip still if friction can hold it, else centre of mass still). */
-	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', stop: 0, tipr: 0, rmodel: 'main', g: 9.81, T: 30 };
+	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', stop: 0, stopU: 's', tipr: 0, rmodel: 'main', g: 9.81, T: 30 };
 	/* tipr = radius of a rounded (ball) tip in mm, 0 = sharp point. h = from the bottom of the tip to the disc centre along the axis.
 	   The lever arm used everywhere, p.l, is from the ball's centre to the centre of mass: l = h - a. rmodel: rising model (only 'main' = mainstream for now). */
 
@@ -46,7 +46,7 @@
 		var I = G.inertia(p.m, p.R, p.t, p.l); p.I3 = I.I3; p.I1c = I.I1c; p.I1 = I.I1;
 		/* (15) spin friction: a steady torque tau0 along the axis that would stop the spin after u.stop seconds (0 = off) */
 		p.stop = +u.stop || 0; p.tau0 = p.stop > 0 ? p.I3 * p.w3 / p.stop : 0;
-		if (p.stop > 0) p.T = Math.min(240, Math.max(p.T, p.stop * 1.05));
+		if (p.stop > 0) p.T = Math.min(3700, Math.max(p.T, p.stop * 1.05));
 		p.mgl = p.m * p.g * p.l;
 		p.start = G.startMode(p, u.start || 'auto');
 		return p;
@@ -237,8 +237,8 @@
 	   {t, th, ph, phd, w3, x, y, z (centre of mass), tx, ty (tip), slip, N, E, q} */
 	G.runner = function (p, opt) {
 		opt = opt || {};
-		var dt = opt.dt || 2e-4, rec = opt.rec || 0.01, T = opt.T || p.T, ini = G.initial(p), y = ini.y, t = 0, rows = [], ft = G.fallTilt(p);
-		var r = { rows: rows, done: false, end: '', W0: ini.W0, I1e: ini.I1e, mode: ini.mode, note: ini.note, minN: Infinity, maxSlip: 0, fallTilt: ft };
+		var T0 = opt.T || p.T, dt = opt.dt || 2e-4, rec = opt.rec || (T0 > 120 ? 0.05 : 0.01), T = T0, ini = G.initial(p), y = ini.y, t = 0, rows = [], ft = G.fallTilt(p);
+		var r = { rec: rec, rows: rows, done: false, end: '', W0: ini.W0, I1e: ini.I1e, mode: ini.mode, note: ini.note, minN: Infinity, maxSlip: 0, fallTilt: ft };
 		var nextRec = 0, unw = 0, lastPh = null;
 		function record() {
 			var info = {}; G.deriv(p, y, info);

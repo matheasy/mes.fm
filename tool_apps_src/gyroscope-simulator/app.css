@@ -195,3 +195,6 @@
 	#gy .gy-sim.gy-lay-over > .gy-head {top:1.5em;}
 	#gy .gy-sim.gy-lay-over .gy-head .gy-btn, #gy .gy-sim.gy-lay-over .gy-head select, #gy .gy-sim.gy-lay-over .gy-head input[type=text] {background:#16233d;color:#e8ecf5;border-color:#2a3550;}
 	#gy .gy-sim.gy-lay-over .gy-head .gy-btn--pri {background:#0e7490;border-color:#22b8d8;color:#fff;}
+	.gy-tu {font:inherit;font-size:0.8em;padding:0.15em 0.5em;margin-left:0.3em;border-radius:999px;border:1px solid var(--gy-cardb);background:transparent;color:var(--gy-ink);cursor:pointer;white-space:nowrap;}
+	.gy-qnear select {font:inherit;font-weight:700;padding:0.15em 0.3em;border-radius:0.35em;border:1px solid var(--gy-cardb);background:var(--gy-eqb);color:var(--gy-ink);margin-left:0.25em;}
+	.gy-qnear[hidden] {display:none !important;}
