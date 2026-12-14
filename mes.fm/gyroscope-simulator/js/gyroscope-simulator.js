@@ -399,7 +399,8 @@
 			if (q.k === 'mu') i.el.hidden = U.surf === 'dimple';
 		});
 		$('gy-qrm').value = U.rmodel || 'main';
-		document.querySelectorAll('.gy-rmnote').forEach(function (el) { el.innerHTML = U.tipr > 0 ? 'rounded tip: it can rise if the spin is above (17)' : '<b>sharp tip: cannot rise in this model.</b> Set a tip radius above 0'; el.classList.toggle('gy-rmnote--warn', !(U.tipr > 0)); });
+		document.querySelectorAll('.gy-rmnote').forEach(function (el) { var pp = G.si(U), rs = Math.round(G.rpm(G.riseSpin(pp)));
+			el.innerHTML = U.tipr > 0 ? 'rounded tip: rises if the spin is above <b>' + rs.toLocaleString('en-US') + ' rpm</b> (equation 17) · ' + (pp.w3 > G.riseSpin(pp) ? 'yours is above it' : 'yours is below it, so it sinks') : '<b>sharp tip: cannot rise in this model.</b> Set a tip radius above 0'; el.classList.toggle('gy-rmnote--warn', !(U.tipr > 0)); });
 		document.querySelectorAll('.gy-model').forEach(function (b) { b.innerHTML = 'Model: disc on a <b>weightless stem</b>, ' + (U.tipr > 0 ? '<b>rounded tip</b> a = ' + U.tipr + ' mm' : 'sharp tip') + ' ⓘ'; });
 		var dim = U.surf === 'dimple'; $('gy-qdim').setAttribute('aria-pressed', String(dim));
 		$('gy-qnear').innerHTML = dim ? 'tip held: no sliding at all' : 'closest to <b>' + nearest(U.mu).name + '</b> (' + nearest(U.mu).mu + ')';
@@ -854,6 +855,7 @@
 			$('gy-tgc').setAttribute('aria-pressed', String(!st.c)); $('gy-tgn').setAttribute('aria-pressed', String(!st.n));
 			var up = '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 6.5L6 2l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', dn = up.replace('M1.5 6.5L6 2l4.5 4.5', 'M1.5 1.5L6 6l4.5-4.5');
 			$('gy-tgc').innerHTML = st.c ? dn : up; $('gy-tgn').innerHTML = st.n ? up : dn;
+			if (sim.classList.contains('gy-lay-over')) { $('gy-tgc').innerHTML = st.c ? dn : up; }
 			$('gy-tgc').title = $('gy-tgc').ariaLabel = st.c ? 'Show the controls' : 'Hide the controls';
 			$('gy-tgn').title = $('gy-tgn').ariaLabel = st.n ? 'Show the laws and numbers' : 'Hide the laws and numbers';
 			try { localStorage.setItem('mes-gyroscope:view', JSON.stringify(st)); } catch (e) { /* */ }
@@ -861,7 +863,7 @@
 		}
 		$('gy-tgc').addEventListener('click', function () { st.c = !st.c; apply(); });
 		/* layout: bar on top (default), side panel, or controls over the picture (they fade when the mouse is still) */
-		function lay() { var l = st.l || 'top'; sim.classList.toggle('gy-lay-side', l === 'side'); sim.classList.toggle('gy-lay-over', l === 'over'); $('gy-lay').value = l; dirty = true; setTimeout(function () { dirty = true; }, 80); }
+		function lay() { var l = st.l || 'top'; sim.classList.toggle('gy-lay-side', l === 'side'); sim.classList.toggle('gy-lay-over', l === 'over'); $('gy-lay').value = l; apply(); dirty = true; setTimeout(function () { dirty = true; }, 80); }
 		$('gy-lay').addEventListener('change', function () { st.l = this.value; try { localStorage.setItem('mes-gyroscope:view', JSON.stringify(st)); } catch (e) { /* */ } lay(); });
 		var fadeT = 0;
 		function wake() { sim.classList.remove('gy-faded'); clearTimeout(fadeT); fadeT = setTimeout(function () { if (sim.classList.contains('gy-lay-over') && !sim.querySelector('.gy-head:hover, .gy-head :focus')) sim.classList.add('gy-faded'); }, 2500); }

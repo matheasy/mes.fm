@@ -189,6 +189,9 @@
 	#gy .gy-sim.gy-lay-over > .gy-head .gy-simctl {margin:0;}
 	#gy .gy-sim.gy-lay-over.gy-faded > .gy-head {opacity:0.12;}
 	#gy .gy-sim.gy-lay-over.gy-faded > .gy-head:hover {opacity:1;}
-	#gy .gy-sim.gy-lay-over > .gy-edge--top {display:none;}
+	#gy .gy-sim.gy-lay-over > .gy-edge--top {position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:7;border-radius:0 0 0.6em 0.6em;border-top:0;margin:0;}
+	#gy .gy-sim.gy-lay-over.gy-noctl > .gy-head {display:none;}
+	#gy .gy-sim.gy-lay-over .gy-status {top:auto;bottom:1.9em;}
+	#gy .gy-sim.gy-lay-over > .gy-head {top:1.5em;}
 	#gy .gy-sim.gy-lay-over .gy-head .gy-btn, #gy .gy-sim.gy-lay-over .gy-head select, #gy .gy-sim.gy-lay-over .gy-head input[type=text] {background:#16233d;color:#e8ecf5;border-color:#2a3550;}
 	#gy .gy-sim.gy-lay-over .gy-head .gy-btn--pri {background:#0e7490;border-color:#22b8d8;color:#fff;}

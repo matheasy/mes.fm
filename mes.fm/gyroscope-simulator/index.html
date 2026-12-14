@@ -496,7 +496,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#gy .gy-sim.gy-lay-over > .gy-head .gy-simctl {margin:0;}
 	#gy .gy-sim.gy-lay-over.gy-faded > .gy-head {opacity:0.12;}
 	#gy .gy-sim.gy-lay-over.gy-faded > .gy-head:hover {opacity:1;}
-	#gy .gy-sim.gy-lay-over > .gy-edge--top {display:none;}
+	#gy .gy-sim.gy-lay-over > .gy-edge--top {position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:7;border-radius:0 0 0.6em 0.6em;border-top:0;margin:0;}
+	#gy .gy-sim.gy-lay-over.gy-noctl > .gy-head {display:none;}
+	#gy .gy-sim.gy-lay-over .gy-status {top:auto;bottom:1.9em;}
+	#gy .gy-sim.gy-lay-over > .gy-head {top:1.5em;}
 	#gy .gy-sim.gy-lay-over .gy-head .gy-btn, #gy .gy-sim.gy-lay-over .gy-head select, #gy .gy-sim.gy-lay-over .gy-head input[type=text] {background:#16233d;color:#e8ecf5;border-color:#2a3550;}
 	#gy .gy-sim.gy-lay-over .gy-head .gy-btn--pri {background:#0e7490;border-color:#22b8d8;color:#fff;}
 
@@ -1271,7 +1274,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=18" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=20" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
