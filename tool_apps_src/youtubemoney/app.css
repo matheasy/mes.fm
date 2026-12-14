@@ -36,3 +36,22 @@
 		#ym .ym-anim .ymc-grow {transform-box:fill-box;transform-origin:left center;animation:ymc-grow .6s ease-out both;}
 		@keyframes ymc-grow {from {transform:scaleX(0);} to {transform:scaleX(1);}}
 	}
+
+	/* narrow boxes (dashboard columns, phones): fit the tables instead of scrolling sideways */
+	#ym .tu-table-wrap {container-type:inline-size;}
+	@container (max-width: 30em) {
+		#ym .tu-table {font-size:0.86em;}
+		#ym .tu-table th, #ym .tu-table td {padding:0.45em 0.35em;}
+		#ym .tu-table td:first-child {white-space:normal;}
+		#ym .tu-table th {letter-spacing:0;}
+	}
+	/* sortable topic table */
+	#ym #ym-rpm-table th {cursor:pointer;user-select:none;}
+	#ym #ym-rpm-table th:hover {color:#cc1f1f;}
+	#ym #ym-rpm-table th .ym-ar {display:inline-block;width:0.9em;font-size:0.9em;opacity:0.85;}
+	body.dark-mode #ym #ym-rpm-table th:hover {color:#ff8a8a;}
+	@container (max-width: 24em) {
+		#ym .tu-table {font-size:0.78em;}
+		#ym .tu-table th, #ym .tu-table td {padding:0.4em 0.22em;}
+		#ym .tu-table th {font-size:0.8em;}
+	}

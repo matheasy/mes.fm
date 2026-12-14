@@ -265,12 +265,12 @@
 
 	/* ---------- state <-> controls / url ---------- */
 	function readControls() {
-		st.v = $("ym-views").value; st.per = $("ym-per").value; st.vpm = $("ym-vpm").value; st.n = $("ym-niche").value; st.geo = $("ym-geo").value;
-		st.rpm = $("ym-rpm").value; st.g = $("ym-goal").value; st.gp = $("ym-goalper").value; st.gr = $("ym-growth").value;
+		st.v = $("ym-views").value.replace(/,/g, ""); st.per = $("ym-per").value; st.vpm = $("ym-vpm").value; st.n = $("ym-niche").value; st.geo = $("ym-geo").value;
+		st.rpm = $("ym-rpm").value; st.g = $("ym-goal").value.replace(/,/g, ""); st.gp = $("ym-goalper").value; st.gr = $("ym-growth").value;
 	}
 	function writeControls() {
-		$("ym-views").value = st.v; $("ym-per").value = st.per; $("ym-vpm").value = st.vpm; $("ym-niche").value = st.n; $("ym-geo").value = st.geo;
-		$("ym-rpm").value = st.rpm; $("ym-goal").value = st.g; $("ym-goalper").value = st.gp;
+		$("ym-views").value = withCommas(st.v); $("ym-per").value = st.per; $("ym-vpm").value = st.vpm; $("ym-niche").value = st.n; $("ym-geo").value = st.geo;
+		$("ym-rpm").value = st.rpm; $("ym-goal").value = withCommas(st.g, true); $("ym-goalper").value = st.gp;
 			st.gr = String(Math.max(0, Math.min(20, parseFloat(st.gr) || 0))); $("ym-growth").value = st.gr;
 		[].forEach.call($("ym-mode").children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === st.mode)); });
 		[].forEach.call($("ym-format").children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-format") === st.f)); });
@@ -311,12 +311,56 @@
 		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(msg); }, fallback); else fallback();
 	}
 
+	/* ---------- topic table: sortable (click a heading; again = reverse; third = original order) ---------- */
+	var rsort = { c: -1, d: 1 };
+	try { var rs0 = JSON.parse(localStorage.getItem(KEY + ":rsort") || "null"); if (rs0 && rs0.c >= 0 && rs0.c <= 3) rsort = rs0; } catch (e) {}
+	function drawRpmTable() {
+		var rows = NICHES.slice(1).map(function (n, i) { return { id: n[0], name: n[1], v: [n[1], n[2], n[3], n[4]], i: i }; });
+		rows.push({ id: "shorts", name: "YouTube Shorts (any topic)", v: ["YouTube Shorts (any topic)", SHORTS[0], SHORTS[1], SHORTS[2]], i: 999 });
+		if (rsort.c >= 0) rows.sort(function (a, b) { var x = a.v[rsort.c], y = b.v[rsort.c]; var r = rsort.c === 0 ? String(x).localeCompare(String(y)) : x - y; return (r || a.i - b.i) * rsort.d; });
+		var H = ["Topic", "Low", "Typical", "High"];
+		$("ym-rpm-table").innerHTML = "<thead><tr>" + H.map(function (h, c) {
+			var on = rsort.c === c, ar = on ? (rsort.d > 0 ? "\u25B2" : "\u25BC") : "";
+			return '<th data-c="' + c + '" tabindex="0" aria-sort="' + (on ? (rsort.d > 0 ? "ascending" : "descending") : "none") + '" title="Sort by ' + h.toLowerCase() + '">' + h + '<span class="ym-ar">' + ar + "</span></th>";
+		}).join("") + "</tr></thead><tbody>" +
+			rows.map(function (r) { return '<tr data-n="' + r.id + '"><td>' + esc(r.name) + "</td><td>" + money(r.v[1]) + "</td><td>" + money(r.v[2]) + "</td><td>" + money(r.v[3]) + "</td></tr>"; }).join("") + "</tbody>";
+		if (typeof render === "function" && st.n) $("ym-rpm-table").querySelectorAll("tbody tr").forEach(function (tr) { tr.classList.toggle("is-active", tr.getAttribute("data-n") === st.n && st.f === "long" && !(st.rpm !== "" && num(st.rpm) > 0)); });
+	}
+	function sortRpm(c) {
+		if (rsort.c !== c) rsort = { c: c, d: c === 0 ? 1 : -1 };
+		else if (rsort.d === (c === 0 ? 1 : -1)) rsort.d = -rsort.d;
+		else rsort = { c: -1, d: 1 };
+		try { localStorage.setItem(KEY + ":rsort", JSON.stringify(rsort)); } catch (e) {}
+		drawRpmTable();
+	}
+
+	/* ---------- big numbers with commas while typing (60000000 -> 60,000,000), caret kept ---------- */
+	function commaInput(el, dec) {
+		el.addEventListener("input", function () {
+			var v = el.value, re = dec ? /^[\d,]*(\.\d*)?$/ : /^[\d,]*$/;
+			if (!v || !re.test(v)) return; /* "1.5m", "2k" etc. stay as typed */
+			var pos = el.selectionStart == null ? v.length : el.selectionStart;
+			var before = v.slice(0, pos).replace(/,/g, "").length;
+			var parts = v.replace(/,/g, "").split("."), ip = parts[0].replace(/^0+(?=\d)/, "");
+			var out = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts.length > 1 ? "." + parts[1] : "");
+			if (out === v) return;
+			el.value = out;
+			var n = 0, p = 0; while (p < out.length && n < before) { if (out[p] !== ",") n++; p++; }
+			try { el.setSelectionRange(p, p); } catch (e) {}
+		});
+	}
+	function withCommas(v, dec) {
+		v = String(v == null ? "" : v);
+		var re = dec ? /^\d+(\.\d*)?$/ : /^\d+$/;
+		if (!re.test(v.replace(/,/g, ""))) return v;
+		var parts = v.replace(/,/g, "").split(".");
+		return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts.length > 1 ? "." + parts[1] : "");
+	}
+
 	function init() {
 		for (var k in DEF) st[k] = DEF[k];
 		$("ym-niche").innerHTML = NICHES.map(function (n) { return '<option value="' + n[0] + '">' + esc(n[1]) + "</option>"; }).join("");
-		$("ym-rpm-table").innerHTML = '<thead><tr><th>Topic</th><th>Low</th><th>Typical</th><th>High</th></tr></thead><tbody>' +
-			NICHES.slice(1).map(function (n) { return '<tr data-n="' + n[0] + '"><td>' + esc(n[1]) + "</td><td>" + money(n[2]) + "</td><td>" + money(n[3]) + "</td><td>" + money(n[4]) + "</td></tr>"; }).join("") +
-			'<tr data-n="shorts"><td>YouTube Shorts (any topic)</td><td>' + money(SHORTS[0]) + "</td><td>" + money(SHORTS[1]) + "</td><td>" + money(SHORTS[2]) + "</td></tr></tbody>";
+		drawRpmTable();
 		$("ym-examples").innerHTML = EXAMPLES.map(function (e, i) { return '<button type="button" class="tu-chip" data-i="' + i + '">' + e.label + "</button>"; }).join("");
 
 		// saved settings, then the URL (the URL wins)
@@ -344,17 +388,20 @@
 			}).catch(function () {});
 		}
 
+		commaInput($("ym-views")); commaInput($("ym-goal"), true);
 		["ym-views", "ym-vpm", "ym-rpm", "ym-goal", "ym-growth"].forEach(function (id) { $(id).addEventListener("input", sync); });
 		["ym-per", "ym-niche", "ym-geo", "ym-goalper"].forEach(function (id) { $(id).addEventListener("change", sync); });
 		$("ym-mode").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setState({ mode: b.getAttribute("data-mode") }); });
 		$("ym-format").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setState({ f: b.getAttribute("data-format") }); });
 		$("ym-examples").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { var ex = EXAMPLES[+b.getAttribute("data-i")].s; setState({ mode: "earn", v: ex.v, f: ex.f, per: ex.per, rpm: "" }); } });
 		$("ym-rpm-table").addEventListener("click", function (e) {
+			var th = e.target.closest("th[data-c]"); if (th) { sortRpm(+th.getAttribute("data-c")); return; }
 			var tr = e.target.closest("tr[data-n]"); if (!tr) return;
 			var n = tr.getAttribute("data-n");
 			setState(n === "shorts" ? { f: "shorts", rpm: "" } : { f: "long", n: n, rpm: "" });
 			window.scrollTo({ top: $("ym").getBoundingClientRect().top + window.pageYOffset - 80, behavior: "smooth" });
 		});
+		$("ym-rpm-table").addEventListener("keydown", function (e) { var th = e.target.closest("th[data-c]"); if (th && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); var c = +th.getAttribute("data-c"); sortRpm(c); var again = $("ym-rpm-table").querySelector('th[data-c="' + c + '"]'); if (again) again.focus(); } });
 		function pickTopic(g) { var n = g && g.getAttribute("data-n"); if (n) setState(n === "shorts" ? { f: "shorts", rpm: "" } : { f: "long", n: n, rpm: "" }); }
 		$("ymc-niche").addEventListener("click", function (e) { pickTopic(e.target.closest("[data-n]")); });
 		$("ymc-niche").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { var g = e.target.closest("[data-n]"); if (g) { e.preventDefault(); var id = g.getAttribute("data-n"); pickTopic(g); var again = $("ymc-niche").querySelector('[data-n="' + id + '"]'); if (again) again.focus(); } } });
