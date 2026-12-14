@@ -189,6 +189,7 @@
 		"{n} pts": "{n} pts",
 		"{n} skipped (check the grade)": "{n} ignoradas (confira a nota)",
 		"{s} scale": "escala {s}",
-		"{t} GPA": "GPA {t}"
+		"{t} GPA": "GPA {t}",
+		"My GPA: {g}": "Meu GPA: {g}"
 	}
 }

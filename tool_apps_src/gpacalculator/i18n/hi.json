@@ -187,6 +187,7 @@
 		"{n} pts": "{n} पॉइंट",
 		"{n} skipped (check the grade)": "{n} छोड़े गए (ग्रेड जाँचें)",
 		"{s} scale": "{s} स्केल",
-		"{t} GPA": "{t} GPA"
+		"{t} GPA": "{t} GPA",
+		"My GPA: {g}": "मेरा GPA: {g}"
 	}
 }

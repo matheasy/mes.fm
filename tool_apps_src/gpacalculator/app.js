@@ -350,6 +350,8 @@
 	}
 
 	/* ---------- save and share ---------- */
+	/* "Share your result" in the comment box (mes-comments.js, 2026-12-13): the link to this term, or null while there is no GPA yet */
+	window.MESShareLink = function () { var t = last && last.t; return t && t.gpa != null ? { url: location.origin + PAGE + "?s=" + GP.encode(ws, true), text: T("My GPA: {g}", { g: t.gpa.toFixed(2) }) } : null; };
 	function link(onlyCur, what) { var url = location.origin + PAGE + "?s=" + GP.encode(ws, onlyCur); copy(url, T("Link copied: {w}", { w: what })); notice(url.length > 6000 ? T("That link is {n} characters long; a few chat apps cut long links.", { n: url.length.toLocaleString() }) : ""); }
 	$("gp-link-all").onclick = function () { link(false, T("everything")); };
 	$("gp-link-one").onclick = function () { link(true, T("this term")); };
