@@ -170,3 +170,6 @@
 	@keyframes gyGlow {0%,100% {box-shadow:0 0 0 0 rgba(34,184,216,.0);} 50% {box-shadow:0 0 0 5px rgba(34,184,216,.45);}}
 	#gy .gy-btn--pri.gy-wait {animation:gyGlow 1.4s ease-in-out infinite;}
 	@media (prefers-reduced-motion: reduce) {#gy .gy-btn--pri.gy-wait {animation:none;outline:2px solid #22b8d8;}}
+	.gy-rmnote {font-size:0.86em;color:var(--gy-mut);}
+	#gy .gy-rmnote--warn {color:#b45309;} html body.dark-mode #gy .gy-rmnote--warn {color:#fbbf24;}
+	.gy-warnline {padding:0.45em 0.7em;border-left:4px solid #d97706;background:rgba(217,119,6,.1);border-radius:0.3em;}

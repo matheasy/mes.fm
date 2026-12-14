@@ -74,7 +74,7 @@
 		var box = $('gy-simctl'), html = '';
 		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" class="gy-qn" inputmode="decimal" autocomplete="off" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span></label>'; });
 		html += '<span class="gy-qnear" id="gy-qnear"></span><button type="button" class="gy-btn gy-qdim" id="gy-qdim" aria-pressed="false" title="The tip sits in a small dip and cannot slide">Tip held (dimple)</button>';
-		html += '<label class="gy-q"><span>Rising model</span><select id="gy-qrm" aria-label="Rising model"><option value="main">Mainstream</option><option value="claude" disabled>Claude AI (later)</option><option value="mes" disabled>MES (later)</option><option value="owen" disabled>Owen Liang (later)</option></select></label>';
+		html += '<label class="gy-q"><span>Rising model</span><select id="gy-qrm" aria-label="Rising model"><option value="main">Mainstream</option><option value="claude" disabled>Claude AI (later)</option><option value="mes" disabled>MES (later)</option><option value="owen" disabled>Owen Liang (later)</option></select></label><span class="gy-rmnote" id="gy-qrmnote"></span>';
 		html += '<span class="gy-qom" id="gy-qom"></span>';
 		html += '<button type="button" class="gy-model" data-proof="pfm" title="What the model leaves out">Model: disc on a <b>weightless stem</b>, sharp tip ⓘ</button>';
 		box.innerHTML = html;
@@ -114,6 +114,7 @@
 			if (q.k === 'mu') i.el.hidden = U.surf === 'dimple';
 		});
 		$('gy-qrm').value = U.rmodel || 'main';
+		document.querySelectorAll('.gy-rmnote').forEach(function (el) { el.innerHTML = U.tipr > 0 ? 'rounded tip: it can rise if the spin is above (17)' : '<b>sharp tip: cannot rise in this model.</b> Set a tip radius above 0'; el.classList.toggle('gy-rmnote--warn', !(U.tipr > 0)); });
 		document.querySelectorAll('.gy-model').forEach(function (b) { b.innerHTML = 'Model: disc on a <b>weightless stem</b>, ' + (U.tipr > 0 ? '<b>rounded tip</b> a = ' + U.tipr + ' mm' : 'sharp tip') + ' ⓘ'; });
 		var dim = U.surf === 'dimple'; $('gy-qdim').setAttribute('aria-pressed', String(dim));
 		$('gy-qnear').innerHTML = dim ? 'tip held: no sliding at all' : 'closest to <b>' + nearest(U.mu).name + '</b> (' + nearest(U.mu).mu + ')';
@@ -129,6 +130,7 @@
 			if (f.k === 'mu' || f.k === 'start') i.el.hidden = U.surf === 'dimple';
 		});
 		inputs.tilt.n.max = mt;
+		if (!inputs.rmodel.el.querySelector('.gy-rmnote')) inputs.rmodel.el.insertAdjacentHTML('beforeend', '<small class="gy-rmnote"></small>');
 		inputs.tilt.el.querySelector('.gy-fl small') || inputs.tilt.el.querySelector('.gy-fl').insertAdjacentHTML('beforeend', '<small></small>');
 		inputs.tilt.el.querySelector('.gy-fl small').textContent = 'max ' + mt + '° (rim touches)';
 		if (qin.rpm) syncQuick();
@@ -336,13 +338,18 @@
 	/* where the views look: the centre of mass averaged over the last 1.5 s, so a top that wanders or rolls away stays in view
 	   (a precessing top's circle averages to its middle, so the view stays still then) */
 	function focAt(t) {
-		var i1 = idx(t), i0 = Math.max(0, i1 - 150), sx = 0, sy = 0, n = 0;
-		for (var i = i0; i <= i1; i += 3) { sx += rows[i].x; sy += rows[i].y; n++; }
-		if (!n) return [0, 0];
-		/* never more than one precession radius behind where the centre of mass is now */
-		var q = rows[i1], dx = sx / n - q.x, dy = sy / n - q.y, dd = Math.hypot(dx, dy), lim = Math.max(0.01, P.l * Math.sin(P.th));
+		function avg(i1, h) {
+			var a0 = Math.max(0, i1 - h), b0 = Math.min(rows.length - 1, i1 + h), sx = 0, sy = 0, n = 0;
+			for (var i = a0; i <= b0; i++) { sx += rows[i].x; sy += rows[i].y; n++; }
+			return [sx / n, sy / n];
+		}
+		/* the centre of mass, smoothed over 0.1 s (takes out the shaking) ... */
+		var i1 = idx(t), cur = avg(i1, 5);
+		/* ... and the middle of one precession turn round it, at most one precession radius away (a top precessing in place keeps the view still) */
+		var W = Math.abs(run.W0) || G.fastOmega(P), half = Math.max(25, Math.min(200, Math.round(Math.PI / W / 0.01))), mid = avg(i1, half);
+		var dx = mid[0] - cur[0], dy = mid[1] - cur[1], dd = Math.hypot(dx, dy), lim = Math.max(0.005, P.l * Math.sin(P.th));
 		if (dd > lim) { dx *= lim / dd; dy *= lim / dd; }
-		return [q.x + dx, q.y + dy];
+		return [cur[0] + dx, cur[1] + dy];
 	}
 	var FOC = [0, 0];
 	function project(cv) {
@@ -350,7 +357,7 @@
 		var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), d = [cp * Math.sin(cam.yaw), -cp * Math.cos(cam.yaw), sp];
 		var foc = [FOC[0], FOC[1], P.l * 0.45], pos = [foc[0] + Dc * d[0], foc[1] + Dc * d[1], foc[2] + Dc * d[2]];
 		var f = [-d[0], -d[1], -d[2]], r = norm(cross(f, [0, 0, 1])), u = cross(r, f), F = 0.32 * Math.min(W, H) * Dc / ext * cam.zoom;
-		return { pos: pos, p: function (q) { var x = q[0] - pos[0], y = q[1] - pos[1], z = q[2] - pos[2], zz = x * f[0] + y * f[1] + z * f[2]; return [W / 2 + F * (x * r[0] + y * r[1] + z * r[2]) / zz, H / 2 - F * (x * u[0] + y * u[1] + z * u[2]) / zz]; } };
+		return { pos: pos, Dc: Dc, z: function (q) { return (q[0] - pos[0]) * f[0] + (q[1] - pos[1]) * f[1] + (q[2] - pos[2]) * f[2]; }, p: function (q) { var x = q[0] - pos[0], y = q[1] - pos[1], z = q[2] - pos[2], zz = x * f[0] + y * f[1] + z * f[2]; return [W / 2 + F * (x * r[0] + y * r[1] + z * r[2]) / zz, H / 2 - F * (x * u[0] + y * u[1] + z * u[2]) / zz]; } };
 	}
 	function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 	function norm(a) { var n = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; }
@@ -364,14 +371,22 @@
 		var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1220'); g.addColorStop(1, '#16233d'); c.fillStyle = g; c.fillRect(0, 0, W, H);
 		/* glass: square with a 1 cm grid */
 		/* fixed to the ground (centred on where the tip started), sized once for the whole run, so it never moves */
-		var gs = Math.max(0.06, Math.ceil((P.l + Rr) * 1.6 * 100) / 100), step = 0.01;
-		var gx0 = Math.round((FOC[0] - gs) / 0.02) * 0.02, gy0 = Math.round((FOC[1] - gs) / 0.02) * 0.02;
-		poly(c, [P3([gx0, gy0, 0]), P3([gx0 + 2 * gs, gy0, 0]), P3([gx0 + 2 * gs, gy0 + 2 * gs, 0]), P3([gx0, gy0 + 2 * gs, 0])]);
-		c.fillStyle = 'rgba(120,170,230,.10)'; c.fill();
-		c.strokeStyle = 'rgba(180,210,255,.12)'; c.lineWidth = 1;
-		for (var k = 0; k <= 2 * gs / step + 1e-9; k++) {
-			var a = P3([gx0 + k * step, gy0, 0]), b = P3([gx0 + k * step, gy0 + 2 * gs, 0]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
-			a = P3([gx0, gy0 + k * step, 0]); b = P3([gx0 + 2 * gs, gy0 + k * step, 0]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+		/* a big floor fixed to the ground: lines every 1 cm (every 10 cm brighter) at fixed places, fading out with distance, so there is no edge to jump */
+		var FR = pj.Dc * 1.3, step = 0.01, near = pj.Dc * 0.12, k0x = Math.floor((FOC[0] - FR) / step), k0y = Math.floor((FOC[1] - FR) / step), nk = Math.ceil(2 * FR / step), SEG = 10;
+		c.lineWidth = 1;
+		function gline(x0, y0, x1, y1, major) {
+			for (var sg = 0; sg < SEG; sg++) {
+				var u0 = sg / SEG, u1 = (sg + 1) / SEG, A = [x0 + (x1 - x0) * u0, y0 + (y1 - y0) * u0, 0], B = [x0 + (x1 - x0) * u1, y0 + (y1 - y0) * u1, 0];
+				if (pj.z(A) < near || pj.z(B) < near) continue;
+				var dm = Math.hypot((A[0] + B[0]) / 2 - FOC[0], (A[1] + B[1]) / 2 - FOC[1]) / FR; if (dm >= 1) continue;
+				var al = (major ? 0.3 : 0.13) * (1 - dm) * (1 - dm), pa = P3(A), pb = P3(B);
+				c.strokeStyle = 'rgba(180,210,255,' + al.toFixed(3) + ')'; c.beginPath(); c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); c.stroke();
+			}
+		}
+		for (var k = 0; k <= nk; k++) {
+			var kx = k0x + k, ky = k0y + k;
+			gline(kx * step, FOC[1] - FR, kx * step, FOC[1] + FR, kx % 10 === 0);
+			gline(FOC[0] - FR, ky * step, FOC[0] + FR, ky * step, ky % 10 === 0);
 		}
 		var M = G.qmat(row.q), e3 = [M[2], M[5], M[8]], cen = [row.x, row.y, row.z], tip = add(cen, e3, -l);
 		var n1 = Math.hypot(e3[0], e3[1]) > 1e-6 ? norm(cross([0, 0, 1], e3)) : [1, 0, 0], n2 = cross(e3, n1);
@@ -382,10 +397,20 @@
 		c.fillStyle = 'rgba(0,0,0,.35)'; poly(c, rimB.map(function (q) { return P3([q[0], q[1], 0]); })); c.fill();
 		/* trails: tip on the glass and centre of mass, last 3 s */
 		var i0 = Math.max(0, Math.round(row.t / 0.01) - 300), i1 = Math.round(row.t / 0.01);
+		/* trail: only the part near the top and in front of the camera (a top that travels leaves the rest behind) */
+		function trail(pt) {
+			var pen = false; c.beginPath();
+			for (var j = i0; j <= i1 && j < rows.length; j++) {
+				var w = pt(rows[j]);
+				if (pj.z(w) < FR * 0.1 || Math.hypot(w[0] - FOC[0], w[1] - FOC[1]) > FR) { pen = false; continue; }
+				var q = P3(w); if (pen) c.lineTo(q[0], q[1]); else { c.moveTo(q[0], q[1]); pen = true; }
+			}
+			c.stroke();
+		}
 		c.lineWidth = 1.5; c.strokeStyle = 'rgba(251,146,60,.85)'; c.beginPath();
-		for (var j = i0; j <= i1 && j < rows.length; j++) { var q = P3([rows[j].tx, rows[j].ty, 0]); if (j === i0) c.moveTo(q[0], q[1]); else c.lineTo(q[0], q[1]); } c.stroke();
+		trail(function (r) { return [r.tx, r.ty, 0]; });
 		c.strokeStyle = 'rgba(124,178,255,.8)'; c.beginPath();
-		for (j = i0; j <= i1 && j < rows.length; j++) { q = P3([rows[j].x, rows[j].y, rows[j].z]); if (j === i0) c.moveTo(q[0], q[1]); else c.lineTo(q[0], q[1]); } c.stroke();
+		trail(function (r) { return [r.x, r.y, r.z]; });
 		/* vertical through the tip */
 		var v0 = P3(tip), v1 = P3(add(tip, [0, 0, 1], l * 1.6)); c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.moveTo(v0[0], v0[1]); c.lineTo(v1[0], v1[1]); c.stroke(); c.setLineDash([]);
 		var seeTop = (e3[0] * (pj.pos[0] - cen[0]) + e3[1] * (pj.pos[1] - cen[1]) + e3[2] * (pj.pos[2] - cen[2])) > 0;
