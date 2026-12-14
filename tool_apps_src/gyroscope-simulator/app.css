@@ -153,3 +153,12 @@
 	.gy-model {font:inherit;font-size:0.84em;padding:0.2em 0.7em;border-radius:999px;border:1px solid #d97706;background:rgba(217,119,6,.12);color:var(--gy-ink);cursor:pointer;}
 	html body.dark-mode #gy .gy-model {border-color:#fbbf24;background:rgba(251,191,36,.14);color:#fde68a;}
 	.gy-model--par {display:block;margin:0.4em 0 0.2em;}
+	/* text size (A- / A+ in the simulator bar) */
+	#gy .gy-sim {font-size:calc(1em * var(--gy-fs, 1));}
+	.gy-fsz {display:inline-flex;gap:0.15em;}
+	.gy-fsz .gy-btn {padding:0.3em 0.55em;}
+	.gy-fsv {min-width:3.6em;font-variant-numeric:tabular-nums;}
+	.gy-qnear {font-size:0.92em;color:var(--gy-mut);}
+	#gy .gy-qnear b {color:var(--gy-ink);}
+	#gy .gy-qdim[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	html body.dark-mode #gy .gy-qdim[aria-pressed="true"] {background:#0e7490;border-color:#22b8d8;}

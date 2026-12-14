@@ -328,11 +328,11 @@
 	}
 
 	/* quick controls inside the simulator box (stay visible in Fill window / full screen) */
-	var QC = [{ k: 'rpm', label: 'Spin' }, { k: 'tilt', label: 'Tilt θ' }, { k: 'mu', label: 'Friction μ' }, { k: 'stop', label: 'Spin stops after' }], qin = {};
+	var QC = [{ k: 'rpm', label: 'Spin' }, { k: 'tilt', label: 'Tilt θ' }, { k: 'stop', label: 'Spin stops after' }, { k: 'mu', label: 'Surface friction μ' }], qin = {};
 	function buildQuick() {
 		var box = $('gy-simctl'), html = '';
 		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="number" class="gy-qn" inputmode="decimal" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span></label>'; });
-		html += '<label class="gy-q gy-q--s"><span>Surface</span><select aria-label="Surface">' + G.SURFACES.map(function (o) { return '<option value="' + o.id + '">' + o.name + (isFinite(o.mu) ? ' (' + o.mu + ')' : '') + '</option>'; }).join('') + '<option value="custom">Your own μ</option></select></label>';
+		html += '<span class="gy-qnear" id="gy-qnear"></span><button type="button" class="gy-btn gy-qdim" id="gy-qdim" aria-pressed="false" title="The tip sits in a small dip and cannot slide">Tip held (dimple)</button>';
 		html += '<span class="gy-qom" id="gy-qom"></span>';
 		html += '<button type="button" class="gy-model" data-proof="pfm" title="What the model leaves out">Model: disc on a <b>weightless stem</b>, sharp tip ⓘ</button>';
 		box.innerHTML = html;
@@ -355,7 +355,14 @@
 			});
 			qin[q.k] = { el: el, r: r, v: nb };
 		});
-		box.querySelector('select').addEventListener('change', function () { var v = this.value; if (v === 'custom') { U.surf = 'custom'; } else { U.surf = v; var sf = G.surface(v); if (sf && isFinite(sf.mu)) U.mu = sf.mu; } changed(); });
+		$('gy-qdim').addEventListener('click', function () { if (U.surf === 'dimple') { U.surf = 'x'; U.surf = nearest(U.mu).id; } else U.surf = 'dimple'; changed(); });
+	}
+	/* the real surface whose friction value is nearest (ratio, so 0.03 is near ice, not near 0) */
+	function nearest(mu) {
+		if (!(mu > 0.012)) return G.surface('none');
+		var best = null, bd = Infinity;
+		G.SURFACES.forEach(function (o) { if (!(o.mu > 0) || !isFinite(o.mu)) return; var d = Math.abs(Math.log(mu / o.mu)); if (d < bd) { bd = d; best = o; } });
+		return best;
 	}
 	function syncQuick() {
 		QC.forEach(function (q) {
@@ -363,14 +370,15 @@
 			if (document.activeElement !== i.v) i.v.value = fmtIn(q.f, U[q.k]);
 			if (q.k === 'mu') i.el.hidden = U.surf === 'dimple';
 		});
-		$('gy-simctl').querySelector('select').value = G.surface(U.surf) ? U.surf : 'custom';
+		var dim = U.surf === 'dimple'; $('gy-qdim').setAttribute('aria-pressed', String(dim));
+		$('gy-qnear').innerHTML = dim ? 'tip held: no sliding at all' : 'closest to <b>' + nearest(U.mu).name + '</b> (' + nearest(U.mu).mu + ')';
 	}
 	function maxTilt() { var p = G.si(Object.assign({}, U, { tilt: 10 })); return Math.floor((G.fallTilt(p) * R2D - 1) * 2) / 2; }
 	function syncFields() {
 		var mt = maxTilt(); if (U.tilt > mt) U.tilt = mt;
 		FIELDS.forEach(function (f) {
 			var i = inputs[f.k];
-			if (f.surf) { i.el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === U.surf)); }); var sf = G.surface(U.surf); $('gy-surfnote').textContent = sf ? sf.note + (isFinite(sf.mu) ? ' (table range ' + sf.range + ')' : '') : 'your own value'; }
+			if (f.surf) { i.el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === U.surf)); }); var sf = G.surface(U.surf); $('gy-surfnote').textContent = sf ? sf.note + (isFinite(sf.mu) ? ' (table range ' + sf.range + ')' : '') : 'your own value: closest to ' + nearest(U.mu).name + ' (' + nearest(U.mu).mu + ')'; }
 			else if (f.seg) i.el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === U[f.k])); });
 			else { var mx = f.k === 'tilt' ? mt : f.max; i.r.value = Math.round(sliderPos(f, Math.min(U[f.k], mx))); if (document.activeElement !== i.n) i.n.value = fmtIn(f, U[f.k]); }
 			if (f.k === 'mu' || f.k === 'start') i.el.hidden = U.surf === 'dimple';
@@ -612,7 +620,7 @@
 		/* angular momentum arrow (direction only) and the tip */
 		var la = P3(add(cen, e3, t / 2 + 0.35 * l)), lb = P3(add(cen, e3, t / 2 + 0.35 * l + 0.6 * l));
 		c.strokeStyle = '#facc15'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(la[0], la[1]); c.lineTo(lb[0], lb[1]); c.stroke();
-		c.fillStyle = '#facc15'; c.font = 'bold 12px system-ui, sans-serif'; c.fillText('L', lb[0] + 4, lb[1]);
+		c.fillStyle = '#facc15'; c.font = 'bold ' + Math.round(12 * FS) + 'px system-ui, sans-serif'; c.fillText('L', lb[0] + 4, lb[1]);
 		c.fillStyle = '#fb923c'; c.beginPath(); c.arc(v0[0], v0[1], 3, 0, 7); c.fill();
 	}
 
@@ -626,7 +634,7 @@
 		var st = ext > 0.08 ? 0.02 : 0.01;
 		c.strokeStyle = 'rgba(180,210,255,.1)'; c.lineWidth = 1;
 		for (var g = -Math.ceil(ext / st) * st; g <= ext + 1e-9; g += st) { c.beginPath(); c.moveTo(X(ctr[0] + g), 0); c.lineTo(X(ctr[0] + g), H); c.stroke(); c.beginPath(); c.moveTo(0, Y(ctr[1] + g)); c.lineTo(W, Y(ctr[1] + g)); c.stroke(); }
-		c.fillStyle = 'rgba(200,215,240,.75)'; c.font = '11px system-ui, sans-serif'; c.fillText('grid ' + st * 100 + ' cm', 6, 14);
+		c.fillStyle = 'rgba(200,215,240,.75)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('grid ' + st * 100 + ' cm', 6, 14);
 		c.setLineDash([5, 4]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(X(ctr[0]), Y(ctr[1]), rr * s, 0, 7); c.stroke(); c.setLineDash([]);
 		var stepI = Math.max(1, Math.floor(i1 / 3000));
 		c.lineWidth = 1.6; c.strokeStyle = 'rgba(251,146,60,.9)'; c.beginPath();
@@ -637,7 +645,7 @@
 		c.strokeStyle = '#e5e7eb'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(row.tx), Y(row.ty)); c.lineTo(X(row.tx + e3[0] * P.l * 1.35), Y(row.ty + e3[1] * P.l * 1.35)); c.stroke();
 		c.fillStyle = '#fb923c'; c.beginPath(); c.arc(X(row.tx), Y(row.ty), 4, 0, 7); c.fill();
 		c.fillStyle = '#7cb2ff'; c.beginPath(); c.arc(X(row.x), Y(row.y), 6, 0, 7); c.fill();
-		c.font = 'bold 14px system-ui, sans-serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(11,18,32,.9)';
+		c.font = 'bold ' + Math.round(14 * FS) + 'px system-ui, sans-serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(11,18,32,.9)';
 		function lab(t, x, y, col) { var w = c.measureText(t).width; x = Math.max(4, Math.min(W - w - 4, x)); y = Math.max(16, Math.min(H - 22, y)); c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); }
 		lab('centre of mass', X(row.x) + 9, Y(row.y) - 9, '#a5c8ff');
 		lab('tip', X(row.tx) + 8, Y(row.ty) + 18, '#fdba74');
@@ -719,6 +727,22 @@
 		cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 		cv.addEventListener('wheel', function (e) { e.preventDefault(); cam.zoom = Math.max(0.3, Math.min(5, cam.zoom * Math.exp(-e.deltaY * 0.0012))); dirty = true; }, { passive: false });
 		cv.addEventListener('dblclick', function () { cam = { yaw: -0.7, pitch: 0.38, zoom: 1 }; dirty = true; });
+	})();
+
+	/* text size of everything in the simulator box (also in Fill window / full screen), saved */
+	var FS = 1;
+	(function () {
+		try { FS = +localStorage.getItem('mes-gyroscope:fs') || 1; } catch (e) { /* */ }
+		function apply() {
+			FS = Math.round(Math.max(0.8, Math.min(2.2, FS)) * 10) / 10;
+			$('gy-sim').style.setProperty('--gy-fs', FS); $('gy-fsr').textContent = Math.round(FS * 100) + '%';
+			try { localStorage.setItem('mes-gyroscope:fs', String(FS)); } catch (e) { /* */ }
+			dirty = true;
+		}
+		$('gy-fsm').addEventListener('click', function () { FS -= 0.1; apply(); });
+		$('gy-fsp').addEventListener('click', function () { FS += 0.1; apply(); });
+		$('gy-fsr').addEventListener('click', function () { FS = 1; apply(); });
+		apply();
 	})();
 
 	/* hide the controls row / the laws + numbers (saved) */

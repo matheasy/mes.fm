@@ -460,6 +460,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.gy-model {font:inherit;font-size:0.84em;padding:0.2em 0.7em;border-radius:999px;border:1px solid #d97706;background:rgba(217,119,6,.12);color:var(--gy-ink);cursor:pointer;}
 	html body.dark-mode #gy .gy-model {border-color:#fbbf24;background:rgba(251,191,36,.14);color:#fde68a;}
 	.gy-model--par {display:block;margin:0.4em 0 0.2em;}
+	/* text size (A- / A+ in the simulator bar) */
+	#gy .gy-sim {font-size:calc(1em * var(--gy-fs, 1));}
+	.gy-fsz {display:inline-flex;gap:0.15em;}
+	.gy-fsz .gy-btn {padding:0.3em 0.55em;}
+	.gy-fsv {min-width:3.6em;font-variant-numeric:tabular-nums;}
+	.gy-qnear {font-size:0.92em;color:var(--gy-mut);}
+	#gy .gy-qnear b {color:var(--gy-ink);}
+	#gy .gy-qdim[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	html body.dark-mode #gy .gy-qdim[aria-pressed="true"] {background:#0e7490;border-color:#22b8d8;}
 
 
 	@media print {
@@ -1067,6 +1076,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 							<label class="gy-inl">Speed <select id="gy-speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></label>
 							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
+							<span class="gy-fsz" role="group" aria-label="Text size"><button type="button" class="gy-btn" id="gy-fsm" title="Smaller text">A−</button><button type="button" class="gy-btn gy-fsv" id="gy-fsr" title="Normal size">100%</button><button type="button" class="gy-btn" id="gy-fsp" title="Bigger text">A+</button></span>
 							<button type="button" class="gy-btn gy-tg" id="gy-tgc" aria-pressed="true" title="Show or hide the sliders">▤ Controls</button>
 							<button type="button" class="gy-btn gy-tg" id="gy-tgn" aria-pressed="true" title="Show or hide the laws and numbers under the picture">≡ Numbers</button>
 						</div>
@@ -1177,7 +1187,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=8" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=9" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
