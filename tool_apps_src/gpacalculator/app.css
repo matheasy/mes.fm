@@ -159,3 +159,42 @@ body.dark-mode #gp .gp-mean p {color:#e7e9ee;}
 body.dark-mode #gp .gp-mean small {color:#b7c0a8;}
 body.dark-mode #gp .gp-checkscale {color:#b5e08a;}
 body.dark-mode #gp .gp-checkscale:hover {color:#d3f0b4;}
+/* 2026-12-13: courses / scale tables fit their card instead of scrolling sideways: tighter cells, headers and course names wrap,
+   the small bars shrink and drop out when the card is narrow */
+#gp-courses-card, .gp-refcard {container-type:inline-size;}
+.tu #gp-table th, .tu #gp-ref th {white-space:normal;vertical-align:bottom;line-height:1.25;}
+.tu #gp-table th, .tu #gp-table td {padding:0.45em 0.45em;}
+.tu #gp-table td:first-child {white-space:normal;overflow-wrap:anywhere;min-width:4em;}
+.tu #gp-table .gp-cell {min-width:0;gap:0.4em;}
+.tu #gp-table .gp-num {flex:0 0 auto;min-width:2.6em;}
+.tu #gp-table .gp-hbar {flex:1 1 2.5em;min-width:1.5em;max-width:5em;}
+.tu #gp-table .gp-dbar {flex:1 1 3em;min-width:2em;max-width:6em;}
+@container (max-width: 34em) {
+	.tu #gp-table .gp-hbar, .tu #gp-table .gp-dbar {display:none;}
+	.tu #gp-table th, .tu #gp-table td {padding:0.4em 0.3em;font-size:0.95em;}
+	.tu #gp-table td small {display:block;margin-left:0;}
+	.tu #gp-ref .gp-hbar {display:none;}
+}
+.tu #gp-table tr.gp-crow {cursor:pointer;}
+.tu #gp-table tr.gp-crow:hover td, .tu #gp-table tr.gp-crow:focus-visible td {background:var(--tint);}
+.tu #gp-table tr.gp-hl td {background:var(--tint);font-weight:700;}
+.tu #gp-table tr.gp-dim td, .tu .gp-leg li.gp-dim {opacity:0.45;}
+.tu .gp-dseg {cursor:pointer;} .tu .gp-dseg.gp-dim {opacity:0.3;}
+.tu .gp-leg li[data-l] {cursor:pointer;border-radius:0.4em;}
+.tu .gp-leg li[data-l]:hover, .tu .gp-leg li[aria-pressed="true"] {background:var(--tint);}
+/* converter: ▲ ▼ next to the box, a draggable marker on the percentage bar */
+.tu .gp-convstep {display:inline-flex;flex-direction:column;gap:2px;margin-left:-0.35em;}
+.tu .gp-convstep button {font:inherit;font-size:0.62em;line-height:1;padding:0.25em 0.6em;border:1px solid #c3c9d2;background:#fff;color:#444;border-radius:0.35em;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+.tu .gp-convstep button:hover {background:var(--tint);}
+.tu #gp-ruler svg {cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+.tu #gp-ruler svg:focus-visible {outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;}
+.tu .gp-cmk line {stroke:#111827;stroke-width:2.5;} .tu .gp-cmk path {fill:#111827;} .tu .gp-cmk text {font-size:11px;font-weight:700;fill:#111827;}
+html body.dark-mode #gp .gp-convstep button {background:#2a2a2a;color:#e7e9ee;border-color:#555;}
+html body.dark-mode #gp .gp-convstep button:hover, html body.dark-mode #gp #gp-table tr.gp-crow:hover td, html body.dark-mode #gp #gp-table tr.gp-hl td, html body.dark-mode #gp .gp-leg li[data-l]:hover, html body.dark-mode #gp .gp-leg li[aria-pressed="true"] {background:rgba(255,255,255,0.1);}
+html body.dark-mode #gp .gp-cmk line {stroke:#fff;} html body.dark-mode #gp .gp-cmk path, html body.dark-mode #gp .gp-cmk text {fill:#fff;}
+@container (max-width: 28em) {
+	.tu #gp-table th {letter-spacing:0;text-transform:none;font-size:0.78em;}
+	.tu #gp-table th:nth-child(5), .tu #gp-table td:nth-child(5) {display:none;}   /* quality points: also in the stat tiles */
+	.tu #gp-table tfoot td:nth-child(3) {display:none;}
+	.tu #gp-table th, .tu #gp-table td {padding:0.4em 0.25em;}
+}

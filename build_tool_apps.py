@@ -1250,7 +1250,7 @@ APPS = {
                   title="GPA Calculator", page_title="GPA Calculator",
                           tag="Grade point average, term by term.", accent="#5a812d", dark="#436022", tint="#edf3dc",
                           desc="Free GPA calculator: enter letter grades or percentages with credits and get your GPA on the 4.0, 4.33, 5.0 or 10-point scale (or your school's own). Charts of your grades, weighted GPA for honors and AP, a cumulative GPA across terms, a what-GPA-do-I-need-next planner, and links to save your work on any device.",
-                          js_v="10",
+                          js_v="11",
                           nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/cwa-calculator'>CWA</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gpacalculator/tutorial'>Tutorial</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gpacalculator/grade-point-average'>What is GPA?</a></li>",
                           menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/cwa-calculator\">CWA / WAM Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/tutorial\">Tutorial</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/grade-point-average\">What is GPA?</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/gpa-scale-4\">4.0 GPA Scale</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/gpa-scale-433\">4.33 GPA Scale</a></li>"),
     # CWA / WAM Calculator (2026-12-03, /edits 161ea237d0b2: Search Console showed "cwa calculator" landing on the weighted-average page from AU / UK / Ghana): a sub-page of the

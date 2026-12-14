@@ -188,6 +188,11 @@
 		"{n} skipped (check the grade)": "已跳过 {n} 项（请检查成绩）",
 		"{s} scale": "{s} 标准",
 		"{t} GPA": "{t} GPA",
-		"My GPA: {g}": "我的 GPA：{g}"
+		"My GPA: {g}": "我的 GPA：{g}",
+		"Click or drag along the bar to convert any percentage.": "点击或沿着条拖动，即可换算任意百分比。",
+		"Click to change this course": "点击修改这门课",
+		"Higher": "更高",
+		"Lower": "更低",
+		"Show these courses in the table": "在表格中标出这些课程"
 	}
 }

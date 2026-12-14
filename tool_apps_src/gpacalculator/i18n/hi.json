@@ -188,6 +188,11 @@
 		"{n} skipped (check the grade)": "{n} छोड़े गए (ग्रेड जाँचें)",
 		"{s} scale": "{s} स्केल",
 		"{t} GPA": "{t} GPA",
-		"My GPA: {g}": "मेरा GPA: {g}"
+		"My GPA: {g}": "मेरा GPA: {g}",
+		"Click or drag along the bar to convert any percentage.": "किसी भी प्रतिशत को बदलने के लिए पट्टी पर क्लिक करें या खींचें।",
+		"Click to change this course": "इस कोर्स को बदलने के लिए क्लिक करें",
+		"Higher": "ऊपर",
+		"Lower": "नीचे",
+		"Show these courses in the table": "ये कोर्स तालिका में दिखाएँ"
 	}
 }

@@ -466,6 +466,45 @@ body.dark-mode #gp .gp-mean p {color:#e7e9ee;}
 body.dark-mode #gp .gp-mean small {color:#b7c0a8;}
 body.dark-mode #gp .gp-checkscale {color:#b5e08a;}
 body.dark-mode #gp .gp-checkscale:hover {color:#d3f0b4;}
+/* 2026-12-13: courses / scale tables fit their card instead of scrolling sideways: tighter cells, headers and course names wrap,
+   the small bars shrink and drop out when the card is narrow */
+#gp-courses-card, .gp-refcard {container-type:inline-size;}
+.tu #gp-table th, .tu #gp-ref th {white-space:normal;vertical-align:bottom;line-height:1.25;}
+.tu #gp-table th, .tu #gp-table td {padding:0.45em 0.45em;}
+.tu #gp-table td:first-child {white-space:normal;overflow-wrap:anywhere;min-width:4em;}
+.tu #gp-table .gp-cell {min-width:0;gap:0.4em;}
+.tu #gp-table .gp-num {flex:0 0 auto;min-width:2.6em;}
+.tu #gp-table .gp-hbar {flex:1 1 2.5em;min-width:1.5em;max-width:5em;}
+.tu #gp-table .gp-dbar {flex:1 1 3em;min-width:2em;max-width:6em;}
+@container (max-width: 34em) {
+	.tu #gp-table .gp-hbar, .tu #gp-table .gp-dbar {display:none;}
+	.tu #gp-table th, .tu #gp-table td {padding:0.4em 0.3em;font-size:0.95em;}
+	.tu #gp-table td small {display:block;margin-left:0;}
+	.tu #gp-ref .gp-hbar {display:none;}
+}
+.tu #gp-table tr.gp-crow {cursor:pointer;}
+.tu #gp-table tr.gp-crow:hover td, .tu #gp-table tr.gp-crow:focus-visible td {background:#edf3dc;}
+.tu #gp-table tr.gp-hl td {background:#edf3dc;font-weight:700;}
+.tu #gp-table tr.gp-dim td, .tu .gp-leg li.gp-dim {opacity:0.45;}
+.tu .gp-dseg {cursor:pointer;} .tu .gp-dseg.gp-dim {opacity:0.3;}
+.tu .gp-leg li[data-l] {cursor:pointer;border-radius:0.4em;}
+.tu .gp-leg li[data-l]:hover, .tu .gp-leg li[aria-pressed="true"] {background:#edf3dc;}
+/* converter: ▲ ▼ next to the box, a draggable marker on the percentage bar */
+.tu .gp-convstep {display:inline-flex;flex-direction:column;gap:2px;margin-left:-0.35em;}
+.tu .gp-convstep button {font:inherit;font-size:0.62em;line-height:1;padding:0.25em 0.6em;border:1px solid #c3c9d2;background:#fff;color:#444;border-radius:0.35em;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+.tu .gp-convstep button:hover {background:#edf3dc;}
+.tu #gp-ruler svg {cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+.tu #gp-ruler svg:focus-visible {outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;}
+.tu .gp-cmk line {stroke:#111827;stroke-width:2.5;} .tu .gp-cmk path {fill:#111827;} .tu .gp-cmk text {font-size:11px;font-weight:700;fill:#111827;}
+html body.dark-mode #gp .gp-convstep button {background:#2a2a2a;color:#e7e9ee;border-color:#555;}
+html body.dark-mode #gp .gp-convstep button:hover, html body.dark-mode #gp #gp-table tr.gp-crow:hover td, html body.dark-mode #gp #gp-table tr.gp-hl td, html body.dark-mode #gp .gp-leg li[data-l]:hover, html body.dark-mode #gp .gp-leg li[aria-pressed="true"] {background:rgba(255,255,255,0.1);}
+html body.dark-mode #gp .gp-cmk line {stroke:#fff;} html body.dark-mode #gp .gp-cmk path, html body.dark-mode #gp .gp-cmk text {fill:#fff;}
+@container (max-width: 28em) {
+	.tu #gp-table th {letter-spacing:0;text-transform:none;font-size:0.78em;}
+	.tu #gp-table th:nth-child(5), .tu #gp-table td:nth-child(5) {display:none;}   /* quality points: also in the stat tiles */
+	.tu #gp-table tfoot td:nth-child(3) {display:none;}
+	.tu #gp-table th, .tu #gp-table td {padding:0.4em 0.25em;}
+}
 
 
 	@media print {
@@ -638,6 +677,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu .gp-mean small{color:#b2b8a7}
 	body.dark-mode .tu .gp-checkscale{color:#a9e773}
 	body.dark-mode .tu .gp-checkscale:hover{color:#a4eb70}
+	body.dark-mode .tu #gp-table tr.gp-crow:hover td,body.dark-mode .tu #gp-table tr.gp-crow:focus-visible td{background:#2b2f1e}
+	body.dark-mode .tu #gp-table tr.gp-hl td{background:#2b2f1e}
+	body.dark-mode .tu .gp-leg li[data-l]:hover,body.dark-mode .tu .gp-leg li[aria-pressed="true"]{background:#2b2f1e}
+	body.dark-mode .tu .gp-convstep button{border:1px solid #3a424d;background:#1a1a1a;color:#bbbbbb}
+	body.dark-mode .tu .gp-convstep button:hover{background:#2b2f1e}
+	body.dark-mode .tu .gp-cmk line{stroke:#4d6db2}
+	body.dark-mode .tu .gp-cmk path{fill:#8da2cd}
+	body.dark-mode .tu .gp-cmk text{fill:#8da2cd}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1056,7 +1103,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/gpacalculator/js/i18n-es.js?v=2e39bc7b" defer></script><script src="/gpacalculator/js/gpacalculator.js?v=10" defer></script>
+	<script src="/gpacalculator/js/i18n-es.js?v=a356f333" defer></script><script src="/gpacalculator/js/gpacalculator.js?v=11" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -199,18 +199,21 @@
 	function donut(groups, gpa) {
 		var tot = groups.reduce(function (a, g) { return a + g.credits; }, 0); if (!(tot > 0)) return "";
 		var R = 62, C = 2 * Math.PI * R, off = 0, s = '<svg viewBox="0 0 180 180" class="gp-donut" role="img" aria-label="' + esc(T("Credits by grade")) + '"><circle cx="90" cy="90" r="' + R + '" class="gp-dtrack"/>';
-		groups.forEach(function (g) { var len = C * g.credits / tot; s += '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="' + colP(g.pts) + '" stroke-width="28" stroke-dasharray="' + Math.max(0, len - (groups.length > 1 ? 1.5 : 0)) + " " + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 90 90)"><title>' + esc(g.label) + ": " + fc(g.credits) + " " + T("credits") + "</title></circle>"; off += len; });
+		groups.forEach(function (g) { var len = C * g.credits / tot; s += '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="' + colP(g.pts) + '" stroke-width="28" stroke-dasharray="' + Math.max(0, len - (groups.length > 1 ? 1.5 : 0)) + " " + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 90 90)" data-l="' + esc(g.label) + '" class="gp-dseg' + (hl && hl !== g.label ? " gp-dim" : "") + '"><title>' + esc(g.label) + ": " + fc(g.credits) + " " + T("credits") + "</title></circle>"; off += len; });
 		s += '<text x="90" y="92" class="gp-dbig">' + f2(gpa) + '</text><text x="90" y="113" class="gp-dsm">' + T("GPA") + "</text></svg>";
-		var leg = '<ul class="gp-leg">' + groups.map(function (g) { var p = g.credits / tot * 100; return '<li><span class="gp-sw" style="background:' + colP(g.pts) + '"></span><b>' + esc(g.label) + '</b><span class="gp-legbar"><i style="width:' + p.toFixed(1) + "%;background:" + colP(g.pts) + '"></i></span><span>' + T("{c} cr ({p}%)", { c: fc(g.credits), p: Math.round(p) }) + "</span></li>"; }).join("") + "</ul>";
+		var leg = '<ul class="gp-leg">' + groups.map(function (g) { var p = g.credits / tot * 100; return '<li data-l="' + esc(g.label) + '" tabindex="0" role="button" aria-pressed="' + (hl === g.label) + '" class="' + (hl && hl !== g.label ? "gp-dim" : "") + '" title="' + esc(T("Show these courses in the table")) + '"><span class="gp-sw" style="background:' + colP(g.pts) + '"></span><b>' + esc(g.label) + '</b><span class="gp-legbar"><i style="width:' + p.toFixed(1) + "%;background:" + colP(g.pts) + '"></i></span><span>' + T("{c} cr ({p}%)", { c: fc(g.credits), p: Math.round(p) }) + "</span></li>"; }).join("") + "</ul>";
 		return s + leg;
 	}
 	// percent ruler: the scale's percentage bands with the courses typed as percentages marked
 	function ruler(list) {
 		var B = GP.bands(ws.scale), lo = B.length > 1 ? Math.max(0, Math.floor((B[1].from - 10) / 5) * 5) : 0, W = 380, X0 = 8, X1 = W - 8, x = function (p) { return X0 + (X1 - X0) * (Math.max(lo, Math.min(100, p)) - lo) / (100 - lo); }, y = 26, h = 26, lastLab = -99;
-		var s = '<svg viewBox="0 0 ' + W + ' 92" class="gp-svg" role="img" aria-label="' + esc(T("Percentage to grade on the {s} scale", { s: sname(ws.scale) })) + '">';
+		rul = { lo: lo, X0: X0, X1: X1, W: W };
+		var s = '<svg viewBox="0 0 ' + W + ' 92" class="gp-svg gp-rsvg" tabindex="0" role="slider" aria-valuemin="' + lo + '" aria-valuemax="100" aria-valuenow="' + (convPct() == null ? lo : convPct()) + '" aria-label="' + esc(T("Percentage to grade on the {s} scale", { s: sname(ws.scale) })) + '">';
 		B.forEach(function (b) { var a = x(b.from), e = x(b.to); s += '<rect x="' + a + '" y="' + y + '" width="' + Math.max(0, e - a) + '" height="' + h + '" fill="' + colP(b.pts) + '" opacity="0.85"><title>' + esc(b.label) + ": " + b.from + "–" + (b.to >= 100 ? 100 : b.to - 1) + "% = " + f2(b.pts) + "</title></rect>"; if (e - a > 14) s += '<text x="' + (a + e) / 2 + '" y="' + (y + 17) + '" class="gp-mlab">' + esc(b.label) + "</text>"; if (b.from > lo && a - lastLab > 15 && X1 - a > 18) { s += '<text x="' + a + '" y="' + (y + h + 14) + '" class="gp-axis">' + b.from + "</text>"; lastLab = a; } });
 		s += '<text x="' + X0 + '" y="' + (y + h + 14) + '" class="gp-axis gp-l">' + (lo ? "&lt;" + lo : "0") + '%</text><text x="' + X1 + '" y="' + (y + h + 14) + '" class="gp-axis gp-r">100</text>';
 		list.filter(function (r) { return r.kind === "pct"; }).forEach(function (r, k) { var p = Math.round(GP.num(r.g)), xx = x(p); s += '<g class="gp-dot"><line x1="' + xx + '" x2="' + xx + '" y1="' + (y - 4) + '" y2="' + (y + h + 2) + '"/><circle cx="' + xx + '" cy="' + (y - 9 - (k % 2) * 0) + '" r="5"/><title>' + esc((r.n || T("Course {n}", { n: r.i + 1 })) + ": " + p + "% = " + r.label) + "</title></g>"; });
+		var cp = convPct();
+		if (cp != null) { var cx = x(cp); s += '<g class="gp-cmk"><line x1="' + cx + '" x2="' + cx + '" y1="' + (y - 2) + '" y2="' + (y + h + 2) + '"/><path d="M' + (cx - 7) + "," + (y - 14) + " L" + (cx + 7) + "," + (y - 14) + " L" + cx + "," + (y - 3) + 'Z"/><text x="' + cx + '" y="' + (y - 17) + '" text-anchor="' + (cx < 40 ? "start" : cx > W - 40 ? "end" : "middle") + '">' + cp + "%</text></g>"; }
 		return s + "</svg>";
 	}
 	// term GPA bars + running cumulative line
@@ -297,16 +300,19 @@
 			$("gp-table").innerHTML = "<thead><tr><th>" + T("Course") + "</th><th>" + T("Grade") + "</th><th>" + T("Points") + "</th><th>" + T("Credits") + "</th><th>" + T("Quality points") + '</th><th title="' + T("How much higher or lower your GPA is because of this course") + '">' + T("Effect on GPA") + "</th></tr></thead><tbody>" +
 				list.map(function (r) {
 					var lift = r.lift, w = lift == null ? 0 : Math.abs(lift) / maxLift * 50;
-					return "<tr><td>" + esc(r.n || T("Course {n}", { n: r.i + 1 })) + "</td><td>" + esc(r.g.toUpperCase()) + (r.kind === "pct" ? " <small>" + esc(r.label) + "</small>" : "") + '</td><td><div class="gp-cell"><span class="gp-num">' + f2(r.pts) + '</span><span class="gp-hbar"><i style="width:' + (Math.min(1, r.pts / max) * 100).toFixed(1) + "%;background:" + colP(r.pts) + '"></i></span></div></td><td>' + fc(r.cr) + "</td><td>" + f2(r.qp) + '</td><td><div class="gp-cell"><span class="gp-num ' + (lift > 0.0005 ? "gp-up" : lift < -0.0005 ? "gp-dn" : "") + '">' + (lift == null ? "–" : (lift > 0.0005 ? "+" : lift < -0.0005 ? "−" : "±") + f2(Math.abs(lift))) + '</span><span class="gp-dbar">' + (lift == null ? "" : '<i class="' + (lift >= 0 ? "gp-up" : "gp-dn") + '" style="' + (lift >= 0 ? "left:50%" : "right:50%") + ";width:" + w.toFixed(1) + '%"></i>') + "</span></div></td></tr>";
+					var L = GP.letterFor(r.pts, S);
+					return '<tr class="gp-crow' + (hl ? (hl === L ? " gp-hl" : " gp-dim") : "") + '" data-i="' + r.i + '" data-l="' + esc(L) + '" tabindex="0" title="' + esc(T("Click to change this course")) + '"><td>' + esc(r.n || T("Course {n}", { n: r.i + 1 })) + "</td><td>" + esc(r.g.toUpperCase()) + (r.kind === "pct" ? " <small>" + esc(r.label) + "</small>" : "") + '</td><td><div class="gp-cell"><span class="gp-num">' + f2(r.pts) + '</span><span class="gp-hbar"><i style="width:' + (Math.min(1, r.pts / max) * 100).toFixed(1) + "%;background:" + colP(r.pts) + '"></i></span></div></td><td>' + fc(r.cr) + "</td><td>" + f2(r.qp) + '</td><td><div class="gp-cell"><span class="gp-num ' + (lift > 0.0005 ? "gp-up" : lift < -0.0005 ? "gp-dn" : "") + '">' + (lift == null ? "–" : (lift > 0.0005 ? "+" : lift < -0.0005 ? "−" : "±") + f2(Math.abs(lift))) + '</span><span class="gp-dbar">' + (lift == null ? "" : '<i class="' + (lift >= 0 ? "gp-up" : "gp-dn") + '" style="' + (lift >= 0 ? "left:50%" : "right:50%") + ";width:" + w.toFixed(1) + '%"></i>') + "</span></div></td></tr>";
 				}).join("") + '</tbody><tfoot><tr><td colspan="3">' + T("Total") + "</td><td>" + fc(t.credits) + "</td><td>" + f2(t.qp) + "</td><td>" + T("GPA") + " " + f2(t.gpa) + "</td></tr></tfoot>";
 			var withLift = list.filter(function (r) { return r.lift != null; }).sort(function (a, b) { return b.lift - a.lift; }), hi = withLift[0], lo = withLift[withLift.length - 1], nm = function (r) { return "<b>" + esc(r.n || T("Course {n}", { n: r.i + 1 })) + "</b>"; }, msg = [];
 			if (hi && hi.lift > 0.005) msg.push(T("Biggest boost: {c} ({v})", { c: nm(hi), v: "+" + f2(hi.lift) }));
 			if (lo && lo.lift < -0.005) msg.push(T("Pulls your GPA down most: {c} ({v})", { c: nm(lo), v: "−" + f2(-lo.lift) }));
 			$("gp-insight").innerHTML = msg.join(" &middot; "); $("gp-insight").hidden = !msg.length;
 			var groups = GP.byLetter(list, S);
+			if (hl && !groups.some(function (g) { return g.label === hl; })) hl = "";
 			$("gp-donut").innerHTML = donut(groups, t.gpa); $("gp-donutcard").hidden = !(t.credits > 0);
-			$("gp-ruler").innerHTML = ruler(list);
+			rulerList = list; $("gp-ruler").innerHTML = ruler(list);
 			$("gp-rulernote").textContent = list.some(function (r) { return r.kind === "pct"; }) ? T("Dots = your courses typed as percentages.") : T("Type a grade as a percentage (like 92) and it shows up here as a dot.");
+			$("gp-rulernote").textContent += " " + T("Click or drag along the bar to convert any percentage.");
 		}
 		// all terms
 		var tc = $("gp-termsum-card"); tc.hidden = !multi;
@@ -336,7 +342,49 @@
 		var v = $("gp-conv").value, g = GP.parseGrade(v, ws.scale), o = $("gp-convout");
 		o.innerHTML = !v.trim() ? T("Type a percentage or a letter.") : !g ? '<span class="tu-neg">' + T("Not a grade on this scale.") + "</span>" : "<b>" + esc(g.label) + "</b> = <b>" + f2(g.pts) + "</b> " + T("on the {s} scale", { s: sname(ws.scale) });
 	}
-	$("gp-conv").addEventListener("input", conv);
+	$("gp-conv").addEventListener("input", function () { conv(); redrawRuler(); });
+	/* 2026-12-13: interactive converter. ▲ ▼ (and the arrow keys) step a percentage by 1 (Shift 5) or a letter to the next one on the
+	   scale; the percentage bar above has a marker for the converted grade: click or drag along the bar (or focus it and use the arrow
+	   keys) to try any percentage. */
+	var rul = null, rulerList = [], hl = "";
+	function convPct() { var v = ($("gp-conv").value || "").trim(); if (!/^\d+(\.\d+)?%?$/.test(v)) return null; var n = Math.round(GP.num(v.replace("%", ""))); return n == null || isNaN(n) ? null : Math.max(0, Math.min(100, n)); }
+	function redrawRuler() { if (rul && rulerList) $("gp-ruler").innerHTML = ruler(rulerList); }
+	function setConv(v) { $("gp-conv").value = String(v); conv(); redrawRuler(); }
+	function stepConv(d, big) {
+		var v = ($("gp-conv").value || "").trim(), S = GP.SCALES[ws.scale], p = convPct();
+		if (p != null || !v) { var lo = rul ? rul.lo : 0; p = p == null ? (d > 0 ? lo : 100) : p + d * (big ? 5 : 1); setConv(Math.max(0, Math.min(100, p))); return; }
+		var L = S.letters.map(function (l) { return l[0]; }), i = L.map(function (x) { return x.toUpperCase(); }).indexOf(v.toUpperCase());
+		if (i < 0) return; i = Math.max(0, Math.min(L.length - 1, i - d)); setConv(L[i]);
+	}
+	(function () {
+		var box = $("gp-conv"), wrap = document.createElement("span"); wrap.className = "gp-convstep";
+		wrap.innerHTML = '<button type="button" data-d="1" aria-label="' + esc(T("Higher")) + '">▲</button><button type="button" data-d="-1" aria-label="' + esc(T("Lower")) + '">▼</button>';
+		box.parentNode.insertBefore(wrap, box.nextSibling); box.setAttribute("data-no-step", "");
+		var tmr = 0, stop = function () { clearTimeout(tmr); tmr = 0; };
+		wrap.addEventListener("pointerdown", function (e) { var b = e.target.closest("button"); if (!b) return; e.preventDefault(); var d = +b.dataset.d, big = e.shiftKey, n = 0; stepConv(d, big); (function rep() { tmr = setTimeout(function () { stepConv(d, big); n++; rep(); }, n ? 70 : 420); })(); });
+		["pointerup", "pointerleave", "pointercancel"].forEach(function (t) { wrap.addEventListener(t, stop); });
+		wrap.addEventListener("keydown", function (e) { var b = e.target.closest("button"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); stepConv(+b.dataset.d, e.shiftKey); } });
+		box.addEventListener("keydown", function (e) { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); stepConv(e.key === "ArrowUp" ? 1 : -1, e.shiftKey); } });
+		var R = $("gp-ruler"), drag = false;
+		function at(e) { var svg = R.querySelector("svg"); if (!svg || !rul) return; var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * rul.W; setConv(Math.round(Math.max(rul.lo, Math.min(100, rul.lo + (vx - rul.X0) / (rul.X1 - rul.X0) * (100 - rul.lo))))); }
+		R.addEventListener("pointerdown", function (e) { if (!e.target.closest("svg") || e.button > 0) return; drag = true; try { R.setPointerCapture(e.pointerId); } catch (er) {} at(e); });
+		R.addEventListener("pointermove", function (e) { if (drag) at(e); });
+		R.addEventListener("pointerup", function () { drag = false; }); R.addEventListener("pointercancel", function () { drag = false; });
+		R.addEventListener("keydown", function (e) {
+			if (!e.target.closest("svg")) return; var p = convPct(), lo = rul ? rul.lo : 0;
+			var k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+			if (k) { e.preventDefault(); setConv(Math.max(lo, Math.min(100, (p == null ? lo : p) + k * (e.shiftKey ? 5 : 1)))); var s2 = R.querySelector("svg"); if (s2) s2.focus(); }
+			else if (e.key === "Home" || e.key === "End") { e.preventDefault(); setConv(e.key === "Home" ? lo : 100); var s3 = R.querySelector("svg"); if (s3) s3.focus(); }
+		});
+		// donut / legend: pick a grade to light up its courses in the table (click again to clear)
+		function pick(e) { var el = e.target.closest("[data-l]"); if (!el) return; hl = hl === el.dataset.l ? "" : el.dataset.l; update(); var li = $("gp-donut").querySelector('li[data-l="' + (window.CSS && CSS.escape ? CSS.escape(el.dataset.l) : el.dataset.l) + '"]'); if (li && e.type === "keydown") li.focus(); }
+		$("gp-donut").addEventListener("click", pick);
+		$("gp-donut").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } });
+		// courses table: click a row to jump to that course's grade box
+		function goRow(tr) { var inp = $("gp-rows").querySelector('.gp-row[data-i="' + tr.dataset.i + '"] input[data-k="g"]'); if (!inp) return; inp.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { try { inp.focus({ preventScroll: true }); inp.select(); } catch (er) {} }, 350); }
+		$("gp-table").addEventListener("click", function (e) { var tr = e.target.closest("tr.gp-crow"); if (tr) goRow(tr); });
+		$("gp-table").addEventListener("keydown", function (e) { if (e.key === "Enter") { var tr = e.target.closest("tr.gp-crow"); if (tr) goRow(tr); } });
+	})();
 	function refTable() {
 		var S = GP.SCALES[ws.scale], B = GP.bands(ws.scale), byLab = {};
 		B.forEach(function (b) { byLab[b.label] = b; });

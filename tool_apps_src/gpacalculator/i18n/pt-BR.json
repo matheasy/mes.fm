@@ -190,6 +190,11 @@
 		"{n} skipped (check the grade)": "{n} ignoradas (confira a nota)",
 		"{s} scale": "escala {s}",
 		"{t} GPA": "GPA {t}",
-		"My GPA: {g}": "Meu GPA: {g}"
+		"My GPA: {g}": "Meu GPA: {g}",
+		"Click or drag along the bar to convert any percentage.": "Clique ou arraste ao longo da barra para converter qualquer porcentagem.",
+		"Click to change this course": "Clique para alterar esta disciplina",
+		"Higher": "Mais alto",
+		"Lower": "Mais baixo",
+		"Show these courses in the table": "Mostrar estas disciplinas na tabela"
 	}
 }
