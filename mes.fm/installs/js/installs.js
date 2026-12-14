@@ -25,7 +25,9 @@
     { k: 'pdf', name: 'PDF', bundle: 'fm.mes.pdf', ios: '6840862916', android: 'fm.mes.pdf', title: /\bpdf\b/i, web: '/pdf' },
     { k: 'loudness', name: 'Loudness', bundle: 'fm.mes.loudness', ios: '6841188103', android: 'fm.mes.loudness', title: /loudness/i, web: '/youtube-audio' },
     { k: 'kids', name: 'Kids', bundle: 'fm.mes.kids', ios: '6841188586', android: 'fm.mes.kids', title: /mes kids/i, web: '/kids' },
-    { k: 'car', name: 'Car Sandbox', bundle: 'fm.mes.carsandbox', ios: '6841189194', android: 'fm.mes.carsandbox', title: /car sandbox/i, web: '/car-sandbox' }
+    { k: 'car', name: 'Car Sandbox', bundle: 'fm.mes.carsandbox', ios: '6841189194', android: 'fm.mes.carsandbox', title: /car sandbox/i, web: '/car-sandbox' },
+    { k: 'blocks', name: 'Falling Blocks', bundle: 'fm.mes.blocks', ios: '6845909584', android: 'fm.mes.blocks', title: /falling blocks/i, web: '/blocks' },
+    { k: 'storage', name: 'Storage', bundle: 'fm.mes.storage', ios: '6846637645', android: 'fm.mes.storage', title: /mes storage/i, web: '/storage' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 
@@ -356,6 +358,9 @@
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (SUM) drawChart(); }, 120); });
     // the height grip under the chart changes its height without a window resize
     if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var hh = $('in-chart').clientHeight; if (hh === lastH) return; lastH = hh; clearTimeout(t); t = setTimeout(function () { if (SUM) drawChart(); }, 80); }).observe($('in-chart')); }
+    // the chart's colours are read from CSS when it is drawn: redraw when light / dark mode changes (2026-12-13: switched after the
+    // first draw, the bars kept white gaps and white grid lines on the dark page)
+    if (window.MutationObserver) { var lastDk = document.body.classList.contains('dark-mode'); new MutationObserver(function () { var dk = document.body.classList.contains('dark-mode'); if (dk === lastDk) return; lastDk = dk; if (SUM) drawChart(); document.dispatchEvent(new CustomEvent('in-theme')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
   }
 
   function setShow(k) {
@@ -765,6 +770,7 @@
       '<p class="tu-note in-dim">Checked ' + esc(new Date(DATA.generated).toLocaleString()) + '.</p>';
     draw();
   }
+  document.addEventListener('in-theme', function () { if (DATA) draw(); });
   function draw() {
     var ex = (DATA.exts || []).map(function (x, i) { return { x: x, col: COLS[i % COLS.length], h: (x.h || []).filter(function (r) { return r[1] != null; }) }; }).filter(function (s) { return s.h.length; });
     var dates = {}; ex.forEach(function (s) { s.h.forEach(function (r) { dates[r[0]] = 1; }); });

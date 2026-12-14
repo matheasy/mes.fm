@@ -48,6 +48,9 @@
     var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (SUM) drawChart(); }, 120); });
     // the height grip under the chart changes its height without a window resize
     if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var hh = $('in-chart').clientHeight; if (hh === lastH) return; lastH = hh; clearTimeout(t); t = setTimeout(function () { if (SUM) drawChart(); }, 80); }).observe($('in-chart')); }
+    // the chart's colours are read from CSS when it is drawn: redraw when light / dark mode changes (2026-12-13: switched after the
+    // first draw, the bars kept white gaps and white grid lines on the dark page)
+    if (window.MutationObserver) { var lastDk = document.body.classList.contains('dark-mode'); new MutationObserver(function () { var dk = document.body.classList.contains('dark-mode'); if (dk === lastDk) return; lastDk = dk; if (SUM) drawChart(); document.dispatchEvent(new CustomEvent('in-theme')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
   }
 
   function setShow(k) {
@@ -457,6 +460,7 @@
       '<p class="tu-note in-dim">Checked ' + esc(new Date(DATA.generated).toLocaleString()) + '.</p>';
     draw();
   }
+  document.addEventListener('in-theme', function () { if (DATA) draw(); });
   function draw() {
     var ex = (DATA.exts || []).map(function (x, i) { return { x: x, col: COLS[i % COLS.length], h: (x.h || []).filter(function (r) { return r[1] != null; }) }; }).filter(function (s) { return s.h.length; });
     var dates = {}; ex.forEach(function (s) { s.h.forEach(function (r) { dates[r[0]] = 1; }); });
