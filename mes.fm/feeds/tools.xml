@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 13 Dec 2026 06:00:56 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 03:23:45 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Screenshot</title>
+    <link>https://mes.fm/screenshot</link>
+    <guid isPermaLink="true">https://mes.fm/screenshot</guid>
+    <pubDate>Mon, 14 Dec 2026 03:23:45 GMT</pubDate>
+    <category>Tools</category>
+    <description>Capture your screen, a window or a tab, or paste a screenshot. Crop it, add arrows, boxes, text and numbered steps, blur private parts, copy or download.</description>
+    <media:thumbnail url="https://mes.fm/img/screenshot-logo.png"/>
+  </item>
   <item>
     <title>Solstice &amp; Seasons</title>
     <link>https://mes.fm/solstice</link>
@@ -452,15 +461,6 @@
     <category>Calculators</category>
     <description>Is it prime? Prime factors, divisors, coprime, GCD and LCM, the sieve and the prime spiral.</description>
     <media:thumbnail url="https://mes.fm/img/primes-logo.png"/>
-  </item>
-  <item>
-    <title>Quantum Calculators</title>
-    <link>https://mes.fm/quantum-calculator</link>
-    <guid isPermaLink="true">https://mes.fm/quantum-calculator</guid>
-    <pubDate>Tue, 10 Nov 2026 17:31:19 GMT</pubDate>
-    <category>Calculators</category>
-    <description>de Broglie wavelength, photon energy, the uncertainty principle, tunnelling probability, particle in a box, the Bohr model, Compton shift and blackbody radiation, with every formula shown.</description>
-    <media:thumbnail url="https://mes.fm/img/quantum-logo.png"/>
   </item>
 </channel>
 </rss>

@@ -102,6 +102,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("transcript", "Transcript & Timestamps"),
     ("file-check", "File Safety Check"),
     ("password-check", "Password Breach Check"),
+    ("hive-security", "Hive Security Check"),
     ("storage", "Storage Analyzer"),
     ("browser-storage", "Storage Analyzer", "/storage"),   # 2026-11-07 sub-page (brand option)
     ("gallery", "Gallery"),

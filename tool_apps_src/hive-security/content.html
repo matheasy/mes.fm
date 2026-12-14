@@ -1,0 +1,70 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu hs" id="hs">
+		<div class="tu-card hs-ask">
+			<label class="hs-lab" for="hs-in">Hive account to check</label>
+			<form class="hs-row" id="hs-form" autocomplete="off">
+				<span class="hs-at">@</span>
+				<input class="tu-input tu-input--big hs-in" id="hs-in" placeholder="username" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
+				<button type="submit" class="tu-btn tu-btn--primary hs-go" id="hs-go">Check it</button>
+			</form>
+			<div class="hs-chips" id="hs-chips"></div>
+			<p class="tu-note">🔒 No login and no keys needed: this only reads public data from the Hive blockchain. Removing an app later is signed in <b>Hive Keychain</b> (or the Keychain phone app); MES never sees a key.</p>
+		</div>
+
+		<div class="hs-res" id="hs-res" hidden aria-live="polite"></div>
+
+		<div id="hs-out" hidden>
+			<section class="tu-card hs-card">
+				<h2 class="hs-h">⚠️ What to do</h2>
+				<ul class="hs-finds" id="hs-finds"></ul>
+			</section>
+
+			<section class="tu-card hs-card">
+				<h2 class="hs-h">🔑 Who can sign for <span id="hs-name"></span></h2>
+				<p class="hs-small">Hive accounts have three levels of keys. Each level can also be shared with other accounts ("account authority"): that is how apps post or trade for you without your key.</p>
+				<div class="hs-roles" id="hs-roles"></div>
+			</section>
+
+			<div class="hs-grid">
+				<section class="tu-card hs-card">
+					<h2 class="hs-h">🛟 Account facts</h2>
+					<dl class="hs-facts" id="hs-facts"></dl>
+				</section>
+				<section class="tu-card hs-card">
+					<h2 class="hs-h">🕘 Security history</h2>
+					<p class="hs-small">Key changes, authority changes, recovery requests, power-down routes and power downs from this account's history.</p>
+					<ul class="hs-hist" id="hs-hist"></ul>
+				</section>
+			</div>
+		</div>
+
+		<section class="tu-card hs-card">
+			<h2 class="hs-h">📋 Services we know</h2>
+			<p class="hs-small">Accounts people often give authority to. <b>Closed</b> or <b>no longer used</b> ones should be removed everywhere. Accounts not in this list are judged by their own last activity on the chain.</p>
+			<div class="hs-tablewrap"><table class="hs-table" id="hs-known"><thead><tr><th>Account</th><th>Service</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+		</section>
+
+		<div class="tu-toast" id="hs-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>Is my Hive account safe? Check who can sign for it</h2>
+			<p>Every Hive account has an <strong>Owner</strong>, an <strong>Active</strong> and a <strong>Posting</strong> authority. Each one is a list of keys and, often, other <em>accounts</em>. When you let an app post or trade for you, you add its account to one of these lists, and it can then sign for you with its own key until you remove it. Apps close, teams move on and keys of old service accounts can be stolen, but the authority stays until you take it away.</p>
+			<p>In November 2026 a Hive user found that 158 accounts, holding about 434,000 HP, still let <strong>@helios.trader</strong>, the account of the closed hive.trading service, sign Active transactions: it could still move their funds (<a href="https://peakd.com/hive-153850/@dlmmqb/mportant-158-hive-accounts-still-let-a-closed-service-sign-for-their-wallets-check-your-active-authority-now" target="_blank" rel="noopener">the post by @dlmmqb</a>). This page checks any account for that and other warning signs in seconds.</p>
+			<h3>What it checks</h3>
+			<dl>
+				<dt>Apps and accounts with authority</dt><dd>Who is in your Owner, Active and Posting lists, whether each service is still running, and when that account was last active.</dd>
+				<dt>Keys</dt><dd>Extra keys in a role, the same key used for Owner and Active, a memo key that is also a signing key, and keys that also control other accounts.</dd>
+				<dt>Recovery</dt><dd>Your recovery account, a waiting change of recovery account (a hacker's trick), and owner key changes in the last 30 days.</dd>
+				<dt>Money leaving</dt><dd>Power-down routes to other accounts, a running power down, savings withdrawals and recurring transfers.</dd>
+			</dl>
+			<h3>Questions</h3>
+			<h4>Can this page tell if my private key was stolen?</h4>
+			<p>No page can know that from the outside: a stolen key looks the same on the chain as your own. What it can show are the traces hackers leave (new keys, new authorities, power-down routes, recovery changes) and the open doors (closed services that can still sign for you).</p>
+			<h4>How do I remove an app?</h4>
+			<p>Press <b>Remove</b> next to it. The page builds an account update that keeps everything else the same, and Hive Keychain (or the Keychain phone app) asks you to approve it with your Active key. Owner authority can only be changed with the Owner key: do that in the Hive wallet (Permissions) or PeakD.</p>
+			<h4>Should I remove PeakD, Ecency or 3Speak?</h4>
+			<p>Only if you no longer use them. Posting authority cannot move funds, and these apps use it for scheduled posts and uploads. Active or Owner authority is different: give it only to a service you use and trust with your wallet.</p>
+			<h4>What should I do if I find something I did not add?</h4>
+			<p>Change your keys in the Hive wallet with your master password or Owner key, remove the authority, and if the Owner key was changed by someone else, ask your recovery account to recover the account within 30 days.</p>
+		</div>
+	</div>

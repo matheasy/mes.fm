@@ -412,6 +412,14 @@ APPS = {
                            desc="Free, private password breach check: see if a password appears in over a billion leaked passwords from Have I Been Pwned, without ever sending it. Only the first 5 characters of its fingerprint leave your browser, and you can see exactly what is sent. Plus how long it would take to guess, tips to fix it, a check for a whole list, and a strong random passphrase maker. Nothing is stored.",
                            meta_desc="Free private password breach check with Have I Been Pwned: only 5 characters of the hash leave your browser. Strength estimate, list check, passphrase maker.",
                            js_v="1"),
+    # MES Hive Security Check (2026-12-13, mes.fm/hive-security, /edits e8da8936a178): who can sign for a Hive account (owner / active / posting
+    # account_auths + keys), known closed services (@helios.trader ...), recovery, power-down routes, security history; Remove = account_update
+    # signed in Keychain / HiveAuth (Active). lib.js = MESHiveSec, tests node tool_apps_src/hive-security-tests.js.
+    "hive-security": dict(title="MES Hive Security Check", page_title="Hive Account Security Check: Who Can Sign for Your Account?",
+                          tag="See which apps can sign for a Hive account, and remove the ones you don't use.", accent="#c2410c", dark="#9a3412", tint="#fdeee6",
+                          desc="Free Hive account security check: type any Hive username and see every app and account that can sign Owner, Active or Posting transactions for it, which of those services have closed (like hive.trading's @helios.trader), extra or reused keys, the recovery account, waiting recovery changes, power-down routes and key changes in its history, in plain English. Remove an app in one click with Hive Keychain. No login, no keys.",
+                          meta_desc="Check any Hive account: which apps can sign Active / Posting for it, closed services like @helios.trader, reused keys, recovery and power-down routes. Remove with Keychain.",
+                          js_v="1", pre_js=["/main_js/hive.js?v=2"]),
     # MES Gallery (2026-11-02, mes.fm/gallery): view your own photos and videos from a folder, nothing uploaded. lib.js = MESGallery (types, header sizes, EXIF dates,
     # sort / filter / group, justified / square / masonry / list layout, viewer fit maths, video speed + A-B loop; node tests tool_apps_src/gallery-tests.js);
     # MESExif (exif-viewer) for dates and the details panel. PWA manifest gallery/manifest.webmanifest (file_handlers -> launchQueue).

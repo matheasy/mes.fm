@@ -473,6 +473,7 @@
     { "source": "/:k(bible-stories|bible-stories-for-kids|kids-bible-stories|bible-for-kids|childrens-bible|bible-quiz-for-kids|kids-bible-quiz|bible-kids)", "destination": "/kids-bible", "permanent": true },
     { "source": "/:k(yt-audio|audio-analyzer|youtube-audio-analyzer|youtube-loudness|loudness-meter|lufs-meter|lufs|audio-loudness|loudness-checker|lufs-checker|video-loudness)", "destination": "/youtube-audio", "permanent": true },
     { "source": "/:k(microphone-test|mic|mic-check|audio-test)", "destination": "/mic-test", "permanent": true },
+    { "source": "/:k(hive-keys|hive-authority|hive-authorities|revoke-hive|hive-revoke|hive-security-check|hive-account-check|hive-account-security|hive-permissions|hive-active-authority|helios-trader|check-hive-account)", "destination": "/hive-security", "permanent": true },
     { "source": "/:k(pwned|password-leak|have-i-been-pwned|is-my-password-safe|password-checker|password-breach|password-breach-check|pwned-passwords|leaked-password|password-leaked|check-my-password)", "destination": "/password-check", "permanent": true },
     { "source": "/:k(virus-check|malware-check|virus-scan|malware-scanner|is-this-file-safe|file-scanner)", "destination": "/file-check", "permanent": true },
     { "source": "/speaker-test", "destination": "/mic-test#mk-spk", "permanent": true },
