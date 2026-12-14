@@ -588,14 +588,23 @@ async function respond(q, deps) {
   return { status: 200, body: result };
 }
 
+// The owner's Search Console properties as of 2026-12-13 (slugs = what search-console-props-script.js makes: platform-handle).
+const KNOWN_PROPS = [
+  ['youtube', '@mes'], ['youtube', '@mestruth'], ['youtube', '@HutchisonEffect'],
+  ['tiktok', '@matheasysolutions'], ['instagram', '@matheasysolutions'], ['x', '@MathEasySolns'],
+].map(([platform, handle]) => ({ id: platform + '-' + handle.slice(1).toLowerCase(), name: handle, platform, handle }));
 // ?props=1 -> the property tabs: mes.fm, Karo's site and every property the props script has sent (hash gscprops).
 async function propList() {
   const out = [{ id: '', name: 'mes.fm', platform: 'site' }, { id: 'awc', name: 'alpinewestcreative.com', platform: 'site' }];
+  const norm = (p) => (p.platform || '') + '|' + String(p.handle || p.name || '').toLowerCase().replace(/^@/, '');
   try {
     const r = await redis([['HGETALL', 'gscprops']]);
     const a = (r[0] && r[0].result) || [];
     const list = [];
     for (let i = 0; i + 1 < a.length; i += 2) { const v = pj(a[i + 1]); if (v) list.push(Object.assign({ id: a[i] }, v)); }
+    // the owner's known profiles show as tabs from the start (a "no numbers yet" card until the props script sends them)
+    const have = new Set(list.map((p) => p.id).concat(list.map(norm)));
+    for (const k of KNOWN_PROPS) if (!have.has(k.id) && !have.has(norm(k))) list.push(Object.assign({}, k));
     const order = { youtube: 1, tiktok: 2, instagram: 3, x: 4, site: 5 };
     list.sort((x, y) => (order[x.platform] || 9) - (order[y.platform] || 9) || String(x.name).localeCompare(String(y.name)));
     return out.concat(list);

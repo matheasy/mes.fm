@@ -1169,7 +1169,11 @@
   };
   paintProps();
   (MOCK ? Promise.resolve({ props: [{ id: '', name: 'mes.fm', platform: 'site' }, { id: 'awc', name: 'alpinewestcreative.com', platform: 'site' },
-    { id: 'youtube-mes', name: '@mes', platform: 'youtube', handle: '@mes' }, { id: 'tiktok-matheasysolutions', name: '@matheasysolutions', platform: 'tiktok', handle: '@matheasysolutions' }] })
+    { id: 'youtube-mes', name: '@mes', platform: 'youtube', handle: '@mes' }, { id: 'youtube-mestruth', name: '@mestruth', platform: 'youtube', handle: '@mestruth' },
+    { id: 'youtube-hutchisoneffect', name: '@HutchisonEffect', platform: 'youtube', handle: '@HutchisonEffect' },
+    { id: 'tiktok-matheasysolutions', name: '@matheasysolutions', platform: 'tiktok', handle: '@matheasysolutions' },
+    { id: 'instagram-matheasysolutions', name: '@matheasysolutions', platform: 'instagram', handle: '@matheasysolutions' },
+    { id: 'x-matheasysolns', name: '@MathEasySolns', platform: 'x', handle: '@MathEasySolns' }] })
     : fetch('/api/search-console?props=1', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }))
     .then(function (d) {
       PROPS = d && Array.isArray(d.props) ? d.props : null;

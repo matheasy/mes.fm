@@ -490,6 +490,9 @@ const sum = (start, end, extra) => Object.assign({ start, end,
     eq(mesSlug.code, 400, 'prop slug mes refused');
     const pl = await call(sc, { query: { props: '1' } });
     ok(pl.body.props.some((p) => p.id === 'youtube-mes') && pl.body.props[0].id === '' && pl.body.props[1].id === 'awc', 'props list: mes.fm, awc, then sent properties');
+    const ids = pl.body.props.map((p) => p.id);
+    ok(['youtube-mestruth', 'youtube-hutchisoneffect', 'tiktok-matheasysolutions', 'instagram-matheasysolutions', 'x-matheasysolns'].every((i) => ids.includes(i)), 'known profiles listed before their data arrives');
+    eq(ids.filter((i) => i === 'youtube-mes').length, 1, 'a sent profile is not listed twice');
     const before = bingCalls.length;
     const rd = await call(sc, { query: { prop: 'youtube-mes', range: '28' } });
     eq(rd.code, 200, 'prop read ok');
