@@ -15,6 +15,7 @@
 		{ k: 'tilt', label: 'Tilt at the start θ', unit: '°', min: 5, max: 60, step: 0.5 },
 		{ k: 'surf', label: 'Surface', surf: true },
 		{ k: 'mu', label: 'Friction μ', unit: '', min: 0, max: 1, step: 0.01, note: 'estimate' },
+		{ k: 'stop', label: 'Spin friction: spin stops after', unit: 's', min: 5, max: 600, step: 1, log: true, off: true, note: 'model' },
 		{ k: 'start', label: 'Start', seg: [['auto', 'Automatic'], ['tip', 'Tip still'], ['com', 'Centre of mass still']] },
 		{ k: 'm', label: 'Mass m', unit: 'g', min: 5, max: 500, step: 1, log: true, note: 'whole top' },
 		{ k: 'D', label: 'Disc diameter D = 2R', unit: 'mm', min: 10, max: 150, step: 1 },
@@ -22,16 +23,16 @@
 		{ k: 'h', label: 'Disc centre above the tip l', unit: 'mm', min: 5, max: 120, step: 1 }
 	];
 	var inputs = {};
-	function sliderPos(f, v) { return f.log ? Math.log(v / f.min) / Math.log(f.max / f.min) * 1000 : (v - f.min) / (f.max - f.min) * 1000; }
-	function sliderVal(f, s) { var v = f.log ? f.min * Math.pow(f.max / f.min, s / 1000) : f.min + (f.max - f.min) * s / 1000; return Math.round(v / f.step) * f.step; }
-	function fmtIn(f, v) { var d = f.step < 0.01 ? 3 : f.step < 0.1 ? 2 : f.step < 1 ? 1 : 0; return (+v).toFixed(d); }
+	function sliderPos(f, v) { if (f.off && !(v > 0)) return 0; if (f.off) return 20 + (Math.log(v / f.min) / Math.log(f.max / f.min)) * 980; return f.log ? Math.log(v / f.min) / Math.log(f.max / f.min) * 1000 : (v - f.min) / (f.max - f.min) * 1000; }
+	function sliderVal(f, s) { if (f.off) { if (s < 20) return 0; var w = f.min * Math.pow(f.max / f.min, (s - 20) / 980); return Math.round(w / f.step) * f.step; } var v = f.log ? f.min * Math.pow(f.max / f.min, s / 1000) : f.min + (f.max - f.min) * s / 1000; return Math.round(v / f.step) * f.step; }
+	function fmtIn(f, v) { if (f.off && !(v > 0)) return ''; var d = f.step < 0.01 ? 3 : f.step < 0.1 ? 2 : f.step < 1 ? 1 : 0; return (+v).toFixed(d); }
 	function buildFields() {
 		var box = $('gy-fields'), html = '';
 		FIELDS.forEach(function (f) {
 			html += '<div class="gy-f" data-k="' + f.k + '"><div class="gy-fl"><span>' + f.label + '</span>' + (f.note ? '<small>' + f.note + '</small>' : '') + '</div>';
 			if (f.surf) html += '<div class="gy-seg gy-surf" role="group" aria-label="Surface">' + G.SURFACES.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="false" title="' + o.note + (isFinite(o.mu) ? ' · μ ' + o.range : '') + '">' + o.name + (isFinite(o.mu) ? ' <small>' + o.mu + '</small>' : '') + '</button>'; }).join('') + '</div><small class="gy-surfnote" id="gy-surfnote"></small>';
 			else if (f.seg) html += '<div class="gy-seg" role="group" aria-label="' + f.label + '">' + f.seg.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div>';
-			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><input type="number" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '"><span class="gy-u">' + f.unit + '</span></div>';
+			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><input type="number" inputmode="decimal"' + (f.off ? ' placeholder="off"' : '') + ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '"><span class="gy-u">' + f.unit + '</span></div>';
 			html += '</div>';
 		});
 		box.innerHTML = html;
@@ -55,10 +56,48 @@
 					changed();
 				};
 				r.addEventListener('input', function () { set(sliderVal(f, +r.value)); });
-				n.addEventListener('change', function () { var v = parseFloat(n.value); if (!isFinite(v)) return; set(Math.min(f.max, Math.max(f.min, v))); });
+				n.addEventListener('change', function () { var v = parseFloat(n.value); if (f.off && (n.value === '' || !(v > 0))) { set(0); return; } if (!isFinite(v)) return; set(Math.min(f.max, Math.max(f.min, v))); });
 				inputs[f.k] = { el: el, r: r, n: n, f: f };
 			}
 		});
+	}
+
+	/* quick controls inside the simulator box (stay visible in Fill window / full screen) */
+	var QC = [{ k: 'rpm', label: 'Spin' }, { k: 'tilt', label: 'Tilt θ' }, { k: 'mu', label: 'Friction μ' }, { k: 'stop', label: 'Spin stops after' }], qin = {};
+	function buildQuick() {
+		var box = $('gy-simctl'), html = '';
+		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><input type="number" class="gy-qn" inputmode="decimal" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '><span class="gy-qu">' + (f.unit || '') + '</span></label>'; });
+		html += '<label class="gy-q gy-q--s"><span>Surface</span><select aria-label="Surface">' + G.SURFACES.map(function (o) { return '<option value="' + o.id + '">' + o.name + (isFinite(o.mu) ? ' (' + o.mu + ')' : '') + '</option>'; }).join('') + '<option value="custom">Your own μ</option></select></label>';
+		html += '<span class="gy-qom" id="gy-qom"></span>';
+		box.innerHTML = html;
+		QC.forEach(function (q) {
+			var el = box.querySelector('[data-k="' + q.k + '"]'), r = el.querySelector('input');
+			r.addEventListener('input', function () {
+				var v = sliderVal(q.f, +r.value);
+				if (q.k === 'tilt') v = Math.min(v, maxTilt());
+				U[q.k] = v;
+				if (q.k === 'mu') { var m = G.SURFACES.filter(function (o) { return isFinite(o.mu) && Math.abs(o.mu - v) < 1e-9; })[0]; U.surf = m ? m.id : 'custom'; }
+				changed();
+			});
+			var nb = el.querySelector('.gy-qn');
+			nb.addEventListener('change', function () {
+				var v = parseFloat(nb.value);
+				if (q.f.off && (nb.value === '' || !(v > 0))) v = 0; else if (!isFinite(v)) return; else v = Math.min(q.k === 'tilt' ? maxTilt() : q.f.max, Math.max(q.f.min, v));
+				U[q.k] = v;
+				if (q.k === 'mu') { var m = G.SURFACES.filter(function (o) { return isFinite(o.mu) && Math.abs(o.mu - v) < 1e-9; })[0]; U.surf = m ? m.id : 'custom'; }
+				changed();
+			});
+			qin[q.k] = { el: el, r: r, v: nb };
+		});
+		box.querySelector('select').addEventListener('change', function () { var v = this.value; if (v === 'custom') { U.surf = 'custom'; } else { U.surf = v; var sf = G.surface(v); if (sf && isFinite(sf.mu)) U.mu = sf.mu; } changed(); });
+	}
+	function syncQuick() {
+		QC.forEach(function (q) {
+			var i = qin[q.k]; i.r.value = Math.round(sliderPos(q.f, U[q.k]));
+			if (document.activeElement !== i.v) i.v.value = fmtIn(q.f, U[q.k]);
+			if (q.k === 'mu') i.el.hidden = U.surf === 'dimple';
+		});
+		$('gy-simctl').querySelector('select').value = G.surface(U.surf) ? U.surf : 'custom';
 	}
 	function maxTilt() { var p = G.si(Object.assign({}, U, { tilt: 10 })); return Math.floor((G.fallTilt(p) * R2D - 1) * 2) / 2; }
 	function syncFields() {
@@ -73,6 +112,7 @@
 		inputs.tilt.n.max = mt;
 		inputs.tilt.el.querySelector('.gy-fl small') || inputs.tilt.el.querySelector('.gy-fl').insertAdjacentHTML('beforeend', '<small></small>');
 		inputs.tilt.el.querySelector('.gy-fl small').textContent = 'max ' + mt + '° (rim touches)';
+		if (qin.rpm) syncQuick();
 	}
 
 	/* ---------------- number formatting: fixed decimals, so digits never jump ---------------- */
@@ -108,6 +148,7 @@
 			V('Sinking if sliding ' + eqb(13), fx(G.sinkRate(P, P.mu) * R2D, 2) + ' °/s', P.mu > 0 && P.mu < muNeed && U.surf !== 'dimple' ? 'your surface: the tip slides' : 'only when the tip slides'));
 	}
 
+	function quickOmega() { var el = $('gy-qom'); if (!el) return; el.innerHTML = 'Precession it gives: <b>' + (ex && ex.ok ? fx(ex.slow, 2) + ' rad/s · ' + fx(2 * Math.PI / ex.slow, 2) + ' s per turn' : 'none (spin too low)') + '</b>'; }
 	/* ---------------- SVG diagrams (drawn at your tilt) ---------------- */
 	function arrow(x1, y1, x2, y2, col, w, lab, lx, ly, dash) {
 		var a = Math.atan2(y2 - y1, x2 - x1), h = 9, o = '';
@@ -316,12 +357,16 @@
 		var stepI = Math.max(1, Math.floor(i1 / 3000));
 		c.lineWidth = 1.6; c.strokeStyle = 'rgba(251,146,60,.9)'; c.beginPath();
 		for (i = 0; i <= i1; i += stepI) { if (i) c.lineTo(X(rows[i].tx), Y(rows[i].ty)); else c.moveTo(X(rows[i].tx), Y(rows[i].ty)); } c.stroke();
-		c.strokeStyle = 'rgba(124,178,255,.95)'; c.beginPath();
+		c.lineWidth = 3; c.strokeStyle = 'rgba(124,178,255,.95)'; c.beginPath();
 		for (i = 0; i <= i1; i += stepI) { if (i) c.lineTo(X(rows[i].x), Y(rows[i].y)); else c.moveTo(X(rows[i].x), Y(rows[i].y)); } c.stroke();
 		var M = G.qmat(row.q), e3 = [M[2], M[5], M[8]];
 		c.strokeStyle = '#e5e7eb'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(row.tx), Y(row.ty)); c.lineTo(X(row.tx + e3[0] * P.l * 1.35), Y(row.ty + e3[1] * P.l * 1.35)); c.stroke();
 		c.fillStyle = '#fb923c'; c.beginPath(); c.arc(X(row.tx), Y(row.ty), 4, 0, 7); c.fill();
-		c.fillStyle = '#7cb2ff'; c.beginPath(); c.arc(X(row.x), Y(row.y), 5, 0, 7); c.fill();
+		c.fillStyle = '#7cb2ff'; c.beginPath(); c.arc(X(row.x), Y(row.y), 6, 0, 7); c.fill();
+		c.font = 'bold 14px system-ui, sans-serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(11,18,32,.9)';
+		function lab(t, x, y, col) { var w = c.measureText(t).width; x = Math.max(4, Math.min(W - w - 4, x)); y = Math.max(16, Math.min(H - 22, y)); c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); }
+		lab('centre of mass', X(row.x) + 9, Y(row.y) - 9, '#a5c8ff');
+		lab('tip', X(row.tx) + 8, Y(row.ty) + 18, '#fdba74');
 	}
 
 	function uses(sliding) {
@@ -331,8 +376,9 @@
 			['14', 'Turning about the centre of mass: (6) in the top\'s own axes (Euler\'s equations), with I₃ and I₁c from (1), (2)', true],
 			['4', 'Torques worked out as r × F from the actual forces (step 1 of proof (4))', true],
 			['12', 'Friction: ' + (U.surf === 'dimple' ? 'tip held (dimple)' : 'sticks if μN is enough, else μN against the sliding') + ' · now: ' + (U.surf === 'dimple' ? 'held' : (stuck ? 'sticking' : 'sliding')), true],
-			['14', 'N = whatever keeps the tip on the surface (must stay above 0)', true]
-		].map(function (u) { return '<div class="gy-use"><button type="button" class="gy-eqb" data-proof="pf' + u[0] + '">(' + (u[0] === '14' ? '6' : u[0]) + ')</button><span>' + u[1] + '</span></div>'; }).join('');
+			['14', 'N = whatever keeps the tip on the surface (must stay above 0)', true],
+			['15', P.stop > 0 ? 'Spin friction: a steady torque τ₀ = I₃ω₀ / ' + P.stop + ' s along the axis, against the spin' : 'Spin friction: off', true]
+		].filter(function (u) { return u[0] !== '15' || P.stop > 0; }).map(function (u) { return '<div class="gy-use"><button type="button" class="gy-eqb" data-proof="pf' + u[0] + '">(' + (u[0] === '14' ? '6' : u[0]) + ')</button><span>' + u[1] + '</span></div>'; }).join('');
 	}
 	var lastSliding = null;
 	function readouts(row) {
@@ -340,13 +386,14 @@
 		if (sliding !== lastSliding) { uses(sliding); lastSliding = sliding; }
 		var r0 = rows[0], ended = run.done ? ({ fell: 'fell over (rim touched the surface) at ' + fx(rows[rows.length - 1].t, 2) + ' s', time: 'end of the ' + P.T + ' s run', error: 'numbers blew up: try other values' }[run.end] || '') : 'working out the run… ' + fx(rows[rows.length - 1].t, 1) + ' s so far';
 		$('gy-status').textContent = 't = ' + fx(row.t, 2) + ' s · ' + ended + ' · start: ' + (run.mode === 'com' ? 'centre of mass still' : 'tip still') + (run.note === 'nosteady' ? ' · spin too low for steady precession' : '');
-		var exNow = G.steady(run.mode === 'com' ? P.I1c : P.I1, P.I3, P.w3, P.mgl, row.th);
+		var exNow = G.steady(run.mode === 'com' ? P.I1c : P.I1, P.I3, row.w3, P.mgl, row.th);
 		var comFlat = Math.hypot(row.x - r0.x, row.y - r0.y), comR = run.mode === 'com' ? comFlat : Math.hypot(row.x - r0.tx, row.y - r0.ty), f = row.f, cap = P.mu * row.N;
 		$('gy-ro').innerHTML =
 			V('Precession Ω (simulator)', fx(Wm, 3) + ' rad/s', 'averaged over 1 s', 'gy-v--key') +
-			V('Formula ' + eqb(7) + ' · exact ' + eqb(run.mode === 'com' ? 11 : 8), fx(G.fastOmega(P), 3) + ' · ' + (exNow.ok ? fx(exNow.slow, 3) : '–') + ' rad/s', 'exact at the tilt now') +
+			V('Formula ' + eqb(7) + ' · exact ' + eqb(run.mode === 'com' ? 11 : 8), fx(G.fastOmega(P, row.w3), 3) + ' · ' + (exNow.ok ? fx(exNow.slow, 3) : '–') + ' rad/s', 'exact at the tilt now') +
+			(P.stop > 0 ? V('Spin now ' + eqb(15), fx(G.rpm(row.w3), 0) + ' rpm', 'formula (15): ' + fx(G.rpm(G.spinAt(P, row.t)), 0) + ' rpm') : '') +
 			V('Tilt θ', fx(row.th * R2D, 2) + '°', 'start ' + fx(P.th * R2D, 2) + '°') +
-			V('Tilt changing ' + eqb(13), fx(thd * R2D, 2) + ' °/s', sliding ? 'formula (13): ' + fx(G.sinkRate(P) * R2D, 2) + ' °/s' : 'tip not sliding: (13) says 0') +
+			V('Tilt changing ' + eqb(13), fx(thd * R2D, 2) + ' °/s', sliding ? 'formula (13): ' + fx(P.mu * P.mgl / (P.I3 * Math.max(row.w3, 1e-6)) * R2D, 2) + ' °/s' : (P.stop > 0 ? '+ = sinking, − = rising' : 'tip not sliding: (13) says 0')) +
 			V('Centre of mass: height', fx(row.z * 1000, 2) + ' mm', 'start ' + fx(r0.z * 1000, 2) + ' mm (= l cos θ)') +
 			V('Centre of mass: flat distance', fx(comR * 1000, 1) + ' mm', run.mode === 'com' ? 'from where it started (B: stays 0)' : 'from the tip\'s start (A: l sin θ = ' + fx(P.l * Math.sin(P.th) * 1000, 1) + ')') +
 			V('Tip sliding speed', fx(row.slip * 1000, 1) + ' mm/s', U.surf === 'dimple' ? 'held in the dimple' : (sliding ? 'sliding' : 'not sliding')) +
@@ -402,7 +449,7 @@
 
 	/* ---------------- wiring ---------------- */
 	var chTimer = 0;
-	function statics() { updateText(); diagram(); fbd(); ldiag(); cmdiag(); }
+	function statics() { updateText(); quickOmega(); diagram(); fbd(); ldiag(); cmdiag(); }
 	function changed() {
 		syncFields();
 		try { localStorage.setItem(KEY, JSON.stringify(U)); } catch (e) { /* */ }
@@ -410,7 +457,7 @@
 		clearTimeout(chTimer); chTimer = setTimeout(function () { setPlay(false); startRun(); setTimeout(function () { setPlay(true); }, 60); }, 250);
 	}
 	$('gy-reset').addEventListener('click', function () { U = Object.assign({}, G.DEF); changed(); });
-	buildFields(); syncFields(); statics();
+	buildFields(); buildQuick(); syncFields(); statics();
 	requestAnimationFrame(function () { startRun(); requestAnimationFrame(frame); });
 	if (window.ResizeObserver) { var ro = new ResizeObserver(function () { dirty = true; }); ro.observe(root); }
 	if (window.MESPanel) MESPanel.add($('gy-sim'), { bar: $('gy-simbar'), stage: root.querySelector('.gy-simgrid'), onChange: function () { setTimeout(function () { dirty = true; }, 60); } });

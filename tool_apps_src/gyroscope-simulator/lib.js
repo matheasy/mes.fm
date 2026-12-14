@@ -19,7 +19,7 @@
 
 	/* Defaults in page units. surf = surface id from SURFACES (sets mu; "dimple" = tip held in one spot).
 	   start: auto = the steady start the surface allows (tip still if friction can hold it, else centre of mass still). */
-	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', g: 9.81, T: 30 };
+	G.DEF = { m: 50, D: 50, t: 6, h: 40, rpm: 2500, tilt: 45, surf: 'glass', mu: 0.6, start: 'auto', stop: 0, g: 9.81, T: 30 };
 
 	/* Coefficients of friction, metal tip on the surface. Typical values from the Engineering ToolBox table
 	   "Friction - Coefficients for Common Materials and Surfaces" (range = the table's range, mu = the value we use). */
@@ -40,8 +40,11 @@
 		p.m = u.m / 1000; p.R = u.D / 2000; p.t = u.t / 1000; p.l = u.h / 1000;
 		p.w3 = u.rpm * 2 * PI / 60; p.th = u.tilt * D2R; p.g = u.g || 9.81; p.T = u.T || 30;
 		p.tip = u.surf === 'dimple' ? 'fixed' : 'glass'; p.mu = p.tip === 'fixed' ? Infinity : +u.mu;
-		p.tau0 = 0; p.b = 0; p.kp = 0; /* no spin or precession friction in this step */
+		p.b = 0; p.kp = 0; /* no air drag or precession friction in this step */
 		var I = G.inertia(p.m, p.R, p.t, p.l); p.I3 = I.I3; p.I1c = I.I1c; p.I1 = I.I1;
+		/* (15) spin friction: a steady torque tau0 along the axis that would stop the spin after u.stop seconds (0 = off) */
+		p.stop = +u.stop || 0; p.tau0 = p.stop > 0 ? p.I3 * p.w3 / p.stop : 0;
+		if (p.stop > 0) p.T = Math.min(240, Math.max(p.T, p.stop * 1.05));
 		p.mgl = p.m * p.g * p.l;
 		p.start = G.startMode(p, u.start || 'auto');
 		return p;
@@ -77,6 +80,8 @@
 	G.muHold = function (W, l, th, g) { return W * W * l * Math.sin(th) / g; };
 	/* (13) sharp tip sliding with friction mu N (N ~ m g): the tilt grows at d(th)/dt = mu m g l / (I3 w3) (fast top) */
 	G.sinkRate = function (p, mu) { return (mu === undefined ? p.mu : mu) * p.mgl / (p.I3 * p.w3); };
+	/* (15) spin with a steady friction torque tau0: w3(t) = w0 - tau0 t / I3 */
+	G.spinAt = function (p, t) { return Math.max(0, p.w3 - p.tau0 * t / p.I3); };
 	/* tilt at which the disc rim touches the surface: tan(th) = (l - t/2) / R */
 	G.fallTilt = function (p) { return Math.atan2(Math.max(1e-6, p.l - p.t / 2), p.R); };
 	/* which steady start: 'tip' (tip still, I1 root) or 'com' (centre of mass still, I1c root) */

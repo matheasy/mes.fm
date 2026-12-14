@@ -1,5 +1,5 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
-	<div class="tu gy" id="gy">
+	<div class="tu gy" id="gy" data-num-step>
 		<div class="gy-review" role="note"><b>This page is being rebuilt one step at a time</b> so MES can check every claim. Labels: <span class="gy-src gy-src--tb">Textbook</span> = in a standard physics book (list at the bottom), <span class="gy-src gy-src--der">Derived here</span> = worked out on this page, every line shown, <span class="gy-src gy-src--mdl">Model choice</span> = our own simplification, <span class="gy-src gy-src--num">Estimate</span> = a typical number, not measured. This is the standard (mainstream) model. Step 1 is <b>precession only</b>: no nutation, no slowing down, no rising yet.</div>
 
 		<div class="gy-layout">
@@ -224,6 +224,19 @@
 						</ol>
 						<p>So with a <b>sharp tip</b>, sliding friction can only lower the top. A top that <b>rises</b> needs a <b>rounded</b> tip, where the spin itself makes the contact point slide the other way. That is the next step.</p>
 					</div></details>
+
+					<p><b>Spin friction.</b> <span class="gy-src gy-src--mdl">Model choice</span> Rubbing at the tip slows the spin. We take a steady torque <span class="mes-tex">\(\tau_0\)</span> along the axis, against the spin, sized so the spin would stop after the time you pick ("Spin stops after"; off by default):</p>
+					<div class="gy-eqrow"><div class="gy-eq mes-tex">\( \displaystyle \omega_3(t) = \omega_0 - \frac{\tau_0}{I_3}\,t, \qquad \tau_0 = \frac{I_3\,\omega_0}{t_{\text{stop}}} \)</div><span class="gy-n">(15)</span></div>
+					<p class="gy-cap">the spin falls in a straight line <span class="gy-src gy-src--der">Derived here</span>; the precession then follows (7) or (8) with the spin of the moment</p>
+					<details class="gy-proof" id="pf15"><summary>Proof of (15)</summary><div class="gy-pb">
+						<ol>
+							<li>Take (6) along the axis. Gravity's torque (4) points along <span class="mes-tex">\(\hat{\mathbf e}_\phi\)</span>, at right angles to the axis, so it has no part along it. The only torque along the axis is the friction <span class="mes-tex">\(-\tau_0\)</span>.</li>
+							<li>For a round top, the turning of the axis does not change the part of <span class="mes-tex">\(\mathbf L\)</span> along the axis (Euler's third equation, proof (6) applied in the top's own axes: the <span class="mes-tex">\(\boldsymbol\omega\times(I\boldsymbol\omega)\)</span> term has no axis part because the two across moments are equal). So <span class="mes-tex">\(I_3\,d\omega_3/dt = -\tau_0\)</span>.</li>
+							<li><span class="mes-tex">\(\tau_0\)</span> is constant, so integrate: <span class="mes-tex">\(\omega_3 = \omega_0 - \tau_0 t/I_3\)</span>.</li>
+							<li>It reaches 0 at <span class="mes-tex">\(t_{\text{stop}} = I_3\omega_0/\tau_0\)</span>; turn that round for <span class="mes-tex">\(\tau_0\)</span>. ∎</li>
+						</ol>
+						<p><b>What happens to the tilt (standard model, sharp tip).</b> As the spin drops, (7) says the precession speeds up. The upward part of the angular momentum about the tip, <span class="mes-tex">\(L_z = I_3\omega_3\cos\theta + I_1\Omega\sin^2\theta\)</span>, can only change through the friction torque, which takes it down. With less spin the top cannot keep its tilt: it <b>sinks</b>, slowly at first, then falls once the spin is below the lowest spin of (8). A sharp tip in this model never makes the top rise; rising needs a rounded tip (next step).</p>
+					</div></details>
 					<div class="gy-vals" data-vals="com"></div>
 				</section>
 
@@ -249,12 +262,13 @@
 							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
 							<span class="gy-clock" id="gy-clock">0.0 s</span>
 						</div>
+						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
 						<div class="gy-simgrid" data-mes-stage="1">
 							<div class="gy-view"><canvas id="gy-3d" tabindex="0" role="img" aria-label="3D view of the top. Drag to turn the view, scroll or pinch to zoom."></canvas>
 								<div class="gy-status" id="gy-status" aria-live="polite"></div>
-								<div class="gy-vhint">Drag to turn · scroll to zoom · the drawn spin is slowed down so you can see it</div></div>
+								<div class="gy-vhint"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">blue line = path of the centre of mass</b> · Drag to turn · scroll to zoom · the drawn spin is slowed down so you can see it</div></div>
 							<div class="gy-view gy-view--top"><canvas id="gy-top" role="img" aria-label="Seen from above: the path of the tip and of the centre of mass"></canvas>
-								<div class="gy-vhint"><span class="gy-dot gy-dot--cm"></span>centre of mass · <span class="gy-dot gy-dot--tip"></span>tip · dashed = circle of radius l sin θ</div></div>
+								<div class="gy-vhint gy-vhint--key"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">centre of mass</b> <span class="gy-dot gy-dot--tip"></span><b class="gy-ktip">tip</b> · dashed = circle of radius l sin θ</div></div>
 						</div>
 						<div class="gy-uses">
 							<div class="gy-usesh">Laws the simulator uses every step</div>

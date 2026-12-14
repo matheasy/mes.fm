@@ -57,5 +57,11 @@ r = G.runner(P({ surf: "ice" }), {}).all();
 ok(r.end === "fell", "ice at 2500 rpm: sinks until the rim touches");
 ok(r.minN > 0, "push of the surface stays positive");
 
+/* (15) spin friction: spin falls in a straight line, the top sinks and falls (never rises with a sharp tip) */
+var ps = P({ stop: 60 }); r = G.runner(ps, {}).all();
+var mid = r.rows[1000]; near(mid.w3 / G.spinAt(ps, mid.t), 1, 0.01, "spin friction: spin = w0 - tau0 t / I3");
+var rose = false; r.rows.forEach(function (q, k) { if (k > 0 && q.th < ps.th - 1e-3) rose = true; });
+ok(!rose && r.end === "fell", "spin friction with a sharp tip: sinks and falls, never rises");
+
 console.log(pass + " passed, " + fail + " failed");
 if (fail) process.exit(1);
