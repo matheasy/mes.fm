@@ -511,6 +511,11 @@
 "updated":"2026-11-02",
 "type":"Simulation"
 },
+"/hive-security":{
+"added":"2026-12-13",
+"updated":"2026-12-13",
+"type":"Tool"
+},
 "/hologram":{
 "added":"2026-11-02",
 "updated":"2026-11-12",
