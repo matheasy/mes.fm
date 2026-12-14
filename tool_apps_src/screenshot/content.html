@@ -1,0 +1,97 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ss" id="ss">
+		<div class="tu-card ss-take">
+			<h2 class="ss-h">Take a screenshot</h2>
+			<div class="ss-big" role="group" aria-label="What to capture">
+				<button type="button" class="ss-bigb" data-surf="monitor"><span aria-hidden="true">🖥️</span><b>Whole screen</b></button>
+				<button type="button" class="ss-bigb" data-surf="window"><span aria-hidden="true">🪟</span><b>A window</b></button>
+				<button type="button" class="ss-bigb" data-surf="browser"><span aria-hidden="true">🗂️</span><b>A browser tab</b></button>
+			</div>
+			<div class="ss-opts">
+				<div class="tu-field"><span class="tu-label" id="ss-dl-l">Take it</span>
+					<div class="tu-seg" id="ss-delay" role="group" aria-labelledby="ss-dl-l"></div></div>
+				<label class="ss-ck"><input type="checkbox" id="ss-cursor"> Show the mouse pointer</label>
+				<label class="ss-ck"><input type="checkbox" id="ss-keep"> Keep sharing for more shots</label>
+				<label class="ss-ck"><input type="checkbox" id="ss-snd" checked> Camera sound</label>
+			</div>
+			<p class="tu-note" id="ss-delaynote">Your browser asks which screen, window or tab to share; the picture is taken from it and the sharing stops at once.</p>
+			<div class="ss-live" id="ss-live" hidden>
+				<span class="ss-dot" aria-hidden="true"></span> <span id="ss-livel">Sharing</span>
+				<button type="button" class="tu-btn tu-btn--primary" id="ss-again">📸 Take another</button>
+				<button type="button" class="tu-btn" id="ss-stop">⏹ Stop sharing</button>
+			</div>
+			<div class="ss-or">
+				<button type="button" class="tu-btn" id="ss-open">📂 Open a picture</button>
+				<input type="file" id="ss-file" accept="image/*" multiple hidden>
+				<span class="tu-note">or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste one (after <kbd>PrtSc</kbd>, <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> or <kbd>Cmd</kbd>+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>), or drop picture files anywhere on this page.</span>
+			</div>
+			<p class="tu-note ss-nocap" id="ss-nocap" hidden>This browser can't capture the screen (phones and tablets can't). You can still paste or open a screenshot and mark it up here.</p>
+		</div>
+
+		<div class="tu-card ss-strip" id="ss-strip" hidden>
+			<div class="ss-striph"><h2 class="ss-h">Your screenshots <span id="ss-count"></span></h2>
+				<span class="ss-stripb"><button type="button" class="tu-btn tu-btn--ghost" id="ss-zip">⬇ Save all (ZIP)</button><button type="button" class="tu-btn tu-btn--ghost" id="ss-clear">🗑 Clear all</button></span></div>
+			<ul class="ss-shots" id="ss-shots"></ul>
+			<label class="ss-ck ss-keepck"><input type="checkbox" id="ss-store" checked> Keep them on this device after I close the page (nothing is uploaded)</label>
+		</div>
+
+		<div class="tu-card ss-ed" id="ss-ed" hidden>
+			<div class="ss-edtop" id="ss-edtop">
+				<div class="ss-tools" id="ss-tools" role="toolbar" aria-label="Tools"></div>
+				<span class="ss-undo"><button type="button" class="ss-ib" id="ss-u" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="ss-ib" id="ss-r" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button></span>
+			</div>
+			<div class="ss-optrow" id="ss-optrow"></div>
+			<div class="ss-stage" id="ss-stage" data-mes-grip="mes-screenshot:h" data-mes-grip-min="240">
+				<canvas id="ss-cv" aria-label="Your screenshot" role="img"></canvas>
+				<textarea id="ss-txt" class="ss-txt" hidden aria-label="Text to add" spellcheck="false"></textarea>
+			</div>
+			<p class="ss-hint" id="ss-hint"></p>
+			<div class="ss-out">
+				<input type="text" class="tu-input ss-name" id="ss-name" aria-label="File name" spellcheck="false">
+				<div class="tu-seg" id="ss-fmt" role="group" aria-label="File type"><button type="button" data-v="image/png" aria-pressed="true">PNG</button><button type="button" data-v="image/jpeg" aria-pressed="false">JPG</button><button type="button" data-v="image/webp" aria-pressed="false">WebP</button></div>
+				<span class="ss-size" id="ss-size"></span>
+			</div>
+			<div class="ss-act">
+				<button type="button" class="tu-btn tu-btn--primary" id="ss-copy">📋 Copy</button>
+				<button type="button" class="tu-btn tu-btn--primary" id="ss-save">⬇ Download</button>
+				<button type="button" class="tu-btn" id="ss-photo">🖌 Edit in Photo Editor</button>
+				<button type="button" class="tu-btn" id="ss-draw">✏️ Open in Draw</button>
+				<button type="button" class="tu-btn" id="ss-more">⟳ Turn, straighten, brighten…</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="ss-reset">Remove all marks</button>
+			</div>
+		</div>
+
+		<div class="tu-card ss-rel">
+			<h2 class="ss-h">Need a video instead?</h2>
+			<div class="ss-relg">
+				<a class="ss-rc" href="/record"><img src="/img/screen-recorder-logo.png?v=1" alt="" width="44" height="44" loading="lazy"><span><b>MES Screen Recorder</b><small>Record your screen, a window or a tab with your camera and voice. Save MP4.</small></span></a>
+				<a class="ss-rc" href="/notes"><img src="/img/notes-logo.png?v=1" alt="" width="44" height="44" loading="lazy"><span><b>MES Notes</b><small>Paste screenshots into a notebook, write on them with a pen and record lessons.</small></span></a>
+				<a class="ss-rc" href="/photo"><img src="/img/photo-editor-logo.png?v=1" alt="" width="44" height="44" loading="lazy"><span><b>MES Photo Editor</b><small>Layers, labels, callouts, clone stamp, levels and more for bigger edits.</small></span></a>
+				<a class="ss-rc" href="/draw"><img src="/img/draw-logo.png?v=1" alt="" width="44" height="44" loading="lazy"><span><b>MES Draw</b><small>Draw shapes and sketches over a picture, then export PNG or SVG.</small></span></a>
+			</div>
+		</div>
+
+		<div class="tu-seo">
+			<h2>A free screenshot tool in your browser</h2>
+			<p>MES Screenshot takes a picture of your whole screen, one window or a browser tab, straight from this page. Crop it, point things out with arrows, boxes and numbered steps, write on it, blur passwords or names, then copy it or download it. There is nothing to install, no account and <b>nothing is uploaded</b>: the picture never leaves your computer.</p>
+			<h3>How to use it</h3>
+			<ol>
+				<li>Press <b>Whole screen</b>, <b>A window</b> or <b>A browser tab</b> and pick what to share in the box your browser shows.</li>
+				<li>Need to open a menu first? Choose <b>3 s</b>, <b>5 s</b> or <b>10 s</b>, or <b>When I leave this page</b>: the picture is taken the moment you switch to the other window, so this page is not in it.</li>
+				<li>Drag on the picture with the crop tool to keep only part of it. Pick a ratio such as 16:9 for a YouTube thumbnail.</li>
+				<li>Add arrows, boxes, circles, a highlighter, text and numbered steps (1, 2, 3...) to show what to click. Blur or pixelate anything private.</li>
+				<li>Press <b>Copy</b> to paste it into an email, chat or document, or <b>Download</b> it as PNG, JPG or WebP.</li>
+			</ol>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Is it really private?</dt><dd>Yes. The screen capture, the editing and the saving all happen in your browser. Your screenshots are kept only on this device (you can turn that off), and the "Edit in Photo Editor" and "Open in Draw" buttons pass the picture to the other MES page inside your browser.</dd>
+				<dt>Why does the browser ask me to share my screen?</dt><dd>Web pages can only see your screen after you allow it, every time. That is the same box video calls use. The sharing stops right after the picture is taken unless you tick "Keep sharing for more shots".</dd>
+				<dt>Can I take a screenshot of just part of the screen?</dt><dd>Take the whole screen or window, then use the crop tool. Drag a box, move it, pull its corners, or pick a ratio.</dd>
+				<dt>Does it work on a phone?</dt><dd>Phones and tablets don't let web pages capture the screen. Take the screenshot with your phone's own buttons, then open or paste it here to crop and mark it up.</dd>
+				<dt>What is the difference from the Screen Recorder?</dt><dd>This page makes still pictures. <a href="/record">MES Screen Recorder</a> records video of your screen, camera and voice, and can also take screenshots while it records.</dd>
+				<dt>Keyboard shortcuts?</dt><dd>V select, C crop, P pen, H highlighter, A arrow, L line, R box, O circle, T text, N numbered step, B blur, X pixelate. Ctrl+Z undo, Ctrl+Y redo, Delete removes the selected mark, Ctrl+C copies the picture, Ctrl+S downloads it, Ctrl+V pastes a new one.</dd>
+			</dl>
+		</div>
+	</div>
+	<div class="ss-cd" id="ss-cd" hidden aria-live="assertive"><span id="ss-cdn"></span><small id="ss-cdt"></small><button type="button" class="tu-btn" id="ss-cdx">Cancel</button></div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

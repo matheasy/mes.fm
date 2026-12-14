@@ -335,6 +335,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("parallax", "3D Photo &amp; Parallax"),
     ("sfx", "Sound Effect Maker"),
     ("record", "Screen Recorder"),
+    ("screenshot", "Screenshot"),
     ("3d-fluid-simulator", "3D Fluid Simulator"),   # also built by build_tool_apps.py (wide page, WebGL2 smoke)
     ("buddhabrot", "Buddhabrot Explorer"),
     ("time-dilation", "Time Dilation Simulator"),

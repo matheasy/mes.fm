@@ -1,0 +1,44 @@
+/* node tool_apps_src/screenshot-tests.js */
+var S = require("./screenshot/lib.js"), n = 0, bad = 0;
+function ok(c, m) { n++; if (!c) { bad++; console.log("FAIL", m); } }
+function near(a, b, e) { return Math.abs(a - b) <= (e || 1e-6); }
+var r = S.normRect(10, 20, 5, 2); ok(r.x === 5 && r.y === 2 && r.w === 5 && r.h === 18, "normRect");
+r = S.clampRect({ x: -5, y: 90, w: 50, h: 30 }, 100, 100); ok(r.x === 0 && r.y === 70 && r.w === 50, "clampRect moves in");
+r = S.clampRect({ x: 0, y: 0, w: 500, h: 30 }, 100, 100); ok(r.w === 100, "clampRect shrinks");
+r = S.dragRect(10, 10, 210, 60, 16 / 9, 1000, 1000); ok(near(r.w / r.h, 16 / 9, 1e-9) && r.x === 10, "dragRect ratio");
+r = S.dragRect(900, 900, 2000, 2000, 1, 1000, 1000); ok(r.w <= 100.0001 && near(r.w, r.h), "dragRect stays inside");
+r = S.dragRect(500, 500, 400, 300, 0, 1000, 1000); ok(r.x === 400 && r.y === 300 && r.w === 100 && r.h === 200, "dragRect free backwards");
+r = S.centerRatio(1, 1920, 1080); ok(r.w === 1080 && r.h === 1080 && r.x === 420, "centerRatio");
+r = S.centerRatio(16 / 9, 1000, 1000); ok(r.w === 1000 && r.h === 563, "centerRatio wide");
+r = S.resizeRect({ x: 10, y: 10, w: 100, h: 100 }, "se", 20, 5, 500, 500, 0); ok(r.w === 120 && r.h === 105, "resize se");
+r = S.resizeRect({ x: 10, y: 10, w: 100, h: 100 }, "nw", 200, 0, 500, 500, 0, 8); ok(r.w === 8 && r.x === 102, "resize keeps min");
+r = S.resizeRect({ x: 10, y: 10, w: 100, h: 100 }, "move", 1000, -50, 500, 500); ok(r.x === 400 && r.y === 0, "move clamps");
+r = S.resizeRect({ x: 10, y: 10, w: 160, h: 90 }, "e", 32, 0, 500, 500, 16 / 9); ok(near(r.w / r.h, 16 / 9, 1e-9) && r.w === 192, "ratio side");
+r = S.resizeRect({ x: 10, y: 10, w: 160, h: 90 }, "se", 3000, 0, 500, 500, 16 / 9); ok(r.x + r.w <= 500 && near(r.w / r.h, 16 / 9, 1e-9), "ratio clamped to picture"); r = S.resizeRect({ x: 10, y: 400, w: 160, h: 90 }, "e", 3000, 0, 500, 500, 16 / 9); ok(r.w === 160, "ratio out of picture refused");
+ok(near(S.fitScale(2000, 1000, 1000, 1000), 0.5) && S.fitScale(100, 100, 1000, 1000, 1) === 1, "fitScale");
+var g = S.arrowGeom(0, 0, 100, 0, 5); ok(g.head[0] === 100 && g.shaft[2] < 100 && near(g.head[3], -g.head[5]), "arrow head symmetric");
+ok(S.nextStep([{ t: "step", n: 3 }, { t: "pen" }, { t: "step", n: 1 }]) === 4 && S.nextStep([]) === 1, "nextStep");
+ok(S.fileName(new Date(2026, 11, 13, 9, 5, 7), "jpg") === "screenshot-2026-12-13-090507.jpg", "fileName");
+ok(S.fileName(new Date(2026, 0, 2, 0, 0, 0), "png", 2) === "screenshot-2026-01-02-000000-2.png", "fileName n");
+ok(S.extFor("image/jpeg") === "jpg" && S.extFor("image/webp") === "webp" && S.extFor("x") === "png", "extFor");
+var pen = { t: "pen", pts: [0, 0, 50, 0, 50, 50], w: 4 };
+ok(S.hit(pen, 25, 2) && !S.hit(pen, 25, 25), "hit pen");
+ok(S.hit({ t: "arrow", x0: 0, y0: 0, x1: 100, y1: 100, w: 4 }, 50, 52) && !S.hit({ t: "arrow", x0: 0, y0: 0, x1: 100, y1: 100, w: 4 }, 50, 80), "hit arrow");
+var box = { t: "rect", x: 10, y: 10, ww: 100, hh: 100, w: 4 };
+ok(S.hit(box, 10, 50) && !S.hit(box, 60, 60), "hit hollow rect only on its edge");
+ok(S.hit({ t: "blur", x: 10, y: 10, ww: 100, hh: 100 }, 60, 60), "hit blur inside");
+var el = { t: "ellipse", x: 0, y: 0, ww: 200, hh: 100, w: 4 };
+ok(S.hit(el, 100, 1) && !S.hit(el, 100, 50), "hit ellipse edge");
+ok(S.hit({ t: "step", x: 50, y: 50, r: 20 }, 60, 60), "hit step");
+ok(S.hitTop([box, { t: "blur", x: 0, y: 0, ww: 500, hh: 500 }], 10, 50) === 1, "hitTop topmost");
+var m = S.moved(pen, 5, 6); ok(m.pts[0] === 5 && m.pts[1] === 6 && pen.pts[0] === 0, "moved copies");
+m = S.moved({ t: "arrow", x0: 1, y0: 1, x1: 2, y1: 2 }, 1, 1); ok(m.x1 === 3, "moved arrow");
+var th = S.thin([0, 0, 1, 0, 2, 0, 10, 0, 11, 0], 5); ok(th.length === 6 && th[4] === 11, "thin keeps last");
+ok(S.strokeFor("m", 1600, 900) === 5 && S.strokeFor("m", 4800, 2700) === 15 && S.strokeFor("l", 400, 300) >= 5, "strokeFor");
+ok(S.fontFor("m", 3200, 1800) === 56, "fontFor");
+var tb = S.textBox({ t: "text", x: 10, y: 10, s: 20, text: "abc\nabcdef" }); ok(near(tb.w, 72) && near(tb.h, 50), "textBox");
+ok(S.countdown(3).join() === "3,2,1", "countdown");
+ok(S.isImageType("image/png") && S.isImageType("image/jpeg") && !S.isImageType("text/plain"), "isImageType");
+var gs = S.grabSize(7680, 4320, 3840); ok(gs.w === 3840 && gs.h === 2160 && S.grabSize(100, 50, 3840).w === 100, "grabSize");
+ok(S.ratioOf("16:9") === 16 / 9 && S.ratioOf("free") === 0 && S.ratioOf("zz") === 0, "ratioOf");
+console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);
