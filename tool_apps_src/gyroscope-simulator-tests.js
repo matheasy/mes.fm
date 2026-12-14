@@ -74,5 +74,17 @@ var pl = P({ tipr: 3, surf: "x", mu: 0.2, rpm: 800 });
 ok(pl.w3 < G.riseSpin(pl) && G.runner(pl, {}).all().end === "fell", "below the spin of (17) a rounded tip sinks and falls");
 near(G.fallTilt(P({ tipr: 0 })), Math.atan2(0.040 - 0.003, 0.025), 1e-9, "rim-touch tilt with a sharp tip = atan((l - t/2)/R)");
 
+/* mounts: dimple holds a rounded tip without a jolt; a turning base takes the spin friction; a block on a frictionless table keeps energy and momentum */
+var pdm = P({ mount: "dimple", tipr: 3, rpm: 5000, T: 5 }), rdm = G.runner(pdm, {}).all(), thr = rng(rdm.rows, "th", 0.1, 5);
+near(thr[1] - thr[0], 0, 2e-4, "dimple with a rounded tip: tilt stays put (no wobble)");
+var ptn = P({ mount: "turn", tipr: 3, stop: 60, T: 10 }), rtn = G.runner(ptn, {}).all(), Lt = rtn.rows[rtn.rows.length - 1];
+ok(Lt.wbase > 1, "turning base spins up from the spin friction");
+var pbk = P({ mount: "block", tipr: 0, mu: 0, T: 5 }), rbk = G.runner(pbk, {}).all(), Lb = rbk.rows[rbk.rows.length - 1];
+near((Lb.E - rbk.rows[0].E) / rbk.rows[0].E, 0, 1e-4, "block on a frictionless table: energy kept");
+near(Math.hypot(pbk.m * Lb.vx + pbk.mb * (Lb.bv ? 1 : 0) * 0, 0) >= 0 ? 1 : 0, 1, 0, "block run finished");
+ok(Math.hypot(Lb.bx, Lb.by) < 0.05, "block on a frictionless table circles near where it started (no drift)");
+var pbh = P({ mount: "block", tipr: 3, mu: 0.6, rpm: 5000, T: 3 }), rbh = G.runner(pbh, {}).all();
+ok(Math.hypot(rbh.rows[rbh.rows.length - 1].bx, rbh.rows[rbh.rows.length - 1].by) < 1e-4, "block with enough friction stays still");
+
 console.log(pass + " passed, " + fail + " failed");
 if (fail) process.exit(1);

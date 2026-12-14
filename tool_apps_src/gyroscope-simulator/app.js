@@ -9,12 +9,16 @@
 	var U = Object.assign({}, G.DEF);
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) Object.keys(G.DEF).forEach(function (k) { if (sv[k] !== undefined) U[k] = sv[k]; }); } catch (e) { /* */ }
 
+	if (U.surf === 'dimple') { U.mount = 'dimple'; U.surf = 'glass'; U.mu = 0.6; }
+	function held() { return U.mount === 'dimple' || U.mount === 'turn'; }
 	/* ---------------- parameter fields ---------------- */
 	var FIELDS = [
 		{ k: 'rpm', label: 'Spin', unit: 'rpm', min: 300, max: 20000, step: 10, log: true },
 		{ k: 'tilt', label: 'Tilt at the start θ', unit: '°', min: 5, max: 60, step: 0.5 },
+		{ k: 'mount', label: 'Where the tip sits', seg: G.MOUNTS.map(function (o) { return [o.id, o.name]; }) },
 		{ k: 'surf', label: 'Surface', surf: true },
 		{ k: 'mu', label: 'Friction μ', unit: '', min: 0, max: 1, step: 0.01, note: 'estimate' },
+		{ k: 'bm', label: 'Base mass (ice block or turning base)', unit: 'g', min: 1, max: 500, step: 1, log: true },
 		{ k: 'tipr', label: 'Tip radius a', unit: 'mm', min: 0, max: 10, step: 0.5, note: '0 = sharp point' },
 		{ k: 'rmodel', label: 'Rising model', seg: [['main', 'Mainstream'], ['claude', 'Claude AI', true], ['mes', 'MES', true], ['owen', 'Owen Liang', true]] },
 		{ k: 'stop', label: 'Spin friction: spin stops after', unit: 's', min: 5, max: 3600, step: 1, log: true, off: true, note: 'model', tu: true },
@@ -46,7 +50,7 @@
 			html += '<div class="gy-f" data-k="' + f.k + '"><div class="gy-fl"><span>' + f.label + '</span>' + (f.note ? '<small>' + f.note + '</small>' : '') + '</div>';
 			if (f.surf) html += '<div class="gy-seg gy-surf" role="group" aria-label="Surface">' + G.SURFACES.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="false" title="' + o.note + (isFinite(o.mu) ? ' · μ ' + o.range : '') + '">' + o.name + (isFinite(o.mu) ? ' <small>' + o.mu + '</small>' : '') + '</button>'; }).join('') + '</div><small class="gy-surfnote" id="gy-surfnote"></small>';
 			else if (f.seg) html += '<div class="gy-seg" role="group" aria-label="' + f.label + '">' + f.seg.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="false"' + (o[2] ? ' disabled title="Coming in a later step"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>';
-			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" inputmode="decimal" autocomplete="off"' + (f.off ? ' placeholder="off"' : '') + ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '">' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span>' + (f.tu ? '<button type="button" class="gy-tu" title="Seconds or minutes">min</button>' : '') + '</div>';
+			else html += '<div class="gy-frow"><input type="range" min="0" max="1000" step="1" aria-label="' + f.label + '"><span class="' + (f.unit ? 'tu-suffix ' : '') + 'gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" inputmode="decimal" autocomplete="off"' + (f.off ? ' placeholder="off"' : '') + ' min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + '">' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span>' + (f.tu ? '<button type="button" class="gy-tu" title="Seconds or minutes">min</button>' : '') + '</div>';
 			html += '</div>';
 		});
 		box.innerHTML = html;
@@ -77,11 +81,11 @@
 	}
 
 	/* quick controls inside the simulator box (stay visible in Fill window / full screen) */
-	var QC = [{ k: 'rpm', label: 'Spin' }, { k: 'tilt', label: 'Tilt θ' }, { k: 'tipr', label: 'Tip radius' }, { k: 'stop', label: 'Spin stops after' }, { k: 'mu', label: 'Surface friction μ' }], qin = {};
+	var QC = [{ k: 'rpm', label: 'Spin' }, { k: 'tilt', label: 'Tilt θ' }, { k: 'tipr', label: 'Tip radius' }, { k: 'stop', label: 'Spin stops after' }, { k: 'mu', label: 'Surface friction μ' }, { k: 'bm', label: 'Base mass' }], qin = {};
 	function buildQuick() {
 		var box = $('gy-simctl'), html = '';
-		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="tu-suffix gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" class="gy-qn" inputmode="decimal" autocomplete="off" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span>' + (f.tu ? '<button type="button" class="gy-tu" title="Seconds or minutes">min</button>' : '') + '</label>'; });
-		html += '<label class="gy-qnear" id="gy-qnear">closest to <select id="gy-qnsel" aria-label="Surface: picking one sets μ">' + G.SURFACES.filter(function (o) { return isFinite(o.mu); }).map(function (o) { return '<option value="' + o.id + '">' + o.name + ' (' + o.mu + ')</option>'; }).join('') + '</select></label><button type="button" class="gy-btn gy-qdim" id="gy-qdim" aria-pressed="false" title="The tip sits in a small dip and cannot slide">Tip held (dimple)</button>';
+		QC.forEach(function (q) { var f = FIELDS.filter(function (x) { return x.k === q.k; })[0]; q.f = f; html += '<label class="gy-q" data-k="' + q.k + '"><span>' + q.label + '</span><input type="range" min="0" max="1000" step="1" aria-label="' + q.label + '"><span class="' + (f.unit ? 'tu-suffix ' : '') + 'gy-sfx' + (f.unit ? '' : ' gy-nou') + '"><input type="text" class="gy-qn" inputmode="decimal" autocomplete="off" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + q.label + (f.unit ? ' (' + f.unit + ')' : '') + '"' + (f.off ? ' placeholder="off"' : '') + '>' + (f.unit ? '<span>' + f.unit + '</span>' : '') + '</span>' + (f.tu ? '<button type="button" class="gy-tu" title="Seconds or minutes">min</button>' : '') + '</label>'; });
+		html += '<label class="gy-qnear" id="gy-qnear">closest to <select id="gy-qnsel" aria-label="Surface: picking one sets μ">' + G.SURFACES.filter(function (o) { return isFinite(o.mu); }).map(function (o) { return '<option value="' + o.id + '">' + o.name + ' (' + o.mu + ')</option>'; }).join('') + '</select></label><label class="gy-q"><span>Tip sits</span><select id="gy-qmount" aria-label="Where the tip sits">' + G.MOUNTS.map(function (o) { return '<option value="' + o.id + '">' + o.name + '</option>'; }).join('') + '</select></label>';
 		html += '<label class="gy-q"><span>Rising model</span><select id="gy-qrm" aria-label="Rising model"><option value="main">Mainstream</option><option value="claude" disabled>Claude AI (later)</option><option value="mes" disabled>MES (later)</option><option value="owen" disabled>Owen Liang (later)</option></select></label><span class="gy-rmnote" id="gy-qrmnote"></span>';
 		html += '<span class="gy-qom" id="gy-qom"></span>';
 		html += '<button type="button" class="gy-model" data-proof="pfm" title="What the model leaves out">Model: disc on a <b>weightless stem</b>, sharp tip ⓘ</button>';
@@ -107,7 +111,7 @@
 		});
 		$('gy-qnsel').addEventListener('change', function () { var sf = G.surface(this.value); if (!sf) return; U.surf = sf.id; U.mu = sf.mu; changed(); });
 		$('gy-qrm').addEventListener('change', function () { U.rmodel = this.value; changed(); });
-		$('gy-qdim').addEventListener('click', function () { if (U.surf === 'dimple') { U.surf = 'x'; U.surf = nearest(U.mu).id; } else U.surf = 'dimple'; changed(); });
+		$('gy-qmount').addEventListener('change', function () { U.mount = this.value; if (U.mount === 'block' && !(U.mu > 0)) U.mu = 0.03; changed(); });
 	}
 	/* the real surface whose friction value is nearest (ratio, so 0.03 is near ice, not near 0) */
 	function nearest(mu) {
@@ -120,13 +124,14 @@
 		QC.forEach(function (q) {
 			var i = qin[q.k]; i.r.value = Math.round(sliderPos(q.f, U[q.k]));
 			if (document.activeElement !== i.v) i.v.value = fmtIn(q.f, U[q.k]); fitBox(i.v);
-			if (q.k === 'mu') i.el.hidden = U.surf === 'dimple';
+			if (q.k === 'mu') { i.el.hidden = held(); i.el.querySelector('span').textContent = U.mount === 'block' ? 'Block on surface μ' : 'Surface friction μ'; }
+			if (q.k === 'bm') { i.el.hidden = !(U.mount === 'turn' || U.mount === 'block'); i.el.querySelector('span').textContent = U.mount === 'turn' ? 'Turning base mass' : 'Ice block mass'; }
 		});
 		$('gy-qrm').value = U.rmodel || 'main';
 		document.querySelectorAll('.gy-rmnote').forEach(function (el) { var pp = G.si(U), rs = Math.round(G.rpm(G.riseSpin(pp)));
 			el.innerHTML = U.tipr > 0 ? 'rounded tip: rises if the spin is above <b>' + rs.toLocaleString('en-US') + ' rpm</b> (equation 17) · ' + (pp.w3 > G.riseSpin(pp) ? 'yours is above it' : 'yours is below it, so it sinks') : '<b>sharp tip: cannot rise in this model.</b> Set a tip radius above 0'; el.classList.toggle('gy-rmnote--warn', !(U.tipr > 0)); });
 		document.querySelectorAll('.gy-model').forEach(function (b) { b.innerHTML = 'Model: disc on a <b>weightless stem</b>, ' + (U.tipr > 0 ? '<b>rounded tip</b> a = ' + U.tipr + ' mm' : 'sharp tip') + ' ⓘ'; });
-		var dim = U.surf === 'dimple'; $('gy-qdim').setAttribute('aria-pressed', String(dim));
+		var dim = held(); $('gy-qmount').value = U.mount || 'surface';
 		var ns = $('gy-qnsel'), nb = nearest(U.mu);
 		$('gy-qnear').hidden = dim;
 		if (ns) { ns.value = nb.id; ns.title = 'Closest table value: ' + nb.name + ' μ = ' + nb.mu + ' (' + nb.note + ')'; }
@@ -139,7 +144,9 @@
 			if (f.surf) { i.el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === U.surf)); }); var sf = G.surface(U.surf); $('gy-surfnote').textContent = sf ? sf.note + (isFinite(sf.mu) ? ' (table range ' + sf.range + ')' : '') : 'your own value: closest to ' + nearest(U.mu).name + ' (' + nearest(U.mu).mu + ')'; }
 			else if (f.seg) i.el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === U[f.k])); });
 			else { var mx = f.k === 'tilt' ? mt : f.max; i.r.value = Math.round(sliderPos(f, Math.min(U[f.k], mx))); if (document.activeElement !== i.n) i.n.value = fmtIn(f, U[f.k]); fitBox(i.n); }
-			if (f.k === 'mu' || f.k === 'start') i.el.hidden = U.surf === 'dimple';
+			if (f.k === 'mu' || f.k === 'surf') i.el.hidden = held();
+			if (f.k === 'start') i.el.hidden = U.mount !== 'surface';
+			if (f.k === 'bm') i.el.hidden = !(U.mount === 'turn' || U.mount === 'block');
 		});
 		inputs.tilt.n.max = mt;
 		if (!inputs.rmodel.el.querySelector('.gy-rmnote')) inputs.rmodel.el.insertAdjacentHTML('beforeend', '<small class="gy-rmnote"></small>');
@@ -171,15 +178,16 @@
 		setVals('exact', V('Precession Ω, exact ' + eqb(8), sA.ok ? fx(sA.slow, 3) + ' rad/s' : 'none', sA.ok ? fx((sA.slow / Wf - 1) * 100, 1) + '% above (7) · ' + turns(sA.slow) : 'spin too low for this tilt', sA.ok ? 'gy-v--key' : 'gy-v--warn') +
 			V('Lowest spin for steady precession', fx(G.rpm(mA), 0) + ' rpm', 'at θ = ' + U.tilt + '°, tip still', w3 < mA ? 'gy-v--warn' : ''));
 		var sf = G.surface(U.surf), sname = sf ? sf.name : 'your surface', caseTxt;
-		if (U.surf === 'dimple') caseTxt = 'A: the dimple holds the tip';
+		if (U.mount === 'dimple' || U.mount === 'turn') caseTxt = 'A: the dimple holds the tip';
+		else if (U.mount === 'block') caseTxt = 'the tip is held in the block; the block slides if its friction μ(m + m_block) g is too small';
 		else if (P.mu === 0) caseTxt = 'B: no friction, the centre of mass stays put';
 		else if (P.mu >= muNeed) caseTxt = 'A: friction can hold the tip still';
 		else caseTxt = 'C: the tip slides and the top sinks';
 		setVals('com', V('Friction needed ' + eqb(10), 'μ ≥ ' + fx(muNeed, 3), 'with Ω from (8)') +
-			V(sname, U.surf === 'dimple' ? 'tip held' : 'μ = ' + fx(P.mu, 2), caseTxt, P.mu > 0 && P.mu < muNeed && U.surf !== 'dimple' ? 'gy-v--warn' : '') +
+			V(sname, held() ? 'tip held' : 'μ = ' + fx(P.mu, 2), caseTxt, P.mu > 0 && P.mu < muNeed && U.mount === 'surface' ? 'gy-v--warn' : '') +
 			V('Circle radius l sin θ', fx(P.l * Math.sin(th) * 1000, 1) + ' mm', 'centre of mass (A) or tip (B)') +
 			V('Precession, no friction ' + eqb(11), sB.ok ? fx(sB.slow, 3) + ' rad/s' : 'none', 'with I₁c') +
-			V('Sinking if sliding ' + eqb(13), fx(G.sinkRate(P, P.mu) * R2D, 2) + ' °/s', P.mu > 0 && P.mu < muNeed && U.surf !== 'dimple' ? 'your surface: the tip slides' : 'only when the tip slides'));
+			V('Sinking if sliding ' + eqb(13), fx(G.sinkRate(P, P.mu) * R2D, 2) + ' °/s', P.mu > 0 && P.mu < muNeed && U.mount === 'surface' ? 'your surface: the tip slides' : 'only when the tip slides'));
 	}
 
 	function quickOmega() { var el = $('gy-qom'); if (!el) return; el.innerHTML = 'Precession it gives: <b>' + (ex && ex.ok ? fx(ex.slow, 2) + ' rad/s · ' + fx(2 * Math.PI / ex.slow, 2) + ' s per turn' : 'none (spin too low)') + '</b>'; }
@@ -333,7 +341,7 @@
 	var run = null, rows = [], cur = 0, playing = false, speed = 1, lastFrame = 0, spinAng = 0, cam = { yaw: -0.7, pitch: 0.38, zoom: 1 }, computeTimer = 0, dirty = true;
 	function startRun() {
 		clearTimeout(computeTimer);
-		run = G.runner(P, {}); rows = run.rows; cur = 0; spinAng = 0; dirty = true;
+		run = G.runner(P, {}); rows = run.rows; CAMC = null; cur = 0; spinAng = 0; dirty = true;
 		(function work() { var done = run.next(14); dirty = true; if (!done) computeTimer = setTimeout(work, 0); })();
 	}
 	/* furthest the tip or centre of mass gets from point ctr over the whole run (cached), so the views keep one scale */
@@ -352,19 +360,20 @@
 
 	/* where the views look: the centre of mass averaged over the last 1.5 s, so a top that wanders or rolls away stays in view
 	   (a precessing top's circle averages to its middle, so the view stays still then) */
+	/* the camera stays still; it only moves when the top (smoothed over one precession turn) leaves a circle round the view's middle,
+	   then just far enough to keep it inside. A top precessing in place, or held in a dimple, never moves the view. */
+	var CAMC = null;
 	function focAt(t) {
 		function avg(i1, h) {
 			var a0 = Math.max(0, i1 - h), b0 = Math.min(rows.length - 1, i1 + h), sx = 0, sy = 0, n = 0;
 			for (var i = a0; i <= b0; i++) { sx += rows[i].x; sy += rows[i].y; n++; }
 			return [sx / n, sy / n];
 		}
-		/* the centre of mass, smoothed over 0.1 s (takes out the shaking) ... */
-		var i1 = idx(t), cur = avg(i1, nr(0.05));
-		/* ... and the middle of one precession turn round it, at most one precession radius away (a top precessing in place keeps the view still) */
-		var W = Math.abs(run.W0) || G.fastOmega(P), half = nr(Math.max(0.25, Math.min(2, Math.PI / W))), mid = avg(i1, half);
-		var dx = mid[0] - cur[0], dy = mid[1] - cur[1], dd = Math.hypot(dx, dy), lim = Math.max(0.005, P.l * Math.sin(P.th));
-		if (dd > lim) { dx *= lim / dd; dy *= lim / dd; }
-		return [cur[0] + dx, cur[1] + dy];
+		var i1 = idx(t), W = Math.abs(run.W0) || G.fastOmega(P), mid = avg(i1, nr(Math.max(0.25, Math.min(2, Math.PI / W))));
+		if (!CAMC || i1 === 0) CAMC = run.mode === 'com' ? [rows[0].x, rows[0].y] : [rows[0].tx, rows[0].ty];
+		var keep = Math.max(0.04, 2 * P.l), dx = mid[0] - CAMC[0], dy = mid[1] - CAMC[1], d = Math.hypot(dx, dy);
+		if (d > keep) { CAMC = [CAMC[0] + dx * (1 - keep / d), CAMC[1] + dy * (1 - keep / d)]; }
+		return CAMC;
 	}
 	var FOC = [0, 0];
 	function project(cv) {
@@ -386,12 +395,13 @@
 		var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1220'); g.addColorStop(1, '#16233d'); c.fillStyle = g; c.fillRect(0, 0, W, H);
 		/* glass: square with a 1 cm grid */
 		/* fixed to the ground (centred on where the tip started), sized once for the whole run, so it never moves */
+		var FZ = P.tip === 'block' ? -P.bs : P.tip === 'turn' ? -0.006 : 0; /* the floor sits under the block or the turning base */
 		/* a big floor fixed to the ground: lines every 1 cm (every 10 cm brighter) at fixed places, fading out with distance, so there is no edge to jump */
 		var FR = pj.Dc * 1.3, step = 0.01, near = pj.Dc * 0.12, k0x = Math.floor((FOC[0] - FR) / step), k0y = Math.floor((FOC[1] - FR) / step), nk = Math.ceil(2 * FR / step), SEG = 10;
 		c.lineWidth = 1;
 		function gline(x0, y0, x1, y1, major) {
 			for (var sg = 0; sg < SEG; sg++) {
-				var u0 = sg / SEG, u1 = (sg + 1) / SEG, A = [x0 + (x1 - x0) * u0, y0 + (y1 - y0) * u0, 0], B = [x0 + (x1 - x0) * u1, y0 + (y1 - y0) * u1, 0];
+				var u0 = sg / SEG, u1 = (sg + 1) / SEG, A = [x0 + (x1 - x0) * u0, y0 + (y1 - y0) * u0, FZ], B = [x0 + (x1 - x0) * u1, y0 + (y1 - y0) * u1, FZ];
 				if (pj.z(A) < near || pj.z(B) < near) continue;
 				var dm = Math.hypot((A[0] + B[0]) / 2 - FOC[0], (A[1] + B[1]) / 2 - FOC[1]) / FR; if (dm >= 1) continue;
 				var al = (major ? 0.3 : 0.13) * (1 - dm) * (1 - dm), pa = P3(A), pb = P3(B);
@@ -409,7 +419,19 @@
 		var NS = 36, rimT = [], rimB = [], rad = [];
 		for (var i = 0; i < NS; i++) { var an = i / NS * 2 * Math.PI, rv = add(add([0, 0, 0], u1, Math.cos(an)), u2, Math.sin(an)); rad.push(rv); var pc = add(cen, rv, Rr); rimT.push(add(pc, e3, t / 2)); rimB.push(add(pc, e3, -t / 2)); }
 		/* shadow */
-		c.fillStyle = 'rgba(0,0,0,.35)'; poly(c, rimB.map(function (q) { return P3([q[0], q[1], 0]); })); c.fill();
+		if (P.tip === 'block') { /* the ice block: a cube of side bs whose top is at z = 0 */
+			var hb = P.bs / 2, bx0 = row.bx || 0, by0 = row.by || 0, cz = function (dx, dy, z) { return P3([bx0 + dx, by0 + dy, z]); };
+			var faces = [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]];
+			faces.forEach(function (f) { var nx = f[0][0] + f[1][0], ny = f[0][1] + f[1][1]; if (nx * (pj.pos[0] - bx0) + ny * (pj.pos[1] - by0) <= 0) return;
+				poly(c, [cz(f[0][0] * hb, f[0][1] * hb, 0), cz(f[1][0] * hb, f[1][1] * hb, 0), cz(f[1][0] * hb, f[1][1] * hb, -P.bs), cz(f[0][0] * hb, f[0][1] * hb, -P.bs)]); c.fillStyle = 'rgba(186,230,253,.35)'; c.fill(); c.strokeStyle = 'rgba(224,242,254,.6)'; c.lineWidth = 1; c.stroke(); });
+			poly(c, [cz(-hb, -hb, 0), cz(hb, -hb, 0), cz(hb, hb, 0), cz(-hb, hb, 0)]); c.fillStyle = 'rgba(224,242,254,.45)'; c.fill(); c.strokeStyle = 'rgba(240,249,255,.8)'; c.stroke();
+		} else if (P.tip === 'turn') { /* the turning base: a disc of radius 30 mm with spokes so its turning shows */
+			var tr = 0.03, TS = 32, top0 = [], bot0 = [];
+			for (var ti = 0; ti < TS; ti++) { var an = ti / TS * 2 * Math.PI; top0.push(P3([tr * Math.cos(an), tr * Math.sin(an), 0])); bot0.push(P3([tr * Math.cos(an), tr * Math.sin(an), -0.006])); }
+			poly(c, bot0); c.fillStyle = '#334155'; c.fill(); poly(c, top0); c.fillStyle = '#475569'; c.fill(); c.strokeStyle = '#94a3b8'; c.lineWidth = 1; c.stroke();
+			for (ti = 0; ti < 6; ti++) { var ang = (row.pb || 0) + ti * Math.PI / 3, e0 = P3([0, 0, 0]), e1 = P3([tr * Math.cos(ang), tr * Math.sin(ang), 0]); c.strokeStyle = ti ? '#cbd5e1' : '#fbbf24'; c.lineWidth = ti ? 1 : 2; c.beginPath(); c.moveTo(e0[0], e0[1]); c.lineTo(e1[0], e1[1]); c.stroke(); }
+		}
+		c.fillStyle = 'rgba(0,0,0,.35)'; poly(c, rimB.map(function (q) { return P3([q[0], q[1], P.tip === 'block' ? FZ : 0]); })); c.fill();
 		/* trails: tip on the glass and centre of mass, last 3 s */
 		var i1 = idx(row.t), i0 = Math.max(0, i1 - nr(3));
 		/* trail: only the part near the top and in front of the camera (a top that travels leaves the rest behind) */
@@ -465,6 +487,7 @@
 		c.fillStyle = 'rgba(200,215,240,.75)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('grid ' + st * 100 + ' cm', 6, 14);
 		if (!travel) { c.setLineDash([5, 4]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(X(ctr[0]), Y(ctr[1]), rr * s, 0, 7); c.stroke(); c.setLineDash([]); }
 		else { c.fillStyle = 'rgba(253,230,138,.9)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('following the top: it is travelling', 6, Math.round(30 * FS)); }
+		if (P.tip === 'block') { var hb2 = P.bs / 2 * s; c.fillStyle = 'rgba(186,230,253,.18)'; c.strokeStyle = 'rgba(224,242,254,.7)'; c.lineWidth = 1.5; c.fillRect(X(row.bx || 0) - hb2, Y(row.by || 0) - hb2, 2 * hb2, 2 * hb2); c.strokeRect(X(row.bx || 0) - hb2, Y(row.by || 0) - hb2, 2 * hb2, 2 * hb2); }
 		var stepI = Math.max(1, Math.floor(i1 / 3000));
 		c.lineWidth = 1.6; c.strokeStyle = 'rgba(251,146,60,.9)'; c.beginPath();
 		for (i = 0; i <= i1; i += stepI) { if (i) c.lineTo(X(rows[i].tx), Y(rows[i].ty)); else c.moveTo(X(rows[i].tx), Y(rows[i].ty)); } c.stroke();
@@ -486,14 +509,14 @@
 			['9', 'Centre of mass: m a = m g + N + f', true],
 			['14', 'Turning about the centre of mass: (6) in the top\'s own axes (Euler\'s equations), with I₃ and I₁c from (1), (2)', true],
 			['4', 'Torques worked out as r × F from the actual forces (step 1 of proof (4))', true],
-			['12', 'Friction' + (P.a > 0 ? ' at the contact point under the ball' : '') + ': ' + (U.surf === 'dimple' ? 'tip held (dimple)' : 'sticks if μN is enough, else μN against the sliding') + ' · now: ' + (U.surf === 'dimple' ? 'held' : (stuck ? 'sticking' : 'sliding')), true],
+			['12', 'Friction' + (P.a > 0 ? ' at the contact point under the ball' : '') + ': ' + (U.mount === 'dimple' ? 'tip held in a fixed dimple' : U.mount === 'turn' ? 'tip held in a dimple; the base turns freely and takes the spin friction' : U.mount === 'block' ? 'tip held in the ice block; the block sticks if μ(N) is enough, else slides with μN against its sliding' : 'sticks if μN is enough, else μN against the sliding') + ' · now: ' + (U.surf === 'dimple' ? 'held' : (stuck ? 'sticking' : 'sliding')), true],
 			['14', 'N = whatever keeps the tip on the surface (must stay above 0)', true],
 			['15', P.stop > 0 ? 'Spin friction: a steady torque τ₀ = I₃ω₀ / ' + (P.stop >= 120 ? fx(P.stop / 60, 1) + ' min' : P.stop + ' s') + ' along the axis, against the spin' : 'Spin friction: off', true]
 		].filter(function (u) { return u[0] !== '15' || P.stop > 0; }).map(function (u) { return '<div class="gy-use"><button type="button" class="gy-eqb" data-proof="pf' + u[0] + '">(' + (u[0] === '14' ? '6' : u[0]) + ')</button><span>' + u[1] + '</span></div>'; }).join('');
 	}
 	var lastSliding = null;
 	function readouts(row) {
-		var i = idx(row.t), Wm = avg(i, nr(0.5), 'ph'), thd = avg(i, nr(0.1), 'th'), sliding = U.surf !== 'dimple' && row.slip > 0.002;
+		var i = idx(row.t), Wm = avg(i, nr(0.5), 'ph'), thd = avg(i, nr(0.1), 'th'), sliding = U.mount === 'surface' && row.slip > 0.002;
 		if (sliding !== lastSliding) { uses(sliding); lastSliding = sliding; }
 		var r0 = rows[0], ended = run.done ? ({ fell: 'fell over (rim touched the surface) at ' + fx(rows[rows.length - 1].t, 2) + ' s', time: 'end of the ' + P.T + ' s run', error: 'numbers blew up: try other values' }[run.end] || '') : 'working out the run… ' + fx(rows[rows.length - 1].t, 1) + ' s so far';
 		$('gy-status').textContent = 't = ' + fx(row.t, 2) + ' s · ' + ended + ' · start: ' + (run.mode === 'com' ? 'centre of mass still' : 'tip still') + (run.note === 'nosteady' ? ' · spin too low for steady precession' : '');
@@ -507,8 +530,10 @@
 			V('Tilt changing ' + eqb(P.a > 0 ? 16 : 13), fx(thd * R2D, 2) + ' °/s', sliding ? (P.a > 0 ? 'formula (16): ' + fx(G.riseRate(P, row.th, row.w3) * R2D, 2) + ' °/s' : 'formula (13): ' + fx(P.mu * P.mgl / (P.I3 * Math.max(row.w3, 1e-6)) * R2D, 2) + ' °/s') : (P.stop > 0 ? '+ = sinking, − = rising' : 'tip not sliding: (13) says 0')) +
 			V('Centre of mass: height', fx(row.z * 1000, 2) + ' mm', 'start ' + fx(r0.z * 1000, 2) + ' mm (= l cos θ)') +
 			V('Centre of mass: flat distance', fx(comR * 1000, 1) + ' mm', run.mode === 'com' ? 'from where it started (B: stays 0)' : 'from the tip\'s start (A: l sin θ = ' + fx(P.l * Math.sin(P.th) * 1000, 1) + ')') +
-			V(P.a > 0 ? 'Contact point sliding' : 'Tip sliding speed', fx(row.slip * 1000, 1) + ' mm/s', U.surf === 'dimple' ? 'held in the dimple' : (sliding ? (P.a > 0 ? (row.th < (rows[Math.max(0, i - 10)].th) ? 'sliding forward: friction lifts the top' : 'sliding: friction lowers the top') : 'sliding') : (P.a > 0 ? 'not sliding: the ball rolls, no rising' : 'not sliding'))) +
-			V('Friction ' + eqb(10), fx(f / (P.m * P.g), 3) + ' × m g', U.surf === 'dimple' ? 'dimple: no limit' : 'limit μN = ' + fx(cap / (P.m * P.g), 3) + ' × m g') +
+			V(P.a > 0 ? 'Contact point sliding' : 'Tip sliding speed', fx(row.slip * 1000, 1) + ' mm/s', U.mount !== 'surface' ? 'held in the dimple' : (sliding ? (P.a > 0 ? (row.th < (rows[Math.max(0, i - 10)].th) ? 'sliding forward: friction lifts the top' : 'sliding: friction lowers the top') : 'sliding') : (P.a > 0 ? 'not sliding: the ball rolls, no rising' : 'not sliding'))) +
+			V('Friction ' + eqb(10), fx(f / (P.m * P.g), 3) + ' × m g', U.mount !== 'surface' ? 'held: no limit' : 'limit μN = ' + fx(cap / (P.m * P.g), 3) + ' × m g') +
+			(P.tip === 'block' ? V('Ice block', fx((row.bv || 0) * 1000, 1) + ' mm/s', (row.bstick ? 'still: friction ' + fx((row.Fb || 0) / (P.m * P.g), 3) + ' × m g, limit μ(m + m_block)g = ' + fx(P.mu * (P.m + P.mb) / P.m, 3) + ' × m g' : 'sliding') + ' · moved ' + fx(Math.hypot(row.bx || 0, row.by || 0) * 1000, 1) + ' mm', row.bstick ? '' : 'gy-v--warn') : '') +
+			(P.tip === 'turn' ? V('Turning base', fx(G.rpm(row.wbase || 0), 0) + ' rpm', P.stop > 0 ? 'spun up by the spin friction it takes' : 'turn spin friction on to see it spin up') : '') +
 			V('Push of the surface N', row.N > 0 ? fx(row.N / (P.m * P.g), 3) + ' × m g' : 'in the air', row.N > 0 ? 'must stay above 0' : 'the top has hopped off the surface', row.N > 0 ? '' : 'gy-v--warn') +
 			V('Centre of mass speed', fx(Math.hypot(row.vx, row.vy) * 1000, 0) + ' mm/s', P.a > 0 && row.stick ? 'ball rolling: ≈ a ω₃ sin θ = ' + fx(P.a * row.w3 * Math.sin(row.th) * 1000, 0) + ' mm/s' : 'flat speed');
 	}
