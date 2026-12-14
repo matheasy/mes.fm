@@ -400,6 +400,9 @@ html body #px-cut .px-cut-info { color: #a7b0bf; }
 .px-cut-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; background: repeating-conic-gradient(#1e293b 0 25%, #0f172a 0 50%) 0 0 / 20px 20px; cursor: crosshair; }
 .px-cut-stage canvas { position: absolute; left: 0; top: 0; }
 body.px-cutting { overflow: hidden; }
+#px .px-file { margin-top: .9em; padding-top: .7em; border-top: 1px solid rgba(127, 127, 127, .25); }
+#px .px-file .tu-note { display: block; margin-top: .2em; }
+#px .px-cloudrow { margin-top: .5em; }
 
 
 	@media print {
@@ -536,6 +539,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .px-cut button:hover{border-color:#08aec4}
 	body.dark-mode .px-cut .px-seg button[aria-pressed="true"],body.dark-mode .px-cut .px-cut-go{border-color:#17bbe8}
 	body.dark-mode .px-cut-info{color:#969ca6}
+	body.dark-mode #px .px-file{border-top:1px solid rgba(127,127,127,0.25)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -757,7 +761,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<span class="px-or">One photo: the AI splits it into layers. Several PNG cut-outs: each one becomes a card at its own distance.</span>
 				<span class="px-or"><button type="button" class="tu-btn tu-btn--ghost" id="px-sample">☁ Try the sample (clouds over the sea)</button> <button type="button" class="tu-btn tu-btn--ghost" id="px-paste">📋 Paste a picture</button></span>
 			</div>
-			<input type="file" id="px-file" accept="image/*" multiple hidden>
+			<input type="file" id="px-file" accept="image/*,.mesparallax" multiple hidden>
 		</div>
 
 		<div class="tu-card px-view" id="px-view">
@@ -829,6 +833,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 				<div class="px-cact"><button type="button" class="tu-btn" id="px-add2">＋ Add pictures</button><button type="button" class="tu-btn" id="px-edges">⤢ Fill edges</button><button type="button" class="tu-btn tu-btn--ghost" id="px-clear">New scene</button></div>
 				<label class="px-bgrow"><span class="tu-label">Background colour</span> <input type="color" id="px-bg"></label>
+				<div class="px-file">
+					<b>💾 Scene file</b> <span class="tu-note">Keeps every card, its distance, the AI depth and the camera move in one <code>.mesparallax</code> file, to open again here on any computer.</span>
+					<div class="px-cact"><button type="button" class="tu-btn" id="px-fsave">💾 Save scene file</button><button type="button" class="tu-btn" id="px-fopen">📂 Open scene file</button></div>
+					<input type="file" id="px-ffile" accept=".mesparallax,.zip,application/zip" hidden>
+					<div class="px-cloudrow" id="px-cloudrow"></div>
+				</div>
 			</div>
 		</div>
 
@@ -866,9 +876,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>Why do I see the edge of the picture during the move?</dt><dd>The camera has moved far enough to look past the farthest card. Press <b>Fill edges</b>: the farthest card grows just enough to cover the whole move. Or lower the strength.</dd>
 				<dt>What is the focus distance?</dt><dd>The distance of the point the camera turns round (Swing round, Rise up, Vertigo). Cards at the focus distance stay still in the picture; nearer ones move one way and farther ones the other.</dd>
 				<dt>Is it the same as 3D Studio's Photo to 3D?</dt><dd>No. <a href="/3d-studio?photo=1">3D Studio</a> turns a photo into a relief you can 3D print. This page makes camera-move videos.</dd>
-				<dt>How do I cut out one thing by hand?</dt><dd>Pick its card and press <b>✂ Cut out</b>. Draw round it with the lasso (or paint over it with the brush), then <b>Make it a nearer card</b>: it becomes its own card in front, and the AI fills the hole it leaves in the picture behind, so nothing shows a gap when the camera moves. <b>Pick by depth</b> selects everything nearer than a point using the AI depth, which you can then tidy with the brush and eraser.</dd>
+				<dt>How do I cut out one thing by hand?</dt><dd>Pick its card and press <b>✂ Cut out</b>. Draw round it with the lasso (or paint over it with the brush), then <b>Make it a nearer card</b>: it becomes its own card in front, and the AI fills the hole it leaves in the picture behind, so nothing shows a gap when the camera moves. <b>🎯 Select subject</b> lets AI find the main thing in the picture (a person, an animal, a plane) and picks it; <b>Pick by depth</b> selects everything nearer than a point using the AI depth. Tidy either with the brush and eraser.</dd>
 				<dt>What does AI fill do?</dt><dd>It paints in what is probably behind a cut-out or a near layer, from the picture around it. It uses LaMa, an open AI model (Apache-2.0, about 93 MB the first time, shared with the Photo Editor's object eraser), in your browser. Big areas come out softer; small ones look natural.</dd>
-				<dt>Where is my work kept?</dt><dd>The cards and the camera move are saved in this browser (IndexedDB), so they are still there after a refresh. Press New scene to start again.</dd>
+				<dt>Where is my work kept?</dt><dd>The cards and the camera move are saved in this browser (IndexedDB), so they are still there after a refresh. Press New scene to start again. To keep a scene for later or move it to another computer, press <b>💾 Save scene file</b> (a <code>.mesparallax</code> file with every card, its depth and the camera move), or keep it in OneDrive, Google Drive or Dropbox with <b>☁ Cloud</b>, saved again by itself after each change.</dd>
 			</dl>
 		</div>
 	</div>
@@ -878,6 +888,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="px-seg" id="px-cut-tool" role="group" aria-label="Tool"><button type="button" data-v="lasso" aria-pressed="true" title="Draw round the part you want (L)">◌ Lasso</button><button type="button" data-v="brush" aria-pressed="false" title="Paint over it (B)">🖌 Brush</button><button type="button" data-v="erase" aria-pressed="false" title="Take paint away (E)">⌫ Eraser</button></div>
 			<label class="px-cut-f">Brush <input type="range" id="px-cut-size" min="2" max="200" value="30"></label>
 			<label class="px-cut-f">Soft edge <input type="range" id="px-cut-feather" min="0" max="12" value="2"></label>
+			<button type="button" id="px-cut-subj" title="AI finds the main thing in the picture and picks it (IS-Net, the Photo Editor's model)">🎯 Select subject</button>
 			<label class="px-cut-f" id="px-cut-depthl" title="Pick everything nearer than this, using the AI depth">Pick by depth <input type="range" id="px-cut-depth" min="0" max="100" value="0"></label>
 			<button type="button" id="px-cut-inv" title="Swap picked and not picked">⇄ Invert</button>
 			<button type="button" id="px-cut-clear">Clear</button>
@@ -960,7 +971,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/parallax/js/parallax.js?v=3" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/parallax/js/parallax.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

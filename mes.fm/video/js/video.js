@@ -582,7 +582,20 @@
 	V.pxOf = function (c) {
 		var a = c && c.px; if (!a || !a.on) return null;
 		var pre = V.PX_PRESETS.some(function (q) { return q[0] === a.preset; }) ? a.preset : "push";
-		return { on: true, preset: pre, amt: V.clamp(isFinite(+a.amt) ? +a.amt : 1, 0.1, 3), dir: a.dir < 0 ? -1 : 1, loop: !!a.loop, mode: a.mode === "bend" ? "bend" : "split", n: V.clamp(Math.round(+a.n || 4), 2, 6), ratio: V.clamp(+a.ratio || 5, 1.5, 20) };
+		var o = { on: true, preset: pre, amt: V.clamp(isFinite(+a.amt) ? +a.amt : 1, 0.1, 3), dir: a.dir < 0 ? -1 : 1, loop: !!a.loop, mode: a.mode === "bend" ? "bend" : "split", n: V.clamp(Math.round(+a.n || 4), 2, 6), ratio: V.clamp(+a.ratio || 5, 1.5, 20) };
+		var k = a.own ? V.pxKeys(a.keys) : null; if (k) { o.own = true; o.keys = k; }
+		return o;
+	};
+	/* the look's own camera keyframes (c.px.own + c.px.keys): u = 0..1 through the clip, x / y / z in the engine's scene (farthest card 20 away,
+	   down -Z), yaw / pitch / fov in degrees. Cleaned + sorted; fewer than two different times = null (the preset is used). */
+	V.PX_EASE = ["smooth", "linear", "in", "out"];
+	V.pxKeys = function (L) {
+		if (!Array.isArray(L)) return null;
+		var num = function (v, d, lo, hi) { v = +v; return V.clamp(isFinite(v) ? v : d, lo, hi); };
+		var o = L.filter(function (k) { return k && typeof k === "object"; }).slice(0, 50).map(function (k) {
+			return { u: num(k.u, 0, 0, 1), x: num(k.x, 0, -1e3, 1e3), y: num(k.y, 0, -1e3, 1e3), z: num(k.z, 0, -1e3, 1e3), yaw: num(k.yaw, 0, -360, 360), pitch: num(k.pitch, 0, -89, 89), fov: num(k.fov, 50, 10, 120), ease: V.PX_EASE.indexOf(k.ease) >= 0 ? k.ease : "smooth" };
+		}).sort(function (a, b) { return a.u - b.u; });
+		return o.length >= 2 && o[o.length - 1].u > o[0].u ? o : null;
 	};
 	// the key a prepared picture is kept under (changing cards / depth / mode prepares it again; the camera move does not)
 	V.pxKey = function (mediaId, a) { return mediaId + "|" + a.mode + "|" + (a.mode === "bend" ? 0 : a.n) + "|" + a.ratio; };
@@ -5476,6 +5489,19 @@
 		h += '<div class="vd-f"><span>3D from</span>' + seg("vd-x-mode", [["split", "Cards", "Cut into flat layers by depth"], ["bend", "Bent", "One surface shaped by the depth"]], a.mode, "How the 3D is made") + "</div>";
 		if (a.mode === "split") h += sld("vd-x-n", "Cards", a.n, 1, 2, 6, "", "How many layers", 2, 6);
 		h += sld("vd-x-ratio", "Depth", a.ratio, 0.5, 1.5, 20, "x", "How much farther the back is than the front: more = stronger 3D", 1.5, 20);
+		var raw = c.px || {}, own = !!(raw.own && V.pxKeys(raw.keys));
+		h += '<label class="vd-chk" title="Your own camera path instead of the camera move above"><input type="checkbox" id="vd-x-own"' + (own ? " checked" : "") + "> Use my own camera keyframes</label>";
+		if (own) {
+			var len = Math.max(1e-3, V.end(c) - c.start), ks = V.pxKeys(raw.keys), at = VE.t - c.start;
+			h += '<div class="vd-pxkw"><table class="vd-pxk"><thead><tr><th title="Time from the start of the clip">Time</th><th title="Left / right">↔</th><th title="Up / down">↕</th><th title="Forward (into the picture)">Fwd</th><th title="Turn left / right (degrees)">Turn</th><th title="Tilt up / down (degrees)">Tilt</th><th title="Lens: field of view (degrees)">Lens</th><th></th></tr></thead><tbody>';
+			ks.forEach(function (k, i) {
+				var cur = Math.abs(k.u * len - at) < 0.02;
+				var cell = function (f, v, st) { return '<td><input type="number" data-k="' + i + '" data-f="' + f + '" value="' + v + '" step="' + st + '" aria-label="' + f + '"></td>'; };
+				h += '<tr' + (cur ? ' class="is-cur"' : "") + '><td><button type="button" class="vd-pxkt" data-go="' + i + '" title="Move the playhead here">' + (k.u * len).toFixed(2) + ' s</button></td>' + cell("x", +k.x.toFixed(2), 0.1) + cell("y", +k.y.toFixed(2), 0.1) + cell("fwd", +(-k.z).toFixed(2), 0.1) + cell("yaw", +k.yaw.toFixed(1), 1) + cell("pitch", +k.pitch.toFixed(1), 1) + cell("fov", Math.round(k.fov), 1) + '<td><button type="button" class="vd-pxkd" data-del="' + i + '" title="Delete this keyframe"' + (ks.length <= 2 ? " disabled" : "") + ">✕</button></td></tr>";
+			});
+			h += '</tbody></table></div><div class="vd-row"><button type="button" class="vd-btn" id="vd-x-kadd" title="A new keyframe where the playhead is, from the camera there">＋ Keyframe at the playhead</button><button type="button" class="vd-btn" id="vd-x-kreset" title="Start again from the camera move above">↺ From the move above</button></div>';
+			h += '<p class="vd-sub">The farthest card is 20 away. Fwd = towards the picture, Turn / Tilt in degrees, Lens = field of view. Change a number and the preview follows.</p>';
+		}
 		var E = window.MESParallax, m = VE.media(c.media), key = m ? V.pxKey(m.id, a) : "", st = E && key ? E.status(key) : "";
 		h += '<p class="vd-sub" id="vd-x-st">' + (!E ? "Loading the 3D engine…" : st === "ready" ? "Ready. Play to see it." : st === "error" ? "Could not make it: " + esc(E.error(key)) : "Preparing (the first time downloads a small AI model, about 27-50 MB)…") + "</p>";
 		h += '<div class="vd-row"><button type="button" class="vd-btn" id="vd-x-open" title="More control: your own cut-outs, keyframes, card distances">Open in 3D Photo &amp; Parallax…</button></div>';
@@ -5496,12 +5522,43 @@
 		var dr = insp.querySelector("#vd-x-dir"); if (dr) dr.onclick = function () { A().dir = A().dir < 0 ? 1 : -1; VE.commit("3D parallax direction"); renderInsp(); };
 		insp.querySelectorAll("#vd-x-mode [data-v]").forEach(function (b) { b.onclick = function () { A().mode = b.getAttribute("data-v"); VE.commit("3D parallax mode"); renderInsp(); }; });
 		var op = insp.querySelector("#vd-x-open"); if (op) op.onclick = function () { var m = VE.media(c.media); if (m) sendToParallax(m); };
+		// own camera keyframes: u 0..1 through the clip, seeded from the preset move (MESPar.lookKeys, loaded with the engine)
+		var seed = function () { var a = V.pxOf(c) || A(); return window.MESPar ? MESPar.lookKeys({ preset: a.preset, amt: a.amt, dir: a.dir, loop: a.loop }, a.ratio).map(function (k) { return { u: k.t, x: k.x, y: k.y, z: k.z, yaw: k.yaw, pitch: k.pitch, fov: k.fov, ease: k.ease }; }) : null; };
+		var own = insp.querySelector("#vd-x-own");
+		if (own) own.onchange = function () {
+			if (!own.checked) { A().own = false; VE.commit("3D parallax: preset move"); renderInsp(); return; }
+			loadPx().then(function () {
+				var a = A(); if (!V.pxKeys(a.keys)) { var k = seed(); if (!k) { VE.emit("notice", "The 3D engine did not load. Try again."); renderInsp(); return; } a.keys = k; }
+				a.own = true; VE.commit("3D parallax: my own keyframes"); renderInsp();
+			});
+		};
+		var setKeys = function (k, label) { A().keys = k; VE.commit(label); renderInsp(); };
+		insp.querySelectorAll(".vd-pxk input[data-k]").forEach(function (el) {
+			el.onchange = function () {
+				var k = V.pxKeys(A().keys), i = +el.getAttribute("data-k"), f = el.getAttribute("data-f"), v = parseFloat(el.value); if (!k || !k[i] || !isFinite(v)) return renderInsp();
+				if (f === "fwd") k[i].z = -v; else k[i][f] = v;
+				setKeys(k, "3D parallax keyframe");
+			};
+		});
+		insp.querySelectorAll(".vd-pxk [data-go]").forEach(function (b) { b.onclick = function () { var k = V.pxKeys(A().keys), i = +b.getAttribute("data-go"); if (k && k[i]) { VE.preview.seek(c.start + k[i].u * (V.end(c) - c.start)); renderInsp(); } }; });
+		insp.querySelectorAll(".vd-pxk [data-del]").forEach(function (b) { b.onclick = function () { var k = V.pxKeys(A().keys); if (!k || k.length <= 2) return; k.splice(+b.getAttribute("data-del"), 1); setKeys(k, "Delete 3D parallax keyframe"); }; });
+		var kadd = insp.querySelector("#vd-x-kadd");
+		if (kadd) kadd.onclick = function () {
+			var len = Math.max(1e-3, V.end(c) - c.start), u = (VE.t - c.start) / len, k = V.pxKeys(A().keys);
+			if (!k || u < 0 || u > 1) { VE.emit("notice", "Put the playhead on this clip first."); return; }
+			if (k.some(function (q) { return Math.abs(q.u - u) * len < 0.02; })) { VE.emit("notice", "There is already a keyframe here: change its numbers."); return; }
+			loadPx().then(function () {
+				var p = window.MESPar ? MESPar.camAt(k.map(function (q) { return Object.assign({ t: q.u, roll: 0 }, q); }), u) : k[0];
+				k.push({ u: u, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, fov: p.fov, ease: "smooth" }); setKeys(V.pxKeys(k), "Add 3D parallax keyframe");
+			});
+		};
+		var kre = insp.querySelector("#vd-x-kreset"); if (kre) kre.onclick = function () { loadPx().then(function () { var k = seed(); if (k) setKeys(k, "3D parallax keyframes from the move"); }); };
 		if (V.pxOf(c)) loadPx().then(function () { VE.pxPrepare(c); });
 	}
 	var pxLoading = null;
 	function loadPx() {
 		if (window.MESParallax) return Promise.resolve();
-		if (!pxLoading) pxLoading = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/parallax/js/parallax-engine.js?v=2"; sc.onload = function () { ok(); try { VE.preview.draw(); } catch (e) { /* not ready */ } if (VE.selected().length) renderInsp(); }; sc.onerror = function () { pxLoading = null; ok(); }; document.head.appendChild(sc); });
+		if (!pxLoading) pxLoading = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/parallax/js/parallax-engine.js?v=3"; sc.onload = function () { ok(); try { VE.preview.draw(); } catch (e) { /* not ready */ } if (VE.selected().length) renderInsp(); }; sc.onerror = function () { pxLoading = null; ok(); }; document.head.appendChild(sc); });
 		return pxLoading;
 	}
 	VE.loadPx = loadPx;

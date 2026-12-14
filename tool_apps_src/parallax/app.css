@@ -93,3 +93,6 @@ html body #px-cut .px-cut-info { color: #a7b0bf; }
 .px-cut-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; background: repeating-conic-gradient(#1e293b 0 25%, #0f172a 0 50%) 0 0 / 20px 20px; cursor: crosshair; }
 .px-cut-stage canvas { position: absolute; left: 0; top: 0; }
 body.px-cutting { overflow: hidden; }
+#px .px-file { margin-top: .9em; padding-top: .7em; border-top: 1px solid rgba(127, 127, 127, .25); }
+#px .px-file .tu-note { display: block; margin-top: .2em; }
+#px .px-cloudrow { margin-top: .5em; }

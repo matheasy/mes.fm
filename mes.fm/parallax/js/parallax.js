@@ -421,6 +421,62 @@ var MESImg = (function () {
 	};
 	M.aspectOf = function (size) { var z = M.parseSize(size); return z.w / z.h; };
 
+	/* ---------- keyframes from outside (a saved file, the Video Editor): cleaned, sorted, at least two, else null ---------- */
+	M.cleanKeys = function (keys, tk) {
+		if (!Array.isArray(keys)) return null; tk = tk || "t";
+		var out = keys.filter(function (k) { return k && typeof k === "object"; }).map(function (k) {
+			var q = pose(k); q.yaw = clamp(q.yaw, -360, 360); q.pitch = clamp(q.pitch, -89, 89); q.roll = clamp(q.roll, -180, 180); q.fov = clamp(q.fov, 10, 120);
+			["x", "y", "z"].forEach(function (a) { q[a] = clamp(q[a], -1e4, 1e4); });
+			q[tk] = Math.max(0, isFinite(+k[tk]) ? +k[tk] : 0); if (tk === "u") q.u = Math.min(1, q.u); q.ease = M.EASE[k.ease] ? k.ease : "smooth"; return q;
+		}).sort(function (a, b) { return a[tk] - b[tk]; });
+		return out.length >= 2 && out[out.length - 1][tk] > out[0][tk] ? out : null;
+	};
+	/* the engine's scene (MESParallax, Video Editor): farthest card at ENGINE_FAR, nearest at ENGINE_FAR / ratio, fov 50.
+	   lookKeys = the camera keys of a look over u 0..1: the look's own keys (u) when it has them, else its preset. */
+	M.ENGINE_FAR = 20;
+	M.lookKeys = function (look, ratio) {
+		look = look || {};
+		var own = look.keys && M.cleanKeys(look.keys, "u");
+		if (own) return own.map(function (k) { var q = Object.assign({}, k); q.t = k.u; delete q.u; return q; });
+		var near = M.ENGINE_FAR / clamp(+ratio || 5, 1.5, 20);
+		return M.presetKeys(look.preset || "push", { dur: 1, amt: look.amt == null ? 1 : look.amt, focus: near * 1.6, fov: 50, dir: look.dir, loop: !!look.loop, ease: look.ease || "smooth" });
+	};
+
+	/* ---------- scene file (.mesparallax): a stored ZIP of scene.json + one PNG per card (cards/1.png ...). The AI depth of bent cards
+	   travels in the JSON (rounded to 4 decimals), so opening a file never runs the AI again. ---------- */
+	M.FILE_APP = "mes-parallax"; M.FILE_V = 1;
+	var CARD_NUM = ["u0", "v0", "u1", "v1", "d", "size", "dx", "dy", "op", "w", "h"];
+	M.sceneJson = function (S, keys, cards, selIdx) {
+		return {
+			app: M.FILE_APP, v: M.FILE_V, saved: new Date().toISOString(), settings: M.cleanSettings(S), keys: M.cleanKeys(keys) || null,
+			cards: (cards || []).map(function (c, i) {
+				var o = { file: "cards/" + (i + 1) + ".png", name: String(c.name || "Picture").slice(0, 80), kind: c.kind === "bent" ? "bent" : "pic", fit: c.fit === "cover" ? "cover" : "", vis: c.vis !== false, autoFill: c.autoFill === false ? false : !!c.autoFill };
+				CARD_NUM.forEach(function (k) { if (isFinite(+c[k])) o[k] = +c[k]; });
+				if (i === selIdx) o.sel = true;
+				if (c.kind === "bent" && c.bend) o.bend = { v: Array.prototype.map.call(c.bend.v, function (x) { return Math.round(x * 1e4) / 1e4; }), gw: c.bend.gw, gh: c.bend.gh, near: c.bend.near, far: c.bend.far, tear: c.bend.tear };
+				return o;
+			})
+		};
+	};
+	M.readScene = function (o) {
+		if (!o || o.app !== M.FILE_APP || !Array.isArray(o.cards)) throw new Error("This is not a MES 3D Photo & Parallax scene.");
+		if ((+o.v || 0) > M.FILE_V) throw new Error("This scene was saved by a newer version of the page. Reload the page and try again.");
+		var cards = o.cards.slice(0, 64).map(function (c) {
+			if (!c || typeof c.file !== "string" || !/^cards\/\d+\.png$/.test(c.file)) throw new Error("A card in the file is damaged.");
+			var r = { file: c.file, name: String(c.name || "Picture").slice(0, 80), kind: c.kind === "bent" ? "bent" : "pic", fit: c.fit === "cover" ? "cover" : "", vis: c.vis !== false, autoFill: !!c.autoFill, sel: !!c.sel,
+				u0: -1, v0: -1, u1: 1, v1: 1, d: 20, size: 100, dx: 0, dy: 0, op: 1, w: 2, h: 2 };
+			CARD_NUM.forEach(function (k) { if (isFinite(+c[k])) r[k] = +c[k]; });
+			r.d = clamp(r.d, 0.05, 1e5); r.size = clamp(r.size, 1, 1e4); r.op = clamp(r.op, 0, 1);
+			if (r.kind === "bent") {
+				var b = c.bend || {}, gw = b.gw | 0, gh = b.gh | 0;
+				if (!(gw >= 2 && gh >= 2 && Array.isArray(b.v) && b.v.length === gw * gh)) throw new Error("A 3D card in the file is damaged.");
+				r.bend = { v: Float32Array.from(b.v, function (x) { return clamp(+x || 0, 0, 1); }), gw: gw, gh: gh, near: clamp(+b.near || 4, 0.05, 1e5), far: clamp(+b.far || 20, 0.05, 1e5), tear: isFinite(+b.tear) ? +b.tear : 1.12 };
+			}
+			return r;
+		});
+		return { settings: M.cleanSettings(o.settings), keys: M.cleanKeys(o.keys), cards: cards };
+	};
+
 	if (typeof module !== "undefined" && module.exports) module.exports = M;
 	root.MESPar = M;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -430,7 +486,9 @@ var MESImg = (function () {
  * model (Depth Anything V2 Small through transformers.js 3.7.6, same browser cache as /parallax and 3D Studio) load on first use.
  *   MESParallax.prepare(key, image, {mode: "split"|"bend", n, ratio, depthKey}, onProgress) -> Promise<prep> (same key = same promise)
  *   MESParallax.get(key) -> prep or null;  MESParallax.status(key) -> "ready" | "busy" | "error" | ""
- *   MESParallax.frame(prep, look {preset, amt, dir, loop, ease, fov}, u (0..1 through the move), w, h) -> canvas (drawImage it right away)
+ *   MESParallax.frame(prep, look {preset, amt, dir, loop, ease, keys?}, u (0..1 through the move), w, h) -> canvas (drawImage it right away)
+ *     look.keys = the look's own camera keyframes [{u 0..1, x, y, z, yaw, pitch, fov, ease}] (MESPar.lookKeys), else the preset is used
+ *   MESParallax.subject(canvas, onProgress) -> Promise<{d: Float32Array 0..1 (1 = subject), w, h}> at the canvas size: IS-Net, the Photo Editor's model + cache
  * Depth grids are kept in IndexedDB "mes-parallax" / "kv" under "depth:<depthKey>", so a reload does not run the AI again. */
 (function () {
 	"use strict";
@@ -510,8 +568,8 @@ var MESImg = (function () {
 	function frame(pr, look, u, w, h) {
 		if (!R) { canvas = document.createElement("canvas"); R = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setClearColor(0x000000, 0); cam = new THREE.PerspectiveCamera(50, 1, 0.02, 1e5); cam.rotation.order = "YXZ"; }
 		look = look || {};
-		var focus = pr.near * 1.6, keys = P.presetKeys(look.preset || "push", { dur: 1, amt: look.amt == null ? 1 : look.amt, focus: focus, fov: pr.fov, dir: look.dir, loop: !!look.loop, ease: look.ease || "smooth" });
-		var lk = JSON.stringify([look.preset, look.amt, look.dir, !!look.loop]);
+		var keys = P.lookKeys(look, FAR / pr.near);
+		var lk = JSON.stringify([look.preset, look.amt, look.dir, !!look.loop, look.keys || null]);
 		if (pr.lookKey !== lk && pr.far && pr.far.userData.base) { // grow the farthest card so the move never shows past it
 			var need = P.overscan(keys, pr.far.userData.d, pr.fov, pr.aspect), s = isFinite(need) ? Math.max(1, need * 1.02) : 1.5;
 			pr.far.scale.set(pr.far.userData.base[0] * s, pr.far.userData.base[1] * s, 1); pr.lookKey = lk;
@@ -576,8 +634,36 @@ var MESImg = (function () {
 			out.getContext("2d").drawImage(bk, wx, wy); return out;
 		});
 	}
+	/* ---------- AI subject (IS-Net "general use", Apache-2.0, through transformers.js: the same model + browser cache as the Photo Editor's
+	   Remove background and the Darkroom's smart masks). -> {d (0..1, min-max normalised), w, h} at the source canvas's size ---------- */
+	var ISNET = "Ko033/isnet-general-use-onnx", isnetP = null;
+	function isnet(prog) {
+		if (isnetP) return isnetP;
+		return (isnetP = (TF ? Promise.resolve(TF) : imp(TFLIB).then(function (m) { TF = m; return m; })).then(function () { return gpuF16(); }).then(function (gpu) {
+			function load(o) { return Promise.all([TF.AutoModel.from_pretrained(ISNET, o), TF.AutoProcessor.from_pretrained(ISNET)]).then(function (a) { return { model: a[0], proc: a[1] }; }); }
+			return load({ progress_callback: prog, dtype: gpu ? "fp16" : "q8", device: gpu ? "webgpu" : "wasm" }).catch(function (e) { if (!gpu) throw e; return load({ progress_callback: prog, dtype: "q8", device: "wasm" }); });
+		}).catch(function (e) { isnetP = null; throw e; }));
+	}
+	function subject(src, prog) {
+		if (!imp) return Promise.reject(new Error("this browser cannot load the AI model"));
+		var work = toCanvas(src, 1024);
+		return isnet(prog).then(function (m) {
+			if (prog) prog({ status: "subject" });
+			return Promise.resolve(m.proc(TF.RawImage.fromCanvas(work.c))).then(function (inp) {
+				var s = m.model.sessions.model, feed = {}; feed[s.inputNames[0]] = inp.pixel_values;
+				return m.model(feed).then(function (res) {
+					var o = res[s.outputNames[0]], dims = o.dims, h = dims[dims.length - 2], w = dims[dims.length - 1];
+					return Promise.resolve(o.data).then(function (d) {
+						var a = Float32Array.from(d), mn = Infinity, mx = -Infinity, i; for (i = 0; i < a.length; i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
+						var rg = Math.max(1e-6, mx - mn); for (i = 0; i < a.length; i++) a[i] = (a[i] - mn) / rg;
+						var W = src.width, H = src.height; return { d: P.resample(a, w, h, W, H), w: W, h: H };
+					});
+				});
+			});
+		});
+	}
 	window.MESParallax = {
-		prepare: prepare, frame: frame, loadThree: loadThree, inpaint: inpaint, lamaMB: LAMA_MB, provider: function () { return lamaProv; }, depthFor: depthFor,
+		prepare: prepare, frame: frame, subject: subject, isnetMB: function () { return navigator.gpu ? 88 : 46; }, loadThree: loadThree, inpaint: inpaint, lamaMB: LAMA_MB, provider: function () { return lamaProv; }, depthFor: depthFor,
 		get: function (k) { return preps[k] || null; },
 		status: function (k) { return preps[k] ? "ready" : jobs[k] ? "busy" : errs[k] ? "error" : ""; },
 		error: function (k) { return errs[k] || ""; },
@@ -597,7 +683,7 @@ var MESImg = (function () {
 	var KEY = "mes-parallax:v1", S = P.cleanSettings(read(KEY)), custom = null; // custom = the user's own keyframes, or null (= the preset)
 	try { var sv = read(KEY); if (sv && Array.isArray(sv.keys) && sv.keys.length > 1) custom = P.sortKeys(sv.keys.map(function (k) { var q = P.pose(k); q.t = +k.t || 0; q.ease = P.EASE[k.ease] ? k.ease : "smooth"; return q; })); } catch (e) { custom = null; }
 	function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
-	function saveS() { try { var o = Object.assign({}, S); if (custom) o.keys = custom; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* full */ } }
+	function saveS() { try { var o = Object.assign({}, S); if (custom) o.keys = custom; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* full */ } if (window.MESParallaxChanged) MESParallaxChanged(); }
 	var imp; try { imp = new Function("u", "return import(u)"); } catch (e) { imp = null; }
 	var THREE = null, R = null, scene, camA, camB, cardGroup, helpGroup, frustum, pathLine, grid, cards = [], selId = null, t = 0, playing = false, dirty = true, nextId = 1;
 	var orb = { yaw: 58, pitch: 16, dist: 60, tx: 0, ty: 0, tz: -20 }, regions = { cam: null, scene: null, frame: null };
@@ -856,7 +942,7 @@ var MESImg = (function () {
 	$("px-cdup").onclick = function () { var c = selected(); if (!c) return; var n = addCard(Object.assign({}, c, { id: undefined, tex: null, name: c.name + " copy", d: c.kind === "bent" ? c.d : c.d * 0.8, bend: c.bend ? Object.assign({}, c.bend) : null })); n.id = nextId++; selId = n.id; cardsChanged(true); };
 	$("px-cdel").onclick = function () { var c = selected(); if (c) removeCard(c); };
 	$("px-cphoto").onclick = function () { var c = selected(); if (!c || !window.MESImg) return; c.canvas.toBlob(function (b) { MESImg.handoffSend("/photo", [new File([b], c.name.replace(/[^\w .-]+/g, "") + ".png", { type: "image/png" })]); }, "image/png"); };
-	$("px-clear").onclick = function () { if (cards.length && !confirm("Start a new scene? The cards here will be removed.")) return; cards.forEach(function (c) { if (c.tex) c.tex.dispose(); }); cards = []; custom = null; t = 0; play(false); cardsChanged(); moveChanged(); $("px-result").hidden = true; };
+	$("px-clear").onclick = function () { if (cards.length && !confirm("Start a new scene? The cards here will be removed.")) return; cards.forEach(function (c) { if (c.tex) c.tex.dispose(); }); cards = []; custom = null; t = 0; play(false); unlinkCloud(); cardsChanged(); moveChanged(); $("px-result").hidden = true; };
 	$("px-edges").onclick = function () { fillEdges(true); };
 
 	/* the farthest flat card must cover the frame for the whole move */
@@ -894,6 +980,7 @@ var MESImg = (function () {
 	}
 	function hasAlpha(c) { var w = Math.min(c.width, 200), h = Math.round(c.height * w / c.width), t2 = document.createElement("canvas"); t2.width = w; t2.height = Math.max(1, h); var x = t2.getContext("2d", { willReadFrequently: true }); x.drawImage(c, 0, 0, w, t2.height); var d = x.getImageData(0, 0, w, t2.height).data, n = 0; for (var i = 3; i < d.length; i += 4) if (d[i] < 240) n++; return n > d.length / 4 * 0.02; }
 	function addFiles(files) {
+		var sf = Array.prototype.filter.call(files || [], isScene)[0]; if (sf) return openFile(sf);
 		files = Array.prototype.filter.call(files || [], function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(f.name || ""); });
 		if (!files.length) return Promise.resolve();
 		return ensureGL().then(function () {
@@ -1046,7 +1133,7 @@ var MESImg = (function () {
 	var cutCv = $("px-cut-cv"), cutStage = $("px-cut-stage");
 	function cutOpen() {
 		var c = selected(); if (!c) return; if (c.kind === "bent") { toast("Cut-outs work on flat cards. Split the picture into cards instead of bending it."); return; }
-		play(false); CUT.c = c; CUT.w = c.canvas.width; CUT.h = c.canvas.height; CUT.mask = new Uint8Array(CUT.w * CUT.h); CUT.undo = []; CUT.dv = null;
+		play(false); CUT.c = c; CUT.w = c.canvas.width; CUT.h = c.canvas.height; CUT.mask = new Uint8Array(CUT.w * CUT.h); CUT.undo = []; CUT.dv = null; CUT.sv = null;
 		$("px-cut-depth").value = 0; $("px-cut").hidden = false; document.body.classList.add("px-cutting"); $("px-cut-h").textContent = "✂ Cut out: " + c.name;
 		cutFit(); cutInfo();
 	}
@@ -1108,6 +1195,15 @@ var MESImg = (function () {
 			$("px-cut-info").textContent = "Working out the depth (the first time downloads a small AI model)…";
 			E.depthFor(null, CUT.c.canvas).then(function (g) { CUT.dv = g; go(); }).catch(function (er) { $("px-cut-info").textContent = "The AI depth did not work here: " + (er && er.message || er); });
 		}, 200);
+	};
+	$("px-cut-subj").onclick = function () { // AI subject (IS-Net): picks the main thing in the picture
+		var E = window.MESParallax, b = this; if (!CUT.c || !E || !E.subject) return;
+		var go = function () { var g = CUT.sv; cutPush(); var m = new Uint8Array(g.d.length); for (var i = 0; i < m.length; i++) m[i] = g.d[i] > 0.5 ? 1 : 0; CUT.mask = m; cutMaskImg(); cutDraw(); cutInfo(); if (!P.maskCount(m)) $("px-cut-info").textContent = "The AI found no clear subject here. Use the lasso or the brush."; };
+		if (CUT.sv && CUT.sv.w === CUT.w && CUT.sv.h === CUT.h) return go();
+		var c = CUT.c; b.disabled = true; $("px-cut-info").textContent = "Finding the subject (the first time downloads an AI model, about " + E.isnetMB() + " MB)…";
+		E.subject(c.canvas, function (pg) { if (pg && pg.status === "progress" && pg.total > 1e6) $("px-cut-info").textContent = "Downloading the AI model: " + Math.round(pg.loaded / 1e6) + " of " + Math.round(pg.total / 1e6) + " MB (only the first time)…"; else if (pg && pg.status === "subject") $("px-cut-info").textContent = "Finding the subject…"; })
+			.then(function (g) { b.disabled = false; if (CUT.c !== c) return; CUT.sv = g; go(); })
+			.catch(function (er) { b.disabled = false; $("px-cut-info").textContent = "The AI did not work here: " + (er && er.message || er); });
 	};
 	function cutAlpha(src, alpha, keep) { // copy of src with its alpha times alpha (keep) or times 1 - alpha (remove)
 		var w = src.width, h = src.height, o = document.createElement("canvas"); o.width = w; o.height = h; var x = o.getContext("2d", { willReadFrequently: true }); x.drawImage(src, 0, 0);
@@ -1187,7 +1283,7 @@ var MESImg = (function () {
 	function blobOf(c) { if (c.blob) return Promise.resolve(c.blob); return new Promise(function (res) { c.canvas.toBlob(function (b) { c.blob = b; res(b); }, "image/png"); }); }
 	var saveT = 0;
 	function saveCards() {
-		clearTimeout(saveT);
+		clearTimeout(saveT); if (window.MESParallaxChanged) MESParallaxChanged();
 		saveT = setTimeout(function () {
 			Promise.all(cards.map(blobOf)).then(function (blobs) {
 				var list = cards.map(function (c, i) { return { name: c.name, blob: blobs[i], w: c.w, h: c.h, u0: c.u0, v0: c.v0, u1: c.u1, v1: c.v1, d: c.d, size: c.size, dx: c.dx, dy: c.dy, op: c.op, vis: c.vis, kind: c.kind, fit: c.fit, autoFill: c.autoFill, bend: c.bend || null, sel: c.id === selId }; });
@@ -1207,6 +1303,80 @@ var MESImg = (function () {
 				});
 			}).catch(function () { return false; });
 	}
+
+	/* ---------- scene file (.mesparallax = stored ZIP of scene.json + cards/N.png, MESPar.sceneJson / readScene) + ☁ Cloud ---------- */
+	var rev = 0, fileBusy = false;
+	function sceneBytes() {
+		if (!cards.length) return Promise.reject(new Error("Add a picture first."));
+		if (!window.MESImg) return Promise.reject(new Error("The file tools did not load. Reload the page."));
+		return Promise.all(cards.map(blobOf)).then(function (blobs) { return Promise.all(blobs.map(function (b) { return b.arrayBuffer(); })); }).then(function (bufs) {
+			var si = -1; cards.forEach(function (c, i) { if (c.id === selId) si = i; });
+			var j = P.sceneJson(S, custom, cards, si), files = [{ name: "scene.json", data: new TextEncoder().encode(JSON.stringify(j)) }];
+			j.cards.forEach(function (c, i) { files.push({ name: c.file, data: new Uint8Array(bufs[i]) }); });
+			return MESImg.zipStore(files);
+		});
+	}
+	function isScene(f) { return /\.(mesparallax|zip)$/i.test(f && f.name || ""); }
+	function openScene(u8, name) {
+		var files = window.MESImg && MESImg.zipRead(u8 instanceof Uint8Array ? u8 : new Uint8Array(u8)); if (!files) return Promise.reject(new Error("“" + (name || "This file") + "” is not a scene file."));
+		var map = {}; files.forEach(function (f) { map[f.name] = f.data; });
+		if (!map["scene.json"]) return Promise.reject(new Error("“" + (name || "This file") + "” has no scene in it."));
+		var sc; try { sc = P.readScene(JSON.parse(new TextDecoder().decode(map["scene.json"]))); } catch (e) { return Promise.reject(e); }
+		return ensureGL().then(function () {
+			return Promise.all(sc.cards.map(function (o) {
+				var d = map[o.file]; if (!d) throw new Error("A picture is missing from the file.");
+				var blob = new Blob([d], { type: "image/png" });
+				return createImageBitmap(blob).then(function (bmp) { var c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height; c.getContext("2d").drawImage(bmp, 0, 0); if (bmp.close) bmp.close(); return { c: c, b: blob }; });
+			}));
+		}).then(function (cvs) {
+			play(false); cards.forEach(function (c) { if (c.tex) c.tex.dispose(); }); cards = []; selId = null;
+			Object.keys(sc.settings).forEach(function (k) { S[k] = sc.settings[k]; }); custom = sc.keys; t = 0;
+			sc.cards.forEach(function (o, i) { var c = addCard(Object.assign({}, o, { canvas: cvs[i].c, blob: cvs[i].b })); delete c.sel; delete c.file; if (o.sel) selId = c.id; });
+			$("px-result").hidden = true; cardsChanged(true); syncMoveUI(); moveChanged(); play(true);
+			toast("Opened “" + (name || "scene") + "”: " + cards.length + " card" + (cards.length === 1 ? "" : "s") + ".");
+		});
+	}
+	$("px-fsave").onclick = function () {
+		sceneBytes().then(function (u8) { download(new Blob([u8], { type: "application/zip" }), baseName().replace(/ 3D$/, "") + ".mesparallax"); toast("Saved. Open it here again with 📂 Open scene file, on any computer."); })
+			.catch(function (e) { toast("Could not save the scene: " + (e && e.message || e)); });
+	};
+	$("px-fopen").onclick = function () { $("px-ffile").click(); };
+	$("px-ffile").onchange = function () { var f = this.files && this.files[0]; this.value = ""; if (!f) return; openFile(f); };
+	function openFile(f) {
+		if (cards.length && !confirm("Open “" + f.name + "”? The cards here will be replaced (save them first if you want to keep them).")) return Promise.resolve();
+		return f.arrayBuffer().then(function (b) { unlinkCloud(); return openScene(new Uint8Array(b), f.name); }).catch(function (e) { toast("Could not open it: " + (e && e.message || e), 6000); });
+	}
+	var CKEY = "mes-parallax:cloud", cdoc = { name: "" }, cloudRev = -1, cloudOpening = false;
+	var cloud = window.MESCloud ? window.MESCloud.attach({
+		app: "parallax", folder: "MES Apps/Parallax", what: "scene", title: "MES 3D Photo & Parallax", defExt: "mesparallax", btnClass: "tu-btn", mount: $("px-cloudrow"), replaces: true,
+		toast: function (m) { toast(m, 4000); },
+		exts: [".mesparallax"], accept: [{ description: "3D Photo & Parallax scene", accept: { "application/zip": [".mesparallax"] } }],
+		doc: function () { return cdoc; },
+		name: function (d) { return d.name || baseName().replace(/ 3D$/, "") + ".mesparallax"; },
+		bytes: function () { return sceneBytes(); },
+		open: function (u8, name) {
+			cdoc = { name: name }; cloudOpening = true;
+			setTimeout(function () { openScene(u8, name).then(function () { cloudOpening = false; cloudRev = rev; keep(); }, function (e) { cloudOpening = false; toast("Could not open it: " + (e && e.message || e), 6000); }); }, 0);
+			return cdoc;
+		},
+		dirty: function () { return cloudRev !== rev; },
+		markDirty: function () { cloudRev = -1; },
+		saved: function (d, name) { d.name = name; cloudRev = rev; keep(); }
+	}) : null;
+	function keep() { var l = cloud && cloud.link(cdoc); try { if (l) localStorage.setItem(CKEY, JSON.stringify({ p: l.p, ref: l.ref, name: l.name, ver: l.ver, hid: cdoc.__mclId, dir: l.dir })); } catch (e) { /* full */ } }
+	function unlinkCloud() { if (!cloud || !cloud.linked(cdoc)) return; cdoc = { name: "" }; cloudRev = -1; try { localStorage.removeItem(CKEY); } catch (e) { /* ignore */ } cloud.refresh(); }
+	function relinkCloud() {
+		var k = null; try { k = JSON.parse(localStorage.getItem(CKEY) || "null"); } catch (e) { /* ignore */ }
+		if (!k || !cloud) return;
+		function put(ref) { cdoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; cloudRev = rev; cloud.refresh(); }
+		if (k.p !== "file") return put(k.ref);
+		if (!k.hid || !window.indexedDB) return;
+		var rq = indexedDB.open("mes-cloud", 1); rq.onupgradeneeded = function () { rq.result.createObjectStore("h"); };
+		rq.onsuccess = function () { try { var g = rq.result.transaction("h").objectStore("h").get(k.hid); g.onsuccess = function () { if (g.result) { g.result.__mclId = k.hid; put(g.result); } }; } catch (e) { /* ignore */ } };
+	}
+	var cT = 0;
+	window.MESParallaxChanged = function () { rev++; if (!cloud || cloudOpening || !cloud.linked(cdoc)) return; clearTimeout(cT); cT = setTimeout(function () { if (!fileBusy && cards.length) cloud.changed(cdoc); }, 3000); };
+	if (!window.MESCloud) $("px-cloudrow").innerHTML = '<p class="tu-note">The cloud script did not load. Reload the page to try again.</p>';
 
 	/* ---------- making the video ---------- */
 	var MUX = "https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js", outBlob = null, outName = "";
@@ -1279,10 +1449,11 @@ var MESImg = (function () {
 	syncMoveUI(); moveChanged();
 	ensureGL().then(function () {
 		return restore().then(function (had) {
+			if (had) relinkCloud();
 			var hand = window.MESImg && MESImg.handoffReceive ? MESImg.handoffReceive() : Promise.resolve([]);
 			return hand.then(function (files) { if (files && files.length) { if (had) { cards.forEach(function (c) { if (c.tex) c.tex.dispose(); }); cards = []; custom = null; } return addFiles(files); } });
 		});
 	}).catch(function (e) { toast("3D drawing could not start here: " + (e && e.message || e), 8000); });
 
-	window.MESParallaxDebug = { render: function () { render(); }, setT: setT, state: function () { return { t: t, cards: cards.length, keys: keys(), S: S, regions: regions }; }, sample: function () { $("px-sample").click(); } };
+	window.MESParallaxDebug = { render: function () { render(); }, setT: setT, state: function () { return { t: t, cards: cards.length, keys: keys(), S: S, regions: regions }; }, sample: function () { $("px-sample").click(); }, sceneBytes: function () { return sceneBytes(); }, openScene: openScene, cut: function () { cutOpen(); return CUT; } };
 })();

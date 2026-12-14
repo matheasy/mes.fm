@@ -303,6 +303,62 @@
 	};
 	M.aspectOf = function (size) { var z = M.parseSize(size); return z.w / z.h; };
 
+	/* ---------- keyframes from outside (a saved file, the Video Editor): cleaned, sorted, at least two, else null ---------- */
+	M.cleanKeys = function (keys, tk) {
+		if (!Array.isArray(keys)) return null; tk = tk || "t";
+		var out = keys.filter(function (k) { return k && typeof k === "object"; }).map(function (k) {
+			var q = pose(k); q.yaw = clamp(q.yaw, -360, 360); q.pitch = clamp(q.pitch, -89, 89); q.roll = clamp(q.roll, -180, 180); q.fov = clamp(q.fov, 10, 120);
+			["x", "y", "z"].forEach(function (a) { q[a] = clamp(q[a], -1e4, 1e4); });
+			q[tk] = Math.max(0, isFinite(+k[tk]) ? +k[tk] : 0); if (tk === "u") q.u = Math.min(1, q.u); q.ease = M.EASE[k.ease] ? k.ease : "smooth"; return q;
+		}).sort(function (a, b) { return a[tk] - b[tk]; });
+		return out.length >= 2 && out[out.length - 1][tk] > out[0][tk] ? out : null;
+	};
+	/* the engine's scene (MESParallax, Video Editor): farthest card at ENGINE_FAR, nearest at ENGINE_FAR / ratio, fov 50.
+	   lookKeys = the camera keys of a look over u 0..1: the look's own keys (u) when it has them, else its preset. */
+	M.ENGINE_FAR = 20;
+	M.lookKeys = function (look, ratio) {
+		look = look || {};
+		var own = look.keys && M.cleanKeys(look.keys, "u");
+		if (own) return own.map(function (k) { var q = Object.assign({}, k); q.t = k.u; delete q.u; return q; });
+		var near = M.ENGINE_FAR / clamp(+ratio || 5, 1.5, 20);
+		return M.presetKeys(look.preset || "push", { dur: 1, amt: look.amt == null ? 1 : look.amt, focus: near * 1.6, fov: 50, dir: look.dir, loop: !!look.loop, ease: look.ease || "smooth" });
+	};
+
+	/* ---------- scene file (.mesparallax): a stored ZIP of scene.json + one PNG per card (cards/1.png ...). The AI depth of bent cards
+	   travels in the JSON (rounded to 4 decimals), so opening a file never runs the AI again. ---------- */
+	M.FILE_APP = "mes-parallax"; M.FILE_V = 1;
+	var CARD_NUM = ["u0", "v0", "u1", "v1", "d", "size", "dx", "dy", "op", "w", "h"];
+	M.sceneJson = function (S, keys, cards, selIdx) {
+		return {
+			app: M.FILE_APP, v: M.FILE_V, saved: new Date().toISOString(), settings: M.cleanSettings(S), keys: M.cleanKeys(keys) || null,
+			cards: (cards || []).map(function (c, i) {
+				var o = { file: "cards/" + (i + 1) + ".png", name: String(c.name || "Picture").slice(0, 80), kind: c.kind === "bent" ? "bent" : "pic", fit: c.fit === "cover" ? "cover" : "", vis: c.vis !== false, autoFill: c.autoFill === false ? false : !!c.autoFill };
+				CARD_NUM.forEach(function (k) { if (isFinite(+c[k])) o[k] = +c[k]; });
+				if (i === selIdx) o.sel = true;
+				if (c.kind === "bent" && c.bend) o.bend = { v: Array.prototype.map.call(c.bend.v, function (x) { return Math.round(x * 1e4) / 1e4; }), gw: c.bend.gw, gh: c.bend.gh, near: c.bend.near, far: c.bend.far, tear: c.bend.tear };
+				return o;
+			})
+		};
+	};
+	M.readScene = function (o) {
+		if (!o || o.app !== M.FILE_APP || !Array.isArray(o.cards)) throw new Error("This is not a MES 3D Photo & Parallax scene.");
+		if ((+o.v || 0) > M.FILE_V) throw new Error("This scene was saved by a newer version of the page. Reload the page and try again.");
+		var cards = o.cards.slice(0, 64).map(function (c) {
+			if (!c || typeof c.file !== "string" || !/^cards\/\d+\.png$/.test(c.file)) throw new Error("A card in the file is damaged.");
+			var r = { file: c.file, name: String(c.name || "Picture").slice(0, 80), kind: c.kind === "bent" ? "bent" : "pic", fit: c.fit === "cover" ? "cover" : "", vis: c.vis !== false, autoFill: !!c.autoFill, sel: !!c.sel,
+				u0: -1, v0: -1, u1: 1, v1: 1, d: 20, size: 100, dx: 0, dy: 0, op: 1, w: 2, h: 2 };
+			CARD_NUM.forEach(function (k) { if (isFinite(+c[k])) r[k] = +c[k]; });
+			r.d = clamp(r.d, 0.05, 1e5); r.size = clamp(r.size, 1, 1e4); r.op = clamp(r.op, 0, 1);
+			if (r.kind === "bent") {
+				var b = c.bend || {}, gw = b.gw | 0, gh = b.gh | 0;
+				if (!(gw >= 2 && gh >= 2 && Array.isArray(b.v) && b.v.length === gw * gh)) throw new Error("A 3D card in the file is damaged.");
+				r.bend = { v: Float32Array.from(b.v, function (x) { return clamp(+x || 0, 0, 1); }), gw: gw, gh: gh, near: clamp(+b.near || 4, 0.05, 1e5), far: clamp(+b.far || 20, 0.05, 1e5), tear: isFinite(+b.tear) ? +b.tear : 1.12 };
+			}
+			return r;
+		});
+		return { settings: M.cleanSettings(o.settings), keys: M.cleanKeys(o.keys), cards: cards };
+	};
+
 	if (typeof module !== "undefined" && module.exports) module.exports = M;
 	root.MESPar = M;
 })(typeof window !== "undefined" ? window : globalThis);

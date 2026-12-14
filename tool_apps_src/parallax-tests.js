@@ -108,5 +108,36 @@ ok(px.preset === "push" && px.amt === 3 && px.n === 2 && px.ratio === 5 && px.mo
 ok(V.PX_PRESETS.every(function (q) { return P.PRESETS.some(function (r) { return r.id === q[0]; }); }), "video presets exist in MESPar");
 ok(V.pxKey("m1", px) !== V.pxKey("m1", Object.assign({}, px, { n: 3 })) && V.pxKey("m1", px) === V.pxKey("m1", Object.assign({}, px, { preset: "orbit", amt: 2 })), "pxKey: cards change it, the move does not");
 
+// own keyframes + the engine's keys
+ok(P.cleanKeys([{ t: 1 }]) === null && P.cleanKeys("x") === null && P.cleanKeys([{ t: 0 }, { t: 0 }]) === null, "cleanKeys needs two different times");
+var ck = P.cleanKeys([{ t: 2, x: 1, fov: 999, ease: "nope" }, { t: 0, pitch: 200 }, null]);
+ok(ck.length === 2 && ck[0].t === 0 && ck[0].pitch === 89 && ck[1].fov === 120 && ck[1].ease === "smooth", "cleanKeys sorts + clamps " + JSON.stringify(ck));
+var lk = P.lookKeys({ preset: "push", amt: 1 }, 5), lk2 = P.presetKeys("push", { dur: 1, amt: 1, focus: 4 * 1.6, fov: 50 });
+ok(JSON.stringify(lk) === JSON.stringify(lk2), "lookKeys = the engine's old preset keys");
+var own = P.lookKeys({ preset: "push", keys: [{ u: 0, z: 0 }, { u: 1, z: -3, yaw: 10 }] }, 5);
+ok(own.length === 2 && own[1].t === 1 && own[1].z === -3 && own[1].yaw === 10 && own[0].u === undefined, "lookKeys uses the look's own keys");
+near(P.camAt(own, 0.5).z, -1.5, 1e-9, "own keys interpolate");
+ok(P.lookKeys({ preset: "push", keys: [{ u: 0.5 }] }, 5).length === lk.length, "one own key = the preset");
+
+// scene file
+var bend = { v: Float32Array.from([0, 0.123456, 0.5, 1]), gw: 2, gh: 2, near: 4, far: 20, tear: 1.12 };
+var sj = P.sceneJson({ preset: "orbit", dur: 8 }, [{ t: 0 }, { t: 8, x: 2 }], [{ name: "Sky", d: 90, size: 110, u0: -1, v0: -1, u1: 1, v1: 1, w: 1600, h: 900, fit: "cover", canvas: {}, tex: {} }, { name: "Hill", kind: "bent", d: 20, bend: bend, w: 800, h: 450 }], 1);
+ok(sj.app === "mes-parallax" && sj.cards[0].file === "cards/1.png" && sj.cards[1].sel && !sj.cards[0].canvas && !sj.cards[0].tex, "sceneJson cards");
+ok(sj.cards[1].bend.v[1] === 0.1235 && sj.keys.length === 2 && sj.settings.preset === "orbit", "sceneJson rounds depth, keeps keys");
+var rs = P.readScene(JSON.parse(JSON.stringify(sj)));
+ok(rs.cards.length === 2 && rs.cards[0].d === 90 && rs.cards[0].size === 110 && rs.cards[0].fit === "cover" && rs.cards[1].sel && rs.keys[1].x === 2 && rs.settings.dur === 8, "readScene round trip");
+ok(rs.cards[1].bend.v instanceof Float32Array && rs.cards[1].bend.gw === 2 && Math.abs(rs.cards[1].bend.v[2] - 0.5) < 1e-6, "readScene bend grid");
+function throws(f) { try { f(); return false; } catch (e) { return true; } }
+ok(throws(function () { P.readScene({ app: "other", cards: [] }); }), "readScene: not ours");
+ok(throws(function () { P.readScene({ app: "mes-parallax", cards: [{ file: "../x.png" }] }); }), "readScene: bad file name");
+ok(throws(function () { P.readScene({ app: "mes-parallax", cards: [{ file: "cards/1.png", kind: "bent", bend: { gw: 3, gh: 3, v: [1] } }] }); }), "readScene: damaged bend");
+ok(throws(function () { P.readScene({ app: "mes-parallax", v: 99, cards: [] }); }), "readScene: newer version");
+
+var pk = V.pxOf({ px: { on: true, own: true, keys: [{ u: 1, x: 2, fov: 999 }, { u: -1, ease: "zz" }] } });
+ok(pk.own && pk.keys.length === 2 && pk.keys[0].u === 0 && pk.keys[1].fov === 120 && pk.keys[0].ease === "smooth", "pxOf own keys " + JSON.stringify(pk.keys));
+ok(!V.pxOf({ px: { on: true, own: true, keys: [{ u: 0.3 }] } }).own && !V.pxOf({ px: { on: true, own: false, keys: pk.keys } }).own, "pxOf: own needs two keys and the tick");
+ok(V.pxKey("m1", pk) === V.pxKey("m1", V.pxOf({ px: { on: true } })), "own keys do not prepare the picture again");
+var pv = P.lookKeys(pk, pk.ratio); ok(pv.length === 2 && pv[1].x === 2, "video keys go through MESPar.lookKeys");
+
 console.log((bad ? bad + " of " : "all ") + n + " checks " + (bad ? "FAILED" : "passed"));
 process.exit(bad ? 1 : 0);

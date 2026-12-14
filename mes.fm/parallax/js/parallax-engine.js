@@ -303,6 +303,62 @@
 	};
 	M.aspectOf = function (size) { var z = M.parseSize(size); return z.w / z.h; };
 
+	/* ---------- keyframes from outside (a saved file, the Video Editor): cleaned, sorted, at least two, else null ---------- */
+	M.cleanKeys = function (keys, tk) {
+		if (!Array.isArray(keys)) return null; tk = tk || "t";
+		var out = keys.filter(function (k) { return k && typeof k === "object"; }).map(function (k) {
+			var q = pose(k); q.yaw = clamp(q.yaw, -360, 360); q.pitch = clamp(q.pitch, -89, 89); q.roll = clamp(q.roll, -180, 180); q.fov = clamp(q.fov, 10, 120);
+			["x", "y", "z"].forEach(function (a) { q[a] = clamp(q[a], -1e4, 1e4); });
+			q[tk] = Math.max(0, isFinite(+k[tk]) ? +k[tk] : 0); if (tk === "u") q.u = Math.min(1, q.u); q.ease = M.EASE[k.ease] ? k.ease : "smooth"; return q;
+		}).sort(function (a, b) { return a[tk] - b[tk]; });
+		return out.length >= 2 && out[out.length - 1][tk] > out[0][tk] ? out : null;
+	};
+	/* the engine's scene (MESParallax, Video Editor): farthest card at ENGINE_FAR, nearest at ENGINE_FAR / ratio, fov 50.
+	   lookKeys = the camera keys of a look over u 0..1: the look's own keys (u) when it has them, else its preset. */
+	M.ENGINE_FAR = 20;
+	M.lookKeys = function (look, ratio) {
+		look = look || {};
+		var own = look.keys && M.cleanKeys(look.keys, "u");
+		if (own) return own.map(function (k) { var q = Object.assign({}, k); q.t = k.u; delete q.u; return q; });
+		var near = M.ENGINE_FAR / clamp(+ratio || 5, 1.5, 20);
+		return M.presetKeys(look.preset || "push", { dur: 1, amt: look.amt == null ? 1 : look.amt, focus: near * 1.6, fov: 50, dir: look.dir, loop: !!look.loop, ease: look.ease || "smooth" });
+	};
+
+	/* ---------- scene file (.mesparallax): a stored ZIP of scene.json + one PNG per card (cards/1.png ...). The AI depth of bent cards
+	   travels in the JSON (rounded to 4 decimals), so opening a file never runs the AI again. ---------- */
+	M.FILE_APP = "mes-parallax"; M.FILE_V = 1;
+	var CARD_NUM = ["u0", "v0", "u1", "v1", "d", "size", "dx", "dy", "op", "w", "h"];
+	M.sceneJson = function (S, keys, cards, selIdx) {
+		return {
+			app: M.FILE_APP, v: M.FILE_V, saved: new Date().toISOString(), settings: M.cleanSettings(S), keys: M.cleanKeys(keys) || null,
+			cards: (cards || []).map(function (c, i) {
+				var o = { file: "cards/" + (i + 1) + ".png", name: String(c.name || "Picture").slice(0, 80), kind: c.kind === "bent" ? "bent" : "pic", fit: c.fit === "cover" ? "cover" : "", vis: c.vis !== false, autoFill: c.autoFill === false ? false : !!c.autoFill };
+				CARD_NUM.forEach(function (k) { if (isFinite(+c[k])) o[k] = +c[k]; });
+				if (i === selIdx) o.sel = true;
+				if (c.kind === "bent" && c.bend) o.bend = { v: Array.prototype.map.call(c.bend.v, function (x) { return Math.round(x * 1e4) / 1e4; }), gw: c.bend.gw, gh: c.bend.gh, near: c.bend.near, far: c.bend.far, tear: c.bend.tear };
+				return o;
+			})
+		};
+	};
+	M.readScene = function (o) {
+		if (!o || o.app !== M.FILE_APP || !Array.isArray(o.cards)) throw new Error("This is not a MES 3D Photo & Parallax scene.");
+		if ((+o.v || 0) > M.FILE_V) throw new Error("This scene was saved by a newer version of the page. Reload the page and try again.");
+		var cards = o.cards.slice(0, 64).map(function (c) {
+			if (!c || typeof c.file !== "string" || !/^cards\/\d+\.png$/.test(c.file)) throw new Error("A card in the file is damaged.");
+			var r = { file: c.file, name: String(c.name || "Picture").slice(0, 80), kind: c.kind === "bent" ? "bent" : "pic", fit: c.fit === "cover" ? "cover" : "", vis: c.vis !== false, autoFill: !!c.autoFill, sel: !!c.sel,
+				u0: -1, v0: -1, u1: 1, v1: 1, d: 20, size: 100, dx: 0, dy: 0, op: 1, w: 2, h: 2 };
+			CARD_NUM.forEach(function (k) { if (isFinite(+c[k])) r[k] = +c[k]; });
+			r.d = clamp(r.d, 0.05, 1e5); r.size = clamp(r.size, 1, 1e4); r.op = clamp(r.op, 0, 1);
+			if (r.kind === "bent") {
+				var b = c.bend || {}, gw = b.gw | 0, gh = b.gh | 0;
+				if (!(gw >= 2 && gh >= 2 && Array.isArray(b.v) && b.v.length === gw * gh)) throw new Error("A 3D card in the file is damaged.");
+				r.bend = { v: Float32Array.from(b.v, function (x) { return clamp(+x || 0, 0, 1); }), gw: gw, gh: gh, near: clamp(+b.near || 4, 0.05, 1e5), far: clamp(+b.far || 20, 0.05, 1e5), tear: isFinite(+b.tear) ? +b.tear : 1.12 };
+			}
+			return r;
+		});
+		return { settings: M.cleanSettings(o.settings), keys: M.cleanKeys(o.keys), cards: cards };
+	};
+
 	if (typeof module !== "undefined" && module.exports) module.exports = M;
 	root.MESPar = M;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -312,7 +368,9 @@
  * model (Depth Anything V2 Small through transformers.js 3.7.6, same browser cache as /parallax and 3D Studio) load on first use.
  *   MESParallax.prepare(key, image, {mode: "split"|"bend", n, ratio, depthKey}, onProgress) -> Promise<prep> (same key = same promise)
  *   MESParallax.get(key) -> prep or null;  MESParallax.status(key) -> "ready" | "busy" | "error" | ""
- *   MESParallax.frame(prep, look {preset, amt, dir, loop, ease, fov}, u (0..1 through the move), w, h) -> canvas (drawImage it right away)
+ *   MESParallax.frame(prep, look {preset, amt, dir, loop, ease, keys?}, u (0..1 through the move), w, h) -> canvas (drawImage it right away)
+ *     look.keys = the look's own camera keyframes [{u 0..1, x, y, z, yaw, pitch, fov, ease}] (MESPar.lookKeys), else the preset is used
+ *   MESParallax.subject(canvas, onProgress) -> Promise<{d: Float32Array 0..1 (1 = subject), w, h}> at the canvas size: IS-Net, the Photo Editor's model + cache
  * Depth grids are kept in IndexedDB "mes-parallax" / "kv" under "depth:<depthKey>", so a reload does not run the AI again. */
 (function () {
 	"use strict";
@@ -392,8 +450,8 @@
 	function frame(pr, look, u, w, h) {
 		if (!R) { canvas = document.createElement("canvas"); R = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setClearColor(0x000000, 0); cam = new THREE.PerspectiveCamera(50, 1, 0.02, 1e5); cam.rotation.order = "YXZ"; }
 		look = look || {};
-		var focus = pr.near * 1.6, keys = P.presetKeys(look.preset || "push", { dur: 1, amt: look.amt == null ? 1 : look.amt, focus: focus, fov: pr.fov, dir: look.dir, loop: !!look.loop, ease: look.ease || "smooth" });
-		var lk = JSON.stringify([look.preset, look.amt, look.dir, !!look.loop]);
+		var keys = P.lookKeys(look, FAR / pr.near);
+		var lk = JSON.stringify([look.preset, look.amt, look.dir, !!look.loop, look.keys || null]);
 		if (pr.lookKey !== lk && pr.far && pr.far.userData.base) { // grow the farthest card so the move never shows past it
 			var need = P.overscan(keys, pr.far.userData.d, pr.fov, pr.aspect), s = isFinite(need) ? Math.max(1, need * 1.02) : 1.5;
 			pr.far.scale.set(pr.far.userData.base[0] * s, pr.far.userData.base[1] * s, 1); pr.lookKey = lk;
@@ -458,8 +516,36 @@
 			out.getContext("2d").drawImage(bk, wx, wy); return out;
 		});
 	}
+	/* ---------- AI subject (IS-Net "general use", Apache-2.0, through transformers.js: the same model + browser cache as the Photo Editor's
+	   Remove background and the Darkroom's smart masks). -> {d (0..1, min-max normalised), w, h} at the source canvas's size ---------- */
+	var ISNET = "Ko033/isnet-general-use-onnx", isnetP = null;
+	function isnet(prog) {
+		if (isnetP) return isnetP;
+		return (isnetP = (TF ? Promise.resolve(TF) : imp(TFLIB).then(function (m) { TF = m; return m; })).then(function () { return gpuF16(); }).then(function (gpu) {
+			function load(o) { return Promise.all([TF.AutoModel.from_pretrained(ISNET, o), TF.AutoProcessor.from_pretrained(ISNET)]).then(function (a) { return { model: a[0], proc: a[1] }; }); }
+			return load({ progress_callback: prog, dtype: gpu ? "fp16" : "q8", device: gpu ? "webgpu" : "wasm" }).catch(function (e) { if (!gpu) throw e; return load({ progress_callback: prog, dtype: "q8", device: "wasm" }); });
+		}).catch(function (e) { isnetP = null; throw e; }));
+	}
+	function subject(src, prog) {
+		if (!imp) return Promise.reject(new Error("this browser cannot load the AI model"));
+		var work = toCanvas(src, 1024);
+		return isnet(prog).then(function (m) {
+			if (prog) prog({ status: "subject" });
+			return Promise.resolve(m.proc(TF.RawImage.fromCanvas(work.c))).then(function (inp) {
+				var s = m.model.sessions.model, feed = {}; feed[s.inputNames[0]] = inp.pixel_values;
+				return m.model(feed).then(function (res) {
+					var o = res[s.outputNames[0]], dims = o.dims, h = dims[dims.length - 2], w = dims[dims.length - 1];
+					return Promise.resolve(o.data).then(function (d) {
+						var a = Float32Array.from(d), mn = Infinity, mx = -Infinity, i; for (i = 0; i < a.length; i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
+						var rg = Math.max(1e-6, mx - mn); for (i = 0; i < a.length; i++) a[i] = (a[i] - mn) / rg;
+						var W = src.width, H = src.height; return { d: P.resample(a, w, h, W, H), w: W, h: H };
+					});
+				});
+			});
+		});
+	}
 	window.MESParallax = {
-		prepare: prepare, frame: frame, loadThree: loadThree, inpaint: inpaint, lamaMB: LAMA_MB, provider: function () { return lamaProv; }, depthFor: depthFor,
+		prepare: prepare, frame: frame, subject: subject, isnetMB: function () { return navigator.gpu ? 88 : 46; }, loadThree: loadThree, inpaint: inpaint, lamaMB: LAMA_MB, provider: function () { return lamaProv; }, depthFor: depthFor,
 		get: function (k) { return preps[k] || null; },
 		status: function (k) { return preps[k] ? "ready" : jobs[k] ? "busy" : errs[k] ? "error" : ""; },
 		error: function (k) { return errs[k] || ""; },

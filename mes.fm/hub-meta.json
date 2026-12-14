@@ -778,7 +778,7 @@
 },
 "/parallax":{
 "added":"2026-12-12",
-"updated":"2026-12-12",
+"updated":"2026-12-13",
 "type":"Tool"
 },
 "/party":{
@@ -958,6 +958,11 @@
 },
 "/scan":{
 "added":"2026-12-12",
+"updated":"2026-12-13",
+"type":"Tool"
+},
+"/screenshot":{
+"added":"2026-12-13",
 "updated":"2026-12-13",
 "type":"Tool"
 },
@@ -1193,7 +1198,7 @@
 },
 "/video":{
 "added":"2026-10-28",
-"updated":"2026-12-12",
+"updated":"2026-12-13",
 "type":"Tool"
 },
 "/videospeed":{

@@ -189,7 +189,20 @@
 	V.pxOf = function (c) {
 		var a = c && c.px; if (!a || !a.on) return null;
 		var pre = V.PX_PRESETS.some(function (q) { return q[0] === a.preset; }) ? a.preset : "push";
-		return { on: true, preset: pre, amt: V.clamp(isFinite(+a.amt) ? +a.amt : 1, 0.1, 3), dir: a.dir < 0 ? -1 : 1, loop: !!a.loop, mode: a.mode === "bend" ? "bend" : "split", n: V.clamp(Math.round(+a.n || 4), 2, 6), ratio: V.clamp(+a.ratio || 5, 1.5, 20) };
+		var o = { on: true, preset: pre, amt: V.clamp(isFinite(+a.amt) ? +a.amt : 1, 0.1, 3), dir: a.dir < 0 ? -1 : 1, loop: !!a.loop, mode: a.mode === "bend" ? "bend" : "split", n: V.clamp(Math.round(+a.n || 4), 2, 6), ratio: V.clamp(+a.ratio || 5, 1.5, 20) };
+		var k = a.own ? V.pxKeys(a.keys) : null; if (k) { o.own = true; o.keys = k; }
+		return o;
+	};
+	/* the look's own camera keyframes (c.px.own + c.px.keys): u = 0..1 through the clip, x / y / z in the engine's scene (farthest card 20 away,
+	   down -Z), yaw / pitch / fov in degrees. Cleaned + sorted; fewer than two different times = null (the preset is used). */
+	V.PX_EASE = ["smooth", "linear", "in", "out"];
+	V.pxKeys = function (L) {
+		if (!Array.isArray(L)) return null;
+		var num = function (v, d, lo, hi) { v = +v; return V.clamp(isFinite(v) ? v : d, lo, hi); };
+		var o = L.filter(function (k) { return k && typeof k === "object"; }).slice(0, 50).map(function (k) {
+			return { u: num(k.u, 0, 0, 1), x: num(k.x, 0, -1e3, 1e3), y: num(k.y, 0, -1e3, 1e3), z: num(k.z, 0, -1e3, 1e3), yaw: num(k.yaw, 0, -360, 360), pitch: num(k.pitch, 0, -89, 89), fov: num(k.fov, 50, 10, 120), ease: V.PX_EASE.indexOf(k.ease) >= 0 ? k.ease : "smooth" };
+		}).sort(function (a, b) { return a.u - b.u; });
+		return o.length >= 2 && o[o.length - 1].u > o[0].u ? o : null;
 	};
 	// the key a prepared picture is kept under (changing cards / depth / mode prepares it again; the camera move does not)
 	V.pxKey = function (mediaId, a) { return mediaId + "|" + a.mode + "|" + (a.mode === "bend" ? 0 : a.n) + "|" + a.ratio; };
