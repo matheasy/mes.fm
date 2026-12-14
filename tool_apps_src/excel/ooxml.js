@@ -624,6 +624,7 @@
 			for (var k in wrel) { if (wrel[k].type === "theme") themeT = wrel[k].target; if (wrel[k].type === "styles") stylesT = wrel[k].target; }
 			model.themePart = themeT; model.stylesPart = stylesT;
 			kids(kid(wx, "sheets"), "sheet").forEach(function (s) { var rel = wrel[att(s, "id")]; model.sheets.push({ name: s.a.name, state: s.a.state || "visible", part: rel ? rel.target : null }); });
+			model.pivotCaches = kids(kid(wx, "pivotCaches"), "pivotCache").map(function (p) { var rel = wrel[att(p, "id")]; return { cacheId: +p.a.cacheId, part: rel ? rel.target : null }; });
 			return Promise.all([themeT ? T(themeT) : null, stylesT ? T(stylesT) : null]);
 		}).then(function (r) {
 			var th = parseTheme(r[0]);
@@ -638,6 +639,21 @@
 					sh.rels = parseRels(x[1], sh.part); sh.relsRaw = x[1];
 					sh.tables = []; sh.objects = [];
 					var jobs = sh.tableRids.map(function (id) { var rel = sh.rels[id]; if (!rel) return null; return T(rel.target).then(function (s) { if (!s) return; var t = parseTable(s); if (t) { t.part = rel.target; t.els = tableElements(t, model.styles, model.theme); sh.tables.push(t); } }); });
+					// pivot tables: the table definition, its cache definition and the cached records (raw XML: MESPivot reads them)
+					sh.pivots = [];
+					Object.keys(sh.rels).forEach(function (rid) {
+						var rel = sh.rels[rid]; if (rel.type !== "pivotTable") return;
+						jobs.push(Promise.all([T(rel.target), T(relsPath(rel.target))]).then(function (px) {
+							if (!px[0]) return;
+							var prels = parseRels(px[1], rel.target), cpart = null; for (var k in prels) if (prels[k].type === "pivotCacheDefinition") cpart = prels[k].target;
+							if (!cpart) return;
+							return Promise.all([T(cpart), T(relsPath(cpart))]).then(function (cx) {
+								if (!cx[0]) return;
+								var crels = parseRels(cx[1], cpart), rpart = null; for (var k2 in crels) if (crels[k2].type === "pivotCacheRecords") rpart = crels[k2].target;
+								return (rpart ? T(rpart) : Promise.resolve(null)).then(function (rx) { sh.pivots.push({ part: rel.target, cachePart: cpart, recPart: rpart, xml: px[0], cacheXml: cx[0], recXml: rx }); });
+							});
+						}));
+					});
 					var drel = sh.drawingRid && sh.rels[sh.drawingRid];
 					if (drel) { sh.drawingPart = drel.target; jobs.push(Promise.all([T(drel.target), T(relsPath(drel.target))]).then(function (d) {
 						if (!d[0]) return;
@@ -660,6 +676,12 @@
 	function lookCss(L, dark) {
 		if (!L) return { css: "", fill: false, ha: null };
 		var css = "", fill = L.fill && L.fill.c, fg = L.color;
+		// dark mode: pale greys (table bands, light cell fills) glare next to the dark page, so they turn into a soft dark grey that
+		// is still lighter than the dark rows (stripes stay readable); strong colours are left as they are
+		if (fill && dark && !(L.fill.grad && L.fill.grad.length > 1)) {
+			var hl = toHls(fill), rgb = hexRgb(fill), chroma = Math.max.apply(null, rgb) - Math.min.apply(null, rgb);
+			if (hl[1] > 0.6 && chroma < 48) { fill = fromHls(hl[0], 0.22 + (hl[1] - 0.6) * 0.3, Math.min(hl[2], 0.35)); if (fg && luminance(fg) < 0.25) fg = "E6ECE8"; }
+		}
 		if (fill) {
 			if (L.fill.grad && L.fill.grad.length > 1) css += "background:linear-gradient(" + (90 + (L.fill.deg || 0)) + "deg,#" + L.fill.grad.join(",#") + ");";
 			else css += "background:#" + fill + ";";
@@ -1124,6 +1146,13 @@
 		var m = new RegExp('<Override[^>]*PartName="/' + part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"[^>]*ContentType="([^"]+)"', "i").exec(origCt) || new RegExp('<Override[^>]*ContentType="([^"]+)"[^>]*PartName="/' + part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"', "i").exec(origCt);
 		return m ? m[1] : null;
 	}
+	// table column names: XML-escaped, control characters as _xHHHH_ (how Excel writes them)
+	function unescName(nm) { return unesc(nm).replace(/_x([0-9A-Fa-f]{4})_/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); }); }
+	function escName(n) { return escX(String(n).replace(/\r\n?/g, "\n").replace(/_x[0-9A-Fa-f]{4}_/g, function (m) { return "_x005F" + m.slice(1); }).replace(/[\x00-\x1f]/g, function (ch) { var h = ch.charCodeAt(0).toString(16).toUpperCase(); return "_x" + "0000".slice(h.length) + h + "_"; })); }
+	function colNameEq(a, b) { var f = function (x) { return String(x).replace(/\r\n?/g, "\n"); }; return f(a) === f(b); }
+	var REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
+	var CT_PT = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml", CT_PC = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml", CT_PR = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml";
+	function relsXml(list) { return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + list.map(function (r) { return '<Relationship Id="' + r.id + '" Type="' + r.type + '" Target="' + r.target + '"/>'; }).join("") + "</Relationships>"; }
 	function relRel(from, to) {
 		var a = dirOf(from).split("/").filter(Boolean), b = to.split("/");
 		var i = 0; while (i < a.length && i < b.length - 1 && a[i] === b[i]) i++;
@@ -1188,7 +1217,9 @@
 										tx = tx.replace(/(<(?:\w+:)?table\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.ref + "$2").replace(/(<(?:\w+:)?autoFilter\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.af + "$2");
 										tx = tx.replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");
 									}
-									if (names) tx = tx.replace(/(<(?:\w+:)?tableColumn\b[^>]*?\bname=")([^"]*)(")/g, function (m, a, nm, c) { var n = names[k2++]; return a + (n != null && n !== "" ? escX(n) : nm) + c; });
+									// a header that still says the same keeps its name as written (Excel codes line breaks as _x000a_; a raw line break
+									// in the attribute reads back as a space and Excel "repairs" the file)
+									if (names) tx = tx.replace(/(<(?:\w+:)?tableColumn\b[^>]*?\bname=")([^"]*)(")/g, function (m, a, nm, c) { var n = names[k2++]; if (n == null || n === "" || colNameEq(unescName(nm), n)) return m; return a + escName(n) + c; });
 									write[t.part] = enc(tx); ct = ctAdd(ct, t.part, "application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml");
 								}));
 								return '<tablePart r:id="' + id2 + '"/>';
@@ -1212,6 +1243,19 @@
 							else s = insertBefore(s, ["extLst"], '<tableParts count="1"><tablePart r:id="' + id + '"/></tableParts>');
 						} else if (a.tag === "drawing" && !/<drawing\b/.test(s)) s = insertBefore(s, AFTER_DRAWING, '<drawing r:id="' + id + '"/>');
 					});
+					// pivot tables: copied as they were (copy) or written new (made or changed here)
+					(si.pivots || []).forEach(function (pv, k) {
+						var id = "rIdMesP" + (k + 1);
+						while (relsRaw && relsRaw.indexOf('Id="' + id + '"') >= 0) id += "x";
+						newRels.push('<Relationship Id="' + id + '" Type="' + REL + 'pivotTable" Target="' + relRel(part, pv.part) + '"/>');
+						if (pv.copy && model) { copyTree(pv.part); return; }
+						write[pv.part] = enc(pv.xml); ct = ctAdd(ct, pv.part, CT_PT);
+						write[relsPath(pv.part)] = enc(relsXml([{ id: "rId1", type: REL + "pivotCacheDefinition", target: relRel(pv.part, pv.cachePart) }]));
+						write[pv.cachePart] = enc(pv.cacheXml); ct = ctAdd(ct, pv.cachePart, CT_PC);
+						write[relsPath(pv.cachePart)] = enc(relsXml([{ id: "rId1", type: REL + "pivotCacheRecords", target: relRel(pv.cachePart, pv.recPart) }]));
+						write[pv.recPart] = enc(pv.recXml); ct = ctAdd(ct, pv.recPart, CT_PR);
+						report.pivots = (report.pivots || 0) + 1;
+					});
 					if (newRels.length && !/xmlns:r=/.test(s.slice(0, 600))) s = s.replace(/<worksheet\b/, '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"');
 					write[part] = enc(s);
 					if (newRels.length) {
@@ -1233,7 +1277,31 @@
 				if (model.zip.files[rp]) { copy[rp] = model.zip.files[rp]; jobs.push(O(rp).then(function (b) { var rels = parseRels(utf8(b), p); for (var k in rels) if (!rels[k].ext) copyTree(rels[k].target); })); }
 			}
 			var settle = function () { var n = jobs.length; return Promise.all(jobs).then(function () { return jobs.length > n ? settle() : null; }); };
-			return settle();
+			return settle().then(function () {
+				// the workbook lists every pivot cache: <pivotCaches> + a relationship to each cache definition
+				var pcs = info.pivotCaches || [];
+				return Promise.all([T(W.wbPart), T(wbRelsP)]).then(function (x) {
+					var wx = x[0], rr = x[1] || '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>', add = [];
+					// the active tab = the sheet marked selected (else Excel opens with two sheets grouped)
+					if (info.active != null) wx = wx.replace(/<workbookView\b[^>]*?\/?>/, function (m) {
+						var a = +info.active; m = m.replace(/\sactiveTab="\d+"/, "").replace(/<workbookView\b/, '<workbookView activeTab="' + a + '"');
+						return m.replace(/\sfirstSheet="(\d+)"/, function (q, f) { return +f > a ? ' firstSheet="' + a + '"' : q; });
+					});
+					if (!pcs.length) { write[W.wbPart] = enc(wx); return; }
+					var items = pcs.map(function (pc, k) {
+						var id = "rIdMesC" + (k + 1); while (rr.indexOf('Id="' + id + '"') >= 0) id += "x";
+						add.push('<Relationship Id="' + id + '" Type="' + REL + 'pivotCacheDefinition" Target="' + relRel(W.wbPart, pc.part) + '"/>');
+						return '<pivotCache cacheId="' + pc.cacheId + '" r:id="' + id + '"/>';
+					});
+					wx = wx.replace(/<pivotCaches\b[\s\S]*?<\/pivotCaches>|<pivotCaches\/>/, "");
+					var at = -1; ["smartTagPr", "smartTagTypes", "webPublishing", "fileRecoveryPr", "webPublishObjects", "extLst"].forEach(function (t) { var i = wx.indexOf("<" + t); if (i >= 0 && (at < 0 || i < at)) at = i; });
+					if (at < 0) at = wx.lastIndexOf("</workbook>");
+					wx = wx.slice(0, at) + "<pivotCaches>" + items.join("") + "</pivotCaches>" + wx.slice(at);
+					if (!/xmlns:r=/.test(wx.slice(0, 800))) wx = wx.replace(/<workbook\b/, '<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"');
+					write[W.wbPart] = enc(wx);
+					write[wbRelsP] = enc(rr.replace("</Relationships>", add.join("") + "</Relationships>"));
+				});
+			});
 		}).then(function () {
 			write["[Content_Types].xml"] = enc(ct);
 			Object.keys(copy).concat(Object.keys(write)).forEach(function (n) { if (order.indexOf(n) < 0) order.push(n); });
@@ -1255,7 +1323,7 @@
 		parseRange: parseRange, sqref: sqref, parseRefs: parseRefs, shiftFormula: shiftFormula, colName: colName, colIndex: colIndex,
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
 		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg,
-		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft
+		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./parts.js").install(api); }
 	else root.MESXLO = api;

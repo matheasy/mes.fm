@@ -242,3 +242,40 @@ html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
 #xl .xl-tfmenu .xl-tfok { display: flex; gap: 6px; justify-content: flex-end; padding: 6px; }
 #xl .xl-tfmenu .xl-tfok .xl-btn { width: auto; display: inline-block; }
 #xl .xl-tfmenu .xl-tfok .xl-btn--primary { background: var(--xl-acc); color: #fff; }
+
+/* pivot tables: the PivotTable panel (right side of the grid) */
+#xl .xl-pvp { position: absolute; right: 0; top: 0; bottom: 0; width: min(330px, 92%); z-index: 30; overflow: auto; background: var(--xl-panel); border-left: 1px solid var(--xl-line); box-shadow: -6px 0 18px rgba(0, 0, 0, .18); padding: 8px 10px 14px; font-size: 13px; color: var(--xl-ink); }
+#xl .xl-pvh { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+#xl .xl-pvh b { font-size: 14px; }
+#xl .xl-pvname { flex: 1; min-width: 0; font-size: 13px; padding: 3px 6px; }
+#xl .xl-pvsrc { color: var(--xl-mute); margin: 2px 0 6px; }
+#xl .xl-pvsrc b { color: var(--xl-ink); }
+#xl .xl-pvwarn { color: #c0392b; font-weight: 600; }
+body.dark-mode #xl .xl-pvwarn { color: #ff8a80; }
+#xl .xl-pvrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+#xl .xl-pvck { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+#xl .xl-pvsec { font-weight: 700; margin: 12px 0 4px; padding-top: 6px; border-top: 1px solid var(--xl-line); }
+#xl .xl-pvsec small { font-weight: 400; color: var(--xl-mute); margin-left: 4px; }
+#xl .xl-pvq { width: 100%; margin-bottom: 4px; }
+#xl .xl-pvfl { max-height: 260px; overflow: auto; border: 1px solid var(--xl-line); border-radius: 6px; }
+#xl .xl-pvf { display: flex; align-items: center; gap: 3px; padding: 3px 5px; border-bottom: 1px solid var(--xl-line); }
+#xl .xl-pvf:last-child { border-bottom: 0; }
+#xl .xl-pvf.is-used .xl-pvfn { font-weight: 700; }
+#xl .xl-pvfn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-pvt { font: inherit; font-size: 11px; padding: 2px 5px; border-radius: 4px; border: 1px solid var(--xl-line); background: var(--xl-bg); color: var(--xl-ink); cursor: pointer; }
+#xl .xl-pvt:hover { border-color: var(--xl-acc); }
+#xl .xl-pvt.is-on { background: var(--xl-acc); border-color: var(--xl-acc); color: #fff; font-weight: 700; }
+body.dark-mode #xl .xl-pvt.is-on { background: #2e8b57; border-color: #2e8b57; color: #fff; }
+#xl .xl-pva { display: flex; align-items: center; gap: 3px; padding: 3px 0; flex-wrap: wrap; }
+#xl .xl-pva > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-pva > span small { color: var(--xl-mute); }
+#xl .xl-pva .xl-ib { min-width: 24px; height: 24px; padding: 0 4px; }
+#xl .xl-pvav input.xl-in { flex: 1 1 120px; min-width: 0; padding: 3px 6px; }
+#xl .xl-pvav select.xl-in { padding: 3px 4px; }
+#xl .xl-pvav > small { flex-basis: 100%; }
+#xl .xl-pvnone { color: var(--xl-mute); font-style: italic; padding: 2px 0; }
+#xl .xl-pvopts { display: flex; flex-direction: column; gap: 6px; }
+#xl .xl-pvopts label:not(.xl-pvck) { display: flex; align-items: center; gap: 6px; }
+#xl .xl-pvopts select { flex: 1; min-width: 0; }
+#xl .xl-pvfoot { margin-top: 14px; }
+#xl .xl-pvbtn { font-weight: 600; }

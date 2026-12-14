@@ -129,6 +129,7 @@
 			for (var i = 0; i < x.tables.length; i++) { var t = x.tables[i]; if (t.els && ar >= t.g.s.r && ar <= t.g.e.r && c >= t.g.s.c && c <= t.g.e.c) { L = O.mergeLook(O.tableLook(t, ar, c, t.els), L); key = null; break; } }
 			if (x.cf.length) cfs = x.cf;
 		} else { var f = fillOf(cell); if (f) L = { fill: { c: f.slice(1) } }; key = f ? "f" + f : ""; }
+		var pvl = w["!mespiv"]; if (pvl && pvl.length && ar != null) { var pvA = pivotAt(ar, c); if (pvA) { var PL = pvLook(pvA, ar, c); if (PL) { L = O.mergeLook(PL, L); key = null; } } }
 		if (nt && nt.length) for (var j = 0; j < nt.length; j++) { var t2 = nt[j]; if (ar >= t2.g.s.r && ar <= t2.g.e.r && c >= t2.g.s.c && c <= t2.g.e.c) { L = O.mergeLook(O.tableLook(t2, ar, c, tableEls(t2)), L); key = null; break; } }
 		if (ml) { L = withMl(L, ml); key = null; }
 		if (mcf && mcf.length) cfs = cfs ? cfs.concat(mcf) : mcf;
@@ -286,6 +287,7 @@
 		if (hitSet && hitSet.has(ar + ":" + c)) cls += " hit";
 		var tb = "";
 		if (ar != null && (ws()["!mestables"] || (sx() && sx().tables && sx().tables.length))) { var tt = tableAt(ar, c); if (tt && tt.header && tt.filterBtn !== false && ar === tt.g.s.r) { var vv = views[wb.SheetNames[si]], on = vv && vv.filters && vv.filters.some(function (f) { return f.c === c && f.t === tt.name; }); tb = '<button type="button" class="xl-tfb' + (on ? " is-on" : "") + '" data-tf="' + ar + ":" + c + '" aria-label="Sort and filter ' + esc(t) + '" tabindex="-1">' + (on ? "&#9660;&#8226;" : "&#9662;") + "</button>"; cls += " has-tfb"; } }
+		if (!tb && ar != null && ws()["!mespiv"]) { var pvc = pivotAt(ar, c); if (pvc) { tb = pvHeaderBtn(pvc, ar, c); if (tb) cls += " has-tfb"; } }
 		return '<div class="' + cls + '" style="' + st + '">' + (box ? '<span class="xl-ct">' + esc(t) + "</span>" : esc(t)) + tb + "</div>";
 	}
 	// one quadrant of the grid. rows: [{dr, ar, y}], cols: [{c, x, w}], dom: {r0, r1 (display rows), c0, c1 (columns)} it may draw in,
@@ -510,6 +512,7 @@
 		if (!editing) fxin.value = editText(cell);
 		fxin.classList.toggle("is-ghost", !!(cell && cell.sp && !editing));
 		status(); fmtState();
+		var pvb = $("xl-pvbtn"); if (pvb) { var pva = ws()["!mespiv"] && pivotAt(ar, sel.ac); pvb.hidden = !pva; if (pva && pvPanelEl && !pvPanelEl.hidden && pvPanelP !== pva) { pvPanelP = pva; pvPanelPaint(); } }
 	}
 	function selectedActualRows() { var R = selRect(), out = []; for (var r = R.r1; r <= R.r2; r++) out.push(actualRow(r)); return out; }
 
@@ -649,6 +652,7 @@
 	}
 	function setCells(list, label) {
 		var s = si, ch = [];
+		if (ws()["!mespiv"] && list.some(function (x) { return pivotAt(x.r, x.c); })) { toast("That's part of a pivot table: change it with the PivotTable panel (Insert ▾ or the PivotTable button), or Refresh it."); return; }
 		list.forEach(function (x) { var b = getCell(x.r, x.c); var a = buildCell(x.text, b, x); if (!b && !a) return; ch.push({ r: x.r, c: x.c, b: b, a: a }); });
 		if (!ch.length) return;
 		var res = writeCells(s, ch, "a");
@@ -659,6 +663,7 @@
 		if (redim) { var r0 = NR, c0 = NC; dims(); setRef(); layout(); if (NR !== r0 || NC !== c0) clampSel(); }
 		dver++; file.dirty = true; file.saved = false; renderName(); showActive(); render(); drawObjects(); autosave();
 		if (hits.length || $("xl-q").value) runFind(true);
+		pvAutoSoon();
 	}
 	function pushUndo(op) { undo.push(op); if (undo.length > 200) undo.shift(); var structs = undo.filter(function (o) { return o.k === "struct"; }); if (structs.length > 12) undo.splice(undo.indexOf(structs[0]), 1); redo = []; undoBtns(); }
 	function undoBtns() { $("xl-undo").disabled = !undo.length; $("xl-redo").disabled = !redo.length; $("xl-undo").title = undo.length ? "Undo " + (undo[undo.length - 1].label || "") + " (Ctrl+Z)" : "Undo (Ctrl+Z)"; }
@@ -689,7 +694,7 @@
 			var w = wb.Sheets[n];
 			snap.sheets[n] = { ws: w, data: (w["!data"] || []).map(function (r) { return r && r.slice(); }), cols: w["!cols"] ? w["!cols"].map(function (o) { return o && Object.assign({}, o); }) : null, ref: w["!ref"],
 				rows: w["!rows"] ? w["!rows"].slice() : null, merges: w["!merges"] ? w["!merges"].map(function (g) { return { s: Object.assign({}, g.s), e: Object.assign({}, g.e) }; }) : null,
-				x: modelSnap(w),
+				x: modelSnap(w), pv: (w["!mespiv"] || []).map(function (p) { return { p: p, spec: JSON.stringify(p.spec), g: p.g, pg: p.pg, res: p.res, kindsOk: p.kindsOk, changed: p.changed, sig: p.sig }; }),
 				mine: JSON.stringify({ t: (w["!mestables"] || []).map(function (t) { var o = Object.assign({}, t); delete o.els; return o; }), c: (w["!mescharts"] || []).map(function (c) { return { id: c.id, m: c.m, range: c.range, byRow: c.byRow, at: c.at, name: c.name }; }), f: w["!mescf"] || [] }) };
 		});
 		return snap;
@@ -705,6 +710,7 @@
 			if (s.merges) w["!merges"] = s.merges.map(function (g) { return { s: Object.assign({}, g.s), e: Object.assign({}, g.e) }; }); else delete w["!merges"];
 			w["!ref"] = s.ref; wb.Sheets[n] = w;
 			modelRestore(w, s.x);
+			w["!mespiv"] = (s.pv || []).map(function (o) { var p = o.p; p.spec = JSON.parse(o.spec); p.g = o.g; p.pg = o.pg; p.res = o.res; p.kindsOk = o.kindsOk; p.changed = o.changed || p.changed; p.sig = o.sig; return p; });
 			var mine = JSON.parse(s.mine || "{}"); w["!mestables"] = mine.t || []; w["!mescharts"] = (mine.c || []).map(function (c) { chartBuild(c); return c; }); w["!mescf"] = mine.f || [];
 		});
 		stale = {}; cssCache = {}; cfc = null;
@@ -833,7 +839,8 @@
 	}
 	function addSheet() {
 		var name = X.safeSheetName("Sheet" + (wb.SheetNames.length + 1), wb.SheetNames);
-		struct("Add sheet", function () { window.XLSX.utils.book_append_sheet(wb, { "!data": [], "!ref": "A1" }, name); si = wb.SheetNames.length - 1; return []; });
+		// a sheet added at the end moves nothing: the file's tables, charts and formatting are still kept on save (soft)
+		struct("Add sheet", function () { window.XLSX.utils.book_append_sheet(wb, { "!data": [], "!ref": "A1" }, name); si = wb.SheetNames.length - 1; return []; }, true);
 		si = wb.SheetNames.length - 1; showSheet(si);
 	}
 	function renameSheet(i) {
@@ -1424,6 +1431,8 @@
 			}
 			sm.cells = null;
 		});
+		pvTheme = null;
+		try { pvLoad(book, pkg); } catch (e) { if (window.console) console.warn("[excel] pivots", e); }
 		cssCache = {}; dver++;
 		if (wb !== book) return;
 		if (book.__pos) { var bp = book.__pos; book.__pos = null; dims(); layout(); restorePos(bp); }
@@ -1434,6 +1443,7 @@
 	}
 	function load(book, f, opt) {
 		if (editing) cancelEdit();
+		pvClose(); pvTheme = null;
 		tabFor(f, opt);
 		wb = book; file = f; si = 0; calc = null; views = {}; stale = {}; undo = []; redo = []; undoBtns();
 		if (opt.fromDraft && opt.orig) file.bytes = opt.orig;
@@ -1749,8 +1759,8 @@
 		if (k.p !== "file") return put(k.ref);
 		if (k.hid) cloudHandle(k.hid).then(function (h) { if (h) { h.__mclId = k.hid; put(h); } });
 	}
-	// pivot tables are not kept by our writer: never suggest writing over such a file
-	function hasPivots(u8) { if (!u8 || u8.length < 30) return false; var tail = u8.subarray(Math.max(0, u8.length - 400000)); return new TextDecoder("latin1").decode(tail).indexOf("xl/pivotTables/") >= 0; }
+	// pivot tables are written back now (pivot.js); only a pivot whose data is gone could be lost, and saving says so first
+	function hasPivots() { return false; }
 	function lossyAsk(f, lost, retry) {
 		if (f !== file) return;
 		note("Not saved to " + esc(f.__mcl ? f.__mcl.name : "the file") + " yet: it would drop " + esc(lost.join(", ")) + ", because rows, columns or sheets were added or removed. Your edits are safe in this browser. " +
@@ -1894,6 +1904,7 @@
 			if (sm && sm.drawingPart && add.some(function (a) { return a.tag === "drawing"; })) { add = add.filter(function (a) { return a.tag !== "drawing"; }); lost["new charts (this sheet already has a drawing)"] = 1; }
 			info.sheets.push({ model: sm, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add });
 		});
+		if (PV && pvSaveInfo(info)) lost["pivot tables (their data was not found)"] = 1;
 		info.lost = Object.keys(lost);
 		return info;
 	}
@@ -1901,7 +1912,8 @@
 	// SheetJS's writer reads every row inside the sheet's range: a row with no entry (a range larger than the cells, e.g. a sheet
 	// that only holds a chart or a pivot table) made it crash, so every row up to the end of the range gets an (empty) entry
 	// the range also grows to cover every cell (a CSV book starts with "A1", and only the sheet on screen was kept up to date: the rest was not written)
-	function prepWrite() { wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); fitRef(w); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
+	// the workbook's active tab is the sheet on screen (it is also the one marked selected: two different ones open as a "Group" in Excel)
+	function prepWrite() { if (!wb.Workbook) wb.Workbook = {}; var wv = Object.assign({}, (wb.Workbook.Views || [])[0] || {}); wv.activeTab = si; if (wv.firstSheet != null && wv.firstSheet > si) wv.firstSheet = si; wb.Workbook.Views = [wv].concat((wb.Workbook.Views || []).slice(1)); wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); fitRef(w); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
 	function fitRef(w) {
 		var d = w["!data"] || [], mr = 0, mc = 0;
 		for (var r = 0; r < d.length; r++) { var row = d[r]; if (!row) continue; for (var c = row.length - 1; c >= 0; c--) if (row[c]) { if (c + 1 > mc) mc = c + 1; mr = r + 1; break; } }
@@ -1915,7 +1927,7 @@
 		prepWrite();
 		if (!canGraft()) return Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }) });
 		var info = graftInfo();
-		if (!pkgOf() && !info.sheets.some(function (s) { return (s.freeze && (s.freeze.r || s.freeze.c)) || (s.add && s.add.length); })) return Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }) });
+		if (!pkgOf() && !info.sheets.some(function (s) { return (s.freeze && (s.freeze.r || s.freeze.c)) || (s.add && s.add.length) || (s.pivots && s.pivots.length); })) return Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }) });
 		var raw = window.XLSX.write(wb, { bookType: bt, type: "array", compression: false, bookVBA: vba });
 		return O.graft(new Uint8Array(raw), pkgOf(), info, inflateRaw, deflateRaw).then(function (res) { res.lost = info.lost; return res; });
 	}
@@ -2361,6 +2373,8 @@
 	// header ▾ of a table: sort, then an Excel-style list of the column's values to tick (a view: the file's cells are not hidden or changed)
 	function tfMenu(btn) {
 		closeTf();
+		var pvf = btn.getAttribute("data-pvf");
+		if (pvf) { var pp = pvf.split(":"), pvp = pvById(+pp[2], +pp[0]); if (pvp) pvFieldMenu(pvp, +pp[1], btn); return; }
 		var parts = btn.getAttribute("data-tf").split(":"), ar = +parts[0], c = +parts[1], t = tableAt(ar, c); if (!t) return;
 		var cname = (t.columns && t.columns[c - t.g.s.c]) || X.colName(c);
 		var r1 = t.g.s.r + (t.header ? 1 : 0), r2 = t.g.e.r - (t.totals ? 1 : 0), d = data();
@@ -2413,6 +2427,446 @@
 		m.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeTf(); scroll.focus({ preventScroll: true }); } else if (e.key === "Enter" && e.target === q) { e.preventDefault(); closeTf(); apply(); } });
 	}
 	document.addEventListener("pointerdown", function (e) { if (tfMenuEl && !e.target.closest(".xl-tfmenu") && !e.target.closest(".xl-tfb")) closeTf(); }, true);
+
+	/* ---------- pivot tables (pivot.js = MESPivot): read from the file, refreshed from their data, changed in the PivotTable panel,
+	   written back on save. A sheet's pivots are w["!mespiv"] = [{spec, raw (the file's parts) | null, g (the table's cells), pg (page
+	   filter cells above it), res (last layout: kinds of cells for the look), sig (the data last used), changed, auto}] ---------- */
+	var PV = window.MESPivot || null, pvBusy = false, pvTimer = 0, pvPanelEl = null, pvPanelP = null, pvTheme = null;
+	function pivots(w) { w = w || ws(); return w["!mespiv"] || (w["!mespiv"] = []); }
+	function inG(g, r, c) { return g && r >= g.s.r && r <= g.e.r && c >= g.s.c && c <= g.e.c; }
+	function pivotAt(ar, c, w) { var l = (w || ws())["!mespiv"]; if (!l || ar == null) return null; for (var i = 0; i < l.length; i++) if (inG(l[i].g, ar, c) || inG(l[i].pg, ar, c)) return l[i]; return null; }
+	function pvSheetOf(p) { for (var i = 0; i < wb.SheetNames.length; i++) if ((wb.Sheets[wb.SheetNames[i]]["!mespiv"] || []).indexOf(p) >= 0) return i; return -1; }
+	function pvFmt(id) { if (id == null) return null; var pk = pkgOf(), f = pk && pk.styles.fmts[id]; return f || O.BUILTIN_FMT[id] || null; }
+	// the source of a pivot as records in the order of its fields (new columns of the source become new fields)
+	function pvRecords(p, grow) {
+		var s = p.spec.src || {}, sheet = null, g = null, totals = false;
+		if (s.name) {
+			var t = allTables().filter(function (x) { return String(x.name).toLowerCase() === String(s.name).toLowerCase(); })[0];
+			if (t) { sheet = t.sheet; g = t.g; totals = t.totals; }
+			else { var nm = bookNames()[String(s.name).toUpperCase()]; if (nm) { var m = /^'?(.+?)'?!(.+)$/.exec(String(nm)); if (m) { sheet = m[1].replace(/''/g, "'"); g = X.parseRange(m[2].replace(/\$/g, "")); } } }
+		} else if (s.ref) { sheet = s.sheet || wb.SheetNames[Math.max(0, pvSheetOf(p))]; g = X.parseRange(String(s.ref).replace(/\$/g, "")); }
+		var w = sheet != null ? wb.Sheets[sheet] : null; if (!w || !g) return null;
+		var d = w["!data"] || [], head = [], cols = [];
+		for (var c = g.s.c; c <= g.e.c; c++) { var h = String(disp(d[g.s.r] && d[g.s.r][c])).trim(); head.push(h || "Column" + (c - g.s.c + 1)); cols.push(c); }
+		var r2 = g.e.r - (totals ? 1 : 0);
+		if (!s.name) { while (r2 > g.s.r && !(d[r2] && cols.some(function (cc) { var cl = d[r2][cc]; return cl && cl.t !== "z" && disp(cl) !== ""; }))) r2--; }
+		var lower = head.map(function (h) { return h.toLowerCase(); });
+		var fields = p.spec.fields, map = fields.map(function (n) { return lower.indexOf(String(n == null ? "" : n).toLowerCase()); });
+		if (map.every(function (j) { return j < 0; }) && fields.length === head.length) map = head.map(function (h, j) { return j; });
+		if (grow) head.forEach(function (h, j) { if (map.indexOf(j) < 0) { fields.push(h); map.push(j); } });
+		var labels = map.map(function () { return {}; }), recs = [], sigParts = [];
+		for (var r = g.s.r + 1; r <= r2; r++) {
+			var row = d[r], vals = new Array(map.length);
+			for (var f = 0; f < map.length; f++) {
+				var j = map[f]; if (j < 0) { vals[f] = null; continue; }
+				var cell = row ? row[cols[j]] : undefined, v = X.cellValue(cell);
+				if (X.isErr(v)) v = { e: String(disp(cell)) }; else if (v === undefined || (cell && cell.t === "z")) v = null;
+				vals[f] = v;
+				if (v != null && typeof v !== "object") { var k = PV.keyOf(v); if (!(k in labels[f])) labels[f][k] = disp(cell); }
+			}
+			recs.push(vals); sigParts.push(JSON.stringify(vals));
+		}
+		return { recs: recs, sheet: sheet, g: g, sig: fields.join("\u0001") + "\u0002" + sigParts.join("\u0003"), label: function (f, v) { var t = labels[f] && labels[f][PV.keyOf(v)]; return t != null && t !== "" ? t : v; } };
+	}
+	function pvCompute(p, rr) { var res = PV.compute(p.spec, rr.recs, { label: rr.label }); res.vfmt = res.values.map(function (v) { return v.z || pvFmt(v.numFmtId); }); return res; }
+	function pvCellOf(v, z, xs) {
+		var cl;
+		if (v == null || v === "") cl = xs ? { t: "z", xs: xs } : undefined;
+		else if (typeof v === "number") { cl = { t: "n", v: v }; if (z && z !== "General") cl.z = z; }
+		else if (typeof v === "boolean") cl = { t: "b", v: v };
+		else if (typeof v === "object" && v.e) cl = { t: "e", v: 7, w: v.e };
+		else cl = { t: "s", v: String(v) };
+		if (cl && xs != null && cl.t !== "z") { cl.xs = xs; }
+		return cl;
+	}
+	// write a layout into the sheet (returns the changed cells); keeps each cell's own style where the same kind of cell stays there,
+	// else the style of a cell of that kind from before (Excel bakes number formats and alignment into the cells)
+	function pvWrite(p, s, res, direct) {
+		var w = wb.Sheets[wb.SheetNames[s]], d = w["!data"] || (w["!data"] = []), loc = p.spec.loc;
+		var pages = res.pages || [];
+		if (pages.length && loc.r < pages.length + 1) { loc.r = pages.length + 1; }
+		var g = { s: { r: loc.r, c: loc.c }, e: { r: loc.r + res.h - 1, c: loc.c + res.w - 1 } };
+		var pg = pages.length ? { s: { r: loc.r - pages.length - 1, c: loc.c }, e: { r: loc.r - 2, c: loc.c + 1 } } : null;
+		var proto = {}, old = p.res && p.kindsOk !== false ? p.res : null, oldG = p.g;
+		if (old && oldG) for (var r0 = 0; r0 < old.h; r0++) for (var c0 = 0; c0 < old.w; c0++) {
+			var k0 = old.kinds[r0] && old.kinds[r0][c0]; if (!k0) continue;
+			var ex0 = old.extra[r0 + ":" + c0], key0 = k0 + (ex0 && ex0.v != null ? "|" + ex0.v : "") + (ex0 && ex0.lv ? "|l" + ex0.lv : "");
+			if (proto[key0]) continue;
+			var cl0 = d[oldG.s.r + r0] && d[oldG.s.r + r0][oldG.s.c + c0];
+			if (cl0 && cl0.xs != null) proto[key0] = { xs: cl0.xs, z: cl0.z };
+		}
+		var want = new Map(), ch = [];
+		var keyAt = function (rr, cc) { return rr * 16384 + cc; };
+		for (var r = 0; r < res.h; r++) for (var c = 0; c < res.w; c++) {
+			var k = res.kinds[r][c], ex = res.extra[r + ":" + c], key = k + (ex && ex.v != null ? "|" + ex.v : "") + (ex && ex.lv ? "|l" + ex.lv : "");
+			var ar = g.s.r + r, ac = g.s.c + c, cur = d[ar] && d[ar][ac];
+			var sameKind = old && oldG && inG(oldG, ar, ac) && old.kinds[ar - oldG.s.r] && old.kinds[ar - oldG.s.r][ac - oldG.s.c] === k;
+			// data cells take the look of their value column (formats Excel kept for single items would follow the wrong rows); labels keep their own cell's
+			var pr = /^data/.test(k) ? (proto[key] || (k === "dataGrand" || k === "dataSub" ? proto["data" + (ex && ex.v != null ? "|" + ex.v : "")] : null) || (sameKind && cur && cur.xs != null ? { xs: cur.xs, z: cur.z } : null))
+				: (sameKind && cur && cur.xs != null ? { xs: cur.xs, z: cur.z } : (proto[key] || proto[k] || (cur && cur.xs != null ? { xs: cur.xs } : null)));
+			var z = /^data/.test(k) && ex && ex.v != null ? (res.vfmt[ex.v] || (pr && pr.z)) : null;
+			want.set(keyAt(ar, ac), pvCellOf(res.cells[r][c], z, pr ? pr.xs : null));
+		}
+		pages.forEach(function (pgRow, i) { pgRow.forEach(function (v, j) { var ar = pg.s.r + i, ac = pg.s.c + j, cur = d[ar] && d[ar][ac]; want.set(keyAt(ar, ac), pvCellOf(v, null, cur && cur.xs != null ? cur.xs : null)); }); });
+		// clear what the old layout covered and the new one doesn't
+		[oldG, p.pg].forEach(function (og) { if (!og) return; for (var rr = og.s.r; rr <= og.e.r; rr++) for (var cc = og.s.c; cc <= og.e.c; cc++) { var kk = keyAt(rr, cc); if (!want.has(kk)) want.set(kk, undefined); } });
+		want.forEach(function (a, kk) {
+			var ar = Math.floor(kk / 16384), ac = kk % 16384, b = d[ar] ? d[ar][ac] : undefined;
+			if (sameCell(a, b)) return;
+			ch.push({ r: ar, c: ac, b: b, a: a });
+		});
+		pvShiftCf(w, p, res, oldG, g);
+		p.g = g; p.pg = pg; p.res = res; p.kindsOk = true;
+		if (direct) { ch.forEach(function (x) { if (!d[x.r]) d[x.r] = []; d[x.r][x.c] = x.a; }); return ch.map(function (x) { return { si: s, r: x.r, c: x.c }; }); }
+		if (ch.length) writeCells(s, ch, "a");
+		return ch;
+	}
+	function sameCell(a, b) {
+		if (!a || !b) return !a && !b;
+		return a.t === b.t && a.v === b.v && (a.z || "") === (b.z || "") && (a.xs == null ? null : a.xs) === (b.xs == null ? null : b.xs) && !b.f;
+	}
+	// the conditional formatting Excel put on a value column of the pivot (pivot="1") follows its new length
+	function pvShiftCf(w, p, res, oldG, g) {
+		var x = sx(w), old = p.res; if (!x || !old || !oldG) return;
+		var colRange = function (R, G, vi) {
+			var c = -1; for (var cc = 0; cc < R.w; cc++) { var e = R.extra[(R.headerRows) + ":" + cc]; if (e && e.v === vi && R.kinds[R.headerRows][cc] === "data") { c = cc; break; } }
+			if (c < 0) return null;
+			var last = R.headerRows; for (var r = R.headerRows; r < R.h; r++) if (R.kinds[r][c] === "data") last = r;
+			return { s: { r: G.s.r + R.headerRows, c: G.s.c + c }, e: { r: G.s.r + last, c: G.s.c + c } };
+		};
+		old.values.forEach(function (v, vi) {
+			if (vi >= res.values.length) return;
+			var a = colRange(old, oldG, vi), b = colRange(res, g, vi); if (!a || !b) return;
+			var A = X.rangeA1(a), B = X.rangeA1(b); if (A === B) return;
+			x.cf.forEach(function (rule) { if (rule.ranges.length === 1 && X.rangeA1(rule.ranges[0]) === A) { rule.ranges = [b]; rule.__v = -1; } });
+			x.cfRaw = x.cfRaw.map(function (raw) { return raw.replace(new RegExp('(sqref=")' + A + '(")'), "$1" + B + "$2"); });
+		});
+	}
+	// read the file's pivots (after the package is read)
+	function pvLoad(book, pkg) {
+		if (!PV) return;
+		var ids = 0, stale = [];
+		pkg.sheets.forEach(function (sm) {
+			var w = book.Sheets[sm.name]; if (!w || !sm.pivots || !sm.pivots.length) return;
+			var list = w["!mespiv"] = [];
+			sm.pivots.forEach(function (raw) {
+				try {
+					var cache = PV.readCache(O, raw.cacheXml, raw.recXml), spec = PV.readTable(O, raw.xml, cache);
+					spec.src = cache.source || {};
+					spec.values.forEach(function (v) { v.z = pvFmt(v.numFmtId); });
+					var p = { id: ++ids, spec: spec, raw: raw, g: spec.g, pg: null, changed: false, auto: true };
+					delete spec.g;
+					var res = PV.compute(spec, cache.records, {}); res.vfmt = res.values.map(function (v) { return v.z; });
+					p.res = res; p.kindsOk = !!(spec.g || p.g) && res.h === p.g.e.r - p.g.s.r + 1 && res.w === p.g.e.c - p.g.s.c + 1;
+					if (res.pages.length) p.pg = { s: { r: p.g.s.r - res.pages.length - 1, c: p.g.s.c }, e: { r: p.g.s.r - 2, c: p.g.s.c + 1 } };
+					list.push(p);
+				} catch (e) { if (window.console) console.warn("[excel] pivot table not read", raw.part, e); }
+			});
+		});
+		if (book !== wb) return;
+		// what each pivot's data is now: a later edit of that data refreshes it; out-of-date pivots are pointed out
+		book.SheetNames.forEach(function (n) {
+			(book.Sheets[n]["!mespiv"] || []).forEach(function (p) {
+				var rr = pvRecords(p); if (!rr) return;
+				p.sig = rr.sig;
+				try { var res = pvCompute(p, rr), d = book.Sheets[n]["!data"] || [], same = res.h === p.g.e.r - p.g.s.r + 1 && res.w === p.g.e.c - p.g.s.c + 1;
+					for (var r = 0; same && r < res.h; r++) for (var c = 0; same && c < res.w; c++) { var v = res.cells[r][c], cl = d[p.g.s.r + r] && d[p.g.s.r + r][p.g.s.c + c], cv = X.cellValue(cl); if (v == null || v === "") { if (cl && cl.t !== "z" && disp(cl) !== "") same = false; } else if (typeof v === "number") { if (typeof cv !== "number" || Math.abs(cv - v) > 1e-9 * Math.max(1, Math.abs(v))) same = false; } else if (typeof v === "object") { if (!cl || cl.t !== "e") same = false; } else if (String(disp(cl)) !== String(v)) same = false; }
+					if (!same) { p.stale = true; stale.push({ n: n, p: p }); }
+				} catch (e) { /* keep the file's numbers */ }
+			});
+		});
+		if (stale.length) {
+			note("The pivot table" + (stale.length > 1 ? "s " : " ") + stale.map(function (x) { return "<b>" + esc(x.p.spec.name) + "</b> (" + esc(x.n) + ")"; }).join(", ") + (stale.length > 1 ? " show" : " shows") + " numbers from before its data last changed. " +
+				'<button type="button" class="xl-link" id="xl-pvrefall">Refresh now</button> <button type="button" class="xl-link" id="xl-pvrefno">Keep as it is</button>');
+			$("xl-pvrefall").onclick = function () { note(""); pvRefreshAll(stale.map(function (x) { return x.p; })); };
+			$("xl-pvrefno").onclick = function () { note(""); };
+		}
+	}
+	// refresh (as one undo step)
+	function pvRefreshAll(list, label) {
+		list = (list || []).filter(Boolean); if (!list.length) return;
+		struct(label || ("Refresh " + (list.length > 1 ? list.length + " pivot tables" : list[0].spec.name)), function () {
+			var changed = [];
+			list.forEach(function (p) { var s = pvSheetOf(p); if (s < 0) return; var rr = pvRecords(p, true); if (!rr) { toast("Can't find the data of " + p.spec.name + " (" + (p.spec.src.name || p.spec.src.ref || "?") + ")."); return; } var res = pvCompute(p, rr); changed = changed.concat(pvWrite(p, s, res, true)); p.sig = rr.sig; p.stale = false; p.changed = true; });
+			return changed;
+		}, true);
+		dims(); layout(); render(); pvPanelPaint();
+	}
+	// a change of the layout (fields, sort, filters...): fn(spec) then refresh, one undo step
+	function pvChange(p, label, fn) {
+		var s = pvSheetOf(p); if (s < 0) return;
+		struct(label, function () {
+			fn(p.spec);
+			var rr = pvRecords(p, true); if (!rr) { toast("Can't find the data of " + p.spec.name + "."); return []; }
+			var res = pvCompute(p, rr), ch = pvWrite(p, s, res, true); p.sig = rr.sig; p.changed = true; p.stale = false;
+			return ch;
+		}, true);
+		dims(); layout(); render(); pvPanelPaint();
+	}
+	// the data of a pivot changed: refresh it by itself (not an undo step of its own: it follows the edit)
+	function pvAutoSoon() { if (pvBusy || !PV) return; clearTimeout(pvTimer); pvTimer = setTimeout(pvAuto, 220); }
+	function pvAuto() {
+		if (!wb || pvBusy) return;
+		var any = false;
+		pvBusy = true;
+		try {
+			wb.SheetNames.forEach(function (n, s) {
+				(wb.Sheets[n]["!mespiv"] || []).forEach(function (p) {
+					if (p.auto === false) return;
+					var rr = pvRecords(p); if (!rr || rr.sig === p.sig) return;
+					var res = pvCompute(p, rr); pvWrite(p, s, res, false); p.sig = rr.sig; p.changed = true; p.stale = false; any = true;
+				});
+			});
+		} finally { pvBusy = false; }
+		if (any) { var r0 = NR, c0 = NC; dims(); setRef(); layout(); if (NR !== r0 || NC !== c0) clampSel(); dver++; render(); pvPanelPaint(); status(); }
+	}
+	// a pivot's look for one cell (the pivot style under the cell's own formatting)
+	function pvLook(p, ar, c) {
+		if (!p.res || p.kindsOk === false || !inG(p.g, ar, c)) return null;
+		var r = ar - p.g.s.r, cc = c - p.g.s.c, k = p.res.kinds[r] && p.res.kinds[r][cc]; if (!k) return null;
+		if (!pvTheme) { var pk = pkgOf(); pvTheme = O.TS ? O.TS(pk && pk.theme) : null; }
+		var ex = p.res.extra[r + ":" + cc], L = PV.styleLook(p.spec.style && p.spec.style.name, k, ex && ex.lv, pvTheme);
+		if (ex && ex.lv && (p.spec.form || "compact") === "compact") L = Object.assign({}, L || {}, { indent: ex.lv * 1 });
+		return L;
+	}
+	function pvHeaderBtn(p, ar, c) {
+		if (!p.res || !inG(p.g, ar, c)) return "";
+		var r = ar - p.g.s.r, cc = c - p.g.s.c, k = p.res.kinds[r] && p.res.kinds[r][cc];
+		if (k !== "rowCap" && k !== "colCap") return "";
+		var f = k === "rowCap" ? (p.res.extra[r + ":" + cc] && p.res.extra[r + ":" + cc].f != null ? p.res.extra[r + ":" + cc].f : p.res.rowsF[0]) : p.res.realCols[0];
+		if (f == null) return "";
+		var on = (p.spec.hidden[f] && p.spec.hidden[f].length) || p.spec.sort[f];
+		return '<button type="button" class="xl-tfb' + (on ? " is-on" : "") + '" data-pvf="' + p.id + ":" + f + ":" + pvSheetOf(p) + '" aria-label="Sort and filter ' + esc(p.spec.fields[f]) + '" tabindex="-1">' + (p.spec.hidden[f] && p.spec.hidden[f].length ? "&#9660;&#8226;" : "&#9662;") + "</button>";
+	}
+	function pvById(s, id) { var w = wb.Sheets[wb.SheetNames[s]]; return w && (w["!mespiv"] || []).filter(function (p) { return p.id === id; })[0]; }
+	// sort / filter menu of one field (the ▾ on Row Labels / Column Labels, or a field in the panel)
+	function pvFieldMenu(p, f, anchor) {
+		closeTf();
+		var rr = pvRecords(p); if (!rr) { toast("Can't find the data of this pivot table."); return; }
+		var items = PV.fieldItems(p.spec, rr.recs, f), name = p.spec.fields[f], hid = {}; (p.spec.hidden[f] || []).forEach(function (k) { hid[k] = 1; });
+		var counts = {}; rr.recs.forEach(function (r) { var k = PV.keyOf(r[f]); counts[k] = (counts[k] || 0) + 1; });
+		var tick = {}; items.forEach(function (it) { tick[it.k] = !hid[it.k]; });
+		var vals = p.spec.values, s = p.spec.sort[f];
+		var m = document.createElement("div"); m.className = "xl-menu xl-tfmenu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Sort and filter " + name);
+		m.innerHTML = '<div class="xl-tfh">' + esc(name) + '</div><button type="button" data-a="asc"><b>Sort A to Z</b>' + (s && s.dir === "asc" && s.by == null ? "<small>✓ now</small>" : "") + '</button><button type="button" data-a="desc"><b>Sort Z to A</b>' + (s && s.dir === "desc" && s.by == null ? "<small>✓ now</small>" : "") + "</button>" +
+			vals.map(function (v, i) { return '<button type="button" data-a="vd:' + i + '"><b>Largest first</b><small>by ' + esc(v.name || PV.valueName(v, p.spec.fields)) + (s && s.by === i && s.dir === "desc" ? " ✓" : "") + '</small></button><button type="button" data-a="va:' + i + '"><b>Smallest first</b><small>by ' + esc(v.name || PV.valueName(v, p.spec.fields)) + (s && s.by === i && s.dir === "asc" ? " ✓" : "") + "</small></button>"; }).join("") +
+			(s ? '<button type="button" data-a="nosort"><b>Original order</b><small>as the items were</small></button>' : "") +
+			(p.spec.hidden[f] && p.spec.hidden[f].length ? '<button type="button" data-a="clear"><b>Clear filter from “' + esc(name) + '”</b></button>' : "") +
+			'<hr><input type="search" class="xl-in xl-tfq" placeholder="Search" aria-label="Search the items"><label class="xl-tfv xl-tfall"><input type="checkbox" data-all> <b>(Select all)</b></label><div class="xl-tflist"></div>' +
+			'<div class="xl-tfok"><button type="button" class="xl-btn xl-btn--primary" data-a="ok">OK</button><button type="button" class="xl-btn" data-a="cancel">Cancel</button></div>';
+		var list = m.querySelector(".xl-tflist"), q = m.querySelector(".xl-tfq"), all = m.querySelector("[data-all]");
+		var shown = function () { var ql = q.value.trim().toLowerCase(); return items.filter(function (it) { return !ql || String(rr.label(f, it.v) == null ? "" : rr.label(f, it.v)).toLowerCase().indexOf(ql) >= 0; }); };
+		var lab = function (it) { return it.v == null || it.v === "" ? "<i>(blank)</i>" : esc(rr.label(f, it.v)); };
+		var paint = function () {
+			var sh = shown();
+			list.innerHTML = sh.slice(0, 1000).map(function (it) { return '<label class="xl-tfv"><input type="checkbox" data-k="' + esc(it.k) + '"' + (tick[it.k] ? " checked" : "") + "> <span>" + lab(it) + "</span><small>" + (counts[it.k] || 0) + "</small></label>"; }).join("") + (sh.length ? "" : '<div class="xl-tfv"><small>No match</small></div>');
+			var n = sh.filter(function (it) { return tick[it.k]; }).length; all.checked = n === sh.length && n > 0; all.indeterminate = n > 0 && n < sh.length;
+		};
+		paint();
+		q.addEventListener("input", function () { if (q.value.trim()) { var ok = {}; shown().forEach(function (it) { ok[it.k] = 1; }); items.forEach(function (it) { tick[it.k] = !!ok[it.k]; }); } paint(); });
+		m.addEventListener("change", function (e) {
+			var k = e.target.getAttribute("data-k");
+			if (k != null) tick[k] = e.target.checked;
+			else if (e.target.hasAttribute("data-all")) shown().forEach(function (it) { tick[it.k] = e.target.checked; });
+			paint();
+		});
+		var apply = function () {
+			var h = items.filter(function (it) { return !tick[it.k]; }).map(function (it) { return it.k; });
+			if (h.length === items.length) { toast("Leave at least one item ticked."); return; }
+			pvChange(p, "Filter " + name, function (sp) { if (h.length) sp.hidden[f] = h; else delete sp.hidden[f]; });
+		};
+		var r = anchor.getBoundingClientRect();
+		m.style.position = "fixed"; m.style.left = Math.max(4, Math.min(r.left, window.innerWidth - 290)) + "px"; m.style.width = "280px"; m.style.zIndex = 2147483000;
+		root.appendChild(m); tfMenuEl = m;
+		var top = r.bottom + 4, hh = m.offsetHeight; if (top + hh > window.innerHeight - 6) top = Math.max(6, window.innerHeight - hh - 6); m.style.top = top + "px";
+		m.addEventListener("click", function (e) {
+			var b = e.target.closest("[data-a]"); if (!b) return; var a = b.getAttribute("data-a");
+			if (a === "ok") { closeTf(); apply(); return; }
+			closeTf();
+			if (a === "asc" || a === "desc") pvChange(p, "Sort " + name, function (sp) { sp.sort[f] = { dir: a, by: null }; });
+			else if (/^v[ad]:/.test(a)) pvChange(p, "Sort " + name, function (sp) { sp.sort[f] = { dir: a[1] === "d" ? "desc" : "asc", by: +a.slice(3) }; });
+			else if (a === "nosort") pvChange(p, "Sort " + name, function (sp) { delete sp.sort[f]; });
+			else if (a === "clear") pvChange(p, "Clear filter " + name, function (sp) { delete sp.hidden[f]; });
+		});
+		setTimeout(function () { var fb = m.querySelector("button"); if (fb) fb.focus(); }, 0);
+		m.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeTf(); scroll.focus({ preventScroll: true }); } else if (e.key === "Enter" && e.target === q) { e.preventDefault(); closeTf(); apply(); } });
+	}
+
+	/* the PivotTable panel: fields to Rows / Columns / Values / Filters, value functions, layout, style, refresh */
+	var PV_STYLES = [["PivotStyleLight16", "Light 16 (Excel's default)"], ["PivotStyleLight9", "Light 9"], ["PivotStyleLight1", "Light 1"], ["PivotStyleLight15", "Light 15"], ["PivotStyleLight20", "Light 20"], ["PivotStyleLight21", "Light 21"], ["PivotStyleMedium2", "Medium 2"], ["PivotStyleMedium9", "Medium 9"], ["PivotStyleMedium14", "Medium 14"], ["PivotStyleDark2", "Dark 2"], ["PivotStyleDark9", "Dark 9"]];
+	function pvOpen(p) { pvPanelP = p; if (!pvPanelEl) pvBuildPanel(); pvPanelEl.hidden = false; pvPlace(); pvPanelPaint(); }
+	function pvPlace() { if (!pvPanelEl || pvPanelEl.hidden) return; var app = root.querySelector(".xl-app"), a = app.getBoundingClientRect(), b = scroll.getBoundingClientRect(); pvPanelEl.style.top = Math.max(0, Math.round(b.top - a.top)) + "px"; pvPanelEl.style.bottom = Math.max(0, Math.round(a.bottom - b.bottom)) + "px"; }
+	window.addEventListener("resize", function () { pvPlace(); });
+	function pvClose() { if (pvPanelEl) pvPanelEl.hidden = true; pvPanelP = null; }
+	function pvBuildPanel() {
+		var el = document.createElement("aside"); el.className = "xl-pvp"; el.setAttribute("aria-label", "PivotTable fields"); el.hidden = true;
+		root.querySelector(".xl-app").appendChild(el); pvPanelEl = el;
+		el.addEventListener("click", function (e) {
+			var b = e.target.closest("[data-pa]"), p = pvPanelP; if (!b || !p) return;
+			var a = b.getAttribute("data-pa"), arg = b.getAttribute("data-arg"), f = arg != null ? +arg : null;
+			if (a === "close") { pvClose(); return; }
+			if (a === "refresh") { pvRefreshAll([p]); toast("Refreshed " + p.spec.name + "."); return; }
+			if (a === "menu") { pvFieldMenu(p, f, b); return; }
+			if (a === "go") { var sI = pvSheetOf(p); if (sI !== si) showSheet(sI); selectCell(p.g.s.r, p.g.s.c); return; }
+			if (a === "delete") { if (!confirm("Delete the pivot table " + p.spec.name + "? Its cells are cleared.")) return; pvDelete(p); return; }
+			var fname = f != null ? p.spec.fields[f] : "";
+			pvChange(p, ({ row: "Rows", col: "Columns", val: "Values", page: "Filters" }[a] || "Change") + (fname ? ": " + fname : ""), function (sp) {
+				var drop = function (k) { sp.rows = sp.rows.filter(function (x) { return x !== k; }); sp.cols = sp.cols.filter(function (x) { return x !== k; }); sp.pages = sp.pages.filter(function (x) { return x.f !== k; }); };
+				var move = function (arr, i, d) { var j = i + d; if (j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; };
+				if (a === "row" || a === "col" || a === "page") {
+					var on = a === "row" ? sp.rows.indexOf(f) >= 0 : a === "col" ? sp.cols.indexOf(f) >= 0 : sp.pages.some(function (x) { return x.f === f; });
+					drop(f);
+					if (!on) { if (a === "row") sp.rows.push(f); else if (a === "col") sp.cols.splice(sp.cols.indexOf(-2) >= 0 ? sp.cols.indexOf(-2) : sp.cols.length, 0, f); else sp.pages.push({ f: f, sel: null }); }
+				} else if (a === "val") {
+					var i0 = -1; sp.values.forEach(function (v, i) { if (v.f === f) i0 = i; });
+					if (i0 >= 0) sp.values.splice(i0, 1);
+					else { var numeric = (pvRecords(p) || { recs: [] }).recs.some(function (r) { return typeof r[f] === "number"; }); sp.values.push({ f: f, fn: numeric ? "sum" : "count", name: null }); }
+					sp.values.forEach(function (v) { if (v.auto !== false && v.name === PV.valueName(v, sp.fields)) v.name = null; });
+				} else if (a === "rup" || a === "rdn") move(sp.rows, sp.rows.indexOf(f), a === "rup" ? -1 : 1);
+				else if (a === "cup" || a === "cdn") move(sp.cols, sp.cols.indexOf(f), a === "cup" ? -1 : 1);
+				else if (a === "vup" || a === "vdn") move(sp.values, f, a === "vup" ? -1 : 1);
+				else if (a === "vx") sp.values.splice(f, 1);
+				else if (a === "rx") drop(f); else if (a === "cx") drop(f); else if (a === "px") drop(f);
+				Object.keys(sp.sort).forEach(function (k) { var st = sp.sort[k]; if (st && st.by != null && st.by >= sp.values.length) st.by = null; });
+			});
+		});
+		el.addEventListener("change", function (e) {
+			var t = e.target, p = pvPanelP; if (!p) return;
+			var o = t.getAttribute("data-po"), i = +(t.getAttribute("data-arg") || 0);
+			if (o === "fn") pvChange(p, "Summarize by", function (sp) { var v = sp.values[i]; var wasAuto = !v.name || v.name === PV.valueName(v, sp.fields); v.fn = t.value; if (wasAuto) v.name = null; });
+			else if (o === "vname") pvChange(p, "Rename value", function (sp) { sp.values[i].name = t.value.trim() || null; });
+			else if (o === "page") pvChange(p, "Filter", function (sp) { var pg = sp.pages[i]; pg.sel = t.value === "" ? null : [t.value]; });
+			else if (o === "form") pvChange(p, "Layout", function (sp) { sp.form = t.value; });
+			else if (o === "style") pvChange(p, "Pivot style", function (sp) { sp.style = Object.assign({}, sp.style || {}, { name: t.value }); });
+			else if (o === "grows") pvChange(p, "Grand totals", function (sp) { sp.grandRows = t.checked; });
+			else if (o === "gcols") pvChange(p, "Grand totals", function (sp) { sp.grandCols = t.checked; });
+			else if (o === "subs") pvChange(p, "Subtotals", function (sp) { sp.rows.concat(sp.cols).forEach(function (f) { if (f >= 0) { if (t.checked) delete sp.subtotals[f]; else sp.subtotals[f] = false; } }); });
+			else if (o === "auto") { p.auto = t.checked; if (t.checked) pvAutoSoon(); }
+			else if (o === "name") { var nn = t.value.trim(); if (nn) { p.spec.name = nn; p.changed = true; file.dirty = true; renderName(); } }
+		});
+		el.addEventListener("input", function (e) { if (e.target.classList.contains("xl-pvq")) { var q = e.target.value.trim().toLowerCase(); el.querySelectorAll(".xl-pvf").forEach(function (r) { r.hidden = q && r.getAttribute("data-n").indexOf(q) < 0; }); } });
+		el.addEventListener("keydown", function (e) { if (e.key === "Escape") { pvClose(); scroll.focus({ preventScroll: true }); } });
+	}
+	function pvPanelPaint() {
+		var el = pvPanelEl, p = pvPanelP; if (!el || el.hidden) return;
+		if (!p || pvSheetOf(p) < 0) { pvClose(); return; }
+		var sp = p.spec, F = sp.fields, rr = pvRecords(p);
+		var inRows = {}, inCols = {}, inVals = {}, inPages = {};
+		sp.rows.forEach(function (f) { inRows[f] = 1; }); sp.cols.forEach(function (f) { inCols[f] = 1; }); sp.values.forEach(function (v) { inVals[v.f] = 1; }); sp.pages.forEach(function (pg) { inPages[pg.f] = 1; });
+		var tog = function (a, f, on, txt, tip) { return '<button type="button" class="xl-pvt' + (on ? " is-on" : "") + '" data-pa="' + a + '" data-arg="' + f + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + tip + '">' + txt + "</button>"; };
+		var src = sp.src.name ? sp.src.name : (sp.src.sheet ? sp.src.sheet + "!" : "") + (sp.src.ref || "?");
+		var h = '<div class="xl-pvh"><b>PivotTable</b><input class="xl-in xl-pvname" data-po="name" value="' + esc(sp.name || "") + '" aria-label="Pivot table name"><button type="button" class="xl-ib" data-pa="close" title="Close (Esc)">✕</button></div>' +
+			'<div class="xl-pvsrc">Data: <b>' + esc(src) + "</b>" + (rr ? " · " + nf(rr.recs.length) + " rows" : ' · <span class="xl-pvwarn">not found</span>') + (p.stale ? ' · <span class="xl-pvwarn">out of date</span>' : "") + "</div>" +
+			'<div class="xl-pvrow"><button type="button" class="xl-btn xl-btn--primary" data-pa="refresh">⟳ Refresh</button><label class="xl-pvck"><input type="checkbox" data-po="auto"' + (p.auto !== false ? " checked" : "") + "> Refresh when the data changes</label></div>" +
+			'<div class="xl-pvsec">Fields <small>tap where each one goes</small></div>' + (F.length > 8 ? '<input type="search" class="xl-in xl-pvq" placeholder="Find a field" aria-label="Find a field">' : "") +
+			'<div class="xl-pvfl">' + F.map(function (n, f) {
+				return '<div class="xl-pvf' + (inRows[f] || inCols[f] || inVals[f] || inPages[f] ? " is-used" : "") + '" data-n="' + esc(String(n).toLowerCase()) + '"><span class="xl-pvfn" title="' + esc(n) + '">' + esc(n) + "</span>" +
+					tog("row", f, inRows[f], "Rows", "Show its items as rows") + tog("col", f, inCols[f], "Cols", "Show its items as columns") + tog("val", f, inVals[f], "Σ", "Add it up (Values)") + tog("page", f, inPages[f], "Filter", "Filter the whole pivot table by it") + "</div>";
+			}).join("") + "</div>";
+		var lst = function (title, arr, kind) {
+			if (!arr.length) return '<div class="xl-pvsec">' + title + '</div><div class="xl-pvnone">None</div>';
+			return '<div class="xl-pvsec">' + title + "</div>" + arr.map(function (f, i) {
+				if (f === -2) return '<div class="xl-pva"><span>Σ Values</span></div>';
+				var srt = sp.sort[f], hid = sp.hidden[f] && sp.hidden[f].length;
+				return '<div class="xl-pva"><span title="' + esc(F[f]) + '">' + esc(F[f]) + (srt ? ' <small>' + (srt.dir === "desc" ? "↓" : "↑") + "</small>" : "") + (hid ? " <small>filtered</small>" : "") + "</span>" +
+					'<button type="button" class="xl-ib" data-pa="menu" data-arg="' + f + '" title="Sort and filter">▾</button>' +
+					'<button type="button" class="xl-ib" data-pa="' + kind + 'up" data-arg="' + f + '"' + (i ? "" : " disabled") + ' title="Move up">↑</button><button type="button" class="xl-ib" data-pa="' + kind + 'dn" data-arg="' + f + '"' + (i < arr.length - 1 ? "" : " disabled") + ' title="Move down">↓</button>' +
+					'<button type="button" class="xl-ib" data-pa="' + kind + 'x" data-arg="' + f + '" title="Remove">✕</button></div>';
+			}).join("");
+		};
+		h += lst("Rows", sp.rows, "r") + lst("Columns", sp.cols, "c");
+		h += '<div class="xl-pvsec">Values</div>' + (sp.values.length ? sp.values.map(function (v, i) {
+			var nm = v.name || PV.valueName(v, F);
+			return '<div class="xl-pva xl-pvav"><input class="xl-in" data-po="vname" data-arg="' + i + '" value="' + esc(nm) + '" aria-label="Name of this value"><select class="xl-in" data-po="fn" data-arg="' + i + '" aria-label="Summarize by">' + PV.FN_LIST.map(function (k) { return '<option value="' + k + '"' + (v.fn === k ? " selected" : "") + ">" + PV.FN[k] + "</option>"; }).join("") + "</select>" +
+				'<button type="button" class="xl-ib" data-pa="vup" data-arg="' + i + '"' + (i ? "" : " disabled") + ' title="Move up">↑</button><button type="button" class="xl-ib" data-pa="vdn" data-arg="' + i + '"' + (i < sp.values.length - 1 ? "" : " disabled") + ' title="Move down">↓</button><button type="button" class="xl-ib" data-pa="vx" data-arg="' + i + '" title="Remove">✕</button>' +
+				(v.showAs ? '<small class="xl-pvwarn">“Show values as” from Excel is not used here</small>' : "") + "</div>";
+		}).join("") : '<div class="xl-pvnone">None: tap Σ next to a field</div>');
+		h += '<div class="xl-pvsec">Filters</div>' + (sp.pages.length ? sp.pages.map(function (pg, i) {
+			var items = rr ? PV.fieldItems(sp, rr.recs, pg.f) : [];
+			return '<div class="xl-pva xl-pvav"><span title="' + esc(F[pg.f]) + '">' + esc(F[pg.f]) + '</span><select class="xl-in" data-po="page" data-arg="' + i + '" aria-label="Show"><option value="">(All)</option>' + items.map(function (it) { return '<option value="' + esc(it.k) + '"' + (pg.sel && pg.sel.length === 1 && pg.sel[0] === it.k ? " selected" : "") + ">" + (it.v == null || it.v === "" ? "(blank)" : esc(rr.label(pg.f, it.v))) + "</option>"; }).join("") + (pg.sel && pg.sel.length > 1 ? '<option value="" selected disabled>(Multiple Items)</option>' : "") + '</select><button type="button" class="xl-ib" data-pa="px" data-arg="' + pg.f + '" title="Remove">✕</button></div>';
+		}).join("") : '<div class="xl-pvnone">None</div>');
+		var anySub = sp.rows.concat(sp.cols).some(function (f) { return f >= 0 && sp.subtotals[f] !== false; });
+		h += '<div class="xl-pvsec">Layout</div><div class="xl-pvopts"><label>Form <select class="xl-in" data-po="form">' + [["compact", "Compact (one label column)"], ["outline", "Outline (a column per field)"], ["tabular", "Tabular (totals below)"]].map(function (o) { return '<option value="' + o[0] + '"' + ((sp.form || "compact") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
+			'<label>Style <select class="xl-in" data-po="style">' + PV_STYLES.concat(PV_STYLES.some(function (s) { return s[0] === (sp.style && sp.style.name); }) || !sp.style ? [] : [[sp.style.name, sp.style.name.replace("PivotStyle", "")]]).map(function (o) { return '<option value="' + o[0] + '"' + ((sp.style && sp.style.name || "PivotStyleLight16") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
+			'<label class="xl-pvck"><input type="checkbox" data-po="grows"' + (sp.grandRows !== false ? " checked" : "") + "> Grand total row</label>" +
+			'<label class="xl-pvck"><input type="checkbox" data-po="gcols"' + (sp.grandCols !== false ? " checked" : "") + "> Grand total column</label>" +
+			'<label class="xl-pvck"><input type="checkbox" data-po="subs"' + (anySub ? " checked" : "") + "> Subtotals</label></div>" +
+			'<div class="xl-pvrow xl-pvfoot"><button type="button" class="xl-btn" data-pa="go">Go to its top-left cell</button><button type="button" class="xl-btn" data-pa="delete">Delete pivot table</button></div>';
+		var q = el.querySelector(".xl-pvq"), qv = q ? q.value : "", st = el.scrollTop;
+		el.innerHTML = h; el.scrollTop = st;
+		if (qv) { var q2 = el.querySelector(".xl-pvq"); if (q2) { q2.value = qv; q2.dispatchEvent(new Event("input", { bubbles: true })); } }
+	}
+	function pvDelete(p) {
+		var s = pvSheetOf(p); if (s < 0) return;
+		struct("Delete pivot table", function () {
+			var w = wb.Sheets[wb.SheetNames[s]], d = w["!data"] || [], ch = [];
+			[p.g, p.pg].forEach(function (g) { if (!g) return; for (var r = g.s.r; r <= g.e.r; r++) for (var c = g.s.c; c <= g.e.c; c++) if (d[r] && d[r][c]) { d[r][c] = undefined; ch.push({ si: s, r: r, c: c }); } });
+			w["!mespiv"] = (w["!mespiv"] || []).filter(function (x) { return x !== p; });
+			return ch;
+		}, true);
+		pvClose(); dims(); layout(); render();
+	}
+	// Insert > PivotTable: from the table the selection is in, or the selected cells; on a new sheet at A3 (like Excel)
+	function insertPivot() {
+		if (!wb || !PV) return;
+		var ar = actualRow(sel.ar), t = tableAt(ar, sel.ac), src = null, nm = wb.SheetNames[si];
+		if (t && t.name) src = { name: t.name };
+		else {
+			var g = selGrid();
+			if (!g || g.e.r === g.s.r) { toast("Select the data first (a header row and at least one row below it), or click inside a table."); return; }
+			src = { sheet: nm, ref: X.rangeA1(g) };
+		}
+		var ids = 0, cid = 0; wb.SheetNames.forEach(function (n) { (wb.Sheets[n]["!mespiv"] || []).forEach(function (p) { ids = Math.max(ids, p.id); cid = Math.max(cid, p.spec.cacheId || 0); }); });
+		var pk = pkgOf(); (pk && pk.pivotCaches || []).forEach(function (pc) { cid = Math.max(cid, pc.cacheId); });
+		var names = {}; wb.SheetNames.forEach(function (n) { (wb.Sheets[n]["!mespiv"] || []).forEach(function (p) { names[String(p.spec.name).toLowerCase()] = 1; }); });
+		var k = 1; while (names["pivottable" + k]) k++;
+		var p = { id: ids + 1, spec: { name: "PivotTable" + k, cacheId: cid + 1, src: src, fields: [], rows: [], cols: [], pages: [], values: [], items: {}, hidden: {}, sort: {}, subtotals: {}, grandRows: true, grandCols: true, form: "compact", captions: {}, style: { name: "PivotStyleLight16" }, loc: { r: 2, c: 0 } }, raw: null, g: null, pg: null, changed: true, auto: true };
+		var rr = pvRecords(p, true); if (!rr) { toast("Can't read that data."); return; }
+		if (!rr.recs.length) { toast("That data has no rows below its header."); return; }
+		var sheet = X.safeSheetName("Pivot " + k, wb.SheetNames), s;
+		struct("Insert pivot table", function () {
+			window.XLSX.utils.book_append_sheet(wb, { "!data": [], "!ref": "A1" }, sheet);
+			s = wb.SheetNames.length - 1; si = s;
+			wb.Sheets[sheet]["!mespiv"] = [p];
+			var res = pvCompute(p, rr); p.sig = rr.sig;
+			var w = wb.Sheets[sheet], d = w["!data"];
+			if (!d[0]) d[0] = []; d[0][0] = { t: "s", v: "Tap Rows, Cols, Σ or Filter next to the fields on the right." };
+			return pvWrite(p, s, res, true);
+		}, true);
+		showSheet(s); selectCell(p.g.s.r, p.g.s.c); pvOpen(p);
+		toast("Made " + p.spec.name + " on the sheet “" + sheet + "”. Pick the fields in the panel on the right.");
+	}
+	function selectCell(r, c) { var dr = displayRow(r); if (dr != null) select(dr, c); }
+	// pivots for saving: copied as they were when nothing changed, else written from their layout and data
+	function pvSaveInfo(info) {
+		var pk = pkgOf(), used = {}, cacheIds = {}, out = [], lost = false;
+		if (pk && pk.zip) Object.keys(pk.zip.files).forEach(function (n) { used[n.toLowerCase()] = 1; });
+		var fresh = function (dir, base) { var i = 1; while (used[(dir + base + i + ".xml").toLowerCase()]) i++; var n = dir + base + i + ".xml"; used[n.toLowerCase()] = 1; return n; };
+		var maxId = 0; wb.SheetNames.forEach(function (n) { (wb.Sheets[n]["!mespiv"] || []).forEach(function (p) { maxId = Math.max(maxId, p.spec.cacheId || 0); }); }); (pk && pk.pivotCaches || []).forEach(function (pc) { maxId = Math.max(maxId, pc.cacheId); });
+		var now = Date.now() / 864e5 + 25569;
+		info.pivotCaches = [];
+		wb.SheetNames.forEach(function (n, i) {
+			var list = wb.Sheets[n]["!mespiv"] || [], si2 = info.sheets[i]; if (!si2) return;
+			si2.pivots = [];
+			list.forEach(function (p) {
+				if (p.raw && !p.changed && info.structOk && pk) {
+					var pc = (pk.pivotCaches || []).filter(function (x) { return x.part === p.raw.cachePart; })[0];
+					si2.pivots.push({ copy: true, part: p.raw.part });
+					if (pc && !cacheIds[pc.cacheId]) { cacheIds[pc.cacheId] = 1; info.pivotCaches.push({ cacheId: pc.cacheId, part: pc.part }); }
+					return;
+				}
+				var rr = pvRecords(p, true);
+				if (!rr) { if (p.raw && pk && info.structOk) { si2.pivots.push({ copy: true, part: p.raw.part }); var pc2 = (pk.pivotCaches || []).filter(function (x) { return x.part === p.raw.cachePart; })[0]; if (pc2 && !cacheIds[pc2.cacheId]) { cacheIds[pc2.cacheId] = 1; info.pivotCaches.push({ cacheId: pc2.cacheId, part: pc2.part }); } } else lost = true; return; }
+				var id = ++maxId, spec = JSON.parse(JSON.stringify(p.spec)); spec.cacheId = id; spec.loc = { r: p.g.s.r, c: p.g.s.c };
+				var res = PV.compute(spec, rr.recs, { label: rr.label });
+				var cache = PV.cacheXml(spec, rr.recs, { now: now }), tbl = PV.tableXml(spec, rr.recs, res, cache.shared, { rangeA1: X.rangeA1 });
+				var tp = fresh("xl/pivotTables/", "pivotTable"), cp = fresh("xl/pivotCache/", "pivotCacheDefinition"), rp = fresh("xl/pivotCache/", "pivotCacheRecords");
+				si2.pivots.push({ part: tp, xml: tbl.xml, cachePart: cp, cacheXml: cache.def, recPart: rp, recXml: cache.rec });
+				info.pivotCaches.push({ cacheId: id, part: cp });
+			});
+		});
+		return lost;
+	}
 	// rows / columns inserted or deleted: tables and charts of this sheet follow (a table grows when rows go inside it; a deleted one goes)
 	function shiftIdx(i, at, n, isEnd) {
 		if (n > 0) return i >= at ? i + n : i;
@@ -2430,6 +2884,13 @@
 	function unX(t) { return String(t).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&"); }
 	function enX(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 	function shiftModel(w, k, at, n, name) {
+		if (w["!mespiv"]) w["!mespiv"] = w["!mespiv"].filter(function (p) {
+			var g = shiftG(p.g, k, at, n); if (!g) return false;
+			if (g.e[k] - g.s[k] !== p.g.e[k] - p.g.s[k]) return false;   // rows went in / out inside it: Excel would refuse, we drop the pivot (its cells stay)
+			p.g = g; p.spec.loc = { r: g.s.r, c: g.s.c }; if (p.pg) p.pg = shiftG(p.pg, k, at, n); p.changed = true;
+			var src = p.spec.src; if (src && src.ref && (src.sheet || name) === name) { var sg = X.parseRange(String(src.ref).replace(/\$/g, "")); if (sg) { var g2 = shiftG(sg, k, at, n); if (g2) src.ref = X.rangeA1(g2); } }
+			return true;
+		});
 		var x = sx(w); if (!x) return;
 		var op = { axis: k, at: at, n: n, sheet: name, here: name }, adj = function (f) { try { return X.adjust(f, op); } catch (e) { return f; } };
 		x.tables = x.tables.filter(function (t) { var g = shiftG(t.g, k, at, n); if (!g) return false; t.g = g; t.ref = X.rangeA1(g); return true; });
@@ -2584,10 +3045,11 @@
 	}
 
 	/* ---------- Insert menu ---------- */
+	if ($("xl-pvbtn")) $("xl-pvbtn").addEventListener("click", function () { var p = wb && pivotAt(actualRow(sel.ar), sel.ac); if (!p) return; if (pvPanelEl && !pvPanelEl.hidden && pvPanelP === p) pvClose(); else pvOpen(p); });
 	if ($("xl-insmenu")) $("xl-insmenu").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-ins]"); if (!b) return; closeMenus();
 		var w = b.getAttribute("data-ins");
-		if (w === "table") insertTable(); else if (w.indexOf("chart:") === 0) insertChart(w.slice(6));
+		if (w === "table") insertTable(); else if (w === "pivot") insertPivot(); else if (w.indexOf("chart:") === 0) insertChart(w.slice(6));
 		else if (w === "fill-down") fillDown(); else if (w === "fill-right") fillRight();
 	});
 

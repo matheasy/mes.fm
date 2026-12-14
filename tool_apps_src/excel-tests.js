@@ -301,6 +301,55 @@ O.readPackage(sample, inflate).then(function (pkg) {
 	}).then(function () {
 		eq(O.stylesWithXfs('<styleSheet><cellXfs count="1"><xf numFmtId="0"/></cellXfs></styleSheet>', [{ fmtId: 164, code: "0.000", newFmt: true, xml: '<xf numFmtId="164"/>' }]), '<styleSheet><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="164"/></cellXfs></styleSheet>', "extra xf with a new number format");
 	});
+}).then(function () {
+/* pivot tables (pivot.js) */
+(function () {
+	var PV = require("./excel/pivot.js");
+	var F = ["Region", "Item", "Qty", "Price"];
+	var R = [["East", "Pen", 2, 1.5], ["West", "Pen", 3, 1.5], ["East", "Book", 1, 10], ["east", "Book", 4, 10], ["West", "Ink", null, 3], ["", "Pen", 1, 1.5]];
+	var sp = { fields: F, rows: [0], cols: [], pages: [], values: [{ f: 2, fn: "sum" }], items: {}, hidden: {}, sort: {}, subtotals: {}, loc: { r: 0, c: 0 } };
+	var r = PV.compute(sp, R);
+	eq(r.cells.map(function (x) { return x.slice(); }), [["Row Labels", "Sum of Qty"], ["East", 7], ["West", 3], ["(blank)", 1], ["Grand Total", 11]], "pivot: rows grouped case-insensitively, blank last, grand total");
+	sp.sort = { 0: { dir: "desc", by: 0 } };
+	eq(PV.compute(sp, R).cells.map(function (x) { return x[0]; }), ["Row Labels", "East", "West", "(blank)", "Grand Total"], "pivot: sorted by value, largest first");
+	sp.sort = { 0: { dir: "asc", by: 0 } };
+	eq(PV.compute(sp, R).cells.map(function (x) { return x[0]; }), ["Row Labels", "(blank)", "West", "East", "Grand Total"], "pivot: smallest first");
+	sp.sort = {}; sp.hidden = { 0: [PV.keyOf("West")] };
+	eq(PV.compute(sp, R).cells[3], ["Grand Total", 8], "pivot: a hidden item leaves the totals too");
+	sp.hidden = {}; sp.rows = [0, 1]; sp.values = [{ f: 2, fn: "sum" }, { f: 3, fn: "average" }];
+	var r2 = PV.compute(sp, R);
+	eq(r2.cells[0], ["Row Labels", "Sum of Qty", "Average of Price"], "pivot: two values on columns");
+	eq(r2.cells[1], ["East", 7, 7.16666666666667], "pivot: outer subtotal row (sum 7, average of 1.5, 10, 10)");
+	eq(r2.kinds[1][0] + "," + r2.kinds[2][0], "subLbl,lbl", "pivot: kinds of subtotal and item labels");
+	eq(r2.extra["2:0"].lv, 1, "pivot: inner level indented");
+	sp.rows = [1]; sp.cols = [0]; sp.values = [{ f: 2, fn: "count" }];
+	var r3 = PV.compute(sp, R);
+	eq(r3.cells[0].slice(0, 2), ["Count of Qty", "Column Labels"], "pivot: column field header");
+	eq(r3.cells[1], ["Row Labels", "East", "West", "(blank)", "Grand Total"], "pivot: column items");
+	eq(r3.cells[2], ["Book", 2, null, null, 2], "pivot: count per cell, empty where no records");
+	eq(PV.agg("sum", [0.1, 0.2]), 0.3, "pivot: sums keep 15 digits"); eq(PV.agg("average", ["a"]).e, "#DIV/0!", "pivot: average of no numbers");
+	eq(PV.agg("count", ["a", null, 2]), 2, "pivot: count = non-empty"); eq(PV.agg("countNums", ["a", 2]), 1, "pivot: count numbers");
+	sp.pages = [{ f: 1, sel: [PV.keyOf("Pen")] }];
+	var r4 = PV.compute(sp, R); eq(r4.pages, [["Item", "Pen"]], "pivot: page filter shown above"); eq(r4.records, 3, "pivot: page filter keeps only Pen rows");
+	// writing: the table definition matches the layout, and its XML parses
+	sp.pages = []; sp.cacheId = 7; sp.src = { name: "Table1" }; sp.name = "PivotTable1";
+	var r5 = PV.compute(sp, R), cache = PV.cacheXml(sp, R, { now: 46000 }), t = PV.tableXml(sp, R, r5, cache.shared, { rangeA1: X.rangeA1 });
+	eq(t.ref, "A1:E6", "pivot: location = the layout (2 header rows, 3 items, grand total)");
+	var c2 = PV.readCache(O, cache.def, cache.rec);
+	eq(c2.records.length, R.length, "pivot: cache records round trip"); eq(c2.records[4][2], null, "pivot: empty value stays empty"); eq(c2.source.name, "Table1", "pivot: source");
+	var back = PV.readTable(O, t.xml, c2);
+	eq([back.rows, back.cols, back.values.map(function (v) { return v.fn; }), back.cacheId], [[1], [0], ["count"], 7], "pivot: table definition round trip");
+	eq(PV.compute(back, c2.records).cells, r5.cells, "pivot: same cells after writing and reading back");
+	eq(/hideValuesRow="1"/.test(t.xml), true, "pivot: Excel's Values caption row stays hidden");
+	eq(/<cacheField name="Qty"[^>]*><sharedItems[^>]*containsBlank="1"[^>]*containsNumber="1" containsInteger="1" minValue="1" maxValue="4"\/>/.test(cache.def), true, "pivot: numeric field described with min / max");
+})();
+/* table column names and dark-mode fills (ooxml.js) */
+eq(O.escName("Completed?\r\nYes"), "Completed?_x000A_Yes", "table column name: line break coded like Excel");
+eq(O.unescName("Completed?_x000a_Yes"), "Completed?\nYes", "table column name: read back");
+eq(O.lookCss({ fill: { c: "C8D3CC" }, color: "000000" }, true).css, "background:#405046;color:#E6ECE8;", "dark mode: pale grey fill turns soft dark, text light");
+eq(O.lookCss({ fill: { c: "FFFF00" } }, true).css, "background:#FFFF00;color:#111111;", "dark mode: strong colours kept");
+eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#111111;", "light mode unchanged");
+
 }).catch(function (e) { fail++; console.log("FAIL package tests threw: " + (e && e.stack || e)); }).then(function () {
 	console.log(pass + " passed, " + fail + " failed");
 	process.exit(fail ? 1 : 0);
