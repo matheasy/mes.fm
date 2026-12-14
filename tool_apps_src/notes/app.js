@@ -86,10 +86,14 @@
 			d.innerHTML = '<div class="nt-pophead"><h2>' + esc(o.title || "") + '</h2><button type="button" class="nt-b" data-x aria-label="Cancel">✕</button></div>' + (o.text ? '<p class="nt-asktext">' + esc(o.text) + "</p>" : "") +
 				(o.confirm ? "" : '<input type="text" class="nt-askin" autocomplete="off" spellcheck="false">') +
 				'<div class="nt-popacts"><button type="button" class="tu-btn ' + (o.danger ? "nt-dangerbtn" : "tu-btn--primary") + '" data-ok>' + esc(o.ok || "OK") + '</button><button type="button" class="tu-btn tu-btn--ghost" data-x>Cancel</button></div>';
+			/* open where the person is looking (not at the top of the notes, which made the page jump up when scrolled down) */
+			var wy = window.scrollY, wx = window.scrollX, st = scroll.scrollTop, sl0 = scroll.scrollLeft, rr = root.getBoundingClientRect();
 			root.appendChild(d);
+			d.style.top = Math.max(60, Math.min(rr.height - d.offsetHeight - 10, window.innerHeight * 0.25 - rr.top)) + "px";
 			var inp = d.querySelector("input");
-			if (inp) { inp.value = o.value || ""; if (o.placeholder) inp.placeholder = o.placeholder; setTimeout(function () { inp.focus(); inp.select(); }, 0); } else setTimeout(function () { d.querySelector("[data-ok]").focus(); }, 0);
-			function end(v) { d.remove(); if (prevFocus && prevFocus.focus && o.refocus !== false) { try { prevFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } res(v); }
+			function keep() { window.scrollTo(wx, wy); scroll.scrollTop = st; scroll.scrollLeft = sl0; }
+			if (inp) { inp.value = o.value || ""; if (o.placeholder) inp.placeholder = o.placeholder; setTimeout(function () { inp.focus({ preventScroll: true }); inp.select(); }, 0); } else setTimeout(function () { d.querySelector("[data-ok]").focus({ preventScroll: true }); }, 0);
+			function end(v) { d.remove(); if (prevFocus && prevFocus.focus && o.refocus !== false) { try { prevFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } keep(); res(v); setTimeout(keep, 0); }
 			d.addEventListener("click", function (e) { if (e.target.closest("[data-ok]")) end(inp ? inp.value : true); else if (e.target.closest("[data-x]")) end(inp ? null : false); });
 			d.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); end(inp ? null : false); } else if (e.key === "Enter" && (inp || e.target.closest("[data-ok]"))) { e.preventDefault(); end(inp ? inp.value : true); } });
 		});
@@ -1035,7 +1039,7 @@
 		if (b.dataset.cmd === "link") {
 			var sl = getSelection(), rg = sl.rangeCount ? sl.getRangeAt(0).cloneRange() : null;
 			ask({ title: "Link", text: rg && !rg.collapsed ? "Address for the selected words:" : "Address (the link's own address is shown as its text):", value: "https://", ok: "Add link", refocus: false }).then(function (u) {
-				tx.focus(); if (rg) { var s2 = getSelection(); s2.removeAllRanges(); s2.addRange(rg); }
+				var ky = window.scrollY, kt = scroll.scrollTop; tx.focus({ preventScroll: true }); if (rg) { var s2 = getSelection(); s2.removeAllRanges(); s2.addRange(rg); } window.scrollTo(window.scrollX, ky); scroll.scrollTop = kt;
 				u = (u || "").trim(); if (!u) return; if (!/^(https?:\/\/|mailto:|#)/i.test(u)) u = /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u) ? "https://" + u : "";
 				if (!u) { toast("That is not a web address."); return; }
 				if (rg && rg.collapsed) document.execCommand("insertHTML", false, '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + "</a>&nbsp;");
