@@ -1,0 +1,66 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu md" id="md">
+		<div class="md-chips" id="md-pre" role="group" aria-label="Examples"></div>
+		<p class="tu-note md-lead" id="md-note"></p>
+		<div class="md-wrap"><div class="md-stage" id="md-stage">
+			<canvas id="md-c" tabindex="0" role="img" aria-label="The machine: rigid parts joined by pins, sliders, springs, gears and belts, moving under gravity and motors. Drag a part to pull it."></canvas>
+			<div class="md-badge" id="md-badge"></div>
+			<div class="md-run"><button type="button" id="md-play" aria-pressed="true">❚❚ Pause</button><button type="button" id="md-step" title="One frame forward">⏭ Step</button><button type="button" id="md-reset" title="Start again">↺ Restart</button><button type="button" id="md-fit" title="Fit everything in the picture">⤧ Fit</button><button type="button" id="md-png" title="Save as a picture" aria-label="Save as PNG">📷</button><button type="button" id="md-full" title="Full screen" aria-label="Full screen">⛶</button></div>
+			<div class="md-spd" role="group" aria-label="Speed of time"><button type="button" id="md-slow" aria-label="Slower">−</button><span id="md-spd-v">1×</span><button type="button" id="md-fast" aria-label="Faster">+</button><small id="md-spd-n"></small></div>
+			<div class="md-toast" id="md-toast" hidden role="status"></div>
+		</div>
+		<div class="md-tools" id="md-tools" role="toolbar" aria-label="Build tools"></div>
+		<div class="md-readouts">
+			<div class="md-ro"><span>Time</span><b id="md-r-t">–</b><small>simulated</small></div>
+			<div class="md-ro"><span>Degrees of freedom</span><b id="md-r-dof">–</b><small id="md-r-dofs"></small></div>
+			<div class="md-ro"><span>Constraint error</span><b id="md-r-c">–</b><small>how far the joints are from closed</small></div>
+			<div class="md-ro"><span>Total energy</span><b id="md-r-e">–</b><small id="md-r-es"></small></div>
+		</div></div>
+		<div class="md-checks">
+			<label class="md-check"><input type="checkbox" id="md-o-f" checked> Joint and contact forces (red / cyan arrows)</label>
+			<label class="md-check"><input type="checkbox" id="md-o-grid" checked> Grid</label>
+			<label class="md-check"><input type="checkbox" id="md-o-follow" checked> Camera follows the car</label>
+			<button type="button" class="tu-btn tu-btn--ghost" id="md-wave" aria-pressed="false">〜 Wave (robot)</button>
+			<button type="button" class="tu-btn tu-btn--ghost" id="md-clear">✚ Start an empty build</button>
+			<button type="button" class="tu-btn tu-btn--ghost" id="md-link">🔗 Copy link</button>
+		</div>
+		<div class="md-cols">
+			<div class="tu-card" id="md-ctlcard"><h3 class="md-h">Settings</h3><div class="md-grid" id="md-ctl"></div><p class="tu-note" id="md-ctlx"></p></div>
+			<div class="tu-card"><h3 class="md-h">Selected part</h3><div id="md-insp"></div></div>
+		</div>
+		<div class="tu-card md-plotcard">
+			<div class="md-plothead"><h3 class="md-h">Chart</h3><select id="md-plotadd" class="tu-select" aria-label="Add a value to the chart"></select><button type="button" class="tu-btn tu-btn--ghost" id="md-csv">⬇ CSV</button></div>
+			<div class="md-plots" id="md-plots"></div>
+			<div class="md-chartwrap"><canvas id="md-ch" role="img" aria-label="Chart of the chosen values over the last 10 seconds."></canvas></div>
+		</div>
+		<details class="tu-card md-partscard"><summary><b>Parts list</b> <span class="tu-note" id="md-parts-n"></span></summary><div class="md-tablewrap" id="md-parts"></div></details>
+
+		<div class="tu-seo">
+			<h2>What is multibody dynamics?</h2>
+			<p>Most machines are rigid parts joined together: a crank, a connecting rod and a piston; four bars making a linkage; gears, belts and chains; a car body on its suspension arms; a robot arm. <strong>Multibody dynamics</strong> works out how such a system moves when motors, springs, gravity and contact push on it, and how big the forces in every joint are. Engineers use it to size bearings, pick motors and check that a mechanism does not jam, long before anything is built. This simulator does the same in the browser, in two dimensions, with every part, joint and force visible.</p>
+			<div class="md-eq" role="math" aria-label="Key equations">
+				<div><span class="md-eq__n">motion with joints</span> <span class="md-eq__f mes-tex">\(\displaystyle \mathbf{M}\,\ddot{\mathbf q} = \mathbf F + \mathbf J^{\mathsf T}\boldsymbol\lambda, \qquad \mathbf J\,\ddot{\mathbf q} = -\dot{\mathbf J}\,\dot{\mathbf q}\)</span></div>
+				<div><span class="md-eq__n">joint forces</span> <span class="md-eq__f mes-tex">\(\displaystyle \left(\mathbf J\mathbf M^{-1}\mathbf J^{\mathsf T}\right)\boldsymbol\lambda = -\dot{\mathbf J}\,\dot{\mathbf q} - \mathbf J\mathbf M^{-1}\mathbf F\)</span></div>
+				<div><span class="md-eq__n">degrees of freedom</span> <span class="md-eq__f mes-tex">\(\displaystyle \text{DOF} = 3\,n_{\text{bodies}} - \sum (\text{rows each joint removes})\)</span></div>
+			</div>
+			<h3>How to use it</h3>
+			<ul>
+				<li><strong>Examples.</strong> Pick one at the top. Each has its own settings and a chart already set up. The red arrows are the forces in the pins, the cyan ones the contact forces with the floor.</li>
+				<li><strong>Pull things.</strong> With the Move tool, drag any part: a spring pulls it towards the pointer. Click a part, pin, spring or belt to see its numbers on the right and plot them.</li>
+				<li><strong>Build your own.</strong> Draw bars (each end is pinned to a part it starts or ends on; hold Shift to leave it free), drop blocks and wheels, then join them: <em>Pin</em> where two parts overlap (or one part, to pin it to the ground), <em>Weld</em>, <em>Slider</em>, <em>Spring</em>, <em>Motor</em> on a pin, <em>Gear</em> or <em>Belt</em> between two round parts. Copy the link to share the machine.</li>
+				<li><strong>The chart.</strong> Add any position, speed, angle, joint force, motor torque, spring force or energy. Five at a time, the last ten seconds, and a CSV download.</li>
+			</ul>
+			<h3>What to look at</h3>
+			<ul>
+				<li><strong>Energy is the check.</strong> The pendulum chain has no friction, so its total energy must stay the same however wild the motion. The read-out shows the balance (energy minus the work put in by motors), which stays within about a millionth.</li>
+				<li><strong>The engine's torque.</strong> In the slider-crank, the motor's torque swings back and forth even at a steady speed: the piston is sped up and slowed down twice a turn. Add a load on the piston and the torque follows the classic shape: zero at top and bottom dead centre, biggest part-way down the stroke.</li>
+				<li><strong>Linkages and Grashof.</strong> A four-bar can have one link that turns all the way round only if the shortest plus the longest link is no more than the other two together. Break that rule in the settings and the driven crank jams.</li>
+				<li><strong>Gears, belts, chains.</strong> A gear pair turns opposite ways, a belt or chain the same way; the speed ratio is the ratio of the sizes. The planetary set shows how a carrier is slowed by rs / (rs + rr) when the ring is held.</li>
+				<li><strong>Suspension.</strong> Lower the damper and the body keeps bouncing after each bump; raise the spring stiffness and every bump reaches the body.</li>
+			</ul>
+			<h3>How it is computed</h3>
+			<p>Every part is a rigid body with a position, an angle and their speeds. Each joint adds equations that must stay true (a pin: two points stay together; a slider: one point stays on a line and the angle stays fixed; a gear: a fixed ratio of angles). The solver writes all the joints as one matrix, finds the joint forces (the Lagrange multipliers λ) that keep them true at every instant, and steps the motion with a fourth-order Runge–Kutta method using steps of a millisecond or less. After each step the positions and speeds are projected back onto the joints, so the parts never drift apart (the constraint error stays near 10⁻¹² m). Springs, dampers, DC motors (torque falls as they speed up), servos (a stiff spring towards a target angle) and contacts (a stiff spring-damper with friction, or Hertz contact for the balls) are forces added to the bodies. It is a teaching model: planar, rigid parts, ideal joints with no play, and contacts only between round parts and the floor. Engineering packages for this kind of work add flexible parts, 3D joints, tyre models and contact between any shapes.</p>
+			<p>Everything runs on your device and nothing is uploaded. <a href="/double-pendulum">Double Pendulum</a> · <a href="/crash-physics">Crash Physics</a> · <a href="/bridge-builder">Bridge Builder</a> · <a href="/how-a-car-works">How a Car Works</a> · <a href="/materials">Mechanics of Materials</a> · <a href="/tools">More MES tools</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>

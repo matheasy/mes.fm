@@ -5,13 +5,130 @@
   <link>https://mes.fm/science</link>
   <description>New MES Science posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Fri, 06 Nov 2026 21:41:24 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 07:19:20 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/science.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Science Posts</title><link>https://mes.fm/science</link></image>
   <podcast:guid>004217d1-9926-5ac2-9d20-f8fe687dec1c</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper</title>
+    <link>https://mes.fm/messcience-4-covid-isolation-paper</link>
+    <guid isPermaLink="true">https://mes.fm/messcience-4-covid-isolation-paper</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESScience 4 I go over a thorough review of the main paper claiming isolation of the &quot;virus&quot; that causes COVID 19.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/cvDO85Rw4d8/maxresdefault.jpg"/>
+  </item>
+  <item>
+    <title>🔥#MESScience 3: Overview of Biology</title>
+    <link>https://mes.fm/messcience-3-biology</link>
+    <guid isPermaLink="true">https://mes.fm/messcience-3-biology</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESScience 3, I have uploaded a deep dive in all things mainstream biology. As stated last year in the Progress and Update video, I initially planned on…</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/WX_qzT0nZFY/maxresdefault.jpg"/>
+  </item>
+  <item>
+    <title>🔥#MESScience 2: Vortex Math Part 1: Number Theory and Modular Arithmetic</title>
+    <link>https://mes.fm/messcience-2-vortex-math</link>
+    <guid isPermaLink="true">https://mes.fm/messcience-2-vortex-math</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESScience 2 I cover a relatively unknown concept called “Vortex Math” or “Vortex Based Mathematics” which was founded by Marko Rodin.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/mTeZD8rsiTs/maxresdefault.jpg"/>
+  </item>
+  <item>
+    <title>🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums</title>
+    <link>https://mes.fm/messcience-1-powerball-gyroscope</link>
+    <guid isPermaLink="true">https://mes.fm/messcience-1-powerball-gyroscope</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESScience 1, I introduce my latest video series: MES Science Tutorials and continue on my pursuit for understanding true gyroscope physics.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/6cRkjWN8Uds/maxresdefault.jpg"/>
+  </item>
+  <item>
+    <title>The Magnetic Field Resembles the Electric Field of 2 Bound Charges</title>
+    <link>https://mes.fm/magnetic-field-bound-charges</link>
+    <guid isPermaLink="true">https://mes.fm/magnetic-field-bound-charges</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In this video I show that the magnetic field resembles the electric field of 2 &quot;bound&quot; or very closely together charges.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/0c0k3MgFYcQ/maxresdefault.jpg"/>
+  </item>
+  <item>
+    <title>Magnetic Isopotentials Explain the Faraday Paradox, Stern-Gerlach Experiment, and Atomic Orbitals</title>
+    <link>https://mes.fm/isopotentials-faraday-stern-gerlach</link>
+    <guid isPermaLink="true">https://mes.fm/isopotentials-faraday-stern-gerlach</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In this video I summarize the very important work of FractalWoman and Michael Snyder on Isopotentials, which are contours of equal magnetic field strength.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/NOG9VOBtpY4/maxresdefault.jpg"/>
+  </item>
+  <item>
+    <title>🔬#MESExperiments 35: Faraday&#x27;s Paradox using Iron Filings</title>
+    <link>https://mes.fm/experiments-35-faradays-paradox-iron-filings</link>
+    <guid isPermaLink="true">https://mes.fm/experiments-35-faradays-paradox-iron-filings</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESExperiments 35 I demonstrate Faraday&#x27;s Paradox by showing that iron filings behave the same whether a magnet is rotating about its polar axis or not…</description>
+    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/243ztv47rgsMVPUJUPJjdXUzeY28FTsYNYcBbEGMwXqmaBYcUjQHndZivVnj4PB7NqZaj.jpeg"/>
+  </item>
+  <item>
+    <title>🔬#MESExperiments 36: Faraday&#x27;s Paradox using Ferrofluid (and Iron Filings)</title>
+    <link>https://mes.fm/experiments-36-faradays-paradox-ferrofluid</link>
+    <guid isPermaLink="true">https://mes.fm/experiments-36-faradays-paradox-ferrofluid</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESExperiments 36 I further demonstrate Faraday&#x27;s Paradox, this time using Ferrofluid and showing that a magnet rotating about its polar axis has no…</description>
+    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/241tbMDbKrMv2X45pwSoxK5eTU1zXxK8mwv4tdLV4GuQTHoNb6KumdG3be5cb575nUDsj.jpeg"/>
+  </item>
+  <item>
+    <title>🔬#MESExperiments 45: Rotating Cylinders in Water Behave Like Magnets</title>
+    <link>https://mes.fm/experiments-45-rotating-cylinders-water-magnets</link>
+    <guid isPermaLink="true">https://mes.fm/experiments-45-rotating-cylinders-water-magnets</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESExperiments 45 I present physicist Ionel Dinu&#x27;s experiments demonstrating that rotating cylinders in water attract or repel each other just like…</description>
+    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23vhywmsT6Yq1GWzsqc6mvwLfxjrTELgFMi4tBW8MU8KJdCz3VvWEttwXxsjo32Ptiibf.jpeg"/>
+  </item>
+  <item>
+    <title>🔬#MESExperiments 33: Spinning Tops in Opposing Directions Spin Together</title>
+    <link>https://mes.fm/experiments-33-spinning-tops-opposing-directions</link>
+    <guid isPermaLink="true">https://mes.fm/experiments-33-spinning-tops-opposing-directions</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESExperiments 33 I show that two spinning tops will spin together when spun in opposite directions but collide and hinder each others&#x27; spins when spun in…</description>
+    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATjrE1kD9WoStu6NvxKu6bkwCPExiVdbBKnoKu9YpD9CiLTGwARHRWmgttSV45mPph.jpeg"/>
+  </item>
+  <item>
+    <title>🔬#MESExperiments 31: Mechanical Demonstration of Inertia by Francis McCabe</title>
+    <link>https://mes.fm/experiments-31-mccabe-inertia-demonstration</link>
+    <guid isPermaLink="true">https://mes.fm/experiments-31-mccabe-inertia-demonstration</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESExperiments 31 I have uploaded a video by the late Francis McCabe demonstrating that a group of randomly orientated gyroscopes will automatically align…</description>
+    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wWwKX62XeryN7vDpooXvMubS4QW8bHQtqruYLNxBPP6cCe19AqmZ4wdCB7RqeBi53wq.jpeg"/>
+  </item>
+  <item>
+    <title>🔬#MESExperiments 32: Comparing Tippe Top, Phi Top, and Gyroscope Rising Tests</title>
+    <link>https://mes.fm/experiments-32-tippe-top-phi-top-gyroscope</link>
+    <guid isPermaLink="true">https://mes.fm/experiments-32-tippe-top-phi-top-gyroscope</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>In MESExperiments 32 I compare the rising behavior of a Tippe Top, a Phi Top, and an Unspun vs. Spun Up Gyro with 2 degrees of Freedom.</description>
+    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xp8iCNKs5tDV9ov6taCt1mm2UHQ57zoCaLAvo6yVm3ceqnQVbxwFYyR7RZMdzj8szR3.jpeg"/>
+  </item>
+  <item>
+    <title>Francis McCabe’s 88X Torque Over-Unity Oscillating Gyro Piston Prototype</title>
+    <link>https://mes.fm/mccabe-88x-torque-gyro-piston</link>
+    <guid isPermaLink="true">https://mes.fm/mccabe-88x-torque-gyro-piston</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>Amazing demonstration by the late great Francis McCabe showing his oscillating gyro piston prototype that can produce 88 times torque over unity!</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/rJ7ag17LxA8/maxresdefault.jpg"/>
+  </item>
   <item>
     <title>Made a Sortable Database of All My Telegram Posts (26,000+ and Counting) 🤯💯</title>
     <link>https://mes.fm/telegram-database</link>

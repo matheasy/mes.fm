@@ -9,12 +9,51 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-14T00:03:35-07:00",
-   "newest": "Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔",
+   "updated": "2026-12-14T00:22:20-07:00",
+   "newest": "Droplet",
    "latest": [
     {
-     "t": "Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔",
-     "l": "https://mes.fm/shooter-swastika-islamic-center",
+     "t": "Droplet",
+     "l": "https://mes.fm/droplet",
+     "d": "2026-12-14"
+    },
+    {
+     "t": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
+     "l": "https://mes.fm/911truth-36-judy-wood-2007-new-hiroshima",
+     "d": "2026-12-14"
+    },
+    {
+     "t": "Part 35: Exterior Lobby Columns at Ground Level on 9/11",
+     "l": "https://mes.fm/911truth-35-exterior-lobby-columns",
+     "d": "2026-12-14"
+    },
+    {
+     "t": "Part 34: Electromagnetic Interference during 2nd Impact on 9/11",
+     "l": "https://mes.fm/911truth-34-em-interference-2nd-impact",
+     "d": "2026-12-14"
+    },
+    {
+     "t": "Part 32: 3D Volumetric Image Projection on 9/11 (Clip from Censored Documentary)",
+     "l": "https://mes.fm/911truth-32-3d-volumetric-image-projection",
+     "d": "2026-12-14"
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "title": "New MES Calculators & Tools",
+   "desc": "New free calculators and tools on mes.fm.",
+   "page": "https://mes.fm/tools",
+   "medium": "blog",
+   "group": "site",
+   "url": "https://mes.fm/feeds/tools.xml",
+   "count": 50,
+   "updated": "2026-12-14T00:22:20-07:00",
+   "newest": "Droplet",
+   "latest": [
+    {
+     "t": "Droplet",
+     "l": "https://mes.fm/droplet",
      "d": "2026-12-14"
     },
     {
@@ -35,45 +74,6 @@
     {
      "t": "Document Scanner",
      "l": "https://mes.fm/scan",
-     "d": "2026-12-12"
-    }
-   ]
-  },
-  {
-   "id": "tools",
-   "title": "New MES Calculators & Tools",
-   "desc": "New free calculators and tools on mes.fm.",
-   "page": "https://mes.fm/tools",
-   "medium": "blog",
-   "group": "site",
-   "url": "https://mes.fm/feeds/tools.xml",
-   "count": 50,
-   "updated": "2026-12-13T20:24:05-07:00",
-   "newest": "Hive Security Check",
-   "latest": [
-    {
-     "t": "Hive Security Check",
-     "l": "https://mes.fm/hive-security",
-     "d": "2026-12-13"
-    },
-    {
-     "t": "Screenshot",
-     "l": "https://mes.fm/screenshot",
-     "d": "2026-12-13"
-    },
-    {
-     "t": "Solstice & Seasons",
-     "l": "https://mes.fm/solstice",
-     "d": "2026-12-12"
-    },
-    {
-     "t": "Document Scanner",
-     "l": "https://mes.fm/scan",
-     "d": "2026-12-12"
-    },
-    {
-     "t": "3D Photo & Parallax",
-     "l": "https://mes.fm/parallax",
      "d": "2026-12-12"
     }
    ]
@@ -87,33 +87,33 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-12-14T00:03:35-07:00",
-   "newest": "Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔",
+   "updated": "2026-12-14T00:19:20-07:00",
+   "newest": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
    "latest": [
     {
-     "t": "Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔",
-     "l": "https://mes.fm/shooter-swastika-islamic-center",
+     "t": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
+     "l": "https://mes.fm/911truth-36-judy-wood-2007-new-hiroshima",
      "d": "2026-12-14"
     },
     {
-     "t": "Old Tent Gone, New Shed In 🏚🏠👀",
-     "l": "https://mes.fm/new-shed",
-     "d": "2026-12-09"
+     "t": "Part 35: Exterior Lobby Columns at Ground Level on 9/11",
+     "l": "https://mes.fm/911truth-35-exterior-lobby-columns",
+     "d": "2026-12-14"
     },
     {
-     "t": "Freemason Flat Earther? Cameron ThoMASON with Username @holisticnut33 🫓🌚👀",
-     "l": "https://mes.fm/freemason-flat-earther",
-     "d": "2026-12-07"
+     "t": "Part 34: Electromagnetic Interference during 2nd Impact on 9/11",
+     "l": "https://mes.fm/911truth-34-em-interference-2nd-impact",
+     "d": "2026-12-14"
     },
     {
-     "t": "Space Arms Race Commander Rockin' the Illuminati Space Hands Sign 🛰🛸🫶👀",
-     "l": "https://mes.fm/space-hands-race",
-     "d": "2026-12-06"
+     "t": "Part 32: 3D Volumetric Image Projection on 9/11 (Clip from Censored Documentary)",
+     "l": "https://mes.fm/911truth-32-3d-volumetric-image-projection",
+     "d": "2026-12-14"
     },
     {
-     "t": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
-     "l": "https://mes.fm/yuri-bezmenov-ideological-subversion-quote",
-     "d": "2026-12-05"
+     "t": "Part 31: Feature Documentary: 9/11 Alchemy - A Big Idea by Wolf Clan Media",
+     "l": "https://mes.fm/911truth-31-alchemy-big-idea",
+     "d": "2026-12-14"
     }
    ]
   },
@@ -243,33 +243,33 @@
    "group": "hub",
    "url": "https://mes.fm/feeds/911.xml",
    "count": 50,
-   "updated": "2026-11-07T23:14:06-07:00",
-   "newest": "9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes",
+   "updated": "2026-12-14T00:19:20-07:00",
+   "newest": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
    "latest": [
     {
-     "t": "9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes",
-     "l": "https://mes.fm/911-contact-lens-melted",
-     "d": "2026-11-07"
+     "t": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
+     "l": "https://mes.fm/911truth-36-judy-wood-2007-new-hiroshima",
+     "d": "2026-12-14"
     },
     {
-     "t": "Part 33: Electromagnetic Field Interference on 9/11",
-     "l": "https://mes.fm/911truth-33-emf-911",
-     "d": "2026-11-07"
+     "t": "Part 35: Exterior Lobby Columns at Ground Level on 9/11",
+     "l": "https://mes.fm/911truth-35-exterior-lobby-columns",
+     "d": "2026-12-14"
     },
     {
-     "t": "Part 13: Helicopter Footage of the Twin Towers Turning to Dust (Fast Forward 45X Speed)",
-     "l": "https://mes.fm/911truth-13-helicopter-towers-dustification",
-     "d": "2026-11-04"
+     "t": "Part 34: Electromagnetic Interference during 2nd Impact on 9/11",
+     "l": "https://mes.fm/911truth-34-em-interference-2nd-impact",
+     "d": "2026-12-14"
     },
     {
-     "t": "Compilation of the 2nd \"Plane\" Impact and Giant Column of Fumes Thousands of Feet in the Air",
-     "l": "https://mes.fm/911-plane-compilation-fumes",
-     "d": "2026-11-03"
+     "t": "Part 32: 3D Volumetric Image Projection on 9/11 (Clip from Censored Documentary)",
+     "l": "https://mes.fm/911truth-32-3d-volumetric-image-projection",
+     "d": "2026-12-14"
     },
     {
-     "t": "Part 9: North & South Towers Literally Turning to Dust (Fast Forward 45X Speed)",
-     "l": "https://mes.fm/911truth-9-north-south-towers-dustification",
-     "d": "2026-11-03"
+     "t": "Part 31: Feature Documentary: 9/11 Alchemy - A Big Idea by Wolf Clan Media",
+     "l": "https://mes.fm/911truth-31-alchemy-big-idea",
+     "d": "2026-12-14"
     }
    ]
   },
@@ -320,34 +320,34 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/hutchison.xml",
-   "count": 19,
-   "updated": "2026-11-18T20:31:29-07:00",
-   "newest": "Hutchison Effect: Was Tom Sky's Experience a Mini Philadelphia Experiment?!",
+   "count": 50,
+   "updated": "2026-12-14T00:19:20-07:00",
+   "newest": "Hutchison Effect: 19 lb bushing levitates with linearly increasing acceleration – \"Hyperforce”",
    "latest": [
     {
-     "t": "Hutchison Effect: Was Tom Sky's Experience a Mini Philadelphia Experiment?!",
-     "l": "https://mes.fm/hutchison-tom-sky-testimony",
-     "d": "2026-11-18"
+     "t": "Hutchison Effect: 19 lb bushing levitates with linearly increasing acceleration – \"Hyperforce”",
+     "l": "https://mes.fm/hutchison-19-lb-bushing-hyperforce",
+     "d": "2026-12-14"
     },
     {
-     "t": "Epic HD photos of Hutchison Effect samples, including the aluminum bar with the thumb print",
-     "l": "https://mes.fm/hutchison-thumb-aluminum",
-     "d": "2026-11-18"
+     "t": "Hutchison Effect Compilation from 1988 to 1989",
+     "l": "https://mes.fm/hutchison-compilation-1988-1989",
+     "d": "2026-12-14"
     },
     {
-     "t": "John Hutchison Health Update and Press Release",
-     "l": "https://mes.fm/hutchison-health-press-release-2026",
-     "d": "2026-11-12"
+     "t": "Hutchison Effect: Timelapse of 5 Hours of Footage into 5 Minutes Reveals RARE Effects",
+     "l": "https://mes.fm/hutchison-5-hour-timelapse",
+     "d": "2026-12-14"
     },
     {
-     "t": "Imagining Motion: Pain, Cancer, RETURN, and Volition — conversation for John Hutchison",
-     "l": "https://mes.fm/imagining-motion",
-     "d": "2026-10-26"
+     "t": "Hutchison Effect: Clorox Bottle Compresses and Decompresses",
+     "l": "https://mes.fm/hutchison-clorox-bottle",
+     "d": "2026-12-14"
     },
     {
-     "t": "TURN, RETURN, and the Operator Differential — transcript for John Hutchison",
-     "l": "https://mes.fm/hutchison-nancy-turn-return",
-     "d": "2026-10-25"
+     "t": "Hutchison Effect: Steel Rod Bends, Levitates, and Flies Upwards",
+     "l": "https://mes.fm/hutchison-steel-rod-levitates",
+     "d": "2026-12-14"
     }
    ]
   },
@@ -398,34 +398,34 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/science.xml",
-   "count": 7,
-   "updated": "2026-11-06T14:41:24-07:00",
-   "newest": "Made a Sortable Database of All My Telegram Posts (26,000+ and Counting) 🤯💯",
+   "count": 20,
+   "updated": "2026-12-14T00:19:20-07:00",
+   "newest": "🔥#MESScience 4: Review of COVID-19 \"Virus\" Isolation Paper",
    "latest": [
     {
-     "t": "Made a Sortable Database of All My Telegram Posts (26,000+ and Counting) 🤯💯",
-     "l": "https://mes.fm/telegram-database",
-     "d": "2026-11-06"
+     "t": "🔥#MESScience 4: Review of COVID-19 \"Virus\" Isolation Paper",
+     "l": "https://mes.fm/messcience-4-covid-isolation-paper",
+     "d": "2026-12-14"
     },
     {
-     "t": "Space Shuttle Columbia Disaster Shook a House on Earth",
-     "l": "https://mes.fm/space-shuttle-columbia-disaster-shook-house",
-     "d": "2026-10-31"
+     "t": "🔥#MESScience 3: Overview of Biology",
+     "l": "https://mes.fm/messcience-3-biology",
+     "d": "2026-12-14"
     },
     {
-     "t": "Fungi Decomposin' Dog Poop 🦠💩👀",
-     "l": "https://mes.fm/fungi-poop",
-     "d": "2026-10-04"
+     "t": "🔥#MESScience 2: Vortex Math Part 1: Number Theory and Modular Arithmetic",
+     "l": "https://mes.fm/messcience-2-vortex-math",
+     "d": "2026-12-14"
     },
     {
-     "t": "USA Launches America.gov, an AI Chat Site for Government Services",
-     "l": "https://mes.fm/america-gov-ai-chat",
-     "d": "2026-10-01"
+     "t": "🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums",
+     "l": "https://mes.fm/messcience-1-powerball-gyroscope",
+     "d": "2026-12-14"
     },
     {
-     "t": "Dmitri Mendeleev Said He Came Up With the Periodic Table in a Dream",
-     "l": "https://mes.fm/mendeleev-chemical-table-dream",
-     "d": "2026-09-22"
+     "t": "The Magnetic Field Resembles the Electric Field of 2 Bound Charges",
+     "l": "https://mes.fm/magnetic-field-bound-charges",
+     "d": "2026-12-14"
     }
    ]
   },
@@ -476,24 +476,34 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/bg.xml",
-   "count": 3,
-   "updated": "2026-09-18T23:20:29-07:00",
-   "newest": "Bob Greenyer's Subscriber Calls Him a Rich Fake Con Man",
+   "count": 13,
+   "updated": "2026-12-14T00:19:20-07:00",
+   "newest": "Bob Greenyer \"analyzing\" MH370 cartoons vs MES analyzing MH370 cartoons",
    "latest": [
     {
-     "t": "Bob Greenyer's Subscriber Calls Him a Rich Fake Con Man",
-     "l": "https://mes.fm/bob-greenyer-con-man-subscriber",
-     "d": "2026-09-18"
+     "t": "Bob Greenyer \"analyzing\" MH370 cartoons vs MES analyzing MH370 cartoons",
+     "l": "https://mes.fm/bg-mh370-cartoons-vs-mes",
+     "d": "2026-12-14"
     },
     {
-     "t": "9/11 Revisionist Spammin' Dust Baggie Nonsense",
-     "l": "https://mes.fm/911-spammer-dust-baggie",
-     "d": "2026-09-18"
+     "t": "Bob Greenyer says steel firetruck is made of aluminum",
+     "l": "https://mes.fm/bg-steel-firetruck-aluminum",
+     "d": "2026-12-14"
     },
     {
-     "t": "9/11 Revisionist = 9/11 Spammer",
-     "l": "https://mes.fm/911-revisionist-spammer",
-     "d": "2026-09-07"
+     "t": "Trailer for MES Livestream 137: Send in the 9/11 Disinfo Clowns",
+     "l": "https://mes.fm/livestream-137-trailer-911-disinfo-clowns",
+     "d": "2026-12-14"
+    },
+    {
+     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+     "l": "https://mes.fm/judy-wood-dust-baggie-question",
+     "d": "2026-12-14"
+    },
+    {
+     "t": "Bob Greenyer makes a complete clown of himself as he tries to \"explain\" Dr. Judy Wood's book cover 🤡",
+     "l": "https://mes.fm/bg-judy-wood-book-cover",
+     "d": "2026-12-14"
     }
    ]
   },
@@ -505,34 +515,34 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/mh370.xml",
-   "count": 8,
-   "updated": "2026-11-12T14:25:45-07:00",
-   "newest": "Rolling Stone Wrote an Article on Ashton Forbes 😅",
+   "count": 15,
+   "updated": "2026-12-14T00:19:20-07:00",
+   "newest": "MH370 Teleportation Video Fakery: Contrails are Out of Sync with Plane",
    "latest": [
     {
-     "t": "Rolling Stone Wrote an Article on Ashton Forbes 😅",
-     "l": "https://mes.fm/ashton-forbes-rolling-stone",
-     "d": "2026-11-12"
+     "t": "MH370 Teleportation Video Fakery: Contrails are Out of Sync with Plane",
+     "l": "https://mes.fm/mh370-contrails-out-of-sync",
+     "d": "2026-12-14"
     },
     {
-     "t": "Project Blue Beam News: Politics talkin' UFOs and Aliens 🛸👽",
-     "l": "https://mes.fm/projectbluebeam-news-nov-2026",
-     "d": "2026-11-04"
+     "t": "MH370 Teleportation Video Fakery: Clouds Stock Footage Found!!",
+     "l": "https://mes.fm/mh370-clouds-stock-footage",
+     "d": "2026-12-14"
     },
     {
-     "t": "Tucker Carlson Jumps on the MH370 Teleportation Cartoons Bandwagon",
-     "l": "https://mes.fm/tucker-carlson-mh370-cartoons",
-     "d": "2026-10-20"
+     "t": "MH370 Teleportation Video Fakery: UFO Orb Hole in Cloud HOAX",
+     "l": "https://mes.fm/mh370-orb-hole-in-cloud",
+     "d": "2026-12-14"
     },
     {
-     "t": "MH370 Teleportation Cartoons are a Litmus Test for Spooks",
-     "l": "https://mes.fm/mh370-litmus-spooks",
-     "d": "2026-10-17"
+     "t": "MH370 Teleportation Video Fakery: UFO Orb Rotates Wrong Way",
+     "l": "https://mes.fm/mh370-orb-rotates-wrong-way",
+     "d": "2026-12-14"
     },
     {
-     "t": "Is Drew Ponder Ashton Forbes' AI MH370 Spam Bot?",
-     "l": "https://mes.fm/mh370-drew-ponder-spammer",
-     "d": "2026-10-08"
+     "t": "MH370 Teleportation Video Fakery: Duplicate Frames (NOT Video Compression)",
+     "l": "https://mes.fm/mh370-duplicate-frames",
+     "d": "2026-12-14"
     }
    ]
   },

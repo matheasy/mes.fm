@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 03:24:05 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 07:22:20 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Droplet</title>
+    <link>https://mes.fm/droplet</link>
+    <guid isPermaLink="true">https://mes.fm/droplet</guid>
+    <pubDate>Mon, 14 Dec 2026 07:22:20 GMT</pubDate>
+    <category>Tools</category>
+    <description>Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.</description>
+    <media:thumbnail url="https://mes.fm/img/droplet-logo.png"/>
+  </item>
   <item>
     <title>Hive Security Check</title>
     <link>https://mes.fm/hive-security</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Build with virtual bricks in 3D, start from example builds for kids and bridges, test how much weight your build holds and follow the steps with real bricks.</description>
     <media:thumbnail url="https://mes.fm/img/brick-builder-logo.png"/>
-  </item>
-  <item>
-    <title>Lüders Band Simulator</title>
-    <link>https://mes.fm/luders-bands</link>
-    <guid isPermaLink="true">https://mes.fm/luders-bands</guid>
-    <pubDate>Tue, 10 Nov 2026 17:51:47 GMT</pubDate>
-    <category>Calculators</category>
-    <description>Pull a mild steel bar and watch the yield band run along it at 55° while the force stays flat. Notches, machine stiffness, strain ageing.</description>
-    <media:thumbnail url="https://mes.fm/img/luders-bands-logo.png"/>
   </item>
 </channel>
 </rss>

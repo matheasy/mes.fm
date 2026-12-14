@@ -35,7 +35,7 @@ CAS_JS = ["/main_js/cas/cas-client.js?v=2", "/main_js/cas/cas-ui.js?v=2"]
 EXT_TAB = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/browser'>Extensions</a></li>"
 
 # simulator pages whose boxes (.fl-wrap, .lm-wrap, ...) get the shared View bar from main_js/stage-ctl.js
-STAGE_CTL = {"julia-set-explorer", "fluid-simulator", "light-in-a-medium", "black-hole-simulator", "mandelbrot", "buddhabrot", "time-dilation", "metric-tensor", "orbit-simulator", "double-pendulum", "electromagnetic-fields-simulator", "photoelectric-effect-simulator", "solar-system-today", "atomic-clock-simulator",
+STAGE_CTL = {"multibody-simulator", "julia-set-explorer", "fluid-simulator", "light-in-a-medium", "black-hole-simulator", "mandelbrot", "buddhabrot", "time-dilation", "metric-tensor", "orbit-simulator", "double-pendulum", "electromagnetic-fields-simulator", "photoelectric-effect-simulator", "solar-system-today", "atomic-clock-simulator",
              "michelson-morley-experiment", "faster-than-light-shadow-simulator", "fountain-clock", "magnetic-isopotentials", "hutchison-effect-simulator", "heart-simulator", "hand-anatomy", "neuron-simulator", "negative-index", "spin-simulator", "hologram", "maxwell-vortices","spin-wave-field", "spin-half", "quaternions", "crash-physics", "quantum", "quantum-tunneling", "quantum-double-slit", "quantum-entanglement", "hydrogen-atom", "quantum-calculator"}
 
 # PDF family nav (2026-10-16): Home = the PDF Tools hub, then the editor and the six tools, ahead of Calculators / Tools
@@ -809,6 +809,12 @@ APPS = {
     # dL/dt = torque with claim labels (textbook / derived here / model choice / estimate) + a Newton-Euler simulator (lib.js = MESGyro,
     # node: tool_apps_src/gyroscope-simulator-tests.js). Old version: git history before 2026-12-06. 2026-12-13: simplified to precession only (no nutation /
     # slowing), numbered equations with step-by-step proofs (details + pop-up), surface chips (ice ... glass, dimple), centre-of-mass path.
+    # MES Multibody Dynamics Simulator (2026-12-14, /edits eb7082020d18): planar rigid bodies + pins / welds / sliders / rods / gears / belts / chains / motion drivers,
+    # springs, DC motors, servos, penalty contact; Lagrange-multiplier solver with RK4 + projection (lib.js = MESMultibody, node-tested: tool_apps_src/multibody-simulator-tests.js).
+    "multibody-simulator": dict(title="MES Multibody Dynamics Simulator", page_title="Multibody Dynamics Simulator: Linkages, Gears, Engines and Suspension",
+                                tag="Build a machine. See every joint force.", accent="#1f6fb2", dark="#175a92", tint="#dbeafe",
+                                desc="A free multibody dynamics simulator: rigid parts joined by pins, sliders, welds, gears, belts and chains, with springs, dampers, motors and contact. Run a slider-crank engine, a four-bar linkage, a gear train, a planetary gear, a car suspension, a robot arm or Newton's cradle, or build your own, and plot joint forces, torques and energy.",
+                                js_v="1", pre_js=["/main_js/select-search.js?v=1"]),
     "gyroscope-simulator": dict(title="MES Gyroscope & Spinning Top", page_title="Spinning Top Precession Step by Step: Every Equation Proved and Simulated",
                                 tag="Why doesn't it fall? Every step worked out.", accent="#0e7490", dark="#155e75", tint="#cffafe",
                                 desc="How fast a spinning top precesses and where its centre of mass goes, worked out step by step: every equation proved with free body diagrams, on ice, Teflon, wood or glass, with a simulator that shows which laws it uses and checks each formula.",
