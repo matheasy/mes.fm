@@ -100,18 +100,18 @@
  ],
  "tools": [
   {
-   "href": "/hive-security",
-   "title": "Hive Security Check",
-   "icon": "/img/hive-security-logo.png",
-   "desc": "Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.",
-   "added": "2026-12-13",
-   "kind": "tool"
-  },
-  {
    "href": "/screenshot",
    "title": "Screenshot",
    "icon": "/img/screenshot-logo.png",
    "desc": "Capture your screen, a window or a tab, or paste a screenshot. Crop it, add arrows, boxes, text and numbered steps, blur private parts, copy or download.",
+   "added": "2026-12-13",
+   "kind": "tool"
+  },
+  {
+   "href": "/hive-security",
+   "title": "Hive Security Check",
+   "icon": "/img/hive-security-logo.png",
+   "desc": "Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.",
    "added": "2026-12-13",
    "kind": "tool"
   },
@@ -198,18 +198,18 @@
  ],
  "latest": [
   {
-   "href": "/hive-security",
-   "title": "Hive Security Check",
-   "icon": "/img/hive-security-logo.png",
-   "desc": "Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.",
-   "added": "2026-12-13",
-   "kind": "tool"
-  },
-  {
    "href": "/screenshot",
    "title": "Screenshot",
    "icon": "/img/screenshot-logo.png",
    "desc": "Capture your screen, a window or a tab, or paste a screenshot. Crop it, add arrows, boxes, text and numbered steps, blur private parts, copy or download.",
+   "added": "2026-12-13",
+   "kind": "tool"
+  },
+  {
+   "href": "/hive-security",
+   "title": "Hive Security Check",
+   "icon": "/img/hive-security-logo.png",
+   "desc": "Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.",
    "added": "2026-12-13",
    "kind": "tool"
   },
