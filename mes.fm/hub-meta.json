@@ -321,6 +321,11 @@
 "updated":"2026-12-07",
 "type":"Tool"
 },
+"/droplet":{
+"added":"2026-12-14",
+"updated":"2026-12-14",
+"type":"Game"
+},
 "/ductile-fracture-simulator":{
 "added":"2026-11-18",
 "updated":"2026-11-18",
@@ -715,6 +720,11 @@
 "added":"2026-09-01",
 "updated":"2026-12-13",
 "type":"Calculator"
+},
+"/multibody-simulator":{
+"added":"2026-12-14",
+"updated":"2026-12-14",
+"type":"Simulation"
 },
 "/narration":{
 "added":"2026-11-12",

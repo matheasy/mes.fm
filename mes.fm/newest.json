@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13",
+ "generated": "2026-12-14",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,22 @@
  ],
  "tools": [
   {
+   "href": "/multibody-simulator",
+   "title": "Multibody Dynamics Simulator",
+   "icon": "/img/multibody-simulator-logo.png",
+   "desc": "Linkages, a slider-crank engine, gears, belts and chains, a car suspension, a robot arm and Newton's cradle: build machines from rigid parts and plot every joint force, torque and energy.",
+   "added": "2026-12-14",
+   "kind": "tool"
+  },
+  {
+   "href": "/droplet",
+   "title": "Droplet",
+   "icon": "/img/droplet-logo.png",
+   "desc": "Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.",
+   "added": "2026-12-14",
+   "kind": "tool"
+  },
+  {
    "href": "/hive-security",
    "title": "Hive Security Check",
    "icon": "/img/hive-security-logo.png",
@@ -178,25 +194,25 @@
    "desc": "Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.",
    "added": "2026-12-09",
    "kind": "tool"
-  },
-  {
-   "href": "/notes",
-   "title": "Notes",
-   "icon": "/img/notes-logo.png",
-   "desc": "A OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, and record lessons as video. Import OneNote.",
-   "added": "2026-12-07",
-   "kind": "tool"
-  },
-  {
-   "href": "/crm",
-   "title": "CRM",
-   "icon": "/img/crm-logo.png",
-   "desc": "Contacts, companies, a drag-and-drop deals pipeline and follow-up reminders. Private, synced to your own cloud or Hive.",
-   "added": "2026-12-07",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/multibody-simulator",
+   "title": "Multibody Dynamics Simulator",
+   "icon": "/img/multibody-simulator-logo.png",
+   "desc": "Linkages, a slider-crank engine, gears, belts and chains, a car suspension, a robot arm and Newton's cradle: build machines from rigid parts and plot every joint force, torque and energy.",
+   "added": "2026-12-14",
+   "kind": "tool"
+  },
+  {
+   "href": "/droplet",
+   "title": "Droplet",
+   "icon": "/img/droplet-logo.png",
+   "desc": "Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.",
+   "added": "2026-12-14",
+   "kind": "tool"
+  },
   {
    "href": "/hive-security",
    "title": "Hive Security Check",
@@ -243,22 +259,6 @@
    "icon": "/img/world-war-odds-logo.png",
    "desc": "What prediction markets pay on Taiwan, NATO and Russia, nuclear tests and other big-power clashes, a calculator to combine them yourself, and the Doomsday Clock.",
    "added": "2026-12-11",
-   "kind": "tool"
-  },
-  {
-   "href": "/flight-simulator",
-   "title": "Flight Simulator",
-   "icon": "/img/flight-simulator-logo.png",
-   "desc": "Fly a light plane or a stunt jet in 3D: take off, race through ring courses and dogfight computer planes or friends online. Easy or realistic controls.",
-   "added": "2026-12-11",
-   "kind": "tool"
-  },
-  {
-   "href": "/iran-war-tracker",
-   "title": "Iran War Tracker",
-   "icon": "/img/iran-war-tracker-logo.png",
-   "desc": "A map of reported strikes both ways, each with its source, ships through the Strait of Hormuz each day, energy damage, oil prices, war costs, odds and news. In 13 languages.",
-   "added": "2026-12-10",
    "kind": "tool"
   }
  ]

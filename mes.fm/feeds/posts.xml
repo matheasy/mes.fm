@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 10 Dec 2026 02:53:13 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 07:03:35 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔</title>
+    <link>https://mes.fm/shooter-swastika-islamic-center</link>
+    <guid isPermaLink="true">https://mes.fm/shooter-swastika-islamic-center</guid>
+    <pubDate>Mon, 14 Dec 2026 07:03:35 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>An alleged 19 year old lone shooter allegedly shot up a Milwaukee Islamic center wearing body armor with a swastika and livestreaming it: the MES Truth Hive snap and Telegram post with two CNN screenshots.</description>
+    <media:thumbnail url="https://mes.fm/shooter-swastika-islamic-center/img/cnn-swastika-body-armor.jpg"/>
+  </item>
   <item>
     <title>Old Tent Gone, New Shed In 🏚🏠👀</title>
     <link>https://mes.fm/new-shed</link>
@@ -452,15 +461,6 @@
     <category>9/11 Truth</category>
     <description>Mark Conlon aka 9/11 Planes Research is back with a new Telegram channel, @planesresearch911. Mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://mes.fm/911planesresearch-telegram/img/planes-research.jpg"/>
-  </item>
-  <item>
-    <title>I Used Claude AI to Get My Flagged Funds Out of Hyperliquid</title>
-    <link>https://mes.fm/claude-hyperliquid-flagged-crypto</link>
-    <guid isPermaLink="true">https://mes.fm/claude-hyperliquid-flagged-crypto</guid>
-    <pubDate>Sun, 11 Oct 2026 19:22:28 GMT</pubDate>
-    <category>Crypto</category>
-    <description>MES used Claude AI to withdraw funds that the Hyperliquid crypto exchange had flagged: Claude confirmed the USDC arrived on Arbitrum with a read-only RPC check -- mirrored from the Hive blockchain and Telegram.</description>
-    <media:thumbnail url="https://mes.fm/claude-hyperliquid-flagged-crypto/img/claude-hyperliquid-flagged-crypto.jpg"/>
   </item>
 </channel>
 </rss>

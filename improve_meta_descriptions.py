@@ -40,6 +40,8 @@ BOILER_RE = re.compile(r"\s[–-]\s.+\s[–-]\s")  # "Title - Category - Site."
 GENERATED = {
     # build_math_article_mirrors.py (math tutorial article mirrors + their section-video pages; slugs in math_mirrors_src/articles.json)
     *[_s for _a in __import__("json").load(open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "math_mirrors_src", "articles.json"))) for _s in [_a["slug"]] + _a["children"]],
+    # build_hive_mirrors.py (Hive video post mirrors on the hub pages; slugs in experiments_mirrors_src/pages.json)
+    *[_p["slug"] for _p in __import__("json").load(open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "experiments_mirrors_src", "pages.json")))],
     # build_percentage_translations.py (the Percentage Calculator in es / pt / id / fr / de / hi / vi / tr / ja / ar)
     "calculadora-de-porcentaje", "calculadora-de-porcentagem", "kalkulator-persen", "calcul-pourcentage", "prozentrechner",
     "percentage-calculator-hindi", "tinh-phan-tram", "yuzde-hesaplama", "percent-keisan", "hasibat-nisba-mawiya",

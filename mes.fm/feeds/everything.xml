@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 03:24:05 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 07:03:35 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔</title>
+    <link>https://mes.fm/shooter-swastika-islamic-center</link>
+    <guid isPermaLink="true">https://mes.fm/shooter-swastika-islamic-center</guid>
+    <pubDate>Mon, 14 Dec 2026 07:03:35 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>An alleged 19 year old lone shooter allegedly shot up a Milwaukee Islamic center wearing body armor with a swastika and livestreaming it: the MES Truth Hive snap and Telegram post with two CNN screenshots.</description>
+    <media:thumbnail url="https://mes.fm/shooter-swastika-islamic-center/img/cnn-swastika-body-armor.jpg"/>
+  </item>
   <item>
     <title>Hive Security Check</title>
     <link>https://mes.fm/hive-security</link>
@@ -722,15 +731,6 @@
     <category>Calculators</category>
     <description>Is it prime? Prime factors, divisors, coprime, GCD and LCM, the sieve and the prime spiral.</description>
     <media:thumbnail url="https://mes.fm/img/primes-logo.png"/>
-  </item>
-  <item>
-    <title>Quantum Calculators</title>
-    <link>https://mes.fm/quantum-calculator</link>
-    <guid isPermaLink="true">https://mes.fm/quantum-calculator</guid>
-    <pubDate>Tue, 10 Nov 2026 17:31:19 GMT</pubDate>
-    <category>Calculators</category>
-    <description>de Broglie wavelength, photon energy, the uncertainty principle, tunnelling probability, particle in a box, the Bohr model, Compton shift and blackbody radiation, with every formula shown.</description>
-    <media:thumbnail url="https://mes.fm/img/quantum-logo.png"/>
   </item>
 </channel>
 </rss>

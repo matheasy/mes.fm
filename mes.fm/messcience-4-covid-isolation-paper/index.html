@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In MESScience 4 I go over a thorough review of the main paper claiming isolation of the &quot;virus&quot; that causes COVID 19.">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/messcience-4-covid-isolation-paper" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Science">
+  <meta property="og:url" content="https://mes.fm/messcience-4-covid-isolation-paper">
+  <meta property="og:title" content="🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper">
+  <meta property="og:description" content="In MESScience 4 I go over a thorough review of the main paper claiming isolation of the &quot;virus&quot; that causes COVID 19.">
+  <meta property="og:image" content="https://i.ytimg.com/vi/cvDO85Rw4d8/maxresdefault.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper">
+  <meta name="twitter:description" content="In MESScience 4 I go over a thorough review of the main paper claiming isolation of the &quot;virus&quot; that causes COVID 19.">
+  <meta name="twitter:image" content="https://i.ytimg.com/vi/cvDO85Rw4d8/maxresdefault.jpg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/science-logo.png?v=1.0" type="image/png" />
+  <title>🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper | MES Science</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .ad-slot {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin: 0.4em 0 0.1em;
+    }
+
+    .page-subtitle {
+      font-size: 0.85em;
+      opacity: 0.75;
+      margin-bottom: 1.4em;
+    }
+
+    article p {
+      margin: 0 0 1em;
+    }
+
+    .source-list {
+      margin: 0 0 1.2em;
+      padding-left: 1.3em;
+    }
+
+    .source-list li {
+      margin: 0 0 0.5em;
+    }
+
+    .source-list li ul {
+      margin: 0.4em 0 0;
+      padding-left: 1.3em;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-top 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed video,
+    .video-embed iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-top: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .timestamps {
+      margin: 0 0 1.4em;
+      font-size: 0.92em;
+    }
+
+    .timestamps summary {
+      cursor: pointer;
+      font-weight: bold;
+      margin-bottom: 0.6em;
+    }
+
+    .timestamps ul {
+      margin: 0.3em 0;
+      padding-left: 1.3em;
+    }
+
+    .timestamps li {
+      margin: 0 0 0.35em;
+    }
+
+    .written-solution {
+      margin: 0 0 1.6em;
+    }
+
+    .written-solution > summary {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1.15em;
+      margin-bottom: 0.4em;
+    }
+
+    .written-solution .ws-note {
+      font-size: 0.85em;
+      opacity: 0.75;
+      margin: 0.4em 0 1.2em;
+    }
+
+    .written-solution h3 {
+      font-size: 1.05em;
+      margin: 1.4em 0 0.4em;
+    }
+
+    .written-solution p { margin: 0 0 1em; }
+
+    .sol-image {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+      margin: 0.6em 0 1.2em;
+      cursor: zoom-in;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    .retrieved-note {
+      font-size: 0.85em;
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.4em; }
+      body { padding: 0 12px 40px; }
+    }
+
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+
+    /* "Part of" strip under the nav bar: links back to the full main article
+       page (playlist + written notes) at this problem's section. */
+    .part-of { margin: 14px 0 0; padding: 0.55em 0.9em; border-radius: 6px; font-size: 0.9em; border: 1px solid rgba(128, 128, 128, 0.4); }
+    .part-of a { font-weight: bold; }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the video timestamps scale -- headings, buttons and the
+       video stay fixed. rem so nested lists don't compound. */
+    .container article :is(p, li, blockquote):not(.video-embed *) { font-size: calc(1rem * var(--ts, 1)); }
+    .container article .timestamps li { font-size: calc(0.92rem * var(--ts, 1)); }
+    .container article .written-solution .ws-note { font-size: calc(0.85rem * var(--ts, 1)); }
+    .page-subtitle { font-size: calc(0.85rem * var(--ts, 1)); }
+  /* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+
+    /* page-specific rules carried over from the previous layout */
+    article ul {
+      margin: 0 0 1em;
+      padding-left: 1.4em;
+    }
+    article li {
+      margin: 0 0 0.4em;
+    }
+    article li ul {
+      margin: 0.4em 0 0;
+    }
+    .post-body img,
+    article img {
+      cursor: zoom-in;
+    }
+    .screenshot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 0.6em 0 1.4em;
+    }
+    .screenshot-grid img {
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+    }
+
+    /* build_hive_mirrors.py */
+    .hive-notes img { max-width: 100%; height: auto; border-radius: 4px; }
+    .hive-notes table { display: block; max-width: 100%; overflow-x: auto; }
+    .hive-notes blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 4px solid #277bb6; background: rgba(39,123,182,0.07); }
+    body.dark .hive-notes blockquote { border-left-color: #6cb6f5; background: rgba(108,182,245,0.08); }
+    .hive-notes iframe { max-width: 100%; }
+    article a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    article { overflow-wrap: anywhere; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+  <link rel="stylesheet" href="/main_js/shot-layout.css?v=1">
+
+  <meta name="mes:hive" content="mes/messcience-4-review-of-covid-19-virus-isolation-paper">
+<!-- MES-ASIDE-HEAD --><link rel="stylesheet" href="/main_js/aside.css?v=2"><script>try{if(localStorage.getItem('asideSide')==='left')document.documentElement.classList.add('aside-left')}catch(e){}try{if(localStorage.getItem('pageWide')==='1')document.documentElement.classList.add('page-wide')}catch(e){}try{if(localStorage.getItem('pageMode')==='theatre')document.documentElement.classList.add('page-theatre')}catch(e){}try{if(localStorage.getItem('asideHidden')==='1')document.documentElement.classList.add('aside-hidden')}catch(e){}</script><!-- /MES-ASIDE-HEAD --></head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/science" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/science-logo.png"></a>
+  <a class="compact-nav-title" href="/science" tabindex="-1">MES Science</a>
+  <ul class="compact-nav-links">
+    <li><a href="/math" tabindex="-1">Math Tutorials</a></li>
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+
+  <div class="container has-aside">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/science"><img class="site-brand-logo" src="/img/science-logo.png" width="88" height="88" alt="MES Science logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/science">MES Science</a><p class="site-brand-tag">Links, videos and posts on science topics.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/911">9/11 Truth</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/911spooks">9/11 Spooks</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/hutchison">Hutchison Effect</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://mes.fm/shop">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href='/science'>Science</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/science-posts'>Posts</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/science-videos'>Videos</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/science-tutorials'>Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/physics'>Physics</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/math'>Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/calculators'>Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/tools'>Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/mobile-apps'>Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href='/puzzles'>Puzzles</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a target="_self" class="info-bar__item__text" href='/memes'>Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' rel="nofollow" href='https://matheasy.substack.com/'>Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='https://mes.fm/shop'>Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='/donate'>Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+    <!-- MES-COLS-START --><div class="mes-cols"><div class="mes-col-main"><div class="part-of">Part of <a href="https://mes.fm/science">MES Science</a> &middot; <a href="https://mes.fm/science-tutorials">Tutorials</a></div>
+
+    <h1>🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper</h1>
+    <div class="page-subtitle">Video &middot; June 5, 2023 &middot; mirrored from the <a href="https://peakd.com/hive-128780/@mes/messcience-4-review-of-covid-19-virus-isolation-paper" target="_blank" rel="noopener">Hive blockchain</a></div>
+
+    <article>
+      <div class="video-embed" id="videoEmbed" google-side-rail-overlap="false">
+        <video id="pVideo" controls playsinline preload="metadata" poster="https://i.ytimg.com/vi/cvDO85Rw4d8/maxresdefault.jpg"></video>
+        <button class="theater-toggle-btn" id="wideToggle" type="button" aria-pressed="false" style="top:46px;">Wide View</button>
+        <button class="theater-toggle-btn" id="theaterToggle" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button>
+        <a class="video-badge" href="https://3speak.tv/watch?v=mes/nffierng" target="_blank" rel="noopener">View on 3Speak &nearr;</a>
+      </div>
+
+      <div class="hive-notes">
+<p>In #MESScience 4 I go over a thorough review of the main paper claiming isolation of the &quot;virus&quot; that causes COVID-19. I also go over an overview of the mainstream narrative on COVID-19 and the supposed cases and death figures. I ask the artificial intelligence (AI) chatbot ChatGPT to give me a link to the &quot;main paper&quot; on COVID-19 &quot;virus&quot; isolation, to which it gives out the paper titled &quot;A Novel Coronavirus from Patients with Pneumonia in China, 2019&quot; by Zhu et al published on January 24, 2020 in The New England Journal of Medicine: <a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017">https://www.nejm.org/doi/full/10.1056/NEJMoa2001017</a></p>
+<p>I go over every sentence of the above paper, provide context, and expand on technical terms where necessary. I also go over an overview of the mainstream explanation on nucleic acids, genomes, and cell theory to better grasp the claims in the paper. In the paper, a handful of patients from Wuhan, China on December 2019 reported pneumonia (or inflammation of the lungs) of &quot;unknown cause&quot;, to which the China Center of Disease Control (China CDC) sent a rapid response team to investigate. The paper outlines the results of the investigation.</p>
+<p>After examining the paper in detail, it is clear that there are more assumptions than actual common sense isolation of a &quot;virus&quot;. The paper specifies genetic sequencing technology was used as the basis for their claim of a new &quot;virus&quot;, and they do this by looking for common sequences of other &quot;coronaviruses&quot; in global databases. The physical laboratory experiments performed involved taking patient airway lung fluid, then mixing with chemicals, centrifuging, and assuming the supernatant has the &quot;virus&quot; inside. The supernatant and cell cultures were then heavily processed, stained with heavy metals, embedded in resin, cut in ultrathin sections, and then placed in high-powered electron microscopes. The results show blurry, dead, black and white particles, which are assumed to be the &quot;virus&quot;. In my opinion, the paper was not convincing in the slightest that any actual particle was &quot;isolated&quot;, and much less a &quot;disease causing virus&quot;. Further study will be required to examine the genetic sequencing science that is used to claim the existence of these so-called &quot;viruses&quot;.</p>
+<p>The topics covered as well as their timestamps are listed below. </p>
+<ul>
+<li>Introduction: <a class="ts-link" data-t="0" href="https://youtu.be/cvDO85Rw4d8?t=0">0:00</a></li>
+<li>#MESScience Video Series: <a class="ts-link" data-t="85" href="https://youtu.be/cvDO85Rw4d8?t=85">1:25</a></li>
+<li>MES Research Note: <a class="ts-link" data-t="171" href="https://youtu.be/cvDO85Rw4d8?t=171">2:51</a></li>
+<li>Topics to Cover: <a class="ts-link" data-t="205" href="https://youtu.be/cvDO85Rw4d8?t=205">3:25</a></li>
+</ul>
+<ol>
+<li>Mainstream Overview of COVID-19: <a class="ts-link" data-t="310" href="https://youtu.be/cvDO85Rw4d8?t=310">5:10</a></li>
+<li>ChatGPT on the Main Paper on COVID Virus Isolation: <a class="ts-link" data-t="1127" href="https://youtu.be/cvDO85Rw4d8?t=1127">18:47</a></li>
+<li>Paper: A Novel Coronavirus from Patients with Pneumonia in China, 2019: <a class="ts-link" data-t="1297" href="https://youtu.be/cvDO85Rw4d8?t=1297">21:37</a></li>
+<li>Paper Abstract: 23:30<ul>
+<li>Summary: <a class="ts-link" data-t="2012" href="https://youtu.be/cvDO85Rw4d8?t=2012">33:32</a></li>
+</ul>
+</li>
+<li>Paper Introduction: 34:40<ul>
+<li>Summary: <a class="ts-link" data-t="2791" href="https://youtu.be/cvDO85Rw4d8?t=2791">46:31</a></li>
+</ul>
+</li>
+<li>Quick Overview of Nucleic Acids and Genomes: <a class="ts-link" data-t="2906" href="https://youtu.be/cvDO85Rw4d8?t=2906">48:26</a></li>
+<li>Paper Methods<ul>
+<li>Detecting &quot;Viruses&quot;: 58:43<ul>
+<li>Summary: <a class="ts-link" data-t="4207" href="https://youtu.be/cvDO85Rw4d8?t=4207">1:10:07</a></li>
+</ul>
+</li>
+<li>Isolating the &quot;Virus&quot;: 1:13:04<ul>
+<li>Summary: <a class="ts-link" data-t="5619" href="https://youtu.be/cvDO85Rw4d8?t=5619">1:33:39</a></li>
+</ul>
+</li>
+<li>Electron Microscope Preparation: 1:37:01<ul>
+<li>Summary: <a class="ts-link" data-t="6371" href="https://youtu.be/cvDO85Rw4d8?t=6371">1:46:11</a></li>
+</ul>
+</li>
+<li>Sequencing the &quot;Virus&quot;: 1:48:11<ul>
+<li>Summary: <a class="ts-link" data-t="6943" href="https://youtu.be/cvDO85Rw4d8?t=6943">1:55:43</a></li>
+</ul>
+</li>
+<li>RNA Assumed to be from a &quot;Virus&quot;: 1:56:48<ul>
+<li>Summary: <a class="ts-link" data-t="7209" href="https://youtu.be/cvDO85Rw4d8?t=7209">2:00:09</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Paper Results<ul>
+<li>Patient Results: 2:01:34<ul>
+<li>Summary: <a class="ts-link" data-t="7756" href="https://youtu.be/cvDO85Rw4d8?t=7756">2:09:16</a></li>
+</ul>
+</li>
+<li>Detection and Isolation of a New &quot;Virus&quot;: 2:10:57<ul>
+<li>Summary: <a class="ts-link" data-t="8853" href="https://youtu.be/cvDO85Rw4d8?t=8853">2:27:33</a></li>
+</ul>
+</li>
+<li>Genetic Characterization of the &quot;Virus&quot;: 2:33:19<ul>
+<li>Summary: <a class="ts-link" data-t="9755" href="https://youtu.be/cvDO85Rw4d8?t=9755">2:42:35</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Paper Discussion: 2:44:08<ul>
+<li>Summary: <a class="ts-link" data-t="10501" href="https://youtu.be/cvDO85Rw4d8?t=10501">2:55:01</a></li>
+</ul>
+</li>
+<li>MES Summary: 2:58:10<ul>
+<li>MES Conclusions: <a class="ts-link" data-t="11408" href="https://youtu.be/cvDO85Rw4d8?t=11408">3:10:08</a></li>
+</ul>
+</li>
+</ol>
+<p>Stay tune for #MESScience Part 5...</p>
+<p>Download Video Notes: <a target="_blank" rel="noopener" href="https://1drv.ms/b/s!As32ynv0LoaIieFrmN8-j483bZv0OQ?e=MiN3gi">https://1drv.ms/b/s!As32ynv0LoaIieFrmN8-j483bZv0OQ?e=MiN3gi</a></p>
+<p>View video notes on the Hive blockchain: <a target="_blank" rel="noopener" href="https://peakd.com/hive-128780/@mes/messcience-4-review-of-covid-19-virus-isolation-paper">https://peakd.com/hive-128780/@mes/messcience-4-review-of-covid-19-virus-isolation-paper</a></p>
+<p>View video sections playlist: <a target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=PLai3U8-WIK0E4aQ_cq4ZDD2WGiDU5vVgx">https://www.youtube.com/playlist?list=PLai3U8-WIK0E4aQ_cq4ZDD2WGiDU5vVgx</a></p>
+<p>View the full #MESScience series: <a target="_blank" rel="noopener" href="http://mes.fm/science-playlist">http://mes.fm/science-playlist</a></p>
+<hr>
+<h3>Watch video on:</h3>
+<ul>
+<li>3Speak: <a target="_blank" rel="noopener" href="https://3speak.tv/watch?v=mes/nffierng">https://3speak.tv/watch?v=mes/nffierng</a></li>
+<li>Odysee: <a target="_blank" rel="noopener" href="https://odysee.com/@mes:8/MESScience-4-Review-of-COVID-19-Virus-Isolation-Paper:a">https://odysee.com/@mes:8/MESScience-4-Review-of-COVID-19-Virus-Isolation-Paper:a</a></li>
+<li>BitChute: <a target="_blank" rel="noopener" href="https://www.bitchute.com/video/UmzzyzSXT0Oi/">https://www.bitchute.com/video/UmzzyzSXT0Oi/</a></li>
+<li>Rumble: <a target="_blank" rel="noopener" href="https://rumble.com/v2s9cdm-messcience-4-review-of-covid-19-virus-isolation-paper.html">https://rumble.com/v2s9cdm-messcience-4-review-of-covid-19-virus-isolation-paper.html</a></li>
+<li>DTube: <a target="_blank" rel="noopener" href="https://d.tube/#!/v/mes/8h9wphs754v">https://d.tube/#!/v/mes/8h9wphs754v</a></li>
+<li>YouTube: <a target="_blank" rel="noopener" href="https://youtu.be/9bUJBqouqXs">https://youtu.be/cvDO85Rw4d8</a></li>
+</ul>
+<hr>
+<h3>View Video Notes Below!</h3>
+<hr>
+<blockquote>
+<p>Download these notes: Link is in video description.
+View these notes as an article: <a target="_blank" rel="noopener" href="https://peakd.com/@mes">https://peakd.com/@mes</a>
+Subscribe via email: <a target="_blank" rel="noopener" href="http://mes.fm/subscribe">http://mes.fm/subscribe</a>
+Donate! :) <a target="_blank" rel="noopener" href="https://mes.fm/donate">https://mes.fm/donate</a>
+Buy MES merchandise! <a target="_blank" rel="noopener" href="https://mes.fm/store">https://mes.fm/store</a> 
+More links: <a target="_blank" rel="noopener" href="https://linktr.ee/matheasy">https://linktr.ee/matheasy</a>
+<strong>Follow my research in real-time on my MES Links Telegram:</strong> <a target="_blank" rel="noopener" href="https://t.me/meslinks">https://t.me/meslinks</a>
+Subscribe to MES Truth: <a target="_blank" rel="noopener" href="https://mes.fm/truth">https://mes.fm/truth</a></p>
+<p>Reuse of my videos:</p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.</li>
+</ul>
+<p>Fight back against censorship:</p>
+<ul>
+<li>Bookmark sites/channels/accounts and check periodically</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p>Recommended Books:</p>
+<ul>
+<li>&quot;Where Did the Towers Go?&quot; by Dr. Judy Wood: <a target="_blank" rel="noopener" href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a></li>
+</ul>
+<p>Join my forums!</p>
+<ul>
+<li>Hive community: <a target="_blank" rel="noopener" href="https://peakd.com/c/hive-128780">https://peakd.com/c/hive-128780</a></li>
+<li>Reddit: <a target="_blank" rel="noopener" href="https://reddit.com/r/AMAZINGMathStuff">https://reddit.com/r/AMAZINGMathStuff</a></li>
+<li>Discord: <a target="_blank" rel="noopener" href="https://mes.fm/chatroom">https://mes.fm/chatroom</a></li>
+</ul>
+<p>Follow along my epic video series:</p>
+<ul>
+<li>#MESScience: <a target="_blank" rel="noopener" href="https://mes.fm/science-playlist">https://mes.fm/science-playlist</a></li>
+<li>#MESExperiments: <a target="_blank" rel="noopener" href="https://peakd.com/mesexperiments/@mes/list">https://peakd.com/mesexperiments/@mes/list</a></li>
+<li>#AntiGravity: <a target="_blank" rel="noopener" href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></li>
+</ul>
+<p>-- See Part 6 for my Self Appointed PhD and #MESDuality breakthrough concept!</p>
+<ul>
+<li>#FreeEnergy: <a target="_blank" rel="noopener" href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a></li>
+<li>#PG (YouTube-deleted series): <a target="_blank" rel="noopener" href="https://peakd.com/pg/@mes/videos">https://peakd.com/pg/@mes/videos</a></li>
+</ul>
+<hr>
+<p>NOTE #1: If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- MES tutorial: <a target="_blank" rel="noopener" href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain #Hive</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p>Browser extension recommendations: </p>
+<ul>
+<li>Increase video speed: <a target="_blank" rel="noopener" href="https://mes.fm/videospeed-extension">https://mes.fm/videospeed-extension</a></li>
+<li>Increase video audio: <a target="_blank" rel="noopener" href="https://mes.fm/volume-extension">https://mes.fm/volume-extension</a></li>
+<li>Text to speech: <a target="_blank" rel="noopener" href="https://mes.fm/speech-extension">https://mes.fm/speech-extension</a>
+--Android app: <a target="_blank" rel="noopener" href="https://mes.fm/speech-android">https://mes.fm/speech-android</a></li>
+</ul>
+</blockquote>
+<hr>
+<h1>🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper</h1>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/23vsdDb1ZoQwH82DrgshNXudLLVuJDzmQcQnNZZqEC8p2ZseBnxkneDGMNDj5fdowV8T6.jpeg" alt="COVID Virus Isolation.jpeg"></p>
+<h3>#MESScience Video Series</h3>
+<p>Here is a list of the MES Science videos that I have done so far, which include links to the corresponding Hive posts and YouTube sections playlists:</p>
+<p><a target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=PLai3U8-WIK0GhjCHmTw1XbqMD_EdVKdd9">MES Science Tutorials</a>
+     - YouTube playlist short URL: <a target="_blank" rel="noopener" href="http://mes.fm/science-playlist">mes.fm/science-playlist</a></p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://mes.fm/messcience-1-powerball-gyroscope">How Does a Powerball Gyroscope Work? + Gyros are Inverted Pendulums</a></li>
+<li><a target="_blank" rel="noopener" href="https://mes.fm/messcience-2-vortex-math">Vortex Math Part 1: Number Theory and Modular Arithmetic</a></li>
+<li><a target="_blank" rel="noopener" href="https://mes.fm/messcience-3-biology">Overview of Biology</a><ul>
+<li><a target="_blank" rel="noopener" href="https://youtu.be/9qztFaK8kmQ">Progress and Update (Regarding COVID-19 and Masks video)</a></li>
+</ul>
+</li>
+<li>Review of COVID-19 Virus Isolation Paper (Current Video)<ul>
+<li><a target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=PLai3U8-WIK0E4aQ_cq4ZDD2WGiDU5vVgx">Playlist</a></li>
+</ul>
+</li>
+</ol>
+<h3>MES Research Note</h3>
+<p>In this video, I go over a methodical examination of the main paper on COVID &quot;virus&quot; isolation. </p>
+<p>The reason for this methodical approach is that it helps me to learn and understand the paper while also presenting it to the public. </p>
+<p>So, while it may be a long and tedious video, I believe it will better crystalize the mainstream science involved in the fear-mongering of a new &quot;deadly virus&quot; that requires us to obey &quot;health authorities&quot;. </p>
+<p>And with that, buckle up folks!</p>
+<h2>Topics to Cover</h2>
+<ol>
+<li>Mainstream Overview of COVID-19</li>
+<li>ChatGPT on the Main Paper on COVID Virus Isolation</li>
+<li>Paper: A Novel Coronavirus from Patients with Pneumonia in China, 2019</li>
+<li>Paper Abstract<ul>
+<li>Summary</li>
+</ul>
+</li>
+<li>Paper Introduction<ul>
+<li>Summary</li>
+</ul>
+</li>
+<li>Quick Overview of Nucleic Acids and Genomes</li>
+<li>Paper Methods:<ul>
+<li>Detecting &quot;Viruses&quot;<ul>
+<li>Summary</li>
+</ul>
+</li>
+<li>Isolating the &quot;Virus&quot;<ul>
+<li>Summary</li>
+</ul>
+</li>
+<li>Electron Microscope Preparation<ul>
+<li>Summary</li>
+</ul>
+</li>
+<li>Sequencing the &quot;Virus&quot;<ul>
+<li>Summary</li>
+</ul>
+</li>
+<li>RNA Assumed to be from a &quot;Virus&quot;<ul>
+<li>Summary</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Paper Results<ul>
+<li>Patient Results<ul>
+<li>Summary</li>
+</ul>
+</li>
+<li>Detection and Isolation of a New &quot;Virus&quot;<ul>
+<li>Summary</li>
+</ul>
+</li>
+<li>Genetic Characterization of the &quot;Virus&quot;<ul>
+<li>Summary</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Paper Discussion<ul>
+<li>Summary</li>
+</ul>
+</li>
+<li>MES Summary<ul>
+<li>MES Conclusions</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h1>Mainstream Overview of COVID-19</h1>
+<p>Let&#39;s first go over the mainstream overview of COVID-19, as summarized by the main mainstream narrative machine: Wikipedia. </p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/COVID-19">https://en.wikipedia.org/wiki/COVID-19</a>
+<strong>Retrieved:</strong> 12 March 2023
+<strong>Archive:</strong> <a target="_blank" rel="noopener" href="https://archive.ph/wip/2Ixfp">https://archive.ph/wip/2Ixfp</a></p>
+<p><strong>Coronavirus disease 2019 (COVID-19)</strong> is a contagious disease caused by a virus, the severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2). The first known case was identified in Wuhan, China, in December 2019.<sup>[5]</sup> The disease quickly spread worldwide, resulting in the COVID-19 pandemic.</p>
+<p>The symptoms of COVID‑19 are variable but often include fever,<sup>[6]</sup> cough, headache,<sup>[7]</sup> fatigue, breathing difficulties, loss of smell, and loss of taste.<sup>[8][9][10]</sup> Symptoms may begin one to fourteen days after exposure to the virus. <strong>At least a third of people</strong> who are infected do not develop noticeable symptoms.<sup>[11]</sup> Of those who develop symptoms noticeable enough to be classified as patients, most (81%) develop mild to moderate symptoms (up to mild pneumonia), while 14% develop severe symptoms (dyspnea, hypoxia, or more than 50% lung involvement on imaging), and 5% develop critical symptoms (respiratory failure, shock, or multiorgan dysfunction).<sup>[12]</sup> Older people are at a higher risk of developing severe symptoms. Some people continue to experience a range of effects (long COVID) for months after recovery, and damage to organs has been observed.<sup>[13]</sup> Multi-year studies are underway to further investigate the long-term effects of the disease.<sup>[13]</sup></p>
+</blockquote>
+<blockquote>
+<p>Frequency: 676,609,955 cases
+Deaths: 6,881,955</p>
+</blockquote>
+<p>Note that the world population is currently at about <a target="_blank" rel="noopener" href="https://archive.ph/b9hMk">8.021 billion</a>.</p>
+<p>Here is a % breakdown I made of the above figures.</p>
+<blockquote>
+<p><strong>Microsoft Excel file:</strong> <a target="_blank" rel="noopener" href="https://1drv.ms/x/s!As32ynv0LoaIicY538vo6cxFlyYBxw?e=HKYK1T">https://1drv.ms/x/s!As32ynv0LoaIicY538vo6cxFlyYBxw?e=HKYK1T</a>
+<strong>Retrieved:</strong> 14 March 2023</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8DBnQF2rBSJWrVU5DYKQsRhdh936Eho377Y177grJ5Pz1fkMYBXe3dBZ5SwsUoNMNR.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvh2YADKR6SRYLHqqZ5LiBoTDJVC4RXhtgUPwsNLRqwQHRqj8CU6QNHrG4fwA1.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo2BTut2pYXxuUPQiWyV8TZYxRion72yUpodwhsjkL7kgTTtsv9Mgcwf7rhi3gUevPX.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySNdx8DNdxdoDN2F1HbAzascyuQbgD9eSLd94XztPtCn4nX52jYGx9pc3H2BAP.png" alt="image.png"></p>
+<p>These are some big, but highly questionable numbers that need further investigation.</p>
+<p>The Wikipedia article references the following paper on the &quot;Patient Zero&quot;.</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.wsj.com/articles/in-hunt-for-covid-19-origin-patient-zero-points-to-second-wuhan-market-11614335404">https://www.wsj.com/articles/in-hunt-for-covid-19-origin-patient-zero-points-to-second-wuhan-market-11614335404</a>
+<strong>Retrieved:</strong> 14 March 2023
+<strong>Archive:</strong> <a target="_blank" rel="noopener" href="https://archive.is/wip/yw2Cr">https://archive.is/wip/yw2Cr</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/245wYLX7b72rYnWmjyB41TSGYp1q2sw2pXN3UsChCnERZd4jEYNGNoFV4mnjvrXJCqfKg.png" alt="image.png"></p>
+<blockquote>
+<p>&quot;His parents shopped&quot; at a Wuhan seafood market.</p>
+</blockquote>
+<p>The &quot;virus&quot; that is blamed for the above questionable statistics is the Severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2):</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/SARS-CoV-2">https://en.wikipedia.org/wiki/SARS-CoV-2</a>
+<strong>Retrieved:</strong> 14 March 2023
+<strong>Archive:</strong> <a target="_blank" rel="noopener" href="https://archive.is/wip/770NE">https://archive.is/wip/770NE</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoCbMm2AAKkUESLVxK9K9bYLnPDFXMH1mTdkGx129a3A32fpG6oYJg2vuPWxW9EfPCc.png" alt="image.png">
+Colourised transmission electron micrograph of SARS-CoV-2 virions with visible coronae</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/244UzbZPTjYc2Ea7Pii7iRtUjGVJDXzjo38Xw8ivAVq6t7GdPzx3m3ChopBytQZkxtz81.png" alt="image.png">
+Model of the external structure of the SARS-CoV-2 virion<sup>[1]</sup></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w3EdV4NvmqCrLNxtr9Y6XVLineiTjWVSCGBtTuH5UwWujDjdRsBFFYNcR2ZEdhbvocN.png" alt="image.png">
+Transmission of SARS-CoV-1 and SARS‑CoV‑2 from mammals as biological carriers to humans</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EpJXcuGQe8Qs77aA7xWWQtMGh3JwGMbwgxSaTPGfWHRvYLRQVu8zpr4m2G21FQe1Jpm.png" alt="image.png">
+Samples taken from Rhinolophus sinicus, a species of horseshoe bats, show an 80% resemblance to SARS‑CoV‑2.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23viTTnT4eKof2ZwBKDS43Fg5kufwPoWisgwzaRDyqVCSBRNGLb7JTgFxvYPqfBZuDktm.png" alt="image.png">
+Genomic organisation of isolate Wuhan-Hu-1, the earliest sequenced sample of SARS-CoV-2
+	</p>
+<blockquote>
+<p><strong>NCBI genome ID:</strong>	86693
+<strong>Genome size:</strong> 29,903 bases
+<strong>Year of completion:</strong>	2020</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/AJms1VFkTMRv26Sfn6p8TEg4gv9DJCXgTVZDfZMDxtxsg8ZKnoHm3DNP7FDZm9v.png" alt="image.png">
+Transmission electron micrograph of SARS‑CoV‑2 virions (red) isolated from a patient during the COVID-19 pandemic</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRLAvwSnnNmixkWLkC4jEHD7oZsJxhgzUmwXodKN8mr6oPbEkXBe7ciYLuZrv964WCP.png" alt="image.png">
+A phylogenetic tree based on whole-genome sequences of SARS-CoV-2 and related coronaviruses</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uQrRS5STu6Y3h3abqWLqTGZnyyj7hAZv7QeG4xDPnSwJwBe7fcsr1vqzybH3cpWf8V3.png" alt="image.png">
+Digitally colourised scanning electron micrographs of SARS-CoV-2 virions (yellow) emerging from human cells cultured in a laboratory</p>
+<hr>
+<h1>ChatGPT on the Main Paper on COVID &quot;Virus&quot; Isolation</h1>
+<p>With the rise of Artificial Intelligence (AI), it is now quicker to gather and synthesize mainstream information.</p>
+<p>I say &quot;mainstream&quot; because ChatGPT, like Wikipedia, is biased towards information that is already widely held by the mainstream institutions and public at large.</p>
+<p>For mainstream information, I mainly cite Wikipedia, but where it comes up short, I have found that ChatGPT helps fill in the gaps.</p>
+<p>For example, in this discussion ChatGPT gave me the main paper cited on &quot;COVID-19 virus isolation&quot;.</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/chat">https://chat.openai.com/chat</a>
+<strong>Retrieved:</strong> 18 March 2023</p>
+<p><strong>MES:</strong> What is the main paper on isolation of the virus that causes COVID-19?</p>
+<p><strong>ChatGPT:</strong>  The main paper on the isolation of the virus that causes COVID-19 is &quot;A Novel Coronavirus from Patients with Pneumonia in China, 2019&quot; by Zhang et al., published in the New England Journal of Medicine in February 2020. This paper describes the isolation and characterization of the virus from patients with severe respiratory illness in Wuhan, China, and provides key information on the genetic sequence, morphology, and pathogenicity of the virus. The findings of this paper were critical in confirming the causative agent of COVID-19 and have been widely cited in subsequent research and public health efforts related to the pandemic.</p>
+<p><strong>MES:</strong> give me a link of that paper</p>
+<p><strong>ChatGPT:</strong> Certainly! Here is the link to the paper:</p>
+<p><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017">https://www.nejm.org/doi/full/10.1056/NEJMoa2001017</a></p>
+</blockquote>
+<hr>
+<h1>Paper: A Novel Coronavirus from Patients with Pneumonia in China, 2019</h1>
+<p>The following is the paper that ChatGPT referenced as the main paper for &quot;COVID virus isolation&quot;.</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017">https://www.nejm.org/doi/full/10.1056/NEJMoa2001017</a>
+<strong>Retrieved:</strong>  18 March 2023
+<strong>Archive:</strong> <a target="_blank" rel="noopener" href="https://archive.ph/32YF4">https://archive.ph/32YF4</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MYgagAQfVf2T9uVGNqnxYSjKMd8MM8HdeGZEuEsU8YSsv1uQHeSGPs4cpZ12cke.png" alt="image.png"></p>
+<p>Note that the paper was published on January 24, 2020, then updated on January 29, 2020, and appears in the February 20, 2020 issue of the New England Journal of Medicine (NEJM). </p>
+<hr>
+<h1>Paper Abstract</h1>
+<p>Let&#39;s go over the summary or abstract of the paper:
+	</p>
+<blockquote>
+<p><strong>Summary</strong></p>
+<p>In December 2019, a cluster of patients with <strong>pneumonia</strong> of unknown cause was linked to a seafood wholesale market in Wuhan, China. A previously unknown <strong>betacoronavirus</strong> was discovered through the use of <strong>unbiased sequencing</strong> in samples from patients with <strong>pneumonia</strong>.</p>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/">Unbiased sequencing</a> refers to genetic sequencing techniques aimed at minimizing any biases or errors in sequencing and data processing. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Pneumonia">Pneumonia</a> is <strong>inflammation</strong> of the lungs, primarily the <strong>alveoli</strong>, and is supposedly caused by &quot;infection&quot; with &quot;viruses&quot; or bacteria, or less commonly by other microorganisms. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Inflammation">Inflammation</a> is a complex biological response to harmful stimuli and is characterized by heat, pain, redness, swelling, and loss of function. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Pulmonary_alveolus">Alveoli</a> are millions of tiny air sacs in the lungs where oxygen / CO2 gas exchange occurs. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Betacoronavirus">Betacoronaviruses</a> are one of four genera (classes) of coronaviruses and includes SARS-CoV-2, the alleged &quot;virus&quot; that &quot;causes&quot; COVID-19. </p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23yxErJBGFJ6GCa17KcuUJjpgGbhFu2ABDY9FZFSieAGQh68sawbeSzajtrb9yv4CjSL4.png" alt="image.png"></p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p><strong>Human airway epithelial cells were used to isolate a novel coronavirus</strong>, named 2019-nCoV, which formed a <strong>clade</strong> within the <strong>subgenus sarbecovirus</strong>, <strong>Orthocoronavirinae subfamily</strong>. Different from both <strong>MERS-CoV and SARS-CoV</strong>, 2019-nCoV is the seventh member of the family of coronaviruses that infect humans. Enhanced surveillance and further investigation are ongoing. (Funded by the National Key Research and Development Program of China and the National Major Project for Control and Prevention of Infectious Disease in China.)</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Epithelium">Epithelial cells</a> are the cells that line the outer surfaces of organs and blood vessels; the human airways (nose, mouth, and down to the lungs) have the <strong>pseudostratified</strong> type. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Pseudostratified_columnar_epithelium">Pseudostratified</a> is named such since they have the appearance of consisting of multiple layers of cells but are actually just one layer. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/48hJp8J4UJqmYTAJTZRW2JX3s5Yfet32gXjYaNiD6Ctyy2Pa86qaND38s3Deem18K5.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23ydTMPQf17Lo1SiukPg6QApieCE6fSxPMZQfqzxsZUgxv8exVwtd23Q5SVWWfpkvormy.png" alt="image.png">
+	
+A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Clade">clade</a> is a grouping of organisms that have a common ancestor and contains all of its descendants.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/243Brmeus9WgM2S5SA5hUN2ABwz4KrKLjMucU8BEwtUsipnAzkBtHJw4qic3UHP9XF4LU.png" alt="image.png">
+The blue and orange groupings are clades but the green is not a clade.</p>
+<p>A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Subgenus">subgenus</a> is a taxonomical or grouping directly below &quot;genus&quot;; for example the genus Panthera has subgenera (plural of subgenus) the lion, tiger, jaguar, and leopard. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/SARS-related_coronavirus">Sarbecovirus</a> (SARS Betacoronavirus) is a subgenus of Betacoronavirus. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Betacoronavirus">Betacoronavirus</a> is one of four genera (plural of genus) of coronaviruses; the others are Alpha-, Gamma-, Delta-. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Coronavirus">Orthocoronavirinae</a> is a subfamily, in the family Coronaviridae; &quot;coronavirus&quot; refers to any member of the Orthocoronavirinae subfamily. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EpNtCTePeBJJqo4baaWpWQp1RncJR9R8PrUTSjxphPDy1hP8Nsgw9QS3nkEkxCoqSUH.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6Whh93xycD8uLZwpg8ids38hBbn185Ln1naEvvvxJuq7ykrr41v8g5icHmad735WhD.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/SARS-CoV-2">Source</a>: Taxonomical rank for SARS-CoV 2.</p>
+<h2>Summary of the Abstract</h2>
+<p>Let&#39;s go over a quick summary of the abstract #SummaryOfTheSummary: </p>
+<ul>
+<li>Patients with pneumonia (inflammation of the lungs) of unknown cause was &quot;linked&quot; to a seafood market in Wuhan, China in December 2019.</li>
+<li>Genetic sequencing of samples from pneumonia patients was used to &quot;discover&quot; an unknown coronavirus.</li>
+<li>Human airway epithelial cells (cells that line the nose, mouth, and down to the lungs) were used to &quot;isolate&quot; a novel or new coronavirus, named 2019-nCoV.</li>
+</ul>
+<hr>
+<h1>Paper Introduction</h1>
+<p>Let&#39;s go over the paper&#39;s introduction:</p>
+<blockquote>
+<p>Emerging and reemerging <strong>pathogens</strong> are global challenges for public health.<sup>1</sup> <strong>Coronaviruses are enveloped RNA viruses</strong> that are distributed broadly among humans, other mammals, and birds and that cause <strong>respiratory</strong>, <strong>enteric</strong>, <strong>hepatic</strong>, and <strong>neurologic</strong> diseases.<sup>2,3</sup> </p>
+</blockquote>
+<p>A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Pathogen">pathogen</a> is a microorganism or agent that can supposedly produce disease. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Viral_envelope">viral envelope</a> is the outer most layer of many types of &quot;viruses&quot; and helps to protect the genetic material when traveling between host cells. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Respiratory_system">Respiratory diseases</a> affect the breathing organs. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Gastrointestinal_tract">Enteric diseases</a> affect the intestines or gut. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Liver">Hepatic diseases</a> affect the liver, which is responsible for <strong>detoxification</strong>, <strong>metabolism</strong>, and storage of nutrients. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Neurology">Neurological diseases</a> affect the brain, spinal cord, and peripheral nerves (which extend from the brain and spinal cord to the rest of the body). <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Detoxification">Detoxification</a> is the removal of toxic substances from the body. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Metabolism">Metabolism</a> is all the chemical processes that occur to maintain life; such as those involved in converting food into energy, building and repairing cells, and elimination of metabolic waste. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Nerve">nerve</a> is a cable-like bundle of fibers that transmit electrical impulses. </p>
+<p>Continuing further in the paper.</p>
+<blockquote>
+<p>Six coronavirus species are known to cause human disease.<sup>4</sup> Four viruses — 229E, OC43, NL63, and HKU1 — are prevalent and typically cause c<strong>ommon cold symptoms in immunocompetent individuals</strong>.<sup>4</sup> </p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Immunocompetence">Immunocompetence</a> is the ability to have a normal &quot;immune response&quot; following exposure to an antigen. An <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Antigen">antigen</a> is any molecule or foreign matter that can bind to a specific antibody; and can trigger an &quot;immune response&quot;. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Antibody">Antibodies</a> are proteins that &quot;identify and neutralize&quot; foreign objects such as pathogenic bacteria and &quot;viruses&quot;.  An <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Immune_response">immune response</a> is the body&#39;s complex and coordinated response to &quot;invading pathogens&quot; or foreign substances that may harm the body. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Common_cold">common cold</a> is a &quot;viral infectious disease&quot; of the <strong>upper respiratory tract</strong> that mainly affects the respiratory mucosa (or respiratory epithelium) of the nose, throat, <strong>sinuses</strong>, and <strong>larynx</strong>. Symptoms of the common cold include: coughing, sore throat, runny nose, sneezing, headache, and fever. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Fever">Fever</a> is defined as having a body temperature above normal range, and is typically between 37.2 and 38.3°C (or 99 and 100.9°F) in humans. The upper <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Respiratory_tract">respiratory tract</a> is the region involved in the initial pathway for air to enter the body. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Larynx">larynx</a> or voice box is in the top of the neck involved in breathing, producing sound, and protecting the trachea from food getting inside. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Paranasal_sinuses">sinuses</a> are air-filled cavities in the skull connected to the nasal cavity with <strong>possible</strong> functions in moistening / filtering air and providing resonance in speech.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23yJfZikR16ccZAs5FrLYEj7xLX8JRyijczC3sCtQz5Hqg3HMBSG5vw5pHstfJcsNryuH.png" alt="image.png"></p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p>The two other <strong>strains</strong> — <strong>severe acute respiratory syndrome coronavirus (SARS-CoV)</strong> and Middle East respiratory syndrome coronavirus (MERS-CoV) — are <strong>zoonotic</strong> in origin and have been linked to sometimes fatal illness.5</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/SARS-CoV-1">SARS-CoV</a> (now SARS-CoV-1) is a &quot;strain&quot; or &quot;variant&quot; of a coronavirus that causes &quot;severe acute respiratory syndrome (SARS)&quot;. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Acute</a> refers to the sudden onset and rapid progression of symptoms. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Syndrome</a> refers to a collection of symptoms associated with a disease or disorder. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Zoonosis">zoonotic disease</a> is an &quot;infectious&quot; disease caused by a pathogen that &quot;jumps&quot; from a non-human animal to a human, and vice versa.</p>
+<p>Continuing further in the paper:
+	</p>
+<blockquote>
+<p>SARS-CoV was the causal agent of the severe acute respiratory syndrome outbreaks in 2002 and 2003 in Guangdong Province, China.<sup>6-8</sup> MERS-CoV was the pathogen responsible for severe respiratory disease outbreaks in 2012 in the Middle East.<sup>9</sup> Given the high prevalence and wide distribution of coronaviruses, the large genetic diversity and <strong>frequent recombination</strong> of their genomes, and increasing human–animal interface activities, <strong>novel coronaviruses are likely to emerge periodically in humans</strong> owing to frequent cross-species infections and occasional <strong>spillover events</strong>.<sup>5,10</sup></p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Genetic_recombination">Genetic recombination</a> is the exchange of genetic material between different organisms resulting in the production of offspring with combinations of traits different from those found in either parent. &quot;Viruses&quot; recombine genomes whenever 2+ &quot;viral&quot; genomes are present in the same host cell. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Virus">virus</a> is an &quot;infectious&quot; particle too small to be seen by optical light microscope and can only replicate inside the living cells of an organism. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Spillover_infection">Spillover events</a> occurs when a population with a high pathogen prevalence (termed a reservoir population) comes into contact with a new host population; the pathogen may or may not be transmitted within the new host. &quot;Climate change&quot; is said to increase the risk of &quot;viral spillover&quot;. 
+	
+Continuing further in the paper:</p>
+<blockquote>
+<p>In late December 2019, several local health facilities reported <strong>clusters of patients with pneumonia</strong> of unknown cause that were <strong>epidemiologically linked</strong> to a seafood and <strong>wet animal wholesale market</strong> in Wuhan, Hubei Province, China.<sup>11</sup> On December 31, 2019, the Chinese Center for Disease Control and Prevention (China CDC) dispatched a rapid response team to accompany Hubei provincial and Wuhan city health authorities and to conduct an epidemiologic and etiologic <strong>[cause of disease]</strong> investigation. We report the results of this investigation, identifying the source of the pneumonia clusters, and describe a <strong>novel coronavirus</strong> detected in patients with pneumonia whose specimens were tested by the China CDC at an <strong>early stage of the outbreak</strong>. We also describe <strong>clinical features</strong> of the pneumonia in two of these patients.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Epidemiology">Epidemiology</a> is the study of the distribution, patterns, risk factors, and disease conditions in a population. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Wet_market">wet animal wholesale market</a> is a market that is sells live animals or animals butchered when sold; wholesale refers to selling in bulk, and typically to other businesses. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Clinical features</a> are observable or measurable characteristics associated with a disease or patient, such as symptoms and laboratory findings.</p>
+<h2>Summary of the Introduction</h2>
+<p>Let&#39;s go over the a summary of the paper&#39;s introduction:</p>
+<ul>
+<li>Supposedly there are &quot;global challenges&quot; of &quot;disease-causing&quot; microbes or microorganisms.</li>
+<li>Coronaviruses have an outer layer protecting RNA inside.</li>
+<li>Coronaviruses supposedly cause diseases relating to breathing, the gut, liver, brain, and nervous system.</li>
+<li>6 coronaviruses are &quot;known&quot; to cause human disease.<ul>
+<li>4 &quot;viruses&quot; cause the &quot;common cold&quot;.</li>
+<li>2 other &quot;strains&quot; have been &quot;linked&quot; to fatal illness.<ul>
+<li>SARS-CoV: &quot;Caused&quot; outbreaks in 2002 and 2003 in China.</li>
+<li>MERS-CoV: &quot;Caused&quot; outbreaks in 2012 in the Middle East.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>New or novel coronaviruses are &quot;likely to emerge&quot; in humans because coronaviruses are widespread, genetically diverse, and interactions between humans and animals are increasing.</li>
+<li>On December 2019, &quot;clusters of patients&quot; with inflammation of the lungs (aka pneumonia) of &quot;unknown cause&quot; were &quot;linked&quot; to an animal market in Wuhan, China.</li>
+<li>On December 31, 2019 the China CDC sent a &quot;rapid response team&quot; to Wuhan to investigate.</li>
+<li>This paper reports the results of the investigation:<ul>
+<li>Identifies the source of the pneumonia clusters.</li>
+<li>Claims to detect a &quot;novel coronavirus&quot; in the pneumonia patients that were tested at an &quot;early stage of the outbreak&quot;.</li>
+<li>Clinical features (aka symptoms and laboratory results) are presented for 2 of the pneumonia patients.</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h1>Quick Overview of Nucleic Acids and Genomes</h1>
+<p>Before I go further into the paper, let&#39;s first go over an overview of the mainstream explanations of &quot;nucleic acids&quot;, &quot;genomes&quot;, and cell theory in general.</p>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Nucleic_acid">Nucleic acids</a> are chemical compounds essential to all known forms of life. They are composed of nucleotides, which are made up of a 5-carbon sugar, a phosphate group, and a nitrogenous base (also called nucleobase). The sugar + phosphate make up the helical backbone. The specific sequence of nucleobases (CGAU in RNA, and CGAT in DNA) make up the &quot;genetic code&quot;. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Base_pair">Base pairs (bp)</a> are 2 nucleobases bonded together and form the building blocks of the DNA double helix. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/DNA">Deoxyribonucleic acid (DNA)</a> is made up of two polynucleotides that coil around each other to form a double helix. DNA contains genetic instructions for the development, functioning, growth, and reproduction of all known organisms and many &quot;viruses&quot;. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/RNA">Ribonucleic acid (RNA)</a> is typically a single stranded polynucleotide (and typically folded onto itself). RNA plays roles in coding, decoding, regulation, and expression of <strong>genes</strong>. Many &quot;viruses&quot; encode their genetic information using an RNA <strong>genome</strong>. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Genome">genome</a> is all the genetic information of an organism and consists of the nucleotide sequences. The human genome consists of 23 pairs of chromosomes (making 46 total), including two sex chromosomes which determine the sex of the individual. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Chromosome">Chromosomes</a> are long DNA molecules that contain part or all of the genetic material in an organism. Cells split and duplicate the chromosomes during cell division. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xAvyTuFBRkNDywmVPdTn6gv8Sbs9DvS1g5wY48gwEwCnjSHSjUN9yEsaUB4d7LJa5rc.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmei57vRSJudPhKxMQ9yHhmeg7nnuhtqYvHsNpTft5WosbGL9yzxgEFTrpxNxRjMnYB.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Genome#/media/File:Human_karyotype_with_bands_and_sub-bands.png">Source</a>: Typical Human cell showing the nuclear genome (inside a cell&#39;s nucleus), as well the mitochondrial genome (inside the cell&#39;s <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Mitochondrion">mitochondria</a>, which is the source of the cell&#39;s energy-production).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23sxk8KirnRSMa7b72Mspp1XyxeQ2KjUmmirHWwpeZ9JZeFcDjof3yLyaS6KgVrbj4vrH.png" alt="image.png">
+Part of the DNA sequence of a &quot;virus&quot; genome.</p>
+<p>The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Human_genome">human genome</a> has 3,117,275,501 base pairs; this includes the 16,569 base pairs for the <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Mitochondrial_DNA">human mitochondrial genome</a>. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/SARS-CoV-2">COVID &quot;virus&quot; genome</a> has 29,903 base pairs.</p>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cell_theory">Cell theory</a> has three tenets or beliefs: </p>
+<ol>
+<li>All living organisms are composed of 1+ cells.</li>
+<li>The cell is the basic unit of structure and organization in organisms.</li>
+<li>Cells arise from pre-existing cells.</li>
+</ol>
+<p>Cell theory was universally accepted but now some biologists consider non-cellular entities such as &quot;viruses&quot; as living organisms; which means tenet one is disputed.</p>
+<p>The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Central_dogma_of_molecular_biology">central dogma of molecular biology</a> states that genetic information flows between DNA and RNA, and RNA to protein but not from protein to RNA. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uRKsy46RDqRDeabraaSV8VkRgff6ri7r32hXicQwPjVwbZRcDRjPAQZx5qT7gE7jaue.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoCpPpGjjCJHgF7yVt9skjx6GyYBu8bM7gh2f3tJjC9NV5uLf6u6UHMcetBaaexbMku.png" alt="image.png">
+	
+A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Polymerase">polymerase</a> is an enzyme that synthesizes long chains of polymers or nucleic acids. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Enzyme">Enzymes</a> are proteins that act as biological catalysts to accelerate chemical reactions. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Polymer">Polymers</a> are very large molecules composed of many repeating subunits. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Protein">Proteins</a> are a very important type of polymer. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Sense RNA</a> refers to complementary RNA sequences; positive sense RNA can be directly translated to protein, while negative or antisense RNA can&#39;t be directly translated to protein.</p>
+<hr>
+<h1>Paper Methods: Detecting &quot;Viruses&quot;</h1>
+<p>Now let&#39;s get back to the paper and take a look at the paper&#39;s methods; the first of which involves trying to &quot;detect known viruses&quot;. </p>
+<blockquote>
+<p><strong>Methods</strong></p>
+<p><strong>VIRAL DIAGNOSTIC METHODS</strong></p>
+<p><strong>Four lower respiratory tract samples</strong>, including <strong>bronchoalveolar-lavage fluid</strong>, were collected from <strong>patients with pneumonia of unknown cause</strong> who were identified in Wuhan on December 21, 2019, or later and who had been present at the Huanan Seafood Market <strong>close to the time of their clinical presentation</strong>. <strong>Seven bronchoalveolar-lavage fluid specimens</strong> were collected from patients in Beijing hospitals with <strong>pneumonia of known cause to serve as control samples</strong>. </p>
+</blockquote>
+<p>The lower <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Respiratory_tract">respiratory tract</a> is the lower part of the groups of organs involved in moving oxygen in and out of the body. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Bronchoalveolar_lavage">bronchoalveolar-lavage</a> is a method in which a tube is inserted into the lower respiratory system and <strong>fluid</strong> introduced then collected for examination.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23yJfZikR16ccZAs5FrLYEj7xLX8JRyijczC3sCtQz5Hqg3HMBSG5vw5pHstfJcsNryuH.png" alt="image.png"></p>
+<p>Let&#39;s continue further into the paper.</p>
+<blockquote>
+<p><strong>Extraction of nucleic acids from clinical samples</strong> (including <strong>uninfected cultures</strong> that served as negative controls) was performed with a <strong>High Pure Viral Nucleic Acid Kit</strong>, as described by the manufacturer (Roche). </p>
+<p>A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cell_culture">cell culture</a> is the process of growing cells under controlled conditions. A <a target="_blank" rel="noopener" href="https://chat.openai.com/">negative control</a> is a condition expected to produce a negative result, such as giving samples without the active ingredient being tested.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vhwRNMrLE8gMNo3T8nnYHT8P9bMzLWrK3zcjKwYiGssiFpmY3eVxbk39aNSaQP7L9uf.png" alt="image.png">
+Cell culture plate or <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Petri_dish">&quot;Petri dish&quot;</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmB3URv9dYKdbM7DMVNdQ4Aq4VA8vPAg73jzReMTJMkni7TpBweBc34x61uymSALFdX.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Epithelial_cell">Epithelial cells</a> in culture, <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Staining_(biology)">stained</a> for <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Keratin">keratin</a> <strong>[structural protein]</strong> (red) and <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/DNA">DNA</a> (green)
+	
+Continuing further:</p>
+<blockquote>
+<p>Extracted nucleic acid samples were <strong>tested for viruses and bacteria</strong> by <strong>polymerase chain reaction (PCR)</strong>, using the RespiFinderSmart22kit (PathoFinder BV) and the LightCycler 480 real-time PCR system, in accordance with manufacturer instructions.<sup>12</sup> Samples were analyzed for <strong>22 pathogens (18 viruses and 4 bacteria)</strong> as detailed in the <a target="_blank" rel="noopener" href="https://www.nejm.org/doi/suppl/10.1056/NEJMoa2001017/suppl_file/nejmoa2001017_appendix.pdf">Supplementary Appendix</a>. </p>
+<p>The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Polymerase_chain_reaction">polymerase chain reaction (PCR)</a> is a method of rapidly making millions to billions of complete or partial copies of a specific sample of DNA. <a target="_blank" rel="noopener" href="https://chat.openai.com/">PCR cycles</a> refer to the repeating number of steps during DNA replication.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23vsogVwhH66ru6z4WviXnXgQ2ncrWZK9s98fpyt86vK6AQ59WSKCtPNRfnmoUBMtxgR2.png" alt="image.png"></p>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Nucleoside_triphosphate">Deoxyribose nucleoside triphosphate (dNTPs)</a> are the building blocks of DNA that are used by DNA polymerase to synthetize a new DNA strand. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Primer_(molecular_biology)">Primer</a> is a short single-stranded nucleic acid used by all living organisms in the initiation of DNA synthesis.</p>
+<p>Continuing further:
+	</p>
+<blockquote>
+<p>In addition, <strong>unbiased, high-throughput sequencing</strong>, described previously,<sup>13</sup> was used to discover microbial sequences not identifiable by the means described above. A real-time reverse transcription PCR (RT-PCR) assay was used to detect viral RNA by targeting a consensus RdRp region of pan β-CoV, as described in the <a target="_blank" rel="noopener" href="https://www.nejm.org/doi/suppl/10.1056/NEJMoa2001017/suppl_file/nejmoa2001017_appendix.pdf">Supplementary Appendix</a>.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/DNA_sequencing#High-throughput_sequencing_(HTS)_methods">High-throughput sequencing or second-generation sequencing or next-generation sequencing (NGS)</a> refers to advancements in sequencing technology that allows for entire genomes to be sequenced at once. The term <a target="_blank" rel="noopener" href="https://chat.openai.com/chat">unbiased</a> refers to the method where specific sequences are not preferentially amplified or sequenced over others.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tw5xoDDL6kMFsWGrFj5UhTuMRiZwJZ6W2EL53GFHgi8WDbnqKSuAqPEQcWVgpD1PZoR.png" alt="image.png">
+History of sequencing technology<sup>[50]</sup>
+	
+<a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Real-time_polymerase_chain_reaction">Real-time polymerase chain reaction (real-time PCR, or qPCR)</a> monitors the replication of a targeted DNA molecule during the PCR in real time, and not at its end, as in conventional PCR. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Reverse_transcription_polymerase_chain_reaction">Reverse transcription PCR (RT-PCR)</a> combines reverse transcription of RNA into DNA and then replication of the DNA targets using PCR. Reverse transcription is the process in which the enzyme <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Reverse_transcriptase">reverse transcriptase</a> is used to generate DNA from an RNA template. An <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Assay">assay</a> is an investigative procedure to detect or measure a specific biological entity or function.</p>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/chat">Pan β-CoV</a> refers to a group or test designed to detect a broad range of betacoronaviruses. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/RNA-dependent_RNA_polymerase">RNA-dependent RNA polymerase (RdRp) or RNA replicase</a> is an enzyme that catalyzes the replication of RNA from an RNA template. The <a target="_blank" rel="noopener" href="https://chat.openai.com/chat">RdRp region</a> refers to a specific region of the genome of RNA &quot;viruses&quot; that encodes for the RdRp enzyme. The <a target="_blank" rel="noopener" href="https://chat.openai.com/chat">consensus RdRp region</a> refers to a segment of the RdRp gene that is highly conserved among different &quot;strains&quot; or &quot;isolates&quot; of a &quot;virus species&quot;.</p>
+<h3>Summary of Detecting the &quot;Virus&quot;</h3>
+<p>Let&#39;s quickly summarize the &quot;virus detection&quot; methodology in this paper.</p>
+<ul>
+<li>4 lower respiratory fluid samples were taken from patients with &quot;pneumonia of unknown cause&quot; in Wuhan on December 21, 2019 or later.</li>
+<li>7 lower respiratory fluid samples were taken from patients with &quot;pneumonia of known cause&quot; in Beijing to serve as control samples.</li>
+<li>Nucleic acids were extracted from the clinical samples and &quot;uninfected&quot; cultures. </li>
+<li>PCR (or DNA replication) tests were done on the extracted nucleic acids to test for 22 &quot;viruses&quot; and 4 bacteria. </li>
+<li>High-throughput sequencing were used to discover microbial sequences not identifiable by the above means.
+  • RT-PCR (RNA conversion to DNA then DNA replication) assay was used to detect &quot;viral RNA&quot; by targeting a consensus RdRp region of a group of betacoronaviruses, the genera of coronaviruses that includes the alleged COVID-19 &quot;virus&quot; titled SARS-CoV-2.</li>
+</ul>
+<hr>
+<h2>Paper Methods: Isolating the &quot;Virus&quot;</h2>
+<p>Now let&#39;s take a look at the next section in the above paper, which is on allegedly isolating the &quot;virus&quot;.</p>
+<blockquote>
+<p><strong>ISOLATION OF VIRUS</strong></p>
+<p>Bronchoalveolar-lavage fluid samples were collected in sterile cups to which <strong>virus transport medium</strong> was added. </p>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Viral_transport_medium">Viral transport medium (VTM)</a> is a chemical preservative used to preserve &quot;virus&quot; specimens during transport instead of using cumbersome super-cooling equipment. Typical VTM components may include saline solution, phosphate-buffered saline (PBS), or fetal bovine serum (FBS). A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Buffer_solution">buffer solution</a> is an acid or base aqueous solution used to maintain a constant pH when a small amount of strong acid or base is added to it. Acids and bases are defined as in the 3 theories shown in the image below. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/PH">pH</a> or &quot;potential or power of hydrogen&quot; indicates the acidity or basicity of an <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Aqueous_solution">aqueous solution</a>; the higher the value the more basic; the lower the more acidic. An aqueous solution is a solution in which the solvent is water. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Solvent">solvent</a> is a substance that dissolves another substance, called a solute, resulting in a solution. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Fetal_bovine_serum">Fetal bovine serum (FBS)</a> is extracted from blood drawn from a bovine (cow, bull, or oxen) fetus after it is killed at a slaughterhouse. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Serum_(blood)">Serum</a> is the part of the blood not involved in blood clotting.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Ep5sWCggcPMVMbs11SiZqVnVU8F9WFiGexPtbzdyrQQWUUgUM3ea1BPsMUvrS9yuWpQ.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Map%3A_Inorganic_Chemistry_(Housecroft)/07%3A_Acids_bases_and_ions_in_aqueous_solution/7.01%3A_Introduction/7.1A%3A_Acid-Base_Theories_and_Concepts">Classification</a> of acids and bases.
+	
+Continuing further in the paper:
+	</p>
+<blockquote>
+<p>Samples were then <strong>centrifuged to remove cellular debris</strong>. The <strong>supernatant</strong> was inoculated on human airway epithelial cells,<sup>13</sup> which had been obtained from airway specimens <strong>resected</strong> from patients undergoing surgery for lung cancer and were confirmed to be <strong>special-pathogen-free by NGS [Next-Generation Sequencing]</strong>.<sup>14</sup></p>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Centrifugation">Centrifugation</a> involves rapid spinning to separate objects by density. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Precipitation_(chemistry)">supernatant or supernate</a> is the remaining liquid after centrifugation or settling. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Inoculation">Inoculation</a> is the introducing of microbes into the sample. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Surgery#Resection">Resection</a> is the removal of all or a key part of an internal organ or body part. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cancer">Cancer</a> refers to abnormal cell growth with the potential to &quot;invade&quot; or &quot;spread&quot; in the body. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Specific-pathogen-free">Specific-pathogen-free (SPF)</a> refers to being free of specific &quot;pathogens&quot;.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EonrFag7StjetbMxjV4evCyFdm5oXkmwqpT9AArC7NmcNnnjy4jtKLMVrqCGZZKatUY.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eos1JtZghspgzHSqrFNZDD2jHHJZheyDLZe63PsEQE8qEp9jY9qYh4iHgcjwDrCazy9.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://pt.slideshare.net/aswathisoman1994/ultracentrifugation-55194420">Schematic</a> of centrifugation
+	
+Continuing further in the paper:</p>
+<blockquote>
+<p>Human airway epithelial cells were expanded on plastic substrate to generate passage-1 cells and were subsequently plated at a density of 2.5×10<sup>5</sup> cells per well on permeable Transwell-COL (12-mm diameter) supports.</p>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/chat">Plastic substrate</a> refers to a plastic surface on which cells are grown. <a target="_blank" rel="noopener" href="https://chat.openai.com/chat">Expanding cells</a> means growing cells outside of their natural environment. <a target="_blank" rel="noopener" href="https://chat.openai.com/chat">Passage-1 cells</a> refer to cells grown and expanded in culture for the first time after obtaining from a primary cell source such as a tissue or organ. <a target="_blank" rel="noopener" href="https://researchtweet.com/basic-cell-plating-and-cell-culture-maintenance/">Plating</a> refers to growing cells on dishes or multiwell plates which are used to produce more consistent and reproducible population of cells.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6BijxGGdPuhf1TYuAs5CUEpLF9haiaCQMWYgKaJfNkmVfVeTMh4A4R5kPh4npdWy2.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://be.vwr.com/store/product/en/3217951/celcultuurinserts-transwell?languageChanged=en">Transwell-COL supports</a></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xyVRfWsjXCQ5ygsyNffhNrAoKb9oAhnieU5b74M8FjbgE5LHXPMCRtYTnCmyqm3vkrj.png" alt="image.png"></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Ep1cmqKTKdcTu7VYcpaRbjsfAZeZaxvPhVauR4nTunvhbJ11qwwmtiahfGT6xvPAWzH.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://www.cultek.com/media/wysiwyg/catalogos/CORNING/transwell_guide.pdf">Schematic of a Transwell insert</a>
+	
+Continuing further in the paper:</p>
+<blockquote>
+<p>Human airway epithelial cell cultures were generated in an air–liquid interface for 4 to 6 weeks to form <strong>well-differentiated</strong>, polarized cultures resembling in vivo pseudostratified mucociliary epithelium.<sup>13</sup></p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Air-liquid_interface_cell_culture">Air liquid interface cell culture (ALI)</a> involves growing cells in which the bottom portion are in contact with a liquid medium and the top exposed to air; this is to better mimic in vivo conditions. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/In_vivo">In vivo</a> (Latin for &quot;within the living&quot;) refers to tests done on the natural living organisms; in contrast in vitro (Latin for &quot;within the glass&quot;) refers to tests done in a laboratory setting outside of normal biological conditions. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cellular_differentiation">Cellular differentiation</a> is the process in which one cell changes from one type to another; stem cells can differentiate into various cell types and the further that cells differentiate the more specific type of cell they become. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cell_polarity">Cell polarity</a> refers to spatial differences in shape, structure, and function within a cell. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Mucociliary</a> refers to the combination of mucus and cilia in the respiratory system; mucus is a sticky substance that helps trap foreign particles and cilia are hair-like structures on the surface of epithelial cells and beat in coordinated manner to move the mucus and trapped particles up and out of the respiratory tract. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xpXmjL6WfbqGeseqRfBgrPoup3bSM5RZ17hdvSv1bedbgEb8eqkuHQq9ipZdo5RzQDA.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://www.stemcell.com/air-liquid-interface-culture-respiratory-research-lp.html">Schematic</a> of submerged (A) and air-liquid interface (B) culture of primary human bronchial epithelial cells (HBEC) grown using porous culture inserts.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoAgVMtzo4ZFC5z7rFUN1afz9AYeEFwzcipo7kQu4VUDzoRSXqBgkZvh11VAK1gUTce.png" alt="image.png">
+Stem cell differentiation into various tissue types.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/AKSgGepHE142cLkohzLo6SDkJ2TKCJHMc8kGcV2FxtRZuTtAczVLB74n4W3mGXX.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Respiratory_epithelium">Illustration</a> depicting the respiratory epithelium. 
+	
+Continuing further in the paper:</p>
+<blockquote>
+<p><strong>Prior to infection</strong>, apical surfaces of the human airway epithelial cells were washed three times with phosphate-buffered saline; 150 μl of supernatant from bronchoalveolar-lavage fluid samples was inoculated onto the apical surface of the cell cultures.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/">Apical</a> refers to the top part of the cells which extend into the open airway. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Litre">microlitre</a> or μL is 10<sup>-6</sup> L, which is equivalent to a cubic millimeter or mm3. 150 μL = 0.15 mL.</p>
+<p><strong>MES Note:</strong> How does the paper know there is a &quot;virus&quot; in which they are &quot;infecting&quot; the cell cultures with?</p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p>After a 2-hour <strong>incubation</strong> at 37°C, <strong>unbound virus</strong> was removed by washing with 500 μl of phosphate-buffered saline for 10 minutes; human airway epithelial cells were maintained in an air–liquid interface incubated at 37°C with 5% carbon dioxide. Every 48 hours, 150 μl of phosphate-buffered saline was applied to the apical surfaces of the human airway epithelial cells, and after 10 minutes of incubation at 37°C the samples were harvested. Pseudostratified mucociliary epithelium cells were maintained in this environment; apical samples were <strong>passaged in a 1:3 diluted vial stock to new cells</strong>.</p>
+</blockquote>
+<p>An <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Incubator_(culture)">incubator</a> maintains optimal temperature, humidity, and other conditions to grow and maintain cell cultures; 37°C is typically chosen because it approximates the normal body temperature of humans. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Serial passage</a> is the process of growing bacteria or a &quot;virus&quot; in iterations: by growing in one environment then removing a portion of the population and putting into a new environment. <a target="_blank" rel="noopener" href="https://chat.openai.com/">&quot;1:3 diluted vial stock to new cells&quot;</a> means 1 part of the original sample was mixed with 3 parts of the new culture medium. </p>
+<p>Continuing further in the paper:
+	</p>
+<blockquote>
+<p>The cells were monitored daily with <strong>light microscopy</strong>, for <strong>cytopathic effects</strong>, and with RT-PCR, for the presence of <strong>viral nucleic acid</strong> in the supernatant. After three passages, apical samples and human airway epithelial cells were prepared for <strong>transmission electron microscopy</strong>.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Optical_microscope">Light microscopy</a> or optical microscopy refers to microscopes that use visible light and a system of lenses to magnify images. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cytopathic_effect">Cytopathic effect</a> or cytopathogenic effect or CPE refers to structural changes in host cells &quot;caused by viral invasion&quot;; such as lysis which is the breaking down of the cell membrane, or such as cell death without lysis due to an inability to replicate.</p>
+<h3>Summary of Isolating the &quot;Virus&quot;</h3>
+<p>Let&#39;s quickly summarize the &quot;virus isolation&quot; methodology used in this paper.</p>
+<ul>
+<li>Human airway fluid samples were collected from patients and mixed with a chemical preservative (or fetal bovine serum).</li>
+<li>The samples were spun really fast (in a centrifuge) to remove cellular debris.</li>
+<li>The supernatant was then removed and used to &quot;infect&quot; human airway epithelial cells obtained from lung cancer surgery patients and grown as a cell culture on a plastic surface.<ul>
+<li>Prior to &quot;supernatant infection&quot;, the top part of the human airway epithelial cells was washed 3 times with a water-based salt solution (PBS).</li>
+<li>0.15 mL of supernatant was used in the &quot;infection&quot; and was placed on the apical surfaces (top surfaces) of the cell cultures.</li>
+<li>After 2-hours of incubation at 37°C (normal human body temperature) with 5% CO2 in an air-liquid interface, &quot;unbound virus&quot; was removed by washing with 0.50 mL of PBS for 10 minutes.</li>
+<li>Every 48 hours, 0.15 mL of PBS was applied to the apical surfaces of the cell cultures, then &quot;incubated&quot; at 37°C for 10 minutes, then harvested (i.e. some apical surfaces of the cell cultures were removed from the culture).</li>
+<li>Pseudostratified mucociliary epithelium cells were maintained in the above environment.</li>
+<li>The removed/harvested apical samples were diluted at a ratio of 1 to 3 to a new cell culture.</li>
+<li>The new cell culture was monitored daily with an optical microscope for cell breakdown or cell death (aka &quot;cytopathic effects&quot;).</li>
+<li>The supernatant of the new cell culture was monitored with RT-PCR for the presence of &quot;viral nucleic acid&quot;.</li>
+</ul>
+</li>
+<li>The above procedure was done again 2 more times (aka 3 total &quot;passages&quot;) starting from the supernatant at the last step above then &quot;infecting&quot; a new set of human airway epithelial cells.</li>
+<li>After these 3 total passages, the apical samples (supernatant) and (bottom) human airway epithelial cells were prepared for Transmission Electron Microscopy (TEM).</li>
+</ul>
+<hr>
+<h2>Paper Methods: Electron Microscope Preparation</h2>
+<p>Now let&#39;s take a look at the next part of the paper, which is preparing the samples for electron microscopy.</p>
+<blockquote>
+<p><strong>TRANSMISSION ELECTRON MICROSCOPY</strong></p>
+<p>Supernatant from human airway epithelial cell cultures that showed cytopathic effects was collected, <strong>inactivated with 2% paraformaldehyde</strong> for at least 2 hours, and <strong>ultracentrifuged to sediment virus particles</strong>. </p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Virus_inactivation">Virus inactivation</a> refers to the process of removing &quot;viruses&quot; completely or rendering them &quot;non-infectious&quot;. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Paraformaldehyde">Paraformaldehyde</a> is a chemical preservative used to &quot;fix&quot; proteins or other molecules in the sample via cross-linking polymers, thus locking them in place and preventing any further changes. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Fixation_(histology)">Fixation</a> is the preservation of biological tissues from decay or degradation, to make them suitable for subsequent analysis. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cross-link">cross-link</a> is a bond or a short sequence of bonds that links one polymer chain to another. The <a target="_blank" rel="noopener" href="https://chat.openai.com/">2% Paraformaldehyde</a> indicates the concentration of the solution: 2 grams of paraformaldehyde for every 100 mL of solution. An <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Ultracentrifuge">ultracentrifuge</a> is a very fast centrifuge, with speeds about 100,000 RPM (Revolutions Per Minute). <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Transmission_electron_microscopy">Transmission electron microscopy (TEM)</a> involves firing a beam of electrons through an ultrathin section and the resulting interactions with the sample forms an image that can be made visible through various methods, such as a fluorescent screen. Electron microscopes provide far greater zoom than optical microscopes but the samples used are of dead material because of the high energy electron beam and typically stained with heavy metals. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Heavy_metals">Heavy metals</a> have relatively high densities or atomic masses. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Fluorescence">Fluorescence</a> is the emission of light by a substance that has absorbed electromagnetic radiation. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Electron">Electrons</a> and <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Electromagnetic_radiation">electromagnetic radiation (EMR)</a> are not properly defined by mainstream science but a good way to view them is as interactions with an all pervasive medium, the Aether; electrons can be viewed as vibrations in the Aether and EMR as the resulting waves in the Aether. Some good resources on this are <a target="_blank" rel="noopener" href="https://youtu.be/HywoX6UFOe8">Ionel Dinu</a> and <a target="_blank" rel="noopener" href="https://youtu.be/7x0yLf2O8wI">Fractal Woman</a>.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23wzzRcE7NenubFAxDyFKrSqX3BUW5NsafW6LVJtHYd3Dw6Dik5KjB6vqM131F9s7cAXA.png" alt="image.png"></p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p>The <strong>enriched supernatant was negatively stained on film-coated grids</strong> for examination.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/">Enriched supernatant</a> refers to the portion of the centrifuged supernatant that contains the sedimented &quot;virus&quot; particles; the term &quot;enriched&quot; refers to the concentration of the solute (in this case the &quot;virus&quot; particles) has increased. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Negative_stain">negative stain</a> involves staining the background while the sample is not stained; in contrast, positive staining involves staining the actual sample. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Staining">Staining</a> is a technique to increase contrast in samples; in electron microscopy electron-dense compounds of heavy metals are typically used. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Contrast_(vision)">Contrast</a> is the degree of differences in color that makes an object visibly distinguishable. <a target="_blank" rel="noopener" href="https://vaccoat.com/blog/grids-in-transmission-electron-microscopy-tem-grids/">Film-coated grids</a> are a type of electron microscopy sample grid that has a thin layer coated onto its surface to provide a hydrophilic surface for the sample to adhere to; while the grids themselves are typically made of a thin metal mesh such as copper or nickel. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Hydrophile">Hydrophilic</a> (Greek for &quot;water-loving&quot;) refers to molecules that are attracted to water and tend to be dissolved by water.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/AKchvAtkxB2uWK6xqN3rvPiznXP1haHnFg3pf1zfwy32Con8fd414S3R87Y76rt.png" alt="image.png">
+<a target="_blank" rel="noopener" href="https://emresolutions.com/tem-products/support-films/">Formvar</a> polymer + carbon coated grid
+	
+Continuing further in the paper:</p>
+<blockquote>
+<p><strong>Human airway epithelial cells showing cytopathic effects</strong> were collected and fixed with 2% paraformaldehyde–2.5% glutaraldehyde and were <strong>then fixed</strong> with 1% osmium tetroxide <strong>dehydrated</strong> with grade ethanol <strong>embedded with PON812 resin</strong>.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Glutaraldehyde">Glutaraldehyde</a> is another crosslinking chemical compound. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Osmium_tetroxide">Osmium tetroxide</a> is a heavy metal chemical compound used for fixation and/or staining. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Ethanol">Ethanol</a> is a type of alcohol. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Grade ethanol</a> refers to highly purified ethanol, free of impurities that could affect the experimental results. Ethanol is a dehydrating agent that is able to penetrate cell membranes and replace water molecules within the cells. <a target="_blank" rel="noopener" href="https://chat.openai.com/?model=text-davinci-002-render-sha">PON812 resin</a> is an industrial resin. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Resin">resin</a> is a solid or highly viscous substance that is typically convertible into polymers. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Viscosity">Viscosity</a> is a measure of a fluid&#39;s resistance to deformation; for example syrup has a higher viscosity than water. <a href="chat.openai.com">Embedding</a> samples in a solid support material, such as a resin, is to provide structural support for the sample during further processing and imaging. </p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p>Sections (<strong>80 nm</strong>) were cut from resin block and <strong>stained with uranyl acetate and lead citrate</strong>, separately. The negative stained grids and ultrathin sections were observed under transmission electron microscopy.</p>
+</blockquote>
+<p>1 nm = 10-9m = 0.001 um. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Uranyl_acetate">Uranyl acetate</a> is a heavy metal stain derived from uranium. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Lead_citrate">Lead citrate</a> is a heavy metal stain derived from Lead. </p>
+<h3>Summary of Electron Microscope Preparation</h3>
+<p>Let&#39;s quickly summarize the TEM sample preparation methodology in this paper.</p>
+<ul>
+<li>Supernatant from the &quot;infected&quot; human airway cell cultures that showed &quot;cytopathic effects&quot; (aka cell membrane breakdown or cell death) was collected.</li>
+<li>The supernatant was &quot;inactivated&quot; with the chemical preservative paraformaldehyde that &quot;fixes&quot; or locks biomolecules in place by &quot;cross-linking&quot; or attaching to polymers.</li>
+<li>After 2+ hours of &quot;inactivation&quot;, the supernatant was ultracentrifuged, which involves spinning at really fast speeds of about 100,000 RPM, to sediment &quot;virus&quot; particles.</li>
+<li>The portion of the supernatant that contains the sedimented &quot;virus&quot; particles, hence called &quot;enriched supernatant&quot;, was placed on thin film-coated metal grids that were stained with heavy metals (i.e. negative staining).</li>
+<li>Human airway cells that showed cytopathic effects were collected and fixed with more chemical preservatives, fixed with a heavy metal preservative, dehydrated with alcohol, and embedded in a resin block to provide structural support.</li>
+<li>Ultrathin sections of 80 nm were cut from the resin block and stained with 2 heavy metal stains in separate steps.</li>
+<li>The centrifuged supernatant on the negative stained grids and the human airway cells on the ultrathin resin block sections were observed under electron microscopy.</li>
+</ul>
+<hr>
+<h2>Paper Methods: Sequencing the &quot;Virus&quot;</h2>
+<p>So far, none of the steps covered even remotely show any common sense demonstrations of &quot;isolation&quot;, let alone what the paper is trying to achieve. </p>
+<p>Let&#39;s now take a look at the next section of the paper, which is on sequencing the &quot;virus&quot; from the cell cultures. </p>
+<p>Note that I will not go over too many of the definitions of the specific industry methods for DNA sequencing mentioned in the paper.</p>
+<blockquote>
+<p><strong>RNA extracted from bronchoalveolar-lavage fluid and culture supernatants</strong> was used as a <strong>template to clone and sequence the genome</strong>. We used a combination of <strong>Illumina sequencing and nanopore sequencing</strong> to characterize the <strong>virus genome</strong>. </p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Illumina_dye_sequencing">Illumina sequencing</a> involves generating millions of short sequence reads, about 150-300 base pairs in length), in parallel. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Nanopore_sequencing">Nanopore sequencing</a> is a new technology that can generate very long continuous sequence reads, several thousand bases in length. The short reads in Illumina sequencing helped <a target="_blank" rel="noopener" href="https://chat.openai.com/">correct</a> errors in the long continuous reads in nanopore sequencing. </p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p>Sequence reads were assembled into <strong>contig maps</strong> (a set of overlapping DNA segments) with the use of <strong>CLC Genomics software</strong>, version 4.6.1 (CLC Bio). </p>
+</blockquote>
+<p>A <a href="contiguous">contig</a> (from contiguous) is a continuous sequence of DNA that has been assembled from a set of overlapping DNA fragments, called reads. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Contiguous</a> means objects are physically close together. A <a target="_blank" rel="noopener" href="https://chat.openai.com/">contig map</a> is a graphical representation of the physical organization of contigs in a genome or chromosome.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/242hQ8cUC15CX4KgoZ1GXsUHvBzz7vZQ7CGP6yGMpDVBPpEDvVVaykko9nA9fNhrBc4eq.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://youtu.be/hvw2QkJwx1U">Video tutorial</a>:</strong> Contigs are continuous sequences formed from overlapping sequences.</p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p>Specific <strong>primers</strong> were subsequently designed for PCR, and 5′- or 3′-RACE (rapid amplification of cDNA ends) was used to fill <strong>genome gaps</strong> from conventional <strong>Sanger sequencing</strong>. These PCR products were purified from gels and sequenced with a <strong>BigDye Terminator v3.1 Cycle Sequencing Kit and a 3130XL Genetic Analyzer</strong>, in accordance with the manufacturers’ instructions.</p>
+</blockquote>
+<p>A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Primer_(molecular_biology)">Primer</a> is a short single-stranded nucleic acid used by all living organisms in the initiation of DNA synthesis. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Directionality_(molecular_biology)">5&#39; or 3&#39;</a> refer to orientation of a single strand of nucleic acid. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Complementary_DNA">Complementary DNA (cDNA)</a> is DNA synthesized from a single-stranded RNA template by the RT enzyme. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Sanger_sequencing">Sanger sequencing</a> or chain-termination sequencing involves replicating DNA using modified nucleotides (ddNTPs) to terminate the DNA (cDNA in this case) chain elongation and allows for generating a series of DNA fragments that differ in length by a single nucleotide. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tcNRVeXcMbpTXJ6dkscDxgX44cVgePap5VQMtofF4NFe4Uf4gxKzXUW3U7EmbKBqkUn.png" alt="image.png">
+A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Furanose">furanose</a> (sugar-ring) molecule with carbon atoms labeled using standard notation. The 5′ is upstream; the 3′ is downstream. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/DNA">DNA</a> and <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/RNA">RNA</a> are synthesized in the 5′-to-3′ direction.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23z7dQvZbQo4hmkWQPmTh6AHQMk3KuYz6CvAy2T21XmkhXnuv5MFUPrTQGTcu1rMHmC5V.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Primer_(molecular_biology)">Schematic</a>:</strong> The DNA replication fork. RNA primer labeled at top. <a target="_blank" rel="noopener" href="https://youtu.be/G1rIUVSjR3A">Video animation</a>: The fork splits the DNA double strand into 2 single strands, and the leading strand replicates continuously while the lagging strand replicates discontinuously.
+	
+Continuing further in the paper:</p>
+<blockquote>
+<p><strong>Multiple-sequence alignment</strong> of the 2019-nCoV and reference sequences was performed with the use of <strong>Muscle</strong>. Phylogenetic analysis of the complete genomes was performed with <strong>RAxML (13) with 1000 bootstrap replicates and a general time-reversible model used as the nucleotide substitution model</strong>.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/c/7e4110df-fe41-41be-a0bf-0594556b1e04">Multiple-sequence alignment</a> is the process of aligning the genomic sequences to identify similarities or differences. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Phylogenetics">Phylogenetics</a> is the study of the evolutionary history and relationships among or within groups of organisms. <a target="_blank" rel="noopener" href="https://chat.openai.com/c/7e4110df-fe41-41be-a0bf-0594556b1e04">Bootstrap replicates</a> are a statistical technique to estimate the probability of a phylogenetic tree by generating multiple random samples of the original data set. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Substitution_model">Substitution model</a> is a model describing the changes in DNA sequences over &quot;evolutionary time&quot;; a time reversible model does not care which sequence is the ancestor and which is the descendant.</p>
+<h3>Summary of Sequencing the &quot;Virus&quot;</h3>
+<p>Here is a quick summary of the &quot;virus&quot; sequencing procedure in this paper:</p>
+<ul>
+<li><strong>RNA</strong> from patient airway fluid + cell culture supernatants were extracted and <strong>assumed to be from a &quot;virus&quot;</strong>.</li>
+<li>The genome of this RNA-assumed &quot;virus&quot; was produced using a combination of Illumina sequencing (which produces millions of short sequences) and nanopore sequencing (which produces continuous long sequences).<ul>
+<li>The short reads are used to correct errors in the long reads.</li>
+</ul>
+</li>
+<li>Primers, or short nucleic acids that initiate DNA synthesis, were designed for PCR tests.</li>
+<li>DNA fragments from PCR were then sequenced.</li>
+<li>&quot;Virus&quot; sequences were compared with reference sequences.</li>
+<li>Statistical analysis was performed on the likely &quot;evolutionary history&quot; of the &quot;virus&quot; genome.</li>
+</ul>
+<p>The question still remains, where is this &quot;virus&quot;? How do they know there is a &quot;virus&quot;? Why is the paper throwing the word &quot;virus&quot; around so casually? #Questions</p>
+<hr>
+<h3>RNA Assumed to be from a &quot;Virus&quot;</h3>
+<p>After spending hours combing through the paper with a fine-tooth comb trying to comprehend where or what this &quot;virus&quot; is, I finally realized that the authors were assuming that RNA detected in the samples were from a &quot;virus&quot;. Here I expand further on this assumption.</p>
+<p>Recall the earlier statement by the paper:</p>
+<blockquote>
+<p>RNA extracted from bronchoalveolar-lavage fluid and culture supernatants was used as a template to clone and sequence the genome. We used a combination of Illumina sequencing and nanopore sequencing to characterize the virus genome.</p>
+</blockquote>
+<p>Let&#39;s ask #ChatGPT to explain what this means exactly.</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/chat">https://chat.openai.com/chat</a>
+<strong>Retrieved:</strong> 8 May 2023</p>
+<p><strong>MES:</strong> what does this mean:</p>
+<p>RNA extracted from bronchoalveolar-lavage fluid and culture supernatants was used as a template to clone and sequence the genome. We used a combination of Illumina sequencing and nanopore sequencing to characterize the virus genome.</p>
+<p><strong>ChatGPT:</strong> This sentence describes a molecular biology experiment that involved <strong>isolating RNA from two sources</strong> (bronchoalveolar-lavage fluid and culture supernatants) and using it as a template to clone and <strong>sequence the genome of a virus</strong>.</p>
+<p>…</p>
+<p><strong>MES:</strong> how do you know the RNA is from a virus?</p>
+<p><strong>ChatGPT:</strong> In the sentence you provided, the <strong>assumption is that the RNA</strong> extracted from bronchoalveolar-lavage fluid and culture supernatants contains <strong>viral RNA</strong>. This assumption is based on prior knowledge or suspicion that the samples contain a <strong>viral infection</strong>, or that the researchers were specifically looking for viral RNA.</p>
+<p>In general, the presence of viral RNA in a biological sample can be confirmed through several methods, including:</p>
+<ol>
+<li><p>PCR-based assays: These assays use specific primers that are designed to amplify regions of <strong>viral RNA</strong> or DNA, allowing for the detection of viral genetic material in the sample.</p>
+</li>
+<li><p>Sequencing: Once viral RNA has been detected and amplified, the sequence of the RNA can be determined and compared to <strong>known viral sequences in databases</strong>, allowing for the identification of the specific virus.</p>
+</li>
+<li><p>Immunological assays: These assays use <strong>antibodies</strong> that are specific to viral proteins or <strong>antigens</strong>, allowing for the detection and <strong>identification of the virus in the sample</strong>.</p>
+</li>
+</ol>
+<p>In the context of the sentence you provided, it is likely that the researchers used one or more of these methods to confirm the presence of viral RNA in the bronchoalveolar-lavage fluid and culture supernatants before proceeding with the cloning and sequencing of the virus genome.</p>
+</blockquote>
+<h4>Summary of RNA &quot;Virus&quot; Assumption</h4>
+<p>Let&#39;s quickly summarize the #ChatGPT explanations for the assumption of RNA being from &quot;viral origin&quot;.</p>
+<ul>
+<li>RNA obtained from patient samples or cell cultures may be assumed to be from a &quot;virus&quot; if:<ul>
+<li>Observations that the sample contain a &quot;viral infection&quot;, such as from observing &quot;cytopathic effects&quot;.</li>
+<li>&quot;Viral RNA&quot; is specifically being searched for.</li>
+</ul>
+</li>
+<li>Several methods can be used to confirm the presence of &quot;viral RNA&quot;:<ul>
+<li>PCR-amplification of specific regions of previously determined &quot;viral RNA or DNA&quot;.</li>
+<li>Sequenced &quot;viral RNA&quot; can be compared with known &quot;viral&quot; sequences in databases.</li>
+<li>Use antibodies &quot;specific to viral proteins or antigens&quot; to identify the &quot;virus&quot; in the sample.</li>
+</ul>
+</li>
+</ul>
+<p>These are some interesting concepts, which will need to be explored in more detail in a future video. </p>
+<p>Nonetheless, it still remains highly questionable that a bunch sequences of nucleotides (aka RNA) are somehow assumed to be &quot;disease causing particles that can infect and replicate through a host and spread to other individuals&quot;.</p>
+<hr>
+<h1>Paper Results</h1>
+<p>Now let&#39;s go over the results of the paper.</p>
+<hr>
+<h2>Paper Results: Patients</h2>
+<p>The first part of the results went over the patients used in the paper / research.</p>
+<blockquote>
+<p><strong>Patients</strong></p>
+<p>Three adult patients presented with severe pneumonia and were admitted to a hospital in Wuhan on December 27, 2019. Patient 1 was a 49-year-old woman, Patient 2 was a 61-year-old man, and Patient 3 was a 32-year-old man. <strong>Clinical profiles</strong> were available for Patients 1 and 2. Patient 1 reported having no underlying chronic medical conditions but reported <strong>fever</strong> (temperature, 37°C to 38°C) and cough with chest discomfort on December 23, 2019. Four days after the onset of illness, her cough and chest discomfort worsened, but the fever was reduced; a diagnosis of pneumonia was based on computed <strong>tomographic (CT) scan</strong>. Her occupation was retailer in the seafood wholesale market.</p>
+</blockquote>
+<p>A <a target="_blank" rel="noopener" href="https://chat.openai.com/?model=text-davinci-002-render">clinical profile</a> is a detailed summary of a patient&#39;s medical history. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Tomography">Tomography</a> is imaging by sections using a kind of penetrating wave. A <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/CT_scan">computed tomography (CT)</a> scan uses X-rays to penetrate through the body and measure the loss of intensity through the body. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Radiography">Radiography</a> is the general imaging technique using X-rays, gamma rays, or similar radiation to view the internal form of an object. </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xAvyUEfvnGapFsTfxN2csVtsqC2LBv6a89Xi2knPQYtyDbBQ7juYN8GAXqmS74GHgRe.png" alt="image.png">
+Basic principle of tomography: superposition free tomographic cross sections S1 and S2 compared with the (not tomographic) projected image P</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/Eo6LQyuYYUDaHZfyD7PPwpZUQtEt37vEdmaJkkCxeH2CS3wL4cBRrhpFm4NkWupW1a2.png" alt="image.png">
+CT scanner
+	
+Continuing further into the paper:
+	</p>
+<blockquote>
+<p>Patient 2 initially reported fever and cough on December 20, 2019; <strong>respiratory distress</strong> developed 7 days after the onset of illness and worsened over the next 2 days (see chest <strong>radiographs</strong>, <a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 1</a>), at which time <strong>mechanical ventilation</strong> was started. He had been a frequent visitor to the seafood wholesale market. Patients 1 and 3 recovered and were <strong>discharged</strong> from the hospital on January 16, 2020. Patient 2 died on January 9, 2020. <strong>No biopsy specimens</strong> were obtained.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/?model=text-davinci-002-render">Respiratory distress</a> is the condition of having trouble breathing. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Mechanical_ventilation">Mechanical ventilation</a> is the use of a ventilator to provide artificial ventilation, which is the moving of air into and out of the lungs. <a target="_blank" rel="noopener" href="https://chat.openai.com/?model=text-davinci-002-render">Discharged</a> refers to releasing a patient from a healthcare facility after receiving medical treatment. A <a target="_blank" rel="noopener" href="https://chat.openai.com/?model=text-davinci-002-render">biospy</a> is the removing of a sample of tissue from a body for examination to determine the presence or extent of a disease.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/242hsVt5eELyXEXnGwAA2PXtNWqop3G6GsK7oCf1Bv34jZSuXDxoTL8oGauvrN5APRi1u.png" alt="image.png">
+Ventilator
+	
+Continuing further in the paper:
+	
+<img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmUZ3g8K4qRKNT93JaBbxHGhddaaMVMYbBPMkoQVrrn7HT8p74C71PqUhWsum5xk6Tc.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 1</a>. Chest Radiographs.</strong>
+	</p>
+<blockquote>
+<p>Shown are chest radiographs from Patient 2 on days 8 and 11 after the onset of illness. The trachea was <strong>intubated</strong> and mechanical ventilation instituted in the period between the acquisition of the two images. <strong>Bilateral fluffy opacities</strong> are present in both images but are increased in density, profusion, and confluence in the second image; these changes are most marked in the lower lung fields. Changes consistent with the accumulation of pleural liquid are also visible in the second image.</p>
+</blockquote>
+<p>The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Trachea">trachea</a> or windpipe is the tube that connects the larynx to the lungs. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Intubation">Intubation</a> is the medical procedure involving the insertion of a tube into the body. <a target="_blank" rel="noopener" href="https://chat.openai.com/?model=text-davinci-002-render">Bilateral fluffy opacities</a> refer to radiological findings on chest images involving cloudy or hazy areas on both sides of the lungs, indicating various medical conditions. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Opacity_(optics)">Opacity</a> is the measure of impenetrability of electromagnetic radiation, or other kinds of radiation. <a target="_blank" rel="noopener" href="https://chat.openai.com/?model=text-davinci-002-render">Profusion</a> refers to the extent or degree of something. <a target="_blank" rel="noopener" href="https://chat.openai.com/?model=text-davinci-002-render">Confluence</a> refers to the merging of multiple structures, in this case fluffy opacities. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Pulmonary_pleurae">pleurae</a> are two opposing layers overlying the lungs and inside the chest wall. <a target="_blank" rel="noopener" href="https://chat.openai.com/?model=text-davinci-002-render">Pleural liquid</a> is the fluid inside the space between the pleurae and acts as a lubricant.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23zH1sDSibGejFc5UAG8Eqaf6siLhsBPospwxHo6yvC5vhGTuGRBQXtMw5TW2GbstVZ9J.png" alt="image.png">
+	</p>
+<h3>Summary of Patients Results</h3>
+<p>Here is a quick summary of the patients results:</p>
+<ul>
+<li>3 adult patients with severe pneumonia were admitted in a Wuhan hospital on December 27, 2019.</li>
+<li>Patient 1 was a 49 year old woman.<ul>
+<li>Medical history was available.</li>
+<li>No underlying chronic medical conditions.</li>
+<li>Had a fever, and cough with chest discomfort on December 23, 2019.</li>
+<li>4 days after onset of illness, her cough and chest discomfort worsened, but fever was reduced.</li>
+<li>Diagnosed with pneumonia based on a CT scan.</li>
+<li>She worked as a retailer in a seafood market.</li>
+<li>Recovered and left the hospital on January 16, 2020.</li>
+</ul>
+</li>
+<li>Patient 2 was a 61 year old man.<ul>
+<li>Medical history was available.</li>
+<li>Had a fever and cough on December 20, 2019.</li>
+<li>Had trouble breathing 7 days after the illness started.</li>
+<li>The illness worsened over the next 2 days, at which time a ventilator was used to artificially push air into and out of his lungs.</li>
+<li>Died on January 9, 2020.</li>
+</ul>
+</li>
+<li>Patient 3 was a 32 year old man.<ul>
+<li>Recovered and left the hospital on January 16, 2020.</li>
+</ul>
+</li>
+<li><strong>No biopsy or tissue samples were obtained from any of the patients.</strong></li>
+</ul>
+<p>3 patients, a small sample size, no samples taken, and still no &quot;virus&quot; proved anywhere.</p>
+<hr>
+<h2>Paper Results: Detection and Isolation of a New &quot;Virus&quot;</h2>
+<p>Now let&#39;s take a look at the next part of the paper results, this time on supposedly &quot;detecting and isolating a new virus&quot;.</p>
+<blockquote>
+<p><strong>DETECTION AND ISOLATION OF A NOVEL CORONAVIRUS</strong></p>
+<p>Three bronchoalveolar-lavage samples were collected from Wuhan Jinyintan Hospital on December 30, 2019. No specific pathogens (including <strong>HCoV-229E, HCoV-NL63, HCoV-OC43, and HCoV-HKU1</strong>) were detected in clinical specimens from these patients by the RespiFinderSmart22kit. <strong>RNA extracted from bronchoalveolar-lavage fluid from the patients was used as a template to clone and sequence a genome using a combination of Illumina sequencing and nanopore sequencing</strong>. More than <strong>20,000 viral reads</strong> from individual specimens were obtained, and most <strong>contigs</strong> matched to the genome from lineage B of the genus betacoronavirus — showing more than <strong>85% identity</strong> with a bat SARS-like CoV (bat-SL-CoVZC45, MG772933.1) genome published previously.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/">HCoV-229E, HCoV-NL63, HCoV-OC43, and HCoV-HKU1</a> are types of human &quot;coronaviruses&quot;. <a target="_blank" rel="noopener" href="https://chat.openai.com/">&quot;RNA template to clone&quot;</a> refers to creating DNA from a specific RNA sequence and then amplifying the DNA to make many copies. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Viral reads</a> are short DNA or RNA sequences generated after breaking down &quot;viral&quot; genetic material into small fragments and then using high-throughput sequencing technology to sequence the fragments.</p>
+<p>Continuing further into the paper:</p>
+<blockquote>
+<p>Positive results were also obtained with use of a real-time RT-PCR assay for RNA targeting to a consensus RdRp region of pan β-CoV (although the <strong>cycle threshold value was higher than 34</strong> for detected samples). <strong>Virus isolation</strong> from the clinical specimens was performed with human airway epithelial cells and <strong>Vero E6</strong> and <strong>Huh-7 cell lines</strong>. <strong>The isolated virus was named 2019-nCoV</strong>.</p>
+</blockquote>
+<p>The PCR <a target="_blank" rel="noopener" href="https://chat.openai.com/">cycle threshold</a> or Ct value is the specified maximum number of PCR cycles  allowed for a positive reading to be accepted when detecting a specific DNA or RNA sequence; it can also be used to quantify the amount of DNA or RNA present in a sample. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Vero_cell">Vero E6</a> are a type of <strong>cell line</strong> derived from the kidney cells of an African green monkey in 1968 as the <a target="_blank" rel="noopener" href="https://www.atcc.org/products/crl-1587">Vero 76</a> cell line and then <strong>cloned</strong> in 1979 to form the Vero E6 cell line; these cell lines are commonly used in &quot;virus isolation&quot; because they are highly permissive to &quot;viral infection&quot;. A <a target="_blank" rel="noopener" href="https://chat.openai.com/">cell line</a> is a population of cells that are derived from a single cell and can be maintained and grown indefinitely in culture. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Huh7">Huh-7</a> is a cell line derived from liver cancer cells of a 57-year-old Japanese male in 1982. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Cloning cell lines</a> is the process of creating genetically identical cells from a single parent cell.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23u6YyrukRiDRKSDydzL4EmBomDtdLHgYCCBWd2oB23QAGuGSSgWscpELEdxeb3XPnLTk.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://midiagnostics.com/the-significance-of-cq-ct-values-in-a-pcr-test/">Source</a>:</strong> Illustration of cycle threshold (Ct) for specifying a sample as positive or negative for a targeted sequence.</p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p>To determine whether virus particles could be visualized in 2019-nCoV–infected human airway epithelial cells, <strong>mock-infected</strong> and 2019-nCoV–infected human airway epithelial cultures were examined with light microscopy daily and with transmission electron microscopy 6 days after inoculation. Cytopathic effects were observed 96 hours <strong>[4 days]</strong> after inoculation on surface layers of human airway epithelial cells; a lack of <strong>cilium beating</strong> was seen with light microcopy in the center of the focus (<a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 2</a>). No specific cytopathic effects were observed in the Vero E6 and Huh-7 cell lines until 6 days after inoculation.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xL9FFX6XkxosCUnDxL91TQD4swBvFXiQruVedFbgyUvrDwC8JuwXPr3vivzcbTiy55r.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 2</a>. Cytopathic Effects in Human Airway Epithelial Cell Cultures after Inoculation with 2019-nCoV.</strong></p>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/">Mock-infected</a> is a control group in which the same procedure is done but without the actual &quot;virus&quot;. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cilium">Cilium beating</a> refers to the coordinated movement of cilia (plural of cilium).</p>
+<p>Continuing further in the paper.</p>
+<blockquote>
+<p>Electron micrographs of negative-stained 2019-nCoV particles were generally spherical with some <strong>pleomorphism</strong> (<a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 3</a>). Diameter varied from about 60 to 140 nm. Virus particles had quite distinctive <strong>spikes</strong>, about 9 to 12 nm, and gave virions the appearance of a <strong>solar corona</strong>. Extracellular free virus particles and inclusion bodies filled with virus particles in membrane-bound vesicles in cytoplasm were found in the human airway epithelial ultrathin sections. This observed morphology is consistent with the <strong>Coronaviridae family</strong>.</p>
+</blockquote>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoiXf8eRnrJM8rhTvxnqoGaQ4pX9qkNjDwMD1SQhyxqzSZM39vZ6WKQBRckgHFWGvFk.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 3</a>. Visualization of 2019-nCoV with Transmission Electron Microscopy.</strong>
+	</p>
+<blockquote>
+<p>Negative-stained 2019-nCoV particles <strong>[from the supernatant]</strong> are shown in Panel A, and 2019-nCoV particles in the human airway epithelial cell ultrathin sections are shown in Panel B. Arrowheads indicate extracellular virus particles, arrows indicate inclusion bodies formed by virus components, and triangles indicate cilia.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Pleomorphism_(cytology)">Pleomorphism</a> refers to the variability in the size and shape of cells or their nuclei. Solar or <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Stellar_corona">stellar corona</a> refers to the outermost layer of a star&#39;s atmosphere, and during a <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Solar_eclipse">total solar eclipse</a>, it can be seen by the naked eye. A total solar eclipse occurs when the Moon completely blocks the Sun from being seen from a point on the Earth. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Extracellular free virus particles</a> are &quot;viruses&quot; found outside of and released by &quot;infected cells&quot;; these supposedly can be spread through coughing, talking, sneezing, and inhaled by others to start a &quot;new infection&quot;. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Viroplasm">Virus inclusion bodies</a> or viroplasm are supposedly &quot;viral factories&quot; where the &quot;virus&quot; replicates and assembles. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Membrane-bound vesicles</a> are structures within cells that are enclosed by a membrane and have various purposes, such as transporting, storing, or breaking down materials. The <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cytoplasm">cytoplasm</a> is all the material within a cell.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tGcPHjr6Emkau8ZrGahRdAhqhvYyBc6q4REQrGd6TzHXRmUJn8gdKy5BmzHQzvDtCqo.png" alt="image.png">
+Total solar eclipse making the solar corona visible with the naked eye</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23w3Ea1o4swbtY8KihivNnRRKazNCbnyXwvyJ1YSHyb9rKw31WqqkEtdLkLbzaMux1AMe.png" alt="image.png">
+Illustration of a solar eclipse
+	</p>
+<h3>Summary of &quot;New Virus&quot; Detection and Isolation</h3>
+<p>Here is a summary of the paper results on detecting and isolating this &quot;new virus&quot;:</p>
+<ul>
+<li>3 airway fluid samples were collected from a Wuhan hospital on December 30, 2019.</li>
+<li>No specific known &quot;viruses&quot; were detected from these patients.</li>
+<li><strong>RNA was extracted from the airway fluid samples, and assumed to be from a &quot;virus&quot;.</strong></li>
+<li>The RNA was used as a template to create DNA, which was later amplified to many copies, and sequencing technology was used to produce a genome.</li>
+<li>20,000 short RNA sequences were obtained and long continuous sequences from these short and overlapping sequences (i.e. contigs) were produced and showed 85% similarity with a bat coronavirus.</li>
+<li>PCR tests using a cycle threshold (Ct) higher than 34 were positive when using a known sequence common among beta-coronaviruses.</li>
+<li>&quot;Virus&quot; isolation from the clinical specimens was performed on human airway epithelial cells, monkey kidney cells, and liver cancer cells from a 57-year-old Japanese man.<ul>
+<li>The &quot;isolated virus&quot; was named 2019-nCoV or 2019 novel Coronavirus.</li>
+</ul>
+</li>
+<li>The &quot;virus&quot; was then used to &quot;infect&quot; human airway epithelial cell cultures, with a &quot;mock-infected&quot; culture used as a control.</li>
+<li>The cultures were examined daily with optical light microscopy and then with TEM 6 days after &quot;infection&quot;.</li>
+<li>Cytopathic effects were observed 96 hours (4 days) after inoculation on surface layers of human airway epithelial cells; with a lack of coordinated cilium movement was observed in some spots.</li>
+<li>In the monkey kidney and human liver cancer cell cultures, cytopathic effects were observed 6 days after &quot;infection&quot;.</li>
+</ul>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xL9FFX6XkxosCUnDxL91TQD4swBvFXiQjjSAw9KV5LPYYkEp9kJc5wer7DAiyuTeDdb.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 2</a>:</strong> Supposed cytopathic effects (CPE) in human airway cell culture on the right image with a lack of cilium beating in the center.</p>
+<ul>
+<li>For the supernatant samples, electron microscope images of &quot;virus&quot; particles were presented, in which the background was stained with heavy metals.<ul>
+<li>The particles varied in size and shape and ranged between 60 to 140 nm; supposedly with &quot;spikes&quot; 9 to 12 nm in size and supposedly looking like a &quot;solar corona&quot;.</li>
+</ul>
+</li>
+<li>For the embedded and heavy metal stained / fixed thin sections of human airway epithelial cell cultures, electron microscope images showed &quot;viruses&quot; outside of the cells, as well as within membrane-bound structures inside the cells (that supposedly act as &quot;virus factories&quot; in the replication and formation of &quot;viruses&quot;).</li>
+<li>The observed &quot;virus&quot; particles supposedly belong to the Coronaviridae family.</li>
+</ul>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoiXf8eRnqt9YtLqCat3qCRJVwTuiW2rBDK6V7yC8Km3WPUxJn8zpAjUANWcDTi39jX.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 3</a>:</strong> Negative stained supernatant on the left supposedly showing &quot;virus&quot; particles. On the right shows the ultrathin embedded sections: Inclusion bodies or &quot;virus factories&quot; within cells (arrows), &quot;extracellular viruses&quot; (arrowheads), and cilia (triangles).</p>
+<hr>
+<h2>Paper Results: Genetic Characterization of the &quot;Virus&quot;</h2>
+<p>This next section is still in the &quot;detection and isolation of a novel coronavirus&quot; results part of the paper, but it dealt specifically with genetic sequencing, so I will cover this separately. </p>
+<blockquote>
+<p>To further characterize the virus, <strong>de novo sequences</strong> of 2019-nCoV genome from clinical specimens (bronchoalveolar-lavage fluid) and human airway epithelial cell <strong>virus isolates [presumably referring to the cell culture supernatant]</strong> were obtained by Illumina and nanopore sequencing. The novel coronavirus was identified from <strong>all three patients</strong>. </p>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/">De novo sequencing</a> refers to genetic sequencing without using any existing reference or template sequence; the process involves DNA or RNA molecules being broken into smaller fragments, sequencing those fragments, and then a computer algorithm assembles the fragments into a &quot;complete genome sequence&quot;. 
+	
+Continuing further in the paper:
+	
+<strong>Two nearly full-length</strong> coronavirus sequences were obtained from bronchoalveolar-lavage fluid (BetaCoV/Wuhan/IVDC-HB-04/2020, BetaCoV/Wuhan/IVDC-HB-05/2020|EPI_ISL_402121), and <strong>one full-length</strong> sequence was obtained from a <strong>virus isolated</strong> from a patient (BetaCoV/Wuhan/IVDC-HB-01/2020|EPI_ISL_402119). <strong>Complete genome sequences [should be 2 partial and 1 complete]</strong> of the three novel coronaviruses were submitted to <strong>GISAID</strong> (BetaCoV/Wuhan/IVDC-HB-01/2019, accession ID: EPI_ISL_402119; BetaCoV/Wuhan/IVDC-HB-04/2020, accession ID: EPI_ISL_402120; BetaCoV/Wuhan/IVDC-HB-05/2019, accession ID: EPI_ISL_402121) and have a 86.9% nucleotide sequence identity to a previously published bat SARS-like CoV (bat-SL-CoVZC45, MG772933.1) genome. The three 2019-nCoV genomes clustered together within the sarbecovirus subgenus, which shows the typical betacoronavirus <strong>organization</strong>: a 5′ untranslated region (UTR), replicase complex (orf1ab), S gene, E gene, M gene, N gene, 3′ UTR, and several unidentified nonstructural open reading frames.</p>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/GISAID">GISAID</a> or Global Initiative on Sharing All Influenza Data is a world wide database for genomic data on influenza &quot;viruses&quot;. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Influenza">Influenza</a> or &quot;the flu&quot; is supposedly an infectious disease caused by &quot;influenza viruses&quot;. The <a target="_blank" rel="noopener" href="https://chat.openai.com/">genetic organization</a> mentioned above are the supposed regions of the genome that are either noncoding or code for specific functions of the &quot;virus&quot;, such as replication or producing the &quot;spike&quot; protein.</p>
+</blockquote>
+<p>Continuing further in the paper:
+	</p>
+<blockquote>
+<p>Although 2019-nCoV is similar to some betacoronaviruses detected in bats (<a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 4</a>), it is distinct from SARS-CoV and MERS-CoV. The three 2019-nCoV coronaviruses from Wuhan, together with two bat-derived SARS-like strains, ZC45 and ZXC21, form a distinct <strong>clade</strong>. SARS-CoV strains from humans and genetically similar SARS-like coronaviruses from bats collected from southwestern China formed another clade within the subgenus sarbecovirus. Since the sequence identity in conserved <strong>replicase domains (ORF 1ab)</strong> is <strong>less than 90%</strong> between 2019-nCoV and other members of betacoronavirus, the 2019-nCoV — <strong>the likely causative agent of the viral pneumonia in Wuhan</strong> — is a novel betacoronavirus belonging to the sarbecovirus subgenus of Coronaviridae family.</p>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/">Replicase domains (ORF 1ab)</a> are a set of conserved regions in the genome of coronaviruses that encode for proteins involved in &quot;viral&quot; replication.</p>
+</blockquote>
+<p>Continuing further in the paper:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFweEA4mscQJg4LhgBXqzSYcB7gCVXm7qPmT7F1Hjr6fGLrf3iRWQkyc8HdZjSTdzph.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 4</a>. Schematic of 2019-nCoV and Phylogenetic Analysis of 2019-nCoV and Other Betacoronavirus Genomes.</strong>
+	</p>
+<blockquote>
+<p>Shown are a schematic of 2019-nCoV (Panel A) and full-length phylogenetic analysis of 2019-nCoV and other betacoronavirus genomes in the Orthocoronavirinae subfamily (Panel B).</p>
+</blockquote>
+<p>Note the clade with the BetaCoVs (the supposed &quot;novel COVID virus&quot;) and Bat_SARS-like_coronaviruses. </p>
+<h3>Summary of the Genetic Characterization of the &quot;Virus&quot;</h3>
+<p>Let&#39;s go over a summary of the paper results section on genetic characterization of the &quot;virus&quot;:</p>
+<ul>
+<li>Genetic sequencing of the airway fluid samples and the cell culture supernatant obtained the &quot;virus&quot; genome.</li>
+<li>The &quot;virus&quot; genome was identified from all 3 patients.<ul>
+<li>2 nearly full-length &quot;virus&quot; sequences were obtain from the lung fluid samples.</li>
+<li>1 full-length &quot;virus&quot; sequence was obtained from the cell culture supernatant.</li>
+</ul>
+</li>
+<li>The 3 &quot;virus&quot; genome sequences were sent to the GISAID global flu &quot;virus&quot; database. </li>
+<li>The genome sequences had a 86.9% nucleotide sequence identity to a previously published &quot;bat coronavirus&quot; genome.</li>
+<li>The 3 &quot;virus&quot; genomes form a distinct clade or grouping with less than 90% similarity of genetic sequences (genes) that code for proteins involved in &quot;viral&quot; replication.</li>
+</ul>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFweEA4mscQJfrLgeyhsi1sHY2apgHaxyA2d78mrDFXE9tBQPnfVpBsCYuKuAdyXdn7.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 4</a>:</strong> The red BetaCoVs are the grouping for the supposed &quot;novel COVID virus&quot;.</p>
+<hr>
+<h1>Paper Discussion</h1>
+<p>Now let&#39;s go over the paper&#39;s discussion section to see how they summarize their &quot;findings&quot;.</p>
+<blockquote>
+<p>We report a novel CoV (2019-nCoV) that was identified in hospitalized patients in Wuhan, China, in December 2019 and January 2020. <strong>Evidence for the presence of this virus</strong> includes identification in bronchoalveolar-lavage fluid in three patients by <strong>whole-genome sequencing, direct PCR, and culture</strong>. The illness likely to have been caused by this CoV was named “novel coronavirus-infected pneumonia” (NCIP). Complete genomes were submitted to GISAID. Phylogenetic analysis revealed that 2019-nCoV falls into the genus betacoronavirus, which includes coronaviruses (SARS-CoV, bat SARS-like CoV, and others) discovered in humans, bats, and other wild animals.<sup>15</sup> We report <strong>isolation of the virus</strong> and the initial description of its specific cytopathic effects and morphology.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/">Direct PCR</a> refers to using PCR directly on the sample without prior DNA extraction or purification steps.</p>
+<p>Continuing further into the paper:</p>
+<blockquote>
+<p>Molecular techniques have been used successfully to identify infectious agents for many years. Unbiased, high-throughput sequencing is a powerful tool for the discovery of pathogens.14,16 Next-generation sequencing and <strong>bioinformatics</strong> are changing the way we can respond to infectious disease outbreaks, improving our understanding of disease occurrence and transmission, <strong>accelerating the identification of pathogens</strong>, and promoting data sharing. We describe in this report the use of molecular techniques and unbiased DNA sequencing to discover a novel betacoronavirus that is <strong>likely to have been the cause of severe pneumonia</strong> in three patients in Wuhan, China.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Bioinformatics">Bioinformatics</a> is the field that develops methods and software tools for understanding big sets of biological data.</p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p>Although establishing human airway epithelial cell cultures is labor intensive, they <strong>appear</strong> to be a valuable research tool for analysis of human respiratory pathogens.<sup>13</sup> Our study showed that initial propagation of human respiratory secretions onto human airway epithelial cell cultures, followed by transmission electron microscopy and <strong>whole genome sequencing of culture supernatant</strong>, was successfully used for <strong>visualization and detection of new human coronavirus</strong> that can possibly elude identification by traditional approaches.</p>
+<p>Further development of accurate and rapid methods to identify unknown respiratory pathogens is still needed. On the basis of analysis of <strong>three complete genomes</strong> obtained in this study, we designed several specific and sensitive assays targeting <strong>ORF1ab, N, and E regions of the 2019-nCoV genome to detect viral RNA</strong> in clinical specimens. The primer sets and standard operating procedures have been shared with the World Health Organization and are intended for surveillance and <strong>detection of 2019-nCoV infection globally</strong> and in China. More recent data show <strong>2019-nCoV detection in 830 persons in China</strong>.<sup>17</sup></p>
+<p>Although our study <strong>does not fulfill Koch’s postulates</strong>, our analyses provide evidence <strong>implicating</strong> 2019-nCoV in the Wuhan outbreak. </p>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Koch%27s_postulates">Koch&#39;s postulates</a> are 4 criteria designed to establish a causal link between a microbe and a disease, and are listed below.</p>
+</blockquote>
+<ol>
+<li>The microorganism must be found in abundance in all organisms suffering from the disease but should not be found in healthy organisms.</li>
+<li>The microorganism must be isolated from a diseased organism and grown in pure culture <strong>[containing only a population of that microbe]</strong>.</li>
+<li>The cultured microorganism should cause disease when introduced into a healthy organism.</li>
+<li>The microorganism must be re-isolated from the inoculated, diseased experimental host and identified as being identical to the original specific causative agent.</li>
+</ol>
+<p>Note that the postulates are not strictly followed anymore, and terms such as <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Asymptomatic_carrier">&quot;asymptomatic carriers&quot;</a> (carrying the microbe but not the disease) and &quot;viruses&quot; which require host cells to &quot;grow&quot; are assumed in mainstream science.</p>
+<p>Continuing further in the paper:</p>
+<blockquote>
+<p>Additional evidence <strong>[presumably yet to be done]</strong> to confirm the etiologic <strong>[cause of disease]</strong> significance of 2019-nCoV in the Wuhan outbreak include <strong>identification of a 2019-nCoV antigen</strong> in the lung tissue of patients by <strong>immunohistochemical analysis</strong>, detection of <strong>IgM and IgG antiviral antibodies</strong> in the serum samples from a patient at two time points to demonstrate <strong>seroconversion</strong>, and animal (monkey) experiments to provide evidence of <strong>pathogenicity</strong>. Of critical importance are <strong>epidemiologic investigations to characterize transmission modes, reproduction interval, and clinical spectrum</strong> resulting from infection to inform and refine strategies that can <strong>prevent, control, and stop the spread of 2019-nCoV</strong>.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://chat.openai.com/">2019-nCoV antigen</a> refers to the proteins or regions of proteins (such as the &quot;spike protein&quot;) on the &quot;virus&quot; that can serve as antigens and &quot;stimulate the immune system&quot;. <a target="_blank" rel="noopener" href="https://chat.openai.com/c/0d7448d1-1519-4109-ae2f-3cffa49dd876https:/chat.openai.com/">Immunohistochemical (IHC) analysis</a> is a technique used to visualize and detect specific proteins or antigens within tissue samples. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Immunoglobulin_M">Immunoglobulin M (IgM)</a> is the largest antibody, and first antibody to appear in the response to initial exposure to an antigen. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Immunoglobulin_G">Immunoglobulin G (IgG)</a> is the most common type of antibody found in blood circulation and represents approximately 75% of serum antibodies in humans. <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Seroconversion">Seroconversion</a> is the development of specific antibodies in the blood serum as a result of &quot;infection&quot; or &quot;immunization&quot; (including vaccination). <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Immunization">Immunization</a> is the assumed process of strengthening an individual&#39;s &quot;immune system&quot; after an initial exposure to an &quot;infectious agent&quot;. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Pathogenicity</a> is a measure of how effective a pathogen is at &quot;causing disease&quot;. <a target="_blank" rel="noopener" href="https://chat.openai.com/c/0d7448d1-1519-4109-ae2f-3cffa49dd876">Transmission mode</a> is the specific way a disease or pathogen is &quot;transmitted&quot; to another person or organism. <a target="_blank" rel="noopener" href="https://chat.openai.com/c/0d7448d1-1519-4109-ae2f-3cffa49dd876">Reproduction level</a> is the average time it takes for an infected individual to &quot;transmit the disease to others&quot;. <a target="_blank" rel="noopener" href="https://chat.openai.com/">Clinical spectrum</a> is the full range of signs, symptoms, and outcomes that can occur as a result of a &quot;disease&quot; or condition.</p>
+<h2>Summary of Paper Discussion</h2>
+<p>Let&#39;s go over a summary of the paper&#39;s discussion section:</p>
+<ul>
+<li>A &quot;novel CoV&quot; was identified in hospital patients in December 2019 and January 2020.</li>
+<li>Evidence for this &quot;new virus&quot; includes &quot;identification&quot; in airway fluid samples by the following methods:<ul>
+<li>Whole-genome sequencing.</li>
+<li>PCR directly on the samples.</li>
+<li>Cell cultures from the samples.</li>
+</ul>
+</li>
+<li>&quot;Complete&quot; genomes were submitted to the GISAID and the &quot;new virus&quot; falls into the &quot;betacoronavirus&quot; classification.</li>
+<li>Modern genetic sequencing and big data analysis technology is &quot;accelerating the identification of pathogens&quot; such as this &quot;new virus&quot; that is &quot;likely&quot; to have been the cause of severe pneumonia in 3 patients in Wuhan, China.</li>
+<li>Human lung fluid samples, with the assumption that they &quot;contain a new virus&quot;, were used to &quot;infect&quot; human airway epithelial cell cultures.<ul>
+<li>&quot;Virus&quot; particles were assumed to be visualized via an electron microscope.</li>
+<li>Whole genome sequencing was performed on the cell culture supernatant.</li>
+</ul>
+</li>
+<li>From the 3 &quot;complete&quot; genomes, the authors developed techniques to identify this &quot;new virus&quot; by targeting specific sequences from these &quot;genomes&quot; in the targeting of &quot;viral RNA&quot; in future patients.<ul>
+<li>The sequences and procedures were shared with the WHO for the surveillance and detection of this &quot;new virus&quot; globally.</li>
+<li>As of the paper&#39;s publishing, 830 people in China &quot;tested positive&quot; for these targeted sequences.</li>
+</ul>
+</li>
+<li>The authors admit their paper does not fulfill Koch&#39;s postulates of a more concrete link of microbe-to-disease causation.<ul>
+<li>The authors instead claim their study &quot;implicates&quot; the &quot;new virus&quot; in the Wuhan &quot;outbreak&quot;.</li>
+</ul>
+</li>
+<li>Additional experiments need to be done to confirm the disease-causing claim of this &quot;new virus&quot;, and these are:<ul>
+<li>Identify proteins on the &quot;virus&quot; that serve as antigens in the lung tissue of patients.</li>
+<li>Detect corresponding antibodies or proteins in the blood of patients that form to &quot;identify and neutralize&quot; the &quot;virus&quot; antigens.</li>
+<li>Animal (monkey) experiments to demonstrate the &quot;virus&quot; actually causes disease.</li>
+</ul>
+</li>
+<li>The paper concludes by highlighting the importance of &quot;epidemiological investigations&quot; to characterize the transmission and clinical symptoms of this &quot;disease&quot; in order to refine strategies to &quot;stop the spread of this new virus&quot;.</li>
+</ul>
+<hr>
+<h1>MES Summary</h1>
+<p>This video has served as a study of mainstream virology in general for me, and I hope it has for you as well.</p>
+<p>While the video covers the paper in its entirety, much of it discusses assumptions, theories, and narratives beyond the specific experiments actually performed in the paper.</p>
+<p>So now, to better grasp the key claims of the paper, I will summarize only the main parts of the paper&#39;s most important claim, which is the assumption of a &quot;new disease-causing virus&quot;: </p>
+<ul>
+<li>ChatGPT says the following paper is the main paper on the isolation of the &quot;virus&quot; that causes COVID-19.</li>
+<li>Paper Link: <a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017">https://www.nejm.org/doi/full/10.1056/NEJMoa2001017</a><ul>
+<li><strong>A Novel Coronavirus from Patients with Pneumonia in China, 2019</strong></li>
+<li>By Zhu et al (Latin for &quot;and others&quot;)</li>
+<li>Published on January 24, 2020.</li>
+<li>Updated on January 29, 2020.</li>
+<li>Appears in the February 20, 2020 issue of The New England Journal of Medicine (NEJM).</li>
+</ul>
+</li>
+<li>On December 31, 2019 the China CDC sent a rapid response team to Wuhan to investigate reported clusters of patients with pneumonia (or inflammation of the lungs) of &quot;unknown cause&quot;, and had recently been to or in contact with someone that had been to the Huanan Seafood Market in Wuhan.<ul>
+<li>This paper reports the results of the investigation.</li>
+</ul>
+</li>
+<li>The chest radiographs of a patient, whom no samples were taken from, with pneumonia and assumed to be from the &quot;new virus&quot; is shown below:</li>
+</ul>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tmUZ3g8K4qRKNT93JaBbxHGhddaaMVMYbBPMkoQVrrn7HT8p74C71PqUhYaPzahXtU9.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 1</a>:</strong> Patient 2 on days 8 and 11 after start of the illness. Mechanical ventilation or assisted breathing was performed between the time period of the two images. The cloudy or hazy areas (more present in the bottom image) supposedly indicate accumulation of fluid around the lungs.</p>
+<ul>
+<li>4 lower respiratory tract (throat / lungs region) samples were collected from the unknown-cause pneumonia patients who were in Wuhan on December 21, 2019 or later and had been present in the market.<ul>
+<li>7 samples were collected from known-cause pneumonia patients from Beijing to be used as control samples.</li>
+</ul>
+</li>
+<li>Nucleic acids were extracted from both sets of samples.<ul>
+<li>PCR (or DNA replication) tests were done on the nucleic acids to test for known sequences from 22 &quot;viruses&quot; and 4 bacteria; and presumably they weren&#39;t found in the Wuhan samples.</li>
+<li>Modern whole genome sequencing technology was used to <strong>&quot;discover&quot; sequences</strong> not identifiable by the above PCR methods.</li>
+<li>RT-PCR (RNA conversion to DNA then DNA replication) assay was used to detect &quot;viral RNA&quot; by targeting a specific genetic sequence that is common to many &quot;betacoronaviruses&quot;.</li>
+</ul>
+</li>
+<li>After discovering &quot;unknown sequences&quot; and &quot;viral RNA&quot;, the next step was to <strong>&quot;isolate the virus&quot;</strong>.</li>
+<li>Respiratory samples were collected from the unknown-cause pneumonia patients.<ul>
+<li>Chemical preservatives were added (possibly including fetal bovine serum (FBS)) to the samples.</li>
+<li>Samples were centrifuged to remove &quot;cellular debris&quot;.</li>
+<li>The supernatant was collected.</li>
+</ul>
+</li>
+<li><strong>Passage 1:</strong> The supernatant was used to &quot;infect&quot; human airway epithelial cells obtained from lung cancer surgery patients.<ul>
+<li>The airway cells were initially grown on a plastic surface in an air-liquid interface (bottom in contact with liquid and top with air) for 4 to 6 weeks.</li>
+<li>Prior to &quot;supernatant infection&quot;, the top parts of the airway cell cultures were washed 3 times with a water-based salt solution (phosphate-buffered saline (PBS)). </li>
+<li>0.15 mL of supernatant was placed (aka &quot;infected&quot;) on the top surface of the cell culture.</li>
+</ul>
+</li>
+<li>The &quot;supernatant-infected cell culture&quot; was then placed in an incubator at 37°C with 5% CO2 in an air-liquid interface.<ul>
+<li>After 2 hours of incubation, &quot;unbound virus&quot; was removed by washing with 0.50 mL of PBS for 10 minutes.</li>
+<li>Every 48 hours, 0.15 mL of PBS was added to the top surface (apical) of the airway cells.</li>
+<li>After 10 minutes of incubation at 37°C the apical samples were harvested (removed).</li>
+</ul>
+</li>
+<li>The removed apical (top surface) samples were diluted at a ratio of 1 to 3 to a new cell culture and monitored daily for:<ul>
+<li>Cytopathic effects (cell breakdown / cell death) via an optical light microscope.</li>
+<li>&quot;Viral nucleic acid&quot; in the <strong>supernatant</strong> via RT-PCR.</li>
+</ul>
+</li>
+</ul>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23xL9FFX6XkxosCUnDxL91TQD4swBvFXiQjjSAw9KV5LPYYkEp9kJc5wer7DAiyuTeDdb.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 2</a>:</strong> &quot;Mock-infected&quot; (which the paper doesn&#39;t elaborate any further) on the left and &quot;new virus infected&quot; human airway epithelial (HAE) cell cultures on the right. Visualized with an optical light microscope. Cytopathic effects (CPE) were supposedly observed 4 days after &quot;infection&quot; and the arrow points to a lack of coordinated movement from cilia (hair-like structures on the surface of epithelial cells that move mucus and trapped particles out of the respiratory tract).</p>
+<ul>
+<li>The supernatant in the last step was then removed and used to &quot;infect&quot; another airway cell culture; then repeated again for a total of <strong>3 Passages</strong>.</li>
+<li>After these 3 passages, <strong>supernatant</strong> from the airway cell cultures that showed &quot;cytopathic effects&quot; were then collected.<ul>
+<li>The supernatant was then &quot;virus inactivated&quot; for at least 2 hours by the chemical preservative paraformaldehyde, which <strong>&quot;fixes&quot;</strong> or locks molecules in place preventing further changes (aka prevents &quot;virus replication&quot;).</li>
+<li>Then, the supernatant was ultracentrifuged to sediment &quot;virus&quot; particles (this sediment is called &quot;enriched supernatant&quot;).</li>
+<li>The enriched supernatant was then placed on thin grids stained with heavy metals (to provide contrast for electron microscope imaging).</li>
+</ul>
+</li>
+<li>Similarly, after 3 passages, the <strong>airway cell cultures</strong> themselves (not the supernatant) that showed &quot;cytopathic effects&quot; were collected.<ul>
+<li>The airway cell cultures were fixed with the chemical preservatives paraformaldehyde and glutaraldehyde.</li>
+<li>Then they were fixed with the heavy metal preservative osmium tetroxide.</li>
+<li>Then they were dehydrated with ethanol alcohol, which penetrates cell membranes and replaces water molecules within the cells.</li>
+<li>Then they were embedded in the resin PON812.</li>
+<li>Ultrathin 80 nm sections were cut from the resin block and stained with the heavy metals uranyl acetate and lead citrate.</li>
+</ul>
+</li>
+<li>The negative stained grids <strong>(containing the supernatant)</strong> and ultrathin sections <strong>(containing the airway cell cultures)</strong> were observed with an electron microscope.</li>
+</ul>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EoiXf8eRnqt9YtLqCat3qCRJVwTuiW2rBDK6V7yC8Km3WPUxJn8zpAjUANWcDTi39jX.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 3</a>:</strong> Electron microscope images. A: &quot;Virus particles&quot; from the supernatant. B: Airway cell cultures: Arrowheads indicate &quot;extracellular viruses&quot;, arrows indicate inclusion bodies or &quot;virus factories&quot; within cells, and triangles indicate cilia.
+	
+The &quot;virus&quot; particles (termed &quot;virions&quot;) supposedly show &quot;spikes&quot; on the outer surface, and supposedly give the appearance of a solar corona… #Supposedly</p>
+<ul>
+<li>RNA was extracted from the patient airway fluid samples and cell culture supernatants. <ul>
+<li><strong>This RNA was assumed to be from a &quot;virus&quot;.</strong></li>
+<li>This RNA was used as a template for modern sequencing technology to produce a &quot;virus genome&quot;.</li>
+<li>This &quot;novel virus genome&quot; was identified in &quot;all 3 patients&quot;.</li>
+<li>The 3 genome sequences were sent to the GISAID (Global Initiative on Sharing All Influenza Data) global &quot;flu&quot; virus database.</li>
+<li>Statistical and computational analysis were performed on the likely &quot;evolutionary history&quot; of the &quot;virus&quot; genome.</li>
+<li>The 3 genomes have a 86.9% similarity with a previously published &quot;bat coronavirus&quot; genome.</li>
+</ul>
+</li>
+</ul>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFweEA4mscQJfrLgeyhsi1sHY2apgHaxyA2d78mrDFXE9tBQPnfVpBsCYuKuAdyXdn7.png" alt="image.png">
+<strong><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">Figure 4</a>:</strong> The red BetaCoVs are the grouping for the supposed &quot;novel COVID virus&quot;.
+	</p>
+<h2>MES Conclusions</h2>
+<p>After sifting through this paper with a fine-toothed comb, the only thing clear is that there is nothing clear about the paper, the methods, or virology in general.</p>
+<p>A handful of patients were assumed to have a &quot;viral&quot; infection.</p>
+<p>A handful of respiratory samples were obtained and assumed to contain a &quot;virus&quot;.</p>
+<p>Genetic sequencing aka &quot;listing of molecules&quot; and comparing with public databases of other genetic sequences was used as the basis for identifying this &quot;new virus&quot;.</p>
+<p>Respiratory samples were heavily processed, centrifuged, mixed with chemical preservatives, grown and regrown in cell cultures derived from cancer patients, stained with heavy metals, washed with saline solutions, embedded in resin, cut in ultrathin sections, and placed in high-powered electron microscopes.</p>
+<p>Optical light microscopy images showed non-persuasive information, to say the least.</p>
+<p>Electron microscope images show dead particles which are assumed to be &quot;virions&quot;. </p>
+<p>Besides requiring further research into the &quot;genetic sequencing&quot; science being performed, there is not much of any significance presented in this paper; and much less what would be expected to declare a &quot;pandemic&quot; and lockdown, mask up, and vax up the world.</p>
+<p>Interestingly, there some very peculiar timing of this whole COVID psychological operation (PsyOp), and PsyOp it most certainly is:</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.loc.gov/item/global-legal-monitor/2019-08-27/china-vaccine-law-passed/">December 1, 2019</a>: China&#39;s new strict vaccine law goes into effect.</li>
+<li><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Timeline_of_the_COVID-19_pandemic_in_2019#1_December">December 1, 2019</a>: &quot;Patient Zero&quot; started to have symptoms.</li>
+<li><a target="_blank" rel="noopener" href="https://www.nejm.org/doi/full/10.1056/NEJMoa2001017#">December 31, 2019</a>: China CDC sends a rapid response team to Wuhan.</li>
+</ul>
+<p>And of course, the paper ends with the now common place brainwashing propaganda urging the public and governments to &quot;prevent, control, and stop the spread of 2019-nCoV&quot;…</p>
+<p><strong>Stay tuned for #MESScience 5…</strong></p>
+      </div>
+
+      <img loading="lazy" src="https://i.ytimg.com/vi/cvDO85Rw4d8/maxresdefault.jpg" alt="🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper" style="max-width:100%;height:auto;border-radius:4px;display:block;margin:1.4em 0;">
+
+      <ul class="source-list">
+        <li>Watch on: <a href="https://www.youtube.com/watch?v=cvDO85Rw4d8" target="_blank" rel="noopener">YouTube</a> &middot; <a href="https://3speak.tv/watch?v=mes/nffierng" target="_blank" rel="noopener">3Speak</a> &middot; <a href="https://rumble.com/v2s9cdm-messcience-4-review-of-covid-19-virus-isolation-paper.html" target="_blank" rel="noopener">Rumble</a> &middot; <a href="https://odysee.com/@mes:8/MESScience-4-Review-of-COVID-19-Virus-Isolation-Paper:a" target="_blank" rel="noopener">Odysee</a> &middot; <a href="https://www.bitchute.com/video/UmzzyzSXT0Oi/" target="_blank" rel="noopener">BitChute</a></li>
+        <li>More: <a href="https://mes.fm/science">mes.fm/science</a></li>
+      </ul>
+
+      <hr>
+
+      <a class="source-link" href="https://peakd.com/hive-128780/@mes/messcience-4-review-of-covid-19-virus-isolation-paper" target="_blank" rel="noopener">Originally posted on the Hive blockchain &rarr;</a>
+      <div class="retrieved-note">Text and images retrieved from the Hive blockchain (🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper, June 5, 2023) on December 14, 2026.</div>
+    </article>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+<!-- MES-BOTTOM-AD -->
+<div class="mes-bottom-ad" data-ad-slot="1532113018" data-ad-mode="rect" style="clear:both;text-align:center;margin:1.5em auto 1.75em;min-height:330px;"><span style="display:block;font-size:11px;line-height:16px;color:#595959;margin-bottom:4px;">Advertisement</span><div class="mes-bottom-ad__slot" style="width:100%;min-height:310px;margin:0 auto;"></div></div>
+<!-- /MES-BOTTOM-AD -->
+<!-- MES-COLS-END --></div><aside id="mes-aside" class="mes-aside" data-aside-family="science" aria-label="More like this"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/ufo"><span class="mes-aside__text"><span class="mes-aside__name">UFO Replication</span><span class="mes-aside__tag">Science</span></span></a></li><li><a class="mes-aside__card" href="/magnetic-field-bound-charges"><span class="mes-aside__text"><span class="mes-aside__name">The Magnetic Field Resembles the Electric Field of 2 Bound Charges</span><span class="mes-aside__tag">Science</span></span></a></li><li><a class="mes-aside__card" href="/mccabe-88x-torque-gyro-piston"><span class="mes-aside__text"><span class="mes-aside__name">Francis McCabe’s 88X Torque Over-Unity Oscillating Gyro Piston Prototype</span><span class="mes-aside__tag">Science</span></span></a></li><li><a class="mes-aside__card" href="/science"><span class="mes-aside__text"><span class="mes-aside__name">MES Science</span><span class="mes-aside__tag">Collection</span></span></a></li></ul></div></aside></div><!-- /MES-COLS-END -->
+
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below,
+    // see main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also
+    // moves the sidebar below). Height is capped at min(85vh, 56.25vw) in theater mode so ultra-wide
+    // viewports don't get a comically tall player. Only one mode is active at a time.
+    (function () {
+      var embed = document.getElementById('videoEmbed');
+      var wideBtn = document.getElementById('wideToggle');
+      var theaterBtn = document.getElementById('theaterToggle');
+      if (!embed || !wideBtn || !theaterBtn) return;
+      var mode = 'default';
+
+      function apply() {
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        document.body.classList.toggle('video-wide', mode === 'wide');
+        document.body.classList.toggle('video-theater', mode === 'theater');
+        wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+        wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+        theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion
+        // zones on scroll/resize, not on a plain class-driven layout change, so nudge
+        // it to recompute once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      function setMode(next) {
+        mode = mode === next ? 'default' : next;
+        apply();
+      }
+
+      wideBtn.addEventListener('click', function () { setMode('wide'); });
+      theaterBtn.addEventListener('click', function () { setMode('theater'); });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && mode !== 'default') setMode(mode);
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // the video is playing and the pointer is idle, like YouTube's own control bar,
+    // so they don't sit on top of the video permanently. Reappear on any mouse
+    // movement over the player, and stay visible whenever the video is paused.
+    (function () {
+      var video = document.getElementById('pVideo');
+      var embed = document.getElementById('videoEmbed');
+      var hideTimer = null;
+
+      function showControls() {
+        embed.classList.remove('controls-hidden');
+      }
+
+      function scheduleHide() {
+        clearTimeout(hideTimer);
+        if (video.paused || video.ended) return;
+        hideTimer = setTimeout(function () {
+          embed.classList.add('controls-hidden');
+        }, 2000);
+      }
+
+      video.addEventListener('play', scheduleHide);
+      video.addEventListener('pause', showControls);
+      video.addEventListener('ended', showControls);
+      embed.addEventListener('mousemove', function () {
+        showControls();
+        scheduleHide();
+      });
+      embed.addEventListener('mouseleave', scheduleHide);
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/nffierng', YT_ID = 'cvDO85Rw4d8';
+      var embed = document.getElementById('videoEmbed');
+      var video = document.getElementById('pVideo');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any figure in the written solution (or the thumbnail)
+    // to pop it out full-viewport, with prev/next via on-screen arrows and keys.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('article img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) { controlsEl.style.display = 'none'; }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.style.cursor = 'zoom-in';
+        img.addEventListener('click', function () { open(index); });
+      });
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script>
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.5"></script>
+  <!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script>  <script src="/main_js/shot-layout.js?v=1" defer></script>
+<!-- MES-ASIDE-JS --><script src="/main_js/aside.js?v=2" defer></script><!-- /MES-ASIDE-JS --><!-- MES-BOTTOM-AD-JS --><script src="/main_js/bottom-ad.js?v=1" defer></script><!-- /MES-BOTTOM-AD-JS --></body>
+</html>

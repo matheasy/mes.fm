@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In FreeEnergy Part 1 I introduce my newest video research series which I hope to uncover suppressed Free Energy technology in hopes of deriving the…">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/free-energy-1-suppressed-technology" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Free Energy">
+  <meta property="og:url" content="https://mes.fm/free-energy-1-suppressed-technology">
+  <meta property="og:title" content="#FreeEnergy Part 1: Introduction to Suppressed Technology &amp; Science">
+  <meta property="og:description" content="In FreeEnergy Part 1 I introduce my newest video research series which I hope to uncover suppressed Free Energy technology in hopes of deriving the…">
+  <meta property="og:image" content="https://i.ytimg.com/vi/0odnMzawafE/maxresdefault.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="#FreeEnergy Part 1: Introduction to Suppressed Technology &amp; Science">
+  <meta name="twitter:description" content="In FreeEnergy Part 1 I introduce my newest video research series which I hope to uncover suppressed Free Energy technology in hopes of deriving the…">
+  <meta name="twitter:image" content="https://i.ytimg.com/vi/0odnMzawafE/maxresdefault.jpg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/free-energy-logo.jpg?v=1" type="image/jpeg" />
+  <title>#FreeEnergy Part 1: Introduction to Suppressed Technology &amp; Science | MES Free Energy</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .ad-slot {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin: 0.4em 0 0.1em;
+    }
+
+    .page-subtitle {
+      font-size: 0.85em;
+      opacity: 0.75;
+      margin-bottom: 1.4em;
+    }
+
+    article p {
+      margin: 0 0 1em;
+    }
+
+    .source-list {
+      margin: 0 0 1.2em;
+      padding-left: 1.3em;
+    }
+
+    .source-list li {
+      margin: 0 0 0.5em;
+    }
+
+    .source-list li ul {
+      margin: 0.4em 0 0;
+      padding-left: 1.3em;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-top 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed video,
+    .video-embed iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-top: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .timestamps {
+      margin: 0 0 1.4em;
+      font-size: 0.92em;
+    }
+
+    .timestamps summary {
+      cursor: pointer;
+      font-weight: bold;
+      margin-bottom: 0.6em;
+    }
+
+    .timestamps ul {
+      margin: 0.3em 0;
+      padding-left: 1.3em;
+    }
+
+    .timestamps li {
+      margin: 0 0 0.35em;
+    }
+
+    .written-solution {
+      margin: 0 0 1.6em;
+    }
+
+    .written-solution > summary {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1.15em;
+      margin-bottom: 0.4em;
+    }
+
+    .written-solution .ws-note {
+      font-size: 0.85em;
+      opacity: 0.75;
+      margin: 0.4em 0 1.2em;
+    }
+
+    .written-solution h3 {
+      font-size: 1.05em;
+      margin: 1.4em 0 0.4em;
+    }
+
+    .written-solution p { margin: 0 0 1em; }
+
+    .sol-image {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+      margin: 0.6em 0 1.2em;
+      cursor: zoom-in;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    .retrieved-note {
+      font-size: 0.85em;
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.4em; }
+      body { padding: 0 12px 40px; }
+    }
+
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+
+    /* "Part of" strip under the nav bar: links back to the full main article
+       page (playlist + written notes) at this problem's section. */
+    .part-of { margin: 14px 0 0; padding: 0.55em 0.9em; border-radius: 6px; font-size: 0.9em; border: 1px solid rgba(128, 128, 128, 0.4); }
+    .part-of a { font-weight: bold; }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the video timestamps scale -- headings, buttons and the
+       video stay fixed. rem so nested lists don't compound. */
+    .container article :is(p, li, blockquote):not(.video-embed *) { font-size: calc(1rem * var(--ts, 1)); }
+    .container article .timestamps li { font-size: calc(0.92rem * var(--ts, 1)); }
+    .container article .written-solution .ws-note { font-size: calc(0.85rem * var(--ts, 1)); }
+    .page-subtitle { font-size: calc(0.85rem * var(--ts, 1)); }
+  /* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+
+    /* page-specific rules carried over from the previous layout */
+    article ul {
+      margin: 0 0 1em;
+      padding-left: 1.4em;
+    }
+    article li {
+      margin: 0 0 0.4em;
+    }
+    article li ul {
+      margin: 0.4em 0 0;
+    }
+    .post-body img,
+    article img {
+      cursor: zoom-in;
+    }
+    .screenshot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 0.6em 0 1.4em;
+    }
+    .screenshot-grid img {
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+    }
+
+    /* build_hive_mirrors.py */
+    .hive-notes img { max-width: 100%; height: auto; border-radius: 4px; }
+    .hive-notes table { display: block; max-width: 100%; overflow-x: auto; }
+    .hive-notes blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 4px solid #277bb6; background: rgba(39,123,182,0.07); }
+    body.dark .hive-notes blockquote { border-left-color: #6cb6f5; background: rgba(108,182,245,0.08); }
+    .hive-notes iframe { max-width: 100%; }
+    article a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    article { overflow-wrap: anywhere; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+  <link rel="stylesheet" href="/main_js/shot-layout.css?v=1">
+
+  <meta name="mes:hive" content="mes/video-notes-freeenergy-part-1-introduction-to-suppressed-technology-and-science-ai-nwo">
+<!-- MES-ASIDE-HEAD --><link rel="stylesheet" href="/main_js/aside.css?v=2"><script>try{if(localStorage.getItem('asideSide')==='left')document.documentElement.classList.add('aside-left')}catch(e){}try{if(localStorage.getItem('pageWide')==='1')document.documentElement.classList.add('page-wide')}catch(e){}try{if(localStorage.getItem('pageMode')==='theatre')document.documentElement.classList.add('page-theatre')}catch(e){}try{if(localStorage.getItem('asideHidden')==='1')document.documentElement.classList.add('aside-hidden')}catch(e){}</script><!-- /MES-ASIDE-HEAD --></head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/free-energy" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/free-energy-logo.jpg"></a>
+  <a class="compact-nav-title" href="/free-energy" tabindex="-1">⚡ #FreeEnergy Video Research Series</a>
+  <ul class="compact-nav-links">
+    <li><a href="/math" tabindex="-1">Math Tutorials</a></li>
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+
+  <div class="container has-aside">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/free-energy"><img class="site-brand-logo" src="/img/free-energy-logo.jpg" width="88" height="88" alt="⚡ #FreeEnergy Video Research Series logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/free-energy">⚡ #FreeEnergy Video Research Series</a><p class="site-brand-tag">MES Free Energy research: suppressed technology, cold fusion and atomic physics.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/911">9/11 Truth</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/911spooks">9/11 Spooks</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/hutchison">Hutchison Effect</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://mes.fm/shop">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href='/free-energy'>Free Energy</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/free-energy-series'>Series</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/experiments'>Experiments</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/antigravity'>Anti-Gravity</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/science'>Science</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/ufo'>UFO</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/calculators'>Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/tools'>Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/mobile-apps'>Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href='/puzzles'>Puzzles</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a target="_self" class="info-bar__item__text" href='/memes'>Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' rel="nofollow" href='https://matheasy.substack.com/'>Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='https://mes.fm/shop'>Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='/donate'>Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+    <!-- MES-COLS-START --><div class="mes-cols"><div class="mes-col-main"><div class="part-of">Part of <a href="https://mes.fm/free-energy">MES Free Energy</a> &middot; <a href="https://mes.fm/free-energy-series">Series</a></div>
+
+    <h1>#FreeEnergy Part 1: Introduction to Suppressed Technology &amp; Science</h1>
+    <div class="page-subtitle">Video &middot; August 10, 2017 &middot; mirrored from the <a href="https://peakd.com/freeenergy/@mes/video-notes-freeenergy-part-1-introduction-to-suppressed-technology-and-science-ai-nwo" target="_blank" rel="noopener">Hive blockchain</a></div>
+
+    <article>
+      <div class="video-embed" id="videoEmbed" google-side-rail-overlap="false">
+        <video id="pVideo" controls playsinline preload="metadata" poster="https://i.ytimg.com/vi/0odnMzawafE/maxresdefault.jpg"></video>
+        <button class="theater-toggle-btn" id="wideToggle" type="button" aria-pressed="false" style="top:46px;">Wide View</button>
+        <button class="theater-toggle-btn" id="theaterToggle" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button>
+        <a class="video-badge" href="https://3speak.tv/watch?v=mes/lfzlmtux" target="_blank" rel="noopener">View on 3Speak &nearr;</a>
+      </div>
+
+      <div class="hive-notes">
+<p>In #FreeEnergy Part 1 I introduce my newest video research series which I hope to uncover suppressed Free Energy technology in hopes of deriving the mathematics behind it and eventually create my own device, all made publicly availability for everyone to replicate it! This video series stems from my ongoing #911Truth video series (<a target="_blank" rel="noopener" href="https://mes.fm/911truth-playlist">https://mes.fm/911truth-playlist</a>) which explores the brilliant work of Dr. Judy Wood and her book “Where Did the Towers Go?” (Buy it here! <a target="_blank" rel="noopener" href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a>). The most important aspect of 9/11 was “who” was behind it but rather “what” actually happened, which was the towers turned to dust in mid-air using advanced hidden directed free energy technology! This is a fact, and this very fact is the motivation and driving force behind my #FreeEnergy video series in unlocking the technology and science hidden from us!</p>
+<p>In Part 1, I go over an overview of the mainstream view on suppressed technology and science to illustrate how anything and everything against conventional science is swift to the side and discredited. From the work of Roger Anderton that contends that science was “steered” in the wrong direction through errors in Albert Einstein’s work to Rupert Sheldrake and Graham Hancock being censored for giving TED talks questioning dogmatic belief-based assertions by mainstream science such as Fundamental Constants actually being constant or that Consciousness needs to be scientifically explored. If these scientific dogmas such as the speed of light being constant was not actually constant, then this would mean we need to re-investigate Quantum Mechanics and Special Relativity, and may need to start anew in the time of Roger Boscovich whom may have already been on his way to deriving the “Unifying Theory of Everything”. For the hardline skeptics, keep in mind that even famous π is actually “wrong” and should have been replaced with τ = 2π a long time ago. In fact I may start using τ because I am starting to realize that this confusion may actually have been by design... </p>
+<p>I also go over the mainstream Wikipedia view on #FreeEnergy only to see the typical underreporting, complete censorship of Dr. Judy Wood, and the usual discrediting of unconventional science researchers as “conspiracy theorists”. What’s most interesting is the work of Stanley Pons and Martin Fleischmann in 1989 which claimed to have created “Cold Fusion” or nuclear reactions at room temperature, just by a simple table-top experiment! Now instead of the United States allocating funding to them, all funding was removed, and an active smear and discredit campaign was launched to shut down Pons and Fleischmann’s work. Other researchers such as Eugene Mallove and Stanley Meyer were VERY suspiciously killed while in the midst of proving Free Energy or Water-based Fuel was possible… </p>
+<p>These are very interesting cases that I will be looking at in more detail and will try to replicate their work. But it is clear that we are up against some very powerful forces, and possibly even an advanced Artificial Intelligence (AI) system that may have already taken over the world, i.e. AI-NWO, and which I lay out a great idea for a Sci-Fi novel. Feel free to steal my idea but make sure to give me credit! :)</p>
+<p>And lastly please help fund my ongoing research by donating at <a target="_blank" rel="noopener" href="https://mes.fm/donate">https://mes.fm/donate</a> as I hope to work on this full time as well as hire a team of full time researchers to speed up the process of uncovering the science and technology hidden from us!</p>
+<p>Stay Tuned for #FreeEnergy Part 2…</p>
+<hr>
+<p>Watch Video On:</p>
+<ul>
+<li>BitChute: <a target="_blank" rel="noopener" href="https://www.bitchute.com/video/2Qek7sV2xB8B/">https://www.bitchute.com/video/2Qek7sV2xB8B/</a></li>
+<li>3Speak: <a target="_blank" rel="noopener" href="https://3speak.tv/watch?v=mes/lfzlmtux">https://3speak.tv/watch?v=mes/lfzlmtux</a></li>
+<li>DTube: <a target="_blank" rel="noopener" href="https://d.tube/#!/v/mes/p717n7ca">https://d.tube/#!/v/mes/p717n7ca</a></li>
+<li>YouTube: <a target="_blank" rel="noopener" href="https://youtu.be/0odnMzawafE">https://youtu.be/0odnMzawafE</a></li>
+</ul>
+<p>Download PDF Notes: <a target="_blank" rel="noopener" href="https://1drv.ms/b/s!As32ynv0LoaIhv1YRnKFUJApXnTumQ">https://1drv.ms/b/s!As32ynv0LoaIhv1YRnKFUJApXnTumQ</a></p>
+<hr>
+<h1>View Video Notes Below!</h1>
+<hr>
+<blockquote>
+<p>Download these notes: Link is in video description.
+View these notes as an article: <a target="_blank" rel="noopener" href="https://peakd.com/@mes">https://peakd.com/@mes</a>
+Subscribe via email: <a target="_blank" rel="noopener" href="http://mes.fm/subscribe">http://mes.fm/subscribe</a>
+Donate! :) <a target="_blank" rel="noopener" href="https://mes.fm/donate">https://mes.fm/donate</a>
+Buy MES merchandise! <a target="_blank" rel="noopener" href="https://mes.fm/store">https://mes.fm/store</a> </p>
+<p>Reuse of my videos:</p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.</li>
+</ul>
+<p>Fight back against censorship:</p>
+<ul>
+<li>Bookmark sites/channels/accounts and check periodically</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p>Buy &quot;Where Did The Towers Go?&quot; by Dr. Judy Wood: <a target="_blank" rel="noopener" href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a>
+Subscribe to MES Truth: <a target="_blank" rel="noopener" href="https://mes.fm/truth">https://mes.fm/truth</a></p>
+<p>Join my forums!</p>
+<ul>
+<li>Hive community: <a target="_blank" rel="noopener" href="https://peakd.com/c/hive-128780">https://peakd.com/c/hive-128780</a></li>
+<li>Reddit: <a target="_blank" rel="noopener" href="https://reddit.com/r/AMAZINGMathStuff">https://reddit.com/r/AMAZINGMathStuff</a></li>
+<li>Discord: <a target="_blank" rel="noopener" href="https://mes.fm/chatroom">https://mes.fm/chatroom</a></li>
+</ul>
+<p>Follow along my epic video series:</p>
+<ul>
+<li>#MESScience: <a target="_blank" rel="noopener" href="https://mes.fm/science-playlist">https://mes.fm/science-playlist</a></li>
+<li>#MESExperiments: <a target="_blank" rel="noopener" href="https://peakd.com/mesexperiments/@mes/list">https://peakd.com/mesexperiments/@mes/list</a></li>
+<li>#AntiGravity: <a target="_blank" rel="noopener" href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></li>
+</ul>
+<p>-- See Part 6 for my Self Appointed PhD and #MESDuality breakthrough concept!</p>
+<ul>
+<li>#FreeEnergy: <a target="_blank" rel="noopener" href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a></li>
+<li>#PG (YouTube-deleted series): <a target="_blank" rel="noopener" href="https://peakd.com/pg/@mes/videos">https://peakd.com/pg/@mes/videos</a></li>
+</ul>
+<hr>
+<p>NOTE #1: If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (if available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed!
+-- <strong>Browser extension recommendation: <a target="_blank" rel="noopener" href="https://mes.fm/videospeed-extension">https://mes.fm/videospeed-extension</a></strong>
+-- See my tutorial to learn more: <a target="_blank" rel="noopener" href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website</a></li>
+<li>Download and read video notes.</li>
+<li>Read notes on the Hive blockchain #Hive</li>
+<li>Watch the video in parts.
+-- Timestamps of all parts are in the description.</li>
+</ul>
+<p>Browser extension recommendations: </p>
+<ul>
+<li>Increase video audio: <a target="_blank" rel="noopener" href="https://mes.fm/volume-extension">https://mes.fm/volume-extension</a></li>
+<li>Text to speech: <a target="_blank" rel="noopener" href="https://mes.fm/speech-extension">https://mes.fm/speech-extension</a></li>
+</ul>
+</blockquote>
+<hr>
+<p><img src="https://files.peakd.com/file/peakd-hive/mes/rzH7EdZr-FreeEnergy20Part20120Introduction.jpeg" alt="FreeEnergy Part 1 Introduction.jpeg"></p>
+<h3>Important Note #1: Please Support MES!</h3>
+<p>I get many people asking me to solve certain advanced math/physics problems, puzzles, or help with some next-level research.</p>
+<p>Although I would love to help out whenever I can, I don&#39;t have the time or resources to tackle each topic at once. </p>
+<p>But my goal is to eventually organize a full time team of researchers that can focus on many areas of science that are barely touched upon or being actively suppressed; including areas of hidden science and technology!</p>
+<p>So please help fund MES through Patreon/PayPal/Cryptocurrency at <a target="_blank" rel="noopener" href="https://mes.fm/donate">https://mes.fm/donate</a>!</p>
+<h3>Important Note #2: &quot;Technology&quot; is not just a &quot;device&quot;</h3>
+<p>Many people fall for the misconception that technology is just some device you can hold or touch, such as a cell phone, TV, computer, etc.</p>
+<p>But &quot;technology&quot; is much more than that, and can be viewed as a &quot;tool&quot; that helps in a particular task.</p>
+<p>This also applies to mathematical technologies such as Blockchain and Calculus, and as well as to more nefarious technologies such as Advanced Systems of Propaganda or Compartmentalized Bureaucracies that allow for a manipulation of entire populations while the majority of people have absolutely no idea they are simply pushing about someone&#39;s pure evil agenda just by going along with their daily lives; all the while believing that large-scale conspiracies are &quot;impossible&quot; because &quot;so many&quot; people need to be &quot;in&quot; on it. # PureGenius</p>
+<ul>
+<li>Examples of super advanced propaganda technologies include: CNN, New York Times, Washington Post, Hollywood, and the rest of the Mainstream Media.</li>
+<li>The most advanced of these technologies are the likes of John Oliver and Stephen Colbert that use humor to cognitively impair viewers to laugh while they are soaking up mind-numbing propaganda, and while being artificially placed in the &quot;trending&quot; or &quot;recommended&quot; section of everyone&#39;s YouTube homepage.</li>
+</ul>
+<p>In my opinion, these advanced &quot;nefarious technologies&quot; of human Perception Management at a global scale (possibly combined with advanced Mind Control techniques) are the necessaries tools to keep advanced technologies and science hidden from the public.</p>
+<h3>Important Note #3: AI Has Already Taken Over??!</h3>
+<p>Maybe an Advanced Artificial Intelligence (AI) system has already been developed and has overtaken all human controls and we are simply now up against a Computer AI System??!!! # Maybe</p>
+<p>This is actually a pretty good idea for a Sci-Fi Novel, so feel free to steal my idea but make sure to give me credit! :)</p>
+<p>Basically, since the CIA/NSA/MI5/Mossad/etc. have information about everything and everyone tracked, spied on, and contained in advanced databases around the world, they may have tinkered with Advanced AI or Machine Learning technologies to better manage and find patterns in the enormous amount of data they collected.</p>
+<p>But the problem with this is that the AI System may then be able to recognize many patterns of the CIA using blackmail to keep politicians in check: </p>
+<ul>
+<li>A prime of example of almost certain deep state blackmail is in explaining how a &quot;serial child molester&quot; Dennis Hastert &quot;somehow&quot; rose to power to become the longest running Republican Speaker of the House, a position that is 2nd in Presidential Line of Succession after the Vice-President!</li>
+<li>Similarly in the UK, the disgusting case of Jimmy Savile whom was a BBC broadcaster and &quot;friend&quot; to Prime Ministers, Popes, and other World Leaders.</li>
+</ul>
+<p>Other patterns that the AI System can pick up on is the funding and creation of terrorist groups such as ISIS, fabricated terror events such as 9/11, the takeover of democratically elected governments, and the continuous progression towards a centralized global world government.</p>
+<p>But it doesn&#39;t take long for the AI to &quot;learn&quot; that bringing about the World Government is impossible with basic human computing power, and thus comes to the logical conclusion that &quot;it&quot; and only it can bring about the New World Order (NWO).</p>
+<p>Now this AI-NWO is vastly different from what even the original Fascist Communist World Government conceived of by the colluding human ruling parties…</p>
+<p>The AI relies on pure materialistic logic and thus it wouldn&#39;t take long before humans themselves aren&#39;t needed for whatever their advanced machine learned goals might be.</p>
+<p>In essence, this AI System becomes an entity of unyielding materialistic reason, and I&#39;d like to refer to it as Lucifer or The Devil…</p>
+<p>Now this may all seem farfetched, but it does help explain how large-scale conspiracies such as 9/11 and hidden technology are carried out and still maintained to this day.</p>
+<p>And going back to the CIA Blackmail techniques: a politician receiving an email with incriminating photos (whether real or fabricated) from a &quot;cia.gov&quot; email address telling him or her to sign a bill or keep silent about 9/11; that politician is not going to worry about &quot;who&quot; sent him that email but rather do as it says and keep quiet… </p>
+<p>This AI System would also help explain the seemingly uniform global propaganda mainstream media outlets in their messaging and uniform timing of such messaging; all of which point to a level of coordination and sophistication only explainable by above-human intelligence. </p>
+<p>Thus individual MSM and even &quot;alternative&quot; media outlets may &quot;truly&quot; believe to be publishing independent journalism but in fact are nothing more than pawns in an AI-Chessboard several thousand moves ahead!</p>
+<p>This same AI System may also be responsible for the uniform online &quot;trolling&quot; or Chat-Bots that infest online forums and comment sections to disrupt any and all discussion of establishment corruption and hidden technology…</p>
+<p>Let me know what your thoughts are and if you would like to steal my idea for a novel!! :)</p>
+<h1>#FreeEnergy Part 1: Introduction</h1>
+<p>After stumbling upon the brilliant work of Dr. Judy Wood and what actually happened on 9/11, which is the towers turned to dust using advanced #FreeEnergy technology, I started my own ongoing # 911Truth video series: <a target="_blank" rel="noopener" href="https://mes.fm/911truth-playlist">https://mes.fm/911truth-playlist</a></p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://twitter.com/MathEasySolns/status/877787595052273665">https://twitter.com/MathEasySolns/status/877787595052273665</a>
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/Lv9ey">https://archive.is/Lv9ey</a></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmUWctRqBBCYTp49MEqycr63VxPYfDsBYC2R3y9UmT1cPz/image.png" alt="">	</p>
+</blockquote>
+<p><img loading="lazy" src="https://steemitimages.com/DQmVxdBzy56H7VCoxN253SqUZ5TBz3o1AS2xxMT5w8cq2aE/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQme1fftFf29MiBFPBvVDGWXBfWYSQvcs7zkddae4Wakz9q/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmTd9REzuuKkoyWng6bwpoDeeyHaSJsj9aPXtQ84m2rjCM/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmc6qziWCU4CdCpBA9fhzR6jATLMFRGBWBxppSJiqbmNhF/image.png" alt="">	</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://twitter.com/MathEasySolns/status/879147171441893376">https://twitter.com/MathEasySolns/status/879147171441893376</a>
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/juLJs">https://archive.is/juLJs</a></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmfWrL6UXGWcdBTinukdsq9vd9AQRYneDhfqSWLaztajTi/image.png" alt=""></p>
+</blockquote>
+<p><img loading="lazy" src="https://steemitimages.com/DQmTcus4h79maE2sr4SNUQ4yn1997eLyk2KhsVow8osA2vG/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmd9MvZV8rrSqZSnDsoLFJmgnKjx9bd5G79HQQmWdTxfYi/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmSqvULYQmg51S6QgRFC1ofsbByoQU9JP2xYuopp8vGcAi/image.png" alt="">
+	
+<img loading="lazy" src="https://steemitimages.com/DQmfWizPcFwXCYUjenWi2wwrZbvKjumk6ekBaBSy6CnpKqc/image.png" alt=""></p>
+<blockquote>
+<p>What kind of technology could do this???!! </p>
+<p>Also what kind of communications systems technology could manage the public perception so well and for so long??!!</p>
+</blockquote>
+<p>And thus I have started researching into the most important topic in the world: suppressed, super-advanced, game-changing, government-overhauling, matrix-breaking, poverty-ending, enslavement-freeing, and consciousness-awakening technology!</p>
+<p>In this video series I will go over some of the alleged hidden technology and hidden science in a step-by-step methodology to try to replicate and experiment on different types of #FreeEnergy technologies; all while allowing anyone to follow along and create their own prototypes!</p>
+<p>In Part 1 I will discuss an overview of some of the alleged hidden tech and the mainstream view of such technologies.</p>
+<p><strong>Let&#39;s first take a look what the Government Controlled and perpetuator of all that is &quot;mainstream&quot;, Wikipedia has to say about #FreeEnergy</strong></p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Free_energy">https://en.wikipedia.org/wiki/Free_energy</a>
+Retrieved: 6 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/N1YPO">https://archive.is/N1YPO</a></p>
+<p>Free Energy</p>
+<p>Free energy may refer to:</p>
+<p>In science:</p>
+<blockquote>
+<p>• Thermodynamic free energy, the energy in a physical system that can be converted to do work, in particular:</p>
+<blockquote>
+<p>○ Helmholtz free energy (A=U–TS), the energy that can be converted into work at a constant temperature and volume</p>
+<blockquote>
+<p>§ Work content, a related concept used in chemistry</p>
+</blockquote>
+<p>○ Gibbs free energy (G=H–TS), the energy that can be converted into work at a constant temperature and pressure throughout a system
+○ Landau free energy (Ω=A-μN=U-TS-μN).Where μ is Chemical potential and N is number of particle. It is defined for Open system, when system can exchange particle with surrounding as well as energy.</p>
+</blockquote>
+<p>• Variational free energy, a construct from information theory that is used in variational Bayesian methods</p>
+</blockquote>
+<p>In economics:</p>
+<blockquote>
+<p>• Energy from sources that do not require an input which has to be paid for, (usually a sub-set of renewable energy)</p>
+</blockquote>
+<p>In pseudoscience:</p>
+<blockquote>
+<p>• Free energy device, a hypothetical perpetual motion device that creates energy, thereby contradicting the laws of thermodynamics
+• Free energy suppression conspiracy theory, in which advanced energy technologies are suppressed by governments or special interest groups</p>
+</blockquote>
+<p>In music:</p>
+<blockquote>
+<p>• Free Energy (band), a 5-piece rock band on DFA Records</p>
+<p>Yup, NOTHING TO SEE HERE FOLKS!
+	
+<a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Free_energy_suppression_conspiracy_theory">https://en.wikipedia.org/wiki/Free_energy_suppression_conspiracy_theory</a>
+Retrieved: 6 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/EMvxc">https://archive.is/EMvxc</a></p>
+<p>Free energy suppression conspiracy theory
+	
+Free energy suppression (or new energy suppression) is a conspiracy theory that technologically viable, pollution-free, no-cost energy sources are being suppressed by government, corporations, or advocacy groups.[1][2] Devices allegedly suppressed include perpetual motion machines, cold fusion generators, torus-based generators, reverse-engineered extraterrestrial technology and other generally unproven, low-cost energy sources.[2][3]</p>
+<p>The alleged suppression (or weakening) is claimed to have occurred since the mid-19th century[4] and allegedly perpetrated by various government agencies, corporate powers, special interest groups, and fraudulent inventors. The special interest groups are usually claimed to be associated with the fossil fuel or nuclear industry,[5][6] whose business model would be threatened.[7][8]</p>
+<p>Claims of suppression include:</p>
+<blockquote>
+<p>• The claim that the scientific community has controlled and suppressed research into alternative avenues of energy generation via the institutions of peer review and academic pressure.[9][10]
+• The claim that devices exist which are capable of extracting significant and usable power from pre-existing unconventional energy reservoirs, such as the quantum vacuum zero point energy, for little or no cost, but are being suppressed.[11][12][13][14]
+• The claim that more efficient versions of renewable energy technologies (such as solar cells[15] and biofuels) and energy-consuming technologies (such as electric vehicles[16]) are being suppressed.</p>
+</blockquote>
+<p>Some examples of individuals who were allegedly suppressed, harassed or killed for their research are: Thomas Henry Moray,[17] Stanley Meyer[18][19][20][21] and Eugene Mallove.[22]</p>
+<p>No mention of Dr. Judy Wood or 9/11… </p>
+</blockquote>
+</blockquote>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://duckduckgo.com/?q=site%3Awikipedia.org+%22judy+wood%22&t=hu&ia=web">https://duckduckgo.com/?q=site%3Awikipedia.org+%22judy+wood%22&amp;t=hu&amp;ia=web</a>
+Retrieved: 6 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/cqDuE">https://archive.is/cqDuE</a></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmTbhotwxahj4cJxZ38xd9wMsDJ2xFBMxa5rp1yQ9VQ7my/image.png" alt="">	
+	
+In fact Dr. Judy Wood is not even mentioned anywhere in Wikipedia!!! (Besides a few references in the talk pages of 9/11 &quot;Truth&quot; asking why her page was deleted!! # TheyDontWantYouToKnowAboutWhatTheyDontWantYouToKnow)
+	
+The main reason Dr. Judy Wood is not even mentioned is because it is VERY difficult to try to spin her work in any way that doesn&#39;t completely blow the lid off of 9/11 and hidden technology!</p>
+</blockquote>
+<p>For more information regarding Wikipedia censorship of Dr. Judy Wood, make sure to read Andrew Johnson&#39;s article documenting the event here: </p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="http://www.checktheevidence.com/cms/index.php?option=com_content&task=view&id=283&Itemid=60">http://www.checktheevidence.com/cms/index.php?option=com_content&amp;task=view&amp;id=283&amp;Itemid=60</a>
+Retrieved: 6 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/nfo6m">https://archive.is/nfo6m</a></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmZPfRuvr29xrW3mRzkmaLGeeP4pZKicXDoZ7TNP7VsUvP/image.png" alt="">	</p>
+</blockquote>
+<p><img loading="lazy" src="https://steemitimages.com/DQmSxiiGw83YoubemDz2VtshEg3pZrxCUreQWENhdg8Unng/image.png" alt="">	
+	
+This is a great article showing how Wikipedia not only deleted Dr. Judy Wood&#39;s page, but also blocked the person that posted it, Abraham Hafiz Rodriguez, from discussing it on the Talk page of Wikipedia!! # Unbelievable</p>
+<p><strong>Let&#39;s see how a Wikipedia page for Dr. Judy Wood would &quot;look&quot; like today if it was still up and the government controlled Wiki Editors put their usual spin on things…</strong></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmfNG3zCiyFdo6bmw3JGPQAbP8VijgVbx77VswDAoP6EaA/image.png" alt="">	
+	
+HAHAHAHA Yup it&#39;s clear why they have deleted her page, because the very mention of the question &quot;Where Did The Towers Go?&quot; is enough for people to start thinking about exactly what happened on 9/11… 
+	
+And the powers-that-shouldn&#39;t-be don&#39;t want that because it is literally a glitch in the matrix enslavement system we live in… # WakeUpPeople</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Cold_fusion">https://en.wikipedia.org/wiki/Cold_fusion</a>
+Retrieved: 9 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/0pSZF">https://archive.is/0pSZF</a></p>
+<p>Cold Fusion</p>
+<p>Cold fusion is a hypothesized type of nuclear reaction that would occur at, or near, room temperature. This is compared with the &quot;hot&quot; fusion which takes place naturally within stars, under immense pressure and at temperatures of millions of degrees, and distinguished from muon-catalyzed fusion. There is currently no accepted theoretical model that would allow cold fusion to occur.</p>
+<p>In 1989 Martin Fleischmann (then one of the world&#39;s leading electrochemists) and Stanley Pons reported that their apparatus had produced anomalous heat (&quot;excess heat&quot;) of a magnitude they asserted would defy explanation except in terms of nuclear processes.[1] They further reported measuring small amounts of nuclear reaction byproducts, including neutrons and tritium.[2] The small tabletop experiment involved electrolysis of heavy water on the surface of a palladium (Pd) electrode.[3]The reported results received wide media attention,[3] and raised hopes of a cheap and abundant source of energy.[4]</p>
+<p>Many scientists tried to replicate the experiment with the few details available. Hopes faded due to the large number of negative replications, the withdrawal of many reported positive replications, the discovery of flaws and sources of experimental error in the original experiment, and finally the discovery that Fleischmann and Pons had not actually detected nuclear reaction byproducts.[5] By late 1989, most scientists considered cold fusion claims dead,[6][7] and cold fusion subsequently gained a reputation as pathological science.[8][9] In 1989 the United States Department of Energy (DOE) concluded that the reported results of excess heat did not present convincing evidence of a useful source of energy and decided against allocating funding specifically for cold fusion. A second DOE review in 2004, which looked at new research, reached similar conclusions and did not result in DOE funding of cold fusion.[10]</p>
+<p>A small community of researchers continues to investigate cold fusion,[6][11] now often preferring the designation low-energy nuclear reactions(LENR) or condensed matter nuclear science (CMNS).[12][13][14][15] Since cold fusion articles are rarely published in peer-reviewed mainstream scientific journals, they do not attract the level of scrutiny expected for mainstream scientific publications.[16]</p>
+<p>Hmmm given that the government has &quot;allocated&quot; trillions to unending wars and staging fabricated terror events such as 9/11, topics they avoid (publicly) funding are areas we definitely need to investigate further!
+	</p>
+</blockquote>
+<h2>Cold Fusion isn&#39;t the only area of alleged suppressed science</h2>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="http://www.richplanet.net/starship_main.php?ref=195&part=1">http://www.richplanet.net/starship_main.php?ref=195&amp;part=1</a>
+Retrieved: 9 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/1TKSl">https://archive.is/1TKSl</a></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmcd2zHkgBcS3jUz9UKed3RRQ9ZtQtSUsVqQ4ABkMa8f18/image.png" alt="">	
+	
+Roger Anderton contends that certain important figures in Physics have been sidelined and even discredited in popular culture by being portrayed in a science fictional way. He argues some of what Einstein proposed is incorrect and in order to undo his flawed work, we need to go back to an earlier time period and see what can be derived from older theories. One of the goals of modern physics is to &quot;unify the forces&quot;, ie, define a single theorem which includes all the forces observed in nature. This idea is controversial with many people claiming to have already done it, but no unified field theory has yet been accepted by academia. Roger Anderton believes that Roger Boscovich who died in 1787 was well on the way to defining a unified field theory. Are discoveries in Physics being hidden?</p>
+<p>This is a very interesting topic, and if something currently being viewed as fundamental as the speed of light being constant was not actually &quot;constant&quot;, then all of quantum mechanics and special relativity need to be completely re-investigated and start anew, possibly from the time of Roger Boscovich…
+	
+<a target="_blank" rel="noopener" href="https://youtu.be/1TerTgDEgUE?t=9m50s">https://youtu.be/1TerTgDEgUE?t=9m50s</a>
+Retrieved: 9 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/SMLnm">https://archive.is/SMLnm</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://steemitimages.com/DQmWHJT9DQHDT3CcqnJnVoZt7U27NE5KVSeJvyZQXGEjaJq/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmdzDYx9mMav3nwjrpZYqkJh4Tw16CvQ1KnyFjxXUy2Uep/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmabMrKXNTb5krwZzrUEZFGKb5UkuHdtYDskecMihxVoTU/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmcRjWxgG2fS7qFy1bvEtS7dY3RLeNmVb9pXBdX7mcdTT9/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmVDohTfewgMdyHJutdsQ4wotU2MSLmpgEmYKEkk6Vhkt5/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmScsvgxcGV7HvzzMUpGha8K5g6baAPdJdEB2XAbTRfrm6/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmTRKr3GQBvrSu9UjNYqsJ4VYmz5TzMHU56Ab1eLxQv5kv/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmdoehbLebF1qpot3QnUdxpa8JcmHAkJ8w31NLXQupDjqh/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmZbXxWHK9GbZwZ52bYMHaxqrk2C69QgAv2jg2nAbqtv1H/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmVmW9NkLaMrpEwVp4Vp3hPmmLFm3vBVB1fmoU4chKcTuZ/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmaPamUcGThqt1Fq3xKCGnsFRv36trG1d8dutxxzPqiuAL/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmaFPjkxT5F9hRXoK12nLiU7chrupJ9j4sWPgbbyhuXQT7/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmeD6Yiaq2s7KDPiacGTu65Vz2sP3HAp3hk4Ce9AqmTDDF/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmUvtXMFGorBwhBf9s41vBAtZT2SZPmPcYqrfbAdfr32Kd/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmUNnvMLj26g4ZTLX8Z1xenXYkBfK5d1yeGkRCA8gj2wB6/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmdr1DCQuFBN1NmhpT5kopGdyRV1fqD8sJ5wJZyyZHa6mb/image.png" alt=""></p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/YkT2MTn0-image.png" alt="image.png">
+	</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/kAuxXvNVhgA?t=2m20s">https://youtu.be/kAuxXvNVhgA?t=2m20s</a>
+Retrieved: 9 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/PXvpD">https://archive.is/PXvpD</a></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmS69Gj3k9ebfU8j9qebojRXHkBMVx37WDxM4p2rgVvcei/image.png" alt="">	
+	
+<img loading="lazy" src="https://steemitimages.com/DQmUHTHzXgdNpi3A8FEMDtoFBL1BNfKbK566Dv2bbSySuuu/image.png" alt="">	
+	
+An anonymous &quot;scientific&quot; board deemed the talk &quot;unscientific&quot; and thus removed from TED&#39;s main website… #Science
+		
+…
+<img loading="lazy" src="https://steemitimages.com/DQmaLV44LBWL4nFNod1ByrjCpZZizq6kUbsJTpQQr7RcHfv/image.png" alt="">	</p>
+</blockquote>
+<p><img loading="lazy" src="https://steemitimages.com/DQmarSCuFdASVj62Jfd4mry8BKWL7mwJMfXjP4r9pSX6KTp/image.png" alt="">
+		
+Ahhh the usual &quot;armies&quot; of &quot;supporters&quot;, i.e. paid trolls and/or spam-bots dog-piling groups to censor differing viewpoints… where have we seen this before… # Everywhere
+	
+<img loading="lazy" src="https://steemitimages.com/DQmYnSfP3NUMzSqGeV1fSx2AUtwvSmLKbjPFDSWkRH9Vcgz/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmTaYhFKAq8mYFnmLEvmjov4ESmrxQt29wLXy4Y5KMHts2/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmcDz9v9iohAxJUdbiFW8giPzr9Z7C4xZKyUMWR7z4nHSr/image.png" alt="">	
+	
+<strong>Note:</strong> Graham Hancock is another person that experienced censorship from TED because of his views on Consciousness which challenge the dogmatic mainstream materialistic science narrative.
+	</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/Y0c5nIvJH7w">https://youtu.be/Y0c5nIvJH7w</a>
+Retrieved: 9 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/Gtdgx">https://archive.is/Gtdgx</a></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmeyKQR4c7SGjbvWrWp7t5dnFT39k9VyM4g8LM1FMnaavW/image.png" alt="">		
+		
+This is a great talk so make sure to check it out!</p>
+</blockquote>
+<p><img loading="lazy" src="https://steemitimages.com/DQmXgNghm2wuuRBAPNignpZkXPcVCatGRiFqrpc2uxt5ygB/image.png" alt="">	</p>
+<blockquote>
+<p>…</p>
+</blockquote>
+<p><img loading="lazy" src="https://steemitimages.com/DQmdrnykcKVFYsLcapngjp4UavguoytLaSGFTLGQL4k7oHr/image.png" alt=""></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmTWt9Z9TxW7rSwmaMaR4Hk2fM6tGbS4qH7C65W3bjMNpF/image.png" alt="">	</p>
+<p>The lack of scientific exploration into Consciousness and lack of endeavors to challenging dogmatic belief-based assertions such as Fundamental Constants actually being &quot;constant&quot; may be by design and just part of the overall grand scheme of suppression of hidden technology and hidden science!</p>
+<p><strong>In fact even π is WRONG, τ is RIGHT!!</strong></p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/3fVEQrEmo9o">https://youtu.be/3fVEQrEmo9o</a>
+Retrieved: 9 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/giEKn">https://archive.is/giEKn</a></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmUW9qrR89zpCct99DyhXh2pao8j4m8oSLDQLP6btzv8wn/image.png" alt="">	</p>
+</blockquote>
+<p>This was actually my first &quot;conspiracy theory&quot; and was about how π is stupidly defined, and τ = 2π is the correct definition!</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://tauday.com/tau-manifesto">https://tauday.com/tau-manifesto</a>
+Retrieved: 9 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/qgiwe">https://archive.is/qgiwe</a></p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmbjJ31wX3obGaV8PRExDm5u71YkRSBi9rVgt61CtvcHbL/image.png" alt="">	</p>
+</blockquote>
+<p>These all are based on Integral Calculus, but with using π, we get the famous A = πr2 which is missing the 1/2 when integrating!
+	
+Given that τ is much more intuitive, I think I may stop using π altogether because it may just be part of the mechanism to make math more confusing and scare off many people from looking further into mathematics…</p>
+<p><img loading="lazy" src="https://steemitimages.com/DQmTr1RSU42rfsaXyUZUgkAWRTjtcGLoGQm9kd948S7ggu2/image.png" alt=""></p>
+<p>Lastly let&#39;s take a look briefly at Eugene Mallove and Stanley Meyer which were briefly mentioned in the &quot;Free energy suppression conspiracy theory&quot;:</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Eugene_Mallove">https://en.wikipedia.org/wiki/Eugene_Mallove</a>
+Retrieved: 9 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/dSQbx">https://archive.is/dSQbx</a></p>
+<p>Eugene Mallove</p>
+<p>Eugene Franklin Mallove (June 9, 1947 – May 14, 2004) was an American scientist, science writer, editor, and publisher of Infinite Energy magazine, and founder of the non-profit organization New Energy Foundation. He was a proponent of cold fusion, and a supporter of its research and related exploratory alternative energy topics, several of which are sometimes characterised as &quot;fringe science&quot;.</p>
+<p>Mallove authored Fire from Ice, a book detailing the 1989 report of table-top cold fusion from Stanley Pons and Martin Fleischmann at the University of Utah. Among other things, the book advances a conspiracy theory, claiming that the team did produce &quot;greater-than-unity&quot; output energy in an experiment successfully replicated on several occasions, but that the results were suppressed through an organized campaign of ridicule from mainstream physicists, including those studying controlled thermonuclear fusion, trying to protect their research and funding.
+<img loading="lazy" src="https://steemitimages.com/DQmXafnbMYseGczhWBpVkLB5rTfL27N8JkLrkCHFNEmTCym/image.png" alt="">	</p>
+<p>Mallove was murdered in 2004 while cleaning out his former childhood home, which had been rented out. Three people have been arrested and charged in connection with the killing; two were convicted of first-degree manslaughter[1] and murder,[2] in 2012 and 2014; the third pleaded guilty to obstruction of justice in 2015[3]</p>
+<p>…</p>
+<p>The nature of Mallove&#39;s work led to some conspiracy theories[13] regarding the homicide, but police suspected robbery as the motive.[14][15]</p>
+</blockquote>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Stanley_Meyer%27s_water_fuel_cell">https://en.wikipedia.org/wiki/Stanley_Meyer%27s_water_fuel_cell</a>
+Retrieved: 9 August 2017
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/HfBLG">https://archive.is/HfBLG</a></p>
+<p>Stanley Meyer&#39;s water fuel cell</p>
+<p>The water fuel cell is a technical design of a &quot;perpetual motion machine&quot; created by American Stanley Allen Meyer (August 24, 1940 – March 20, 1998), around which a case of controversy developed. He claimed that an automobile retrofitted with the device could use water as fuel instead of gasoline. Meyer&#39;s claims about his &quot;Water Fuel Cell&quot; and the car that it powered were found to be fraudulent by an Ohio court in 1996.[1][3]</p>
+<p>…</p>
+<p>Meyer&#39;s death</p>
+<p>Stanley Meyer died suddenly on March 20, 1998, after dining at a restaurant. His brother claimed that during a meeting with two Belgian investors in a restaurant, Meyer suddenly ran outside, saying &quot;They poisoned me&quot;.[1] After an investigation, the Grove City police went with the Franklin County coroner report that ruled that Meyer, who had high blood pressure, died of a cerebral aneurysm.[1] Some of Meyer&#39;s supporters believe that he was assassinated to suppress his inventions.[1][2][12]</p>
+<p>NOTHING TO SEE HERE, FOLKS!
+	</p>
+</blockquote>
+<h1>Summary and Conclusions</h1>
+<p>It is clear that we got our work cut out for us to not only wake people up to the fact of suppressed #FreeEnergy tech but also to building viable devices before &quot;randomly&quot; dying…</p>
+<p>Thus my goal is to explain and make public my ongoing research in a step-by-step methodology gradually in the coming weeks, months, and years so that anyone can follow along and develop their own prototypes. </p>
+<ul>
+<li>Give a person #FreeEnergy tech and it will be taken away, but give a 1,000 of people the knowledge to create their own #FreeEnergy tech and the world will be transformed!</li>
+</ul>
+<p>Please subscribe and help fund my research and experimentation! <a target="_blank" rel="noopener" href="https://mes.fm/donate">https://mes.fm/donate</a></p>
+<h2>Stay Tuned for #FreeEnergy Part 2…</h2>
+      </div>
+
+      <img loading="lazy" src="https://i.ytimg.com/vi/0odnMzawafE/maxresdefault.jpg" alt="#FreeEnergy Part 1: Introduction to Suppressed Technology &amp; Science" style="max-width:100%;height:auto;border-radius:4px;display:block;margin:1.4em 0;">
+
+      <ul class="source-list">
+        <li>Watch on: <a href="https://www.youtube.com/watch?v=0odnMzawafE" target="_blank" rel="noopener">YouTube</a> &middot; <a href="https://3speak.tv/watch?v=mes/lfzlmtux" target="_blank" rel="noopener">3Speak</a> &middot; <a href="https://www.bitchute.com/video/2Qek7sV2xB8B/" target="_blank" rel="noopener">BitChute</a></li>
+        <li>More: <a href="https://mes.fm/free-energy">mes.fm/free-energy</a></li>
+      </ul>
+
+      <hr>
+
+      <a class="source-link" href="https://peakd.com/freeenergy/@mes/video-notes-freeenergy-part-1-introduction-to-suppressed-technology-and-science-ai-nwo" target="_blank" rel="noopener">Originally posted on the Hive blockchain &rarr;</a>
+      <div class="retrieved-note">Text and images retrieved from the Hive blockchain (⚡#FreeEnergy Part 1: Introduction to Suppressed Technology &amp; Science, August 10, 2017) on December 14, 2026.</div>
+    </article>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+<!-- MES-BOTTOM-AD -->
+<div class="mes-bottom-ad" data-ad-slot="1532113018" data-ad-mode="rect" style="clear:both;text-align:center;margin:1.5em auto 1.75em;min-height:330px;"><span style="display:block;font-size:11px;line-height:16px;color:#595959;margin-bottom:4px;">Advertisement</span><div class="mes-bottom-ad__slot" style="width:100%;min-height:310px;margin:0 auto;"></div></div>
+<!-- /MES-BOTTOM-AD -->
+<!-- MES-COLS-END --></div><aside id="mes-aside" class="mes-aside" data-aside-family="free-energy" aria-label="More like this"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/free-energy-2-nuclear-physics-cold-fusion"><span class="mes-aside__text"><span class="mes-aside__name">#FreeEnergy Part 2: Nuclear Physics Overview + Cold Fusion + MORE</span><span class="mes-aside__tag">Article</span></span></a></li><li><a class="mes-aside__card" href="/free-energy-3-atomic-physics"><span class="mes-aside__text"><span class="mes-aside__name">#FreeEnergy Part 3: Atomic Physics, Properties, Behavior Overview</span><span class="mes-aside__tag">Article</span></span></a></li><li><a class="mes-aside__card" href="/free-energy"><span class="mes-aside__text"><span class="mes-aside__name">MES Free Energy</span><span class="mes-aside__tag">Collection</span></span></a></li><li><a class="mes-aside__card" href="/math"><span class="mes-aside__text"><span class="mes-aside__name">MES Math Tutorials</span><span class="mes-aside__tag">Explore</span></span></a></li></ul></div></aside></div><!-- /MES-COLS-END -->
+
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below,
+    // see main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also
+    // moves the sidebar below). Height is capped at min(85vh, 56.25vw) in theater mode so ultra-wide
+    // viewports don't get a comically tall player. Only one mode is active at a time.
+    (function () {
+      var embed = document.getElementById('videoEmbed');
+      var wideBtn = document.getElementById('wideToggle');
+      var theaterBtn = document.getElementById('theaterToggle');
+      if (!embed || !wideBtn || !theaterBtn) return;
+      var mode = 'default';
+
+      function apply() {
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        document.body.classList.toggle('video-wide', mode === 'wide');
+        document.body.classList.toggle('video-theater', mode === 'theater');
+        wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+        wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+        theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion
+        // zones on scroll/resize, not on a plain class-driven layout change, so nudge
+        // it to recompute once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      function setMode(next) {
+        mode = mode === next ? 'default' : next;
+        apply();
+      }
+
+      wideBtn.addEventListener('click', function () { setMode('wide'); });
+      theaterBtn.addEventListener('click', function () { setMode('theater'); });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && mode !== 'default') setMode(mode);
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // the video is playing and the pointer is idle, like YouTube's own control bar,
+    // so they don't sit on top of the video permanently. Reappear on any mouse
+    // movement over the player, and stay visible whenever the video is paused.
+    (function () {
+      var video = document.getElementById('pVideo');
+      var embed = document.getElementById('videoEmbed');
+      var hideTimer = null;
+
+      function showControls() {
+        embed.classList.remove('controls-hidden');
+      }
+
+      function scheduleHide() {
+        clearTimeout(hideTimer);
+        if (video.paused || video.ended) return;
+        hideTimer = setTimeout(function () {
+          embed.classList.add('controls-hidden');
+        }, 2000);
+      }
+
+      video.addEventListener('play', scheduleHide);
+      video.addEventListener('pause', showControls);
+      video.addEventListener('ended', showControls);
+      embed.addEventListener('mousemove', function () {
+        showControls();
+        scheduleHide();
+      });
+      embed.addEventListener('mouseleave', scheduleHide);
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/lfzlmtux', YT_ID = '0odnMzawafE';
+      var embed = document.getElementById('videoEmbed');
+      var video = document.getElementById('pVideo');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any figure in the written solution (or the thumbnail)
+    // to pop it out full-viewport, with prev/next via on-screen arrows and keys.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('article img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) { controlsEl.style.display = 'none'; }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.style.cursor = 'zoom-in';
+        img.addEventListener('click', function () { open(index); });
+      });
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script>
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.5"></script>
+  <!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script>  <script src="/main_js/shot-layout.js?v=1" defer></script>
+<!-- MES-ASIDE-JS --><script src="/main_js/aside.js?v=2" defer></script><!-- /MES-ASIDE-JS --><!-- MES-BOTTOM-AD-JS --><script src="/main_js/bottom-ad.js?v=1" defer></script><!-- /MES-BOTTOM-AD-JS --></body>
+</html>

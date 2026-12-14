@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In MESScience 1, I introduce my latest video series: MES Science Tutorials and continue on my pursuit for understanding true gyroscope physics.">
+  <meta name="author" content="MES">
+  <link rel="canonical" href="https://mes.fm/messcience-1-powerball-gyroscope" />
+  <!-- OG-TAGS:START -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MES Science">
+  <meta property="og:url" content="https://mes.fm/messcience-1-powerball-gyroscope">
+  <meta property="og:title" content="🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums">
+  <meta property="og:description" content="In MESScience 1, I introduce my latest video series: MES Science Tutorials and continue on my pursuit for understanding true gyroscope physics.">
+  <meta property="og:image" content="https://i.ytimg.com/vi/6cRkjWN8Uds/maxresdefault.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@MathEasySolns">
+  <meta name="twitter:title" content="🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums">
+  <meta name="twitter:description" content="In MESScience 1, I introduce my latest video series: MES Science Tutorials and continue on my pursuit for understanding true gyroscope physics.">
+  <meta name="twitter:image" content="https://i.ytimg.com/vi/6cRkjWN8Uds/maxresdefault.jpg">
+  <!-- OG-TAGS:END -->
+  <link rel="icon" href="https://mes.fm/img/science-logo.png?v=1.0" type="image/png" />
+  <title>🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums | MES Science</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0 20px 60px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.light { background-color: #ffffff; color: #222222; }
+    body.light a { color: #1a6fb0; }
+    body.dark { background-color: #1a1a1a; color: #eeeeee; }
+    body.dark a { color: #6cb6f5; }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .ad-slot {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+
+    .site-brand { display: flex; align-items: center; gap: 1.5em; min-width: 0; }
+    .site-brand-logo-link { display: block; flex: 0 0 auto; }
+    .site-brand-logo { display: block; width: 88px; height: 88px; border-radius: 0.35em; flex: 0 0 auto; }
+    .site-brand-text { min-width: 0; }
+    .site-brand-title { display: block; font-size: 1.8em; font-weight: 400; line-height: 1.15; margin-bottom: 0.3em; text-decoration: none; }
+    .site-brand-tag { font-size: 1.2em; margin: 0; line-height: 1.3; }
+    body.light .site-brand-title { color: #222222; }
+    body.dark .site-brand-title { color: #eeeeee; }
+    body.light .site-brand-tag { color: #555555; }
+    body.dark .site-brand-tag { color: #b8b8b8; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+    .header-icon-btn {
+      flex: 0 0 auto; width: 2.2em; height: 2.2em; padding: 0; border-radius: 50%;
+      cursor: pointer; font-family: inherit; font-size: 0.85em; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.15); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .header-icon-btn:disabled { opacity: 0.4; cursor: default; }
+    body.light .header-icon-btn { background-color: #3a3d52; color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+    body.dark .header-icon-btn { background-color: #2e2e2e; color: #eeeeee; border-color: rgba(255, 255, 255, 0.25); }
+    @media (max-width: 600px) { .site-brand { gap: 0.75em; } .site-brand-logo { width: 64px; height: 64px; } .site-brand-tag { font-size: 0.95em; } .site-brand-title { font-size: 1.3em; } }
+
+    /* Shared mes.fm site navigation: hamburger + dropdown (#navbar-button /
+       #navbar, toggled by /main_js/main.js) and the blue primary nav bar
+       (#info-bar), same markup/behaviour as mes.fm/math. Colors are set on
+       #id selectors so the body.light/body.dark "a" color rules don't win. */
+    .hamburger-btn {
+      flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0 0 0 4px;
+      background: transparent; border: none; cursor: pointer; font-size: 0;
+    }
+    .hamburger-btn::before {
+      content: ""; display: block; margin: 0 auto;
+      width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+      box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+    }
+    body.light .hamburger-btn { color: #277bb6; }
+    body.dark .hamburger-btn { color: #6cb6f5; }
+    #navbar { display: none; }
+    #navbar.hide {
+      display: flex; flex-direction: column; box-sizing: border-box;
+      position: absolute; top: 100%; right: 0; z-index: 30;
+      width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+      background-color: #277bb6; border-radius: 0.25em;
+      box-shadow: 0 0.25em 1em rgba(0, 0, 0, 0.3);
+      list-style: none; margin: 0; padding: 0;
+    }
+    #navbar li, #info-bar { list-style: none; margin: 0; padding: 0; }
+    #navbar .navbar__item:hover { cursor: pointer; }
+    #navbar .navbar__link { display: block; color: #ffffff; padding: 0.7em 1em 0.7em 1.4em; text-decoration: none; }
+    #navbar .navbar__link--first { padding-top: 0.8em; }
+    #navbar .navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab) { background-color: #346689; }
+    #navbar .dropdown-symbol { margin-left: 1em; color: #ffffff; }
+    #navbar .navbar__dropdown-container { background-color: #eef0ff; margin: 0; padding: 0; }
+    #navbar .navbar__dropdown-container.hide { display: none; }
+    #navbar .navbar__dropdown-item { color: #222222; }
+    #navbar .navbar__dropdown-item:hover { text-decoration: underline; }
+    #navbar .navbar__item--social { order: 999; padding: 1em 1.6em 1em 1.4em; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    #navbar .social-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+    #navbar .social__text { color: #ffffff; margin: 0; font-style: italic; }
+    #navbar .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; list-style: none; }
+    .social__link { height: 2em; width: 2em; display: block; }
+    .social__fb { background: url(/main_img/social-sprites.png) 0 0; }
+    .social__insta { background: url(/main_img/social-sprites.png) -4em 0; }
+    .social__pin { background: url(/main_img/social-sprites.png) -6em 0; }
+    .social__twitter { background: url(/main_img/social-sprites.png) -8em 0; }
+    .social__yt { background: url(/main_img/social-sprites.png) -10em 0; }
+    .social__patreon { background: url(/main_img/social-sprites.png) -12em 0; }
+    .social__hive { background: url(/main_img/social-sprites.png) -16em 0; }
+    .social__telegram { background: url(/main_img/social-sprites.png) -18em 0; }
+    #navbar .navbar__link.active-tab, #info-bar .info-bar__item__text.active-tab { background-color: #eef0ff; color: #222222; }
+
+    .info-bar-container { margin-top: 12px; }
+    .info-bar { display: flex; flex-wrap: wrap; background-color: #277bb6; box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.35); }
+    #info-bar .info-bar__item__text { display: block; text-align: center; padding: 0.7em 1em; font-size: 0.9em; color: #ffffff; text-decoration: none; }
+    #info-bar .info-bar__item__text:hover:not(.active-tab) { background-color: #346689; }
+    @media (max-width: 600px) {
+      .info-bar { justify-content: center; }
+      #info-bar .info-bar__item__text { min-height: 44px; display: flex; align-items: center; }
+    }
+
+    .site-link {
+      font-size: 0.9em;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin: 0.4em 0 0.1em;
+    }
+
+    .page-subtitle {
+      font-size: 0.85em;
+      opacity: 0.75;
+      margin-bottom: 1.4em;
+    }
+
+    article p {
+      margin: 0 0 1em;
+    }
+
+    .source-list {
+      margin: 0 0 1.2em;
+      padding-left: 1.3em;
+    }
+
+    .source-list li {
+      margin: 0 0 0.5em;
+    }
+
+    .source-list li ul {
+      margin: 0.4em 0 0;
+      padding-left: 1.3em;
+    }
+
+    .video-embed {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.6em 0 1.2em;
+      transition: width 0.25s ease, max-width 0.25s ease, margin 0.25s ease,
+        height 0.25s ease, padding-top 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .video-embed video,
+    .video-embed iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode {
+      width: 100vw;
+      max-width: 100vw;
+      left: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      padding-top: 0;
+      height: min(85vh, 56.25vw);
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-embed.theater-mode video {
+      object-fit: contain;
+    }
+
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .video-badge:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .theater-toggle-btn {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      font-weight: bold;
+      border: 0;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .theater-toggle-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .video-embed .video-badge,
+    .video-embed .theater-toggle-btn {
+      transition: opacity 0.3s ease;
+    }
+
+    .video-embed.controls-hidden .video-badge,
+    .video-embed.controls-hidden .theater-toggle-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .source-link {
+      display: inline-block;
+      font-size: 0.9em;
+      font-style: italic;
+    }
+
+    .timestamps {
+      margin: 0 0 1.4em;
+      font-size: 0.92em;
+    }
+
+    .timestamps summary {
+      cursor: pointer;
+      font-weight: bold;
+      margin-bottom: 0.6em;
+    }
+
+    .timestamps ul {
+      margin: 0.3em 0;
+      padding-left: 1.3em;
+    }
+
+    .timestamps li {
+      margin: 0 0 0.35em;
+    }
+
+    .written-solution {
+      margin: 0 0 1.6em;
+    }
+
+    .written-solution > summary {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1.15em;
+      margin-bottom: 0.4em;
+    }
+
+    .written-solution .ws-note {
+      font-size: 0.85em;
+      opacity: 0.75;
+      margin: 0.4em 0 1.2em;
+    }
+
+    .written-solution h3 {
+      font-size: 1.05em;
+      margin: 1.4em 0 0.4em;
+    }
+
+    .written-solution p { margin: 0 0 1em; }
+
+    .sol-image {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+      margin: 0.6em 0 1.2em;
+      cursor: zoom-in;
+    }
+
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+
+    .lightbox-overlay.open { display: flex; }
+
+    .lightbox-image {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-counter {
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.85em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .lightbox-close,
+    .lightbox-prev,
+    .lightbox-next {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover,
+    .lightbox-prev:hover,
+    .lightbox-next:hover { background: rgba(0, 0, 0, 0.85); }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.3em;
+      z-index: 2147483647;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.4em;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-overlay { padding-bottom: 100px; }
+      .lightbox-image { max-height: calc(100vh - 100px); }
+      .lightbox-controls { bottom: 32px; }
+      .lightbox-prev, .lightbox-next { width: 38px; height: 38px; font-size: 1.2em; }
+      .lightbox-close { width: 36px; height: 36px; }
+    }
+
+    .retrieved-note {
+      font-size: 0.85em;
+      opacity: 0.7;
+      margin-top: 0.4em;
+    }
+
+    hr {
+      margin: 2em 0;
+      opacity: 0.3;
+    }
+
+    .site-footer-note {
+      font-size: 0.8em;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.4em; }
+      body { padding: 0 12px 40px; }
+    }
+
+    .lightbox-zoom-controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2147483647;
+    }
+
+    .lightbox-zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      border: 0;
+      cursor: pointer;
+      font-size: 1.2em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-zoom-btn:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-zoom-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .lightbox-zoom-level {
+      min-width: 3.4em;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.8em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    #lightboxImage {
+      transition: transform 0.15s ease;
+    }
+
+    #lightboxImage.zoomed {
+      cursor: grab;
+    }
+
+    #lightboxImage.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-zoom-btn { width: 36px; height: 36px; font-size: 1.05em; }
+    }
+
+    /* "Part of" strip under the nav bar: links back to the full main article
+       page (playlist + written notes) at this problem's section. */
+    .part-of { margin: 14px 0 0; padding: 0.55em 0.9em; border-radius: 6px; font-size: 0.9em; border: 1px solid rgba(128, 128, 128, 0.4); }
+    .part-of a { font-weight: bold; }
+
+    /* Text-size control (--ts, set by the header A-/A+ buttons): only prose,
+       the byline and the video timestamps scale -- headings, buttons and the
+       video stay fixed. rem so nested lists don't compound. */
+    .container article :is(p, li, blockquote):not(.video-embed *) { font-size: calc(1rem * var(--ts, 1)); }
+    .container article .timestamps li { font-size: calc(0.92rem * var(--ts, 1)); }
+    .container article .written-solution .ws-note { font-size: calc(0.85rem * var(--ts, 1)); }
+    .page-subtitle { font-size: calc(0.85rem * var(--ts, 1)); }
+  /* Site footer -- same links/markup as mes.fm/math and mes.fm/911, in
+       this page family's own blue accent (#277bb6, matching .hamburger-btn/
+       .info-bar above) and sized to this family's 760px .container (911
+       uses 1180px for its own wider card-grid page). */
+    .footer { max-width: 760px; margin: 2.5em auto 0; padding: 2em; background-color: #277bb6; border-radius: 0.35em; }
+    .footer__item-container { display: table; width: 100%; margin-bottom: 1.6em; }
+    .footer__item { display: table-cell; }
+    .footer__item--extra-padding { padding-left: 2.5em; }
+    .footer .footer__text { color: #ffffff; line-height: 1.5; text-decoration: none; }
+    .footer .footer__text--title { display: inline-block; margin-bottom: 1.6em; font-size: 1.3em; font-style: italic; }
+    .footer__text--extra-info { float: right; }
+    .footer .footer__text:not(.footer__text--copyright):hover { text-decoration: underline; cursor: pointer; }
+    .footer__separator, #copyright-year { color: #ffffff; }
+    @media (max-width: 600px) {
+      .footer { padding: 1.25em 0.75em; }
+      .footer__item-container { display: block; }
+      .footer__item { display: block; margin-bottom: 0.75em; }
+      .footer__item--extra-padding { padding-left: 0; }
+      .footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+    }
+    /* Floating compact header bar: once the real top-bar + nav scroll out of
+       view, a slim fixed bar (small logo, title, as many nav links as fit)
+       slides in, and the header-controls + hamburger are pinned into its
+       right end. Ported from mes.fm/math's version (see its build.mjs) --
+       this template's top-bar is already a clean flex row (no
+       position:absolute/table-cell legacy layout to fight), so no special
+       centering workarounds are needed here.
+
+       Hidden by default via the inline style="display:none" on the element
+       itself (not just this stylesheet's "display: none" below) -- some
+       browser extensions strip or neutralize cosmetic-looking CSS for
+       elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+       pattern), which left an earlier version's raw unstyled markup visible
+       above the real header on mes.fm/math. The inline attribute is a
+       fallback the JS clears itself, independent of this stylesheet
+       surviving intact. */
+    #compact-nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+      display: none; align-items: center; gap: 12px;
+      padding: 0 172px 0 12px; box-sizing: border-box;
+      background: #ffffff; border-bottom: 3px solid #277bb6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translateY(-110%); transition: transform 0.2s ease;
+    }
+    #compact-nav.is-visible { display: flex; }
+    body.is-stuck #compact-nav { transform: none; }
+    #compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+    #compact-nav .compact-nav-title {
+      flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em;
+      text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+    #compact-nav .compact-nav-links li { flex: 0 0 auto; }
+    #compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; text-decoration: none; white-space: nowrap; }
+    #compact-nav .compact-nav-links a:hover { background: rgba(39,123,182,0.12); }
+    body.light #compact-nav .compact-nav-title { color: #1a1a1a; }
+    body.dark #compact-nav { background: #1a1a1a; }
+    body.dark #compact-nav .compact-nav-title { color: #eeeeee; }
+    body.light #compact-nav .compact-nav-links a { color: #277bb6; }
+    body.dark #compact-nav .compact-nav-links a { color: #6cb6f5; }
+    body.is-stuck .header-controls { position: fixed !important; top: 13px; right: 60px; margin-left: 0; z-index: 20; }
+    body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; margin: 0; z-index: 20; }
+    body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+    @media (max-width: 700px) {
+      #compact-nav .compact-nav-title { display: none; }
+      #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+    }
+    @media (max-width: 480px) {
+      #compact-nav { padding-right: 160px; gap: 8px; }
+      body.is-stuck .header-controls { right: 56px; }
+    }
+    /* MOBILE-HEADER-CONTROLS-ROW: on phones the A-/A+/moon controls sit on their own row
+       under the brand (absolute, so sticking into the floating bar doesn't reflow), which
+       leaves the title/tagline the full width instead of a ~130px sliver. */
+    /* Also: a long unbroken URL in the article text (e.g. a 70-char grok.com share link on
+       Problems Plus 5) made the whole page wider than a phone, so it scrolled sideways. */
+    article { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .top-bar { padding-bottom: 44px; }
+      .header-controls { position: absolute; right: 8px; bottom: 0; margin-left: 0; }
+      body.is-stuck .header-controls { bottom: auto; }
+    }
+
+    /* page-specific rules carried over from the previous layout */
+    article ul {
+      margin: 0 0 1em;
+      padding-left: 1.4em;
+    }
+    article li {
+      margin: 0 0 0.4em;
+    }
+    article li ul {
+      margin: 0.4em 0 0;
+    }
+    .post-body img,
+    article img {
+      cursor: zoom-in;
+    }
+    .screenshot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 0.6em 0 1.4em;
+    }
+    .screenshot-grid img {
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+    }
+
+    /* build_hive_mirrors.py */
+    .hive-notes img { max-width: 100%; height: auto; border-radius: 4px; }
+    .hive-notes table { display: block; max-width: 100%; overflow-x: auto; }
+    .hive-notes blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 4px solid #277bb6; background: rgba(39,123,182,0.07); }
+    body.dark .hive-notes blockquote { border-left-color: #6cb6f5; background: rgba(108,182,245,0.08); }
+    .hive-notes iframe { max-width: 100%; }
+    article a.ts-link { font-variant-numeric: tabular-nums; font-weight: 600; }
+    article { overflow-wrap: anywhere; }
+</style>
+  <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+  <link rel="stylesheet" href="/main_js/shot-layout.css?v=1">
+
+  <meta name="mes:hive" content="mes/messcience-1-how-does-a-powerball-gyroscope-work-gyros-are-inverted-pendulums">
+<!-- MES-ASIDE-HEAD --><link rel="stylesheet" href="/main_js/aside.css?v=2"><script>try{if(localStorage.getItem('asideSide')==='left')document.documentElement.classList.add('aside-left')}catch(e){}try{if(localStorage.getItem('pageWide')==='1')document.documentElement.classList.add('page-wide')}catch(e){}try{if(localStorage.getItem('pageMode')==='theatre')document.documentElement.classList.add('page-theatre')}catch(e){}try{if(localStorage.getItem('asideHidden')==='1')document.documentElement.classList.add('aside-hidden')}catch(e){}</script><!-- /MES-ASIDE-HEAD --></head>
+<body class="dark">
+
+  <div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/science" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="https://mes.fm/img/science-logo.png"></a>
+  <a class="compact-nav-title" href="/science" tabindex="-1">MES Science</a>
+  <ul class="compact-nav-links">
+    <li><a href="/math" tabindex="-1">Math Tutorials</a></li>
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+
+
+
+  <div class="container has-aside">
+    <div class="top-bar">
+      <div class="site-brand">
+        <a class="site-brand-logo-link" href="/science"><img class="site-brand-logo" src="/img/science-logo.png" width="88" height="88" alt="MES Science logo"></a>
+        <div class="site-brand-text"><a class="site-brand-title" href="/science">MES Science</a><p class="site-brand-tag">Links, videos and posts on science topics.</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="textSizeDown" class="header-icon-btn" type="button" aria-label="Decrease text size" title="Decrease text size">A&minus;</button>
+        <button id="textSizeUp" class="header-icon-btn" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button id="themeToggle" class="header-icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
+      </div>
+      <button id="navbar-button" class="hamburger-btn" type="button" aria-label="Site navigation" aria-haspopup="true"></button>
+      <ul id="navbar" class="navbar" role="navigation" aria-label="Site menu">
+        <li class="navbar__item navbar__item--social"><div class="social-container"><p class="social__text">Follow us!</p><ul class="social">
+            <li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+            <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li>
+            <li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/MathEasySolns" target="_blank"></a></li>
+            <li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/matheasysolutions" target="_blank"></a></li>
+            <li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/matheasysolns" target="_blank"></a></li>
+            <li class="social__logo social__yt"><a class="social__link" href="https://www.youtube.com/user/MathEasySolutions" target="_blank"></a></li>
+            <li class="social__logo social__patreon"><a class="social__link" href="https://www.patreon.com/matheasysolutions" target="_blank"></a></li>
+          </ul></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/">Home</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/911">9/11 Truth</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/911spooks">9/11 Spooks</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/hutchison">Hutchison Effect</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="https://mes.fm/math">Math Tutorials</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/puzzles">Puzzles</a></li>
+        <li class="navbar__item"><a target="_self" class="navbar__link" href="/memes">Memes</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="https://mes.fm/shop">Store</a></li>
+        <li class="navbar__item"><a target="_blank" rel="nofollow" class="navbar__link" href="https://matheasy.substack.com/">Subscribe</a></li>
+        <li class="navbar__item"><a target="_blank" class="navbar__link" href="/donate">Donate</a></li>
+        <li class="navbar__item"><a class="navbar__link" href="/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="info-bar-container" role="navigation" aria-label="Primary">
+      <ul id="info-bar" class="info-bar">
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href='/science'>Science</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/science-posts'>Posts</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/science-videos'>Videos</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/science-tutorials'>Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/physics'>Physics</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/math'>Math Tutorials</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/calculators'>Calculators</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/tools'>Tools</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/mobile-apps'>Mobile Apps</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/browser'>Extensions</a></li>
+        <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href='/puzzles'>Puzzles</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a target="_self" class="info-bar__item__text" href='/memes'>Memes</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' rel="nofollow" href='https://matheasy.substack.com/'>Subscribe</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='https://mes.fm/shop'>Store</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='/donate'>Donate</a></li>
+        <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
+        <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li>
+      </ul>
+    </div>
+    <!-- MES-COLS-START --><div class="mes-cols"><div class="mes-col-main"><div class="part-of">Part of <a href="https://mes.fm/science">MES Science</a> &middot; <a href="https://mes.fm/science-tutorials">Tutorials</a></div>
+
+    <h1>🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums</h1>
+    <div class="page-subtitle">Video &middot; December 18, 2019 &middot; mirrored from the <a href="https://peakd.com/messcience/@mes/messcience-1-how-does-a-powerball-gyroscope-work-gyros-are-inverted-pendulums" target="_blank" rel="noopener">Hive blockchain</a></div>
+
+    <article>
+      <div class="video-embed" id="videoEmbed" google-side-rail-overlap="false">
+        <video id="pVideo" controls playsinline preload="metadata" poster="https://i.ytimg.com/vi/6cRkjWN8Uds/maxresdefault.jpg"></video>
+        <button class="theater-toggle-btn" id="wideToggle" type="button" aria-pressed="false" style="top:46px;">Wide View</button>
+        <button class="theater-toggle-btn" id="theaterToggle" type="button" aria-pressed="false" style="top:82px;">Theater Mode</button>
+        <a class="video-badge" href="https://3speak.tv/watch?v=mes/pcsxcbgl" target="_blank" rel="noopener">View on 3Speak &nearr;</a>
+      </div>
+
+      <div class="hive-notes">
+<p>In #MESScience 1, I introduce my latest video series: MES Science Tutorials and continue on my pursuit for understanding true gyroscope physics. Since conventional science doesn’t meet the very high Math Easy Solutions certified (by me) standard, it was inevitable that I create this video series. </p>
+<p>In the first installment of #MESScience, I take a look at the powerball gyroscope (generically referred to as a gyroscopic exercise tool), then shift gears to the realization that gyroscopes and spinning tops are inverted pendulums without electronic sensors or feedback loops, and then finally finish off with what “precession” may truly be. </p>
+<p>This is a pretty epic video and it brings my understanding of gyroscopes, which I believe underpins the very foundation of all of science, closer to what is actually going on. This new understanding allows for the possibility of extending conventional physics beyond the mainstream in hopes of quantifying and engineering new applications and discoveries. </p>
+<p>The topics covered in this video are listed below with their time stamps.</p>
+<ul>
+<li>@ 1:09 - Note on MES Hiatus From Uploading Videos</li>
+<li>@ 1:55 - Topics to Cover</li>
+</ul>
+<ol>
+<li>@ 8:38  - Links to Other Series</li>
+<li>@ 9:04 - Links to #MESScience Video Series</li>
+<li>@ 9:29 - Introduction to #MESScience</li>
+<li>@ 10:54 - Note on the Still Unexplained Gyroscope</li>
+<li>@ 11:54 - The Powerball Gyroscope</li>
+<li>@ 22:10 -  Mainstream Explanation of the Powerball<ul>
+<li>@ 44:04 - Quick Summary of Mainstream Powerball Physics</li>
+</ul>
+</li>
+<li>@ 46:07 -  Recap of my #AntiGravity Part 6<ul>
+<li>@ 57:10 - MES BOMBSHELL REALIZATION: Conventional &quot;Angular Momentum&quot; and Its &quot;Conservation&quot; are at Best &quot;Relative&quot; to Applied Force</li>
+<li>@ 1:05:51 - MES BOMBSHELL REALIZATION: Forced Precession Torque Over-Unity Depends on Amount of Forced Supplied</li>
+<li>@ 1:12:23 - Quick Summary of #AntiGravity Part 6 Findings</li>
+</ul>
+</li>
+<li>@ 1:14:15 - Effects of Rolling, Spin Speed, and Added Weight on Gyros and Spinning Tops<ul>
+<li>@ 1:51:21 - Eric Laithwaite Had Unwittingly Demonstrated the Basic Mechanics of a Powerball in 1974</li>
+<li>@ 1:58:06 - MES BOMBSHELL REALIZATION: Precession of Spinning Tops Should Not Be Confused With Rolling Trajectory</li>
+<li>@ 2:04:06 - Quick Summary of Effects of Rolling, Spin Speed, and Added Weight</li>
+</ul>
+</li>
+<li>@ 2:05:45 - MES Breakdown of and Experiments with a Gyro Powerball<ul>
+<li>@ 2:25:58 - Quick Summaries of MES Powerball Breakdown and MES Powerball Experiments</li>
+</ul>
+</li>
+<li>@ 2:28:50 - MES BOMBSHELL DISCOVERY: Added Weight Can Prevent Rising on Low Friction Surfaces<ul>
+<li>@ 2:32:44 - Does Preventing Centrifugal Precession Condense into a Spiraling Upwards #Vortex Precession?</li>
+</ul>
+</li>
+<li>@ 2:36: 17 - MES BOMBSHELL REALIZATION: Gyroscopes and Spinning Tops are Inverted Pendulums Without Electronic Sensors<ul>
+<li>@ 2:43:50 - Mathieu&#39;s Equation and My Previous Lifetime?? #MESDuality</li>
+<li>@ 2:49:25 - MES Custom Gimballed Gyroscope Inverted Pendulum</li>
+</ul>
+</li>
+<li>@ 3:05:05 - Quick Summary of Recent Bombshell Gyro Realizations</li>
+<li>@ 3:08:35 - I THINK I SOLVED PRECESSION!<ul>
+<li>@ 3:33:20 - MES BOMBSHELL REALIZATION: Precession is Merely Gyro Orientation Change Due to Applied Torque<ul>
+<li>The Conventional View of Precession is Wrong!</li>
+</ul>
+</li>
+<li>MES BOMBSHELL REALIZATIONS: <ul>
+<li>@ 3:39:22 - Precession is a Torque and Moves the Ice Block</li>
+<li>@ 3:41:58 - Precession is Always “Forced”</li>
+<li>@ 3:56:05 - Spin Angular Momentum &#39;Absorbs&#39; and Re-Directs Torque<ul>
+<li>The Most Accurate Representation of Gyroscopic Anti-Gravity Motions</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>@ 4:03:03 - Quick Summary of MES True Precession</li>
+</ul>
+</li>
+</ol>
+<p><strong>Stay Tuned for #MESScience 2…</strong></p>
+<hr>
+<p>Watch Video On:</p>
+<ul>
+<li>3Speak: <a target="_blank" rel="noopener" href="https://3speak.tv/watch?v=mes/pcsxcbgl">https://3speak.tv/watch?v=mes/pcsxcbgl</a></li>
+<li>Odysee: <a target="_blank" rel="noopener" href="https://odysee.com/@mes:8/-MESScience-1-Gyro-Powerball-Inverted-Pendulum:5">https://odysee.com/@mes:8/-MESScience-1-Gyro-Powerball-Inverted-Pendulum:5</a></li>
+<li>BitChute: <a target="_blank" rel="noopener" href="https://www.bitchute.com/video/wMcl9tK3ymr7/">https://www.bitchute.com/video/wMcl9tK3ymr7/</a></li>
+<li>Rumble: <a target="_blank" rel="noopener" href="https://rumble.com/v1wwz0w-messcience-1-how-does-a-powerball-gyroscope-work-gyros-are-inverted-pendulu.html">https://rumble.com/v1wwz0w-messcience-1-how-does-a-powerball-gyroscope-work-gyros-are-inverted-pendulu.html</a></li>
+<li>DTube: <a target="_blank" rel="noopener" href="https://d.tube/#!/v/mes/w66fv6t6pjk">https://d.tube/#!/v/mes/w66fv6t6pjk</a></li>
+<li>YouTube: <a target="_blank" rel="noopener" href="https://youtu.be/6cRkjWN8Uds">https://youtu.be/6cRkjWN8Uds</a></li>
+</ul>
+<p>Download Video Notes: <a target="_blank" rel="noopener" href="https://1drv.ms/b/s!As32ynv0LoaIh_xmfIOk-PgRi0gdyg?e=8KXRlZ">https://1drv.ms/b/s!As32ynv0LoaIh_xmfIOk-PgRi0gdyg?e=8KXRlZ</a></p>
+<p>View More Amazing Videos:</p>
+<ul>
+<li>#MESScience Video Series: <a target="_blank" rel="noopener" href="https://mes.fm/science-playlist">https://mes.fm/science-playlist</a></li>
+<li>#AntiGravity Video Series: <a target="_blank" rel="noopener" href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></li>
+<li>#FreeEnergy Video Series: <a target="_blank" rel="noopener" href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a></li>
+<li>#MESExperiments Video Series: <a target="_blank" rel="noopener" href="https://peakd.com/experiments/@mes/list">https://peakd.com/experiments/@mes/list</a></li>
+<li>DRAFT #MESExperiments Video Series: <a target="_blank" rel="noopener" href="https://mes.fm/experiments-draft">https://mes.fm/experiments-draft</a></li>
+</ul>
+<hr>
+<h1>View Video Notes Below!</h1>
+<hr>
+<blockquote>
+<p>Download These Notes: Link is in Video Description.
+View These Notes as an Article: <a target="_blank" rel="noopener" href="https://peakd.com/@mes">https://peakd.com/@mes</a>
+Subscribe via Email: <a target="_blank" rel="noopener" href="http://mes.fm/subscribe">http://mes.fm/subscribe</a>
+Donate! :) <a target="_blank" rel="noopener" href="https://mes.fm/donate">https://mes.fm/donate</a> </p>
+<p>Reuse of My Videos:</p>
+<ul>
+<li>Feel free to make use of / re-upload / monetize my videos as long as you provide a link to the original video.</li>
+</ul>
+<p>Fight Back Against Censorship:</p>
+<ul>
+<li>Bookmark sites/channels/accounts and check periodically</li>
+<li>Remember to always archive website pages in case they get deleted/changed.</li>
+</ul>
+<p>Join my private Discord Chat Room: <a target="_blank" rel="noopener" href="https://mes.fm/chatroom">https://mes.fm/chatroom</a></p>
+<p>Check out my Reddit and Voat Math Forums:</p>
+<ul>
+<li>Reddit: <a target="_blank" rel="noopener" href="https://reddit.com/r/AMAZINGMathStuff">https://reddit.com/r/AMAZINGMathStuff</a></li>
+<li>Voat: <a target="_blank" rel="noopener" href="https://voat.co/v/AMAZINGMathStuff">https://voat.co/v/AMAZINGMathStuff</a></li>
+</ul>
+<p>Buy &quot;Where Did The Towers Go?&quot; by Dr. Judy Wood: <a target="_blank" rel="noopener" href="https://mes.fm/judywoodbook">https://mes.fm/judywoodbook</a>
+Follow along my epic video series:</p>
+<ul>
+<li>#MESScience: <a target="_blank" rel="noopener" href="https://mes.fm/science-playlist">https://mes.fm/science-playlist</a></li>
+<li>#MESExperiments: <a target="_blank" rel="noopener" href="https://peakd.com/mesexperiments/@mes/list">https://peakd.com/mesexperiments/@mes/list</a></li>
+<li>#AntiGravity: <a target="_blank" rel="noopener" href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></li>
+</ul>
+<p>-- See Part 6 for my Self Appointed PhD and #MESDuality Breakthrough Concept!</p>
+<ul>
+<li>#FreeEnergy: <a target="_blank" rel="noopener" href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a></li>
+</ul>
+<hr>
+<p>NOTE #1: If you don&#39;t have time to watch this whole video:</p>
+<ul>
+<li>Skip to the end for Summary and Conclusions (If Available)</li>
+<li>Play this video at a faster speed.
+-- TOP SECRET LIFE HACK: Your brain gets used to faster speed. (#Try2xSpeed)
+-- Try 4X+ Speed by Browser Extensions or Modifying Source Code.
+-- <strong>Browser Extension Recommendation: <a target="_blank" rel="noopener" href="https://mes.fm/videospeed-extension">https://mes.fm/videospeed-extension</a></strong>
+-- See my tutorial to learn more: <a target="_blank" rel="noopener" href="https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website">https://peakd.com/video/@mes/play-videos-at-faster-or-slower-speeds-on-any-website</a></li>
+<li>Download and Read Notes.</li>
+<li>Read notes on Steemit #GetOnSteem</li>
+<li>Watch the video in parts.</li>
+</ul>
+<p>NOTE #2: If video volume is too low at any part of the video:</p>
+<ul>
+<li>Download this Browser Extension Recommendation: <a target="_blank" rel="noopener" href="https://mes.fm/volume-extension">https://mes.fm/volume-extension</a></li>
+</ul>
+</blockquote>
+<hr>
+<h1>🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums + I Think I Solved Precession!</h1>
+<p><img src="https://cdn.steemitimages.com/DQmeom954nnzKAzWmaxEFc2rqc5pBu5GjULGjpThkaHueb5/#MESScience%201%20Gyro%20Powerball.jpeg" alt="#MESScience 1 Gyro Powerball.jpeg"></p>
+<h2>Note On MES Hiatus From Uploading Videos</h2>
+<p>My personality is such that I may put aside many tasks if something catches my attention that I haven&#39;t yet fully grasped and sometimes to a fault I will obsess about for far too long (I&#39;m working on better managing this); and this is especially true with true gyro physics.</p>
+<p>Thus, if I go too long from making a video, best place to find out what I am up to is by checking my DRAFT #MESExperiments at <a target="_blank" rel="noopener" href="https://mes.fm/experiments-draft">https://mes.fm/experiments-draft</a>.</p>
+<p>I have uploaded about 200 draft experiments since my last published video.</p>
+<blockquote>
+<p><em>If I&#39;m not uploading content there, then may be time to check on me ;)</em></p>
+</blockquote>
+<h2>Topics to Cover</h2>
+<p>(1) Links to Other Series
+(2) Links to #MESScience Video Series
+(3) Introduction to #MESScience
+(4) Note on the Still Unexplained Gyroscope
+(5) The Powerball Gyroscope</p>
+<blockquote>
+<ul>
+<li>Manually Powering the Powerball</li>
+<li>21,432 RPM Powerball Spin Speed Mechanically Achieved</li>
+<li>Powerball Internal Parts and Weight Measurements</li>
+</ul>
+</blockquote>
+<p>(6) Mainstream Explanation of the Powerball</p>
+<blockquote>
+<ul>
+<li>Quick Summary of Mainstream Powerball Physics</li>
+</ul>
+</blockquote>
+<p>(7) Recap of my #AntiGravity Part 6</p>
+<blockquote>
+<ul>
+<li>Gyroscopes Can Rise on Low Friction Surfaces</li>
+<li>Gyroscopes Can Precess Without Conventional Inertia (i.e. No Angular Momentum or Centrifugal force)</li>
+<li>Gyroscope Spin and Precession Directions Tend to Align and Opposite of Applied Force<blockquote>
+<ul>
+<li>MES BOMBSHELL REALIZATION: Conventional &quot;Angular Momentum&quot; and Its &quot;Conservation&quot; are at Best &quot;Relative&quot; to Applied Force</li>
+</ul>
+</blockquote>
+</li>
+<li>Gimbaled Gyroscope Demonstrates Stable and Unstable Orientations</li>
+<li>Forced Precession Can Even Launch Gyroscopes Airborne; i.e. Weight Loss</li>
+<li>Gyroscopes Exert Inertial Forces Without Loss of Spin Speed #FreeEnergy</li>
+<li>Gyroscopes Automatically Balance Even While Rising on a Flimsy Rotating Needle</li>
+<li>Forced Precession is Also Torque Over-Unity<blockquote>
+<ul>
+<li>MES BOMBSHELL REALIZATION: Forced Precession Torque Over-Unity Depends on Amount of Forced Supplied</li>
+<li>Francis McCabe&#39;s 1000X+ Torque Over-Unity Large Gyro Wheel</li>
+</ul>
+</blockquote>
+</li>
+<li>Tippy Tops and Phi Tops Tend to Align Spin and Precession Directions But at Higher Center of Mass</li>
+<li>Quick Summary of #AntiGravity Part 6 Findings</li>
+</ul>
+</blockquote>
+<p>(8) Effects of Rolling, Spin Speed, and Added Weight on Gyros and Spinning Tops</p>
+<blockquote>
+<ul>
+<li>Phi Tops and Tippy Tops Rise on Ice But Can&#39;t Build Up Enough Change-of-Axis Spin Speed</li>
+<li>With Adequate Friction, Precession Can Cause Rolling and Increase in Change-of-Axis Spin Speed</li>
+<li>Gyroscopes Can Rise Faster When Weight is Added</li>
+<li>Faster Gyro Spin Speed Does Not Necessarily Mean Faster Rising Time</li>
+<li>Combination of Fast Spin Speed and Added Weight Appears to have a Multiplicative Rising Effect</li>
+<li>Rolling + Added Weight = Super Fast and Forceful Precession and Rising</li>
+<li>Eric Laithwaite Had Unwittingly Demonstrated the Basic Mechanics of a Powerball in 1974</li>
+<li>MES BOMBSHELL REALIZATION: Precession of Spinning Tops Should Not Be Confused With Rolling Trajectory</li>
+<li>Quick Summary of Effects of Rolling, Spin Speed, and Added Weight</li>
+</ul>
+</blockquote>
+<p>(9) MES Breakdown of a Gyro Powerball</p>
+<blockquote>
+<ul>
+<li>A Powerball Is Essentially an Enclosed Spinning Top </li>
+<li>Powerball Experiments With Only String Spin Up</li>
+<li>Powerball Experiments With Powered Up Spin</li>
+<li>Powerball Rising Like a Gyroscope</li>
+<li>Quick Summaries of MES Powerball Breakdown and MES Powerball Experiments</li>
+</ul>
+</blockquote>
+<p>(10) MES BOMBSHELL DISCOVERY: Added Weight Can Prevent Rising on Low Friction Surfaces</p>
+<blockquote>
+<ul>
+<li>Does Preventing Centrifugal Precession Condense into a Spiraling Upwards #Vortex Precession?</li>
+</ul>
+</blockquote>
+<p>(11) MES BOMBSHELL REALIZATION: Gyroscopes and Spinning Tops are Inverted Pendulums Without Electronic Sensors</p>
+<blockquote>
+<ul>
+<li>Mathieu&#39;s Equation and My Previous Lifetime?? #MESDuality</li>
+<li>MES Custom Gimballed Gyroscope Inverted Pendulum</li>
+<li>The Great and Obscure Owen Liang Had Long Known Spinning Tops Were Inverted Pendulums<blockquote>
+<ul>
+<li>Owen Liang&#39;s Self-Balancing Spinning Top One Wheeled Robot</li>
+</ul>
+</blockquote>
+</li>
+</ul>
+</blockquote>
+<p>(12) Quick Summary of Recent Bombshell Gyro Realizations
+(13) I THINK I SOLVED PRECESSION!</p>
+<blockquote>
+<ul>
+<li>What Causes the Ice Block to Move at Low Gyro Spin Speeds?<blockquote>
+<ul>
+<li>Gyro on Ice Block Precession Experiments</li>
+<li>Table Summary of Gyro on Ice Precession Experiments</li>
+</ul>
+</blockquote>
+</li>
+<li>MES BOMBSHELL REALIZATION: Precession is Merely Gyro Orientation Change Due to Applied Torque<blockquote>
+<ul>
+<li>The Conventional View of Precession is Wrong!</li>
+<li>Conventional Precession Includes Both Gyro Orientation Change and Lateral Translation of the Center of Mass of the Gyro.</li>
+<li>Conventional Precession is &quot;Something Else&quot;.</li>
+</ul>
+</blockquote>
+</li>
+<li>MES BOMBSHELL REALIZATIONS: <blockquote>
+<ul>
+<li>Precession is a Torque and Moves the Ice Block</li>
+<li>Gyroscope&#39;s Precession Torques Itself Against Friction at the Stem Thus Moving Its COM.</li>
+<li>Precession is Always &quot;Forced&quot;.<blockquote>
+<ul>
+<li>Gyroscopes Spiral Upwards When Externally Forced Precessed or Internally Via the Gyro Torquing Itself</li>
+<li>High Applied Torque Causes Ice Block to Spiral Outwards and Hinders Precession Via Ice Block&#39;s &quot;Inertia&quot;</li>
+<li>Proper Gyro, Support, and Torque Conditions Can Make a Gyro Rise From Super Steep 74 Degrees Angle</li>
+</ul>
+</blockquote>
+</li>
+<li>Added Weight and Its &quot;Inertia&quot; Can Increase Precession Torque<blockquote>
+<ul>
+<li>Requires Sufficient Lateral Support To Prevent Added Weight From Outwardly Spiraling</li>
+</ul>
+</blockquote>
+</li>
+<li>Spin Angular Momentum &#39;Absorbs&#39; and Re-Directs Torque<blockquote>
+<ul>
+<li>The Most Accurate Representation of Gyroscopic Anti-Gravity Motions</li>
+<li>Further Research Is Required Into Torque, Angular Momentum, and #TheAether</li>
+</ul>
+</blockquote>
+</li>
+</ul>
+</blockquote>
+</li>
+<li>Quick Summary of MES True Precession</li>
+</ul>
+</blockquote>
+<hr>
+<h2>Links to Other Series</h2>
+<p>#MESScience is a logical follow-up of my other on-going series:</p>
+<ul>
+<li>#MESExperiments: <a target="_blank" rel="noopener" href="https://peakd.com/mesexperiments/@mes/list">https://peakd.com/mesexperiments/@mes/list</a></li>
+<li>DRAFT #MESExperiments: <a target="_blank" rel="noopener" href="https://mes.fm/experiments-draft">https://mes.fm/experiments-draft</a></li>
+<li>#AntiGravity: <a target="_blank" rel="noopener" href="https://peakd.com/antigravity/@mes/series">https://peakd.com/antigravity/@mes/series</a></li>
+<li>#FreeEnergy: <a target="_blank" rel="noopener" href="https://mes.fm/freeenergy-playlist">https://mes.fm/freeenergy-playlist</a></li>
+</ul>
+<hr>
+<h2>Links to this #MESScience Video Series</h2>
+<p>As always, here are important links to this series:</p>
+<ul>
+<li>YouTube Playlist: <a target="_blank" rel="noopener" href="https://mes.fm/science-playlist">https://mes.fm/science-playlist</a></li>
+<li>View and Download All Notes: <a target="_blank" rel="noopener" href="https://mes.fm/science">https://mes.fm/science</a></li>
+<li>All Notes and Links (to be made after #MESScience 2) <a target="_blank" rel="noopener" href="https://peakd.com/science/@mes/tutorials">https://peakd.com/science/@mes/tutorials</a></li>
+</ul>
+<hr>
+<h1>Introduction to #MESScience</h1>
+<p>In my epic 22+ hours long #AntiGravity Part 6, I included several hours of &quot;Areas of Further Research&quot; but had left out one particular gyro device: the gyroscope powerball.</p>
+<p>I was in a hurry to finally finish my Self Appointed PhD and assumed that the gyro-powerball was using some sort of magnetic mechanism to spin up the rotor.</p>
+<p>I even have been using the powerball for a year in my workout routine (and you should too) but it wasn&#39;t until earlier this month that I realized no magnets are used!</p>
+<p>I was contemplating inserting this in the Areas of Further Research in the Word, PDF, and Steemit versions of #AntiGravity Part 6, but I believe it is best to expand on this powerball specifically.</p>
+<p>And hence, I have created #MESScience MES Science Tutorials as a separate series to explore science concepts while utilizing my previous insights and discoveries; much of which are either unknown or covered-up by &quot;controlled science outlets&quot; (such as the folks at Veritasium and all of Wikipedia). </p>
+<hr>
+<h1>Note on the Still Unexplained Gyroscope</h1>
+<p>I am making a tutorial on Powerball Gyroscopes before making one explaining gyroscopes because gyroscopes (and spinning tops) deal with more fundamental concepts that I am getting closer to fully explaining.</p>
+<p>I believe understanding the powerball gyroscope may be the key ingredient in finally explaining the unexplained gyroscope; and this video will be looking to explain the powerball gyroscope in terms of observations I have already made regarding gyroscopes and spinning tops.</p>
+<p>I state gyros as &quot;unexplained&quot; because there has not yet been a (publicly) demonstrated explanation regarding gyroscopes and spinning tops that account for inertia-less precession and their ability to magically rise upwards or downwards; and among other properties presented in #AntiGravity Part 6.</p>
+<hr>
+<h1>The Powerball Gyroscope</h1>
+<p>The powerball gyroscope that I have is shown below.</p>
+<p><a target="_blank" rel="noopener" href="https://www.amazon.ca/gp/product/B072XS6KZY/">https://www.amazon.ca/gp/product/B072XS6KZY/</a></p>
+<blockquote>
+<p>Retrieved: 28 September 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/q7xhw">https://archive.fo/q7xhw</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRFfj4VmE15GiRTmocnmr9UfQSqGgp5HgsthqY5YyfzBh/image.png" alt="">	
+	
+It is rated as having the following specifications:</p>
+</blockquote>
+<ul>
+<li>280 Hz or hertz or cycles per second.</li>
+<li>(280*60) = 16,800 RPM or revolutions per minute or cycles per minute.</li>
+<li>&quot;Certified&quot; to exceed 18,000 RPM (or 18,000/60 = 300 Hz) with zero vibration.</li>
+<li>0 to 16 kg dynamic resistance.</li>
+</ul>
+<hr>
+<h2>Manually Powering the Powerball</h2>
+<p>Here is a demonstration of me using the powerball.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/H5s2L_iH3eg">https://youtu.be/H5s2L_iH3eg</a></p>
+<blockquote>
+<p>Retrieved: 28 September 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/ThoAf">https://archive.fo/ThoAf</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXTv1BMHM2vMiwcsiL5ZV6Vc9hMbbfyhR7RxFf66qxcaH/image.png" alt="">	</p>
+</blockquote>
+<p>Note that it is initially spun up by winding up with a string and pulling very quickly.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSHWmXznMmPCXbBY6YAAQcZUGfLtJ379nHfdY3FqayscA/image.png" alt="">	</p>
+<p>Note the amazing balance on the outer casing as it precesses on its own.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZfXLbgaUmMLZhMxSEKkVCW9TFnMRrXBoTsEPTyDYNm68/image.png" alt="">	</p>
+<hr>
+<h2>Mechanically Powering the Powerball to 21,000+ RPM</h2>
+<p>Here is a great demonstration of the powerball being mechanically spun up externally to cause the internal rotor spin speed to achieve 21,342 RPM (or 21,342/60 = 355.7 Hz). </p>
+<p>Note that the title of the video says &quot;world record&quot; but there are other videos online of people manually powering the gyro to speeds of 22,000+ RPM.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/Fq2YzSwfKKY">https://youtu.be/Fq2YzSwfKKY</a></p>
+<blockquote>
+<p>Retrieved: 28 September 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/KgSPe">https://archive.fo/KgSPe</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTfZRez1hyGpyjtdKd1AoJih5n2NmT1pXJmsqfxrb98Sq/image.png" alt="">	</p>
+<p>Amazing stuff!</p>
+<hr>
+<h2>Powerball Internal Parts and Weight Measurements</h2>
+<p>The internal parts of a powerball are very simple and here is a video of me opening it up to see inside.</p>
+<p>Essentially, the powerball consists of a green ball-shaped heavy rotor wheel and a center &quot;Saturn-like&quot; plastic ring connected via the rotor axle. A second plastic ring is loosely placed on top of the center ring and helps to compress the axle further via the two blue outer casings when pressed together.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/pOec_mJ0WPs">https://youtu.be/pOec_mJ0WPs</a></p>
+<blockquote>
+<p>Retrieved: Retrieved: 29 September 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/HaFgf">https://archive.fo/HaFgf</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXdnDdkdgY2DEWTqaii3iNiSniYCBtgu6E4GJDvdVjWHR/image.png" alt="">	
+	
+The weight measurements are listed in the video description:</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZ91BLBqyMq8rcArTo8TdWbMqkB5YvpHb4zgC3WTYPt5U/image.png" alt="">	
+	
+The total weight of the powerball is 236.18 g.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWXM9crLZiJK1xFtmeRPxJLo6XsogWqJMvATJUdfUpUCS/image.png" alt="">	</p>
+<p>The rotor + center plastic ring weighs 170.08 g. </p>
+<p>This is (170.08/236.18*100) = 72% of the total powerball weight.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYMvGnwv4JAkDjXm3mgKxCjKX6b3VoyCEfHf8NFjwLTU9/image.png" alt="">	</p>
+<hr>
+<h1>Mainstream Explanation of the Powerball</h1>
+<p>As per usual, it is often good to first go over the mainstream Wikipedia et al explanation of all things to understand the public perception of any topic. </p>
+<p>The powerball gyroscope is referred to as its more generic name of &quot;Gyroscope exercise tool&quot;.</p>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Gyroscopic_exercise_tool">https://en.wikipedia.org/wiki/Gyroscopic_exercise_tool</a></p>
+<blockquote>
+<p>Retrieved: 28 September 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/YEVaC">https://archive.fo/YEVaC</a></p>
+<p>Gyroscope exercise tool</p>
+<p>A gyroscopic exercise tool is a device used to exercise the wrist as part of physical therapy or in order to build palm, forearm and finger strength. It can also be used as a unique demonstration of some aspects of rotational dynamics. The device consists of a tennis ball-sized plastic or metal shell around a free-spinning mass, which is started with a short rip string. Once the gyroscope inside is going fast enough, a person holding the device can accelerate the spinning mass to high revolution rates by moving the wrist in a circular motion.
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmTYTFvx2n9y444baH5ZYXUAi9KvEG7y5wGg3dZAjeK3Z3/image.png" alt="">	
+A gyroscopic wrist exerciser.</p>
+<p>Mechanics</p>
+<p>…</p>
+<p>Since the spinning mass is balanced, the only possibility to speed up the rotation is for the sides of the groove to exert forces on the ends of the axle. Furthermore, the normal and axial forces will have no effect, so tangential force must be provided by friction. If the axle is stationary, the friction will only act to slow down the rotation, but the situation is very different if the axle is turned by applying a torque.</p>
+<p>This can be accomplished by tilting the shell in any direction except in the plane of the groove or around an axis aligned with the axle, and results in a shift of the axle ends along the groove. </p>
+<p>… </p>
+<p>The most important observation here is that the direction is such that, if the torque is large enough, the friction between the axle and the surface of the groove will speed up the rotation.</p>
+<p>This may seem odd. After all, if the axle were shifting in a horizontal groove, the friction on one end that acts to speed up the rotation would be canceled by the friction at the other end, operating in the opposite direction. The difference is that a torque is being applied, so one end of the axle is pushing against one side of the groove, while the other end is pushing against the other side. Likewise, it does not matter in which direction the torque is applied. If the torque is reversed, each end of the axle will then be pressing against the opposite side of the groove, but the direction of precession is also reversed. The only restriction is that the relative speed of the surface of the axle and the side of the groove due to precession, Ω<sub>P</sub>·R<sub>groove</sub>, must exceed the relative speed due to the rotation of the spinning mass, ω·r<sub>axle</sub>. </p>
+<blockquote>
+<p><strong>MES Note:</strong> This is essentially stating that the speed of precession must exceed the rolling speed of the axle around the groove.</p>
+</blockquote>
+<p>…</p>
+<p>Since an acceleration of the rotation will occur regardless of the direction of the applied torque, as long as it is large enough, the device will function without any fine-tuning of the driving motion. The tilting of the shell does not have to have a particular phase relationship with the precession or even to have the same frequency. Since sliding (kinetic) friction is usually nearly as strong as static (sticking) friction, it is also not necessary to apply precisely the value of torque which will result in the axle rolling without slipping along the side of the groove. These factors allow beginners to learn to speed up the rotation after only a few minutes of practice.</p>
+<p>…</p>
+<p>Since frictional force is essential for the device&#39;s operation, the groove must not be lubricated.[1]</p>
+<p>Note that I have omitted several equations and references to mainstream notions of &quot;torque&quot; and &quot;angular momentum&quot; since they do not meet MES Science standards; especially when they don&#39;t come accompanied with experiments.
+	
+The &quot;plane of the groove&quot; (shown in Red) and &quot;around an axis aligned with the axle&quot; (shown in yellow) directions are illustrated below.</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmX1L5VHfezzJ7aftCoRuzfJmZw7sQ6ZyYRkKhBRRxRJum/image.png" alt="">
+	
+Tilting the gyro in these orientations supposedly doesn&#39;t induce precession and/or increase rotor spin speed. </p>
+<p>A good illustration of the powerball during rolling, as well as a good description of operation, is shown in the following reference.</p>
+<p><a target="_blank" rel="noopener" href="https://www.fuw.edu.pl/~wysmolek/Mechanika-2017-2018/Powerball%20-%20principles%20of%20operation.pdf">https://www.fuw.edu.pl/~wysmolek/Mechanika-2017-2018/Powerball%20-%20principles%20of%20operation.pdf</a></p>
+<blockquote>
+<p>Retrieved: 3 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://web.archive.org/web/20191003192931/https://www.fuw.edu.pl/~wysmolek/Mechanika-2017-2018/Powerball%20-%20principles%20of%20operation.pdf">https://web.archive.org/web/20191003192931/https://www.fuw.edu.pl/~wysmolek/Mechanika-2017-2018/Powerball%20-%20principles%20of%20operation.pdf</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmP1p4Ea3FFHBVvzvQ8ar73piAEEMtFBnPYCc3tqi5nyyU/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmXJbNwfQ8WUfigJabFMwwUDbnKGTmQPaCXAwH6aWTUTTY/image.png" alt=""></p>
+<blockquote>
+<p>Once the rotor is spinning, a twisting force applied by the hand, as with the bicycle wheel above, causes a rotating force perpendicular to it and since the rotar [sic] assembly is free to rotate inside the casing, it does so until it is [sic] the rotor is spinning the in [sic] same plane as the applied force. If the direction is then changed the rotor assembly will once again rotate until facing the direction on the applied force. If the direction of the twist keeps changing, as in an ideal circular motion then the assembly will continue to rotate. The speed of the rotation is dependant [sic] on the applied force and the speed of the spin. These rotations are termed - inner rotations.</p>
+<blockquote>
+<p><strong>MES Note:</strong> Latin phrase &quot;sic&quot; means &quot;thus&quot; or &quot;just as&quot; and indicates errors or irregular words are quoted exactly as found.</p>
+</blockquote>
+<p>With the assembly at rest the axle sits on the bottom of the casing groove. If the rotor is spinning then each side of the axle will try to drive the assembly around, however as it sits they will be driving in opposite directions, no movement occurs and the friction slows down the spinning rotor. If the case is twisted however, the axles tend to resist the twist, due to precession, and as such now make contact with the groove, one with the upper side, one with the lower side. The inner rotations caused also by precesssion [sic] are in the same direction as the rotation caused by the axles running on the upper and lower surface of the groove. If the precessed rotation speed is greater than that caused by the driving force of the axles, friction will lead to acceleration of the rotor spin. If it is less then it will tend to slow down as if at rest.</p>
+<p>From this theory, the relationship between the speed of the rotor and the assembly rotations can be calculated by the relationship between the circumference of the axles and the circumference of the the groove it runs around in. The axle diameter is approximatly [sic] 2mm, giving a circumference of 6.28mm. The diameter of the case groove is approximatly [sic] 60mm, giving a 188.5mm groove circumference, a ratio of 188.5/6.28 = 30. That is there are 30 spins of the rotor for one complete inner assembly rotation.</p>
+<blockquote>
+<p><strong>MES Calculation Check:</strong></p>
+<blockquote>
+<p>Axle circumference = π*diameter = π·2 = 6.283185307179586 mm. 
+Case groove circumference = pi·60 = 188.4955592153876 mm.
+Groove/Axle circumference ratio = pi·60/(pi·2) = 30; (i.e. 60/2 = 30).</p>
+</blockquote>
+</blockquote>
+<p>This explains why the device should not be oiled - ever!!! It just will not give enough friction to speed up the rotor.</p>
+<p>It also explains why the metal version will most likely run at higher speeds. Greater precessional force due to extra mass gives faster inner rotations however greater force will be felt in the hands of the user!</p>
+<p>Interesting!
+	
+The following paper from the year 2000 goes over some conventional mathematical physics regarding the powerball, which is instead referred to as the &quot;Dynabee&quot;.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.semanticscholar.org/paper/On-the-Dynamics-of-the-Dynabee-Gulick-O%E2%80%99Reilly/94559317173192dc57b9bdb31fa26255d8b94c64">https://www.semanticscholar.org/paper/On-the-Dynamics-of-the-Dynabee-Gulick-O%E2%80%99Reilly/94559317173192dc57b9bdb31fa26255d8b94c64</a></p>
+<blockquote>
+<p>Retrieved: 28 September 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/mjDS7">https://archive.fo/mjDS7</a>
+PDF Download: <a target="_blank" rel="noopener" href="https://pdfs.semanticscholar.org/9455/9317173192dc57b9bdb31fa26255d8b94c64.pdf">https://pdfs.semanticscholar.org/9455/9317173192dc57b9bdb31fa26255d8b94c64.pdf</a>
+PDF Archive: <a target="_blank" rel="noopener" href="https://web.archive.org/web/20190928195340/https://pdfs.semanticscholar.org/9455/9317173192dc57b9bdb31fa26255d8b94c64.pdf">https://web.archive.org/web/20190928195340/https://pdfs.semanticscholar.org/9455/9317173192dc57b9bdb31fa26255d8b94c64.pdf</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcSqcpzHPNUwsRyuMhNUWKWvoNYe7PzHnpKmfqhztFwBP/image.png" alt="">
+	
+…</p>
+<p>Page 2
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmYzFVJkczZtjTcdtFoh6Ew1ShdtzwwXf4HbhgxXeQ2bGa/image.png" alt="">	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmNU3ZhdZY9cq8G1cGEioJ5DJmqb1nvjdMGWVxLZtELTm7/image.png" alt="">	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmdms8eDgYPEzVYD68T7imAuivi1jFUrToy8kqUweRU2hy/image.png" alt="">	</p>
+<p>…</p>
+<p>Page 2</p>
+<p>… v<sub>r</sub> is the velocity vector of the rotor’s center of mass, v<sub>t</sub> is the velocity vector of the center of mass of the track, and π<sub>P</sub> and π<sub>Q</sub> are the position vectors of P and Q relative to the rotor’s center of mass, respectively. Clearly,</p>
+<p>π<sub>P</sub> = -π<sub>Q</sub> .</p>
+<blockquote>
+<p><strong>MES Note:</strong> Mathematical terms in bold are vectors (i.e. have magnitude and direction).</p>
+</blockquote>
+<p>…</p>
+<p>Page 3</p>
+<p>3 Kinetics </p>
+<p>In our model, we assume that the net moment applied to the rotor, M<sub>r</sub> , is the sum of two moments: a constraint moment due to the track-rotor contact, denoted as M<sub>rc</sub>, and a dissipative moment M<sub>rd</sub>. Hence</p>
+<p>M<sub>r</sub> = M<sub>rc</sub> + M<sub>rd</sub> . (10)</p>
+<p>Using a normality prescription ([7,8]), the constraint moment on the rotor (relative to the rotor’s center of mass) is</p>
+<p>M<sub>rc</sub> =  k<sub>2</sub>e<sub>π2</sub> + k<sub>3</sub>e<sub>π2</sub></p>
+<p>where k<sub>2</sub> and k<sub>3</sub> are indeterminate.</p>
+<blockquote>
+<p><strong>MES Note:</strong> I assume this means that k<sub>2</sub> and k<sub>3</sub> have more than one solution.</p>
+</blockquote>
+<p>A physical reason that the constraint moment has no component in the eπ1 direction is that this moment is generated by reaction forces F<sub>P</sub> and F<sub>Q</sub> at P and Q, respectively. It is easy to see that M<sub>rc</sub> = π<sub>P</sub> x F<sub>P</sub> + π<sub>Q</sub> x F<sub>Q</sub>, and thus it is impossible to generate a component of the constraint moment along a vector connecting the center of the rotor and either of these points.</p>
+<p>The constraint moment must satisfy two conditions for rolling to occur at P and Q. First, for contact at these points to be maintained </p>
+<p>k<sub>2</sub> &lt; 0. (12)</p>
+<p>Additionally, the conditions for static Coulomb friction must be satisfied to permit rolling without sliding:
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmSnPrH4syPx3UHLXHZLrwM3FFLxdMksTB6RtyiycfHYA2/image.png" alt="">	</p>
+<p>where µs is the coefficient of static friction, and the approximation results if one employs the physically plausible assumption that ζ ≥ 1.</p>
+<blockquote>
+<p><strong>MES Note:</strong> The Greek letter Zeta has upper case Z and lower case ζ.</p>
+</blockquote>
+<p>It is reasonable to believe that there is some energy loss within the system and that this loss can be modeled as a moment that opposes the rotation of the rotor. The dissipation could be caused either by frictional loss at the axle-track contact point or aerodynamic drag. A simple viscous model for the dissipative moment is</p>
+<p>M<sub>rd</sub> = - σω<sub>1</sub>e<sub>1</sub> , (14)</p>
+<p>where σ is a positive constant and ω<sub>1</sub> = ω<sub>r</sub>·e<sub>1</sub>.. It is easy to see that M<sub>rd</sub>·ω<sub>r</sub> ≤ 0.</p>
+<p>To calculate the angular momentum of the rotor, we note that its inertia tensor J is
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmbU5EpEQR5yBw7zpgQN6n14LtrfmWKq6ThTZhCct2Q1Az/image.png" alt="">	</p>
+<p>in the current configuration.2 Here, λ<sub>1</sub> is the principal moment of inertia about the rotor’s axis of symmetry, and λ<sub>2</sub> is the other distinct principal moment of inertia.</p>
+<blockquote>
+<p><strong>MES Note:</strong> Note &quot;angular momentum&quot; as a distinct property of mass does not exist.</p>
+</blockquote>
+<p>…</p>
+<p>Page 5</p>
+<p>In summary, we find that as the rotor spins up, the coefficient of static Coulomb friction needed to sustain rolling decreases. This explains the observed phenomenon that it is difficult to spin up a Dynabee if the rotor is not given a sufficiently large initial spin rate. It would clearly be of interest to examine the case where the rotor slides on the track, but we leave this matter for future work.</p>
+<p>I will be covering mainstream mathematical physics in future videos so stay tuned!</p>
+</blockquote>
+<hr>
+<h2>Quick Summary of Mainstream Powerball Physics</h2>
+<p>My main criticism of mainstream narratives in all things, from politics to science, is that they are often times too basic, lack clear proof, ignore facts not first confirmed by other mainstream outlets, present only 1 narrative as if that is the only one that exists or is &quot;serious&quot;, and too often places mathematical theory over experiments.</p>
+<p>Also, finding quick yet complete summaries of mainstream explanations are also hard to come by.</p>
+<p>And this criticism applies to powerball gyroscopes as the mainstream explanation is lacking and summarized below.</p>
+<ul>
+<li>A gyro powerball is a rotor inside a casing connected by an axle inside a circular groove in the casing and is free to spin.</li>
+<li>Torque can be applied to the powerball by tilting the casing in any direction besides about the axle or axle groove.</li>
+<li>Torquing the powerball causes the axle endpoints to touch opposite top and bottom sides of the groove; reversing the torque reverses the axle endpoints contact as well.</li>
+<li>Strong enough torque can cause the casing to move faster than the rate of axle rolling thus friction force can increase rolling/spin speed of the rotor.</li>
+<li>Adequate friction between the groove and axle is required.</li>
+<li>Advanced mathematical model states that rolling of the axle on the groove can be maintained at lower friction requirements as spin speed increases.</li>
+</ul>
+<p>The conventional explanation or even understanding of a powerball gyroscope is incomplete and leaves many more questions than answers…</p>
+<hr>
+<h1>Recap of my #AntiGravity Part 6</h1>
+<p>To truly understand true gyro-physics, it is most important to actually experiment yourself instead of assuming that mainstream unproven statements represent reality; which often are far from it.</p>
+<p>And experiment is what I have done in my game-changing 22+ hour long 589 page #AntiGravity Part 6 self-appointed PhD. </p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/antigravity-6-rotation-defy-physics">https://peakd.com/antigravity/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept</a></p>
+<blockquote>
+<p>Retrieved: 1 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://web.archive.org/save/https://busy.org/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept">https://web.archive.org/save/https://busy.org/@mes/antigravity-part-6-video-1-objects-in-rotation-defy-mainstream-physics-mes-duality-concept</a>
+PDF Download: <a target="_blank" rel="noopener" href="https://1drv.ms/b/s!As32ynv0LoaIh-xTV42m_NX2ZDQYIw">https://1drv.ms/b/s!As32ynv0LoaIh-xTV42m_NX2ZDQYIw</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmP2SB31AYJWh6ySxq8hL2bgqAMwmag2GrDDw2qMsoBvk1/image.png" alt="">	
+	
+For a more complete understanding of how a powerball works, I have summarized some of the important findings on the behavior of gyroscopes outlined in #AntiGravity Part 6.</p>
+</blockquote>
+<p>Where applicable, I have used more recent links to my #MESExperiments and DRAFT #MESExperiments series for some of the videos.</p>
+<hr>
+<h2>Gyroscopes Can Rise On Low Friction Surfaces</h2>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-1-gyroscope-low-friction-rotating-surfaces">https://peakd.com/mesexperiments/@mes/mesexperiments-1-gyroscopes-precess-upwards-on-low-friction-and-rotating-surfaces</a></p>
+<blockquote>
+<p>Retrieved: 2 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/BDYQn">https://archive.fo/BDYQn</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmS1sT4ASdTnA1TgfxGnrUx8qvA6Xz4t5WyjKBe5GDksVw/image.png" alt="">	
+	
+Even on ice the gyroscope can rise.
+	
+<a target="_blank" rel="noopener" href="https://mes.fm/experiments-5-gyroscope-ice-upwards">https://peakd.com/mesexperiments/@mes/mesexperiments-5-gyroscopes-precess-upwards-on-ice-with-zero-centripetal-force-realphysics</a></p>
+</blockquote>
+<blockquote>
+<p>Retrieved: 3 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/ZCgp3">https://archive.fo/ZCgp3</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTvRaqvKKXLyiE6u266oBvVBVUaEf3DgDyEiWe8GZjdZh/image.png" alt="">	</p>
+<hr>
+<h2>Gyroscopes Can Precess Without Conventional Inertia (i.e. No Angular Momentum or Centrifugal Force)</h2>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-4-gyroscope-zero-angular-momentum">https://peakd.com/mesexperiments/@mes/mesexperiments-4-gyroscopes-precess-with-zero-angular-momentum-theetherexists</a></p>
+<blockquote>
+<p>Retrieved: 3 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/OWLYZ">https://archive.fo/OWLYZ</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmekTBWKrcMDmQqxBYcY2yi52FEiczbxVaHfRt8xhtf4cP/image.png" alt="">	
+	
+<a target="_blank" rel="noopener" href="https://mes.fm/experiments-6-gyroscope-ice-horizontal">https://peakd.com/mesexperiments/@mes/mesexperiments-6-gyroscopes-precess-with-zero-centripetal-force-on-ice-even-at-horizontal-angle</a></p>
+</blockquote>
+<blockquote>
+<p>Retrieved: 3 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/UT0YN">https://archive.fo/UT0YN</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSiH1MLAUe8M12bNvUnUwjxKFS47Ku3eABWtE5pVbrnHf/image.png" alt="">	
+	
+Note that as the gyroscope slows down the mass magically reappears and is demonstrated by the conventional notion of &quot;centrifugal force&quot;, and faster precession, by which the ice cube moves outwards relative to the overall center of mass. </p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-5-gyroscope-ice-upwards">https://peakd.com/mesexperiments/@mes/mesexperiments-5-gyroscopes-precess-upwards-on-ice-with-zero-centripetal-force-realphysics</a></p>
+<blockquote>
+<p>Retrieved: 3 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/ZCgp3">https://archive.fo/ZCgp3</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbmbeEr49Ltyr2HV9upAv2V3GngqzBPBNE1NnwiroPnAx/image.png" alt="">	</p>
+<hr>
+<h2>Gyroscope Spin and Precession Directions Tend to Align and Opposite of Applied Force</h2>
+<p>The major key to understanding gyroscopes and spinning tops in general is that they always tend to align spin with precession direction and in opposite to the overall applied force such as gravity.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/ddGRWfvYwZU">https://youtu.be/ddGRWfvYwZU</a></p>
+<blockquote>
+<p>Retrieved: 17 May 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/kleDe">http://archive.fo/kleDe</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmThZbFX7gjjWhxpvSeuMRSHEdJQAG1fN9tcLVdzTZBJAa/image.png" alt="">	</p>
+<p>Gyros can even rise &quot;downwards&quot; to once again align spin and precession directions but this time move opposite of the applied counterweight force.</p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-9-gyroscope-string-rises-downwards">https://peakd.com/mesexperiments/@mes/mesexperiments-9-gyroscope-with-counterweight-hung-on-a-string-rises-downwards-magicx1000</a>
+	</p>
+<blockquote>
+<p>Retrieved: 2 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/dNfn3">https://archive.fo/dNfn3</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQKH1HQz8QqtotWp7YZ5yshZVZoeqXqkPWM9DeQuqEck1/image.png" alt="">	
+	
+This is further demonstrated by showing that a gyroscope can rise on a string but not if a sufficient counterweight is added that should be expected to assist rising. #GyroUpsideDownWorld</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-10-gyroscope-string-counterweight">https://peakd.com/mesexperiments/@mes/mesexperiments-10-gyroscopes-on-a-string-can-rise-but-not-if-sufficient-counterweight-is-added</a></p>
+<blockquote>
+<p>Retrieved: 2 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/sHeB7">https://archive.fo/sHeB7</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYrGxn9XFbQxtgcgv8XUetBwPjJt7zBmzWTdMeNxLVPZv/image.png" alt="">	
+	
+Note that applying torque manually via the string can make the gyro rise but once again only if were to align spin with applied torque directions.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmT97kKZpweWXvucxZfmqo7P6DZ3iHNHGi29rCGHn9WcAb/image.png" alt="">	
+	
+Manually torquing the gyro in the direction of spin makes it even more rigid in that orientation.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWCBzAr5QrLeuCCRK2ERdFijEhcPdxP7s7ck8Bhif9vgG/image.png" alt="">	
+	
+Note that even the unwinding of the hanging string can induce rising precession. #TorqueOverUnity</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNpgd6zaFEqsA8cU6GUHPSpw87KPeVeCcBkRHsykTw26v/image.png" alt="">	
+	
+And likewise string torque can make gyro more rigid when torquing in same direction as gyro spin.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmR6KdRvwa2yfrFeC5CYiTyRS13DtThpCapnNZCk2sGcXJ/image.png" alt="">	
+	
+Likewise a gyro with the stem at a tilted angle rises only until it aligns spin with precession direction.
+	
+<a target="_blank" rel="noopener" href="https://youtu.be/E5CWGbKIG6k">https://youtu.be/E5CWGbKIG6k</a></p>
+<blockquote>
+<p>Retrieved: 20 March 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/B4uCD">http://archive.fo/B4uCD</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNgBMJ7iKHu1wjUifE4P3LgwRXY73TzFkMCsqrNVvuxZq/image.png" alt="">	
+	
+Even when the gyro is tilted and set at a negative angle relative to the horizontal, it still rises to align spin with precession directions.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/jnss_kJnFeU">https://youtu.be/jnss_kJnFeU</a>
+	
+Retrieved: 20 March 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/DCeZm">http://archive.fo/DCeZm</a>
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmPU71a92AxXvJ4K6Br7mP4rExM18SVKPMGpFGGzLBayii/image.png" alt="">	
+	
+The great Owen Liang and his Gyro Magnetic Space Top demonstrates this characteristic by showing that under magnetic applied force, spinning tops can orient themselves even upside down!</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/CMCyW_efYRU">https://youtu.be/CMCyW_efYRU</a>
+	</p>
+<blockquote>
+<p>Retrieved: 20 December 2018
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/vNxw8">http://archive.fo/vNxw8</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaYESzs1gYtDSpabJRUtQPYe4YJJWNcDiY4x8jcSuTWNb/image.png" alt="">	</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/77iq8JNvOcE">https://youtu.be/77iq8JNvOcE</a></p>
+<blockquote>
+<p>Retrieved: 4 May 2018
+Archive: <a target="_blank" rel="noopener" href="https://archive.li/6eEGo?t=3m4s">https://archive.li/6eEGo?t=3m4s</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTruGhHMVAUyxxXyWwQNgKYhpy4zCkPkStoYF4Tndgmkp/image.png" alt="">	</p>
+</blockquote>
+<p>Note that the spinning tops moves to align precession and spin directions and opposite of the asymmetrically applied magnetic force.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbZABRei9qFZehCuTJxSXfCrk6WXfsnuygjH4dfSRTgJM/image.png" alt="">	
+	
+Note how moving the spinning top away from the magnet sideways makes the top want to go upwards against gravity! #UFOScience</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPWjkdmzC99pcDmm5xuWGoEKat7TNywc5FfGzwDD2toLZ/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdxpZnL4BiA3N7oXMctNsxveZHfYmkr2ASo5R1UtSPCP4/image.png" alt="">	</p>
+<p>The late great Francis McCabe has a great demonstration of many small gyros aligning to external uniform applied global torque. #Amazing</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/vP4emXJ_GS0?t=2m23s">https://youtu.be/vP4emXJ_GS0?t=2m23s</a></p>
+<blockquote>
+<p>Retrieved: 3 May 2018
+Archive: <a target="_blank" rel="noopener" href="https://archive.li/Ia1dM">https://archive.li/Ia1dM</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYae57YXRfjee8MTf2nq6BcTVJapkRCFEsC2gTHNLPMdf/image.png" alt="">	
+	
+Note how all the gyros align spin direction once torque is applied.
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmeCYxrPPSvuTDqHuLi15piAtFDzdDx38YSrU7LYgTwi8n/image.png" alt="">	
+	</p>
+</blockquote>
+<h3>MES BOMBSHELL REALIZATION: Conventional &quot;Angular Momentum&quot; and Its &quot;Conservation&quot; are at Best &quot;Relative&quot; to Applied Force</h3>
+<p>Owen Laing&#39;s magnetic space top shows that spinning tops don&#39;t simply want to &quot;maintain orientation due to conventional rotational inertia&quot; but rather they always want to align opposite of the external applied force field, be it gravity, magnetism, or a combination of the two. </p>
+<p>Hence the conventional notion of &quot;angular momentum&quot; as well as the conventional &quot;conservation of angular momentum&quot;, which often uses the figure skater example (arms out = slower spin and arms in = faster spin to &quot;conserve angular momentum&quot;), at its best can be considered as &quot;relative&quot; or &quot;local&quot; since as the Earth&#39;s rotates the figure skater should precess in an upwards spiral against gravity thus changing its angular momentum vector; and effectively behaving like a spinning top!</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPQgkjUkogKqtTiAWL7T32agMppVPowDLJWhrMs79UrQJ/image.png" alt="">	</p>
+<p>At its worst, mainstream physics could be wrong entirely… #OnlyOneWayToFindOut
+	</p>
+<h2>Gimbled Gyroscope Demonstrates Stable and Unstable Orientations</h2>
+<p>A gimbled gyroscope demonstrates the property of spin/precession/applied torque alignment very clearly.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/1kOL6qQf6I0">https://youtu.be/1kOL6qQf6I0</a>
+	</p>
+<blockquote>
+<p>Retrieved: 18 March 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/abVpb">http://archive.fo/abVpb</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQcDPuhuv1PqTRZGTqpWPWG4jpjJqGzsb6rWwZm2mLpNi/image.png" alt="">	
+	
+Applying torque in the direction of spin is &quot;stable&quot;, and no precession is induced.
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmPoxhvjYaLAbdJQG2uzgjKjGEiAoWuzx8pGbgKcufLt1v/image.png" alt="">	
+	
+Note that torquing the gyrocompass directly opposite the spin direction is &quot;unstable&quot; and although doesn&#39;t induce precession, the slightest deviation is enough to induce precession to turn the entire gyro upside down to, again, align spin and applied torque directions. </p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbtkP5gqSF6Ge3Yrq9n9J5M75HwY1Bdx5zgiQfn8TAZZu/image.png" alt="">	
+	
+Precessing the gyro itself downwards causes precession to once again align spin and precession directions.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXshUdsrJw96kg3BVY2FSunHH96XiBnf9f35ZNJRK4V6t/image.png" alt="">	
+	
+Once the gyro flips, pressing downwards causes precession to reverse as expected.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYTiN8C1ybRtgPxgueJavSHKLsmzYFWZiMWUVGMgtBnQu/image.png" alt="">	</p>
+<hr>
+<h2>Forced Precession Can Even Launch Gyroscopes Airborne; i.e. Weight Loss</h2>
+<p><a target="_blank" rel="noopener" href="http://www.dailymotion.com/video/x2ya0y4">http://www.dailymotion.com/video/x2ya0y4</a></p>
+<blockquote>
+<p>Retrieved: 26 March 2018
+Archive: <a target="_blank" rel="noopener" href="https://archive.li/cPPsv">https://archive.li/cPPsv</a>
+Backup Video Download Link: <a target="_blank" rel="noopener" href="https://1drv.ms/v/s!As32ynv0LoaIh5sxvfDT9KkkVF1Hog">https://1drv.ms/v/s!As32ynv0LoaIh5sxvfDT9KkkVF1Hog</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaasUagdSJbLZEMLtvaFi3g1FLQGSHgVRAGojjLqX76mc/image.png" alt="">	
+	</p>
+</blockquote>
+<hr>
+<h2>Gyroscopes Exert Inertial Forces Without Loss of Spin Speed #FreeEnergy</h2>
+<p>In other words, the gyro itself is not doing the resisting… #TheAether</p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-3-gyroscope-inertial-forces-no-spin-loss">https://peakd.com/mesexperiments/@mes/mesexperiments-3-gyroscopes-exert-inertial-forces-with-zero-loss-of-spin-rate-freeenergy</a></p>
+<blockquote>
+<p>Retrieved: 2 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/0m72F">https://archive.fo/0m72F</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmV6E6cSbRNZ33kca2WL2Yh9dJ4DE7RMhW4vXFZvdSxJVY/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVzV4L7XoX7yySSqnfZnB2SHqp4oszFDc6T3tPKTjiku2/image.png" alt="">	</p>
+<hr>
+<h2>Gyroscopes Automatically Balance Even While Rising on a Flimsy Rotating Needle</h2>
+<p>One of the most important aspects of gyroscopes and spinning tops is that they have a built-in automatic balancing mechanism.</p>
+<p>This aspect is universally overlooked and covered up with catch-all terms such as &quot;angular momentum&quot;, &quot;torque&quot;, and &quot;friction&quot; instead of for what it actually is: </p>
+<blockquote>
+<p><em>Magic (or aether dynamics).</em></p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-18-gyroscope-rotating-needle">https://peakd.com/mesexperiments/@mes/mesexperiments-18-gyroscopes-even-rise-on-a-flimsy-rotating-needle</a></p>
+<blockquote>
+<p>Retrieved: 7 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/oz0V6">https://archive.fo/oz0V6</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQme8RyPwgwkzth3td1VHXnJBx4VD3aqeu919NrLcoutUkw/image.png" alt="">	
+	</p>
+</blockquote>
+<hr>
+<h2>Gyroscopes Require Much Less Torque to Spin Up During Precession #TorqueOverUnity</h2>
+<p>The late great Francis McCabe demonstrates some of the most amazing torque over-unity demonstrations ever!</p>
+<p>During precession, a gyroscope needs far less input energy than the output torque during its inertia-less precession.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/OPTlhIY-swc">https://youtu.be/OPTlhIY-swc</a></p>
+<blockquote>
+<p>Retrieved: 28 May 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/ji3hf">http://archive.fo/ji3hf</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcuGbAzayhB1SJj1EWQcwQBeonAGkjwNBmjxrdWE5Vnmt/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmcFvZHww4JZyJTYWjPhydTuxR9TWhh21uE3nVBkmR4qYf/image.png" alt="">	
+	
+Note that from his statements in the video compared with his video title and description, the torque over-unity is either 240/16 = 15X or 280/6.38 = 43.89X; either way, it is impressive! </p>
+</blockquote>
+<hr>
+<h3>Forced Precession is Also Torque Over-Unity</h3>
+<p>From Francis&#39; early demonstration above, he notes that the torque gauge gives a reading of 10 inch-pounds to the lever arm to turn the entire gyro setup when it is not spinning.</p>
+<p>When the gyro is spinning, the torque reading remains the same as the gyro rises during forced precession; thus in terms of input manual torque to output precessional torque the ratio is 240/10 = 24X or 280/10 = 28X.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmekkemmkMfnkX7AGw4cB3Gt4gsGGrpVinnH5kosjLaAbC/image.png" alt="">	
+	</p>
+<h3>MES BOMBSHELL REALIZATION: Forced Precession Torque Over-Unity Depends on Amount of Force Supplied</h3>
+<p>After experimenting further, and discussed at the end of this video, I had the realization that the amount of torque over-unity during forced precession depends on the amount of force being supplied to manually torque the gyro.</p>
+<p>In the above demonstration, Francis McCabe is very slowly applying force to the lever which gets translated into the gyro rising, while precession magically maintains this higher height until more force is supplied. </p>
+<p>Thus gradual force will produce gradual increase in gyro rising and hence a higher torque over-unity reading.</p>
+<p>Now when Francis stops the precession, he states that the torque gauge is &quot;well over&quot; 150 inch-pounds. </p>
+<p>This is because he is countering the direction of precession/lever arm thus in fact he is supplying a far greater force then when he torqued the gyro to rise; thus the gyro drops quickly while the applied torque reading is high as well.</p>
+<p>Note as always that the gyro wants to move to align the spin with the applied torque direction; hence moves downwards.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaydkoS5diPXPCNvJUCf9duo33ugswhKxtwWqbQyKuxHg/image.png" alt="">	</p>
+<p>This is a very interesting finding and is also key to understanding the force felt from gyro powerballs.</p>
+<p>The rate at which precession is forced, which is more apparent countering precession, the greater the force that would be expected to be felt by the hand holding the powerball gyro.</p>
+<hr>
+<h3>Francis McCabe&#39;s 1000X+ Torque Over-Unity Large Gyro Wheel</h3>
+<p>This torque over-unity is taken to the extreme in Francis&#39; 1000X torque over-unity giant gyro wheel!</p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-8-gyro-wheel-1000x-torque">https://peakd.com/mesexperiments/@mes/mesexperiments-8-large-gyro-wheel-precesses-at-1000x-torque-over-unity-freeenergy</a></p>
+<blockquote>
+<p>Retrieved: 2 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/I45IR">https://archive.fo/I45IR</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQme7esngWLum8Wb7hb1cPZ9eUgTfJxTFLjy11NNzJC37ZF/image.png" alt="">	</p>
+</blockquote>
+<p>Here is an illustration of just how mind-boggling his demonstration is:</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaorgsXZFUibnHXdzLkEMoQG9nSCJu6TYvmNj8iTaCCtX/image.png" alt="">	</p>
+<p>This is equivalent to a motor that can only power a 1 pound bicycle wheel at 1 inch distance from the rotor when the rotor is fixed in place but can magically power a 1000 pound motorcycle but only during precession.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWR3djr2wD1fzwSTgae3fDMkR24pwDsT8AVQG3arNYfvu/image.png" alt="">	</p>
+<blockquote>
+<p><strong>These demonstrations show that during precession, the gyro can be spun up much easier than when not precessing… #MajorKeyToPowerballs</strong></p>
+</blockquote>
+<hr>
+<h2>Tippy Tops and Phi Tops Tend Align Spin and Precession Directions But at Higher Center of Mass</h2>
+<p>Tippy tops (mushroom shaped) and phi tops (egg shaped) are similar to gyroscopes in that they want to align spin and precession directions and at opposite of the direction of applied overall force (i.e. usually gravity), but tend to move towards higher center of mass as well.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/XCCyXhjIL6M">https://youtu.be/XCCyXhjIL6M</a></p>
+<blockquote>
+<p>Retrieved: 24 December 2018
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/0XmXj">http://archive.fo/0XmXj</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmb3os2NMbDiathRd8SQJKKFqG3hTxx5gvagXegBYafzis/image.png" alt="">	</p>
+</blockquote>
+<p>Notice that the initial spin and final vertical position (and intermediate sideways rotation of a tippy top) have the spin and precession directions lined up, but the last position has the highest center of mass.</p>
+<p>Also note the amazing ability to change spin axis in real-time as the tops rise.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/57hQb-Tco0o">https://youtu.be/57hQb-Tco0o</a></p>
+<blockquote>
+<p>Retrieved: 16 March 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/oJTTf">http://archive.fo/oJTTf</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTxYFtWGurdYwDDY8QkveaBpPm2c7jxihtdCYCSrUBn5q/image.png" alt="">	</p>
+</blockquote>
+<h2>Quick Summary of #AntiGravity Part 6 Findings</h2>
+<p>Since this is #MESScience Part 1, I thought it was best to recap some of the game-changing findings from #AntiGravity Part 6. </p>
+<p>Here is a concise summary listing the findings mentioned above.</p>
+<ul>
+<li>Gyroscopes can rise on low friction surfaces including on ice.</li>
+<li>Gyroscopes can precess seemingly without inertia at increasing spin rates.</li>
+<li>Gyroscopes tend to align spin and precession directions opposite to applied force.<ul>
+<li>Gyroscopes can even rise &quot;downwards&quot; to oppose a counterweight.</li>
+<li>Owen Laing&#39;s Gyro Magnetic Space Top is the perfect example of this.</li>
+<li><strong>MES BOMBSHELL REALIZATION:</strong> Conventional notions of &quot;angular momentum&quot; and &quot;conservation of angular momentum&quot; are at best &quot;relative&quot; to applied force.</li>
+</ul>
+</li>
+<li>Gimballed gyroscopes demonstrate stable non-precessing orientation when torqued in the direction of spin and unstable precession when torqued in the opposite direction of spin.</li>
+<li>Forced precession can launch gyroscopes airborne and hence lose weight.</li>
+<li>Gyroscopes can exert inertial forces without loss of spin speed #FreeEnergy.</li>
+<li>Gyroscopes auto balance even on a needle.</li>
+<li>Gyroscopes require much less input torque to spin rotor than output torque in precession<ul>
+<li>Forced precession is also torque over-unity and (MES BOMBSHELL REALIZATION) depends on rate of applied torque.</li>
+<li>Francis McCabe demonstrates 1000X+ torque over-unity!</li>
+</ul>
+</li>
+<li>Tippy Tops and Phi Tops tend to align spin and precession directions but at a higher center of mass.</li>
+</ul>
+<hr>
+<h1>Effects of Rolling, Spin Speed, and Added Weight on Gyros and Spinning Tops</h1>
+<p>This section on &quot;rolling&quot; is also from Part 6 but since this is a key mechanism behind how a powerball works, I will expand on it in more detail.</p>
+<hr>
+<h2>Phi Tops and Tippy Tops Rise on Ice But Can&#39;t Build Up Enough Change-of-Axis Spin Speed</h2>
+<p>Recall that the conventional (i.e. fake) explanation for how a tippy top flips over is &quot;friction&quot;… but as shown below, even on ice with incredibly low friction a tippy top can still flip upside down.</p>
+<p>Note that I have to freeze the metal tippy top and phi top before performing this experiment since any heat differential will cause the ice to melt and develop a thin sheet of water on the surface.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/Jd0ku-vaE7Y">https://youtu.be/Jd0ku-vaE7Y</a></p>
+<blockquote>
+<p>Retrieved: 16 January 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/A7tiR">http://archive.fo/A7tiR</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRXv6w2UMFcu4QqaiinQ5HwMbJZSDXqoWax76mmWaVVr6/image.png" alt="">	</p>
+<p>Notice that the tippy top wants to flip each and every time but the moment it is risen it falls back down very quickly. </p>
+<p>This is where &quot;friction&quot; is needed to roll the tippy top to a faster speed as it is rising and changing its spin axis.</p>
+<p>Similarly, a Phi Top can also rise on ice but also falls quickly afterwards.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/NDxN_euE9jY">https://youtu.be/NDxN_euE9jY</a>
+	</p>
+<blockquote>
+<p>Retrieved: 16 January 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/f2OpV">http://archive.fo/f2OpV</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYARBeF14bzDr2rXTgmKMi6kEodsqhivaxeQFYTVK2nVM/image.png" alt="">	</p>
+<h2>With Adequate Friction, Precession Can Cause Rolling and Increase in Change-of-Axis Spin Speed</h2>
+<p>When there is adequate friction on the surface, forward motion of a circular object can be made to roll.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ3Bq8a4YUXvPLtkdeehkohcBbCBHQprJUaEt12fvc43Y/image.png" alt="">	</p>
+<p>This rolling action is shown in the tippy top video referenced earlier and shown below as well. </p>
+<p>This video has a better slow motion camera than what I have available so will show it first (please ignore the mainstream explanation given in the video). </p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/XCCyXhjIL6M">https://youtu.be/XCCyXhjIL6M</a>
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmPCnebJ9u6EsoxdP8eYT4tiPrzL71k4gYNUtcnV7oC2nb/image.png" alt="">	</p>
+<p>Notice how when the tippy top starts flipping upside down that as soon as the stem hits the ground it begins to roll as the gyro rises upwards.</p>
+<p>The above video wasn&#39;t spun up well initially hence the risen position spin speed was not too fast thus the top fell down quickly after flipping upside down.</p>
+<p>Here is a better spin up video, but the slow motion is not as slow. </p>
+<p>The top spins vertically upwards until 1:08 which is much longer than the same but frozen tippy top on ice.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/BHtmQ3yRCuU">https://youtu.be/BHtmQ3yRCuU</a></p>
+<p>Retrieved: 7 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/jLPtu">https://archive.fo/jLPtu</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYPNPfjoodYzFfua49XJx6HcCoJthStYvBDnot8cYZZKa/image.png" alt="">	</p>
+<p>For further illustration, the following video shows very clearly, when the tippy top is rotating horizontally on the surface, that the initial rotation about the spin axis through the stem has completely transferred to the horizontal rotation; and when the tippy top flips upside down the local spin direction about the stem is now reversed even though the global spin direction remains the same. #Amazing</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/58sryfWQOa0">https://youtu.be/58sryfWQOa0</a></p>
+<blockquote>
+<p>Retrieved: 7 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/8nvdi">https://archive.fo/8nvdi</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmS32P4WGhjTK6sksnsY6E3VBiky8YRzMtzMERS6SHWLpt/image.png" alt="">	</p>
+<p>Similarly this is the case for the phi top on glass in which is spins vertically until 1:11 which is again far longer than the frozen phi top on ice.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/MUFQlAHCx7s">https://youtu.be/MUFQlAHCx7s</a></p>
+<blockquote>
+<p>Retrieved: 7 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/XQuzR">https://archive.fo/XQuzR</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcfrutAovnfAePYKmBUrbV8sdqP5MkJjN3varrSGi5irC/image.png" alt="">	</p>
+<p>Thus &quot;rolling&quot; allows for spinning tops to effectively speed up its spin while also forcing the precession as it rolls in the direction of precession hence likely why tops want to rise to a higher center of mass!</p>
+<h2>Gyroscopes Can Rise Faster When Weight is Added</h2>
+<p>Another key aspect of gyroscopes that is key to how a powerball gyroscope works is that adding weight to a precessing gyro that should make it want to fall instead can make it rise faster!</p>
+<p>Although mind-boggling in of itself, what may be more mind-boggling is that I am the only person in the world to (publicly) know this is possible. </p>
+<blockquote>
+<p><strong><em>Imagine you were the only person in the world to know that moving a magnet near a copper wire can generate electricity…</strong></em></p>
+</blockquote>
+<p>The following gyroscope on a thin slanted needle rises in about 27 seconds.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/2tkkiGtsnpI">https://youtu.be/2tkkiGtsnpI</a></p>
+<blockquote>
+<p>Retrieved: 15 March 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/Nltem">http://archive.fo/Nltem</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmbEaQcMopKU7qavBMTBx3Jf7QfizbenzyaggeNZNAPCjk/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmcjzczjkvH23jFT7yeNpnzYN7B4rWN9iwKs4aL6By7Uap/image.png" alt="">	</p>
+</blockquote>
+<p>With a 30% by weight added putty, the gyroscope rises in about 12 seconds, albeit unevenly since the overall weight of the asymmetrically placed putty is too much for the gyro. </p>
+<p>[<a target="_blank" rel="noopener" href="https://youtu.be/YwRxOVQAKYw%7D(https://youtu.be/YwRxOVQAKYw)">https://youtu.be/YwRxOVQAKYw}(https://youtu.be/YwRxOVQAKYw)</a></p>
+<blockquote>
+<p>Retrieved: 15 March 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/SyMhP">http://archive.fo/SyMhP</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUaapAbB5fb5R93Q9yBseutFiY4MZkQNskBqokCVLWuD9/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmbFtspxHzAeEi484zivQo3SrBuaZmrHuyZWAebLtPfEpC/image.png" alt="">	
+	
+<strong>MES Note:</strong> In the making of this video, as will be explained later in this video, I performed further experiments to show that adding weight to a gyro requires that sufficient translational friction at the base otherwise rising and precession rate will be hindered. #VeryInteresting
+	</p>
+</blockquote>
+<h2>Faster Gyro Spin Speed Does Not Necessarily Mean Faster Rising Time</h2>
+<p>When dealing with gyros, or any physics for that matter, it is important to not make sweeping all-encompassing statements because often times there are more factors to be considered than presently made aware of.</p>
+<p>Thus, the spin speed alone is not always a deciding factor whether a gyro rises or at what rate it rises. </p>
+<p>The following experiments demonstrates several gyroscope setups in which the rising times were compared with the same but initially delayed start to ensure the spin speed is slower.</p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-11-gyroscope-spin-speed-rising-rate">https://peakd.com/mesexperiments/@mes/mesexperiments-11-increasing-gyroscope-spin-speed-doesn-t-necessarily-increase-rising-rate</a></p>
+<blockquote>
+<p>Retrieved: 2 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/TvHPN">https://archive.fo/TvHPN</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmb78WfbTmzx9XA1CznqV9Ca6fYNH9BV8MttMNHX1snDu3/image.png" alt="">	
+	
+The small plastic gyro and the UFO gyro rose faster with slower spin speed; however, the precision gyro rose faster with faster starting spin speed.</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZ2f8cWsGAYScAh4R91kmUgwQrgQyx7R6f89Y3pkx3Lmg/image.png" alt="">	
+	</p>
+<h2>Combination of Fast Spin Speed and Added Weight Appears to Have a Multiplicative Rising Effect</h2>
+<p>Although the gyro spin speed is not the only factor when it comes to the rate of rising, when weight is added to a very fast spinning gyro, there appears to be a &quot;multiplicative&quot; effect occurring.</p>
+<p>Using the same gyro on the slanted needle setup as the above weighted experiments, but this time adding more weight (this time 50% of the gyro&#39;s weight) and speeding up the gyro with a power drill, the gyro rises instantly!</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/q7tcwjMKM7g">https://youtu.be/q7tcwjMKM7g</a></p>
+<blockquote>
+<p>Retrieved: 15 March 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/fGiDl">http://archive.fo/fGiDl</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmPPSN7MtG4AtJNVPMFQJ5UggRW4ajxA2Rss9ke2JhCzoi/image.png" alt="">	</p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZYEBuMCPYjqRWqg6cF7bxX38KupJce43vqb9bcTJNPNL/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmanQuVwY19N659vAFBLV3WB3swvgETN37w82aco9XNk9V/image.png" alt="">	
+	
+Note that the needle broke up since the heavy non-spinning weight has the conventional &quot;inertia&quot; or &quot;angular momentum&quot; or &quot;centrifugal/centripetal force&quot; et al.
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmNybKZLd9AhSJViUJUczMiryTF1tJUKUwfYz18fcEWLHb/image.png" alt="">	</p>
+<h2>Rolling + Added Weight = Super Fast and Forceful Precession and Rising</h2>
+<p>So far I have shown that rolling allows for faster spin speed (and rising) in tippy tops and phi tops (which are essentially unique spinning tops) as well as showing that the combination of added weight and fast spin speed cause super fast gyro rising. </p>
+<p>A spinning top itself is essentially just a gyroscope but in which the casing itself is spinning and thus allows for rolling to be an important factor.</p>
+<p>The following demonstration shows that an electric spinning top carrying a battery pack weighing 130% of its own weight can rise in just a few seconds! </p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/Ad7omOeeSaY">https://youtu.be/Ad7omOeeSaY</a></p>
+<blockquote>
+<p>Retrieved: 11 March 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/nNFq0">http://archive.fo/nNFq0</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRVbcDCKoksDE6W5ii9Lmt4wrQcsZfPnWFvB8j1qtwWqf/image.png" alt="">	</p>
+</blockquote>
+<p>It definitely appears that the combination of fast spin speed, rolling, and added non-spinning weight allows for rapid gyro rising!</p>
+<h2>Eric Laithwaite Had Unwittingly Demonstrated the Basic Mechanics of a Powerball in 1974</h2>
+<p>After researching further into the gyro powerball, I immediately had in mind the following demonstration by the late great Eric Laithwaite during his 1974 Christmas Lectures.</p>
+<p>The demonstration involves a gyro-wheel precessing inside an enclosed setup which is covered by a plexiglass (glass like plastic) roof.</p>
+<p>When the gyro wheel is forced to precess upwards until the center gyro axle (also spinning) with a rubber tip touches the glass roof, the rod begins to automatically roll into a faster precession.</p>
+<p><a target="_blank" rel="noopener" href="http://www.rigb.org/christmas-lectures/watch/1974/the-engineer-through-the-looking-glass/the-time-has-come-the-walrus-said">http://www.rigb.org/christmas-lectures/watch/1974/the-engineer-through-the-looking-glass/the-time-has-come-the-walrus-said</a></p>
+<blockquote>
+<p>Retrieved: 27 January 2018
+Archive: <a target="_blank" rel="noopener" href="https://archive.is/nXpE7">https://archive.is/nXpE7</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNjxxLj6H2eCmw8U8SPe2ieTTQxpzT1zFL745Uu3VS6ZE/image.png" alt="">	
+	
+The gyro forcefully shakes the entire enclosure and even table setup while also rising upwards when the roof is tilted at an angle.</p>
+</blockquote>
+<p>Thus effectively we have the scenario where rolling speeds up the precession which causes the gyro to rise upwards and the roof hinders upwards movement hence acting as a downwards weight which further speeds up the precession and increase the gyro&#39;s forceful rising.
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmTMeY8oiE8c5tKTPRCm1LU5hJCTDDKeRCJUWMCueRgLKY/image.png" alt="">	
+	</p>
+<h2>MES BOMBSHELL REALIZATION: Precession of Spinning Tops Should Not Be Confused With Rolling Trajectory</h2>
+<p>While contemplating rolling and precession I had come to the realization that nearly everyone, including me, had confused precession with rolling of spinning tops. </p>
+<p>Since gyroscopes and hence spinning tops can precess with no or very little &quot;centrifugal force&quot;, then at higher spin speeds if the stem of the spinning top is moving then likely it is due mainly to rolling.</p>
+<p>The perceived precession is merely the actual precession guiding the direction of rolling and thus can have scenarios where the spinning top rolls in the opposite direction of precession.</p>
+<p>Consider the case below where at more vertical orientations and rounder stems the spinning top can roll opposite the direction where spin and precession should be aligning. </p>
+<blockquote>
+<p><strong>MES Note:</strong> Note the titles of my earlier experiments stating &quot;reverse precession&quot; instead of rolling.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/kcoZH083zH0">https://youtu.be/kcoZH083zH0</a>
+	</p>
+<blockquote>
+<p>Retrieved: 29 April 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/N756I">http://archive.fo/N756I</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmX82axqNrveYSwcraTyvRUch18FCWsfvFmkR5LtGEyUBK/image.png" alt="">	</p>
+<p>When poked to have a steeper tilt the spinning top is now rolling in the same direction as precession.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmZj1WNPVQFKzdH5QuKWnp5hXq7iSkabHLqycfT4Y2CoQT/image.png" alt="">	</p>
+<p>This can be seen more clearly with large round pegs such as a tippy top as it rolls opposite the natural precession.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/sCejPXd4Fho">https://youtu.be/sCejPXd4Fho</a></p>
+<blockquote>
+<p>Retrieved: 29 April 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/UzJmQ">http://archive.fo/UzJmQ</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQTQn1DSA8KbGmohKvczw6wAKoUgVUFtU8SuAGWaUU7Nn/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmQ3Bq8a4YUXvPLtkdeehkohcBbCBHQprJUaEt12fvc43Y/image.png" alt="">	
+	
+But once flipped it can now rolling in the same direction as natural precession (i.e. align precession with spin direction).
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmTERBgza5dpKbLF3XRP4CZsBVAtTywy6BgJtxUwMgL6MN/image.png" alt="">	</p>
+<h2>Quick Summary of the Effects of Rolling, Spin Speed, and Added Weight</h2>
+<p>Rolling is the key mechanism differentiating a powerball from a typical gyroscope and a summary of the effects discussed are shown below.</p>
+<ul>
+<li>Phi tops and tippy tops can rise even on ice but once risen can&#39;t generate enough change-of-axis spin speed.<ul>
+<li>With adequate &quot;friction&quot; precession can cause rolling which allows for the build up of fast change-of-axis spin speed.</li>
+</ul>
+</li>
+<li>Gyroscopes can rise faster when weight is added and is one of the most counterintuitive discoveries of all time.</li>
+<li>The faster a gyro is spinning does not necessarily means faster rising times.</li>
+<li>Combination of faster gyro spin speed and added weight has the ability to greatly increase the rate of rising.<ul>
+<li>Similarly, the combination of rolling and added weight also appears to have a &quot;multiplicative&quot; rising effect.</li>
+</ul>
+</li>
+<li>Rolling speeds up precession, increases rate of rising, and produces high force capable of shaking an entire boxed enclosure. <ul>
+<li>Eric Laithwaite&#39;s heavy gyro dynamo had unwittingly demonstrated the basic mechanism behind a powerball!</li>
+</ul>
+</li>
+<li><strong>MES BOMBSHELL REALIZATION:</strong> Rolling and precession are distinct phenomena so should be careful not to confuse precession with a spinning top&#39;s rolling trajectory.  <ul>
+<li>Precession can help guide the direction of rolling.</li>
+<li>Spinning tops can even roll opposite of its own precession direction and usually at more vertical orientations if the stem is wide enough.</li>
+</ul>
+</li>
+</ul>
+<h1>MES Breakdown of and Experiments with a Gyro Powerball</h1>
+<p>Recall that Eric Laithwaite&#39;s gyro dynamo is essentially the inverse of the added weight + rolling gyro/spinning top above.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmNjxxLj6H2eCmw8U8SPe2ieTTQxpzT1zFL745Uu3VS6ZE/image.png" alt="">	</p>
+<p>Thus combining the two together we get the following powerball-like gyro that rolls on both the top and bottom.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmRug4z9ggbqddqWkZxctCKSc8HbGGzg9mqbPr8uDJgLvt/image.png" alt="">	</p>
+<p>Thus effectively, we have that rolling speeds up precession and causes rising but the roof and base provide downwards force against rising which further increases the precession and &quot;desire&quot; of the gyro to rise to align spin with precession.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmSbu2eNF7e21ppg7SHM5xikkQC7DyEeDjdd8Wi5ws8HdZ/image.png" alt="">	
+	
+This is essentially the same as a powerball and thus the expected dynamic force felt when holding it.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWjEew3X31B5QpUxT4JfJ6h6rncxcnAq2fXY3DFEFMGN6/image.png" alt="">	</p>
+<p>A major difference is that the enclosed height of the gyro axle is much taller for my dynamo (to distinguish from the conventional powerball) than for the conventional gyro.
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmZAERtwEpSRn6LvdHtaviWFhGcJ2sWienBb1Q92X7Xd3i/image.png" alt="">	
+	</p>
+<blockquote>
+<p>This is as clear cut as it gets as to the inner workings of the powerball!</p>
+<p>Note that a larger height makes the gyro very loose when changing precession directions; and thus changing the axle contact points.</p>
+</blockquote>
+<p>The other difference is that the powerball has the added ability to increase spin speed through forced precession by applying an external torque.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmXTv1BMHM2vMiwcsiL5ZV6Vc9hMbbfyhR7RxFf66qxcaH/image.png" alt="">	
+	
+But then again so too can my version of the dynamo be spun up faster if I can hold it in my hand… LOL</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmd7GzXE1f5h2zGMS8uaGmVDfQRXybwTYrLet3LQKDTcye/image.png" alt="">	
+	</p>
+<blockquote>
+<p><strong><em>This is essentially just an enclosed spinning top!</strong></em></p>
+</blockquote>
+<h2>MES Gyro Powerball Experiments</h2>
+<p>As in typical MES fashion, any resemblance of theory must be experimentally and clearly demonstrated.</p>
+<p>The following experiments illustrate the expected properties of gyro powerballs based on their equivalent gyro characteristics. </p>
+<h3>Powerball Experiments With Only String Spin Up</h3>
+<p>These experiments involve seeing how the powerball behaves at a decent spin speed powered by the initial manual spin up.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/_w4hmBdSumE">https://youtu.be/_w4hmBdSumE</a></p>
+<blockquote>
+<p>Retrieved: 17 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/Dl7gF">https://archive.fo/Dl7gF</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmcgBSmr5kPyGd3BR7nDxnEg6f3vbmG8kYGqn2YSXeHTyP/image.png" alt="">	</p>
+</blockquote>
+<p>Note the high friction of a powerball vs a regular gyroscope. </p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaJQtTx32NFZTzac9sq2HhDQMEWk1c7jvqEee71xtsKkZ/image.png" alt="">	
+	
+Torquing in the direction of spin is stable and is the default orientation that the powerball always tries to precess towards.
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQme3F7MFMXRWfLqpK31egiwjudmZa4ir5Rt8yMUvA3VUWv/image.png" alt="">	
+	
+Torquing counter to spin is unstable and any slight deviation induces precession.
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmf3tzQomHCcjUs3adp4xVd6X1oTkFqMhcknYtytadFAMc/image.png" alt="">	</p>
+<p>Torquing about the axle groove is a bit stable relative to torquing counter to spin. Although gyros tend to move to align spin and torque directions, in this case the torque is about the axle groove which the gyro is relatively free to move or not move along. Thus the applied torque is also relatively low since it would be &quot;carried&quot; via &quot;friction&quot; of the casing side wall and possibly a state of &quot;equilibrium&quot; with the axle rolling and/or rolling friction.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVci1YPAPcmWPFJTk6rU5eGvFz5epDUhRidZDPwPnW6Ca/image.png" alt="">	</p>
+<p>Once induced, precession can maintain in either direction relative to the powerball spin direction and is as expected due to rolling on the top and bottom or bottom and top of the casing wall.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVH9gympSEpUu2Y82YgYmMVRhLHtmc6hEBoX9n7qj2Pm3/image.png" alt="">	</p>
+<p>Can induce a state of stationary spinning, i.e. no precession or rolling, after quickly torquing until spin is aligned with applied torque and then holding the gyro in a stationary position removing applied torque.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmV1XGbuGLTKzeZp1LrnJziVMWqLwzdt3xPXNuKLLXJrg2/image.png" alt="">	
+	
+It is also possible to decide orientation of stationary spinning such as flat on a table but a bit difficult.
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmRTpwFV1rgu3W6uYa2XX9LcK1mDKy5j498TEcFimXvEdb/image.png" alt="">	</p>
+<h3>Powerball Experiments With Powered Up Spin</h3>
+<p>The following experiments involve seeing the properties of the powerball at very fast powered up spin speed to compare with the slower speed behavior.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/o4R9fBON9Og">https://youtu.be/o4R9fBON9Og</a></p>
+<blockquote>
+<p>Retrieved: 18 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/LIUuV">https://archive.fo/LIUuV</a> </p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaRgTuKJj7d89EiMqi83gUsCcwuBRPRpqgkoKcC2QPxP7/image.png" alt="">	</p>
+<p>Torquing about the spin direction is stable even at high spin speeds.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmR5jPWG14CMJPYoZmS7fSHnpYj8Y2S3gNajwF4YdrWxhA/image.png" alt="">	</p>
+<p>Torquing in the opposite direction of spin as well as about the axle groove are not stable at all!</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmYzU4aqNBHBmdeUygd2XmXZMTqg5KyKaZKbLg1Z29pmC4/image.png" alt="">	</p>
+<p>Stationary spinning after quickly torquing and releasing is readily achievable.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmUkAkNUWYsNykez6RMznBYUiKYYWLrZWYjJ6GaL7aAPUo/image.png" alt="">	</p>
+<p>Very unstable trying to get stationary spin at an exact orientation such as on a table.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmWMGPyKGeHKuZA8piZBp6AAy7H5XRztx9ShkY3uKXgeW8/image.png" alt="">	</p>
+<h2>Powerball Rising Like a Gyroscope</h2>
+<p>As per expected the gyro powerball magically precesses/rolls upwards such that the spin and precession direction align.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/nkg_g1ww3MA">https://youtu.be/nkg_g1ww3MA</a></p>
+<blockquote>
+<p>Retrieved: 18 October 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.fo/r52dx">https://archive.fo/r52dx</a></p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmdw7fB4dAZRizTm1eAgJxTysDqY7pVAnhtrbShuW1GByT/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmXLCBiGPxXYb9Nz28tKP7dNb6TrVHDgUMARrAjccZka2W/image.png" alt="">	
+	
+<img loading="lazy" src="https://cdn.steemitimages.com/DQmXQftto6MASshyjtqi2TEzKYsD66Xx6MMCDezzUzRxrXU/image.png" alt="">	</p>
+</blockquote>
+<p>From using gyroscope behavior to understand powerball behavior, the circle is now complete in that the powerball can also mimic a gyroscope and spinning top.</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmVc8wTW6CfjQSHUoXirfSyMP8xAN4Fy1FEwvg2YGB5RPm/image.png" alt="">	</p>
+<hr>
+<h2>Quick Summary of the Mechanics of a Powerball Gyroscope</h2>
+<p>Summarizing any topic is a great way of better learning, and so as usual here is a quick summary of the basic mechanics of a powerball that was discussed.</p>
+<ul>
+<li>Eric Laithwaite&#39;s gyro dynamo is essentially an inverted spinning top with added weight thus utilizing the gyros tendency to rise upwards very fast when weight is added and/or rolling is induced to also increase precession speed.</li>
+<li>The combination of a spinning top and an inverted spinning top is a powerball gyroscope!<ul>
+<li>Note that my custom powerball dynamo illustration differs only by the side circular wall being much taller than that of a typical powerball. </li>
+<li>In other words, <strong><em>a powerball is just an enclosed spinning top.</strong></em></li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>Quick Summary of MES Gyro Powerball Experiments</h2>
+<p>Here is a quick summary of the experiments done to demonstrate the mechanics of a powerball gyro.</p>
+<ul>
+<li>Powerball has much higher friction than a typical gyroscope.</li>
+<li>Precession can be in either direction relative to the spin direction as expected since the axle can roll about the circular groove as per the mechanics discussed earlier.</li>
+<li>At low spin speeds, torquing the powerball:<ul>
+<li>In the direction of spin is stable and is the default orientation that the powerball always tries to precess towards.</li>
+<li>In the opposite direction of spin is unstable.</li>
+<li>About the axle groove in either direction is a bit stable. </li>
+<li>Can induce stationary non-precessing spin after torquing quickly. <ul>
+<li>Can choose stationary spin orientation such as a flat surface but not easy.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>At high spin speeds, torquing the powerball:<ul>
+<li>In the direction of spin is stable.</li>
+<li>In the opposite direction of spin is very unstable.</li>
+<li>About the axle groove is very unstable.</li>
+<li>Can induce stationary non-precession spin after torquing quickly.<ul>
+<li>Very unstable trying to decide exact spin orientation such as on a table.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Powerball gyroscopes come full circle and can rise on their own to align spin and precession/rolling direction as expected.</li>
+</ul>
+<hr>
+<h1>MES BOMBSHELL DISCOVERY: Added Weight Prevents Rising on Low Friction Surfaces</h1>
+<p>Now that powerball gyros are understood, at least in terms of what we know about gyroscopes, I believe this next section shines further light on the more fundamental mechanisms behind gyroscopic behavior.</p>
+<p>In the writeup of this video I pondered if added weight can increase rising of a gyro even on ice, since on ice the &quot;centrifugal force&quot; of the non-spinning mass will play an important factor. </p>
+<p>Very interestingly, when adding sufficient weight to a gyro on an ice block, the gyro is prevented from rising and the precession circle gets larger as the &quot;centrifugal force&quot; is present from the non-spinning and low-spinning rate mass.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/umcPFoWgKVY">https://youtu.be/umcPFoWgKVY</a></p>
+<blockquote>
+<p>Retrieved: 13 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/0w0iT">https://archive.ph/0w0iT</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmaoVGyWqhkZXpNjtmQecxJG6Yzs9TacFvRHCXn8Fnc67B/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://cdn.steemitimages.com/DQmTjbxr8PMttjzUxhKqcTQMbxzsbQ98gZJjNNhTAFu5CrH/image.png" alt="">	</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmTcThtnnF2RRKyKyh7G2XCFcWf56tSzjpjbJsxn7KZc5o" alt="image.png">	
+	
+In that same experiment and with a lowered gyro spin speed but this time on the steel surface, the gyro with the added weight rises quickly similar to the gyro on needle experiments.
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmTcThtnnF2RRKyKyh7G2XCFcWf56tSzjpjbJsxn7KZc5o" alt="image.png">
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmeJHmwCJ2i1BWnfvXRds7vuNdDLGECPW3EULvbs2xaF9S" alt="image.png">
+	</p>
+<h2>Does Preventing Centrifugal Precession Condense into a Spiraling Upwards #Vortex Precession?</h2>
+<p>It does appear that preventing centrifugal motion, be it from a gyroscope&#39;s innate ability to precess without conventional &quot;inertia&quot;, or from surface friction or base support to offset any centrifugal force of added non-spinning mass (or slow-spinning mass), instead makes the gyro spiral upwards as shown in the illustration below.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmXuMfnwPAKyB99WTF6ckJaxeFr3GGUQyDLXHTWRGX5fjm" alt="image.png"></p>
+<p>Interestingly, this appears like an inverted tornado or even an inverted water drain or water inverted vortex.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmXNiBZ812zWzDaaMoXDZKDrZoGJRk1FRkSYZWLnjXhwuu" alt="image.png">
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/Qmbgb1v8ps32fsuPpzjbeJDGNKpaMotpx9ZKLYb9FUNhGn" alt="image.png">
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmXzt5W55EAexPZDJDtX6L5MekxH6qKxaNXz18CSHRB1ew" alt="image.png">
+	
+<a target="_blank" rel="noopener" href="https://youtu.be/ktc0xP045S4">https://youtu.be/ktc0xP045S4</a></p>
+<blockquote>
+<p>Retrieved: 18 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/cDJ0K">https://archive.ph/cDJ0K</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/Qma5y7hWrXPNu8uFJLgXVBAaQwEorwdwj5NDB2hPRHjQy8" alt="image.png">
+	
+It appears that gyros are merely puppets being propped up from the rotating puppet master above…</p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmYWgRGN6h9GnQjdtGDX6dHHvzEjhXQ9Adkvahsd8pcHW6" alt="image.png">
+	
+And just in time for Christmas, it appears that the typical Christmas Tree is also a gyroscope….
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmZ6sATvbf78pxKMB34Nq3ajoGSnPnW2zvWmQYmZxf35qe" alt="image.png">
+	</p>
+<h1>MES BOMBSHELL REALIZATION: Gyroscopes and Spinning Tops are Inverted Pendulums Without Electronic Sensors</h1>
+<p>A conventional pendulum is merely a mass on a string which always wants to move back to its vertical or &quot;equilibrium&quot; position.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmRuTJUo9yCgiFjPqcVTRcRDcETrC4JL8xFWa5C16wELyH" alt="image.png"></p>
+<p>A &quot;conical pendulum&quot; is just a pendulum with a given circular motion and hence &quot;centrifugal force from the mass&#39; inertia&quot; causes it to move outwards while tension in the string increases. </p>
+<p><a target="_blank" rel="noopener" href="https://assignmentshark.com/blog/rotational-motion-examples/">https://assignmentshark.com/blog/rotational-motion-examples/</a></p>
+<blockquote>
+<p>Retrieved: 18 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://web.archive.org/web/20191118202727/https://assignmentshark.com/blog/rotational-motion-examples/">https://web.archive.org/web/20191118202727/https://assignmentshark.com/blog/rotational-motion-examples/</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmRxWS8fH32jXBemNTgsU9CNC2f42vhyAcb6WeecZuLUtM" alt="image.png">
+	
+As the mass slows down, there is less &quot;centrifugal force&quot; and thus it spirals inwards.</p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmZrDmkTTutTiFDPHyRRPLkVafAaLFqFu6GCPSprPZmmfx" alt="image.png">
+	
+The simplest non-electronic inverted pendulum is simply balancing a stick with your hand; but then again this requires constant manual feedback. </p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmVvzbBakBwVdnvosbJxcbmsDVnYCo3ghVRMUVmCQiqxbJ" alt="image.png"></p>
+<p>Most electronic pendulums involved sophisticated electronic sensors and feedback loops to ensure stability.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/D3bblng-Kcc">https://youtu.be/D3bblng-Kcc</a></p>
+<blockquote>
+<p>Retrieved: 25 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/0zdi1">https://archive.ph/0zdi1</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmXi8sKgWZNciDE3cdLckkPYYced6PdzSPm4EdUNKnY9on" alt="image.png"></p>
+<p>Many advanced and quite amazing variations can be made.</p>
+<p><a target="_blank" rel="noopener" href="https://spectrum.ieee.org/automaton/robotics/robotics-software/042910-a-robot-that-balances-on-a-ball">https://spectrum.ieee.org/automaton/robotics/robotics-software/042910-a-robot-that-balances-on-a-ball</a></p>
+<blockquote>
+<p>Retrieved: 25 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://web.archive.org/web/20191125223758/https://spectrum.ieee.org/automaton/robotics/robotics-software/042910-a-robot-that-balances-on-a-ball">https://web.archive.org/web/20191125223758/https://spectrum.ieee.org/automaton/robotics/robotics-software/042910-a-robot-that-balances-on-a-ball</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmZkirYTHgY9ZSfhs1sYYsMq4iTjEqsmCafzZuYW4e2pA9" alt="image.png">
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmRjpxRojFvJcjDzWRXbX9uK4AzK326Fs6bk71jWrSDArG" alt="image.png">
+	
+A simple drill powered inverted pendulum can be made without electronic sensors by using simple up and down vibrations.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/5oGYCxkgnHQ">https://youtu.be/5oGYCxkgnHQ</a></p>
+<blockquote>
+<p>Retrieved: 28 April 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/GvQG2">http://archive.fo/GvQG2</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmdaQ6SeX2tmRuTsxus3T8caRDvYioKptaeMq6WbKwSpLQ" alt="image.png">
+	
+Up and down vibrations cause the stick to oscillate towards vertically upwards stability.</p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmTvaGmg52vPJ9Sm2Mevph2poin6mTJX4wDa8612gXoDZd" alt="image.png"></p>
+<p>When power is off it falls back down like a typical pendulum.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmQ2MgoeYxm6VL8QDKF9MPiVJYcoLVkWYL4WGUoVHyNTSG" alt="image.png">
+	
+Interestingly, even multiple rods can be made to be vertically stable all at once. </p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/gnn21smGVrQ">https://youtu.be/gnn21smGVrQ</a></p>
+<blockquote>
+<p>Retrieved: 26 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/puucq">https://archive.ph/puucq</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmdSYTmSKbkx9WFD1GdBrWd1ah6sJBHfWZdHFeZQhyLRCn" alt="image.png">
+	
+Also interestingly, &quot;Kapitza&#39;s pendulum&quot; was among the first vibrating inverted pendulums and involved rotation to cause vertical vibration.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Kapitza%27s_pendulum">https://en.wikipedia.org/wiki/Kapitza%27s_pendulum</a>
+	</p>
+<blockquote>
+<p>Retrieved: 25 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/XsEcb">https://archive.ph/XsEcb</a></p>
+</blockquote>
+<blockquote>
+<p>Kapitza&#39;s pendulum</p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmaGeNB6QWxiKNPLjdJMxhvHMWLxM1ZCxpNKtYUDoFcEd8" alt="image.png"></p>
+<blockquote>
+<p>Drawing showing how a Kapitza pendulum can be constructed: a motor rotates a crank at a high speed, the crank vibrates a lever arm up and down, which the pendulum is attached to with a pivot.</p>
+</blockquote>
+<hr>
+<h2>Mathieu&#39;s Equation and My Previous Lifetime?? #MESDuality</h2>
+<p>As I elaborated in #AntiGravity Part 6 regarding my breakthrough &quot;MES Duality&quot; concept, which can be summed up as &quot;the conscious is a manifestation of the subconscious; and vice versa&quot;, patterns in reality are made aware but only when you become aware.</p>
+<p>And a perfect example of this is the mainstream equation for the vibrating inverted pendulum (which is one of the few inverted pendulums that don&#39;t require sensors) is named after French mathematician named &quot;Mathieu&quot;; which eerily appears like my unique spelling &quot;Mathiew&quot;…</p>
+<p><a target="_blank" rel="noopener" href="https://sciencedemonstrations.fas.harvard.edu/presentations/inverted-pendulum">https://sciencedemonstrations.fas.harvard.edu/presentations/inverted-pendulum</a></p>
+<blockquote>
+<p>Retrieved: 25 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://web.archive.org/web/20191125230744/https://sciencedemonstrations.fas.harvard.edu/presentations/inverted-pendulum">https://web.archive.org/web/20191125230744/https://sciencedemonstrations.fas.harvard.edu/presentations/inverted-pendulum</a></p>
+<p>Inverted Pendulum</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmZPgHmZRNdKTHe9aVkQavpwtsVWbxEVsp2QhWVcQBALYa" alt="image.png"></p>
+</blockquote>
+<blockquote>
+<p>If the driving point executes sinusoidal vibrations, the equation of motion of the pendulum is <strong>Mathieu&#39;s equation</strong>. A complete analysis of the motion can entail considerable complexity and the reader is referred to the references below. To understand what is physically going on, consider the following scenario. Suppose the pendulum is &quot;falling down&quot; in the sense that gravity is pulling on the center of mass and causing it to rotate about the pivot. If the pivot is pulled down (by the jig saw) then a torque about the center of mass will produce a counter rotation of the pendulum towards the vertical. The pivot point is then lifted up while the pendulum is near the vertical. The pendulum overshoots the vertical and begins to fall down on the opposite side. The pivot is pulled down..., etc. Thus the amplitude, frequency, and phase (relative to the pendulum&#39;s free motion) of the pivot&#39;s vibration all conspire to stabilize the pendulum and keep it near the vertical position.</p>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Mathieu_function">https://en.wikipedia.org/wiki/Mathieu_function</a></p>
+</blockquote>
+<blockquote>
+<p>Retrieved: 25 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/5UECg">https://archive.ph/5UECg</a></p>
+<p>Mathieu function</p>
+<p>In mathematics, Mathieu functions are solutions of Mathieu&#39;s differential equation
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmZJjfUHaFPytMLN8T3QMqxmNCgtzYgrSuUAPDaT5vnBmV" alt="image.png"></p>
+<p>where a and q are parameters. They were first introduced by Émile Léonard Mathieu, who encountered them while studying vibrating elliptical drumheads.[1][2] They have applications in many fields of the physical sciences, such as optics, quantum mechanics, and general relativity. In general, they tend to occur in problems involving some sort of periodic motion or in the analysis of partial differential equation boundary value problems possessing elliptic symmetry.[3]</p>
+<p>Mathieu also has 6 volumes on mathematical physics, thus confirming that he is merely me in a previous lifetime LOL</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/%C3%89mile_L%C3%A9onard_Mathieu">https://en.wikipedia.org/wiki/%C3%89mile_L%C3%A9onard_Mathieu</a></p>
+<blockquote>
+<p>Retrieved: 25 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/J9fbk">https://archive.ph/J9fbk</a></p>
+</blockquote>
+<blockquote>
+<p>Émile Léonard Mathieu</p>
+<p>Émile Léonard Mathieu (French: [matjø]; 15 May 1835, Metz – 19 October 1890, Nancy) was a French mathematician.[1] He is known for his work in group theory and mathematical physics. He has given his name to the Mathieu functions, Mathieu groups and Mathieu transformation. He authored a treatise of mathematical physics in 6 volumes. Volume 1 is an exposition of the techniques to solve the differential equations of mathematical physics, and contains an account of the applications of Mathieu functions to electrostatics. Volume 2 deals with capillarity. Volumes 3 and 4 deal with electrostatics and magnetostatics. Volume 5 deals with electrodynamics, and volume 6 with elasticity. The asteroid 27947 Emilemathieu was named in his honour.</p>
+</blockquote>
+<hr>
+<h2>MES Custom Gimballed Gyroscope Inverted Pendulum</h2>
+<p>To demonstrate clearly that a gyroscope (and spinning top) are inverted pendulums beyond just obvious classification (i.e. they have always been inverted pendulums) and by matching the conventional form of inverted pendulums, I have developed my own custom low rotational friction gimbal setup.
+	
+<a target="_blank" rel="noopener" href="https://youtu.be/LiZqJdraNvI">https://youtu.be/LiZqJdraNvI</a></p>
+<blockquote>
+<p>Retrieved: 25 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/Zo8R5">https://archive.ph/Zo8R5</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmV3zygJ3ExhLd4TrpiYpMfrqKYJkzVPSLsRZcwfnVX15o" alt="image.png">
+		
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmVKp9HyQUkSEuVRCLGYZiiJEgqjM5aCeKhAikJw75XwFu" alt="image.png">
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmVdBTsb28ENiuiiusNgEaBnQiPYRHJaojSNgnQx7oq374" alt="image.png">
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmSvMt42GMzw39kjHGAphqBEq8midHiKARw4DLfcduPKiv" alt="image.png"></p>
+</blockquote>
+<p>Placing a gimbaled gyroscope with a light 6.60 g counterweight but at a decent distance to generate enough torque, and at a starting angle of about 45 degrees, the gyro still magically rises.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/PaD9tBYT7s4">https://youtu.be/PaD9tBYT7s4</a></p>
+<blockquote>
+<p>Retrieved: 25 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/qIlTW">https://archive.ph/qIlTW</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmZZLavp82A1paYEXUHpKZdccn3mUGZoNeR6oZarD447fJ" alt="image.png">
+	
+Once risen on its own the typical appearance of an &quot;inverted pendulum&quot; is obtained. #AbsolutelyAmazing</p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmRhbJ4PeH7A7p64CWsTrT4R8c6GwzjDNrjhF4qW8VKvyd" alt="image.png">
+	
+To demonstrate how well this simple low cost custom gyro inverted pendulum is, I have repeated this test with a heavy 120.42 g counterweight.</p>
+<p>The gyro is not able to raise this heavy counterweight on its own, but a little magical torque over-unity forced precession applied by my fingers can help it to somehow rise upwards super smoothly. 
+	
+<a target="_blank" rel="noopener" href="https://youtu.be/ubujSK_XiYE">https://youtu.be/ubujSK_XiYE</a></p>
+<blockquote>
+<p>Retrieved: 25 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/MKIV8">https://archive.ph/MKIV8</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmRhGTLbiwaWTLTX6v4RCn4xVQumaovAgMNkt5B1SbRgxc" alt="image.png"></p>
+<p>Once forced to precess upwards, it is now in an inverted pendulum form and can maintain this position effortlessly until the string unwinds thus reversing the forced torque precession direction. </p>
+<p>This is one of the most amazing experiments I have seen!</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmVTRTWWvjZwYUoMjzPSv66kPwccUxZVZ3iF7HNtiNEMkF" alt="image.png"></p>
+<p>But then again my previous experiment was able to achieve this without manually forcing the precession…</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmXW4neXvbkAe365Kk7jwysRCmVAAwQrCdWDxZ1Ue6tHGb" alt="image.png">
+	</p>
+<h2>The Great and Obscure Owen Liang Had Long Known Spinning Tops Were Inverted Pendulums</h2>
+<p>Putting aside my amazing custom gimbaled gyro inverted pendulum, a spinning top had always been an inverted pendulum; as exemplified by my added weight battery powered spinning top.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/Ad7omOeeSaY">https://youtu.be/Ad7omOeeSaY</a></p>
+<blockquote>
+<p>Retrieved: 11 March 2019
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/nNFq0">http://archive.fo/nNFq0</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmVNPemwf9RXdhb13P6p5vnS9eLGihYVu5EAHwov6rMET4" alt="image.png"></p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmXuMfnwPAKyB99WTF6ckJaxeFr3GGUQyDLXHTWRGX5fjm" alt="image.png">
+	
+And the great Owen Laing had known this for a long time, and which may very well have been further buried had I not found his work…</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/FFMPc4bwINo">https://youtu.be/FFMPc4bwINo</a></p>
+<blockquote>
+<p>Retrieved: 9 May 2018
+Archive: <a target="_blank" rel="noopener" href="https://archive.li/xNBWS">https://archive.li/xNBWS</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmTaGXPL4R8t25set8eQnuf4PyTeTmGKwcK8btHJChx75v" alt="image.png">
+	
+As the Earth rotates, spinning tops demonstrate their human and robot-like self balancing prowess!
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmYEbNGckFuyxEcPKs7egBK2SfhUoeKufLd2ivaSwNxRxN" alt="image.png">
+		
+And with that intuition, Owen Liang developed his amazing magnetic gyro space top!
+	
+<a target="_blank" rel="noopener" href="https://youtu.be/77iq8JNvOcE">https://youtu.be/77iq8JNvOcE</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmNPiPs9SJ7Ts95V7ouoKgVxGptjWt54qYZfaiddjitA7k" alt="image.png">
+		
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmSW1J2MkSy3KVyKfHvsBYuVWC16NS4s3JjDwjBDguU7by" alt="image.png">
+		</p>
+<h3>Owen Liang&#39;s Self-Balancing Spinning Top One Wheeled Robot</h3>
+<p>And the Great Owen Laing had already created the simplest robotic self-balancing robot without electronic sensors that can withstand very great disturbances!</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/9FKpCPL-A9w">https://youtu.be/9FKpCPL-A9w</a></p>
+<blockquote>
+<p>Retrieved: 16 December 2018
+Archive: <a target="_blank" rel="noopener" href="http://archive.fo/CBHqk">http://archive.fo/CBHqk</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmaZZvv6ZAbLhp3tJN7m5vbVoFdnzEQsMtaz7RPbyh6zSh" alt="image.png">
+	</p>
+</blockquote>
+<h1>Quick Summary of Recent Gyro Realizations</h1>
+<p>Once again, here is another quick recap but this time on the recent bombshell realizations I had regarding gyroscopes.</p>
+<ul>
+<li><strong>MES BOMBSHELL DISCOVERY:</strong> Adding non-spinning weight to a gyroscope can prevent it from rising on low friction surfaces.<ul>
+<li>What follows is the likely scenario that preventing centrifugal outwards precession by a combination of fast gyro spin speed and base friction/physical support causes the gyro precession to condense into an upwards vortex precession!</li>
+</ul>
+</li>
+<li><strong>MES BOMBSHELL REALIZATION:</strong> Gyroscopes and spinning tops are inverted spiral pendulums without electronic sensors.<ul>
+<li>This is akin to a ball on a string that is initially moving in a circular motion with a given velocity and as it slows down it spirals downwards.</li>
+</ul>
+</li>
+<li>Balancing a stick with your hand is the simplest inverted pendulum but even this requires constant manual feedback. <ul>
+<li>Most inverted pendulums involve sophisticated electronic sensors to constantly adjust for any disturbances.</li>
+</ul>
+</li>
+<li>Any finite number of loosely connected sticks can be made into a vibrating inverted pendulum without electronic sensors but instead just an oscillating up and down motion.<ul>
+<li>Kapitza&#39;s pendulum was an early variant and involves rotation to generate vertically oscillating motion to balance a mass vertically.</li>
+<li>The conventional mathematical physics of vibrating inverted pendulums are described by <strong>Mathieu&#39;s equation</strong>, named after the French mathematician <strong>Emile Leonard Mathieu</strong>.<ul>
+<li>Given that <strong>Mathieu</strong> had also written 6 volumes on mathematical physics including his famous equation for a vibrating inverted pendulum that doesn&#39;t require feedback loops, and especially since his name is eerily similar to my very unique spelling <strong>Mathiew</strong>, it is safe to conclude that he is merely me in a previous lifetime… #MESDuality</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>I made a custom low friction gimbaled setup hanging by a string to demonstrate both in principle and <strong>in form</strong> that a gyroscope is an inverted pendulum without electronic sensors.<ul>
+<li>Adding a weight to torque the gyro induces precession and then the weight magically rises upwards and is stable upside down.</li>
+<li>Adding heavier weight requires to first manually force precess, albeit very gently to generate torque over-unity, to cause the heavy weight to rise upwards into the stable upside down position. #Amazing.</li>
+<li>My previous experiment of a gyroscope rising downwards had already demonstrated this inverted pendulum behavior.</li>
+</ul>
+</li>
+<li>The great Owen Liang had long known and demonstrated that spinning tops were inverted pendulums.<ul>
+<li>As the Earth rotates, a spinning top self balances opposite of gravity much like Owen&#39;s magnetic gyro space top self-balances opposite of magnetism.</li>
+<li>Owen even had developed a self balancing one wheeled robot that had a giant spinning top inside but no electronic sensors or feedback loops!</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h1>I THINK I SOLVED PRECESSION!</h1>
+<p>Whenever I make these kinds of videos, I realize time and time again more and more discoveries and realizations that require me to further rethink everything (and hence why there is often a big delay between uploading videos); and this is one of those times.</p>
+<p>Just as I was finishing up the write up for this video, I realized there was something more <strong>subtle</strong> occurring during precession… </p>
+<p>Let&#39;s compare the precession on an ice block at high gyro spin speeds vs low spin speeds.</p>
+<p>At high spin speeds the gyro &quot;precesses&quot; slowly but covers a wide circle and the ice block hardly moves.</p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-6-gyroscope-ice-horizontal">https://peakd.com/mesexperiments/@mes/mesexperiments-6-gyroscopes-precess-with-zero-centripetal-force-on-ice-even-at-horizontal-angle</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmQ885zAUiCqRHZkmbnirWqxv2Ux4cHss2ouqhDGwqNEvN" alt="image.png"></p>
+<p>At low spin speeds the gyro precession circle compresses to rotation about the center of mass and the ice block now moves in a wide circle.</p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-5-gyroscope-ice-upwards">https://peakd.com/mesexperiments/@mes/mesexperiments-5-gyroscopes-precess-upwards-on-ice-with-zero-centripetal-force-realphysics</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmRWybWMa3hEc41TWCAvVvLRS6Tt4YHeoNvraLUm8aGyw6" alt="image.png"></p>
+<hr>
+<h2>What is Causing the Ice Block to Move at Low Gyro Spin Speed?</h2>
+<p>To understand this let&#39;s compare what happens when we increase the applied torque due to gravity on the gyroscope by increasing its stem length while the gyro is still at the same high spin speed.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/vKQuO62aI14">https://youtu.be/vKQuO62aI14</a></p>
+<blockquote>
+<p>Retrieved: 2 December 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/LhSk3">https://archive.ph/LhSk3</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmP9JqMMMcW6joqr9HYY6vbmHzW4w12tEuVDwbASbfWGDn" alt="image.png">
+	
+The gyroscope is behaving exactly like the previous gyroscope at low spin speeds; the gyro merely rotates about its center of mass quickly and the ice block orbits around it.
+	
+Now let&#39;s increase the torque but by adding weight only instead of increasing the stem length.
+	
+<a target="_blank" rel="noopener" href="https://youtu.be/6TNRDll8ohQ">https://youtu.be/6TNRDll8ohQ</a>
+	
+Retrieved: 2 December 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/EcFVg">https://archive.ph/EcFVg</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmPfnigDPvdUSJocv6V9Kpmgo6TU7W5KXHFxGTnZBRpxqt" alt="image.png">
+	
+The ice block moves in a circle as the gyro and ice block are literally chasing the added weight.
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmR9AnLxWCd5Z41NCGSpBnBW2z5gY4QhqWZgwhoKxaRQSn" alt="image.png">
+	
+This has always been my view of conventional &quot;centrifugal/centripetal force&quot; of non-spinning mass and why I have referred to gyroscopes as precessing &quot;massless&quot;.
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmedewBKpPXjygLEPxGZuHUUWhwpCuGVqFGwER1RdMrKYM" alt="image.png">
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmSFnQHPSiNbRSCtJFTmPcfCLPD3bCd9EMKHgoMhoDu362" alt="image.png">
+	
+At the end of the video I place the gyro on the steel surface and it is able to precess for much longer while initially the stem hardly moves.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmPL2eEx1xhSKzgTfaUuPN5gcCeFxTxdutDjmTGk3Nyi7Y" alt="image.png">
+	
+Gradually the gyro stem begins rolling and the stem now begins to move in a small circle and even appears to have risen vertically a tiny bit. 
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmcDTsdMkrzvh3E984xfUBaXgZ6KrK4F1PjejBrqMWqByG" alt="image.png">
+	</p>
+<h3>Table Summary of Gyro on Ice Precession Experiments</h3>
+<p>To better understand what is going I have summarized what we have just learned from the gyro on ice experiments.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmPvpLgCdcoP8rejT2qbYNuMvLnSUZnhY3NaM4mHmirhCB" alt="image.png"></p>
+<p>Notes: </p>
+<ul>
+<li>*Medium movement involves gyro and ice block chasing the added weight.</li>
+<li>**When the gyro stem rolls, the movement of both the gyro and stem are medium.</li>
+</ul>
+<h2>MES BOMBSHELL REALIZATION: Precession is Merely Gyro Orientation Change Due to Applied Torque</h2>
+<p>In the above table, the only time the gyro orientation change is slow is when the gyro spin speed is high relative to the applied torque from gravity; all other times the gyro orientation change is fast.</p>
+<p>On ice, the only time the gyro movement or lateral translation is wide relative to the stem/ice block movement is again when the gyro spin speed is high relative to the torque.</p>
+<p>On ice and without added non-spinning weight, when the gyro orientation change is fast then the gyro hardly moves laterally while the stem/ice block move in a wide orbit around the gyro.</p>
+<p>Thus, the conventional view of precession is misleading since it involves both gyro orientation change and lateral translation of the center of mass of the gyro.</p>
+<p>The conventional illustration of precession is wrong! </p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmaYiLQE9iBAvyTaN8k444t9cHudoXVpHYtW3SgBYvUWEr" alt="image.png"></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmaDt2viFFDifCM95UgkU1KK4cvvAqMAzpQAqPiGTMbbj1" alt="image.png">
+	
+Thus a much more clear view of precession is as follows:</p>
+<blockquote>
+<p><strong><em>Precession is merely gyro orientation change due to applied torque.</strong></em></p>
+<p>When the applied torque is high relative to the spin speed, then precession (i.e. orientation change) is fast and generates a greater torque about the support; thus moving the ice block fast and wide.</p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmTsED2HpVt7nNdiHiMN2hShxC4oCs27jrxCNuqW9PeCB3" alt="image.png">
+	
+When the gyro spin speed is high relative to the applied torque, then precession is slow and generates very little torque about the ice block which is overcome by even the tiny friction/&quot;inertia&quot; of the ice block and thus the ice block stays in place. </p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmXNqLhs2F9q37dJ3ka2KFbhV5HdH7tQHXgABmekLbaxmH" alt="image.png">
+	</p>
+<p>The movement of the gyroscope around the ice block (conventional view of precession) is <strong>something else</strong>…
+	</p>
+<h2>MES BOMBSHELL REALIZATION: Precession is a Torque and Moves the Ice Block</h2>
+<p>The above illustrations show that when the gyro orientation change is fast the ice block moves fast and wide as well; when the orientation change is slow the ice block hardly moves but the gyro instead moves around the ice block.</p>
+<p>Thus, we have solved what is moving the ice block: </p>
+<blockquote>
+<p><strong><em>The ice block is being torqued by precession (i.e. orientation change) because precession is also a torque.</strong></em></p>
+<p>This realization begs the question:</p>
+</blockquote>
+<blockquote>
+<p><em>What is moving the gyroscope when the ice block isn&#39;t moving?</em></p>
+</blockquote>
+<h2>MES BOMBSHELL REALIZATION: Gyroscope&#39;s Precession Torques Itself Against Friction at the Stem Thus Moving Its COM</h2>
+<p>If precession torques the ice block, then when the ice block doesn&#39;t move the logical follow-up is that the gyroscope is torquing itself (i.e. precession) as it moves its center of mass.</p>
+<p>In other words, the conventional notion of &quot;precession&quot; is actually the conventional &quot;forced precession&quot;.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmQbHDpDrV4XstkKLzmbH4wfknRqJ1k2GdWMqW6bkYujUB" alt="image.png">
+	</p>
+<h2>MES BOMBSHELL REALIZATION: Precession is Always &quot;Forced&quot;</h2>
+<p>If precession is a torque then this means that it is always torquing itself, even without external torques to &quot;hurry&quot; or &quot;force&quot; the precession.</p>
+<p>Recall Eric Laithwaite&#39;s experiment showing that forced precession can cause the gyroscope to launch upwards fully airborne; hence demonstrating &quot;weight loss&quot;.</p>
+<p><a target="_blank" rel="noopener" href="http://www.dailymotion.com/video/x2ya0y4">http://www.dailymotion.com/video/x2ya0y4</a></p>
+<p>Backup Video Download Link: <a target="_blank" rel="noopener" href="https://1drv.ms/v/s!As32ynv0LoaIh5sxvfDT9KkkVF1Hog">https://1drv.ms/v/s!As32ynv0LoaIh5sxvfDT9KkkVF1Hog</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmZbtfspdjfXRdhJoTBZGxPu7WxDbTta6LJi6RNDC2Mtu5" alt="image.png"></p>
+<p>Thus the conventional &quot;forced precession&quot; is merely applying external torque which is often much greater than the default internal precession torque.</p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-5-gyroscope-ice-upwards">https://peakd.com/mesexperiments/@mes/mesexperiments-5-gyroscopes-precess-upwards-on-ice-with-zero-centripetal-force-realphysics</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmdSAEBjYsiKgBX8SfvWTTbuBMvfVU72dXzM4dNzqsaHav" alt="image.png"></p>
+<p>Although even on ice a gyroscope can rise it can only do so when the applied torque from gravity is not too large.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmWH7YZXj5ojSKE8VjjVPuEqUmYogooqAfjKK4mKmxgZL9" alt="image.png"></p>
+<p>When the applied torque is high, then the precession torque will be high and thus the ice block gets torqued in an expanding spiral while the gyro moves quickly downwards.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/vKQuO62aI14">https://youtu.be/vKQuO62aI14</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/Qmbw5i2YAqjdeznVCg5TSAbmP2KwxSic3yEZxFEr37S6J5" alt="image.png"></p>
+<p>It appears that as the ice block moves outwards, its &quot;momentum&quot; (i.e. the ice block weighs about 20 grams and is moving fairly quickly) acts against or &quot;hinders&quot; precession at an increasing rate as the spiral radius expands further.</p>
+<p>When the right conditions are met such as a taller gyroscope, rigid support, rotating base, and even less than smooth bearings, a gyroscope can be made to rise at an unbelievably steep angle!</p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-13-steepest-gyroscope-rising-74-degrees">https://peakd.com/mesexperiments/@mes/mesexperiments-13-steepest-gyroscope-rising-experiment-ever-74-degrees-from-the-vertical-magic</a></p>
+<blockquote>
+<p>Retrieved: 4 November 2019
+Archive: <a target="_blank" rel="noopener" href="https://archive.ph/bppTO">https://archive.ph/bppTO</a></p>
+</blockquote>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmShMp4gDTua5vSSB6wJnxvsquZSPKkXmwgtP4adVtaKPz" alt="image.png"></p>
+<p>Absolutely ridiculous!</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmNbAH1NQU6QAsgyG5j4HPSYJ98C2zbgNqKSY6jrTt1gQX" alt="image.png"></p>
+<h2>MES BOMBSHELL REALIZATION: Added Weight and Its &quot;Inertia&quot; Can Increase Precession Torque</h2>
+<p>When weight is added to a gyroscope, it increases the applied torque thus increasing precession but also, when sufficient support is provided, the &quot;rotational inertia&quot; of the added weight may also be contributing to further &quot;forcing&quot; the precession.</p>
+<p>This can be seen in the gyro inverted pendulum experiment.</p>
+<p><a target="_blank" rel="noopener" href="https://youtu.be/PaD9tBYT7s4">https://youtu.be/PaD9tBYT7s4</a>
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/Qmf4o7hjLFs8yiedeUuQXshJ4Vth8UvA1RpKpG3oTTjZZm" alt="image.png"></p>
+<p>To get the same inverted pendulum result when further weight is added requires that the gyro &quot;spin angular momentum&quot; be increased or just move the string to lessen the torque on the gyro.</p>
+<p><a target="_blank" rel="noopener" href="https://mes.fm/experiments-9-gyroscope-string-rises-downwards">https://peakd.com/mesexperiments/@mes/mesexperiments-9-gyroscope-with-counterweight-hung-on-a-string-rises-downwards-magicx1000</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmXW4neXvbkAe365Kk7jwysRCmVAAwQrCdWDxZ1Ue6tHGb" alt="image.png">
+	
+The gyro torques itself and the added weight in precession, and as the spiral speed of both the added weight and gyro increase, more &quot;rotational inertia&quot; is contributing to &quot;hurry&quot; the precession.
+	
+<img loading="lazy" src="https://ipfs.busy.org/ipfs/QmdGmvcTNpugdSPWg6gBAGbGyfMdyUFL4biLnqSACH31md" alt="image.png">
+	
+As long as there is lateral support to prevent the added weight from pulling the gyro outwards, a gyroscope can rise super fast with the combination of high spin speed and high applied torque.
+	
+<a target="_blank" rel="noopener" href="https://youtu.be/q7tcwjMKM7g">https://youtu.be/q7tcwjMKM7g</a></p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmP34SrmbNsEfY4LEbB71LFgesLWpDtyBZnDJn5HSR1d1U" alt="image.png">
+	</p>
+<h2>MES BOMBSHELL REALIZATION: Spin Angular Momentum &#39;Absorbs&#39; and Re-Directs Torque</h2>
+<p>If precession is a torque due to an applied torque, and since precession is relatively slow and has trouble moving a low friction ice block, then precession torque should be less than the applied torque in magnitude. </p>
+<p>In other words, precession is a re-directed torque from &quot;some&quot; of applied torque&#39;s magnitude, and this amount depends on how fast a gyro is spinning, or more accurately how much &quot;spin angular momentum&quot; it has.</p>
+<p>Let&#39;s take a look again at the previous illustration of the gyro precessing on ice which can&#39;t move an ice block.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmQbHDpDrV4XstkKLzmbH4wfknRqJ1k2GdWMqW6bkYujUB" alt="image.png"></p>
+<p>The precession torque is small relative to the torque from gravity and the weight of the gyro and it is at a different direction from the applied gravity torque; i.e. it is redirected.</p>
+<p>Since a gyro with high spin rate precesses slower than a gyro with low spin rate, then it definitely appears that &quot;spin angular momentum&quot; is literally &quot;absorbing&quot; some applied torques and redirecting some (or what is leftover?). </p>
+<p>Thus in the final <strong><em>simplified</strong></em> image to show, I believe this is the most accurate representation of gyroscopic anti-gravity motion and rising motion.</p>
+<p><img loading="lazy" src="https://ipfs.busy.org/ipfs/QmbGRqP4xKV6ohiCYob1MY6uYGgvFK1xRYvVdHzTrD6v1L" alt="image.png"></p>
+<p>While this view of gyroscopic motion uses conventional physics terms but in unconventional ways, thus allowing for the ability to quantify and engineer new applications, it still raises questions about the fundamental mechanisms of &quot;torque&quot; and &quot;spin angular momentum&quot;.</p>
+<p>And given that the gyro spin speed is not affected when it &quot;absorbs and redirects torque&quot;, it looks like something else is doing the absorbing and redirecting… #TheAether
+	</p>
+<h2>Quick Summary of MES True Precession</h2>
+<p>A summary of the findings made regarding what precession may truly be is listed below.</p>
+<ul>
+<li>Gyro orientation change due to applied torque is precession.<ul>
+<li>At low spin speed or high applied torque, the gyroscope&#39;s orientation change is fast and torques the ice block.</li>
+<li>At high spin speed and low applied torque, the gyroscope&#39;s orientation change is slow and can&#39;t overcome the tiny ice block friction.</li>
+<li>Added weight can make the gyro and ice block chase it due the weight&#39;s &quot;momentum&quot;.</li>
+</ul>
+</li>
+<li>The conventional illustration of precession is misleading and incomplete.<ul>
+<li>Conventional precession includes both gyro orientation change and change in the center of mass of the gyro.</li>
+</ul>
+</li>
+<li>Precession is a torque!<ul>
+<li>Precession torques the ice block.</li>
+<li>When the precession torque is low relative to the tiny ice friction, then the gyroscope torques itself.</li>
+</ul>
+</li>
+<li>Precession is always &quot;forced&quot;.<ul>
+<li>Forcing the precession with an external torque causes a gyro to spiral upwards in the same way as a gyroscope torques itself.</li>
+<li>Note that when torque is high, an ice block gets pushed in an outwards spiral that hinders precession (presumably from its &quot;momentum&quot;) and makes the gyro fall quickly.</li>
+<li>Under the right torque, gyro, and support conditions, can make a gyro torque itself upwards from a very steep 74 degree angle.</li>
+</ul>
+</li>
+<li>Added weight and its &quot;inertia&quot; can increase precession torque<ul>
+<li>When sufficient support is provided to prevent the added weight from spiraling outwards due to its &quot;inertia&quot; or &quot;momentum&quot; then this same inertia, along with its added weight, can act to further &quot;force&quot; the precession.</li>
+<li>Gyro inverted pendulum and added putty weight on needle experiments are good examples of this ability.</li>
+</ul>
+</li>
+<li>Spin angular momentum &quot;absorbs&quot; and re-directs torque!<ul>
+<li>Applied torque from gravity is &quot;absorbed&quot; by the &quot;spin angular momentum&quot; of the gyro while releasing or redirecting some of the applied torque (or the remainder torque?) and as precession.</li>
+<li>Precession torque itself gets some of its torque redirected as &quot;rising torque&quot; which in turn gets some of it redirected as &quot;hindering precession torque&quot;, and so on in decreasing magnitude. </li>
+<li>This may be the most accurate mechanism of gyroscopic anti-gravity motion and rising motion.</li>
+<li>Further research is required to understand the fundamental mechanisms of &quot;torque&quot; and &quot;spin angular momentum&quot;.</li>
+<li>Since the gyro spin speed is not affected when it &quot;absorbs and redirects torque&quot; then likely something else is involved: #TheAether.</li>
+</ul>
+</li>
+</ul>
+<p>With this more complete understanding of gyroscopic behavior, it appears possible to use conventional physics but in unconventional ways to quantify and engineer new applications; as well as to begin to explore true science aka #MESScience in a more mathematically precise way.</p>
+<p><strong>Stay Tuned for #MESScience Part 2…</strong></p>
+<hr>
+      </div>
+
+      <img loading="lazy" src="https://i.ytimg.com/vi/6cRkjWN8Uds/maxresdefault.jpg" alt="🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums" style="max-width:100%;height:auto;border-radius:4px;display:block;margin:1.4em 0;">
+
+      <ul class="source-list">
+        <li>Watch on: <a href="https://www.youtube.com/watch?v=6cRkjWN8Uds" target="_blank" rel="noopener">YouTube</a> &middot; <a href="https://3speak.tv/watch?v=mes/pcsxcbgl" target="_blank" rel="noopener">3Speak</a> &middot; <a href="https://rumble.com/v1wwz0w-messcience-1-how-does-a-powerball-gyroscope-work-gyros-are-inverted-pendulu.html" target="_blank" rel="noopener">Rumble</a> &middot; <a href="https://odysee.com/@mes:8/-MESScience-1-Gyro-Powerball-Inverted-Pendulum:5" target="_blank" rel="noopener">Odysee</a> &middot; <a href="https://www.bitchute.com/video/wMcl9tK3ymr7/" target="_blank" rel="noopener">BitChute</a></li>
+        <li>More: <a href="https://mes.fm/science">mes.fm/science</a></li>
+      </ul>
+
+      <hr>
+
+      <a class="source-link" href="https://peakd.com/messcience/@mes/messcience-1-how-does-a-powerball-gyroscope-work-gyros-are-inverted-pendulums" target="_blank" rel="noopener">Originally posted on the Hive blockchain &rarr;</a>
+      <div class="retrieved-note">Text and images retrieved from the Hive blockchain (🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums, December 18, 2019) on December 14, 2026.</div>
+    </article>
+    <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
+    <div id="comments-button" class="mes-comments-toggle">Comments</div>
+    <div id="comments-box" class="hide"><div id="fastcomments-widget"></div></div>
+<!-- MES-BOTTOM-AD -->
+<div class="mes-bottom-ad" data-ad-slot="1532113018" data-ad-mode="rect" style="clear:both;text-align:center;margin:1.5em auto 1.75em;min-height:330px;"><span style="display:block;font-size:11px;line-height:16px;color:#595959;margin-bottom:4px;">Advertisement</span><div class="mes-bottom-ad__slot" style="width:100%;min-height:310px;margin:0 auto;"></div></div>
+<!-- /MES-BOTTOM-AD -->
+<!-- MES-COLS-END --></div><aside id="mes-aside" class="mes-aside" data-aside-family="science" aria-label="More like this"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/messcience-2-vortex-math"><span class="mes-aside__text"><span class="mes-aside__name">🔥#MESScience 2: Vortex Math Part 1: Number Theory and Modular Arithmetic</span><span class="mes-aside__tag">Science</span></span></a></li><li><a class="mes-aside__card" href="/fungi-poop"><span class="mes-aside__text"><span class="mes-aside__name">Fungi Decomposin&#39; Dog Poop &#129440;&#128169;&#128064;</span><span class="mes-aside__tag">Science</span></span></a></li><li><a class="mes-aside__card" href="/fleischmann-corn-starch"><span class="mes-aside__text"><span class="mes-aside__name">Is Corn Starch the Key to Martin Fleischmann's Cold Fusion Experiments? &#128569;&#128569;&#128569;</span><span class="mes-aside__tag">Science</span></span></a></li><li><a class="mes-aside__card" href="/science"><span class="mes-aside__text"><span class="mes-aside__name">MES Science</span><span class="mes-aside__tag">Collection</span></span></a></li></ul></div></aside></div><!-- /MES-COLS-END -->
+
+    <script src="/main_js/comments.js?v=1.0.1" defer></script>
+
+
+    <hr>
+
+    <div id="footer" class="footer" role="contentinfo">
+      <div class="footer__item-container">
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/calculators">Calculators</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/tools">Tools</a>
+        </div>
+        <div class="footer__item footer__item--extra-padding">
+          <a class="footer__text footer__text--title" href="/mobile-apps">Mobile Apps</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/browser">Extensions</a>
+        </div>
+
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="/all">All Apps</a>
+        </div>
+        <div class="footer__item">
+          <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+        </div>
+      </div>
+      <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+      <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+      <a class="footer__text" target="_blank" href="/donate">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+      <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+    <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxOverlay" google-side-rail-overlap="false" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-zoom-controls" id="lightboxZoomControls">
+      <button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button>
+      <span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span>
+      <button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close image viewer">&times;</button>
+    <img class="lightbox-image" id="lightboxImage" src="" alt="">
+    <div class="lightbox-controls" id="lightboxControls">
+      <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8249;</button>
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(isDark) {
+      if (isDark) {
+        body.classList.add('dark');
+        body.classList.remove('light');
+        themeToggle.textContent = '☀️';
+        try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+      } else {
+        body.classList.add('light');
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌙';
+        try { localStorage.setItem('theme', 'light'); } catch (e) {}
+      }
+    }
+
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch (e) { saved = null; }
+    setTheme(saved !== 'light');
+
+    themeToggle.addEventListener('click', () => {
+      setTheme(!body.classList.contains('dark'));
+    });
+  </script>
+
+  <script>
+    // view-mode: Default / Wide (fills the page width -- the "More like this" sidebar moves below,
+    // see main_js/aside.css) / Theater (fills the browser width, like YouTube's theater mode; also
+    // moves the sidebar below). Height is capped at min(85vh, 56.25vw) in theater mode so ultra-wide
+    // viewports don't get a comically tall player. Only one mode is active at a time.
+    (function () {
+      var embed = document.getElementById('videoEmbed');
+      var wideBtn = document.getElementById('wideToggle');
+      var theaterBtn = document.getElementById('theaterToggle');
+      if (!embed || !wideBtn || !theaterBtn) return;
+      var mode = 'default';
+
+      function apply() {
+        embed.classList.toggle('theater-mode', mode === 'theater');
+        document.body.classList.toggle('video-wide', mode === 'wide');
+        document.body.classList.toggle('video-theater', mode === 'theater');
+        wideBtn.textContent = mode === 'wide' ? 'Default View' : 'Wide View';
+        wideBtn.setAttribute('aria-pressed', mode === 'wide' ? 'true' : 'false');
+        theaterBtn.textContent = mode === 'theater' ? 'Default View' : 'Theater Mode';
+        theaterBtn.setAttribute('aria-pressed', mode === 'theater' ? 'true' : 'false');
+        // AdSense's side rail ads only re-check google-side-rail-overlap exclusion
+        // zones on scroll/resize, not on a plain class-driven layout change, so nudge
+        // it to recompute once the width/height transition above has settled.
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      }
+
+      function setMode(next) {
+        mode = mode === next ? 'default' : next;
+        apply();
+      }
+
+      wideBtn.addEventListener('click', function () { setMode('wide'); });
+      theaterBtn.addEventListener('click', function () { setMode('theater'); });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && mode !== 'default') setMode(mode);
+      });
+    })();
+  </script>
+
+  <script>
+    // auto-hide-controls: fades the theater-mode toggle and 3Speak badge out while
+    // the video is playing and the pointer is idle, like YouTube's own control bar,
+    // so they don't sit on top of the video permanently. Reappear on any mouse
+    // movement over the player, and stay visible whenever the video is paused.
+    (function () {
+      var video = document.getElementById('pVideo');
+      var embed = document.getElementById('videoEmbed');
+      var hideTimer = null;
+
+      function showControls() {
+        embed.classList.remove('controls-hidden');
+      }
+
+      function scheduleHide() {
+        clearTimeout(hideTimer);
+        if (video.paused || video.ended) return;
+        hideTimer = setTimeout(function () {
+          embed.classList.add('controls-hidden');
+        }, 2000);
+      }
+
+      video.addEventListener('play', scheduleHide);
+      video.addEventListener('pause', showControls);
+      video.addEventListener('ended', showControls);
+      embed.addEventListener('mousemove', function () {
+        showControls();
+        scheduleHide();
+      });
+      embed.addEventListener('mouseleave', scheduleHide);
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/main_js/video-speed-hold.js?v=1" defer></script>
+  <script src="/main_js/video-chapters.js?v=1" defer></script>
+
+  <script>
+    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
+    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
+    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    (function () {
+      var SLUG = 'mes/pcsxcbgl', YT_ID = '6cRkjWN8Uds';
+      var embed = document.getElementById('videoEmbed');
+      var video = document.getElementById('pVideo');
+      if (!embed || !video) return;
+      var fellBack = false, frame = null;
+      function toYouTube(start) {
+        if (fellBack || !YT_ID) return;
+        fellBack = true;
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
+          (start ? '&start=' + start + '&autoplay=1' : '');
+        frame.title = 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        frame.allowFullscreen = true;
+        embed.replaceChild(frame, video);
+        var badge = embed.querySelector('.video-badge');
+        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        embed.classList.remove('controls-hidden');
+      }
+      function play(src) {
+        if (!src) { toYouTube(); return; }
+        if (window.Hls && Hls.isSupported()) {
+          var hls = new Hls();
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.addEventListener('error', function () { toYouTube(); });
+        } else {
+          toYouTube();
+        }
+      }
+      if (!SLUG) toYouTube();
+      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
+        .catch(function () { toYouTube(); });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
+        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
+        var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        if (fellBack) {
+          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
+          return;
+        }
+        try { video.currentTime = t; } catch (err) {}
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
+      });
+    })();
+  </script>
+
+  <script>
+    // image-lightbox: click any figure in the written solution (or the thumbnail)
+    // to pop it out full-viewport, with prev/next via on-screen arrows and keys.
+    (function () {
+      var images = Array.prototype.slice.call(document.querySelectorAll('article img'));
+      if (!images.length) return;
+
+      var overlay = document.getElementById('lightboxOverlay');
+      var imageEl = document.getElementById('lightboxImage');
+      var controlsEl = document.getElementById('lightboxControls');
+      var counterEl = document.getElementById('lightboxCounter');
+      var closeBtn = document.getElementById('lightboxClose');
+      var prevBtn = document.getElementById('lightboxPrev');
+      var nextBtn = document.getElementById('lightboxNext');
+      var currentIndex = 0;
+
+      if (images.length < 2) { controlsEl.style.display = 'none'; }
+
+      function show(index) {
+        currentIndex = (index + images.length) % images.length;
+        var img = images[currentIndex];
+        imageEl.src = img.currentSrc || img.src;
+        imageEl.alt = img.alt || '';
+        counterEl.textContent = (currentIndex + 1) + ' / ' + images.length;
+      }
+      function open(index) {
+        show(index);
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function close() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      images.forEach(function (img, index) {
+        img.style.cursor = 'zoom-in';
+        img.addEventListener('click', function () { open(index); });
+      });
+      closeBtn.addEventListener('click', close);
+      prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+      nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+      document.addEventListener('keydown', function (e) {
+        if (!overlay.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+      });
+    })();
+  </script>
+
+  <script>
+    // lightbox-zoom: zoom 10%-800%, mouse wheel / pinch / drag. The code is
+    // shared by every page with an image lightbox: /main_js/lightbox-zoom.js
+    (function () { var s = document.createElement('script'); s.src = '/main_js/lightbox-zoom.js'; document.head.appendChild(s); })();
+  </script>
+  <script>
+    // text-size control: same STEPS / 'articleFontScale' key as
+    // add_text_size_control.py and mes.fm/math. Drives the --ts CSS variable,
+    // which only prose (paragraphs/lists/tables), the byline and the Jump To
+    // navigation multiply into their font-size -- headings, chapter titles
+    // ("Playlist"), cards and buttons stay fixed.
+    (function () {
+      var STEPS = [75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200];
+      var body = document.body;
+      var downBtn = document.getElementById('textSizeDown');
+      var upBtn = document.getElementById('textSizeUp');
+      if (!body || !downBtn || !upBtn) return;
+      var index;
+      try { index = STEPS.indexOf(parseFloat(localStorage.getItem('articleFontScale'))); } catch (e) { index = -1; }
+      if (index === -1) index = STEPS.indexOf(100);
+      function apply() {
+        body.style.setProperty('--ts', String(STEPS[index] / 100));
+        downBtn.disabled = index === 0;
+        upBtn.disabled = index === STEPS.length - 1;
+        try { localStorage.setItem('articleFontScale', String(STEPS[index])); } catch (e) {}
+      }
+      downBtn.addEventListener('click', function () { index = Math.max(0, index - 1); apply(); });
+      upBtn.addEventListener('click', function () { index = Math.min(STEPS.length - 1, index + 1); apply(); });
+      apply();
+    })();
+  </script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+  <script>var MES_Vars = { mobile: false, hide_search: false, current_tab: 1, info_bar_tab: 0 };</script>
+  <script src="/main_js/main.js?v=1.0.5"></script>
+  <!-- PAGEVIEW-TRACKING-INSERTED --><script src="/main_js/track.js" defer></script><script src="/main_js/info-bar-fit.js" defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link (MES.fm) is kept longest, so drop from the one
+  // before it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical to mes.fm/math's version.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script>
+<script src="/main_js/site-search.js?v=1" defer></script>  <script src="/main_js/shot-layout.js?v=1" defer></script>
+<!-- MES-ASIDE-JS --><script src="/main_js/aside.js?v=2" defer></script><!-- /MES-ASIDE-JS --><!-- MES-BOTTOM-AD-JS --><script src="/main_js/bottom-ad.js?v=1" defer></script><!-- /MES-BOTTOM-AD-JS --></body>
+</html>
