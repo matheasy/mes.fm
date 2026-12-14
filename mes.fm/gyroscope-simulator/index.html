@@ -1102,7 +1102,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						</ol>
 						<p>A bigger ball, a lighter top or a shorter stem all make rising easier. A sharp point (<span class="mes-tex">\(a = 0\)</span>) never rises.</p>
 					</div></details>
-					<p><b>When does it stop rising?</b> Only while the contact point <b>slides</b>. As the tilt gets smaller the sliding slows (it goes with <span class="mes-tex">\(\sin\theta\)</span>), and the centre of mass starts to move. Once friction can stop the sliding altogether, the ball <b>rolls</b> round a small circle instead, nothing slides, and the tilt stops changing. In the simulator this usually happens at a tilt of 5° to 30°, depending on <span class="mes-tex">\(\mu\)</span> and the spin. With spin friction on, the spin keeps falling, and below (17) the top sinks again.</p>
+					<p><b>When does it stop rising?</b> Only while the contact point <b>slides</b>. As the tilt gets smaller the sliding slows (it goes with <span class="mes-tex">\(\sin\theta\)</span>), and the centre of mass starts to move. Once friction can stop the sliding altogether, the ball <b>rolls</b> round a small circle instead, nothing slides, and the tilt stops changing. In the simulator this usually happens at a tilt of 5° to 30°, depending on <span class="mes-tex">\(\mu\)</span> and the spin. <b>A rolling ball tip carries the top along</b>, like a wheel, at about <span class="mes-tex">\(a\,\omega_3\sin\theta\)</span>: 2 m/s for a 3 mm ball at 12,000 rpm. Getting there, the friction can make the top skip off the surface for moments. That is what this hard-contact model gives; a real tip and surface give a little and lose energy in each bump, so a real top wanders and skitters, but less. The views follow the top so it stays on screen. With spin friction on, the spin keeps falling, and below (17) the top sinks again.</p>
 					<div class="gy-vals" data-vals="rise"></div>
 				</section>
 
@@ -1240,7 +1240,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=13" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/num-step.js" defer></script><script src="/gyroscope-simulator/js/gyroscope-simulator.js?v=14" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -333,10 +333,22 @@
 	function rowAt(t) { return rows[idx(t)]; }
 	function avg(i, half, key) { var a = Math.max(0, i - half), b = Math.min(rows.length - 1, i + half); return b > a ? (rows[b][key] - rows[a][key]) / (rows[b].t - rows[a].t) : NaN; }
 
+	/* where the views look: the centre of mass averaged over the last 1.5 s, so a top that wanders or rolls away stays in view
+	   (a precessing top's circle averages to its middle, so the view stays still then) */
+	function focAt(t) {
+		var i1 = idx(t), i0 = Math.max(0, i1 - 150), sx = 0, sy = 0, n = 0;
+		for (var i = i0; i <= i1; i += 3) { sx += rows[i].x; sy += rows[i].y; n++; }
+		if (!n) return [0, 0];
+		/* never more than one precession radius behind where the centre of mass is now */
+		var q = rows[i1], dx = sx / n - q.x, dy = sy / n - q.y, dd = Math.hypot(dx, dy), lim = Math.max(0.01, P.l * Math.sin(P.th));
+		if (dd > lim) { dx *= lim / dd; dy *= lim / dd; }
+		return [q.x + dx, q.y + dy];
+	}
+	var FOC = [0, 0];
 	function project(cv) {
 		var W = cv.clientWidth, H = cv.clientHeight, ext = P.l + P.R, Dc = ext * 7;
 		var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), d = [cp * Math.sin(cam.yaw), -cp * Math.cos(cam.yaw), sp];
-		var foc = [0, 0, P.l * 0.45], pos = [foc[0] + Dc * d[0], foc[1] + Dc * d[1], foc[2] + Dc * d[2]];
+		var foc = [FOC[0], FOC[1], P.l * 0.45], pos = [foc[0] + Dc * d[0], foc[1] + Dc * d[1], foc[2] + Dc * d[2]];
 		var f = [-d[0], -d[1], -d[2]], r = norm(cross(f, [0, 0, 1])), u = cross(r, f), F = 0.32 * Math.min(W, H) * Dc / ext * cam.zoom;
 		return { pos: pos, p: function (q) { var x = q[0] - pos[0], y = q[1] - pos[1], z = q[2] - pos[2], zz = x * f[0] + y * f[1] + z * f[2]; return [W / 2 + F * (x * r[0] + y * r[1] + z * r[2]) / zz, H / 2 - F * (x * u[0] + y * u[1] + z * u[2]) / zz]; } };
 	}
@@ -346,13 +358,14 @@
 	function poly(c, pts) { c.beginPath(); pts.forEach(function (q, i) { if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.closePath(); }
 
 	function draw3d(row) {
+		FOC = focAt(row.t);
 		var cv = $('gy-3d'); if (!cv.clientWidth) return;
 		var z = sizeCanvas(cv), c = z.c, W = z.w, H = z.h, pj = project(cv), P3 = pj.p, l = P.l, Rr = P.R, t = P.t;
 		var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1220'); g.addColorStop(1, '#16233d'); c.fillStyle = g; c.fillRect(0, 0, W, H);
 		/* glass: square with a 1 cm grid */
 		/* fixed to the ground (centred on where the tip started), sized once for the whole run, so it never moves */
-		var gs = Math.max(0.06, Math.ceil((runExt([0, 0]) + Rr) * 1.15 * 100) / 100), step = 0.01;
-		var gx0 = -gs, gy0 = -gs;
+		var gs = Math.max(0.06, Math.ceil((P.l + Rr) * 1.6 * 100) / 100), step = 0.01;
+		var gx0 = Math.round((FOC[0] - gs) / 0.02) * 0.02, gy0 = Math.round((FOC[1] - gs) / 0.02) * 0.02;
 		poly(c, [P3([gx0, gy0, 0]), P3([gx0 + 2 * gs, gy0, 0]), P3([gx0 + 2 * gs, gy0 + 2 * gs, 0]), P3([gx0, gy0 + 2 * gs, 0])]);
 		c.fillStyle = 'rgba(120,170,230,.10)'; c.fill();
 		c.strokeStyle = 'rgba(180,210,255,.12)'; c.lineWidth = 1;
@@ -401,14 +414,17 @@
 		var cv = $('gy-top'); if (!cv.clientWidth) return;
 		var z = sizeCanvas(cv), c = z.c, W = z.w, H = z.h, r0 = rows[0];
 		c.fillStyle = '#0b1220'; c.fillRect(0, 0, W, H);
-		var rr = P.l * Math.sin(P.th), ctr = run.mode === 'com' ? [r0.x, r0.y] : [r0.tx, r0.ty];
-		var ext = Math.max(rr * 1.35, runExt(ctr) * 1.12), i1 = idx(row.t), i;
+		var rr = P.l * Math.sin(P.th), ctr0 = run.mode === 'com' ? [r0.x, r0.y] : [r0.tx, r0.ty], i1 = idx(row.t), i;
+		var travel = Math.hypot(FOC[0] - ctr0[0], FOC[1] - ctr0[1]) > rr * 0.5, ctr = travel ? FOC : ctr0;
+		var ext = travel ? rr * 3 : Math.max(rr * 1.35, runExt(ctr0) * 1.12);
 		var s = Math.min(W, H) / 2 / ext * 0.9, X = function (v) { return W / 2 + (v - ctr[0]) * s; }, Y = function (v) { return H / 2 - (v - ctr[1]) * s; };
 		var st = ext > 0.08 ? 0.02 : 0.01;
 		c.strokeStyle = 'rgba(180,210,255,.1)'; c.lineWidth = 1;
-		for (var g = -Math.ceil(ext / st) * st; g <= ext + 1e-9; g += st) { c.beginPath(); c.moveTo(X(ctr[0] + g), 0); c.lineTo(X(ctr[0] + g), H); c.stroke(); c.beginPath(); c.moveTo(0, Y(ctr[1] + g)); c.lineTo(W, Y(ctr[1] + g)); c.stroke(); }
+		var gx = Math.floor((ctr[0] - ext * 1.6) / st) * st, gy = Math.floor((ctr[1] - ext * 1.6) / st) * st;
+		for (var g = 0; g <= ext * 3.4 / st + 1; g++) { c.beginPath(); c.moveTo(X(gx + g * st), 0); c.lineTo(X(gx + g * st), H); c.stroke(); c.beginPath(); c.moveTo(0, Y(gy + g * st)); c.lineTo(W, Y(gy + g * st)); c.stroke(); }
 		c.fillStyle = 'rgba(200,215,240,.75)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('grid ' + st * 100 + ' cm', 6, 14);
-		c.setLineDash([5, 4]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(X(ctr[0]), Y(ctr[1]), rr * s, 0, 7); c.stroke(); c.setLineDash([]);
+		if (!travel) { c.setLineDash([5, 4]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(X(ctr[0]), Y(ctr[1]), rr * s, 0, 7); c.stroke(); c.setLineDash([]); }
+		else { c.fillStyle = 'rgba(253,230,138,.9)'; c.font = Math.round(11 * FS) + 'px system-ui, sans-serif'; c.fillText('following the top: it is travelling', 6, Math.round(30 * FS)); }
 		var stepI = Math.max(1, Math.floor(i1 / 3000));
 		c.lineWidth = 1.6; c.strokeStyle = 'rgba(251,146,60,.9)'; c.beginPath();
 		for (i = 0; i <= i1; i += stepI) { if (i) c.lineTo(X(rows[i].tx), Y(rows[i].ty)); else c.moveTo(X(rows[i].tx), Y(rows[i].ty)); } c.stroke();
@@ -453,7 +469,8 @@
 			V('Centre of mass: flat distance', fx(comR * 1000, 1) + ' mm', run.mode === 'com' ? 'from where it started (B: stays 0)' : 'from the tip\'s start (A: l sin θ = ' + fx(P.l * Math.sin(P.th) * 1000, 1) + ')') +
 			V(P.a > 0 ? 'Contact point sliding' : 'Tip sliding speed', fx(row.slip * 1000, 1) + ' mm/s', U.surf === 'dimple' ? 'held in the dimple' : (sliding ? (P.a > 0 ? (row.th < (rows[Math.max(0, i - 10)].th) ? 'sliding forward: friction lifts the top' : 'sliding: friction lowers the top') : 'sliding') : (P.a > 0 ? 'not sliding: the ball rolls, no rising' : 'not sliding'))) +
 			V('Friction ' + eqb(10), fx(f / (P.m * P.g), 3) + ' × m g', U.surf === 'dimple' ? 'dimple: no limit' : 'limit μN = ' + fx(cap / (P.m * P.g), 3) + ' × m g') +
-			V('Push of the surface N', fx(row.N / (P.m * P.g), 3) + ' × m g', 'must stay above 0');
+			V('Push of the surface N', row.N > 0 ? fx(row.N / (P.m * P.g), 3) + ' × m g' : 'in the air', row.N > 0 ? 'must stay above 0' : 'the top has hopped off the surface', row.N > 0 ? '' : 'gy-v--warn') +
+			V('Centre of mass speed', fx(Math.hypot(row.vx, row.vy) * 1000, 0) + ' mm/s', P.a > 0 && row.stick ? 'ball rolling: ≈ a ω₃ sin θ = ' + fx(P.a * row.w3 * Math.sin(row.th) * 1000, 0) + ' mm/s' : 'flat speed');
 	}
 
 	function drawAll() {

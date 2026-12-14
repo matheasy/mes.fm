@@ -158,6 +158,7 @@
 		var s = p.tip === 'fixed' || !p.a ? sB : [sB[0], sB[1], sB[2] - p.a]; /* contact point from the centre of mass: straight below the ball centre */
 		var v = [y[3], y[4], y[5]], tipV = [v[0] + ww[1] * s[2] - ww[2] * s[1], v[1] + ww[2] * s[0] - ww[0] * s[2], v[2] + ww[0] * s[1] - ww[1] * s[0]];
 		var tipP = [y[0] + s[0], y[1] + s[1], y[2] + s[2]];
+		var MU = p.mu;
 		var w3 = wb[2], c = e3[2], s2 = Math.max(1 - c * c, Math.pow(Math.sin(3 * D2R), 2));
 		var phd = (ww[2] - w3 * c) / s2; /* precession rate d(phi)/dt */
 		/* torques that do not depend on the contact force */
@@ -190,17 +191,17 @@
 			Nraw = C[2]; stick = true;
 		} else {
 			/* stick: the tip does not slide if the friction needed is at most mu N (Coulomb). Otherwise it slides with friction mu N against the sliding. */
-			if (p.mu > 0 && slip < STICK_V) {
+			if (MU > 0 && slip < STICK_V) {
 				C = solve3([-2 * BW * tipV[0] - a0.pa[0], -2 * BW * tipV[1] - a0.pa[1], tz]);
 				Nraw = C[2];
-				if (Nraw > 0 && Math.hypot(C[0], C[1]) <= p.mu * Nraw) stick = true;
+				if (Nraw > 0 && Math.hypot(C[0], C[1]) <= MU * Nraw) stick = true;
 			}
 			if (!stick) {
 				var ux, uy;
 				if (slip > 1e-9) { ux = tipV[0] / slip; uy = tipV[1] / slip; }
 				else if (C) { var ch = Math.hypot(C[0], C[1]) || 1; ux = -C[0] / ch; uy = -C[1] / ch; }
 				else { ux = 0; uy = 0; }
-				var d = [-p.mu * ux, -p.mu * uy, 1]; /* contact force per newton of N */
+				var d = [-MU * ux, -MU * uy, 1]; /* contact force per newton of N */
 				var den = M[0][2] * d[0] + M[1][2] * d[1] + M[2][2];
 				Nraw = tz / den;
 				var N = Math.max(0, Nraw);
