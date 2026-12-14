@@ -648,7 +648,7 @@ APPS = {
                   title="VAT Calculator", page_title="VAT Calculator",
                           tag="Add or remove VAT, GST and sales tax.", accent="#7a6200", dark="#574600", tint="#f6f0d6",
                           desc="Free VAT calculator for 60+ countries: add VAT to a net price, remove it from a gross price, or find the VAT amount or rate. Itemised invoices grouped by rate, UK, EU, Canada, US, India and more, with up-to-date rates, exact rounding and shareable links.",
-                          js_v="2"),
+                          js_v="3"),
     # Speed Reader 2.0 (rewritten 2026-10-03 from the 2016 jQuery/Bootstrap page; keeps its red accent + Grok logos): lib.js = pure logic (tokenising, focus letter, chunking,
     # pacing, speech chunking, voice choice; node-testable: tool_apps_src/speedreader-tests.js), app.js = RSVP + Web Speech UI. Keeps ads (like the old page).
     "speedreader": dict(meta_desc="Free speed reader and read-aloud tool: flash text one word at a time at 60 to 1500 words per minute, or listen with each word highlighted.", share_img="speedreader/img/logo-big.png",
@@ -1178,7 +1178,7 @@ APPS = {
                   title="Mortgage Calculator", page_title="Mortgage Calculator",
                                tag="Payments, affordability and amortization for the US, Canada and UK.", accent="#0e7490", dark="#0a5568", tint="#e0f2f7",
                                desc="Free mortgage calculator for the US, Canada, UK and Australia: monthly payment with taxes, insurance, PMI or CMHC premium, how much house you can afford, full amortization schedule and charts, extra payments, bi-weekly and accelerated payments, and side-by-side comparison.",
-                               js_v="2"),
+                               js_v="3"),
     # Grade Calculator family nav (Home | Weighted Average | Midterm | Memes): GC_NAV_INFO / GC_NAV_MENU are defined above APPS.
     # Grade Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page; old js/calculatorffaf.js deleted): lib.js = maths + share encoding (node-testable:
     # tool_apps_src/gradecalculator-tests.js), app.js = UI (saved courses, assignments, what-if). Keeps ads. Old /gradecalculator/s/<id> links resolve via /api/share?calc=gc.
@@ -1191,7 +1191,7 @@ APPS = {
                   title="Grade Calculator", page_title="Final Grade Calculator",
                             tag="What do you need on your final exam?", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free final grade calculator: find out what grade you need on your final exam to get the course grade you want. Enter your current grade or your assignments, save all your courses, try what-if scores and share your results to another device.",
-                            pre_js=["/main_js/meter-drag.js?v=4"], js_v="9",
+                            pre_js=["/main_js/meter-drag.js?v=4"], js_v="10",
                             js_parts=["board-lib.js", "board.js"], css_extra=["gradecalculator/board.css"],   # class boards (api/grade-board.js)
                             nav_extra=GC_NAV_INFO,
                             menu_extra=GC_NAV_MENU),
@@ -1205,7 +1205,7 @@ APPS = {
                   title="Weighted Average Calculator", page_title="Weighted Average Calculator",
                             tag="Average grades that count for different amounts.", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free weighted average calculator: enter grades with their weights, credits or percentages and get the weighted average, the plain average and a step-by-step table. Paste from a spreadsheet, save your list and open it on any device with a link.",
-                            js_v="3", url="weighted-average-calculator", out="weighted-average-calculator.html",
+                            js_v="4", url="weighted-average-calculator", out="weighted-average-calculator.html",
                             js_path="gradecalculator/js/weighted-average-calculator.js", tab=1,
                             brand=dict(slug="gradecalculator", title="Grade Calculator", tag="What do you need on your final exam?"),
                             nav_extra=GC_NAV_INFO,
@@ -1219,7 +1219,7 @@ APPS = {
                             title="Midterm Grade Calculator", page_title="Midterm Grade Calculator",
                             tag="What do you need on your midterm?", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free midterm grade calculator: see what score you need on your midterm to keep the grade you want, what your grade becomes after the midterm (and what you will then need on the final), or work out a high school semester grade from two quarter grades and a midterm exam.",
-                            pre_js=["/main_js/meter-drag.js?v=4"], js_v="5", doc_title="Midterm Grade Calculator: What Do I Need on My Midterm? | MES", faq_ld=True, tab=2,
+                            pre_js=["/main_js/meter-drag.js?v=4"], js_v="6", doc_title="Midterm Grade Calculator: What Do I Need on My Midterm? | MES", faq_ld=True, tab=2,
                             howto=dict(name="How to calculate the grade you need on your midterm", steps=[
                                 "Find your grade so far as a percentage.", "Find how much the midterm counts for (its weight in %).",
                                 "Multiply your grade so far by (100 - midterm weight) / 100: these are the points you already have.",
@@ -1241,7 +1241,7 @@ APPS = {
                   title="CWA Calculator", page_title="CWA / WAM Calculator",
                           tag="Credit weighted average of your marks.", accent="#5a812d", dark="#436022", tint="#edf3dc",
                           desc="Free CWA calculator (credit weighted average, also called WAM): enter each course's mark out of 100 and its credit points to get your CWA, its grade band (HD, D, CR, P on Australian scales, or UK and Ghana classes), charts, and the average mark you need in your remaining courses to reach a target.",
-                          js_v="1", doc_title="CWA Calculator (WAM): Credit Weighted Average | MES", tab=1, brand=dict(slug="gpacalculator", title="GPA Calculator", tag="Grade point average, term by term."),
+                          js_v="2", doc_title="CWA Calculator (WAM): Credit Weighted Average | MES", tab=1, brand=dict(slug="gpacalculator", title="GPA Calculator", tag="Grade point average, term by term."),
                           nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/cwa-calculator'>CWA</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gpacalculator/tutorial'>Tutorial</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gpacalculator/grade-point-average'>What is GPA?</a></li>",
                           menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/cwa-calculator\">CWA / WAM Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/tutorial\">Tutorial</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/grade-point-average\">What is GPA?</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/gpa-scale-4\">4.0 GPA Scale</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/gpa-scale-433\">4.33 GPA Scale</a></li>"),
     # BMI Calculator 2.0 (rewritten 2026-10-06 from the 2013 jQuery page; old js/calculatorffaf.js deleted; the folder's chart / formula / what-is-BMI / health-tips / memes / sports pages are untouched):
@@ -1252,7 +1252,7 @@ APPS = {
                   title="BMI Calculator", page_title="BMI Calculator",
                           tag="Body mass index, healthy weight range and progress.", accent="#b3529d", dark="#8a3d79", tint="#f8e2ed",
                           desc="Free BMI calculator: enter your weight and height in kg/cm or lb/ft/in to get your body mass index, your category, your healthy weight range and how much to gain or lose. WHO or Asian cut-offs, a gauge, and saved measurements with a BMI-over-time chart.",
-                          js_v="13", js_parts=["i18n.js"],
+                          js_v="14", js_parts=["i18n.js"],
                           nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmi-calculator-kids'>Kids &amp; Teens</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/health-tips'>Health Tips</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/memes'>Memes</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/body-mass-index'>What is BMI?</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/bmi-chart'>BMI Chart</a></li>",
                           menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmi-calculator-kids\">BMI for Kids &amp; Teens</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/health-tips\">Health Tips</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/memes\">Memes</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/body-mass-index\">What is BMI?</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/bmi-chart\">BMI Chart</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/bmi-formula\">BMI Formula</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/sports\">Sports Articles</a></li>"),
     # BMI Calculator for Kids and Teens (2026-10-27): BMI-for-age percentiles from the CDC 2000 growth charts (LMS, data.js from build_cdc_bmi_data.py) + the CDC 2022 extended
@@ -2002,14 +2002,14 @@ APPS = {
                 tag="Watch money grow, year by year.", accent="#047857", dark="#065f46", tint="#d9f5ea", src="money-growth",
                 desc="Free compound interest calculator: starting amount, monthly or yearly deposits, any interest rate and compounding, inflation and tax, with a year-by-year table and growth chart, the rule of 72, and how much to save to reach a goal.",
                 nav_extra=CI_NAV_INFO, menu_extra=CI_NAV_MENU,
-                content="content.html", js_v="2", vars={"MODE": "grow", "BODY": "@grow.html", "SEO": "@seo/grow.html"}),
+                content="content.html", js_v="3", vars={"MODE": "grow", "BODY": "@grow.html", "SEO": "@seo/grow.html"}),
     "loan-calculator": dict(title="MES Loan Calculator", page_title="Loan Calculator: Monthly Payment, Interest and Payoff Schedule",
                 tag="Payments, interest and payoff date.", accent="#047857", dark="#065f46", tint="#d9f5ea", src="money-growth", js_path="compound-interest-calculator/js/compound-interest-calculator.js",
                 tab=1,
                 desc="Free loan calculator for car loans, personal loans and student loans: monthly payment, total interest, payoff date and full amortization schedule, extra payments, how much you can borrow, and the APR of a loan with fees.",
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/loan-calculator'>Loan</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/mortgagecalculator'>Mortgage</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/loan-calculator\">Loan Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/mortgagecalculator\">Mortgage Calculator</a></li>",
-                content="content.html", js_v="2", vars={"MODE": "loan", "BODY": "@loan.html", "SEO": "@seo/loan.html"}),
+                content="content.html", js_v="3", vars={"MODE": "loan", "BODY": "@loan.html", "SEO": "@seo/loan.html"}),
     # Compound Interest Explained (2026-10-24): a derivation article, sub-page of the Compound Interest Calculator brand (like time-dilation-explained). Static content.html with
     # MathJax (.mes-tex via /main_js/mes-math.js) + small interactive figures in app.js (lib.js = CIX, tests: node tool_apps_src/compound-interest-explained-tests.js).
     "compound-interest-explained": dict(title="Compound Interest Explained", page_title="Compound Interest Explained: The Formula and Its Derivation",

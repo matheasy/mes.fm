@@ -50,7 +50,16 @@
   // a link, an e-mail address or a phone-number-ish run: shown only after the owner looks (spam is nearly always one of these)
   var LINKISH = /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|io|co|ru|xyz|info|biz|shop|site|online|top|app|me|tk|ly|gd)\b|[\w.+-]+@[\w-]+\.[\w.]+|(?:\+?\d[\s().-]?){9,})/i;
   var SPAMWORD = /\b(whats\s?app|telegram|crypto|bitcoin|forex|loan|casino|betting|hacker|recovery expert|seo service|backlinks?|viagra|escort|onlyfans)\b/i;
-  C.needsLook = function (t) { return LINKISH.test(t) || SPAMWORD.test(t); };
+  /* a link to this same page on mes.fm (the "Share your result" button puts the page's own share link in the box, 2026-12-13) is
+     fine: it is taken out before the check, so only links to other pages or sites wait for a look */
+  C.ownLinks = function (t, pg) {
+    t = String(t == null ? '' : t);
+    if (!pg || typeof pg !== 'string') return t;
+    var esc = pg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('https://(?:www\\.)?mes\\.fm' + (pg === '/' ? '/?' : esc + '(?:/|\\.html)?') + '(?:\\?[A-Za-z0-9._~%=&+,;:!*\'()-]*)?(?:#[A-Za-z0-9._~%=&+-]*)?(?=[\\s)\\]]|$)', 'g');
+    return t.replace(re, ' ');
+  };
+  C.needsLook = function (t, pg) { t = C.ownLinks(t, pg); return LINKISH.test(t) || SPAMWORD.test(t); };
 
   /** plain text: no control characters (new lines kept where allowed), spaces squeezed, trimmed; null if too long */
   C.text = function (v, max, lines) {
@@ -84,7 +93,7 @@
     if (C.hasSlur(t) || C.hasSlur(n)) return { error: 'that comment has a word we do not allow' };
     var p = b.p == null || b.p === '' ? '' : String(b.p);
     if (p && !C.PARENT_RE.test(p)) return { error: 'bad reply' };
-    return { c: { pg: pg, n: n, t: t, p: p }, look: C.needsLook(t) || C.needsLook(n) };
+    return { c: { pg: pg, n: n, t: t, p: p }, look: C.needsLook(t, pg) || C.needsLook(n) };
   };
 
   /** the public view of a comment */

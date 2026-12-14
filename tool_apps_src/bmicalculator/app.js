@@ -219,6 +219,8 @@
 
 	/* ---------- links ---------- */
 	function shareUrl(withHistory) { return location.origin + PATH + "?" + (withHistory ? "s=" + BM.encode(st) : "kg=" + encodeURIComponent(BM.trim(BM.num(st.kg), 2)) + "&cm=" + encodeURIComponent(BM.trim(BM.num(st.cm), 1)) + (st.scale !== "who" ? "&scale=" + st.scale : "")); }
+	// "Share your result" in the Comments box (main_js/mes-comments.js) asks the page for its share link
+	window.MESShareLink = function () { return BM.num(st.kg) > 0 && BM.num(st.cm) > 0 ? { url: shareUrl(false), text: "My BMI:" } : null; };
 	$("bm-link").onclick = function () { copy(shareUrl(false), t("linkCopied"), this); };
 	$("bm-link-top").onclick = function () { copy(shareUrl(false), t("linkCopied"), this); };
 	$("bm-link-all").onclick = function () { copy(shareUrl(true), t("linkCopiedAll"), this); };

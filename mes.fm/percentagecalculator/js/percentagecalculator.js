@@ -1888,4 +1888,10 @@ $(document).ready(function(){
 		history.replaceState(null, '', window.location.pathname + window.location.hash);
 	})();
 
+	// "Share your result" in the Comments box (main_js/mes-comments.js) asks the page for its share link (2026-12-13)
+	window.MESShareLink = function () {
+		var d = CALCULATOR.collect();
+		return CALCULATOR.isEmpty(d) ? null : { url: CALCULATOR.shareLink(), text: 'My calculation:' };
+	};
+
 });

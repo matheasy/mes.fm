@@ -8,7 +8,12 @@
    Optional "Sign in with Hive" (2026-12-12): /main_js/hive.js is loaded on the first click; Keychain (or the Keychain phone app via
    HiveAuth) signs "mes.fm comments: I am @acct (day N)" once a day, the signature travels with each comment (the server checks it),
    and the comment shows the Hive avatar, @name (linked to PeakD) and a Hive badge. Signed-in writers can edit / delete their own
-   comments at any time. The signature is kept in S.hv = {acct, day, sig}. */
+   comments at any time. The signature is kept in S.hv = {acct, day, sig}.
+   "Share your result" (2026-12-13): a calculator page sets window.MESShareLink = () => ({url, text}) or null (nothing worked out yet);
+   the button in the comment box puts that line + the page's own share link into the comment (the server lets a link to the same page through).
+   "Also post this on Hive" (2026-12-13): on a page that mirrors a Hive post (<meta name="mes:hive" content="author/permlink">), a signed-in
+   Hive writer can tick it: after the mes.fm comment is saved, Keychain / the Keychain app is asked once more (posting key) to post the
+   same text as a reply to that post. The choice is kept in S.hpost ("0" = off). */
 (function () {
     if (window.MESComments) return;
     var API = "/api/comments";
@@ -77,11 +82,64 @@
         });
     }
     function hiveOut() { delete S.hv; save(); paintIds(); }
+    /* the Hive post this page mirrors: {a: author, p: permlink} or null */
+    function hivePost() {
+        var m = document.querySelector('meta[name="mes:hive"]');
+        var v = m && /^@?([a-z][a-z0-9.-]{1,14}[a-z0-9])\/([a-z0-9][a-z0-9-]{0,254})$/.exec((m.getAttribute("content") || "").trim());
+        return v ? { a: v[1], p: v[2] } : null;
+    }
+    /* the comment text as a Hive reply body: the comment + where it was written */
+    function hiveBody(t) {
+        var url = "https://mes.fm" + (page() === "/" ? "" : page());
+        return t + "\n\n<sub>Posted from the comments on [" + url.replace(/^https:\/\//, "") + "](" + url + ")</sub>";
+    }
+    /* post t as a reply to the mirrored Hive post with the signed-in account (a second approval in Keychain / the Keychain app) */
+    function hiveReply(acct, t) {
+        var hp = hivePost();
+        if (!hp) return Promise.reject(new Error("This page has no Hive post."));
+        return loadHive().then(function (H) {
+            var perm = H.replyPermlink(hp.a);
+            var meta = JSON.stringify({ app: "mes.fm/comments", format: "markdown", tags: [] });
+            function withKc(k) {
+                return new Promise(function (res, rej) {
+                    k.requestPost(acct, "", hiveBody(t), hp.p, hp.a, meta, perm, "", function (r) {
+                        if (r && r.success) res({ author: acct, permlink: perm, url: "https://peakd.com/@" + hp.a + "/" + hp.p + "#@" + acct + "/" + perm });
+                        else rej(H.kcError ? H.kcError(r) : new Error((r && r.message) || "Not posted"));
+                    });
+                });
+            }
+            return H.extension().then(function (k) {
+                if (k) return withKc(k);
+                var cur = H.user();
+                var ready = cur && cur.name === acct && H.via() === "hiveauth" ? Promise.resolve() : H.login(acct, { via: "hiveauth" });
+                return ready.then(function () { return H.keychain(); }).then(function (k2) { if (!k2) throw new Error("Hive Keychain is not available."); return withKc(k2); });
+            });
+        });
+    }
+    /* the page's own share link (calculators), or null */
+    function shareLink() {
+        if (typeof window.MESShareLink !== "function") return null;
+        try { var r = window.MESShareLink(); return r && r.url && /^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(r.url) ? r : r === null ? false : null; } catch (e) { return null; }
+    }
+    /* comment text with links to mes.fm pages made clickable (other links stay plain text) */
+    function linked(box, t) {
+        var re = /https:\/\/(?:www\.)?mes\.fm\/[^\s<>"]*[^\s<>".,!?;:)\]]/g, i = 0, m;
+        while ((m = re.exec(t))) {
+            if (m.index > i) box.appendChild(document.createTextNode(t.slice(i, m.index)));
+            var a = document.createElement("a"); a.href = m[0]; a.textContent = m[0].length > 70 ? m[0].slice(0, 60) + "…" : m[0]; a.title = m[0];
+            box.appendChild(a); i = m.index + m[0].length;
+        }
+        if (i < t.length) box.appendChild(document.createTextNode(t.slice(i)));
+    }
     var idPainters = [];
     function paintIds() { idPainters = idPainters.filter(function (f) { return f(); }); }
     function page() { return window.MESCommentsArchive ? window.MESCommentsArchive.norm(location.pathname) : (location.pathname.replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/\/+$/, "") || "/"); }
 
     /* ---- talking to the server (or the local stand-in) ---- */
+    function ownLinks(t) {
+        var pg = page().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return String(t).replace(new RegExp("https?://(?:www\\.)?(?:mes\\.fm|127\\.0\\.0\\.1(?::\\d+)?|localhost(?::\\d+)?)" + pg + "(?:/|\\.html)?(?:\\?[A-Za-z0-9._~%=&+,;:!*'()-]*)?(?:#[A-Za-z0-9._~%=&+-]*)?(?=[\\s)\\]]|$)", "g"), " ");
+    }
     function mockDb() { try { return JSON.parse(localStorage.getItem("mes-comments:mock") || "{}"); } catch (e) { return {}; } }
     function mockSave(d) { try { localStorage.setItem("mes-comments:mock", JSON.stringify(d)); } catch (e) {} }
     function mockCall(body) {
@@ -89,7 +147,7 @@
         d[pg] = d[pg] || [];
         if (!body) return Promise.resolve({ comments: d[pg].filter(function (c) { return c.s === "ok"; }), hide: d.__hide || [] });
         if (body.act === "new") {
-            var held = /https?:\/\/|www\.|@/.test(body.t);
+            var held = /https?:\/\/|www\.|@/.test(ownLinks(body.t));
             var c = { id: Math.random().toString(36).slice(2, 12).padEnd(10, "x"), p: body.p || "", n: body.n || "Anonymous", t: body.t, d: now, s: held ? "held" : "ok", k: body.k };
             if (body.hive) { c.h = body.hive.acct; c.n = "@" + c.h; }
             d[pg].push(c); mockSave(d);
@@ -161,6 +219,10 @@
             ".mes-cmt-hive:hover{background:#fdecef}.mes-cmt-hive[disabled]{opacity:.6;cursor:default}" +
             ".mes-cmt-hive svg{width:1.05em;height:1.05em}" +
             ".mes-cmt-acts{margin-top:.15em}" +
+            ".mes-cmt-share{font:inherit;font-size:.85em;display:inline-flex;align-items:center;gap:.35em;border:1px solid #1d6fa5;color:#1d6fa5;background:transparent;border-radius:8px;padding:.42em .75em;cursor:pointer;font-weight:700}" +
+            ".mes-cmt-share:hover{background:#e8f2fa}.mes-cmt-share svg{width:1.05em;height:1.05em}" +
+            ".mes-cmt-tick{font-size:.88em;color:#3b4350;display:flex;gap:.4em;align-items:baseline;margin:0}.mes-cmt-tick input{margin:0;flex:0 0 auto;accent-color:#e31337}" +
+            ".mes-cmt-t a{color:#1d6fa5;overflow-wrap:anywhere}" +
             ".mes-cmt-more[hidden],.mes-cmt [hidden]{display:none!important}" +
             ".mes-cmt-more{display:block;margin:.4em 0 0;padding:.45em 1em;border:1px solid #1d6fa5;border-radius:6px;background:transparent;color:#1d6fa5;font:inherit;font-weight:700;cursor:pointer}" +
             ".mes-cmt-reply{margin:.5em 0 .3em}" +
@@ -174,7 +236,9 @@
             "body.dark .mes-cmt-msg,body.dark-mode .mes-cmt-msg{color:#7fd492}body.dark .mes-cmt-msg.err,body.dark-mode .mes-cmt-msg.err{color:#ff9b8f}" +
             "body.dark .mes-cmt-w,body.dark-mode .mes-cmt-w{background:#4a3a10;color:#ffd98a}" +
             "body.dark .mes-cmt-hive,body.dark-mode .mes-cmt-hive{color:#ff8fa0;border-color:#ff6b81}body.dark .mes-cmt-hive:hover,body.dark-mode .mes-cmt-hive:hover{background:#3a1a20}" +
-            "body.dark a.mes-cmt-n,body.dark-mode a.mes-cmt-n{color:#f2f4f7}";
+            "body.dark a.mes-cmt-n,body.dark-mode a.mes-cmt-n{color:#f2f4f7}" +
+            "body.dark .mes-cmt-share,body.dark-mode .mes-cmt-share{color:#6cb6f5;border-color:#6cb6f5}body.dark .mes-cmt-share:hover,body.dark-mode .mes-cmt-share:hover{background:#1a2a3a}" +
+            "body.dark .mes-cmt-tick,body.dark-mode .mes-cmt-tick{color:#cfd6df}body.dark .mes-cmt-tick a,body.dark-mode .mes-cmt-tick a,body.dark .mes-cmt-t a,body.dark-mode .mes-cmt-t a{color:#6cb6f5}";
         document.head.appendChild(s);
     }
 
@@ -191,11 +255,31 @@
         var me = el("span", "mes-cmt-me"); me.hidden = true;
         var hb = el("button", "mes-cmt-hive"); hb.type = "button";
         row.appendChild(name); row.appendChild(me); row.appendChild(btn); row.appendChild(hb);
+        /* "Share your result": the page's own share link (calculators that set window.MESShareLink) */
+        var sh = null;
+        if (!opts.reply && typeof window.MESShareLink === "function") {
+            sh = el("button", "mes-cmt-share"); sh.type = "button";
+            sh.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+            sh.appendChild(document.createTextNode("Share your result"));
+            sh.title = "Put a link to your calculation in the comment, so others can open it";
+            row.insertBefore(sh, btn);
+        }
+        /* "Also post this on Hive": only on pages that mirror a Hive post, only when signed in with Hive */
+        var hpost = !opts.reply && hivePost();
+        var hl = null, hk = null;
+        if (hpost) {
+            hl = el("label", "mes-cmt-tick"); hk = el("input"); hk.type = "checkbox"; hk.checked = S.hpost !== "0";
+            hl.appendChild(hk); hl.appendChild(document.createTextNode(" Also post this comment on Hive as a reply to "));
+            var pl = el("a", "", "the Hive post"); pl.href = "https://peakd.com/@" + hpost.a + "/" + hpost.p; pl.target = "_blank"; pl.rel = "noopener"; hl.appendChild(pl);
+            hl.appendChild(document.createTextNode(" (Keychain asks once more)"));
+            hk.onchange = function () { S.hpost = hk.checked ? "1" : "0"; save(); };
+        }
         function paintId() {
             if (!f.isConnected && f.__drawn) return false;
             f.__drawn = 1;
             var h = hiveNow();
             name.hidden = !!h; me.hidden = !h; me.textContent = "";
+            if (hl) hl.hidden = !h;
             if (h) {
                 var im = el("img"); im.alt = ""; im.src = avatar(h.acct); im.loading = "lazy"; me.appendChild(im);
                 me.appendChild(document.createTextNode("@" + h.acct));
@@ -217,7 +301,20 @@
         };
         if (opts.reply) { var cx = el("button", "mes-cmt-lnk", "Cancel"); cx.type = "button"; cx.onclick = opts.cancel; row.appendChild(cx); }
         var msg = el("p", "mes-cmt-msg"); msg.setAttribute("role", "status");
-        f.appendChild(ta); f.appendChild(row); f.appendChild(hp); f.appendChild(msg);
+        if (sh) sh.onclick = function () {
+            var r = shareLink();
+            msg.className = "mes-cmt-msg err";
+            if (r === false) { msg.textContent = "Work something out in the calculator first, then press Share your result."; return; }
+            if (!r) { msg.textContent = "This page has no link to share yet."; return; }
+            var line = (r.text ? r.text + " " : "") + r.url;
+            var cur = ta.value.replace(/\s+$/, "");
+            var next = cur ? cur + "\n" + line : line + "\n";
+            if (next.length > ta.maxLength) { msg.textContent = "That link is too long for a comment. Use the calculator's own Copy link button instead."; return; }
+            ta.value = next; ta.focus();
+            try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+            msg.className = "mes-cmt-msg"; msg.textContent = "Link added. Write a few words about it and post.";
+        };
+        f.appendChild(ta); f.appendChild(row); if (hl) f.appendChild(hl); f.appendChild(hp); f.appendChild(msg);
         if (!opts.reply) {
             var rules = el("p", "mes-cmt-rules");
             rules.appendChild(document.createTextNode("No account needed (Hive accounts optional). Be kind. Comments with links wait until we look at them. "));
@@ -240,6 +337,17 @@
                     ta.value = "";
                     msg.textContent = r.held ? "Thanks! Your comment will show once we have looked at it." : "Posted.";
                     opts.done(r.comment, r.held);
+                    var hv2 = hiveNow();
+                    if (hk && hk.checked && hv2) {
+                        msg.textContent += " Now approve the Hive reply in Keychain…";
+                        hiveReply(hv2.acct, t).then(function (x) {
+                            msg.className = "mes-cmt-msg"; msg.textContent = (r.held ? "Saved here (shown once we have looked at it)" : "Posted here") + " and on Hive. ";
+                            var a = el("a", "", "See it on Hive"); a.href = x.url; a.target = "_blank"; a.rel = "noopener"; msg.appendChild(a);
+                        }, function (err) {
+                            msg.className = "mes-cmt-msg err";
+                            msg.textContent = "Saved here, but not posted on Hive: " + String((err && err.message) || "not approved").replace(/\.+$/, "") + ".";
+                        });
+                    }
                 })
                 .catch(function (err) { btn.disabled = false; msg.className = "mes-cmt-msg err"; msg.textContent = err.message; });
         });
@@ -301,7 +409,7 @@
             hd.appendChild(el("span", "", when(c.d) + (c.e ? " · edited" : "")));
             if (c.wait) hd.appendChild(el("span", "mes-cmt-w", "Only you can see this until we look at it"));
             d.appendChild(hd);
-            var tx = el("div", "mes-cmt-t", c.t);
+            var tx = el("div", "mes-cmt-t"); linked(tx, c.t || "");
             d.appendChild(tx);
             var acts = el("div", "mes-cmt-acts");
             if (!c.wait && depth < 6) {

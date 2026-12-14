@@ -185,7 +185,7 @@ async function handler(req, res) {
       if (!t || t.length < 2) return send(res, 400, { error: 'type a comment' });
       if (C.hasSlur(t)) return send(res, 400, { error: 'that comment has a word we do not allow' });
       c.t = t; c.e = now;
-      if (C.needsLook(t) && c.s === 'ok') c.s = 'held';
+      if (C.needsLook(t, c.pg) && c.s === 'ok') c.s = 'held';
       await redis([['SET', 'cmt:c:' + id, JSON.stringify(c)]]);
       return send(res, 200, { comment: C.pub(c), held: c.s !== 'ok' });
     }

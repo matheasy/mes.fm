@@ -80,7 +80,7 @@ $(document).ready(function() {
         /* mes.fm's own comments (main_js/mes-comments.js) once FastComments is switched off in comments-archive/index.json */
         function loadMes() {
             var s = document.createElement("script");
-            s.src = "/main_js/mes-comments.js?v=1";
+            s.src = "/main_js/mes-comments.js?v=2";
             s.onload = function() { if(window.MESComments) window.MESComments.mount(target); };
             document.head.appendChild(s);
         }

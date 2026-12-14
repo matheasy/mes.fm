@@ -146,6 +146,7 @@
 		}
 		$("mt-wi-card").hidden = !wiFn; wi();
 		$("mt-link").hidden = !linkOk; $("mt-link").dataset.q = MT.toQuery(S.m, q);
+		window.MESShareLink = linkOk ? function () { return { url: location.origin + location.pathname + MT.toQuery(S.m, q), text: "My midterm calculation:" }; } : function () { return null; };
 		$("mt-final").hidden = !fin; if (fin) $("mt-final").href = fin;
 	}
 	function wi() {

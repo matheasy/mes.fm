@@ -21,6 +21,14 @@ ok(C.cleanNew({ page: '/x', t: 'see https://spam.example now' }).look, 'link -> 
 ok(C.cleanNew({ page: '/x', t: 'mail me at a.b@gmail.com' }).look, 'email -> look');
 ok(C.cleanNew({ page: '/x', t: 'whatsapp +1 555 123 4567' }).look, 'phone -> look');
 ok(!C.cleanNew({ page: '/x', t: 'I got a 3.5 GPA, is that good?' }).look, 'normal text shown');
+// "Share your result": a link to the same page is fine, any other link still waits for a look
+ok(!C.cleanNew({ page: '/percentagecalculator', t: 'My calculation: https://mes.fm/percentagecalculator?s=1W1tbIjEwIl1dXQ\nnice' }).look, 'own share link shown');
+ok(!C.cleanNew({ page: '/mortgagecalculator', t: 'My mortgage: https://www.mes.fm/mortgagecalculator?r=ca&p=650000&i=4.5' }).look, 'own query link shown');
+ok(C.cleanNew({ page: '/percentagecalculator', t: 'see https://mes.fm/gradecalculator?s=1' }).look, 'other mes.fm page -> look');
+ok(C.cleanNew({ page: '/percentagecalculator', t: 'see https://mes.fm/percentagecalculator.evil.com/x' }).look, 'look-alike host -> look');
+ok(C.cleanNew({ page: '/percentagecalculator', t: 'see https://mes.fm/percentagecalculatorX?s=1' }).look, 'longer path -> look');
+ok(C.cleanNew({ page: '/vatcalculator', t: 'https://mes.fm/vatcalculator?mode=net and https://spam.example' }).look, 'own link + spam link -> look');
+ok(C.needsLook('https://mes.fm/x?s=1') && !C.needsLook('https://mes.fm/x?s=1', '/x'), 'needsLook without a page keeps the old rule');
 ok(C.cleanNew({ page: '/x', t: 'ok then', p: 'oqpLJV3wh5xH' }).c.p === 'oqpLJV3wh5xH', 'reply to an archived id');
 ok(C.cleanNew({ page: '/x', t: 'ok then', p: '<script>' }).error, 'bad parent');
 const th = C.thread([{ id: 'a', d: 1 }, { id: 'b', d: 3 }, { id: 'c', p: 'a', d: 5 }, { id: 'd', p: 'a', d: 4 }, { id: 'e', p: 'zz', d: 2 }]);
@@ -102,6 +110,8 @@ const annHive = { acct: 'ann', day: today, sig: fakeSig(C.hiveMessage('ann', tod
   r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', t: 'cheap SEO at www.spam.xyz', k: K2, ms: 5000 }, null, '9.9.9.9');
   ok(r.body.held, 'link held');
   const heldId = r.body.comment.id;
+  r = await call(api, 'POST', { act: 'new', page: '/gradecalculator', t: 'My grades: https://mes.fm/gradecalculator?s=1abc_DEF-9', k: K2, ms: 5000 }, null, '9.9.9.8');
+  ok(r.code === 200 && !r.body.held, 'own share link shown at once');
   r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', t: 'Yes it is!', p: id1, k: K2, ms: 5000 }, null, '9.9.9.9');
   ok(r.code === 200 && r.body.comment.p === id1, 'reply');
   r = await call(api, 'POST', { act: 'new', page: '/gpacalculator', t: 'bot text', hp: 'http://x', k: K2, ms: 5000 });

@@ -828,6 +828,7 @@
 		on($("mg-dl-csv"), "click", function () { download("compound-interest.csv", csv()); });
 		on($("mg-copy-sum"), "click", function () { copyText($("mg-sentence").textContent + " " + link(), "Summary copied"); });
 		on($("mg-copy-link"), "click", function () { copyText(link(), "Link copied"); });
+		window.MESShareLink = function () { return { url: link(), text: "My calculation:" }; }; // "Share your result" in the Comments box
 		on($("mg-goal-use"), "click", function () { if (goalUse) { goalUse(); setTab("grow"); render(); toast("Copied into the calculator"); } });
 		on($("mg-b-copy"), "click", function () { var a = readA().o; setVal("mg-b-start", val("mg-start")); setVal("mg-b-dep", val("mg-dep")); setVal("mg-b-df", a.df); setVal("mg-b-rate", val("mg-rate")); setVal("mg-b-comp", a.comp); setVal("mg-b-years", a.years); render(); });
 		Array.prototype.forEach.call(root.querySelectorAll("[data-b]"), function (b) {
@@ -998,6 +999,7 @@
 			copyText(t + " " + link(), "Summary copied");
 		});
 		on($("mg-copy-link"), "click", function () { copyText(link(), "Link copied"); });
+		window.MESShareLink = function () { return { url: link(), text: "My calculation:" }; }; // "Share your result" in the Comments box
 		Array.prototype.forEach.call(root.querySelectorAll("input, select"), function (e) {
 			on(e, e.tagName === "SELECT" || e.type === "date" ? "change" : "input", function () {
 				if (e.closest("#mg-inputs")) Array.prototype.forEach.call(root.querySelectorAll("#mg-presets .tu-chip"), function (c) { c.setAttribute("aria-pressed", "false"); });

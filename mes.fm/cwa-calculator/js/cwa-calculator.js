@@ -308,6 +308,8 @@
 
 	/* ---------- sharing ---------- */
 	function linkFor() { return location.origin + "/cwa-calculator?s=" + CW.encode(st); }
+	// "Share your result" in the Comments box (main_js/mes-comments.js) asks the page for its share link
+	window.MESShareLink = function () { return { url: linkFor(), text: "My CWA:" }; };
 	$("cw-link").onclick = function () { copy(linkFor(), "Link copied: open it on any device"); };
 	$("cw-copy").onclick = function () { var R = compute(); if (R.all == null) { toast("Nothing to copy yet"); return; } copy("CWA " + F(R.all) + " (" + CW.band(R.all, st.scheme).l + ") over " + F1(R.allC) + " credit points" + (st.title ? " - " + st.title : ""), "Result copied"); };
 	$("cw-csv").onclick = function () {

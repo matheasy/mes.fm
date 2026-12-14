@@ -250,6 +250,8 @@
     if (S.cmp.length) q.set('cmp', S.cmp.join('|'));
     return location.origin + '/inflationcalculator?' + q.toString();
   }
+  // "Share your result" in the Comments box (main_js/mes-comments.js) asks the page for its share link (2026-12-13)
+  window.MESShareLink = function () { return { url: shareUrl(), text: "My inflation calculation:" }; };
   function syncUrl() {
     if (!touched) return;
     try { history.replaceState(null, '', shareUrl().replace(location.origin, '')); } catch (e) { /* ignore */ }

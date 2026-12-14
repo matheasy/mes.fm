@@ -113,7 +113,7 @@
 },
 "/bmicalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-12",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/bmr-calculator":{
@@ -193,7 +193,7 @@
 },
 "/compound-interest-calculator":{
 "added":"2026-10-23",
-"updated":"2026-12-04",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/compress":{
@@ -258,7 +258,7 @@
 },
 "/cwa-calculator":{
 "added":"2026-12-03",
-"updated":"2026-12-04",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/dark-mode":{
@@ -468,7 +468,7 @@
 },
 "/gradecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-12",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/gradecalculator/br":{
@@ -558,7 +558,7 @@
 },
 "/inflationcalculator":{
 "added":"2026-08-31",
-"updated":"2026-11-05",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/integral-calculator":{
@@ -623,7 +623,7 @@
 },
 "/loan-calculator":{
 "added":"2026-10-23",
-"updated":"2026-12-04",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/luders-bands":{
@@ -693,7 +693,7 @@
 },
 "/midterm-grade-calculator":{
 "added":"2026-12-06",
-"updated":"2026-12-06",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/minesweeper":{
@@ -713,7 +713,7 @@
 },
 "/mortgagecalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-12",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/narration":{
@@ -1193,7 +1193,7 @@
 },
 "/vatcalculator":{
 "added":"2026-08-31",
-"updated":"2026-12-04",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/video":{
@@ -1238,7 +1238,7 @@
 },
 "/weighted-average-calculator":{
 "added":"2026-10-07",
-"updated":"2026-12-06",
+"updated":"2026-12-13",
 "type":"Calculator"
 },
 "/workout-planner":{

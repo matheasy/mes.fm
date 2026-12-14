@@ -842,6 +842,8 @@
 	}
 
 	/* ------------------------------------------------------------ share links / old links / storage */
+	// "Share your result" in the Comments box (main_js/mes-comments.js) asks the page for its share link
+	window.MESShareLink = function () { return last && last.sentence ? { url: location.origin + "/mortgagecalculator" + shareQuery(), text: "My mortgage calculation:" } : null; };
 	var QMAP = [["r", "r"], ["cur", "cur"], ["m", "m"], ["inp", "in"], ["price", "p"], ["dp", "dp"], ["du", "du"], ["loan", "ln"], ["rate", "i"], ["rt", "rt"], ["years", "y"], ["freq", "f"], ["sd", "sd"],
 		["tax", "tx"], ["ins", "ins"], ["hoa", "hoa"], ["pmi", "pmi"], ["ht", "ht"], ["bal", "bal"], ["ukt", "ukt"], ["xm", "xm"], ["xy", "xy"], ["xl", "xl"], ["xd", "xd"], ["ry", "ry"], ["rr", "rr"],
 		["inc", "inc"], ["debts", "debt"], ["adp", "adp"], ["tp", "tp"], ["tdp", "tdp"], ["cr", "cr"], ["cy", "cy"], ["cf", "cf"]];

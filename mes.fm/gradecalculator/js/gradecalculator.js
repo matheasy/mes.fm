@@ -830,6 +830,8 @@
 
 	/* ---------- save and share ---------- */
 	function linkFor(courses, cur) { return location.origin + "/gradecalculator?s=" + GC.encode(courses, cur); }
+	// "Share your result" in the Comments box (main_js/mes-comments.js) asks the page for its share link
+	window.MESShareLink = function () { var c = course(); return c ? { url: linkFor([c], 0), text: "My grades" + (c.name ? " (" + c.name + ")" : "") + ":" } : null; };
 	function copyLink(courses, cur, what) {
 		var url = linkFor(courses, cur);
 		copy(url, "Link copied: " + what);

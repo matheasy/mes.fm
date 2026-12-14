@@ -641,6 +641,8 @@
 	}
 
 	/* ------------------------------------------------------------ state <-> url / storage */
+	// "Share your result" in the Comments box (main_js/mes-comments.js) asks the page for its share link
+	window.MESShareLink = function () { return (st.view === "items" ? lastInvText : lastText) ? { url: location.origin + "/vatcalculator" + shareQuery(), text: "My VAT calculation:" } : null; };
 	function itemsParam() {
 		function e(s) { return encodeURIComponent(s).replace(/~/g, "%7E"); }
 		return st.items.filter(function (l) { return l.p !== "" || l.d !== ""; }).map(function (l) { return [e(l.d), e(l.q), e(l.p), l.t, e(l.r)].join("~"); }).join("|");
