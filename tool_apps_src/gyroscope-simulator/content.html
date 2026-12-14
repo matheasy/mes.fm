@@ -13,8 +13,47 @@
 
 			<div class="gy-main">
 				<h2 class="gy-h" id="step1">Step 1: how fast a spinning top precesses, and where its centre of mass goes</h2>
-				<p>A top spinning fast does not fall straight over. Its axis turns slowly round the vertical instead. That turning is <b>precession</b>. Below, every equation is numbered, and every one has a <b>step-by-step proof</b> under it (click "Proof"). The simulator at the end says which numbered equations it uses and checks the others against itself.</p>
-				<nav class="gy-toc" aria-label="Parts of step 1"><a href="#s1a">1a The top</a> <a href="#s1b">1b Forces and torque</a> <a href="#s1c">1c Angular momentum</a> <a href="#s1d">1d Precession (fast top)</a> <a href="#s1e">1e Precession (exact)</a> <a href="#s1f">1f Centre of mass and the surface</a> <a href="#s2">Step 2: Rising</a> <a href="#s1g">Simulator</a> <a href="#s1src">Sources</a></nav>
+				<p>A top spinning fast does not fall straight over. Its axis turns slowly round the vertical instead. That turning is <b>precession</b>. Try it in the simulator first. Under it, <b>How it works</b> has every equation numbered, each with a <b>step-by-step proof</b> and free body diagrams; any number like <button type="button" class="gy-eqb" data-proof="pf7">(7)</button> opens its proof.</p>
+
+				<!-- 1g -->
+				<section class="gy-sec" id="s1g">
+					<h3>The simulator</h3>
+					<p>The simulator does <b>not</b> use the answers (7), (8), (10), (11) or (13). Every 0.2 ms it applies only the laws listed under the pictures (click any number for its proof) to the whole top, and moves it forward a tiny step. If the proofs are right, its numbers must match those answers; the boxes under it show both side by side. It starts the top already in steady precession, so there is no nutation.</p>
+
+					<div class="gy-sim" id="gy-sim">
+						<div class="gy-head" id="gy-head">
+						<div class="gy-simbar" id="gy-simbar">
+							<button type="button" id="gy-play" class="gy-btn gy-btn--pri" aria-pressed="false">▶ Play</button>
+							<button type="button" id="gy-restart" class="gy-btn" title="Back to the start">↺ Start</button>
+							<label class="gy-inl">Speed <select id="gy-speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option></select></label>
+							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
+							<span class="gy-clock" id="gy-clock">0.0 s</span>
+							<span class="gy-fsz" role="group" aria-label="Text size"><button type="button" class="gy-btn" id="gy-fsm" title="Smaller text">A−</button><button type="button" class="gy-btn gy-fsv" id="gy-fsr" title="Normal size">100%</button><button type="button" class="gy-btn" id="gy-fsp" title="Bigger text">A+</button></span>
+							<label class="gy-inl">Layout <select id="gy-lay"><option value="top">Bar on top</option><option value="side">Side panel</option><option value="over">Over the picture</option></select></label>
+						</div>
+						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
+						</div>
+						<button type="button" class="gy-edge gy-edge--top" id="gy-tgc" aria-pressed="true"></button>
+						<div class="gy-simgrid" data-mes-stage="1">
+							<div class="gy-view"><canvas id="gy-3d" tabindex="0" role="img" aria-label="3D view of the top. Drag to turn the view, scroll or pinch to zoom."></canvas>
+								<div class="gy-status" id="gy-status" aria-live="polite"></div>
+								<div class="gy-vhint"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">blue line = path of the centre of mass</b> · Drag to turn · scroll to zoom · the drawn spin is slowed down so you can see it</div></div>
+							<div class="gy-view gy-view--top"><canvas id="gy-top" role="img" aria-label="Seen from above: the path of the tip and of the centre of mass"></canvas>
+								<div class="gy-vhint gy-vhint--key"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">centre of mass</b> <span class="gy-dot gy-dot--tip"></span><b class="gy-ktip">tip</b> · dashed = circle of radius l sin θ</div></div>
+						</div>
+						<button type="button" class="gy-edge gy-edge--bot" id="gy-tgn" aria-pressed="true"></button>
+						<div class="gy-uses">
+							<div class="gy-usesh">Laws the simulator uses every step</div>
+							<div id="gy-uses"></div>
+							<div class="gy-usesh">Answers it is checked against (live)</div>
+							<div class="gy-ro" id="gy-ro" aria-live="off"></div>
+						</div>
+					</div>
+				</section>
+
+				<div class="tu-seo gy-how" data-fold-label="How it works: every equation, proved step by step">
+				<h2 class="gy-h">How it works: every equation, proved step by step</h2>
+				<nav class="gy-toc" aria-label="Parts of How it works"><a href="#s1a">1a The top</a> <a href="#s1b">1b Forces and torque</a> <a href="#s1c">1c Angular momentum</a> <a href="#s1d">1d Precession (fast top)</a> <a href="#s1e">1e Precession (exact)</a> <a href="#s1f">1f Centre of mass and the surface</a> <a href="#s2">Step 2: Rising</a> <a href="#s3">The simulator's laws</a> <a href="#s1src">Sources</a></nav>
 
 				<!-- 1a -->
 				<section class="gy-sec" id="s1a">
@@ -287,11 +326,10 @@
 					<div class="gy-vals" data-vals="rise"></div>
 				</section>
 
-				<!-- 1g -->
-				<section class="gy-sec" id="s1g">
-					<h3>1g. The simulator</h3>
-					<p>The simulator does <b>not</b> use the answers (7), (8), (10), (11) or (13). Every 0.2 ms it applies only the laws in the list below to the whole top, and moves it forward a tiny step. If the proofs are right, its numbers must match those answers; the boxes under it show both side by side. It starts the top already in steady precession, so there is no nutation.</p>
-
+				<!-- the simulator's own laws -->
+				<section class="gy-sec" id="s3">
+					<h3>The simulator's laws</h3>
+					<p>The simulator does not use the answers (7), (8), (10), (11), (13) or (16). It steps these laws forward every 0.2 ms, and its numbers are then compared with those answers.</p>
 					<details class="gy-proof" id="pf14"><summary>How the simulator applies (6): Euler's equations</summary><div class="gy-pb">
 						<ol>
 							<li>Use three directions fixed in the top itself: two across the disc and its axis. In those directions <span class="mes-tex">\(\mathbf L = (I_{1c}\,\omega_1,\; I_{1c}\,\omega_2,\; I_3\,\omega_3)\)</span>, about the centre of mass, with (1) and (2).</li>
@@ -301,35 +339,6 @@
 							<li><span class="mes-tex">\(N\)</span> is not given: each step it is chosen so that the tip stays on the surface (its up-and-down acceleration is zero). Friction is chosen by (12): first it tries "not sliding"; if that needs more than <span class="mes-tex">\(\mu N\)</span>, the tip slides with <span class="mes-tex">\(\mu N\)</span> against the sliding.</li>
 							<li>Bookkeeping only (no physics): the top's orientation is stored as a quaternion, and the steps use the standard 4th-order Runge-Kutta method.</li>
 						</ol></div></details>
-					<div class="gy-sim" id="gy-sim">
-						<div class="gy-head" id="gy-head">
-						<div class="gy-simbar" id="gy-simbar">
-							<button type="button" id="gy-play" class="gy-btn gy-btn--pri" aria-pressed="false">▶ Play</button>
-							<button type="button" id="gy-restart" class="gy-btn" title="Back to the start">↺ Start</button>
-							<label class="gy-inl">Speed <select id="gy-speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option></select></label>
-							<input type="range" id="gy-scrub" min="0" max="1000" value="0" step="1" aria-label="Time in the run">
-							<span class="gy-clock" id="gy-clock">0.0 s</span>
-							<span class="gy-fsz" role="group" aria-label="Text size"><button type="button" class="gy-btn" id="gy-fsm" title="Smaller text">A−</button><button type="button" class="gy-btn gy-fsv" id="gy-fsr" title="Normal size">100%</button><button type="button" class="gy-btn" id="gy-fsp" title="Bigger text">A+</button></span>
-							<label class="gy-inl">Layout <select id="gy-lay"><option value="top">Bar on top</option><option value="side">Side panel</option><option value="over">Over the picture</option></select></label>
-						</div>
-						<div class="gy-simctl" id="gy-simctl" aria-label="Quick controls"></div>
-						</div>
-						<button type="button" class="gy-edge gy-edge--top" id="gy-tgc" aria-pressed="true"></button>
-						<div class="gy-simgrid" data-mes-stage="1">
-							<div class="gy-view"><canvas id="gy-3d" tabindex="0" role="img" aria-label="3D view of the top. Drag to turn the view, scroll or pinch to zoom."></canvas>
-								<div class="gy-status" id="gy-status" aria-live="polite"></div>
-								<div class="gy-vhint"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">blue line = path of the centre of mass</b> · Drag to turn · scroll to zoom · the drawn spin is slowed down so you can see it</div></div>
-							<div class="gy-view gy-view--top"><canvas id="gy-top" role="img" aria-label="Seen from above: the path of the tip and of the centre of mass"></canvas>
-								<div class="gy-vhint gy-vhint--key"><span class="gy-dot gy-dot--cm"></span><b class="gy-kcm">centre of mass</b> <span class="gy-dot gy-dot--tip"></span><b class="gy-ktip">tip</b> · dashed = circle of radius l sin θ</div></div>
-						</div>
-						<button type="button" class="gy-edge gy-edge--bot" id="gy-tgn" aria-pressed="true"></button>
-						<div class="gy-uses">
-							<div class="gy-usesh">Laws the simulator uses every step</div>
-							<div id="gy-uses"></div>
-							<div class="gy-usesh">Answers it is checked against (live)</div>
-							<div class="gy-ro" id="gy-ro" aria-live="off"></div>
-						</div>
-					</div>
 				</section>
 
 				<!-- sources -->
@@ -349,6 +358,7 @@
 					</ol>
 					<p><b>Our own choices on this page</b> (no paper behind them): the disc-on-a-weightless-spindle top, the sharp tip, one friction number for sticking and sliding, starting the top already in steady precession, and "falls when the rim touches the surface".</p>
 				</section>
+				</div>
 			</div>
 		</div>
 
