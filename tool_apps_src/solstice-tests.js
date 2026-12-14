@@ -82,5 +82,21 @@ ok(S.fromQuery("?lat=999&tilt=-4&d=bad").lat === 90 && S.fromQuery("?tilt=-4").t
 ok(S.yearSeries(2028, function (d, i) { return i; }).length === 366, "leap year series");
 ok(S.dayOfYear(new Date(Date.UTC(2026, 11, 31, 23))) === 364, "day of year");
 S.PLACES.forEach(function (p) { ok(p[1] >= -90 && p[1] <= 90 && p[2] >= -180 && p[2] <= 180, "place " + p[0]); });
+
+// the orbit: real shape matches the sun distance, speed at perihelion / aphelion, stretched orbit keeps perihelion in January
+for (var j = 0; j < 365; j += 5) { var dj = new Date(Date.UTC(2026, 0, 1 + j)), sj = S.sun(dj); near(S.orbitR(sj.lon, sj.n, 1), sj.r, 0.0004, "orbitR real day " + j); }
+near(S.orbitSpeed(0.98329), 30.29, 0.02, "perihelion speed");
+near(S.orbitSpeed(1.01671), 29.29, 0.02, "aphelion speed");
+var sp = S.sun(aps.time.date);
+ok(S.orbitR(sp.lon, sp.n, 10) < S.orbitR(sp.lon + 180, sp.n, 10) - 0.3, "stretched orbit: closest at perihelion");
+near(S.orbitR(sp.lon, sp.n, 10), 1 - 0.16709, 0.002, "stretched perihelion distance");
+// star positions: Regulus is almost on the ecliptic at ~150 deg; Spica ~204 deg, 2 deg south; Polaris near the north ecliptic pole side
+var reg = S.eqToEcl(152.0929, 11.9672); near(reg.lon, 149.83, 0.05, "Regulus longitude"); near(reg.lat, 0.46, 0.05, "Regulus latitude");
+var spi = S.eqToEcl(201.2983, -11.1613); near(spi.lon, 203.84, 0.05, "Spica longitude"); near(spi.lat, -2.05, 0.05, "Spica latitude");
+// the sky data file: right size, Sirius brightest
+var sky = JSON.parse(fs.readFileSync(path.join(__dirname, "../mes.fm/solstice/data/sky.json"), "utf8"));
+ok(sky.s.length / 4 > 1500 && sky.l.length > 80 && sky.n.length >= 88, "sky data present");
+var bi = 0; for (var q = 4; q < sky.s.length; q += 4) if (sky.s[q + 2] < sky.s[bi + 2]) bi = q;
+near(sky.s[bi] / 100, 101.29, 0.1, "brightest star is Sirius (RA)"); near(sky.s[bi + 1] / 100, -16.72, 0.1, "Sirius dec");
 console.log(n + " checks, " + bad + " failed");
 process.exit(bad ? 1 : 0);

@@ -7,11 +7,17 @@
 				<div class="so-seg" role="group" aria-label="Camera" id="so-cam">
 					<button type="button" data-c="over" aria-pressed="true">Overview</button><button type="button" data-c="top" aria-pressed="false">From above</button><button type="button" data-c="sun" aria-pressed="false">From the Sun</button><button type="button" data-c="earth" aria-pressed="false">Follow Earth</button>
 				</div>
+				<label class="so-sel so-shape"><span>Orbit</span><select id="so-shape" aria-label="Orbit shape">
+					<option value="1">True shape (almost round)</option><option value="5">Stretched ×5</option><option value="10" selected>Stretched ×10</option><option value="20">Stretched ×20</option>
+				</select></label>
 				<details class="so-showm" id="so-showm"><summary>👁 Show</summary><div class="so-showp">
 					<label><input type="checkbox" data-s="ghosts" checked> The four season Earths</label>
 					<label><input type="checkbox" data-s="circles" checked> Arctic circles &amp; tropics</label>
 					<label><input type="checkbox" data-s="axis" checked> Earth's axis</label>
 					<label><input type="checkbox" data-s="months" checked> Months on the orbit</label>
+					<label><input type="checkbox" data-s="apsides" checked> Perihelion &amp; aphelion</label>
+					<label><input type="checkbox" data-s="stars" checked> Real stars</label>
+					<label><input type="checkbox" data-s="const" checked> Constellations (zodiac names)</label>
 					<label><input type="checkbox" data-s="labels" checked> Labels</label>
 					<label><input type="checkbox" data-s="pin" checked> Your place (red pin)</label>
 					<label><input type="checkbox" data-s="hud" checked> Info box</label>
@@ -22,7 +28,7 @@
 					<div class="so-load" id="so-load">Loading the 3D view…</div>
 					<div class="so-labs" id="so-labs" aria-hidden="true"></div>
 					<div class="so-hud" id="so-hud" aria-live="off"></div>
-					<div class="so-note">Not to scale: the real Earth would be a speck 23,000 Earth-widths from the Sun.</div>
+					<div class="so-note" id="so-note">Not to scale: the real Earth would be a speck 23,000 Earth-widths from the Sun.</div>
 				</div>
 			</div>
 			<div class="so-time" id="so-time">
@@ -110,6 +116,10 @@
 				<dd>The latitudes equal to the tilt (about 23.44° N and S). Only between them can the Sun ever be straight overhead.</dd>
 				<dt>Does the tilt change?</dt>
 				<dd>Slowly. It swings between about 22.1° and 24.5° over roughly 41,000 years, and is now shrinking by about 0.013° a century. The direction the axis points also turns once in about 26,000 years (precession), which slowly moves the date of perihelion through the calendar.</dd>
+				<dt>Isn't Earth's orbit an ellipse?</dt>
+				<dd>Yes, but a very round one: its eccentricity is only 0.0167, so it is 147.1 million km from the Sun at perihelion (about January 3) and 152.1 million km at aphelion (about July 4). Drawn to scale it looks like a circle with the Sun 0.3% off centre, so the 3D view stretches the shape 10 times by default (Orbit: True shape shows the real one, dashed when stretched). The dates and speeds stay real: by Kepler's second law the Earth moves fastest at perihelion (30.29 km/s) and slowest at aphelion (29.29 km/s), which is why the northern winter half of the year (September equinox to March equinox) is about 179 days and the summer half about 186.</dd>
+				<dt>Are the stars in the right places?</dt>
+				<dd>Yes: the background shows the 2,300 stars brighter than magnitude 5.3 and the constellation lines (Yale Bright Star catalogue, positions for the year 2000, from d3-celestial by Olaf Frohn, BSD licence), turned into the same ecliptic frame as the orbit. The Sun seen from the Earth sits in front of the zodiac constellation named in the info box (Astronomy Engine's IAU constellation boundaries): Taurus/Gemini at the June solstice, Sagittarius at the December solstice. The stars are so far away that they look the same from anywhere on the orbit.</dd>
 				<dt>Why is the hottest weather weeks after the solstice?</dt>
 				<dd>Land and especially the oceans take time to warm up and cool down, so the warmest and coldest weeks usually come about a month after the solstices (the "lag of the seasons").</dd>
 				<dt>How exact is this page?</dt>

@@ -21,6 +21,23 @@
 		var R = 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g);
 		return { lon: lam, r: R, g: g * R2D, L: L, n: n };
 	}
+	/* Earth's orbit. ECC = eccentricity today; the sun's longitude of perigee (deg) drifts 1.7 deg a century.
+	 * Seen from the Sun, Earth sits at the opposite longitude, so perihelion is where the sun's longitude = periLon (early January). */
+	var ECC = 0.016709, GM_V = 29.7847;      // GM_V = speed (km/s) of a circular orbit at 1 AU
+	function periLon(n) { return wrap360(282.9373 + 0.0000471 * (n || 0)); }
+	/* distance (AU) for a sun longitude lon on day n, with the orbit's shape stretched k times (k = 1: the real orbit) */
+	function orbitR(lon, n, k) {
+		var e = Math.min(0.6, ECC * (k || 1)), nu = (lon - periLon(n)) * D2R;
+		return (1 - e * e) / (1 + e * Math.cos(nu)) * (k > 1 ? 1 : 1.000001);
+	}
+	/* Earth's orbital speed (km/s) at distance r (AU): vis-viva, a = 1 AU */
+	function orbitSpeed(r) { return GM_V * Math.sqrt(2 / r - 1); }
+	/* J2000 equator (ra, dec in deg) -> ecliptic longitude / latitude (deg) */
+	function eqToEcl(raD, decD) {
+		var e = 23.4393 * D2R, a = raD * D2R, d = decD * D2R;
+		var x = Math.cos(d) * Math.cos(a), y = Math.cos(d) * Math.sin(a) * Math.cos(e) + Math.sin(d) * Math.sin(e), z = -Math.cos(d) * Math.sin(a) * Math.sin(e) + Math.sin(d) * Math.cos(e);
+		return { lon: wrap360(Math.atan2(y, x) * R2D), lat: Math.asin(clamp(z, -1, 1)) * R2D, x: x, y: y, z: z };
+	}
 	/* declination (deg) of the sun at ecliptic longitude lam for an axial tilt eps */
 	function decl(lam, eps) { return Math.asin(Math.sin((eps == null ? TILT : eps) * D2R) * Math.sin(lam * D2R)) * R2D; }
 	/* right ascension (deg) */
@@ -128,7 +145,7 @@
 	];
 
 	var M = {
-		TILT: TILT, S0: S0, H0: H0, D2R: D2R, R2D: R2D, DAY: DAY, PLACES: PLACES,
+		TILT: TILT, S0: S0, ECC: ECC, periLon: periLon, orbitR: orbitR, orbitSpeed: orbitSpeed, eqToEcl: eqToEcl, H0: H0, D2R: D2R, R2D: R2D, DAY: DAY, PLACES: PLACES,
 		wrap360: wrap360, wrap180: wrap180, days: days, sun: sun, decl: decl, ra: ra, gmst: gmst, subsolar: subsolar, eqTime: eqTime,
 		halfDay: halfDay, dayLength: dayLength, noonAlt: noonAlt, altAz: altAz, sunPath: sunPath, insolation: insolation,
 		perSquareMetre: perSquareMetre, spread: spread, circles: circles, seasonAt: seasonAt, dayOfYear: dayOfYear, yearLen: yearLen,

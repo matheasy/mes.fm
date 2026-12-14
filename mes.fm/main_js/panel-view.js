@@ -53,7 +53,7 @@
     '.mes-pmini.mes-pright>.mes-ptools .mes-ptb{border-radius:9px 0 0 9px;border-left:1px solid #b9c2cc;border-right:0}' +
     '.mes-ptools>.mes-pgo{display:none}' +
     '.mes-pgone>.mes-ptools{display:none!important}' +
-    '.mes-ptools .mes-ptb{background:rgba(255,255,255,.92);min-height:34px}' +
+    '.mes-ptools .mes-ptb{background:rgba(255,255,255,.92);color:#1f2933;min-height:34px}' +
     'body.dark-mode .mes-ptools .mes-ptb{background:rgba(30,32,36,.92);color:#e3e7ec;border-color:#555}' +
     '.mes-pgrip{display:none}' +
     '.mes-pside:not(.mes-pmini)>.mes-pgrip{display:block;position:absolute;grid-column:auto!important;grid-row:auto!important;top:0;bottom:0;width:14px;margin:0!important;z-index:25;cursor:col-resize;touch-action:none;background:transparent;border:0;padding:0}' +

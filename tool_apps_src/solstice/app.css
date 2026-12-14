@@ -127,3 +127,14 @@ html body.dark-mode #so.so {--so-bg:#060b1a;--so-card:#20242c;--so-line:#3a404c;
 @media (max-width: 600px) { #so .so-slide {grid-template-columns:1fr 5.5em;} }
 html body.dark-mode #so .so-evn i {color:#1e2733;}
 #so .so-tab th, #so .so-tab td {color:var(--so-ink);}
+#so .so-lab--sun {color:#ffe2a8;font-weight:700;translate:-50% 0;}
+#so .so-lab--ap {display:flex;flex-direction:column;align-items:center;font-size:0.74em;}
+#so .so-lab--ap b {font-size:1.05em;}
+#so .so-lab--peri b {color:#ff8a8a;}
+#so .so-lab--aph b {color:#7fbcff;}
+#so .so-lab--ap span {color:#c9d3ea;}
+#so .so-lab--z {color:#8ea3d6;font-size:0.7em;letter-spacing:0.06em;text-transform:uppercase;opacity:0.85;}
+/* the Fill window / full-screen panel buttons sit on the always-dark space view: dark in light and dark mode alike */
+#so .mes-ptools .mes-ptb, html body.dark-mode #so .mes-ptools .mes-ptb {background:rgba(13,21,48,0.94);color:#e8edf7;border-color:#4a5a8c;}
+#so .mes-ptools .mes-ptb:hover {background:#24335f;}
+#so .so-shape select {max-width:13em;}

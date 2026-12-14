@@ -21,6 +21,23 @@
 		var R = 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g);
 		return { lon: lam, r: R, g: g * R2D, L: L, n: n };
 	}
+	/* Earth's orbit. ECC = eccentricity today; the sun's longitude of perigee (deg) drifts 1.7 deg a century.
+	 * Seen from the Sun, Earth sits at the opposite longitude, so perihelion is where the sun's longitude = periLon (early January). */
+	var ECC = 0.016709, GM_V = 29.7847;      // GM_V = speed (km/s) of a circular orbit at 1 AU
+	function periLon(n) { return wrap360(282.9373 + 0.0000471 * (n || 0)); }
+	/* distance (AU) for a sun longitude lon on day n, with the orbit's shape stretched k times (k = 1: the real orbit) */
+	function orbitR(lon, n, k) {
+		var e = Math.min(0.6, ECC * (k || 1)), nu = (lon - periLon(n)) * D2R;
+		return (1 - e * e) / (1 + e * Math.cos(nu)) * (k > 1 ? 1 : 1.000001);
+	}
+	/* Earth's orbital speed (km/s) at distance r (AU): vis-viva, a = 1 AU */
+	function orbitSpeed(r) { return GM_V * Math.sqrt(2 / r - 1); }
+	/* J2000 equator (ra, dec in deg) -> ecliptic longitude / latitude (deg) */
+	function eqToEcl(raD, decD) {
+		var e = 23.4393 * D2R, a = raD * D2R, d = decD * D2R;
+		var x = Math.cos(d) * Math.cos(a), y = Math.cos(d) * Math.sin(a) * Math.cos(e) + Math.sin(d) * Math.sin(e), z = -Math.cos(d) * Math.sin(a) * Math.sin(e) + Math.sin(d) * Math.cos(e);
+		return { lon: wrap360(Math.atan2(y, x) * R2D), lat: Math.asin(clamp(z, -1, 1)) * R2D, x: x, y: y, z: z };
+	}
 	/* declination (deg) of the sun at ecliptic longitude lam for an axial tilt eps */
 	function decl(lam, eps) { return Math.asin(Math.sin((eps == null ? TILT : eps) * D2R) * Math.sin(lam * D2R)) * R2D; }
 	/* right ascension (deg) */
@@ -128,7 +145,7 @@
 	];
 
 	var M = {
-		TILT: TILT, S0: S0, H0: H0, D2R: D2R, R2D: R2D, DAY: DAY, PLACES: PLACES,
+		TILT: TILT, S0: S0, ECC: ECC, periLon: periLon, orbitR: orbitR, orbitSpeed: orbitSpeed, eqToEcl: eqToEcl, H0: H0, D2R: D2R, R2D: R2D, DAY: DAY, PLACES: PLACES,
 		wrap360: wrap360, wrap180: wrap180, days: days, sun: sun, decl: decl, ra: ra, gmst: gmst, subsolar: subsolar, eqTime: eqTime,
 		halfDay: halfDay, dayLength: dayLength, noonAlt: noonAlt, altAz: altAz, sunPath: sunPath, insolation: insolation,
 		perSquareMetre: perSquareMetre, spread: spread, circles: circles, seasonAt: seasonAt, dayOfYear: dayOfYear, yearLen: yearLen,
@@ -267,7 +284,7 @@
 
 	/* ---------- state ---------- */
 	var st = { lat: 49.28, lon: -123.12, place: "Vancouver", tilt: S.TILT, cam: "over", speed: 86400, yw: "day",
-		show: { ghosts: true, circles: true, axis: true, months: true, labels: true, pin: true, hud: true } };
+		ex: 10, show: { ghosts: true, circles: true, axis: true, months: true, labels: true, pin: true, hud: true, stars: true, const: true, apsides: true } };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) { for (var k in sv) if (k !== "show") st[k] = sv[k]; if (sv.show) for (var k2 in sv.show) st.show[k2] = sv.show[k2]; } } catch (e) {}
 	st.tilt = S.TILT;                      // the what-if tilt is not kept between visits (only in share links)
 	var t = Date.now(), tod = null, playing = false;
@@ -336,20 +353,31 @@
 		var scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 16 / 9, 0.05, 3000);
 		var controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = 0.1; controls.minDistance = 2; controls.maxDistance = 120;
 		v.renderer = renderer; v.scene = scene; v.camera = camera; v.controls = controls; v.canvas = cv;
-		/* stars */
-		var sg = new T.BufferGeometry(), sp = [], seed = 3;
-		function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-		for (var i = 0; i < 2200; i++) { var u = rnd() * 2 - 1, th = rnd() * 6.2832, rr = Math.sqrt(1 - u * u); sp.push(rr * Math.cos(th) * 900, u * 900, rr * Math.sin(th) * 900); }
-		sg.setAttribute("position", new T.Float32BufferAttribute(sp, 3));
-		scene.add(new T.Points(sg, new T.PointsMaterial({ color: 0xc8d4ff, size: 1.5, sizeAttenuation: false })));
-		/* sun */
-		scene.add(new T.Mesh(new T.SphereGeometry(1.7, 48, 32), new T.MeshBasicMaterial({ color: 0xffd34d })));
-		var gc = document.createElement("canvas"); gc.width = gc.height = 128; var gg = gc.getContext("2d"), gr = gg.createRadialGradient(64, 64, 0, 64, 64, 64);
-		gr.addColorStop(0, "rgba(255,240,190,1)"); gr.addColorStop(0.25, "rgba(255,210,110,0.55)"); gr.addColorStop(1, "rgba(255,180,60,0)"); gg.fillStyle = gr; gg.fillRect(0, 0, 128, 128);
-		var glow = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(gc), blending: T.AdditiveBlending, depthWrite: false })); glow.scale.set(9, 9, 1); scene.add(glow);
+		/* stars: the real ones (sky.json) are added by loadSky(); this group follows the camera so they stay infinitely far away */
+		v.sky = new T.Group(); scene.add(v.sky);
+		/* sun: limb darkening (edges darker and redder, like the real Sun) and faint granulation */
+		v.sunU = { uT: { value: 0 } };
+		var sunMat = new T.ShaderMaterial({ uniforms: v.sunU,
+			vertexShader: "varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+			fragmentShader: "uniform float uT; varying vec3 vN; varying vec3 vP;" +
+				"float h(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }" +
+				"float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);" +
+				" return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y), mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }" +
+				"void main(){ float mu = clamp(vN.z, 0.0, 1.0); float limb = 1.0 - 0.34 * (1.0 - pow(mu, 0.5));" +
+				" vec3 p = normalize(vP) * 9.0 + vec3(uT); float g = n3(p) * 0.6 + n3(p * 2.3) * 0.4;" +
+				" vec3 core = vec3(1.0, 0.95, 0.78), edge = vec3(1.0, 0.6, 0.18);" +
+				" vec3 c = min(vec3(1.0), mix(edge, core, pow(mu, 0.8)) * limb * (0.95 + 0.1 * g) * 1.04); gl_FragColor = vec4(c, 1.0); }" });
+		scene.add(new T.Mesh(new T.SphereGeometry(1.7, 64, 48), sunMat));
+		var gc = document.createElement("canvas"); gc.width = gc.height = 256; var gg = gc.getContext("2d"), gr = gg.createRadialGradient(128, 128, 0, 128, 128, 128);
+		gr.addColorStop(0, "rgba(255,222,160,0.65)"); gr.addColorStop(0.3, "rgba(255,196,110,0.26)"); gr.addColorStop(0.55, "rgba(255,160,80,0.07)"); gr.addColorStop(1, "rgba(255,140,60,0)"); gg.fillStyle = gr; gg.fillRect(0, 0, 256, 256);
+		var glow = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(gc), blending: T.AdditiveBlending, depthWrite: false })); glow.scale.set(7.5, 7.5, 1); scene.add(glow);
 		scene.add(new T.PointLight(0xffffff, 3.2, 0, 0)); scene.add(new T.AmbientLight(0x6070a0, 0.22));
 		/* orbit + arrows */
-		var orbit = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0x8fa6d8, transparent: true, opacity: 0.55 })); scene.add(orbit); v.orbit = orbit;
+		var orbit = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0x9fb4e6, transparent: true, opacity: 0.7 })); scene.add(orbit); v.orbit = orbit;
+		/* the real orbit (almost a circle) for comparison when the shape is stretched, and the line through perihelion and aphelion */
+		v.trueOrbit = new T.Line(new T.BufferGeometry(), new T.LineDashedMaterial({ color: 0x9fb4e6, transparent: true, opacity: 0.3, dashSize: 0.35, gapSize: 0.3 })); scene.add(v.trueOrbit);
+		v.apsLine = new T.Line(new T.BufferGeometry(), new T.LineDashedMaterial({ color: 0xc9d3ea, transparent: true, opacity: 0.35, dashSize: 0.25, gapSize: 0.25 })); scene.add(v.apsLine);
+		v.apsides = new T.Group(); scene.add(v.apsides);
 		v.arrows = new T.Group(); scene.add(v.arrows);
 		var earthMat = new T.MeshPhongMaterial({ color: 0xffffff, shininess: 12, specular: 0x222833 });
 		var ghostMat = new T.MeshPhongMaterial({ color: 0xffffff, shininess: 6 });
@@ -390,23 +418,81 @@
 	}
 	function three(x, y, z) { return new THREE.Vector3(x, z, -y); }       // ecliptic -> three
 	function earthPosAt(lam, r) { var a = lam * D2R; return three(-ORB * r * Math.cos(a), -ORB * r * Math.sin(a), 0); }
+	/* where the Earth is drawn for a sun longitude on day n: the real angle (so the timing and Kepler's speed-up are real), the distance on an orbit stretched st.ex times */
+	function posFor(lam, n, k) { return earthPosAt(lam, S.orbitR(lam, n, k || st.ex)); }
 	function buildYearThings(year) {
-		var pts = [];
-		for (var i = 0; i <= 366; i += 2) { var s = S.sun(Date.UTC(year, 0, 1 + i, 12)); pts.push(earthPosAt(s.lon, s.r)); }
+		var nMid = S.days(Date.UTC(year, 6, 1)), pts = [], tp = [];
+		for (var i = 0; i <= 360; i++) { pts.push(posFor(i, nMid)); tp.push(posFor(i, nMid, 1)); }
 		V.orbit.geometry.dispose(); V.orbit.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+		V.trueOrbit.geometry.dispose(); V.trueOrbit.geometry = new THREE.BufferGeometry().setFromPoints(tp); V.trueOrbit.computeLineDistances();
+		V.trueOrbit.visible = st.ex > 1;
 		while (V.months.children.length) V.months.remove(V.months.children[0]);
 		V.monthPos = [];
 		for (var m = 0; m < 12; m++) {
-			var s2 = S.sun(Date.UTC(year, m, 1, 12)), p0 = earthPosAt(s2.lon, s2.r);
+			var s2 = S.sun(Date.UTC(year, m, 1, 12)), p0 = posFor(s2.lon, s2.n);
 			var tick = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p0.clone().multiplyScalar(0.985), p0.clone().multiplyScalar(1.03)]), new THREE.LineBasicMaterial({ color: 0x8fa6d8 }));
 			V.months.add(tick); V.monthPos.push(p0.clone().multiplyScalar(1.09));
 		}
+		/* direction arrows: a glowing streak along the orbit that fades out behind, with a cone head */
 		while (V.arrows.children.length) V.arrows.remove(V.arrows.children[0]);
-		[45, 135, 225, 315].forEach(function (lam) {
-			var p0 = earthPosAt(lam, 1), p1 = earthPosAt(lam + 1, 1), dir = p1.clone().sub(p0).normalize();
-			var cone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 16), new THREE.MeshBasicMaterial({ color: 0xd9363e }));
-			cone.position.copy(p0); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); V.arrows.add(cone);
+		[30, 120, 210, 300].forEach(function (lam) {
+			var cp = [], span = 16;
+			for (var j = 0; j <= 16; j++) cp.push(posFor(lam + span * j / 16, nMid).add(new THREE.Vector3(0, 0.12, 0)));
+			var curve = new THREE.CatmullRomCurve3(cp), seg = 48, rad = 7, geo = new THREE.TubeGeometry(curve, seg, 0.075, rad, false);
+			var pos = geo.attributes.position, col = new Float32Array(pos.count * 4);
+			for (var k = 0; k < pos.count; k++) {
+				var f = Math.floor(k / (rad + 1)) / seg, w = Math.pow(f, 1.6);
+				col[k * 4] = 0.55 + 0.45 * f; col[k * 4 + 1] = 0.82 + 0.18 * f; col[k * 4 + 2] = 1; col[k * 4 + 3] = w * 0.95;
+			}
+			geo.setAttribute("color", new THREE.BufferAttribute(col, 4));
+			var tail = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+			var end = curve.getPoint(1), dir = curve.getTangent(1);
+			var head = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 24), new THREE.MeshBasicMaterial({ color: 0xbfe3ff }));
+			head.position.copy(end).add(dir.clone().multiplyScalar(0.26)); head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+			var halo = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.86, 24), new THREE.MeshBasicMaterial({ color: 0x7cc4ff, transparent: true, opacity: 0.28, depthWrite: false }));
+			halo.position.copy(head.position); halo.quaternion.copy(head.quaternion);
+			V.arrows.add(tail, head, halo);
 		});
+		/* perihelion (early January) and aphelion (early July), and the line through them */
+		while (V.apsides.children.length) V.apsides.remove(V.apsides.children[0]);
+		V.apsPos = [];
+		var ap = [];
+		eventsOf(year).forEach(function (e) {
+			if (e.k !== "peri" && e.k !== "aph") return;
+			var se = S.sun(e.t), p = posFor(se.lon, se.n); ap.push(p);
+			var dot = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), new THREE.MeshBasicMaterial({ color: e.k === "peri" ? 0xff6b6b : 0x5aa9ff }));
+			dot.position.copy(p); V.apsides.add(dot);
+			V.apsPos.push({ k: e.k, p: p, e: e });
+		});
+		if (ap.length === 2) { V.apsLine.geometry.dispose(); V.apsLine.geometry = new THREE.BufferGeometry().setFromPoints(ap); V.apsLine.computeLineDistances(); }
+		V.dirty = true;
+	}
+	/* the real sky: ~2,300 stars to magnitude 5.3 and the constellation lines (J2000; d3-celestial, Yale Bright Star catalogue) */
+	var ZOD = { Ari: 1, Tau: 1, Gem: 1, Cnc: 1, Leo: 1, Vir: 1, Lib: 1, Sco: 1, Oph: 1, Sgr: 1, Cap: 1, Aqr: 1, Psc: 1 };
+	function skyDir(raC, decC) { var e = S.eqToEcl(raC / 100, decC / 100); return three(e.x, e.y, e.z); }
+	function loadSky() {
+		fetch("/solstice/data/sky.json").then(function (r) { return r.json(); }).then(function (d) {
+			var T = THREE, R = 500, s = d.s, nS = s.length / 4, pos = new Float32Array(nS * 3), col = new Float32Array(nS * 3), size = new Float32Array(nS);
+			for (var i = 0; i < nS; i++) {
+				var p = skyDir(s[i * 4], s[i * 4 + 1]).multiplyScalar(R), m = s[i * 4 + 2] / 100, bv = s[i * 4 + 3] / 100;
+				pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
+				var f = Math.max(0, Math.min(1, (bv + 0.3) / 1.9)), br = Math.max(0.35, Math.min(1, 1.15 - m * 0.13));
+				col[i * 3] = (0.7 + 0.3 * Math.min(1, f * 2)) * br; col[i * 3 + 1] = (0.8 + 0.12 * Math.min(1, f * 2) - 0.25 * Math.max(0, f - 0.5)) * br; col[i * 3 + 2] = (1 - 0.55 * f) * br;
+				size[i] = Math.max(1.3, 5.6 - 0.85 * m);
+			}
+			var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("scol", new T.BufferAttribute(col, 3)); g.setAttribute("size", new T.BufferAttribute(size, 1));
+			var pr = Math.min(window.devicePixelRatio || 1, 2);
+			var mat = new T.ShaderMaterial({ transparent: true, depthWrite: false,
+				vertexShader: "attribute float size; attribute vec3 scol; varying vec3 vC; void main(){ vC = scol; gl_PointSize = size * " + pr.toFixed(2) + "; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+				fragmentShader: "varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.25, d); gl_FragColor = vec4(vC, a); }" });
+			V.stars = new T.Points(g, mat); V.stars.frustumCulled = false; V.sky.add(V.stars);
+			var lp = [];
+			d.l.forEach(function (line) { for (var j = 2; j < line.length; j += 2) lp.push(skyDir(line[j - 2], line[j - 1]).multiplyScalar(R), skyDir(line[j], line[j + 1]).multiplyScalar(R)); });
+			V.constLines = new T.LineSegments(new T.BufferGeometry().setFromPoints(lp), new T.LineBasicMaterial({ color: 0x6f86c9, transparent: true, opacity: 0.17, depthWrite: false }));
+			V.constLines.frustumCulled = false; V.sky.add(V.constLines);
+			V.zodiac = d.n.filter(function (x) { return ZOD[x[3]]; }).map(function (x) { return { name: x[0], id: x[3], dir: skyDir(x[1], x[2]).multiplyScalar(R) }; });
+			updateScene(); V.dirty = true;
+		}).catch(function () {});
 	}
 	function buildTilt() {
 		var e = st.tilt * D2R;
@@ -439,7 +525,7 @@
 		if (!V) return;
 		var ep = V.E.g.position, cam = V.camera, ct = V.controls, k = Math.max(1, 1.5 / (cam.aspect || 1.6));
 		if (c === "over") { ct.target.set(0, 0, 0); cam.position.set(4 * k, 13.5 * k, 28 * k); }
-		else if (c === "top") { ct.target.set(0, 0, 0); cam.position.set(0, 34 * k, 0.01); }
+		else if (c === "top") { ct.target.set(0, 0, 0); cam.position.set(0, 40 * k, 0.01); }
 		else if (c === "sun") { ct.target.copy(ep); cam.position.copy(ep).add(ep.clone().normalize().multiplyScalar(-4.6)).add(new THREE.Vector3(0, 0.9, 0)); }
 		else { ct.target.copy(ep); var tan = new THREE.Vector3(-ep.z, 0, ep.x).normalize(); cam.position.copy(ep).add(tan.multiplyScalar(6)).add(ep.clone().normalize().multiplyScalar(-3)).add(new THREE.Vector3(0, 2.6, 0)); }
 		camAngleLast = Math.atan2(ep.z, ep.x); ct.update(); V.dirty = true;
@@ -447,7 +533,7 @@
 	var lastFrame = { key: "" };
 	function updateScene() {
 		if (!V) return;
-		var s = sunNow(), ep = earthPosAt(s.lon, s.r);
+		var s = sunNow(), ep = posFor(s.lon, s.n);
 		V.E.g.position.copy(ep);
 		V.E.spin.rotation.y = S.gmst(rotT()) * D2R;
 		/* follow modes: carry the camera round with the Earth */
@@ -458,11 +544,13 @@
 			V.controls.target.copy(ep); V.camera.position.copy(ep).add(off);
 		}
 		camAngleLast = ang;
-		V.ghosts.forEach(function (b) { b.g.position.copy(earthPosAt(b.lam, 1)); b.near = Math.abs(S.wrap180(s.lon - b.lam)) < 9; b.g.visible = st.show.ghosts && !b.near; b.axis.visible = b.cap.visible = st.show.axis; });
+		V.ghosts.forEach(function (b) { b.g.position.copy(posFor(b.lam, s.n)); b.near = Math.abs(S.wrap180(s.lon - b.lam)) < 9; b.g.visible = st.show.ghosts && !b.near; b.axis.visible = b.cap.visible = st.show.axis; });
 		var toSun = ep.clone().negate().normalize();
 		V.sunDot.position.copy(ep).add(toSun.multiplyScalar(1.03));
 		V.circles.visible = st.show.circles; V.E.axis.visible = V.E.cap.visible = V.upLine.visible = V.arc.visible = st.show.axis;
 		V.months.visible = st.show.months; V.pin.visible = st.show.pin;
+		V.sky.visible = st.show.stars !== false; if (V.constLines) V.constLines.visible = st.show.const !== false;
+		V.apsides.visible = V.apsLine.visible = st.show.apsides !== false && !!(V.apsPos && V.apsPos.length === 2);
 		V.dirty = true;
 	}
 	/* HTML labels projected onto the canvas */
@@ -491,7 +579,18 @@
 			if (b.near) { placeLab(el, V.E.g.position.clone().add(new THREE.Vector3(0, -2.1, 0))); return; }
 			placeLab(el, b.g.position.clone().add(new THREE.Vector3(0, -1.25, 0)), 0, 0);
 		});
-		placeLab(lab("sun", "Sun", "so-lab--sun"), new THREE.Vector3(0, -2.4, 0));
+		var down = new THREE.Vector3(0, -1, 0).applyQuaternion(V.camera.quaternion);
+		placeLab(lab("sun", "Sun", "so-lab--sun"), down.clone().multiplyScalar(2.15), 0, 8);
+		(V.apsPos || []).forEach(function (a) {
+			var el = lab("ap" + a.k, "<b>" + (a.k === "peri" ? "Perihelion" : "Aphelion") + "</b><span>" + esc(fmtDate(a.e.t, { month: "short", day: "numeric" })) + " · " + (a.k === "peri" ? "closest" : "farthest") + "</span><span>" + (a.e.au * 149.598).toFixed(1) + " million km · " + S.orbitSpeed(a.e.au).toFixed(2) + " km/s</span>", "so-lab--ap so-lab--" + a.k);
+			if (st.show.apsides === false || a.p.distanceTo(V.E.g.position) < 3.6) { el.style.display = "none"; return; }
+			placeLab(el, a.p.clone().multiplyScalar(1.2), 0, 0);
+		});
+		(V.zodiac || []).forEach(function (z) {
+			var el = lab("z" + z.id, esc(z.name), "so-lab--z");
+			if (st.show.stars === false || st.show.const === false) { el.style.display = "none"; return; }
+			placeLab(el, V.camera.position.clone().add(z.dir));
+		});
 		placeLab(lab("earth", "Earth", "so-lab--e"), V.E.g.position.clone().add(new THREE.Vector3(0, 2.55, 0)), 0, -6);
 		var tl = lab("tilt", st.tilt.toFixed(st.tilt % 1 ? 1 : 0) + "°", "so-lab--t");
 		if (st.show.axis) { var e2 = st.tilt * D2R / 2, lp = new THREE.Vector3(0.25, Math.cos(e2) * 1.2, -Math.sin(e2) * 1.2); placeLab(tl, V.E.g.position.clone().add(lp), 22, 0); } else tl.style.display = "none";
@@ -509,7 +608,19 @@
 			"<div>☀ Sun straight overhead at <b>" + where + "</b></div>" +
 			"<div>North: <b>" + north + "</b> · South: <b>" + southS + "</b></div>" +
 			"<div>Distance: " + s.r.toFixed(4) + " AU (" + (s.r * 149.598).toFixed(2) + " million km)</div>" +
+			"<div>Speed: <b>" + S.orbitSpeed(s.r).toFixed(2) + " km/s</b> " + (s.r < 0.995 ? "(faster: near perihelion)" : s.r > 1.005 ? "(slower: near aphelion)" : "") + "</div>" +
+			(sunConst() ? "<div>From Earth, the Sun is in front of <b>" + esc(sunConst()) + "</b></div>" : "") +
 			(st.tilt > 0.5 ? '<div class="so-hud-k"><i class="so-k so-k--t"></i>Tropics ±' + c.tropicN.toFixed(1) + "° <i class=\"so-k so-k--a\"></i>Polar circles ±" + c.arctic.toFixed(1) + "°</div>" : "");
+	}
+	var constCache = { k: "", v: "" };
+	function sunConst() {
+		var k = Math.floor(t / 3600000); if (constCache.k === k) return constCache.v;
+		var v = ""; try { var e = AE.Equator(AE.Body.Sun, new Date(t), new AE.Observer(0, 0, 0), false, true); v = AE.Constellation(e.ra, e.dec).name; } catch (x) {}
+		constCache = { k: k, v: v }; return v;
+	}
+	function noteText() {
+		var el = $("so-note"); if (!el) return;
+		el.textContent = (st.ex > 1 ? "Orbit shape stretched ×" + st.ex + " so you can see it (dashed = the real, almost round orbit); dates and speeds are real. " : "") + "Sizes not to scale: the real Earth would be a speck 23,000 Earth-widths from the Sun.";
 	}
 	function stat(l, v, s, c) { return '<div class="tu-stat' + (c ? " " + c : "") + '"><div class="tu-stat__label">' + l + '</div><div class="tu-stat__value">' + v + '</div><div class="tu-stat__sub">' + s + "</div></div>"; }
 	function here() {
@@ -687,6 +798,9 @@
 	for (var yy = new Date().getFullYear() - 5; yy <= new Date().getFullYear() + 10; yy++) ensureYearOpt(yy);
 	$("so-year").addEventListener("change", function () { eventsCard(); });
 	$("so-tz").textContent = "(" + tzName() + ")"; $("so-tzname").textContent = tzName() || "local";
+	$("so-shape").value = String(st.ex);
+	$("so-shape").addEventListener("change", function () { st.ex = +this.value || 1; save(); noteText(); if (V) { buildYearThings(new Date(t).getFullYear()); updateScene(); } refresh(); });
+	noteText();
 	$("so-cam").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (b) setCam(b.getAttribute("data-c")); });
 	[].forEach.call(root.querySelectorAll("[data-s]"), function (cb) {
 		var k = cb.getAttribute("data-s"); cb.checked = st.show[k] !== false;
@@ -744,7 +858,7 @@
 			if (dt) { t += dt * st.speed * 1000; if (st.speed < 86400 && tod != null) tod = null; refresh(); }
 		}
 		if (!V || !visible) return;
-		V.controls.update();
+		V.controls.update(); V.sky.position.copy(V.camera.position);
 		if (V.dirty || playing) { V.renderer.render(V.scene, V.camera); updateLabels(); V.dirty = false; }
 	}
 
@@ -755,12 +869,12 @@
 		THREE = m[0]; V = makeView(THREE, m[1].OrbitControls);
 		if (m[2]) { var tex = new THREE.CanvasTexture(m[2]); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; V.earthMat.map = tex; V.earthMat.needsUpdate = true; V.ghostMat.map = tex; V.ghostMat.needsUpdate = true; }
 		$("so-load").hidden = true;
-		var y = new Date(t).getFullYear(); buildYearThings(y); V.year = y; buildTilt(); placePin(); updateScene(); setCam(st.cam); refresh(true);
+		var y = new Date(t).getFullYear(); buildYearThings(y); V.year = y; buildTilt(); loadSky(); placePin(); updateScene(); setCam(st.cam); refresh(true);
 	}).catch(function (e) { $("so-load").textContent = "The 3D view could not load (" + (e && e.message || e) + "). Everything below still works."; });
 
 	/* Fill window / Full screen */
 	function panel() { if (window.MESPanel && !$("so-view").__mesPanel) window.MESPanel.add($("so-view"), { bar: $("so-bar"), stage: $("so-stage"), onChange: function () { setTimeout(function () { if (V) V.onResize(); }, 40); } }); }
 	if (window.MESPanel) panel(); else window.addEventListener("load", panel);
 
-	window.MESSolsticeDebug = { get t() { return t; }, setT: setT, setTilt: setTilt, setPlace: setPlace, setCam: setCam, render: function () { if (V) { V.controls.update(); V.renderer.render(V.scene, V.camera); updateLabels(); } }, view: function () { return V; } };
+	window.MESSolsticeDebug = { get t() { return t; }, setT: setT, setTilt: setTilt, setPlace: setPlace, setCam: setCam, render: function () { if (V) { V.controls.update(); V.sky.position.copy(V.camera.position); V.renderer.render(V.scene, V.camera); updateLabels(); } }, view: function () { return V; } };
 })();
