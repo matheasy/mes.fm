@@ -926,7 +926,7 @@
 		}
 		var r = caretRange(); if (!r || !tx.contains(r.startContainer)) return;
 		var li = inList(r.startContainer, tx);
-		if (e.key === "Tab") { if (!li) return; e.preventDefault(); document.execCommand(e.shiftKey ? "outdent" : "indent"); return; }
+		if (e.key === "Tab") { e.preventDefault(); indentText(e.shiftKey); return; }
 		if (li || !r.collapsed) return;
 		if (e.key === " ") {
 			var ls = lineStart(tx, r), m = ls && MARK.exec(ls.text); if (!m) return;
@@ -1043,8 +1043,25 @@
 				syncText(tx.closest(".nt-blk")); touchPage(true);
 			});
 		}
+		else if (b.dataset.cmd === "ntIndent" || b.dataset.cmd === "ntOutdent") indentText(b.dataset.cmd === "ntOutdent");
 		else document.execCommand(b.dataset.cmd, false, null);
 	});
+	/* indent / outdent like OneNote: list items nest (browser indent), other lines move 30px in or out (margin-left, kept by sanitize) */
+	function topBlocks(tx, r) { return Array.prototype.filter.call(tx.children, function (c) { return !/^(UL|OL)$/.test(c.tagName) && r.intersectsNode(c); }); }
+	function indentText(out) {
+		var tx = editing(), r = caretRange(); if (!tx || !r || !tx.contains(r.startContainer)) return false;
+		if (inList(r.startContainer, tx)) { document.execCommand(out ? "outdent" : "indent"); return true; }
+		var bl = topBlocks(tx, r);
+		if (!bl.length || bl.some(function (c) { return c.nodeType !== 1; })) { document.execCommand("formatBlock", false, "div"); r = caretRange(); bl = r ? topBlocks(tx, r) : []; }
+		if (!bl.length) return false;
+		snap();
+		bl.forEach(function (c) {
+			var m = Math.max(0, Math.min(600, (Math.round((parseFloat(c.style.marginLeft) || 0) / 30) + (out ? -1 : 1)) * 30));
+			c.style.marginLeft = m ? m + "px" : ""; if (!c.getAttribute("style")) c.removeAttribute("style");
+		});
+		tx.dispatchEvent(new Event("input", { bubbles: true }));
+		return true;
+	}
 	$("nt-block").addEventListener("change", function () { var tx = editing(); if (tx) document.execCommand("formatBlock", false, this.value); this.value = "div"; });
 	$("nt-fs").addEventListener("change", function () { var tx = editing(); if (tx && this.value) document.execCommand("fontSize", false, this.value); this.value = ""; });
 	var keepRange = null;
@@ -1249,17 +1266,45 @@
 		syncAllText();
 		var all = tocMode() === "all", list = $("nt-toclist"), hint = $("nt-tochint");
 		tocItems = page ? N.tocItems(page, all) : [];
+		if (all) tocItems = expandParts(tocItems);
 		var hasHeads = tocItems.some(function (it) { return it.kind === "h"; });
 		$("nt-tocmode").querySelectorAll("button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.m === (all || !hasHeads ? "all" : "h")); });
-		list.innerHTML = tocItems.map(function (it, i) { return '<button type="button" class="nt-tocit" data-i="' + i + '" data-lv="' + it.lv + '" title="' + esc(it.t) + '">' + (KIND_ICON[it.kind] ? "<i>" + KIND_ICON[it.kind] + "</i>" : "") + esc(it.t) + "</button>"; }).join("");
+		list.innerHTML = tocItems.map(function (it, i) { return '<button type="button" class="nt-tocit" data-i="' + i + '" data-lv="' + it.lv + '"' + (it.ind ? ' data-in="' + it.ind + '"' : "") + ' title="' + esc(it.t) + '">' + (KIND_ICON[it.kind] ? "<i>" + KIND_ICON[it.kind] + "</i>" : "") + esc(it.t) + "</button>"; }).join("");
 		hint.textContent = !page ? "" : !tocItems.length ? "Nothing on this page yet." : hasHeads ? "" : "No headings yet, so every box is listed. Make a line a heading with the Normal ▾ menu (Heading 1, 2, 3).";
 		tocSpy();
 	}
 	function tocSoon() { if (!ui.toc) return; clearTimeout(tocTimer); tocTimer = setTimeout(paintToc, 350); }
 	changeHooks.push(tocSoon);
 	$("nt-tocmode").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; ui.tocm = b.dataset.m === "all" ? "all" : ""; saveUi(); paintToc(); };
+	/* "Everything": a text box with headings also lists its paragraphs / list items between them (read from the page itself) */
+	function boxParts(el) {
+		var tx = el && el.querySelector(".nt-tx"), out = [];
+		if (!tx) return out;
+		Array.prototype.forEach.call(tx.children, function (c) {
+			if (/^(UL|OL)$/.test(c.tagName)) Array.prototype.forEach.call(c.children, function (li) { if (li.tagName === "LI") out.push(li); });
+			else out.push(c);
+		});
+		return out;
+	}
+	function expandParts(items) {
+		var out = [], done = {};
+		items.forEach(function (it) {
+			if (it.kind !== "h") { out.push(it); return; }
+			if (done[it.id]) return; done[it.id] = 1;
+			var parts = boxParts(blockEl(it.id)), lv = 0;
+			if (!parts.length) { out.push(it); return; }
+			parts.forEach(function (c, pi) {
+				var hm = /^H([1-3])$/.exec(c.tagName), t = (c.textContent || "").replace(/\s+/g, " ").trim();
+				if (!t) { if (c.querySelector("img")) t = "Picture"; else return; }
+				if (hm) { lv = +hm[1]; out.push({ id: it.id, n: -1, pi: pi, lv: lv, t: t.slice(0, 120), kind: "h", y: it.y }); }
+				else out.push({ id: it.id, n: -1, pi: pi, lv: 4, ind: Math.min(4, lv + 1), t: t.length > 70 ? t.slice(0, 68) + "\u2026" : t, kind: "p", y: it.y });
+			});
+		});
+		return out;
+	}
 	function tocTarget(it) {
 		var el = blockEl(it.id); if (!el) return null;
+		if (it.pi >= 0) { var pt = boxParts(el)[it.pi]; if (pt) return { box: el, el: pt }; }
 		if (it.n >= 0) { var h = el.querySelectorAll(".nt-tx h1, .nt-tx h2, .nt-tx h3")[it.n]; if (h) return { box: el, el: h }; }
 		return { box: el, el: el };
 	}
@@ -1291,6 +1336,53 @@
 	$("nt-title").addEventListener("input", function () { var m = page && N.find(L.pages, page.id); if (!m) return; m.title = this.value.slice(0, 300); m.u = now(); touchLib(); clearTimeout(this._t); this._t = setTimeout(paintPages, 250); });
 	$("nt-title").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); var s = { x: 54, y: 110 }; var first = page.blocks.filter(function (b) { return b.t === "text"; }).sort(function (a, b) { return a.y - b.y; })[0]; if (first) blockEl(first.id).querySelector(".nt-tx").focus(); else newTextAt(s); } });
 
+	/* ---------- one-key shortcuts you can change (Keyboard shortcuts window); saved in ui.keys = {action: key} ---------- */
+	var KEY_DEF = [["type", "Type tool", "t"], ["pen", "Pen (the last one used)", "p"], ["eraser", "Eraser", "e"], ["lasso", "Lasso", "l"], ["laser", "Laser pointer", "k"], ["hand", "Move the page", "h"],
+		["bar", "Hide / show the toolbar", "b"], ["panes", "Notebook and page lists", "\\"], ["toc", "Contents of this page", "o"], ["help", "How Notes works", "?"], ["keys", "Keyboard shortcuts", "/"]];
+	var KEY_RUN = {
+		type: function () { setTool("type"); }, pen: function () { setTool("pen", ui.pens[ui.pen] && ui.pens[ui.pen].k === "pen" ? ui.pen : 0); },
+		eraser: function () { setTool("eraser"); }, lasso: function () { setTool("lasso"); }, laser: function () { setTool("laser"); }, hand: function () { setTool("hand"); },
+		bar: function () { setBar(!!ui.nobar); }, panes: function () { setPanes(!ui.panes); }, toc: function () { setToc(!ui.toc); },
+		help: function () { openPop("nt-helpp"); }, keys: function () { paintKeys(); openPop("nt-keysp"); }
+	};
+	var KEY_BAN = /^([1-9 ]|tab|enter|escape|backspace|delete|arrow\w+|shift|control|alt|meta|capslock|r)$/i, keyWait = "";
+	function keyOf(a) { var c = ui.keys && Object.prototype.hasOwnProperty.call(ui.keys, a) ? ui.keys[a] : null; if (c != null) return c; var d = KEY_DEF.filter(function (x) { return x[0] === a; })[0]; return d ? d[2] : ""; }
+	function keyAction(k) { for (var i = 0; i < KEY_DEF.length; i++) if (keyOf(KEY_DEF[i][0]) === k) return KEY_DEF[i][0]; return ""; }
+	function keyLabel(k) { return !k ? "" : k === " " ? "Space" : k.length === 1 ? k.toUpperCase() : k; }
+	function paintKeys() {
+		var h = KEY_DEF.map(function (d) {
+			var k = keyOf(d[0]), w = keyWait === d[0];
+			return '<div class="nt-krow"><span>' + esc(d[1]) + '</span><button type="button" class="nt-b nt-kbtn' + (w ? " is-wait" : "") + '" data-k="' + d[0] + '">' + (w ? "Press a key…" : k ? "<kbd>" + esc(keyLabel(k)) + "</kbd>" : "<i>none</i>") + "</button>" +
+				(k ? '<button type="button" class="nt-b nt-kx" data-kx="' + d[0] + '" title="No key for this">✕</button>' : '<span class="nt-kx"></span>') + "</div>";
+		}).join("");
+		$("nt-keylist").innerHTML = h;
+		$("nt-keynote").textContent = "";
+		root.querySelectorAll("[data-keyof]").forEach(function (el) { el.textContent = keyLabel(keyOf(el.dataset.keyof)) || "–"; });
+	}
+	$("nt-keylist").addEventListener("click", function (e) {
+		var b = e.target.closest("[data-k]"), x = e.target.closest("[data-kx]");
+		if (x) { ui.keys = ui.keys || {}; ui.keys[x.dataset.kx] = ""; keyWait = ""; saveUi(); paintKeys(); return; }
+		if (b) { keyWait = keyWait === b.dataset.k ? "" : b.dataset.k; paintKeys(); }
+	});
+	$("nt-keyreset").onclick = function () { ui.keys = {}; keyWait = ""; saveUi(); paintKeys(); $("nt-keynote").textContent = "Every key is back to normal."; };
+	window.addEventListener("keydown", function (e) {
+		if (!keyWait) return;
+		if (/^(Shift|Control|Alt|Meta)$/.test(e.key)) return;
+		e.preventDefault(); e.stopPropagation();
+		var a = keyWait;
+		if (e.key === "Escape") { keyWait = ""; paintKeys(); return; }
+		if (e.ctrlKey || e.metaKey || e.altKey || KEY_BAN.test(e.key) || (e.key.length > 1 && !/^F\d{1,2}$/.test(e.key))) { $("nt-keynote").textContent = "Pick a letter, sign or F-key on its own. 1-9, R, Space, Tab, Enter and arrows are kept for other things."; return; }
+		var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+		ui.keys = ui.keys || {};
+		var took = "";
+		KEY_DEF.forEach(function (d) { if (d[0] !== a && keyOf(d[0]) === k) { ui.keys[d[0]] = ""; took = d[1]; } });
+		ui.keys[a] = k; keyWait = ""; saveUi(); paintKeys();
+		$("nt-keynote").textContent = took ? keyLabel(k) + " was used for \u201c" + took + "\u201d: that one has no key now." : "";
+	}, true);
+	$("nt-helpbtn").onclick = function () { paintKeys(); openPop("nt-helpp"); };
+	$("nt-keysbtn").onclick = function () { paintKeys(); openPop("nt-keysp"); };
+	root.addEventListener("click", function (e) { var a = e.target.closest("[data-openkeys]"); if (a) { e.preventDefault(); paintKeys(); openPop("nt-keysp"); } });
+
 	/* ---------- keys ---------- */
 	document.addEventListener("keydown", function (e) {
 		if (!root.isConnected || !root.offsetParent && !root.classList.contains("mes-pfill")) return;
@@ -1319,10 +1411,9 @@
 			if (root.classList.contains("mes-pfill")) { var fb = Array.prototype.filter.call($("nt-bar").querySelectorAll(".mes-pbtn"), function (b) { return /fill|back to the page/i.test(b.textContent + " " + b.title); })[0]; if (fb) fb.click(); }
 			return;
 		}
-		var k = e.key.toLowerCase();
-		if (k === "t") setTool("type"); else if (k === "p") setTool("pen", ui.pens[ui.pen] && ui.pens[ui.pen].k === "pen" ? ui.pen : 0); else if (k === "e") setTool("eraser"); else if (k === "l") setTool("lasso"); else if (k === "k") setTool("laser"); else if (k === "h") setTool("hand");
-		else if (k === "b") setBar(!!ui.nobar);
-		else if (k === "\\") setPanes(!ui.panes); else if (k === "o") setToc(!ui.toc);
+		if (keyWait) return;
+		var k = e.key.toLowerCase(), act = keyAction(k);
+		if (act) { e.preventDefault(); KEY_RUN[act](); }
 		else if (/^[1-9]$/.test(k) && ui.pens[+k - 1]) setTool("pen", +k - 1);
 	});
 	document.addEventListener("keyup", function (e) { if (e.key === " ") spaceHand = false; });

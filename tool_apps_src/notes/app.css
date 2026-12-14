@@ -235,6 +235,7 @@
 	#nt .nt-tocit[data-lv="2"] {padding-left:1.3em; font-weight:600;}
 	#nt .nt-tocit[data-lv="3"] {padding-left:2.1em;}
 	#nt .nt-tocit[data-lv="4"] {padding-left:1em; color:var(--nt-muted); font-size:0.85em;}
+	#nt .nt-tocit[data-in="1"] {padding-left:1.3em;} #nt .nt-tocit[data-in="2"] {padding-left:2.1em;} #nt .nt-tocit[data-in="3"], #nt .nt-tocit[data-in="4"] {padding-left:2.9em;}
 	#nt .nt-tocit i {font-style:normal; margin-right:0.35em;}
 	#nt .nt-tochint {padding:0 0.8em 0.6em; margin:0; font-size:0.82em;}
 	#nt .nt-flash {animation:ntflash 1.6s ease-out;}
@@ -268,3 +269,19 @@
 	html[data-mes-rec=""] #nt .nt-showbar {opacity:0.75;}
 	html[data-mes-rec] #nt .nt-showbar:hover, html[data-mes-rec] #nt .nt-showbar:focus-visible {opacity:1;}
 	#nt .nt-pop kbd {background:var(--nt-side2); color:var(--nt-ink); border:1px solid var(--nt-line); border-radius:0.3em; padding:0 0.35em; font:inherit; font-size:0.9em;}
+
+	#nt .nt-hgrid {display:grid; grid-template-columns:repeat(auto-fit, minmax(19em, 1fr)); gap:0.4em 1.2em;}
+	#nt .nt-help h3, #nt .nt-kh {font-size:1em; margin:0.6em 0 0.2em;}
+	#nt .nt-help ul {margin:0; padding-left:1.2em;} #nt .nt-help li {margin:0.25em 0; line-height:1.4;}
+	#nt .nt-help code {background:var(--nt-side2); color:var(--nt-ink); border-radius:0.25em; padding:0 0.3em; font-size:0.88em;}
+	#nt .nt-help a, #nt .nt-pop .tu-note a {color:var(--nt-acc);}
+	#nt .nt-keylist {display:grid; grid-template-columns:repeat(auto-fit, minmax(17em, 1fr)); gap:0.2em 1.2em; margin:0.4em 0;}
+	#nt .nt-krow {display:flex; align-items:center; gap:0.4em; padding:0.15em 0; border-bottom:1px solid var(--nt-line);}
+	#nt .nt-krow > span {flex:1;}
+	#nt .nt-kbtn {min-width:6.5em; justify-content:center;}
+	#nt .nt-kbtn.is-wait {border-color:var(--nt-acc); color:var(--nt-acc);}
+	#nt .nt-kx {width:2em; flex:none;}
+	#nt .nt-ktab {border-collapse:collapse; width:100%; font-size:0.92em;}
+	#nt .nt-ktab td {padding:0.25em 0.4em; border-bottom:1px solid var(--nt-line); vertical-align:top;}
+	#nt .nt-ktab td:first-child {white-space:nowrap; width:1%;}
+	#nt .nt-keynote:empty {display:none;}
