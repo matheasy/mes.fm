@@ -30,3 +30,17 @@ The "Splinterlands 3D" set loads `mes.fm/chess/img/splinterlands3d/<key>.glb`, m
 - Done 2026-11-22: the whole Death army bK bQ bR bB bN bP (Zintar Mortalis, Dark Enchantress, Bone Golem, Undead Priest,
   Corrupted Pegasus, Skeletal Warrior). All six are real 3D (depth 0.34-0.99) and clean_sheets.py found no backing sheet, so
   both armies are complete. clean_sheets.py needs scipy + networkx in the venv as well.
+
+## Rigged: walking and fighting (2026-12-14, /edits 230090660ded)
+
+UniRig (the suggested auto-rigger) needs an NVIDIA GPU (spconv, flash-attn), so it can't run on this Mac. Instead `rig/rig.py` rigs the
+12 models itself: `rig/specs.py` = a skeleton per figure (14 bones for the people: hips, spine, chest, head, both arms in 3 parts, both
+legs in 2; 11 for the knights: horse body, neck, head, front legs, hind legs, tail, rider, rider's head, rider's arm), only x / y given,
+z read from the mesh. Weights = geodesic distance over the welded mesh (it is split at UV seams) from each bone, limited to a capsule
+round limbs, smoothed; what a hand holds (sword, staff, spear, shield, tower) is made rigid and the mesh is torn where it touches the
+body or base, so nothing stretches. Output: `mes.fm/chess/img/fantasy3d-rig/<key>.glb` (normalised: height 1, feet at 0; JPEG texture,
+so 255-450 KB each instead of 1.1-1.7 MB). Run: `~/.cache/mes-rig-venv/bin/python rig.py [keys] [--preview]` (venv: numpy scipy pillow
+matplotlib); `--preview` draws bone colours + test poses to the scratchpad. The animations are made in view3d.js from the bone names
+(POSE / ATTACK / walkPose): turn, walk (a knight leaps), attack (K/P sword swing, Q/B cast, R punch, N horse rears + rider strikes),
+the taken piece is knocked back and sinks into the board, step in, turn back. The "Fantasy armies 3D" set loads these; if a rigged file
+fails it falls back to the still model in `fantasy3d/`. Bump `RIG_V` in view3d.js when the files change.

@@ -1088,7 +1088,7 @@
 			w: { color: "#f3efe8", roughness: 0.25, metalness: 0.05 }, b: { color: "#202426", roughness: 0.25, metalness: 0.05 }, accW: "#bdb6aa", accB: "#55606a" };
 		if (id === "glass") return { light: "#c9dcea", dark: "#3e5f7a", lightV: ["#e4eff8"], darkV: ["#2d4a62"], frame: "#20303e", frameV: ["#2f4558"], coord: "#cfe4f5",
 			w: { color: "#eaf6ff", roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.62 }, b: { color: "#1e3a5c", roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.7 }, accW: "#9fd2ff", accB: "#79b8ff" };
-		if (id === "fantasy3d") return Object.assign(setLook("fantasy"), { models: true });
+		if (id === "fantasy3d") return Object.assign(setLook("fantasy"), { models: true, rig: "fantasy3d-rig" });   // rigged copies: they walk and fight (fantasy3d/rig/)
 		// Splinterlands 3D: real 3D figures made with Microsoft TRELLIS (MIT) from the Splinterlands card art (mes.fm/chess/img/splinterlands3d/<key>.glb)
 		if (id === "splinterlands3d") return Object.assign(setLook("splinterlands"), { models: true, modelDir: "splinterlands3d" });
 		// Splinterlands: the official card art (Life army vs Death army), used with permission from Splinterlands (@clayboyn, 2026-11)
@@ -1179,15 +1179,21 @@
 			var T = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array }[a.componentType];
 			return new T(buf.slice(o, o + n * T.BYTES_PER_ELEMENT));
 		}
-		var pr = j.meshes[0].primitives[0], img = null;
+		var pr = j.meshes[0].primitives[0], img = null, rig = null;
+		if (j.skins && pr.attributes.JOINTS_0 !== undefined) {   // a rigged figure (fantasy3d/rig/rig.py): bones = nodes listed by the skin
+			var jn = j.skins[0].joints;
+			rig = { names: jn.map(function (n) { return j.nodes[n].name; }), pos: jn.map(function (n) { return j.nodes[n].translation || [0, 0, 0]; }),
+				parent: jn.map(function (n) { var p = -1; jn.forEach(function (m, k) { if ((j.nodes[m].children || []).indexOf(n) >= 0) p = k; }); return p; }),
+				ex: (j.asset && j.asset.extras) || {}, ji: acc(pr.attributes.JOINTS_0), jw: acc(pr.attributes.WEIGHTS_0) };
+		}
 		var mt = j.materials && j.materials[pr.material], tx = mt && mt.pbrMetallicRoughness && mt.pbrMetallicRoughness.baseColorTexture;
 		if (tx) { var im = j.images[j.textures[tx.index].source || 0], iv = view(im.bufferView); img = new Blob([new Uint8Array(buf, iv.off, iv.len)], { type: im.mimeType || "image/png" }); }
-		return { pos: acc(pr.attributes.POSITION), uv: pr.attributes.TEXCOORD_0 !== undefined ? acc(pr.attributes.TEXCOORD_0) : null, idx: acc(pr.indices), img: img };
+		return { pos: acc(pr.attributes.POSITION), uv: pr.attributes.TEXCOORD_0 !== undefined ? acc(pr.attributes.TEXCOORD_0) : null, idx: acc(pr.indices), img: img, rig: rig };
 	}
 	function model3d(key, dir) {
 		dir = dir || "fantasy3d"; var mk = dir + "/" + key;
 		if (M3[mk]) return M3[mk];
-		var url = (window.MES_CHESS_IMG || "/chess/img/") + dir + "/" + key + ".glb?v=3";
+		var url = (window.MES_CHESS_IMG || "/chess/img/") + dir + "/" + key + ".glb?v=" + (dir === "fantasy3d-rig" ? RIG_V : 3);
 		return (M3[mk] = fetch(url).then(function (r) { if (!r.ok) throw new Error("model " + r.status); return r.arrayBuffer(); }).then(function (buf) {
 			var d = parseGlb(buf), g = new THREE.BufferGeometry();
 			g.setAttribute("position", new THREE.BufferAttribute(d.pos, 3));
@@ -1195,7 +1201,12 @@
 			g.setIndex(new THREE.BufferAttribute(d.idx, 1));
 			g.computeVertexNormals(); g.computeBoundingBox();
 			var bb = g.boundingBox, s = 1 / (bb.max.y - bb.min.y);       // height 1, feet at y = 0, centred
-			g.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); g.scale(s, s, s); g.userData.wide = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * s;
+			if (d.rig) {   // already in that shape (the bones are placed for it)
+				var n4 = d.rig.ji.length, si = new Uint16Array(n4), sw = new Float32Array(n4);
+				for (var q = 0; q < n4; q++) { si[q] = d.rig.ji[q]; sw[q] = d.rig.jw[q] / 255; }
+				g.setAttribute("skinIndex", new THREE.BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.BufferAttribute(sw, 4));
+				g.userData.wide = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z); g.userData.rig = d.rig; delete d.rig.ji; delete d.rig.jw;
+			} else { g.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); g.scale(s, s, s); g.userData.wide = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * s; }
 			g.userData.keep = true;
 			var m = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0.05, color: "#ffffff" }); m.userData.keep = true;
 			if (!d.img) return { g: g, m: m };
@@ -1210,16 +1221,104 @@
 		g.userData.type = type;
 		var stand = makeSprite(type, mats);            // the picture figure stands in until the model has loaded (and if it fails)
 		g.add(stand);
-		model3d(key, mats.modelDir).then(function (md) {
-			var o = new THREE.Mesh(md.g, md.m), h = SPR_H[t] * 1.02;
+		var dir = mats.modelDir;
+		(mats.rig ? model3d(key, mats.rig).catch(function () { return model3d(key, dir); }) : model3d(key, dir)).then(function (md) {   // the still figure if the rigged one fails
+			var o = md.g.userData.rig ? skinned(md, g) : new THREE.Mesh(md.g, md.m), h = SPR_H[t] * 1.02;
 			if (mats.modelDir) h = Math.min(h * 0.92, 0.98 / Math.max(0.5, md.g.userData.wide || 1));   // Splinterlands models: wide figures (golems, horses) are kept inside their square
 			o.scale.set(h, h, h); o.castShadow = true; o.receiveShadow = true;
 			g.remove(stand); delete g.userData.bb; if (white) o.rotation.y = Math.PI;   // each army faces the other one (the models' front is +Z)
+			g.userData.restYaw = white ? Math.PI : 0;
 			g.add(o);
 			mats.redraw && mats.redraw();
 		}, function () { /* keep the picture figure */ });
 		g.userData.bb = stand.userData.bb;
 		return g;
+	}
+	/* Rigged figures (Fantasy armies 3D): a SkinnedMesh with its own bones per piece (geometry and texture shared). g.userData.rig
+	   = { b: name -> bone, rest: name -> rest position, kind: "human" | "horse", fwd: which way the model looks (0 = +Z, pi/2 = +X) }. */
+	var RIG_V = 1;
+	function skinned(md, g) {
+		var R = md.g.userData.rig, bones = R.names.map(function (n, i) { var b = new THREE.Bone(); b.name = n; b.position.fromArray(R.pos[i]); return b; });
+		bones.forEach(function (b, i) { if (R.parent[i] >= 0) bones[R.parent[i]].add(b); });
+		var o = new THREE.SkinnedMesh(md.g, md.m); o.add(bones[0]); o.bind(new THREE.Skeleton(bones)); o.frustumCulled = false;
+		var bm = {}, rest = {}; bones.forEach(function (b) { bm[b.name] = b; rest[b.name] = b.position.clone(); });
+		g.userData.rig = { b: bm, rest: rest, kind: R.ex.kind || "human", fwd: R.ex.fwd || 0, type: g.userData.type.toUpperCase() };
+		return o;
+	}
+	/* Poses: bone -> [x, y, z] turns (radians, in the figure's own frame: +Z forward, so -x lifts a limb forward). The horse looks
+	   along +X, so it pitches about z. Attacks are keyframes [time 0..1, pose], eased from one to the next. */
+	var POSE = {
+		swing1: { armR: [-2.4, 0, 0], foreR: [-0.4, 0, 0], handR: [-0.3, 0, 0], chest: [-0.12, 0, 0], spine: [-0.05, 0, 0], armL: [0.2, 0, 0] },
+		swing2: { armR: [-1.1, 0, 0], handR: [1.0, 0, 0], chest: [0.25, 0, 0], spine: [0.12, 0, 0], legR: [-0.35, 0, 0], shinR: [0.3, 0, 0], armL: [-0.3, 0, 0], hipsZ: 0.05 },
+		cast1: { armR: [-1.9, 0, 0.25], foreR: [-0.3, 0, 0], armL: [-1.9, 0, -0.25], foreL: [-0.3, 0, 0], chest: [-0.15, 0, 0], head: [-0.15, 0, 0] },
+		cast2: { armR: [-1.35, 0, 0.1], handR: [0.7, 0, 0], armL: [-1.35, 0, -0.1], chest: [0.2, 0, 0], spine: [0.08, 0, 0], hipsZ: 0.03 },
+		punch1: { armR: [0.7, 0, 0], foreR: [-0.9, 0, 0], chest: [0, 0.35, 0], spine: [0, 0.1, 0] },
+		punch2: { armR: [-1.45, 0, 0], foreR: [-0.1, 0, 0], chest: [0.15, -0.35, 0], spine: [0.05, -0.1, 0], legR: [-0.3, 0, 0], shinR: [0.25, 0, 0], hipsZ: 0.06 },
+		hatk1: { horse: [0, 0, 0.3], fleg: [0, 0, 0.6], fshin: [0, 0, -0.6], hneck: [0, 0, 0.25], rider: [0, 0, 0.15], rarm: [0, 0, -0.5], tail: [0, 0, -0.3] },
+		hatk2: { horse: [0, 0, -0.08], fleg: [0, 0, -0.3], hneck: [0, 0, -0.2], hhead: [0, 0, -0.2], rider: [0, 0, -0.3], rarm: [0, 0, 1.1] },
+		hit: { chest: [0.4, 0, 0], spine: [0.15, 0, 0], head: [0.35, 0, 0], armR: [-0.7, 0, 0.3], armL: [-0.7, 0, -0.3] },
+		hhit: { horse: [0, 0, 0.4], hneck: [0, 0, 0.3], fleg: [0, 0, 0.5], rider: [0, 0, 0.25], rhead: [0, 0, 0.2] }
+	};
+	var ATTACK = { K: ["swing1", "swing2"], P: ["swing1", "swing2"], Q: ["cast1", "cast2"], B: ["cast1", "cast2"], R: ["punch1", "punch2"], N: ["hatk1", "hatk2"] };
+	function ease(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+	function pace(k) { var a = 0.18, c = 2 * a * (1 - a); return k < a ? k * k / c : k > 1 - a ? 1 - (1 - k) * (1 - k) / c : (k - a / 2) / (1 - a); }   // steady walk, soft start and stop
+	function addPose(acc, P, w) { if (!P || !w) return; for (var n in P) { var v = P[n]; if (typeof v === "number") acc[n] = (acc[n] || 0) + v * w; else { var a = acc[n] || (acc[n] = [0, 0, 0]); a[0] += v[0] * w; a[1] += v[1] * w; a[2] += v[2] * w; } } }
+	/* keys = [[t, poseName or null], ...]: the pose at time k, eased between the keys */
+	function keyed(acc, keys, k) {
+		for (var i = 0; i < keys.length - 1; i++) if (k <= keys[i + 1][0] || i === keys.length - 2) {
+			var a = keys[i], b = keys[i + 1], u = ease(Math.max(0, Math.min(1, (k - a[0]) / Math.max(1e-6, b[0] - a[0]))));
+			addPose(acc, POSE[a[1]], 1 - u); addPose(acc, POSE[b[1]], u); return;
+		}
+	}
+	function walkPose(acc, R, ph, amt) {
+		if (!amt) return;
+		var s = Math.sin(ph), c = Math.cos(ph);
+		if (R.kind === "horse") addPose(acc, { horse: [0, 0, 0.1 * s], fleg: [0, 0, 0.35 * s], fshin: [0, 0, -0.4 * Math.max(0, s)], hleg: [0, 0, -0.2 * s], hneck: [0, 0, 0.12 * c], tail: [0.25 * s, 0, 0], rider: [0, 0, -0.06 * s], hipsY: 0 }, amt);
+		else addPose(acc, { legR: [-0.45 * s, 0, 0], legL: [0.45 * s, 0, 0], shinR: [0.55 * Math.max(0, s), 0, 0], shinL: [0.55 * Math.max(0, -s), 0, 0],
+			armR: [0.22 * s, 0, 0], armL: [-0.25 * s, 0, 0], spine: [0.04, 0, 0.04 * s], chest: [0, 0.07 * s, 0], hipsY: 0.014 * Math.abs(s) }, amt);
+	}
+	function applyPose(R, acc) {
+		for (var n in R.b) { var b = R.b[n], a = acc[n]; b.position.copy(R.rest[n]); if (a) b.rotation.set(a[0], a[1], a[2]); else b.rotation.set(0, 0, 0); }
+		var h = R.b.hips; if (h) { h.position.y += acc.hipsY || 0; h.position.z += acc.hipsZ || 0; }
+	}
+	function wrapA(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
+	/* A rigged move: turn to face the way, walk there (a knight leaps), fight if it takes a piece, step in, turn back.
+	   Returns the times (seconds) of each part; the victim falls at a.hit. */
+	function rigPlan(a, cap) {
+		var dx = sqX(a.to) - sqX(a.from), dz = sqZ(a.to) - sqZ(a.from), L = Math.hypot(dx, dz), knight = a.type === "N";
+		a.dx = dx / (L || 1); a.dz = dz / (L || 1); a.L = L;
+		a.stop = cap ? Math.max(0, L - 0.62) : L;
+		var tt = 0.22, tw = knight ? 0.55 + 0.05 * L : Math.min(1.9, 0.4 + 0.26 * a.stop), ta = cap ? 0.85 : 0, ts = cap ? 0.32 : 0, tb = 0.3;
+		a.T = [tt, tw, ta, ts, tb]; a.dur = (tt + tw + ta + ts + tb) * 1000;
+		a.hit = a.t0 + (tt + tw + ta * 0.5) * 1000;
+		var g = a.m, R = g.userData.rig, fwd = R ? R.fwd : (knight ? Math.PI / 2 : 0), rest = g.userData.restYaw || 0;
+		a.yaw = wrapA(Math.atan2(a.dx, a.dz) - fwd - rest);
+	}
+	function rigStep(a, now) {
+		var g = a.m, R = g.userData.rig, t = Math.max(0, (now - a.t0) / 1000), T = a.T, acc = {}, d = 0, yaw = 0, hop = 0, k;
+		var e1 = T[0], e2 = e1 + T[1], e3 = e2 + T[2], e4 = e3 + T[3], e5 = e4 + T[4];
+		if (t < e1) yaw = a.yaw * ease(t / e1);
+		else if (t < e2) {
+			k = (t - e1) / T[1]; var u = a.type === "N" ? ease(k) : pace(k); d = a.stop * u; yaw = a.yaw;
+			if (a.type === "N") hop = 0.9 * Math.sin(Math.PI * u);
+			if (R) walkPose(acc, R, d / 0.42 * Math.PI + (a.type === "N" ? k * 6 : 0), Math.min(1, k * 5, (1 - k) * 5));
+		} else if (t < e3) { d = a.stop; yaw = a.yaw; if (R && ATTACK[R.type]) { var A = ATTACK[R.type]; keyed(acc, [[0, null], [0.4, A[0]], [0.56, A[1]], [0.74, A[1]], [1, null]], (t - e2) / T[2]); } }
+		else if (t < e4) { k = (t - e3) / T[3]; d = a.stop + (a.L - a.stop) * ease(k); yaw = a.yaw; if (R) walkPose(acc, R, k * Math.PI * 2, Math.sin(Math.PI * k)); }
+		else { d = a.L; yaw = a.yaw * (1 - ease(Math.min(1, (t - e4) / T[4]))); }
+		g.position.set(sqX(a.from) + a.dx * d, hop, sqZ(a.from) + a.dz * d);
+		g.rotation.y = yaw;
+		if (R) applyPose(R, acc);
+		return t < e5;
+	}
+	/* the taken piece: knocked back as the blow lands, then sinks into the board */
+	function dieStep(v, now) {
+		var g = v.m, R = g.userData.rig, t = (now - v.t0) / 1000;
+		if (t < 0) return true;
+		var acc = {}, k = Math.min(1, t / 0.25), sink = Math.max(0, t - 0.45) / 0.6;
+		if (R) addPose(acc, POSE[R.kind === "horse" ? "hhit" : "hit"], ease(k)), applyPose(R, acc);
+		g.position.set(sqX(v.s) + v.dx * 0.12 * ease(k), -1.25 * ease(Math.min(1, sink)), sqZ(v.s) + v.dz * 0.12 * ease(k));
+		g.rotation.set(0, 0, 0); g.rotateOnWorldAxis(new THREE.Vector3(v.dz, 0, -v.dx), 0.45 * ease(k) + 0.6 * ease(Math.min(1, sink)));
+		return t < 1.1;
 	}
 	function makePiece(type, mats) {
 		if (mats.models && (mats.modelDir || MODELS3D.indexOf((type === type.toUpperCase() ? "w" : "b") + type.toUpperCase()) >= 0)) return makeModel(type, mats);
@@ -1280,7 +1379,7 @@
 		this.markG = new THREE.Group(); this.scene.add(this.markG);
 		this.pieceG = new THREE.Group(); this.scene.add(this.pieceG);
 		this.pieces = new Array(64); this.moves = []; this.pos = null;
-		this.w = 300; this.h = 300; this.raf = 0; this.anims = [];
+		this.w = 300; this.h = 300; this.raf = 0; this.anims = []; this.dying = [];
 		this.buildMats(); this.buildBoard(); this.buildMarkers();
 		this.setRoom("club");
 	}
@@ -1293,7 +1392,7 @@
 		if (this.mats) ["w", "b", "accW", "accB"].forEach(function (k) { this.mats[k].dispose(); }, this);
 		this.look = L;
 		this.mats = { w: keep(new THREE.MeshStandardMaterial(L.w)), b: keep(new THREE.MeshStandardMaterial(L.b)), accW: keep(std(L.accW, 0.4)), accB: keep(std(L.accB, 0.4)) };
-		var self = this; this.mats.sprites = !!L.sprites; this.mats.models = !!L.models; this.mats.sprDir = L.sprDir || ""; this.mats.sprAr = L.sprAr || 0; this.mats.modelDir = L.modelDir || ""; this.mats.redraw = function () { self.render(); };
+		var self = this; this.mats.sprites = !!L.sprites; this.mats.models = !!L.models; this.mats.sprDir = L.sprDir || ""; this.mats.sprAr = L.sprAr || 0; this.mats.modelDir = L.modelDir || ""; this.mats.rig = L.rig || ""; this.mats.redraw = function () { self.render(); };
 	};
 	View.prototype.buildBoard = function () {
 		var L = this.look, g = this.boardG, coords = this.coords;
@@ -1356,25 +1455,36 @@
 		p = p || {}; var b = p.b || [], old = this.pieces, next = new Array(64), used = [], self = this, i;
 		var flipChanged = !!p.flip !== this.flip; this.flip = !!p.flip;
 		function take(s) { var m = old[s]; if (m && used.indexOf(m) < 0) { used.push(m); return m; } return null; }
-		function placeAt(m, s) { m.position.set(sqX(s), 0, sqZ(s)); }
-		this.anims = this.anims.filter(function (a) { placeAt(a.m, a.to); return false; });   // finish anything still sliding
-		var A = p.anim && !REDUCED ? [[p.anim.f, p.anim.t]].concat(p.anim.rf >= 0 && p.anim.rt >= 0 && p.anim.rf !== undefined ? [[p.anim.rf, p.anim.rt]] : []) : [];
+		function placeAt(m, s) { m.position.set(sqX(s), 0, sqZ(s)); m.rotation.set(0, 0, 0); if (m.userData.rig) applyPose(m.userData.rig, {}); }
+		var rigged = !!this.mats.rig, now = performance.now(), start = now, A = p.anim && !REDUCED ? [[p.anim.f, p.anim.t]].concat(p.anim.rf >= 0 && p.anim.rt >= 0 && p.anim.rf !== undefined ? [[p.anim.rf, p.anim.rt]] : []) : [];
+		/* Rigged figures take a few seconds to walk and fight, so a move that comes in meanwhile (the computer's reply) waits
+		   for the one playing; the other sets just finish what is still sliding. */
+		if (!rigged || flipChanged) this.anims = this.anims.filter(function (a) { placeAt(a.m, a.to); return false; });
+		this.anims.forEach(function (a) { start = Math.max(start, a.t0 + a.dur + 80); });
+		var victim = rigged && A.length && old[A[0][1]] && old[A[0][0]] !== old[A[0][1]] ? old[A[0][1]] : null;
 		A.forEach(function (mv) {
 			var f = mv[0], t = mv[1];
 			if (f < 0 || t < 0 || !b[t]) return;
 			var m = old[f] && old[f].userData.type === b[t] ? take(f) : null;
+			if (m) self.anims = self.anims.filter(function (a) { if (a.m !== m) return true; placeAt(m, a.to); return false; });
 			if (!m) { m = makePiece(b[t], self.mats); self.pieceG.add(m); }
 			next[t] = m; placeAt(m, f);
-			var knight = b[t].toUpperCase() === "N";
-			self.anims.push({ m: m, from: f, to: t, t0: performance.now() + (mv === A[1] ? 60 : 0), dur: knight ? 300 : 230 + 12 * Math.hypot(sqX(t) - sqX(f), sqZ(t) - sqZ(f)), hop: knight ? 0.9 : 0 });
+			var knight = b[t].toUpperCase() === "N", a = { m: m, from: f, to: t, type: b[t].toUpperCase(), t0: (rigged ? start : now) + (mv === A[1] ? 60 : 0), dur: knight ? 300 : 230 + 12 * Math.hypot(sqX(t) - sqX(f), sqZ(t) - sqZ(f)), hop: knight ? 0.9 : 0 };
+			if (rigged) { a.rig = true; rigPlan(a, mv === A[0] && !!victim); if (mv === A[0] && victim) self.dying.push({ m: victim, s: t, t0: a.hit, dx: a.dx, dz: a.dz }); }
+			self.anims.push(a);
 		});
+		var moving = this.anims.map(function (a) { return a.m; });
 		for (i = 0; i < 64; i++) {
 			if (next[i] || !b[i]) continue;
 			var m = old[i] && old[i].userData.type === b[i] ? take(i) : null;
 			if (!m) { m = makePiece(b[i], this.mats); this.pieceG.add(m); }
-			placeAt(m, i); next[i] = m;
+			if (moving.indexOf(m) < 0) placeAt(m, i);
+			next[i] = m;
 		}
-		old.forEach(function (m) { if (m && used.indexOf(m) < 0 && next.indexOf(m) < 0) self.pieceG.remove(m); });
+		// a walk still playing whose piece is gone or elsewhere now (undo, a new game) is dropped
+		this.anims = this.anims.filter(function (a) { if (next[a.to] === a.m || a.m === victim) return true; if (next.indexOf(a.m) >= 0) placeAt(a.m, next.indexOf(a.m)); return false; });
+		var dyingM = this.dying.map(function (v) { return v.m; });
+		old.forEach(function (m) { if (m && used.indexOf(m) < 0 && next.indexOf(m) < 0 && dyingM.indexOf(m) < 0) self.pieceG.remove(m); });
 		this.pieces = next; this.pos = p;
 		if (this.look3 && next.indexOf(this.look3.obj) < 0) this.endLook();   // the piece looked at was taken
 		this.markers(p);
@@ -1384,6 +1494,7 @@
 	View.prototype.rebuildPieces = function () {
 		var b = this.pos ? this.pos.b : null;
 		this.pieces.forEach(function (m) { if (m) this.pieceG.remove(m); }, this);
+		this.dying.forEach(function (v) { this.pieceG.remove(v.m); }, this); this.dying = []; this.anims = [];
 		this.pieces = new Array(64);
 		if (this.pos) this.setPosition({ b: b, flip: this.flip, last: this.pos.last, check: this.pos.check, sel: this.pos.sel, targets: this.pos.targets });
 	};
@@ -1526,12 +1637,15 @@
 		if (this.dead) return;
 		var now = performance.now(), busy = false;
 		this.anims = this.anims.filter(function (a) {
+			if (a.rig) return rigStep(a, instant ? a.t0 + a.dur + 1 : now);
 			var k = Math.max(0, Math.min(1, (now - a.t0) / a.dur)), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 			if (instant) e = k = 1;
 			a.m.position.set(sqX(a.from) + (sqX(a.to) - sqX(a.from)) * e, a.hop * Math.sin(Math.PI * e), sqZ(a.from) + (sqZ(a.to) - sqZ(a.from)) * e);
 			return k < 1;
 		});
-		if (this.anims.length) busy = true;
+		var pg = this.pieceG;
+		this.dying = this.dying.filter(function (v) { if (dieStep(v, instant ? v.t0 + 2000 : now)) return true; pg.remove(v.m); return false; });
+		if (this.anims.length || this.dying.length) busy = true;
 		var tg = this.camTarget(), cur = this.cur, k = instant || REDUCED ? 1 : 0.16, moving = false;
 		[["eye", tg.eye], ["look", tg.look], ["up", tg.up]].forEach(function (a) { var v = cur[a[0]]; if (v.distanceTo(a[1]) > 0.002) { v.lerp(a[1], k); moving = true; } else v.copy(a[1]); });
 		this.cam.position.copy(cur.eye); this.cam.up.copy(cur.up).normalize(); this.cam.lookAt(cur.look);
