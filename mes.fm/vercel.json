@@ -99,7 +99,7 @@
     { "source": "/:k(ai-text-detector|ai-writing-detector|chatgpt-detector|gpt-detector|gptzero|gptzero-alternative|ai-essay-checker)", "destination": "/ai-detector?tab=text", "permanent": true },
     { "source": "/:k(ai-video-detector|deepfake-detector|deepfake-checker|sora-detector)", "destination": "/ai-detector?tab=vid", "permanent": true },
     { "source": "/:k(was-it-copied|copy-checker|plagiarism-checker|copied-checker|is-it-copied)", "destination": "/ai-detector#copied", "permanent": true },
-    { "source": "/:k(ai-image|ai-images|ai-picture)", "destination": "/ai?tab=img", "permanent": true },
+    { "source": "/:k(ai-image|ai-images|ai-picture|ai-photo-generator|ai-image-generator|ai-picture-generator|ai-art|ai-art-generator|text-to-image|image-generator|photo-generator|ai-photo|free-ai-image-generator)", "destination": "/ai?tab=img", "permanent": true },
     { "source": "/:k(ai-video|ai-videos|grok-video|grok-imagine)", "destination": "/ai?tab=vid", "permanent": true },
     { "source": "/ai/:lang(es|pt|fr|de|tr|ru|zh|hi|id|vi|ar|fa)", "destination": "/ai-:lang", "permanent": true },
     { "source": "/:k(ia|chat-ia|ia-espanol|ai-spanish|ai-espanol)", "destination": "/ai-es", "permanent": true },
