@@ -2501,7 +2501,9 @@
 			style: si ? si.a.name : "", rowStripes: si ? on(si.a.showRowStripes, false) : false, colStripes: si ? on(si.a.showColumnStripes, false) : false,
 			firstCol: si ? on(si.a.showFirstColumn, false) : false, lastCol: si ? on(si.a.showLastColumn, false) : false,
 			columns: kids(kid(x, "tableColumns"), "tableColumn").map(function (c) { return c.a.name; }),
-			filter: !!kid(x, "autoFilter")
+			filter: !!kid(x, "autoFilter"),
+			// the filter saved with the table (Excel hid the other rows): [{c: sheet column, vals: [lower-case texts], blank}]
+			fcols: (function () { var af = kid(x, "autoFilter"); if (!af) return []; return kids(af, "filterColumn").map(function (fc) { var fs = kid(fc, "filters"); if (!fs) return null; return { c: g.s.c + (+fc.a.colId || 0), vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) }; }).filter(Boolean); })()
 		};
 	}
 
@@ -5021,7 +5023,9 @@
 	function computeView(keep) {
 		setFrozen();
 		var v = vstate(), d = data(), hid = !S.showHidden && hiddenCounts().r > 0, ar = keep ? actualRow(sel.ar) : null;
-		var rows = X.viewRows({ nrows: nRows, header: base, sort: v.sort, filters: v.filters, hidden: hid ? rowHid : null,
+		var tf = v.tov ? Object.keys(v.tov).map(function (k) { return v.tov[k]; }) : [];
+		var hidFn = function (r) { if (!rowHid(r)) return false; for (var i = 0; i < tf.length; i++) if (r >= tf[i][0] && r <= tf[i][1]) return false; return true; };
+		var rows = X.viewRows({ nrows: nRows, header: base, sort: v.sort, filters: v.filters, hidden: hid ? hidFn : null,
 			value: function (r, c) { var row = d[r]; return X.cellValue(row ? row[c] : undefined); },
 			text: function (r, c) { var row = d[r]; return disp(row ? row[c] : undefined); } });
 		if (rows && base) rows.splice(0, base);
@@ -5068,7 +5072,7 @@
 	$("xl-fadd").onclick = addFilter;
 	$("xl-fval").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addFilter(); } });
 	$("xl-fchips").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; var v = vstate(), w = b.getAttribute("data-rm"); if (w === "sort") v.sort = null; else v.filters.splice(+w, 1); computeView(true); });
-	$("xl-fclear").onclick = function () { var v = vstate(); v.sort = null; v.filters = []; computeView(true); };
+	$("xl-fclear").onclick = function () { var v = vstate(); v.sort = null; v.filters = []; v.tov = null; computeView(true); };
 	// freeze panes: top row, first column, at the selected cell, as in the file, or none
 	function setFreeze(kind) {
 		if (!wb) return;
@@ -5217,6 +5221,33 @@
 		var dr = +t.getAttribute("data-dr");
 		if (e.shiftKey) { sel.fr = dr; } else { sel.ar = sel.fr = dr; }
 		sel.ac = 0; sel.fc = Math.max(0, Math.max(nCols, 1) - 1); sel.mode = "row"; clampSel(); showActive(); render();
+		headDrag(e, "row");
+	}
+	// drag along the row numbers / column letters to select several rows / columns (like Excel); past the edge the grid scrolls
+	function headDrag(e, kind) {
+		var lastX = e.clientX, lastY = e.clientY, timer = 0;
+		var pick = function () {
+			var el = document.elementFromPoint(lastX, lastY), h = el && el.closest && el.closest(kind === "row" ? "[data-dr]" : "#xl-colh [data-c]");
+			var b = scroll.getBoundingClientRect();
+			if (!h) {   // pointer beyond the header: use the row / column at the grid's edge
+				var probe = kind === "row" ? document.elementFromPoint(b.left - 8, Math.max(b.top + 2, Math.min(b.bottom - 2, lastY))) : document.elementFromPoint(Math.max(b.left + 2, Math.min(b.right - 2, lastX)), b.top - 8);
+				h = probe && probe.closest && probe.closest(kind === "row" ? "[data-dr]" : "#xl-colh [data-c]");
+			}
+			if (h) {
+				if (kind === "row") { var dr = +h.getAttribute("data-dr"); if (dr !== sel.fr) { sel.fr = dr; clampSel(); showActive(); render(); } }
+				else { var c = +h.getAttribute("data-c"); if (c !== sel.fc) { sel.fc = c; clampSel(); showActive(); render(); } }
+			}
+			var dy = kind === "row" ? (lastY > b.bottom ? lastY - b.bottom : lastY < b.top ? lastY - b.top : 0) : 0;
+			var dx = kind === "col" ? (lastX > b.right ? lastX - b.right : lastX < b.left ? lastX - b.left : 0) : 0;
+			if ((dy || dx) && !timer) timer = setInterval(function () {
+				var bb = scroll.getBoundingClientRect(), ddy = kind === "row" ? (lastY > bb.bottom ? lastY - bb.bottom : lastY < bb.top ? lastY - bb.top : 0) : 0, ddx = kind === "col" ? (lastX > bb.right ? lastX - bb.right : lastX < bb.left ? lastX - bb.left : 0) : 0;
+				if (!ddy && !ddx) { clearInterval(timer); timer = 0; return; }
+				scroll.scrollTop += Math.max(-60, Math.min(60, ddy)); scroll.scrollLeft += Math.max(-60, Math.min(60, ddx)); requestAnimationFrame(pick);
+			}, 40);
+		};
+		var mv = function (ev) { lastX = ev.clientX; lastY = ev.clientY; pick(); };
+		var up = function () { clearInterval(timer); document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); };
+		document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
 	}
 	$("xl-rowh").addEventListener("pointerdown", rowHeadDown);
 	$("xl-rowh").addEventListener("dblclick", rowRzDbl);
@@ -5242,6 +5273,7 @@
 		var col = +t.getAttribute("data-c"), last = Math.max(minRow(), dataN() - 1);
 		if (e.shiftKey) sel.fc = col; else { sel.ac = sel.fc = col; }
 		sel.ar = minRow(); sel.fr = Math.max(last, minRow()); sel.mode = "col"; clampSel(); showActive(); render();
+		headDrag(e, "col");
 	});
 	$("xl-colh").addEventListener("pointermove", function (e) {
 		if (!rz) return;
@@ -6438,6 +6470,19 @@
 	// header ▾ of a table: sort, then an Excel-style list of the column's values to tick (a view: the file's cells are not hidden or changed)
 	// filtering a table keeps the view where it is: the table's heading row stays at the same place on screen
 	// (it used to jump to the top of the sheet)
+	// a table filtered in the file: Excel saved those rows as hidden. Once a filter of that table is changed here, the file's
+	// filters of its other columns become filters of this view, and the table's rows are judged by them, not by the hidden flag
+	function tableFiltered(t) { var o = vstate().tov; return !!(o && o[t.name]); }
+	function fileFilters(t, c, r1, r2) {
+		if (tableFiltered(t) || !t.fcols || !t.fcols.length) return;
+		var vs = vstate(), d = data(); (vs.tov || (vs.tov = {}))[t.name] = [r1, r2];
+		t.fcols.forEach(function (f) {
+			if (f.c === c) return;
+			var seen = {}, all = 0, keep = [];
+			for (var r = r1; r <= r2; r++) { var tx = String(disp(d[r] ? d[r][f.c] : undefined)).trim(); if (tx in seen) continue; seen[tx] = 1; all++; if (f.vals.indexOf(tx.toLowerCase()) >= 0 || (tx === "" && f.blank)) keep.push(tx); }
+			vs.filters.push({ c: f.c, op: "in", vals: keep, t: t.name, r1: r1, r2: r2, v: keep.length + " of " + all + " values" });
+		});
+	}
 	function tableView(t, c) {
 		var hr = t.g.s.r, I = scrollInfo(), d0 = hr >= base ? displayRow(hr) : null, off = d0 != null ? YD(d0) - I.P : null, st0 = scroll.scrollTop;
 		var gy0 = scroll.getBoundingClientRect().top;   // the filter line above the grid may appear / go: keep the grid still on the page too
@@ -6459,11 +6504,12 @@
 		var cname = String((t.columns && t.columns[c - t.g.s.c]) || X.colName(c)).replace(/_x([0-9a-fA-F]{4})_/g, function (m, h) { var ch = String.fromCharCode(parseInt(h, 16)); return /[\r\n\t]/.test(ch) ? " " : ch; }).replace(/\s+/g, " ");
 		var r1 = t.g.s.r + (t.header ? 1 : 0), r2 = t.g.e.r - (t.totals ? 1 : 0), d = data();
 		var v = vstate(), cur = null; (v.filters || []).forEach(function (f) { if (f.c === c && f.t === t.name) cur = f; });
+		var fileF = !cur && !tableFiltered(t) && t.fcols ? t.fcols.filter(function (f) { return f.c === c; })[0] : null;   // the filter saved in the file (Excel hid those rows)
 		var counts = {}, order = [];
 		for (var r = r1; r <= r2; r++) { var tx = String(disp(d[r] ? d[r][c] : undefined)).trim(); if (!(tx in counts)) { counts[tx] = 0; order.push({ t: tx, v: X.cellValue(d[r] ? d[r][c] : undefined) }); } counts[tx]++; }
 		var rk = function (o) { return o.t === "" ? 3 : typeof o.v === "number" ? 0 : 1; };
 		order.sort(function (a, b) { var ra = rk(a), rb = rk(b); if (ra !== rb) return ra - rb; return ra === 0 ? a.v - b.v : a.t.toLowerCase().localeCompare(b.t.toLowerCase()); });
-		var tick = {}; order.forEach(function (o) { tick[o.t] = !cur || cur.op !== "in" || cur.vals.indexOf(o.t) >= 0; });
+		var tick = {}; order.forEach(function (o) { tick[o.t] = fileF ? fileF.vals.indexOf(o.t.toLowerCase()) >= 0 || (o.t === "" && fileF.blank) : !cur || cur.op !== "in" || cur.vals.indexOf(o.t) >= 0; });
 		var m = document.createElement("div"); m.className = "xl-menu xl-tfmenu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Sort and filter " + cname);
 		m.innerHTML = '<div class="xl-tfh">' + esc(cname) + '</div><button type="button" data-a="asc"><b>Sort A to Z</b><small>smallest first</small></button><button type="button" data-a="desc"><b>Sort Z to A</b><small>largest first</small></button>' +
 			(cur ? '<button type="button" data-a="clear"><b>Clear filter from “' + esc(cname) + '”</b></button>' : "") +
@@ -6487,7 +6533,7 @@
 		});
 		var apply = function () {
 			var vals = order.filter(function (o) { return tick[o.t]; }).map(function (o) { return o.t; });
-			var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); });
+			fileFilters(t, c, r1, r2); var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); });
 			if (vals.length < order.length) vs.filters.push({ c: c, op: "in", vals: vals, t: t.name, r1: r1, r2: r2, v: vals.length + " of " + order.length + " values" });
 			tableView(t, c); renderFilterBar(); status();
 		};
@@ -6500,8 +6546,8 @@
 			if (a === "ok") { closeTf(); apply(); return; }
 			closeTf();
 			if (a === "asc") sortTable(t, c, 1); else if (a === "desc") sortTable(t, c, -1);
-			else if (a === "contains") { var val = window.prompt("Show only the rows where " + cname + " contains:", ""); if (val) { var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); vs.filters.push({ c: c, op: "contains", v: val, t: t.name, r1: r1, r2: r2 }); tableView(t, c); renderFilterBar(); } }
-			else if (a === "clear") { var v2 = vstate(); v2.filters = v2.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); tableView(t, c); renderFilterBar(); }
+			else if (a === "contains") { var val = window.prompt("Show only the rows where " + cname + " contains:", ""); if (val) { fileFilters(t, c, r1, r2); var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); vs.filters.push({ c: c, op: "contains", v: val, t: t.name, r1: r1, r2: r2 }); tableView(t, c); renderFilterBar(); } }
+			else if (a === "clear") { fileFilters(t, c, r1, r2); var v2 = vstate(); v2.filters = v2.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); tableView(t, c); renderFilterBar(); }
 		});
 		setTimeout(function () { var f = m.querySelector("button"); if (f) f.focus(); }, 0);
 		m.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeTf(); scroll.focus({ preventScroll: true }); } else if (e.key === "Enter" && e.target === q) { e.preventDefault(); closeTf(); apply(); } });

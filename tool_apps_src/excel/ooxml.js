@@ -416,7 +416,9 @@
 			style: si ? si.a.name : "", rowStripes: si ? on(si.a.showRowStripes, false) : false, colStripes: si ? on(si.a.showColumnStripes, false) : false,
 			firstCol: si ? on(si.a.showFirstColumn, false) : false, lastCol: si ? on(si.a.showLastColumn, false) : false,
 			columns: kids(kid(x, "tableColumns"), "tableColumn").map(function (c) { return c.a.name; }),
-			filter: !!kid(x, "autoFilter")
+			filter: !!kid(x, "autoFilter"),
+			// the filter saved with the table (Excel hid the other rows): [{c: sheet column, vals: [lower-case texts], blank}]
+			fcols: (function () { var af = kid(x, "autoFilter"); if (!af) return []; return kids(af, "filterColumn").map(function (fc) { var fs = kid(fc, "filters"); if (!fs) return null; return { c: g.s.c + (+fc.a.colId || 0), vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) }; }).filter(Boolean); })()
 		};
 	}
 
