@@ -2453,7 +2453,17 @@
 		var v = vstate(), cur = null; (v.filters || []).forEach(function (f) { if (f.c === c && f.t === t.name) cur = f; });
 		var fileF = !cur && !tableFiltered(t) && t.fcols ? t.fcols.filter(function (f) { return f.c === c; })[0] : null;   // the filter saved in the file (Excel hid those rows)
 		var counts = {}, order = [];
-		for (var r = r1; r <= r2; r++) { var tx = String(disp(d[r] ? d[r][c] : undefined)).trim(); if (!(tx in counts)) { counts[tx] = 0; order.push({ t: tx, v: X.cellValue(d[r] ? d[r][c] : undefined) }); } counts[tx]++; }
+		// like Excel, the list holds only the values of rows the table's other filters let through (the view's, or the file's
+		// until a filter of this table is changed here)
+		var others = (v.filters || []).filter(function (f) { return f.t === t.name && f.c !== c; });
+		var fileOthers = !tableFiltered(t) && t.fcols ? t.fcols.filter(function (f) { return f.c !== c; }) : [];
+		var passes = function (r) {
+			var row = d[r];
+			for (var i = 0; i < others.length; i++) { var f = others[i]; if (!X.matchFilter(X.cellValue(row ? row[f.c] : undefined), disp(row ? row[f.c] : undefined), f)) return false; }
+			for (var j = 0; j < fileOthers.length; j++) { var g = fileOthers[j], tg = String(disp(row ? row[g.c] : undefined)).trim(); if (!(g.vals.indexOf(tg.toLowerCase()) >= 0 || (tg === "" && g.blank))) return false; }
+			return true;
+		};
+		for (var r = r1; r <= r2; r++) { if (!passes(r)) continue; var tx = String(disp(d[r] ? d[r][c] : undefined)).trim(); if (!(tx in counts)) { counts[tx] = 0; order.push({ t: tx, v: X.cellValue(d[r] ? d[r][c] : undefined) }); } counts[tx]++; }
 		var rk = function (o) { return o.t === "" ? 3 : typeof o.v === "number" ? 0 : 1; };
 		order.sort(function (a, b) { var ra = rk(a), rb = rk(b); if (ra !== rb) return ra - rb; return ra === 0 ? a.v - b.v : a.t.toLowerCase().localeCompare(b.t.toLowerCase()); });
 		var tick = {}; order.forEach(function (o) { tick[o.t] = fileF ? fileF.vals.indexOf(o.t.toLowerCase()) >= 0 || (o.t === "" && fileF.blank) : !cur || cur.op !== "in" || cur.vals.indexOf(o.t) >= 0; });
