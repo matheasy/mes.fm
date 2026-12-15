@@ -113,11 +113,11 @@
 		if (lv) act = M.ch && M.ch.early ? earlyGuess(n) : B.aiKeeper(setup, shot, lv, M.seed, n);
 		start(setup, shot, act, false);
 	}
-	function earlyGuess(n) { var r = B.rng(M.seed + "|eg|" + n); var s = r() < 0.5 ? -1 : 1; return { tx: Math.round(s * (240 + r() * 60)), tz: 60, d: 0 }; }
+	function earlyGuess(n) { var r = B.rng(M.seed + "|eg|" + n); var s = r() < 0.5 ? -1 : 1; return { tx: Math.round(s * (240 + r() * 60)), tz: 60, d: 0, v: 1 }; }
 	/* the keeper (guess mode) presses Ready */
 	function keeperReady() {
 		if (ph !== "keep") return;
-		var act = S.when < 0 ? B.STAY : { tx: Math.round(dive.x * 100), tz: Math.round(dive.z * 100), d: +S.when };
+		var act = S.when < 0 ? B.STAY1 : { tx: Math.round(dive.x * 100), tz: Math.round(dive.z * 100), d: +S.when, v: 1 };
 		if (mode === "online") return onKeep(act);
 		if (mode === "hive") return hiveKeep(act);
 		start(curSetup(), M.pendShot, act, false);
@@ -178,7 +178,7 @@
 	function liveDive(x, z) {
 		if (!A || !A.live || A.act) return;
 		var d = Math.max(0, Math.round(A.t * 1000));
-		A.act = { tx: Math.round(clamp(x, -5.5, 5.5) * 100), tz: Math.round(clamp(z, 0, 3) * 100), d: d };
+		A.act = { tx: Math.round(clamp(x, -5.5, 5.5) * 100), tz: Math.round(clamp(z, 0, 3) * 100), d: d, v: 1 };
 		A.sim = B.simulate(A.setup, A.shot, A.act, { frames: true });
 		dive = { x: x, z: z };
 	}
@@ -191,10 +191,15 @@
 		if (A.live && !A.act && A.t >= -0.05) sp *= REACT[S.react] || 1;
 		A.t += dt * sp;
 		if (!A.kicked && A.t >= 0) { A.kicked = true; sfx("kick", A.shot.spd / 100); }
-		while (A.sim.ev && A.evI < A.sim.ev.length && A.sim.ev[A.evI][0] <= A.t) { var ev = A.sim.ev[A.evI++][1]; sfx(ev === "goal" ? "net" : ev); }
+		while (A.sim.ev && A.evI < A.sim.ev.length && A.sim.ev[A.evI][0] <= A.t) { var ev = A.sim.ev[A.evI++][1]; sfx(ev === "goal" ? "net" : ev === "catch" ? "keeper" : ev); }
 		if (A.t >= A.sim.t + 0.15) { A.t = A.sim.t; endKick(); return; }
 		draw();
 		requestAnimationFrame(tick);
+	}
+	/* the moving keeper caught the ball (it sits in his gloves from that moment) */
+	function caughtNow() {
+		var sm2 = A ? A.sim : ph === "result" && last ? last.sim : null;
+		return !!(sm2 && sm2.ev && sm2.ev.some(function (e) { return e[1] === "catch" && (!A || e[0] <= A.t); }));
 	}
 	function ballAt(sim, t) {
 		var f = sim.frames, n = f.length / 3, u = Math.max(0, t) / B.FRAME_S, i = Math.min(n - 1, Math.floor(u)), j = Math.min(n - 1, i + 1), a = u - i;
@@ -202,7 +207,7 @@
 	}
 	function endKick() {
 		var a = A; a.done = true;
-		var r = a.sim, act = a.act || B.STAY;
+		var r = a.sim, act = a.act || B.STAY1;
 		last = a;
 		if (a.onEnd) { a.onEnd(r); return; }
 		var who = humanKicks(), n = kickN();
@@ -688,7 +693,7 @@
 			setup: s, wall: A ? A.wall : B.wallSpots(s), lift: A ? B.wallLift(s, Math.max(0, A.t)) : 0, ball: bp, keeper: k, kicker: prog, flying: !!(A && A.t > 0),
 			guide: gp ? gp.pts : null, aim: ph === "aim" ? aim : null, dive: ph === "keep" ? dive : (A && A.act && A.act.d >= 0 ? { x: A.act.tx / 100, z: A.act.tz / 100 } : null),
 			targets: M && M.kind === "target" ? B.TARGETS : M && M.ch && M.ch.tgt ? [M.ch.tgt] : null, cam: S.cam, dark: dark(), foot: S.foot,
-			t: A ? A.t : ph === "result" && last ? 9 : 0, anim: !!A, run: A ? A.run || RUN : RUN, settle: !A && ph === "result" && !!last, res: last && ph === "result" ? last.sim.res : null, charge: charge ? charge.v : 0
+			t: A ? A.t : ph === "result" && last ? 9 : 0, anim: !!A, run: A ? A.run || RUN : RUN, settle: !A && ph === "result" && !!last, caught: caughtNow(), res: last && ph === "result" ? last.sim.res : null, charge: charge ? charge.v : 0
 		});
 		$("fk-camreset").hidden = !v3.isFree();
 		if (!(S.dim === "3d" && v3 && mode === "local" && M && M.v === "PF")) placeOverlays(0, 0, null);

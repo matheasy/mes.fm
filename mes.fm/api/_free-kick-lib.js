@@ -129,15 +129,19 @@
 		if (Math.abs(o.yaw) > L.yaw || o.pitch < L.pmin || o.pitch > L.pmax || o.spd < L.smin || o.spd > L.smax || Math.abs(o.side) > L.spin || Math.abs(o.top) > L.spin) return null;
 		return o;
 	};
-	B.actStr = function (o) { return [i36(o.tx | 0), i36(o.tz | 0), i36(o.d | 0)].join("~"); };
+	// act v (4th field, optional): 1 = the moving keeper (side steps, smothers, catches). Acts with 3 fields are the first
+	// keeper model, kept exactly so games saved before it still replay the same.
+	B.actStr = function (o) { var a = [i36(o.tx | 0), i36(o.tz | 0), i36(o.d | 0)]; if (o.v) a.push(i36(o.v | 0)); return a.join("~"); };
 	B.actParse = function (str) {
-		var f = ints(str, 3);
-		if (!f) return null;
+		var f = ints(str, 3) || ints(str, 4);
+		if (!f || (f.length === 4 && f[3] !== 1)) return null;
 		var o = { tx: f[0], tz: f[1], d: f[2] };
+		if (f.length === 4) o.v = 1;
 		if (Math.abs(o.tx) > 600 || o.tz < 0 || o.tz > 320 || o.d < -1 || o.d > 3000) return null;
 		return o;
 	};
 	B.STAY = { tx: 0, tz: 0, d: -1 };
+	B.STAY1 = { tx: 0, tz: 0, d: -1, v: 1 };
 
 	/* ======================================================= set pieces ======================================================= */
 	B.inBox = function (x, y) { return Math.abs(x) < G.boxX && y < G.boxY; };
@@ -215,8 +219,9 @@
 		if (d > lim) { tx = kx + dx * lim / d; tz = 1.0 + dz * lim / d; }
 		return { x: tx, z: clamp(tz, 0.12, 2.5) };
 	};
-	/** keeper pose at time t: {ax, az (feet end), hx, hz (hands end), y, s (0 standing .. 1 dive done), dive} */
+	/** keeper pose at time t: {ax, az (feet end), hx, hz (hands end), y, s (0 standing .. 1 dive done), dive, mode} */
 	B.keeperAt = function (s, act, t) {
+		if (act && act.v === 1) return keeperAt1(s, act, t);
 		var kx = s.kx || 0, y = G.keeperY;
 		var stand = { ax: kx, az: 0.2, hx: kx, hz: 1.75, y: y, s: 0, dive: false, vx: 0, vz: 0 };
 		if (!act || act.d < 0) return stand;
@@ -233,6 +238,44 @@
 		var ax = kx + (fx - kx) * e, az = 0.2 + (fz - 0.2) * e;
 		return { ax: ax, az: az, hx: hx, hz: hz, y: y, s: e, dive: true };
 	};
+
+	/* The moving keeper (act v 1). After the reaction time `d` he does one of three things, by where the target is:
+	   - step: the target is within reach of a side step (|dx| <= 1.15 m, not on the grass): he shuffles sideways, stays on his
+	     feet, both hands go to the ball (a small jump for a high one). The body capsule stays upright under him.
+	   - low: a low ball close to him (z < 0.55, |dx| <= 1.9 m): he collapses sideways onto it (smother), fast.
+	   - dive: anything further: a short push-off step to that side, then the dive of the first model (same reach and timing).
+	   The hands end is the middle of the two gloves (h1 / h2 = each glove). Catches are decided in simulate. */
+	B.STEP = { reach: 1.15, base: 0.1, perM: 0.2, handT: 0.16, lowZ: 0.55, lowReach: 1.9 };
+	function keeperAt1(s, act, t) {
+		var kx = s.kx || 0, y = G.keeperY, K = B.KEEPER, ST = B.STEP;
+		var stand = { ax: kx, az: 0.2, hx: kx, hz: 1.75, y: y, s: 0, dive: false, vx: 0, vz: 0, mode: "stand", bx: kx, jz: 0, h1: [kx - 0.45, 1.3], h2: [kx + 0.45, 1.3] };
+		if (!act || act.d < 0) return stand;
+		var t0 = act.d / 1000;
+		if (t <= t0) return stand;
+		var T = B.keeperTarget(s, act), dx = T.x - kx, adx = dx < 0 ? -dx : dx, sg = dx < 0 ? -1 : 1, el = t - t0;
+		if (adx <= ST.reach && T.z >= ST.lowZ) {
+			// side step: the body moves so the ball is just in front of his chest, hands meet it
+			var bxT = kx + clamp(dx - sg * 0.18, -ST.reach, ST.reach), bd = bxT - kx, abd = bd < 0 ? -bd : bd;
+			var dur = ST.base + ST.perM * abd, u = clamp(el / dur, 0, 1), e = u * u * (3 - 2 * u);
+			var bx = kx + bd * e, jz = T.z > 1.95 ? clamp(T.z - 1.95, 0, 0.45) * clamp(el / 0.22, 0, 1) : 0;
+			var uh = clamp(el / ST.handT, 0, 1), eh = uh * uh * (3 - 2 * uh);
+			var hx = kx + (T.x - kx) * eh, hz = 1.3 + (T.z - 1.3) * eh, sp = 0.45 + (0.11 - 0.45) * eh;
+			return { ax: bx, az: 0.2 + jz, hx: hx, hz: hz, y: y, s: e, dive: false, mode: "step", bx: bx, jz: jz, h1: [hx - sp, hz], h2: [hx + sp, hz] };
+		}
+		var low = T.z < ST.lowZ && adx <= ST.lowReach;
+		var h0x = kx, h0z = 1.45, ddx = T.x - h0x, ddz = T.z - h0z, dist = Math.sqrt(ddx * ddx + ddz * ddz);
+		var dur2 = low ? K.base * 0.8 + K.perM * 0.85 * dist : K.base + K.perM * dist;
+		var u2 = clamp(el / dur2, 0, 1), e2 = u2 * u2 * (3 - 2 * u2);
+		var hx2 = h0x + ddx * e2, hz2 = h0z + ddz * e2;
+		var len = low ? 1.5 : 1.75;
+		var b2x = T.x - kx, b2z = T.z - 0.4, bl = Math.sqrt(b2x * b2x + b2z * b2z) || 1;
+		var fx = T.x - len * b2x / bl, fz = Math.max(0.1, T.z - len * b2z / bl);
+		// the push-off step: the feet end moves sideways first (0.3 m), then follows the dive
+		var st = clamp(el / 0.1, 0, 1), stepX = kx + sg * 0.3 * st * (1 - e2);
+		var ax = stepX + (fx - stepX) * e2, az = 0.2 + (fz - 0.2) * e2;
+		var g2 = 0.11 * (1 - e2) + 0.06;
+		return { ax: ax, az: az, hx: hx2, hz: hz2, y: y, s: e2, dive: true, mode: low ? "low" : "dive", bx: ax, jz: 0, h1: [hx2 - g2, hz2], h2: [hx2 + g2, hz2] };
+	}
 
 	/* ======================================================= the simulation ======================================================= */
 	var DT = 0.001, FRAME = 10, MAXT = 6;
@@ -260,13 +303,30 @@
 		return true;
 	}
 	function keeperParts(s, act, t) {
-		var k = B.keeperAt(s, act, t), y = k.y, out = [[[k.ax, y, k.az], [k.hx, y, k.hz], B.KEEPER.r]];
+		var k = B.keeperAt(s, act, t), y = k.y, out;
+		if (k.mode) {
+			var hr = B.KEEPER.handR;
+			if (k.mode === "stand" || k.mode === "step") out = [[[k.bx, y, 0.2 + k.jz], [k.bx, y, 1.75 + k.jz], B.KEEPER.r]];
+			else out = [[[k.ax, y, k.az], [k.hx, y, k.hz], B.KEEPER.r]];
+			out.push([[k.h1[0], y, k.h1[1]], [k.h1[0], y, k.h1[1]], hr], [[k.h2[0], y, k.h2[1]], [k.h2[0], y, k.h2[1]], hr]);
+			return out;
+		}
+		out = [[[k.ax, y, k.az], [k.hx, y, k.hz], B.KEEPER.r]];
 		if (!k.dive || k.s < 0.25) {
 			var kx = s.kx || 0, spread = k.dive ? 0.45 * (1 - k.s) : 0.45;
 			out.push([[kx - spread, y, 1.3], [kx - spread, y, 1.3], B.KEEPER.handR]);
 			out.push([[kx + spread, y, 1.3], [kx + spread, y, 1.3], B.KEEPER.handR]);
 		}
 		return out;
+	}
+	/* the moving keeper holds the ball (instead of a parry) when it reaches his gloves or chest slowly enough:
+	   on his feet up to 24 m/s into the chest / 19 m/s in the gloves, in a dive up to 13 m/s while he is still reaching, never at
+	   full stretch above 1.6 m; a low ball he smothers up to 16 m/s. */
+	function catchable(setup, act, t, p, rv, part) {
+		var k = B.keeperAt(setup, act, t);
+		if (k.mode === "stand" || k.mode === "step") return rv < (part === 0 && p[2] > 0.8 && p[2] < 1.6 ? 24 : 19);
+		if (k.mode === "low") return rv < 16;
+		return rv < 13 && !(k.s > 0.95 && k.hz > 1.6) && part > 0;
 	}
 	/** launch velocity of a shot */
 	B.launch = function (shot) {
@@ -292,11 +352,17 @@
 		var phase1 = ((shot.yaw * 7 + shot.spd * 3 + shot.pitch) % 628) / 100, phase2 = ((shot.spd * 11 + shot.yaw) % 628) / 100;
 		var frames = opts.frames ? [] : null, ev = [], hit = { keeper: 0, wall: 0, post: 0 }, res = null, endT = opts.maxT || MAXT, cross = null, over = false;
 		var maxT = opts.maxT || MAXT, steps = Math.round(maxT / DT), wasRolling = false, bounced = 0, goalT = -1;
-		var prevK = null;
+		var prevK = null, held = false;
 		for (var i = 0; i <= steps; i++) {
 			var t = i * DT;
 			if (frames && i % FRAME === 0) frames.push(Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000, Math.round(p[2] * 1000) / 1000);
 			if (t >= endT) break;
+			if (held) {
+				// caught: the ball stays in his gloves (a little in front of them)
+				var kh = B.keeperAt(setup, act, t);
+				p[0] = kh.hx; p[1] = kh.y + 0.16; p[2] = Math.max(R, kh.hz); v[0] = v[1] = v[2] = 0; w[0] = w[1] = w[2] = 0;
+				continue;
+			}
 			var sp = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 			var rolling = p[2] <= R + 1e-6 && v[2] <= 1e-6 && v[2] >= -0.5;
 			var ax = 0, ay = 0, az = rolling ? 0 : -9.81;
@@ -352,7 +418,12 @@
 				for (var ki = 0; ki < parts.length; ki++) {
 					var pa = parts[ki], pb = pv[ki] || pa;
 					var ov = [(pa[1][0] - pb[1][0]) / DT, 0, (pa[1][2] - pb[1][2]) / DT];
-					if (capsule(p, v, w, pa[0], pa[1], pa[2], 0.3, 0.45, ov)) { if (!hit.keeper) ev.push([t, "keeper"]); hit.keeper = 1; }
+					var rv0 = Math.sqrt((v[0] - ov[0]) * (v[0] - ov[0]) + v[1] * v[1] + (v[2] - ov[2]) * (v[2] - ov[2]));
+					if (capsule(p, v, w, pa[0], pa[1], pa[2], 0.3, 0.45, ov)) {
+						if (!hit.keeper) ev.push([t, "keeper"]);
+						hit.keeper = 1;
+						if (act.v === 1 && !held && catchable(setup, act, t, p, rv0, ki)) { held = true; ev.push([t, "catch"]); res = "save"; endT = t + 0.8; break; }
+					}
 				}
 				prevK = parts;
 			}
@@ -431,10 +502,10 @@
 
 	/* ======================================================= computer players ======================================================= */
 	B.LEVELS = {
-		easy: { name: "Easy", react: 330, noise: 0.6, guess: 0.12, aim: 1.6 },
-		medium: { name: "Medium", react: 270, noise: 0.4, guess: 0.15, aim: 1.15 },
-		hard: { name: "Hard", react: 215, noise: 0.28, guess: 0.2, aim: 0.85 },
-		pro: { name: "Pro", react: 180, noise: 0.18, guess: 0.22, aim: 0.65 }
+		easy: { name: "Easy", react: 345, noise: 0.62, guess: 0.12, aim: 1.6 },
+		medium: { name: "Medium", react: 290, noise: 0.42, guess: 0.15, aim: 1.15 },
+		hard: { name: "Hard", react: 235, noise: 0.3, guess: 0.2, aim: 0.85 },
+		pro: { name: "Pro", react: 190, noise: 0.2, guess: 0.22, aim: 0.65 }
 	};
 	B.LEVEL_IDS = ["easy", "medium", "hard", "pro"];
 	/** the computer keeper reacting to a shot (it watches the ball, so it is decided after the kick) */
@@ -443,16 +514,16 @@
 		var pen = !setup.n && setup.by <= 12;
 		if (pen && r() < L.guess) {    // penalty: guess a side before the kick
 			var side = r() < 0.5 ? -1 : 1, hi = r() < 0.35;
-			return { tx: Math.round(side * (220 + r() * 100)), tz: Math.round(hi ? 150 + r() * 70 : 40 + r() * 60), d: 0 };
+			return { tx: Math.round(side * (220 + r() * 100)), tz: Math.round(hi ? 150 + r() * 70 : 40 + r() * 60), d: 0, v: 1 };
 		}
 		var f = B.simulate(setup, shot, null, { noKeeper: true, maxT: 4 });
 		var cx = f.cross ? f.cross.x : setup.kx, cz = f.cross ? f.cross.z : 0.5;
 		if (!f.cross || Math.abs(cx) > G.halfW + 0.4 || cz > G.barZ + 0.4 || f.hit.wall) {
-			return { tx: Math.round(clamp(cx, -3, 3) * 50), tz: 120, d: f.cross ? L.react + 150 : -1 };
+			return { tx: Math.round(clamp(cx, -3, 3) * 50), tz: 120, d: f.cross ? L.react + 150 : -1, v: 1 };
 		}
 		var tx = cx + gauss(r) * L.noise, tz = clamp(cz + gauss(r) * L.noise * 0.7, 0.15, 2.4);
 		var d = L.react + (setup.n ? 110 : 0) + Math.round(r() * 60);
-		return { tx: Math.round(tx * 100), tz: Math.round(tz * 100), d: d };
+		return { tx: Math.round(tx * 100), tz: Math.round(tz * 100), d: d, v: 1 };
 	};
 	/** the computer kicker: picks a target and a style; returns the intended shot (the aim spread is added afterwards) */
 	B.aiKick = function (setup, level, seed, n) {

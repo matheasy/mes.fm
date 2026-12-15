@@ -1,0 +1,2 @@
+man.glb: "Man" by Quaternius (https://quaternius.com), from poly.pizza/m/HMnuH5geEG.
+Licence: CC0 1.0 (public domain). Used for every player in MES Free Kicks & Penalties (recoloured per kit; bones driven by the game).

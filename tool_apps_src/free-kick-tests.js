@@ -128,6 +128,30 @@ ok(H.build("alice", gid, H.parse(early), 0).s.kicks.length === 0, "kick before t
 ok(H.clean({ a: "open", g: gid, v: "PF" }) === null, "practice modes can't be opened online");
 
 // API with a fake Redis
+// ---- the moving keeper (act v 1)
+{
+	const pen = B.penalty();
+	ok(B.actStr({ tx: 120, tz: 90, d: 200, v: 1 }) === "3c~2i~5k~1" && B.actParse("3c~2i~5k~1").v === 1, "act v 1 round trip");
+	ok(B.actParse("3c~2i~5k~2") === null && B.actParse("3c~2i~5k").v === undefined, "only v 1; three fields = the first model");
+	const st = B.keeperAt(pen, { tx: 80, tz: 120, d: 0, v: 1 }, 0.6);
+	ok(st.mode === "step" && !st.dive && Math.abs(st.bx - 0.62) < 0.01 && Math.abs(st.hx - 0.8) < 0.01, "close ball: he side-steps and stays on his feet");
+	const lo = B.keeperAt(pen, { tx: 150, tz: 20, d: 0, v: 1 }, 0.6);
+	ok(lo.mode === "low" && lo.dive && lo.hz < 0.3, "low ball close to him: he goes down on it");
+	const dv = B.keeperAt(pen, { tx: 300, tz: 150, d: 0, v: 1 }, 0.05);
+	ok(dv.mode === "dive" && dv.ax > 0.1, "far ball: push-off step to that side first");
+	ok(B.keeperAt(pen, B.STAY1, 1).mode === "stand", "stays standing");
+	// a soft shot at his chest is caught and stays in his gloves; a hard one in the corner is not
+	const soft = B.aimFor(pen, 0.3, 1.2, 15, 0, 0), r1 = B.simulate(pen, soft, { tx: 30, tz: 120, d: 150, v: 1 }, { frames: true });
+	ok(r1.res === "save" && r1.ev.some((e) => e[1] === "catch"), "soft shot at him is caught");
+	const ft = r1.frames, last = [ft[ft.length - 3], ft[ft.length - 2], ft[ft.length - 1]];
+	ok(Math.abs(last[0] - 0.3) < 0.5 && last[1] < 1 && last[2] > 0.5, "the caught ball stays in his hands");
+	const hard = B.aimFor(pen, 3.0, 2.1, 30, 0, 0), r2 = B.simulate(pen, hard, { tx: 300, tz: 210, d: 120, v: 1 });
+	ok(!r2.ev.some((e) => e[1] === "catch"), "a hard top-corner shot is never held");
+	const r3 = B.simulate(pen, soft, { tx: 30, tz: 120, d: 150, v: 1 }, { frames: true });
+	ok(JSON.stringify(r1) === JSON.stringify(r3), "moving keeper is deterministic");
+	const ak = B.aiKeeper(pen, soft, "hard", "z", 3);
+	ok(ak.v === 1 && B.actParse(B.actStr(ak)).v === 1, "computer keeper uses the moving keeper");
+}
 (async function () {
 	const store = {};
 	global.fetch = async (url, opt) => {

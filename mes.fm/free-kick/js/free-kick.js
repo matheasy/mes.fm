@@ -129,15 +129,19 @@
 		if (Math.abs(o.yaw) > L.yaw || o.pitch < L.pmin || o.pitch > L.pmax || o.spd < L.smin || o.spd > L.smax || Math.abs(o.side) > L.spin || Math.abs(o.top) > L.spin) return null;
 		return o;
 	};
-	B.actStr = function (o) { return [i36(o.tx | 0), i36(o.tz | 0), i36(o.d | 0)].join("~"); };
+	// act v (4th field, optional): 1 = the moving keeper (side steps, smothers, catches). Acts with 3 fields are the first
+	// keeper model, kept exactly so games saved before it still replay the same.
+	B.actStr = function (o) { var a = [i36(o.tx | 0), i36(o.tz | 0), i36(o.d | 0)]; if (o.v) a.push(i36(o.v | 0)); return a.join("~"); };
 	B.actParse = function (str) {
-		var f = ints(str, 3);
-		if (!f) return null;
+		var f = ints(str, 3) || ints(str, 4);
+		if (!f || (f.length === 4 && f[3] !== 1)) return null;
 		var o = { tx: f[0], tz: f[1], d: f[2] };
+		if (f.length === 4) o.v = 1;
 		if (Math.abs(o.tx) > 600 || o.tz < 0 || o.tz > 320 || o.d < -1 || o.d > 3000) return null;
 		return o;
 	};
 	B.STAY = { tx: 0, tz: 0, d: -1 };
+	B.STAY1 = { tx: 0, tz: 0, d: -1, v: 1 };
 
 	/* ======================================================= set pieces ======================================================= */
 	B.inBox = function (x, y) { return Math.abs(x) < G.boxX && y < G.boxY; };
@@ -215,8 +219,9 @@
 		if (d > lim) { tx = kx + dx * lim / d; tz = 1.0 + dz * lim / d; }
 		return { x: tx, z: clamp(tz, 0.12, 2.5) };
 	};
-	/** keeper pose at time t: {ax, az (feet end), hx, hz (hands end), y, s (0 standing .. 1 dive done), dive} */
+	/** keeper pose at time t: {ax, az (feet end), hx, hz (hands end), y, s (0 standing .. 1 dive done), dive, mode} */
 	B.keeperAt = function (s, act, t) {
+		if (act && act.v === 1) return keeperAt1(s, act, t);
 		var kx = s.kx || 0, y = G.keeperY;
 		var stand = { ax: kx, az: 0.2, hx: kx, hz: 1.75, y: y, s: 0, dive: false, vx: 0, vz: 0 };
 		if (!act || act.d < 0) return stand;
@@ -233,6 +238,44 @@
 		var ax = kx + (fx - kx) * e, az = 0.2 + (fz - 0.2) * e;
 		return { ax: ax, az: az, hx: hx, hz: hz, y: y, s: e, dive: true };
 	};
+
+	/* The moving keeper (act v 1). After the reaction time `d` he does one of three things, by where the target is:
+	   - step: the target is within reach of a side step (|dx| <= 1.15 m, not on the grass): he shuffles sideways, stays on his
+	     feet, both hands go to the ball (a small jump for a high one). The body capsule stays upright under him.
+	   - low: a low ball close to him (z < 0.55, |dx| <= 1.9 m): he collapses sideways onto it (smother), fast.
+	   - dive: anything further: a short push-off step to that side, then the dive of the first model (same reach and timing).
+	   The hands end is the middle of the two gloves (h1 / h2 = each glove). Catches are decided in simulate. */
+	B.STEP = { reach: 1.15, base: 0.1, perM: 0.2, handT: 0.16, lowZ: 0.55, lowReach: 1.9 };
+	function keeperAt1(s, act, t) {
+		var kx = s.kx || 0, y = G.keeperY, K = B.KEEPER, ST = B.STEP;
+		var stand = { ax: kx, az: 0.2, hx: kx, hz: 1.75, y: y, s: 0, dive: false, vx: 0, vz: 0, mode: "stand", bx: kx, jz: 0, h1: [kx - 0.45, 1.3], h2: [kx + 0.45, 1.3] };
+		if (!act || act.d < 0) return stand;
+		var t0 = act.d / 1000;
+		if (t <= t0) return stand;
+		var T = B.keeperTarget(s, act), dx = T.x - kx, adx = dx < 0 ? -dx : dx, sg = dx < 0 ? -1 : 1, el = t - t0;
+		if (adx <= ST.reach && T.z >= ST.lowZ) {
+			// side step: the body moves so the ball is just in front of his chest, hands meet it
+			var bxT = kx + clamp(dx - sg * 0.18, -ST.reach, ST.reach), bd = bxT - kx, abd = bd < 0 ? -bd : bd;
+			var dur = ST.base + ST.perM * abd, u = clamp(el / dur, 0, 1), e = u * u * (3 - 2 * u);
+			var bx = kx + bd * e, jz = T.z > 1.95 ? clamp(T.z - 1.95, 0, 0.45) * clamp(el / 0.22, 0, 1) : 0;
+			var uh = clamp(el / ST.handT, 0, 1), eh = uh * uh * (3 - 2 * uh);
+			var hx = kx + (T.x - kx) * eh, hz = 1.3 + (T.z - 1.3) * eh, sp = 0.45 + (0.11 - 0.45) * eh;
+			return { ax: bx, az: 0.2 + jz, hx: hx, hz: hz, y: y, s: e, dive: false, mode: "step", bx: bx, jz: jz, h1: [hx - sp, hz], h2: [hx + sp, hz] };
+		}
+		var low = T.z < ST.lowZ && adx <= ST.lowReach;
+		var h0x = kx, h0z = 1.45, ddx = T.x - h0x, ddz = T.z - h0z, dist = Math.sqrt(ddx * ddx + ddz * ddz);
+		var dur2 = low ? K.base * 0.8 + K.perM * 0.85 * dist : K.base + K.perM * dist;
+		var u2 = clamp(el / dur2, 0, 1), e2 = u2 * u2 * (3 - 2 * u2);
+		var hx2 = h0x + ddx * e2, hz2 = h0z + ddz * e2;
+		var len = low ? 1.5 : 1.75;
+		var b2x = T.x - kx, b2z = T.z - 0.4, bl = Math.sqrt(b2x * b2x + b2z * b2z) || 1;
+		var fx = T.x - len * b2x / bl, fz = Math.max(0.1, T.z - len * b2z / bl);
+		// the push-off step: the feet end moves sideways first (0.3 m), then follows the dive
+		var st = clamp(el / 0.1, 0, 1), stepX = kx + sg * 0.3 * st * (1 - e2);
+		var ax = stepX + (fx - stepX) * e2, az = 0.2 + (fz - 0.2) * e2;
+		var g2 = 0.11 * (1 - e2) + 0.06;
+		return { ax: ax, az: az, hx: hx2, hz: hz2, y: y, s: e2, dive: true, mode: low ? "low" : "dive", bx: ax, jz: 0, h1: [hx2 - g2, hz2], h2: [hx2 + g2, hz2] };
+	}
 
 	/* ======================================================= the simulation ======================================================= */
 	var DT = 0.001, FRAME = 10, MAXT = 6;
@@ -260,13 +303,30 @@
 		return true;
 	}
 	function keeperParts(s, act, t) {
-		var k = B.keeperAt(s, act, t), y = k.y, out = [[[k.ax, y, k.az], [k.hx, y, k.hz], B.KEEPER.r]];
+		var k = B.keeperAt(s, act, t), y = k.y, out;
+		if (k.mode) {
+			var hr = B.KEEPER.handR;
+			if (k.mode === "stand" || k.mode === "step") out = [[[k.bx, y, 0.2 + k.jz], [k.bx, y, 1.75 + k.jz], B.KEEPER.r]];
+			else out = [[[k.ax, y, k.az], [k.hx, y, k.hz], B.KEEPER.r]];
+			out.push([[k.h1[0], y, k.h1[1]], [k.h1[0], y, k.h1[1]], hr], [[k.h2[0], y, k.h2[1]], [k.h2[0], y, k.h2[1]], hr]);
+			return out;
+		}
+		out = [[[k.ax, y, k.az], [k.hx, y, k.hz], B.KEEPER.r]];
 		if (!k.dive || k.s < 0.25) {
 			var kx = s.kx || 0, spread = k.dive ? 0.45 * (1 - k.s) : 0.45;
 			out.push([[kx - spread, y, 1.3], [kx - spread, y, 1.3], B.KEEPER.handR]);
 			out.push([[kx + spread, y, 1.3], [kx + spread, y, 1.3], B.KEEPER.handR]);
 		}
 		return out;
+	}
+	/* the moving keeper holds the ball (instead of a parry) when it reaches his gloves or chest slowly enough:
+	   on his feet up to 24 m/s into the chest / 19 m/s in the gloves, in a dive up to 13 m/s while he is still reaching, never at
+	   full stretch above 1.6 m; a low ball he smothers up to 16 m/s. */
+	function catchable(setup, act, t, p, rv, part) {
+		var k = B.keeperAt(setup, act, t);
+		if (k.mode === "stand" || k.mode === "step") return rv < (part === 0 && p[2] > 0.8 && p[2] < 1.6 ? 24 : 19);
+		if (k.mode === "low") return rv < 16;
+		return rv < 13 && !(k.s > 0.95 && k.hz > 1.6) && part > 0;
 	}
 	/** launch velocity of a shot */
 	B.launch = function (shot) {
@@ -292,11 +352,17 @@
 		var phase1 = ((shot.yaw * 7 + shot.spd * 3 + shot.pitch) % 628) / 100, phase2 = ((shot.spd * 11 + shot.yaw) % 628) / 100;
 		var frames = opts.frames ? [] : null, ev = [], hit = { keeper: 0, wall: 0, post: 0 }, res = null, endT = opts.maxT || MAXT, cross = null, over = false;
 		var maxT = opts.maxT || MAXT, steps = Math.round(maxT / DT), wasRolling = false, bounced = 0, goalT = -1;
-		var prevK = null;
+		var prevK = null, held = false;
 		for (var i = 0; i <= steps; i++) {
 			var t = i * DT;
 			if (frames && i % FRAME === 0) frames.push(Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000, Math.round(p[2] * 1000) / 1000);
 			if (t >= endT) break;
+			if (held) {
+				// caught: the ball stays in his gloves (a little in front of them)
+				var kh = B.keeperAt(setup, act, t);
+				p[0] = kh.hx; p[1] = kh.y + 0.16; p[2] = Math.max(R, kh.hz); v[0] = v[1] = v[2] = 0; w[0] = w[1] = w[2] = 0;
+				continue;
+			}
 			var sp = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 			var rolling = p[2] <= R + 1e-6 && v[2] <= 1e-6 && v[2] >= -0.5;
 			var ax = 0, ay = 0, az = rolling ? 0 : -9.81;
@@ -352,7 +418,12 @@
 				for (var ki = 0; ki < parts.length; ki++) {
 					var pa = parts[ki], pb = pv[ki] || pa;
 					var ov = [(pa[1][0] - pb[1][0]) / DT, 0, (pa[1][2] - pb[1][2]) / DT];
-					if (capsule(p, v, w, pa[0], pa[1], pa[2], 0.3, 0.45, ov)) { if (!hit.keeper) ev.push([t, "keeper"]); hit.keeper = 1; }
+					var rv0 = Math.sqrt((v[0] - ov[0]) * (v[0] - ov[0]) + v[1] * v[1] + (v[2] - ov[2]) * (v[2] - ov[2]));
+					if (capsule(p, v, w, pa[0], pa[1], pa[2], 0.3, 0.45, ov)) {
+						if (!hit.keeper) ev.push([t, "keeper"]);
+						hit.keeper = 1;
+						if (act.v === 1 && !held && catchable(setup, act, t, p, rv0, ki)) { held = true; ev.push([t, "catch"]); res = "save"; endT = t + 0.8; break; }
+					}
 				}
 				prevK = parts;
 			}
@@ -431,10 +502,10 @@
 
 	/* ======================================================= computer players ======================================================= */
 	B.LEVELS = {
-		easy: { name: "Easy", react: 330, noise: 0.6, guess: 0.12, aim: 1.6 },
-		medium: { name: "Medium", react: 270, noise: 0.4, guess: 0.15, aim: 1.15 },
-		hard: { name: "Hard", react: 215, noise: 0.28, guess: 0.2, aim: 0.85 },
-		pro: { name: "Pro", react: 180, noise: 0.18, guess: 0.22, aim: 0.65 }
+		easy: { name: "Easy", react: 345, noise: 0.62, guess: 0.12, aim: 1.6 },
+		medium: { name: "Medium", react: 290, noise: 0.42, guess: 0.15, aim: 1.15 },
+		hard: { name: "Hard", react: 235, noise: 0.3, guess: 0.2, aim: 0.85 },
+		pro: { name: "Pro", react: 190, noise: 0.2, guess: 0.22, aim: 0.65 }
 	};
 	B.LEVEL_IDS = ["easy", "medium", "hard", "pro"];
 	/** the computer keeper reacting to a shot (it watches the ball, so it is decided after the kick) */
@@ -443,16 +514,16 @@
 		var pen = !setup.n && setup.by <= 12;
 		if (pen && r() < L.guess) {    // penalty: guess a side before the kick
 			var side = r() < 0.5 ? -1 : 1, hi = r() < 0.35;
-			return { tx: Math.round(side * (220 + r() * 100)), tz: Math.round(hi ? 150 + r() * 70 : 40 + r() * 60), d: 0 };
+			return { tx: Math.round(side * (220 + r() * 100)), tz: Math.round(hi ? 150 + r() * 70 : 40 + r() * 60), d: 0, v: 1 };
 		}
 		var f = B.simulate(setup, shot, null, { noKeeper: true, maxT: 4 });
 		var cx = f.cross ? f.cross.x : setup.kx, cz = f.cross ? f.cross.z : 0.5;
 		if (!f.cross || Math.abs(cx) > G.halfW + 0.4 || cz > G.barZ + 0.4 || f.hit.wall) {
-			return { tx: Math.round(clamp(cx, -3, 3) * 50), tz: 120, d: f.cross ? L.react + 150 : -1 };
+			return { tx: Math.round(clamp(cx, -3, 3) * 50), tz: 120, d: f.cross ? L.react + 150 : -1, v: 1 };
 		}
 		var tx = cx + gauss(r) * L.noise, tz = clamp(cz + gauss(r) * L.noise * 0.7, 0.15, 2.4);
 		var d = L.react + (setup.n ? 110 : 0) + Math.round(r() * 60);
-		return { tx: Math.round(tx * 100), tz: Math.round(tz * 100), d: d };
+		return { tx: Math.round(tx * 100), tz: Math.round(tz * 100), d: d, v: 1 };
 	};
 	/** the computer kicker: picks a target and a style; returns the intended shot (the aim spread is added afterwards) */
 	B.aiKick = function (setup, level, seed, n) {
@@ -721,12 +792,38 @@
 	if (typeof window === "undefined") return;
 	var THREE = null, loading = null;
 	var URLS = ["https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "https://unpkg.com/three@0.170.0/build/three.module.min.js"];
+	var ADD = null;      // GLTFLoader + SkeletonUtils + BufferGeometryUtils (through the page's import map; null = code-built players only)
 	function load() {
 		if (THREE) return Promise.resolve(THREE);
 		if (loading) return loading;
 		var imp = new Function("u", "return import(u)");
-		loading = imp(URLS[0]).catch(function () { return imp(URLS[1]); }).then(function (m) { THREE = m; return m; }, function (e) { loading = null; throw e; });
+		loading = imp("three").catch(function () { return imp(URLS[0]); }).catch(function () { return imp(URLS[1]); }).then(function (m) { THREE = m; return m; }, function (e) { loading = null; throw e; });
 		return loading;
+	}
+	/* the rigged player model (Quaternius "Man", CC0): loaded once, cloned per player. Its bones are driven from the code-built
+	   rig (person() below), so every pose the game already has (run-up, strike, set, dives, wall jump) moves the real body. */
+	var MODEL = null, modelP = null, MODEL_URL = "/free-kick/models/man.glb?v=1";
+	function loadModel() {
+		if (modelP) return modelP;
+		var imp = new Function("u", "return import(u)");
+		modelP = Promise.all([imp("three/addons/loaders/GLTFLoader.js"), imp("three/addons/utils/SkeletonUtils.js"), imp("three/addons/utils/BufferGeometryUtils.js")]).then(function (m) {
+			ADD = { GLTFLoader: m[0].GLTFLoader, SU: m[1], BGU: m[2] };
+			return new Promise(function (ok, bad) { new ADD.GLTFLoader().load(MODEL_URL, ok, undefined, bad); });
+		}).then(function (g) { MODEL = prepModel(g.scene); return MODEL; }).catch(function (e) { try { console.warn("Free kick: player model not loaded, using the simple players", e); } catch (x) { /* ok */ } return null; });
+		return modelP;
+	}
+	/* smooth the low-poly shading (merge the flat-shaded corners, then soft normals) and note which way is "up" in the mesh */
+	function prepModel(scene) {
+		scene.updateMatrixWorld(true);
+		scene.traverse(function (o) {
+			if (!o.isSkinnedMesh) return;
+			var g = o.geometry; g.deleteAttribute("normal");
+			var m = ADD.BGU.mergeVertices(g, 1e-4); m.computeVertexNormals(); o.geometry = m;
+			o.castShadow = true; o.frustumCulled = false;
+		});
+		var bb = new THREE.Box3().setFromObject(scene);
+		scene.userData.h = bb.max.y - bb.min.y; scene.userData.minY = bb.min.y;
+		return scene;
 	}
 	var IMG = "/free-kick/img/";
 	function canvasTex(w, h, draw) { var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
@@ -773,7 +870,17 @@
 			c.fillStyle = "#fff"; c.beginPath(); c.arc(X(0), Y(G.penY), 0.13 * px, 0, 7); c.fill();
 			c.beginPath(); c.arc(X(0), Y(52.5), 9.15 * px, 0, 7); c.stroke(); c.beginPath(); c.moveTo(X(-34), Y(52.5)); c.lineTo(X(34), Y(52.5)); c.stroke();
 		});
-		var grass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: gTex, roughness: 1 }));
+		// real grass detail (Gemini picture, grey, tiled every 2.5 m) multiplied over the painted stripes and lines
+		var det = { value: null }, rep = { value: 0 }, gMat = new THREE.MeshStandardMaterial({ map: gTex, roughness: 1 });
+		[gMat].forEach(function (m) {
+			m.onBeforeCompile = function (sh) {
+				sh.uniforms.uDet = det; sh.uniforms.uRep = rep;
+				sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uDet;\nuniform float uRep;")
+					.replace("#include <map_fragment>", "#include <map_fragment>\n#ifdef USE_MAP\nif (uRep > 0.0) { vec3 dd = texture2D(uDet, vMapUv * uRep).rgb; diffuseColor.rgb *= mix(vec3(1.0), dd * 1.6, 0.85); }\n#endif");
+			};
+		});
+		new THREE.TextureLoader().load(IMG + "grass.jpg?v=1", function (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; det.value = t; rep.value = 48; self.dirty = true; self.kick && self.kick(); });
+		var grass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), gMat);
 		grass.rotation.x = -Math.PI / 2; grass.position.set(0, 0, 40); grass.receiveShadow = true; sc.add(grass);
 		var outer = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: "#356f35", roughness: 1 }));
 		outer.rotation.x = -Math.PI / 2; outer.position.set(0, -0.02, 40); sc.add(outer);
@@ -806,12 +913,37 @@
 		}), roughness: 1, side: THREE.DoubleSide });
 		this.crowdMat.map.wrapS = THREE.RepeatWrapping; this.crowdMat.map.repeat.set(6, 1);
 		var stands = this.stands = new THREE.Group();
-		function stand(w2, cx, cz, rotY) { var m = new THREE.Mesh(new THREE.PlaneGeometry(w2, 26), self.crowdMat); m.position.set(cx, 11, cz); m.rotation.y = rotY; m.rotation.x = rotY === 0 ? -0.45 : 0; stands.add(m); return m; }
-		stand(140, 0, -16, 0); stand(150, -44, 45, Math.PI / 2); stand(150, 44, 45, -Math.PI / 2);
-		var bs = stand(110, 0, 112, Math.PI); bs.rotation.x = 0;
-		// roofs over the stands so an orbiting camera sees a closed stadium
-		var roofMat = new THREE.MeshStandardMaterial({ color: "#3a4250", roughness: 0.8, side: THREE.DoubleSide });
-		[[0, -24, 150, 14, 0], [-52, 45, 14, 150, 0], [52, 45, 14, 150, 0], [0, 120, 120, 14, 0]].forEach(function (r) { var m = new THREE.Mesh(new THREE.PlaneGeometry(r[2], r[3]), roofMat); m.rotation.x = -Math.PI / 2; m.position.set(r[0], 25, r[1]); stands.add(m); });
+		// a stadium bowl: each stand = a sloping bank of seats (the crowd picture) above a concrete front wall, a back wall, a roof
+		// on steel posts with a dark fascia; floodlight pylons in the four corners (they glow at night)
+		var concrete = new THREE.MeshStandardMaterial({ color: "#9aa1a9", roughness: 0.9 }), steel = new THREE.MeshStandardMaterial({ color: "#5b636d", roughness: 0.5, metalness: 0.4 });
+		var fascia = new THREE.MeshStandardMaterial({ color: "#1d2733", roughness: 0.6 }), roofMat = new THREE.MeshStandardMaterial({ color: "#c9ced4", roughness: 0.7, side: THREE.DoubleSide });
+		function stand(len, cx, cz, rotY, depth) {
+			var g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = rotY;
+			var d = depth || 22, front = 1.4, rise = 16, slope = Math.sqrt(d * d + rise * rise), ang = Math.atan2(rise, d);
+			var wall = new THREE.Mesh(new THREE.BoxGeometry(len, front, 0.4), concrete); wall.position.set(0, front / 2, 0); g.add(wall);
+			var bank = new THREE.Mesh(new THREE.PlaneGeometry(len, slope), self.crowdMat); bank.rotation.x = -(Math.PI / 2 - ang); bank.position.set(0, front + rise / 2, -d / 2); g.add(bank);
+			// seat rows: thin dark lines across the bank so it reads as steps
+			var rows = new THREE.Mesh(new THREE.PlaneGeometry(len, slope), new THREE.MeshBasicMaterial({ map: self.rowTex, transparent: true, depthWrite: false }));
+			rows.rotation.copy(bank.rotation); rows.position.copy(bank.position); rows.position.addScaledVector(new THREE.Vector3(0, Math.cos(ang), Math.sin(ang)), 0.02); g.add(rows);
+			var back = new THREE.Mesh(new THREE.BoxGeometry(len, front + rise + 6, 0.6), concrete); back.position.set(0, (front + rise + 6) / 2, -d - 0.3); g.add(back);
+			var roof = new THREE.Mesh(new THREE.PlaneGeometry(len, d + 4), roofMat); roof.rotation.x = -Math.PI / 2 + 0.06; roof.position.set(0, front + rise + 6, -d / 2 + 1); g.add(roof);
+			var fa = new THREE.Mesh(new THREE.BoxGeometry(len, 1.2, 0.3), fascia); fa.position.set(0, front + rise + 5.6, 3); g.add(fa);
+			for (var x = -len / 2 + 6; x <= len / 2 - 6; x += 18) { var post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, front + rise + 6, 8), steel); post.position.set(x, (front + rise + 6) / 2, -d + 1.5); g.add(post); }
+			stands.add(g); return g;
+		}
+		this.rowTex = canvasTex(16, 256, function (c, w, h) { for (var i = 0; i < h; i += 8) { c.fillStyle = "rgba(10,14,20,0.55)"; c.fillRect(0, i, w, 2); } });
+		this.rowTex.wrapT = THREE.RepeatWrapping; this.rowTex.repeat.set(1, 6);
+		stand(150, 0, -10, 0, 20); stand(170, -46, 45, Math.PI / 2); stand(170, 46, 45, -Math.PI / 2); stand(120, 0, 114, Math.PI);
+		// floodlights
+		this.floods = [];
+		var lampMat = this.lampMat = new THREE.MeshStandardMaterial({ color: "#fffbe8", emissive: "#fff6d5", emissiveIntensity: 0.4, roughness: 0.3 });
+		[[-44, -9], [44, -9], [-44, 110], [44, 110]].forEach(function (q) {
+			var t = new THREE.Group(); t.position.set(q[0], 0, q[1]);
+			var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.7, 44, 10), steel); mast.position.y = 22; t.add(mast);
+			var head = new THREE.Mesh(new THREE.BoxGeometry(7, 4, 0.6), steel); head.position.set(0, 45, 0); t.add(head);
+			var face = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.4), lampMat); face.position.set(0, 45, 0.31); t.add(face);
+			t.lookAt(0, 0, 40); t.rotation.x = 0; stands.add(t); self.floods.push(t);
+		});
 		var boardTex = canvasTex(1024, 64, function (c, w, h) {
 			var grd = c.createLinearGradient(0, 0, w, 0); grd.addColorStop(0, "#1c3d78"); grd.addColorStop(0.5, "#264d9b"); grd.addColorStop(1, "#1c3d78");
 			c.fillStyle = grd; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.font = "bold 38px system-ui, sans-serif"; c.textAlign = "center";
@@ -843,6 +975,7 @@
 		this.keeperP = this.person(this.kit.keeper, 1, 1.0, "#3b2a20"); sc.add(this.keeperP.root);
 		this.kickerP = this.person(this.kit.kicker, 10, 0.98, "#1f1611"); sc.add(this.kickerP.root);
 		this.fallT = 0; this.free = null; this.t0 = performance.now();
+		loadModel().then(function (mdl) { if (!mdl) return; (self.people || []).forEach(function (P) { self.attachSkin(P); }); self.kick(); });
 		// marks
 		this.aimMark = this.ringMesh("#ffd43b", 0.22, true); sc.add(this.aimMark);
 		this.diveMark = this.ringMesh("#69db7c", 0.26, false); sc.add(this.diveMark);
@@ -876,7 +1009,8 @@
 	View.prototype.person = function (kit, num, scale, hair, skinI) {
 		var P = geo(), self = this, skin = mat(SKINS[(skinI || 0) % SKINS.length], 0.65);
 		var root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(scale || 1);
-		function m(g, mt, x, y, z, parent) { var o = new THREE.Mesh(g, mt); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; (parent || body).add(o); return o; }
+		var parts = [], extras = [];
+		function m(g, mt, x, y, z, parent) { var o = new THREE.Mesh(g, mt); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; (parent || body).add(o); parts.push(o); return o; }
 		function grp(x, y, z, parent) { var o = new THREE.Group(); o.position.set(x, y, z); parent.add(o); return o; }
 		var pelvis = grp(0, 0.97, 0, body);
 		var sh = m(P.shorts, mat(kit.shorts), 0, -0.05, 0, pelvis); sh.scale.set(1, 1, 0.72);
@@ -889,15 +1023,15 @@
 		var em = mat("#1b1b1b", 0.4); m(P.eye, em, 0.038, 0.115, 0.1, head); m(P.eye, em, -0.038, 0.115, 0.1, head);
 		// number on the back, crest on the front
 		var nt = canvasTex(128, 128, function (c, w, h) { c.font = "800 92px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 8; c.strokeStyle = "rgba(0,0,0,0.35)"; c.strokeText(String(num), w / 2, h / 2 + 4); c.fillStyle = kit.trim; c.fillText(String(num), w / 2, h / 2 + 4); });
-		var nm = new THREE.Mesh(P.num, new THREE.MeshStandardMaterial({ map: nt, transparent: true, roughness: 0.7, depthWrite: false })); nm.position.set(0, 0.32, -0.123); nm.rotation.y = Math.PI; torso.add(nm);
-		var cm = new THREE.Mesh(P.num, new THREE.MeshStandardMaterial({ map: nt, transparent: true, roughness: 0.7, depthWrite: false })); cm.scale.setScalar(0.45); cm.position.set(-0.07, 0.4, 0.122); torso.add(cm);
+		var nm = new THREE.Mesh(P.num, new THREE.MeshStandardMaterial({ map: nt, transparent: true, roughness: 0.7, depthWrite: false })); nm.position.set(0, 0.32, -0.123); nm.rotation.y = Math.PI; torso.add(nm); extras.push({ o: nm, bone: "Torso" });
+		var cm = new THREE.Mesh(P.num, new THREE.MeshStandardMaterial({ map: nt, transparent: true, roughness: 0.7, depthWrite: false })); cm.scale.setScalar(0.45); cm.position.set(-0.07, 0.4, 0.122); torso.add(cm); extras.push({ o: cm, bone: "Torso" });
 		function arm(sx) {
 			var s = grp(sx * 0.215, 0.49, 0, torso);
 			m(P.cap(0.066, 0.08), mat(kit.shirt, 0.6), 0, -0.07, 0, s);
 			m(P.cap(0.052, 0.2), kit.gloves ? mat(kit.shirt, 0.6) : skin, 0, -0.15, 0, s);
 			var e = grp(0, -0.29, 0, s);
 			m(P.cap(0.045, 0.19), kit.gloves ? mat(kit.shirt, 0.6) : skin, 0, -0.12, 0, e);
-			if (kit.gloves) m(P.glove, mat(kit.gloves, 0.5), 0, -0.28, 0.005, e).userData.glove = 1; else m(P.hand, skin, 0, -0.26, 0, e);
+			if (kit.gloves) { var gl = m(P.glove, mat(kit.gloves, 0.5), 0, -0.28, 0.005, e); gl.userData.glove = 1; parts.pop(); extras.push({ o: gl, bone: sx > 0 ? "PalmL" : "PalmR" }); } else m(P.hand, skin, 0, -0.26, 0, e);
 			return { s: s, e: e };
 		}
 		function leg(sx) {
@@ -910,8 +1044,129 @@
 		}
 		var boots = [], L = arm(1), R = arm(-1), LL = leg(1), RL = leg(-1);
 		var shadow = this.blob(0.42); shadow.material = this.shadowMat; this.scene.add(shadow);
-		return { root: root, body: body, pelvis: pelvis, torso: torso, head: head, aL: L.s, eL: L.e, aR: R.s, eR: R.e, lL: LL.h, kL: LL.k, lR: RL.h, kR: RL.k, shadow: shadow, boots: boots };
+		var Pp = { root: root, body: body, pelvis: pelvis, torso: torso, head: head, aL: L.s, eL: L.e, aR: R.s, eR: R.e, lL: LL.h, kL: LL.k, lR: RL.h, kR: RL.k, shadow: shadow, boots: boots,
+			parts: parts, extras: extras, info: { kit: kit, hair: hair, skinI: skinI } };
+		(this.people || (this.people = [])).push(Pp);
+		if (MODEL) this.attachSkin(Pp);
+		return Pp;
 	};
+	/* ---- the rigged model on top of a code-built person ----
+	   Each bone follows one group of the code rig: its world rotation = the group's world rotation x a fixed offset worked out
+	   once with both standing straight (bone direction lined up with the group's "down" = the limb). Hips follow the pelvis
+	   position; the feet (separate IK bones in this model) are put at the end of the shins. */
+	var BMAP = [["Hips", "pelvis"], ["Torso", "torso"], ["Head", "head"], ["UpperArmL", "aL"], ["LowerArmL", "eL"], ["UpperArmR", "aR"], ["LowerArmR", "eR"],
+		["UpperLegL", "lL"], ["LowerLegL", "kL"], ["UpperLegR", "lR"], ["LowerLegR", "kR"], ["FootL", "kL"], ["FootR", "kR"]];
+	var CHILD = { UpperArmL: "LowerArmL", LowerArmL: "PalmL", UpperArmR: "LowerArmR", LowerArmR: "PalmR", UpperLegL: "LowerLegL", UpperLegR: "LowerLegR" };
+	function sockMat(base, kit, skinCol) {
+		// the model's legs are bare from the shorts down: paint long socks (shin to ankle) in the kit colour by bind-pose height
+		var m = base.clone(); m.color = new THREE.Color(skinCol); m.roughness = 0.65; m.flatShading = false;
+		var sock = new THREE.Color(kit.socks), lo = m.userData.lo, hi = m.userData.hi;
+		m.onBeforeCompile = function (sh) {
+			sh.uniforms.uSock = { value: sock };
+			sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float bindH;\nvarying float vBH;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvBH = bindH;");
+			sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uSock;\nvarying float vBH;").replace("#include <color_fragment>", "#include <color_fragment>\nif (vBH < 0.5) diffuseColor.rgb = uSock;");
+		};
+		m.customProgramCacheKey = function () { return "sock"; };
+		return m;
+	}
+	View.prototype.attachSkin = function (P) {
+		if (!MODEL || P.skin) return;
+		var I = P.info, kit = I.kit, model = ADD.SU.clone(MODEL), self = this;
+		var H = MODEL.userData.h, sc = 1.83 / H;
+		model.scale.setScalar(sc); model.position.set(0, -MODEL.userData.minY * sc, 0);
+		var skinCol = SKINS[(I.skinI || 0) % SKINS.length], hairCol = I.hair || HAIRS[0];
+		var bones = {}, meshes = [];
+		model.traverse(function (o) {
+			if (o.isBone) bones[o.name.replace(/[.]/g, "")] = o;
+			if (o.isSkinnedMesh) {
+				meshes.push(o); o.castShadow = true;
+				// long socks: every vertex moved mostly by a shin bone gets the sock colour (the model's legs are bare)
+				var g = o.geometry;
+				if (!g.getAttribute("bindH")) {
+					var shinJ = [], jn = o.skeleton.bones.map(function (b) { return b.name.replace(/[.]/g, ""); });
+					jn.forEach(function (n, i) { if (n === "LowerLegL" || n === "LowerLegR") shinJ.push(i); });
+					var si = g.getAttribute("skinIndex"), sw = g.getAttribute("skinWeight"), arr = new Float32Array(si.count);
+					for (var i = 0; i < si.count; i++) {
+						var best = -1, bw = -1;
+						for (var c = 0; c < 4; c++) { var wv = sw.getComponent(i, c); if (wv > bw) { bw = wv; best = si.getComponent(i, c); } }
+						arr[i] = shinJ.indexOf(best) >= 0 ? 0 : 1;
+					}
+					g.setAttribute("bindH", new THREE.BufferAttribute(arr, 1));
+				}
+				var mats = Array.isArray(o.material) ? o.material : [o.material];
+				var nm = mats.map(function (m0) {
+					var n = (m0.name || "").toLowerCase(), m;
+					if (n === "skin") return sockMat(m0, kit, skinCol);
+					m = m0.clone(); m.flatShading = false;
+					if (n === "shirt") { m.color = new THREE.Color(kit.shirt); m.roughness = 0.6; }
+					else if (n === "pants") { m.color = new THREE.Color(kit.shorts); m.roughness = 0.7; }
+					else if (n === "socks") { m.color = new THREE.Color(kit.boots || "#151515"); m.roughness = 0.45; }
+					else if (n === "hair") { m.color = new THREE.Color(hairCol); m.roughness = 0.9; }
+					return m;
+				});
+				o.material = Array.isArray(o.material) ? nm : nm[0];
+			}
+		});
+		P.body.add(model);
+		// offsets, with the code rig standing straight at the origin
+		var keepPos = P.root.position.clone(), keepRot = P.root.rotation.y;
+		P.root.position.set(0, 0, 0); P.root.rotation.y = 0; pose(P, {});
+		P.root.updateMatrixWorld(true);
+		var q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), off = {};
+		BMAP.forEach(function (bm) {
+			var b = bones[bm[0]], g = P[bm[1]]; if (!b || !g) return;
+			var qb = b.getWorldQuaternion(new THREE.Quaternion()), qg = g.getWorldQuaternion(new THREE.Quaternion());
+			var align = new THREE.Quaternion();
+			if (CHILD[bm[0]] && bones[CHILD[bm[0]]]) {
+				// line the bone up with the limb (straight down in the rig)
+				b.getWorldPosition(v1); bones[CHILD[bm[0]]].getWorldPosition(v2);
+				align.setFromUnitVectors(v2.sub(v1).normalize(), new THREE.Vector3(0, -1, 0).applyQuaternion(qg));
+			}
+			off[bm[0]] = qg.clone().invert().multiply(align).multiply(qb);
+		});
+		var hipL = P.pelvis.worldToLocal(bones.Hips.getWorldPosition(new THREE.Vector3()));
+		var shin = {};
+		["L", "R"].forEach(function (k) { shin[k] = bones["LowerLeg" + k].getWorldPosition(new THREE.Vector3()).distanceTo(bones["Foot" + k].getWorldPosition(new THREE.Vector3())); });
+		var ankle = Math.min(bones.FootL.getWorldPosition(new THREE.Vector3()).y, bones.FootR.getWorldPosition(new THREE.Vector3()).y);
+		P.skin = { model: model, bones: bones, off: off, hipL: hipL, shin: shin, ankle: ankle, meshes: meshes };
+		// gloves / numbers move to the model's bones
+		P.extras.forEach(function (x) { var b = bones[x.bone]; if (!b) return; b.attach(x.o); });
+		// hide the code-built body (its groups still drive the bones)
+		P.parts.forEach(function (o) { o.visible = false; o.userData.rig = 1; });
+		P.root.position.copy(keepPos); P.root.rotation.y = keepRot;
+		this.dirty = true;
+	};
+	var _qa = null, _qb = null, _va = null, _vb = null, _down = null;
+	/** move the model's bones to the code rig's pose (call after the rig is posed and placed) */
+	function syncSkin(P) {
+		var S = P.skin; if (!S) return;
+		if (!_qa) { _qa = new THREE.Quaternion(); _qb = new THREE.Quaternion(); _va = new THREE.Vector3(); _vb = new THREE.Vector3(); _down = new THREE.Vector3(); }
+		P.root.updateMatrixWorld(true);
+		var B = S.bones;
+		// hips position
+		_va.copy(S.hipL); P.pelvis.localToWorld(_va);
+		B.Hips.parent.worldToLocal(_va); B.Hips.position.copy(_va);
+		for (var i = 0; i < BMAP.length; i++) {
+			var bm = BMAP[i], b = B[bm[0]], g = P[bm[1]]; if (!b || !g) continue;
+			b.updateWorldMatrix(true, false);
+			g.getWorldQuaternion(_qa).multiply(S.off[bm[0]]);              // wanted world rotation
+			b.parent.getWorldQuaternion(_qb).invert();
+			b.quaternion.copy(_qb.multiply(_qa));
+			if (bm[0] === "FootL" || bm[0] === "FootR") {
+				var k = bm[0].slice(-1), sh = B["LowerLeg" + k];
+				sh.updateWorldMatrix(true, false); sh.getWorldPosition(_va);
+				g.getWorldQuaternion(_qa); _down.set(0, -1, 0).applyQuaternion(_qa);
+				_va.addScaledVector(_down, S.shin[k]); b.parent.worldToLocal(_va); b.position.copy(_va);
+			}
+			b.updateMatrixWorld(true);
+		}
+	}
+	/* the model's lowest foot point (world y), for planting it on the grass */
+	function skinLow(P) {
+		var S = P.skin; if (!S) return null;
+		S.bones.FootL.getWorldPosition(_va); S.bones.FootR.getWorldPosition(_vb);
+		return Math.min(_va.y, _vb.y) - S.ankle * P.root.scale.y;
+	}
 	/** set a pose. p: pelvis offset (py), pelvis tilt (prx, prz), torso lean (tx, ty), head (hx), arms (aLx, aLz, eL, aRx, aRz, eR), legs (lLx, lLz, kL, lRx, lRz, kR) */
 	function pose(P, p) {
 		P.pelvis.position.set(p.px || 0, 0.97 + (p.py || 0), p.pz || 0);
@@ -922,6 +1177,7 @@
 		P.aR.rotation.set(p.aRx || 0, 0, p.aRz || 0); P.eR.rotation.set(p.eR || 0, 0, 0);
 		P.lL.rotation.set(p.lLx || 0, 0, p.lLz || 0); P.kL.rotation.set(p.kL || 0, 0, 0);
 		P.lR.rotation.set(p.lRx || 0, 0, p.lRz || 0); P.kR.rotation.set(p.kR || 0, 0, 0);
+		if (P.skin) syncSkin(P);
 	}
 	function mix(a, b, u) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * u; for (k in a) if (!(k in b)) o[k] = a[k] * (1 - u); return o; }
 	function alerp(a, b, u) { var d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * u; }
@@ -954,7 +1210,10 @@
 		return lo;
 	}
 	/* stand the person on the ground (feet planted, whatever the pose does to the legs), or at height "base" in the air */
-	function plantP(P, base) { P.root.position.y += (base || 0) + 0.003 - lowY(P, true); }
+	function plantP(P, base) {
+		if (P.skin) { P.root.updateMatrixWorld(true); P.root.position.y += (base || 0) + 0.004 - skinLow(P); return; }
+		P.root.position.y += (base || 0) + 0.003 - lowY(P, true);
+	}
 	/* never let any part go under the grass (a diving keeper) */
 	function aboveP(P) { var lo = lowY(P, false); if (lo < 0.008) P.root.position.y += 0.008 - lo; }
 	View.prototype.place = function (P, x, y, z, face) { P.root.position.set(x, z, y); P.root.rotation.y = face; P.shadow.position.set(x, 0.013, y); };
@@ -1004,6 +1263,7 @@
 		sc.background.set(dk ? "#162436" : "#8fc3ea"); sc.fog.color.set(dk ? "#162436" : "#a9cfe9");
 		this.hemi.intensity = dk ? 0.75 : 1.1; this.sun.intensity = dk ? 1.15 : 1.7;
 		this.netMat.opacity = dk ? 0.4 : 0.55;
+		if (this.lampMat) this.lampMat.emissiveIntensity = dk ? 2.6 : 0.35;
 		var b = I.ball;
 		// ---- wall
 		var wk = I.wall.length;
@@ -1056,6 +1316,30 @@
 			K.pelvis.position.set(0, pz / (K.body.scale.x), 0);
 			aboveP(K);
 			K.shadow.position.set(px, 0.013, k.y); var kss = Math.max(0.6, 1.4 - pz * 0.5); K.shadow.scale.set(kss * (1 + Math.abs(Math.sin(ang)) * 1.2), kss * 0.7, 1);
+		} else if (k.mode === "step") {
+			// the moving keeper's side step: shuffle across (feet apart, then together), both hands out to the ball; a small jump
+			// for a high one; once he has it, he pulls it into his chest
+			this.fallT = 0;
+			var se = k.s, bxk = k.bx, kf = kface * 0.6, held = I.caught;
+			var sp2 = Math.sin(Math.PI * Math.min(1, se * 1.05)), lead = k.hx >= bxk ? 1 : -1;
+			var sh = { py: -0.08 + 0.04 * se, tx: 0.12, hx: -0.15, lLx: -0.2, kL: 0.35, lRx: -0.2, kR: 0.35, lLz: 0.12, lRz: -0.12 };
+			if (lead > 0) { sh.lLz += 0.38 * sp2; sh.lRz -= 0.1 * sp2; } else { sh.lRz -= 0.38 * sp2; sh.lLz += 0.1 * sp2; }
+			if (k.jz > 0.01) { sh.lLx = -0.5; sh.kL = 0.9; sh.lRx = -0.15; sh.kR = 0.3; }
+			// arms: each points from its shoulder to the ball (in his own frame: x his left, y up, z toward the kicker)
+			var shY = 1.42 * K.body.scale.x + k.jz, cs = Math.cos(kf), sn = Math.sin(kf);
+			[["L", 0.21], ["R", -0.21]].forEach(function (a) {
+				var wx = k.hx - bxk, lx = wx * cs - 0.35 * sn - a[1], ly = k.hz - shY, lz = wx * sn + 0.35 * cs;
+				var dl = Math.sqrt(lx * lx + ly * ly + lz * lz) || 1; lx /= dl; ly /= dl; lz /= dl;
+				var bz = Math.asin(Math.max(-1, Math.min(1, lx))), cb = Math.cos(bz) || 1e-6;
+				sh["a" + a[0] + "z"] = bz; sh["a" + a[0] + "x"] = Math.atan2(-lz / cb, -ly / cb); sh["e" + a[0]] = -0.18;
+			});
+			if (held) {
+				var hu = sm((now - (this.holdT || now)) / 350);
+				sh = mix(sh, { py: -0.1, tx: 0.35, hx: 0.25, aLx: -1.1, aLz: -0.35, eL: -1.7, aRx: -1.1, aRz: 0.35, eR: -1.7, lLx: -0.3, kL: 0.5, lRx: -0.3, kR: 0.5, lLz: 0.15, lRz: -0.15 }, hu);
+			}
+			pose(K, sh);
+			this.place(K, bxk, k.y, 0, kf); plantP(K, k.jz);
+			K.shadow.scale.set(1, 1, 1);
 		} else {
 			this.fallT = 0;
 			var kHop = 0, bob = Math.sin(clock * 3.4) * 0.012, sway = Math.sin(clock * 1.3) * 0.05;
@@ -1064,11 +1348,21 @@
 			if (I.flying) { kp.py -= 0.03; kp.aLx -= 0.15; kp.aRx -= 0.15; }
 			// the "set" (split step) real keepers do just before the strike: a small hop, then low and balanced
 			if (I.anim && I.t > -0.32 && I.t < 0.08) { var hop = Math.sin(Math.PI * (I.t + 0.32) / 0.4); kHop = 0.06 * Math.max(0, hop); kp.aLz += 0.2; kp.aRz -= 0.2; }
+			// while the kicker runs in he shuffles a little across his line (small side steps), then sets
+			var shuf = 0;
+			if (I.anim && I.t < -0.3) {
+				var fade = Math.min(1, (-0.3 - I.t) / 0.35), ph = (I.t + 3) * 6.2;
+				shuf = 0.2 * Math.sin(ph) * fade;
+				var stp = Math.abs(Math.cos(ph)) * fade;
+				kp.lLz = (kp.lLz || 0) + 0.16 * stp; kp.lRz = (kp.lRz || 0) - 0.16 * stp; kp.py += -0.02 * stp;
+			}
+			if (I.caught) { var hu2 = sm((now - (this.holdT || now)) / 350); kp = mix(kp, { py: -0.1, tx: 0.35, hx: 0.25, aLx: -1.1, aLz: -0.35, eL: -1.7, aRx: -1.1, aRz: 0.35, eR: -1.7, lLx: -0.3, kL: 0.5, lRx: -0.3, kR: 0.5 }, hu2); }
 			pose(K, kp);
-			this.place(K, k.ax + Math.sin(clock * 0.8) * 0.04 * (I.flying ? 0 : 1), k.y, 0, kface); plantP(K, kHop);
+			this.place(K, k.ax + shuf + Math.sin(clock * 0.8) * 0.04 * (I.flying || I.anim ? 0 : 1), k.y, 0, kface); plantP(K, kHop);
 			K.shadow.scale.set(1, 1, 1);
 		}
 		if (I.settle && !this.resT) this.resT = now; if (!I.settle) this.resT = 0;
+		if (I.caught && !this.holdT) this.holdT = now; if (!I.caught) this.holdT = 0;
 		// ---- kicker: run-up from behind and to the side of the standing foot, plant, strike, follow through.
 		// A left-footed kicker (I.foot "L") runs in from the other side and every pose is mirrored.
 		var lf = I.foot === "L", fs = lf ? -1 : 1;
@@ -1106,7 +1400,15 @@
 		this.kFace = alerp(this.kFace, kface2, 0.35); this.kWasAnim = I.anim || I.settle;
 		this.place(C, kxp, kyp, 0, this.kFace);
 		plantP(C, I.res === "goal" && I.settle && kp2.py > 0.01 ? kp2.py : 0);
-		// ---- ball (rolls / spins with its movement)
+		// ---- ball (rolls / spins with its movement); a caught ball sits between his gloves
+		if (I.caught) {
+			if (!this._hv) { this._hv = new THREE.Vector3(); this._hw = new THREE.Vector3(); }
+			K.root.updateMatrixWorld(true);
+			K.eL.localToWorld(this._hv.set(0, -0.27, 0.06)); K.eR.localToWorld(this._hw.set(0, -0.27, 0.06));
+			this._hv.add(this._hw).multiplyScalar(0.5);
+			if (this._hv.y < G.R) this._hv.y = G.R;
+			b = [this._hv.x, this._hv.z, this._hv.y];
+		}
 		this.ball.position.copy(V(b[0], b[1], b[2]));
 		if (this.prevBall) { var mvx = b[0] - this.prevBall[0], mvy = b[1] - this.prevBall[1], d = Math.sqrt(mvx * mvx + mvy * mvy); if (d > 1e-4 && d < 2) { this.ball.rotateOnWorldAxis(new THREE.Vector3(mvy / d, 0, -mvx / d).normalize(), -d / G.R); } }
 		this.prevBall = b.slice();
@@ -1138,7 +1440,7 @@
 		}
 		// ---- in the keeper's own view only his gloves show (the camera is where his head is, so his body used to fill the picture)
 		var fp = I.cam === "keeper" && !this.free;
-		if (this.fpOn !== fp) { this.fpOn = fp; this.keeperP.root.traverse(function (o) { if (o.isMesh) o.visible = !fp || !!o.userData.glove; }); this.keeperP.shadow.visible = !fp; }
+		if (this.fpOn !== fp) { this.fpOn = fp; this.keeperP.root.traverse(function (o) { if (o.isMesh) o.visible = o.userData.rig ? false : !fp || !!o.userData.glove; }); this.keeperP.shadow.visible = !fp; }
 		// ---- camera
 		var e3, l3, bk = { x: -ux, y: -uy };
 		if (I.cam === "keeper") { e3 = V((s.kx || 0) * 0.8, I.keeper.y - 0.3, 1.72); l3 = V(b[0] * 0.5 + s.bx * 0.5, b[1] * 0.5 + s.by * 0.5, Math.max(0.6, b[2] * 0.6)); }
@@ -1367,11 +1669,11 @@
 		if (lv) act = M.ch && M.ch.early ? earlyGuess(n) : B.aiKeeper(setup, shot, lv, M.seed, n);
 		start(setup, shot, act, false);
 	}
-	function earlyGuess(n) { var r = B.rng(M.seed + "|eg|" + n); var s = r() < 0.5 ? -1 : 1; return { tx: Math.round(s * (240 + r() * 60)), tz: 60, d: 0 }; }
+	function earlyGuess(n) { var r = B.rng(M.seed + "|eg|" + n); var s = r() < 0.5 ? -1 : 1; return { tx: Math.round(s * (240 + r() * 60)), tz: 60, d: 0, v: 1 }; }
 	/* the keeper (guess mode) presses Ready */
 	function keeperReady() {
 		if (ph !== "keep") return;
-		var act = S.when < 0 ? B.STAY : { tx: Math.round(dive.x * 100), tz: Math.round(dive.z * 100), d: +S.when };
+		var act = S.when < 0 ? B.STAY1 : { tx: Math.round(dive.x * 100), tz: Math.round(dive.z * 100), d: +S.when, v: 1 };
 		if (mode === "online") return onKeep(act);
 		if (mode === "hive") return hiveKeep(act);
 		start(curSetup(), M.pendShot, act, false);
@@ -1432,7 +1734,7 @@
 	function liveDive(x, z) {
 		if (!A || !A.live || A.act) return;
 		var d = Math.max(0, Math.round(A.t * 1000));
-		A.act = { tx: Math.round(clamp(x, -5.5, 5.5) * 100), tz: Math.round(clamp(z, 0, 3) * 100), d: d };
+		A.act = { tx: Math.round(clamp(x, -5.5, 5.5) * 100), tz: Math.round(clamp(z, 0, 3) * 100), d: d, v: 1 };
 		A.sim = B.simulate(A.setup, A.shot, A.act, { frames: true });
 		dive = { x: x, z: z };
 	}
@@ -1445,10 +1747,15 @@
 		if (A.live && !A.act && A.t >= -0.05) sp *= REACT[S.react] || 1;
 		A.t += dt * sp;
 		if (!A.kicked && A.t >= 0) { A.kicked = true; sfx("kick", A.shot.spd / 100); }
-		while (A.sim.ev && A.evI < A.sim.ev.length && A.sim.ev[A.evI][0] <= A.t) { var ev = A.sim.ev[A.evI++][1]; sfx(ev === "goal" ? "net" : ev); }
+		while (A.sim.ev && A.evI < A.sim.ev.length && A.sim.ev[A.evI][0] <= A.t) { var ev = A.sim.ev[A.evI++][1]; sfx(ev === "goal" ? "net" : ev === "catch" ? "keeper" : ev); }
 		if (A.t >= A.sim.t + 0.15) { A.t = A.sim.t; endKick(); return; }
 		draw();
 		requestAnimationFrame(tick);
+	}
+	/* the moving keeper caught the ball (it sits in his gloves from that moment) */
+	function caughtNow() {
+		var sm2 = A ? A.sim : ph === "result" && last ? last.sim : null;
+		return !!(sm2 && sm2.ev && sm2.ev.some(function (e) { return e[1] === "catch" && (!A || e[0] <= A.t); }));
 	}
 	function ballAt(sim, t) {
 		var f = sim.frames, n = f.length / 3, u = Math.max(0, t) / B.FRAME_S, i = Math.min(n - 1, Math.floor(u)), j = Math.min(n - 1, i + 1), a = u - i;
@@ -1456,7 +1763,7 @@
 	}
 	function endKick() {
 		var a = A; a.done = true;
-		var r = a.sim, act = a.act || B.STAY;
+		var r = a.sim, act = a.act || B.STAY1;
 		last = a;
 		if (a.onEnd) { a.onEnd(r); return; }
 		var who = humanKicks(), n = kickN();
@@ -1942,7 +2249,7 @@
 			setup: s, wall: A ? A.wall : B.wallSpots(s), lift: A ? B.wallLift(s, Math.max(0, A.t)) : 0, ball: bp, keeper: k, kicker: prog, flying: !!(A && A.t > 0),
 			guide: gp ? gp.pts : null, aim: ph === "aim" ? aim : null, dive: ph === "keep" ? dive : (A && A.act && A.act.d >= 0 ? { x: A.act.tx / 100, z: A.act.tz / 100 } : null),
 			targets: M && M.kind === "target" ? B.TARGETS : M && M.ch && M.ch.tgt ? [M.ch.tgt] : null, cam: S.cam, dark: dark(), foot: S.foot,
-			t: A ? A.t : ph === "result" && last ? 9 : 0, anim: !!A, run: A ? A.run || RUN : RUN, settle: !A && ph === "result" && !!last, res: last && ph === "result" ? last.sim.res : null, charge: charge ? charge.v : 0
+			t: A ? A.t : ph === "result" && last ? 9 : 0, anim: !!A, run: A ? A.run || RUN : RUN, settle: !A && ph === "result" && !!last, caught: caughtNow(), res: last && ph === "result" ? last.sim.res : null, charge: charge ? charge.v : 0
 		});
 		$("fk-camreset").hidden = !v3.isFree();
 		if (!(S.dim === "3d" && v3 && mode === "local" && M && M.v === "PF")) placeOverlays(0, 0, null);
