@@ -88,6 +88,7 @@
 		if (cell.t === "n" && typeof cell.v === "number") {
 			if (cell.z && /%/.test(cell.z) && !/"[^"]*%/.test(cell.z)) return X.fmtGeneral(+(cell.v * 100).toPrecision(15)) + "%";
 			if (cell.z && /[dy]/i.test(cell.z.replace(/"[^"]*"/g, "")) && !/\[/.test(cell.z) && window.XLSX) { try { return window.XLSX.SSF.format("yyyy-mm-dd", cell.v) + (cell.v % 1 ? " " + window.XLSX.SSF.format("hh:mm:ss", cell.v) : ""); } catch (e) { /* ignore */ } }
+			if (cell.z && X.isTimeFmt(cell.z) && window.XLSX && cell.v >= 0) { try { return window.XLSX.SSF.format(cell.v >= 1 ? "[h]:mm:ss" : /AM\/PM|A\/P/i.test(cell.z) ? "h:mm:ss AM/PM" : "h:mm:ss", cell.v); } catch (e) { /* fall through */ } }   // like Excel: 8:59:00 AM, not 0.3743...
 			return String(cell.v);
 		}
 		if (cell.t === "s" && /^(=|'|[-+$(]?\d|TRUE$|FALSE$)/i.test(String(cell.v)) && X.parseInput(String(cell.v)).t !== "s") return "'" + cell.v;
@@ -651,6 +652,7 @@
 	function resetCalc() { calc = null; }
 	function writeCells(s, list, which) {
 		var w = wb.Sheets[wb.SheetNames[s]], d = w["!data"] || (w["!data"] = []), C = ensureCalc(), changed = [];
+		if (!jReplaying) jAdd(wb.SheetNames[s], list, which);
 		list.forEach(function (x) {
 			var cell = x[which];
 			if (!d[x.r]) d[x.r] = [];
@@ -747,7 +749,7 @@
 		resetCalc();
 		if (changedF && changedF.length) { var C = ensureCalc(), res = C.recalc(changedF); res.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); }
 		pushUndo({ k: "struct", before: before, after: after, si: s0, label: label });
-		afterStruct();
+		afterStruct(); jStruct();
 		afterChange(true);
 		if (hadView) note("The sort / filter view was cleared before changing rows or columns.");
 	}
@@ -1466,6 +1468,7 @@
 			else book = XL.read(u8, { type: "array", dense: true, cellFormula: true, cellNF: true, cellStyles: true, bookVBA: true, cellDates: false, WTF: false });
 			if (!book.SheetNames.length) throw new Error("this file has no sheets.");
 			load(book, { name: name, size: u8.length, bytes: u8, kind: kind, key: opt.key || ("x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)) }, opt);
+			if (!opt.tab && !opt.fromDraft && !opt.draft) jPut(file, null);   // a fresh open: an edit log left from before does not belong to it
 			// what SheetJS CE does not read (styles, tables, charts, pictures, freeze panes, conditional formatting): our own reader, then redraw
 			readPkg(u8, kind).then(function (pkg) { if (pkg && (wb === book || tabs.some(function (t) { return t.wb === book; }))) { try { applyPkg(book, pkg); } catch (e) { if (window.console) console.warn("[excel] package", e); } } });
 			// formulas saved without a value (CSV files, files written by some libraries): work them out now
@@ -1476,8 +1479,8 @@
 			if (!opt.quiet) note("");
 			if (opt.draft) {
 				note('This file has edits from earlier that you did not save. <button type="button" class="xl-link" id="xl-draftgo">Continue with my edits</button> <button type="button" class="xl-link" id="xl-draftno">Discard them</button>');
-				$("xl-draftgo").onclick = function () { note(""); var keep = file; openBytes(new Uint8Array(opt.draft), name, { key: keep.key, fromDraft: true, orig: keep.bytes }).then(function () { file.dirty = true; file.autosaved = true; renderName(); }); };
-				$("xl-draftno").onclick = function () { note(""); recentUpdate(file.key, function (r) { delete r.draft; delete r.draftTime; }); };
+				$("xl-draftgo").onclick = function () { note(""); var keep = file; openBytes(new Uint8Array(opt.draft), name, { key: keep.key, fromDraft: true, orig: keep.bytes }).then(function () { file.dirty = true; file.autosaved = true; renderName(); jReplay(); }); };
+				$("xl-draftno").onclick = function () { note(""); jPut(file, null); recentUpdate(file.key, function (r) { delete r.draft; delete r.draftTime; }); };
 			}
 			status();
 			if (window.console) console.info("[excel] opened " + name + " in " + ms + " ms");
@@ -1611,16 +1614,43 @@
 		if (!S.remember) return;
 		asT = setTimeout(doAutosave, 2500);
 	}
+	/* ---------- edit log: typed / pasted cells are written to localStorage at once (mes-excel:j:<file key>), because the autosave
+	   waits 2.5 s and then works in the background, so a refresh soon after an edit lost it. Reopening the tab replays the log on
+	   top of the autosaved draft; a finished autosave or save removes what it already holds. Rows / columns changes save at once. */
+	var jReplaying = false;
+	function jKey(f) { return "mes-excel:j:" + f.key; }
+	function jGet(f) { try { return JSON.parse(localStorage.getItem(jKey(f)) || "null"); } catch (e) { return null; } }
+	function jPut(f, j) { try { if (j && j.ops.length) localStorage.setItem(jKey(f), JSON.stringify(j)); else localStorage.removeItem(jKey(f)); } catch (e) { /* storage full: the autosave still runs */ } }
+	function jLen(f) { var j = f && jGet(f); return j ? j.ops.length : 0; }
+	function jAdd(sheet, list, which) {
+		if (!file || !S.remember || list.length > 5000) return;
+		var j = jGet(file) || { ops: [] };
+		list.forEach(function (x) { j.ops.push([sheet, x.r, x.c, x[which] || null]); });
+		if (j.ops.length > 20000) { j.ops = []; flushAutosave(); }
+		jPut(file, j);
+	}
+	function jDrop(f, n) { var j = jGet(f); if (!j) return; j.ops.splice(0, n); jPut(f, j); }
+	function jStruct() { if (file) { jPut(file, null); autosave(); flushAutosave(); } }
+	function jReplay() {
+		var j = file && jGet(file); if (!j || !j.ops.length || !wb) return;
+		var by = {};
+		j.ops.forEach(function (o) { var s2 = wb.SheetNames.indexOf(o[0]); if (s2 < 0) return; (by[s2] || (by[s2] = [])).push({ r: o[1], c: o[2], a: o[3] || undefined }); });
+		jReplaying = true;
+		try { Object.keys(by).forEach(function (k) { writeCells(+k, by[k], "a"); }); } catch (e) { /* ignore */ }
+		jReplaying = false;
+		cssCache = {}; file.dirty = true; file.saved = false; afterChange(true);
+		toast("Brought back " + nf(j.ops.length) + " recent edit" + (j.ops.length > 1 ? "s" : "") + " that were not saved yet.");
+	}
 	function flushAutosave() { if (asT) { clearTimeout(asT); doAutosave(); } }
 	function doAutosave() {
 			asT = 0;
 			if (!wb || !window.XLSX || !S.remember) return;
 			var cellsN = 0; wb.SheetNames.forEach(function (n) { var d = wb.Sheets[n]["!data"] || []; cellsN += d.length * 12; });
 			if (cellsN > 3e6) { file.autosaveSkipped = true; return; }
-			var f = file, gen = f.asGen;
+			var f = file, gen = f.asGen, jn = jLen(f);
 			xlsxBytes("xlsx").then(function (res) {
 			var bytes = res.bytes, buf = bytes instanceof ArrayBuffer ? bytes : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-			recentUpdate(f.key, function (r) { r.draft = buf; r.draftTime = Date.now(); r.time = Date.now(); r.name = f.name; }, function () { return { key: f.key, name: f.name, size: f.size || buf.byteLength, time: Date.now(), bytes: null }; }).then(function () { if (f.asGen === gen) { f.autosaved = true; sessionSoon(); } });
+			recentUpdate(f.key, function (r) { r.draft = buf; r.draftTime = Date.now(); r.time = Date.now(); r.name = f.name; }, function () { return { key: f.key, name: f.name, size: f.size || buf.byteLength, time: Date.now(), bytes: null }; }).then(function () { jDrop(f, jn); if (f.asGen === gen) { f.autosaved = true; sessionSoon(); } });
 			}).catch(function () { /* autosave is best effort */ });
 	}
 	function showRecent() {
@@ -1721,7 +1751,7 @@
 				if (!file || file.key !== t.key) return;
 				if (r.bytes) file.size = r.size || r.bytes.byteLength;
 				if (r.draft) { file.dirty = true; file.autosaved = true; renderName(); if (cloud) cloud.changed(file); }
-				note("");
+				note(""); jReplay();
 			});
 		}).catch(function (e) { note("Could not reopen " + esc(t.name || "the file") + ": " + esc(e && e.message || e), true); });
 	}
@@ -1871,7 +1901,7 @@
 				return rememberHandle(h).then(function (id) {
 					f.__mcl = { p: "file", ref: h, name: h.name, ver: g.lastModified + ":" + g.size, at: Date.now(), hid: id };
 					f.name = h.name; f.dirty = false; f.saved = true; renderName();
-					recentUpdate(f.key, function (r) { delete r.draft; delete r.draftTime; r.name = f.name; });
+					keepSaved(f);
 					if (cloud) cloud.refresh(); sessionSave();
 					toast("Saved to " + h.name + ". From now on your changes are saved there by themselves.");
 					if (piv) note("This file had pivot tables, which MES can't keep, so it was saved under a new name. The original is untouched.");
@@ -1927,7 +1957,18 @@
 	/* ---------- ☁ Cloud: open from / keep saved to OneDrive, Dropbox, Google Drive or a synced folder (/main_js/cloud-files.js) ---------- */
 	var WRITABLE = { xlsx: 1, xlsm: 1, ods: 1, csv: 1, tsv: 1 };
 	function cloudWriteName(n) { var e = (/\.([a-z0-9]+)$/i.exec(n || "") || [])[1]; e = e ? e.toLowerCase() : ""; if (e === "xlsm" && !(wb && wb.vbaraw)) return X.baseName(n) + ".xlsx"; return WRITABLE[e] ? n : X.baseName(n || "Untitled") + ".xlsx"; }
+	// what was just written to the linked file becomes the copy kept in this browser, so a refresh reopens the saved version
+	// (it used to reopen the bytes first opened, losing everything saved since); the edit log up to now is no longer needed
+	function keepSaved(f) {
+		var b = f.__lastSaved, n = jLen(f); f.__lastSaved = null;
+		recentUpdate(f.key, function (r) { delete r.draft; delete r.draftTime; r.name = f.name; if (b) { r.bytes = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); r.size = b.byteLength; } }).then(function () { jDrop(f, n); });
+		if (b) { f.bytes = b; f.size = b.byteLength; }
+	}
 	function cloudBytes(f, name) {
+		var e0 = ((/\.([a-z0-9]+)$/i.exec(name) || [])[1] || "xlsx").toLowerCase();
+		return cloudBytes0(f, name).then(function (b) { f.__lastSaved = (e0 === "xlsx" || e0 === "xlsm") && b ? (b instanceof Uint8Array ? b : new Uint8Array(b)) : null; return b; });
+	}
+	function cloudBytes0(f, name) {
 		var e = ((/\.([a-z0-9]+)$/i.exec(name) || [])[1] || "xlsx").toLowerCase();
 		if (e === "csv" || e === "tsv") {
 			if (wb.SheetNames.length > 1 && f.__mclCsvNote !== 1) { f.__mclCsvNote = 1; toast("A ." + e + " file holds one sheet: saving the sheet on screen"); }
@@ -1948,7 +1989,7 @@
 		bytes: function (f, name) { if (f !== file) return Promise.reject(new Error("That spreadsheet is no longer open.")); return cloudBytes(f, name); },
 		open: function (u8, name) { if (editing) cancelEdit(); return openBytes(u8, name, {}).then(function () { return wb && file && file.bytes === u8 ? file : null; }); },
 		dirty: function (f) { return !!f.dirty; },
-		saved: function (f, name) { if (name && name !== f.name) f.name = name; f.dirty = false; f.saved = true; renderName(); sessionSoon(); recentUpdate(f.key, function (r) { delete r.draft; delete r.draftTime; r.name = f.name; }); }
+		saved: function (f, name) { if (name && name !== f.name) f.name = name; f.dirty = false; f.saved = true; renderName(); sessionSoon(); keepSaved(f); }
 	}) : null;
 	// .xlsx bytes: SheetJS writes the cells, then ooxml.js grafts back the original styles, theme, freeze panes, tables, charts,
 	// pictures and conditional formatting (only the last four need the rows / columns / sheets to be unchanged since opening)
@@ -3385,7 +3426,7 @@
 	setZoom(S.zoom || 100, true);
 
 	/* ---------- fill window / full screen ---------- */
-	function addPanel() { if (window.MESPanel) window.MESPanel.add(app, { bar: $("xl-pv"), noEsc: true, noTheme: true, onChange: function () { layout(); render(); } }); }
+	function addPanel() { if (window.MESPanel) window.MESPanel.add(app, { bar: $("xl-pv"), noEsc: true, noTheme: true, remember: "excel", onChange: function () { layout(); render(); } }); }
 	if (window.MESPanel) addPanel(); else window.addEventListener("load", addPanel);
 
 	/* ---------- start ---------- */
