@@ -234,6 +234,15 @@ const PAGES = [
     tileLabel: "Illuminati Hand Signs",
   },
   {
+    // Tile only: the 9/11 Truth Part 21 mirror "Liars for Truth" (mes.fm/911truth-21-liars-for-truth, made by the 911 hub).
+    // Icon = img/911truth-21-liars-for-truth-icon.jpg, a 900x600 crop of its og:image; bump iconVersion if replaced.
+    slug: "911truth-21-liars-for-truth",
+    href: "/911truth-21-liars-for-truth",
+    iconVersion: 1,
+    tileOnly: true,
+    tileLabel: "Liars for Truth",
+  },
+  {
     // Tile only: no page is written. Links to the "9/11 Spooks" chip of mes.fm/livestreams (CATEGORIES id "spooks" in
     // livestreams/build.mjs). Icon = img/911spooks-livestreams-icon.jpg, a 900x600 crop of the newest spook stream's
     // thumbnail (Livestream 143); refresh it by hand (and bump iconVersion) when a newer one goes up.
