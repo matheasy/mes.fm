@@ -1242,14 +1242,35 @@
 	/* ---------- keyboard ---------- */
 	function dataN() { var v = view(); return v ? (v.dataN != null ? v.dataN : v.rows.length) : nRows - base; }
 	function lastDataDr() { return Math.max(minRow(), dataN() - 1); }
+	// Ctrl + arrow (with Shift: select) like Excel: to the end of the filled cells, or over the empty ones to the next filled
+	// cell; a table's first / last row and column are stops too, so the jump stays in the table
+	function filledAt(dr, c) { var ar = actualRow(dr); if (ar == null || c < 0) return false; var cl = getCell(ar, c); return !!cl && cl.t !== "z" && disp(cl) !== ""; }
+	function edgeRow(dr, c, dir) {
+		var lo = minRow(), hi = Math.max(lastDataDr(), dr), t = tableAt(actualRow(dr), c), stop = null;
+		if (t) { var x = dr; while (x + dir >= lo && x + dir <= hi) { var a = actualRow(x + dir); if (a == null || a < t.g.s.r || a > t.g.e.r) break; x += dir; } if (x !== dr) stop = x; }
+		var lim = stop != null ? stop : dir > 0 ? hi : lo, n = dr + dir;
+		if ((dir > 0 && n > lim) || (dir < 0 && n < lim)) return dr;
+		if (filledAt(dr, c) && filledAt(n, c)) { while ((dir > 0 ? n + dir <= lim : n + dir >= lim) && filledAt(n + dir, c)) n += dir; return n; }
+		while ((dir > 0 ? n < lim : n > lim) && !filledAt(n, c)) n += dir;
+		return n;
+	}
+	function edgeCol(dr, c, dir) {
+		var ar = actualRow(dr), row = data()[ar] || [], hi = Math.max(nCols - 1, row.length - 1, c), lo = 0, t = tableAt(ar, c), lim = dir > 0 ? hi : lo;
+		var fc = function (x) { return filledAt(dr, x); };
+		if (t) { var tl = dir > 0 ? t.g.e.c : t.g.s.c; if (tl !== c) lim = tl; }
+		var n = c + dir; if ((dir > 0 && n > lim) || (dir < 0 && n < lim)) { lim = dir > 0 ? hi : lo; if ((dir > 0 && n > lim) || (dir < 0 && n < lim)) return c; }
+		if (fc(c) && fc(n)) { while ((dir > 0 ? n + dir <= lim : n + dir >= lim) && fc(n + dir)) n += dir; return n; }
+		while ((dir > 0 ? n < lim : n > lim) && !fc(n)) n += dir;
+		return n;
+	}
 	scroll.addEventListener("keydown", function (e) {
 		if (!wb || editing) return;
 		var mod = e.ctrlKey || e.metaKey, k = e.key, dr = sel.fr, c = sel.fc, page = Math.max(1, Math.floor(scroll.clientHeight / RH) - 1);
 		var mv = function (r, cc, ext) { e.preventDefault(); select(r, cc, ext); };
-		if (k === "ArrowDown") return mv(mod ? lastDataDr() : (e.shiftKey ? dr : sel.ar) + 1, e.shiftKey ? c : sel.ac, e.shiftKey);
-		if (k === "ArrowUp") return mv(mod ? minRow() : (e.shiftKey ? dr : sel.ar) - 1, e.shiftKey ? c : sel.ac, e.shiftKey);
-		if (k === "ArrowRight") { var row = data()[actualRow(sel.ar)]; return mv(e.shiftKey ? dr : sel.ar, mod ? Math.max(0, (row ? row.length : 1) - 1) : (e.shiftKey ? c : sel.ac) + 1, e.shiftKey); }
-		if (k === "ArrowLeft") return mv(e.shiftKey ? dr : sel.ar, mod ? 0 : (e.shiftKey ? c : sel.ac) - 1, e.shiftKey);
+		if (k === "ArrowDown") return mv(mod ? edgeRow(e.shiftKey ? dr : sel.ar, e.shiftKey ? c : sel.ac, 1) : (e.shiftKey ? dr : sel.ar) + 1, e.shiftKey ? c : sel.ac, e.shiftKey);
+		if (k === "ArrowUp") return mv(mod ? edgeRow(e.shiftKey ? dr : sel.ar, e.shiftKey ? c : sel.ac, -1) : (e.shiftKey ? dr : sel.ar) - 1, e.shiftKey ? c : sel.ac, e.shiftKey);
+		if (k === "ArrowRight") return mv(e.shiftKey ? dr : sel.ar, mod ? edgeCol(e.shiftKey ? dr : sel.ar, e.shiftKey ? c : sel.ac, 1) : (e.shiftKey ? c : sel.ac) + 1, e.shiftKey);
+		if (k === "ArrowLeft") return mv(e.shiftKey ? dr : sel.ar, mod ? edgeCol(e.shiftKey ? dr : sel.ar, e.shiftKey ? c : sel.ac, -1) : (e.shiftKey ? c : sel.ac) - 1, e.shiftKey);
 		if (k === "PageDown") return mv((e.shiftKey ? dr : sel.ar) + page, e.shiftKey ? c : sel.ac, e.shiftKey);
 		if (k === "PageUp") return mv((e.shiftKey ? dr : sel.ar) - page, e.shiftKey ? c : sel.ac, e.shiftKey);
 		if (k === "Home") return mv(mod ? minRow() : sel.ar, 0, e.shiftKey);
@@ -3338,7 +3359,7 @@
 	$("xl-zr").addEventListener("input", function () { setZoom(+this.value); });
 	grid.addEventListener("wheel", function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); if (!wb) return; var p = ZM * 100 * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); setZoom(Math.abs(p - 100) < 3 ? 100 : p); }, { passive: false });
 	root.addEventListener("keydown", function (e) {
-		if (!(e.ctrlKey || e.metaKey) || e.altKey || !wb) return;
+		if (!(e.ctrlKey || e.metaKey) || e.altKey || !wb || e.defaultPrevented) return;
 		if (e.key === "=" || e.key === "+") { e.preventDefault(); zoomStep(1); } else if (e.key === "-" && !e.shiftKey && !(document.activeElement === scroll && sel.mode)) { e.preventDefault(); zoomStep(-1); } else if (e.key === "0") { e.preventDefault(); setZoom(100); }
 	});
 	setZoom(S.zoom || 100, true);
@@ -3355,6 +3376,136 @@
 	// dark mode switched: cell colours (dark text without a fill is lightened) and charts follow
 	if (window.MutationObserver) { var wasDark = isDark(); new MutationObserver(function () { var d = isDark(); if (d !== wasDark) { wasDark = d; cssCache = {}; themeIcon(); if (wb) { render(); drawObjects(true); } } }).observe(document.body, { attributes: true, attributeFilter: ["class"] }); }
 	if (window.MESGrip) MESGrip.add(document.getElementById("xl-grid"), { key: "mes-excel:h", min: 220 });
+	/* ---------- keyboard shortcuts: see them and change them (like /video); saved in localStorage mes-excel:keys ----------
+	   A changed key is turned into the original key the editor already understands (a synthetic keydown), so every
+	   handler stays as it is. Keys typed into a cell, the formula bar or another box are never changed. */
+	var KACT = [
+		["edgeDown", "Jump down to the end of the data / table", "Move", ["Ctrl+ArrowDown"]], ["edgeUp", "Jump up to the end of the data / table", "Move", ["Ctrl+ArrowUp"]],
+		["edgeRight", "Jump right to the end of the data / table", "Move", ["Ctrl+ArrowRight"]], ["edgeLeft", "Jump left to the end of the data / table", "Move", ["Ctrl+ArrowLeft"]],
+		["top", "Go to the first cell", "Move", ["Ctrl+Home"]], ["end", "Go to the last cell with data", "Move", ["Ctrl+End"]], ["rowStart", "Go to the start of the row", "Move", ["Home"]],
+		["pgDown", "One screen down", "Move", ["PageDown"]], ["pgUp", "One screen up", "Move", ["PageUp"]],
+		["selDown", "Select down to the end of the data / table", "Select", ["Ctrl+Shift+ArrowDown"]], ["selUp", "Select up to the end of the data / table", "Select", ["Ctrl+Shift+ArrowUp"]],
+		["selRight", "Select right to the end of the data / table", "Select", ["Ctrl+Shift+ArrowRight"]], ["selLeft", "Select left to the end of the data / table", "Select", ["Ctrl+Shift+ArrowLeft"]],
+		["selAll", "Select everything", "Select", ["Ctrl+A"]],
+		["edit", "Edit the cell", "Edit", ["F2"]], ["clear", "Clear the selected cells", "Edit", ["Delete", "Backspace"]],
+		["fillDown", "Fill down", "Edit", ["Ctrl+D"]], ["fillRight", "Fill right", "Edit", ["Ctrl+R"]],
+		["undo", "Undo", "Edit", ["Ctrl+Z"]], ["redo", "Redo", "Edit", ["Ctrl+Y", "Ctrl+Shift+Z"]], ["find", "Find in the sheet", "Edit", ["Ctrl+F"]],
+		["menu", "Right-click menu of the cell", "Edit", ["Shift+F10", "ContextMenu"]],
+		["insRows", "Insert rows / columns (with rows or columns selected)", "Rows & columns", ["Ctrl++"]], ["delRows", "Delete the selected rows / columns", "Rows & columns", ["Ctrl+-"]],
+		["open", "Open a file", "File", ["Ctrl+O"]], ["save", "Save", "File", ["Ctrl+S"]], ["print", "Print / PDF", "File", ["Ctrl+P"]],
+		["nextFile", "Next open file (tab)", "File", ["Alt+PageDown"]], ["prevFile", "Previous open file (tab)", "File", ["Alt+PageUp"]],
+		["zoomIn", "Zoom in", "View", ["Ctrl+="]], ["zoom100", "Zoom 100%", "View", ["Ctrl+0"]]
+	];
+	var KFIXEDTXT = "Always the same: the arrows, Shift + arrows (select), Tab, Enter, Esc, Ctrl+C / X / V (copy, cut, paste), F4 while typing a formula ($ signs), Ctrl+- zooms out when no row or column is selected, and any key you type into a cell.";
+	var kCustom = {}; try { kCustom = JSON.parse(localStorage.getItem("mes-excel:keys") || "{}") || {}; } catch (x) { kCustom = {}; }
+	function kSave() { try { if (Object.keys(kCustom).length) localStorage.setItem("mes-excel:keys", JSON.stringify(kCustom)); else localStorage.removeItem("mes-excel:keys"); } catch (x) { /* ignore */ } }
+	function kDef(a) { for (var i = 0; i < KACT.length; i++) if (KACT[i][0] === a) return KACT[i]; return null; }
+	function kKeys(a) { return kCustom[a] ? kCustom[a].slice() : kDef(a)[3].slice(); }
+	function kChanged(a) { return !!kCustom[a] && kCustom[a].join("|") !== kDef(a)[3].join("|"); }
+	function kSet(a, list) { if (list.join("|") === kDef(a)[3].join("|")) delete kCustom[a]; else kCustom[a] = list; }
+	function kMap() { var m = {}; KACT.forEach(function (d) { kKeys(d[0]).forEach(function (k) { m[k] = d[0]; }); }); return m; }
+	var kDefaults = {}; KACT.forEach(function (d) { d[3].forEach(function (k) { kDefaults[k] = d[0]; }); });
+	// a pressed key as a name: "Ctrl+Shift+ArrowDown", "Alt+PageUp", "F2"; Cmd counts as Ctrl; Shift is left out of a symbol it already made ("+")
+	function kName(e) {
+		var k = e.key; if (k === " " || k === "Spacebar") k = "Space"; if (/^[a-z]$/i.test(k)) k = k.toUpperCase();
+		var sym = k.length === 1 && !/[A-Z0-9]/.test(k);
+		return (e.ctrlKey || e.metaKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey && !sym ? "Shift+" : "") + k;
+	}
+	function kLabel(n) { return n.replace(/ArrowDown/, "↓").replace(/ArrowUp/, "↑").replace(/ArrowLeft/, "←").replace(/ArrowRight/, "→").replace(/PageDown/, "Page Down").replace(/PageUp/, "Page Up").replace(/ContextMenu/, "Menu key").replace(/\+(?=.)/g, " + "); }
+	function kParse(n) {
+		var p = n === "Ctrl++" ? ["Ctrl", "+"] : n.split("+"), key = p.pop(); if (key === "" ) key = "+";
+		if (key === "Space") key = " "; else if (/^[A-Z]$/.test(key)) key = key.toLowerCase();
+		return { key: key, ctrlKey: p.indexOf("Ctrl") >= 0, altKey: p.indexOf("Alt") >= 0, shiftKey: p.indexOf("Shift") >= 0 || key === "+" };
+	}
+	function kRefused(n) {
+		if (/^(Shift\+)?(ArrowDown|ArrowUp|ArrowLeft|ArrowRight|Tab|Enter|Escape)$/.test(n)) return kLabel(n) + " always moves / types in the sheet, so it can't be used.";
+		if (/^Ctrl\+[CXV]$/.test(n)) return kLabel(n) + " is copy / cut / paste and stays that way.";
+		if (/^(Shift\+)?(.|Space)$/.test(n)) return "A key on its own types into the cell. Hold Ctrl (Cmd) or Alt with it, or use an F key.";
+		if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(n.split("+").pop())) return "";
+		return null;
+	}
+	var kSynth = typeof WeakSet === "function" ? new WeakSet() : null;
+	document.addEventListener("keydown", function (e) {
+		if (!wb || (kSynth && kSynth.has(e)) || !Object.keys(kCustom).length) return;
+		var ae = document.activeElement, inUs = root.contains(ae) || app.classList.contains("mes-pfill") || ae === document.body;
+		if (!inUs || (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) || kDlg) return;
+		var n = kName(e), a = kMap()[n];
+		if (a) {
+			if (kDef(a)[3].indexOf(n) >= 0) return;   // still the normal key: the editor handles it as before
+			e.preventDefault(); e.stopImmediatePropagation();
+			var o = kParse(kDef(a)[3][0]), ev = new KeyboardEvent("keydown", { key: o.key, ctrlKey: o.ctrlKey, altKey: o.altKey, shiftKey: o.shiftKey, bubbles: true, cancelable: true });
+			if (kSynth) kSynth.add(ev);
+			(ae && ae !== document.body ? ae : scroll).dispatchEvent(ev);
+			return;
+		}
+		if (kDefaults[n]) { e.preventDefault(); e.stopImmediatePropagation(); }   // a normal key you gave to something else: it now does nothing
+	}, true);
+	var kDlg = null;
+	function openKeys() {
+		if (kDlg) return;
+		var wait = null, note = "", q = "", back = document.activeElement;
+		var box = document.createElement("div"); box.className = "xl-kbg"; box.innerHTML =
+			'<div class="xl-kdlg" role="dialog" aria-modal="true" aria-labelledby="xl-kt"><h3 id="xl-kt">Keyboard shortcuts</h3>' +
+			'<p class="xl-ksub">Click a key, then press the new one (with Ctrl / Cmd or Alt, or an F key). <b>+ key</b> gives an action a second key, &times; removes one. A key does one thing only: taking a key that is in use moves it here. On a Mac, Cmd works as Ctrl.</p>' +
+			'<input type="search" class="xl-in xl-ksearch" placeholder="Find an action or a key…" aria-label="Find an action or a key">' +
+			'<p class="xl-knote" role="status" hidden></p><div class="xl-klist"></div><p class="xl-ksub">' + esc(KFIXEDTXT) + '</p>' +
+			'<div class="xl-krow2"><button type="button" class="xl-btn" data-k="reset">Reset all</button><span class="xl-grow"></span><button type="button" class="xl-btn xl-btn--primary" data-k="done">Done</button></div></div>';
+		app.appendChild(box); kDlg = box;
+		var list = box.querySelector(".xl-klist"), noteEl = box.querySelector(".xl-knote"), srch = box.querySelector(".xl-ksearch");
+		function row(d) {
+			var a = d[0], ks = kKeys(a);
+			return '<div class="xl-kr' + (kChanged(a) ? " is-chg" : "") + '" data-a="' + a + '"><span class="xl-kn">' + esc(d[1]) + '</span><span class="xl-kk">' +
+				ks.map(function (k, i) { var w = wait && wait.a === a && wait.i === i; return '<span class="xl-kc' + (w ? " is-wait" : "") + '"><button type="button" class="xl-kset" data-i="' + i + '" title="Click, then press the new key">' + (w ? "Press a key…" : "<kbd>" + esc(kLabel(k)) + "</kbd>") + '</button><button type="button" class="xl-kdel" data-i="' + i + '" aria-label="Remove ' + esc(kLabel(k)) + '">&times;</button></span>'; }).join("") +
+				(wait && wait.a === a && wait.i === -1 ? '<span class="xl-kc is-wait"><button type="button" class="xl-kset">Press a key…</button></span>' : "") +
+				'<button type="button" class="xl-kadd" aria-label="Add a key for ' + esc(d[1]) + '">+ key</button></span>' +
+				'<button type="button" class="xl-krst" title="Back to ' + esc(d[3].map(kLabel).join(" or ")) + '"' + (kChanged(a) ? "" : " hidden") + '>&#8634;</button></div>';
+		}
+		function paint() {
+			var h = "", grp = "", lq = q.toLowerCase();
+			KACT.forEach(function (d) {
+				if (lq && (d[1] + " " + kKeys(d[0]).map(kLabel).join(" ")).toLowerCase().indexOf(lq) < 0) return;
+				if (d[2] !== grp) { grp = d[2]; h += "<h4>" + esc(grp) + "</h4>"; }
+				h += row(d);
+			});
+			list.innerHTML = h || '<p class="xl-ksub">Nothing matches.</p>';
+			noteEl.textContent = note; noteEl.hidden = !note;
+			box.querySelector('[data-k="reset"]').disabled = !Object.keys(kCustom).length;
+			var w = list.querySelector(".is-wait .xl-kset"); if (w) w.focus();
+		}
+		function onKey(e) {
+			if (!wait) { if (e.key === "Escape") { e.preventDefault(); close(); } return; }
+			e.preventDefault(); e.stopImmediatePropagation();
+			if (e.key === "Escape") { wait = null; note = ""; paint(); return; }
+			var n = kName(e), why = kRefused(n);
+			if (why === "") return;
+			if (why) { note = why; paint(); return; }
+			var a = wait.a, m = kMap(), other = m[n];
+			note = "";
+			if (other && other !== a) { kSet(other, kKeys(other).filter(function (k) { return k !== n; })); note = kLabel(n) + " was on “" + kDef(other)[1] + "”; that one " + (kKeys(other).length ? "keeps " + kKeys(other).map(kLabel).join(" or ") : "has no key now") + "."; }
+			var l = kKeys(a).filter(function (k) { return k !== n; });
+			if (wait.i >= 0 && wait.i < kKeys(a).length) { var old = kKeys(a)[wait.i], at = l.indexOf(old); if (at >= 0) l[at] = n; else l.push(n); } else l.push(n);
+			kSet(a, l); kSave(); wait = null; paint();
+		}
+		function close() { window.removeEventListener("keydown", onKey, true); box.remove(); kDlg = null; if (back && back.focus) back.focus({ preventScroll: true }); else scroll.focus({ preventScroll: true }); }
+		window.addEventListener("keydown", onKey, true);
+		box.addEventListener("click", function (e) {
+			if (e.target === box) { close(); return; }
+			var b = e.target.closest("button"); if (!b) return;
+			var k = b.getAttribute("data-k");
+			if (k === "done") { close(); return; }
+			if (k === "reset") { if (!confirm("Put every shortcut back to how it was?")) return; kCustom = {}; kSave(); wait = null; note = "Every key is back to normal."; paint(); return; }
+			var r = b.closest(".xl-kr"); if (!r) return; var a = r.getAttribute("data-a");
+			if (b.classList.contains("xl-kset")) { var i = b.hasAttribute("data-i") ? +b.getAttribute("data-i") : -1; wait = wait && wait.a === a && wait.i === i ? null : { a: a, i: i }; note = ""; }
+			else if (b.classList.contains("xl-kadd")) { wait = { a: a, i: -1 }; note = ""; }
+			else if (b.classList.contains("xl-kdel")) { var l = kKeys(a); l.splice(+b.getAttribute("data-i"), 1); kSet(a, l); kSave(); wait = null; note = l.length ? "" : "“" + kDef(a)[1] + "” has no key now (its button / menu still works)."; }
+			else if (b.classList.contains("xl-krst")) { delete kCustom[a]; var m = kMap(); kDef(a)[3].forEach(function (x) { var o = m[x]; if (o && o !== a) kSet(o, kKeys(o).filter(function (y) { return y !== x; })); }); kSave(); wait = null; note = ""; }
+			paint();
+		});
+		srch.addEventListener("input", function () { q = this.value.trim(); wait = null; paint(); });
+		srch.addEventListener("keydown", function (e) { e.stopPropagation(); });
+		paint(); srch.focus();
+	}
+	$("xl-keys").onclick = openKeys;
 	window.MESExcelDebug = { get wb() { return wb; }, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
 		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw };
 })();
