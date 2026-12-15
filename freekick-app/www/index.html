@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MES Free Kicks</title>
+<style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#1b7a3a;color:white;}
+        .button {color:#1b7a3a;border:0.125em solid#1b7a3a;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#1b7a3a; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#1b7a3a; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#1b7a3a;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#1b7a3a;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#1b7a3a;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#145c2b;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#1b7a3a;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#1b7a3a;border:0.125em solid#1b7a3a;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#145c2b;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#1b7a3a;}
+        .dropdown-symbol--dark {color:#1b7a3a;}
+        .button--active {background-color:#1b7a3a;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+
+
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#1b7a3a;--accent-dark:#145c2b;--tint:#dff1e4;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #dff1e4;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#dff1e4;border-color:#dff1e4;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #dff1e4;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#dff1e4;border-color:#dff1e4;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#dff1e4;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#dff1e4;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#27b054 !important;--accent-dark:#27b054 !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+	/* MES Free Kicks & Penalties: colours are custom properties (restated for dark mode) so the derived dark theme leaves them alone */
+	#fk {--fk-ink:#1e2733;--fk-sub:#525a66;--fk-card:#ffffff;--fk-line:#dfe4ea;--fk-cell:#f3f6f4;--fk-cellh:#e4ece6;--fk-acc:#1b7a3a;--fk-acch:#145c2b;--fk-gold:#f2b705;
+		--fk-goal:#2b8a3e;--fk-miss:#c92a2a;--fk-stage:#2f7f3c;--fk-dot:#c8d0c9;}
+	html body.dark-mode #fk.fk {--fk-ink:#ececec;--fk-sub:#b6bec9;--fk-card:#222826;--fk-line:#3c4542;--fk-cell:#2a312e;--fk-cellh:#334039;--fk-acc:#23793f;--fk-acch:#2b8a4b;--fk-gold:#fcc419;
+		--fk-goal:#69db7c;--fk-miss:#ff8787;--fk-stage:#1d4d2b;--fk-dot:#4a534f;}
+	:where(#fk) :is(div, span, p, li, ol, ul, section, label, b, kbd, h2, h3, h4, td, th, summary, details, code, dt, dd) {color:inherit;}
+	#fk {color:var(--fk-ink);}
+	#fk [hidden] {display:none !important;}
+	#fk .fk-tabs {display:flex;gap:0.3em;flex-wrap:wrap;margin:0 0 0.9em;border-bottom:2px solid #dff1e4;}
+	#fk .fk-tab {cursor:pointer;border:0;background:transparent;padding:0.7em 1.05em;font-weight:700;font-size:0.95em;color:var(--fk-sub);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px;font-family:inherit;}
+	#fk .fk-tab:hover {color:var(--fk-ink);}
+	#fk .fk-tab[aria-selected="true"] {color:var(--fk-acc);border-bottom-color:var(--fk-acc);}
+	html body.dark-mode #fk.fk .fk-tab[aria-selected="true"] {color:#8ce99a;border-bottom-color:#8ce99a;}
+	#fk .fk-setup .tu-row {align-items:flex-end;}
+	#fk .fk-f-mode {flex:1 1 15em;}
+	#fk .fk-f-seg {flex:0 1 auto;}
+	#fk .fk-f-name {flex:0 1 14em;}
+	#fk .fk-match, #fk .fk-cpu {display:none;}
+	#fk.fk-ismatch .fk-match {display:flex;}
+	#fk.fk-ismatch .fk-cpu {display:none;}
+	#fk.fk-iscpu .fk-cpu {display:flex;}
+	#fk.fk-nolv .fk-lvwrap {display:none;}
+	#fk.fk-ismatch .fk-nogk, #fk .fk-opts .fk-spreadwrap {display:none;}
+	#fk.fk-ispractice .fk-opts .fk-spreadwrap {display:flex;}
+	#fk .fk-desc {margin:0.6em 0 0;color:var(--fk-sub);line-height:1.5;}
+	#fk .fk-opts {display:flex;flex-wrap:wrap;gap:0.4em 1.4em;margin-top:0.7em;font-size:0.93em;}
+	#fk .fk-opts label, #fk .fk-chk, #fk .fk-fkrow label {display:flex;gap:0.45em;align-items:center;cursor:pointer;min-height:32px;}
+	#fk .fk-mini {width:auto;min-width:0;padding:0.25em 0.5em;min-height:36px;font-size:0.92em;}
+	/* the view */
+	#fk .fk-view {background:var(--fk-card);border:1px solid var(--fk-line);border-radius:12px;padding:0.8em;margin:0.9em 0 0.6em;}
+	#fk .fk-vbar {display:flex;flex-wrap:wrap;gap:0.5em 0.8em;align-items:center;justify-content:space-between;margin-bottom:0.4em;}
+	#fk .fk-status {margin:0;font-weight:700;font-size:1.05em;flex:1 1 14em;min-width:0;line-height:1.5;}
+	#fk .fk-vbtns {display:flex;flex-wrap:wrap;gap:0.35em;align-items:center;}
+	#fk .fk-vb {cursor:pointer;font:inherit;font-size:0.88em;font-weight:600;min-height:38px;padding:0.3em 0.75em;border-radius:8px;border:1px solid var(--fk-line);background:var(--fk-cell);color:var(--fk-ink);}
+	#fk .fk-vb:hover {background:var(--fk-cellh);}
+	#fk .fk-vb--main {background:var(--fk-acc);border-color:var(--fk-acc);color:#fff;}
+	#fk .fk-vb--main:hover {background:var(--fk-acch);}
+	#fk #fk-hsave {border-color:#e31337;color:#c2102d;}
+	html body.dark-mode #fk.fk #fk-hsave {color:#ff8095;border-color:#ff8095;}
+	#fk .fk-vb:focus-visible, #fk .fk-shoot:focus-visible {outline:3px solid var(--fk-gold);outline-offset:2px;}
+	#fk .mes-pbtn {min-height:38px;}
+	/* score */
+	#fk .fk-score {display:flex;flex-direction:column;gap:0.25em;margin:0 0 0.5em;}
+	#fk .fk-srow {display:flex;align-items:center;gap:0.6em;padding:0.15em 0.4em;border-radius:8px;}
+	#fk .fk-srow.is-turn {background:var(--fk-cell);}
+	#fk .fk-sname {flex:0 0 7.5em;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	#fk .fk-dots {display:flex;flex-wrap:wrap;gap:0.3em;flex:1 1 auto;}
+	#fk .fk-dot {width:1em;height:1em;border-radius:50%;background:var(--fk-dot);display:inline-block;}
+	#fk .fk-dot.is-goal {background:var(--fk-goal);}
+	#fk .fk-dot.is-miss {background:var(--fk-miss);}
+	#fk .fk-snum {font-size:1.25em;min-width:1.4em;text-align:right;}
+	#fk .fk-online-bar {display:flex;flex-wrap:wrap;gap:0.4em 0.8em;align-items:center;justify-content:space-between;background:var(--fk-cell);border-radius:8px;padding:0.4em 0.6em;margin:0 0 0.5em;font-size:0.92em;}
+	/* stage */
+	#fk .fk-stage {position:relative;width:100%;height:min(66vh, 600px);min-height:340px;border-radius:10px;overflow:hidden;background:var(--fk-stage);touch-action:none;user-select:none;-webkit-user-select:none;}
+	#fk .fk-cv, #fk .fk-3d, #fk .fk-3d canvas {position:absolute;left:0;top:0;display:block;}
+	#fk .fk-3d {width:100%;height:100%;}
+	#fk .fk-map {position:absolute;bottom:8px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.35);border:2px solid rgba(255,255,255,0.7);cursor:grab;touch-action:none;}
+	#fk .fk-hint {position:absolute;right:8px;top:8px;background:rgba(0,0,0,0.55);color:#fff;font-size:0.85em;padding:0.25em 0.6em;border-radius:6px;pointer-events:none;max-width:60%;}
+	#fk .fk-hint:empty {display:none;}
+	#fk .fk-load {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.65);color:#fff;padding:0.5em 1em;border-radius:20px;}
+	#fk .fk-banner {position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.38);z-index:4;padding:1em;}
+	#fk .fk-banner.is-plain {background:transparent;pointer-events:none;align-items:flex-start;padding-top:18%;}
+	#fk .fk-bin {background:rgba(14,22,18,0.88);color:#fff;border-radius:14px;padding:0.9em 1.3em;text-align:center;max-width:30em;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,0.4);}
+	#fk .fk-banner.is-plain .fk-bin {background:rgba(14,22,18,0.72);}
+	#fk .fk-bin b {color:#fff;}
+	#fk .fk-res {font-size:1.7em;font-weight:800;letter-spacing:0.02em;}
+	#fk .fk-res--goal {color:#8ce99a;font-size:2.3em;}
+	#fk .fk-res--save, #fk .fk-res--blocked {color:#ffd43b;}
+	#fk .fk-res--post, #fk .fk-res--wide, #fk .fk-res--over, #fk .fk-res--short {color:#ffa8a8;}
+	/* controls */
+	#fk .fk-ctl {margin-top:0.6em;}
+	#fk .fk-kick {display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:0.5em 1.2em;align-items:end;}
+	#fk .fk-sl label {display:block;font-size:0.88em;font-weight:600;margin-bottom:0.1em;}
+	#fk .fk-sl b {font-weight:500;color:var(--fk-sub);}
+	/* big, easy sliders (the browser's default ones were tiny, especially in the side panel on a phone) */
+	#fk input[type="range"] {-webkit-appearance:none;appearance:none;width:100%;height:34px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;}
+	#fk input[type="range"]::-webkit-slider-runnable-track {height:8px;border-radius:4px;background:var(--fk-line);}
+	#fk input[type="range"]::-moz-range-track {height:8px;border-radius:4px;background:var(--fk-line);}
+	#fk input[type="range"]::-webkit-slider-thumb {-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--fk-acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);}
+	#fk input[type="range"]::-moz-range-thumb {width:20px;height:20px;border-radius:50%;background:var(--fk-acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);}
+	#fk input[type="range"]:focus-visible {outline:3px solid var(--fk-gold);outline-offset:2px;border-radius:6px;}
+	#fk .fk-slw input {width:9em;}
+	#fk .fk-styles {grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:0.3em;}
+	#fk .fk-krow {grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:0.5em 1.4em;align-items:flex-end;}
+	#fk .fk-kopt {display:flex;flex-direction:column;gap:0.2em;}
+	#fk .fk-seg button {min-height:36px;}
+	#fk .fk-shootnote {grid-column:1 / -1;margin:0;}
+	#fk .fk-spots {display:flex;flex-wrap:wrap;gap:0.3em;align-items:center;margin-top:0.5em;font-size:0.92em;}
+	#fk .fk-spots .fk-vb {min-height:34px;font-size:0.84em;padding:0.2em 0.6em;}
+	#fk .fk-styles .fk-vb {min-height:34px;font-size:0.84em;padding:0.2em 0.6em;}
+	#fk .fk-shoot {cursor:pointer;font:inherit;font-weight:800;font-size:1.15em;min-width:7.5em;min-height:56px;border:0;border-radius:12px;color:#fff;
+		background:linear-gradient(90deg, #f08c00 var(--fk-pw, 0%), var(--fk-acc) var(--fk-pw, 0%));box-shadow:0 3px 0 rgba(0,0,0,0.18);touch-action:none;}
+	#fk .fk-shoot:hover {filter:brightness(1.07);}
+	#fk .fk-shoot[disabled] {opacity:0.45;cursor:default;}
+	#fk .fk-bbtn {margin-top:0.7em;min-height:48px;padding:0.4em 1.4em;background:var(--fk-acc);}
+	#fk .fk-keep {display:flex;flex-wrap:wrap;gap:0.6em 1em;align-items:center;}
+	#fk .fk-keepnote {margin:0;flex:1 1 100%;color:var(--fk-sub);}
+	#fk .fk-shoot--gk {min-height:48px;background:#2b7a4b;}
+	#fk .fk-fkset {margin-top:0.7em;padding-top:0.6em;border-top:1px solid var(--fk-line);}
+	#fk .fk-spot {margin:0 0 0.3em;}
+	#fk .fk-fkrow {display:flex;flex-wrap:wrap;gap:0.4em 1.1em;align-items:center;font-size:0.92em;}
+	#fk .fk-mapnote {margin:0.4em 0 0;}
+	#fk .fk-log {list-style:none;margin:0.6em 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0.3em;font-size:0.85em;}
+	#fk .fk-li {background:var(--fk-cell);border-radius:6px;padding:0.15em 0.5em;border-left:4px solid var(--fk-miss);}
+	#fk .fk-li--goal {border-left-color:var(--fk-goal);}
+	#fk .fk-lis {color:var(--fk-sub);}
+	/* online */
+	#fk .fk-h {margin:0 0 0.4em;font-size:1.2em;}
+	#fk .fk-h3 {margin:1em 0 0.4em;font-size:1.02em;}
+	#fk .fk-sub {color:var(--fk-sub);margin:0.3em 0 0.7em;line-height:1.5;}
+	#fk .fk-lobhead {display:flex;justify-content:space-between;align-items:center;gap:0.5em;}
+	#fk .fk-lob {list-style:none;margin:0;padding:0;}
+	#fk .fk-lob li {display:flex;justify-content:space-between;align-items:center;gap:0.6em;padding:0.45em 0;border-bottom:1px solid var(--fk-line);flex-wrap:wrap;}
+	#fk .fk-lobv {color:var(--fk-sub);font-size:0.9em;}
+	#fk .fk-lob a, #fk .fk-how a {color:var(--fk-acc);}
+	html body.dark-mode #fk.fk .fk-lob a {color:#8ce99a;}
+	#fk .fk-hivelogo {color:#e31337;}
+	#fk .fk-hrow {display:flex;gap:0.5em;flex-wrap:wrap;}
+	#fk .fk-hrow .tu-input {flex:1 1 12em;}
+	#fk .fk-how ul {line-height:1.6;}
+	#fk .fk-tblw {overflow-x:auto;}
+	#fk .fk-tbl {border-collapse:collapse;width:100%;font-size:0.92em;}
+	#fk .fk-tbl th, #fk .fk-tbl td {padding:0.4em 0.6em;border-bottom:1px solid var(--fk-line);text-align:left;}
+	/* power bar, on-pitch shoot button, camera reset */
+	#fk .fk-meter {position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;pointer-events:none;}
+	#fk .fk-mval {background:rgba(0,0,0,0.6);color:#fff;font-size:0.8em;padding:2px 7px;border-radius:10px;white-space:nowrap;min-width:4.6em;text-align:center;}
+	#fk .fk-mtrack {position:relative;width:22px;height:min(46vh, 260px);min-height:120px;border-radius:12px;background:rgba(0,0,0,0.45);border:2px solid rgba(255,255,255,0.85);overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.35);}
+	#fk .fk-mzone {position:absolute;left:0;right:0;top:0;height:25%;background:repeating-linear-gradient(45deg, rgba(255,80,80,0.35) 0 4px, transparent 4px 8px);}
+	#fk .fk-mfill {position:absolute;left:0;right:0;bottom:0;height:0;border-radius:0 0 10px 10px;}
+	#fk .fk-mmark {position:absolute;left:-2px;right:-2px;height:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,0.5);transform:translateY(50%);}
+	#fk .fk-oshoot {position:absolute;right:14px;bottom:14px;z-index:3;width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,255,255,0.92);background:radial-gradient(circle at 35% 30%, #2fae55, #13692f);color:#fff;font:inherit;font-weight:800;cursor:pointer;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 4px 14px rgba(0,0,0,0.45);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+	#fk .fk-oshoot i {font-style:normal;font-size:1.7em;line-height:1;}
+	#fk .fk-oshoot span {font-size:0.78em;letter-spacing:0.03em;}
+	#fk .fk-oshoot.is-gk {background:radial-gradient(circle at 35% 30%, #4ea76d, #1f5a37);}
+	#fk.fk-charging .fk-oshoot {transform:scale(0.94);background:radial-gradient(circle at 35% 30%, #f6a823, #c25e00);}
+	#fk .fk-mapbar {position:absolute;z-index:3;display:flex;gap:3px;}
+	#fk .fk-mapbar button, #fk .fk-mapshow {cursor:pointer;font:inherit;font-weight:700;font-size:13px;line-height:1;min-width:26px;height:26px;padding:0 6px;border-radius:7px;border:1px solid rgba(255,255,255,0.75);background:rgba(0,0,0,0.6);color:#fff;}
+	#fk .fk-mapbar button:hover, #fk .fk-mapshow:hover {background:rgba(0,0,0,0.8);}
+	#fk .fk-mapmove {cursor:move !important;touch-action:none;}
+	#fk .fk-mapgrip {position:absolute;z-index:3;width:22px;height:22px;padding:0;border-radius:6px;border:2px solid rgba(255,255,255,0.9);background:rgba(0,0,0,0.55) linear-gradient(135deg, transparent 45%, #fff 45%, #fff 55%, transparent 55%);touch-action:none;}
+	#fk .fk-mapgrip:hover {background-color:rgba(0,0,0,0.8);}
+	#fk .fk-mapshow {position:absolute;bottom:10px;z-index:3;height:32px;padding:0 10px;font-size:0.85em;}
+	#fk .fk-camreset {position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;font:inherit;font-size:0.85em;font-weight:700;padding:0.35em 0.9em;min-height:36px;border-radius:18px;border:1px solid rgba(255,255,255,0.7);background:rgba(0,0,0,0.6);color:#fff;cursor:pointer;}
+	#fk .fk-3d canvas {cursor:grab;}
+	#fk .fk-gkwrap {display:inline-flex;align-items:center;gap:0.2em;}
+	#fk.fk-charging .fk-shoot {box-shadow:0 0 0 3px rgba(240,140,0,0.35);}
+	/* fill window / full screen */
+	#fk .fk-view.mes-pfill {display:flex;flex-direction:column;margin:0;border-radius:0;}
+	#fk .fk-view.mes-pfill .fk-stage {flex:1 1 auto;height:auto;min-height:200px;}
+	#fk .fk-view.mes-pfill .fk-log {display:none;}
+	/* side panel (a phone held sideways): the picture stays put while the panel scrolls (our position:relative beat the panel's sticky) */
+	#fk .fk-view.mes-pside .fk-stage {height:var(--mes-sh, 100%);position:sticky;top:0;}
+	#fk .fk-view.mes-pfill {overscroll-behavior:contain;}
+	#fk .fk-view.mes-pside .fk-kick {grid-template-columns:minmax(0,1fr);gap:0.35em;}
+	#fk .fk-view.mes-pside .fk-status {font-size:0.92em;}
+	#fk .fk-view.mes-pside .fk-shootnote, #fk .fk-view.mes-pside .fk-mapnote {display:none;}
+	#fk .fk-view.mes-pside .fk-fkrow {gap:0.35em 0.8em;}
+	@media (max-width: 700px) {
+		#fk .fk-oshoot {width:72px;height:72px;right:10px;bottom:10px;}
+		#fk .fk-mtrack {height:min(36vh, 200px);}
+		#fk .fk-kick {grid-template-columns:minmax(0,1fr);gap:0.35em;}
+		#fk .fk-stage {height:min(62vh, 520px);min-height:300px;}
+		#fk .fk-sname {flex-basis:5.5em;}
+		#fk .fk-hint {font-size:0.78em;}
+	}
+	@media (max-width: 420px) {
+		#fk .fk-tab {padding:0.6em 0.6em;}
+	}
+	/* game picker: chip above the pitch, chip on the pitch (Fill window / full screen), and the sheet */
+	#fk .fk-modebtn {display:inline-flex;align-items:center;gap:0.35em;font-size:0.98em;min-height:42px;padding:0.3em 0.9em;border:2px solid var(--fk-acc);background:var(--fk-card);color:var(--fk-ink);border-radius:21px;max-width:100%;}
+	#fk .fk-modebtn b {color:var(--fk-acc);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	html body.dark-mode #fk.fk .fk-modebtn {border-color:#8ce99a;}
+	html body.dark-mode #fk.fk .fk-modebtn b {color:#8ce99a;}
+	#fk .fk-mbl {font-weight:600;color:var(--fk-sub);font-size:0.88em;}
+	#fk .fk-smode {display:none;position:absolute;left:8px;top:8px;z-index:3;max-width:46%;font:inherit;font-size:0.88em;font-weight:600;min-height:38px;padding:0.3em 0.8em;border-radius:19px;border:2px solid rgba(255,255,255,0.85);background:rgba(10,60,28,0.82);color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,0.35);}
+	#fk .fk-smode b {color:#fff;}
+	#fk .fk-view.mes-pmini .fk-smode {display:block;}
+	#fk .fk-view.mes-pmini:not(.mes-pright) .fk-meter {left:54px;}
+	#fk .fk-view.mes-pmini > .fk-msheet:not([hidden]) {display:flex !important;}
+	#fk .fk-view.mes-pfill:not(.mes-pside) .fk-stage {min-height:min(58vh, 560px);}
+	#fk .fk-camreset {top:auto;bottom:10px;}
+	#fk .fk-msheet {position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:1em;}
+	#fk .fk-mspanel {background:var(--fk-card);color:var(--fk-ink);border-radius:16px;width:min(42em, 100%);max-height:calc(100% - 1em);overflow:auto;overscroll-behavior:contain;padding:0.9em 1.1em 1em;box-shadow:0 10px 40px rgba(0,0,0,0.5);}
+	#fk .fk-mshead {display:flex;justify-content:space-between;align-items:center;gap:0.5em;position:sticky;top:-0.9em;background:var(--fk-card);padding:0.4em 0 0.3em;margin-top:-0.4em;z-index:1;}
+	#fk .fk-mshead .fk-h {margin:0;}
+	#fk .fk-mshead .fk-vb {min-width:44px;min-height:44px;font-size:1.1em;}
+	#fk .fk-msgrp .fk-h3 {margin:0.7em 0 0.4em;color:var(--fk-sub);font-size:0.9em;text-transform:uppercase;letter-spacing:0.05em;}
+	#fk .fk-msn {text-transform:none;letter-spacing:0;font-weight:500;}
+	#fk .fk-msgrid {display:grid;grid-template-columns:repeat(auto-fill, minmax(15em, 1fr));gap:0.45em;}
+	#fk .fk-msgrid--ch {grid-template-columns:repeat(auto-fill, minmax(9.5em, 1fr));}
+	#fk .fk-mscard {display:flex;align-items:center;gap:0.65em;text-align:left;cursor:pointer;font:inherit;padding:0.6em 0.75em;min-height:54px;border-radius:12px;border:2px solid var(--fk-line);background:var(--fk-cell);color:var(--fk-ink);}
+	#fk .fk-mscard:hover {background:var(--fk-cellh);}
+	#fk .fk-mscard:focus-visible {outline:3px solid var(--fk-gold);outline-offset:2px;}
+	#fk .fk-mscard.is-on {border-color:var(--fk-acc);background:var(--fk-cellh);}
+	html body.dark-mode #fk.fk .fk-mscard.is-on {border-color:#8ce99a;}
+	#fk .fk-msi {flex:0 0 1.9em;height:1.9em;border-radius:50%;background:var(--fk-card);display:flex;align-items:center;justify-content:center;font-size:1.05em;font-weight:800;color:var(--fk-acc);}
+	html body.dark-mode #fk.fk .fk-msi {color:#8ce99a;}
+	#fk .fk-mst {display:flex;flex-direction:column;gap:0.1em;min-width:0;}
+	#fk .fk-mst b {font-weight:700;}
+	#fk .fk-mst small {color:var(--fk-sub);font-size:0.82em;line-height:1.35;}
+	#fk .fk-msfoot {margin:0.9em 0 0;}
+	@media (max-width: 560px) {
+		#fk .fk-msheet {align-items:flex-end;padding:0;}
+		#fk .fk-mspanel {border-radius:16px 16px 0 0;max-height:88%;width:100%;}
+		#fk .fk-msgrid {grid-template-columns:minmax(0,1fr);}
+		#fk .fk-msgrid--ch {grid-template-columns:repeat(2, minmax(0,1fr));}
+		#fk .fk-vbar .fk-modebtn {flex:1 1 100%;justify-content:center;}
+	}
+	@media (max-height: 480px) {
+		#fk .fk-msheet {padding:0.4em;}
+		#fk .fk-mspanel {max-height:100%;}
+	}
+
+/* Shoot slid off while charging = let go cancels (2026-12-07) */
+#fk .is-cancel {filter:grayscale(0.85);opacity:0.65;outline:3px dashed #ef4444;outline-offset:3px;}
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #1b7a3a;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #1b7a3a; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(27,122,58,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#37d369;--accent-dark:#36d368}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #1e4328}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#202d23;border-color:#1e4328}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#202d23;border-color:#1e4328}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#202d23}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode #fk{--fk-acc:#37d369;--fk-acch:#36d368;--fk-gold:#fac00f;--fk-goal:#44c55e;--fk-miss:#d53535;--fk-stage:#4cbd5f}
+	body.dark-mode #fk .fk-tabs{border-bottom:2px solid #1e4328}
+	body.dark-mode #fk #fk-hsave{border-color:#eb1439;color:#f3687f}
+	body.dark-mode #fk .fk-map{border:2px solid rgba(51,51,51,0.70)}
+	body.dark-mode #fk .fk-hint{background:rgba(82,82,82,0.55)}
+	body.dark-mode #fk .fk-load{background:rgba(82,82,82,0.65)}
+	body.dark-mode #fk .fk-banner{background:rgba(82,82,82,0.38)}
+	body.dark-mode #fk .fk-bin{background:rgba(63,100,82,0.88)}
+	body.dark-mode #fk .fk-banner.is-plain .fk-bin{background:rgba(63,100,82,0.72)}
+	body.dark-mode #fk .fk-res--save,body.dark-mode #fk .fk-res--blocked{color:#ffdb5c}
+	body.dark-mode #fk input[type="range"]::-webkit-slider-thumb{border:3px solid #333333}
+	body.dark-mode #fk input[type="range"]::-moz-range-thumb{border:3px solid #333333}
+	body.dark-mode #fk .fk-hivelogo{color:#f26880}
+	body.dark-mode #fk .fk-mval{background:rgba(82,82,82,0.60)}
+	body.dark-mode #fk .fk-mtrack{background:rgba(82,82,82,0.45);border:2px solid rgba(51,51,51,0.85)}
+	body.dark-mode #fk .fk-mmark{background:#1a1a1a}
+	body.dark-mode #fk .fk-oshoot{border:3px solid rgba(51,51,51,0.92)}
+	body.dark-mode #fk .fk-mapbar button,body.dark-mode #fk .fk-mapshow{border:1px solid rgba(51,51,51,0.75);background:rgba(82,82,82,0.60)}
+	body.dark-mode #fk .fk-mapbar button:hover,body.dark-mode #fk .fk-mapshow:hover{background:rgba(82,82,82,0.80)}
+	body.dark-mode #fk .fk-mapgrip{border:2px solid rgba(51,51,51,0.90);background:rgba(82,82,82,0.55) linear-gradient(135deg, transparent 45%, #1a1a1a 45%, #1a1a1a 55%, transparent 55%)}
+	body.dark-mode #fk .fk-mapgrip:hover{background-color:rgba(82,82,82,0.80)}
+	body.dark-mode #fk .fk-camreset{border:1px solid rgba(51,51,51,0.70);background:rgba(82,82,82,0.60)}
+	body.dark-mode #fk .fk-smode{border:2px solid rgba(51,51,51,0.85)}
+	body.dark-mode #fk .fk-msheet{background:rgba(82,82,82,0.55)}
+	body.dark-mode #fk .is-cancel{outline:3px dashed #bc1010}
+	/* TOOL-DARK:END */
+</style>
+<style>
+html,body{margin:0;padding:0;overscroll-behavior-y:none;}
+html,body,button,a,input,label,summary,select{touch-action:manipulation;}
+body{background:#f3f8f4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+body.dark-mode{background:#0f1611;color:#e7e5ef;}
+#app-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.7em;background:#1b7a3a;color:#fff;
+  padding:calc(env(safe-area-inset-top) + .5em) .8em .55em .8em;box-shadow:0 1px 6px rgba(0,0,0,.3);}
+#app-bar img{width:36px;height:36px;border-radius:9px;flex:none;}
+#app-bar .name{flex:1;min-width:0;font-size:1.2em;font-weight:700;color:#fff;}
+.hb{all:unset;cursor:pointer;color:#fff;box-sizing:border-box;}
+#menu-btn{width:42px;height:42px;border:1.5px solid rgba(255,255,255,.7);border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;}
+#menu-btn svg{width:22px;height:22px;stroke:#fff;}
+#menu{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:2147483001;width:min(19em,calc(100vw - 20px));background:#fff;color:#222;border-radius:14px;
+  box-shadow:0 8px 28px rgba(0,0,0,.3);padding:.4em 0;display:none;max-height:calc(100vh - env(safe-area-inset-top) - 80px);overflow:auto;border:1px solid #cfe6d6;}
+body.dark-mode #menu{background:#18241c;color:#e7e5ef;border-color:#2f4436;}
+#menu.open{display:block;}
+#menu a,#menu button.mi{display:block;width:100%;text-align:left;box-sizing:border-box;padding:.75em 1em;color:#145c2b;font-weight:600;text-decoration:none;border:0;border-top:1px solid #e1efe5;background:none;font-size:.97em;font-family:inherit;}
+body.dark-mode #menu a,body.dark-mode #menu button.mi{color:#8ce0a6;border-top-color:#2a3a2f;}
+#menu .sec{padding:.55em 1em .2em;font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:#777;border-top:1px solid #e1efe5;}
+body.dark-mode #menu .sec{color:#a5a0b8;border-top-color:#2a3a2f;}
+#menu-scrim{position:fixed;inset:0;z-index:2147483000;display:none;}
+#menu-scrim.open{display:block;}
+#app-main{padding:.8em .7em 0 .7em;max-width:60em;margin:0 auto;}
+#app-foot{padding:1.2em 1em calc(env(safe-area-inset-bottom) + 2em) 1em;font-size:.85em;line-height:1.5;color:#555;max-width:46em;margin:0 auto;}
+body.dark-mode #app-foot{color:#a5a0b8;}
+#app-foot p{margin:0 0 .8em 0;color:inherit;}
+#app-foot a{color:#1b7a3a;font-weight:600;margin-right:1.1em;}
+body.dark-mode #app-foot a{color:#8ce0a6;}
+#app-foot strong{color:inherit;}
+.up-drop-s .pc-only{display:none;}
+.up-cmp{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+.tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
+/* save sheet (native.js) */
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#as-box{background:#fff;color:#222;width:min(30em,100%);border-radius:16px 16px 0 0;padding:.6em .7em calc(env(safe-area-inset-bottom) + .8em) .7em;box-sizing:border-box;}
+body.dark-mode #as-box{background:#18241c;color:#e7e5ef;}
+#as-box .t{font-size:.85em;color:#777;text-align:center;padding:.4em .5em .7em;word-break:break-all;}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.85em;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:1.02em;background:#e6f3ea;color:#145c2b;}
+#as-box button.p{background:#1b7a3a;color:#fff;}
+body.dark-mode #as-box button{background:#22382a;color:#bff0cd;}
+body.dark-mode #as-box button.p{background:#1b7a3a;color:#fff;}
+
+*,*:before,*:after{box-sizing:border-box;}
+html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important;padding-bottom:calc(env(safe-area-inset-bottom) + 6px) !important;padding-left:max(env(safe-area-inset-left),8px) !important;padding-right:max(env(safe-area-inset-right),8px) !important;}
+#app-main{max-width:none;padding:.5em .4em 0 .4em;}
+
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<header id="app-bar" role="banner">
+  <img src="img/logo.png" alt="" width="36" height="36">
+  <div class="name">MES Free Kicks</div>
+  <button id="menu-btn" class="hb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="Menu">
+  <div class="sec" style="border-top:0">More from MES</div>
+  <a href="https://mes.fm/blocks" target="_blank" rel="noopener">Falling Blocks</a>
+  <a href="https://mes.fm/billiards" target="_blank" rel="noopener">Billiards</a>
+  <a href="https://mes.fm/chess" target="_blank" rel="noopener">Chess</a>
+  <a href="https://mes.fm/car-sandbox" target="_blank" rel="noopener">Car Sandbox</a>
+  <div class="sec">About</div>
+  <a href="https://mes.fm/free-kick" target="_blank" rel="noopener">Website version</a>
+  <a href="https://mes.fm/privacy-policy#freekick-app" target="_blank" rel="noopener">Privacy Policy</a>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+</nav>
+<main id="app-main">
+<div class="tu fk" id="fk">
+		<div class="fk-tabs" id="fk-tabs" role="tablist" aria-label="Free kicks sections">
+			<button type="button" class="fk-tab" role="tab" data-t="play" aria-selected="true" aria-controls="fk-p-play">Play</button><button type="button" class="fk-tab" role="tab" data-t="online" aria-selected="false" aria-controls="fk-p-online" tabindex="-1">Play online</button><button type="button" class="fk-tab" role="tab" data-t="stats" aria-selected="false" aria-controls="fk-p-stats" tabindex="-1">Statistics</button><button type="button" class="fk-tab" role="tab" data-t="how" aria-selected="false" aria-controls="fk-p-how" tabindex="-1">How it works</button>
+		</div>
+
+		<section id="fk-p-play" role="tabpanel" aria-label="Play">
+			<div class="tu-card fk-setup" id="fk-setup">
+				<div class="tu-row">
+					<div class="tu-field fk-f-mode"><label for="fk-mode">Game</label>
+						<select id="fk-mode" class="tu-select"></select></div>
+					<div class="tu-field fk-f-seg fk-match"><span class="tu-label" id="fk-opp-l">Play against</span>
+						<div class="tu-seg" id="fk-opp" role="group" aria-labelledby="fk-opp-l"><button type="button" data-v="cpu" aria-pressed="true">Computer</button><button type="button" data-v="local" aria-pressed="false">A friend here</button></div></div>
+					<div class="tu-field fk-f-seg fk-match fk-cpu"><span class="tu-label" id="fk-first-l">You start as</span>
+						<div class="tu-seg" id="fk-first" role="group" aria-labelledby="fk-first-l"><button type="button" data-v="0" aria-pressed="true">Kicker</button><button type="button" data-v="1" aria-pressed="false">Keeper</button></div></div>
+					<div class="tu-field fk-f-seg fk-lvwrap"><span class="tu-label" id="fk-lv-l">Computer level</span>
+						<div class="tu-seg" id="fk-lv" role="group" aria-labelledby="fk-lv-l"><button type="button" data-v="none" aria-pressed="false" class="fk-nogk">No keeper</button><button type="button" data-v="easy" aria-pressed="false">Easy</button><button type="button" data-v="medium" aria-pressed="true">Medium</button><button type="button" data-v="hard" aria-pressed="false">Hard</button><button type="button" data-v="pro" aria-pressed="false">Pro</button></div></div>
+				</div>
+				<p class="fk-desc" id="fk-desc"></p>
+				<div class="fk-opts">
+					<label class="fk-spreadwrap"><input type="checkbox" id="fk-spread" checked> Aim spread (real shots miss a little, more when you blast it)</label>
+					<label><input type="checkbox" id="fk-live" checked> Keeper reacts live (pick where to dive while the ball flies)</label>
+					<label><span>Guide</span> <select id="fk-guide" class="tu-select fk-mini"><option value="full">Full path</option><option value="start">First part</option><option value="off">Off</option></select></label>
+					<label><span>Power</span> <select id="fk-pmode" class="tu-select fk-mini"><option value="meter">Hold and let go (power bar)</option><option value="slider">Use the slider</option></select></label>
+					<label title="When you are in goal: the game slows down once the ball is struck, until you pick your dive"><span>Keeper reaction time</span> <select id="fk-react" class="tu-select fk-mini"><option value="slow">Slow motion (easier)</option><option value="bit">A little slower</option><option value="real">Real speed (hard)</option></select></label>
+					<label><span>Speed</span> <select id="fk-slow" class="tu-select fk-mini"><option value="1">Real time</option><option value="0.5">Slow motion ½</option><option value="0.25">Slow motion ¼</option></select></label>
+				</div>
+			</div>
+
+			<div class="fk-view" id="fk-view">
+				<div class="fk-vbar">
+					<p class="fk-status" id="fk-status" role="status" aria-live="polite"></p>
+					<span class="fk-vbtns" id="fk-pbar" role="group" aria-label="Game"><button type="button" class="fk-vb fk-modebtn" id="fk-modebtn" aria-haspopup="dialog" title="Choose the game: penalties, free kicks, practice, targets, challenges (G)"><span class="fk-mbl">Game</span> <b id="fk-modename">Penalty shootout</b> <span aria-hidden="true">▾</span></button><button type="button" class="fk-vb fk-vb--main" id="fk-new" title="Start again (N)">↺ New game</button><button type="button" class="fk-vb" id="fk-dim" title="Switch between the 3D view and the 2D view from above (V)">2D</button><select id="fk-cam" class="tu-select fk-mini" title="Camera (C). Drag the picture to orbit anywhere, wheel or pinch to zoom." aria-label="Camera"><option value="behind">Behind the ball</option><option value="ball">Follow the ball</option><option value="keeper">Keeper's view</option><option value="tv">TV camera</option><option value="high">High behind</option></select><label class="fk-gkwrap" id="fk-gkwrap" title="How good the goalkeeper is"><span aria-hidden="true">🧤</span><select id="fk-gk" class="tu-select fk-mini" aria-label="Keeper level"><option value="none">No keeper</option><option value="easy">Easy keeper</option><option value="medium">Medium keeper</option><option value="hard">Hard keeper</option><option value="pro">Pro keeper</option></select></label><button type="button" class="fk-vb" id="fk-snd" title="Sound on / off (M)" aria-pressed="true">🔊</button><button type="button" class="fk-vb" id="fk-hsave" hidden title="Write this match's kicks and result to your Hive account (self-reported)">⬢ Save to Hive</button></span>
+				</div>
+				<div class="fk-score" id="fk-score" aria-label="Score"></div>
+				<div class="fk-online-bar" id="fk-obar" hidden></div>
+				<div class="fk-stage" id="fk-stage">
+					<canvas class="fk-cv" id="fk-cv" aria-label="The pitch and the goal. Click or tap in the goal to aim (or to choose where the keeper dives)."></canvas>
+					<div class="fk-3d" id="fk-3d" hidden></div>
+					<canvas class="fk-map" id="fk-map" hidden aria-label="Pitch from above: tap or drag to move the free kick"></canvas>
+						<div class="fk-mapbar" id="fk-mapbar" hidden><button type="button" id="fk-mapmove" class="fk-mapmove" title="Drag to move the map anywhere on the picture" aria-label="Move the map">✥</button><button type="button" id="fk-mapflip" title="Move the map to the other side">⇄</button><button type="button" id="fk-mapsize" title="Bigger / smaller map">⤢</button><button type="button" id="fk-maphide" title="Hide the map">✕</button></div>
+						<button type="button" class="fk-mapgrip" id="fk-mapgrip" hidden title="Drag to make the map bigger or smaller (double-click: normal size)" aria-label="Resize the map"></button>
+						<button type="button" class="fk-mapshow" id="fk-mapshow" hidden title="Show the map from above">🗺 Map</button>
+					<div class="fk-banner" id="fk-banner" hidden></div>
+					<div class="fk-hint" id="fk-hint"></div>
+					<button type="button" class="fk-smode" id="fk-smode" aria-haspopup="dialog" title="Choose the game (G)">⚽ <b id="fk-smodename">Penalty shootout</b> ▾</button>
+					<div class="fk-load" id="fk-load" hidden>Loading the 3D view…</div>
+					<div class="fk-meter" id="fk-meter" hidden aria-hidden="true"><b class="fk-mval" id="fk-mval">Power</b><div class="fk-mtrack"><div class="fk-mzone"></div><div class="fk-mfill" id="fk-mfill"></div><div class="fk-mmark" id="fk-mmark" title="The slider's power"></div></div></div>
+					<button type="button" class="fk-oshoot" id="fk-oshoot" hidden aria-label="Shoot: hold, let go at the power you want"><i aria-hidden="true">⚽</i><span>Hold</span></button>
+					<button type="button" class="fk-camreset" id="fk-camreset" hidden title="Back to the camera you picked (0 or double-click)">🎥 Reset view</button>
+				</div>
+
+				<div class="fk-ctl" id="fk-ctl">
+					<div class="fk-kick" id="fk-kickctl">
+						<div class="fk-sl"><label for="fk-power">Power target <b id="fk-powerv"></b></label><input type="range" id="fk-power" min="10" max="34" step="0.5" value="24"></div>
+						<div class="fk-sl"><label for="fk-curl">Curl <b id="fk-curlv"></b></label><input type="range" id="fk-curl" min="-12" max="12" step="0.5" value="0"></div>
+						<div class="fk-sl"><label for="fk-dip">Dip / float <b id="fk-dipv"></b></label><input type="range" id="fk-dip" min="-6" max="10" step="0.5" value="0"></div>
+						<div class="fk-styles" role="group" aria-label="Quick styles"><button type="button" class="fk-vb" data-style="place">Placed</button><button type="button" class="fk-vb" data-style="curl">Curler</button><button type="button" class="fk-vb" data-style="dip">Dipper</button><button type="button" class="fk-vb" data-style="knuckle">Knuckleball</button><button type="button" class="fk-vb" data-style="chip">Chip</button><button type="button" class="fk-vb" data-style="blast">Blast</button></div>
+						<div class="fk-krow">
+							<div class="fk-kopt"><span class="tu-label" id="fk-foot-l">Kicking foot</span><div class="tu-seg fk-seg" id="fk-foot" role="group" aria-labelledby="fk-foot-l"><button type="button" data-v="R" aria-pressed="true">Right</button><button type="button" data-v="L" aria-pressed="false">Left</button></div></div>
+							<div class="fk-kopt"><span class="tu-label" id="fk-gl-l">Aiming line</span><div class="tu-seg fk-seg" id="fk-gl" role="group" aria-labelledby="fk-gl-l"><button type="button" data-v="full" aria-pressed="true">Full</button><button type="button" data-v="start" aria-pressed="false">Short</button><button type="button" data-v="off" aria-pressed="false">Off</button></div></div>
+						</div>
+						<p class="tu-note fk-shootnote">Shoot with the round button on the pitch (or hold <kbd>Space</kbd>): the power bar goes up and down, let go at the power you want.</p>
+					</div>
+					<div class="fk-keep" id="fk-keepctl" hidden>
+						<p class="fk-keepnote" id="fk-keepnote">Click in the goal where to dive, then choose when.</p>
+						<div class="tu-seg" id="fk-when" role="group" aria-label="When to dive"><button type="button" data-v="0" aria-pressed="false">Early (guess)</button><button type="button" data-v="180" aria-pressed="true">On the kick</button><button type="button" data-v="320" aria-pressed="false">Wait and read</button><button type="button" data-v="-1" aria-pressed="false">Stay</button></div>
+						<p class="tu-note fk-shootnote">Then press the round <b>Ready</b> button on the pitch (or <kbd>Space</kbd>).</p>
+					</div>
+					<div class="fk-fkset" id="fk-fkset" hidden>
+						<p class="fk-spot" id="fk-spot"></p>
+						<div class="fk-fkrow">
+							<button type="button" class="fk-vb" id="fk-rand" title="A random free-kick spot (R)">🎲 Random spot</button>
+							<label>Wall <select id="fk-wall" class="tu-select fk-mini"><option value="auto">Auto</option><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+							<label><input type="checkbox" id="fk-jump"> Wall jumps</label>
+							<label class="fk-slw">Wall shift <input type="range" id="fk-shift" min="-150" max="150" step="10" value="0"></label>
+							<label class="fk-slw">Keeper starts <input type="range" id="fk-kx" min="-150" max="150" step="5" value="0"></label>
+								<button type="button" class="fk-vb" id="fk-autokx">Auto keeper</button>
+								<label>Map <select id="fk-mapside" class="tu-select fk-mini"><option value="auto">Away from the ball</option><option value="left">Left</option><option value="right">Right</option><option value="off">Hidden</option></select></label>
+							</div>
+							<div class="fk-spots" role="group" aria-label="Quick spots"><span>Quick spots:</span><button type="button" class="fk-vb" data-spot="0,22">Straight on</button><button type="button" class="fk-vb" data-spot="-9,20">Left edge</button><button type="button" class="fk-vb" data-spot="9,20">Right edge</button><button type="button" class="fk-vb" data-spot="-4,28">Long range</button><button type="button" class="fk-vb" data-spot="-19,13">Wide left</button><button type="button" class="fk-vb" data-spot="19,13">Wide right</button></div>
+							<p class="tu-note fk-mapnote">Move the free kick: drag the ball itself on the pitch, or tap / drag on the map. The wall stands 9.15 m away, as the rules say.</p>
+					</div>
+				</div>
+				<ol class="fk-log" id="fk-log" aria-label="Kicks"></ol>
+				<div class="fk-msheet" id="fk-msheet" role="dialog" aria-modal="true" aria-labelledby="fk-msh-h" hidden>
+					<div class="fk-mspanel">
+						<div class="fk-mshead"><h2 class="fk-h" id="fk-msh-h">Choose a game</h2><button type="button" class="fk-vb" id="fk-mshx" aria-label="Close">✕</button></div>
+						<div class="fk-msbody" id="fk-msbody"></div>
+						<p class="fk-msfoot" id="fk-msfoot"><button type="button" class="fk-vb" id="fk-msonline">🌐 Play someone online or on Hive</button></p>
+					</div>
+				</div>
+			</div>
+			<p class="tu-note">Keys: hold <kbd>Space</kbd> and let go to shoot (or press it for keeper Ready), <kbd>Esc</kbd> cancel a shot, <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move the aim (or the dive), <kbd>V</kbd> 2D / 3D, <kbd>C</kbd> camera, drag the 3D picture to orbit (right-drag or <kbd>Shift</kbd> to move, wheel / pinch / <kbd>+</kbd> <kbd>-</kbd> to zoom, <kbd>0</kbd> resets), <kbd>M</kbd> sound, <kbd>R</kbd> random spot, drag the ball on the pitch to move it, <kbd>G</kbd> choose the game, <kbd>N</kbd> new game, <kbd>W</kbd> fill window, <kbd>F</kbd> full screen. As the keeper in a live kick: <kbd>←</kbd> <kbd>→</kbd> dive, <kbd>↑</kbd> jump (with <kbd>Shift</kbd> = high). Settings and statistics stay in this browser.</p>
+		</section>
+
+		<section id="fk-p-online" role="tabpanel" aria-label="Play online" hidden>
+			<div class="tu-card">
+				<h2 class="fk-h">Play someone online as a guest</h2>
+				<p class="fk-sub">No account needed. Make a match and send the link to a friend, or pick an open match below. You take turns: the kicker aims, the keeper chooses a dive without seeing the shot, and mes.fm's server works out what happens.</p>
+				<div class="tu-row">
+					<div class="tu-field fk-f-name"><label for="fk-name">Your name</label><input id="fk-name" class="tu-input" maxlength="24" autocomplete="nickname" placeholder="Guest"></div>
+					<div class="tu-field"><label for="fk-omode">Match</label><select id="fk-omode" class="tu-select"><option value="P">Penalty shootout</option><option value="F">Free-kick match</option></select></div>
+					<div class="tu-field fk-f-seg"><span class="tu-label" id="fk-ofirst-l">Who kicks first</span>
+						<div class="tu-seg" id="fk-ofirst" role="group" aria-labelledby="fk-ofirst-l"><button type="button" data-v="host" aria-pressed="true">Me</button><button type="button" data-v="guest" aria-pressed="false">The other player</button><button type="button" data-v="random" aria-pressed="false">Random</button></div></div>
+				</div>
+				<label class="fk-chk"><input type="checkbox" id="fk-opub" checked> List my match under "Open matches" so anyone can join</label>
+				<p><button type="button" class="tu-btn tu-btn--primary" id="fk-ocreate">Make a guest match</button></p>
+			</div>
+			<div class="tu-card">
+				<div class="fk-lobhead"><h2 class="fk-h">Open matches</h2><button type="button" class="tu-btn" id="fk-orefresh">↻ Refresh</button></div>
+				<div id="fk-lobby"><p class="fk-sub">Loading…</p></div>
+			</div>
+			<div class="tu-card fk-hive" id="fk-hive">
+				<h2 class="fk-h"><span class="fk-hivelogo" aria-hidden="true">⬢</span> Play on Hive</h2>
+				<p class="fk-sub">Every kick and dive is signed with your Hive account (Hive Keychain or the Keychain phone app) and kept on the Hive blockchain. For each kick the keeper first posts a sealed dive (a hash), then the kicker posts the shot, then the keeper opens the seal. Both browsers replay the same physics, so nobody can change a kick or the result, and the aim spread comes from the keeper's seal, so the kicker cannot know it in advance.</p>
+				<div id="fk-hlogin"></div>
+				<div id="fk-hmake" hidden>
+					<div class="tu-row">
+						<div class="tu-field fk-f-name"><label for="fk-hto">Challenge an account (optional)</label><input id="fk-hto" class="tu-input" maxlength="17" autocomplete="off" spellcheck="false" placeholder="@username, or leave empty"></div>
+					</div>
+					<p class="fk-sub">Match and who kicks first: the settings above.</p>
+					<p><button type="button" class="tu-btn tu-btn--primary" id="fk-hcreate">Make a Hive match</button></p>
+				</div>
+				<div class="fk-lobhead"><h3 class="fk-h3">Open Hive matches</h3><button type="button" class="tu-btn" id="fk-hrefresh">↻ Refresh</button></div>
+				<div id="fk-hlobby"><p class="fk-sub">Loading…</p></div>
+				<div id="fk-hminebox" hidden><h3 class="fk-h3">My Hive matches</h3><div id="fk-hmine"></div></div>
+				<h3 class="fk-h3">Recently on Hive</h3>
+				<div id="fk-hrecent"><p class="fk-sub">Loading…</p></div>
+			</div>
+			<p class="tu-note">Guest matches are kept on mes.fm's server for a few hours, then deleted: only the kicks and the names you type. Hive matches and saved results are public and permanent, like everything on Hive.</p>
+		</section>
+
+		<section id="fk-p-stats" role="tabpanel" aria-label="Statistics" hidden>
+			<p class="tu-note">Kept in this browser only (nothing is uploaded).</p>
+			<div id="fk-stats"></div>
+		</section>
+
+		<section id="fk-p-how" role="tabpanel" aria-label="How it works" hidden>
+			<div class="tu-card fk-how">
+				<h2 class="fk-h">The physics of a free kick</h2>
+				<p>Every kick is simulated a thousand times a second. Three forces act on the ball in the air:</p>
+				<ul>
+					<li><b>Gravity</b> pulls it down at 9.81 m/s².</li>
+					<li><b>Air drag</b> slows it down. A football's drag changes with speed: below about 12 m/s the air flows smoothly around it and the drag is high; at shooting speeds the boundary layer turns turbulent and the drag nearly halves (the "drag crisis"). That is why a hard shot keeps its pace and a soft one dies.</li>
+					<li><b>The Magnus force</b> pushes a spinning ball sideways: side spin curls it, top spin makes it dip, back spin makes it float. The force grows with the spin and with the speed, so a curler bends most late in its flight, once it has slowed down relative to its spin.</li>
+				</ul>
+				<p>With almost no spin at high speed, the air peels off the ball unevenly and the ball wobbles from side to side: the <b>knuckleball</b>. Keepers hate it because they can't predict it.</p>
+				<p>The ball bounces off the ground (it loses about half its speed on each bounce), the posts and the bar, the wall players (who can jump) and the keeper, who can reach about 3.25 m from where he stands and needs about 0.12 s plus 0.085 s per metre to get his hands there after deciding to move.</p>
+				<h3 class="fk-h3">Rules used</h3>
+				<ul>
+					<li>A penalty is taken from 11 m. A <b>shootout</b> is five kicks each, taking turns; if one side can no longer catch up it ends early. Still level after five each: sudden death, one kick each until one scores and the other doesn't.</li>
+					<li>At a free kick the wall must stand at least <b>9.15 m</b> from the ball. The number of players is up to the defending side; the "Auto" wall uses what most teams do (5 from close and central, 2 from wide or far out).</li>
+					<li>The whole ball must cross the whole goal line between the posts and under the bar for a goal.</li>
+				</ul>
+			</div>
+		</section>
+
+		<div class="tu-toast" id="fk-toast" role="status" aria-live="polite"></div>
+
+		</div>
+</main>
+<div id="app-foot">
+  <p><strong>Plays offline.</strong> No accounts, no ads, no tracking. Your settings and statistics stay on this phone. Online matches use mes.fm when you choose them.</p>
+  <p><a href="https://mes.fm/privacy-policy#freekick-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/free-kick" target="_blank" rel="noopener">Website</a></p>
+  <p>Version 1.0 &middot; Math Easy Solutions &middot; mes.fm</p>
+</div>
+<script src="js/native.js"></script>
+<script src="js/panel-view.js"></script>
+<script src="js/hive.js"></script>
+<script src="js/free-kick.js"></script>
+<script>
+(function(){
+  var menu=document.getElementById("menu"), scrim=document.getElementById("menu-scrim");
+  function toggle(open){ menu.classList.toggle("open",open); scrim.classList.toggle("open",open); }
+  document.getElementById("menu-btn").addEventListener("click",function(e){ e.stopPropagation(); toggle(!menu.classList.contains("open")); });
+  scrim.addEventListener("click",function(){ toggle(false); });
+  menu.addEventListener("click",function(e){ if(e.target.tagName==="A"||e.target.classList.contains("mi")) toggle(false); });
+  /* the game is best with the picture filling the phone: open in Fill window (its own Close button brings back the settings) */
+  var tries=0; (function fill(){ var v=document.querySelector("#fk .mes-pfill"); if(v) return;
+    var b=[].filter.call(document.querySelectorAll("#fk button"),function(x){ return /Fill window/.test(x.textContent) && x.offsetParent; })[0];
+    if(b){ b.click(); return; } if(++tries<200) setTimeout(fill,200); })();
+  var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
+  function th(){ document.body.classList.toggle("dark-mode",!!(mq&&mq.matches)); }
+  th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
+})();
+</script>
+<script src="js/app-update.js" data-app="freekick" data-ios="6847472156" data-android="fm.mes.freekick" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+</body>
+</html>

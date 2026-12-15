@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.freekick",
+  "appName": "MES Free Kicks",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0f4d24"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}
