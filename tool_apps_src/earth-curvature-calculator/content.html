@@ -1,78 +1,167 @@
-	<div class="tu" id="ec" data-mes-panel>
-		<div class="tu-card">
-			<div class="tu-row">
-				<div class="tu-field">
-					<label for="ec-d">Distance to the object</label>
-					<div class="tu-suffix"><input id="ec-d" class="tu-input tu-input--big" type="number" inputmode="decimal" min="0" step="any" value="22"><span id="ec-d-unit">km</span></div>
-				</div>
-				<div class="tu-field tu-field--sm">
-					<span class="tu-label">Unit</span>
-					<div class="tu-seg" id="ec-du" role="group" aria-label="Distance unit"><button type="button" data-u="km" aria-pressed="true">km</button><button type="button" data-u="mi" aria-pressed="false">miles</button></div>
-				</div>
-				<div class="tu-field">
-					<label for="ec-h">Your eye height</label>
-					<div class="tu-suffix"><input id="ec-h" class="tu-input" type="number" inputmode="decimal" min="0" step="any" value="1.7"><span id="ec-h-unit">m</span></div>
-				</div>
-				<div class="tu-field tu-field--sm">
-					<span class="tu-label">Height unit</span>
-					<div class="tu-seg" id="ec-hu" role="group" aria-label="Height unit"><button type="button" data-u="m" aria-pressed="true">m</button><button type="button" data-u="ft" aria-pressed="false">ft</button></div>
-				</div>
-			</div>
-			<div class="tu-row" style="margin-top:0.9em;">
-				<div class="tu-field" style="flex-basis:100%;">
-					<label for="ec-slider">Slide the distance</label>
-					<input id="ec-slider" type="range" min="0" max="100" step="0.5" value="22" style="width:100%;accent-color:var(--accent);">
-				</div>
-			</div>
-			<div class="tu-row" style="margin-top:0.4em;">
-				<div class="tu-field">
-					<label for="ec-t">Object height (optional)</label>
-					<div class="tu-suffix"><input id="ec-t" class="tu-input" type="number" inputmode="decimal" min="0" step="any" value="0"><span id="ec-t-unit">m</span></div>
-				</div>
-				<label class="tu-field" style="flex:2 1 16em;flex-direction:row;align-items:center;gap:0.5em;cursor:pointer;">
-					<input type="checkbox" id="ec-ref" style="width:1.1em;height:1.1em;accent-color:var(--accent);">
-					<span style="font-size:0.9em;line-height:1.3;">Include standard atmospheric refraction (k = 0.13)</span>
-				</label>
-			</div>
-			<div style="text-align:right;margin-top:0.4em;"><button type="button" class="tu-btn tu-btn--ghost" id="ec-link">Copy link</button></div>
-			<div class="tu-chips" id="ec-presets" aria-label="Examples">
-				<button type="button" class="tu-chip" data-d="5" data-du="km" data-h="1.7" data-hu="m">Beach horizon</button>
-				<button type="button" class="tu-chip" data-d="6" data-du="mi" data-h="0.3" data-hu="m" data-t="1" data-tu="m">Bedford Level (6 mi)</button>
-				<button type="button" class="tu-chip" data-d="30" data-du="km" data-h="2" data-hu="m">Strait of Georgia</button>
-				<button type="button" class="tu-chip" data-d="60" data-du="mi" data-h="6" data-hu="ft" data-t="1450" data-tu="ft">Chicago skyline from Michigan</button>
-				<button type="button" class="tu-chip" data-d="100" data-du="mi" data-h="30000" data-hu="ft">Airliner horizon</button>
+	<div class="tu ec" id="ec" data-calc-dash data-dash-iw="25em">
+		<div class="ec-modebar" data-dash="top">
+			<div class="ec-mode" id="ec-mode" role="group" aria-label="Calculator mode">
+				<button type="button" data-m="simple" aria-pressed="true"><b>Simple</b><span>distance, height, what is hidden</span></button>
+				<button type="button" data-m="adv" aria-pressed="false"><b>Advanced</b><span>refraction, angles, flat vs globe</span></button>
 			</div>
 		</div>
 
-		<div class="tu-stats" id="ec-stats" aria-live="polite">
-			<div class="tu-stat tu-stat--hero"><div class="tu-stat__label">Curvature drop</div><div class="tu-stat__value" id="ec-drop">&mdash;</div><div class="tu-stat__sub" id="ec-drop-sub"></div></div>
-			<div class="tu-stat"><div class="tu-stat__label">Horizon distance</div><div class="tu-stat__value" id="ec-horizon">&mdash;</div><div class="tu-stat__sub" id="ec-horizon-sub"></div></div>
-			<div class="tu-stat"><div class="tu-stat__label">Hidden behind the curve</div><div class="tu-stat__value" id="ec-hidden">&mdash;</div><div class="tu-stat__sub" id="ec-hidden-sub"></div></div>
+		<div class="tu-card ec-in" data-dash="in" id="ec-in">
+			<div class="ec-units">
+				<div class="tu-seg" id="ec-du" role="group" aria-label="Distance unit"><button type="button" data-u="km" aria-pressed="true">km</button><button type="button" data-u="mi" aria-pressed="false">miles</button></div>
+				<div class="tu-seg" id="ec-hu" role="group" aria-label="Height unit"><button type="button" data-u="m" aria-pressed="true">metres</button><button type="button" data-u="ft" aria-pressed="false">feet</button></div>
+			</div>
+
+			<div class="ec-f">
+				<label for="ec-d"><span class="ec-dot ec-dot--obj"></span>Distance to the object</label>
+				<div class="tu-suffix"><input id="ec-d" class="tu-input tu-input--big" type="text" inputmode="decimal" value="22" autocomplete="off"><span id="ec-d-unit">km</span></div>
+				<input id="ec-ds" class="ec-range" type="range" min="0" max="1000" step="1" aria-label="Slide the distance">
+				<div class="ec-scale"><span id="ec-ds-lo">0.1</span><span id="ec-ds-hi">1,000 km</span></div>
+			</div>
+			<div class="ec-f">
+				<label for="ec-h"><span class="ec-dot ec-dot--eye"></span>Your eye height</label>
+				<div class="tu-suffix"><input id="ec-h" class="tu-input" type="text" inputmode="decimal" value="1.7" autocomplete="off"><span class="ec-hu">m</span></div>
+				<input id="ec-hs" class="ec-range" type="range" min="0" max="1000" step="1" aria-label="Slide your eye height">
+				<div class="ec-scale"><span>0</span><span id="ec-hs-hi">10,000 m</span></div>
+			</div>
+			<div class="ec-f">
+				<label for="ec-t"><span class="ec-dot ec-dot--top"></span>Object height <small>(0 = just the ground)</small></label>
+				<div class="tu-suffix"><input id="ec-t" class="tu-input" type="text" inputmode="decimal" value="100" autocomplete="off"><span class="ec-hu">m</span></div>
+				<input id="ec-ts" class="ec-range" type="range" min="0" max="1000" step="1" aria-label="Slide the object height">
+				<div class="ec-scale"><span>0</span><span id="ec-ts-hi">10,000 m</span></div>
+			</div>
+
+			<label class="ec-check" id="ec-simref"><input type="checkbox" id="ec-ref"> <span>Include normal light bending in the air (refraction, k = 0.13)</span></label>
+
+			<div class="ec-adv" id="ec-adv" hidden>
+				<div class="ec-advhead">
+					<b>Advanced settings</b>
+					<button type="button" class="ec-link" id="ec-advtog" aria-expanded="true">Hide</button>
+				</div>
+				<div id="ec-advbody">
+					<div class="ec-f">
+						<label for="ec-k">Refraction coefficient k <button type="button" class="ec-q" data-tip="k says how much light bends in the air compared with the Earth's curve. 0 = straight light (no air). 0.13 is a common average over land and water, 0.17 the textbook standard atmosphere. Warm air over cold water can push it above 0.3, and at 1 light curves exactly like the Earth, so the ground would look flat. Negative k (hot ground, mirages) makes the Earth look more curved.">?</button></label>
+						<div class="tu-suffix"><input id="ec-k" class="tu-input" type="text" inputmode="decimal" value="0" data-step="0.01" min="-0.5" autocomplete="off"><span>k</span></div>
+						<input id="ec-kr" class="ec-range" type="range" min="-0.5" max="0.95" step="0.01" value="0" aria-label="Slide the refraction coefficient">
+						<div class="tu-chips ec-kchips" id="ec-kchips">
+							<button type="button" class="tu-chip" data-k="0">None (0)</button>
+							<button type="button" class="tu-chip" data-k="0.13">Average (0.13)</button>
+							<button type="button" class="tu-chip" data-k="0.17">Standard air (0.17)</button>
+							<button type="button" class="tu-chip" data-k="0.25">Cool water (0.25)</button>
+							<button type="button" class="tu-chip" data-k="-0.2">Hot ground (−0.2)</button>
+						</div>
+						<div class="ec-sub" id="ec-kinfo"></div>
+					</div>
+					<details class="ec-wx" id="ec-wx">
+						<summary>Work out k from the weather</summary>
+						<div class="ec-wxgrid">
+							<label>Air pressure<div class="tu-suffix"><input id="ec-wp" class="tu-input" type="text" inputmode="decimal" value="1013" autocomplete="off"><span>hPa</span></div></label>
+							<label>Temperature<div class="tu-suffix"><input id="ec-wt" class="tu-input" type="text" inputmode="decimal" value="15" min="-60" autocomplete="off"><span>°C</span></div></label>
+							<label>Temperature change per 100 m up<div class="tu-suffix"><input id="ec-wg" class="tu-input" type="text" inputmode="decimal" value="-0.65" min="-20" data-step="0.05" autocomplete="off"><span>°C</span></div></label>
+						</div>
+						<p class="ec-sub" id="ec-wxout"></p>
+						<button type="button" class="tu-btn tu-btn--ghost" id="ec-wxuse">Use this k</button>
+						<p class="ec-sub">Normal air cools about 0.65 °C every 100 m. Air that gets <em>warmer</em> going up (a cool sea under warm air) bends light more.</p>
+					</details>
+					<div class="ec-f">
+						<label for="ec-rad">Earth radius</label>
+						<select id="ec-rad" class="tu-select">
+							<option value="6371008.8">Mean radius: 6,371 km (3,959 mi)</option>
+							<option value="6378137">At the equator: 6,378 km</option>
+							<option value="6356752.3">At the poles: 6,357 km</option>
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<div class="ec-btns">
+				<button type="button" class="tu-btn tu-btn--ghost" id="ec-reset">↺ Reset</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="ec-link">🔗 Copy link</button>
+			</div>
+			<div class="ec-presets">
+				<span class="ec-plab">Try one:</span>
+				<div class="tu-chips" id="ec-presets" aria-label="Examples">
+					<button type="button" class="tu-chip" data-d="5" data-du="km" data-h="1.7" data-hu="m" data-t="0">Beach horizon</button>
+					<button type="button" class="tu-chip" data-d="6" data-du="mi" data-h="1" data-hu="m" data-t="1">Bedford Level (6 mi)</button>
+					<button type="button" class="tu-chip" data-d="30" data-du="km" data-h="2" data-hu="m" data-t="50">Ship 30 km away</button>
+					<button type="button" class="tu-chip" data-d="60" data-du="mi" data-h="6" data-hu="ft" data-t="1450" data-k="0.13">Chicago skyline from Michigan</button>
+					<button type="button" class="tu-chip" data-d="263" data-du="km" data-h="150" data-hu="m" data-t="2784" data-k="0.13">Canigou from Marseille</button>
+					<button type="button" class="tu-chip" data-d="100" data-du="mi" data-h="35000" data-hu="ft" data-t="0">Airliner horizon</button>
+				</div>
+			</div>
 		</div>
 
-		<h2>Diagram (not to scale)</h2>
-		<div class="tu-card">
-			<svg id="ec-svg" viewBox="120 62 420 196" role="img" aria-label="Diagram of an observer, a distant object, the curved Earth and the straight line of sight" style="width:100%;height:auto;display:block;"></svg>
+		<div class="tu-stats ec-stats" id="ec-stats" aria-live="polite" data-mes-speak="earth-curvature"></div>
+
+		<div class="tu-card ec-card">
+			<div class="ec-cardhead">
+				<h2>Side view</h2>
+				<div class="ec-tools">
+					<label class="ec-check ec-check--sm"><input type="checkbox" id="ec-flat"> <span>Show flat ground too</span></label>
+				</div>
+			</div>
+			<p class="ec-hint">Drag the <b class="ec-c-eye">eye</b>, the <b class="ec-c-obj">object</b> (left / right) or its <b class="ec-c-top">top</b>.</p>
+			<svg id="ec-svg" class="ec-svg" viewBox="0 0 800 330" role="img" aria-label="Side view of you, the curved ground, your line of sight and the object"></svg>
+			<p class="ec-sub" id="ec-svgnote"></p>
 		</div>
 
-		<h2>Curvature at common distances</h2>
-		<div class="tu-card">
-			<div class="tu-table-wrap"><table class="tu-table" id="ec-table"><thead><tr><th>Distance</th><th>Curvature drop</th><th>Hidden from your eye height</th></tr></thead><tbody></tbody></table></div>
-			<p class="tu-note">Drop = how far the surface falls below a perfectly straight line that starts level at your feet. Hidden = the part of a distant object below the horizon line as seen from your eye height.</p>
+		<div class="tu-card ec-card">
+			<div class="ec-cardhead">
+				<h2>What you would see: flat vs globe</h2>
+			</div>
+			<p class="ec-hint">The same object, from the same eye height, on a flat plane and on the ball Earth. Each stripe is a tenth of its height. Up and down are angles at your eye; the width is not to scale.</p>
+			<svg id="ec-view" class="ec-svg" viewBox="0 0 800 380" role="img" aria-label="What you would see on a flat Earth and on a globe"></svg>
+		</div>
+
+		<div class="tu-card ec-card">
+			<div class="ec-cardhead">
+				<h2>Hidden height over distance</h2>
+				<div class="ec-tools">
+					<label class="ec-check ec-check--sm"><input type="checkbox" id="ec-cdrop" checked> <span>Curvature drop</span></label>
+				</div>
+			</div>
+			<p class="ec-hint">Drag the line (or tap the chart) to change the distance.</p>
+			<svg id="ec-chart" class="ec-svg ec-chart" viewBox="0 0 800 320" role="img" aria-label="Chart of the hidden height and the curvature drop against distance"></svg>
+			<div class="ec-sub" id="ec-chartread"></div>
+		</div>
+
+		<div class="tu-card ec-card">
+			<div class="ec-cardhead"><h2>Curvature at common distances</h2></div>
+			<p class="ec-hint">Click a row to use that distance. Bars are on a log scale, so small and large numbers both show.</p>
+			<div class="tu-table-wrap"><table class="tu-table ec-table" id="ec-table"><thead></thead><tbody></tbody></table></div>
 		</div>
 
 		<div class="tu-seo">
 			<h2>How the Earth curvature calculator works</h2>
 			<ul>
-				<li>Enter the <strong>distance</strong> in kilometers or miles. The calculator uses the Earth's mean radius of 6,371 km (3,958.8 miles) and shows the <strong>curvature drop</strong>: how far the surface curves away beneath a straight line. For short distances this is very close to d&sup2; &divide; 2R.</li>
-				<li>Add your <strong>eye height</strong> to see the <strong>horizon distance</strong> and how much of a far-away object is <strong>hidden behind the curve</strong>. Add the object's own height to see how much of it you can still see.</li>
-				<li>Tick <strong>atmospheric refraction</strong> to model the small bending of light in the air (a standard coefficient of 0.13). It lets you see slightly farther than pure geometry says.</li>
-				<li>The <em>8 inches per mile squared</em> rule of thumb you may have seen is the same parabola: at 1 mile the drop is about 7.98 inches, and it grows with the square of the distance (about 32 inches at 2 miles, 72 inches at 3 miles).</li>
+				<li>Enter the <strong>distance</strong> to something far away, your <strong>eye height</strong> and, if you like, the <strong>height of the object</strong>. Drag the sliders, the side view or the chart and everything updates at once.</li>
+				<li><strong>Curvature drop</strong> is how far the ground falls away below a perfectly level line that starts at your feet. For short distances it is very close to d&sup2; &divide; 2R; at 1 mile it is about 8 inches, which is where the "8 inches per mile squared" rule comes from.</li>
+				<li><strong>Hidden height</strong> is the part of the object that sits below your horizon. It is smaller than the drop because your eyes are above the ground, so your horizon is some way out in front of you.</li>
+				<li><strong>Simple</strong> mode shows the three main numbers. <strong>Advanced</strong> adds a free refraction setting (with a weather helper), the horizon dip angle, the object's angular size and top angle, the eye height you would need to see its base, and how much the object leans back because of the curve.</li>
+				<li>The <strong>flat vs globe</strong> picture draws what you would see on each: on a flat plane the horizon sits at eye level and the whole object shows; on the globe the horizon dips below eye level, the object looks lower and its bottom part is cut off.</li>
 			</ul>
 			<h3>Formulas used</h3>
-			<p>Drop = R &times; (1 &divide; cos(d &divide; R) &minus; 1) &asymp; d&sup2; &divide; (2R). Horizon distance = &radic;(2Rh + h&sup2;). Hidden height = (d &minus; horizon)&sup2; &divide; (2R) once the object is beyond your horizon. With refraction, R is replaced by R &divide; (1 &minus; k).</p>
-			<h3>Is anything sent to a server?</h3>
-			<p>No &mdash; everything is computed in your browser. The Earth is modelled as a perfect sphere, so real-world results (terrain, waves, temperature layers) will vary a little.</p>
-			<p><a href="/calculators">More MES calculators</a></p>
+			<p>R is the Earth's radius, h your eye height, d the distance along the ground and k the refraction coefficient.</p>
+			<div class="ec-eqs">
+				<div class="ec-eq"><span class="ec-eq__l">Curvature drop</span><span class="mes-tex">\( \displaystyle \text{drop} = R\left(\sec\frac{d}{R}-1\right) \approx \frac{d^2}{2R} \)</span></div>
+				<div class="ec-eq"><span class="ec-eq__l">Refraction</span><span class="mes-tex">\( \displaystyle R_e = \frac{R}{1-k} \)</span></div>
+				<div class="ec-eq"><span class="ec-eq__l">Horizon</span><span class="mes-tex">\( \displaystyle d_h = R_e \arccos\frac{R_e}{R_e+h} \approx \sqrt{2R_e h} \)</span></div>
+				<div class="ec-eq"><span class="ec-eq__l">Hidden height</span><span class="mes-tex">\( \displaystyle x = R_e\left(\sec\frac{d-d_h}{R_e}-1\right) \)</span></div>
+				<div class="ec-eq"><span class="ec-eq__l">Horizon dip</span><span class="mes-tex">\( \displaystyle \delta = \arccos\frac{R_e}{R_e+h} \)</span></div>
+			</div>
+			<h3>Questions</h3>
+			<dl>
+				<dt>What is refraction and why does it matter?</dt>
+				<dd>Air gets thinner with height, so light passing through it bends slightly downwards, following the curve of the Earth a little. That lets you see a bit further and a bit more of distant objects than pure geometry says. Surveyors describe it with one number, k: the light's curve divided by the Earth's curve. With k you can use the same formulas with a larger "effective" Earth radius R &divide; (1 &minus; k).</dd>
+				<dt>Why is "hidden" smaller than "drop"?</dt>
+				<dd>The drop is measured from a line that starts at your feet. You look from higher up, so your line of sight touches the ground further out (at the horizon) and only what is beyond that point gets hidden.</dd>
+				<dt>What does the flat vs globe picture prove?</dt>
+				<dd>It shows what each shape predicts. If you measure the angle to the top of a distant object with a theodolite or a level and it sits lower than eye level by the amount the globe predicts, and the bottom of it is cut off by the horizon, the flat prediction is ruled out. Try the Chicago skyline or Canigou examples, then change k to see how much the weather can change the view.</dd>
+				<dt>Is anything sent to a server?</dt>
+				<dd>No. Everything is worked out in your browser. The Earth is treated as a smooth sphere, so hills, waves and unusual air layers will change real views a little.</dd>
+			</dl>
+			<p><a href="/calculators">More MES calculators</a> · <a href="/flatearth">MES Flat Earth</a></p>
 		</div>
 	</div>
+<script src="/main_js/calc-dash.js" defer></script>
+<script src="/main_js/mes-math.js" defer></script>

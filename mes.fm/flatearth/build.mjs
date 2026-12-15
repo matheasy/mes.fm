@@ -79,6 +79,15 @@ const PAGES = [
     iconVersion: 1,
     tileOnly: true,
   },
+  {
+    // Tile only: the Earth Curvature Calculator (drop, horizon, hidden height, flat vs globe view); icon = img/earth-curvature-calculator-icon.jpg
+    // (crop of the tool's share image).
+    slug: "earth-curvature-calculator",
+    href: "/earth-curvature-calculator",
+    tileLabel: "Earth Curvature Calculator",
+    iconVersion: 1,
+    tileOnly: true,
+  },
 ];
 addAllPage(SECTIONS, PAGES, { hub: "flatearth", name: "MES Flat Earth" });
 

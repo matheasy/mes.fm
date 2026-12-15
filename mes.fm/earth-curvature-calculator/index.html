@@ -305,6 +305,90 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq"] > div {margin:0.25em 0;}
 .tu [class$="-eq__n"] {vertical-align:middle;}
 
+/* MES Earth Curvature Calculator. Colours are custom properties, restated for dark mode at the end (the derived dark block would
+   otherwise rewrite them). */
+#ec.ec{--ec-eye:#1d6fd1;--ec-obj:#c2410c;--ec-top:#8a6500;--ec-ground:#2f7d4f;--ec-groundf:#e3f1e6;--ec-sea:#cfe3f4;--ec-sea2:#a9c9e6;
+	--ec-sky:#f3f8fd;--ec-flat:#7c5cc4;--ec-sight:#0b6f6d;--ec-hid:#c0262e;--ec-txt:#1f2933;--ec-mut:#5a6672;--ec-grid:#d5dce3;--ec-card:#fff;
+	--ec-hl:#e2f3f2;--ec-red:#d9363e;--ec-yel:#f4c430;--ec-bd:#c9d3dc}
+:where(#ec) :is(div,span,p,label,b,small,td,th,dt,dd,li,summary,em){color:inherit}
+#ec [hidden]{display:none!important}
+.ec-modebar{margin:0 0 1em}
+.ec-mode{display:flex;gap:.5em;flex-wrap:wrap}
+.ec-mode button{font:inherit;flex:1 1 14em;display:flex;flex-direction:column;align-items:flex-start;gap:.15em;padding:.6em .9em;border-radius:.7em;
+	border:2px solid var(--ec-bd);background:var(--ec-card);color:var(--ec-txt);cursor:pointer;text-align:left}
+.ec-mode button b{font-size:1.08em}
+.ec-mode button span{font-size:.84em;color:var(--ec-mut)}
+.ec-mode button[aria-pressed="true"]{border-color:var(--accent);background:var(--ec-hl);box-shadow:0 0 0 1px var(--accent) inset}
+.ec-mode button[aria-pressed="true"] b::before{content:"● ";color:var(--accent)}
+.ec-mode button[aria-pressed="false"] b::before{content:"○ ";color:var(--ec-mut)}
+.ec-units{display:flex;gap:.5em;flex-wrap:wrap;margin-bottom:.7em}
+.ec-f{margin:.2em 0 .9em}
+.ec-f>label{display:flex;align-items:center;gap:.4em;font-weight:600;font-size:.95em;margin-bottom:.3em}
+.ec-f>label small{font-weight:400;color:var(--ec-mut)}
+.ec-dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;flex:none}
+.ec-dot--eye{background:var(--ec-eye)}.ec-dot--obj{background:var(--ec-obj)}.ec-dot--top{background:var(--ec-top)}
+.ec-range{width:100%;margin:.55em 0 0;accent-color:var(--accent);height:1.6em;touch-action:pan-y}
+.ec-scale{display:flex;justify-content:space-between;font-size:.75em;color:var(--ec-mut);margin-top:-.1em}
+.ec-check{display:flex;align-items:flex-start;gap:.5em;cursor:pointer;font-size:.92em;line-height:1.35;margin:.3em 0 .6em}
+.ec-check input{width:1.1em;height:1.1em;accent-color:var(--accent);margin-top:.12em;flex:none}
+.ec-check--sm{font-size:.85em;margin:0}
+.ec-adv{border:1px dashed var(--accent);border-radius:.7em;padding:.6em .8em;margin:.6em 0 .8em;background:var(--ec-hl)}
+.ec-advhead{display:flex;align-items:center;justify-content:space-between;gap:.5em;margin-bottom:.4em}
+.ec-link{font:inherit;font-size:.88em;background:none;border:0;padding:.2em .3em;color:var(--accent);text-decoration:underline;cursor:pointer}
+.ec-q{font:inherit;font-size:.75em;width:1.5em;height:1.5em;border-radius:50%;border:1px solid var(--ec-bd);background:var(--ec-card);color:var(--ec-txt);cursor:pointer;padding:0;line-height:1}
+.ec-tip{position:absolute;z-index:30;max-width:22em;background:var(--ec-card);color:var(--ec-txt);border:1px solid var(--ec-bd);border-radius:.6em;padding:.6em .75em;font-size:.88em;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.ec-kchips{margin-top:.5em}
+.ec-kchips .tu-chip,.ec-presets .tu-chip{font-size:.82em}
+.ec-kchips .tu-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+html body.dark-mode #ec.ec .ec-kchips .tu-chip[aria-pressed="true"]{background:#3cc9c4;border-color:#3cc9c4;color:#0c1a1a}
+.ec-sub{font-size:.85em;color:var(--ec-mut);margin:.35em 0 0;line-height:1.4}
+.ec-wx{margin:.2em 0 .9em;font-size:.95em}
+.ec-wx summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.ec-wxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10em,1fr));gap:.5em;margin:.6em 0}
+.ec-wxgrid label{font-size:.85em;display:flex;flex-direction:column;gap:.25em}
+.ec-btns{display:flex;gap:.5em;flex-wrap:wrap;margin:.4em 0 .6em}
+.ec-presets{display:flex;flex-direction:column;gap:.3em}
+.ec-plab{font-size:.82em;font-weight:700;color:var(--ec-mut)}
+.ec-stats .tu-stat__sub{line-height:1.35}
+.ec-stats .tu-stat__value{overflow-wrap:anywhere}
+.ec-card h2{margin:0;font-size:1.15em}
+.ec-cardhead{display:flex;align-items:center;justify-content:space-between;gap:.6em;flex-wrap:wrap;margin-bottom:.3em}
+.ec-tools{display:flex;gap:.8em;flex-wrap:wrap;align-items:center}
+.ec-hint{font-size:.85em;color:var(--ec-mut);margin:0 0 .5em}
+.ec-hint b{font-weight:700}
+.ec-c-eye{color:var(--ec-eye)!important}.ec-c-obj{color:var(--ec-obj)!important}.ec-c-top{color:var(--ec-top)!important}
+.ec-svg{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;border-radius:.5em}
+.ec-svg text{font-family:inherit}
+.ec-handle{cursor:grab;touch-action:none}
+.ec-handle:active{cursor:grabbing}
+.ec-handle:focus{outline:none}
+.ec-handle:focus-visible .ec-hring{stroke-width:4}
+.ec-chart{touch-action:pan-y;cursor:crosshair}
+.ec-table td,.ec-table th{vertical-align:middle}
+.ec-table tbody tr{cursor:pointer}
+.ec-table tbody tr:hover td{background:rgba(127,140,155,.1)}
+.ec-table tr.is-active td{background:var(--ec-hl);font-weight:700}
+.ec-cell{display:flex;flex-direction:column;gap:.25em;min-width:8em}
+.ec-bar{height:.45em;border-radius:.3em;background:var(--ec-grid);overflow:hidden}
+.ec-bar i{display:block;height:100%;border-radius:.3em}
+.ec-bar--drop i{background:var(--ec-sight)}.ec-bar--hid i{background:var(--ec-hid)}.ec-bar--vis i{background:var(--ec-ground)}
+.ec-none{color:var(--ec-mut)}
+.ec-eqs{display:grid;gap:.5em;margin:.6em 0}
+.ec-eq{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1em;border:1px solid var(--ec-bd);border-radius:.6em;padding:.5em .8em;overflow-x:auto}
+.ec-eq__l{font-weight:700;font-size:.88em;min-width:8em}
+@media (max-width:600px){.ec-mode button{flex-basis:100%;padding:.5em .7em}.ec-mode button span{font-size:.8em}.ec-cardhead h2{font-size:1.05em}}
+/* dark mode */
+html body.dark-mode #ec.ec{--ec-eye:#6ea8fe;--ec-obj:#ff8a4c;--ec-top:#f2c14e;--ec-ground:#5fc488;--ec-groundf:#1f3527;--ec-sea:#1b3550;--ec-sea2:#24476a;
+	--ec-sky:#16202b;--ec-flat:#b39dff;--ec-sight:#3cc9c4;--ec-hid:#ff6b70;--ec-txt:#e6ebf0;--ec-mut:#a9b4bf;--ec-grid:#3a434d;--ec-card:#1f2328;
+	--ec-hl:#173836;--ec-red:#e5484d;--ec-yel:#f2c14e;--ec-bd:#4a545e}
+html body.dark-mode #ec.ec .ec-mode button{background:var(--ec-card);color:var(--ec-txt);border-color:var(--ec-bd)}
+html body.dark-mode #ec.ec .ec-mode button[aria-pressed="true"]{background:var(--ec-hl);border-color:#3cc9c4;box-shadow:0 0 0 1px #3cc9c4 inset}
+html body.dark-mode #ec.ec .ec-mode button[aria-pressed="true"] b::before,html body.dark-mode #ec.ec .ec-link,html body.dark-mode #ec.ec .ec-wx summary{color:#3cc9c4}
+html body.dark-mode #ec.ec .ec-adv{border-color:#3cc9c4;background:var(--ec-hl)}
+html body.dark-mode #ec.ec .ec-q{background:var(--ec-card);color:var(--ec-txt);border-color:var(--ec-bd)}
+html body.dark-mode #ec.ec .ec-table tr.is-active td{background:var(--ec-hl)}
+html body.dark-mode .ec-tip{background:#1f2328;color:#e6ebf0;border-color:#4a545e}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -426,21 +510,23 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode #ec.ec{--ec-eye:#287ce1;--ec-obj:#f15718;--ec-top:#ffbd0a;--ec-ground:#4dbc7b;--ec-sight:#20e9e5;--ec-hid:#d7333b}
+	body.dark-mode .ec-table tbody tr:hover td{background:rgba(72,81,92,0.10)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/earth-curvature-calculator" />            <meta property="og:title" content="MES Earth Curvature Calculator | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/earth-curvature-calculator/img/logo-big.png" />
-        <meta property="og:description" content="Free Earth curvature calculator: enter a distance to see the curvature drop, your horizon distance and how much of a far-away object is hidden behind the curve, with optional atmospheric refraction." />
+        <meta property="og:description" content="Free Earth curvature calculator: curvature drop, horizon, hidden height, refraction, angles and a flat vs globe view. Drag the diagram, sliders and chart to explore." />
 
-        <meta name="description" content="Free Earth curvature calculator: enter a distance to see the curvature drop, your horizon distance and how much of a far-away object is hidden behind the curve, with optional atmospheric refraction.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Free Earth curvature calculator: curvature drop, horizon, hidden height, refraction, angles and a flat vs globe view. Drag the diagram, sliders and chart to explore.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Earth Curvature Calculator">
-        <meta name="twitter:description" content="Free Earth curvature calculator: enter a distance to see the curvature drop, your horizon distance and how much of a far-away object is hidden behind the curve, with optional atmospheric refraction.">
+        <meta name="twitter:description" content="Free Earth curvature calculator: curvature drop, horizon, hidden height, refraction, angles and a flat vs globe view. Drag the diagram, sliders and chart to explore.">
         <meta name="twitter:image" content="https://mes.fm/earth-curvature-calculator/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Earth Curvature Calculator">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Earth Curvature Calculator", "url": "https://mes.fm/earth-curvature-calculator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free Earth curvature calculator: enter a distance to see the curvature drop, your horizon distance and how much of a far-away object is hidden behind the curve, with optional atmospheric refraction."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Earth Curvature Calculator", "url": "https://mes.fm/earth-curvature-calculator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free Earth curvature calculator: curvature drop, horizon, hidden height, refraction, angles and a flat vs globe view. Drag the diagram, sliders and chart to explore."}
         </script>            <!-- Google Tag Manager -->
             <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -637,85 +723,174 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Earth Curvature Calculator</h1>                                        <p class="page-description">Free Earth curvature calculator: enter a distance to see the curvature drop, your horizon distance and how much of a far-away object is hidden behind the curve, with optional atmospheric refraction.</p>                                    	<div id="main-content" data-tool data-text-scale>
-	<div class="tu" id="ec" data-mes-panel>
-		<div class="tu-card">
-			<div class="tu-row">
-				<div class="tu-field">
-					<label for="ec-d">Distance to the object</label>
-					<div class="tu-suffix"><input id="ec-d" class="tu-input tu-input--big" type="number" inputmode="decimal" min="0" step="any" value="22"><span id="ec-d-unit">km</span></div>
-				</div>
-				<div class="tu-field tu-field--sm">
-					<span class="tu-label">Unit</span>
-					<div class="tu-seg" id="ec-du" role="group" aria-label="Distance unit"><button type="button" data-u="km" aria-pressed="true">km</button><button type="button" data-u="mi" aria-pressed="false">miles</button></div>
-				</div>
-				<div class="tu-field">
-					<label for="ec-h">Your eye height</label>
-					<div class="tu-suffix"><input id="ec-h" class="tu-input" type="number" inputmode="decimal" min="0" step="any" value="1.7"><span id="ec-h-unit">m</span></div>
-				</div>
-				<div class="tu-field tu-field--sm">
-					<span class="tu-label">Height unit</span>
-					<div class="tu-seg" id="ec-hu" role="group" aria-label="Height unit"><button type="button" data-u="m" aria-pressed="true">m</button><button type="button" data-u="ft" aria-pressed="false">ft</button></div>
-				</div>
-			</div>
-			<div class="tu-row" style="margin-top:0.9em;">
-				<div class="tu-field" style="flex-basis:100%;">
-					<label for="ec-slider">Slide the distance</label>
-					<input id="ec-slider" type="range" min="0" max="100" step="0.5" value="22" style="width:100%;accent-color:var(--accent);">
-				</div>
-			</div>
-			<div class="tu-row" style="margin-top:0.4em;">
-				<div class="tu-field">
-					<label for="ec-t">Object height (optional)</label>
-					<div class="tu-suffix"><input id="ec-t" class="tu-input" type="number" inputmode="decimal" min="0" step="any" value="0"><span id="ec-t-unit">m</span></div>
-				</div>
-				<label class="tu-field" style="flex:2 1 16em;flex-direction:row;align-items:center;gap:0.5em;cursor:pointer;">
-					<input type="checkbox" id="ec-ref" style="width:1.1em;height:1.1em;accent-color:var(--accent);">
-					<span style="font-size:0.9em;line-height:1.3;">Include standard atmospheric refraction (k = 0.13)</span>
-				</label>
-			</div>
-			<div style="text-align:right;margin-top:0.4em;"><button type="button" class="tu-btn tu-btn--ghost" id="ec-link">Copy link</button></div>
-			<div class="tu-chips" id="ec-presets" aria-label="Examples">
-				<button type="button" class="tu-chip" data-d="5" data-du="km" data-h="1.7" data-hu="m">Beach horizon</button>
-				<button type="button" class="tu-chip" data-d="6" data-du="mi" data-h="0.3" data-hu="m" data-t="1" data-tu="m">Bedford Level (6 mi)</button>
-				<button type="button" class="tu-chip" data-d="30" data-du="km" data-h="2" data-hu="m">Strait of Georgia</button>
-				<button type="button" class="tu-chip" data-d="60" data-du="mi" data-h="6" data-hu="ft" data-t="1450" data-tu="ft">Chicago skyline from Michigan</button>
-				<button type="button" class="tu-chip" data-d="100" data-du="mi" data-h="30000" data-hu="ft">Airliner horizon</button>
+                                    <h1 class="page-title">Earth Curvature Calculator</h1>                                        <p class="page-description">Free Earth curvature calculator: curvature drop, horizon, hidden height, refraction, angles and a flat vs globe view. Drag the diagram, sliders and chart to explore.</p>                                    	<div id="main-content" data-tool data-text-scale>
+	<div class="tu ec" id="ec" data-calc-dash data-dash-iw="25em">
+		<div class="ec-modebar" data-dash="top">
+			<div class="ec-mode" id="ec-mode" role="group" aria-label="Calculator mode">
+				<button type="button" data-m="simple" aria-pressed="true"><b>Simple</b><span>distance, height, what is hidden</span></button>
+				<button type="button" data-m="adv" aria-pressed="false"><b>Advanced</b><span>refraction, angles, flat vs globe</span></button>
 			</div>
 		</div>
 
-		<div class="tu-stats" id="ec-stats" aria-live="polite">
-			<div class="tu-stat tu-stat--hero"><div class="tu-stat__label">Curvature drop</div><div class="tu-stat__value" id="ec-drop">&mdash;</div><div class="tu-stat__sub" id="ec-drop-sub"></div></div>
-			<div class="tu-stat"><div class="tu-stat__label">Horizon distance</div><div class="tu-stat__value" id="ec-horizon">&mdash;</div><div class="tu-stat__sub" id="ec-horizon-sub"></div></div>
-			<div class="tu-stat"><div class="tu-stat__label">Hidden behind the curve</div><div class="tu-stat__value" id="ec-hidden">&mdash;</div><div class="tu-stat__sub" id="ec-hidden-sub"></div></div>
+		<div class="tu-card ec-in" data-dash="in" id="ec-in">
+			<div class="ec-units">
+				<div class="tu-seg" id="ec-du" role="group" aria-label="Distance unit"><button type="button" data-u="km" aria-pressed="true">km</button><button type="button" data-u="mi" aria-pressed="false">miles</button></div>
+				<div class="tu-seg" id="ec-hu" role="group" aria-label="Height unit"><button type="button" data-u="m" aria-pressed="true">metres</button><button type="button" data-u="ft" aria-pressed="false">feet</button></div>
+			</div>
+
+			<div class="ec-f">
+				<label for="ec-d"><span class="ec-dot ec-dot--obj"></span>Distance to the object</label>
+				<div class="tu-suffix"><input id="ec-d" class="tu-input tu-input--big" type="text" inputmode="decimal" value="22" autocomplete="off"><span id="ec-d-unit">km</span></div>
+				<input id="ec-ds" class="ec-range" type="range" min="0" max="1000" step="1" aria-label="Slide the distance">
+				<div class="ec-scale"><span id="ec-ds-lo">0.1</span><span id="ec-ds-hi">1,000 km</span></div>
+			</div>
+			<div class="ec-f">
+				<label for="ec-h"><span class="ec-dot ec-dot--eye"></span>Your eye height</label>
+				<div class="tu-suffix"><input id="ec-h" class="tu-input" type="text" inputmode="decimal" value="1.7" autocomplete="off"><span class="ec-hu">m</span></div>
+				<input id="ec-hs" class="ec-range" type="range" min="0" max="1000" step="1" aria-label="Slide your eye height">
+				<div class="ec-scale"><span>0</span><span id="ec-hs-hi">10,000 m</span></div>
+			</div>
+			<div class="ec-f">
+				<label for="ec-t"><span class="ec-dot ec-dot--top"></span>Object height <small>(0 = just the ground)</small></label>
+				<div class="tu-suffix"><input id="ec-t" class="tu-input" type="text" inputmode="decimal" value="100" autocomplete="off"><span class="ec-hu">m</span></div>
+				<input id="ec-ts" class="ec-range" type="range" min="0" max="1000" step="1" aria-label="Slide the object height">
+				<div class="ec-scale"><span>0</span><span id="ec-ts-hi">10,000 m</span></div>
+			</div>
+
+			<label class="ec-check" id="ec-simref"><input type="checkbox" id="ec-ref"> <span>Include normal light bending in the air (refraction, k = 0.13)</span></label>
+
+			<div class="ec-adv" id="ec-adv" hidden>
+				<div class="ec-advhead">
+					<b>Advanced settings</b>
+					<button type="button" class="ec-link" id="ec-advtog" aria-expanded="true">Hide</button>
+				</div>
+				<div id="ec-advbody">
+					<div class="ec-f">
+						<label for="ec-k">Refraction coefficient k <button type="button" class="ec-q" data-tip="k says how much light bends in the air compared with the Earth's curve. 0 = straight light (no air). 0.13 is a common average over land and water, 0.17 the textbook standard atmosphere. Warm air over cold water can push it above 0.3, and at 1 light curves exactly like the Earth, so the ground would look flat. Negative k (hot ground, mirages) makes the Earth look more curved.">?</button></label>
+						<div class="tu-suffix"><input id="ec-k" class="tu-input" type="text" inputmode="decimal" value="0" data-step="0.01" min="-0.5" autocomplete="off"><span>k</span></div>
+						<input id="ec-kr" class="ec-range" type="range" min="-0.5" max="0.95" step="0.01" value="0" aria-label="Slide the refraction coefficient">
+						<div class="tu-chips ec-kchips" id="ec-kchips">
+							<button type="button" class="tu-chip" data-k="0">None (0)</button>
+							<button type="button" class="tu-chip" data-k="0.13">Average (0.13)</button>
+							<button type="button" class="tu-chip" data-k="0.17">Standard air (0.17)</button>
+							<button type="button" class="tu-chip" data-k="0.25">Cool water (0.25)</button>
+							<button type="button" class="tu-chip" data-k="-0.2">Hot ground (−0.2)</button>
+						</div>
+						<div class="ec-sub" id="ec-kinfo"></div>
+					</div>
+					<details class="ec-wx" id="ec-wx">
+						<summary>Work out k from the weather</summary>
+						<div class="ec-wxgrid">
+							<label>Air pressure<div class="tu-suffix"><input id="ec-wp" class="tu-input" type="text" inputmode="decimal" value="1013" autocomplete="off"><span>hPa</span></div></label>
+							<label>Temperature<div class="tu-suffix"><input id="ec-wt" class="tu-input" type="text" inputmode="decimal" value="15" min="-60" autocomplete="off"><span>°C</span></div></label>
+							<label>Temperature change per 100 m up<div class="tu-suffix"><input id="ec-wg" class="tu-input" type="text" inputmode="decimal" value="-0.65" min="-20" data-step="0.05" autocomplete="off"><span>°C</span></div></label>
+						</div>
+						<p class="ec-sub" id="ec-wxout"></p>
+						<button type="button" class="tu-btn tu-btn--ghost" id="ec-wxuse">Use this k</button>
+						<p class="ec-sub">Normal air cools about 0.65 °C every 100 m. Air that gets <em>warmer</em> going up (a cool sea under warm air) bends light more.</p>
+					</details>
+					<div class="ec-f">
+						<label for="ec-rad">Earth radius</label>
+						<select id="ec-rad" class="tu-select">
+							<option value="6371008.8">Mean radius: 6,371 km (3,959 mi)</option>
+							<option value="6378137">At the equator: 6,378 km</option>
+							<option value="6356752.3">At the poles: 6,357 km</option>
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<div class="ec-btns">
+				<button type="button" class="tu-btn tu-btn--ghost" id="ec-reset">↺ Reset</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="ec-link">🔗 Copy link</button>
+			</div>
+			<div class="ec-presets">
+				<span class="ec-plab">Try one:</span>
+				<div class="tu-chips" id="ec-presets" aria-label="Examples">
+					<button type="button" class="tu-chip" data-d="5" data-du="km" data-h="1.7" data-hu="m" data-t="0">Beach horizon</button>
+					<button type="button" class="tu-chip" data-d="6" data-du="mi" data-h="1" data-hu="m" data-t="1">Bedford Level (6 mi)</button>
+					<button type="button" class="tu-chip" data-d="30" data-du="km" data-h="2" data-hu="m" data-t="50">Ship 30 km away</button>
+					<button type="button" class="tu-chip" data-d="60" data-du="mi" data-h="6" data-hu="ft" data-t="1450" data-k="0.13">Chicago skyline from Michigan</button>
+					<button type="button" class="tu-chip" data-d="263" data-du="km" data-h="150" data-hu="m" data-t="2784" data-k="0.13">Canigou from Marseille</button>
+					<button type="button" class="tu-chip" data-d="100" data-du="mi" data-h="35000" data-hu="ft" data-t="0">Airliner horizon</button>
+				</div>
+			</div>
 		</div>
 
-		<h2>Diagram (not to scale)</h2>
-		<div class="tu-card">
-			<svg id="ec-svg" viewBox="120 62 420 196" role="img" aria-label="Diagram of an observer, a distant object, the curved Earth and the straight line of sight" style="width:100%;height:auto;display:block;"></svg>
+		<div class="tu-stats ec-stats" id="ec-stats" aria-live="polite" data-mes-speak="earth-curvature"></div>
+
+		<div class="tu-card ec-card">
+			<div class="ec-cardhead">
+				<h2>Side view</h2>
+				<div class="ec-tools">
+					<label class="ec-check ec-check--sm"><input type="checkbox" id="ec-flat"> <span>Show flat ground too</span></label>
+				</div>
+			</div>
+			<p class="ec-hint">Drag the <b class="ec-c-eye">eye</b>, the <b class="ec-c-obj">object</b> (left / right) or its <b class="ec-c-top">top</b>.</p>
+			<svg id="ec-svg" class="ec-svg" viewBox="0 0 800 330" role="img" aria-label="Side view of you, the curved ground, your line of sight and the object"></svg>
+			<p class="ec-sub" id="ec-svgnote"></p>
 		</div>
 
-		<h2>Curvature at common distances</h2>
-		<div class="tu-card">
-			<div class="tu-table-wrap"><table class="tu-table" id="ec-table"><thead><tr><th>Distance</th><th>Curvature drop</th><th>Hidden from your eye height</th></tr></thead><tbody></tbody></table></div>
-			<p class="tu-note">Drop = how far the surface falls below a perfectly straight line that starts level at your feet. Hidden = the part of a distant object below the horizon line as seen from your eye height.</p>
+		<div class="tu-card ec-card">
+			<div class="ec-cardhead">
+				<h2>What you would see: flat vs globe</h2>
+			</div>
+			<p class="ec-hint">The same object, from the same eye height, on a flat plane and on the ball Earth. Each stripe is a tenth of its height. Up and down are angles at your eye; the width is not to scale.</p>
+			<svg id="ec-view" class="ec-svg" viewBox="0 0 800 380" role="img" aria-label="What you would see on a flat Earth and on a globe"></svg>
+		</div>
+
+		<div class="tu-card ec-card">
+			<div class="ec-cardhead">
+				<h2>Hidden height over distance</h2>
+				<div class="ec-tools">
+					<label class="ec-check ec-check--sm"><input type="checkbox" id="ec-cdrop" checked> <span>Curvature drop</span></label>
+				</div>
+			</div>
+			<p class="ec-hint">Drag the line (or tap the chart) to change the distance.</p>
+			<svg id="ec-chart" class="ec-svg ec-chart" viewBox="0 0 800 320" role="img" aria-label="Chart of the hidden height and the curvature drop against distance"></svg>
+			<div class="ec-sub" id="ec-chartread"></div>
+		</div>
+
+		<div class="tu-card ec-card">
+			<div class="ec-cardhead"><h2>Curvature at common distances</h2></div>
+			<p class="ec-hint">Click a row to use that distance. Bars are on a log scale, so small and large numbers both show.</p>
+			<div class="tu-table-wrap"><table class="tu-table ec-table" id="ec-table"><thead></thead><tbody></tbody></table></div>
 		</div>
 
 		<div class="tu-seo">
 			<h2>How the Earth curvature calculator works</h2>
 			<ul>
-				<li>Enter the <strong>distance</strong> in kilometers or miles. The calculator uses the Earth's mean radius of 6,371 km (3,958.8 miles) and shows the <strong>curvature drop</strong>: how far the surface curves away beneath a straight line. For short distances this is very close to d&sup2; &divide; 2R.</li>
-				<li>Add your <strong>eye height</strong> to see the <strong>horizon distance</strong> and how much of a far-away object is <strong>hidden behind the curve</strong>. Add the object's own height to see how much of it you can still see.</li>
-				<li>Tick <strong>atmospheric refraction</strong> to model the small bending of light in the air (a standard coefficient of 0.13). It lets you see slightly farther than pure geometry says.</li>
-				<li>The <em>8 inches per mile squared</em> rule of thumb you may have seen is the same parabola: at 1 mile the drop is about 7.98 inches, and it grows with the square of the distance (about 32 inches at 2 miles, 72 inches at 3 miles).</li>
+				<li>Enter the <strong>distance</strong> to something far away, your <strong>eye height</strong> and, if you like, the <strong>height of the object</strong>. Drag the sliders, the side view or the chart and everything updates at once.</li>
+				<li><strong>Curvature drop</strong> is how far the ground falls away below a perfectly level line that starts at your feet. For short distances it is very close to d&sup2; &divide; 2R; at 1 mile it is about 8 inches, which is where the "8 inches per mile squared" rule comes from.</li>
+				<li><strong>Hidden height</strong> is the part of the object that sits below your horizon. It is smaller than the drop because your eyes are above the ground, so your horizon is some way out in front of you.</li>
+				<li><strong>Simple</strong> mode shows the three main numbers. <strong>Advanced</strong> adds a free refraction setting (with a weather helper), the horizon dip angle, the object's angular size and top angle, the eye height you would need to see its base, and how much the object leans back because of the curve.</li>
+				<li>The <strong>flat vs globe</strong> picture draws what you would see on each: on a flat plane the horizon sits at eye level and the whole object shows; on the globe the horizon dips below eye level, the object looks lower and its bottom part is cut off.</li>
 			</ul>
 			<h3>Formulas used</h3>
-			<p>Drop = R &times; (1 &divide; cos(d &divide; R) &minus; 1) &asymp; d&sup2; &divide; (2R). Horizon distance = &radic;(2Rh + h&sup2;). Hidden height = (d &minus; horizon)&sup2; &divide; (2R) once the object is beyond your horizon. With refraction, R is replaced by R &divide; (1 &minus; k).</p>
-			<h3>Is anything sent to a server?</h3>
-			<p>No &mdash; everything is computed in your browser. The Earth is modelled as a perfect sphere, so real-world results (terrain, waves, temperature layers) will vary a little.</p>
-			<p><a href="/calculators">More MES calculators</a></p>
+			<p>R is the Earth's radius, h your eye height, d the distance along the ground and k the refraction coefficient.</p>
+			<div class="ec-eqs">
+				<div class="ec-eq"><span class="ec-eq__l">Curvature drop</span><span class="mes-tex">\( \displaystyle \text{drop} = R\left(\sec\frac{d}{R}-1\right) \approx \frac{d^2}{2R} \)</span></div>
+				<div class="ec-eq"><span class="ec-eq__l">Refraction</span><span class="mes-tex">\( \displaystyle R_e = \frac{R}{1-k} \)</span></div>
+				<div class="ec-eq"><span class="ec-eq__l">Horizon</span><span class="mes-tex">\( \displaystyle d_h = R_e \arccos\frac{R_e}{R_e+h} \approx \sqrt{2R_e h} \)</span></div>
+				<div class="ec-eq"><span class="ec-eq__l">Hidden height</span><span class="mes-tex">\( \displaystyle x = R_e\left(\sec\frac{d-d_h}{R_e}-1\right) \)</span></div>
+				<div class="ec-eq"><span class="ec-eq__l">Horizon dip</span><span class="mes-tex">\( \displaystyle \delta = \arccos\frac{R_e}{R_e+h} \)</span></div>
+			</div>
+			<h3>Questions</h3>
+			<dl>
+				<dt>What is refraction and why does it matter?</dt>
+				<dd>Air gets thinner with height, so light passing through it bends slightly downwards, following the curve of the Earth a little. That lets you see a bit further and a bit more of distant objects than pure geometry says. Surveyors describe it with one number, k: the light's curve divided by the Earth's curve. With k you can use the same formulas with a larger "effective" Earth radius R &divide; (1 &minus; k).</dd>
+				<dt>Why is "hidden" smaller than "drop"?</dt>
+				<dd>The drop is measured from a line that starts at your feet. You look from higher up, so your line of sight touches the ground further out (at the horizon) and only what is beyond that point gets hidden.</dd>
+				<dt>What does the flat vs globe picture prove?</dt>
+				<dd>It shows what each shape predicts. If you measure the angle to the top of a distant object with a theodolite or a level and it sits lower than eye level by the amount the globe predicts, and the bottom of it is cut off by the horizon, the flat prediction is ruled out. Try the Chicago skyline or Canigou examples, then change k to see how much the weather can change the view.</dd>
+				<dt>Is anything sent to a server?</dt>
+				<dd>No. Everything is worked out in your browser. The Earth is treated as a smooth sphere, so hills, waves and unusual air layers will change real views a little.</dd>
+			</dl>
+			<p><a href="/calculators">More MES calculators</a> · <a href="/flatearth">MES Flat Earth</a></p>
 		</div>
 	</div>
+<script src="/main_js/calc-dash.js" defer></script>
+<script src="/main_js/mes-math.js" defer></script>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
                                     <div id="comments-box" class="hide">
@@ -783,7 +958,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/earth-curvature-calculator/js/earth-curvature-calculator.js?v=3" defer></script>
+	<script src="/earth-curvature-calculator/js/earth-curvature-calculator.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
