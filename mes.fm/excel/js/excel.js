@@ -677,7 +677,13 @@
 				if (n.spill) link(n.sheet, { s: { r: n.g.s.r, c: n.g.s.c }, e: { r: Math.min(MAXR - 1, n.g.s.r + 5000), c: Math.min(MAXC - 1, n.g.s.c + 100) } });
 				else link(n.sheet, n.g);
 			}
-			else if (n.k === "sref") { var t = self.findTable(n.table, si, r, c); if (t) link(t.sheet, t.g); }
+			else if (n.k === "sref") {
+				// only the part of the table the reference really reads (Table[[#This Row],[Col]] = one cell): linking the whole table made
+				// every row formula depend on every cell, so one typed value recalculated the whole table (seconds on a 1,700-row one)
+				var t = self.findTable(n.table, si, r, c); if (!t) return;
+				var part = null; try { part = srefRange(self, n.table, n.spec, { si: si, cur: { r: r, c: c } }); } catch (x) { part = null; }
+				link(t.sheet, part ? part.g : t.g);
+			}
 			else if (n.k === "name") { var na = self.nameRef(n.v); if (na) refsOf(na).forEach(function (x) { link(x.sheet, x.g); }); }
 			else if (n.k === "call" && VOLATILE[n.name]) self.vol[k] = ent;
 		});
@@ -4718,6 +4724,8 @@
 		if (ws()["!mespiv"] && list.some(function (x) { return pivotAt(x.r, x.c); })) { toast("That's part of a pivot table: change it with the PivotTable panel (Insert ▾ or the PivotTable button), or Refresh it."); return; }
 		list.forEach(function (x) { var b = getCell(x.r, x.c); var a = buildCell(x.text, b, x); if (!b && !a) return; ch.push({ r: x.r, c: x.c, b: b, a: a }); });
 		if (!ch.length) return;
+		// a table's heading changed: formulas link only the table columns they read (by name), so they are linked again
+		if (ch.some(function (x) { var t = tableAt(x.r, x.c); return t && t.header !== false && x.r === t.g.s.r; })) resetCalc();
 		var res = writeCells(s, ch, "a");
 		pushUndo({ k: "cells", si: s, ch: ch, label: label });
 		afterChange(ch.some(function (x) { return x.r >= nRows || x.c >= nCols; }) || ch.some(function (x) { return !x.a; }) || !!(res && res.spilled.length));
@@ -5162,7 +5170,21 @@
 		drag = null;
 	});
 	scroll.addEventListener("pointercancel", function () { drag = null; });
-	scroll.addEventListener("dblclick", function (e) { if (!wb) return; var p = hitCell(e, scroll); select(p.dr, p.c); startEdit(); });
+	// a cell's link: its hyperlink (from the file), else text that is a web / mail address
+	function cellLink(cell) {
+		if (!cell) return null;
+		var t = cell.l && (cell.l.Target || cell.l.target), x = String(t || disp(cell) || "").trim();
+		if (!t && !/^(https?:\/\/|www\.|mailto:)\S+$/i.test(x)) return null;
+		if (/^www\./i.test(x)) x = "https://" + x;
+		return /^(https?:|mailto:)/i.test(x) ? x : null;
+	}
+	// double-click a link: open it in a new tab (F2 or the formula bar still edit the cell)
+	scroll.addEventListener("dblclick", function (e) {
+		if (!wb) return; var p = hitCell(e, scroll); select(p.dr, p.c);
+		var ar = actualRow(p.dr), u = ar == null ? null : cellLink(getCell(ar, p.c));
+		if (u && !e.shiftKey) { if (editing) cancelEdit(); var w = window.open(u, "_blank", "noopener"); if (w) w.opener = null; toast("Opened the link in a new tab. To edit this cell press F2 or use the formula bar."); return; }
+		startEdit();
+	});
 	// clicks in the frozen parts: frozen rows (xl-frz), the corner block (xl-frzc) and frozen columns (xl-fcols)
 	function frozenDown(e) {
 		if (!wb || e.button > 0) return;

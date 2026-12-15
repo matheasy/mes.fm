@@ -677,7 +677,13 @@
 				if (n.spill) link(n.sheet, { s: { r: n.g.s.r, c: n.g.s.c }, e: { r: Math.min(MAXR - 1, n.g.s.r + 5000), c: Math.min(MAXC - 1, n.g.s.c + 100) } });
 				else link(n.sheet, n.g);
 			}
-			else if (n.k === "sref") { var t = self.findTable(n.table, si, r, c); if (t) link(t.sheet, t.g); }
+			else if (n.k === "sref") {
+				// only the part of the table the reference really reads (Table[[#This Row],[Col]] = one cell): linking the whole table made
+				// every row formula depend on every cell, so one typed value recalculated the whole table (seconds on a 1,700-row one)
+				var t = self.findTable(n.table, si, r, c); if (!t) return;
+				var part = null; try { part = srefRange(self, n.table, n.spec, { si: si, cur: { r: r, c: c } }); } catch (x) { part = null; }
+				link(t.sheet, part ? part.g : t.g);
+			}
 			else if (n.k === "name") { var na = self.nameRef(n.v); if (na) refsOf(na).forEach(function (x) { link(x.sheet, x.g); }); }
 			else if (n.k === "call" && VOLATILE[n.name]) self.vol[k] = ent;
 		});
