@@ -437,7 +437,7 @@ APPS = {
                        tag="Photos with the place, coordinates, date and time stamped on them.", accent="#0f766e", dark="#0a5750", tint="#dcf2ef",
                        desc="Free GPS camera: take photos with the address, latitude and longitude, map, altitude, compass direction, date and time stamped on them, or stamp photos you already have. Six stamp styles, your logo and notes, UTM / MGRS / DMS coordinates, location saved in the photo file. Private: photos never leave your device.",
                        meta_desc="Free GPS map camera: stamp address, coordinates, map, date and time on photos. Your logo, notes, UTM / DMS. Stamp old photos too. Nothing uploaded.",
-                       js_v="1", lib_from=["exif-viewer", "image-converter"], pre_js=["/main_js/select-search.js"], vars={"SEO": "@seo.html"}),
+                       js_v="2", share_img="gps-camera/img/share.jpg", lib_from=["exif-viewer", "image-converter"], pre_js=["/main_js/select-search.js"], vars={"SEO": "@seo.html"}),
     "exif-viewer": dict(title="MES EXIF Viewer", page_title="EXIF Viewer: Photo Metadata, GPS Location and AI Flags",
                         tag="See the hidden data in a photo.", accent="#0f766e", dark="#0a5750", tint="#dcf2ef",
                         desc="Free EXIF viewer: drop a photo to see the camera, date, settings, GPS location, editing software and AI / Content Credentials flags hidden in it, and save a clean copy with all metadata removed. Private: the photo never leaves your browser.",

@@ -389,7 +389,7 @@ html body.dark-mode #gc.gc { --gc-ac: #2dd4bf; --gc-acd: #5eead4; --gc-card: #1f
 /* viewer */
 body.gc-viewon, body.gc-camon { overflow: hidden; }
 body.gc-viewon ins[data-ad-client], body.gc-camon ins[data-ad-client], body.gc-viewon #compact-nav, body.gc-camon #compact-nav { visibility: hidden !important; }
-#gc .gc-view { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.94); color: #fff; display: flex; flex-direction: column; }
+#gc .gc-view { position: fixed; inset: 0; z-index: 2147483000; background: #0b0b0b; color: #fff; display: flex; flex-direction: column; }
 #gc .gc-vtop, #gc .gc-vbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
 #gc .gc-vtop { padding-top: max(8px, env(safe-area-inset-top)); }
 #gc .gc-vname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
@@ -446,7 +446,9 @@ html body.dark-mode #gc .gc-big--cam { background: #0f766e; border-color: #0f766
 html body.dark-mode #gc .gc-cam, html body.dark-mode #gc .gc-cambot { background: #000; }
 html body.dark-mode #gc .gc-ib { color: #fff; background: rgba(255,255,255,.14); }
 html body.dark-mode #gc .gc-ib.on { background: #0f766e; }
-html body.dark-mode #gc .gc-view { background: rgba(0,0,0,.95); }
+html body.dark-mode #gc .gc-view { background: #0b0b0b; }
+#gc .gc-ib.gc-bx { background: transparent; color: var(--gc-mut); }
+html body.dark-mode #gc .gc-ib.gc-bx { background: transparent; color: var(--gc-mut); }
 
 
 	@media print {
@@ -582,7 +584,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #gc .gc-bth{background:#525252}
 	body.dark-mode #gc .gc-gimg{background:#525252}
 	body.dark-mode #gc .gc-gck{background:rgba(82,82,82,0.45)}
-	body.dark-mode #gc .gc-view{background:rgba(82,82,82,0.94)}
+	body.dark-mode #gc .gc-view{background:#525252}
 	body.dark-mode #gc .gc-ib{background:rgba(26,26,26,0.14)}
 	body.dark-mode #gc .gc-cam{background:#525252}
 	body.dark-mode #gc .gc-stage video{background:#525252}
@@ -599,13 +601,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mes.fm/gps-camera" />            <meta property="og:title" content="MES GPS Camera | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/gps-camera/img/logo-big.png" />
+        <meta property="og:url" content="https://mes.fm/gps-camera" />            <meta property="og:title" content="MES GPS Camera | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/gps-camera/img/share.jpg" />        <meta property="og:image:width" content="1200" />        <meta property="og:image:height" content="630" />
         <meta property="og:description" content="Free GPS map camera: stamp address, coordinates, map, date and time on photos. Your logo, notes, UTM / DMS. Stamp old photos too. Nothing uploaded." />
 
-        <meta name="description" content="Free GPS map camera: stamp address, coordinates, map, date and time on photos. Your logo, notes, UTM / DMS. Stamp old photos too. Nothing uploaded.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Free GPS map camera: stamp address, coordinates, map, date and time on photos. Your logo, notes, UTM / DMS. Stamp old photos too. Nothing uploaded.">            <meta name="twitter:card" content="summary_large_image">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES GPS Camera">
         <meta name="twitter:description" content="Free GPS map camera: stamp address, coordinates, map, date and time on photos. Your logo, notes, UTM / DMS. Stamp old photos too. Nothing uploaded.">
-        <meta name="twitter:image" content="https://mes.fm/gps-camera/img/logo-big.png">
+        <meta name="twitter:image" content="https://mes.fm/gps-camera/img/share.jpg">
         <meta name="twitter:image:alt" content="MES GPS Camera">
         <script type="application/ld+json">
         {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES GPS Camera", "url": "https://mes.fm/gps-camera", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free GPS camera: take photos with the address, latitude and longitude, map, altitude, compass direction, date and time stamped on them, or stamp photos you already have. Six stamp styles, your logo and notes, UTM / MGRS / DMS coordinates, location saved in the photo file. Private: photos never leave your device."}
@@ -1074,7 +1076,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/select-search.js" defer></script><script src="/gps-camera/js/gps-camera.js?v=1" defer></script>
+	<script src="/main_js/select-search.js" defer></script><script src="/gps-camera/js/gps-camera.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -25,7 +25,7 @@ CACHE = APP / "vendor-cache"
 EXT = "https://mes.fm"
 VERSION = "1.0"
 VENDOR = {}
-IOS_ID = ""   # App Store Connect app id (filled in once the app record exists)
+IOS_ID = "6847478686"   # App Store Connect app id (filled in once the app record exists)
 
 
 def balanced(fragment: str) -> str:

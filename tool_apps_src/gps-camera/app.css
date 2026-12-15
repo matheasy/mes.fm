@@ -82,7 +82,7 @@ html body.dark-mode #gc.gc { --gc-ac: #2dd4bf; --gc-acd: #5eead4; --gc-card: #1f
 /* viewer */
 body.gc-viewon, body.gc-camon { overflow: hidden; }
 body.gc-viewon ins[data-ad-client], body.gc-camon ins[data-ad-client], body.gc-viewon #compact-nav, body.gc-camon #compact-nav { visibility: hidden !important; }
-#gc .gc-view { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.94); color: #fff; display: flex; flex-direction: column; }
+#gc .gc-view { position: fixed; inset: 0; z-index: 2147483000; background: #0b0b0b; color: #fff; display: flex; flex-direction: column; }
 #gc .gc-vtop, #gc .gc-vbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
 #gc .gc-vtop { padding-top: max(8px, env(safe-area-inset-top)); }
 #gc .gc-vname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
@@ -139,4 +139,6 @@ html body.dark-mode #gc .gc-big--cam { background: #0f766e; border-color: #0f766
 html body.dark-mode #gc .gc-cam, html body.dark-mode #gc .gc-cambot { background: #000; }
 html body.dark-mode #gc .gc-ib { color: #fff; background: rgba(255,255,255,.14); }
 html body.dark-mode #gc .gc-ib.on { background: #0f766e; }
-html body.dark-mode #gc .gc-view { background: rgba(0,0,0,.95); }
+html body.dark-mode #gc .gc-view { background: #0b0b0b; }
+#gc .gc-ib.gc-bx { background: transparent; color: var(--gc-mut); }
+html body.dark-mode #gc .gc-ib.gc-bx { background: transparent; color: var(--gc-mut); }

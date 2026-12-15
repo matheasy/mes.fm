@@ -159,7 +159,7 @@
 	function refreshMap() {
 		var c = cur(); if (!c || !S.show.map || !G.TEMPLATES[S.tpl].map) return;
 		var k = S.mapstyle + '|' + S.zoom + '|' + c.lat.toFixed(5) + ',' + c.lon.toFixed(5); if (k === mapWant) return; mapWant = k;
-		mapSnap(c.lat, c.lon, S.zoom, S.mapstyle).then(function () { redrawAll(); }).catch(function () {});
+		mapSnap(c.lat, c.lon, S.zoom, S.mapstyle).then(function () { redrawAll(); thumbsLater(); }).catch(function () {});
 	}
 
 	/* ================= logo ================= */
@@ -477,7 +477,7 @@
 		if (r.title) info.push('<b>' + esc(r.title) + '</b>'); if (r.address && r.address !== r.title) info.push(esc(r.address));
 		if (r.lat != null) info.push(esc(G.fmtCoords(r.lat, r.lon, 'dd', 6).both) + ' · ' + esc(G.fmtCoords(r.lat, r.lon, 'dms').both));
 		var m = []; if (r.alt != null) m.push('Altitude ' + G.fmtAlt(r.alt, S.units)); if (r.acc != null) m.push('Accuracy ' + G.fmtAcc(r.acc, S.units)); if (r.heading != null) m.push('Facing ' + Math.round(r.heading) + '° ' + G.cardinal(r.heading));
-		if (m.length) info.push(esc(m.join(' · '))); info.push(esc(new Date(r.t).toString()));
+		if (m.length) info.push(esc(m.join(' · '))); info.push(esc(new Date(r.t).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'medium' })));
 		if (r.project) info.push('Project: ' + esc(r.project)); if (r.note) info.push('Note: ' + esc(r.note));
 		info.push(r.w + ' × ' + r.h + ' px' + (r.exif ? ' · location saved in the file' : ''));
 		$('gc-vinfo').innerHTML = info.join('<br>');
