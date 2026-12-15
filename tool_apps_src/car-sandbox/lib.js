@@ -117,6 +117,82 @@
 			wingY: -1.15, wingZ: 0.2, fz: -0.6, tail: [6.4, 0.9, -17.6], eye: [-0.5, 0.9, 16.6], cols: [[1.9, 1.95, 17.5, 0, 0.5], [1.2, 1.0, 2.5, 1.2, -18.8]], vRot: 75,
 			ck: { stick: false, e: [-0.5, 0.75, 16.4] }, tipX: 17.9, tipZ: -4.6, beacon: [2.2, 0.5], landL: [3.2, -1.2, 1.2], flameZ: -1.0, flameR: 0, flameL: 0,
 			desc: "A twin-engine airliner the size of a Boeing 737: 62 tonnes, 242 kN of thrust. Slow and steady: it needs about 1 km of runway and lifts off near 270 km/h." } };
+	/* helicopter (2026-12-15): a five-seat light helicopter the size of a Bell 206 / Airbus H125 (1.45 t, 10.7 m rotor), no maker's colours.
+	   It rides on its four skid corners (the vehicle controller's wheels, brakes on) and has fly: {...} like a plane so every flying menu and
+	   camera works, but fly.heli = the rotor model used instead of wings (C.heliAir, flown by C.heliPilot in easy flying).
+	   heli: Tmax most rotor thrust at sea level (1.75 x weight), D rotor diameter, A = [side, top, front] drag areas (m^2, incl. Cd), M = cyclic
+	   pitch / roll + pedal yaw moments at full stick (N m), K = rotor damping [pitch, yaw, roll] (N m per rad/s), Qr = main-rotor reaction
+	   (yaws the cabin right, the tail rotor has to cancel it), fin = tail-fin weathervane, vMax = where the retreating blade starts to stall. */
+	C.CARS.heli = { name: "Helicopter", mass: 1450, l: 9.5, w: 1.5, h: 1.6, cab: null, wr: 0.12, ww: 0.1, wx: 1.05, wxf: 1.05, wf: 1.05, wb: -1.05, ry: -0.9, rest: 0.3, k: 40,
+		drive: "rwd", F: 0, vmax: 70, cdA: 3, grip: 1.6, steer: 0, color: "#c0392b", kind: "heli",
+		fly: { heli: { Tmax: 24900, D: 10.7, A: [8, 14, 3.0], M: [5500, 6500, 3600], K: [4400, 3900, 2700], Qr: 3000, fin: 50, vMax: 68 },
+			S: 1, b: 2.3, c: 0.3, e: 0.8, CL0: 0, CLa: 0.1, aS: 0.3, CD0: 0.3, flap: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], P: 313000, eta: 0.7, T0: 0,
+			Cm0: 0, Cma: 0, Cme: 0, Cmq: 0, Cla: 0, Clp: 0, Clb: 0, Cnb: 0, Cnr: 0, Cnd: 0, CY: 0, I: [2200, 2600, 900],
+			wingY: -0.85, wingZ: 0, fz: 0, tail: [0.6, 0.35, -5.2], eye: [0.35, 0.55, 0.9], cols: [[0.75, 0.8, 1.6, 0.05, 0.35], [0.18, 0.2, 2.3, 0.35, -3.6]], vRot: 0,
+			ck: { stick: true, e: [0.35, 0.62, 0.95] },
+			desc: "A five-seat light helicopter like a Bell 206: lifts straight up, hovers, flies sideways and backwards, cruises near 220 km/h." } };
+	C.HELI_ORDER = ["heli"];
+	C.isHeli = function (k) { return !!(C.CARS[k] && C.CARS[k].fly && C.CARS[k].fly.heli); };
+	/* rotor thrust factor near the ground (ground effect) and in forward flight (translational lift, then retreating-blade stall past vMax) */
+	C.heliLift = function (H, agl, V) {
+		var ge = 1 + 0.15 * Math.max(0, 1 - (agl || 99) / H.D), etl = 1 + 0.12 * Math.min(1, V / 12) - 0.9 * Math.max(0, (V - H.vMax) / 20);
+		return ge * Math.max(0.2, etl);
+	};
+	/* the rotor and the air on a helicopter. vb = air velocity in body axes, wb = turn rates (body), ctl = {coll 0..1, cp (+1 = cyclic back =
+	   nose up), cr (+1 = roll right), ped (+1 = yaw right)}, rho air density, agl height above ground. Returns force F + torque T (body axes). */
+	C.heliAir = function (H, vb, wb, ctl, rho, agl) {
+		var out = { F: { x: 0, y: 0, z: 0 }, T: { x: 0, y: 0, z: 0 }, thrust: 0, V: 0 }, rk = (rho || 0) / C.AIR_EARTH;
+		var V = Math.sqrt(vb.x * vb.x + vb.y * vb.y + vb.z * vb.z); out.V = V;
+		var coll = Math.max(0, Math.min(1, ctl.coll || 0)), T = H.Tmax * coll * rk * C.heliLift(H, agl, Math.sqrt(vb.x * vb.x + vb.z * vb.z));
+		out.thrust = T; out.F.y += T;
+		var h = 0.5 * (rho || 0); out.F.x -= h * H.A[0] * vb.x * Math.abs(vb.x); out.F.y -= h * H.A[1] * vb.y * Math.abs(vb.y); out.F.z -= h * H.A[2] * vb.z * Math.abs(vb.z);
+		/* the blades only push on air: cyclic, pedals and damping all scale with the air density (none on the Moon) */
+		var cl = function (v) { return Math.max(-1, Math.min(1, v || 0)); };
+		out.T.x = rk * (-H.M[0] * cl(ctl.cp) - H.K[0] * wb.x);
+		out.T.z = rk * (H.M[2] * cl(ctl.cr) - H.K[2] * wb.z);
+		out.T.y = rk * (-H.M[1] * cl(ctl.ped) - H.Qr * coll - H.K[1] * wb.y) + H.fin * h * vb.z * vb.x;
+		return out;
+	};
+	/* the collective that holds a hover here (0..1+; > 1 = too heavy for this air / gravity) */
+	C.heliHover = function (H, mass, g, rho, agl) { return rho > 0 ? mass * g / (H.Tmax * rho / C.AIR_EARTH * C.heliLift(H, agl, 0)) : Infinity; };
+	/* Easy flying for the helicopter: the keys ask for a speed and the pilot flies the real cyclic, collective and pedals.
+	   s = {pitch (+ nose up), bank (+ right wing down), q (nose-up rate), p (roll-right rate), r (yaw-right rate), hdg (heading), vf (forward speed, level),
+	   vr (sideways, + = right), vs (climb), y, agl, aglA (clearance over the ground ahead), ground, hov (hover collective here)};
+	   inp = {fwd -1..1, turn -1..1, side -1..1, up -1..1, go (take off)}. Lets go = stops and hovers where it is. Returns {coll, cp, cr, ped, toff}. */
+	C.heliPilot = function (P, s, inp, H, dt) {
+		var cl = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, fwd = cl(inp.fwd || 0, -1, 1), turn = cl(inp.turn || 0, -1, 1), side = cl(inp.side || 0, -1, 1), up = cl(inp.up || 0, -1, 1);
+		if (inp.go) { P.toff = true; P.hold = s.y + Math.max(0, 25 - s.agl); }
+		if (s.ground && (fwd > 0.2 || up > 0.2)) P.toff = true;
+		var out = { coll: 0, cp: 0, cr: 0, ped: 0, toff: !!P.toff };
+		if (s.ground && !P.toff) { P.i = 0; P.hold = null; return out; } /* sitting on the skids: rotor at flat pitch */
+		/* height: hold it when nothing asks for up / down; climbing out of a take-off goes to at least 6 m before moving off */
+		var vsT;
+		if (up) { vsT = up * (up > 0 ? 7 : 5 + Math.min(5, Math.max(0, s.agl - 20) / 15)); P.hold = null; } /* comes down faster when high up */
+		else { if (P.hold == null) P.hold = s.y; vsT = cl(0.5 * (P.hold - s.y), -4, 4); }
+		if (P.toff && s.agl < 6 && up >= 0) vsT = Math.max(vsT, 3);
+		/* ground rising ahead (s.aglA = clearance over the next ~2 s of travel): climb over it, and keep the new height */
+		var rise = s.aglA != null && !s.ground && up >= 0 && s.aglA < 30;
+		if (rise) { vsT = Math.max(vsT, Math.min(12, (30 - s.aglA) * 0.7)); if (P.hold != null) P.hold = Math.max(P.hold, s.y); }
+		if (s.agl > 6) P.toff = false;
+		/* coming down onto the ground: slow the sink in the last few metres, then settle */
+		if (vsT < 0 && s.agl < 8) vsT = Math.max(vsT, -0.6 - s.agl * 0.35);
+		if (s.ground && up < 0) { P.i = 0; P.hold = null; P.toff = false; return out; }
+		var lowF = s.agl < 4 && !s.ground ? 0.3 : 1; /* no fast forward flight on the skid tips */
+		var vfT = fwd * (fwd > 0 ? H.vMax * 0.92 : 15) * lowF * (rise ? Math.max(0.15, s.aglA / 30) : 1), vrT = side * 12 * lowF; /* and slows down while it climbs over */
+		var fk = Math.min(1, Math.max(0, s.vf) / 30), bankC = turn * 0.75 * Math.min(1, Math.max(0, s.vf) / 20); /* coordinated bank in fast turns */
+		var pitchT = cl(-0.03 * (vfT - s.vf), -0.5, 0.3), bankT = cl((1 - fk) * 0.045 * (vrT - s.vr) + bankC, -0.8, 0.8);
+		out.cp = cl(3.2 * (pitchT - s.pitch) - 1.6 * s.q, -1, 1);
+		out.cr = cl(5.0 * (bankT - s.bank) - 1.4 * s.p, -1, 1);
+		var rT = turn ? turn * 0.9 * (1 - fk) + fk * 9.81 * Math.tan(s.bank) / Math.max(10, s.vf) : 0; /* fast: the nose follows the banked turn */
+		rT += fk * 0.06 * s.vr; /* and points into the airflow (no skidding) */
+		/* heading hold (s.hdg = atan2(f.x, f.z), which falls as the nose turns right) */
+		if (turn || s.hdg == null || P.hh == null) P.hh = s.hdg; else { var eh = s.hdg - P.hh; eh = Math.atan2(Math.sin(eh), Math.cos(eh)); rT = cl(1.5 * eh, -0.5, 0.5); }
+		P.i = cl((P.i || 0) + (vsT - s.vs) * 0.04 * dt, -0.25, 0.25);
+		var tilt = Math.max(0.5, Math.cos(s.pitch) * Math.cos(s.bank));
+		out.coll = cl(s.hov / tilt + 0.06 * (vsT - s.vs) + P.i, 0, 1);
+		out.ped = cl(1.5 * (rT - s.r) - (H.Qr * out.coll) / H.M[1], -1, 1);
+		return out;
+	};
 	C.PLANE_ORDER = ["plane", "jet", "fighter", "airliner"];
 	C.isPlane = function (k) { return !!(C.CARS[k] && C.CARS[k].fly); };
 	C.FLAPS = ["Up", "Takeoff (10°)", "Landing (30°)"];
@@ -147,12 +223,14 @@
 	/* stall speed in level flight: weight = lift at the biggest CL. rho 0 (the Moon) = Infinity */
 	C.stallSpeed = function (A, mass, g, rho, f) {
 		if (!(rho > 0)) return Infinity; if (g <= 0) return 0;
+		if (A.heli) return C.heliHover(A.heli, mass, g, rho, 99) <= 1 ? 0 : Infinity; /* a helicopter needs no speed, only enough air to hover */
 		var F = A.flap[f | 0] || A.flap[0], clMax = A.CL0 + F[0] + A.CLa * (A.aS + F[2]);
 		return Math.sqrt(2 * mass * g / (rho * A.S * clMax));
 	};
 	/* fastest level flight: thrust = drag (bisection over speed); 0 if it can never hold itself up */
 	C.topSpeed = function (A, mass, g, rho) {
 		if (!(rho > 0)) return 0;
+		if (A.heli) return C.heliHover(A.heli, mass, g, rho, 99) <= 0.95 ? A.heli.vMax : 0;
 		function excess(v) { var q = 0.5 * rho * v * v, CL = mass * g / (q * A.S), D = q * A.S * (A.CD0 + CL * CL / (Math.PI * A.e * A.b * A.b / A.S) + C.waveDrag(v)); return C.thrust(A, v, 1) - D; }
 		var vs = C.stallSpeed(A, mass, g, rho, 0), hi = 700, lo = vs * 1.02;
 		if (excess(lo) < 0) { var best = -1; for (var v = lo; v < hi; v += 2) if (excess(v) >= 0) { best = v; break; } if (best < 0) return 0; lo = best; }
@@ -276,7 +354,7 @@
 		return null;
 	};
 	/* which runway a plane starts on: the airliner needs the long one */
-	C.runwayFor = function (type) { var d = C.CARS[type]; return d && d.kind ? C.AIRPORT : C.RUNWAY; }; /* fighter + airliner need the long runway */
+	C.runwayFor = function (type) { var d = C.CARS[type]; return d && d.kind && d.kind !== "heli" ? C.AIRPORT : C.RUNWAY; }; /* fighter + airliner need the long runway */
 	C.PAINT = ["#d62828", "#2b6cb0", "#f2b705", "#16a34a", "#7b2cbf", "#ff8800", "#e5e5e5", "#222222", "#0ea5e9", "#db2777"];
 
 	/* ---------- weather ----------
@@ -809,7 +887,7 @@
 	   Events (names, chat, room settings, race start, laps) are small JSON objects on a second, reliable channel. Star layout:
 	   joiners connect only to the host, who passes every packet / event on to the others. */
 	C.NET = { V: 1, ABC: "abcdefghjkmnpqrstuvwxyz23456789", HZ: 15, DELAY: 120, MAXP: 8, EXTRA: 250, STALE: 8000, LEN: 68 };
-	C.NET.TYPES = C.CAR_ORDER.slice(0, 8).concat(["plane", "jet"], C.CAR_ORDER.slice(8, 19), C.PLANE_ORDER.slice(2), C.CAR_ORDER.slice(19)); /* keep old indexes stable: new types only ever go on the end */
+	C.NET.TYPES = C.CAR_ORDER.slice(0, 8).concat(["plane", "jet"], C.CAR_ORDER.slice(8, 19), C.PLANE_ORDER.slice(2), C.CAR_ORDER.slice(19), C.HELI_ORDER); /* keep old indexes stable: new types only ever go on the end */
 	C.netCodeOk = function (s) { return typeof s === "string" && /^[a-hj-km-np-z2-9]{6}$/.test(s); };
 	C.netPeerOk = function (s) { return typeof s === "string" && /^[A-Za-z0-9]{12}$/.test(s); };
 	C.netCode = function (rnd) { rnd = rnd || Math.random; var s = ""; for (var i = 0; i < 6; i++) s += C.NET.ABC[Math.floor(rnd() * C.NET.ABC.length) % C.NET.ABC.length]; return s; };
@@ -1303,7 +1381,7 @@
 	   any order, stars = how many). stars: {time: [3-star, 2-star] seconds} = finish faster for more; {land: true} = how soft the touchdown
 	   was; {kills: [1, 2, 3]} = dogfight kills. limit = seconds before it is failed. fragile = felt g that breaks the cargo. */
 	C.PLACES = { bakery: [-280, 250, "the bakery"], village: [200, 420, "the village"], farm: [330, 300, "Sunny Farm"], hospital: [-320, -200, "the hospital"],
-		mine: [620, -250, "the old mine"], camp: [380, -250, "the campsite"], apron: [320, -695, "Mountain Airport"], quarry: [-200, -420, "the quarry"] };
+		mine: [620, -250, "the old mine"], camp: [380, -250, "the campsite"], apron: [320, -695, "Mountain Airport"], quarry: [-200, -420, "the quarry"], peak: [-980, 480, "the hiker on Eagle Peak"] };
 	function P(k, o) { var p = C.PLACES[k]; return Object.assign({ x: p[0], z: p[1], name: p[2] }, o || {}); }
 	C.MISSION_CH = [["road", "🚗 On the road", 0], ["air", "✈ In the air", 6], ["space", "🌙 Other worlds", 15]];
 	C.MISSIONS = [
@@ -1334,6 +1412,9 @@
 		{ id: "hop", ch: "air", icon: "🗻", name: "Airport hop", car: "plane", world: "earth", start: "runway", desc: "Fly from the little track airfield to Mountain Airport in the north and land there.",
 			steps: [{ t: "go", x: 500, z: 0, h: 70, r: 34 }, { t: "go", x: 820, z: -380, h: 70, r: 34 }, { t: "go", x: 560, z: -620, h: 35, r: 34, label: "Line up with the big runway" }, { t: "land", rw: "airport" }],
 			limit: 360, stars: { land: true } },
+		{ id: "heli", ch: "air", icon: "🚁", name: "Mountain rescue", car: "heli", world: "earth", start: "runway", desc: "A hiker is stuck on top of Eagle Peak, far in the west. Fly the helicopter up there, land next to them, then fly them to the hospital.",
+			steps: [{ t: "stop", at: "peak", r: 14, wait: 3, say: "Helping the hiker in…", label: "Land on Eagle Peak (west)" }, { t: "stop", at: "hospital", r: 14, wait: 2, say: "Safe at the hospital!", label: "Fly to the hospital" }],
+			limit: 300, stars: { time: [115, 160] } },
 		{ id: "glide", ch: "air", icon: "🪂", name: "Engine failure!", car: "plane", world: "earth", start: { air: { x: -850, z: 180, y: 145, yaw: Math.PI / 2, v: 44 } }, noEngine: true,
 			desc: "The engine has stopped. Glide down and land on the runway ahead, with no power at all.", steps: [{ t: "land", rw: "main" }], limit: 240, stars: { land: true } },
 		{ id: "airliner", ch: "air", icon: "🛬", name: "Round-the-world hop", car: "airliner", world: "earth", start: "runway", desc: "Take the airliner off, fly out over the east edge of the map, come back in from the west (planes fly round the world here) and land on the same runway.",

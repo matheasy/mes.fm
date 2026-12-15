@@ -522,4 +522,48 @@ ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " +
 	ok(C.missionSave(P, bm, { stars: 2, time: 75 }) && P.bread.t === 75, "same stars, faster time saved");
 	P.oval = { s: 3 }; P.coins = { s: 1 }; ok(C.missionTotal(P) === 6 && C.missionUnlocked(P, "air"), "6 stars open the air chapter");
 })();
+// ---------- helicopter (2026-12-15) ----------
+(function () {
+	var d = C.CARS.heli, A = d.fly, H = A.heli, m = d.mass;
+	ok(C.isPlane("heli") && C.isHeli("heli") && !C.isHeli("plane"), "heli is an aircraft with a rotor");
+	ok(C.NET.TYPES[C.NET.TYPES.length - 1] === "heli" && C.NET.TYPES.indexOf("fighter") === 21 && C.NET.TYPES.indexOf("airliner") === 22, "heli on the end of the network types, old indexes kept");
+	ok(C.runwayFor("heli") === C.RUNWAY, "heli starts at the small runway");
+	ok(C.stallSpeed(A, m, 9.81, 1.225, 0) === 0 && C.topSpeed(A, m, 9.81, 1.225) === H.vMax, "needs no speed to fly, tops out near " + H.vMax + " m/s");
+	near(C.heliHover(H, m, 9.81, 1.225, 99), 0.57, 0.03, "hover takes about 57% collective at sea level");
+	ok(C.heliHover(H, m, 9.81, 1.225, 1) < C.heliHover(H, m, 9.81, 1.225, 99), "ground effect: easier to hover low");
+	ok(C.stallSpeed(A, m, 1.62, 0, 0) === Infinity && C.topSpeed(A, m, 3.71, 0.02) === 0, "no hover on the Moon or Mars");
+	var o = C.heliAir(H, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, { coll: 0.5, cp: 1 }, 0, 50); ok(o.F.y === 0 && o.T.x === 0, "no air = no thrust, no control");
+	o = C.heliAir(H, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, { coll: 0, cp: -1 }, 1.225, 50); ok(o.T.x > 0, "cyclic forward tips the nose down");
+	o = C.heliAir(H, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, { coll: 0, cr: 1 }, 1.225, 50); ok(o.T.z > 0, "cyclic right rolls right");
+	o = C.heliAir(H, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, { coll: 0.6 }, 1.225, 50); ok(o.T.y < 0, "the main rotor twists the cabin (the tail rotor has to cancel it)");
+	// a rigid-body sim flown by the easy pilot: take off, hover, fly forward, turn, stop, land
+	function qm(a, b) { return [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2], a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]]; }
+	function rot(q, v) { var p = qm(qm(q, [0, v[0], v[1], v[2]]), [q[0], -q[1], -q[2], -q[3]]); return [p[1], p[2], p[3]]; }
+	function inv(q, v) { return rot([q[0], -q[1], -q[2], -q[3]], v); }
+	var q = [1, 0, 0, 0], p = [0, 0.5, 0], v = [0, 0, 0], w = [0, 0, 0], P = {}, dt = 1 / 120, g = 9.81, last = null, maxTilt = 0;
+	function step(inp) {
+		var vb = inv(q, v), wb = inv(q, w), f = rot(q, [0, 0, 1]), u = rot(q, [0, 1, 0]), at = C.attitude({ x: f[0], y: f[1], z: f[2] }, { x: u[0], y: u[1], z: u[2] });
+		var h = Math.atan2(f[0], f[2]), vf = v[0] * Math.sin(h) + v[2] * Math.cos(h), vr = -(v[0] * Math.cos(h) - v[2] * Math.sin(h)), ground = p[1] <= 0.5 && v[1] <= 0.01;
+		var c = C.heliPilot(P, { pitch: at.pitch, bank: at.bank, q: -wb[0], p: wb[2], r: -wb[1], hdg: h, vf: vf, vr: vr, vs: v[1], y: p[1], agl: p[1], ground: ground, hov: C.heliHover(H, m, g, 1.225, p[1]) }, inp, H, dt);
+		var o = C.heliAir(H, { x: vb[0], y: vb[1], z: vb[2] }, { x: wb[0], y: wb[1], z: wb[2] }, c, 1.225, p[1]), F = rot(q, [o.F.x, o.F.y, o.F.z]);
+		v[0] += F[0] / m * dt; v[1] += (F[1] / m - g) * dt; v[2] += F[2] / m * dt;
+		wb[0] += o.T.x / A.I[0] * dt; wb[1] += o.T.y / A.I[1] * dt; wb[2] += o.T.z / A.I[2] * dt;
+		if (ground) { wb = [0, 0, 0]; v[0] *= 0.9; v[2] *= 0.9; }
+		w = rot(q, wb); for (var i = 0; i < 3; i++) p[i] += v[i] * dt; if (p[1] < 0.5) { p[1] = 0.5; if (v[1] < 0) v[1] = 0; }
+		var a = Math.hypot(w[0], w[1], w[2]) * dt; if (a > 0) { var n0 = Math.hypot(w[0], w[1], w[2]), dq = [Math.cos(a / 2), w[0] / n0 * Math.sin(a / 2), w[1] / n0 * Math.sin(a / 2), w[2] / n0 * Math.sin(a / 2)]; q = qm(dq, q); var nq = Math.hypot(q[0], q[1], q[2], q[3]); q = q.map(function (x) { return x / nq; }); }
+		maxTilt = Math.max(maxTilt, Math.abs(at.bank)); last = { vf: vf, vr: vr, h: h, at: at, c: c };
+	}
+	function run(s, inp) { for (var k = 0; k < s / dt; k++) step(inp); }
+	run(2, {}); ok(p[1] === 0.5 && last.c.coll === 0, "sits still on the skids with nothing pressed");
+	run(8, { up: 1 }); ok(p[1] > 40 && Math.abs(v[1] - 7) < 1, "climbs at about 7 m/s (" + p[1].toFixed(1) + " m)");
+	run(6, {}); var y0 = p[1]; run(4, {}); ok(Math.abs(p[1] - y0) < 1.5 && Math.hypot(v[0], v[2]) < 0.5, "lets go = holds its height and hovers");
+	run(20, { fwd: 1 }); ok(last.vf > 45 && last.vf < H.vMax + 3 && Math.abs(p[1] - y0) < 5, "forward flight near " + last.vf.toFixed(0) + " m/s holding height");
+	var h0 = last.h; run(8, { fwd: 1, turn: 1 }); var dh = Math.atan2(Math.sin(last.h - h0), Math.cos(last.h - h0)); ok(dh < -0.5 && last.at.bank > 0.2, "turning right banks right and swings the nose round (" + (dh * 57.3).toFixed(0) + "°)");
+	run(15, {}); ok(Math.hypot(v[0], v[2]) < 3, "stops by itself and hovers");
+	h0 = last.h; run(3, { turn: -1 }); dh = Math.atan2(Math.sin(last.h - h0), Math.cos(last.h - h0)); ok(dh > 1, "spins on the spot in a hover");
+	run(5, { side: 1 }); ok(last.vr > 8, "slides sideways");
+	run(6, { fwd: -1 }); ok(last.vf < -10, "flies backwards");
+	run(30, { up: -1 }); ok(p[1] === 0.5 && last.c.coll === 0, "comes down and settles on the skids");
+	ok(maxTilt < 1.0, "never banks past 57 degrees");
+})();
 console.log(bad ? bad + " of " + n + " checks failed" : "all " + n + " checks passed"); process.exit(bad ? 1 : 0);
