@@ -5067,8 +5067,8 @@
 	}
 	$("xl-fadd").onclick = addFilter;
 	$("xl-fval").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addFilter(); } });
-	$("xl-fchips").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; var v = vstate(), w = b.getAttribute("data-rm"); if (w === "sort") v.sort = null; else v.filters.splice(+w, 1); computeView(); });
-	$("xl-fclear").onclick = function () { var v = vstate(); v.sort = null; v.filters = []; computeView(); };
+	$("xl-fchips").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; var v = vstate(), w = b.getAttribute("data-rm"); if (w === "sort") v.sort = null; else v.filters.splice(+w, 1); computeView(true); });
+	$("xl-fclear").onclick = function () { var v = vstate(); v.sort = null; v.filters = []; computeView(true); };
 	// freeze panes: top row, first column, at the selected cell, as in the file, or none
 	function setFreeze(kind) {
 		if (!wb) return;
@@ -6436,12 +6436,27 @@
 	}
 	function closeTf() { if (tfMenuEl) { tfMenuEl.remove(); tfMenuEl = null; } }
 	// header ▾ of a table: sort, then an Excel-style list of the column's values to tick (a view: the file's cells are not hidden or changed)
+	// filtering a table keeps the view where it is: the table's heading row stays at the same place on screen
+	// (it used to jump to the top of the sheet)
+	function tableView(t, c) {
+		var hr = t.g.s.r, I = scrollInfo(), d0 = hr >= base ? displayRow(hr) : null, off = d0 != null ? YD(d0) - I.P : null, st0 = scroll.scrollTop;
+		var gy0 = scroll.getBoundingClientRect().top;   // the filter line above the grid may appear / go: keep the grid still on the page too
+		if (d0 != null) sel = { ar: d0, ac: c, fr: d0, fc: c, mode: "" };
+		computeView(true);
+		var d1 = hr >= base ? displayRow(hr) : null;
+		if (off != null && d1 != null) {
+			var J = scrollInfo(), P = Math.max(0, YD(d1) - off);
+			scroll.scrollTop = J.T > J.H && J.H > J.vh ? P * (J.H + RH - J.vh) / (J.T + RH - J.vh) : P;
+		} else scroll.scrollTop = st0;
+		renderFilterBar(); var dy = scroll.getBoundingClientRect().top - gy0; if (dy && !root.classList.contains("mes-pfill") && !document.fullscreenElement) window.scrollBy(0, dy);
+		render(); drawObjects();
+	}
 	function tfMenu(btn) {
 		closeTf();
 		var pvf = btn.getAttribute("data-pvf");
 		if (pvf) { var pp = pvf.split(":"), pvp = pvById(+pp[2], +pp[0]); if (pvp) pvFieldMenu(pvp, +pp[1], btn); return; }
 		var parts = btn.getAttribute("data-tf").split(":"), ar = +parts[0], c = +parts[1], t = tableAt(ar, c); if (!t) return;
-		var cname = (t.columns && t.columns[c - t.g.s.c]) || X.colName(c);
+		var cname = String((t.columns && t.columns[c - t.g.s.c]) || X.colName(c)).replace(/_x([0-9a-fA-F]{4})_/g, function (m, h) { var ch = String.fromCharCode(parseInt(h, 16)); return /[\r\n\t]/.test(ch) ? " " : ch; }).replace(/\s+/g, " ");
 		var r1 = t.g.s.r + (t.header ? 1 : 0), r2 = t.g.e.r - (t.totals ? 1 : 0), d = data();
 		var v = vstate(), cur = null; (v.filters || []).forEach(function (f) { if (f.c === c && f.t === t.name) cur = f; });
 		var counts = {}, order = [];
@@ -6474,7 +6489,7 @@
 			var vals = order.filter(function (o) { return tick[o.t]; }).map(function (o) { return o.t; });
 			var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); });
 			if (vals.length < order.length) vs.filters.push({ c: c, op: "in", vals: vals, t: t.name, r1: r1, r2: r2, v: vals.length + " of " + order.length + " values" });
-			computeView(); renderFilterBar(); status();
+			tableView(t, c); renderFilterBar(); status();
 		};
 		var r = btn.getBoundingClientRect();
 		m.style.position = "fixed"; m.style.left = Math.max(4, Math.min(r.left, window.innerWidth - 290)) + "px"; m.style.width = "280px"; m.style.zIndex = 2147483000;
@@ -6485,8 +6500,8 @@
 			if (a === "ok") { closeTf(); apply(); return; }
 			closeTf();
 			if (a === "asc") sortTable(t, c, 1); else if (a === "desc") sortTable(t, c, -1);
-			else if (a === "contains") { var val = window.prompt("Show only the rows where " + cname + " contains:", ""); if (val) { var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); vs.filters.push({ c: c, op: "contains", v: val, t: t.name, r1: r1, r2: r2 }); computeView(); renderFilterBar(); } }
-			else if (a === "clear") { var v2 = vstate(); v2.filters = v2.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); computeView(); renderFilterBar(); }
+			else if (a === "contains") { var val = window.prompt("Show only the rows where " + cname + " contains:", ""); if (val) { var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); vs.filters.push({ c: c, op: "contains", v: val, t: t.name, r1: r1, r2: r2 }); tableView(t, c); renderFilterBar(); } }
+			else if (a === "clear") { var v2 = vstate(); v2.filters = v2.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); tableView(t, c); renderFilterBar(); }
 		});
 		setTimeout(function () { var f = m.querySelector("button"); if (f) f.focus(); }, 0);
 		m.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeTf(); scroll.focus({ preventScroll: true }); } else if (e.key === "Enter" && e.target === q) { e.preventDefault(); closeTf(); apply(); } });
