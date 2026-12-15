@@ -541,6 +541,19 @@
 		});
 		return out;
 	}
+	// the text look of a chart part (<c:txPr>): bold / italic / size in points / colour / rotation in degrees (Excel's rot is 1/60000°)
+	function txStyle(n, theme) {
+		var tp = n && kid(n, "txPr"); if (!tp) return null;
+		var bp = kid(tp, "bodyPr"), d = null, out = {};
+		walkFind(tp, function (e) { if (!d && e.n === "defRPr") d = e; });
+		if (bp && bp.a.rot != null && +bp.a.rot > -21600000 && +bp.a.rot < 21600000) out.rot = Math.round(+bp.a.rot / 60000);
+		if (d) {
+			if (d.a.b != null) out.b = on(d.a.b); if (d.a.i != null) out.i = on(d.a.i); if (d.a.sz) out.sz = +d.a.sz / 100;
+			var sf = kid(d, "solidFill"); if (sf) { try { out.color = dmlColor(sf, theme); } catch (e) { /* ignore */ } }
+		}
+		return out;
+	}
+	function walkFind(n, fn) { if (!n || !n.c) return; n.c.forEach(function (k) { if (k && k.n) { fn(k); walkFind(k, fn); } }); }
 	function richText(n) { if (!n) return ""; return all(n, "p").map(function (p) { return all(p, "t").map(function (t) { return t.t; }).join(""); }).join("\n"); }
 	function dataRef(n) {
 		if (!n) return null;
@@ -570,7 +583,8 @@
 		var out = { title: null, autoDel: on(val(kid(ch, "autoTitleDeleted"))), legend: null, plots: [], axes: {}, visOnly: val(kid(ch, "plotVisOnly")) !== "0" };
 		var t = kid(ch, "title");
 		if (t) { out.title = richText(path(t, "tx", "rich")) || null; var tr = path(t, "tx", "strRef"); if (tr) out.titleRef = dataRef(path(t, "tx")); if (!out.title && !tr) out.title = ""; }
-		var lg = kid(ch, "legend"); if (lg) { out.legend = val(kid(lg, "legendPos")) || "r"; var lml = path(lg, "layout", "manualLayout"); if (lml) { var lnum = function (k) { var e = kid(lml, k); return e ? +val(e) : null; }, ly = lnum("y"), lw2 = lnum("w"), lh = lnum("h"), lx2 = lnum("x"); if (ly != null && lw2 != null && lw2 > 0.45 && (lh == null || lh < 0.4)) out.legend = ly + (lh || 0) / 2 < 0.5 ? "t" : "b"; else if (lx2 != null && lw2 != null && lw2 < 0.45) out.legend = lx2 + lw2 / 2 < 0.5 ? "l" : "r"; } }
+		out.text = txStyle(x, theme); if (t) out.titleText = txStyle(t, theme);
+		var lg = kid(ch, "legend"); if (lg) { out.legendText = txStyle(lg, theme); var lsp = kid(lg, "spPr"); if (lsp) { var lln = kid(lsp, "ln"), lsf = kid(lsp, "solidFill"); if (lln && kid(lln, "solidFill")) out.legendBorder = dmlColor(kid(lln, "solidFill"), theme); if (lsf) out.legendFill = dmlColor(lsf, theme); } out.legend = val(kid(lg, "legendPos")) || "r"; var lml = path(lg, "layout", "manualLayout"); if (lml) { var lnum = function (k) { var e = kid(lml, k); return e ? +val(e) : null; }, ly = lnum("y"), lw2 = lnum("w"), lh = lnum("h"), lx2 = lnum("x"); if (ly != null && lw2 != null && lw2 > 0.45 && (lh == null || lh < 0.4)) out.legend = ly + (lh || 0) / 2 < 0.5 ? "t" : "b"; else if (lx2 != null && lw2 != null && lw2 < 0.45) out.legend = lx2 + lw2 / 2 < 0.5 ? "l" : "r"; } }
 		var cs = kid(x, "spPr"); if (cs) { var csf = kid(cs, "solidFill"); if (csf) out.bg = dmlColor(csf, theme); if (kid(cs, "noFill")) out.noBg = true; }
 		var pa = kid(ch, "plotArea"); if (!pa) return out;
 		pa.c.forEach(function (p) {
@@ -601,7 +615,7 @@
 				out.axes[id] = { id: id, kind: p.n.replace(/Ax$/, ""), pos: val(kid(p, "axPos")) || "b", deleted: on(val(kid(p, "delete"))), cross: val(kid(p, "crossAx")),
 					min: sc && kid(sc, "min") ? +val(kid(sc, "min")) : null, max: sc && kid(sc, "max") ? +val(kid(sc, "max")) : null, rev: sc && val(kid(sc, "orientation")) === "maxMin",
 					log: sc && kid(sc, "logBase") ? +val(kid(sc, "logBase")) : null, grid: !!kid(p, "majorGridlines"), fmt: nf ? nf.a.formatCode : null, linked: nf ? on(nf.a.sourceLinked) : true,
-					title: at ? richText(path(at, "tx", "rich")) || "" : null, crosses: val(kid(p, "crosses")) || null, lbl: val(kid(p, "tickLblPos")) || "nextTo" };
+					title: at ? richText(path(at, "tx", "rich")) || "" : null, crosses: val(kid(p, "crosses")) || null, lbl: val(kid(p, "tickLblPos")) || "nextTo", text: txStyle(p, theme) };
 			}
 		});
 		return out;
@@ -839,38 +853,52 @@
 		var bg = ch.noBg ? "none" : (ch.bg ? "#" + ch.bg : (dark ? "#20262299" : "#ffffff"));
 		if (ch.bg && dark) bg = "#" + ch.bg;
 		var ink = ch.bg ? (luminance(ch.bg) < 0.3 ? "#e8ece9" : "#404040") : (dark ? "#d5ddd7" : "#404040"), mute = ch.bg ? ink : (dark ? "#9aa59e" : "#595959"), gridC = dark && !ch.bg ? "#3a443d" : "#d9d9d9";
+		// dark mode: a light chart (white background from the file) is drawn dark, its black / dark text light and its very dark
+		// lines lightened (opts.darkChart === false keeps the file's colours)
+		var flip = dark && opts.darkChart !== false && !ch.noBg && (!ch.bg || luminance(ch.bg) > 0.55);
+		if (flip) { bg = "#1d2320"; ink = "#e6ece8"; mute = "#c3ccc5"; gridC = "#39433c"; }
+		var Z = opts.z || 1;
+		var txc = function (c, def) { if (!c) return def; if (flip && luminance(c) < 0.4) return def; if (!flip && dark && !ch.bg && luminance(c) < 0.2) return def; return "#" + c; };
+		// a text style from the file -> {fs: px, a: SVG attributes, fill, cw: rough char width}
+		var tx = function (ts, base, def) { ts = ts || {}; var f = ts.sz ? Math.max(7, Math.min(40, ts.sz * 96 / 72 * Z)) : base; return { fs: f, a: ' font-size="' + f.toFixed(1) + '"' + (ts.b ? ' font-weight="bold"' : "") + (ts.i ? ' font-style="italic"' : ""), fill: txc(ts.color, def), cw: f * (ts.b ? 0.6 : 0.55), rot: ts.rot }; };
+		var mix = function (a, b) { var r = {}; [a, b].forEach(function (x) { if (x) for (var k in x) if (x[k] != null) r[k] = x[k]; }); return r; };
 		var o = [], fs = Math.max(9, Math.min(13, Math.round(Math.min(W, H) / 26)));
 		o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" font-family="Calibri,Carlito,Segoe UI,sans-serif" font-size="' + fs + '">');
 		o.push('<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" fill="' + bg + '" stroke="' + (dark ? "#3a443d" : "#d9d9d9") + '" rx="2"/>');
 		var top = 8, left = 10, right = W - 10, bottom = H - 8;
 		var title = data.title;
-		if (title) { var tfs = Math.round(fs * 1.35); o.push('<text x="' + W / 2 + '" y="' + (top + tfs) + '" text-anchor="middle" font-size="' + tfs + '" fill="' + ink + '">' + svgEsc(clipText(title, Math.floor(W / (tfs * 0.52)))) + "</text>"); top += tfs + 8; }
+		if (title) { var TT = tx(mix(ch.text, ch.titleText), Math.round(fs * 1.35), ink), tfs = TT.fs; o.push('<text x="' + W / 2 + '" y="' + (top + tfs) + '" text-anchor="middle"' + TT.a + ' fill="' + TT.fill + '">' + svgEsc(clipText(title, Math.floor(W / TT.cw))) + "</text>"); top += tfs + 8; }
 		var plots = data.plots.filter(function (p) { return p.series.length; });
+		if (flip) plots = plots.map(function (p) { return Object.assign({}, p, { series: p.series.map(function (s) { var c = s.color, L = c ? luminance(c) : 1; if (L >= 0.06) return s; var t = L < 0.01 ? 0.86 : 0.55, rgb = hexRgb(c).map(function (v) { return Math.round(v + (255 - v) * t); }); return Object.assign({}, s, { color: rgb.map(function (v) { return (v < 16 ? "0" : "") + v.toString(16); }).join("").toUpperCase() }); }) }); });
 		if (!plots.length) { o.push('<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" fill="' + mute + '">(no data)</text></svg>'); return o.join(""); }
 		var isPie = plots[0].type === "pie" || plots[0].type === "doughnut";
 		// legend
 		var items = [];
 		if (ch.legend) {
 			if (isPie) { var p0 = plots[0], s0 = p0.series[0]; (s0.cats || []).forEach(function (c, i) { if (s0.values[i] != null) items.push({ name: c, color: s0.ptColors[i] }); }); }
-			else plots.forEach(function (p) { p.series.forEach(function (s) { items.push({ name: s.name, color: s.color, line: p.type === "line" || p.type === "scatter" || p.type === "radar" }); }); });
+			else plots.forEach(function (p) { p.series.forEach(function (s) { items.push({ name: s.name, color: s.color, dash: s.dash, line: p.type === "line" || p.type === "scatter" || p.type === "radar" }); }); });
 		}
 		var lp = ch.legend;
 		if (items.length) {
-			var maxW = Math.min(W * 0.32, 12 + fs * 0.55 * Math.max.apply(null, items.map(function (it) { return String(it.name).length; })) + 14);
+			var LT = tx(mix(ch.text, ch.legendText), fs, ink), lf = LT.fs, lrow = lf + 6, longest = Math.max.apply(null, items.map(function (it) { return String(it.name).length; }));
+			var boxed = !!(ch.legendBorder || ch.legendFill), lpad = boxed ? 6 : 0;
+			var box = function (x, y, w, h) { if (boxed) o.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (ch.legendFill && !flip ? "#" + ch.legendFill : "none") + '" stroke="' + (ch.legendBorder ? txc(ch.legendBorder, mute) : "none") + '" stroke-width="1"/>'); };
 			if (lp === "r" || lp === "l" || lp === "tr") {
-				var lx = lp === "l" ? left : right - maxW, ly0 = (top + bottom) / 2 - items.length * (fs + 5) / 2;
-				items.slice(0, Math.floor((bottom - top) / (fs + 5))).forEach(function (it, i) { var y = Math.max(top, ly0) + i * (fs + 5); o.push(legendItem(lx, y, it, fs, ink, Math.floor((maxW - 18) / (fs * 0.55)))); });
-				if (lp === "l") left += maxW + 6; else right -= maxW + 6;
+				var maxW = Math.min(W * 0.34, 22 + LT.cw * longest + 2 * lpad), lx = lp === "l" ? left : right - maxW;
+				var fit = items.slice(0, Math.floor((bottom - top - 2 * lpad) / lrow)), ly0 = Math.max(top, (top + bottom) / 2 - fit.length * lrow / 2);
+				box(lx, ly0 - lpad, maxW, fit.length * lrow + 2 * lpad);
+				fit.forEach(function (it, i) { o.push(legendItem(lx + lpad + 2, ly0 + i * lrow + 2, it, lf, LT, Math.floor((maxW - 22 - 2 * lpad) / LT.cw))); });
+				if (lp === "l") left += maxW + 8; else right -= maxW + 8;
 			} else {
-				var widths = items.map(function (it) { return 18 + Math.min(String(it.name).length, 28) * fs * 0.55 + 10; }), rowsL = [[]], rw = 0, avail = right - left;
-				items.forEach(function (it, i) { if (rw + widths[i] > avail && rowsL[rowsL.length - 1].length) { rowsL.push([]); rw = 0; } rowsL[rowsL.length - 1].push(i); rw += widths[i]; });
-				rowsL = rowsL.slice(0, Math.max(1, Math.floor((bottom - top) * 0.4 / (fs + 5))));
-				var lh2 = rowsL.length * (fs + 5);
-				rowsL.forEach(function (row, k) {
-					var tot = row.reduce(function (a, i) { return a + widths[i]; }, 0), x = Math.max(left, left + (avail - tot) / 2), rowY = (lp === "t" ? top + 2 : bottom - lh2 - 2) + k * (fs + 5);
-					row.forEach(function (i) { o.push(legendItem(x, rowY, items[i], fs, ink, 28)); x += widths[i]; });
-				});
-				if (lp === "t") top += lh2 + 8; else bottom -= lh2 + 8;
+				// a grid of equal columns (like Excel's legend box), as many columns as fit; names are cut only when the legend would take
+				// more than 45% of the chart
+				var avail = right - left - 2 * lpad, colW = Math.min(avail, 26 + LT.cw * longest), ncol = Math.max(1, Math.floor(avail / colW));
+				var maxRows = Math.max(1, Math.floor((bottom - top) * 0.45 / lrow));
+				if (Math.ceil(items.length / ncol) > maxRows) { ncol = Math.min(items.length, Math.ceil(items.length / maxRows)); colW = avail / ncol; }
+				var nrow = Math.ceil(items.length / ncol), lh2 = nrow * lrow + 2 * lpad, gw = ncol * colW, gx = left + (right - left - gw - 2 * lpad) / 2, gy = lp === "t" ? top + 2 : bottom - lh2 - 2;
+				box(gx, gy, gw + 2 * lpad, lh2);
+				items.forEach(function (it, i) { var r = Math.floor(i / ncol), c = i % ncol; o.push(legendItem(gx + lpad + c * colW + 4, gy + lpad + r * lrow + 3, it, lf, LT, Math.max(4, Math.floor((colW - 26) / LT.cw)))); });
+				if (lp === "t") top += lh2 + 10; else bottom -= lh2 + 10;
 			}
 		}
 		if (isPie) { o.push(pieSvg(plots[0], left, top, right, bottom, ink, fs, fmt, bg)); o.push("</svg>"); return o.join(""); }
@@ -905,19 +933,21 @@
 		var pct0 = groups[0].plots.some(function (p) { return p.grouping === "percentStacked"; });
 		var axFmt = function (ax, pct) { return function (v) { if (pct) return Math.round(v) + "%"; return ax && ax.fmt && ax.fmt !== "General" && !ax.linked ? fmt(v, ax.fmt) : (ax && ax.fmt && ax.fmt !== "General" ? fmt(v, ax.fmt) : fmtShort(v)); }; };
 		var f0 = axFmt(prim, pct0), f1 = sc1 ? axFmt(groups[1].ax, false) : null;
+		var VT = tx(mix(ch.text, prim && prim.text), fs, mute), V2 = sc1 ? tx(mix(ch.text, groups[1].ax && groups[1].ax.text), fs, mute) : null, CT = tx(mix(ch.text, (axisOf(plots[0], "cat") || {}).text), fs, mute);
+		var catVert = CT.rot != null && Math.abs(CT.rot) >= 80;
 		// categories
 		var cats = [], nCat = 0;
 		plots.forEach(function (p) { p.series.forEach(function (s) { nCat = Math.max(nCat, s.values.length); if (!cats.length && s.cats && s.cats.length) cats = s.cats; }); });
 		var xsc = null;
 		if (scatter) { var xl = Infinity, xh = -Infinity; plots[0].series.forEach(function (s) { (s.xs || []).forEach(function (v) { if (isNum(v)) { xl = Math.min(xl, v); xh = Math.max(xh, v); } }); }); if (xl === Infinity) { xl = 1; xh = nCat; } var xa = axisOf(plots[0], "cat"); if (xa.min != null) xl = xa.min; if (xa.max != null) xh = xa.max; xsc = nice(xl, xh, Math.max(3, Math.floor((right - left) / 70))); if (xa.min != null) xsc.lo = xa.min; if (xa.max != null) xsc.hi = xa.max; xsc.ticks = xsc.ticks.filter(function (t) { return t >= xsc.lo - 1e-9 && t <= xsc.hi + 1e-9; }); }
-		var valAxW = Math.max.apply(null, sc0.ticks.map(function (t) { return String(f0(t)).length; })) * fs * 0.55 + 8;
+		var valAxW = Math.max.apply(null, sc0.ticks.map(function (t) { return String(f0(t)).length; })) * VT.cw + 8;
 		var catLabelW = horiz ? Math.min(W * 0.3, Math.max.apply(null, [3].concat(cats.map(function (c) { return String(c == null ? "" : c).length; }))) * fs * 0.55 + 8) : 0;
 		var vTitle = prim && prim.title, cTitle = (axisOf(plots[0], "cat") || {}).title;
 		if (vTitle && !horiz) left += fs + 6; if (cTitle && !horiz) bottom -= fs + 6;
 		if (vTitle && horiz) bottom -= fs + 6; if (cTitle && horiz) left += fs + 6;
-		var pl = left + (horiz ? catLabelW : (prim && prim.deleted ? 4 : valAxW)), pr = right - (sc1 ? Math.max.apply(null, sc1.ticks.map(function (t) { return String(f1(t)).length; })) * fs * 0.55 + 8 : 6), pt = top + 4, pb = bottom - (horiz ? fs + 6 : (fs + 8));
+		var pl = left + (horiz ? catLabelW : (prim && prim.deleted ? 4 : valAxW)), pr = right - (sc1 ? Math.max.apply(null, sc1.ticks.map(function (t) { return String(f1(t)).length; })) * V2.cw + 8 : 6), pt = top + 4, pb = bottom - (horiz ? VT.fs + 6 : (CT.fs + 8));
 		var rotate = false;
-		if (!horiz && !scatter && nCat) { var slot = (pr - pl) / nCat, longest = Math.max.apply(null, [1].concat(cats.map(function (c) { return String(c == null ? "" : c).length; }))); if (longest * fs * 0.55 > slot * 1.05) { rotate = true; pb -= Math.min(H * 0.25, longest * fs * 0.4); } }
+		if (!horiz && !scatter && nCat) { var slot = (pr - pl) / nCat, longest = Math.max.apply(null, [1].concat(cats.map(function (c) { return String(c == null ? "" : c).length; }))); if (catVert) { rotate = true; pb -= Math.min(H * 0.3, longest * CT.cw + 2) - CT.fs; } else if (longest * CT.cw > slot * 1.05) { rotate = true; pb -= Math.min(H * 0.25, longest * CT.cw * 0.73); } }
 		if (pr - pl < 20 || pb - pt < 20) { o.push("</svg>"); return o.join(""); }
 		var clipId = "xlclip" + (++chartClipN); o.push('<defs><clipPath id="' + clipId + '"><rect x="' + (pl - 3) + '" y="' + (pt - 3) + '" width="' + (pr - pl + 6) + '" height="' + (pb - pt + 6) + '"/></clipPath></defs>');
 		var vy = function (sc, v) { var t = (v - sc.lo) / (sc.hi - sc.lo || 1); return horiz ? pl + t * (pr - pl) : pb - t * (pb - pt); };
@@ -926,10 +956,10 @@
 			var p = vy(sc0, t);
 			if (!prim || prim.grid !== false) { if (horiz) o.push('<line x1="' + p + '" y1="' + pt + '" x2="' + p + '" y2="' + pb + '" stroke="' + gridC + '"/>'); else if (!prim || prim.grid) o.push('<line x1="' + pl + '" y1="' + p + '" x2="' + pr + '" y2="' + p + '" stroke="' + gridC + '"/>'); }
 			if (prim && prim.deleted) return;
-			if (horiz) o.push('<text x="' + p + '" y="' + (pb + fs + 3) + '" text-anchor="middle" fill="' + mute + '">' + svgEsc(f0(t)) + "</text>");
-			else o.push('<text x="' + (pl - 5) + '" y="' + (p + fs * 0.35) + '" text-anchor="end" fill="' + mute + '">' + svgEsc(f0(t)) + "</text>");
+			if (horiz) o.push('<text x="' + p + '" y="' + (pb + VT.fs + 3) + '" text-anchor="middle"' + VT.a + ' fill="' + VT.fill + '">' + svgEsc(f0(t)) + "</text>");
+			else o.push('<text x="' + (pl - 5) + '" y="' + (p + VT.fs * 0.35) + '" text-anchor="end"' + VT.a + ' fill="' + VT.fill + '">' + svgEsc(f0(t)) + "</text>");
 		});
-		if (sc1) sc1.ticks.forEach(function (t) { var p = vy(sc1, t); o.push('<text x="' + (pr + 5) + '" y="' + (p + fs * 0.35) + '" fill="' + mute + '">' + svgEsc(f1(t)) + "</text>"); });
+		if (sc1) sc1.ticks.forEach(function (t) { var p = vy(sc1, t); o.push('<text x="' + (pr + 5) + '" y="' + (p + V2.fs * 0.35) + '"' + V2.a + ' fill="' + V2.fill + '">' + svgEsc(f1(t)) + "</text>"); });
 		var zeroY = vy(sc0, Math.max(sc0.lo, Math.min(sc0.hi, 0)));
 		if (horiz) o.push('<line x1="' + zeroY + '" y1="' + pt + '" x2="' + zeroY + '" y2="' + pb + '" stroke="' + mute + '" stroke-width="0.8"/>');
 		else o.push('<line x1="' + pl + '" y1="' + zeroY + '" x2="' + pr + '" y2="' + zeroY + '" stroke="' + mute + '" stroke-width="0.8"/>');
@@ -942,14 +972,15 @@
 		var catPos = function (i, area) { if (horiz) return catRev ? pt + (i + 0.5) * slotW : pb - (i + 0.5) * slotW; return area ? pl + (nCat > 1 ? i * (pr - pl) / (nCat - 1) : (pr - pl) / 2) : pl + (i + 0.5) * slotW; };
 		var lineMode = plots.every(function (p) { return p.type === "line" || p.type === "area"; }) && plots.some(function (p) { return p.type === "area"; });
 		if (scatter) {
-			xsc.ticks.forEach(function (t) { var x = pl + (t - xsc.lo) / (xsc.hi - xsc.lo || 1) * (pr - pl); var xa2 = axisOf(plots[0], "cat") || {}; if (!xa2.deleted) o.push('<text x="' + x + '" y="' + (pb + fs + 3) + '" text-anchor="middle" fill="' + mute + '">' + svgEsc(xa2.fmt && xa2.fmt !== "General" ? fmt(t, xa2.fmt) : fmtShort(t)) + "</text>"); if ((axisOf(plots[0], "cat") || {}).grid) o.push('<line x1="' + x + '" y1="' + pt + '" x2="' + x + '" y2="' + pb + '" stroke="' + gridC + '"/>'); });
+			xsc.ticks.forEach(function (t) { var x = pl + (t - xsc.lo) / (xsc.hi - xsc.lo || 1) * (pr - pl); var xa2 = axisOf(plots[0], "cat") || {}; if (!xa2.deleted) o.push('<text x="' + x + '" y="' + (pb + CT.fs + 3) + '" text-anchor="middle"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(xa2.fmt && xa2.fmt !== "General" ? fmt(t, xa2.fmt) : fmtShort(t)) + "</text>"); if ((axisOf(plots[0], "cat") || {}).grid) o.push('<line x1="' + x + '" y1="' + pt + '" x2="' + x + '" y2="' + pb + '" stroke="' + gridC + '"/>'); });
 		} else if (!(axisOf(plots[0], "cat") || {}).deleted) {
-			var every = Math.max(1, Math.ceil(nCat / Math.max(1, Math.floor((horiz ? pb - pt : pr - pl) / (rotate ? fs * 1.3 : fs * 2.2)))));
+			var every = Math.max(1, Math.ceil(nCat / Math.max(1, Math.floor((horiz ? pb - pt : pr - pl) / (rotate ? CT.fs * 1.3 : CT.fs * 2.2)))));
 			for (var ci = 0; ci < nCat; ci += every) {
 				var lab = cats[ci] != null ? cats[ci] : String(ci + 1), cp = catPos(ci, lineMode);
-				if (horiz) o.push('<text x="' + (pl - 5) + '" y="' + (cp + fs * 0.35) + '" text-anchor="end" fill="' + mute + '">' + svgEsc(clipText(lab, Math.floor(catLabelW / (fs * 0.55)))) + "</text>");
-				else if (rotate) o.push('<text transform="translate(' + (cp + fs * 0.3) + "," + (pb + 6) + ') rotate(-45)" text-anchor="end" fill="' + mute + '">' + svgEsc(clipText(lab, 18)) + "</text>");
-				else o.push('<text x="' + cp + '" y="' + (pb + fs + 3) + '" text-anchor="middle" fill="' + mute + '">' + svgEsc(clipText(lab, Math.max(3, Math.floor(slotW * every / (fs * 0.55))))) + "</text>");
+				if (horiz) o.push('<text x="' + (pl - 5) + '" y="' + (cp + CT.fs * 0.35) + '" text-anchor="end"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(clipText(lab, Math.floor(catLabelW / CT.cw))) + "</text>");
+				else if (rotate && catVert) o.push('<text transform="translate(' + (cp + CT.fs * 0.35) + "," + (pb + 5) + ') rotate(-90)" text-anchor="end"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(clipText(lab, 24)) + "</text>");
+				else if (rotate) o.push('<text transform="translate(' + (cp + CT.fs * 0.3) + "," + (pb + 6) + ') rotate(-45)" text-anchor="end"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(clipText(lab, 18)) + "</text>");
+				else o.push('<text x="' + cp + '" y="' + (pb + CT.fs + 3) + '" text-anchor="middle"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(clipText(lab, Math.max(3, Math.floor(slotW * every / CT.cw)))) + "</text>");
 			}
 		}
 		// series
@@ -1016,9 +1047,11 @@
 		o.push("</svg>");
 		return o.join("");
 	}
-	function legendItem(x, y, it, fs, ink, maxCh) {
-		var sw = it.line ? '<line x1="' + x + '" y1="' + (y + fs * 0.45) + '" x2="' + (x + 12) + '" y2="' + (y + fs * 0.45) + '" stroke="#' + it.color + '" stroke-width="2.5"/>' : '<rect x="' + x + '" y="' + (y + 1) + '" width="10" height="' + (fs - 2) + '" fill="#' + it.color + '"/>';
-		return sw + '<text x="' + (x + 16) + '" y="' + (y + fs * 0.85) + '" fill="' + ink + '">' + svgEsc(clipText(it.name, maxCh)) + "</text>";
+	// T = a text style from chartSvg's tx() (or a colour string, from older callers)
+	function legendItem(x, y, it, fs, T, maxCh) {
+		var ta = typeof T === "string" ? ' fill="' + T + '"' : T.a + ' fill="' + T.fill + '"', dsh = it.dash ? ' stroke-dasharray="' + (/dot/i.test(it.dash) && !/dash/i.test(it.dash) ? "1.5,2.5" : "4,3") + '"' : "";
+		var sw = it.line ? '<line x1="' + x + '" y1="' + (y + fs * 0.5) + '" x2="' + (x + 18) + '" y2="' + (y + fs * 0.5) + '" stroke="#' + it.color + '" stroke-width="2.5"' + dsh + "/>" : '<rect x="' + x + '" y="' + (y + 1) + '" width="12" height="' + (fs - 2) + '" fill="#' + it.color + '"/>';
+		return sw + '<text x="' + (x + 23) + '" y="' + (y + fs * 0.85) + '"' + ta + ">" + svgEsc(clipText(it.name, maxCh)) + "</text>";
 	}
 	function pieSvg(p, l, t, r, b, ink, fs, fmt, bg) {
 		var s = p.series[0], vals = s.values.map(function (v) { return isNum(v) && v > 0 ? v : 0; }), tot = vals.reduce(function (a, v) { return a + v; }, 0);
@@ -1164,6 +1197,27 @@
 	/* outU8: what SheetJS wrote (any compression). model: readPackage of the original (or null). info: {sheets: [{model (original sheet
 	   model or null), freeze {r, c} | null, cells: Map "r:c" -> s index for the output}], extraXfs, structOk (rows / columns / sheets
 	   unchanged since opening, so tables, charts and conditional formatting still point at the right cells), tableHeaders: {part: [names]}} */
+	// a chart part with the Format chart choices written in: f = {legB, legSz, axB, axSz, legPos: t|b|l|r|none} (any may be missing)
+	function patchChartXml(x, f) {
+		var rpr = function (blk, b, sz) {
+			if (b == null && !sz) return blk;
+			var set = function (tag) { var t = tag; if (sz) t = t.replace(/\ssz="[^"]*"/, ""); if (b != null) t = t.replace(/\sb="[^"]*"/, ""); return t.replace(/^<a:defRPr/, "<a:defRPr" + (sz ? ' sz="' + Math.round(sz * 100) + '"' : "") + (b != null ? ' b="' + (b ? 1 : 0) + '"' : "")); };
+			if (/<c:txPr>/.test(blk)) { var done = false; return blk.replace(/<c:txPr>[\s\S]*?<\/c:txPr>/, function (tp) { return tp.replace(/<a:defRPr\b[^>]*?\/?>/, function (m) { done = true; return set(m); }).replace(/<a:pPr\/>/, function () { return done ? "<a:pPr/>" : "<a:pPr>" + set("<a:defRPr/>") + "</a:pPr>"; }); }); }
+			var tp2 = "<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>" + set("<a:defRPr/>") + '</a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>';
+			if (/<c:crossAx\b/.test(blk)) return blk.replace(/<c:crossAx\b/, tp2 + "<c:crossAx");
+			return blk.replace(/(<c:extLst>[\s\S]*)?<\/c:legend>$/, function (m, ext) { return tp2 + (ext || "") + "</c:legend>"; });
+		};
+		if (f.legPos === "none") x = x.replace(/<c:legend>[\s\S]*?<\/c:legend>/, "");
+		else {
+			if (f.legPos && !/<c:legend>/.test(x)) x = x.replace(/<c:plotVisOnly\b/, '<c:legend><c:legendPos val="' + f.legPos + '"/><c:overlay val="0"/></c:legend><c:plotVisOnly');
+			x = x.replace(/<c:legend>[\s\S]*?<\/c:legend>/, function (blk) {
+				if (f.legPos) blk = blk.replace(/<c:legendPos val="[^"]*"\/>/, '<c:legendPos val="' + f.legPos + '"/>').replace(/<c:layout>[\s\S]*?<\/c:layout>|<c:layout\/>/, "");
+				return rpr(blk, f.legB, f.legSz);
+			});
+		}
+		x = x.replace(/<c:(catAx|valAx|dateAx|serAx)>[\s\S]*?<\/c:\1>/g, function (blk) { return rpr(blk, f.axB, f.axSz); });
+		return x;
+	}
 	function graft(outU8, model, info, inflate, deflate) {
 		var z = unzip(outU8), files = {}, order = z.order.slice();
 		var T = function (n) { return entryText(z, n, inflate); };
@@ -1183,6 +1237,8 @@
 			// styles + theme
 			if (model && model.styles.raw && stylesPart) write[stylesPart] = enc(stylesAdd(stylesWithXfs(model.styles.raw, info.extraXfs || []), info.moreStyles));
 			if (model && model.themeRaw && themePart) write[themePart] = enc(model.themeRaw);
+			// charts formatted here (bold / size / legend place): their part from the file, changed
+			(info.chartFmt || []).forEach(function (cf) { if (!model) return; jobs.push(entryText(model.zip, cf.target, inflate).then(function (x) { if (x) write[cf.target] = enc(patchChartXml(x, cf.fmt)); })); });
 			sheetParts.forEach(function (part, i) {
 				var si = info.sheets[i]; if (!part || !si) return;
 				jobs.push(Promise.all([T(part), T(relsPath(part))]).then(function (x) {
@@ -1324,7 +1380,7 @@
 		BUILTIN_FMT: BUILTIN_FMT, parseStyles: parseStyles, builtinTableStyle: builtinTableStyle, tableLook: tableLook, tableElements: tableElements, parseTable: parseTable,
 		parseRange: parseRange, sqref: sqref, parseRefs: parseRefs, shiftFormula: shiftFormula, colName: colName, colIndex: colIndex,
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
-		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg,
+		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml,
 		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./parts.js").install(api); }

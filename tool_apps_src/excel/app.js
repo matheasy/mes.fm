@@ -465,12 +465,59 @@
 			var pos = "left:" + r.x.toFixed(1) + "px;top:" + r.y.toFixed(1) + "px;width:" + r.w.toFixed(1) + "px;height:" + r.h.toFixed(1) + "px";
 			if (o.type === "pic") { var u = objUrl(o); if (u) html.push('<img class="xl-obj xl-pic" alt="' + esc(o.name || "Picture") + '" src="' + u + '" style="' + pos + '" draggable="false">'); return; }
 			var svg = "";
-			try { svg = O.chartSvg(o.chart, chartModel(o.chart), { w: Math.round(r.w), h: Math.round(r.h), dark: dark, fmt: fmtVal }); } catch (e) { svg = ""; if (window.console) console.warn("[excel] chart", e); }
-			if (svg) html.push('<div class="xl-obj xl-chart" data-oi="' + i + '" role="img" aria-label="' + esc((o.name || "Chart") + (o.chart.title ? ": " + o.chart.title : "")) + '" style="' + pos + '">' + svg + "</div>");
+			try { svg = O.chartSvg(o.chart, chartModel(o.chart), { w: Math.round(r.w), h: Math.round(r.h), dark: dark, fmt: fmtVal, z: ZM, darkChart: S.chartDark !== false }); } catch (e) { svg = ""; if (window.console) console.warn("[excel] chart", e); }
+			if (svg) html.push('<div class="xl-obj xl-chart" data-oi="' + i + '" role="img" aria-label="' + esc((o.name || "Chart") + (o.chart.title ? ": " + o.chart.title : "")) + '" style="' + pos + '">' + svg + '<button type="button" class="xl-chfmt" data-cf="' + i + '" title="Bold, text size, legend place, dark-mode colours">&#9998; Format chart</button></div>');
 		});
 		drawMyCharts(html, dark);
 		box.innerHTML = html.join("");
 	}
+	/* ---------- Format chart (a file's chart): bold legend / axis labels, text sizes, legend place, dark-mode colours.
+	   The choices change the drawing at once and are written into the chart when the file is saved (o.fmt -> graftInfo chartFmt). */
+	var chFmtEl = null;
+	function chFmtClose() { if (chFmtEl) { chFmtEl.remove(); chFmtEl = null; } }
+	function chartFmtOpen(i, btn) {
+		chFmtClose();
+		var x = sx(), o = x && x.objects[i]; if (!o || !o.chart) return;
+		var ch = o.chart, axes = Object.keys(ch.axes).map(function (k) { return ch.axes[k]; }).filter(function (a) { return !a.deleted; });
+		var cur = function () {
+			var lt = Object.assign({}, ch.text || {}, ch.legendText || {}), at = Object.assign({}, ch.text || {}, (axes[0] && axes.filter(function (a) { return a.text; })[0] || {}).text || {});
+			return { legB: !!lt.b, legSz: lt.sz || 10, axB: axes.length ? axes.every(function (a) { return a.text ? !!a.text.b : !!(ch.text && ch.text.b); }) : false, axSz: at.sz || 10, legPos: ch.legend || "none" };
+		};
+		var set = function (k, v) {
+			var f = o.fmt || (o.fmt = {}); f[k] = v;
+			if (k === "legB" || k === "legSz") ch.legendText = Object.assign({}, ch.legendText || {}, k === "legB" ? { b: v } : { sz: v });
+			if (k === "axB" || k === "axSz") axes.forEach(function (a) { a.text = Object.assign({}, a.text || {}, k === "axB" ? { b: v } : { sz: v }); });
+			if (k === "legPos") ch.legend = v === "none" ? null : v;
+			file.dirty = true; file.saved = false; renderName(); autosave(); drawObjects(true); paint();
+		};
+		var m = document.createElement("div"); m.className = "xl-menu xl-chfmtm"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Format chart");
+		function paint() {
+			var c = cur(), pos = [["t", "Top"], ["b", "Bottom"], ["l", "Left"], ["r", "Right"], ["none", "Off"]];
+			m.innerHTML = '<div class="xl-tfh">Format chart</div>' +
+				'<div class="xl-cfr"><b>Legend</b><button type="button" class="xl-cft' + (c.legB ? " is-on" : "") + '" data-k="legB" aria-pressed="' + c.legB + '" title="Bold"><b>B</b> Bold</button><span class="xl-cfsz"><button type="button" data-k="legSz" data-d="-1" aria-label="Smaller">&minus;</button><span>' + c.legSz + ' pt</span><button type="button" data-k="legSz" data-d="1" aria-label="Bigger">+</button></span></div>' +
+				'<div class="xl-cfr xl-cfpos">' + pos.map(function (p) { return '<button type="button" class="xl-cft' + (c.legPos === p[0] ? " is-on" : "") + '" data-k="legPos" data-v="' + p[0] + '">' + p[1] + "</button>"; }).join("") + "</div>" +
+				(axes.length ? '<div class="xl-cfr"><b>Axis labels</b><button type="button" class="xl-cft' + (c.axB ? " is-on" : "") + '" data-k="axB" aria-pressed="' + c.axB + '" title="Bold"><b>B</b> Bold</button><span class="xl-cfsz"><button type="button" data-k="axSz" data-d="-1" aria-label="Smaller">&minus;</button><span>' + c.axSz + ' pt</span><button type="button" data-k="axSz" data-d="1" aria-label="Bigger">+</button></span></div>' : "") +
+				'<label class="xl-cfr xl-cfdk"><input type="checkbox" data-k="dark"' + (S.chartDark !== false ? " checked" : "") + '> Dark colours in dark mode <small>(all charts, this browser)</small></label>' +
+				'<p class="xl-cfnote">Saved into the file with the spreadsheet, like Excel.</p>';
+		}
+		paint();
+		m.addEventListener("click", function (e) {
+			var b = e.target.closest("button[data-k]"); if (!b) return; var k = b.getAttribute("data-k"), c = cur();
+			if (k === "legB" || k === "axB") set(k, !c[k]);
+			else if (k === "legSz" || k === "axSz") set(k, Math.max(6, Math.min(28, c[k] + (+b.getAttribute("data-d")))));
+			else if (k === "legPos") set(k, b.getAttribute("data-v"));
+		});
+		m.addEventListener("change", function (e) { if (e.target.getAttribute("data-k") === "dark") { S.chartDark = e.target.checked; save(); drawObjects(true); } });
+		m.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); chFmtClose(); } });
+		var r = btn.getBoundingClientRect();
+		m.style.position = "fixed"; m.style.zIndex = 2147483000; m.style.width = "290px";
+		m.style.left = Math.max(6, Math.min(r.right - 290, window.innerWidth - 296)) + "px";
+		app.appendChild(m); chFmtEl = m;
+		var top = r.bottom + 4; if (top + m.offsetHeight > window.innerHeight - 6) top = Math.max(6, r.top - m.offsetHeight - 4); m.style.top = top + "px";
+		var f0 = m.querySelector("button"); if (f0) f0.focus();
+	}
+	document.addEventListener("pointerdown", function (e) { if (chFmtEl && !chFmtEl.contains(e.target) && !(e.target.closest && e.target.closest(".xl-chfmt"))) chFmtClose(); }, true);
+	$("xl-objs").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".xl-chfmt"); if (!b) return; e.stopPropagation(); if (chFmtEl && chFmtEl.__i === b.getAttribute("data-cf")) { chFmtClose(); return; } chartFmtOpen(+b.getAttribute("data-cf"), b); if (chFmtEl) chFmtEl.__i = b.getAttribute("data-cf"); });
 	// toolbar buttons that depend on the sheet (hidden rows / columns, charts, freeze)
 	function toolState() {
 		if (!wb) return;
@@ -1555,7 +1602,23 @@
 			note("");
 		}).catch(function (err) { note(esc(err.message), true); });
 	}
+	// AutoSave switch, like Excel's: on = the spreadsheet is kept saved to its file (Save ▾ > Save to a file and keep it saved, or a
+	// ☁ Cloud file) and every change is written 3 s later; off = only Ctrl+S / Save writes. Turning it on for a file that is not
+	// linked yet asks where to keep it.
+	function autoPaint() {
+		var b = $("xl-autosave"); if (!b) return;
+		var on = !!(cloud && file && wb && cloud.linked(file) && cloud.auto());
+		b.setAttribute("aria-checked", String(on)); b.hidden = !wb;
+		b.title = on ? "AutoSave is on: changes are saved to " + (cloud.link(file) || {}).name + " by themselves. Click to turn it off." : cloud && file && cloud.linked(file) ? "AutoSave is off: press Ctrl+S (Cmd+S) or Save to write changes to " + (cloud.link(file) || {}).name + ". Click to turn it on." : "AutoSave: pick a file (OneDrive, Dropbox, iCloud folder...) and every change is saved there by itself, like Excel.";
+	}
+	$("xl-autosave").onclick = function () {
+		if (!wb || !cloud) return;
+		if (cloud.linked(file)) { var on = cloud.auto(!(cloud.auto())); autoPaint(); toast(on ? "AutoSave is on." : "AutoSave is off: Ctrl+S (Cmd+S) saves."); return; }
+		cloud.auto(true);
+		if (window.showSaveFilePicker) linkToFile(); else cloud.open();
+	};
 	function renderName() {
+		autoPaint();
 		var n = $("xl-fname");
 		if (!file) { n.textContent = "No file open"; document.title = "MES Spreadsheet Viewer"; tabsPaintSoon(); return; }
 		n.innerHTML = esc(file.name) + (file.dirty ? ' <span class="xl-dot" title="Edited">&bull;</span>' : "");
@@ -2031,6 +2094,7 @@
 			info.sheets.push({ model: sm, view: gv, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add });
 		});
 		if (PV && pvSaveInfo(info)) lost["pivot tables (their data was not found)"] = 1;
+		info.chartFmt = []; if (info.structOk) wb.SheetNames.forEach(function (n) { var x2 = sx(wb.Sheets[n]); (x2 && x2.objects || []).forEach(function (o) { if (o.type === "chart" && o.fmt && o.target) info.chartFmt.push({ target: o.target, fmt: o.fmt }); }); });
 		info.lost = Object.keys(lost);
 		return info;
 	}
@@ -3123,7 +3187,7 @@
 		l.forEach(function (c, i) {
 			var r = rectOf({ from: c.at.from, to: c.at.to }); if (!r || r.w < 30 || r.h < 30) return;
 			var svg = "";
-			try { svg = O.chartSvg(c.chart, chartModel(c.chart), { w: Math.round(r.w), h: Math.round(r.h), dark: dark, fmt: fmtVal }); } catch (e) { svg = ""; if (window.console) console.warn("[excel] chart", e); }
+			try { svg = O.chartSvg(c.chart, chartModel(c.chart), { w: Math.round(r.w), h: Math.round(r.h), dark: dark, fmt: fmtVal, z: ZM, darkChart: S.chartDark !== false }); } catch (e) { svg = ""; if (window.console) console.warn("[excel] chart", e); }
 			if (svg) html.push('<div class="xl-obj xl-chart xl-mychart' + (i === mcSel ? " is-sel" : "") + '" data-mc="' + i + '" tabindex="0" role="img" aria-label="' + esc("Chart" + (c.m.title ? ": " + c.m.title : "")) + '" style="left:' + r.x.toFixed(1) + "px;top:" + r.y.toFixed(1) + "px;width:" + r.w.toFixed(1) + "px;height:" + r.h.toFixed(1) + 'px">' + svg + '<button type="button" class="xl-mcx" data-mcx="' + i + '" aria-label="Delete this chart" title="Delete this chart">&times;</button></div>');
 		});
 	}

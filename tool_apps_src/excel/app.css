@@ -311,3 +311,29 @@ body.dark-mode #xl .xl-pvt.is-on { background: #2e8b57; border-color: #2e8b57; c
 #xl .xl-kadd:hover, #xl .xl-krst:hover, #xl .xl-kdel:hover, #xl .xl-kset:hover { color: var(--xl-ink); background: var(--xl-hov); }
 #xl .xl-krow2 { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 @media (max-width: 560px) { #xl .xl-kr { flex-wrap: wrap; } #xl .xl-kk { justify-content: flex-start; } }
+
+/* AutoSave switch in the top bar (like Excel's) */
+#xl .xl-asw { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 600; color: var(--xl-mute); background: none; border: 1px solid var(--xl-line); border-radius: 999px; padding: 4px 6px 4px 10px; cursor: pointer; }
+#xl .xl-asw:hover { color: var(--xl-ink); background: var(--xl-hov); }
+#xl .xl-asw-k { position: relative; width: 30px; height: 17px; border-radius: 999px; background: var(--xl-line); transition: background .15s; }
+#xl .xl-asw-k span { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: left .15s; }
+#xl .xl-asw[aria-checked="true"] { color: var(--xl-ink); }
+#xl .xl-asw[aria-checked="true"] .xl-asw-k { background: var(--xl-acc); }
+#xl .xl-asw[aria-checked="true"] .xl-asw-k span { left: 15px; }
+#xl .xl-asw:focus-visible { outline: 2px solid var(--xl-acc); outline-offset: 2px; }
+
+/* Format chart button (on a file's chart, shown on hover / focus) and its window */
+#xl .xl-chfmt { position: absolute; top: 6px; right: 6px; font: inherit; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--xl-line); background: var(--xl-panel); color: var(--xl-ink); cursor: pointer; opacity: 0; transition: opacity .12s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+#xl .xl-chart:hover .xl-chfmt, #xl .xl-chfmt:focus-visible { opacity: 1; }
+@media (hover: none) { #xl .xl-chfmt { opacity: .85; } }
+#xl .xl-chfmtm { padding: 8px 10px 10px; }
+#xl .xl-menu.xl-chfmtm .xl-cfr { display: flex; width: auto; align-items: center; gap: 6px; margin: 7px 0; flex-wrap: wrap; }
+#xl .xl-chfmtm .xl-cfr > b { flex: 1 1 auto; font-size: 13px; }
+#xl .xl-menu.xl-chfmtm button { display: inline-block; width: auto; text-align: center; white-space: nowrap; font: inherit; font-size: 13px; color: var(--xl-ink); background: var(--xl-bg); border: 1px solid var(--xl-line); border-radius: 6px; padding: 3px 8px; cursor: pointer; min-width: 30px; }
+#xl .xl-menu.xl-chfmtm button.is-on { background: var(--xl-acc); border-color: var(--xl-acc); color: #fff; }
+#xl .xl-chfmtm .xl-cfsz { display: inline-flex; align-items: center; gap: 4px; }
+#xl .xl-chfmtm .xl-cfsz span { min-width: 40px; text-align: center; font-size: 13px; }
+#xl .xl-chfmtm .xl-cfpos button { flex: 1 1 0; padding: 3px 4px; }
+#xl .xl-menu.xl-chfmtm .xl-cfdk { display: flex; flex-wrap: wrap; padding: 0; font-size: 13px; gap: 6px; cursor: pointer; }
+#xl .xl-chfmtm .xl-cfdk small { color: var(--xl-mute); }
+#xl .xl-chfmtm .xl-cfnote { margin: 6px 0 0; font-size: 12px; color: var(--xl-mute); }
