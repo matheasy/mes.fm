@@ -24,7 +24,8 @@ const LOBBY_MAX_AGE = 30 * 60 * 1000;
 const LIM = { n: 30, j: 120, a: 1500 };
 const ID_RE = /^[a-z0-9]{8}$/;
 const KEY_RE = /^[A-Za-z0-9_-]{20,64}$/;
-const ORIGINS = /^https:\/\/(www\.)?mes\.fm$/;
+const ORIGINS = /^(https:\/\/(www\.)?mes\.fm|capacitor:\/\/localhost|https:\/\/localhost)$/;   // the site + the MES Free Kicks app (iOS / Android WebView)
+const APP_ORIGINS = /^(capacitor:\/\/localhost|https:\/\/localhost)$/;
 const ID_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
 
 async function redis(commands) {
@@ -140,6 +141,9 @@ async function hiveHandler(req, res, b, now, ip) {
 async function handler(req, res) {
   if (!process.env.UPSTASH_REDIS_REST_URL) return send(res, 503, { error: 'Online games are not set up yet.' });
   const now = Date.now();
+  const og0 = String(req.headers.origin || '');
+  if (APP_ORIGINS.test(og0)) { res.setHeader('Access-Control-Allow-Origin', og0); res.setHeader('Vary', 'Origin'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Max-Age', '86400'); }
+  if (req.method === 'OPTIONS') { res.status(204); return res.end ? res.end() : res.json({}); }
   if (req.method === 'GET') {
     const q = req.query || {};
     if (q.hlobby) {

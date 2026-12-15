@@ -666,10 +666,10 @@
 			// behind the ball: fit the ball (near the bottom) and the crossbar (near the top), and the goal's width
 			var bkd = 7, hh = 2.4, gd = Math.sqrt(s.bx * s.bx + (s.by - G.lineY) * (s.by - G.lineY)) + bkd;
 			var aB = Math.atan2(-(hh + 0.12), bkd), aT = Math.atan2(2.7 - hh, gd), asp = this.w / this.h;
-			var vf = (aT - aB) * 1.2, needH = Math.atan(5.6 / gd);
+			var lat = 1.7 * Math.min(1, asp / 1.3), vf = (aT - aB) * 1.2, needH = Math.atan((5.2 + lat) / gd);
 			vf = Math.max(vf, 2 * Math.atan(Math.tan(needH) / asp));
 			var mid = (aT + aB) / 2 - (vf - (aT - aB) * 1.2) * 0.1;
-			e3 = V(s.bx + bk.x * bkd - uy * 1.7 * fs, s.by + bk.y * bkd + ux * 1.7 * fs, hh);     // on the other side from the run-up, so the kicker never fills the picture
+			e3 = V(s.bx + bk.x * bkd - uy * lat * fs, s.by + bk.y * bkd + ux * lat * fs, hh);     // on the other side from the run-up, so the kicker never fills the picture
 			l3 = V(s.bx + bk.x * bkd - bk.x * 10 * Math.cos(mid), s.by + bk.y * bkd - bk.y * 10 * Math.cos(mid), hh + 10 * Math.sin(mid));
 			this.behindFov = vf * 180 / Math.PI;
 		}

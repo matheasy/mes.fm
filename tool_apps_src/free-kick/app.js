@@ -9,6 +9,7 @@
 	function $(id) { return document.getElementById(id); }
 	var root = $("fk");
 	if (!root || !B) return;
+	var TOUCH = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches, CL = TOUCH ? "Tap" : "Click";
 	var MOCK = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 	function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -86,7 +87,7 @@
 			// the computer kicks
 			var setup = curSetup(), n = kickN(), intended = B.aiKick(setup, M.lv || "medium", M.seed, n);
 			M.pendShot = B.applyError(intended, M.seed, n, 1);
-			if (S.live) { ph = "ready"; banner('<b>You are the keeper.</b><br>Watch the kicker run in. Click in the goal (or ← → ↑) to dive there.' + (S.react !== "real" ? '<br>The game slows down when he strikes, so you can react.' : ""), "Ready ▶", function () { start(setup, M.pendShot, null, true); }); }
+			if (S.live) { ph = "ready"; banner('<b>You are the keeper.</b><br>Watch the kicker run in. ' + CL + ' in the goal' + (TOUCH ? '' : ' (or ← → ↑)') + ' to dive there.' + (S.react !== "real" ? '<br>The game slows down when he strikes, so you can react.' : ""), "Ready ▶", function () { start(setup, M.pendShot, null, true); }); }
 			else ph = "keep";
 		}
 		render();
@@ -104,7 +105,7 @@
 		M.lastAim = intended;
 		if (humanKeeps()) {
 			M.pendShot = shot;
-			if (S.live) { ph = "handover"; banner("<b>Keeper's turn.</b><br>Kicker, look away from the goal! Keeper: click in the goal (or ← → ↑) to dive; the game slows down when the ball is struck.", "I'm the keeper: go ▶", function () { start(setup, shot, null, true); }); }
+			if (S.live) { ph = "handover"; banner("<b>Keeper's turn.</b><br>Kicker, look away from the goal! Keeper: " + CL.toLowerCase() + " in the goal" + (TOUCH ? "" : " (or ← → ↑)") + " to dive; the game slows down when the ball is struck.", "I'm the keeper: go ▶", function () { start(setup, shot, null, true); }); }
 			else { ph = "handover"; banner("<b>Keeper's turn.</b><br>Hand over: the keeper picks a dive without seeing the shot.", "I'm the keeper ▶", function () { ph = "keep"; hideBanner(); render(); }); }
 			render();
 			return;
@@ -329,9 +330,9 @@
 	}
 	function humanKicksSafe() { try { return M && ph !== "anim" && ph !== "result" && ph !== "over" && ph !== "wait" && humanKicks(); } catch (e) { return false; } }
 	function hintText() {
-		if (ph === "aim") return "Click in the goal to aim" + (root.classList.contains("fk-candrag") ? " · drag the ball to move it" : "");
-		if (ph === "keep") return "Click in the goal where to dive";
-		if (ph === "anim" && A && A.live && !A.act) return A.t < 0 ? "Watch the kicker · click in the goal (or ← → ↑) to dive" : "Dive now! Click where the ball is going";
+		if (ph === "aim") return CL + " in the goal to aim" + (root.classList.contains("fk-candrag") ? " · drag the ball to move it" : "");
+		if (ph === "keep") return CL + " in the goal where to dive";
+		if (ph === "anim" && A && A.live && !A.act) return A.t < 0 ? "Watch the kicker · " + CL.toLowerCase() + " in the goal" + (TOUCH ? "" : " (or ← → ↑)") + " to dive" : "Dive now! " + CL + " where the ball is going";
 		if (ph === "wait") return "Waiting for the other player…";
 		return "";
 	}
