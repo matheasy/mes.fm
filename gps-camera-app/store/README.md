@@ -26,3 +26,8 @@ Capacitor 8 shell around mes.fm/gps-camera (copied from scan-app, 2026-12-14).
 
 Bump versionCode / CURRENT_PROJECT_VERSION for every upload. After approval add the store links
 (mobile-apps.html, main_js/android-testers.js, build_tool_apps.py APP_STORE, installs I.APPS, apps/latest.json).
+
+## iOS upload (2026-12-15)
+`xcodebuild -exportArchive` cannot see the Xcode sign-in ("App Store Connect access ... is required"). Upload through Xcode Organizer instead:
+archive with `CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM=BS5YQPDA5X`, copy it to `~/Library/Developer/Xcode/Archives/<date>/`, codesign the frameworks and App.app with "Apple Distribution: Mathiew Estepho (BS5YQPDA5X)" (entitlements: application-identifier BS5YQPDA5X.fm.mes.gpscamera, team-identifier), set `ApplicationProperties:Team` / `SigningIdentity` in the archive Info.plist, open it, Distribute App > App Store Connect > Distribute.
+Build 2 adds NSLocationAlwaysAndWhenInUseUsageDescription (ITMS-90683 warning on build 1: the geolocation plugin references the Always API).

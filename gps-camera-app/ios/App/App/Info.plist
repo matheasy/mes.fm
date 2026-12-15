@@ -8,20 +8,6 @@
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>MES GPS Camera</string>
-	<key>CFBundleExecutable</key>
-	<string>$(EXECUTABLE_NAME)</string>
-	<key>CFBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-	<key>CFBundleInfoDictionaryVersion</key>
-	<string>6.0</string>
-	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
-	<key>CFBundlePackageType</key>
-	<string>APPL</string>
-	<key>CFBundleShortVersionString</key>
-	<string>$(MARKETING_VERSION)</string>
-	<key>CFBundleVersion</key>
-	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -37,22 +23,38 @@
 			</array>
 		</dict>
 	</array>
-	<key>LSSupportsOpeningDocumentsInPlace</key>
-	<false/>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>MES GPS Camera saves the photos you take, with their location stamp, into your photo library.</string>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>MES GPS Camera uses the camera to take the photos it stamps with the location, date and time. The photos stay on your phone.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>MES GPS Camera opens photos you choose so it can stamp them with their location, date and time.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>MES GPS Camera stamps your location (coordinates and address) on the photos you take. It only uses your location while the app is open and never in the background.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>MES GPS Camera stamps your location (coordinates and address) on the photos you take. Your location is only used while the app is open.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>MES GPS Camera uses the compass to stamp the direction you were facing.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>MES GPS Camera saves the photos you take, with their location stamp, into your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>MES GPS Camera opens photos you choose so it can stamp them with their location, date and time.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
