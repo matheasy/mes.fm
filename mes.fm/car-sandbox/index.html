@@ -695,7 +695,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.cs-has-touch .cs-mm {top:var(--cs-spt, 3.4em);}
 	@media (max-width:640px) { .cs-has-touch .cs-mm {width:96px;height:96px;} .cs-has-touch .cs-mm.big {width:140px;height:140px;} }
 	/* phone width: the button rows span the whole picture, so the car / flight boxes start under them */
-	.cs-stage .cs-hud.cs-low, .cs-stage .cs-fhud.cs-low {top:var(--cs-spt, 0.5em);}
+	.cs-stage .cs-hud.cs-low, .cs-stage .cs-fhud.cs-low, .cs-stage .cs-ms.cs-low {top:var(--cs-spt, 0.5em);}
 	.cs-short.cs-has-touch .cs-mm {width:84px;height:84px;} .cs-short.cs-has-touch .cs-mm.big {width:120px;height:120px;}
 	.cs-narrow.cs-has-touch .cs-mm {top:calc(var(--cs-spt, 3.4em) + 3.1em);}
 	/* flying: the keys on one line inside the flight box (keyboard only) */
@@ -763,6 +763,53 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.cs-rgres td:last-child {text-align:right !important;font-weight:600;}
 	.cs-rgpop select {max-width:11em;}
 	.cs-rgon .cs-df, .cs-rgon .cs-hud, .cs-rgon .cs-shhud, .cs-replaying .cs-rg {display:none !important;}
+	/* missions (2026-12-14) */
+	.cs-mson .cs-hud, .cs-mson .cs-shhud {display:none !important;}
+	.cs-msgoal {color:#fff;font-weight:600;font-size:1.02em;margin:0.15em 0;}
+	.cs-msbar {height:5px;border-radius:3px;background:rgba(255,255,255,0.18);overflow:hidden;margin:0.25em 0;}
+	.cs-msbar i {display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ffa21f);transition:width 0.3s;}
+	#cs-msleft {color:#c9d3e0;}
+	#cs-msleft.cs-mswarn {color:#ff8a7a;font-weight:700;}
+	.cs-msstars {display:flex;justify-content:center;gap:0.25em;font-size:2.6em;line-height:1;}
+	.cs-msstars span {color:rgba(255,255,255,0.22);animation:cs-starpop 0.5s both;}
+	.cs-msstars span.cs-st-on {color:#ffd23f;text-shadow:0 0 12px rgba(255,190,40,0.7);}
+	@keyframes cs-starpop {0% {transform:scale(0.2);opacity:0;} 70% {transform:scale(1.25);opacity:1;} 100% {transform:scale(1);}}
+	.cs-msres {max-width:min(27em, 94%);}
+	.cs-bms {font-weight:700;}
+	button.cs-bms.cs-on {outline:2px solid #ffd23f;}
+	.cs-mlist {position:absolute;inset:0.6em;z-index:8;display:flex;flex-direction:column;background:rgba(10,14,22,0.95);color:#f2f5fa;border:1px solid rgba(255,255,255,0.25);border-radius:0.8em;box-shadow:0 8px 30px rgba(0,0,0,0.5);overflow:hidden;font-size:0.9em;}
+	.cs-mlist[hidden] {display:none;}
+	.cs-mlhead {display:flex;align-items:center;gap:0.8em;padding:0.6em 0.8em;border-bottom:1px solid rgba(255,255,255,0.15);}
+	.cs-mlhead b {font-size:1.2em;}
+	.cs-mltot {color:#ffd23f;font-weight:700;margin-right:auto;}
+	.cs-mlbody {overflow:auto;padding:0.4em 0.8em 0.8em;flex:1;}
+	.cs-mlch {display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:0.7em 0 0.35em;}
+	.cs-mlch b {font-size:1.05em;}
+	.cs-mlch span {color:#c9d3e0;font-size:0.9em;}
+	.cs-mlgrid {display:grid;grid-template-columns:repeat(auto-fill, minmax(14.5em, 1fr));gap:0.45em;}
+	#cs .cs-mlcard {display:flex;align-items:center;gap:0.6em;text-align:left;padding:0.5em 0.6em;border-radius:0.6em;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);color:#f2f5fa;cursor:pointer;font:inherit;min-height:3.4em;}
+	#cs .cs-mlcard:hover:not([disabled]), #cs .cs-mlcard:focus-visible {background:rgba(255,210,63,0.14);border-color:#ffd23f;}
+	#cs .cs-mlcard.cs-mllast {border-color:rgba(255,210,63,0.6);}
+	#cs .cs-mlcard[disabled] {opacity:0.45;cursor:not-allowed;}
+	.cs-mlico {font-size:1.7em;line-height:1;width:1.3em;text-align:center;}
+	.cs-mltx {display:flex;flex-direction:column;flex:1;min-width:0;}
+	#cs .cs-mltx b {color:#fff;}
+	#cs .cs-mltx small {color:#aab6c6;font-size:0.82em;}
+	.cs-mlst {display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;}
+	#cs .cs-mlst i {font-style:normal;color:rgba(255,255,255,0.22);font-size:1.05em;}
+	#cs .cs-mlst i.cs-st-on {color:#ffd23f;}
+	#cs .cs-mlst small {color:#c9d3e0;font-size:0.78em;}
+	.cs-mlfoot {display:flex;gap:0.8em;align-items:center;justify-content:space-between;padding:0.5em 0.8em;border-top:1px solid rgba(255,255,255,0.15);}
+	#cs .cs-mlfoot small {color:#aab6c6;}
+	#cs .cs-ms :is(div, span, b, small), #cs .cs-mlist :is(div, span, b, small), #cs .cs-msres :is(div, span) {color:inherit;}
+	#cs .cs-msstars span {color:rgba(255,255,255,0.22);}
+	#cs .cs-msstars span.cs-st-on {color:#ffd23f;}
+	.cs-narrow .cs-mlfoot small {display:none;}
+	.cs-narrow .cs-mlfoot {padding:0.3em 0.6em;}
+	.cs-narrow .cs-mlist {font-size:0.82em;}
+	.cs-narrow .cs-ms {left:auto;right:0.5em;top:calc(var(--cs-spt, 3.4em) + 3.4em) !important;max-width:56%;}
+	.cs-narrow .cs-ms .cs-rgnums {font-size:0.92em;}
+	@media (max-width: 600px) { .cs-mlist {inset:0.3em;font-size:0.82em;} .cs-mlgrid {grid-template-columns:1fr;} .cs-mlfoot {flex-direction:column;align-items:stretch;} #cs-msleft {display:none;} }
 	@media (max-width: 600px) { .cs-rg {font-size:0.62em;min-width:0;max-width:40%;padding-right:1.8em;} #cs-rgbest, .cs-rgkey {display:none;} .cs-rgmsg {font-size:1.15em;} }
 	/* the ✈ popover: planes, rings, dogfights */
 	.cs-ppop {max-height:min(32em, 78%);overflow:auto;}
@@ -972,6 +1019,23 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .cs-rgsub{color:#919cab}
 	body.dark-mode .cs-rgmsg.cs-rgbull{color:#ffd95c}
 	body.dark-mode .cs-rgres td:first-child{color:#919cab}
+	body.dark-mode .cs-msbar{background:rgba(26,26,26,0.18)}
+	body.dark-mode #cs-msleft{color:#919cab}
+	body.dark-mode .cs-msstars span.cs-st-on{color:#ffd95c}
+	body.dark-mode button.cs-bms.cs-on{outline:2px solid #cc9c00}
+	body.dark-mode .cs-mlist{border:1px solid rgba(51,51,51,0.25)}
+	body.dark-mode .cs-mlhead{border-bottom:1px solid rgba(51,51,51,0.15)}
+	body.dark-mode .cs-mltot{color:#ffd95c}
+	body.dark-mode .cs-mlch span{color:#919cab}
+	body.dark-mode #cs .cs-mlcard{border:1px solid rgba(51,51,51,0.18);background:rgba(26,26,26,0.06)}
+	body.dark-mode #cs .cs-mlcard:hover:not([disabled]),body.dark-mode #cs .cs-mlcard:focus-visible{border-color:#cc9c00}
+	body.dark-mode #cs .cs-mlcard.cs-mllast{border-color:rgba(204,156,0,0.60)}
+	body.dark-mode #cs .cs-mltx small{color:#959da8}
+	body.dark-mode #cs .cs-mlst i.cs-st-on{color:#ffd95c}
+	body.dark-mode #cs .cs-mlst small{color:#919cab}
+	body.dark-mode .cs-mlfoot{border-top:1px solid rgba(51,51,51,0.15)}
+	body.dark-mode #cs .cs-mlfoot small{color:#959da8}
+	body.dark-mode #cs .cs-msstars span.cs-st-on{color:#ffd95c}
 	body.dark-mode .cs-ppop .cs-ptog[aria-pressed="true"]{border-color:#ef4f10}
 	body.dark-mode #cs-planebtn[aria-expanded="true"]{color:#e5e5e5}
 	/* TOOL-DARK:END */
@@ -988,7 +1052,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="twitter:image" content="https://mes.fm/car-sandbox/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Car Sandbox">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Car Sandbox", "url": "https://mes.fm/car-sandbox", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 3D driving sandbox with real physics: drive 19 vehicles (sports, family and muscle cars, a race car, police car, taxi, limo, ambulance, fire truck, bus, monster truck, buggy, lunar rover ...) across 2.4 km worlds: an Earth test track with mountains, the Moon, Mars or Ceres, fly a light plane or a stunt jet off the runway, jump ramps, loop the loop, crash into computer cars and knock over crates, walls, dominoes and watermelons, and change gravity from zero to the Sun's."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Car Sandbox", "url": "https://mes.fm/car-sandbox", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free 3D driving sandbox with real physics: drive 19 vehicles (sports, family and muscle cars, a race car, police car, taxi, limo, ambulance, fire truck, bus, monster truck, buggy, lunar rover ...) across 2.4 km worlds: an Earth test track with mountains, the Moon, Mars or Ceres, fly a light plane, a stunt jet, a fighter jet or an airliner, play 18 missions with stars (races, deliveries, a police chase, rescues, landings, stunts), jump ramps, loop the loop, crash into computer cars and knock over crates, walls, dominoes and watermelons, and change gravity from zero to the Sun's."}
         </script>            <!-- Google Tag Manager -->
             <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -1185,7 +1249,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">3D Car Sandbox: Drive on the Moon, Mars and a Test Track with Real Physics</h1>                                        <p class="page-description">A free 3D driving sandbox with real physics: drive 19 vehicles (sports, family and muscle cars, a race car, police car, taxi, limo, ambulance, fire truck, bus, monster truck, buggy, lunar rover ...) across 2.4 km worlds: an Earth test track with mountains, the Moon, Mars or Ceres, fly a light plane or a stunt jet off the runway, jump ramps, loop the loop, crash into computer cars and knock over crates, walls, dominoes and watermelons, and change gravity from zero to the Sun's.</p><p class="mes-applink mes-apppill" id="mes-apppill" data-app="mes-car-sandbox"><span class="mes-apppill__t"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="width:1.1em;height:1.1em;vertical-align:-0.2em;margin-right:0.4em;" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>Free app:</span><a href="https://apps.apple.com/us/app/id6841189194" target="_blank" rel="noopener" title="MES Car Sandbox on the App Store">Download on iPhone</a><a href="/mobile-apps#android-car" title="MES Car Sandbox on Android">Get on Android</a><button type="button" class="mes-apppill__x" aria-label="Close" title="Hide this note">&times;</button></p><script>(function(){var p=document.getElementById("mes-apppill");if(!p)return;var k="mes-apppill:"+p.getAttribute("data-app");try{if(localStorage.getItem(k))p.hidden=true}catch(e){}p.querySelector("button").onclick=function(){p.hidden=true;try{localStorage.setItem(k,"1")}catch(e){}}})()</script><style>.mes-apppill{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .9em;width:fit-content;max-width:100%;box-sizing:border-box;margin:.5em 0 .3em;padding:.2em .2em .2em .85em;border:1px solid currentColor;border-radius:1.4em;font-size:.95em;line-height:1.35}.mes-apppill[hidden]{display:none}.mes-apppill__t{display:flex;align-items:center;gap:.4em;opacity:.85}.mes-apppill__t svg{flex:none;margin:0!important}.mes-apppill a{font-weight:700;text-decoration:none;white-space:nowrap;padding:.2em 0}.mes-apppill a:hover{text-decoration:underline}.mes-apppill a{color:#1560b0!important;text-decoration:none!important}body.dark-mode .mes-apppill a{color:#8cc4ff!important}.mes-apppill__x{flex:none;display:flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;padding:0;margin:0 0 0 -.4em;border:0;border-radius:50%;background:none;color:inherit;font:inherit;font-size:1.25em;line-height:1;cursor:pointer;opacity:.7}.mes-apppill__x:hover,.mes-apppill__x:focus-visible{opacity:1;background:rgba(127,127,127,.22)}</style>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">3D Car Sandbox: Drive on the Moon, Mars and a Test Track with Real Physics</h1>                                        <p class="page-description">A free 3D driving sandbox with real physics: drive 19 vehicles (sports, family and muscle cars, a race car, police car, taxi, limo, ambulance, fire truck, bus, monster truck, buggy, lunar rover ...) across 2.4 km worlds: an Earth test track with mountains, the Moon, Mars or Ceres, fly a light plane, a stunt jet, a fighter jet or an airliner, play 18 missions with stars (races, deliveries, a police chase, rescues, landings, stunts), jump ramps, loop the loop, crash into computer cars and knock over crates, walls, dominoes and watermelons, and change gravity from zero to the Sun's.</p><p class="mes-applink mes-apppill" id="mes-apppill" data-app="mes-car-sandbox"><span class="mes-apppill__t"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="width:1.1em;height:1.1em;vertical-align:-0.2em;margin-right:0.4em;" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>Free app:</span><a href="https://apps.apple.com/us/app/id6841189194" target="_blank" rel="noopener" title="MES Car Sandbox on the App Store">Download on iPhone</a><a href="/mobile-apps#android-car" title="MES Car Sandbox on Android">Get on Android</a><button type="button" class="mes-apppill__x" aria-label="Close" title="Hide this note">&times;</button></p><script>(function(){var p=document.getElementById("mes-apppill");if(!p)return;var k="mes-apppill:"+p.getAttribute("data-app");try{if(localStorage.getItem(k))p.hidden=true}catch(e){}p.querySelector("button").onclick=function(){p.hidden=true;try{localStorage.setItem(k,"1")}catch(e){}}})()</script><style>.mes-apppill{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .9em;width:fit-content;max-width:100%;box-sizing:border-box;margin:.5em 0 .3em;padding:.2em .2em .2em .85em;border:1px solid currentColor;border-radius:1.4em;font-size:.95em;line-height:1.35}.mes-apppill[hidden]{display:none}.mes-apppill__t{display:flex;align-items:center;gap:.4em;opacity:.85}.mes-apppill__t svg{flex:none;margin:0!important}.mes-apppill a{font-weight:700;text-decoration:none;white-space:nowrap;padding:.2em 0}.mes-apppill a:hover{text-decoration:underline}.mes-apppill a{color:#1560b0!important;text-decoration:none!important}body.dark-mode .mes-apppill a{color:#8cc4ff!important}.mes-apppill__x{flex:none;display:flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;padding:0;margin:0 0 0 -.4em;border:0;border-radius:50%;background:none;color:inherit;font:inherit;font-size:1.25em;line-height:1;cursor:pointer;opacity:.7}.mes-apppill__x:hover,.mes-apppill__x:focus-visible{opacity:1;background:rgba(127,127,127,.22)}</style>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<script src="/main_js/panel-view.js" defer></script>
 	<div class="tu cs" id="cs" data-start="">
@@ -1231,6 +1295,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="cs-mute" title="Sound on / off (M)" aria-label="Sound on or off">🔊</button>
 					<button type="button" id="cs-netbtn" title="Play online with friends: rooms, chat and races" aria-label="Online with friends" aria-expanded="false">🌐<span id="cs-netn"></span><span class="cs-bl"> Online</span></button>
 					<button type="button" id="cs-planebtn" class="cs-bplane" title="Planes: fly, ring courses and dogfights (solo or online)" aria-label="Planes, rings and dogfights" aria-expanded="false">✈<span class="cs-bl"> Fly</span></button>
+					<button type="button" id="cs-msbtn" class="cs-bms" data-msopen title="Missions: races, deliveries, rescues, landings and stunts, with stars to win" aria-label="Missions">🏆<span class="cs-bl"> Missions</span></button>
 					<button type="button" id="cs-carsbtn" title="Computer cars: how many and what they do" aria-label="Computer cars" aria-expanded="false">🚗<span class="cs-bl"> Cars</span></button>
 					<button type="button" id="cs-optbtn" title="Sound volume and what to show on screen" aria-label="Sound and display options" aria-expanded="false">⚙</button>
 					<button type="button" id="cs-camnext" title="Next camera (C)">🎥</button>
@@ -1310,6 +1375,27 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<table><tbody id="cs-rgresl"></tbody></table>
 					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-rgagain">↺ Fly it again</button><button type="button" class="cs-mini" id="cs-rgnext">Next course</button><button type="button" class="cs-mini" id="cs-rgresx">Close</button></div>
 				</div>
+				<div class="cs-rg cs-ms" id="cs-ms" hidden aria-live="off">
+					<button type="button" class="cs-hx" id="cs-msx" title="End the mission" aria-label="End the mission">✕</button>
+					<div class="cs-rghead"><b id="cs-msname">🏆 Mission</b></div>
+					<div class="cs-msgoal" id="cs-msgoal"></div>
+					<div class="cs-msbar"><i id="cs-msbarf"></i></div>
+					<div class="cs-rgnums"><b id="cs-msclock"></b><span id="cs-msleft"></span></div>
+					<div class="cs-rgsub"><span id="cs-mswait"></span></div>
+					<div class="cs-rgbtns"><button type="button" class="cs-mini cs-rgre" id="cs-msre" title="Start the mission again (T)">↺ Restart<span class="cs-rgkey"> (T)</span></button></div>
+				</div>
+				<div class="cs-rgmsg" id="cs-msmsg" aria-live="polite"></div>
+				<div class="cs-dfres cs-rgres cs-msres" id="cs-msres" hidden>
+					<b id="cs-msrest">🏆</b>
+					<div class="cs-msstars" id="cs-msresstars" aria-hidden="true"></div>
+					<table><tbody id="cs-msresl"></tbody></table>
+					<div class="cs-prow cs-pwrap"><button type="button" class="cs-nbtn" id="cs-msagain">↺ Play again</button><button type="button" class="cs-nbtn" id="cs-msnext">Next mission</button><button type="button" class="cs-mini" id="cs-mslistb">All missions</button><button type="button" class="cs-mini" id="cs-msresx">Close</button></div>
+				</div>
+				<div class="cs-mlist" id="cs-mlist" hidden role="dialog" aria-label="Missions">
+					<div class="cs-mlhead"><b>🏆 Missions</b><span class="cs-mltot" id="cs-mltot"></span><button type="button" class="cs-mini" id="cs-mlx" aria-label="Close the missions">✕</button></div>
+					<div class="cs-mlbody" id="cs-mlbody"></div>
+					<div class="cs-mlfoot"><small>Each mission has 1 to 3 stars: faster times, softer landings and more tricks win more. Stars open the next chapters. Progress stays in this browser.</small><button type="button" class="cs-mini" id="cs-mlall"></button></div>
+				</div>
 				<div class="cs-toast" id="cs-toast" role="status"></div>
 				<button type="button" class="cs-unflip" id="cs-unflip" hidden>↺ Flip back over <small id="cs-unflipn"></small></button>
 				<div class="cs-replay" id="cs-replay" hidden>
@@ -1323,7 +1409,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 				<div class="cs-pop cs-ppop" id="cs-ppop" hidden>
 					<b>✈ Fly a plane</b>
-					<div class="cs-prow cs-pwrap"><button type="button" class="cs-mini" data-click="cs-fly" data-close>✈ Light plane</button><button type="button" class="cs-mini" data-click="cs-flyjet" data-close>Stunt jet</button><button type="button" class="cs-mini" data-click="cs-airstart" data-close>☁ Start in the air</button><button type="button" class="cs-mini" data-click="cs-runway" data-close data-flyonly>🛫 Runway</button><button type="button" class="cs-mini" data-click="cs-backcar" data-close data-flyonly>🚗 Back to a car</button></div>
+					<div class="cs-prow cs-pwrap"><button type="button" class="cs-mini" data-click="cs-fly" data-close>✈ Light plane</button><button type="button" class="cs-mini" data-click="cs-flyjet" data-close>Stunt jet</button><button type="button" class="cs-mini" data-click="cs-flyfighter" data-close>Fighter jet</button><button type="button" class="cs-mini" data-click="cs-flyair" data-close>Airliner</button><button type="button" class="cs-mini" data-click="cs-airstart" data-close>☁ Start in the air</button><button type="button" class="cs-mini" data-click="cs-runway" data-close data-flyonly>🛫 Runway</button><button type="button" class="cs-mini" data-click="cs-backcar" data-close data-flyonly>🚗 Back to a car</button></div>
 					<div class="cs-prow cs-pwrap" role="group" aria-label="How hard flying is"><button type="button" class="cs-mini cs-ptog" data-click="cs-peasy">Easy flying</button><button type="button" class="cs-mini cs-ptog" data-click="cs-preal">Realistic</button><button type="button" class="cs-mini" data-click="cs-phow" data-close>How to fly?</button></div>
 					<b>◎ Fly through rings</b>
 					<div class="cs-prow cs-pwrap"><select data-rgcourse aria-label="Ring course"></select><select data-rgplane aria-label="Plane"></select></div>
@@ -1448,9 +1534,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn tu-btn--ghost" data-cycle>▶ Run the day</button><select class="tu-select" data-cyspd aria-label="Length of a day"></select></div>
 					<p class="tu-note">Drag through sunrise and sunset to see the sun move, the sky change colour and the shadows grow. At dusk the lamp posts and headlights switch on.</p>
 				</div>
+				<div class="cs-card cs-mscard">
+					<div class="cs-ch">🏆 Missions <span class="cs-gname" id="cs-mscardn"></span></div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" data-msopen>🏆 Open the missions</button></div>
+					<p class="tu-note">18 missions in three chapters: a sprint on the oval, a bread delivery, a coin hunt, a barn fire, a police chase, a country rally, a mine rescue, an airport taxi run and a stunt show; then in the air a first flight, an airport hop, an engine failure, an airliner trip round the world, the sound barrier in a fighter and a dogfight; and coin hunts and jumps on the Moon, Mars and Ceres. Faster times, softer landings and more tricks win up to 3 stars each, and stars open the next chapter. T starts a mission again.</p>
+				</div>
 				<div class="cs-card" id="cs-pcard">
 					<div class="cs-ch">✈ Fly a plane <span class="cs-gname" id="cs-pname"></span></div>
-					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" id="cs-fly">✈ Fly the light plane (J)</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-flyjet">Stunt jet</button></div>
+					<div class="cs-row cs-wrapb"><button type="button" class="tu-btn" id="cs-fly">✈ Fly the light plane (J)</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-flyjet">Stunt jet</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-flyfighter">Fighter jet</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-flyair">Airliner</button></div>
 					<div class="cs-row cs-wrapb" id="cs-prow" hidden><button type="button" class="tu-btn tu-btn--ghost" id="cs-runway">🛫 To the runway</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-airstart">☁ Start in the air</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-backcar">🚗 Back to a car</button></div>
 					<div class="cs-row cs-wrapb" role="group" aria-label="How hard flying is"><button type="button" class="tu-btn tu-btn--ghost" id="cs-peasy" aria-pressed="true">Easy flying</button><button type="button" class="tu-btn tu-btn--ghost" id="cs-preal" aria-pressed="false">Realistic</button><button type="button" class="cs-mini" id="cs-phow">How to fly?</button></div>
 					<label class="cs-lab"><input type="checkbox" id="cs-pinv"> Invert up / down</label>
@@ -1547,6 +1638,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>Flying a plane</h3>
 			<p>Pick the light plane or the stunt jet under Vehicle, or press J. The test-track worlds have a 470 m runway north of the oval; any long flat road works too. The flight model is simple but honest: lift grows with the air's density, the wing area, the square of the air speed and the angle at which the wing meets the air, up to about 15 degrees; past that the airflow breaks away from the top of the wing and the plane stalls. Drag has two parts, the plain push of the air and the induced drag that comes with making lift (that is why a plane flying slowly needs more power, not less). Ailerons roll it, the elevator pitches it, the rudder yaws it, flaps give more lift and more drag so it can fly slower, and the plane is stable on its own: let go and it settles into a gentle climb or descent. A touchdown is graded by how fast you were sinking: under 2.5 m/s is a good landing.</p>
 			<p>The worlds make the lesson: on the Moon and Ceres there is no air, so the wings lift nothing and the control surfaces do nothing. Mars has about 1.6% of Earth's air, so the light plane would need over 400 km/h to lift off. At Jupiter's gravity the light plane is too heavy to fly at all, while the jet, with ten times the push, still can. (A real propeller or jet engine needs air too; in this sandbox the engine keeps pushing so you can feel what the wings do.)</p>
+			<h3>Missions</h3>
+			<p>The 🏆 Missions button opens 18 missions in three chapters, each worth up to 3 stars. On the road: a two-lap sprint on the oval, a bread delivery where a hard knock breaks the cakes, a coin hunt, a barn fire, a police chase (stay right behind a speeding car for 8 seconds), a 12-gate country rally, a mine rescue in the ambulance, an airport taxi run and a stunt show. In the air: a first flight round the circuit, a hop to Mountain Airport, an engine failure you glide down from, an airliner trip round the world (fly off one edge, come back in at the other), breaking the sound barrier in the fighter jet and a dogfight. On other worlds: coins on the Moon, rock samples on Mars and a long jump on Ceres. Faster times, softer landings and more tricks win more stars; 6 stars open the air chapter and 15 the other worlds. Progress stays in this browser.</p>
 			<h3>Playing online with friends</h3>
 			<p>Press 🌐 Online on the picture, type your name and make a room, then send your friends the link (or the 6-letter code). Up to 8 people can drive together on the host's world, gravity and map. Each browser runs its own physics and sends its car's position about 15 times a second straight to the others (WebRTC, no game server in between), so other players' cars glide smoothly, carry name tags, and you can bump into them. Chat with Enter. On a lap circuit the host can start a race: everyone is put on the grid, a countdown runs, and the board shows everyone's laps and finishing times. Computer cars and loose objects are separate on each screen. Some strict school, work and mobile networks block direct connections between browsers; then joining fails, because there is no relay server.</p>
 			<h3>Questions</h3>
@@ -1645,7 +1738,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/car-sandbox/js/car-sandbox.js?v=28" defer></script>
+	<script src="/car-sandbox/js/car-sandbox.js?v=29" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

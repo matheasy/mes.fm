@@ -388,7 +388,7 @@
 	.cs-has-touch .cs-mm {top:var(--cs-spt, 3.4em);}
 	@media (max-width:640px) { .cs-has-touch .cs-mm {width:96px;height:96px;} .cs-has-touch .cs-mm.big {width:140px;height:140px;} }
 	/* phone width: the button rows span the whole picture, so the car / flight boxes start under them */
-	.cs-stage .cs-hud.cs-low, .cs-stage .cs-fhud.cs-low {top:var(--cs-spt, 0.5em);}
+	.cs-stage .cs-hud.cs-low, .cs-stage .cs-fhud.cs-low, .cs-stage .cs-ms.cs-low {top:var(--cs-spt, 0.5em);}
 	.cs-short.cs-has-touch .cs-mm {width:84px;height:84px;} .cs-short.cs-has-touch .cs-mm.big {width:120px;height:120px;}
 	.cs-narrow.cs-has-touch .cs-mm {top:calc(var(--cs-spt, 3.4em) + 3.1em);}
 	/* flying: the keys on one line inside the flight box (keyboard only) */
@@ -456,6 +456,53 @@
 	.cs-rgres td:last-child {text-align:right !important;font-weight:600;}
 	.cs-rgpop select {max-width:11em;}
 	.cs-rgon .cs-df, .cs-rgon .cs-hud, .cs-rgon .cs-shhud, .cs-replaying .cs-rg {display:none !important;}
+	/* missions (2026-12-14) */
+	.cs-mson .cs-hud, .cs-mson .cs-shhud {display:none !important;}
+	.cs-msgoal {color:#fff;font-weight:600;font-size:1.02em;margin:0.15em 0;}
+	.cs-msbar {height:5px;border-radius:3px;background:rgba(255,255,255,0.18);overflow:hidden;margin:0.25em 0;}
+	.cs-msbar i {display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ffa21f);transition:width 0.3s;}
+	#cs-msleft {color:#c9d3e0;}
+	#cs-msleft.cs-mswarn {color:#ff8a7a;font-weight:700;}
+	.cs-msstars {display:flex;justify-content:center;gap:0.25em;font-size:2.6em;line-height:1;}
+	.cs-msstars span {color:rgba(255,255,255,0.22);animation:cs-starpop 0.5s both;}
+	.cs-msstars span.cs-st-on {color:#ffd23f;text-shadow:0 0 12px rgba(255,190,40,0.7);}
+	@keyframes cs-starpop {0% {transform:scale(0.2);opacity:0;} 70% {transform:scale(1.25);opacity:1;} 100% {transform:scale(1);}}
+	.cs-msres {max-width:min(27em, 94%);}
+	.cs-bms {font-weight:700;}
+	button.cs-bms.cs-on {outline:2px solid #ffd23f;}
+	.cs-mlist {position:absolute;inset:0.6em;z-index:8;display:flex;flex-direction:column;background:rgba(10,14,22,0.95);color:#f2f5fa;border:1px solid rgba(255,255,255,0.25);border-radius:0.8em;box-shadow:0 8px 30px rgba(0,0,0,0.5);overflow:hidden;font-size:0.9em;}
+	.cs-mlist[hidden] {display:none;}
+	.cs-mlhead {display:flex;align-items:center;gap:0.8em;padding:0.6em 0.8em;border-bottom:1px solid rgba(255,255,255,0.15);}
+	.cs-mlhead b {font-size:1.2em;}
+	.cs-mltot {color:#ffd23f;font-weight:700;margin-right:auto;}
+	.cs-mlbody {overflow:auto;padding:0.4em 0.8em 0.8em;flex:1;}
+	.cs-mlch {display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:0.7em 0 0.35em;}
+	.cs-mlch b {font-size:1.05em;}
+	.cs-mlch span {color:#c9d3e0;font-size:0.9em;}
+	.cs-mlgrid {display:grid;grid-template-columns:repeat(auto-fill, minmax(14.5em, 1fr));gap:0.45em;}
+	#cs .cs-mlcard {display:flex;align-items:center;gap:0.6em;text-align:left;padding:0.5em 0.6em;border-radius:0.6em;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);color:#f2f5fa;cursor:pointer;font:inherit;min-height:3.4em;}
+	#cs .cs-mlcard:hover:not([disabled]), #cs .cs-mlcard:focus-visible {background:rgba(255,210,63,0.14);border-color:#ffd23f;}
+	#cs .cs-mlcard.cs-mllast {border-color:rgba(255,210,63,0.6);}
+	#cs .cs-mlcard[disabled] {opacity:0.45;cursor:not-allowed;}
+	.cs-mlico {font-size:1.7em;line-height:1;width:1.3em;text-align:center;}
+	.cs-mltx {display:flex;flex-direction:column;flex:1;min-width:0;}
+	#cs .cs-mltx b {color:#fff;}
+	#cs .cs-mltx small {color:#aab6c6;font-size:0.82em;}
+	.cs-mlst {display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;}
+	#cs .cs-mlst i {font-style:normal;color:rgba(255,255,255,0.22);font-size:1.05em;}
+	#cs .cs-mlst i.cs-st-on {color:#ffd23f;}
+	#cs .cs-mlst small {color:#c9d3e0;font-size:0.78em;}
+	.cs-mlfoot {display:flex;gap:0.8em;align-items:center;justify-content:space-between;padding:0.5em 0.8em;border-top:1px solid rgba(255,255,255,0.15);}
+	#cs .cs-mlfoot small {color:#aab6c6;}
+	#cs .cs-ms :is(div, span, b, small), #cs .cs-mlist :is(div, span, b, small), #cs .cs-msres :is(div, span) {color:inherit;}
+	#cs .cs-msstars span {color:rgba(255,255,255,0.22);}
+	#cs .cs-msstars span.cs-st-on {color:#ffd23f;}
+	.cs-narrow .cs-mlfoot small {display:none;}
+	.cs-narrow .cs-mlfoot {padding:0.3em 0.6em;}
+	.cs-narrow .cs-mlist {font-size:0.82em;}
+	.cs-narrow .cs-ms {left:auto;right:0.5em;top:calc(var(--cs-spt, 3.4em) + 3.4em) !important;max-width:56%;}
+	.cs-narrow .cs-ms .cs-rgnums {font-size:0.92em;}
+	@media (max-width: 600px) { .cs-mlist {inset:0.3em;font-size:0.82em;} .cs-mlgrid {grid-template-columns:1fr;} .cs-mlfoot {flex-direction:column;align-items:stretch;} #cs-msleft {display:none;} }
 	@media (max-width: 600px) { .cs-rg {font-size:0.62em;min-width:0;max-width:40%;padding-right:1.8em;} #cs-rgbest, .cs-rgkey {display:none;} .cs-rgmsg {font-size:1.15em;} }
 	/* the ✈ popover: planes, rings, dogfights */
 	.cs-ppop {max-height:min(32em, 78%);overflow:auto;}

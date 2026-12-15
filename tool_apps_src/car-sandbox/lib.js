@@ -99,7 +99,25 @@
 		fly: { S: 24, b: 9.4, c: 2.8, e: 0.75, CL0: 0.1, CLa: 4.2, aS: 0.3, CD0: 0.022, flap: [[0, 0, 0, 0], [0.3, 0.02, -0.02, 0.02], [0.55, 0.06, -0.04, 0.04]],
 			jet: true, T0: 36000, Cm0: 0.01, Cma: -0.6, Cme: 0.3, Cmq: -14, Cla: 0.05,  Clp: -0.35, Clb: 0.04, Cnb: 0.1, Cnr: -0.18, Cnd: 0.06, CY: -0.7, I: [28000, 33000, 6500],
 			wingY: 0.05, wingZ: -0.8, fz: -0.45, tail: [2.3, 0.3, -5.3], eye: [0, 0.74, 2.3], cols: [[0.75, 0.75, 3.0, 0.05, 2.35], [0.6, 0.45, 2.8, 0.2, -3.45]], vRot: 60, desc: "A small aerobatic jet trainer with 36 kN of thrust: needs about 200 km/h to lift off, rolls fast and climbs straight up." } };
-	C.PLANE_ORDER = ["plane", "jet"];
+	/* fighter (2026-12-14): an F-16-sized single-engine fighter. Tab = afterburner thrust: the last 15% of the throttle (above 85%) lights it.
+	   I = [pitch, yaw, roll] like an F-16 (Iyy 75,700, Izz 85,600, Ixx 12,900 kg m^2). Lifts off near 280 km/h, rolls very fast. */
+	C.CARS.fighter = { name: "Fighter jet", mass: 12000, l: 15, w: 1.6, h: 1.6, cab: null, wr: 0.34, ww: 0.22, wx: 1.2, wxf: 0.12, wf: 4.4, wb: -0.45, ry: -0.95, rest: 0.45, k: 52,
+		drive: "rwd", F: 76000, vmax: 400, cdA: 1.2, grip: 0.9, steer: 0.42, color: "#7d8a96", kind: "fighter",
+		fly: { S: 27.9, b: 9.96, c: 3.45, e: 0.78, CL0: 0.05, CLa: 4.0, aS: 0.36, CD0: 0.021, flap: [[0, 0, 0, 0], [0.3, 0.02, -0.02, 0.02], [0.5, 0.05, -0.04, 0.035]],
+			jet: true, T0: 76000, Tab: 127000, sb: 0.06, Cm0: 0.0, Cma: -0.45, Cme: 0.4, Cmq: -12, Cla: 0.06, Clp: -0.3, Clb: 0.03, Cnb: 0.1, Cnr: -0.2, Cnd: 0.06, CY: -0.7, I: [75700, 85600, 12900],
+			wingY: 0.0, wingZ: -1.4, fz: -0.6, tail: [2.8, 0.25, -6.4], eye: [0, 0.95, 3.4], cols: [[0.85, 0.85, 3.6, 0.05, 2.6], [0.7, 0.55, 3.2, 0.25, -4.0]], vRot: 75,
+			ck: { stick: true, e: [0, 1.12, 3.55] }, tipX: 4.98, tipZ: -2.6, beacon: [2.95, -6.9], landL: [0, -0.7, 4.6], flameZ: -9.0, flameR: 0.5, flameL: 3.2,
+			desc: "An F-16-sized fighter: 76 kN of thrust and 127 kN with the afterburner (full throttle). Lifts off near 280 km/h and goes faster than sound." } };
+	/* airliner (2026-12-14): a twin-engine narrow-body jet the size of a Boeing 737-800, no airline's colours. Light load (62 t). Two 121 kN engines.
+	   I like a 737 (roll 1.2e6, pitch 3.0e6, yaw 4.1e6 kg m^2): slow to roll and pitch. Needs ~1 km of runway: start it at the long airport runway. */
+	C.CARS.airliner = { name: "Airliner", mass: 62000, l: 39.5, w: 3.8, h: 4.0, cab: null, wr: 0.56, ww: 0.4, wx: 2.86, wxf: 0.3, wf: 13.4, wb: -1.3, ry: -1.9, rest: 0.6, k: 40,
+		drive: "rwd", F: 240000, vmax: 260, cdA: 10, grip: 0.9, steer: 0.3, color: "#f4f6f8", kind: "airliner",
+		fly: { S: 124.6, b: 35.8, c: 3.96, e: 0.82, CL0: 0.25, CLa: 5.2, aS: 0.24, CD0: 0.024, flap: [[0, 0, 0, 0], [0.55, 0.02, -0.02, 0.01], [1.1, 0.075, -0.03, 0.02]],
+			jet: true, T0: 242000, sb: 0.09, ezK: 2.2, ezQ: 5, Cm0: 0.03, Cma: -1.0, Cme: 0.4, Cmq: -36, Cla: 0.06, Clp: -0.5, Clb: 0.09, Cnb: 0.13, Cnr: -0.22, Cnd: 0.07, CY: -0.8, I: [3.0e6, 4.1e6, 1.2e6],
+			wingY: -1.15, wingZ: 0.2, fz: -0.6, tail: [6.4, 0.9, -17.6], eye: [-0.5, 0.9, 16.6], cols: [[1.9, 1.95, 17.5, 0, 0.5], [1.2, 1.0, 2.5, 1.2, -18.8]], vRot: 75,
+			ck: { stick: false, e: [-0.5, 0.75, 16.4] }, tipX: 17.9, tipZ: -4.6, beacon: [2.2, 0.5], landL: [3.2, -1.2, 1.2], flameZ: -1.0, flameR: 0, flameL: 0,
+			desc: "A twin-engine airliner the size of a Boeing 737: 62 tonnes, 242 kN of thrust. Slow and steady: it needs about 1 km of runway and lifts off near 270 km/h." } };
+	C.PLANE_ORDER = ["plane", "jet", "fighter", "airliner"];
 	C.isPlane = function (k) { return !!(C.CARS[k] && C.CARS[k].fly); };
 	C.FLAPS = ["Up", "Takeoff (10°)", "Landing (30°)"];
 	C.AIR_EARTH = 1.225;
@@ -113,11 +131,19 @@
 		var edge = a > aP ? aP : aN, peak = CL0 + A.CLa * edge, k = Math.exp(-Math.abs(a - edge) / 0.09);
 		return { CL: peak * k + plate * (1 - k), s: 1 - k };
 	};
-	C.dragCoef = function (A, a, f, CL, s) {
+	C.dragCoef = function (A, a, f, CL, s, V) {
 		var F = A.flap[f | 0] || A.flap[0], AR = A.b * A.b / A.S, sn = Math.sin(a);
-		return A.CD0 + F[1] + CL * CL / (Math.PI * A.e * AR) + 1.28 * sn * sn * s;
+		return A.CD0 + F[1] + CL * CL / (Math.PI * A.e * AR) + 1.28 * sn * sn * s + C.waveDrag(V);
 	};
-	C.thrust = function (A, v, thr) { thr = Math.max(0, Math.min(1, thr)); if (A.jet) return thr * A.T0 * Math.max(0.6, 1 - Math.abs(v) / 2500); return thr * Math.min(A.T0, A.eta * A.P / Math.max(1, Math.abs(v))); };
+	C.AB = 0.85; /* throttle above this lights a fighter's afterburner */
+	C.thrust = function (A, v, thr) {
+		thr = Math.max(0, Math.min(1, thr));
+		if (A.jet) { var T = A.Tab ? (thr <= C.AB ? thr / C.AB * A.T0 : A.T0 + (thr - C.AB) / (1 - C.AB) * (A.Tab - A.T0)) : thr * A.T0; return T * Math.max(0.6, 1 - Math.abs(v) / (A.lapse || 2500)); } /* lapse: big fan engines lose thrust quickly as the speed rises */
+		return thr * Math.min(A.T0, A.eta * A.P / Math.max(1, Math.abs(v)));
+	};
+	C.afterburner = function (A, thr) { return !!(A && A.Tab && thr > C.AB + 0.01); };
+	/* drag rise near the speed of sound (sea level, 340 m/s): shock waves add drag above ~Mach 0.85, most of it by Mach 1.1 */
+	C.waveDrag = function (V) { var M = Math.abs(V || 0) / 340; if (M < 0.85) return 0; var x = Math.min(M, 1.15) - 0.85; return 0.55 * x * x + (M > 1.15 ? 0.012 * (M - 1.15) : 0); };
 	/* stall speed in level flight: weight = lift at the biggest CL. rho 0 (the Moon) = Infinity */
 	C.stallSpeed = function (A, mass, g, rho, f) {
 		if (!(rho > 0)) return Infinity; if (g <= 0) return 0;
@@ -127,8 +153,8 @@
 	/* fastest level flight: thrust = drag (bisection over speed); 0 if it can never hold itself up */
 	C.topSpeed = function (A, mass, g, rho) {
 		if (!(rho > 0)) return 0;
-		function excess(v) { var q = 0.5 * rho * v * v, CL = mass * g / (q * A.S), D = q * A.S * (A.CD0 + CL * CL / (Math.PI * A.e * A.b * A.b / A.S)); return C.thrust(A, v, 1) - D; }
-		var vs = C.stallSpeed(A, mass, g, rho, 0), hi = 400, lo = vs * 1.02;
+		function excess(v) { var q = 0.5 * rho * v * v, CL = mass * g / (q * A.S), D = q * A.S * (A.CD0 + CL * CL / (Math.PI * A.e * A.b * A.b / A.S) + C.waveDrag(v)); return C.thrust(A, v, 1) - D; }
+		var vs = C.stallSpeed(A, mass, g, rho, 0), hi = 700, lo = vs * 1.02;
 		if (excess(lo) < 0) { var best = -1; for (var v = lo; v < hi; v += 2) if (excess(v) >= 0) { best = v; break; } if (best < 0) return 0; lo = best; }
 		if (excess(hi) > 0) return hi;
 		for (var i = 0; i < 50; i++) { var m = (lo + hi) / 2; if (excess(m) > 0) lo = m; else hi = m; }
@@ -146,7 +172,7 @@
 		var q = 0.5 * rho * V * V, S = A.S, a = Math.atan2(-vb.y, vb.z), bt = Math.asin(Math.max(-1, Math.min(1, vb.x / V)));
 		/* flying backwards (a > 90 degrees) keeps the flat-plate behaviour */
 		var aw = a > Math.PI / 2 ? Math.PI - a : a < -Math.PI / 2 ? -Math.PI - a : a;
-		var L = C.liftCoef(A, aw, f), CD = C.dragCoef(A, aw, f, L.CL, L.s) + 0.4 * bt * bt;
+		var L = C.liftCoef(A, aw, f), CD = C.dragCoef(A, aw, f, L.CL, L.s, V) + 0.4 * bt * bt + (ctl.sb || 0) * (A.sb || 0); /* sb = spoilers / speed brakes out */
 		out.alpha = a; out.beta = bt; out.q = q; out.CL = L.CL; out.stall = L.s;
 		/* lift: at right angles to the airflow and to the wing span, in the plane's symmetry plane; drag: against the airflow */
 		var vyz = Math.sqrt(vb.y * vb.y + vb.z * vb.z) || 1, lift = q * S * L.CL * (vyz * vyz) / (V * V), drag = q * S * CD, side = q * S * A.CY * bt;
@@ -195,26 +221,26 @@
 				out.thr = 1; out.rud = turn * 0.7;
 				/* rotate at lift-off speed: nose up to ~9 degrees */
 				if (V > s.vRot) out.elev = cl(7 * (10 * D - s.pitch) - 1.5 * s.q, -1, 1);
-			} else { out.brk = 1; out.rud = turn; out.elev = -0.6; out.flap = 0; } /* flaps up + nose down = the wing stops lifting, so the brakes can grip */
+			} else { out.brk = 1; out.rud = turn; out.elev = -0.6; out.flap = 0; out.sb = 1; } /* flaps up + nose down = the wing stops lifting, so the brakes can grip */
 			out.toff = !!P.toff; return out;
 		}
 		if (P.toff && s.agl > 30) { P.toff = false; P.hold = s.y + Math.max(0, s.vs) * 1.5; }
 		var gT;
 		if (P.toff) gT = 8 * D;
 		else if (Math.abs(climb) > 0.05) { gT = climb > 0 ? climb * 14 * D : climb * 20 * D; P.hold = null; }
-		else { if (P.hold == null) P.hold = s.y + s.vs * 1.2; gT = Math.asin(cl((P.hold - s.y) * 0.2, -5, 5) / Math.max(V, 12)); }
+		else { if (P.hold == null) P.hold = s.y + s.vs * 1.2; gT = Math.asin(cl((P.hold - s.y) * (s.ezK ? 0.06 : 0.2), -5, 5) / Math.max(V, 12)); }
 		/* too slow: lower the nose to get speed back; near the ground: never sink faster than a gentle flare allows */
 		if (V < s.vs0 * 1.15) gT = Math.min(gT, -4 * D);
 		/* aglA = clearance over the highest ground in the next ~3 s of flight: rising ground ahead makes it climb */
 		var clr = s.aglA == null ? s.agl : Math.min(s.agl, s.aglA);
-		var vsMax = 1.1 + Math.max(0, clr) * 0.3; gT = Math.max(gT, -Math.asin(cl(vsMax / Math.max(V, 1), 0, 1)));
+		var vsMax = 1.1 + Math.max(0, clr - (s.vsL ? Math.max(0, -s.vs) * 3 : 0)) * (s.vsL ? 0.12 : 0.3); gT = Math.max(gT, -Math.asin(cl(vsMax / Math.max(V, 1), 0, 1)));
 		if (s.aglA != null && s.aglA < 14 && s.agl - s.aglA > 1.5) { gT = Math.max(gT, Math.asin(cl((14 - s.aglA) / 3 / Math.max(V, 1), 0, 0.3))); P.rise = true; } else P.rise = false;
 		var g = Math.asin(cl(s.vs / Math.max(V, 1), -1, 1)), err = gT - g;
-		P.i = cl((P.i || 0) + err * dt * 2.5, -0.6, 0.6);
+		P.i = cl((P.i || 0) + err * dt * (s.ezK ? 0.5 : 2.5), -0.6, 0.6);
 		/* a banked wing needs more lift (1 / cos bank) to hold its height: pull a little more in turns */
 		/* the elevator bites harder the faster it flies (force ~ V^2), so the gains shrink with speed: no porpoising when fast */
-		var kv = cl(Math.pow(s.vs0 * 1.5 / Math.max(V, 1), 2), 0.12, 1.4);
-		var cb = Math.max(0.3, Math.cos(s.bank)), elev = (2.4 * err + P.i) * kv - 1.1 * s.q * Math.sqrt(kv) + (inp.bankMax > 40 ? 1.3 : 0.5) * (1 / cb - 1) * kv; /* steep dogfight banks pull harder */
+		var kv = cl(Math.pow(s.vs0 * 1.5 / Math.max(V, 1), 2), 0.12, 1.4) * (s.ezK || 1); /* ezK / ezQ: a heavy, slow-to-pitch plane (the airliner) needs stronger pitch gains, more pitch damping, a slower trim and a slower height hold */
+		var cb = Math.max(0.3, Math.cos(s.bank)), elev = (2.4 * err + P.i) * kv - (s.ezQ || 1.1) * s.q * Math.sqrt(kv) + (inp.bankMax > 40 ? 1.3 : 0.5) * (1 / cb - 1) * kv; /* steep dogfight banks pull harder */
 		/* stall protection: the stick can't pull the wing past ~80% of its stall angle */
 		var aCap = (s.aLim || 0.25) * 0.75; if (s.alpha > aCap) elev -= 9 * (s.alpha - aCap);
 		out.elev = cl(elev, -1, 1);
@@ -224,8 +250,10 @@
 		/* low down and not climbing = landing: hold only a safe margin over the stall instead of the cruise speed, so a slow
 		   approach is not met with a burst of power (players read that as "the gas came on by itself") */
 		var landing = s.agl < 30 && climb <= 0.05 && !P.toff && !inp.race; /* race = a ring course: low flying is the point, not a landing */
-		if (landing) vc = Math.min(vc, vMin * 1.08);
+		if (landing) vc = Math.min(vc, s.vsL ? Math.max(s.vsL * 1.3, vMin * 0.8) : vMin * 1.08); /* big jets fly the approach on their landing-flap stall speed */
+		var vT = s.vsL ? Math.max(s.vsL * 1.3, vMin * 0.8) : vMin * 1.08; out.sb = landing && V > vT * 1.04 ? Math.min(1, (V - vT * 1.04) / (vT * 0.25)) : 0; /* big jets: spoilers out to slow down for the landing */
 		out.thr = P.toff ? 1 : cl(0.45 + 0.1 * (vc - V) + 2.5 * Math.sin(gT), 0, 1);
+		if ((inp.spd || 0) >= 0.99 && !landing && !P.toff) out.thr = 1; /* speed all the way up = full throttle (the fighter's afterburner) */
 		if (landing && V > vMin) out.thr = Math.min(out.thr, cl(0.25 + 0.1 * (vMin * 1.08 - V), 0, 0.6));
 		/* landing flaps low down on the way in (more drag = slower touchdown), take-off flaps when slow, else up */
 		out.flap = s.agl < 40 && s.vs < -0.5 && !P.toff && !inp.race ? 2 : V < s.vs0 * 1.45 ? 1 : 0;
@@ -237,8 +265,18 @@
 	/* how a touchdown went, from the sink rate (m/s, positive = down) */
 	C.landingRate = function (vs) { return vs < 1 ? "Butter! Perfect landing" : vs < 2.5 ? "Good landing" : vs < 4 ? "Firm landing" : vs < 6 ? "Hard landing" : "Crash landing"; };
 	/* the runway on the test-track worlds: along X, north of the oval */
-	C.RUNWAY = { x: 0, z: 180, len: 470, w: 26 };
-	C.onRunway = function (x, z, pad) { var R = C.RUNWAY; pad = pad || 0; return Math.abs(x - R.x) <= R.len / 2 + pad && Math.abs(z - R.z) <= R.w / 2 + pad; };
+	C.RUNWAY = { x: 0, z: 180, len: 470, w: 26, name: "Track airfield", num: ["09", "27"] };
+	/* the long runway north of the track among the mountains (2026-12-14): long enough for the airliner. Its valley (C.makeTerrain) runs the whole width of
+	   the map, so a plane that flies off one edge and comes back in at the other (planes wrap round) has a clear approach to it */
+	C.AIRPORT = { x: 200, z: -620, len: 1800, w: 46, name: "Mountain Airport", num: ["09L", "27R"], big: true };
+	C.RUNWAYS = [C.RUNWAY, C.AIRPORT];
+	C.onRunway = function (x, z, pad, R) {
+		pad = pad || 0; var L = R ? [R] : C.RUNWAYS;
+		for (var i = 0; i < L.length; i++) { var r = L[i]; if (Math.abs(x - r.x) <= r.len / 2 + pad && Math.abs(z - r.z) <= r.w / 2 + pad) return r; }
+		return null;
+	};
+	/* which runway a plane starts on: the airliner needs the long one */
+	C.runwayFor = function (type) { var d = C.CARS[type]; return d && d.kind ? C.AIRPORT : C.RUNWAY; }; /* fighter + airliner need the long runway */
 	C.PAINT = ["#d62828", "#2b6cb0", "#f2b705", "#16a34a", "#7b2cbf", "#ff8800", "#e5e5e5", "#222222", "#0ea5e9", "#db2777"];
 
 	/* ---------- weather ----------
@@ -406,9 +444,13 @@
 				if (Math.hypot(x, z - 70) < 50) flat = Math.min(flat, Math.max(0, (Math.hypot(x, z - 70) - 30) / 20));
 				var R = C.RUNWAY, rd = Math.max(Math.abs(x - R.x) - R.len / 2, Math.abs(z - R.z) - R.w / 2); /* the runway and its grass strip are flat */
 				if (rd < 40) flat = Math.min(flat, Math.max(0, (rd - 10) / 30));
+				var AP = C.AIRPORT, ad = Math.max(Math.abs(x - AP.x) - AP.len / 2, Math.abs(z - AP.z) - AP.w / 2), af = ad < 260 ? Math.min(1, Math.max(0, (ad - 40) / 220)) : 1; /* the airport */
+				var vd = Math.abs(z - AP.z) - 60, vf = vd < 200 ? Math.max(0, vd / 200) : 1; /* the valley along it, edge to edge: no hills flattened outside the airport, only the mountains */
+				if (af < 1) flat = Math.min(flat, af);
 				var rr = Math.hypot(x, z - 40), mk = W.mountains ? Math.min(1, Math.max(0, (rr - 560) / 420)) : 0, mtn = 0;
 				if (mk > 0) { var ridge = 1 - Math.abs(C.fbm(x / 260, z / 260, seed + 21, 4)); mtn = (Math.pow(ridge, 2.2) * 150 + Math.max(0, C.fbm(x / 520, z / 520, seed + 23, 3)) * 90) * mk * mk; }
-				return Math.max(0, hills + 3) * flat * flat + mtn + edge(x, z);
+				af = af * af * (3 - 2 * af); vf = vf * vf * (3 - 2 * vf);
+				return Math.max(0, hills + 3) * flat * flat + mtn * Math.min(af, vf) + edge(x, z);
 			};
 		} else if (W.dunes) {
 			f = function (x, z) {
@@ -767,7 +809,7 @@
 	   Events (names, chat, room settings, race start, laps) are small JSON objects on a second, reliable channel. Star layout:
 	   joiners connect only to the host, who passes every packet / event on to the others. */
 	C.NET = { V: 1, ABC: "abcdefghjkmnpqrstuvwxyz23456789", HZ: 15, DELAY: 120, MAXP: 8, EXTRA: 250, STALE: 8000, LEN: 68 };
-	C.NET.TYPES = C.CAR_ORDER.slice(0, 8).concat(C.PLANE_ORDER, C.CAR_ORDER.slice(8)); /* keep old indexes stable */
+	C.NET.TYPES = C.CAR_ORDER.slice(0, 8).concat(["plane", "jet"], C.CAR_ORDER.slice(8, 19), C.PLANE_ORDER.slice(2), C.CAR_ORDER.slice(19)); /* keep old indexes stable: new types only ever go on the end */
 	C.netCodeOk = function (s) { return typeof s === "string" && /^[a-hj-km-np-z2-9]{6}$/.test(s); };
 	C.netPeerOk = function (s) { return typeof s === "string" && /^[A-Za-z0-9]{12}$/.test(s); };
 	C.netCode = function (rnd) { rnd = rnd || Math.random; var s = ""; for (var i = 0; i < 6; i++) s += C.NET.ABC[Math.floor(rnd() * C.NET.ABC.length) % C.NET.ABC.length]; return s; };
@@ -1253,6 +1295,203 @@
 		if (C.RINGS[id] && C.RINGS[id].mode === "endless") return run.s > best.s;
 		return run.t < best.t - 1e-6 || (Math.abs(run.t - best.t) < 1e-6 && run.s > best.s);
 	};
+
+	/* ---------- missions (2026-12-14): goals with stars, in three chapters ----------
+	   A mission = world + vehicle + start + steps done in order: go (reach a point; air gates have h = height above the ground and are flown
+	   through anywhere inside the radius), stop (park inside the circle and wait), land (touch down on a runway and roll to a stop), speed
+	   (reach an air speed), coins (pick up every coin, any order), chase (stay close to the fleeing car for need seconds), goals (stunts:
+	   any order, stars = how many). stars: {time: [3-star, 2-star] seconds} = finish faster for more; {land: true} = how soft the touchdown
+	   was; {kills: [1, 2, 3]} = dogfight kills. limit = seconds before it is failed. fragile = felt g that breaks the cargo. */
+	C.PLACES = { bakery: [-280, 250, "the bakery"], village: [200, 420, "the village"], farm: [330, 300, "Sunny Farm"], hospital: [-320, -200, "the hospital"],
+		mine: [620, -250, "the old mine"], camp: [380, -250, "the campsite"], apron: [320, -695, "Mountain Airport"], quarry: [-200, -420, "the quarry"] };
+	function P(k, o) { var p = C.PLACES[k]; return Object.assign({ x: p[0], z: p[1], name: p[2] }, o || {}); }
+	C.MISSION_CH = [["road", "🚗 On the road", 0], ["air", "✈ In the air", 6], ["space", "🌙 Other worlds", 15]];
+	C.MISSIONS = [
+		{ id: "oval", ch: "road", icon: "🏁", name: "Oval sprint", car: "sports", world: "earth", start: "track", desc: "Two laps of the oval in the sports car. Every gate counts.",
+			route: { oval: true, laps: 2, every: 75 }, limit: 150, stars: { time: [56, 68] } },
+		{ id: "bread", ch: "road", icon: "🥖", name: "Bread run", car: "van", world: "earth", start: "track", desc: "Pick up fresh bread at the bakery and take it to the village. Gently: crash and the cakes are ruined.",
+			steps: [{ t: "stop", at: "bakery", wait: 2, say: "Loading the bread…", label: "Pick up the bread at the bakery" }, { t: "stop", at: "village", wait: 1.5, say: "Delivered!", label: "Take it to the village" }],
+			fragile: 3.2, limit: 180, stars: { time: [62, 84] } },
+		{ id: "coins", ch: "road", icon: "🪙", name: "Coin hunt", car: "buggy", world: "earth", start: "track", desc: "15 gold coins hidden around the fields. Find them all.",
+			coins: { n: 15, x: 0, z: 40, r: 330, seed: 7, gap: 45 }, limit: 300, stars: { time: [120, 170] } },
+		{ id: "fire", ch: "road", icon: "🔥", name: "Barn fire!", car: "fire", world: "earth", start: "track", desc: "The barn at Sunny Farm is on fire. Get the fire truck there and park next to it.",
+			steps: [{ t: "stop", at: "farm", wait: 5, say: "Spraying water…", label: "Park at the burning barn", fire: true }], limit: 160, stars: { time: [42, 58] } },
+		{ id: "chase", ch: "road", icon: "🚓", name: "Police chase", car: "police", world: "earth", start: "track", desc: "A speeding muscle car is racing round the track. Stay right behind it for 8 seconds to pull it over.",
+			chase: { car: "muscle", need: 8, near: 16, v: 36, ahead: 70 }, limit: 100, stars: { time: [32, 55] } },
+		{ id: "rally", ch: "road", icon: "🏔", name: "Country rally", car: "rally", world: "earth", start: "track", desc: "A 12-gate rally stage across the open country. Cut corners where you can.",
+			route: { pts: [[-150, 180], [-280, 250], [-450, 150], [-520, -60], [-320, -200], [-200, -420], [0, -400], [380, -250], [480, -60], [330, 300], [200, 420], [0, 250]] }, limit: 300, stars: { time: [115, 150] } },
+		{ id: "rescue", ch: "road", icon: "🚑", name: "Mine rescue", car: "ambulance", world: "earth", start: "track", desc: "A miner is hurt at the old mine. Bring them to the hospital, and drive smoothly.",
+			steps: [{ t: "stop", at: "mine", wait: 3, say: "Lifting the patient in…", label: "Get to the old mine" }, { t: "stop", at: "hospital", wait: 2, say: "Safe at the hospital!", label: "Drive to the hospital" }],
+			fragile: 3.6, limit: 210, stars: { time: [80, 108] } },
+		{ id: "shuttle", ch: "road", icon: "🚕", name: "Airport shuttle", car: "taxi", world: "earth", start: "track", desc: "Pick up a passenger in the village and get them to Mountain Airport before the flight leaves.",
+			steps: [{ t: "stop", at: "village", wait: 1.5, say: "Passenger on board", label: "Pick up the passenger in the village" }, { t: "stop", at: "apron", wait: 1.5, say: "Made the flight!", label: "Drive to Mountain Airport (north)" }],
+			limit: 220, stars: { time: [78, 104] } },
+		{ id: "stunt", ch: "road", icon: "🤸", name: "Stunt show", car: "monster", world: "earth", start: "track", desc: "Three tricks for the crowd: a 35 m jump, 2.5 seconds in the air, and a flip you land on your wheels.",
+			goals: [{ k: "jump", v: 35, label: "Jump 35 m" }, { k: "air", v: 2.5, label: "2.5 s in the air" }, { k: "flip", label: "Land a flip or roll" }], limit: 180, stars: { goals: true } },
+		{ id: "first", ch: "air", icon: "🛫", name: "First flight", car: "plane", world: "earth", start: "runway", desc: "Take off, fly the circuit through 5 gates and land back on the runway. The softer the landing, the more stars.",
+			steps: [{ t: "go", x: 450, z: 180, h: 50, r: 32 }, { t: "go", x: 700, z: 420, h: 70, r: 32 }, { t: "go", x: 300, z: 650, h: 80, r: 32 }, { t: "go", x: -450, z: 560, h: 70, r: 32 }, { t: "go", x: -700, z: 330, h: 55, r: 32 }, { t: "go", x: -560, z: 180, h: 30, r: 32, label: "Line up with the runway" }, { t: "land", rw: "main" }],
+			limit: 420, stars: { land: true } },
+		{ id: "hop", ch: "air", icon: "🗻", name: "Airport hop", car: "plane", world: "earth", start: "runway", desc: "Fly from the little track airfield to Mountain Airport in the north and land there.",
+			steps: [{ t: "go", x: 500, z: 0, h: 70, r: 34 }, { t: "go", x: 820, z: -380, h: 70, r: 34 }, { t: "go", x: 560, z: -620, h: 35, r: 34, label: "Line up with the big runway" }, { t: "land", rw: "airport" }],
+			limit: 360, stars: { land: true } },
+		{ id: "glide", ch: "air", icon: "🪂", name: "Engine failure!", car: "plane", world: "earth", start: { air: { x: -850, z: 180, y: 145, yaw: Math.PI / 2, v: 44 } }, noEngine: true,
+			desc: "The engine has stopped. Glide down and land on the runway ahead, with no power at all.", steps: [{ t: "land", rw: "main" }], limit: 240, stars: { land: true } },
+		{ id: "airliner", ch: "air", icon: "🛬", name: "Round-the-world hop", car: "airliner", world: "earth", start: "runway", desc: "Take the airliner off, fly out over the east edge of the map, come back in from the west (planes fly round the world here) and land on the same runway.",
+			steps: [{ t: "go", x: 1100, z: -620, h: 80, r: 95, label: "Climb out to the east edge" }, { t: "go", x: -1080, z: -620, h: 40, r: 80, label: "Back in from the west: line up" }, { t: "land", rw: "airport" }],
+			limit: 420, stars: { land: true } },
+		{ id: "sonic", ch: "air", icon: "💥", name: "Sound barrier", car: "fighter", world: "earth", start: "runway", desc: "Take the fighter up, light the afterburner (full throttle) and go faster than sound (1,225 km/h), then land back at Mountain Airport.",
+			steps: [{ t: "speed", v: 340, label: "Go faster than sound: 1,225 km/h" }, { t: "land", rw: "airport", label: "Slow down and land at Mountain Airport" }], limit: 420, stars: { land: true } },
+		{ id: "bandits", ch: "air", icon: "⚔️", name: "Bandits!", car: "fighter", world: "earth", start: "air", desc: "Three computer fighters are coming. Shoot down as many as you can in 3 minutes: 1, 3 and 5 kills for the stars.",
+			dogfight: { n: 3, lvl: "easy", sec: 180 }, limit: 200, stars: { kills: [1, 3, 5] } },
+		{ id: "moon", ch: "space", icon: "🌙", name: "Moon coins", car: "rover", world: "moon", start: "track", desc: "10 coins scattered across the craters. One-sixth gravity: don't fly off the bumps!",
+			coins: { n: 10, x: 0, z: 0, r: 260, seed: 11, gap: 50 }, limit: 360, stars: { time: [150, 210] } },
+		{ id: "mars", ch: "space", icon: "🧪", name: "Mars samples", car: "rover", world: "mars", start: "track", desc: "Collect rock samples at 3 sites and bring them back to the base.",
+			steps: [{ t: "stop", x: 200, z: 0, wait: 2, say: "Drilling…", label: "Sample site 1" }, { t: "stop", x: -150, z: 180, wait: 2, say: "Drilling…", label: "Sample site 2" }, { t: "stop", x: 0, z: -220, wait: 2, say: "Drilling…", label: "Sample site 3" }, { t: "stop", x: 0, z: 0, wait: 1.5, say: "Samples home!", label: "Back to base" }],
+			limit: 360, stars: { time: [125, 170] } },
+		{ id: "ceres", ch: "space", icon: "🚀", name: "Ceres long jump", car: "buggy", world: "ceres", start: "track", desc: "Gravity here is 3% of Earth's. Jump 150 m, stay in the air 15 seconds and land a flip.",
+			goals: [{ k: "jump", v: 150, label: "Jump 150 m" }, { k: "air", v: 15, label: "15 s in the air" }, { k: "flip", label: "Land a flip or roll" }], limit: 240, stars: { goals: true } }
+	];
+	C.mission = function (id) { for (var i = 0; i < C.MISSIONS.length; i++) if (C.MISSIONS[i].id === id) return C.MISSIONS[i]; return null; };
+	/* coins spread over a disc, seeded, at least gap apart and 25 m from the middle */
+	C.coinSpots = function (o, ter) {
+		var r = C.rng(o.seed || 1), out = [], tries = 0;
+		while (out.length < o.n && tries++ < 5000) {
+			var a = r() * Math.PI * 2, d = 25 + Math.sqrt(r()) * (o.r - 25), x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d;
+			if (out.some(function (q) { return Math.hypot(q.x - x, q.z - z) < (o.gap || 30); })) continue;
+			if (o.avoid && o.avoid(x, z)) continue;
+			out.push({ x: x, z: z, y: (ter ? ter.height(x, z) : 0) + 1.3 });
+		}
+		return out;
+	};
+	/* the mission's steps with every point placed (y from the ground) */
+	C.missionPlan = function (m, ter) {
+		var H = function (x, z) { return ter ? ter.height(x, z) : 0; }, steps = [];
+		if (m.route && m.route.oval) {
+			var L = C.trackLength(), n = Math.max(3, Math.round(L / (m.route.every || 75)));
+			for (var lap = 0; lap < m.route.laps; lap++) for (var i = 1; i <= n; i++) {
+				var p = C.trackPoint(i / n * L), last = lap === m.route.laps - 1 && i === n;
+				steps.push({ t: "go", x: p.x, z: p.z, y: H(p.x, p.z), r: C.TRACK.width * 0.8, ground: true, dir: p.dir, label: last ? "Finish line!" : "Lap " + (lap + 1) + " of " + m.route.laps });
+			}
+		} else if (m.route) {
+			m.route.pts.forEach(function (q, i) { steps.push({ t: "go", x: q[0], z: q[1], y: H(q[0], q[1]), r: 13, ground: true, label: i === m.route.pts.length - 1 ? "Last gate!" : "Gate " + (i + 1) + " of " + m.route.pts.length }); });
+		} else (m.steps || []).forEach(function (s0) {
+			var s = Object.assign({}, s0), at = s.at ? C.PLACES[s.at] : null;
+			if (at) { s.x = at[0]; s.z = at[1]; s.name = at[2]; }
+			if (s.t === "go" || s.t === "stop") { s.y = H(s.x, s.z) + (s.h || 0); s.ground = !s.h; s.r = s.r || (s.t === "stop" ? 10 : 13); }
+			if (s.t === "land") { var R = s.rw === "airport" ? C.AIRPORT : C.RUNWAY; s.R = R; s.x = R.x; s.z = R.z; s.y = 0; s.label = s.label || "Land on the " + (R.big ? R.name : "runway") + " and stop"; }
+			steps.push(s);
+		});
+		/* air gates face the next point */
+		steps.forEach(function (s, i) {
+			if (s.t !== "go" || s.ground) return;
+			var nx = steps[i + 1] && steps[i + 1].x != null ? steps[i + 1] : null, px = i > 0 && steps[i - 1].x != null ? steps[i - 1] : null;
+			var a = nx || s, b = px || { x: s.x - (nx ? nx.x - s.x : 1), z: s.z - (nx ? nx.z - s.z : 0) };
+			var dx = (nx ? nx.x : s.x) - (px ? px.x : b.x), dz = (nx ? nx.z : s.z) - (px ? px.z : b.z), d = Math.hypot(dx, dz) || 1; void a;
+			s.nx = dx / d; s.nz = dz / d;
+			if (!s.label) s.label = "Fly through gate " + (steps.slice(0, i + 1).filter(function (q) { return q.t === "go"; }).length);
+		});
+		return { steps: steps, coins: m.coins ? C.coinSpots(m.coins, ter) : null };
+	};
+	C.missionNew = function (m, plan) { return { i: 0, t0: null, now: 0, done: false, fail: null, got: plan && plan.coins ? plan.coins.map(function () { return false; }) : null, n: 0, near: 0, wait: 0, loaded: false, sink: null, goals: {}, kills: 0, stars: 0 }; };
+	C.missionTime = function (st) { return st.t0 == null ? 0 : st.now - st.t0; };
+	/* closest distance from point c to the segment a-b (3D) */
+	function segDist(a, b, c) { var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], L2 = ux * ux + uy * uy + uz * uz, t = L2 ? Math.max(0, Math.min(1, ((c[0] - a[0]) * ux + (c[1] - a[1]) * uy + (c[2] - a[2]) * uz) / L2)) : 0; return Math.hypot(a[0] + ux * t - c[0], a[1] + uy * t - c[1], a[2] + uz * t - c[2]); }
+	C.missionSegDist = segDist;
+	/* one tick. s = {t (s), p, pp ([x, y, z] now / before), v (ground speed m/s), V (air speed), ground (wheels down), g (felt g, smoothed),
+	   touch ({sink, rw: runway object or null} at a touchdown), air ({t, dist, flip} when a jump ends), chaseD (m to the fleeing car), wreck}.
+	   Returns events: {t: "start" | "step" (i = the step just done) | "coin" (k) | "load" | "goal" (k) | "done" | "fail" (why) | "near"} */
+	C.missionStep = function (st, m, plan, s) {
+		var ev = [], steps = plan.steps;
+		st.now = s.t; if (st.done || st.fail) return ev;
+		if (st.t0 == null) { st.t0 = s.t; ev.push({ t: "start" }); }
+		var el = st.now - st.t0;
+		function finish() { st.done = true; st.time = el; st.stars = C.missionStars(m, st); ev.push({ t: "done", stars: st.stars, time: el }); }
+		function fail(why) { st.fail = why; ev.push({ t: "fail", why: why }); }
+		if (s.wreck && !m.dogfight) { fail(m.car && C.CARS[m.car] && C.CARS[m.car].fly ? "The plane crashed." : "The vehicle is wrecked."); return ev; }
+		if (m.fragile && st.loaded && s.g > m.fragile) { fail(m.id === "rescue" ? "Too rough: the patient got hurt (" + s.g.toFixed(1) + " g)." : "Too rough: the cargo broke (" + s.g.toFixed(1) + " g)."); return ev; }
+		if (plan.coins) {
+			plan.coins.forEach(function (c, k) { if (!st.got[k] && Math.hypot(c.x - s.p[0], c.z - s.p[2]) < 4.2 && Math.abs(c.y - s.p[1]) < 6) { st.got[k] = true; st.n++; ev.push({ t: "coin", k: k, n: st.n }); } });
+			if (st.n >= plan.coins.length) finish();
+		} else if (m.chase) {
+			if (s.chaseD != null && s.chaseD < m.chase.near) { st.near += s.dt || 0; ev.push({ t: "near" }); }
+			if (st.near >= m.chase.need) finish();
+		} else if (m.goals) {
+			if (s.air) {
+				m.goals.forEach(function (g) {
+					if (st.goals[g.k]) return;
+					var ok = g.k === "jump" ? s.air.dist >= g.v : g.k === "air" ? s.air.t >= g.v : g.k === "flip" ? !!s.air.flip : false;
+					if (ok) { st.goals[g.k] = true; ev.push({ t: "goal", k: g.k, label: g.label }); }
+				});
+			}
+			var nG = Object.keys(st.goals).length; st.n = nG;
+			if (nG >= m.goals.length) finish();
+			else if (el >= m.limit) { if (nG) finish(); else fail("Time's up: no tricks landed."); }
+			return ev;
+		} else if (m.dogfight) {
+			return ev; /* the page ends it from the dogfight's result (C.missionDogfight) */
+		} else {
+			var g = steps[st.i];
+			if (g) {
+				var hit = false;
+				if (g.t === "go") {
+					if (g.ground) hit = Math.hypot(g.x - s.p[0], g.z - s.p[2]) < g.r && Math.abs(s.p[1] - g.y) < 25;
+					else hit = segDist(s.pp || s.p, s.p, [g.x, g.y, g.z]) < g.r;
+				} else if (g.t === "stop") {
+					var inside = Math.hypot(g.x - s.p[0], g.z - s.p[2]) < g.r && s.v < 2.5 && s.ground;
+					st.wait = inside ? st.wait + (s.dt || 0) : 0;
+					if (inside && st.wait > 0 && !g._said) { g._said = true; ev.push({ t: "say", say: g.say }); }
+					hit = st.wait >= (g.wait || 1);
+				} else if (g.t === "speed") hit = (s.V || 0) >= g.v;
+				else if (g.t === "land") {
+					if (s.touch) {
+						if (s.touch.rw === g.R) { st.sink = st.sink == null ? s.touch.sink : st.sink; ev.push({ t: "touch", sink: s.touch.sink, on: true }); }
+						else { st.offTouch = true; ev.push({ t: "touch", sink: s.touch.sink, on: false }); }
+					}
+					if (st.sink != null && s.ground && s.v < 5) {
+						if (C.onRunway(s.p[0], s.p[2], 6, g.R)) hit = true;
+						else { fail("You rolled off the runway."); return ev; }
+					}
+					if (st.sink != null && !s.ground && (s.agl || 0) > 15) st.sink = null; /* took off again: a go-around */
+					if (st.offTouch && st.sink == null && s.ground && s.v < 3) { fail("You came down off the runway."); return ev; } /* stopped on the grass */
+				}
+				if (hit) {
+					if (g.t === "stop" && m.fragile && st.i === 0) st.loaded = true;
+					st.wait = 0; ev.push({ t: "step", i: st.i, say: g.say }); st.i++;
+					if (st.i >= steps.length) finish();
+				}
+			}
+		}
+		if (!st.done && !st.fail && el >= m.limit) fail("Time's up!");
+		return ev;
+	};
+	/* dogfight missions end with the round: kills decide */
+	C.missionDogfight = function (st, m, kills) { st.kills = kills; st.time = C.missionTime(st); var s = C.missionStars(m, st); if (s > 0) { st.done = true; st.stars = s; } else st.fail = "No kills this time. Try again!"; return s; };
+	C.missionStars = function (m, st) {
+		var S = m.stars || {};
+		if (S.time) { var t = st.time != null ? st.time : C.missionTime(st); return t <= S.time[0] ? 3 : t <= S.time[1] ? 2 : 1; }
+		if (S.land) { var k = st.sink == null ? 9 : st.sink; return k < 1.2 ? 3 : k < 2.5 ? 2 : k < 6 ? 1 : 0; }
+		if (S.kills) { var n = st.kills || 0; return n >= S.kills[2] ? 3 : n >= S.kills[1] ? 2 : n >= S.kills[0] ? 1 : 0; }
+		if (S.goals) return Math.min(3, Object.keys(st.goals || {}).length);
+		return 1;
+	};
+	/* what to do now, for the HUD */
+	C.missionGoalText = function (m, plan, st) {
+		if (plan.coins) return "Coins: " + st.n + " / " + plan.coins.length;
+		if (m.chase) return "Stay close: " + Math.min(m.chase.need, st.near).toFixed(1) + " / " + m.chase.need + " s";
+		if (m.goals) return m.goals.map(function (g) { return (st.goals[g.k] ? "✓ " : "○ ") + g.label; }).join("  ");
+		if (m.dogfight) return "Kills: " + (st.kills || 0);
+		var g = plan.steps[st.i]; if (!g) return "";
+		return g.label || (g.t === "stop" ? "Stop at " + (g.name || "the marker") : "Go");
+	};
+	/* saved progress: {id: {s: stars, t: best time, d: day}}; chapter unlocks need stars */
+	C.missionTotal = function (P) { var n = 0; C.MISSIONS.forEach(function (m) { n += (P[m.id] && P[m.id].s) || 0; }); return n; };
+	C.missionUnlocked = function (P, ch, all) { if (all) return true; for (var i = 0; i < C.MISSION_CH.length; i++) if (C.MISSION_CH[i][0] === ch) return C.missionTotal(P) >= C.MISSION_CH[i][2]; return true; };
+	C.missionSave = function (P, m, st, day) {
+		var o = P[m.id] || { s: 0 }, better = st.stars > (o.s || 0) || (st.stars === (o.s || 0) && st.time != null && (o.t == null || st.time < o.t));
+		if (better) P[m.id] = { s: Math.max(st.stars, o.s || 0), t: st.time != null ? Math.round(st.time * 100) / 100 : o.t, d: day || o.d };
+		return better;
+	};
+	C.missionNext = function (id) { var i = C.MISSIONS.findIndex(function (m) { return m.id === id; }); return C.MISSIONS[(i + 1) % C.MISSIONS.length]; };
 
 	if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MESCar = C;
 })(typeof window !== "undefined" ? window : this);

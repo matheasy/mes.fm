@@ -430,4 +430,96 @@ ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " +
 	var land = C.easyPilot({}, es, { climb: 0, turn: 0, spd: 0.6 }, 1 / 60), race = C.easyPilot({}, es, { climb: 0, turn: 0, spd: 0.6, race: true }, 1 / 60);
 	ok(race.thr > land.thr && race.flap !== 2, "race flag keeps the speed low down");
 })();
+
+// ---- 2026-12-14: fighter + airliner, the long airport runway, missions ----
+(function () {
+	var F = C.CARS.fighter, AL = C.CARS.airliner;
+	ok(C.PLANE_ORDER.slice(0, 2).join() === "plane,jet" && C.PLANE_ORDER.indexOf("fighter") > 1 && C.PLANE_ORDER.indexOf("airliner") > 1, "new planes at the end of the plane list");
+	["sports", "kart", "plane", "jet", "sedan", "fire"].forEach(function (k, i) { ok(C.NET.TYPES.indexOf(k) === [0, 7, 8, 9, 10, 20][i], "online type index of " + k + " unchanged"); });
+	ok(C.NET.TYPES.indexOf("fighter") === 21 && C.NET.TYPES.indexOf("airliner") === 22, "new planes on the end of the online list");
+	var pk = C.netDecode(C.netEncode({ slot: 1, seq: 2, t: 3, type: "airliner", thr: 0.5, flap: 1, p: [1, 2, 3], q: [0, 0, 0, 1], v: [0, 0, 0], w: [] })); ok(pk && pk.type === "airliner", "airliner goes over the wire");
+	// afterburner: dry thrust up to 85% throttle, the rest lights it
+	near(C.thrust(F.fly, 0, C.AB), F.fly.T0, 1e-6, "dry thrust at 85%"); near(C.thrust(F.fly, 0, 1), F.fly.Tab, 1e-6, "afterburner thrust at 100%");
+	ok(!C.afterburner(F.fly, 0.8) && C.afterburner(F.fly, 0.95) && !C.afterburner(C.CARS.jet.fly, 1), "afterburner only on the fighter, only at full throttle");
+	// the drag rise near the speed of sound
+	ok(C.waveDrag(250) === 0 && C.waveDrag(330) > 0.005 && C.waveDrag(400) > C.waveDrag(340), "wave drag grows through Mach 1");
+	near(C.stallSpeed(AL.fly, AL.mass, 9.81, 1.225, 2) * 3.6, 205, 25, "airliner stalls near 205 km/h with landing flaps (737: ~200)");
+	near(C.stallSpeed(F.fly, F.mass, 9.81, 1.225, 0) * 3.6, 245, 35, "fighter stalls near 245 km/h clean");
+	var tf = C.topSpeed(F.fly, F.mass, 9.81, 1.225); ok(tf > 335 && tf < 420, "fighter goes faster than sound at sea level, but not much (" + Math.round(tf * 3.6) + " km/h)");
+	ok(C.topSpeed(AL.fly, AL.mass, 9.81, 1.225) > C.stallSpeed(AL.fly, AL.mass, 9.81, 1.225, 0) * 2, "airliner cruises well above its stall speed");
+	ok(C.stallSpeed(AL.fly, AL.mass, 3.71, 0.02, 0) * 3.6 > 1000, "Mars: the airliner would need over 1,000 km/h");
+	ok(AL.fly.I[0] / C.CARS.plane.fly.I[0] > 1000, "the airliner is heavy to pitch");
+	// both get off the ground well inside the airport runway (2-D take-off roll)
+	[["fighter", F], ["airliner", AL]].forEach(function (q) {
+		var A = q[1].fly, r = fly2d(A, q[1].mass, 60, function (s) { var v = Math.hypot(s.vx, s.vy); return { thr: 1, flap: 1, elev: v > A.vRot ? Math.max(-0.4, Math.min(0.6, (0.14 - s.th) * 3 - s.q)) : 0 }; });
+		ok(r.liftX != null && r.liftX < C.AIRPORT.len - 250, q[0] + " lifts off inside the airport runway (" + Math.round(r.liftX) + " m of " + C.AIRPORT.len + ")");
+		ok(r.y > 100, q[0] + " climbs away (" + Math.round(r.y) + " m after 60 s)");
+	});
+	// two runways: both flat, the airport valley open from edge to edge
+	var T = C.makeTerrain("earth");
+	[-0.49, -0.25, 0, 0.25, 0.49].forEach(function (f) { near(T.height(C.AIRPORT.x + f * C.AIRPORT.len, C.AIRPORT.z + 10), 0, 1e-9, "airport runway flat at " + f); });
+	ok(Math.abs(T.height(-1100, C.AIRPORT.z)) < 12 && Math.abs(T.height(1150, C.AIRPORT.z)) < 15, "the valley runs out to both map edges");
+	ok(C.onRunway(C.AIRPORT.x + 800, C.AIRPORT.z) === C.AIRPORT && C.onRunway(C.RUNWAY.x, C.RUNWAY.z) === C.RUNWAY && !C.onRunway(0, 0), "which runway");
+	ok(C.runwayFor("airliner") === C.AIRPORT && C.runwayFor("fighter") === C.AIRPORT && C.runwayFor("plane") === C.RUNWAY, "big planes start on the long runway");
+	// missions: every one plans, has a real vehicle + world, and its points are where cars can get
+	var ids = {};
+	C.MISSIONS.forEach(function (m) {
+		ok(!ids[m.id] && C.CARS[m.car] && C.WORLDS[m.world] && m.limit > 0 && m.stars && C.MISSION_CH.some(function (c) { return c[0] === m.ch; }), "mission " + m.id + " is complete"); ids[m.id] = 1;
+		var ter = C.makeTerrain(m.world), pl = C.missionPlan(m, ter);
+		ok(pl.steps.length || pl.coins || m.chase || m.goals || m.dogfight, "mission " + m.id + " has something to do");
+		pl.steps.forEach(function (s, i) {
+			if (s.x == null) return;
+			ok(Math.abs(s.x) < ter.size / 2 - 60 && Math.abs(s.z) < ter.size / 2 - 60, m.id + " step " + i + " on the map");
+			if (s.ground && !C.isPlane(m.car)) { var h = ter.height(s.x, s.z), sl = 0; for (var a = 0; a < 6.3; a += 0.5) sl = Math.max(sl, Math.abs(ter.height(s.x + 8 * Math.cos(a), s.z + 8 * Math.sin(a)) - h)); ok(sl < 3.5, m.id + " step " + i + " on gentle ground (" + sl.toFixed(1) + " m in 8 m)"); }
+			if (!s.ground && s.t === "go") ok(s.y > ter.height(s.x, s.z) + 20 && s.nx != null, m.id + " air gate " + i + " is in the air and faces somewhere");
+		});
+		if (pl.coins) { ok(pl.coins.length === m.coins.n, m.id + " has all its coins"); ok(JSON.stringify(C.missionPlan(m, ter).coins) === JSON.stringify(pl.coins), m.id + " coins are the same every time"); }
+	});
+	ok(C.MISSIONS.length >= 15 && C.mission("oval") && !C.mission("nope"), "mission lookup");
+	// playing a ground mission: two stops, cargo, time stars
+	var bm = C.mission("bread"), bp = C.missionPlan(bm, null), bs = C.missionNew(bm, bp), t = 0, ev;
+	function tick(s) { t += 0.1; s.t = t; s.dt = 0.1; return C.missionStep(bs, bm, bp, s); }
+	ev = tick({ p: [0, 0, 0], v: 10, ground: true, g: 1 }); ok(ev[0].t === "start" && bs.i === 0, "mission clock starts");
+	var b0 = bp.steps[0];
+	for (var k = 0; k < 25; k++) ev = tick({ p: [b0.x, 0, b0.z], v: 0.5, ground: true, g: 1 });
+	ok(bs.i === 1 && bs.loaded, "stopped long enough at the bakery: loaded");
+	ev = tick({ p: [0, 0, 0], v: 20, ground: true, g: 4.5 }); ok(bs.fail && /cargo/.test(bs.fail), "a hard knock with cargo fails it");
+	bs = C.missionNew(bm, bp); t = 0; tick({ p: [0, 0, 0], v: 0, ground: true, g: 1 });
+	bp.steps.forEach(function (s) { for (var j = 0; j < 30 && !bs.done; j++) tick({ p: [s.x, 0, s.z], v: 0, ground: true, g: 1 }); });
+	ok(bs.done && bs.stars === 3, "quick delivery = 3 stars (" + bs.stars + ")");
+	near(C.missionStars(bm, { time: 70 }), 2, 0, "70 s = 2 stars"); near(C.missionStars(bm, { time: 170 }), 1, 0, "slow = 1 star");
+	// flying through an air gate: the closest point of the move counts
+	var fm = C.mission("first"), fp = C.missionPlan(fm, T), fs = C.missionNew(fm, fp), g0 = fp.steps[0];
+	C.missionStep(fs, fm, fp, { t: 0, p: [g0.x - 50, g0.y, g0.z], ground: false });
+	C.missionStep(fs, fm, fp, { t: 1, pp: [g0.x - 20, g0.y + 5, g0.z], p: [g0.x + 20, g0.y + 5, g0.z], ground: false });
+	ok(fs.i === 1, "flew through gate 1 between two ticks");
+	C.missionStep(fs, fm, fp, { t: 2, pp: [0, 300, 0], p: [10, 300, 0], ground: false }); ok(fs.i === 1, "far away: still on gate 2");
+	// landing: soft touchdown on the right runway, roll to a stop = stars by the sink rate
+	var lm = C.mission("glide"), lp = C.missionPlan(lm, T), ls = C.missionNew(lm, lp), R = C.RUNWAY;
+	C.missionStep(ls, lm, lp, { t: 0, p: [R.x - 400, 50, R.z], ground: false, agl: 50 });
+	C.missionStep(ls, lm, lp, { t: 20, p: [R.x - 100, 1, R.z], ground: true, v: 30, touch: { sink: 0.8, rw: R } });
+	ok(!ls.done && ls.sink === 0.8, "touched down, still rolling");
+	C.missionStep(ls, lm, lp, { t: 30, p: [R.x + 80, 1, R.z], ground: true, v: 3 }); ok(ls.done && ls.stars === 3, "a butter landing = 3 stars");
+	var l2 = C.missionNew(lm, lp); C.missionStep(l2, lm, lp, { t: 0, p: [0, 0, 0] }); C.missionStep(l2, lm, lp, { t: 5, p: [R.x, 1, R.z + 60], ground: true, v: 20, touch: { sink: 1, rw: null } }); ok(l2.sink == null, "landing on the grass does not count");
+	ok(C.missionStars(lm, { sink: 2 }) === 2 && C.missionStars(lm, { sink: 4 }) === 1 && C.missionStars(lm, { sink: 7 }) === 0, "landing stars");
+	// coins, chase, stunts, dogfight
+	var cm = C.mission("coins"), cp = C.missionPlan(cm, T), cs = C.missionNew(cm, cp);
+	cp.coins.forEach(function (q, k) { C.missionStep(cs, cm, cp, { t: k, p: [q.x + 1, q.y, q.z], ground: true }); }); ok(cs.done && cs.n === cm.coins.n, "all coins picked up");
+	var hm = C.mission("chase"), hp = C.missionPlan(hm, T), hs = C.missionNew(hm, hp);
+	for (var j = 0; j < 400 && !hs.done; j++) C.missionStep(hs, hm, hp, { t: j * 0.1, dt: 0.1, p: [0, 0, 0], chaseD: j % 2 ? 10 : 40 }); ok(hs.done && hs.near >= hm.chase.need, "chase: close for long enough in total");
+	var sm = C.mission("stunt"), sp = C.missionPlan(sm, T), ss = C.missionNew(sm, sp);
+	C.missionStep(ss, sm, sp, { t: 0, p: [0, 0, 0] }); C.missionStep(ss, sm, sp, { t: 5, p: [0, 0, 0], air: { t: 3, dist: 40, flip: false } });
+	ok(ss.n === 2 && !ss.done, "a long jump ticks two tricks"); C.missionStep(ss, sm, sp, { t: 200, p: [0, 0, 0] }); ok(ss.done && ss.stars === 2, "time up with 2 tricks = 2 stars");
+	var dm = C.mission("bandits"), ds = C.missionNew(dm, C.missionPlan(dm, T)); ok(C.missionDogfight(ds, dm, 3) === 2 && ds.done, "3 kills = 2 stars");
+	ok(C.missionDogfight(C.missionNew(dm, {}), dm, 0) === 0, "no kills = failed");
+	// crash fails, time limit fails
+	var w = C.missionNew(bm, bp); C.missionStep(w, bm, bp, { t: 0, p: [0, 0, 0], wreck: true }); ok(w.fail, "wrecked = failed");
+	var tl = C.missionNew(bm, bp); C.missionStep(tl, bm, bp, { t: 0, p: [0, 0, 0] }); C.missionStep(tl, bm, bp, { t: bm.limit + 1, p: [0, 0, 0] }); ok(/Time/.test(tl.fail), "time up = failed");
+	// saved progress + chapters
+	var P = {}; ok(!C.missionUnlocked(P, "air") && C.missionUnlocked(P, "road") && C.missionUnlocked(P, "space", true), "chapters start locked");
+	ok(C.missionSave(P, bm, { stars: 2, time: 80 }) && P.bread.s === 2, "first result saved");
+	ok(!C.missionSave(P, bm, { stars: 1, time: 60 }) && P.bread.s === 2, "fewer stars never replace more");
+	ok(C.missionSave(P, bm, { stars: 2, time: 75 }) && P.bread.t === 75, "same stars, faster time saved");
+	P.oval = { s: 3 }; P.coins = { s: 1 }; ok(C.missionTotal(P) === 6 && C.missionUnlocked(P, "air"), "6 stars open the air chapter");
+})();
 console.log(bad ? bad + " of " + n + " checks failed" : "all " + n + " checks passed"); process.exit(bad ? 1 : 0);

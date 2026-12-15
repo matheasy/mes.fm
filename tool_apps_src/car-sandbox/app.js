@@ -99,7 +99,7 @@
 	/* the car / flight box drops under the picture's button rows when the two would overlap (narrow or short screens) */
 	function hudFit() {
 		var sb = stage.querySelector(".cs-sbtns"); if (!sb) return;
-		["cs-hud", "cs-fhud"].forEach(function (cl) {
+		["cs-hud", "cs-fhud", "cs-ms"].forEach(function (cl) {
 			var el = stage.querySelector("." + cl); if (!el) return;
 			el.classList.remove("cs-low"); if (!el.offsetParent) return;
 			var a = el.getBoundingClientRect(), b = sb.getBoundingClientRect();
@@ -126,7 +126,7 @@
 
 	/* ===================== the world ===================== */
 	function clearWorld() {
-		dfAbort(); rgAbort();
+		dfAbort(); rgAbort(); msAbort();
 		if (worldGroup) { scene.remove(worldGroup); worldGroup.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); }); } }); }
 		if (skyGroup) scene.remove(skyGroup); skyGroup = null; skyRef = null;
 		cars.forEach(function (c) { scene.remove(c.group); }); objs.forEach(function (o) { scene.remove(o.mesh); }); netWorldCleared();
@@ -164,7 +164,7 @@
 	}
 	function hAt(x, z) { return C.gridHeight(ter, groundH, x, z); }
 	/* a plane starts at the west end of the runway on the test-track worlds, facing down it (+X) */
-	function planeStart() { if (W.track) { var R = C.RUNWAY; return { x: R.x - R.len / 2 + 22, z: R.z, yaw: Math.PI / 2 }; } return startPose(0); }
+	function planeStart(type) { if (W.track) { var R = C.runwayFor(type || S.car), d = C.CARS[type || S.car]; return { x: R.x - R.len / 2 + 22 + (d && d.kind === "airliner" ? 20 : 0), z: R.z, yaw: Math.PI / 2 }; } return startPose(0); }
 	/* ---------- day and night ---------- */
 	var NIGHT_SKY = { earth: ["#01030a", "#0c1730"], jupiter: ["#030208", "#1a1420"], mars: ["#04030a", "#1e1418"], moon: ["#000000", "#020308"], ceres: ["#000000", "#020205"] };
 	var dayK = 1, skyRef = null;
@@ -726,9 +726,9 @@
 	}
 	/* the runway on the test-track worlds: asphalt with edge lines, centre-line dashes, threshold bars and the numbers 09 / 27,
 	   edge lights, a hangar and a windsock. The ground under it is flat (C.makeTerrain), so the physics needs nothing extra. */
-	function buildRunway() {
-		if (!W.track) return;
-		var R = C.RUNWAY, PX = 2048, PY = Math.round(PX * R.w / R.len), mpp = R.len / PX;
+	function buildRunway() { if (!W.track) return; C.RUNWAYS.forEach(buildOneRunway); }
+	function buildOneRunway(R) {
+		var PX = R.big ? 4096 : 2048, PY = Math.round(PX * R.w / R.len), mpp = R.len / PX;
 		var tex = canvasTex(PX, PY, function (g, w, h) {
 			var r = C.rng(17), id = g.createImageData(w, h);
 			for (var q = 0; q < w * h; q++) { var v = 58 + r() * 18; id.data[q * 4] = v; id.data[q * 4 + 1] = v; id.data[q * 4 + 2] = v + 4; id.data[q * 4 + 3] = 255; }
@@ -738,8 +738,9 @@
 			for (var x = m(70); x < w - m(70); x += m(50)) g.fillRect(x, h / 2 - m(0.45), m(30), m(0.9)); /* centre line */
 			[m(6), w - m(6) - m(30)].forEach(function (x0) { for (var b = 0; b < 8; b++) { var y = m(2.4) + b * m(1.45); if (b >= 4) y += h - 2 * m(2.4) - 8 * m(1.45) + m(0.1); g.fillRect(x0, y, m(30), m(1.0)); } }); /* threshold bars */
 			g.font = "bold " + Math.round(m(9)) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-			g.save(); g.translate(m(50), h / 2); g.rotate(Math.PI / 2); g.fillText("09", 0, 0); g.restore();
-			g.save(); g.translate(w - m(50), h / 2); g.rotate(-Math.PI / 2); g.fillText("27", 0, 0); g.restore();
+			g.save(); g.translate(m(50), h / 2); g.rotate(Math.PI / 2); g.fillText(R.num[0], 0, 0); g.restore();
+			g.save(); g.translate(w - m(50), h / 2); g.rotate(-Math.PI / 2); g.fillText(R.num[1], 0, 0); g.restore();
+			if (R.big) [m(150), w - m(150) - m(45)].forEach(function (x0) { [-1, 1].forEach(function (sd) { g.fillRect(x0, h / 2 + sd * m(6) - m(2.5), m(45), m(5)); }); }); /* aiming-point bars */
 		});
 		tex.anisotropy = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1;
 		var geo = new THREE.PlaneGeometry(R.len, R.w); geo.rotateX(-Math.PI / 2);
@@ -750,6 +751,7 @@
 		var n = Math.floor(R.len / 30) + 1, lg = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), new THREE.MeshBasicMaterial({ color: 0xfff1b0 }), n * 2), k = 0;
 		for (var i = 0; i < n; i++) [-1, 1].forEach(function (sd) { tmpM.compose(new THREE.Vector3(R.x - R.len / 2 + i * 30, 0.2, R.z + sd * (R.w / 2 + 1)), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)); lg.setMatrixAt(k++, tmpM); });
 		worldGroup.add(lg);
+		if (R.big) buildTerminal(R);
 		/* hangar north of the west end + windsock */
 		var hx = R.x - R.len / 2 + 70, hz = R.z - R.w / 2 - 34, hg = new THREE.Group();
 		var hb = new THREE.Mesh(new THREE.BoxGeometry(30, 7, 22), mat("#9aa5b1", { metalness: 0.4, roughness: 0.6 })); hb.position.y = 3.5; hb.castShadow = hb.receiveShadow = true; hg.add(hb);
@@ -760,6 +762,27 @@
 		var sx = R.x - R.len / 2 + 40, sz = R.z + R.w / 2 + 12;
 		var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 6, 6), mat("#dddddd")); pole.position.set(sx, 3, sz); worldGroup.add(pole);
 		var sock = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.12, 2.2, 10, 1, true), mat("#ff6b1a", { side: THREE.DoubleSide })); sock.rotation.z = -Math.PI / 2 + 0.25; sock.position.set(sx + 1.1, 5.7, sz); worldGroup.add(sock);
+	}
+	/* the big airport: a terminal with glass, an apron, a control tower and a sign (2026-12-14) */
+	function buildTerminal(R) {
+		var tx = R.x + 120, tz = R.z - R.w / 2 - 95, grp = new THREE.Group();
+		var ap = new THREE.Mesh(new THREE.PlaneGeometry(520, 120).rotateX(-Math.PI / 2), mat("#5b5e63", { roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1 })); ap.position.set(tx, 0.03, R.z - R.w / 2 - 60); ap.receiveShadow = true; worldGroup.add(ap);
+		var tw = new THREE.Mesh(new THREE.PlaneGeometry(14, 60).rotateX(-Math.PI / 2), mat("#55585d", { roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1 })); [tx - 180, tx + 180].forEach(function (x) { var m = tw.clone(); m.position.set(x, 0.032, R.z - R.w / 2 - 22); worldGroup.add(m); });
+		var body = new THREE.Mesh(new THREE.BoxGeometry(160, 14, 30), mat("#d9dde2", { roughness: 0.6 })); body.position.y = 7; grp.add(body);
+		var glassM = mat("#2c4a66", { metalness: 0.7, roughness: 0.12 }), gw = new THREE.Mesh(new THREE.BoxGeometry(156, 9, 0.4), glassM); gw.position.set(0, 7.5, 15.1); grp.add(gw);
+		var roof = new THREE.Mesh(new THREE.BoxGeometry(170, 1.2, 36), mat("#8d949c", { metalness: 0.5 })); roof.position.y = 14.6; grp.add(roof);
+		[-60, -20, 20, 60].forEach(function (x) { var jb = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 26), mat("#b8bec6")); jb.position.set(x, 5, 28); grp.add(jb); });
+		grp.children.forEach(function (o) { o.castShadow = o.receiveShadow = true; });
+		grp.position.set(tx, 0, tz); worldGroup.add(grp); fixedBox(80, 7, 15, tx, 7, tz, { x: 0, y: 0, z: 0, w: 1 });
+		var sign = canvasTex(512, 96, function (x, w, h) { x.fillStyle = "#0d3b66"; x.fillRect(0, 0, w, h); x.fillStyle = "#ffffff"; x.font = "bold 54px system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("✈ " + R.name.toUpperCase(), w / 2, h / 2 + 2); });
+		var sm = new THREE.Mesh(new THREE.PlaneGeometry(40, 7.5), new THREE.MeshBasicMaterial({ map: sign })); sm.position.set(tx, 17.8, tz + 15.4); worldGroup.add(sm);
+		/* control tower */
+		var ttx = tx + 130, ttz = tz - 10;
+		var shaft = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.4, 34, 12), mat("#e3e6ea")); shaft.position.set(ttx, 17, ttz); shaft.castShadow = true; worldGroup.add(shaft);
+		var cab = new THREE.Mesh(new THREE.CylinderGeometry(6, 4.5, 5, 12), glassM); cab.position.set(ttx, 36.5, ttz); worldGroup.add(cab);
+		var top = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 6.6, 1, 12), mat("#8d949c")); top.position.set(ttx, 39.5, ttz); worldGroup.add(top);
+		var bc = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a2a })); bc.position.set(ttx, 41, ttz); worldGroup.add(bc);
+		fixedBox(3.4, 20, 3.4, ttx, 20, ttz, { x: 0, y: 0, z: 0, w: 1 });
 	}
 	function buildBorder() {
 		var s = ter.size / 2, h = 450;
@@ -773,7 +796,7 @@
 			var n = 0, tc = new THREE.Color(), TD = [];
 			for (var t = 0; t < 12000 && n < N; t++) {
 				var x = (r() * 2 - 1) * half, z = (r() * 2 - 1) * half;
-				if (C.trackDist(x, z) < 22 || Math.hypot(x, z - 70) < 55 || C.onRunway(x, z, 45) || (Math.abs(x) < C.TRACK.half + C.TRACK.r && Math.abs(z - C.TRACK.cz) < C.TRACK.r)) continue;
+				if (C.trackDist(x, z) < 22 || Math.hypot(x, z - 70) < 55 || C.onRunway(x, z, 45) || C.onRunway(x, z, 150, C.AIRPORT) || (Math.abs(x) < C.TRACK.half + C.TRACK.r && Math.abs(z - C.TRACK.cz) < C.TRACK.r)) continue;
 				var y = hAt(x, z), sc = 0.7 + r() * 0.8, round = r() < 0.45;
 				if (y > 150 || C.noise(x / 160, z / 160, 31) < 0.42 && r() < 0.8) continue; /* woods and open meadows; no trees high up the mountains */
 				var mT = new THREE.Matrix4().compose(new THREE.Vector3(x, y + 1.2 * sc, z), new THREE.Quaternion(), new THREE.Vector3(sc, sc, sc));
@@ -803,7 +826,7 @@
 			var NB = 2200, nb = 0, BD = {}, bushG = new THREE.IcosahedronGeometry(0.9, 0), bushM = mat("#ffffff", { roughness: 0.95, flatShading: true });
 			for (t = 0; t < 9000 && nb < NB; t++) {
 				x = (r() * 2 - 1) * half; z = (r() * 2 - 1) * half;
-				if (C.trackDist(x, z) < 14 || C.onRunway(x, z, 20) || (Math.abs(x) < C.TRACK.half + C.TRACK.r - 12 && Math.abs(z - C.TRACK.cz) < C.TRACK.r - 12)) continue;
+				if (C.trackDist(x, z) < 14 || C.onRunway(x, z, 20) || C.onRunway(x, z, 130, C.AIRPORT) || (Math.abs(x) < C.TRACK.half + C.TRACK.r - 12 && Math.abs(z - C.TRACK.cz) < C.TRACK.r - 12)) continue;
 				y = hAt(x, z); if (y > 170) continue; var bs = 0.5 + r() * 1.1;
 				var bm4 = new THREE.Matrix4().compose(new THREE.Vector3(x, y + 0.25 * bs, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6), new THREE.Vector3(bs * 1.3, bs * 0.7, bs));
 				tc.setHSL(0.2 + r() * 0.1, 0.4, 0.22 + r() * 0.1);
@@ -1145,10 +1168,10 @@
 	}
 	/* planes: glare shield + panel with live gauges, control yoke / stick */
 	function buildPlaneCockpit(d, g, hideList) {
-		var A = d.fly, jet = !!A.jet, grp = new THREE.Group(), M = ckMats(); grp.visible = false; g.add(grp);
+		var A = d.fly, jet = A.ck ? !!A.ck.stick : !!A.jet, grp = new THREE.Group(), M = ckMats(); grp.visible = false; g.add(grp);
 		function box(w, h, l, m, x, y, z) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), m); b.position.set(x, y, z); grp.add(b); return b; }
 		/* the jet's head sits up in the bubble canopy (A.eye is inside the fuselage line), the light plane's in the left seat */
-		var e = jet ? [0, 0.94, 2.12] : [A.eye[0], 0.66, 0.26], out = { grp: grp, hide: hideList || [], eye: e, down: jet ? 0.1 : 0.1, fov: jet ? 74 : 72, gauge: null, wheel: null };
+		var e = A.ck ? A.ck.e.slice() : jet ? [0, 0.94, 2.12] : [A.eye[0], 0.66, 0.26], out = { grp: grp, hide: hideList || [], eye: e, down: jet ? 0.1 : 0.1, fov: jet ? 74 : 72, gauge: null, wheel: null };
 		var pw = jet ? 0.66 : 1.0, pd = 0.24, pz = e[2] + (jet ? 0.5 : 0.64), py = e[1] - (jet ? 0.02 : 0.25), ph = jet ? 0.3 : 0.42; /* the jet's panel stands up out of the nose skin, under the canopy */
 		box(pw, ph, pd, M.dash, 0, py - ph / 2, pz); /* instrument panel */
 		box(pw + 0.04, 0.035, 0.2, M.trim, 0, py + 0.015, pz - 0.05); /* glare shield */
@@ -1181,9 +1204,111 @@
 		return tub;
 	}
 
+	/* ---------- the fighter + airliner meshes (2026-12-14): same parts as makePlaneMesh returns. A.tipX/tipZ = wing-tip lights, A.beacon = [y, z],
+	   A.landL = landing light [x, y, z], A.flameZ/flameR/flameL = afterburner flame (none on the airliner) ---------- */
+	function makeBigPlaneMesh(d, color) {
+		var A = d.fly, fighter = d.kind === "fighter", g = new THREE.Group(), dents = [], surf = {}, ckHide = [];
+		var paint = carPaint(color), dark = mat("#22262c", { roughness: 0.6, metalness: 0.4 }), metal = mat("#9aa3ad", { metalness: 0.75, roughness: 0.35 });
+		var trim = fighter ? mat("#4b5661", { metalness: 0.35, roughness: 0.5 }) : mat("#1d5fa8", { metalness: 0.3, roughness: 0.4 }), grey = mat(fighter ? "#6c7884" : "#c9ced4", { metalness: 0.35, roughness: 0.5 });
+		var glass = new THREE.MeshStandardMaterial({ color: fighter ? 0x7a5a2a : 0x1c2a3a, metalness: 0.6, roughness: 0.06, transparent: true, opacity: fighter ? 0.55 : 0.85, depthWrite: false, side: THREE.DoubleSide });
+		function add(m, x, y, z) { m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; g.add(m); return m; }
+		function cyl(a, b, r, mt) { var v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = v.length(), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 6), mt); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); m.castShadow = true; g.add(m); return m; }
+		function plate(pts, th, axis, mt) {
+			var geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(function (p) { return new THREE.Vector2(p[0], p[1]); })), { depth: th, bevelEnabled: false });
+			geo.translate(0, 0, -th / 2); if (axis === "x") geo.rotateY(-Math.PI / 2); else geo.rotateX(Math.PI / 2);
+			geo.computeVertexNormals(); var m = new THREE.Mesh(geo, mt); m.castShadow = true; g.add(m); return m;
+		}
+		function mirror(pts) { return pts.map(function (p) { return [-p[0], p[1]]; }).reverse(); }
+		function hinge(x, y, z, w, h, l, mt) { var piv = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), mt); m.position.z = -l / 2; m.castShadow = true; piv.add(m); piv.position.set(x, y, z); g.add(piv); return piv; }
+		/* fuselage: [radius, z] outline turned round Z; the tail cone sweeps up */
+		var prof = fighter ? [[0, -7.65], [0.45, -7.6], [0.55, -7.0], [0.7, -5.5], [0.84, -3], [0.86, 0], [0.8, 2], [0.62, 4], [0.44, 5.4], [0.2, 6.9], [0.05, 7.5], [0, 7.6]]
+			: [[0, -20.3], [0.22, -20.2], [0.7, -18.6], [1.3, -15.5], [1.8, -12], [1.9, -10], [1.9, 14], [1.78, 16.2], [1.45, 17.8], [0.95, 18.9], [0.4, 19.55], [0, 19.75]];
+		var fg = new THREE.LatheGeometry(prof.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), fighter ? 18 : 24); fg.rotateX(Math.PI / 2);
+		var fp = fg.attributes.position, up0 = fighter ? -4 : -10, upk = fighter ? 0.04 : 0.1;
+		for (var i = 0; i < fp.count; i++) { var y = fp.getY(i), z = fp.getZ(i); if (fighter) y *= z > 1 ? 1.05 : 0.95; if (z < up0) y += (up0 - z) * upk; if (!fighter && z > 16) y += (z - 16) * -0.08 * (y < 0 ? 1 : 0.2); fp.setY(i, y); }
+		fg.computeVertexNormals(); var fus = add(new THREE.Mesh(fg, paint)); dents.push(fus);
+		if (fighter) {
+			/* bubble canopy, chin intake, cropped-delta wings with strakes, wing-tip rails, one fin, nozzle */
+			var can = add(new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), glass), 0, 0.62, 3.4); can.scale.set(0.42, 0.48, 1.55);
+			add(new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.6, 3.2), grey), 0, -0.72, 1.2);
+			add(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.5, 0.05), dark), 0, -0.72, 2.81);
+			var wl = plate([[0.55, 3.2], [1.3, 0.6], [4.98, -2.15], [4.98, -2.95], [0.55, -3.3]], 0.12, "y", paint), wr = plate(mirror([[0.55, 3.2], [1.3, 0.6], [4.98, -2.15], [4.98, -2.95], [0.55, -3.3]]), 0.12, "y", paint);
+			wl.position.y = wr.position.y = A.wingY; wl.receiveShadow = wr.receiveShadow = true;
+			[-1, 1].forEach(function (sx) { var rl = new THREE.CylinderGeometry(0.07, 0.07, 3.0, 8); rl.rotateX(Math.PI / 2); add(new THREE.Mesh(rl, grey), sx * 5.02, A.wingY, -1.5); var ms = new THREE.ConeGeometry(0.07, 0.4, 8); ms.rotateX(Math.PI / 2); add(new THREE.Mesh(ms, grey), sx * 5.02, A.wingY, 0.2); });
+			surf.ailL = hinge(3.6, A.wingY, -2.75, 2.2, 0.06, 0.45, trim); surf.ailR = hinge(-3.6, A.wingY, -2.75, 2.2, 0.06, 0.45, trim);
+			surf.flapL = hinge(1.75, A.wingY - 0.02, -2.95, 1.5, 0.06, 0.4, paint); surf.flapR = hinge(-1.75, A.wingY - 0.02, -2.95, 1.5, 0.06, 0.4, paint);
+			var hs = [[0.6, -5.3], [2.8, -6.6], [2.8, -7.3], [0.6, -7.35]], hl = plate(hs, 0.08, "y", trim), hr = plate(mirror(hs), 0.08, "y", trim);
+			hl.position.y = hr.position.y = A.tail[1];
+			surf.elev = hinge(0, A.tail[1], -7.3, 5.4, 0.05, 0.3, trim); surf.elev.visible = true;
+			plate([[-4.0, 0.75], [-6.0, 3.3], [-6.9, 3.3], [-7.25, 0.75]], 0.1, "x", paint);
+			surf.rud = hinge(0, 2.1, -7.15, 0.07, 1.9, 0.4, trim);
+			[-1, 1].forEach(function (sx) { plate([[-5.6, -0.2], [-6.6, -1.0], [-7.1, -1.0], [-7.0, -0.2]], 0.06, "x", trim).position.x = sx * 0.55; }); /* ventral fins */
+			var nz = new THREE.CylinderGeometry(0.42, 0.52, 0.9, 16, 1, true); nz.rotateX(Math.PI / 2); add(new THREE.Mesh(nz, metal), 0, -0.25, -7.9);
+			add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.4, 2.2), dark), 0.45, 0.55, 3.1).visible = false;
+			[-1, 1].forEach(function (sx) { var tk = new THREE.CylinderGeometry(0.28, 0.28, 3.4, 10); tk.rotateX(Math.PI / 2); add(new THREE.Mesh(tk, grey), sx * 2.4, A.wingY - 0.45, -0.7); cyl([sx * 2.4, A.wingY - 0.3, -0.2], [sx * 2.4, A.wingY - 0.05, -0.2], 0.05, grey); }); /* drop tanks */
+		} else {
+			/* cabin windows (a strip of little ones), cheatline, flight-deck windows, low swept wings with winglets, two engines, T-less tail */
+			var winTex = canvasTex(1024, 16, function (x, w, h) { x.fillStyle = "#f4f6f8"; x.fillRect(0, 0, w, h); x.fillStyle = "#1c2a3a"; for (var k = 0; k < 44; k++) { var cx = 10 + k * 23.1; if (k === 6 || k === 30) continue; x.beginPath(); x.ellipse(cx, h / 2, 5, 6.5, 0, 0, 6.283); x.fill(); } });
+			var wm = new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.4, metalness: 0.2 }); wm.color.set(color);
+			[-1, 1].forEach(function (sx) { var pl = new THREE.Mesh(new THREE.PlaneGeometry(27, 0.42), wm); pl.rotation.y = sx * Math.PI / 2; add(pl, sx * 1.83, 0.62, 1.0); add(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 33), trim), sx * 1.89, -0.12, -0.5); });
+			[-1, 1].forEach(function (sx) { var fw = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.36, 1.3), glass); fw.rotation.y = sx * 0.32; add(fw, sx * 0.88, 0.95, 18.0); ckHide.push(fw); });
+			var ws = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.38, 0.03), glass); ws.rotation.x = -0.75; add(ws, 0, 1.05, 18.62); ckHide.push(ws);
+			var wp = [[1.5, 3.2], [16.6, -3.9], [17.9, -4.5], [17.9, -5.4], [1.5, -2.6]], wl2 = plate(wp, 0.34, "y", grey), wr2 = plate(mirror(wp), 0.34, "y", grey);
+			wl2.position.y = wr2.position.y = A.wingY; wl2.rotation.z = 0.08; wr2.rotation.z = -0.08; wl2.receiveShadow = wr2.receiveShadow = true;
+			[-1, 1].forEach(function (sx) { var wlt = plate([[-4.3, 0], [-5.5, 2.3], [-5.95, 2.3], [-5.5, 0]], 0.06, "x", trim); wlt.position.set(sx * 17.9, A.wingY + 1.43, 0); }); /* winglets */
+			add(new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 6.5), grey), 0, A.wingY - 0.15, 0.3); /* wing box / belly fairing */
+			[-1, 1].forEach(function (sx) {
+				var nc = new THREE.CylinderGeometry(0.98, 0.86, 3.8, 20, 1, true); nc.rotateX(Math.PI / 2); add(new THREE.Mesh(nc, grey), sx * 5.1, -1.85, 3.3);
+				var fan = new THREE.CircleGeometry(0.92, 20); add(new THREE.Mesh(fan, dark), sx * 5.1, -1.85, 5.15);
+				var cone = new THREE.ConeGeometry(0.45, 1.0, 14); cone.rotateX(-Math.PI / 2); add(new THREE.Mesh(cone, metal), sx * 5.1, -1.85, 1.05);
+				add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 2.6), grey), sx * 5.1, -1.05, 2.4); /* pylon */
+				add(new THREE.Mesh(new THREE.TorusGeometry(0.93, 0.07, 6, 20), trim), sx * 5.1, -1.85, 5.2);
+			});
+			var hs2 = [[0.5, -15.0], [6.4, -18.3], [6.4, -19.1], [0.5, -19.2]], hl2 = plate(hs2, 0.12, "y", grey), hr2 = plate(mirror(hs2), 0.12, "y", grey);
+			hl2.position.y = hr2.position.y = A.tail[1]; hl2.rotation.z = 0.12; hr2.rotation.z = -0.12;
+			surf.elev = hinge(0, A.tail[1], -19.1, 11.6, 0.06, 0.45, grey);
+			var fin = plate([[-13.2, 1.6], [-18.2, 8.6], [-20.0, 8.6], [-20.2, 1.4]], 0.18, "x", trim);
+			surf.rud = hinge(0, 5.0, -20.1, 0.1, 6.6, 0.7, trim);
+			/* "MES AIR" on the fin: our own name, no airline's */
+			var lt = canvasTex(256, 128, function (x, w, h) { x.clearRect(0, 0, w, h); x.fillStyle = "#ffffff"; x.font = "bold 56px system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("MES", w / 2, h * 0.36); x.font = "bold 34px system-ui, sans-serif"; x.fillText("AIR", w / 2, h * 0.76); });
+			var lm = new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false });
+			[-1, 1].forEach(function (sx) { var lp = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), lm); lp.rotation.y = sx * Math.PI / 2; lp.position.set(sx * 0.1, 5.4, -18.2); lp.castShadow = false; g.add(lp); });
+			var te = function (x) { return -2.6 - (x - 1.5) / 16.4 * 2.8; };
+			surf.ailL = hinge(13.6, A.wingY + 0.95, te(13.6), 3.8, 0.08, 0.6, grey); surf.ailR = hinge(-13.6, A.wingY + 0.95, te(13.6), 3.8, 0.08, 0.6, grey);
+			surf.flapL = hinge(7.2, A.wingY + 0.45, te(7.2), 9.0, 0.1, 0.9, grey); surf.flapR = hinge(-7.2, A.wingY + 0.45, te(7.2), 9.0, 0.1, 0.9, grey);
+		}
+		/* landing gear: legs + four wheels (the two at the nose close together) */
+		var tyre = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 }), rim = mat("#c8ccd2", { metalness: 0.8, roughness: 0.3 }), wheels = [], wy = d.ry - d.rest;
+		[[d.wxf, d.wf], [-d.wxf, d.wf], [d.wx, d.wb], [-d.wx, d.wb]].forEach(function (p, wi) {
+			var piv = new THREE.Group(), spin = new THREE.Group(), nw = !fighter && wi > 1 ? 2 : 1;
+			for (var k = 0; k < nw; k++) { /* the airliner's main legs carry two wheels side by side */
+				var tg = new THREE.CylinderGeometry(d.wr, d.wr, d.ww, 16, 1); tg.rotateZ(Math.PI / 2); var t = new THREE.Mesh(tg, tyre); t.castShadow = true; t.position.x = nw > 1 ? (k ? 0.5 : -0.5) * (d.ww + 0.12) : 0; spin.add(t);
+				var rg = new THREE.CylinderGeometry(d.wr * 0.55, d.wr * 0.55, d.ww + 0.02, 10, 1); rg.rotateZ(Math.PI / 2); var rr = new THREE.Mesh(rg, rim); rr.position.x = t.position.x; spin.add(rr);
+			}
+			piv.add(spin); piv.position.set(p[0], wy, p[1]); g.add(piv); wheels.push({ piv: piv, spin: spin });
+		});
+		cyl([0, d.ry + 0.4, d.wf], [0, wy, d.wf], fighter ? 0.06 : 0.12, metal);
+		[-1, 1].forEach(function (sx) { cyl([sx * (fighter ? 0.5 : 2.4), d.ry + 0.5, d.wb], [sx * d.wx, wy, d.wb], fighter ? 0.06 : 0.14, metal); });
+		var lightF = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3c4, emissiveIntensity: 1.2 }), lightR = new THREE.MeshStandardMaterial({ color: 0x550000, emissive: 0xff2222, emissiveIntensity: 0.6 });
+		add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mat("#ff3030", { emissive: 0xff2020, emissiveIntensity: 1.5 })), A.tipX, A.wingY + (fighter ? 0 : 1.45), A.tipZ);
+		add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mat("#30ff60", { emissive: 0x20ff50, emissiveIntensity: 1.5 })), -A.tipX, A.wingY + (fighter ? 0 : 1.45), A.tipZ);
+		add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.06), lightF), A.landL[0], A.landL[1], A.landL[2]);
+		if (!fighter) add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.06), lightF), -A.landL[0], A.landL[1], A.landL[2]);
+		add(new THREE.Mesh(new THREE.SphereGeometry(fighter ? 0.08 : 0.16, 8, 6), lightR), 0, A.beacon[0], A.beacon[1]);
+		var flame = new THREE.Mesh(new THREE.ConeGeometry(A.flameR || 0.1, A.flameL || 0.1, 14), new THREE.MeshBasicMaterial({ color: 0xffa04a, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
+		flame.rotation.x = -Math.PI / 2; flame.position.set(0, -0.25, A.flameZ); flame.visible = false; g.add(flame);
+		if (fighter) { var core = new THREE.Mesh(new THREE.ConeGeometry(A.flameR * 0.55, A.flameL * 0.6, 12), new THREE.MeshBasicMaterial({ color: 0x9fc8ff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })); core.position.y = A.flameL * 0.15; flame.add(core); }
+		dents.forEach(function (m) { m.userData.orig = m.geometry.attributes.position.array.slice(); });
+		var keepP = dents.concat([flame], ckHide); Object.keys(surf).forEach(function (k) { [].concat(surf[k]).forEach(function (o) { if (o && o.isObject3D) keepP.push(o); }); });
+		g.children.forEach(function (o) { if (o.material && o.material.map) keepP.push(o); }); /* texture planes keep their own material */
+		wheels.forEach(function (w) { if (w.spin) mergeStatic(w.spin); }); mergeStatic(g, keepP);
+		var ck = buildPlaneCockpit(d, g, [fus].concat(ckHide));
+		return { group: g, wheels: wheels, dents: dents, flame: flame, paint: paint, lightF: lightF, lightR: lightR, surf: surf, ck: ck };
+	}
 	/* ---------- aircraft mesh (low-poly, body axes: +Z nose, +Y up, +X left wing) ----------
 	   returns the same parts as a car (wheels with piv / spin, dents, flame, lights) plus surf = moving control surfaces + propeller */
 	function makePlaneMesh(d, color) {
+		if (d.kind) return makeBigPlaneMesh(d, color);
 		var A = d.fly, jet = !!A.jet, g = new THREE.Group(), dents = [];
 		var paint = carPaint(color);
 		var trim = mat(jet ? "#e8eef5" : "#b3261e", { metalness: 0.3, roughness: 0.45 }), dark = mat("#22262c", { roughness: 0.6, metalness: 0.4 });
@@ -1316,7 +1441,7 @@
 	function setTraffic(n) {
 		if (DF && DF.solo) dfStop(false, true);
 		n = Math.max(0, Math.min(12, n | 0));
-		var ai = cars.filter(function (c, i) { return i !== player; });
+		var ai = cars.filter(function (c, i) { return i !== player && !c.flee; });
 		while (ai.length > n) { var c = ai.pop(); removeCar(c); cars.splice(cars.indexOf(c), 1); }
 		player = cars.findIndex(function (c) { return !c.ai; }); if (player < 0) player = 0;
 		var types = W.stars ? ["rover", "buggy", "kart", "monster"] : ["sports", "sedan", "police", "suv", "taxi", "muscle", "truck", "rally", "hatch", "buggy", "race", "van", "kart", "monster", "ambulance", "bus", "limo", "fire"];
@@ -1329,7 +1454,7 @@
 	function resetCar(c, here) {
 		var t = c.body.translation(), r = c.body.rotation();
 		var yaw = Math.atan2(2 * (r.w * r.y + r.x * r.z), 1 - 2 * (r.y * r.y + r.x * r.x));
-		var p = here ? { x: t.x, z: t.z, yaw: yaw } : c.d.fly && !c.ai ? planeStart() : startPose(c.id);
+		var p = here ? { x: t.x, z: t.z, yaw: yaw } : c.d.fly && !c.ai ? planeStart(c.type) : startPose(c.id);
 		c.body.setTranslation({ x: p.x, y: Math.max(hAt(p.x, p.z), here ? t.y - 1 : -1e9) + c.d.wr + c.d.rest - c.d.ry + (here ? 1.2 : 0.4), z: p.z }, true);
 		c.body.setRotation(qYaw(p.yaw), true); c.body.setLinvel({ x: 0, y: 0, z: 0 }, true); c.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
 		c.lastV = null; c.upsideT = 0; c.air = null; c.born = simT;
@@ -1525,6 +1650,7 @@
 	}
 	/* Restart: every car back to its start spot, fully repaired, gravity flip and pause ended (T). Repair: the car you drive, where it is (X). */
 	function restartAll() {
+		if (MS) { msStart(MS.m.id); return; } /* T during a mission = start it again */
 		if (RG) { if (RG.race) rgRespawn(); else rgStart(RG.id); return; } /* T during a ring course = fly it again (in a race: back to the last ring) */
 		if (DF) { if (DF.solo) dfStop(false); else { toast("Restart is off during an online dogfight"); return; } }
 		if (replay) replayStop(true);
@@ -1626,6 +1752,12 @@
 		if (c.d.fly) return { th: 0, br: 1, st: 0, hb: 1, boost: 0, pit: 0, rol: 0, yaw: 0, thrD: -1, brk: 1 }; /* a plane nobody flies: engine off, brakes on */
 		var t = c.body.translation(), f = fwdOf(c), yaw = Math.atan2(f.x, f.z), v = c.veh.currentVehicleSpeed(), d = c.d;
 		var me = cars[player], target, mode = S.ai;
+		if (c.flee) { /* a mission's speeding car: round the track (or the road / cruise path) flat out, weaving when the police are close */
+			var tg = aiTarget(t.x, t.z, Math.sin(simT * 0.7) * 0.8, 18 + Math.abs(v) * 0.9), fo = C.aiDrive({ x: t.x, z: t.z, yaw: yaw, v: v }, tg.x, tg.z, { vmax: c.flee.v * Math.sqrt(wx().grip), aggr: true });
+			if (c.revT > 0) { c.revT -= dt; return { th: 0, br: 1, st: -fo.steer, hb: 0, boost: 0, rev: true }; }
+			if (Math.abs(v) < 0.8 && fo.throttle > 0.3) { c.stuckT += dt; if (c.stuckT > 2.2) { c.stuckT = 0; c.revT = 1.4; } } else c.stuckT = 0;
+			return { th: fo.throttle, br: fo.brake, st: fo.steer, hb: 0, boost: Math.abs(fo.ang || 0) < 0.12 ? 1 : 0 };
+		}
 		if (mode === "park") return { th: 0, br: 0.4, st: 0, hb: 1, boost: 0 };
 		if (mode === "chase" && me !== c) { var mt = me.body.translation(), mv = me.body.linvel(); target = { x: mt.x + mv.x * 0.6, z: mt.z + mv.z * 0.6 }; }
 		else target = aiTarget(t.x, t.z, c.lane, 16 + Math.abs(v) * 0.8);
@@ -1664,18 +1796,18 @@
 		var ap = null;
 		var dc = c.dfCmd && c.dfAi ? c.dfCmd : null;
 		if (me && S.pEasy !== false && !c.dfDown && W.rho > 0 && Math.abs(gravity) > 0.05) {
-			if (F.spd == null) F.spd = 0.15;
+			if (F.spd == null) F.spd = d.kind === "airliner" ? 0 : 0.15;
 			if (inp.thrD) F.spd = Math.max(0, Math.min(1, F.spd + inp.thrD * 0.4 * dt));
 			var fv = new THREE.Vector3(0, 0, 1).applyQuaternion(q), uv = new THREE.Vector3(0, 1, 0).applyQuaternion(q), at = C.attitude(fv, uv), Vb = vb.length();
 			var cIn = -(inp.pit || 0) * (S.pinv ? -1 : 1);
 			ap = C.easyPilot(F.ap || (F.ap = {}), { pitch: at.pitch, bank: at.bank, V: Vb, vs: lv.y, alpha: Math.atan2(-vb.y, Math.max(0.5, vb.z)), q: -wb.x, p: wb.z, beta: Vb > 1 ? Math.asin(Math.max(-1, Math.min(1, vb.x / Vb))) : 0,
-				agl: planeAgl(c, t), aglA: aheadClear(c, t, lv), y: t.y, ground: !!c.anyContact, vs0: C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0), vRot: A.vRot * Math.sqrt(C.AIR_EARTH / W.rho) * Math.sqrt(Math.abs(gravity) / 9.81), top: C.topSpeed(A, d.mass, Math.abs(gravity), W.rho), aLim: A.aS + A.flap[F.flap][2] },
-				{ climb: cIn, turn: inp.rol || 0, spd: F.spd, go: toffPress, brk: inp.brk, bankMax: c.dfId ? 70 : RG ? 65 : 40, race: !!RG }, dt);
+				agl: planeAgl(c, t), aglA: aheadClear(c, t, lv), y: t.y, ground: !!c.anyContact, vs0: C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0), vRot: A.vRot * Math.sqrt(C.AIR_EARTH / W.rho) * Math.sqrt(Math.abs(gravity) / 9.81), top: C.topSpeed(A, d.mass, Math.abs(gravity), W.rho), aLim: A.aS + A.flap[F.flap][2], vsL: A.sb ? C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 2) : 0, ezK: A.ezK, ezQ: A.ezQ },
+				{ climb: cIn, turn: inp.rol || 0, spd: F.spd, go: toffPress, brk: inp.brk, bankMax: c.dfId ? 70 : RG ? 65 : MS && c.d.kind ? 55 : MS ? 50 : 40, race: !!RG }, dt);
 			if (me) toffPress = false;
 			F.elev = C.ease(F.elev, ap.elev, 8, dt); F.ail = C.ease(F.ail, ap.ail, 8, dt); F.rud = C.ease(F.rud, ap.rud, 6, dt);
 			F.thr = C.ease(F.thr, ap.thr, 0.8, dt);
 			if (F.flap !== ap.flap) { F.flap = ap.flap; syncPlaneTouch(); }
-			F.brk = ap.brk || inp.brk ? 1 : 0; F.toff = ap.toff;
+			F.brk = ap.brk || inp.brk ? 1 : 0; F.toff = ap.toff; F.sb = C.ease(F.sb || 0, ap.sb || 0, 1.5, dt);
 			if (flapPress) flapPress = false;
 		} else if (dc && !c.dfDown && dc.aim) {
 			/* a computer pilot in a dogfight: real stick and throttle from C.dfPilot (the aim point moves on with its target between decisions) */
@@ -1698,7 +1830,7 @@
 		if (c.dfDown) { F.ap = null; F.elev = 0.45; F.ail = c.dfSpin || 1; F.rud = 0.4; F.thr = 0; F.brk = 0; }
 		if (c.damage < 100) F.dead = false;
 		if (c.damage >= 100 && !F.dead) { F.dead = true; if (me && !c.dfId) toast("💥 The engine is wrecked: glide down and land (🔧 Repair = X)"); }
-		var thrEff = F.dead ? 0 : F.thr * (1 - dmg * 0.5);
+		var thrEff = F.dead || c.noEngine ? 0 : F.thr * (1 - dmg * 0.5);
 		/* wheels: nose-wheel steering (rudder, and the aileron keys too while on the ground), brakes on the main wheels */
 		var v = c.veh.currentVehicleSpeed(), grip = gripOf(d) * wx().grip;
 		var steerIn = Math.max(-1, Math.min(1, ap && c.anyContact ? (inp.rol || 0) * 0.8 : F.rud + (c.anyContact ? F.ail * 0.7 : 0)));
@@ -1714,7 +1846,7 @@
 			c.veh.setWheelBrake(i, (F.brk || thrEff < 0.02) && Math.abs(v) < 1.2 ? d.mass * 0.004 : 0);
 		}
 		/* the air: velocity and turn rate in the plane's own axes -> lift, drag, thrust and turning moments -> back to world axes */
-		var o = C.aero(A, { x: vb.x, y: vb.y, z: vb.z }, { x: wb.x, y: wb.y, z: wb.z }, { elev: F.elev, ail: F.ail, rud: F.rud, flap: F.flap, thr: thrEff }, W.rho, dt, A.I);
+		var o = C.aero(A, { x: vb.x, y: vb.y, z: vb.z }, { x: wb.x, y: wb.y, z: wb.z }, { elev: F.elev, ail: F.ail, rud: F.rud, flap: F.flap, thr: thrEff, sb: ap ? F.sb || 0 : 0 }, W.rho, dt, A.I);
 		F.o = o;
 		var fw = planeV3.a.set(o.F.x, o.F.y, o.F.z).applyQuaternion(q);
 		c.body.resetForces(true); c.body.resetTorques(true);
@@ -1722,8 +1854,9 @@
 		c.body.addForce({ x: fw.x - lv.x * roll, y: fw.y, z: fw.z - lv.z * roll }, true);
 		var tw = planeV3.b.set(o.T.x, o.T.y, o.T.z).applyQuaternion(q); c.body.addTorque({ x: tw.x, y: tw.y, z: tw.z }, true);
 		c.anyContact = anyContact; c.airT = anyContact ? 0 : (c.airT || 0) + dt;
-		c.in = { th: thrEff, br: F.brk, st: 0, hb: 0, boost: thrEff > 0.95 && A.jet ? 1 : 0 };
-		c.flame.visible = !!A.jet && thrEff > 0.9;
+		c.in = { th: thrEff, br: F.brk, st: 0, hb: 0, boost: (A.Tab ? C.afterburner(A, thrEff) : thrEff > 0.95 && A.jet && !d.kind) ? 1 : 0 };
+		c.flame.visible = A.Tab ? C.afterburner(A, thrEff) : !!A.jet && !A.flameL && A.flameR !== 0 && thrEff > 0.9;
+		if (A.Tab && c.flame.visible) c.flame.scale.set(1, 0.85 + Math.random() * 0.3, 1);
 		c.lightR.emissiveIntensity = (simT % 1.2) < 0.12 ? 4 : 0.3; c.lightF.emissiveIntensity = dayK < 0.45 || F.flap ? 4 : 1;
 		if (me) planeEvents(c, t, lv, dt);
 	}
@@ -1736,6 +1869,7 @@
 		} else if (c.anyContact && F.air) {
 			F.air = false;
 			var sink = Math.max(0, -F.lastVy), tf = simT - F.t0, dist = Math.hypot(t.x - F.x0, t.z - F.z0);
+			if (MS) MS.touch = { sink: sink, rw: W.track ? C.onRunway(t.x, t.z, 4) : null };
 			if (tf > 1.5) {
 				var grade = C.landingRate(sink), rw = W.track && C.onRunway(t.x, t.z) ? " on the runway" : "";
 				if (sink >= 6 && S.damage) { c.damage = Math.min(100, c.damage + (sink - 5) * 12); dent(c, new THREE.Vector3(0, -c.d.h / 2, 0), new THREE.Vector3(0, 1, 0), sink); sfx("crash", Math.min(1, sink / 12)); shake = Math.min(1, sink / 12); }
@@ -1951,6 +2085,7 @@
 		phys.step(eventQ);
 		if (DF) dfStep(dt, pin);
 		if (RG) rgStep(dt);
+		if (MS) msStep(dt);
 		cars.forEach(energyGuard);
 		nanGuard();
 		padTick(dt);
@@ -2038,6 +2173,7 @@
 		if (!air && c.air) {
 			var tAir = simT - c.air.t0, dist = Math.hypot(t.x - c.air.x, t.z - c.air.z);
 			var st = C.stuntName(c.air.p, c.air.yw, c.air.r), upright = upOf(c).y > 0.5;
+			if (MS && tAir > 0.3) MS.air = { t: tAir, dist: dist, flip: !!st.name && upright };
 			if (st.name) {
 				var best = "";
 				if (upright && st.turns > (REC.stuntTurns || 0)) { REC.stuntTurns = st.turns; REC.stunt = st.name; saveRec(); best = " · new stunt record!"; }
@@ -2328,7 +2464,7 @@
 	/* a fresh plane 150 m up, already flying, over the runway (or the middle of the world) */
 	function airStart() {
 		var c = cars[player], type = c && c.d.fly ? c.type : S.plane && C.isPlane(S.plane) ? S.plane : "plane", A = C.CARS[type].fly;
-		var st = planeStart(), y = hAt(st.x, st.z) + 150, v = W.rho ? Math.max(A.vRot * 1.7, C.stallSpeed(A, C.CARS[type].mass, Math.abs(gravity), W.rho, 0) * 1.4) : A.vRot;
+		var st = planeStart(type), y = hAt(st.x, st.z) + 150, v = W.rho ? Math.max(A.vRot * 1.7, C.stallSpeed(A, C.CARS[type].mass, Math.abs(gravity), W.rho, 0) * 1.4) : A.vRot;
 		if (!c.d.fly) { S.lastCar = S.car || null; S.car = type; S.plane = type; save(); $("cs-car").value = type; syncUrl(); }
 		var nc = makeCar(type, null, { x: st.x, z: st.z, yaw: st.yaw, y: y, v: v, thr: 0.75 }, true);
 		removeCar(c); cars[player] = nc; nc.id = player; camSnap = true; lapReset(); ghostKey = ""; updateHud(true);
@@ -2466,6 +2602,7 @@
 		fkeysFill(); setPEasy(S.pEasy !== false, true);
 	}
 	function dfStartSolo() {
+		if (MS && !MS.df) msStop(true);
 		if (NET && NET.live) { if (NET.host) dfOnlineStart(); else toast("In an online room the host starts the dogfight"); return; }
 		if (!dfCanFly(dfType())) { dfNoAir(); return; }
 		if (DF) dfStop(false, true);
@@ -2493,7 +2630,7 @@
 		cars.forEach(function (c) { c.dfId = null; c.dfDown = 0; c.dfAi = null; c.dfCmd = null; c.gunFiring = false; });
 		if (phys) setTraffic(S.traffic);
 		dfDraw();
-		if (show) dfResults(was); else $("cs-dfres").hidden = true;
+		if (show) dfResults(was); else { $("cs-dfres").hidden = true; if (MS && MS.df) { MS.df = false; msStop(true); toast("Mission ended"); } }
 		fkeysFill(); netUi(); updateHud(true);
 		$("cs-dfgo").textContent = "⚔️ Start a dogfight";
 		if (!quiet && !show) toast("Dogfight over");
@@ -2501,6 +2638,7 @@
 	/* the world was rebuilt under it (world / map change): forget the round, the cars are new anyway */
 	function dfAbort() { if (!DF) return; DF = null; root.classList.remove("cs-dfon"); $("cs-df").hidden = true; dfDraw(); }
 	function dfResults(was) {
+		if (MS && MS.df && was.solo) { var mk = (was.board.rows[dfMyIdOf(was)] || { k: 0 }).k; $("cs-dfres").hidden = true; msDfEnd(mk); return; }
 		var rows = C.dfOrder(was.board), el = $("cs-dfres");
 		if (!rows.length) { el.hidden = true; return; }
 		var top = rows[0], tie = rows.length > 1 && rows[1].k === top.k && rows[1].d === top.d;
@@ -2752,11 +2890,12 @@
 	   a pop ring for the pass / miss flash and a dashed line through the next ones. Ring maths, scoring and the course layouts are in lib.js. */
 	var RG = null, RGV = null, RG_SHOW = 7;
 	function rgCourseId() { return C.RINGS[S.rgCourse] ? S.rgCourse : "easy"; }
-	function rgPlaneOf(id) { return S.rgPlane === "plane" || S.rgPlane === "jet" ? S.rgPlane : C.RINGS[id].plane; }
+	function rgPlaneOf(id) { return S.rgPlane && C.isPlane(S.rgPlane) ? S.rgPlane : C.RINGS[id].plane; }
 	function rgSeed(id) { return C.RINGS[id].mode === "endless" ? (Math.random() * 1e9) >>> 0 : (W.seed * 1000 + C.RING_ORDER.indexOf(id) * 37 + 5) >>> 0; }
 	/* o (online ring race): {seed, plane, race: {id, goAt}} = the same course for everyone, planes held in a line behind ring 1 until the countdown ends */
 	function rgStart(id, o) {
 		o = o || {};
+		if (MS) msStop(true);
 		id = C.RINGS[id] ? id : rgCourseId(); if (!o.race) { S.rgCourse = id; save(); }
 		var type = o.plane || rgPlaneOf(id);
 		if (!dfCanFly(type)) { toast("Rings need air to fly in and some gravity: try the Earth track (the Moon has no air, and Mars' is too thin for the light plane)"); return; }
@@ -2764,15 +2903,15 @@
 		if (!o.race && RGRACE) { toast("A ring race is on: the host ends it from the 🌐 box"); return; }
 		if (replay) replayStop(true);
 		if (paused) togglePause();
-		var course = C.ringCourse(id, ter, o.seed != null ? o.seed : rgSeed(id)), r0 = course.rings[0], A = C.CARS[type].fly, back = type === "jet" ? 520 : 300;
-		var vs0 = C.stallSpeed(A, C.CARS[type].mass, Math.abs(gravity), W.rho, 0), v = type === "jet" ? vs0 * 1.9 : Math.max(A.vRot * 1.7, vs0 * 1.5);
+		var course = C.ringCourse(id, ter, o.seed != null ? o.seed : rgSeed(id)), r0 = course.rings[0], A = C.CARS[type].fly, fast = !!A.jet, back = fast ? (type === "jet" ? 520 : 700) : 300;
+		var vs0 = C.stallSpeed(A, C.CARS[type].mass, Math.abs(gravity), W.rho, 0), v = type === "jet" || type === "fighter" ? vs0 * 1.9 : fast ? vs0 * 1.45 : Math.max(A.vRot * 1.7, vs0 * 1.5);
 		var spot = C.ringRaceSpot(o.race && NET ? NET.slot : 0); back += spot.back;
 		var px = r0.x - r0.nx * back, pz = r0.z - r0.nz * back, py = Math.max(r0.y - r0.ny * back + spot.up, hAt(px, pz) + 30), yaw = Math.atan2(r0.nx, r0.nz);
 		var c = cars[player];
 		if (!c.d.fly || c.type !== type) { if (!c.d.fly) S.lastCar = S.car || null; S.car = type; S.plane = type; save(); $("cs-car").value = type; syncUrl(); }
 		var nc = makeCar(type, null, { x: px, z: pz, yaw: yaw, y: py, v: v, thr: 0.8 }, true);
 		removeCar(c); cars[player] = nc; nc.id = player; camSnap = true; lapReset(); ghostKey = "";
-		if (nc.fly) nc.fly.spd = type === "jet" ? 0.04 : 0.35; /* the jet at ~90 m/s: faster and its turning circle is wider than the loop */
+		if (nc.fly) nc.fly.spd = fast ? 0.04 : 0.35; /* the jet at ~90 m/s: faster and its turning circle is wider than the loop */
 		var key = C.ringKey(id, S.world, type, easyOn());
 		RG = { id: id, course: course, st: C.ringNew(course), type: type, key: key, pp: null, ghostRec: [], ghost: null, popT: -9, popMiss: false, popI: -1, lastMsgT: -9, race: o.race || null, hold: { x: px, y: py, z: pz, yaw: yaw, v: v } };
 		if (!course.endless) { try { RG.ghost = JSON.parse(localStorage.getItem(GKEY + key)); } catch (e) { RG.ghost = null; } }
@@ -2826,10 +2965,10 @@
 	/* back in the air just before the next ring, at the course's speed (a crash, or lost): the clock keeps running */
 	function rgRespawn() {
 		if (!RG || (RG.race && !RG.race.go)) return;
-		var g = RG.course.rings[Math.min(RG.st.i, RG.course.rings.length - 1)], c = cars[player], back = RG.type === "jet" ? 260 : 160;
+		var g = RG.course.rings[Math.min(RG.st.i, RG.course.rings.length - 1)], c = cars[player], back = C.CARS[RG.type].fly.jet ? (RG.type === "jet" ? 260 : 380) : 160;
 		var x = g.x - g.nx * back, z = g.z - g.nz * back, y = Math.max(g.y - g.ny * back, hAt(x, z) + 25), yaw = Math.atan2(g.nx, g.nz);
 		var nc = makeCar(RG.type, null, { x: x, z: z, yaw: yaw, y: y, v: RG.hold.v, thr: 0.8 }, true);
-		removeCar(c); cars[player] = nc; nc.id = player; if (nc.fly) nc.fly.spd = RG.type === "jet" ? 0.04 : 0.35;
+		removeCar(c); cars[player] = nc; nc.id = player; if (nc.fly) nc.fly.spd = C.CARS[RG.type].fly.jet ? 0.04 : 0.35;
 		RG.pp = null; camSnap = true; updateHud(true); toast("↺ Back before ring " + (RG.st.i + 1) + " (the clock kept running)");
 	}
 	function rgFlash(msg, kind) { var el = $("cs-rgmsg"); el.textContent = msg; el.className = "cs-rgmsg show cs-rg" + kind; clearTimeout(rgFlash.t); rgFlash.t = setTimeout(function () { el.classList.remove("show"); }, 1300); }
@@ -2967,7 +3106,7 @@
 	/* the plane card + 🚗 popover controls */
 	function rgFillUi() {
 		root.querySelectorAll("[data-rgcourse]").forEach(function (sel) { if (!sel.options.length) sel.innerHTML = C.RING_ORDER.map(function (k) { return '<option value="' + k + '">' + C.RINGS[k].name + "</option>"; }).join(""); sel.value = rgCourseId(); });
-		root.querySelectorAll("[data-rgplane]").forEach(function (sel) { if (!sel.options.length) sel.innerHTML = '<option value="">Course\'s plane</option><option value="plane">Light plane</option><option value="jet">Stunt jet</option>'; sel.value = S.rgPlane || ""; });
+		root.querySelectorAll("[data-rgplane]").forEach(function (sel) { if (!sel.options.length) sel.innerHTML = '<option value="">Course\'s plane</option>' + C.PLANE_ORDER.map(function (k) { return '<option value="' + k + '">' + C.CARS[k].name + "</option>"; }).join(""); sel.value = S.rgPlane || ""; });
 		var id = rgCourseId(), d = $("cs-rgdesc"), key = C.ringKey(id, S.world, rgPlaneOf(id), easyOn()), b = REC.rings && REC.rings[key];
 		if (d) d.textContent = C.RINGS[id].desc + (b ? " Your best here: " + (C.RINGS[id].mode === "endless" ? b.s + " points" : C.fmtLap(b.t) + ", " + b.s + " points") + "." : "");
 		rgButtons();
@@ -2985,6 +3124,274 @@
 		rgFillUi();
 	}
 
+	/* ===================== missions (2026-12-14) =====================
+	   C.MISSIONS = the list (lib.js). MS = the mission being played: {m, plan, st, goAt (countdown end), pp (last position), touch / air
+	   (events from planeEvents / trackAir for the next tick), flee (the chase car), df}. Progress (stars, best time) in localStorage MPKEY. */
+	var MPKEY = "mes-car-sandbox:missions", MP = load(MPKEY, { p: {}, all: false }); if (!MP.p) MP.p = {};
+	function saveMP() { try { localStorage.setItem(MPKEY, JSON.stringify(MP)); } catch (e) { /* storage full */ } }
+	var MS = null, MSV = null, MS_LAST = null;
+	function msPose(m) {
+		var st = m.start, d = C.CARS[m.car];
+		if (st && st.air) return { x: st.air.x, z: st.air.z, yaw: st.air.yaw, y: Math.max(st.air.y, hAt(st.air.x, st.air.z) + 40), v: st.air.v, thr: 0.6 };
+		if (st === "air") { var p0 = planeStart(m.car), A = d.fly, vs = C.stallSpeed(A, d.mass, Math.abs(gravity), W.rho, 0); return { x: p0.x + 300, z: p0.z, yaw: p0.yaw, y: hAt(p0.x + 300, p0.z) + 220, v: vs * 1.6, thr: 0.8 }; }
+		if (st === "runway" || d.fly) return planeStart(m.car);
+		return startPose(0);
+	}
+	function msStart(id) {
+		var m = C.mission(id); if (!m) return;
+		if (NET && NET.live) { toast("Missions are for playing alone: leave the online room first"); return; }
+		if (!C.missionUnlocked(MP.p, m.ch, MP.all)) { toast("🔒 Earn more stars to open this chapter"); return; }
+		if (RG) rgStop(false, true); if (DF) dfStop(false, true); if (MS) msAbort();
+		if (replay) replayStop(true); if (paused) togglePause(); if (edOpen) edClose();
+		$("cs-msres").hidden = true; $("cs-mlist").hidden = true; $("cs-rgres").hidden = true; $("cs-dfres").hidden = true;
+		/* the mission's world at its normal gravity, the mission's vehicle */
+		if (S.world !== m.world || S.g != null) { S.world = m.world; S.g = null; $("cs-world").value = S.world; $("cs-wdesc").textContent = C.WORLDS[S.world].desc; buildWorld(); }
+		if (C.isPlane(m.car)) { if (!C.isPlane(S.car)) S.lastCar = S.car || null; S.plane = m.car; } else S.lastCar = m.car;
+		S.car = m.car; save(); $("cs-car").value = m.car; syncUrl();
+		var old = cars[player], pose = msPose(m), nc = makeCar(m.car, C.isPlane(m.car) ? null : S.color, pose, true);
+		removeCar(old); cars[player] = nc; nc.id = player; camSnap = true; lapReset(); ghostKey = ""; lampReset();
+		cars.forEach(function (c) { if (c !== nc && c.ai && !c.d.fly) resetCar(c, false); });
+		if (m.noEngine) { nc.noEngine = true; if (nc.fly) { nc.fly.thr = 0; nc.fly.spd = 0; } }
+		if (nc.fly) nc.fly.spd = nc.d.kind === "airliner" ? 0 : pose.v ? (nc.d.fly.jet ? 0.05 : 0.3) : nc.fly.spd;
+		var plan = C.missionPlan(m, ter);
+		MS = { m: m, plan: plan, st: C.missionNew(m, plan), goAt: pose.v ? 0 : simT + 3, pp: null, touch: null, air: null, flee: null, cd: 3, df: null };
+		if (m.chase) {
+			var tp = C.trackPoint(m.chase.ahead), fc = makeCar(m.chase.car, "#111418", { x: tp.x, z: tp.z, yaw: tp.dir }, false);
+			fc.flee = { v: m.chase.v }; cars.push(fc); fc.id = cars.length - 1; MS.flee = fc;
+		}
+		if (m.dogfight) {
+			var keep = { dfN: S.dfN, dfLvl: S.dfLvl, dfSec: S.dfSec, dfPlane: S.dfPlane };
+			S.dfN = m.dogfight.n; S.dfLvl = m.dogfight.lvl; S.dfSec = m.dogfight.sec; S.dfPlane = m.car;
+			MS.df = true; dfStartSolo(); Object.assign(S, keep); save();
+		}
+		msBuild(); root.classList.add("cs-mson"); $("cs-ms").hidden = false; hudFit();
+		initAudio(); msUi(); updateHud(true); msButtons();
+		if (nc.fly) setPEasy(S.pEasy !== false, true);
+		var best = MP.p[m.id];
+		msFlash(m.icon + " " + m.name, "bull", 1800);
+		toast(m.desc + (best ? " · your best: " + "★".repeat(best.s) + (best.t != null && m.stars.time ? " " + C.fmtLap(best.t) : "") : ""));
+	}
+	function msAbort() { if (!MS) return; var was = MS; MS = null; msClean(was); }
+	function msClean(was) {
+		root.classList.remove("cs-mson"); $("cs-ms").hidden = true; msHide(); msButtons();
+		if (was.flee) { var i = cars.indexOf(was.flee); if (i >= 0) { removeCar(was.flee); cars.splice(i, 1); player = cars.findIndex(function (c) { return !c.ai; }); if (player < 0) player = 0; cars.forEach(function (c, j) { c.id = j; }); } }
+		var me = cars[player]; if (me) me.noEngine = false;
+		if (was.df && DF) dfStop(false, true);
+	}
+	function msStop(quiet) { if (!MS) return; msAbort(); if (!quiet) toast("Mission ended"); updateHud(true); }
+	function msFlash(msg, kind, ms) { var el = $("cs-msmsg"); el.textContent = msg; el.className = "cs-rgmsg show cs-rg" + (kind || "ok"); clearTimeout(msFlash.t); msFlash.t = setTimeout(function () { el.classList.remove("show"); }, ms || 1300); }
+	function msButtons() { root.querySelectorAll("[data-msopen]").forEach(function (b) { b.classList.toggle("cs-on", !!MS); }); }
+	/* one physics step */
+	function msStep(dt) {
+		var c = cars[player]; if (!c) return;
+		if (c.type !== MS.m.car) { msStop(true); toast("Mission ended: you changed vehicle"); return; }
+		if (MS.goAt) {
+			var left = MS.goAt - simT;
+			if (left > 0) {
+				var cd = Math.ceil(left); if (cd !== MS.cd) { MS.cd = cd; msFlash(String(cd), "ok", 700); sfx("ring", 0.4); }
+				var lv0 = c.body.linvel(); c.body.setLinvel({ x: 0, y: Math.min(0, lv0.y), z: 0 }, true); c.body.setAngvel({ x: 0, y: 0, z: 0 }, true); return;
+			}
+			MS.goAt = 0; msFlash("GO!", "bull", 900); sfx("ring", 1);
+		}
+		var t = c.body.translation(), lv = c.body.linvel(), p = [t.x, t.y, t.z], pp = MS.pp; MS.pp = p;
+		if (pp && Math.abs(p[0] - pp[0]) + Math.abs(p[2] - pp[2]) > 150) pp = null; /* flew round the map edge */
+		var ft = MS.flee ? MS.flee.body.translation() : null;
+		var s = { t: simT, dt: dt, p: p, pp: pp, v: Math.hypot(lv.x, lv.y, lv.z), V: c.fly && c.fly.o ? c.fly.o.V : Math.hypot(lv.x, lv.y, lv.z), ground: !!c.anyContact, agl: c.d.fly ? planeAgl(c, t) : 0,
+			g: simT - (c.born || 0) > 1.5 ? c.gS : 0, touch: MS.touch, air: MS.air, chaseD: ft ? Math.hypot(ft.x - t.x, ft.z - t.z) : null, wreck: S.damage && c.damage >= 100 && simT - (c.born || 0) > 1 };
+		MS.touch = MS.air = null;
+		var ev = C.missionStep(MS.st, MS.m, MS.plan, s);
+		ev.forEach(function (e) {
+			if (e.t === "step") { sfx("ring", 0.8); msFlash(e.say || "✓", "ok"); if (MSV) MSV.at = -1; }
+			else if (e.t === "say") msFlash(e.say, "bull", 1600);
+			else if (e.t === "coin") { sfx("pop", 1); msFlash("🪙 " + e.n + " / " + MS.plan.coins.length, "bull", 900); }
+			else if (e.t === "goal") { sfx("pop", 1); msFlash("✓ " + e.label, "bull", 1600); }
+			else if (e.t === "touch" && !e.on) msFlash("Not on the runway: go round and try again", "miss", 2200);
+			else if (e.t === "done") msEnd(true);
+			else if (e.t === "fail") msEnd(false, e.why);
+		});
+	}
+	function msEnd(ok, why) {
+		var was = MS; MS = null; MS_LAST = was.m.id;
+		var st = was.st, m = was.m, best = MP.p[m.id] ? Object.assign({}, MP.p[m.id]) : null, better = false;
+		if (ok) { better = C.missionSave(MP.p, m, st, new Date().toISOString().slice(0, 10)); saveMP(); sfx("boost", 0.7); }
+		else sfx("thud", 0.8);
+		msClean(was); updateHud(true); msListFill();
+		var el = $("cs-msres"), stars = ok ? st.stars : 0;
+		$("cs-msrest").textContent = ok ? m.icon + " " + m.name + (better ? (best ? " · new best!" : " · done!") : "") : "✗ " + m.name + ": " + (why || "failed");
+		$("cs-msresstars").innerHTML = [1, 2, 3].map(function (k) { return '<span class="' + (k <= stars ? "cs-st-on" : "") + '" style="animation-delay:' + (k * 0.18) + 's">★</span>'; }).join("");
+		var rows = [];
+		if (ok && st.time != null) rows.push(["Time", C.fmtLap(st.time)]);
+		if (m.stars.time) rows.push(["Stars at", "★★★ under " + C.fmtLap(m.stars.time[0]) + " · ★★ under " + C.fmtLap(m.stars.time[1])]);
+		if (m.stars.land) { if (st.sink != null) rows.push(["Touchdown", st.sink.toFixed(1) + " m/s down · " + C.landingRate(st.sink)]); rows.push(["Stars at", "★★★ under 1.2 m/s · ★★ under 2.5"]); }
+		if (m.stars.kills) rows.push(["Kills", (st.kills || 0) + " (★ " + m.stars.kills.join(" / ") + ")"]);
+		if (m.goals) rows.push(["Tricks", m.goals.filter(function (g) { return st.goals[g.k]; }).map(function (g) { return g.label; }).join(", ") || "none"]);
+		if (best) rows.push(["Your best before", "★".repeat(best.s) + (best.t != null && m.stars.time ? " · " + C.fmtLap(best.t) : "")]);
+		rows.push(["All missions", "★ " + C.missionTotal(MP.p) + " of " + C.MISSIONS.length * 3]);
+		$("cs-msresl").innerHTML = rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + esc(String(r[1])) + "</td></tr>"; }).join("");
+		var nx = C.missionNext(m.id), open = C.missionUnlocked(MP.p, nx.ch, MP.all);
+		$("cs-msnext").textContent = open ? "Next: " + nx.icon + " " + nx.name : "🔒 " + nx.name; $("cs-msnext").dataset.id = nx.id; $("cs-msnext").disabled = !open;
+		$("cs-msagain").dataset.id = m.id; $("cs-msagain").textContent = ok && stars < 3 ? "↺ Go for " + (stars + 1) + " stars" : "↺ Play again";
+		el.hidden = false;
+	}
+	/* the dogfight's own round ended (C.missionDogfight decides the stars) */
+	function msDfEnd(kills) {
+		if (!MS || !MS.df) return;
+		var s = C.missionDogfight(MS.st, MS.m, kills);
+		MS.df = false; if (s > 0) msEnd(true); else msEnd(false, MS.st.fail);
+	}
+	/* the HUD box */
+	function msUi() {
+		if (!MS) return;
+		var m = MS.m, st = MS.st, el = MS.st.t0 == null ? 0 : C.missionTime(st), left = Math.max(0, m.limit - el);
+		$("cs-msname").textContent = m.icon + " " + m.name;
+		var gs = MS.plan.steps[st.i], cc = cars[player];
+		$("cs-msgoal").textContent = MS.goAt ? "Get ready…" : C.missionGoalText(m, MS.plan, st) + (gs && gs.t === "speed" && cc && cc.fly && cc.fly.o ? " · now " + C.fmtSpeed(cc.fly.o.V, S.units) : "");
+		$("cs-msclock").textContent = MS.df ? "" : "⏱ " + C.fmtLap(el);
+		$("cs-msleft").textContent = MS.df ? "" : left < 30 ? "⚠ " + Math.ceil(left) + " s left" : "limit " + C.fmtLap(m.limit);
+		$("cs-msleft").classList.toggle("cs-mswarn", left < 30);
+		var frac = MS.plan.coins ? st.n / MS.plan.coins.length : m.chase ? Math.min(1, st.near / m.chase.need) : m.goals ? st.n / m.goals.length : MS.plan.steps.length ? st.i / MS.plan.steps.length : 0;
+		$("cs-msbarf").style.width = Math.round(frac * 100) + "%";
+		var stp = MS.plan.steps[st.i]; $("cs-mswait").textContent = stp && stp.t === "stop" && st.wait > 0 ? "Hold still… " + Math.max(0, (stp.wait || 1) - st.wait).toFixed(1) + " s" : "";
+	}
+	/* what the arrow points at */
+	function msTarget() {
+		if (!MS) return null; var c = cars[player]; if (!c) return null;
+		var t = c.body.translation();
+		if (MS.plan.coins) { var bi = -1, bd = 1e9; MS.plan.coins.forEach(function (q, k) { if (MS.st.got[k]) return; var d = Math.hypot(q.x - t.x, q.z - t.z); if (d < bd) { bd = d; bi = k; } }); var q = MS.plan.coins[bi]; return q ? { x: q.x, y: q.y, z: q.z, r: 1.6, col: "#ffd23f" } : null; }
+		if (MS.flee) { var ft = MS.flee.body.translation(); return { x: ft.x, y: ft.y + 1, z: ft.z, r: 3, col: "#ff5c5c" }; }
+		var g = MS.plan.steps[MS.st.i]; if (!g) return null;
+		if (g.t === "land") { var R = g.R, end = R.x - R.len / 2, fw = fwdOf(c); if (fw.x < 0) end = R.x + R.len / 2; return { x: end + (fw.x < 0 ? -60 : 60), y: hAt(end, R.z) + 2, z: R.z, r: R.w / 2, col: "#6dff8a" }; }
+		if (g.t === "speed") return null;
+		return { x: g.x, y: g.ground ? g.y + 2 : g.y, z: g.z, r: g.r, col: g.t === "stop" ? "#4fd8ff" : "#ffd23f" };
+	}
+	/* brackets round the target, or an arrow on the screen edge (the dogfight HUD canvas, like the rings) */
+	function msHud() {
+		if (!dfCv || !MS || dfOn() || RG) return;
+		var g = msTarget(), c = cars[player]; if (!c) return;
+		var cw = stage.clientWidth, ch = stage.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+		if (dfCv.width !== Math.round(cw * dpr) || dfCv.height !== Math.round(ch * dpr)) { dfCv.width = Math.round(cw * dpr); dfCv.height = Math.round(ch * dpr); }
+		dfCv.dataset.on = "1";
+		var x = dfCtx; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
+		if (!g) return;
+		if (!DF_V3) DF_V3 = new THREE.Vector3();
+		var V = DF_V3, t = c.body.translation(), dist = Math.hypot(g.x - t.x, g.y - t.y, g.z - t.z), col = S.look === "ascii" ? "#9dffb0" : g.col;
+		V.set(g.x, g.y, g.z).project(camera); var sx = (V.x + 1) / 2 * cw, sy = (1 - V.y) / 2 * ch, behind = V.z > 1;
+		var lab = (dist >= 1000 ? (dist / 1000).toFixed(1) + " km" : Math.round(dist) + " m");
+		x.font = "700 12px system-ui, sans-serif"; x.textAlign = "center"; x.lineWidth = 2.5;
+		if (!behind && sx > 18 && sx < cw - 18 && sy > 18 && sy < ch - 18) {
+			V.set(g.x + g.r, g.y, g.z).project(camera);
+			var rp = Math.max(12, Math.min(Math.max(cw, ch) * 0.4, Math.hypot((V.x + 1) / 2 * cw - sx, (1 - V.y) / 2 * ch - sy))) + 6, k = Math.min(16, rp * 0.4);
+			x.strokeStyle = col; x.globalAlpha = 0.95; x.beginPath();
+			[[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { var cx = sx + q[0] * rp, cy = sy + q[1] * rp; x.moveTo(cx, cy - q[1] * k); x.lineTo(cx, cy); x.lineTo(cx - q[0] * k, cy); });
+			x.stroke(); x.globalAlpha = 1;
+			x.fillStyle = "rgba(0,0,0,0.55)"; var tw = x.measureText(lab).width + 10; x.fillRect(sx - tw / 2, sy + rp + 4, tw, 17); x.fillStyle = col; x.fillText(lab, sx, sy + rp + 17);
+		} else {
+			var ax = sx - cw / 2, ay = sy - ch / 2; if (behind) { ax = -ax; ay = -ay; } if (!ax && !ay) ay = 1;
+			var mm = Math.max(Math.abs(ax) / (cw / 2 - 34), Math.abs(ay) / (ch / 2 - 34)) || 1, ex = cw / 2 + ax / mm, ey = ch / 2 + ay / mm, an = Math.atan2(ay, ax);
+			x.save(); x.translate(ex, ey); x.rotate(an); x.fillStyle = col; x.strokeStyle = "rgba(0,0,0,0.6)"; x.beginPath(); x.moveTo(16, 0); x.lineTo(-9, -11); x.lineTo(-4, 0); x.lineTo(-9, 11); x.closePath(); x.fill(); x.stroke(); x.restore();
+			x.fillStyle = "rgba(0,0,0,0.55)"; var tw2 = x.measureText(lab).width + 10, lx = ex - Math.cos(an) * 30, ly = ey - Math.sin(an) * 26; x.fillRect(lx - tw2 / 2, ly - 9, tw2, 17); x.fillStyle = col; x.fillText(lab, lx, ly + 4);
+		}
+	}
+	/* the 3D markers: a glowing column (ground point), a ring (air gate), spinning coins, a fire, a light over the fleeing car */
+	function msBuild() {
+		msHide(); if (!MS) return;
+		var grp = new THREE.Group(), mk = function (col, op, add) { return new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: false }); };
+		var colG = new THREE.CylinderGeometry(1, 1, 60, 28, 1, true); colG.translate(0, 30, 0);
+		var col = new THREE.Mesh(colG, mk(0xffd23f, 0.22, true)), disc = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2), mk(0xffd23f, 0.75, true));
+		var nextCol = new THREE.Mesh(colG, mk(0xffffff, 0.07, true));
+		var gate = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 8, 48), mk(0xffc93c, 1)), gglow = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 6, 48), mk(0xffa21f, 0.3, true));
+		[col, disc, nextCol, gate, gglow].forEach(function (o) { o.frustumCulled = false; o.renderOrder = 4; o.visible = false; grp.add(o); });
+		var coins = null, halo = null;
+		if (MS.plan.coins) {
+			var cg = new THREE.CylinderGeometry(1.1, 1.1, 0.22, 24); cg.rotateX(Math.PI / 2);
+			coins = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ color: 0xffc300, metalness: 0.9, roughness: 0.25, emissive: 0x6b4a00, emissiveIntensity: 0.6 }), MS.plan.coins.length);
+			coins.frustumCulled = false; coins.castShadow = true; grp.add(coins);
+			halo = new THREE.InstancedMesh(new THREE.SphereGeometry(2, 12, 8), mk(0xffd23f, 0.16, true), MS.plan.coins.length); halo.frustumCulled = false; grp.add(halo);
+		}
+		var flee = null;
+		if (MS.flee) { flee = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 4).rotateX(Math.PI), mk(0xff3b3b, 0.95)); flee.frustumCulled = false; grp.add(flee); }
+		scene.add(grp);
+		MSV = { grp: grp, col: col, disc: disc, nextCol: nextCol, gate: gate, gglow: gglow, coins: coins, halo: halo, flee: flee, at: -1, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), z: new THREE.Vector3(0, 0, 1) };
+	}
+	function msHide() { if (!MSV) return; scene.remove(MSV.grp); MSV.grp.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); MSV = null; }
+	function msDraw() {
+		if (!MS || !MSV) return;
+		var V = MSV, st = MS.st, steps = MS.plan.steps, g = steps[st.i], n = steps[st.i + 1], pul = 0.5 + 0.5 * Math.sin(simT * 5);
+		V.col.visible = V.disc.visible = V.gate.visible = V.gglow.visible = V.nextCol.visible = false;
+		if (g && !MS.plan.coins && !MS.flee) {
+			if (g.t === "go" && !g.ground) {
+				V.gate.visible = V.gglow.visible = true;
+				[V.gate, V.gglow].forEach(function (o, k) { o.position.set(g.x, g.y, g.z); o.quaternion.setFromUnitVectors(V.z, V.v.set(g.nx || 1, 0, g.nz || 0)); o.scale.setScalar(g.r * (k ? 1 + pul * 0.05 : 1)); });
+				V.gglow.material.opacity = 0.2 + 0.2 * pul;
+			} else if (g.t === "go" || g.t === "stop") {
+				var cc = g.t === "stop" ? 0x4fd8ff : 0xffd23f;
+				V.col.visible = V.disc.visible = true; V.col.material.color.setHex(cc); V.disc.material.color.setHex(cc);
+				V.col.position.set(g.x, g.y - 1, g.z); V.col.scale.set(g.r, 1, g.r); V.col.material.opacity = 0.14 + 0.12 * pul;
+				V.disc.position.set(g.x, hAt(g.x, g.z) + 0.15, g.z); V.disc.scale.setScalar(g.r);
+				if (g.fire && Math.random() < 0.6) parts.burst(g.x + 6, hAt(g.x + 6, g.z) + 2, g.z - 6, 1, { speed: 1.2, vy: 3.5, life: 2.6, size: 0.9, cols: Math.random() < 0.4 ? ["#ff8a1f", "#ffcc33"] : ["#555", "#777"], grav: -0.05, drag: 0.6, grow: 2, bounce: 0 });
+			}
+			if (n && (n.t === "go" || n.t === "stop") && n.ground) { V.nextCol.visible = true; V.nextCol.position.set(n.x, n.y - 1, n.z); V.nextCol.scale.set(n.r, 1, n.r); }
+		}
+		if (V.coins) {
+			var c = cars[player], ct = c ? c.body.translation() : { x: 0, z: 0 };
+			MS.plan.coins.forEach(function (q, k) {
+				var got = st.got[k], sc = got ? 0.0001 : 1, near = Math.hypot(q.x - ct.x, q.z - ct.z) < 260;
+				V.q.setFromAxisAngle(V.v.set(0, 1, 0), simT * 2.4 + k); V.m4.compose(V.v.set(q.x, q.y + Math.sin(simT * 2 + k) * 0.25, q.z), V.q, V.s.set(sc, sc, sc)); V.coins.setMatrixAt(k, V.m4);
+				V.m4.compose(V.v.set(q.x, q.y, q.z), V.q.identity(), V.s.setScalar(got ? 0.0001 : near ? 1 : 3)); V.halo.setMatrixAt(k, V.m4);
+			});
+			V.coins.instanceMatrix.needsUpdate = true; V.halo.instanceMatrix.needsUpdate = true;
+		}
+		if (V.flee && MS.flee) { var f = MS.flee.body.translation(); V.flee.position.set(f.x, f.y + 3.2 + pul * 0.4, f.z); V.flee.rotation.y = simT * 3; V.flee.material.color.setHex(Math.floor(simT * 4) % 2 ? 0xff3b3b : 0x3b6bff); }
+	}
+	/* the mini-map: the next point, the coins */
+	function msMini(g, Wd, Hd, cx, cz, sc, rot, dpr) {
+		if (!MS) return; var px = 1 / sc;
+		g.save(); g.translate(Wd / 2, Hd / 2); g.rotate(rot); g.scale(sc, sc); g.translate(-cx, -cz);
+		function dot(x, z, col, r) { g.fillStyle = col; g.beginPath(); g.arc(x, z, r * dpr * px, 0, 6.283); g.fill(); g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = dpr * px; g.stroke(); }
+		if (MS.plan.coins) MS.plan.coins.forEach(function (q, k) { if (!MS.st.got[k]) dot(q.x, q.z, "#ffd23f", 3.5); });
+		else if (MS.flee) { var f = MS.flee.body.translation(); dot(f.x, f.z, Math.floor(simT * 4) % 2 ? "#ff3b3b" : "#3b6bff", 5); }
+		else { var s = MS.plan.steps, i = MS.st.i; for (var k = Math.min(s.length, i + 4) - 1; k >= i; k--) if (s[k].x != null && s[k].t !== "land") dot(s[k].x, s[k].z, k === i ? (s[k].t === "stop" ? "#4fd8ff" : "#ffd23f") : "rgba(255,255,255,0.6)", k === i ? 5 : 3); }
+		g.restore();
+	}
+	/* the list of missions (an overlay on the picture) */
+	function msListFill() {
+		var body = $("cs-mlbody"); if (!body) return;
+		var tot = C.missionTotal(MP.p), html = "";
+		$("cs-mltot").textContent = "★ " + tot + " / " + C.MISSIONS.length * 3;
+		C.MISSION_CH.forEach(function (ch) {
+			var open = C.missionUnlocked(MP.p, ch[0], MP.all), list = C.MISSIONS.filter(function (m) { return m.ch === ch[0]; });
+			var got = list.reduce(function (a, m) { return a + ((MP.p[m.id] && MP.p[m.id].s) || 0); }, 0);
+			html += '<div class="cs-mlch"><b>' + ch[1] + '</b><span>' + (open ? "★ " + got + " / " + list.length * 3 : "🔒 needs ★ " + ch[2] + " (you have " + tot + ")") + "</span></div><div class=\"cs-mlgrid\">";
+			list.forEach(function (m) {
+				var pr = MP.p[m.id], s = pr ? pr.s : 0, v = C.CARS[m.car];
+				html += '<button type="button" class="cs-mlcard' + (open ? "" : " cs-mllock") + (MS_LAST === m.id ? " cs-mllast" : "") + '" data-msid="' + m.id + '"' + (open ? "" : " disabled") + ' title="' + esc(m.desc) + '">' +
+					'<span class="cs-mlico">' + m.icon + '</span><span class="cs-mltx"><b>' + esc(m.name) + "</b><small>" + esc(v.name) + (m.world !== "earth" ? " · " + esc(C.WORLDS[m.world].name) : "") + "</small></span>" +
+					'<span class="cs-mlst"><span>' + [1, 2, 3].map(function (k) { return '<i class="' + (k <= s ? "cs-st-on" : "") + '">★</i>'; }).join("") + "</span>" + (pr && pr.t != null && m.stars.time ? "<small>" + C.fmtLap(pr.t) + "</small>" : "") + "</span></button>";
+			});
+			html += "</div>";
+		});
+		body.innerHTML = html;
+		$("cs-mlall").textContent = MP.all ? "🔒 Lock chapters again" : "🔓 Open every chapter now";
+		var pc = $("cs-mscardn"); if (pc) pc.textContent = "★ " + tot + " / " + C.MISSIONS.length * 3;
+	}
+	function msListOpen() {
+		if (dfOn() && !(DF && DF.solo)) { toast("End the online dogfight first"); return; }
+		msListFill(); $("cs-mlist").hidden = false; $("cs-msres").hidden = true;
+		var f = $("cs-mlist").querySelector(".cs-mllast:not([disabled])") || $("cs-mlist").querySelector(".cs-mlcard:not([disabled])"); if (f) f.focus({ preventScroll: true });
+	}
+	function msWire() {
+		root.querySelectorAll("[data-msopen]").forEach(function (b) { b.addEventListener("click", function () { if ($("cs-mlist").hidden) msListOpen(); else $("cs-mlist").hidden = true; }); });
+		$("cs-mlbody").addEventListener("click", function (e) { var b = e.target.closest("[data-msid]"); if (b && !b.disabled) msStart(b.dataset.msid); });
+		$("cs-mlx").addEventListener("click", function () { $("cs-mlist").hidden = true; });
+		$("cs-mlall").addEventListener("click", function () { MP.all = !MP.all; saveMP(); msListFill(); });
+		$("cs-msx").addEventListener("click", function () { msStop(false); });
+		$("cs-msre").addEventListener("click", function () { if (MS) msStart(MS.m.id); });
+		$("cs-msagain").addEventListener("click", function () { msStart(this.dataset.id); });
+		$("cs-msnext").addEventListener("click", function () { if (!this.disabled) msStart(this.dataset.id); });
+		$("cs-mslistb").addEventListener("click", function () { $("cs-msres").hidden = true; msListOpen(); });
+		$("cs-msresx").addEventListener("click", function () { $("cs-msres").hidden = true; });
+		msListFill();
+	}
 	/* ---------- online ring races ----------
 	   The host sends {t:"rgr", on, c (course), seed, pl (plane or ""), cd, id}; every browser builds the same course from the seed, holds its
 	   plane in its start spot for the countdown, judges its own rings and reports {t:"rgp", i, p, m, sc, tm, fin, out} after each one (the host
@@ -2995,7 +3402,7 @@
 		if (RGRACE) { rgRaceStop(); return; }
 		if (NET.race) { toast("End the car race first"); return; }
 		if (DF && !DF.solo) { toast("End the dogfight first"); return; }
-		var id = rgCourseId(), pl = S.rgPlane === "plane" || S.rgPlane === "jet" ? S.rgPlane : "";
+		var id = rgCourseId(), pl = S.rgPlane && C.isPlane(S.rgPlane) ? S.rgPlane : "";
 		if (!dfCanFly(pl || C.RINGS[id].plane)) { toast("Ring races need air and gravity: use the Earth track (or the Jupiter-g world)"); return; }
 		var e = { t: "rgr", on: true, c: id, seed: rgSeed(id), pl: pl, cd: 5, id: Math.random().toString(36).slice(2, 10) };
 		bcastR(e); rgRaceEvent(e);
@@ -3119,7 +3526,7 @@
 		if (!vis) return;
 		advance(dt);
 		if (edOpen) return;
-		rgDraw(); render(); asciiFrame(); dfHud(); rgHud();
+		rgDraw(); msDraw(); render(); asciiFrame(); dfHud(); rgHud(); msHud();
 		mmT -= dt; if (mmT <= 0) { mmT = 1 / 30; drawMini(); }
 	}
 	function advance(dt) {
@@ -3139,7 +3546,7 @@
 		parts.step(paused ? 0 : dt * S.speed);
 		syncMeshes(); updateCamera(dt);
 		if (cars[player] && cars[player].fly && S.show.info !== false) drawHorizon(cars[player]);
-		hudT -= dt; if (hudT < 0) { hudT = 0.1; updateHud(); if (DF) dfUi(); if (RG) rgUi(); }
+		hudT -= dt; if (hudT < 0) { hudT = 0.1; updateHud(); if (DF) dfUi(); if (RG) rgUi(); if (MS) msUi(); }
 		if (cars[player]) engineSound(cars[player]);
 	}
 	/* Physics runs in fixed 1/60 s ticks but frames come at the screen's rate (120 Hz on ProMotion screens, and rAF timing wobbles),
@@ -3245,6 +3652,7 @@
 		$("cs-world").addEventListener("change", function () { if (NET && NET.live && !NET.host) { this.value = S.world; toast("In an online room the host picks the world"); return; } S.world = this.value; S.g = null; if (S.keepCar === false) { S.car = null; $("cs-car").value = ""; } save(); $("cs-wdesc").textContent = C.WORLDS[S.world].desc; buildWorld(); syncUrl(); });
 		$("cs-car").addEventListener("change", function () { var v = this.value || null; if (C.isPlane(v)) { togglePlane(v); this.blur(); return; } S.car = v; if (v) S.lastCar = v; save(); swapPlayerCar(); syncUrl(); });
 		$("cs-fly").addEventListener("click", function () { togglePlane("plane"); }); $("cs-flyjet").addEventListener("click", function () { togglePlane("jet"); });
+		$("cs-flyfighter").addEventListener("click", function () { togglePlane("fighter"); }); $("cs-flyair").addEventListener("click", function () { togglePlane("airliner"); });
 		$("cs-backcar").addEventListener("click", function () { if (cars[player].d.fly) togglePlane(); });
 		root.querySelectorAll("[data-keepcar]").forEach(function (b) { b.checked = S.keepCar !== false; b.addEventListener("change", function () { S.keepCar = this.checked; save(); root.querySelectorAll("[data-keepcar]").forEach(function (x) { x.checked = S.keepCar; }); toast(S.keepCar ? "Your vehicle stays when you change world" : "Each world starts with its best vehicle"); }); });
 		$("cs-fkeys").addEventListener("click", function (e) { if (e.target.classList.contains("cs-fkx")) { S.fkeysOff = true; save(); fkeysFill(); } });
@@ -3261,7 +3669,7 @@
 		$("cs-dfx").addEventListener("click", function () { if (!DF) return; if (DF.solo) dfStop(true); else if (NET && NET.host) dfOnlineStop(); else toast("The host ends the online dogfight (or leave the room)"); });
 		$("cs-dfagain").addEventListener("click", function () { $("cs-dfres").hidden = true; if (NET && NET.live) dfOnlineStart(); else dfStartSolo(); });
 		$("cs-dfresx").addEventListener("click", function () { $("cs-dfres").hidden = true; });
-		rgWire(); ppopWire();
+		rgWire(); ppopWire(); msWire();
 		/* look: normal or ASCII */
 		root.querySelectorAll("[data-look]").forEach(function (sel) { sel.addEventListener("change", function () { setLook(this.value); }); });
 		root.querySelectorAll("[data-acol]").forEach(function (sel) { sel.addEventListener("change", function () { S.acol = this.value; save(); syncLookUI(); }); });
@@ -3360,7 +3768,10 @@
 	}
 	function swapPlayerCar() {
 		var old = cars[player], t = old.body.translation(), f = fwdOf(old), type = S.car && C.CARS[S.car] ? S.car : W.car;
-		var pose = C.isPlane(type) && W.track && !old.d.fly ? planeStart() : { x: t.x, z: t.z, yaw: Math.atan2(f.x, f.z) };
+		var pose = C.isPlane(type) && W.track && (!old.d.fly || (old.type !== type && (old.anyContact || C.runwayFor(type) !== C.runwayFor(old.type)))) ? planeStart(type) : { x: t.x, z: t.z, yaw: Math.atan2(f.x, f.z) };
+		if (C.isPlane(type) && old.d.fly && !old.anyContact && pose.x === t.x) { /* plane to plane in the air: keep flying at a safe speed */
+			var NA = C.CARS[type].fly, ov = old.body.linvel(); pose.y = Math.max(t.y, hAt(t.x, t.z) + 30); pose.v = Math.max(Math.hypot(ov.x, ov.z), C.stallSpeed(NA, C.CARS[type].mass, Math.abs(gravity), W.rho, 0) * 1.4 || NA.vRot * 1.6); pose.thr = 0.7;
+		}
 		var c = makeCar(type, C.isPlane(type) ? null : S.color, pose, true);
 		removeCar(old); cars[player] = c; c.id = player; camSnap = true; lapReset(); ghostKey = ""; updateHud(true);
 	}
@@ -3401,7 +3812,7 @@
 			for (var q = 0; q <= 200; q++) { var tp = C.trackPoint(q / 200 * C.trackLength()); if (q) g.lineTo(tp.x, tp.z); else g.moveTo(tp.x, tp.z); }
 			g.closePath(); g.stroke(); var p0 = C.trackPoint(0); g.fillStyle = "#fff"; g.fillRect(p0.x - 1, p0.z - C.TRACK.width / 2, 2, C.TRACK.width); g.restore();
 		}
-		if (W.track) { var RW = C.RUNWAY; g.save(); g.scale(N / s, N / s); g.translate(s / 2, s / 2); g.fillStyle = "#3e4045"; g.fillRect(RW.x - RW.len / 2, RW.z - RW.w / 2, RW.len, RW.w); g.fillStyle = "#e8e8e4"; for (var rx = RW.x - RW.len / 2 + 60; rx < RW.x + RW.len / 2 - 60; rx += 50) g.fillRect(rx, RW.z - 0.8, 30, 1.6); g.restore(); }
+		if (W.track) C.RUNWAYS.forEach(function (RW) { g.save(); g.scale(N / s, N / s); g.translate(s / 2, s / 2); g.fillStyle = "#3e4045"; g.fillRect(RW.x - RW.len / 2, RW.z - RW.w / 2, RW.len, RW.w); if (RW.big) { g.fillStyle = "#5b5e63"; g.fillRect(RW.x + 120 - 260, RW.z - RW.w / 2 - 120, 520, 120); } g.fillStyle = "#e8e8e4"; for (var rx = RW.x - RW.len / 2 + 60; rx < RW.x + RW.len / 2 - 60; rx += 50) g.fillRect(rx, RW.z - 0.8, 30, 1.6); g.restore(); });
 		return (mmBg = cv);
 	}
 	var PCOL = { pad: "#2fb344", ramp: "#e8a400", gap: "#e8a400", table: "#d9822b", whoops: "#d9822b", loop: "#e04b2a", pipe: "#5b8fc7", bank: "#5b8fc7", block: "#8a9099" };
@@ -3466,6 +3877,7 @@
 		g.setTransform(1, 0, 0, 1, 0, 0);
 		paintMap(g, cv.width, cv.height, t.x, t.z, sc, S.mm.rot ? yawOfBody(c) - Math.PI : 0, {});
 		rgMini(g, cv.width, cv.height, t.x, t.z, sc, S.mm.rot ? yawOfBody(c) - Math.PI : 0, dpr);
+		msMini(g, cv.width, cv.height, t.x, t.z, sc, S.mm.rot ? yawOfBody(c) - Math.PI : 0, dpr);
 		/* north marker */
 		var ang = S.mm.rot ? yawOfBody(c) - Math.PI : 0, R2 = cv.width / 2 - 9 * dpr;
 		g.save(); g.translate(cv.width / 2 - Math.sin(ang) * R2, cv.height / 2 - Math.cos(ang) * R2); g.fillStyle = "#e03131"; g.font = "bold " + (10 * dpr) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("N", 0, 0); g.restore();
@@ -4129,7 +4541,7 @@
 	/* a joiner starts on its own spot (the grid on a lap circuit, else beside the start), not on top of the host */
 	function netSpot() {
 		var c = cars[player]; if (!c || NET.slot < 1) return;
-		var p = hasLap() && !c.d.fly ? gridPose(NET.slot) : (function () { var s0 = c.d.fly ? planeStart() : startPose(0), off = NET.slot * 7; return { x: s0.x + Math.cos(s0.yaw) * off, z: s0.z - Math.sin(s0.yaw) * off, yaw: s0.yaw }; })();
+		var p = hasLap() && !c.d.fly ? gridPose(NET.slot) : (function () { var s0 = c.d.fly ? planeStart(c.type) : startPose(0), off = NET.slot * 7; return { x: s0.x + Math.cos(s0.yaw) * off, z: s0.z - Math.sin(s0.yaw) * off, yaw: s0.yaw }; })();
 		c.body.setTranslation({ x: p.x, y: hAt(p.x, p.z) + c.d.wr + c.d.rest - c.d.ry + 0.4, z: p.z }, true);
 		c.body.setRotation(qYaw(p.yaw), true); c.body.setLinvel({ x: 0, y: 0, z: 0 }, true); c.body.setAngvel({ x: 0, y: 0, z: 0 }, true); c.lastV = null; camSnap = true; lapReset();
 	}
@@ -4270,6 +4682,9 @@
 		auto: function (sec) { var a = S.ai; S.ai = "cruise"; autoPilot = true; for (var i = 0; i < sec * 60; i++) advance(1 / 60); autoPilot = false; S.ai = a; render(); return { laps: lap.laps, last: lap.last, best: REC.laps[lapKey()], hud: $("cs-lapnow").textContent + " | " + $("cs-lapbest").textContent, toast: $("cs-toast").textContent }; },
 		car: function () { return cars[player]; }, replay: function () { replayStart(); return replay ? { len: replay.len, frames: replay.frames.length } : null; }, replayStep: function (sec) { for (var i = 0; i < sec * 60; i++) advance(1 / 60); render(); return replay ? replay.t : null; }, night: setNight, weather: setWeather, tod: function (h) { setTod(h); return { day: dayK, sun: sunLight.intensity, hemi: hemi.intensity }; }, ghostShown: function () { return !!(ghostMesh && ghostMesh.visible); },
 		/* planes: fly("plane" | "jet"), airStart(), plane() = its state, setThr(0..1), flap(n); run(sec, {pit, rol, rudl, rudr, fbrk}) flies it */
+		/* missions: msStart(id), ms() = what is going on, msList() = open the list, msProgress() = saved stars */
+		msStart: function (id) { msStart(id); return this.ms(); }, ms: function () { return MS ? { id: MS.m.id, i: MS.st.i, n: MS.st.n, near: MS.st.near, t: C.missionTime(MS.st), goal: C.missionGoalText(MS.m, MS.plan, MS.st), go: MS.goAt, done: MS.st.done, fail: MS.st.fail, step: MS.plan.steps[MS.st.i] || null } : { last: MS_LAST, res: !$("cs-msres").hidden && $("cs-msrest").textContent }; },
+		msList: function () { msListOpen(); return C.missionTotal(MP.p); }, msProgress: function () { return MP; }, msTeleport: function (x, z, dy) { var c = cars[player]; c.body.setTranslation({ x: x, y: hAt(x, z) + (dy || 2), z: z }, true); c.body.setLinvel({ x: 0, y: 0, z: 0 }, true); if (MS) MS.pp = null; return [x, z]; },
 		fly: function (k) { togglePlane(k || "plane"); return this.plane(); }, airStart: function () { airStart(); return this.plane(); },
 		plane: function () { var c = cars[player]; if (!c || !c.fly) return null; var t = c.body.translation(), lv = c.body.linvel(), F = c.fly, ip = { q: new THREE.Quaternion(c.body.rotation().x, c.body.rotation().y, c.body.rotation().z, c.body.rotation().w) }, at = C.attitude(new THREE.Vector3(0, 0, 1).applyQuaternion(ip.q), new THREE.Vector3(0, 1, 0).applyQuaternion(ip.q));
 			return { type: c.type, x: +t.x.toFixed(1), y: +t.y.toFixed(1), z: +t.z.toFixed(1), agl: +planeAgl(c, t).toFixed(1), vs: +lv.y.toFixed(2), V: F.o ? +F.o.V.toFixed(1) : 0, alpha: F.o ? +(F.o.alpha * 57.3).toFixed(1) : 0, stall: F.o ? +F.o.stall.toFixed(2) : 0, pitch: +(at.pitch * 57.3).toFixed(1), bank: +(at.bank * 57.3).toFixed(1), thr: F.thr, flap: F.flap, air: F.air, contact: c.anyContact, damage: Math.round(c.damage), hud: $("cs-fias").textContent + " | " + $("cs-falt").textContent + " | " + $("cs-fvs").textContent, lesson: $("cs-flesson").textContent, toast: $("cs-toast").textContent }; },

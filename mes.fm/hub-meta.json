@@ -168,7 +168,7 @@
 },
 "/car-sandbox":{
 "added":"2026-11-12",
-"updated":"2026-12-11",
+"updated":"2026-12-14",
 "type":"Simulation"
 },
 "/cas-calculator":{
@@ -403,7 +403,7 @@
 },
 "/flight-simulator":{
 "added":"2026-12-11",
-"updated":"2026-12-11",
+"updated":"2026-12-14",
 "type":"Simulation"
 },
 "/flights":{
