@@ -357,11 +357,20 @@
 		var domS = { r0: 0, r1: NR - 1, c0: FC, c1: NC - 1 }, domF = { r0: -base, r1: -1, c0: FC, c1: NC - 1 };
 		cellsEl.innerHTML = block(srows, scols, domS, ySc, xSc);
 		var v = views[wb.SheetNames[si]], hidShown = S.showHidden;
+		// like Excel: once a table's heading row has scrolled out of sight, its headings take the place of the column letters
+		// (the table the active cell is in, else the table at the top of the view)
+		var th = (function () {
+			var topAr = actualRow(r0), t = sel.ar != null ? tableAt(actualRow(sel.ar), sel.ac) : null, x = sx(), all = (ws()["!mestables"] || []).concat(x && x.tables || []);
+			var ok = function (tb) { if (!tb || tb.header === false || topAr == null) return false; var hr = tb.g.s.r; if (hr < base) return false; var hd = displayRow(hr); return (hd == null || hd < r0) && tb.g.e.r >= topAr && hr < topAr; };
+			if (!ok(t)) { t = null; for (var i = 0; i < all.length; i++) if (ok(all[i]) && topAr <= all[i].g.e.r) { t = all[i]; break; } }
+			return t;
+		})();
 		var colHead = function (c2, out) {
 			var w2 = colX[c2 + 1] - colX[c2]; if (!w2) return;
+			var tn = th && c2 >= th.g.s.c && c2 <= th.g.e.c ? disp(getCell(th.g.s.r, c2)) || (th.columns && th.columns[c2 - th.g.s.c]) || "" : "";
 			var srt = v && v.sort && v.sort.c === c2 ? '<span class="xl-sorti">' + (v.sort.dir > 0 ? "▲" : "▼") + "</span>" : "";
 			var flt = v && v.filters && v.filters.some(function (f) { return f.c === c2; }) ? '<span class="xl-sorti">▾</span>' : "";
-			out.push('<div class="xl-ch' + (c2 >= R.c1 && c2 <= R.c2 ? " is-on" : "") + (hidShown && colHid(c2) ? " is-hid" : "") + '" data-c="' + c2 + '" style="left:' + colX[c2] + "px;width:" + w2 + "px;height:" + CHH + 'px">' + X.colName(c2) + srt + flt + '</div><span class="xl-rz" data-rz="' + c2 + '" title="Drag to change the width (double-click: fit)" style="left:' + (colX[c2 + 1] - 5) + 'px;height:' + CHH + 'px"></span>');
+			out.push('<div class="xl-ch' + (c2 >= R.c1 && c2 <= R.c2 ? " is-on" : "") + (hidShown && colHid(c2) ? " is-hid" : "") + (tn ? " is-th" : "") + '" data-c="' + c2 + '"' + (tn ? ' title="' + esc(tn) + " (column " + X.colName(c2) + ')"' : "") + ' style="left:' + colX[c2] + "px;width:" + w2 + "px;height:" + CHH + 'px">' + (tn ? '<span class="xl-thn">' + esc(tn) + "</span>" : X.colName(c2)) + srt + flt + '</div><span class="xl-rz" data-rz="' + c2 + '" title="Drag to change the width (double-click: fit)" style="left:' + (colX[c2 + 1] - 5) + 'px;height:' + CHH + 'px"></span>');
 		};
 		for (var c2 = c0; c2 <= c1; c2++) colHead(c2, hh);
 		for (var c4 = 0; c4 < FC; c4++) colHead(c4, hf);
