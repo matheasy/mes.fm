@@ -620,6 +620,10 @@
 			// like Excel: a date typed under dates (or a number under formatted numbers) takes the column's format
 			var ownD = old && (X.isDateFmt(old.z) ? old.z : X.isDateFmt(old.xz) ? old.xz : null);
 			if (p.date) { var dz = ownD || (pos && neighbourFmt(pos.r, pos.c, true)); cell.z = dz || p.z; }
+			else if (p.time) {   // a time keeps the cell's own (else the column's) time format, like 08:59 AM
+				var ownT = old && (X.isTimeFmt(old.z) ? old.z : X.isTimeFmt(old.xz) ? old.xz : null);
+				cell.z = ownT || (pos && neighbourFmt(pos.r, pos.c, "time")) || p.z;
+			}
 			else if (!p.z && !cell.z && pos) { var nz = neighbourFmt(pos.r, pos.c, false); if (nz) cell.z = nz; }
 		}
 		return cell;
@@ -634,7 +638,7 @@
 				if (cl.t !== "n") break;
 				var z = cl.z || cl.xz;
 				if (!z || z === "General") break;
-				if (X.isDateFmt(z) === wantDate) return z;
+				if (wantDate === "time" ? X.isTimeFmt(z) : X.isDateFmt(z) === wantDate) return z;
 				break;
 			}
 		}

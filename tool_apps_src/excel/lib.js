@@ -125,6 +125,23 @@
 		return v == null ? null : { t: "n", v: v, z: z, date: true };
 	}
 	/* is this number format a date (or date + time) format? */
+	// a time-only number format (h:mm, hh:mm AM/PM, [h]:mm:ss, mm:ss...)
+	function isTimeFmt(z) {
+		if (!z || z === "General" || isDateFmt(z)) return false;
+		var q = String(z).replace(/"[^"]*"/g, "").replace(/\\./g, "").replace(/\[(?![hms]+\])[^\]]*\]/gi, "");
+		return /h|s|\[[hms]+\]/i.test(q) && /:/.test(q);
+	}
+	// a typed time like Excel reads it: 9:00 AM, 5:14 pm, 17:33:05, 7:45, 0:30.5 -> a fraction of a day with a time format
+	// (over 24 hours, e.g. 25:30, is a duration: [h]:mm)
+	function parseTimeText(s) {
+		var m = /^\s*(\d{1,4}):([0-5]\d)(?::([0-5]\d(?:\.\d+)?))?\s*(?:([AaPp])\.?\s?[Mm]\.?)?\s*$/.exec(s);
+		if (!m) return null;
+		var h = +m[1], mi = +m[2], se = m[3] != null ? +m[3] : 0, ap = m[4] ? m[4].toUpperCase() : "";
+		if (ap) { if (h < 1 || h > 12) return null; h = h % 12 + (ap === "P" ? 12 : 0); }
+		var v = (h * 3600 + mi * 60 + se) / 86400, sec = m[3] != null;
+		var z = ap ? (sec ? "h:mm:ss AM/PM" : "h:mm AM/PM") : h >= 24 ? (sec ? "[h]:mm:ss" : "[h]:mm") : (sec ? "h:mm:ss" : "h:mm");
+		return { t: "n", v: v, z: z, time: true };
+	}
 	function isDateFmt(z) {
 		if (!z || z === "General") return false;
 		var q = String(z).replace(/"[^"]*"/g, "").replace(/\\./g, "").replace(/\[[^\]]*\]/g, "");
@@ -140,6 +157,8 @@
 		if (u === "TRUE" || u === "FALSE") return { t: "b", v: u === "TRUE" };
 		var dt = parseDateText(s);
 		if (dt) return dt;
+		var tm = parseTimeText(s);
+		if (tm) return tm;
 		var n = parseNumberText(s);
 		if (n) return n.pct ? { t: "n", v: n.v, z: "0%" } : { t: "n", v: n.v };
 		return { t: "s", v: s };
@@ -998,7 +1017,7 @@
 	var api = {
 		colName: colName, colIndex: colIndex, parseA1: parseA1, a1: a1, parseRange: parseRange, rangeA1: rangeA1, inRange: inRange, MAXR: MAXR, MAXC: MAXC,
 		detectDelimiter: detectDelimiter, parseDelimited: parseDelimited, toDelimited: toDelimited,
-		parseNumberText: parseNumberText, parseInput: parseInput, parseDateText: parseDateText, isDateFmt: isDateFmt,
+		parseNumberText: parseNumberText, parseInput: parseInput, parseDateText: parseDateText, parseTimeText: parseTimeText, isDateFmt: isDateFmt, isTimeFmt: isTimeFmt,
 		Err: Err, isErr: isErr, err: err, ERRCODE: ERRCODE, ERRNUM: ERRNUM, Unknown: Unknown,
 		tokenize: tokenize, parse: parse, refsOf: refsOf, unknownFunctions: unknownFunctions, evaluate: evaluate, calc: calc, FUNCTIONS: FUNCTIONS, refreshFunctions: refreshFunctions,
 		FN: FN, LAZY: LAZY, VOLATILE: VOLATILE, Range: Range, Arr: Arr, isMulti: isMulti, toArr: toArr, mapArr: mapArr, broadcast: broadcast, scalar: scalar,
