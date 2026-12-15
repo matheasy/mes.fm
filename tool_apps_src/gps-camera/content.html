@@ -1,0 +1,181 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu gc" id="gc">
+		<div class="gc-start">
+			<button type="button" class="gc-big gc-big--cam" id="gc-cambtn"><span class="gc-bi" aria-hidden="true">📷</span><b>Open the GPS camera</b><span>Take photos with the location, address, date and time stamped on them.</span></button>
+			<button type="button" class="gc-big" id="gc-pickbtn"><span class="gc-bi" aria-hidden="true">🖼️</span><b>Stamp photos I already have</b><span>Uses the location saved in each photo, or yours. Drop or paste them here too.</span></button>
+			<input type="file" id="gc-file" accept="image/*,.heic,.heif" multiple hidden>
+			<input type="file" id="gc-snap" accept="image/*" capture="environment" hidden>
+			<input type="file" id="gc-logofile" accept="image/*" hidden>
+			<p class="gc-private">🔒 Photos stay on your device: nothing is uploaded. The address is looked up from the coordinates only.</p>
+		</div>
+
+		<div class="gc-cols">
+			<div class="gc-col">
+				<div class="tu-card gc-loc" id="gc-loc">
+					<div class="gc-loch"><h2 class="gc-h">📍 Location</h2><span class="gc-pill" id="gc-locst">Not started</span></div>
+					<div class="gc-coord" id="gc-coord">—</div>
+					<div class="gc-addr" id="gc-addr"></div>
+					<div class="gc-locmeta" id="gc-locmeta"></div>
+					<div class="gc-btnrow">
+						<button type="button" class="tu-btn tu-btn--primary" id="gc-locbtn">Find my location</button>
+						<button type="button" class="tu-btn" id="gc-compbtn">🧭 Compass</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="gc-manbtn">✏️ Type a location</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="gc-copyloc">📋 Copy</button>
+					</div>
+					<div class="gc-man" id="gc-man" hidden>
+						<label class="tu-field"><span class="tu-label">Coordinates (any format)</span><input type="text" class="tu-input" id="gc-manc" placeholder="49.2827, -123.1207   or   49°16'58&quot;N 123°07'15&quot;W" autocomplete="off"></label>
+						<label class="tu-field"><span class="tu-label">Address (leave empty to look it up)</span><input type="text" class="tu-input" id="gc-mana" maxlength="200" autocomplete="off"></label>
+						<div class="gc-btnrow"><button type="button" class="tu-btn tu-btn--primary" id="gc-manok">Use this location</button><button type="button" class="tu-btn tu-btn--ghost" id="gc-manlive">Back to live GPS</button></div>
+					</div>
+					<p class="tu-note gc-why" id="gc-why" hidden></p>
+				</div>
+
+				<div class="tu-card gc-set">
+					<h2 class="gc-h">🏷️ The stamp</h2>
+					<div class="gc-tpls" id="gc-tpls" role="radiogroup" aria-label="Stamp style"></div>
+					<div class="gc-grid2">
+						<label class="tu-field"><span class="tu-label">Where on the photo</span><select class="tu-input" id="gc-pos">
+							<option value="b">Bottom</option><option value="t">Top</option><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tl">Top left</option><option value="tr">Top right</option></select></label>
+						<label class="tu-field"><span class="tu-label">Colours</span><select class="tu-input" id="gc-theme">
+							<option value="dark">White on dark</option><option value="light">Dark on white</option><option value="clear">White, no box</option><option value="yellow">Yellow on dark</option><option value="custom">My colours</option></select></label>
+						<label class="tu-field gc-cust" hidden><span class="tu-label">Box colour</span><input type="color" class="tu-input" id="gc-bg" value="#0b1220"></label>
+						<label class="tu-field gc-cust" hidden><span class="tu-label">Text colour</span><input type="color" class="tu-input" id="gc-fg" value="#ffffff"></label>
+						<label class="tu-field"><span class="tu-label">Size <b id="gc-sizev"></b></span><input type="range" id="gc-size" min="50" max="200" step="5" value="100"></label>
+						<label class="tu-field"><span class="tu-label">Box strength <b id="gc-opv"></b></span><input type="range" id="gc-op" min="0" max="100" step="5" value="55"></label>
+					</div>
+					<details class="gc-more" open><summary>What to show</summary>
+						<div class="gc-fields" id="gc-fields"></div>
+					</details>
+					<details class="gc-more"><summary>Coordinates, date and units</summary>
+						<div class="gc-grid2">
+							<label class="tu-field"><span class="tu-label">Coordinate format</span><select class="tu-input" id="gc-fmt"></select></label>
+							<label class="tu-field"><span class="tu-label">Decimals</span><select class="tu-input" id="gc-dec"><option value="4">4 (about 10 m)</option><option value="5">5 (about 1 m)</option><option value="6" selected>6</option><option value="7">7</option></select></label>
+							<label class="tu-field"><span class="tu-label">Date</span><select class="tu-input" id="gc-datef"></select></label>
+							<label class="tu-field"><span class="tu-label">Clock</span><select class="tu-input" id="gc-h12"><option value="0">24-hour</option><option value="1">12-hour (AM / PM)</option></select></label>
+							<label class="tu-field"><span class="tu-label">Time zone shown as</span><select class="tu-input" id="gc-zone"><option value="off">GMT-08:00</option><option value="abbr">Short name (PST)</option><option value="none">Not shown</option></select></label>
+							<label class="tu-field"><span class="tu-label">Time zone</span><select class="tu-input" id="gc-tz"></select></label>
+							<label class="tu-field"><span class="tu-label">Units</span><select class="tu-input" id="gc-units"><option value="met">Metres, km/h</option><option value="imp">Feet, mph</option></select></label>
+							<label class="tu-field"><span class="tu-label">Labels</span><select class="tu-input" id="gc-split"><option value="0">Compact lines</option><option value="1">One labelled line each</option></select></label>
+						</div>
+					</details>
+					<details class="gc-more" open><summary>My text and logo</summary>
+						<div class="gc-grid2">
+							<label class="tu-field"><span class="tu-label">Project or site name</span><input type="text" class="tu-input" id="gc-project" maxlength="80" placeholder="e.g. Oak Street repairs" autocomplete="off"></label>
+							<label class="tu-field"><span class="tu-label">Title (instead of the place)</span><input type="text" class="tu-input" id="gc-title" maxlength="80" placeholder="Leave empty for the city" autocomplete="off"></label>
+							<label class="tu-field gc-wide"><span class="tu-label">Note</span><input type="text" class="tu-input" id="gc-note" maxlength="200" placeholder="e.g. Crack in the north wall" autocomplete="off"></label>
+							<label class="tu-field"><span class="tu-label">Extra line label</span><input type="text" class="tu-input" id="gc-xlabel" maxlength="30" placeholder="Inspector" autocomplete="off"></label>
+							<label class="tu-field"><span class="tu-label">Extra line</span><input type="text" class="tu-input" id="gc-extra" maxlength="120" placeholder="e.g. J. Smith, ID 4471" autocomplete="off"></label>
+						</div>
+						<div class="gc-logorow"><span class="gc-logoprev" id="gc-logoprev"></span><button type="button" class="tu-btn" id="gc-logobtn">Add my logo</button><button type="button" class="tu-btn tu-btn--ghost" id="gc-logox" hidden>Remove logo</button>
+							<label class="tu-field gc-inl"><span class="tu-label">Logo place</span><select class="tu-input" id="gc-logopos"><option value="box">In the stamp</option><option value="tr">Top right of the photo</option><option value="tl">Top left of the photo</option></select></label></div>
+					</details>
+					<details class="gc-more"><summary>Map, photo and saving</summary>
+						<div class="gc-grid2">
+							<label class="tu-field"><span class="tu-label">Map look</span><select class="tu-input" id="gc-mapstyle"><option value="liberty">Streets</option><option value="positron">Light</option><option value="dark">Dark</option></select></label>
+							<label class="tu-field"><span class="tu-label">Map zoom <b id="gc-zoomv"></b></span><input type="range" id="gc-zoom" min="10" max="19" step="1" value="16"></label>
+							<label class="tu-field"><span class="tu-label">Photo quality</span><select class="tu-input" id="gc-q"><option value="0.92">High</option><option value="0.85" selected>Normal</option><option value="0.72">Smaller files</option></select></label>
+							<label class="tu-field"><span class="tu-label">Biggest side</span><select class="tu-input" id="gc-max"><option value="0">Camera's full size</option><option value="4000">4000 px</option><option value="2560">2560 px</option><option value="1920" selected>1920 px</option><option value="1280">1280 px</option></select></label>
+						</div>
+						<label class="gc-ck"><input type="checkbox" id="gc-exif" checked> Write the location and time into the photo file (EXIF), so maps and galleries can place it</label>
+						<label class="gc-ck"><input type="checkbox" id="gc-orig"> Also keep each photo without the stamp</label>
+						<label class="gc-ck"><input type="checkbox" id="gc-autodl"> Download each photo as soon as I take it</label>
+						<label class="gc-ck" id="gc-autosaverow" hidden><input type="checkbox" id="gc-autosave" checked> Save each photo to my phone's photo library</label>
+					</details>
+					<div class="gc-btnrow gc-presetrow">
+						<button type="button" class="tu-btn tu-btn--ghost" id="gc-reset">↺ Default style</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="gc-col">
+				<div class="tu-card gc-prevcard">
+					<div class="gc-loch"><h2 class="gc-h">👁 Preview</h2><span class="gc-mut" id="gc-prevnote">Sample photo: your own photos look the same.</span></div>
+					<div class="gc-prevwrap"><canvas id="gc-prev" aria-label="Preview of the stamp on a sample photo"></canvas></div>
+					<div class="gc-btnrow"><button type="button" class="tu-btn tu-btn--primary" id="gc-cambtn2">📷 Take photos</button><button type="button" class="tu-btn" id="gc-pickbtn2">🖼️ Stamp my photos</button></div>
+				</div>
+
+				<div class="tu-card gc-batch" id="gc-batch" hidden>
+					<div class="gc-loch"><h2 class="gc-h">🖼️ Photos to stamp <span class="gc-mut" id="gc-bcount"></span></h2></div>
+					<p class="tu-note">Each photo uses the location and time saved in it. Photos without a location use the one chosen here:</p>
+					<div class="gc-btnrow"><label class="tu-field gc-inl"><span class="tu-label">No location in the photo</span><select class="tu-input" id="gc-bfall"><option value="here">Use my location now</option><option value="skip">Leave the coordinates off</option></select></label>
+						<label class="tu-field gc-inl"><span class="tu-label">Date and time</span><select class="tu-input" id="gc-bdate"><option value="photo">When the photo was taken</option><option value="now">Now</option></select></label></div>
+					<div class="gc-blist" id="gc-blist"></div>
+					<div class="gc-btnrow">
+						<button type="button" class="tu-btn tu-btn--primary" id="gc-bgo">Stamp all and add to my photos</button>
+						<button type="button" class="tu-btn" id="gc-bzip">⬇ Stamp all as a ZIP</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="gc-bclear">Clear</button>
+					</div>
+					<div class="gc-prog" id="gc-bprog" hidden><div class="gc-bar"><i id="gc-bbar"></i></div><span id="gc-bprogt"></span></div>
+				</div>
+			</div>
+		</div>
+
+		<div class="tu-card gc-gal" id="gc-gal">
+			<div class="gc-loch"><h2 class="gc-h">🗂️ My photos <span class="gc-mut" id="gc-gcount"></span></h2>
+				<div class="gc-gtools"><input type="search" class="tu-input" id="gc-gsearch" placeholder="Search place, project, note" aria-label="Search my photos">
+					<select class="tu-input" id="gc-gproj" aria-label="Project"><option value="">All projects</option></select></div></div>
+			<div class="gc-gbar" id="gc-gbar">
+				<button type="button" class="tu-btn tu-btn--ghost" id="gc-gall">Select all</button>
+				<button type="button" class="tu-btn" id="gc-gzip">⬇ Photos (ZIP)</button>
+				<button type="button" class="tu-btn" id="gc-gshare" hidden>📤 Share</button>
+				<button type="button" class="tu-btn" id="gc-gcsv">CSV</button>
+				<button type="button" class="tu-btn" id="gc-ggpx">GPX</button>
+				<button type="button" class="tu-btn" id="gc-gkml">KML (Google Earth)</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="gc-gdel">🗑 Delete</button>
+				<span class="gc-mut" id="gc-gsel"></span>
+			</div>
+			<div class="gc-ggrid" id="gc-ggrid"></div>
+			<p class="gc-empty" id="gc-gempty">Photos you take or stamp here are kept in this browser until you delete them.</p>
+		</div>
+
+		<!-- photo viewer -->
+		<div class="gc-view" id="gc-view" hidden role="dialog" aria-label="Photo"><span class="mes-ptheme" style="display:none"></span>
+			<div class="gc-vtop"><button type="button" class="gc-ib" id="gc-vx" aria-label="Close">✕</button><span class="gc-vname" id="gc-vname"></span>
+				<button type="button" class="gc-ib" id="gc-vprev" aria-label="Previous">‹</button><button type="button" class="gc-ib" id="gc-vnext" aria-label="Next">›</button></div>
+			<img id="gc-vimg" alt="">
+			<div class="gc-vinfo" id="gc-vinfo"></div>
+			<div class="gc-vbar">
+				<button type="button" class="tu-btn" id="gc-vdl">⬇ Download</button>
+				<button type="button" class="tu-btn" id="gc-vshare" hidden>📤 Share</button>
+				<button type="button" class="tu-btn" id="gc-vorig" hidden>Without the stamp</button>
+				<button type="button" class="tu-btn" id="gc-vmap">🗺 Map</button>
+				<button type="button" class="tu-btn" id="gc-vedit" data-web>✏️ Photo Editor</button>
+				<button type="button" class="tu-btn" id="gc-vrestamp">Stamp again with today's style</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="gc-vdel">🗑 Delete</button>
+			</div>
+		</div>
+
+		<!-- camera -->
+		<div class="gc-cam" id="gc-cam" hidden role="dialog" aria-label="GPS camera"><span class="mes-ptheme" style="display:none"></span>
+			<div class="gc-stage" id="gc-stage">
+				<video id="gc-video" playsinline muted autoplay></video>
+				<canvas id="gc-live" aria-hidden="true"></canvas>
+				<canvas id="gc-gridc" aria-hidden="true"></canvas>
+				<div class="gc-flash" id="gc-flash"></div>
+				<div class="gc-count" id="gc-countd" hidden></div>
+				<div class="gc-camtop">
+					<button type="button" class="gc-ib" id="gc-camx" aria-label="Close the camera">✕</button>
+					<span class="gc-camst" id="gc-camst"></span>
+					<button type="button" class="gc-ib" id="gc-torch" aria-label="Torch" hidden>🔦</button>
+					<button type="button" class="gc-ib" id="gc-timer" aria-label="Self-timer">⏱</button>
+					<button type="button" class="gc-ib" id="gc-gridbtn" aria-label="Grid lines">#</button>
+					<button type="button" class="gc-ib" id="gc-tplbtn" aria-label="Next stamp style">🏷</button>
+					<button type="button" class="gc-ib" id="gc-fsbtn" aria-label="Full screen">⛶</button>
+				</div>
+				<div class="gc-zoom" id="gc-zoomwrap" hidden><input type="range" id="gc-camzoom" min="1" max="5" step="0.1" value="1" aria-label="Zoom"><span id="gc-camzoomv">1×</span></div>
+				<div class="gc-camnote" id="gc-camnote" hidden><input type="text" id="gc-camnotei" maxlength="200" placeholder="Note for the next photos" aria-label="Note"><button type="button" id="gc-camnoteok">OK</button></div>
+			</div>
+			<div class="gc-cambot">
+				<button type="button" class="gc-thumb" id="gc-camthumb" aria-label="My photos"></button>
+				<button type="button" class="gc-shoot" id="gc-shoot" aria-label="Take a photo"><i></i></button>
+				<div class="gc-camside">
+					<button type="button" class="gc-ib" id="gc-flip" aria-label="Switch camera" hidden>🔄</button>
+					<button type="button" class="gc-ib" id="gc-camnotebtn" aria-label="Note">📝</button>
+				</div>
+			</div>
+		</div>
+		<div id="gc-mapbox" aria-hidden="true"></div>
+	</div>
+	<div class="tu-seo">
+{{SEO}}
+	</div>

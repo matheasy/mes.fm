@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 07:22:20 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 07:22:50 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Multibody Dynamics Simulator</title>
+    <link>https://mes.fm/multibody-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/multibody-simulator</guid>
+    <pubDate>Mon, 14 Dec 2026 07:22:50 GMT</pubDate>
+    <category>Tools</category>
+    <description>Linkages, a slider-crank engine, gears, belts and chains, a car suspension, a robot arm and Newton&#x27;s cradle: build machines from rigid parts and plot every joint force, torque and energy.</description>
+    <media:thumbnail url="https://mes.fm/img/multibody-simulator-logo.png"/>
+  </item>
   <item>
     <title>Droplet</title>
     <link>https://mes.fm/droplet</link>
@@ -722,15 +731,6 @@
     <category>Science</category>
     <description>In MESExperiments 33 I show that two spinning tops will spin together when spun in opposite directions but collide and hinder each others&#x27; spins when spun in…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATjrE1kD9WoStu6NvxKu6bkwCPExiVdbBKnoKu9YpD9CiLTGwARHRWmgttSV45mPph.jpeg"/>
-  </item>
-  <item>
-    <title>🔬#MESExperiments 31: Mechanical Demonstration of Inertia by Francis McCabe</title>
-    <link>https://mes.fm/experiments-31-mccabe-inertia-demonstration</link>
-    <guid isPermaLink="true">https://mes.fm/experiments-31-mccabe-inertia-demonstration</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Science</category>
-    <description>In MESExperiments 31 I have uploaded a video by the late Francis McCabe demonstrating that a group of randomly orientated gyroscopes will automatically align…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wWwKX62XeryN7vDpooXvMubS4QW8bHQtqruYLNxBPP6cCe19AqmZ4wdCB7RqeBi53wq.jpeg"/>
   </item>
 </channel>
 </rss>

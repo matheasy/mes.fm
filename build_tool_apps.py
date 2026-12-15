@@ -429,6 +429,15 @@ APPS = {
                     meta_desc="Free photo and video viewer for your own folders: fast thumbnails, rows / masonry / list, slideshow, zoom, video speed 0.25x-4x and A-B loops. Nothing is uploaded.",
                     js_v="7", lib_from=["exif-viewer"],
                     head_extra='<link rel="manifest" href="/gallery/manifest.webmanifest"><meta name="theme-color" content="#5b21b6">', **_photo_nav("gallery")),
+    # MES GPS Camera (2026-12-14, /edits be383bff37fc): camera with a live location stamp (place, address, coordinates in DD / DMS / DDM / UTM / MGRS / Plus Code,
+    # altitude, accuracy, compass, date + zone, small OpenFreeMap map via MapLibre, project / note / extra line, logo), 6 stamp styles, EXIF GPS written into the JPEG,
+    # stamping photos you already have (their own EXIF GPS / date via MESExif), gallery in IndexedDB, ZIP / CSV / GPX / KML. lib.js = MESGeoCam (node: tool_apps_src/gps-camera-tests.js).
+    # Address: Photon (komoot, OSM) then BigDataCloud's client-side API; only the coordinates are sent. App: gps-camera-app/ (fm.mes.gpscamera).
+    "gps-camera": dict(title="MES GPS Camera", page_title="GPS Map Camera: Stamp Location, Address, Date and Time on Photos",
+                       tag="Photos with the place, coordinates, date and time stamped on them.", accent="#0f766e", dark="#0a5750", tint="#dcf2ef",
+                       desc="Free GPS camera: take photos with the address, latitude and longitude, map, altitude, compass direction, date and time stamped on them, or stamp photos you already have. Six stamp styles, your logo and notes, UTM / MGRS / DMS coordinates, location saved in the photo file. Private: photos never leave your device.",
+                       meta_desc="Free GPS map camera: stamp address, coordinates, map, date and time on photos. Your logo, notes, UTM / DMS. Stamp old photos too. Nothing uploaded.",
+                       js_v="1", lib_from=["exif-viewer", "image-converter"], pre_js=["/main_js/select-search.js"], vars={"SEO": "@seo.html"}),
     "exif-viewer": dict(title="MES EXIF Viewer", page_title="EXIF Viewer: Photo Metadata, GPS Location and AI Flags",
                         tag="See the hidden data in a photo.", accent="#0f766e", dark="#0a5750", tint="#dcf2ef",
                         desc="Free EXIF viewer: drop a photo to see the camera, date, settings, GPS location, editing software and AI / Content Credentials flags hidden in it, and save a clean copy with all metadata removed. Private: the photo never leaves your browser.",

@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/gps-camera",
+   "title": "GPS Camera",
+   "icon": "/img/gps-camera-logo.png",
+   "desc": "Take photos with the address, coordinates, map, date and time stamped on them, or stamp photos you already have. Your logo and notes, UTM / DMS, saved to the photo file.",
+   "added": "2026-12-14",
+   "kind": "tool"
+  },
+  {
    "href": "/multibody-simulator",
    "title": "Multibody Dynamics Simulator",
    "icon": "/img/multibody-simulator-logo.png",
@@ -186,17 +194,17 @@
    "desc": "The biggest companies, cryptocurrencies, gold and silver ranked live by market value: list, treemap, and an animated race of the leaders since 2010.",
    "added": "2026-12-09",
    "kind": "tool"
-  },
-  {
-   "href": "/watermark-remover",
-   "title": "Watermark Remover & Magic Eraser",
-   "icon": "/img/watermark-remover-logo.png",
-   "desc": "Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.",
-   "added": "2026-12-09",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/gps-camera",
+   "title": "GPS Camera",
+   "icon": "/img/gps-camera-logo.png",
+   "desc": "Take photos with the address, coordinates, map, date and time stamped on them, or stamp photos you already have. Your logo and notes, UTM / DMS, saved to the photo file.",
+   "added": "2026-12-14",
+   "kind": "tool"
+  },
   {
    "href": "/multibody-simulator",
    "title": "Multibody Dynamics Simulator",
@@ -251,14 +259,6 @@
    "icon": "/img/parallax-logo.png",
    "desc": "Fake 3D camera moves from flat pictures: AI splits a photo into depth layers, or use your own cut-outs as cards. Push in, slide, swing round, save an MP4.",
    "added": "2026-12-12",
-   "kind": "tool"
-  },
-  {
-   "href": "/world-war-odds",
-   "title": "World War Odds",
-   "icon": "/img/world-war-odds-logo.png",
-   "desc": "What prediction markets pay on Taiwan, NATO and Russia, nuclear tests and other big-power clashes, a calculator to combine them yourself, and the Doomsday Clock.",
-   "added": "2026-12-11",
    "kind": "tool"
   }
  ]

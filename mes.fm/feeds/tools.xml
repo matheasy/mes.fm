@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 07:22:20 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 07:22:50 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Multibody Dynamics Simulator</title>
+    <link>https://mes.fm/multibody-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/multibody-simulator</guid>
+    <pubDate>Mon, 14 Dec 2026 07:22:50 GMT</pubDate>
+    <category>Tools</category>
+    <description>Linkages, a slider-crank engine, gears, belts and chains, a car suspension, a robot arm and Newton&#x27;s cradle: build machines from rigid parts and plot every joint force, torque and energy.</description>
+    <media:thumbnail url="https://mes.fm/img/multibody-simulator-logo.png"/>
+  </item>
   <item>
     <title>Droplet</title>
     <link>https://mes.fm/droplet</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Design a truss, arch or cable bridge, check every member, auto-size it for the lowest cost, then drive trucks over it, blow wind and shake it with an earthquake.</description>
     <media:thumbnail url="https://mes.fm/img/bridge-builder-logo.png"/>
-  </item>
-  <item>
-    <title>Brick Builder (3D building bricks)</title>
-    <link>https://mes.fm/brick-builder</link>
-    <guid isPermaLink="true">https://mes.fm/brick-builder</guid>
-    <pubDate>Tue, 10 Nov 2026 17:57:55 GMT</pubDate>
-    <category>Tools</category>
-    <description>Build with virtual bricks in 3D, start from example builds for kids and bridges, test how much weight your build holds and follow the steps with real bricks.</description>
-    <media:thumbnail url="https://mes.fm/img/brick-builder-logo.png"/>
   </item>
 </channel>
 </rss>

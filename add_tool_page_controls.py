@@ -176,6 +176,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("random-number-generator", "Random Number Generator"),   # 2026-10-23
     ("dice-roller", "Dice Roller"),   # 2026-10-23
     ("exif-viewer", "EXIF Viewer"),
+    ("gps-camera", "GPS Camera"),
     ("contraction-timer", "Contraction Timer"),
     ("bmr-calculator", "BMR Calculator"),
     ("midterm-grade-calculator", "Grade Calculator", "/gradecalculator"),   # also built by build_tool_apps.py

@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MES GPS Camera</title>
+<style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#0f766e;color:white;}
+        .button {color:#0f766e;border:0.125em solid#0f766e;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#0f766e; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#0f766e; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#0f766e;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#0f766e;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#0f766e;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#0a5750;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#0f766e;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#0f766e;border:0.125em solid#0f766e;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#0a5750;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#0f766e;}
+        .dropdown-symbol--dark {color:#0f766e;}
+        .button--active {background-color:#0f766e;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+
+
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#0f766e;--accent-dark:#0a5750;--tint:#dcf2ef;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #dcf2ef;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#dcf2ef;border-color:#dcf2ef;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #dcf2ef;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#dcf2ef;border-color:#dcf2ef;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#dcf2ef;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#dcf2ef;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#16aca1 !important;--accent-dark:#16aca1 !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+/* MES GPS Camera. Colours are --gc-* so the dark theme restates them. */
+#gc { --gc-ac: #0f766e; --gc-acd: #115e59; --gc-card: #fff; --gc-line: #d4dbe3; --gc-soft: #eef6f5; --gc-txt: #1f2937; --gc-mut: #5b6474; }
+html body.dark-mode #gc.gc { --gc-ac: #2dd4bf; --gc-acd: #5eead4; --gc-card: #1f2428; --gc-line: #3a434b; --gc-soft: #243034; --gc-txt: #e5e7eb; --gc-mut: #a8b0bd; }
+:where(#gc) :is(div, span, p, label, b, li, h2, small, summary) { color: inherit; }
+#gc { color: var(--gc-txt); }
+#gc [hidden] { display: none !important; }
+#gc .gc-start { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+#gc .gc-big { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 20px 14px; border-radius: 16px; border: 2px dashed var(--gc-line); background: var(--gc-card); color: var(--gc-txt); cursor: pointer; font: inherit; min-height: 140px; }
+#gc .gc-big b { font-size: 1.15em; }
+#gc .gc-big span { color: var(--gc-mut); font-size: .92em; line-height: 1.35; }
+#gc .gc-big .gc-bi { font-size: 2.4em; color: inherit; }
+#gc .gc-big--cam { border: 2px solid #0f766e; background: #0f766e; color: #fff; }
+#gc .gc-big--cam b, #gc .gc-big--cam span { color: #fff; }
+#gc .gc-big:hover { filter: brightness(1.05); }
+#gc.gc-dropon .gc-big:not(.gc-big--cam) { border-color: var(--gc-ac); background: var(--gc-soft); }
+#gc .gc-private { grid-column: 1 / -1; margin: 0; color: var(--gc-mut); font-size: .92em; text-align: center; }
+#gc .gc-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+#gc .gc-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+#gc .gc-col > .tu-card { margin: 0; }
+#gc .gc-prevcard { position: sticky; top: 70px; }
+#gc .gc-h { font-size: 1.15em; margin: 0; }
+#gc .gc-loch { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+#gc .gc-mut { color: var(--gc-mut); font-size: .9em; font-weight: 400; }
+#gc .gc-pill { font-size: .82em; padding: 3px 10px; border-radius: 999px; background: var(--gc-soft); color: var(--gc-mut); border: 1px solid var(--gc-line); }
+#gc .gc-pill--ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+#gc .gc-pill--warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+#gc .gc-pill--bad { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+#gc .gc-pill--busy { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+#gc .gc-coord { font: 600 1.25em/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-word; }
+#gc .gc-addr { margin-top: 4px; line-height: 1.35; }
+#gc .gc-locmeta { margin-top: 4px; color: var(--gc-mut); font-size: .9em; }
+#gc .gc-btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: flex-end; }
+#gc .gc-man { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+#gc #gc-compbtn.on { background: #0f766e; color: #fff; border-color: #0f766e; }
+#gc .gc-why { color: #b45309; }
+#gc .gc-tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 10px 0 12px; }
+#gc .gc-tpl { display: flex; flex-direction: column; gap: 3px; padding: 6px; border: 2px solid var(--gc-line); border-radius: 12px; background: var(--gc-card); color: var(--gc-txt); font: inherit; cursor: pointer; text-align: left; }
+#gc .gc-tpl.on { border-color: var(--gc-ac); box-shadow: 0 0 0 2px var(--gc-ac) inset; }
+#gc .gc-tplc { width: 100%; height: auto; border-radius: 7px; display: block; }
+#gc .gc-tpl b { font-size: .92em; }
+#gc .gc-tpl span { font-size: .76em; color: var(--gc-mut); line-height: 1.25; }
+#gc .gc-grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 12px; }
+#gc .gc-grid2 .tu-field { margin: 0; }
+#gc .gc-wide { grid-column: 1 / -1; }
+#gc .gc-grid2 input[type=range] { width: 100%; }
+#gc .gc-grid2 input[type=color] { height: 40px; padding: 2px; }
+#gc .gc-more { margin-top: 12px; border-top: 1px solid var(--gc-line); padding-top: 10px; }
+#gc .gc-more summary { cursor: pointer; font-weight: 600; padding: 4px 0 8px; }
+#gc .gc-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; }
+#gc .gc-ck { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; line-height: 1.3; cursor: pointer; }
+#gc .gc-ck input { margin-top: 2px; width: 18px; height: 18px; flex: none; }
+#gc .gc-logorow { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 10px; }
+#gc .gc-logoprev img { max-height: 44px; max-width: 120px; display: block; background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 12px 12px; border-radius: 6px; }
+#gc .gc-inl { margin: 0; min-width: 160px; }
+#gc .gc-prevwrap { background: #111; border-radius: 12px; overflow: hidden; display: flex; justify-content: center; }
+#gc #gc-prev { width: 100%; height: auto; display: block; max-height: 70vh; object-fit: contain; }
+#gc .gc-blist { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; max-height: 360px; overflow: auto; }
+#gc .gc-bi { display: flex; gap: 10px; align-items: center; background: var(--gc-soft); border-radius: 10px; padding: 6px; }
+#gc .gc-bth { width: 64px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 6px; background: #000; }
+#gc .gc-bth canvas { max-width: 64px; max-height: 48px; }
+#gc .gc-bt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#gc .gc-bt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92em; }
+#gc .gc-bt span { font-size: .84em; color: var(--gc-mut); }
+#gc .gc-prog { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+#gc .gc-bar { height: 8px; background: var(--gc-line); border-radius: 4px; overflow: hidden; }
+#gc .gc-bar i { display: block; height: 100%; width: 0; background: var(--gc-ac); transition: width .2s; }
+#gc .gc-gal { margin-top: 14px; }
+#gc .gc-gtools { display: flex; gap: 8px; flex-wrap: wrap; }
+#gc .gc-gtools .tu-input { width: auto; min-width: 180px; }
+#gc .gc-gbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+#gc .gc-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+#gc .gc-gi { position: relative; background: var(--gc-soft); border: 2px solid transparent; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+#gc .gc-gi.sel { border-color: var(--gc-ac); }
+#gc .gc-gimg { border: 0; padding: 0; background: #000; cursor: pointer; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
+#gc .gc-gimg img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
+#gc .gc-gck { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,.45); border-radius: 6px; padding: 4px; display: flex; }
+#gc .gc-gck input { width: 20px; height: 20px; margin: 0; }
+#gc .gc-gcap { padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; font-size: .82em; line-height: 1.25; }
+#gc .gc-gcap b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#gc .gc-gcap span { color: var(--gc-mut); }
+#gc .gc-empty { color: var(--gc-mut); margin: 4px 0; }
+/* viewer */
+body.gc-viewon, body.gc-camon { overflow: hidden; }
+body.gc-viewon ins[data-ad-client], body.gc-camon ins[data-ad-client], body.gc-viewon #compact-nav, body.gc-camon #compact-nav { visibility: hidden !important; }
+#gc .gc-view { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.94); color: #fff; display: flex; flex-direction: column; }
+#gc .gc-vtop, #gc .gc-vbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
+#gc .gc-vtop { padding-top: max(8px, env(safe-area-inset-top)); }
+#gc .gc-vname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+#gc #gc-vimg { flex: 1; min-height: 0; width: 100% !important; height: auto !important; max-height: none !important; object-fit: contain; }
+#gc .gc-vinfo { padding: 6px 14px; font-size: .88em; line-height: 1.45; color: #e5e7eb; max-height: 26vh; overflow: auto; }
+#gc .gc-vbar { padding-bottom: max(10px, env(safe-area-inset-bottom)); justify-content: center; }
+#gc .gc-ib { border: 0; background: rgba(255,255,255,.14); color: #fff; font: inherit; min-width: 44px; height: 44px; border-radius: 22px; cursor: pointer; padding: 0 10px; font-size: 1.05em; }
+#gc .gc-ib:disabled { opacity: .35; }
+#gc .gc-ib.on { background: #0f766e; }
+/* camera */
+#gc .gc-cam { position: fixed; inset: 0; z-index: 2147483000; background: #000; color: #fff; display: flex; flex-direction: column; }
+#gc .gc-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#gc .gc-stage video { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; background: #000; }
+#gc #gc-live, #gc #gc-gridc { position: absolute; pointer-events: none; }
+#gc .gc-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#gc .gc-flash.on { animation: gcflash .35s ease-out; }
+@keyframes gcflash { 0% { opacity: .85; } 100% { opacity: 0; } }
+#gc .gc-count { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 120px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 4px 20px #000; pointer-events: none; }
+#gc .gc-camtop { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 6px; padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); background: linear-gradient(rgba(0,0,0,.6), transparent); }
+#gc .gc-camst { flex: 1; text-align: center; font-size: .88em; color: #fff; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gc .gc-zoom { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(0,0,0,.45); border-radius: 20px; padding: 4px 12px; }
+#gc .gc-zoom input { width: 160px; }
+#gc .gc-zoom span { color: #fff; font-size: .85em; min-width: 3em; }
+#gc .gc-camnote { position: absolute; left: 12px; right: 12px; top: 64px; display: flex; gap: 6px; }
+#gc .gc-camnote input { flex: 1; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 0; color: #111; background: #fff; }
+#gc .gc-camnote button { font: inherit; border: 0; border-radius: 10px; background: #0f766e; color: #fff; padding: 0 16px; }
+#gc .gc-cambot { flex: none; height: 112px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px max(0px, env(safe-area-inset-bottom)); background: #000; }
+#gc .gc-thumb { width: 54px; height: 54px; border-radius: 12px; border: 2px solid rgba(255,255,255,.7); background: #222 center / cover no-repeat; cursor: pointer; padding: 0; }
+#gc .gc-shoot { width: 78px; height: 78px; border-radius: 50%; border: 5px solid #fff; background: transparent; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#gc .gc-shoot i { width: 60px; height: 60px; border-radius: 50%; background: #fff; display: block; transition: transform .1s; }
+#gc .gc-shoot:active i { transform: scale(.88); }
+#gc .gc-camside { width: 54px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+/* phone held sideways: picture takes the full height, controls in a column on the right */
+@media (orientation: landscape) and (max-height: 560px) {
+	#gc .gc-cam { flex-direction: row; }
+	#gc .gc-cambot { height: auto; width: 104px; flex-direction: column-reverse; padding: 12px max(6px, env(safe-area-inset-right)) 12px 6px; }
+	#gc .gc-camside { flex-direction: row; width: auto; }
+	#gc .gc-camtop { padding-top: max(6px, env(safe-area-inset-top)); padding-left: max(10px, env(safe-area-inset-left)); }
+	#gc .gc-cambot { padding-top: max(12px, env(safe-area-inset-top)); }
+	#gc .gc-camtop .gc-ib { height: 38px; min-width: 38px; }
+	#gc .gc-camnote { top: 52px; }
+	#gc .gc-zoom { bottom: 8px; }
+}
+#gc-mapbox { position: fixed; left: -12000px; top: 0; width: 400px; height: 400px; pointer-events: none; }
+@media (max-width: 900px) { #gc .gc-cols { grid-template-columns: minmax(0, 1fr); } #gc .gc-prevcard { position: static; order: -1; } #gc .gc-cols .gc-col:last-child { order: -1; } }
+@media (max-width: 560px) { #gc .gc-start { grid-template-columns: 1fr; } #gc .gc-big { min-height: 0; padding: 16px 12px; } #gc .gc-ggrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gc-toast { z-index: 2147483600 !important; }
+html body.dark-mode #gc .gc-pill--ok { background: #14532d; color: #bbf7d0; border-color: #166534; }
+html body.dark-mode #gc .gc-pill--warn { background: #451a03; color: #fde68a; border-color: #92400e; }
+html body.dark-mode #gc .gc-pill--bad { background: #450a0a; color: #fecaca; border-color: #991b1b; }
+html body.dark-mode #gc .gc-pill--busy { background: #082f49; color: #bae6fd; border-color: #075985; }
+html body.dark-mode #gc .gc-why { color: #fbbf24; }
+html body.dark-mode #gc .gc-big--cam { background: #0f766e; border-color: #0f766e; }
+html body.dark-mode #gc .gc-cam, html body.dark-mode #gc .gc-cambot { background: #000; }
+html body.dark-mode #gc .gc-ib { color: #fff; background: rgba(255,255,255,.14); }
+html body.dark-mode #gc .gc-ib.on { background: #0f766e; }
+html body.dark-mode #gc .gc-view { background: rgba(0,0,0,.95); }
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #0f766e;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #0f766e; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(15,118,110,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#26e3d5;--accent-dark:#23e6d4}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #1b4842}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#1f2f2d;border-color:#1b4842}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#1f2f2d;border-color:#1b4842}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#1f2f2d}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode #gc{--gc-ac:#26e3d5;--gc-acd:#30dace}
+	body.dark-mode #gc .gc-big--cam{border:2px solid #1de2d3}
+	body.dark-mode #gc .gc-pill--ok{background:#152f1e;color:#79e2a1;border-color:#16a64a}
+	body.dark-mode #gc .gc-pill--warn{background:#3f3719;color:#f19d6a;border-color:#c99a03}
+	body.dark-mode #gc .gc-pill--bad{background:#2b1212;color:#e77474;border-color:#8b0505}
+	body.dark-mode #gc .gc-pill--busy{background:#12222d;color:#64c4f7;border-color:#047bb4}
+	body.dark-mode #gc #gc-compbtn.on{border-color:#1de2d3}
+	body.dark-mode #gc .gc-why{color:#f7a364}
+	body.dark-mode #gc .gc-logoprev img{background:repeating-conic-gradient(#3d3d3d 0 25%, #1a1a1a 0 50%) 0 0 / 12px 12px}
+	body.dark-mode #gc .gc-prevwrap{background:#525252}
+	body.dark-mode #gc .gc-bth{background:#525252}
+	body.dark-mode #gc .gc-gimg{background:#525252}
+	body.dark-mode #gc .gc-gck{background:rgba(82,82,82,0.45)}
+	body.dark-mode #gc .gc-view{background:rgba(82,82,82,0.94)}
+	body.dark-mode #gc .gc-ib{background:rgba(26,26,26,0.14)}
+	body.dark-mode #gc .gc-cam{background:#525252}
+	body.dark-mode #gc .gc-stage video{background:#525252}
+	body.dark-mode #gc .gc-flash{background:#1a1a1a}
+	body.dark-mode #gc .gc-camtop{background:linear-gradient(rgba(82,82,82,0.60), transparent)}
+	body.dark-mode #gc .gc-zoom{background:rgba(82,82,82,0.45)}
+	body.dark-mode #gc .gc-camnote input{color:#eeeeee;background:#1a1a1a}
+	body.dark-mode #gc .gc-cambot{background:#525252}
+	body.dark-mode #gc .gc-thumb{border:2px solid rgba(51,51,51,0.70);background:#525252 center / cover no-repeat}
+	body.dark-mode #gc .gc-shoot{border:5px solid #333333}
+	body.dark-mode #gc .gc-shoot i{background:#1a1a1a}
+	/* TOOL-DARK:END */
+</style>
+<style>
+html,body{margin:0;padding:0;overscroll-behavior-y:none;}
+html,body,button,a,input,label,summary,select{touch-action:manipulation;}
+body{background:#f3f6fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+body.dark-mode{background:#121418;color:#e7e5ef;}
+#app-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.7em;background:#0f766e;color:#fff;
+  padding:calc(env(safe-area-inset-top) + .5em) .8em .55em .8em;box-shadow:0 1px 6px rgba(0,0,0,.3);}
+#app-bar img{width:36px;height:36px;border-radius:9px;flex:none;}
+#app-bar .name{flex:1;min-width:0;font-size:1.2em;font-weight:700;color:#fff;}
+.hb{all:unset;cursor:pointer;color:#fff;box-sizing:border-box;}
+#menu-btn{width:42px;height:42px;border:1.5px solid rgba(255,255,255,.7);border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;}
+#menu-btn svg{width:22px;height:22px;stroke:#fff;}
+#menu{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:2147483001;width:min(19em,calc(100vw - 20px));background:#fff;color:#222;border-radius:14px;
+  box-shadow:0 8px 28px rgba(0,0,0,.3);padding:.4em 0;display:none;max-height:calc(100vh - env(safe-area-inset-top) - 80px);overflow:auto;border:1px solid #ddd6f3;}
+body.dark-mode #menu{background:#201d2b;color:#e7e5ef;border-color:#3a3550;}
+#menu.open{display:block;}
+#menu a,#menu button.mi{display:block;width:100%;text-align:left;box-sizing:border-box;padding:.75em 1em;color:#115e59;font-weight:600;text-decoration:none;border:0;border-top:1px solid #e5eaf3;background:none;font-size:.97em;font-family:inherit;}
+body.dark-mode #menu a,body.dark-mode #menu button.mi{color:#5eead4;border-top-color:#322d45;}
+#menu .sec{padding:.55em 1em .2em;font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:#777;border-top:1px solid #ece8f7;}
+body.dark-mode #menu .sec{color:#a5a0b8;border-top-color:#322d45;}
+#menu-scrim{position:fixed;inset:0;z-index:2147483000;display:none;}
+#menu-scrim.open{display:block;}
+#app-main{padding:.8em .7em 0 .7em;max-width:60em;margin:0 auto;}
+#app-foot{padding:1.2em 1em calc(env(safe-area-inset-bottom) + 2em) 1em;font-size:.85em;line-height:1.5;color:#555;max-width:46em;margin:0 auto;}
+body.dark-mode #app-foot{color:#a5a0b8;}
+#app-foot p{margin:0 0 .8em 0;color:inherit;}
+#app-foot a{color:#0f766e;font-weight:600;margin-right:1.1em;}
+body.dark-mode #app-foot a{color:#5eead4;}
+#app-foot strong{color:inherit;}
+[data-web]{display:none !important;}
+#gc .gc-cam,#gc .gc-view{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+.tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
+/* save sheet (native.js) */
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#as-box{background:#fff;color:#222;width:min(30em,100%);border-radius:16px 16px 0 0;padding:.6em .7em calc(env(safe-area-inset-bottom) + .8em) .7em;box-sizing:border-box;}
+body.dark-mode #as-box{background:#201d2b;color:#e7e5ef;}
+#as-box .t{font-size:.85em;color:#777;text-align:center;padding:.4em .5em .7em;word-break:break-all;}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.85em;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:1.02em;background:#dcf2ef;color:#115e59;}
+#as-box button.p{background:#0f766e;color:#fff;}
+body.dark-mode #as-box button{background:#26303f;color:#b9efe6;}
+body.dark-mode #as-box button.p{background:#0f766e;color:#fff;}
+</style>
+</head>
+<body>
+<header id="app-bar" role="banner">
+  <img src="img/logo.png" alt="" width="36" height="36">
+  <div class="name">MES GPS Camera</div>
+  <button id="menu-btn" class="hb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="Menu">
+  <button class="mi" type="button" id="mi-cam" style="border-top:0">Open the camera</button>
+  <div class="sec">More from MES</div>
+  <a href="https://mes.fm/maps" target="_blank" rel="noopener">MES Maps</a>
+  <a href="https://mes.fm/exif-viewer" target="_blank" rel="noopener">EXIF Viewer</a>
+  <a href="https://mes.fm/scan" target="_blank" rel="noopener">Document Scanner</a>
+  <div class="sec">About</div>
+  <a href="https://mes.fm/gps-camera" target="_blank" rel="noopener">MES GPS Camera website</a>
+  <a href="https://mes.fm/privacy-policy#gps-camera" target="_blank" rel="noopener">Privacy Policy</a>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+</nav>
+<main id="app-main">
+<div class="tu gc" id="gc">
+		<div class="gc-start">
+			<button type="button" class="gc-big gc-big--cam" id="gc-cambtn"><span class="gc-bi" aria-hidden="true">📷</span><b>Open the GPS camera</b><span>Take photos with the location, address, date and time stamped on them.</span></button>
+			<button type="button" class="gc-big" id="gc-pickbtn"><span class="gc-bi" aria-hidden="true">🖼️</span><b>Stamp photos I already have</b><span>Uses the location saved in each photo, or yours.</span></button>
+			<input type="file" id="gc-file" accept="image/*,.heic,.heif" multiple hidden>
+			<input type="file" id="gc-snap" accept="image/*" capture="environment" hidden>
+			<input type="file" id="gc-logofile" accept="image/*" hidden>
+			<p class="gc-private">🔒 Photos stay on your device: nothing is uploaded. The address is looked up from the coordinates only.</p>
+		</div>
+
+		<div class="gc-cols">
+			<div class="gc-col">
+				<div class="tu-card gc-loc" id="gc-loc">
+					<div class="gc-loch"><h2 class="gc-h">📍 Location</h2><span class="gc-pill" id="gc-locst">Not started</span></div>
+					<div class="gc-coord" id="gc-coord">—</div>
+					<div class="gc-addr" id="gc-addr"></div>
+					<div class="gc-locmeta" id="gc-locmeta"></div>
+					<div class="gc-btnrow">
+						<button type="button" class="tu-btn tu-btn--primary" id="gc-locbtn">Find my location</button>
+						<button type="button" class="tu-btn" id="gc-compbtn">🧭 Compass</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="gc-manbtn">✏️ Type a location</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="gc-copyloc">📋 Copy</button>
+					</div>
+					<div class="gc-man" id="gc-man" hidden>
+						<label class="tu-field"><span class="tu-label">Coordinates (any format)</span><input type="text" class="tu-input" id="gc-manc" placeholder="49.2827, -123.1207   or   49°16'58&quot;N 123°07'15&quot;W" autocomplete="off"></label>
+						<label class="tu-field"><span class="tu-label">Address (leave empty to look it up)</span><input type="text" class="tu-input" id="gc-mana" maxlength="200" autocomplete="off"></label>
+						<div class="gc-btnrow"><button type="button" class="tu-btn tu-btn--primary" id="gc-manok">Use this location</button><button type="button" class="tu-btn tu-btn--ghost" id="gc-manlive">Back to live GPS</button></div>
+					</div>
+					<p class="tu-note gc-why" id="gc-why" hidden></p>
+				</div>
+
+				<div class="tu-card gc-set">
+					<h2 class="gc-h">🏷️ The stamp</h2>
+					<div class="gc-tpls" id="gc-tpls" role="radiogroup" aria-label="Stamp style"></div>
+					<div class="gc-grid2">
+						<label class="tu-field"><span class="tu-label">Where on the photo</span><select class="tu-input" id="gc-pos">
+							<option value="b">Bottom</option><option value="t">Top</option><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tl">Top left</option><option value="tr">Top right</option></select></label>
+						<label class="tu-field"><span class="tu-label">Colours</span><select class="tu-input" id="gc-theme">
+							<option value="dark">White on dark</option><option value="light">Dark on white</option><option value="clear">White, no box</option><option value="yellow">Yellow on dark</option><option value="custom">My colours</option></select></label>
+						<label class="tu-field gc-cust" hidden><span class="tu-label">Box colour</span><input type="color" class="tu-input" id="gc-bg" value="#0b1220"></label>
+						<label class="tu-field gc-cust" hidden><span class="tu-label">Text colour</span><input type="color" class="tu-input" id="gc-fg" value="#ffffff"></label>
+						<label class="tu-field"><span class="tu-label">Size <b id="gc-sizev"></b></span><input type="range" id="gc-size" min="50" max="200" step="5" value="100"></label>
+						<label class="tu-field"><span class="tu-label">Box strength <b id="gc-opv"></b></span><input type="range" id="gc-op" min="0" max="100" step="5" value="55"></label>
+					</div>
+					<details class="gc-more" open><summary>What to show</summary>
+						<div class="gc-fields" id="gc-fields"></div>
+					</details>
+					<details class="gc-more"><summary>Coordinates, date and units</summary>
+						<div class="gc-grid2">
+							<label class="tu-field"><span class="tu-label">Coordinate format</span><select class="tu-input" id="gc-fmt"></select></label>
+							<label class="tu-field"><span class="tu-label">Decimals</span><select class="tu-input" id="gc-dec"><option value="4">4 (about 10 m)</option><option value="5">5 (about 1 m)</option><option value="6" selected>6</option><option value="7">7</option></select></label>
+							<label class="tu-field"><span class="tu-label">Date</span><select class="tu-input" id="gc-datef"></select></label>
+							<label class="tu-field"><span class="tu-label">Clock</span><select class="tu-input" id="gc-h12"><option value="0">24-hour</option><option value="1">12-hour (AM / PM)</option></select></label>
+							<label class="tu-field"><span class="tu-label">Time zone shown as</span><select class="tu-input" id="gc-zone"><option value="off">GMT-08:00</option><option value="abbr">Short name (PST)</option><option value="none">Not shown</option></select></label>
+							<label class="tu-field"><span class="tu-label">Time zone</span><select class="tu-input" id="gc-tz"></select></label>
+							<label class="tu-field"><span class="tu-label">Units</span><select class="tu-input" id="gc-units"><option value="met">Metres, km/h</option><option value="imp">Feet, mph</option></select></label>
+							<label class="tu-field"><span class="tu-label">Labels</span><select class="tu-input" id="gc-split"><option value="0">Compact lines</option><option value="1">One labelled line each</option></select></label>
+						</div>
+					</details>
+					<details class="gc-more" open><summary>My text and logo</summary>
+						<div class="gc-grid2">
+							<label class="tu-field"><span class="tu-label">Project or site name</span><input type="text" class="tu-input" id="gc-project" maxlength="80" placeholder="e.g. Oak Street repairs" autocomplete="off"></label>
+							<label class="tu-field"><span class="tu-label">Title (instead of the place)</span><input type="text" class="tu-input" id="gc-title" maxlength="80" placeholder="Leave empty for the city" autocomplete="off"></label>
+							<label class="tu-field gc-wide"><span class="tu-label">Note</span><input type="text" class="tu-input" id="gc-note" maxlength="200" placeholder="e.g. Crack in the north wall" autocomplete="off"></label>
+							<label class="tu-field"><span class="tu-label">Extra line label</span><input type="text" class="tu-input" id="gc-xlabel" maxlength="30" placeholder="Inspector" autocomplete="off"></label>
+							<label class="tu-field"><span class="tu-label">Extra line</span><input type="text" class="tu-input" id="gc-extra" maxlength="120" placeholder="e.g. J. Smith, ID 4471" autocomplete="off"></label>
+						</div>
+						<div class="gc-logorow"><span class="gc-logoprev" id="gc-logoprev"></span><button type="button" class="tu-btn" id="gc-logobtn">Add my logo</button><button type="button" class="tu-btn tu-btn--ghost" id="gc-logox" hidden>Remove logo</button>
+							<label class="tu-field gc-inl"><span class="tu-label">Logo place</span><select class="tu-input" id="gc-logopos"><option value="box">In the stamp</option><option value="tr">Top right of the photo</option><option value="tl">Top left of the photo</option></select></label></div>
+					</details>
+					<details class="gc-more"><summary>Map, photo and saving</summary>
+						<div class="gc-grid2">
+							<label class="tu-field"><span class="tu-label">Map look</span><select class="tu-input" id="gc-mapstyle"><option value="liberty">Streets</option><option value="positron">Light</option><option value="dark">Dark</option></select></label>
+							<label class="tu-field"><span class="tu-label">Map zoom <b id="gc-zoomv"></b></span><input type="range" id="gc-zoom" min="10" max="19" step="1" value="16"></label>
+							<label class="tu-field"><span class="tu-label">Photo quality</span><select class="tu-input" id="gc-q"><option value="0.92">High</option><option value="0.85" selected>Normal</option><option value="0.72">Smaller files</option></select></label>
+							<label class="tu-field"><span class="tu-label">Biggest side</span><select class="tu-input" id="gc-max"><option value="0">Camera's full size</option><option value="4000">4000 px</option><option value="2560">2560 px</option><option value="1920" selected>1920 px</option><option value="1280">1280 px</option></select></label>
+						</div>
+						<label class="gc-ck"><input type="checkbox" id="gc-exif" checked> Write the location and time into the photo file (EXIF), so maps and galleries can place it</label>
+						<label class="gc-ck"><input type="checkbox" id="gc-orig"> Also keep each photo without the stamp</label>
+						<label class="gc-ck" data-web><input type="checkbox" id="gc-autodl"> Download each photo as soon as I take it</label>
+						<label class="gc-ck" id="gc-autosaverow" hidden><input type="checkbox" id="gc-autosave" checked> Save each photo to my phone's photo library</label>
+					</details>
+					<div class="gc-btnrow gc-presetrow">
+						<button type="button" class="tu-btn tu-btn--ghost" id="gc-reset">↺ Default style</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="gc-col">
+				<div class="tu-card gc-prevcard">
+					<div class="gc-loch"><h2 class="gc-h">👁 Preview</h2><span class="gc-mut" id="gc-prevnote">Sample photo: your own photos look the same.</span></div>
+					<div class="gc-prevwrap"><canvas id="gc-prev" aria-label="Preview of the stamp on a sample photo"></canvas></div>
+					<div class="gc-btnrow"><button type="button" class="tu-btn tu-btn--primary" id="gc-cambtn2">📷 Take photos</button><button type="button" class="tu-btn" id="gc-pickbtn2">🖼️ Stamp my photos</button></div>
+				</div>
+
+				<div class="tu-card gc-batch" id="gc-batch" hidden>
+					<div class="gc-loch"><h2 class="gc-h">🖼️ Photos to stamp <span class="gc-mut" id="gc-bcount"></span></h2></div>
+					<p class="tu-note">Each photo uses the location and time saved in it. Photos without a location use the one chosen here:</p>
+					<div class="gc-btnrow"><label class="tu-field gc-inl"><span class="tu-label">No location in the photo</span><select class="tu-input" id="gc-bfall"><option value="here">Use my location now</option><option value="skip">Leave the coordinates off</option></select></label>
+						<label class="tu-field gc-inl"><span class="tu-label">Date and time</span><select class="tu-input" id="gc-bdate"><option value="photo">When the photo was taken</option><option value="now">Now</option></select></label></div>
+					<div class="gc-blist" id="gc-blist"></div>
+					<div class="gc-btnrow">
+						<button type="button" class="tu-btn tu-btn--primary" id="gc-bgo">Stamp all and add to my photos</button>
+						<button type="button" class="tu-btn" id="gc-bzip">⬇ Stamp all as a ZIP</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="gc-bclear">Clear</button>
+					</div>
+					<div class="gc-prog" id="gc-bprog" hidden><div class="gc-bar"><i id="gc-bbar"></i></div><span id="gc-bprogt"></span></div>
+				</div>
+			</div>
+		</div>
+
+		<div class="tu-card gc-gal" id="gc-gal">
+			<div class="gc-loch"><h2 class="gc-h">🗂️ My photos <span class="gc-mut" id="gc-gcount"></span></h2>
+				<div class="gc-gtools"><input type="search" class="tu-input" id="gc-gsearch" placeholder="Search place, project, note" aria-label="Search my photos">
+					<select class="tu-input" id="gc-gproj" aria-label="Project"><option value="">All projects</option></select></div></div>
+			<div class="gc-gbar" id="gc-gbar">
+				<button type="button" class="tu-btn tu-btn--ghost" id="gc-gall">Select all</button>
+				<button type="button" class="tu-btn" id="gc-gzip">⬇ Photos (ZIP)</button>
+				<button type="button" class="tu-btn" id="gc-gshare" hidden>📤 Share</button>
+				<button type="button" class="tu-btn" id="gc-gcsv">CSV</button>
+				<button type="button" class="tu-btn" id="gc-ggpx">GPX</button>
+				<button type="button" class="tu-btn" id="gc-gkml">KML (Google Earth)</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="gc-gdel">🗑 Delete</button>
+				<span class="gc-mut" id="gc-gsel"></span>
+			</div>
+			<div class="gc-ggrid" id="gc-ggrid"></div>
+			<p class="gc-empty" id="gc-gempty">Photos you take or stamp here are kept in this browser until you delete them.</p>
+		</div>
+
+		<!-- photo viewer -->
+		<div class="gc-view" id="gc-view" hidden role="dialog" aria-label="Photo"><span class="mes-ptheme" style="display:none"></span>
+			<div class="gc-vtop"><button type="button" class="gc-ib" id="gc-vx" aria-label="Close">✕</button><span class="gc-vname" id="gc-vname"></span>
+				<button type="button" class="gc-ib" id="gc-vprev" aria-label="Previous">‹</button><button type="button" class="gc-ib" id="gc-vnext" aria-label="Next">›</button></div>
+			<img id="gc-vimg" alt="">
+			<div class="gc-vinfo" id="gc-vinfo"></div>
+			<div class="gc-vbar">
+				<button type="button" class="tu-btn" id="gc-vdl">⬇ Download</button>
+				<button type="button" class="tu-btn" id="gc-vshare" hidden>📤 Share</button>
+				<button type="button" class="tu-btn" id="gc-vorig" hidden>Without the stamp</button>
+				<button type="button" class="tu-btn" id="gc-vmap">🗺 Map</button>
+				<button type="button" class="tu-btn" id="gc-vedit" data-web>✏️ Photo Editor</button>
+				<button type="button" class="tu-btn" id="gc-vrestamp">Stamp again with today's style</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="gc-vdel">🗑 Delete</button>
+			</div>
+		</div>
+
+		<!-- camera -->
+		<div class="gc-cam" id="gc-cam" hidden role="dialog" aria-label="GPS camera"><span class="mes-ptheme" style="display:none"></span>
+			<div class="gc-stage" id="gc-stage">
+				<video id="gc-video" playsinline muted autoplay></video>
+				<canvas id="gc-live" aria-hidden="true"></canvas>
+				<canvas id="gc-gridc" aria-hidden="true"></canvas>
+				<div class="gc-flash" id="gc-flash"></div>
+				<div class="gc-count" id="gc-countd" hidden></div>
+				<div class="gc-camtop">
+					<button type="button" class="gc-ib" id="gc-camx" aria-label="Close the camera">✕</button>
+					<span class="gc-camst" id="gc-camst"></span>
+					<button type="button" class="gc-ib" id="gc-torch" aria-label="Torch" hidden>🔦</button>
+					<button type="button" class="gc-ib" id="gc-timer" aria-label="Self-timer">⏱</button>
+					<button type="button" class="gc-ib" id="gc-gridbtn" aria-label="Grid lines">#</button>
+					<button type="button" class="gc-ib" id="gc-tplbtn" aria-label="Next stamp style">🏷</button>
+					<button type="button" class="gc-ib" id="gc-fsbtn" aria-label="Full screen">⛶</button>
+				</div>
+				<div class="gc-zoom" id="gc-zoomwrap" hidden><input type="range" id="gc-camzoom" min="1" max="5" step="0.1" value="1" aria-label="Zoom"><span id="gc-camzoomv">1×</span></div>
+				<div class="gc-camnote" id="gc-camnote" hidden><input type="text" id="gc-camnotei" maxlength="200" placeholder="Note for the next photos" aria-label="Note"><button type="button" id="gc-camnoteok">OK</button></div>
+			</div>
+			<div class="gc-cambot">
+				<button type="button" class="gc-thumb" id="gc-camthumb" aria-label="My photos"></button>
+				<button type="button" class="gc-shoot" id="gc-shoot" aria-label="Take a photo"><i></i></button>
+				<div class="gc-camside">
+					<button type="button" class="gc-ib" id="gc-flip" aria-label="Switch camera" hidden>🔄</button>
+					<button type="button" class="gc-ib" id="gc-camnotebtn" aria-label="Note">📝</button>
+				</div>
+			</div>
+		</div>
+		<div id="gc-mapbox" aria-hidden="true"></div>
+	</div>
+	
+</main>
+<div id="app-foot">
+  <p><strong>Your photos stay on this phone.</strong> The stamp and the photo files are made on the phone itself. To show the address and the small map, only your coordinates are sent to the address service (Photon / BigDataCloud) and the map service (OpenFreeMap). No accounts, no ads, no watermark.</p>
+  <p>Map data &copy; OpenStreetMap contributors, OpenFreeMap, OpenMapTiles.</p>
+  <p><a href="https://mes.fm/privacy-policy#gps-camera" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/gps-camera" target="_blank" rel="noopener">Website</a></p>
+  <p>Version 1.0 &middot; Math Easy Solutions &middot; mes.fm</p>
+</div>
+<script src="js/native.js"></script>
+<script src="js/select-search.js"></script>
+<script src="js/gps-camera.js"></script>
+<script>
+(function(){
+  var menu=document.getElementById("menu"), scrim=document.getElementById("menu-scrim");
+  function toggle(open){ menu.classList.toggle("open",open); scrim.classList.toggle("open",open); }
+  document.getElementById("menu-btn").addEventListener("click",function(e){ e.stopPropagation(); toggle(!menu.classList.contains("open")); });
+  scrim.addEventListener("click",function(){ toggle(false); });
+  menu.addEventListener("click",function(e){ if(e.target.tagName==="A"||e.target.classList.contains("mi")) toggle(false); });
+  document.getElementById("mi-cam").addEventListener("click",function(){ var b=document.getElementById("gc-cambtn"); if(b) b.click(); });
+  var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
+  function th(){ document.body.classList.toggle("dark-mode",!!(mq&&mq.matches)); }
+  th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
+})();
+</script>
+<script src="js/app-update.js" data-app="gpscamera" data-ios="" data-android="fm.mes.gpscamera" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+</body>
+</html>
