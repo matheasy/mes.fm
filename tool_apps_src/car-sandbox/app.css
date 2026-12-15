@@ -516,3 +516,7 @@
 	#cs-planebtn[aria-expanded="true"] {background:#ffd23f;color:#1a1a1a;}
 	.cs-rgbtns {display:flex;gap:0.35em;flex-wrap:wrap;pointer-events:auto;}
 	.cs-rgbtns .cs-rgre[hidden] {display:none;}
+
+/* helicopter: flaps and wheel brakes mean nothing on skids (2026-12-15) */
+.cs-heli #cs-t-flap, .cs-heli #cs-t-fbrk { display: none; }
+.cs-heli .cs-frow:has(#cs-fflap) { display: none; }

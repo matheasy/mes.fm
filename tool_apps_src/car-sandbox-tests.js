@@ -544,7 +544,8 @@ ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " +
 	function step(inp) {
 		var vb = inv(q, v), wb = inv(q, w), f = rot(q, [0, 0, 1]), u = rot(q, [0, 1, 0]), at = C.attitude({ x: f[0], y: f[1], z: f[2] }, { x: u[0], y: u[1], z: u[2] });
 		var h = Math.atan2(f[0], f[2]), vf = v[0] * Math.sin(h) + v[2] * Math.cos(h), vr = -(v[0] * Math.cos(h) - v[2] * Math.sin(h)), ground = p[1] <= 0.5 && v[1] <= 0.01;
-		var c = C.heliPilot(P, { pitch: at.pitch, bank: at.bank, q: -wb[0], p: wb[2], r: -wb[1], hdg: h, vf: vf, vr: vr, vs: v[1], y: p[1], agl: p[1], ground: ground, hov: C.heliHover(H, m, g, 1.225, p[1]) }, inp, H, dt);
+		var st = { pitch: at.pitch, bank: at.bank, q: -wb[0], p: wb[2], r: -wb[1], hdg: h, vf: vf, vr: vr, vs: v[1], y: p[1], agl: p[1], ground: ground, hov: C.heliHover(H, m, g, 1.225, p[1]) };
+		var c = inp.real ? inp.real(st) : C.heliPilot(P, st, inp, H, dt);
 		var o = C.heliAir(H, { x: vb[0], y: vb[1], z: vb[2] }, { x: wb[0], y: wb[1], z: wb[2] }, c, 1.225, p[1]), F = rot(q, [o.F.x, o.F.y, o.F.z]);
 		v[0] += F[0] / m * dt; v[1] += (F[1] / m - g) * dt; v[2] += F[2] / m * dt;
 		wb[0] += o.T.x / A.I[0] * dt; wb[1] += o.T.y / A.I[1] * dt; wb[2] += o.T.z / A.I[2] * dt;
@@ -565,5 +566,29 @@ ok(ro.map(function (x) { return x.name; }).join("") === "cbdae", "race order " +
 	run(6, { fwd: -1 }); ok(last.vf < -10, "flies backwards");
 	run(30, { up: -1 }); ok(p[1] === 0.5 && last.c.coll === 0, "comes down and settles on the skids");
 	ok(maxTilt < 1.0, "never banks past 57 degrees");
+	// realistic flying (2026-12-15, /edits baab87720cef): power from the keys eases back when let go, and the stick levels itself
+	ok(C.heliPower(0.5, 1, 0.57, 1) > 0.9 && C.heliPower(0.5, -1, 0.57, 1) < 0.1, "holding power up / down moves it");
+	ok(Math.abs(C.heliPower(1, 0, 0.57, 10) - (0.57 - C.HELI_IDLE)) < 1e-9, "let go of full power: it eases back to a little under a hover");
+	ok(C.heliPower(0.2, 0, 0.57, 5) === 0.2, "let go of low power: it does not creep back up");
+	ok(C.heliPower(0.8, 0, Infinity, 10) === 0, "no air (no hover possible): the power runs down to nothing");
+	var hv = C.heliHover(H, m, 9.81, 1.225, 99);
+	var as = C.heliAssist({ pitch: -0.3, bank: 0.2, q: 0, p: 0, r: 0 }, {}, H, hv); ok(as.cp > 0 && as.cr < 0 && as.ped < 0, "stick let go: it pulls the nose up, rolls back level and the tail rotor cancels the twist");
+	as = C.heliAssist({ pitch: 0, bank: 0, q: 0, p: 0, r: 0 }, { cp: -1, cr: 1, ped: 1 }, H, hv); ok(as.cp < -0.5 && as.cr > 0.5 && as.ped > 0, "pushing the stick leans it that way");
+	as = C.heliAssist({ pitch: -0.6, bank: 0.8, q: 0, p: 0, r: 0 }, { cp: -1, cr: 1 }, H, hv); ok(as.cp > 0 && as.cr < 0, "leaning past the limit: it stops leaning further even with the stick held");
+	o = C.heliAir(H, { x: 0, y: 5, z: 0 }, { x: 0, y: 0, z: 0 }, { coll: hv }, 1.225, 50); var o0 = C.heliAir(H, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, { coll: hv }, 1.225, 50); ok(o.F.y < o0.F.y - 3000, "climbing through the disc takes lift away (no rocket climbs)");
+	q = [1, 0, 0, 0]; p = [0, 0.5, 0]; v = [0, 0, 0]; w = [0, 0, 0]; maxTilt = 0;
+	var thr = 0, key = 0, cyc = { cp: 0, cr: 0, ped: 0 };
+	function real(st) { thr = C.heliPower(thr, key, st.hov, dt); if (st.ground && thr < st.hov) return { coll: thr, cp: 0, cr: 0, ped: 0 }; var a = C.heliAssist(st, cyc, H, thr); a.coll = thr; return a; }
+	key = 1; run(4, { real: real }); var vsMax = 0; key = 1; for (var k2 = 0; k2 < 4 / dt; k2++) { step({ real: real }); vsMax = Math.max(vsMax, v[1]); }
+	ok(p[1] > 20 && vsMax < 16, "full power climbs, but not like a rocket (top climb " + vsMax.toFixed(1) + " m/s)");
+	key = 0; run(6, { real: real }); ok(v[1] < -0.5 && v[1] > -4, "let go of power: it slowly loses height (" + v[1].toFixed(1) + " m/s)");
+	ok(Math.abs(last.at.pitch) < 0.1 && Math.abs(last.at.bank) < 0.1 && Math.abs(w[1]) < 0.15, "hands off: it stays level and the nose does not spin");
+	key = 1; run(2.5, { real: real }); key = 0; thr = last.c.coll; cyc = { cp: -1, cr: 0, ped: 0 }; run(2, { real: real }); var spd = Math.hypot(v[0], v[2]);
+	ok(spd > 3, "push the stick forward: it tilts and speeds up (" + spd.toFixed(1) + " m/s)");
+	ok(Math.abs(last.at.pitch) < 0.55, "full stick forward: it leans to about 25 degrees, never flips (" + (last.at.pitch * 57.3).toFixed(0) + "°)");
+	run(6, { real: real }); ok(Math.abs(last.at.pitch) < 0.55 && p[1] > 3, "still holding the stick: steady lean, still flying");
+	spd = Math.hypot(v[0], v[2]);
+	cyc = { cp: 0, cr: 0, ped: 0 }; run(10, { real: real }); ok(Math.hypot(v[0], v[2]) < spd * 0.5 && Math.abs(last.at.pitch) < 0.2, "let go of the stick: it levels and slows to a stop (" + Math.hypot(v[0], v[2]).toFixed(1) + " m/s)");
+	run(60, { real: real }); ok(p[1] === 0.5, "power left alone: it comes back down to the ground");
 })();
 console.log(bad ? bad + " of " + n + " checks failed" : "all " + n + " checks passed"); process.exit(bad ? 1 : 0);

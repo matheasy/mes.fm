@@ -125,7 +125,7 @@
 	   (yaws the cabin right, the tail rotor has to cancel it), fin = tail-fin weathervane, vMax = where the retreating blade starts to stall. */
 	C.CARS.heli = { name: "Helicopter", mass: 1450, l: 9.5, w: 1.5, h: 1.6, cab: null, wr: 0.12, ww: 0.1, wx: 1.05, wxf: 1.05, wf: 1.05, wb: -1.05, ry: -0.9, rest: 0.3, k: 40,
 		drive: "rwd", F: 0, vmax: 70, cdA: 3, grip: 1.6, steer: 0, color: "#c0392b", kind: "heli",
-		fly: { heli: { Tmax: 24900, D: 10.7, A: [8, 14, 3.0], M: [5500, 6500, 3600], K: [4400, 3900, 2700], Qr: 3000, fin: 50, vMax: 68 },
+		fly: { heli: { Tmax: 24900, D: 10.7, A: [8, 14, 3.0], M: [5500, 6500, 3600], K: [4400, 3900, 2700], Qr: 3000, fin: 50, vMax: 68, Zw: 800 },
 			S: 1, b: 2.3, c: 0.3, e: 0.8, CL0: 0, CLa: 0.1, aS: 0.3, CD0: 0.3, flap: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], P: 313000, eta: 0.7, T0: 0,
 			Cm0: 0, Cma: 0, Cme: 0, Cmq: 0, Cla: 0, Clp: 0, Clb: 0, Cnb: 0, Cnr: 0, Cnd: 0, CY: 0, I: [2200, 2600, 900],
 			wingY: -0.85, wingZ: 0, fz: 0, tail: [0.6, 0.35, -5.2], eye: [0.35, 0.55, 0.9], cols: [[0.75, 0.8, 1.6, 0.05, 0.35], [0.18, 0.2, 2.3, 0.35, -3.6]], vRot: 0,
@@ -145,6 +145,9 @@
 		var V = Math.sqrt(vb.x * vb.x + vb.y * vb.y + vb.z * vb.z); out.V = V;
 		var coll = Math.max(0, Math.min(1, ctl.coll || 0)), T = H.Tmax * coll * rk * C.heliLift(H, agl, Math.sqrt(vb.x * vb.x + vb.z * vb.z));
 		out.thrust = T; out.F.y += T;
+		/* inflow damping: climbing makes the air come down through the disc faster and the blades lift less; sinking does the opposite
+		   (Zw N per m/s, about 0.55 / s of the weight, like a real light helicopter; it fades in fast forward flight). So power over a hover gives a steady climb, not a rocket. */
+		var hs2 = vb.x * vb.x + vb.z * vb.z; out.F.y -= rk * (H.Zw || 0) * vb.y / (1 + hs2 / 900); /* in fast forward flight the disc is tilted into the wind: no extra brake on it then */
 		var h = 0.5 * (rho || 0); out.F.x -= h * H.A[0] * vb.x * Math.abs(vb.x); out.F.y -= h * H.A[1] * vb.y * Math.abs(vb.y); out.F.z -= h * H.A[2] * vb.z * Math.abs(vb.z);
 		/* the blades only push on air: cyclic, pedals and damping all scale with the air density (none on the Moon) */
 		var cl = function (v) { return Math.max(-1, Math.min(1, v || 0)); };
@@ -155,6 +158,33 @@
 	};
 	/* the collective that holds a hover here (0..1+; > 1 = too heavy for this air / gravity) */
 	C.heliHover = function (H, mass, g, rho, agl) { return rho > 0 ? mass * g / (H.Tmax * rho / C.AIR_EARTH * C.heliLift(H, agl, 0)) : Infinity; };
+	/* Realistic flying, power from the keys (Shift / Z, + / -, ↑ ↓ in some setups): held = moves the power up / down; let go and it eases back
+	   to a little under a hover (never up), so the helicopter slowly loses lift and sinks, like a car slowing when you lift off the gas.
+	   thr 0..1, dir +1 / -1 / 0, hov = hover power here. Returns the new power. */
+	C.HELI_IDLE = 0.07; /* how far under a hover the power settles when you let go: about 2 m/s down */
+	C.heliPower = function (thr, dir, hov, dt) {
+		thr = Math.max(0, Math.min(1, thr || 0));
+		if (dir) return Math.max(0, Math.min(1, thr + dir * 0.45 * dt));
+		var rest = isFinite(hov) ? Math.max(0, Math.min(1, hov - C.HELI_IDLE)) : 0;
+		return thr > rest ? Math.max(rest, thr - 0.35 * dt) : thr;
+	};
+	/* Realistic flying help (stability augmentation, like the autopilot boxes real helicopters carry): the stick asks for a tilt, not
+	   a spin, so holding it leans the helicopter over to at most ~25° forward / back and ~34° sideways and it never flips; let go of an axis
+	   and it comes back level, leaning a little against its motion so it slows to a stop (no more drifting off faster and faster); the pedals ask for a turn rate, and with no pedal the tail rotor
+	   cancels the main rotor's twist and stops the nose turning.
+	   s = {pitch, bank, q, p, r} as for heliPilot, inp = {cp, cr, ped} -1..1 (+cp = nose up, +cr = roll right, +ped = nose right), coll = power.
+	   Returns {cp, cr, ped}. */
+	C.HELI_TILT = [0.45, 0.6]; /* most pitch / bank the stick asks for (rad) */
+	C.heliAssist = function (s, inp, H, coll) {
+		var cl = function (v, a) { return Math.max(-a, Math.min(a, v || 0)); }, cp = cl(inp.cp, 1), cr = cl(inp.cr, 1), ped = cl(inp.ped, 1);
+		/* a stick let go leans it gently against the way it is moving (s.vf forward, s.vr right, m/s), so it coasts to a stop like a car */
+		var tp = Math.abs(cp) < 0.05 ? cl(0.01 * (s.vf || 0), 0.15) : cp * C.HELI_TILT[0], tb = Math.abs(cr) < 0.05 ? cl(-0.012 * (s.vr || 0), 0.15) : cr * C.HELI_TILT[1];
+		return {
+			cp: cl(2.2 * (tp - s.pitch) - 1.1 * s.q, 1),
+			cr: cl(2.8 * (tb - s.bank) - 0.9 * s.p, 1),
+			ped: cl(1.5 * (ped * 0.9 - s.r) - (H.Qr * (coll || 0)) / H.M[1], 1)
+		};
+	};
 	/* Easy flying for the helicopter: the keys ask for a speed and the pilot flies the real cyclic, collective and pedals.
 	   s = {pitch (+ nose up), bank (+ right wing down), q (nose-up rate), p (roll-right rate), r (yaw-right rate), hdg (heading), vf (forward speed, level),
 	   vr (sideways, + = right), vs (climb), y, agl, aglA (clearance over the ground ahead), ground, hov (hover collective here)};
