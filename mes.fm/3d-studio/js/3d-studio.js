@@ -1718,6 +1718,34 @@ var MESImg = (function () {
 		commit(op === 'intersect' ? 'Intersect' : 'Group');
 		if (!s.some(function (o) { return o.hole; }) && op !== 'intersect') toast('Grouped. Tip: make a shape a Hole before grouping to cut it out.');
 	}
+	// Merge = join the selected shapes (or one group) into ONE solid part for good: the union (holes cut) is baked into a mesh
+	// that stays exactly where it was. Unlike Group, it can't be taken apart again (Undo can).
+	function merge() {
+		var s = selected(true);
+		var single = s.length === 1 && s[0].type === 'group';
+		if (s.length < 2 && !single) return toast('Select two or more shapes (Shift-click or Ctrl+A), or one group, then press Merge.');
+		if (!single && s.every(function (o) { return o.hole; })) return toast('Only holes are selected: make at least one shape solid to merge.');
+		var src = single ? s[0] : (function () {
+			var b = worldBox(s), c = new T.Vector3(); b.getCenter(c);
+			var g = { id: uid(), name: '', type: 'group', op: 'union', children: [], pos: [c.x, c.y, c.z], rot: [0, 0, 0], scl: [1, 1, 1], hole: false };
+			s.forEach(function (o) { var k = clone(o); k.pos = [o.pos[0] - c.x, o.pos[1] - c.y, o.pos[2] - c.z]; g.children.push(k); });
+			return g;
+		})();
+		var g; try { g = placed(src, matOf(src)); } catch (e) { console.warn(e); return toast('Could not merge these shapes.'); }
+		if (g.index) g = g.toNonIndexed();
+		var pos = new Float32Array(g.attributes.position.array);
+		if (pos.length < 9) return toast('Nothing solid is left to merge (the holes cut everything away).');
+		var bb = L.bboxOf(pos), c = [(bb.min[0] + bb.max[0]) / 2, (bb.min[1] + bb.max[1]) / 2, (bb.min[2] + bb.max[2]) / 2];
+		for (var j = 0; j < pos.length; j += 3) { pos[j] -= c[0]; pos[j + 1] -= c[1]; pos[j + 2] -= c[2]; }
+		var ref = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); MESH[ref] = pos;
+		var firstSolid = s.find(function (o) { return !o.hole; }) || s[0];
+		var o = { id: uid(), name: single ? (s[0].name || 'Merged part') : 'Merged part', type: 'mesh', p: { ref: ref, tris: pos.length / 9 }, pos: c.map(function (v) { return Math.round(v * 1e4) / 1e4; }), rot: [0, 0, 0], scl: [1, 1, 1], color: firstSolid.color || nextColor(), hole: false };
+		var at = Math.min.apply(null, s.map(function (x) { return S.objs.indexOf(x); }));
+		S.objs = S.objs.filter(function (x) { return s.indexOf(x) < 0; });
+		S.objs.splice(at, 0, o); S.sel = [o.id];
+		commit('Merge');
+		toast('Merged into one solid part (' + (pos.length / 9).toLocaleString() + ' triangles). Undo (Ctrl+Z) splits it again.');
+	}
 	function ungroup() {
 		var gs = selected(true).filter(function (o) { return o.type === 'group'; });
 		if (!gs.length) return toast('Select a group to ungroup.');
@@ -1894,7 +1922,7 @@ var MESImg = (function () {
 		}
 		if (s.length > 1) {
 			host.innerHTML = '<div class="td-sec"><b>' + s.length + ' shapes selected</b><p class="td-hint">Drag the handles to move, turn or resize them together.</p>'
-				+ '<div class="td-btns"><button type="button" class="td-b" data-act="group">⧉ Group</button><button type="button" class="td-b" data-act="subtract">⊖ Subtract</button><button type="button" class="td-b" data-act="intersect">⋂ Intersect</button></div></div>'
+				+ '<div class="td-btns"><button type="button" class="td-b" data-act="group">⧉ Group</button><button type="button" class="td-b" data-act="subtract">⊖ Subtract</button><button type="button" class="td-b" data-act="intersect">⋂ Intersect</button><button type="button" class="td-b" data-act="merge" title="Join them into one solid part for good">⊕ Merge</button></div></div>'
 				+ alignHtml() + colorHtml(s[0].color) + '<div class="td-sec td-btns"><button type="button" class="td-b" data-act="hole">◌ Hole / solid</button><button type="button" class="td-b" data-act="dup">⧉ Duplicate</button><button type="button" class="td-b" data-act="drop">⤓ Drop</button><button type="button" class="td-b td-b--warn" data-act="delete">🗑 Delete</button></div>';
 			return;
 		}
@@ -1910,7 +1938,7 @@ var MESImg = (function () {
 			+ '<div class="td-btns td-btns--s"><button type="button" class="td-b td-b--s" data-rot="0,90">X +90°</button><button type="button" class="td-b td-b--s" data-rot="1,90">Y +90°</button><button type="button" class="td-b td-b--s" data-rot="2,90">Z +90°</button><button type="button" class="td-b td-b--s" data-rot="r">Reset</button></div></div>';
 		h += paramsHtml(o, def);
 		h += '<div class="td-sec td-btns"><button type="button" class="td-b" data-act="dup">⧉ Duplicate</button><button type="button" class="td-b" data-act="mirror">⇋ Mirror</button><button type="button" class="td-b" data-act="drop">⤓ Drop</button><button type="button" class="td-b" data-act="center">⌖ Centre on plate</button>'
-			+ (o.type === 'group' ? '<button type="button" class="td-b" data-act="ungroup">⧈ Ungroup</button>' : '') + '<button type="button" class="td-b td-b--warn" data-act="delete">🗑 Delete</button></div>';
+			+ (o.type === 'group' ? '<button type="button" class="td-b" data-act="ungroup">⧈ Ungroup</button><button type="button" class="td-b" data-act="merge" title="Bake the group into one solid part">⊕ Merge</button>' : '') + '<button type="button" class="td-b td-b--warn" data-act="delete">🗑 Delete</button></div>';
 		host.innerHTML = h;
 	}
 	function baseSize(o) { var g = geoFor(o); g.computeBoundingBox(); var z = new T.Vector3(); g.boundingBox.getSize(z); return [z.x * Math.abs(o.scl[0]), z.y * Math.abs(o.scl[1]), z.z * Math.abs(o.scl[2])]; }
@@ -2224,7 +2252,7 @@ var MESImg = (function () {
 
 	function helpDlg() {
 		var keys = [['Click', 'Select a shape (Shift-click adds more)'], ['Drag in the view', 'Turn the view'], ['Right-drag / two fingers', 'Pan'], ['Wheel / pinch', 'Zoom'], ['Double-click a shape', 'Zoom to it'],
-			['G / R / S', 'Move / Rotate / Scale handles'], ['Arrow keys', 'Move the selection one grid step (Shift: ×10)'], ['Page Up / Page Down', 'Move up / down'], ['H', 'Hole / solid'], ['Ctrl+G', 'Group'], ['Ctrl+Shift+G', 'Ungroup'],
+			['G / R / S', 'Move / Rotate / Scale handles'], ['Arrow keys', 'Move the selection one grid step (Shift: ×10)'], ['Page Up / Page Down', 'Move up / down'], ['H', 'Hole / solid'], ['Ctrl+G', 'Group'], ['Ctrl+Shift+G', 'Ungroup'], ['Ctrl+M', 'Merge into one solid part'],
 			['Ctrl+D', 'Duplicate'], ['D', 'Drop onto the plate'], ['M', 'Mirror (left / right)'], ['Delete', 'Delete'], ['Ctrl+A', 'Select everything'], ['Esc', 'Select nothing / close'], ['Ctrl+Z / Ctrl+Shift+Z', 'Undo / Redo'],
 			['7 / 1 / 3 / 0', 'Top / Front / Side / 3D view'], ['.', 'Zoom to the selection'], ['F / Shift+F', 'Fill window / Full screen'], ['Ctrl+S / Ctrl+O / Ctrl+E', 'Save / Open / Export'], ['?', 'This help']];
 		dialog('<h3>How 3D Studio works</h3><ol class="td-steps"><li><b>Add shapes</b> from the left. They land on the build plate.</li><li><b>Move, turn, resize</b> with the handles, or type exact numbers in the Shape panel (any unit: 20, 2 cm, 1 in).</li><li><b>Holes</b>: make a shape a hole, put it where you want to cut, select it with the solid and press <b>Group</b>. Subtract does this in one step.</li><li><b>Check</b> the 3D print tab: plate size, watertight, thin walls, overhangs, filament and cost.</li><li><b>Export</b> STL or 3MF and open it in your slicer.</li></ol>'
@@ -2559,7 +2587,7 @@ var MESImg = (function () {
 	// ---------- actions + keys ----------
 	var ACTS = {
 		photo3d: function () { photo3d.open(); }, templates: templatesDlg, open: function () { $('#td-file').click(); }, save: saveProject, export: exportDlg, 'new': newProject, undo: undo, redo: redo,
-		hole: toggleHole, group: function () { group('union'); }, subtract: function () { group('union', true); }, intersect: function () { group('intersect'); }, ungroup: ungroup,
+		hole: toggleHole, group: function () { group('union'); }, subtract: function () { group('union', true); }, intersect: function () { group('intersect'); }, merge: merge, ungroup: ungroup,
 		dup: dup, mirror: mirrorDlg, align: alignDlg, drop: function () { drop(); }, 'delete': del, center: centerOnPlate, shot: screenshot,
 		fill: function () { setFill(!root.classList.contains('td-fill')); }, full: fullScreen, help: helpDlg, svg: function () { $('#td-file').accept = '.svg'; $('#td-file').click(); },
 		sketch: function () { var s = topSel(); if (s.length === 1) sketch(s[0], false); }, check: function () { check(true); }
@@ -2572,7 +2600,7 @@ var MESImg = (function () {
 		else if (b.dataset.mode) setMode(b.dataset.mode);
 		else if (b.dataset.view) setView(b.dataset.view);
 		else if (b.classList.contains('td-tab')) setTab(b.dataset.tab);
-		else if (ACTS[b.dataset.act]) { if (b.closest('#td-dlg') && ['group', 'subtract', 'intersect', 'hole', 'dup', 'drop', 'delete'].indexOf(b.dataset.act) >= 0) closeDlg(); ACTS[b.dataset.act](); }
+		else if (ACTS[b.dataset.act]) { if (b.closest('#td-dlg') && ['group', 'subtract', 'intersect', 'merge', 'hole', 'dup', 'drop', 'delete'].indexOf(b.dataset.act) >= 0) closeDlg(); ACTS[b.dataset.act](); }
 	});
 	$('#td-file').addEventListener('change', function () { openFiles(this.files); this.value = ''; this.accept = '.mes3d,.json,.stl,.obj,.glb,.gltf,.3mf,.svg'; });
 	$('#td-snap').checked = ST.snap; $('#td-grid').value = String(ST.grid); $('#td-addhole').checked = ST.addHole;
@@ -2618,6 +2646,7 @@ var MESImg = (function () {
 		if (ctrl && k === 'z') e.shiftKey ? redo() : undo();
 		else if (ctrl && k === 'y') redo();
 		else if (ctrl && k === 'g') e.shiftKey ? ungroup() : group('union');
+		else if (ctrl && k === 'm' && !e.shiftKey) merge();
 		else if (ctrl && k === 'd') dup();
 		else if (ctrl && k === 'a') select(S.objs.filter(function (o) { return !o.hidden; }).map(function (o) { return o.id; }));
 		else if (ctrl && k === 's') saveProject();

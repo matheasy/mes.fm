@@ -26,6 +26,7 @@
 				<button type="button" class="td-b" data-act="group" title="Join the selected shapes into one; holes cut into the solids (Ctrl+G)">⧉ Group</button>
 				<button type="button" class="td-b" data-act="subtract" title="Cut the smaller selected shapes out of the biggest one">⊖ Subtract</button>
 				<button type="button" class="td-b" data-act="intersect" title="Keep only where the selected shapes overlap">⋂ Intersect</button>
+				<button type="button" class="td-b" data-act="merge" title="Merge the selected shapes (or a group) into ONE solid part for good: holes are cut, overlaps joined (Ctrl+M)">⊕ Merge</button>
 				<button type="button" class="td-b" data-act="ungroup" title="Split a group back into its shapes (Ctrl+Shift+G)">⧈ Ungroup</button>
 			</div>
 			<div class="td-grp">
@@ -115,6 +116,8 @@
 				<dd>The outside skin (about the surface area times the wall thickness) is solid, the inside is filled at your infill percentage. Grams = that volume times the plastic's density (PLA 1.24 g/cm³), metres = volume divided by the filament's cross-section. Your slicer gives the exact numbers; this is a good first guess.</dd>
 				<dt>Which file should I export?</dt>
 				<dd>STL works with every slicer. 3MF keeps millimetres, colours and separate parts, and is the default of PrusaSlicer and Bambu Studio. OBJ and GLB are for other 3D programs, games and web viewers.</dd>
+				<dt>What is the difference between Group and Merge?</dt>
+				<dd>Group joins shapes (and cuts holes) but keeps every part, so you can Ungroup and change them later. Merge (Ctrl+M) bakes the selected shapes, or one group, into a single solid part for good: one object, one colour, easier to move, scale and export. Undo splits it again.</dd>
 				<dt>Can I open files from Thingiverse or Printables?</dt>
 				<dd>Yes: open STL, OBJ, GLB or 3MF files, then add text, holes or other shapes to them and export again. Group an imported model with a hole to cut it.</dd>
 				<dt>Is my work saved?</dt>
