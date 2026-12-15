@@ -3278,7 +3278,7 @@
 					});
 					if ((si.stubs && si.stubs.length) || si.rowAttrs) s = addStubCells(s, si.stubs || [], si.rowAttrs);
 					// freeze panes + view
-					var sv = sheetViewsXml(si.freeze, si.model && si.model.view, i === (info.active || 0));
+					var sv = sheetViewsXml(si.freeze, si.view || (si.model && si.model.view), i === (info.active || 0));
 					if (/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/.test(s)) s = s.replace(/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/, sv);
 					else s = s.replace(/(<sheetFormatPr|<cols|<sheetData)/, sv + "$1");
 					var sm = si.model;
@@ -4522,7 +4522,8 @@
 		hb.title = (S.showHidden ? "Showing" : "Show") + " the hidden rows and columns of this sheet (they stay hidden in the file)";
 		ob.hidden = !((x && x.objects.length) || (ws()["!mescharts"] || []).length);
 		ob.setAttribute("aria-pressed", String(!!S.objs));
-		grid.classList.toggle("xl-nogrid", !!(x && x.view && x.view.showGridLines === false));
+		var gOn = gridOn(); grid.classList.toggle("xl-nogrid", !gOn);
+		var gb = $("xl-gridbtn"); if (gb) { gb.setAttribute("aria-pressed", String(gOn)); gb.title = (gOn ? "Hide" : "Show") + " the gridlines of this sheet (saved in the file, like Excel's View > Gridlines)"; }
 		var hd = $("xl-hdr"); hd.setAttribute("aria-pressed", String(!!(f.r || f.c)));
 		$("xl-frzl").textContent = f.r || f.c ? "Frozen" + (f.r ? " " + f.r + "R" : "") + (f.c ? " " + f.c + "C" : "") : "Freeze";
 		var fb = $("xl-frzfile"); if (fb) { fb.hidden = !(x && x.pane); if (x && x.pane) fb.querySelector("small").textContent = (x.pane.r ? x.pane.r + " row" + (x.pane.r > 1 ? "s" : "") : "") + (x.pane.r && x.pane.c ? " and " : "") + (x.pane.c ? x.pane.c + " column" + (x.pane.c > 1 ? "s" : "") : "") + ", as saved in the file"; }
@@ -5079,6 +5080,9 @@
 		toast(now.r || now.c ? "Frozen: " + (now.r ? now.r + " row" + (now.r > 1 ? "s" : "") : "") + (now.r && now.c ? " and " : "") + (now.c ? now.c + " column" + (now.c > 1 ? "s" : "") : "") : "Nothing frozen");
 	}
 	$("xl-frzmenu").addEventListener("click", function (e) { var b = e.target.closest("[data-frz]"); if (!b) return; closeMenus(); setFreeze(b.getAttribute("data-frz")); });
+	// gridlines: the sheet's own setting (from the file) unless changed here; the choice is written into the file's sheet view
+	function gridOn(w) { w = w || ws(); if (!w) return true; if (w["!mesgrid"] != null) return !!w["!mesgrid"]; var x = sx(w); return !(x && x.view && x.view.showGridLines === false); }
+	$("xl-gridbtn").onclick = function () { if (!wb) return; var w = ws(); w["!mesgrid"] = !gridOn(w); toolState(); file.dirty = true; file.saved = false; renderName(); autosave(); };
 	$("xl-hid").onclick = function () { if (!wb) return; if (editing) commitEdit(); S.showHidden = !S.showHidden; save(); ensureView(); layout(); render(); drawObjects(); status(); };
 	$("xl-objbtn").onclick = function () { if (!wb) return; S.objs = !S.objs; save(); toolState(); drawObjects(true); };
 
@@ -5718,7 +5722,7 @@
 	}
 	function renderTabs() {
 		var box = $("xl-ftabs"); if (!box) return;
-		box.hidden = !tabs.length;
+		box.hidden = !tabs.length; $("xl").classList.toggle("xl-hastabs", !!tabs.length);
 		box.innerHTML = tabs.map(function (t, i) {
 			var f = tabFile(t), name = f ? f.name : t.name || "Spreadsheet", dirty = f ? f.dirty : false, on = t === cur, ln = f && f.__mcl;
 			return '<div class="xl-ftab' + (on ? " is-on" : "") + '" draggable="true" data-ti="' + i + '"><button type="button" role="tab" class="xl-ftab-b" aria-selected="' + on + '" data-ti="' + i + '" title="' + esc(name) + (ln ? " · kept saved to " + esc(ln.name) : "") + '">' +
@@ -5953,7 +5957,8 @@
 			var rm = w["!rows"]; if (rm) for (var hr = 0; hr < rm.length; hr++) if (rm[hr] && rm[hr].hidden) (rowAttrs || (rowAttrs = {}))[hr] = ' hidden="1"';
 			var add = mineParts(w, info.sheets.length);
 			if (sm && sm.drawingPart && add.some(function (a) { return a.tag === "drawing"; })) { add = add.filter(function (a) { return a.tag !== "drawing"; }); lost["new charts (this sheet already has a drawing)"] = 1; }
-			info.sheets.push({ model: sm, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add });
+			var gv = w["!mesgrid"] != null ? Object.assign({}, sm && sm.view, { showGridLines: !!w["!mesgrid"] }) : null;
+			info.sheets.push({ model: sm, view: gv, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add });
 		});
 		if (PV && pvSaveInfo(info)) lost["pivot tables (their data was not found)"] = 1;
 		info.lost = Object.keys(lost);

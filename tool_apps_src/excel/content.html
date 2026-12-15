@@ -1,12 +1,12 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu xl" id="xl">
 		<div class="xl-app" id="xl-app">
-			<div class="xl-ftabs" id="xl-ftabs" role="tablist" aria-label="Open spreadsheets" hidden></div>
 			<div class="xl-top">
 				<button type="button" class="xl-btn xl-btn--primary" id="xl-open" title="Open a spreadsheet (Ctrl+O)">Open</button>
 				<button type="button" class="xl-btn" id="xl-new" title="Start a new blank spreadsheet">New</button>
 				<input type="file" id="xl-input" multiple accept=".xlsx,.xlsm,.xltx,.xltm,.xlsb,.xls,.ods,.fods,.csv,.tsv,.tab,.txt,.numbers,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet,text/csv,text/tab-separated-values" hidden>
 				<span class="xl-fname" id="xl-fname" title="">No file open</span>
+				<div class="xl-ftabs" id="xl-ftabs" role="tablist" aria-label="Open spreadsheets" hidden></div>
 				<span class="xl-grow"></span>
 				<span class="xl-pv" id="xl-pv"></span>
 				<button type="button" class="xl-btn xl-theme" id="xl-theme" title="Switch between light and dark" aria-label="Switch between light and dark">&#9790;</button>
@@ -73,6 +73,7 @@
 						<button type="button" role="menuitem" data-frz="none"><b>Unfreeze</b></button>
 					</div>
 				</div>
+				<button type="button" class="xl-ib xl-ib--txt" id="xl-gridbtn" aria-pressed="true" title="Show or hide the gridlines of this sheet (saved in the file, like Excel's View &gt; Gridlines)">&#9638; <span class="xl-lbl">Gridlines</span></button>
 				<button type="button" class="xl-ib xl-ib--txt" id="xl-hid" aria-pressed="false" hidden>&#9680; <span class="xl-lbl">Hidden: <span id="xl-hidn"></span></span></button>
 				<button type="button" class="xl-ib xl-ib--txt" id="xl-objbtn" aria-pressed="true" hidden title="Show or hide the charts and pictures of this sheet">&#128200; <span class="xl-lbl">Charts</span></button>
 				<span class="xl-sep"></span>

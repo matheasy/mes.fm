@@ -1193,7 +1193,7 @@
 					});
 					if ((si.stubs && si.stubs.length) || si.rowAttrs) s = addStubCells(s, si.stubs || [], si.rowAttrs);
 					// freeze panes + view
-					var sv = sheetViewsXml(si.freeze, si.model && si.model.view, i === (info.active || 0));
+					var sv = sheetViewsXml(si.freeze, si.view || (si.model && si.model.view), i === (info.active || 0));
 					if (/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/.test(s)) s = s.replace(/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/, sv);
 					else s = s.replace(/(<sheetFormatPr|<cols|<sheetData)/, sv + "$1");
 					var sm = si.model;
