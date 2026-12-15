@@ -97,6 +97,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("stream-chat", "Stream Chat"),
     ("database", "Video Database"),
     ("telegram", "Telegram Archive"),
+    ("x", "X Archive"),
     ("mic-test", "Mic Test"),
     ("youtube-audio", "YouTube Audio Analyzer"),
     ("transcript", "Transcript & Timestamps"),

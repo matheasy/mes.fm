@@ -1,0 +1,64 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu xa" id="xa">
+		<p class="xa-sum" id="xa-sum" aria-live="polite">Loading the archive…</p>
+		<div class="tu-card xa-ctl">
+			<div class="xa-srow">
+				<label class="xa-sr" for="xa-q">Search the posts</label>
+				<input class="tu-input xa-q" id="xa-q" type="search" placeholder="Search every post… (press / to start typing)" autocomplete="off" spellcheck="false">
+				<div class="tu-seg xa-views" id="xa-views" role="group" aria-label="View"><button type="button" data-v="grid" aria-pressed="true">▦ Grid</button><button type="button" data-v="list" aria-pressed="false">☰ List</button></div>
+			</div>
+			<div class="xa-opts" id="xa-opts">
+				<div class="tu-field tu-field--sm xa-gonly"><label class="tu-label" for="xa-lay">Layout</label>
+					<select class="tu-select" id="xa-lay"><option value="mas">Masonry (no gaps)</option><option value="rows">Even rows</option></select></div>
+				<div class="tu-field tu-field--sm xa-gonly"><label class="tu-label" for="xa-cols">Columns</label>
+					<select class="tu-select" id="xa-cols"><option value="0">Auto</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+				<div class="tu-field tu-field--sm xa-gonly" id="xa-sizef"><label class="tu-label" for="xa-size">Card size</label>
+					<select class="tu-select" id="xa-size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
+				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-txt">Post text</label>
+					<select class="tu-select" id="xa-txt"><option value="short">Short</option><option value="full">Full</option><option value="none">Hidden</option></select></div>
+				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-per">Per page</label>
+					<select class="tu-select" id="xa-per"><option>24</option><option>36</option><option>60</option><option>120</option></select></div>
+				<label class="xa-chk"><input type="checkbox" id="xa-pics" checked> Pictures</label>
+				<label class="xa-chk"><input type="checkbox" id="xa-compact"> Compact</label>
+			</div>
+			<div class="xa-row">
+				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-sort">Sort by</label>
+					<select class="tu-select" id="xa-sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="likes">Most liked</option></select></div>
+				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-kind">Show</label><select class="tu-select" id="xa-kind"><option value="own">My posts (no replies or reposts)</option></select></div>
+				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-yr">Year</label><select class="tu-select" id="xa-yr"><option value="">All years</option></select></div>
+				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-media">Media</label><select class="tu-select" id="xa-media"><option value="">Everything</option></select></div>
+				<span class="xa-grow"></span>
+				<button type="button" class="tu-btn tu-btn--ghost" id="xa-share">🔗 Copy link to this list</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="xa-reset">Reset</button>
+			</div>
+			<div class="xa-chipset"><div class="xa-ct">Topics</div><div class="tu-chips xa-chips" id="xa-cats" role="group" aria-label="Topics"></div></div>
+			<div class="xa-chipset"><div class="xa-ct">Links to</div><div class="tu-chips xa-chips" id="xa-sites" role="group" aria-label="Posts that link to"></div></div>
+			<div class="xa-load" id="xa-load" hidden><div class="xa-bar"><span id="xa-barin"></span></div><span id="xa-loadt">Loading every post…</span></div>
+		</div>
+		<div class="xa-new" id="xa-new">
+			<span class="xa-newt">Newest posts: <a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">x.com/MathEasySolns</a> (this archive is a snapshot; it is brought up to date from time to time).</span>
+		</div>
+		<div class="xa-res" id="xa-res" aria-live="polite"></div>
+		<div class="xa-pager" id="xa-pager"></div>
+		<div class="tu-toast" id="xa-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>Every post of @MathEasySolns on X</h2>
+			<p><a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">@MathEasySolns</a> is the X (Twitter) account of Math Easy Solutions: new videos and livestreams, math, #911Truth, the Hutchison Effect, science and free energy, crypto and Hive, and whatever else came up since 2012. X's own search is hard to use on an account's older posts, so this page keeps them in one place you can search and filter.</p>
+			<h3>How to use it</h3>
+			<dl>
+				<dt>Search</dt><dd>Type any words: every word has to appear in the post (or the name it replies to). The newest posts load first; the rest load (with a progress bar) the first time you search or filter.</dd>
+				<dt>Show</dt><dd>"My posts" leaves out replies to other people and reposts. Pick "Everything", or only threads, quote posts, replies or reposts.</dd>
+				<dt>Topics and links</dt><dd>Click a topic chip to see only those posts. The numbers are how many posts match everything else you picked. "Links to" keeps only posts with a link to that site, for example a mes.fm page or a YouTube video.</dd>
+				<dt>Open in</dt><dd>Every post links to itself on X and has a button for each mes.fm, YouTube, Hive, Telegram, Rumble, Odysee or BitChute link it contains.</dd>
+				<dt>Share a list</dt><dd>Everything you pick is in the address bar, so "Copy link to this list" shares exactly what you see.</dd>
+			</dl>
+			<h3>Questions</h3>
+			<h4>Where do the posts come from?</h4>
+			<p>From the account's own X data archive (the download X offers every account holder) and, for single posts, X's public embed answer, the one X's own embedded posts use. Nothing is collected from other people's accounts.</p>
+			<h4>How current is it?</h4>
+			<p>The archive is a snapshot (the date is at the top). X has no free public feed, so the newest posts are on <a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">x.com/MathEasySolns</a> until the next update.</p>
+			<h4>Are the like counts live?</h4>
+			<p>No: they are the counts when the post was saved here. Open the post on X for today's numbers.</p>
+		</div>
+	</div>

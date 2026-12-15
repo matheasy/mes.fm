@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 07:22:50 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 15 Dec 2026 06:25:50 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>GPS Camera</title>
+    <link>https://mes.fm/gps-camera</link>
+    <guid isPermaLink="true">https://mes.fm/gps-camera</guid>
+    <pubDate>Tue, 15 Dec 2026 06:25:50 GMT</pubDate>
+    <category>Tools</category>
+    <description>Take photos with the address, coordinates, map, date and time stamped on them, or stamp photos you already have. Your logo and notes, UTM / DMS, saved to the photo file.</description>
+    <media:thumbnail url="https://mes.fm/img/gps-camera-logo.png"/>
+  </item>
   <item>
     <title>Multibody Dynamics Simulator</title>
     <link>https://mes.fm/multibody-simulator</link>
@@ -722,15 +731,6 @@
     <category>Science</category>
     <description>In MESExperiments 45 I present physicist Ionel Dinu&#x27;s experiments demonstrating that rotating cylinders in water attract or repel each other just like…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23vhywmsT6Yq1GWzsqc6mvwLfxjrTELgFMi4tBW8MU8KJdCz3VvWEttwXxsjo32Ptiibf.jpeg"/>
-  </item>
-  <item>
-    <title>🔬#MESExperiments 33: Spinning Tops in Opposing Directions Spin Together</title>
-    <link>https://mes.fm/experiments-33-spinning-tops-opposing-directions</link>
-    <guid isPermaLink="true">https://mes.fm/experiments-33-spinning-tops-opposing-directions</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Science</category>
-    <description>In MESExperiments 33 I show that two spinning tops will spin together when spun in opposite directions but collide and hinder each others&#x27; spins when spun in…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATjrE1kD9WoStu6NvxKu6bkwCPExiVdbBKnoKu9YpD9CiLTGwARHRWmgttSV45mPph.jpeg"/>
   </item>
 </channel>
 </rss>

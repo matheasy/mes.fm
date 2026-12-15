@@ -1,0 +1,10 @@
+{
+  "name": "mes-art-builder",
+  "private": true,
+  "description": "Build-time generator for mes.fm/art. Not deployed; run manually before committing.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "update": "node update-articles.mjs"
+  }
+}

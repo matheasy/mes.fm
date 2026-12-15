@@ -60,7 +60,7 @@ HUB_ICON = {
     '/mobile-apps': '/img/mobile-apps-icon.jpg', '/browser': '/img/browser-logo.png', '/puzzles': '/img/puzzles-icon.jpg',
     '/memes': '/img/memes-icon.jpg', '/science': '/img/science-logo.png', '/crypto': '/img/crypto-logo.jpg',
     '/hutchison': '/img/hutchison-logo.jpg', '/911': '/img/911-truth-logo.jpg', '/conspiracy': '/img/conspiracy-logo.jpg',
-    '/livestreams': '/img/livestreams-icon.jpg', '/youtube': '/img/youtube-icon.jpg', '/telegram': '/img/telegram-logo.png', '/experiments': '/img/experiments-logo.jpg',
+    '/livestreams': '/img/livestreams-icon.jpg', '/youtube': '/img/youtube-icon.jpg', '/telegram': '/img/telegram-logo.png', '/x': '/img/x-logo.png', '/art': '/img/art-logo.jpg', '/experiments': '/img/experiments-logo.jpg',
     '/antigravity': '/img/antigravity-logo.jpg', '/free-energy': '/img/free-energy-logo.jpg', '/pg': '/img/pg-logo.jpg',
     '/occult': '/img/occult-logo.jpg', '/mh370': '/img/mh370-logo.jpg', '/bg': '/img/bg-logo.jpg',
     '/911spooks': '/img/911spooks-logo.jpg', '/math-qa': '/img/math-qa-icon.jpg', '/moon': '/img/moon-logo.png',
@@ -120,6 +120,7 @@ SECTIONS = [
       R('MES Livestreams', 'https://mes.fm/livestreams', 'Every MES livestream replay, searchable, with trailers and stats.'),
       R('MES YouTube: All Videos', 'https://mes.fm/youtube', 'Every video on the @mes channel, searchable by topic.'),
       R('MES Telegram Archive', 'https://mes.fm/telegram', 'Every post of the MES Links Telegram channel, searchable by topic.'),
+      R('MES X Archive', 'https://mes.fm/x', 'Posts of @MathEasySolns on X, searchable by topic.'),
       R('Puzzles', 'https://mes.fm/puzzles', 'Math and logic puzzles with solutions.'),
       R('Memes', 'https://mes.fm/memes', 'Math and school memes.'),
       R('Mathiew (personal)', 'https://mes.fm/mathiew', 'Personal links and posts by Mathiew Estepho.'),
@@ -145,7 +146,7 @@ SECTIONS = [
     ('Posts and chat', [
       R('Hive @mes', 'https://peakd.com/@mes', 'MES posts on the Hive blockchain.', [('@mestruth', 'https://peakd.com/@mestruth'), ('How to join Hive', 'https://mes.fm/hive-crypto-tutorial')]),
       R('Telegram @meslinks', 'https://t.me/meslinks', 'The MES Links Telegram channel: new videos, posts and clips.', [('Archive', 'https://mes.fm/telegram'), ('Message @matheasysolutions', 'https://t.me/matheasysolutions')]),
-      R('X @MathEasySolns', 'https://x.com/MathEasySolns', 'MES on X (Twitter).'),
+      R('X @MathEasySolns', 'https://x.com/MathEasySolns', 'MES on X (Twitter).', [('Archive', 'https://mes.fm/x')]),
       R('Substack', 'https://matheasy.substack.com/', 'Subscribe to MES by email.', [('Profile', 'https://substack.com/@matheasy')]),
       R('Reddit u/matheasysolutions', 'https://www.reddit.com/user/matheasysolutions', 'MES on Reddit.'),
       R('Discord', 'https://discord.com/channels/381903568279437314/381903568715907082', 'The MES Discord server.'),
@@ -347,6 +348,7 @@ SECTIONS = [
     ('MES Conspiracy', [
       R('MES Conspiracy hub', 'https://mes.fm/conspiracy', 'Posts and videos on conspiracies.'),
       R("Amaterasu Solar's articles", 'https://mes.fm/ama', 'Money, ethics, abundance, free energy and censorship.', ic='/img/conspiracy-logo.jpg'),
+      R("Allen Forrest's art", 'https://mes.fm/art', 'Paintings, ink drawings, comics and poetry from Hive (@artgrafiken).', ic='/img/art-logo.jpg'),
       R('Conspiracy Hive community', 'https://peakd.com/c/hive-106474'),
       R('Reddit r/ConspiracyMES', 'https://www.reddit.com/r/ConspiracyMES/'),
       R('War with Iran', 'https://x.com/MathEasySolns/status/1717628655034306592', 'X thread.'),

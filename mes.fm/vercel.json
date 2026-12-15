@@ -2,6 +2,8 @@
   "ignoreCommand": "if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git cat-file -e \"$VERCEL_GIT_PREVIOUS_SHA^{commit}\" 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- ./; then exit 0; else exit 1; fi",
   "cleanUrls": true,
   "redirects": [
+    { "source": "/:k(x-archive|twitter-archive|tweets|my-tweets|x-posts|matheasysolns)", "destination": "/x", "permanent": true },
+    { "source": "/:k(allen-forrest|artgrafiken|allenforrest|forrest-art)", "destination": "/art", "permanent": true },
     { "source": "/:c(gpacalculator|percentagecalculator|gradecalculator|bmicalculator|youtubemoney|mortgagecalculator|vatcalculator|inflationcalculator)/:id([0-9a-f]{12})", "destination": "/:c/s/:id", "permanent": true },
     { "source": "/:k(equinox|seasons|earth-tilt|axial-tilt|why-seasons|solstices|equinoxes|summer-solstice|winter-solstice|earths-tilt|why-do-we-have-seasons|solstice-calculator|equinox-calculator|longest-day|shortest-day)", "destination": "/solstice", "permanent": true },
     { "source": "/:k(scanner|camscanner|camscanner-alternative|document-scanner|scan-to-pdf|pdf-scanner|scan-document|scan-documents|doc-scanner|online-scanner|receipt-scanner|scan-pdf|adobe-scan|genius-scan|mobile-scanner|webcam-scanner)", "destination": "/scan", "permanent": true },

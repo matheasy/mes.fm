@@ -379,6 +379,14 @@ APPS = {
                      desc="Search every post of the MES Links Telegram channel (t.me/meslinks) since 2021: new videos and livestreams, #911Truth, the Hutchison Effect, math, science, crypto and Hive, memes and more. Filter by topic, year, kind of post or the site a post links to.",
                      meta_desc="Search every post of the MES Links Telegram channel (t.me/meslinks): videos, livestreams, 9/11 Truth, Hutchison Effect, math, crypto and memes.",
                      js_v="3"),
+    # MES X Archive (2026-12-15, mes.fm/x): every post of x.com/MathEasySolns, cloned from the Telegram Archive page. Data = mes.fm/x/data/index.json +
+    # c<k>.json from tool_apps_src/x/import.js (the owner's own X data archive zip, plus single posts from X's syndication answer: --seed / --id);
+    # lib.js = MESX. No runtime top-up (X has no keyless feed). Tests: node tool_apps_src/x-tests.js.
+    "x": dict(title="MES X Archive", page_title="MES X Archive: Search Every Post of @MathEasySolns",
+              tag="Every post of @MathEasySolns, searchable.", accent="#1f2937", dark="#111827", tint="#eceef1",
+              desc="Search the posts of Math Easy Solutions on X (@MathEasySolns): new videos and livestreams, math, #911Truth, the Hutchison Effect, science, crypto and Hive, memes and more. Filter by topic, year, kind of post or the site a post links to.",
+              meta_desc="Search the posts of Math Easy Solutions on X (@MathEasySolns): videos, livestreams, math, 9/11 Truth, Hutchison Effect, science, crypto and memes.",
+              js_v="1"),
     # MES Storage Analyzer (2026-10-29, mes.fm/storage): WinDirStat / DaisyDisk in the browser. lib.js = MESStorage (scan of a FileSystemDirectoryHandle,
     # also run as a Blob Web Worker from its own source; model in typed arrays, squarify, sunburst, lists, CSV/JSON), tests tool_apps_src/storage-tests.js.
     "storage": dict(title="MES Storage Analyzer", page_title="Storage Analyzer: See What Is Taking Up Space in a Folder",

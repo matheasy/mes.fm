@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 07:22:50 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 15 Dec 2026 06:25:50 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>GPS Camera</title>
+    <link>https://mes.fm/gps-camera</link>
+    <guid isPermaLink="true">https://mes.fm/gps-camera</guid>
+    <pubDate>Tue, 15 Dec 2026 06:25:50 GMT</pubDate>
+    <category>Tools</category>
+    <description>Take photos with the address, coordinates, map, date and time stamped on them, or stamp photos you already have. Your logo and notes, UTM / DMS, saved to the photo file.</description>
+    <media:thumbnail url="https://mes.fm/img/gps-camera-logo.png"/>
+  </item>
   <item>
     <title>Multibody Dynamics Simulator</title>
     <link>https://mes.fm/multibody-simulator</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Play the computer, a friend, online or on Hive, in 2D or 3D venues, with Chess960, clocks and analysis.</description>
     <media:thumbnail url="https://mes.fm/img/chess-logo.png"/>
-  </item>
-  <item>
-    <title>Bridge Builder</title>
-    <link>https://mes.fm/bridge-builder</link>
-    <guid isPermaLink="true">https://mes.fm/bridge-builder</guid>
-    <pubDate>Wed, 11 Nov 2026 18:29:01 GMT</pubDate>
-    <category>Tools</category>
-    <description>Design a truss, arch or cable bridge, check every member, auto-size it for the lowest cost, then drive trucks over it, blow wind and shake it with an earthquake.</description>
-    <media:thumbnail url="https://mes.fm/img/bridge-builder-logo.png"/>
   </item>
 </channel>
 </rss>
