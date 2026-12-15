@@ -81,11 +81,11 @@ const PAGES = [
   },
   {
     // Tile only: the Earth Curvature Calculator (drop, horizon, hidden height, flat vs globe view); icon = img/earth-curvature-calculator-icon.jpg
-    // (crop of the tool's share image).
+    // (crop of the tool's flat vs globe share image, ChatGPT art).
     slug: "earth-curvature-calculator",
     href: "/earth-curvature-calculator",
     tileLabel: "Earth Curvature Calculator",
-    iconVersion: 1,
+    iconVersion: 2,
     tileOnly: true,
   },
 ];

@@ -184,7 +184,7 @@ APPS = {
     "earth-curvature-calculator": dict(title="MES Earth Curvature Calculator", page_title="Earth Curvature Calculator",
                                        tag="How much does the Earth curve over a distance?", accent="#0b6f6d", dark="#075250", tint="#e2f3f2",
                                        desc="Free Earth curvature calculator: curvature drop, horizon, hidden height, refraction, angles and a flat vs globe view. Drag the diagram, sliders and chart to explore.",
-                                       js_v="4"),
+                                       share_img="earth-curvature-calculator/img/share.jpg", js_v="4"),
     "gematria": dict(title="MES Gematria Calculator", page_title="Gematria Calculator",
                      tag="Ordinal, reduction, Sumerian and more.", accent="#3538ab", dark="#262a80", tint="#e8e9f8",
                      desc="Free gematria calculator: type a word or phrase and get its Ordinal, Reverse, Reduction, Standard and Sumerian gematria values with a letter-by-letter breakdown.",
