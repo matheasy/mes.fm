@@ -7464,7 +7464,8 @@
 		var sym = k.length === 1 && !/[A-Z0-9]/.test(k);
 		return (e.ctrlKey || e.metaKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey && !sym ? "Shift+" : "") + k;
 	}
-	function kLabel(n) { return n.replace(/ArrowDown/, "↓").replace(/ArrowUp/, "↑").replace(/ArrowLeft/, "←").replace(/ArrowRight/, "→").replace(/PageDown/, "Page Down").replace(/PageUp/, "Page Up").replace(/ContextMenu/, "Menu key").replace(/\+(?=.)/g, " + "); }
+	var kMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
+	function kLabel(n) { return (kMac ? n.replace(/^Ctrl\+/, "Cmd+") : n).replace(/ArrowDown/, "↓").replace(/ArrowUp/, "↑").replace(/ArrowLeft/, "←").replace(/ArrowRight/, "→").replace(/PageDown/, "Page Down").replace(/PageUp/, "Page Up").replace(/ContextMenu/, "Menu key").replace(/\+(?=.)/g, " + "); }
 	function kParse(n) {
 		var p = n === "Ctrl++" ? ["Ctrl", "+"] : n.split("+"), key = p.pop(); if (key === "" ) key = "+";
 		if (key === "Space") key = " "; else if (/^[A-Z]$/.test(key)) key = key.toLowerCase();
@@ -7499,7 +7500,7 @@
 		var wait = null, note = "", q = "", back = document.activeElement;
 		var box = document.createElement("div"); box.className = "xl-kbg"; box.innerHTML =
 			'<div class="xl-kdlg" role="dialog" aria-modal="true" aria-labelledby="xl-kt"><h3 id="xl-kt">Keyboard shortcuts</h3>' +
-			'<p class="xl-ksub">Click a key, then press the new one (with Ctrl / Cmd or Alt, or an F key). <b>+ key</b> gives an action a second key, &times; removes one. A key does one thing only: taking a key that is in use moves it here. On a Mac, Cmd works as Ctrl.</p>' +
+			'<p class="xl-ksub">Click a key, then press the new one (with Ctrl / Cmd or Alt, or an F key). <b>+ key</b> gives an action a second key, &times; removes one. A key does one thing only: taking a key that is in use moves it here. ' + (kMac ? 'On a Mac “Cmd” is the ⌘ key (the Windows key on a PC keyboard); Ctrl works too.' : 'On a Mac, Cmd works as Ctrl.') + '</p>' +
 			'<input type="search" class="xl-in xl-ksearch" placeholder="Find an action or a key…" aria-label="Find an action or a key">' +
 			'<p class="xl-knote" role="status" hidden></p><div class="xl-klist"></div><p class="xl-ksub">' + esc(KFIXEDTXT) + '</p>' +
 			'<div class="xl-krow2"><button type="button" class="xl-btn" data-k="reset">Reset all</button><span class="xl-grow"></span><button type="button" class="xl-btn xl-btn--primary" data-k="done">Done</button></div></div>';
