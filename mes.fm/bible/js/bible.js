@@ -1575,7 +1575,7 @@
     if (t === "topics") renderTopics();
     if (focus) $("bb-t-" + t).focus();
   }
-  root.querySelector(".bb-tabs").addEventListener("click", function (e) { var b = e.target.closest(".bb-tab"); if (b) showTab(b.getAttribute("data-tab")); });
+  root.querySelector(".bb-tabs").addEventListener("click", function (e) { var b = e.target.closest(".bb-tab"); if (b) { showTab(b.getAttribute("data-tab")); showPanelTop($("bb-p-" + TAB)); } });
   root.querySelector(".bb-tabs").addEventListener("keydown", function (e) {
     var tabs = ["read", "search", "topics", "ai", "saved"], i = tabs.indexOf(TAB);
     if (e.key === "ArrowRight") { e.preventDefault(); showTab(tabs[(i + 1) % tabs.length], true); }
@@ -1850,6 +1850,16 @@
   root.querySelectorAll(".bb-ex").forEach(function (b) { b.addEventListener("click", function () { $("bb-q").value = b.textContent; runSearch(b.textContent); }); });
   function addHist(q) { S.hist = [q].concat(S.hist.filter(function (x) { return x !== q; })).slice(0, 20); save(); }
   function searcher(v) { return SEARCH[v] || (SEARCH[v] = new B.Searcher(BIBLES[v])); }
+  // Bring a tab's panel to the top of the screen, just under the tab row (which is sticky in the app).
+  function showPanelTop(p) {
+    var tb = root.querySelector(".bb-tabs"), pr = p.getBoundingClientRect(), tr = tb.getBoundingClientRect();
+    var stuck = getComputedStyle(tb).position === "sticky", under = stuck ? tb.offsetHeight + (parseFloat(getComputedStyle(tb).top) || 0) : 0;
+    if (pr.top < under || pr.top > innerHeight * 0.45) {
+      if (stuck) scrollTo({ top: Math.max(0, scrollY + pr.top - under - 6), behavior: "smooth" });
+      else tb.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+  }
+
   function runSearch(q, keepTab) {
     var u = B.understand(q);
     if (u.kind === "empty") return;
@@ -1876,7 +1886,7 @@
         }
         lastRes.ms = Date.now() - t0;
         shown = 0; renderResults();
-        if (!keepTab) { var tb = root.querySelector(".bb-tabs"), r = tb.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * 0.45) tb.scrollIntoView({ block: "start", behavior: "smooth" }); }
+        if (!keepTab) showPanelTop($("bb-p-search"));
       }, 20);
     }).catch(function (e) { $("bb-res").innerHTML = '<p class="bb-err">' + esc(e.message) + "</p>"; });
   }

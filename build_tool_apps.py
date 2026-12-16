@@ -1538,7 +1538,7 @@ APPS = {
                   tag="Search, read and study the Bible: verses by topic, every version, cross references, plain-English help.", accent="#7a3e12", dark="#5c2e0d", tint="#f8ede3",
                   desc="Free Bible search and reader: find verses by topic in your own words (verses about anxiety, forgiveness, money), look up any reference, search words or exact phrases, and read six versions side by side (KJV, BSB, WEB, ASV, YLT, Darby). Tap a verse for its context, cross references, every version and a plain-English explanation with AI. Listen, highlight, take notes. Works offline.",
                   meta_desc="Free Bible search: verses by topic in plain words, any reference, KJV, BSB, WEB and more side by side, cross references, context, AI plain-English help.",
-                  js_v="1", lib_from=["ai"], js_parts=["../ai/local.js"], share_img="bible/img/share.jpg",
+                  js_v="2", lib_from=["ai"], js_parts=["../ai/local.js"], share_img="bible/img/share.jpg",
                   pre_js=["/main_js/select-search.js?v=1", "/main_js/panel-view.js", "/main_js/voice-picker.js?v=1", "/main_js/text-size.js?v=2"]),
     "define": dict(title="MES Dictionary", page_title="Dictionary: Define Any Word, Hear It, Translate It",
                    tag="Meanings, pronunciation, origins and translations of any English word.", accent="#1e5aa8", dark="#164580", tint="#e6effa",
