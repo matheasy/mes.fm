@@ -137,8 +137,9 @@
 
 	/* ---------- auto-save to the project file ---------- */
 	var afTimer = 0;
-	PE.autoFileOn = function () { return !!sget().autoFile; };
-	PE.setAutoFile = function (on) { sset({ autoFile: !!on }); drawBar(); if (on) { var L = cur(); PE.toast(L ? "Auto-save on: changes are written to " + whereText(L) + " " + AUTO_FILE_MS / 1000 + " s after you stop" : "Auto-save on: it starts once the project is saved to a file (Save project as…)"); scheduleFile(); } else PE.toast("Auto-save to the project file is off"); if (PE.rebuildMenus) PE.rebuildMenus(); };
+	// one AutoSave setting with the ☁ Cloud link (cloud-files.js prefs, on by default since 2026-12-15; the top-bar AutoSave switch sets it)
+	PE.autoFileOn = function () { return PE.cloud ? PE.cloud.auto() : sget().autoFile !== false; };
+	PE.setAutoFile = function (on) { if (PE.cloud) PE.cloud.auto(!!on); sset({ autoFile: !!on }); drawBar(); if (on) { var L = cur(); PE.toast(L ? "Auto-save on: changes are written to " + whereText(L) + " " + AUTO_FILE_MS / 1000 + " s after you stop" : "Auto-save on: it starts once the project is saved to a file (Save project as…)"); scheduleFile(); } else PE.toast("Auto-save to the project file is off"); if (PE.rebuildMenus) PE.rebuildMenus(); };
 	function scheduleFile(ms) {
 		clearTimeout(afTimer); var L = cur(); if (!L || !PE.autoFileOn()) return;
 		afTimer = setTimeout(function () {
@@ -149,6 +150,7 @@
 		}, ms || AUTO_FILE_MS);
 	}
 	PE.on("history", function () { scheduleFile(); setTimeout(drawBar, 0); });
+	PE.kickAutoFile = function () { drawBar(); scheduleFile(1500); };
 
 	/* ---------- recent projects (IndexedDB) ---------- */
 	var recent = [], chain = Promise.resolve(), ready = null;
@@ -245,6 +247,7 @@
 	var bar = null;
 	function drawBar() {
 		bar = bar || document.getElementById("pe-projst"); if (!bar) return; var d = PE.doc, L = cur();
+		if (PE.cloud && PE.cloud.refresh) PE.cloud.refresh();   // the AutoSave switch follows the linked file
 		if (!d) { bar.hidden = true; return; } bar.hidden = false;
 		var PL = !L && PE.psdHome && PE.psdHome() ? PE.psdLink() : null;
 		if (PL) { var pd = PE.psdDirty(); bar.className = "pe-projst" + (pd ? " is-dirty" : ""); bar.innerHTML = '<span class="pe-projst-f" title="' + esc(PL.handle ? PL.name : PL.base + ".psd") + '">🖼 ' + esc(PL.handle ? PL.name : PL.base + ".psd") + '</span><span class="pe-projst-s">' + esc(pd ? (PL.handle ? "unsaved changes" : "Save = " + PE.psdWhere().replace(/^Downloads \((.*) next\)$/, "download $1")) : PL.savedAt ? "saved " + P.agoText(PL.savedAt) : "opened") + "</span>"; bar.title = PL.handle ? "This picture is linked to " + PL.name + ". " + PE.modKey() + "S writes the layers back into it." : "This browser can't write into the PSD you opened: " + PE.modKey() + "S downloads a new copy (" + PE.psdWhere() + ")."; return; }
@@ -252,8 +255,8 @@
 		var af = PE.autoFileOn(), title = L ? "This project is linked to the file " + whereText(L) + ". " + PE.modKey() + "S writes it there." + (af ? " Auto-save writes changes there " + AUTO_FILE_MS / 1000 + " s after you stop." : "") : "This project is not saved in a file yet: Save project makes one (in a folder you choose, or your Downloads).";
 		bar.className = "pe-projst" + (dirty ? " is-dirty" : "") + (L && L.conflict ? " is-warn" : "");
 		bar.innerHTML = (L ? '<span class="pe-projst-f" title="' + esc(L.name) + '">' + (L.handle && L.handle._folder ? "📁 " : "📄 ") + esc(L.name) + "</span>" : "") + (st ? '<span class="pe-projst-s">' + esc(st) + "</span>" : "")
-			+ (L ? '<label class="pe-projst-a" title="Write changes to ' + esc(whereText(L)) + " " + AUTO_FILE_MS / 1000 + ' s after you stop editing (handy when the folder is synced by OneDrive)"><input type="checkbox"' + (af ? " checked" : "") + "> Auto-save</label>" : "");
-		bar.title = title; var cb = bar.querySelector("input"); if (cb) cb.addEventListener("change", function () { PE.setAutoFile(cb.checked); });
+			+ (L && af && !L.conflict ? '<span class="pe-projst-s" title="AutoSave is on (the switch in the top bar)">· AutoSave</span>' : "");
+		bar.title = title;
 	}
 	PE.drawProjectBar = drawBar; PE.on("psdlink", function () { setTimeout(drawBar, 0); }); PE.on("history", function () { if (PE.psdLink && PE.psdLink()) setTimeout(drawBar, 0); });
 	setInterval(drawBar, 30000); PE.on("docsize", function () { setTimeout(drawBar, 0); });

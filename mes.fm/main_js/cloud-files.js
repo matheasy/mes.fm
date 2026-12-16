@@ -467,6 +467,11 @@
 	var CSS = [
 		".mcl-btn{display:inline-flex;align-items:center;gap:.35em;font:inherit;font-size:.92em;line-height:1.2;padding:.42em .8em;border-radius:8px;border:1px solid #9aa7b8;background:#fff;color:#1d2a3a;cursor:pointer;white-space:nowrap}",
 		".mcl-btn:hover{border-color:#3b6fd8;color:#1d4fb8}.mcl-btn:focus-visible{outline:2px solid #3b6fd8;outline-offset:2px}",
+		".mcl-asw{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.8em;font-weight:600;color:inherit;opacity:.85;background:none;border:1px solid rgba(128,128,128,.45);border-radius:999px;padding:.25em .4em .25em .7em;cursor:pointer;white-space:nowrap;vertical-align:middle}",
+		".mcl-asw:hover{opacity:1}.mcl-asw[aria-checked=true]{opacity:1}.mcl-asw:focus-visible{outline:2px solid #2e7d32;outline-offset:2px}",
+		".mcl-asw-k{position:relative;width:28px;height:16px;border-radius:999px;background:rgba(128,128,128,.55);transition:background .15s;flex:none}",
+		".mcl-asw-k i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}",
+		".mcl-asw[aria-checked=true] .mcl-asw-k{background:#2e7d32}.mcl-asw[aria-checked=true] .mcl-asw-k i{left:14px}",
 		".mcl-chip{font:inherit;font-size:.8em;padding:.3em .6em;border-radius:999px;border:1px solid transparent;cursor:pointer;white-space:nowrap;max-width:22em;overflow:hidden;text-overflow:ellipsis}",
 		".mcl-chip.is-ok{background:#e3f4e8;color:#155a2c;border-color:#b5dfc2}.mcl-chip.is-due{background:#fff4d6;color:#6b4a00;border-color:#efd58a}.mcl-chip.is-err{background:#fde4e2;color:#8a1c12;border-color:#f2b8b1}",
 		"#mcl-dlg{position:fixed;inset:0;z-index:2147483646;background:rgba(10,18,30,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}",
@@ -519,6 +524,9 @@
 	/* cfg: app (key), what ("spreadsheet"), exts ([".xlsx", ...] that can be opened), accept (picker types), defExt ("xlsx"),
 	   mount (element the ☁ button goes into, before cfg.before), doc() current document object or null, name(doc), bytes(doc, name) -> Promise<Uint8Array>,
 	   open(bytes, name, replaceDoc) -> Promise<doc>, dirty(doc), saved(doc, name), writeName(name) -> name this page can write (e.g. .xls -> .xlsx), toast(msg) */
+	var ptrDown = false;
+	window.addEventListener("pointerdown", function () { ptrDown = true; }, true);
+	["pointerup", "pointercancel", "blur"].forEach(function (k) { window.addEventListener(k, function () { ptrDown = false; }, true); });
 	function attach(cfg) {
 		addCss();
 		var PREF = "mes-cloud:" + cfg.app, prefs = Object.assign({ auto: true, tab: "", dirs: {} }, ls(PREF) || {});
@@ -527,12 +535,31 @@
 		btn.innerHTML = '<span aria-hidden="true">☁</span> Cloud'; btn.title = "Open from or save to OneDrive, Dropbox, Google Drive or a synced folder";
 		btn.setAttribute("aria-haspopup", "dialog");
 		var chip = document.createElement("button"); chip.type = "button"; chip.className = "mcl-chip"; chip.hidden = true;
-		if (cfg.before && cfg.before.parentNode) { cfg.before.parentNode.insertBefore(btn, cfg.before); cfg.before.parentNode.insertBefore(chip, cfg.before); }
-		else { cfg.mount.appendChild(btn); cfg.mount.appendChild(chip); }
+		/* AutoSave switch, like Excel's (2026-12-15): on = the document is kept saved to its file (a ☁ link, or the page's own linked file:
+		   cfg.otherLink()) and every change is written ~3 s later; off = only Ctrl+S / Save writes. Turning it on for a document that is not
+		   linked yet asks where to keep it (cfg.keep(), else a file on this computer, else the ☁ window). cfg.autoSwitch === false = no switch. */
+		var sw = null;
+		if (cfg.autoSwitch !== false) {
+			sw = document.createElement("button"); sw.type = "button"; sw.className = "mcl-asw"; sw.id = "mcl-asw-" + cfg.app; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", "false"); sw.hidden = true;
+			sw.innerHTML = '<span>AutoSave</span><span class="mcl-asw-k" aria-hidden="true"><i></i></span>';
+		}
+		if (cfg.statusBefore && cfg.statusBefore.parentNode) {
+			if (sw) cfg.statusBefore.parentNode.insertBefore(sw, cfg.statusBefore);
+			cfg.statusBefore.parentNode.insertBefore(chip, cfg.statusBefore);
+			if (cfg.before && cfg.before.parentNode) cfg.before.parentNode.insertBefore(btn, cfg.before); else cfg.mount.appendChild(btn);
+		} else if (cfg.before && cfg.before.parentNode) { if (sw) cfg.before.parentNode.insertBefore(sw, cfg.before); cfg.before.parentNode.insertBefore(btn, cfg.before); cfg.before.parentNode.insertBefore(chip, cfg.before); }
+		else { if (sw) cfg.mount.appendChild(sw); cfg.mount.appendChild(btn); cfg.mount.appendChild(chip); }
 		var dlg = document.getElementById("mcl-dlg");
 		if (!dlg) { dlg = document.createElement("div"); dlg.id = "mcl-dlg"; dlg.hidden = true; dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-label", "Cloud files"); document.body.appendChild(dlg); }
 		var lastErr = null, busy = "", listCache = {}, listErr = {}, saving = null, timer = null, conflictDoc = null, hidden = false;
 		var toast = cfg.toast || function () { };
+		// never write in the middle of a pen stroke / drag or while a dialog (other than ours) is open: the page may be half-way through a change
+		function busyNow() {
+			if (ptrDown) return true;
+			if (cfg.busy && cfg.busy()) return true;
+			var m = document.querySelector("dialog[open], [aria-modal='true']:not(#mcl-dlg)");
+			return !!(m && !m.hidden && m.getClientRects().length > 0);
+		}
 		function L(d) { return d && d.__mcl; }
 		function setL(d, l) { if (d) d.__mcl = l; }
 		function recent() { return ls(PREF + ":recent") || []; }
@@ -576,7 +603,7 @@
 		function schedule(d, ms) {
 			clearTimeout(timer);
 			var l = L(d); if (!l || !prefs.auto || l.code === "conflict" || l.code === "perm" || l.code === "auth" || l.code === "gone") return;
-			timer = setTimeout(function () { if (cfg.doc() === d && cfg.dirty(d)) save(d, { quiet: true }); }, ms);
+			timer = setTimeout(function () { if (cfg.doc() !== d || !cfg.dirty(d)) return; if (busyNow()) { schedule(d, 1500); return; } save(d, { quiet: true }); }, ms);
 		}
 		// does the linked file still match what we last saw? (focus / every minute while visible)
 		function check(d) {
@@ -859,11 +886,12 @@
 				else if (l.code === "offline") { cls = "is-due"; t = "⚠ Offline: not saved"; }
 				else if (l.code) { cls = "is-err"; t = "⚠ Not saved"; }
 				else if (l.remote) { cls = "is-due"; t = "⚠ Newer version elsewhere"; }
-				else if (cfg.dirty(d)) { cls = "is-due"; t = "● Not saved yet"; }
-				else { cls = "is-ok"; t = "✓ Saved to " + (l.p === "file" ? l.name : provName(l.p)); }
+				else if (cfg.dirty(d)) { cls = "is-due"; t = prefs.auto ? "● Unsaved · saving soon" : "● Unsaved · Ctrl+S saves"; }
+				else { cls = "is-ok"; t = "✓ Saved · " + (l.at ? H.ago(l.at) : (l.p === "file" ? l.name : provName(l.p))); }
 				chip.hidden = false; chip.className = "mcl-chip " + cls; chip.textContent = t;
-				chip.title = l.name + " · " + P[l.p].where(l) + (l.err ? " · " + l.err : "");
+				chip.title = l.name + " · " + P[l.p].where(l) + (l.err ? " · " + l.err : "") + (prefs.auto ? " · AutoSave is on" : " · AutoSave is off");
 			}
+			paintSwitch();
 			paintDlg();
 		}
 		document.addEventListener("visibilitychange", function () {
@@ -873,6 +901,39 @@
 		});
 		window.addEventListener("online", function () { var d = cfg.doc(); if (L(d) && L(d).code === "offline") { L(d).code = null; if (cfg.dirty(d)) schedule(d, 300); paint(); } });
 		setInterval(function () { var d = cfg.doc(); if (!hidden && L(d)) { if (!cfg.dirty(d)) check(d); paint(); } }, 60000);
+		setInterval(function () { if (!hidden && L(cfg.doc())) paint(); }, 20000);   // "Saved · 2 min ago" keeps up
+
+		/* ----- the AutoSave switch ----- */
+		function otherName() { var o = cfg.otherLink && cfg.otherLink(); return o ? (o.name || "its file") : ""; }
+		function paintSwitch() {
+			if (!sw) return;
+			var d = cfg.doc(), l = L(d), other = !l && otherName();
+			sw.hidden = !d;
+			var on = !!((l || other) && prefs.auto);
+			sw.setAttribute("aria-checked", String(on));
+			var where = l ? (l.p === "file" ? l.name : l.name + " in " + provName(l.p)) : other;
+			sw.title = on ? "AutoSave is on: changes are saved to " + where + " by themselves, a few seconds after you stop. Click to turn it off." :
+				where ? "AutoSave is off: Ctrl+S (Cmd+S) or Save writes changes to " + where + ". Click to turn it on." :
+				"AutoSave: pick where to keep this " + (cfg.what || "document") + " (a file on this computer, e.g. in your OneDrive / Dropbox / iCloud folder, or a cloud account) and every change is saved there by itself.";
+		}
+		function keep() {
+			var d = cfg.doc(); if (!d) return;
+			if (cfg.keep) return cfg.keep();
+			if (window.showSaveFilePicker) return pickSave();
+			lastErr = noFsText() + " Or sign in below and save it to Dropbox, OneDrive or Google Drive."; open();
+		}
+		if (sw) sw.onclick = function () {
+			var d = cfg.doc(); if (!d) return;
+			if (L(d) || otherName()) {
+				prefs.auto = !prefs.auto; savePrefs();
+				if (prefs.auto && L(d) && cfg.dirty(d)) schedule(d, 800);
+				if (cfg.autoChanged) cfg.autoChanged(prefs.auto);
+				toast(prefs.auto ? "AutoSave is on." : "AutoSave is off: Ctrl+S (Cmd+S) saves.");
+				paint(); return;
+			}
+			prefs.auto = true; savePrefs(); if (cfg.autoChanged) cfg.autoChanged(true); keep();
+		};
+		setTimeout(paint, 0); setTimeout(paint, 1500);   // show the switch once the page has its document
 
 		return {
 			linked: function (d) { return !!L(d || cfg.doc()); },
@@ -884,6 +945,10 @@
 			flush: function (d) { d = d || cfg.doc(); var l = L(d); if (!l || l.code || !cfg.dirty(d)) return Promise.resolve(false); clearTimeout(timer); return save(d, { quiet: true }); },
 			// the Auto-save setting (shared by every document of this app): auto() reads it, auto(true / false) sets it
 			auto: function (v) { if (v === undefined) return !!prefs.auto; prefs.auto = !!v; savePrefs(); var d = cfg.doc(); if (prefs.auto && d && L(d) && cfg.dirty(d)) schedule(d, 800); paint(); return prefs.auto; },
+			// "save to a file and keep it saved": link the current document to a new file / place (the AutoSave switch uses it too)
+			keep: keep,
+			// true while a pointer is pressed or a dialog is open (pages with their own file auto-save use it too)
+			busy: busyNow,
 			open: open, refresh: paint,
 			unsaved: function (d) { d = d || cfg.doc(); return !!(L(d) && (cfg.dirty(d) || saving)); },
 			providers: P

@@ -1435,7 +1435,7 @@
 		if (el) el.textContent = "Saved in this browser." + (l ? " Also kept in " + where + (dirty ? " (saving soon)." : ".") : " To have your notes on other computers, open or keep them in your cloud:");
 		var btn = $("nt-filebtn"); if (!btn) return;
 		var short = l ? (l.p === "file" ? "This PC" : where) : "";
-		var html = l ? "☁ <span class=\"nt-lbl\">" + esc(short) + (dirty ? " •" : "") + "</span> ▾" : "📂 <span class=\"nt-lbl\">Open / Save</span> ▾";
+		var html = l ? "☁ <span class=\"nt-lbl\">" + esc(short) + "</span> ▾" : "📂 <span class=\"nt-lbl\">Open / Save</span> ▾";   // the ✓ Saved / ● Unsaved chip beside it says the state (cloud-files.js)
 		if (html !== fileBtnHtml) { fileBtnHtml = html; btn.innerHTML = html; }
 		btn.classList.toggle("nt-needcloud", !l);
 		btn.title = l ? (dirty ? "Changes are being saved to " : "Your notes are saved to ") + where + ". Click for more." : "Open your notes from OneDrive, Dropbox or Google Drive, or save these notes there";
@@ -1443,6 +1443,7 @@
 	$("nt-filemenu").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-file]"); if (!b) return; closeMenus(); var k = b.dataset.file;
 		if (k === "backup") api.downloadBackup();
+		else if (k === "keep") { if (api.cloud && api.cloud.keep) { api.cloud.auto(true); api.cloud.keep(); } else toast("The cloud script did not load. Reload the page."); }
 		else if (k === "cloudopen") { if (api.cloud && api.cloud.open) api.cloud.open(); else toast("The cloud script did not load. Reload the page."); }
 		else if (k === "restore") { $("nt-fany").dataset.only = "mesnotes"; $("nt-fany").click(); }
 		else if (k === "print") printPage();

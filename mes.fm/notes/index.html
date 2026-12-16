@@ -1033,6 +1033,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" data-file="cloudopen">📂 Open my notes from OneDrive, Dropbox or Google Drive</button>
 					<p class="tu-note nt-mnote">On another computer: press the button above, sign in to the same account and pick your notes file. Pictures and videos are inside the file.</p>
 					<div class="nt-mh">Save these notes to your cloud</div>
+					<button type="button" data-file="keep">💾 Save to a file and keep it saved (AutoSave)</button>
 					<div class="nt-cloudrow" id="nt-cloudrow"></div>
 					<div class="nt-mh">Files</div>
 					<button type="button" data-file="backup">⬇ Download all notes (.mesnotes)</button>
@@ -1301,7 +1302,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=12" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=13" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

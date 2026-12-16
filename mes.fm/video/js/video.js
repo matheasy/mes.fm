@@ -5374,12 +5374,25 @@
 	   that same file again (no new name each time). Needs the File System Access API (Chrome, Edge, Opera on a computer; Brave behind
 	   brave://flags/#file-system-access-api); elsewhere every save is a download. The link survives a reload (handle in IndexedDB). */
 	var proj = { h: null, name: "", lm: 0, savedRev: -1 }, FSA = !!window.showSaveFilePicker, rev = 0;
-	VE.on("change", function (label) { rev++; if (label === "restore") { proj.savedRev = rev; cloudRev = rev; } projState(); if (cloud) cloud.changed(vdoc); renderSync(); });   // the autosave coming back is not a new change
+	VE.on("change", function (label) { rev++; if (label === "restore") { proj.savedRev = rev; cloudRev = rev; } projState(); if (cloud) cloud.changed(vdoc); projAuto(); renderSync(); });
+	/* AutoSave to the linked project file (2026-12-15, like /excel): the AutoSave switch next to ☁ Cloud (cloud-files.js, one setting with
+	   the cloud link) writes the .mesvideo 3 s after changes stop; never during a drag, a dialog or an export; a file changed somewhere
+	   else is never overwritten by itself (Ctrl+S asks Keep mine / Open theirs) */
+	var paT = 0;
+	function projAuto(ms) {
+		clearTimeout(paT);
+		if (!proj.h || !cloud || !cloud.auto() || cloud.linked(vdoc) || proj.conflict || proj.needPerm) return;
+		paT = setTimeout(function () {
+			if (!proj.h || proj.savedRev === rev) return;
+			if (cloud.busy() || exporting) { projAuto(2000); return; }
+			saveProject(false, true);
+		}, ms || 3000);
+	}   // the autosave coming back is not a new change
 	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, only: !!m.only || undefined, cur: m.cur || undefined }; }) }; }
 	function projBlob() { return new Blob([JSON.stringify(projData(), null, 1)], { type: "application/json" }); }
 	function projFileName() { return (VE.P.name || "video").replace(/[\\/:*?"<>|]+/g, "-").replace(/(\.mesvideo)+$/i, "") + ".mesvideo"; }
 	function linkProject(h, lm) {
-		proj.h = h || null; proj.name = h ? h.name : ""; proj.lm = lm || 0; proj.savedRev = h ? rev : -1;
+		proj.h = h || null; proj.name = h ? h.name : ""; proj.lm = lm || 0; proj.savedRev = h ? rev : -1; proj.at = h ? Date.now() : 0; proj.conflict = proj.needPerm = false;
 		if (h) cloudUnlink();   // one place to save to at a time
 		(h ? VE.idbPut("kv", "projfile", { h: h, lm: proj.lm }) : VE.idbDel("kv", "projfile")).catch(function () { /* the link just won't survive a reload */ });
 		projState();
@@ -5389,14 +5402,21 @@
 		var b = fm.querySelector('[data-act="saveproj"]'), st = $("vd-projst");
 		if (cloud && cloud.linked(vdoc)) { var cl = cloud.link(vdoc); if (b) b.innerHTML = "Save to " + esc(cl.name) + " (" + esc(cl.p === "file" ? "file" : (cloud.providers[cl.p] || {}).name || cl.p) + ") <kbd>Ctrl+S</kbd>"; if (st) st.hidden = true; return; }
 		if (b) b.innerHTML = (proj.h ? "Save to " + esc(proj.name) : "Save project file (.mesvideo)") + " <kbd>Ctrl+S</kbd>";
-		if (st) { var dirty = proj.h && proj.savedRev !== rev; st.hidden = !proj.h; st.textContent = proj.h ? (dirty ? "● " : "") + proj.name : ""; st.title = proj.h ? (dirty ? "Changes not saved to " + proj.name + " yet (Ctrl+S saves them)" : "Linked to " + proj.name + ": Ctrl+S saves to it") : ""; st.classList.toggle("is-dirty", !!dirty); }
+		if (cloud) cloud.refresh();   // the AutoSave switch follows the linked file
+		if (st) {
+			var dirty = proj.h && proj.savedRev !== rev, auto = !!(cloud && cloud.auto()), H = window.MESCloud && window.MESCloud.H;
+			st.hidden = !proj.h;
+			st.textContent = !proj.h ? "" : proj.conflict ? "⚠ " + proj.name + " changed elsewhere: Ctrl+S" : proj.needPerm ? "⚠ Ctrl+S to allow saving to " + proj.name : dirty ? "● Unsaved · " + proj.name : "✓ Saved · " + (proj.at && H ? H.ago(proj.at) : proj.name);
+			st.title = proj.h ? (dirty ? "Changes not saved to " + proj.name + " yet (" + (auto ? "AutoSave writes them in a few seconds; " : "") + "Ctrl+S saves them)" : "Saved to " + proj.name + (auto ? ". AutoSave is on: changes are written there by themselves." : ": Ctrl+S saves to it")) : "";
+			st.classList.toggle("is-dirty", !!dirty || !!proj.conflict);
+		}
 	}
 	async function permOk(h) {
 		try { var o = { mode: "readwrite" }; if (await h.queryPermission(o) === "granted") return true; return await h.requestPermission(o) === "granted"; } catch (e) { return false; }
 	}
 	async function writeTo(h) { var w = await h.createWritable(); await w.write(projBlob()); await w.close(); var f = await h.getFile(); return f.lastModified; }
 	var dlNoted = false;
-	async function saveProject(asNew) {
+	async function saveProject(asNew, quiet) {
 		if (!asNew && cloud && cloud.linked(vdoc)) { cloud.save(vdoc); return true; }
 		if (!FSA) {
 			download(projBlob(), projFileName());
@@ -5405,16 +5425,20 @@
 		}
 		var h = asNew ? null : proj.h;
 		if (h) {
-			if (!(await permOk(h))) { toast("The browser did not allow writing to " + proj.name + ". Use File → Save project as… to pick a file."); return false; }
+			if (quiet) { var pm = "denied"; try { pm = await h.queryPermission({ mode: "readwrite" }); } catch (e) { /* ignore */ } if (pm !== "granted") { proj.needPerm = true; projState(); return false; } }
+			else if (!(await permOk(h))) { toast("The browser did not allow writing to " + proj.name + ". Use File → Save project as… to pick a file."); return false; }
+			proj.needPerm = false;
 			try {
 				var cur = await h.getFile();
 				if (proj.lm && cur.lastModified > proj.lm + 1000) {   // changed somewhere else (another computer through OneDrive / Dropbox, another tab)
+					if (quiet) { proj.conflict = true; projState(); return false; }
 					var pick = await askConflict(cur); if (pick === "cancel") return false;
 					if (pick === "theirs") { openProject(cur, h); return false; }
 				}
-				var lm = await writeTo(h); proj.lm = lm; proj.savedRev = rev; VE.idbPut("kv", "projfile", { h: h, lm: lm }).catch(function () { }); projState();
-				toast("Saved to " + proj.name + "." + mediaWarnText()); return true;
-			} catch (e) { if (e && e.name === "NotFoundError") { toast(proj.name + " is gone (moved or deleted): choose where to save it."); return saveProject(true); } toast("Could not save: " + (e && e.message || e)); return false; }
+				var r0 = rev, lm = await writeTo(h); proj.lm = lm; proj.savedRev = r0; proj.at = Date.now(); proj.conflict = false; VE.idbPut("kv", "projfile", { h: h, lm: lm }).catch(function () { }); projState();
+				if (!quiet) toast("Saved to " + proj.name + "." + mediaWarnText()); else if (proj.savedRev !== rev) projAuto();
+				return true;
+			} catch (e) { if (quiet) { projState(); return false; } if (e && e.name === "NotFoundError") { toast(proj.name + " is gone (moved or deleted): choose where to save it."); return saveProject(true); } toast("Could not save: " + (e && e.message || e)); return false; }
 		}
 		try { h = await window.showSaveFilePicker({ suggestedName: proj.name || projFileName(), types: [{ description: "MES Video Editor project", accept: { "application/json": [".mesvideo"] } }] }); }
 		catch (e) { return false; }   // cancelled
@@ -5623,6 +5647,11 @@
 			return openProjectText(new TextDecoder().decode(u8), name, null, 0, true).then(function (ok) { if (!ok) return null; vdoc = { name: name }; cloudRev = rev; setTimeout(function () { cloudKeep(); projState(); }, 0); return vdoc; });
 		},
 		dirty: function () { return cloudRev !== rev; },
+		// the AutoSave switch also covers the project's own linked .mesvideo file (Save project), see projAuto()
+		otherLink: function () { return proj.h ? { name: proj.name } : null; },
+		keep: function () { saveProject(true); },
+		autoChanged: function (on) { projState(); if (on) projAuto(800); },
+		busy: function () { return !!exporting || !$("vd-modal").hidden; },
 		saved: function (d, name) { d.name = name; cloudRev = rev; if (proj.h) linkProject(null); cloudKeep(); projState(); var w = mediaWarnText(); if (w) toast("Saved." + w, 9000); },
 		// under the tabs: where the videos themselves are (they never go into the project file)
 		extra: function () {

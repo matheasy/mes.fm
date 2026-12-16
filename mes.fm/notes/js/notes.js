@@ -1464,7 +1464,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		/* ---------- cloud ---------- */
 		var cdoc = { name: "MES Notes.mesnotes" }, cloudSig = null, CKEY = "mes-notes:cloud";
 		var cloud = window.MESCloud ? window.MESCloud.attach({
-			app: "notes", folder: "MES Apps/Notes", what: "notes file", title: "MES Notes", defExt: "mesnotes", btnClass: "tu-btn tu-btn--ghost", mount: $("nt-cloudrow"), replaces: true,
+			app: "notes", folder: "MES Apps/Notes", what: "notes file", title: "MES Notes", defExt: "mesnotes", btnClass: "tu-btn tu-btn--ghost", mount: $("nt-cloudrow"), statusBefore: $("nt-filebtn"), replaces: true,
 			toast: function (t) { api.toast(t); },
 			exts: [".mesnotes"], accept: [{ description: "MES Notes", accept: { "application/zip": [".mesnotes"] } }],
 			doc: function () { return cdoc; }, name: function (d) { return d.name || "MES Notes.mesnotes"; },
@@ -1474,7 +1474,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 			markDirty: function () { cloudSig = null; },
 			saved: function (d, name) { d.name = name; cloudSig = N.sig(api.lib()); keep(); if (api.paintState) api.paintState(); }
 		}) : null;
-		function keep() { var l = cloud && cloud.link(cdoc); try { if (l) localStorage.setItem(CKEY, JSON.stringify({ p: l.p, ref: l.ref, name: l.name, ver: l.ver, hid: cdoc.__mclId, dir: l.dir })); } catch (e) { /* ignore */ } }
+		function keep() { var l = cloud && cloud.link(cdoc); try { if (l) localStorage.setItem(CKEY, JSON.stringify({ p: l.p, ref: l.ref, name: l.name, ver: l.ver, hid: l.hid || cdoc.__mclId, dir: l.dir })); } catch (e) { /* ignore */ } }
 		api.cloud = cloud; api.cloudDoc = function () { return cdoc; }; api.cloudDirty = function () { return cloudSig !== N.sig(api.lib()); };
 		(function relink() {
 			var k = null; try { k = JSON.parse(localStorage.getItem(CKEY) || "null"); } catch (e) { /* ignore */ }
@@ -3140,7 +3140,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		if (el) el.textContent = "Saved in this browser." + (l ? " Also kept in " + where + (dirty ? " (saving soon)." : ".") : " To have your notes on other computers, open or keep them in your cloud:");
 		var btn = $("nt-filebtn"); if (!btn) return;
 		var short = l ? (l.p === "file" ? "This PC" : where) : "";
-		var html = l ? "☁ <span class=\"nt-lbl\">" + esc(short) + (dirty ? " •" : "") + "</span> ▾" : "📂 <span class=\"nt-lbl\">Open / Save</span> ▾";
+		var html = l ? "☁ <span class=\"nt-lbl\">" + esc(short) + "</span> ▾" : "📂 <span class=\"nt-lbl\">Open / Save</span> ▾";   // the ✓ Saved / ● Unsaved chip beside it says the state (cloud-files.js)
 		if (html !== fileBtnHtml) { fileBtnHtml = html; btn.innerHTML = html; }
 		btn.classList.toggle("nt-needcloud", !l);
 		btn.title = l ? (dirty ? "Changes are being saved to " : "Your notes are saved to ") + where + ". Click for more." : "Open your notes from OneDrive, Dropbox or Google Drive, or save these notes there";
@@ -3148,6 +3148,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	$("nt-filemenu").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-file]"); if (!b) return; closeMenus(); var k = b.dataset.file;
 		if (k === "backup") api.downloadBackup();
+		else if (k === "keep") { if (api.cloud && api.cloud.keep) { api.cloud.auto(true); api.cloud.keep(); } else toast("The cloud script did not load. Reload the page."); }
 		else if (k === "cloudopen") { if (api.cloud && api.cloud.open) api.cloud.open(); else toast("The cloud script did not load. Reload the page."); }
 		else if (k === "restore") { $("nt-fany").dataset.only = "mesnotes"; $("nt-fany").click(); }
 		else if (k === "print") printPage();

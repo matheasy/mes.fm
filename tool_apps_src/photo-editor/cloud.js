@@ -28,7 +28,12 @@
 		dirty: function (d) { return d.__mcl ? (d.__cRev || 0) !== (d.__cSaved || 0) : !!(PE.dirty && PE.hist.stack.length > 1); },
 		markDirty: function (d) { d.__cRev = (d.__cRev || 0) + 1; PE.dirty = true; if (PE.saveState) PE.saveState(); },
 		saved: function (d) { d.__cSaved = d.__cTry != null ? d.__cTry : d.__cRev || 0; if (!(PE.projectLink && PE.projectLink())) { PE.dirty = false; } if (PE.saveState) PE.saveState(); },
-		replaces: true
+		replaces: true,
+		// the AutoSave switch also covers the project's own linked file (projects.js): on = it is written there by itself
+		otherLink: function () { var L = PE.projectLink && PE.projectLink(); return L ? { name: L.name } : null; },
+		keep: function () { PE.saveProjectAs(); },
+		autoChanged: function () { if (PE.kickAutoFile) PE.kickAutoFile(); if (PE.rebuildMenus) PE.rebuildMenus(); },
+		busy: function () { return !!((PE.pointerBusy && PE.pointerBusy()) || (PE.textEditing && PE.textEditing()) || (PE.modalOpen && PE.modalOpen())); }
 	});
 	PE.cloud = cloud;
 	// every undo step counts as a change for the cloud copy
