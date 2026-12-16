@@ -595,6 +595,7 @@
   "Fill in every box first.": "पहले सभी खाने भरें।",
   "Drag to make the list wider or narrower": "सूची को चौड़ा या संकरा करने के लिए खींचें",
   "Enter sends": "Enter से भेजें",
-  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "चालू: Enter भेजता है और Shift+Enter नई पंक्ति शुरू करता है। बंद: Enter नई पंक्ति शुरू करता है। Ctrl+Enter हमेशा भेजता है।"
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "चालू: Enter भेजता है और Shift+Enter नई पंक्ति शुरू करता है। बंद: Enter नई पंक्ति शुरू करता है। Ctrl+Enter हमेशा भेजता है।",
+  "Your question is in the box below: pick a model and press Send.": "आपका प्रश्न नीचे वाले बॉक्स में है: एक मॉडल चुनें और भेजें दबाएँ।"
  }
 }

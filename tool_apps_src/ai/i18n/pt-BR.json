@@ -595,6 +595,7 @@
   "Fill in every box first.": "Preencha todos os campos primeiro.",
   "Drag to make the list wider or narrower": "Arraste para deixar a lista mais larga ou mais estreita",
   "Enter sends": "Enter envia",
-  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Ligado: Enter envia e Shift+Enter começa uma nova linha. Desligado: Enter começa uma nova linha. Ctrl+Enter sempre envia."
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Ligado: Enter envia e Shift+Enter começa uma nova linha. Desligado: Enter começa uma nova linha. Ctrl+Enter sempre envia.",
+  "Your question is in the box below: pick a model and press Send.": "Sua pergunta está na caixa abaixo: escolha um modelo e toque em Enviar."
  }
 }

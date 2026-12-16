@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MES Bible</title>
+<style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#7a3e12;color:white;}
+        .button {color:#7a3e12;border:0.125em solid#7a3e12;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#7a3e12; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#7a3e12; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#7a3e12;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#7a3e12;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#7a3e12;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#5c2e0d;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#7a3e12;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#7a3e12;border:0.125em solid#7a3e12;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#5c2e0d;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#7a3e12;}
+        .dropdown-symbol--dark {color:#7a3e12;}
+        .button--active {background-color:#7a3e12;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+
+
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#7a3e12;--accent-dark:#5c2e0d;--tint:#f8ede3;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #f8ede3;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#f8ede3;border-color:#f8ede3;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #f8ede3;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#f8ede3;border-color:#f8ede3;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#f8ede3;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#f8ede3;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#e28039 !important;--accent-dark:#e28039 !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+/* MES Bible. Colours are custom properties, restated for dark mode at the end (html body.dark-mode #bb.bb beats the generated TOOL-DARK block). */
+#bb { --bb-ink: #1f1a16; --bb-soft: #5d5247; --bb-line: #e3d7c9; --bb-paper: #fffdf9; --bb-hi: rgba(122, 62, 18, .12); --bb-mark: #ffe28a;
+  --bb-hl-yellow: #fff1a8; --bb-hl-green: #cdf2c6; --bb-hl-blue: #cfe5ff; --bb-hl-pink: #ffd3e2; --bb-sel: #f3e3cf; --bb-read: #ffe9b8; --bb-fz: 1; }
+:where(#bb) :is(div, span, p, li, label, h2, h3, h4, dt, dd, blockquote, cite, article, aside, b, i, sup, summary, td, th) { color: inherit; }
+#bb [hidden] { display: none !important; }
+#bb .bb-ask { padding: 1em 1.1em; }
+#bb .bb-asklab { display: block; font-weight: 700; font-size: 1.15em; margin-bottom: .4em; }
+#bb .bb-askrow { display: flex; gap: .5em; align-items: center; }
+#bb .bb-askrow input { flex: 1; min-width: 0; font-size: 1.1em; }
+#bb .bb-verrow { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin-top: .6em; font-size: .95em; }
+#bb .bb-vernote { color: var(--bb-soft); font-size: .88em; }
+#bb .bb-sel { width: auto; max-width: 100%; padding: .4em .5em; }
+#bb .bb-try { margin: .7em 0 0; font-size: .9em; color: var(--bb-soft); line-height: 1.9; }
+#bb .bb-ex { border: 1px solid var(--bb-line); background: transparent; color: var(--accent); border-radius: 999px; padding: .15em .7em; font: inherit; cursor: pointer; }
+#bb .bb-ex:hover { background: var(--bb-hi); }
+#bb .bb-votd { border-left: 4px solid var(--accent); }
+#bb .bb-votdhead { display: flex; flex-wrap: wrap; gap: .3em 1em; align-items: baseline; }
+#bb .bb-votdlab { text-transform: uppercase; letter-spacing: .06em; font-size: .78em; font-weight: 700; color: var(--bb-soft); }
+#bb .bb-votdref { font-weight: 700; color: var(--accent); cursor: pointer; }
+#bb .bb-votdtext { margin: .4em 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.15em; line-height: 1.55; }
+#bb .bb-tabs { display: flex; gap: .3em; flex-wrap: wrap; margin: 1em 0 0; border-bottom: 2px solid var(--bb-line); }
+#bb .bb-tab { border: 0; background: transparent; padding: .6em 1em; font: inherit; font-weight: 600; color: var(--bb-soft); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; border-radius: .4em .4em 0 0; }
+#bb .bb-tab:hover { background: var(--bb-hi); }
+#bb .bb-tab.is-on { color: var(--accent); border-bottom-color: var(--accent); }
+#bb .bb-panel { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+#bb .bb-count { font-weight: 400; color: var(--bb-soft); font-size: .9em; }
+#bb .bb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; }
+#bb .bb-navsp { flex: 1; }
+#bb .bb-arrow { font-size: 1.4em; line-height: 1; padding: .2em .6em; }
+#bb .bb-cmplab { font-size: .9em; color: var(--bb-soft); }
+#bb .bb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .35em; margin: .7em 0 .3em; }
+#bb .bb-tb { border: 1px solid var(--bb-line); background: transparent; color: inherit; border-radius: .45em; padding: .35em .7em; font: inherit; font-size: .9em; cursor: pointer; text-decoration: none; min-height: 34px; display: inline-flex; align-items: center; gap: .3em; }
+#bb .bb-tb:hover { border-color: var(--accent); }
+#bb .bb-tb[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+#bb .bb-tsz { margin-left: auto; }
+#bb .bb-voice { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; padding: .5em; background: var(--bb-hi); border-radius: .5em; font-size: .92em; }
+#bb .bb-readgrid { display: block; }
+#bb .bb-text { font-family: Georgia, "Times New Roman", serif; font-size: calc(1.14em * var(--bb-fz)); line-height: 1.75; color: var(--bb-ink); background: var(--bb-paper); border: 1px solid var(--bb-line); border-radius: .6em; padding: 1em 1.3em; }
+#bb .bb-chhead { font-family: Georgia, serif; font-size: 1.5em; margin: .1em 0 .5em; text-align: center; }
+#bb .bb-chver { font-size: .55em; font-weight: 400; color: var(--bb-soft); font-family: system-ui, sans-serif; letter-spacing: .04em; }
+#bb .bb-para { margin: 0; }
+#bb .bb-v { cursor: pointer; border-radius: .25em; transition: background .15s; padding: .05em .05em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+#bb .bb-v:hover { background: var(--bb-hi); }
+#bb .bb-v:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#bb .bb-v[data-hl="yellow"] { background: var(--bb-hl-yellow); }
+#bb .bb-v[data-hl="green"] { background: var(--bb-hl-green); }
+#bb .bb-v[data-hl="blue"] { background: var(--bb-hl-blue); }
+#bb .bb-v[data-hl="pink"] { background: var(--bb-hl-pink); }
+#bb .bb-v.is-sel { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; background: var(--bb-sel); }
+#bb .bb-v.is-reading { background: var(--bb-read); }
+#bb .bb-vn { font-family: system-ui, sans-serif; font-size: .62em; font-weight: 700; color: var(--accent); margin-right: .2em; vertical-align: super; line-height: 0; }
+#bb .bb-vmk { font-size: .7em; color: var(--accent); }
+#bb .bb-text.is-lines .bb-v { display: block; margin-bottom: .35em; }
+#bb .bb-cmpgrid { display: grid; grid-template-columns: 1fr 1fr; gap: .25em 1.2em; }
+#bb .bb-cmph { font-family: system-ui, sans-serif; font-weight: 700; color: var(--bb-soft); font-size: .8em; text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--bb-line); }
+#bb .bb-cell { display: block; padding: .2em .3em; }
+#bb .bb-missing { color: var(--bb-soft); font-style: italic; font-size: .9em; }
+#bb .bb-chnav { display: flex; justify-content: space-between; gap: .5em; margin-top: .8em; }
+#bb .bb-tip, #bb .bb-mini { font-size: .86em; color: var(--bb-soft); }
+#bb .bb-loading, #bb .bb-empty { color: var(--bb-soft); font-style: italic; }
+#bb .bb-err { color: #b3261e; }
+#bb mark { background: var(--bb-mark); color: inherit; padding: 0 .08em; border-radius: .15em; }
+/* study panel */
+#bb .bb-study { border: 1px solid var(--bb-line); border-radius: .6em; padding: .9em 1em; margin-top: .9em; background: var(--bb-paper); font-size: .97em; }
+#bb .bb-sthead { display: flex; justify-content: space-between; align-items: center; }
+#bb .bb-sthead h3 { margin: 0; font-size: 1.25em; }
+#bb .bb-x { border: 0; background: transparent; font-size: 1.2em; cursor: pointer; color: var(--bb-soft); min-width: 36px; min-height: 36px; }
+#bb .bb-stq { margin: .5em 0; font-family: Georgia, serif; font-size: 1.08em; line-height: 1.55; border-left: 3px solid var(--accent); padding-left: .7em; }
+#bb .bb-stq cite { font-family: system-ui, sans-serif; font-size: .75em; color: var(--bb-soft); font-style: normal; }
+#bb .bb-stact { display: flex; flex-wrap: wrap; gap: .35em; }
+#bb .bb-hls { display: flex; align-items: center; gap: .45em; margin: .6em 0; font-size: .9em; flex-wrap: wrap; }
+#bb .bb-hl { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .15); cursor: pointer; }
+#bb .bb-hl[aria-pressed="true"] { border-color: var(--bb-ink); box-shadow: 0 0 0 2px var(--bb-paper) inset; }
+#bb .bb-hl--yellow { background: var(--bb-hl-yellow); } #bb .bb-hl--green { background: var(--bb-hl-green); }
+#bb .bb-hl--blue { background: var(--bb-hl-blue); } #bb .bb-hl--pink { background: var(--bb-hl-pink); }
+#bb .bb-link { border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+#bb .bb-notelab { font-size: .85em; font-weight: 600; display: block; margin-top: .3em; }
+#bb .bb-note { width: 100%; box-sizing: border-box; resize: vertical; }
+#bb .bb-sec { margin-top: .7em; border-top: 1px solid var(--bb-line); padding-top: .5em; }
+#bb .bb-sec summary { cursor: pointer; font-weight: 700; padding: .2em 0; }
+#bb .bb-pv { margin: .35em 0; line-height: 1.5; }
+#bb .bb-pv.is-cur { background: var(--bb-hi); border-radius: .3em; padding: .1em .3em; }
+#bb .bb-ctxv { margin: .25em 0; line-height: 1.5; font-family: Georgia, serif; }
+#bb .bb-ctxv.is-on { font-weight: 700; }
+#bb .bb-ctxv sup { color: var(--accent); font-family: system-ui, sans-serif; font-size: .7em; }
+#bb .bb-xlist, #bb .bb-key, #bb .bb-hits { margin: .3em 0; padding-left: 1.2em; }
+#bb .bb-xlist li, #bb .bb-key li, #bb .bb-hits li { margin: .5em 0; line-height: 1.55; }
+#bb .bb-key li sup { color: var(--accent); font-size: .65em; }
+#bb .bb-ref { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; text-align: left; }
+#bb .bb-ref:hover { text-decoration: underline; }
+#bb .bb-stlinks { margin-top: .8em; font-size: .88em; color: var(--bb-soft); }
+#bb .bb-airow { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin: .6em 0; }
+#bb .bb-aiout { white-space: pre-wrap; background: var(--bb-hi); border-radius: .5em; padding: .7em .9em; line-height: 1.55; }
+/* search */
+#bb .bb-rh { margin: .2em 0 .3em; }
+#bb .bb-topicbox { border-bottom: 1px solid var(--bb-line); padding-bottom: .6em; margin-bottom: .6em; }
+#bb .bb-reshead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5em; }
+#bb .bb-reshead h3 { margin: .3em 0; }
+#bb .bb-chart { display: grid; grid-template-columns: repeat(66, minmax(0, 1fr)); align-items: end; gap: 1px; height: 90px; margin: .6em 0 .2em; padding-bottom: 0; border-bottom: 1px solid var(--bb-line); }
+#bb .bb-bar { position: relative; height: 100%; border: 0; padding: 0; margin: 0; background: transparent; cursor: pointer; min-width: 0; }
+#bb .bb-bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); background: #b07a3f; border-radius: 2px 2px 0 0; }
+#bb .bb-bar.is-nt::before { background: #3b6fb0; }
+#bb .bb-bar.is-on::before { background: var(--accent); outline: 2px solid var(--bb-ink); }
+#bb .bb-bar:hover::before { filter: brightness(1.15); }
+#bb .bb-bar:disabled { cursor: default; }
+#bb .bb-barl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#bb .bb-chartkey { font-size: .82em; color: var(--bb-soft); margin: .2em 0 .6em; }
+#bb .bb-k-ot, #bb .bb-k-nt { display: inline-block; width: .8em; height: .8em; border-radius: 2px; background: #b07a3f; vertical-align: -1px; }
+#bb .bb-k-nt { background: #3b6fb0; margin-left: .6em; }
+/* topics */
+#bb .bb-topichead { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; justify-content: space-between; }
+#bb .bb-topichead h2 { margin: .2em 0; }
+#bb .bb-topichead input { max-width: 22em; }
+#bb .bb-topicgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14em, 1fr)); gap: .5em; margin-top: .7em; }
+#bb .bb-topic { text-align: left; border: 1px solid var(--bb-line); border-radius: .55em; padding: .6em .75em; background: var(--bb-paper); color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: .2em; }
+#bb .bb-topic:hover { border-color: var(--accent); }
+#bb .bb-topic span { font-size: .8em; color: var(--bb-soft); }
+/* ai */
+#bb .bb-aiq { width: 100%; box-sizing: border-box; margin-top: .6em; font-size: 1.05em; }
+#bb .bb-aieng { display: flex; flex-wrap: wrap; gap: .4em 1.2em; margin-top: .6em; font-size: .93em; }
+#bb .bb-aieng label.is-off { opacity: .55; }
+#bb .bb-aienglab { font-weight: 700; }
+#bb .bb-aistat { font-size: .9em; color: var(--bb-soft); }
+/* saved */
+#bb .bb-savedul { list-style: none; padding: 0; }
+#bb .bb-savedul li { padding: .5em .6em; border-radius: .4em; margin: .3em 0; border: 1px solid var(--bb-line); line-height: 1.5; }
+#bb .bb-savedul li[data-hl="yellow"] { background: var(--bb-hl-yellow); } #bb .bb-savedul li[data-hl="green"] { background: var(--bb-hl-green); }
+#bb .bb-savedul li[data-hl="blue"] { background: var(--bb-hl-blue); } #bb .bb-savedul li[data-hl="pink"] { background: var(--bb-hl-pink); }
+#bb .bb-savednote { margin: .3em 0 0; font-size: .9em; color: var(--bb-soft); }
+#bb .bb-savedbar { display: flex; flex-wrap: wrap; gap: .4em; }
+#bb .bb-filebtn { cursor: pointer; }
+#bb .bb-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff; padding: .6em 1.1em; border-radius: .5em; z-index: 2000; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); }
+#bb .bb-credits { font-size: .85em; color: var(--bb-soft); }
+/* wide: study panel beside the text */
+@media (min-width: 1000px) {
+  #bb .bb-readgrid.has-study, #bb .bb-readgrid:has(.bb-study:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(19em, 1fr); gap: 1em; align-items: start; }
+  #bb .bb-readgrid .bb-study { margin-top: 0; position: sticky; top: 70px; max-height: calc(100vh - 90px); overflow: auto; }
+}
+@media (max-width: 600px) {
+  #bb .bb-text { padding: .8em .8em; }
+  #bb .bb-cmpgrid { grid-template-columns: 1fr; }
+  #bb .bb-cmph { display: none; }
+  #bb .bb-cell2 { color: var(--bb-soft); border-left: 3px solid var(--bb-line); margin-bottom: .5em; }
+  #bb .bb-tab { padding: .55em .6em; font-size: .93em; }
+  #bb .bb-chart { height: 64px; }
+  #bb .bb-tsz { margin-left: 0; }
+  #bb .bb-navsp { flex-basis: 100%; height: 0; }
+  #bb #bb-book + .ss, #bb .bb-nav .ss { min-width: 8em; }
+}
+/* Fill window: the reading card fills the window */
+#bb .bb-read.mes-pfill { overflow: auto; }
+/* printing: only the chapter (or the study / search results on their tab) */
+@media print {
+  html.bb-printing body * { visibility: hidden !important; }
+  html.bb-printing #bb-text, html.bb-printing #bb-text * { visibility: visible !important; }
+  html.bb-printing #bb-text { position: absolute; left: 0; top: 0; width: 100%; border: 0; background: #fff; color: #000; }
+  html.bb-printing #bb .bb-v { background: none !important; }
+}
+/* dark */
+html body.dark-mode #bb.bb { --bb-ink: #ece6de; --bb-soft: #b9aea2; --bb-line: #4a4038; --bb-paper: #1f1b18; --bb-hi: rgba(241, 177, 110, .14); --bb-mark: #6b5617;
+  --bb-hl-yellow: #4d4419; --bb-hl-green: #23442a; --bb-hl-blue: #1f3854; --bb-hl-pink: #522539; --bb-sel: #3b2d20; --bb-read: #5a4714; }
+html body.dark-mode #bb .bb-tab.is-on, html body.dark-mode #bb .bb-ref, html body.dark-mode #bb .bb-vn, html body.dark-mode #bb .bb-votdref,
+html body.dark-mode #bb .bb-link, html body.dark-mode #bb .bb-ex, html body.dark-mode #bb .bb-vmk, html body.dark-mode #bb .bb-ctxv sup, html body.dark-mode #bb .bb-key li sup { color: #f1b16e; }
+html body.dark-mode #bb .bb-tb[aria-pressed="true"] { background: #f1b16e; color: #1d1209; border-color: #f1b16e; }
+html body.dark-mode #bb .bb-tb { color: #ece6de; }
+html body.dark-mode #bb .bb-err { color: #ff8a80; }
+html body.dark-mode #bb .bb-bar::before { background: #c9925a; } html body.dark-mode #bb .bb-bar.is-nt::before { background: #6c9fd8; }
+html body.dark-mode #bb .bb-k-ot { background: #c9925a; } html body.dark-mode #bb .bb-k-nt { background: #6c9fd8; }
+html body.dark-mode #bb .bb-v.is-sel { text-decoration-color: #f1b16e; }
+html body.dark-mode #bb .bb-stq, html body.dark-mode #bb .bb-votd { border-left-color: #f1b16e; }
+html body.dark-mode #bb .bb-hl[aria-pressed="true"] { border-color: #fff; }
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #7a3e12;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #7a3e12; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(122,62,18,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#e0772a;--accent-dark:#e17529}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #452a11}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#2a2018;border-color:#452a11}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#2a2018;border-color:#452a11}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#2a2018}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode #bb{--bb-hi:rgba(224,119,42,0.12)}
+	body.dark-mode #bb .bb-err{color:#e87973}
+	body.dark-mode #bb .bb-hl{border:2px solid rgba(76,76,76,0.15)}
+	body.dark-mode #bb .bb-toast{background:#525252}
+	/* TOOL-DARK:END */
+</style>
+<style>
+html,body{margin:0;padding:0;overscroll-behavior-y:none;}
+html,body,button,a,input,label,summary,select{touch-action:manipulation;}
+body{background:#fbf7f1;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+body.dark-mode{background:#16120f;color:#e7e5ef;}
+#app-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.7em;background:#7a3e12;color:#fff;
+  padding:calc(env(safe-area-inset-top) + .5em) .8em .55em .8em;box-shadow:0 1px 6px rgba(0,0,0,.3);}
+#app-bar img{width:36px;height:36px;border-radius:9px;flex:none;}
+#app-bar .name{flex:1;min-width:0;font-size:1.2em;font-weight:700;color:#fff;}
+.hb{all:unset;cursor:pointer;color:#fff;box-sizing:border-box;}
+#menu-btn{width:42px;height:42px;border:1.5px solid rgba(255,255,255,.7);border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;}
+#menu-btn svg{width:22px;height:22px;stroke:#fff;}
+#menu{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:2147483001;width:min(19em,calc(100vw - 20px));background:#fff;color:#222;border-radius:14px;
+  box-shadow:0 8px 28px rgba(0,0,0,.3);padding:.4em 0;display:none;max-height:calc(100vh - env(safe-area-inset-top) - 80px);overflow:auto;border:1px solid #e3d7c9;}
+body.dark-mode #menu{background:#201d2b;color:#e7e5ef;border-color:#3a3550;}
+#menu.open{display:block;}
+#menu a,#menu button.mi{display:block;width:100%;text-align:left;box-sizing:border-box;padding:.75em 1em;color:#5c2e0d;font-weight:600;text-decoration:none;border:0;border-top:1px solid #efe6db;background:none;font-size:.97em;font-family:inherit;}
+body.dark-mode #menu a,body.dark-mode #menu button.mi{color:#f1b16e;border-top-color:#322d45;}
+#menu .sec{padding:.55em 1em .2em;font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:#777;border-top:1px solid #efe6db;}
+body.dark-mode #menu .sec{color:#a5a0b8;border-top-color:#322d45;}
+#menu-scrim{position:fixed;inset:0;z-index:2147483000;display:none;}
+#menu-scrim.open{display:block;}
+#app-main{padding:.8em .7em 0 .7em;max-width:60em;margin:0 auto;}
+#app-foot{padding:1.2em 1em calc(env(safe-area-inset-bottom) + 2em) 1em;font-size:.85em;line-height:1.5;color:#555;max-width:46em;margin:0 auto;}
+body.dark-mode #app-foot{color:#a5a0b8;}
+#app-foot p{margin:0 0 .8em 0;color:inherit;}
+#app-foot a{color:#7a3e12;font-weight:600;margin-right:1.1em;}
+body.dark-mode #app-foot a{color:#f1b16e;}
+#app-foot strong{color:inherit;}
+.up-drop-s .pc-only{display:none;}
+.up-cmp{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+.tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
+/* save sheet (native.js) */
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#as-box{background:#fff;color:#222;width:min(30em,100%);border-radius:16px 16px 0 0;padding:.6em .7em calc(env(safe-area-inset-bottom) + .8em) .7em;box-sizing:border-box;}
+body.dark-mode #as-box{background:#201d2b;color:#e7e5ef;}
+#as-box .t{font-size:.85em;color:#777;text-align:center;padding:.4em .5em .7em;word-break:break-all;}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.85em;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:1.02em;background:#f8ede3;color:#5c2e0d;}
+#as-box button.p{background:#7a3e12;color:#fff;}
+body.dark-mode #as-box button{background:#3a2c20;color:#f6d3ad;}
+body.dark-mode #as-box button.p{background:#7a3e12;color:#fff;}
+
+*,*:before,*:after{box-sizing:border-box;}
+html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important;padding-bottom:calc(env(safe-area-inset-bottom) + 6px) !important;padding-left:max(env(safe-area-inset-left),8px) !important;padding-right:max(env(safe-area-inset-right),8px) !important;}
+#app-main{max-width:none;padding:.5em .4em 0 .4em;}
+#bb .bb-tabs{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:40;background:#fbf7f1;}
+body.dark-mode #bb .bb-tabs{background:#16120f;}
+#bb .bb-tab{padding:.55em .55em;}
+[data-web]{display:none !important;}
+#bb .bb-read.mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important;}
+</style>
+</head>
+<body>
+<header id="app-bar" role="banner">
+  <img src="img/logo.png" alt="" width="36" height="36">
+  <div class="name">MES Bible</div>
+  <button id="menu-btn" class="hb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="Menu">
+  <button class="mi" type="button" data-tab="read" style="border-top:0">Read</button>
+  <button class="mi" type="button" data-tab="topics">Verses by topic</button>
+  <button class="mi" type="button" data-tab="saved">My verses</button>
+  <div class="sec">More from MES</div>
+  <a href="https://mes.fm/ai" target="_blank" rel="noopener">MES AI</a>
+  <a href="https://mes.fm/kids-bible" target="_blank" rel="noopener">Bible stories for kids</a>
+  <a href="https://mes.fm/translate" target="_blank" rel="noopener">Translate</a>
+  <div class="sec">About</div>
+  <a href="https://mes.fm/bible" target="_blank" rel="noopener">Website version</a>
+  <a href="https://mes.fm/privacy-policy#bible-app" target="_blank" rel="noopener">Privacy Policy</a>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+</nav>
+<main id="app-main">
+<div class="tu bb" id="bb">
+		<form class="tu-card bb-ask" id="bb-form" autocomplete="off" role="search">
+			<label class="bb-asklab" for="bb-q">Search the Bible</label>
+			<div class="bb-askrow">
+				<input type="search" id="bb-q" class="tu-input tu-input--big" maxlength="200" spellcheck="true" data-mes-mic="enter" placeholder="John 3:16, love your enemies, verses about anxiety…" aria-describedby="bb-tryline">
+				<button type="submit" class="tu-btn tu-btn--primary bb-go" id="bb-go">Search</button>
+			</div>
+			<div class="bb-verrow">
+				<label for="bb-ver">Version</label>
+				<select id="bb-ver" class="tu-input bb-sel"></select>
+				<span class="bb-vernote" id="bb-vernote"></span>
+			</div>
+			<p class="bb-try" id="bb-tryline">Try: <button type="button" class="bb-ex">John 3:16</button> <button type="button" class="bb-ex">Psalm 23</button> <button type="button" class="bb-ex">love your enemies</button> <button type="button" class="bb-ex">verses about anxiety</button> <button type="button" class="bb-ex">"the Lord is my shepherd"</button> <button type="button" class="bb-ex">faith in the new testament</button></p>
+		</form>
+
+		<div class="tu-card bb-votd" id="bb-votd" hidden>
+			<div class="bb-votdhead"><span class="bb-votdlab">Verse of the day</span><a class="bb-votdref" id="bb-votdref" href="#"></a></div>
+			<blockquote class="bb-votdtext" id="bb-votdtext"></blockquote>
+		</div>
+
+		<div class="bb-tabs" role="tablist" aria-label="MES Bible">
+			<button type="button" role="tab" class="bb-tab" data-tab="read" id="bb-t-read" aria-controls="bb-p-read">&#128214;&#65038; Read</button>
+			<button type="button" role="tab" class="bb-tab" data-tab="search" id="bb-t-search" aria-controls="bb-p-search">&#128269;&#65038; Search</button>
+			<button type="button" role="tab" class="bb-tab" data-tab="topics" id="bb-t-topics" aria-controls="bb-p-topics">&#128278;&#65038; Topics</button>
+			<button type="button" role="tab" class="bb-tab" data-tab="ai" id="bb-t-ai" aria-controls="bb-p-ai">&#10024;&#65038; Ask AI</button>
+			<button type="button" role="tab" class="bb-tab" data-tab="saved" id="bb-t-saved" aria-controls="bb-p-saved">&#9733;&#65038; Saved <span class="bb-count" id="bb-savedn"></span></button>
+		</div>
+
+		<!-- READ -->
+		<section class="tu-card bb-panel bb-read" id="bb-p-read" role="tabpanel" aria-labelledby="bb-t-read">
+			<div class="bb-nav" id="bb-nav">
+				<button type="button" class="tu-btn bb-arrow" id="bb-prev" title="Previous chapter (←)" aria-label="Previous chapter">&#8249;</button>
+				<select id="bb-book" class="tu-input bb-sel" aria-label="Book"></select>
+				<select id="bb-ch" class="tu-input bb-sel bb-chsel" aria-label="Chapter"></select>
+				<button type="button" class="tu-btn bb-arrow" id="bb-next" title="Next chapter (→)" aria-label="Next chapter">&#8250;</button>
+				<span class="bb-navsp"></span>
+				<label class="bb-cmplab" for="bb-cmp">Side by side</label>
+				<select id="bb-cmp" class="tu-input bb-sel"><option value="">Off</option></select>
+			</div>
+			<div class="bb-tools" role="toolbar" aria-label="Reading tools">
+				<button type="button" class="bb-tb" id="bb-listen" aria-pressed="false" title="Read the chapter aloud"><span aria-hidden="true">&#9654;&#65038;</span> Listen</button>
+				<button type="button" class="bb-tb" id="bb-voicebtn" title="Voice and speed">Voice</button>
+				<button type="button" class="bb-tb" id="bb-lines" aria-pressed="false" title="One verse per line">&#8801; Verse per line</button>
+				<button type="button" class="bb-tb" id="bb-copych" title="Copy the whole chapter">&#128203;&#65038; Copy</button>
+				<button type="button" class="bb-tb" id="bb-print" data-web title="Print or save as PDF">&#128438;&#65038; Print / PDF</button>
+				<a class="bb-tb" id="bb-esvch" href="https://www.esv.org/" target="_blank" rel="noopener" title="Read this chapter in the ESV on esv.org">ESV.org &#8599;</a>
+				<span class="bb-tsz" id="bb-tsz"></span>
+			</div>
+			<div class="bb-voice" id="bb-voice" hidden>
+				<label for="bb-voicesel">Voice</label> <select id="bb-voicesel" class="tu-input bb-sel"></select>
+				<label for="bb-rate">Speed</label> <input type="range" id="bb-rate" min="0.6" max="1.6" step="0.05" value="1"> <span id="bb-ratev">1.00×</span>
+			</div>
+			<div class="bb-readgrid" id="bb-readgrid">
+				<article class="bb-text" id="bb-text" aria-live="polite"><p class="bb-loading">Loading the Bible…</p></article>
+				<aside class="bb-study" id="bb-study" hidden aria-label="Verse study"></aside>
+			</div>
+			<div class="bb-chnav"><button type="button" class="tu-btn" id="bb-prev2">&#8249; Previous chapter</button><button type="button" class="tu-btn" id="bb-next2">Next chapter &#8250;</button></div>
+			<p class="bb-tip">Tip: tap a verse to study it: every version, context, cross references, a plain-English explanation, highlight, note or share. Shift-click picks a range.</p>
+		</section>
+
+		<!-- SEARCH -->
+		<section class="tu-card bb-panel" id="bb-p-search" role="tabpanel" aria-labelledby="bb-t-search" hidden>
+			<div id="bb-res"><p class="bb-empty">Type words, a reference or a topic in the box above and press Search.</p></div>
+		</section>
+
+		<!-- TOPICS -->
+		<section class="tu-card bb-panel" id="bb-p-topics" role="tabpanel" aria-labelledby="bb-t-topics" hidden>
+			<div class="bb-topichead"><h2>Verses by topic</h2><input type="search" id="bb-tfind" class="tu-input" placeholder="Find a topic: fear, marriage, money…" aria-label="Find a topic"></div>
+			<div class="bb-topicgrid" id="bb-topicgrid"></div>
+		</section>
+
+		<!-- AI -->
+		<section class="tu-card bb-panel" id="bb-p-ai" role="tabpanel" aria-labelledby="bb-t-ai" hidden>
+			<h2>Ask AI about the Bible</h2>
+			<p class="bb-aiintro">Ask for verses on anything in your own words, or ask what a passage means. Every reference the AI gives is checked against the real Bible text and shown with its words, so made-up verses are easy to spot.</p>
+			<div class="bb-aimodes tu-chips" role="radiogroup" aria-label="What to ask">
+				<button type="button" class="tu-chip" data-aim="find" aria-pressed="true">Find verses about…</button>
+				<button type="button" class="tu-chip" data-aim="explain" aria-pressed="false">Explain a passage</button>
+				<button type="button" class="tu-chip" data-aim="ask" aria-pressed="false">Ask a question</button>
+			</div>
+			<textarea id="bb-aiq" class="tu-input bb-aiq" rows="3" data-mes-mic="fill" placeholder="Verses for someone starting a new job"></textarea>
+			<div class="bb-aieng">
+				<span class="bb-aienglab">Answer with:</span>
+				<label><input type="radio" name="bb-aieng" value="local"> On this device (free, private)</label>
+				<label><input type="radio" name="bb-aieng" value="mes"> MES AI (better answers: free daily messages or pay per message)</label>
+			</div>
+			<div class="bb-airow"><button type="button" class="tu-btn tu-btn--primary" id="bb-aigo">Ask</button><button type="button" class="tu-btn" id="bb-aistop" hidden>Stop</button><span class="bb-aistat" id="bb-aistat" role="status" aria-live="polite"></span></div>
+			<div class="bb-aiout" id="bb-aiout" hidden></div>
+			<div class="bb-aiverses" id="bb-aiverses"></div>
+		</section>
+
+		<!-- SAVED -->
+		<section class="tu-card bb-panel" id="bb-p-saved" role="tabpanel" aria-labelledby="bb-t-saved" hidden>
+			<h2>Your verses</h2>
+			<p class="bb-mini">Bookmarks, highlights and notes stay in this browser only. Use a backup file to move them to another device.</p>
+			<div class="bb-savedbar"><button type="button" class="tu-btn" id="bb-export">Download backup</button> <label class="tu-btn bb-filebtn">Restore backup<input type="file" id="bb-import" accept=".json,application/json" hidden></label> <button type="button" class="tu-btn" id="bb-copysaved">Copy all as text</button></div>
+			<div id="bb-savedlist"></div>
+		</section>
+
+		<div class="bb-toast" id="bb-toast" role="status" aria-live="polite" hidden></div>
+
+		<div class="tu-seo">
+			<h2>MES Bible: search, read and study the Bible</h2>
+			<p>A fast, free Bible reader and search engine. Look up a verse (John 3:16, 1 Cor 13:4-7, Psalm 23), search for words or an exact phrase, or ask in your own words, like <em>verses about anxiety</em> or <em>what does the Bible say about money</em>. Tap any verse to see it in every version, the verses around it, its cross references and a plain-English explanation.</p>
+			<h3>Which Bible versions are here?</h3>
+			<p>The full text of six public-domain translations is built in, so search works offline and nothing is sent anywhere: the <strong>King James Version</strong> (KJV), the <strong>Berean Standard Bible</strong> (BSB, modern and easy to read), the <strong>World English Bible</strong> (WEB), the <strong>American Standard Version</strong> (ASV), <strong>Young's Literal Translation</strong> (YLT) and the <strong>Darby Translation</strong>. In the KJV, words the translators added are shown in italics, as in printed copies.</p>
+			<h3>What about the ESV, NIV and other versions?</h3>
+			<p>Modern versions such as the ESV and NIV are copyrighted, so their text cannot be copied into a free site. Each verse has a link that opens it on <a href="https://www.esv.org/" rel="noopener" target="_blank">esv.org</a>, the ESV's own site, and on Bible Gateway for other versions.</p>
+			<h3>How do I find verses about a topic?</h3>
+			<p>Type it the way you would say it: <em>verses about forgiveness</em>, <em>I am feeling lonely</em>, <em>Bible verses for strength</em>. For over 70 common topics MES shows a hand-picked list of key passages first, then every verse that uses the topic's words. The <em>Topics</em> tab lists them all. For anything else, <em>Ask AI</em> suggests verses, and each suggestion is shown with its real text.</p>
+			<h3>Search tips</h3>
+			<dl>
+				<dt>Exact words in order</dt><dd>Put them in quotes: <em>"the Lord is my shepherd"</em>.</dd>
+				<dt>Leave a word out</dt><dd>Put a minus before it: <em>faith -works</em>.</dd>
+				<dt>Only part of the Bible</dt><dd>Add <em>in the New Testament</em>, <em>in the Old Testament</em>, <em>in the Gospels</em> or <em>in Psalms</em>, or click a book in the results chart.</dd>
+				<dt>Word forms</dt><dd>Search finds other forms of a word: <em>believe</em> also finds believeth, believed and believing.</dd>
+			</dl>
+			<h3>How does the AI help work?</h3>
+			<p>You can choose. <strong>On this device</strong> runs a small free AI model inside your browser (a one-time download of about 700 MB, needs a computer with WebGPU, such as Chrome, Edge or Brave); nothing you ask leaves your computer. <strong>MES AI</strong> uses stronger models on mes.fm/ai, with a few free messages a day or pay per message. AI can make mistakes: always read the verses themselves, which MES shows with every answer.</p>
+			<h3>Where do the cross references come from?</h3>
+			<p>From <a href="https://www.openbible.info/labs/cross-references/" rel="noopener" target="_blank">OpenBible.info</a> (CC BY licence), based on the Treasury of Scripture Knowledge and voted on by readers. The most useful ones are listed first.</p>
+			<h3>Can I listen to the Bible?</h3>
+			<p>Yes: <em>Listen</em> reads the chapter aloud with your device's voices and highlights each verse as it is read. Pick a voice and speed under <em>Voice</em>.</p>
+			<h3>Is anything saved or sent?</h3>
+			<p>Your bookmarks, highlights, notes and settings are kept in this browser only. The Bible texts are downloaded from mes.fm once and kept by your browser. Searches are done on your device.</p>
+			<h3>Can I link to a verse?</h3>
+			<p>Yes: <em>mes.fm/bible?r=John+3:16</em> opens a verse, <em>mes.fm/bible?q=verses+about+hope</em> runs a search, and <em>&amp;v=bsb</em> picks the version. <em>Share</em> on any verse copies such a link.</p>
+			<p class="bb-credits">Texts: KJV, ASV, YLT, Darby and WEB from <a href="https://ebible.org/" rel="noopener" target="_blank">eBible.org</a> (public domain; "World English Bible" is a trademark of eBible.org); BSB from <a href="https://bereanbible.com/" rel="noopener" target="_blank">BereanBible.com</a> (public domain). Cross references: <a href="https://www.openbible.info/" rel="noopener" target="_blank">OpenBible.info</a>, CC BY. Topic lists, verse of the day and this page: MES.</p>
+		</div>
+	</div>
+	
+</main>
+<div id="app-foot">
+  <p><strong>Works offline.</strong> Six full Bibles are inside the app. No accounts, no ads, no tracking: your bookmarks, highlights and notes stay on this phone. Only "MES AI" and links open the internet.</p>
+  <p><a href="https://mes.fm/privacy-policy#bible-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/bible" target="_blank" rel="noopener">Website</a></p>
+  <p>Version 1.0 &middot; Math Easy Solutions &middot; mes.fm</p>
+</div>
+<script>window.MES_BIBLE_DATA="data/";</script>
+<script src="js/native.js"></script>
+<script src="js/select-search.js"></script>
+<script src="js/panel-view.js"></script>
+<script src="js/text-size.js"></script>
+<script src="js/bible.js"></script>
+<script>
+(function(){
+  var menu=document.getElementById("menu"), scrim=document.getElementById("menu-scrim");
+  function toggle(open){ menu.classList.toggle("open",open); scrim.classList.toggle("open",open); }
+  document.getElementById("menu-btn").addEventListener("click",function(e){ e.stopPropagation(); toggle(!menu.classList.contains("open")); });
+  scrim.addEventListener("click",function(){ toggle(false); });
+  menu.addEventListener("click",function(e){ if(e.target.tagName==="A"||e.target.classList.contains("mi")) toggle(false); });
+  [].forEach.call(menu.querySelectorAll("[data-tab]"),function(b){ b.addEventListener("click",function(){ var t=document.getElementById("bb-t-"+b.getAttribute("data-tab")); if(t){ t.click(); t.scrollIntoView({block:"start"}); } }); });
+  var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
+  function th(){ document.body.classList.toggle("dark-mode",!!(mq&&mq.matches)); }
+  th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
+})();
+</script>
+<script src="js/app-update.js" data-app="bible" data-ios="" data-android="fm.mes.bible" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+</body>
+</html>

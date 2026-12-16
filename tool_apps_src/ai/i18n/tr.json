@@ -595,6 +595,7 @@
   "Fill in every box first.": "Önce tüm kutuları doldur.",
   "Drag to make the list wider or narrower": "Listeyi genişletmek veya daraltmak için sürükleyin",
   "Enter sends": "Enter gönderir",
-  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Açık: Enter gönderir, Shift+Enter yeni satır başlatır. Kapalı: Enter yeni satır başlatır. Ctrl+Enter her zaman gönderir."
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Açık: Enter gönderir, Shift+Enter yeni satır başlatır. Kapalı: Enter yeni satır başlatır. Ctrl+Enter her zaman gönderir.",
+  "Your question is in the box below: pick a model and press Send.": "Sorunuz aşağıdaki kutuda: bir model seçin ve Gönder'e basın."
  }
 }

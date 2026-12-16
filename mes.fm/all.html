@@ -530,7 +530,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="all" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
 		<div class="hub-filter">
 			<input type="search" id="hub-search" placeholder="Search all MES apps&hellip;" aria-label="Search all MES apps" autocomplete="off">
-			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (280)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (106)</button><button type="button" data-c="games" aria-pressed="false">Games (25)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (50)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (19)</button><button type="button" data-c="ext" aria-pressed="false">Extensions (8)</button></div>
+			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (281)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (107)</button><button type="button" data-c="games" aria-pressed="false">Games (25)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (50)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (19)</button><button type="button" data-c="ext" aria-pressed="false">Extensions (8)</button></div>
 		</div>
 		<section class="hub-cat hub-cat--mini hub-cat--newest" data-cat="newest" id="newest">
 			<h2 class="hub-cat__title">Newest</h2>
@@ -1148,87 +1148,94 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h2 class="hub-cat__title">Tools &middot; Text &amp; Symbols</h2>
 		<table class="tbl tbl--stack">
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/copy-text">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/bible">
+					<div class="calc__img-container"><img class="calc__img" src="img/bible-logo.png?v=1" alt="MES Bible logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Bible</span>
+						<span class="calc__text--desc">Search and read the Bible: verses by topic in your own words, six versions side by side, cross references, context, notes and plain-English AI help.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/copy-text">
 					<div class="calc__img-container"><img class="calc__img" src="img/copy-text-logo.png?v=3" alt="MES Copy Text logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Copy Text</span>
 						<span class="calc__text--desc">A clipboard shelf: save the text you paste again and again on boards and copy it with one click. Private, with backup.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/cryptography">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/cryptography">
 					<div class="calc__img-container"><img class="calc__img" src="img/cryptography-logo.png?v=1" alt="MES Cryptography Lab logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Cryptography Lab</span>
 						<span class="calc__text--desc">Encrypt, decrypt and crack Caesar and Vigen&egrave;re ciphers, build RSA keys from primes step by step, Diffie-Hellman, hashes and real AES password encryption.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/define">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/define">
 					<div class="calc__img-container"><img class="calc__img" src="img/define-logo.png?v=2" alt="MES Dictionary logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Dictionary</span>
 						<span class="calc__text--desc">Define any English word: meanings, examples, synonyms, where it comes from and translations. Hear it, save it and learn it with flashcards.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/emoji">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/emoji">
 					<div class="calc__img-container"><img class="calc__img" src="img/emoji-logo.png?v=2" alt="MES Emoji Copier logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Emoji Copier</span>
 						<span class="calc__text--desc">Click to copy any emoji instantly, or expand it into a large transparent-background PNG for thumbnails.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/enigma">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/enigma">
 					<div class="calc__img-container"><img class="calc__img" src="img/enigma-logo.png" alt="enigma machine logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Enigma Machine</span>
 						<span class="calc__text--desc">Encode and decode with the WWII Enigma I, M3 and M4: rotors, plugboard, lampboard and a crib search to break a message.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/font-finder">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/font-finder">
 					<div class="calc__img-container"><img class="calc__img" src="img/font-finder-logo.png?v=1" alt="MES Font Finder logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Font Finder: What Font Is This?</span>
 						<span class="calc__text--desc">Drop or paste a picture and find the font among 2,000+ free fonts and the fonts on your computer, with your letters shown next to each match. Private: nothing is uploaded.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/fonts">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/fonts">
 					<div class="calc__img-container"><img class="calc__img" src="img/fonts-logo.png?v=4" alt="MES Font Preview and Finder logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Font Preview and Finder</span>
 						<span class="calc__text--desc">Type your text and see it in every font, with shadow, outline, gradient and glow. Download a transparent PNG, copy the CSS, or find a font from a picture.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/latex">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/latex">
 					<div class="calc__img-container"><img class="calc__img" src="img/latex-logo.png" alt="MES LaTeX Render logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">LaTeX Render</span>
 						<span class="calc__text--desc">Paste LaTeX and see it rendered instantly &mdash; equations, environments and full documents.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/pronounce">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/pronounce">
 					<div class="calc__img-container"><img class="calc__img" src="img/pronounce-logo.png?v=2" alt="MES Pronounce logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Pronounce</span>
 						<span class="calc__text--desc">Hear any word or sentence in US, UK and other accents, with syllables, stress, IPA, an easy respelling and slow playback.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/symbols">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/symbols">
 					<div class="calc__img-container"><img class="calc__img" src="img/symbols-logo.png?v=2" alt="MES Symbol Copier logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Symbol Copier</span>
 						<span class="calc__text--desc">Click to copy &pi;, &deg;, &phi;, &theta;, superscripts, fractions and more &mdash; Greek letters and math symbols, one click each.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/translate">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/translate">
 					<div class="calc__img-container"><img class="calc__img" src="img/translate-logo.png?v=2" alt="MES Translate logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Translate &amp; Image to Text</span>
@@ -1840,27 +1847,27 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		        </td>
 			</tr>
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/gps-camera">
-					<div class="calc__img-container"><img class="calc__img" src="img/gps-camera-logo.png?v=1" alt="MES GPS Camera logo" width="88" height="88"></div>
-					<div class="calc__text">
-						<span class="calc__text--title">GPS Camera</span>
-						<span class="calc__text--desc">Take photos with the address, coordinates, map, date and time stamped on them, or stamp photos you already have. Your logo and notes, UTM / DMS, saved to the photo file.</span>
-					</div></a>
-		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/exif-viewer">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/exif-viewer">
 					<div class="calc__img-container"><img class="calc__img" src="img/exif-viewer-logo.png?v=2" alt="MES EXIF Viewer logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">EXIF Viewer</span>
 						<span class="calc__text--desc">See the camera, date, GPS location and AI / edit flags hidden in a photo, and save a copy with the metadata removed.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/gallery">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/gallery">
 					<div class="calc__img-container"><img class="calc__img" src="img/gallery-logo.png?v=1" alt="MES Gallery logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Gallery</span>
 						<span class="calc__text--desc">View the photos and videos in your folders: fast thumbnails, rows, masonry or list, slideshow, zoom, favourites, and video speed 0.25x to 4x with A-B loops. Nothing is uploaded.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/gps-camera">
+					<div class="calc__img-container"><img class="calc__img" src="img/gps-camera-logo.png?v=1" alt="MES GPS Camera logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">GPS Camera</span>
+						<span class="calc__text--desc">Take photos with the address, coordinates, map, date and time stamped on them, or stamp photos you already have. Your logo and notes, UTM / DMS, saved to the photo file.</span>
 					</div></a>
 		        </td>
 				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/narration">

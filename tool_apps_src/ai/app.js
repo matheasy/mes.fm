@@ -1914,5 +1914,17 @@
 		if (window.MESVoiceIn) return go();
 		var sc = document.createElement("script"); sc.src = "/main_js/voice-input.js"; sc.defer = true; sc.onload = go; document.head.appendChild(sc);
 	})();
+	// ?q= from another MES page (e.g. MES Bible's "Ask MES AI"): a fresh chat with the question typed in, ready to send (2026-12-15)
+	(function () {
+		var m = /[?&]q=([^&#]*)/.exec(location.search); if (!m) return;
+		var q = ""; try { q = decodeURIComponent(m[1].replace(/\+/g, " ")).slice(0, 8000).trim(); } catch (e) {}
+		try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])q=[^&#]*&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) {}
+		if (!q) return;
+		showTab("chat");
+		if (cur().msgs.length) { newChat(); renderLog(); }
+		var ta = $("ai-in"); ta.value = q; ta.dispatchEvent(new Event("input", { bubbles: true }));
+		try { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: "center" }); } catch (e) {}
+		msg(T("Your question is in the box below: pick a model and press Send."), "ok");
+	})();
 	window.MESAIDebug = { isSendKey: isSendKey, S: S, status: status, send: send, mock: mock };
 })();

@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.bible",
+  "appName": "MES Bible",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#7a3e12"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

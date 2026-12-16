@@ -595,6 +595,7 @@
   "Fill in every box first.": "Remplissez d’abord toutes les cases.",
   "Drag to make the list wider or narrower": "Faites glisser pour élargir ou rétrécir la liste",
   "Enter sends": "Entrée envoie",
-  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Activé : Entrée envoie et Maj+Entrée crée une nouvelle ligne. Désactivé : Entrée crée une nouvelle ligne. Ctrl+Entrée envoie toujours."
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Activé : Entrée envoie et Maj+Entrée crée une nouvelle ligne. Désactivé : Entrée crée une nouvelle ligne. Ctrl+Entrée envoie toujours.",
+  "Your question is in the box below: pick a model and press Send.": "Votre question est dans la case ci-dessous : choisissez un modèle et appuyez sur Envoyer."
  }
 }

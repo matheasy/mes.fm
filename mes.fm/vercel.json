@@ -2,6 +2,7 @@
   "ignoreCommand": "if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git cat-file -e \"$VERCEL_GIT_PREVIOUS_SHA^{commit}\" 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- ./; then exit 0; else exit 1; fi",
   "cleanUrls": true,
   "redirects": [
+    { "source": "/:k(bible-search|bible-verses|scripture|scriptures|verses|verse|bible-verse-search|kjv|kjv-bible|bible-app|online-bible|bible-reader|bible-study|cross-references|verse-of-the-day|bible-topics|holy-bible|bible-verse-finder|verse-finder|bible-concordance|concordance)", "destination": "/bible", "permanent": true },
     { "source": "/:k(x-archive|twitter-archive|tweets|my-tweets|x-posts|matheasysolns)", "destination": "/x", "permanent": true },
     { "source": "/:k(allen-forrest|artgrafiken|allenforrest|forrest-art)", "destination": "/art", "permanent": true },
     { "source": "/:c(gpacalculator|percentagecalculator|gradecalculator|bmicalculator|youtubemoney|mortgagecalculator|vatcalculator|inflationcalculator)/:id([0-9a-f]{12})", "destination": "/:c/s/:id", "permanent": true },

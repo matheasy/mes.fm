@@ -595,6 +595,7 @@
   "Fill in every box first.": "Hãy điền đủ các ô trước.",
   "Drag to make the list wider or narrower": "Kéo để làm danh sách rộng hơn hoặc hẹp hơn",
   "Enter sends": "Enter để gửi",
-  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Bật: Enter gửi, Shift+Enter xuống dòng. Tắt: Enter xuống dòng. Ctrl+Enter luôn gửi."
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "Bật: Enter gửi, Shift+Enter xuống dòng. Tắt: Enter xuống dòng. Ctrl+Enter luôn gửi.",
+  "Your question is in the box below: pick a model and press Send.": "Câu hỏi của bạn đã ở trong ô bên dưới: hãy chọn một mô hình rồi nhấn Gửi."
  }
 }

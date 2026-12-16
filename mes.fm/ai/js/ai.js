@@ -108,7 +108,7 @@
      (FREE.maxOut tokens) and a chat of at most FREE.maxIn tokens (counted the safe way, 1 token a character). The account is proven once a
      day with a Keychain signature of freeMessage(acct, day) (no payment, no fee). All free messages together stop at FREE.usdPerDay of
      cost a day (env AI_FREE_USD overrides it); each one first reserves its worst case. Paid from ad and Premium income. */
-  var FREE = { perDay: 10, perIp: 30, maxIn: 12000, maxOut: 1500, usdPerDay: 2,
+  var FREE = { perDay: 10, perIp: 30, maxIn: 12000, maxOut: 1500, usdPerDay: 0.5,
     // free daily pictures (2026-11-23): pics a day per Hive account (picsIp per network) on the model with a freeId (Recraft V4.1 Flash,
     // OpenRouter's free copy, 0 USD to us, so they never touch usdPerDay). Same once-a-day signature as the free messages.
     pics: 3, picsIp: 9, picModel: "recraft" };
@@ -3910,6 +3910,18 @@
 		}
 		if (window.MESVoiceIn) return go();
 		var sc = document.createElement("script"); sc.src = "/main_js/voice-input.js"; sc.defer = true; sc.onload = go; document.head.appendChild(sc);
+	})();
+	// ?q= from another MES page (e.g. MES Bible's "Ask MES AI"): a fresh chat with the question typed in, ready to send (2026-12-15)
+	(function () {
+		var m = /[?&]q=([^&#]*)/.exec(location.search); if (!m) return;
+		var q = ""; try { q = decodeURIComponent(m[1].replace(/\+/g, " ")).slice(0, 8000).trim(); } catch (e) {}
+		try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])q=[^&#]*&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) {}
+		if (!q) return;
+		showTab("chat");
+		if (cur().msgs.length) { newChat(); renderLog(); }
+		var ta = $("ai-in"); ta.value = q; ta.dispatchEvent(new Event("input", { bubbles: true }));
+		try { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: "center" }); } catch (e) {}
+		msg(T("Your question is in the box below: pick a model and press Send."), "ok");
 	})();
 	window.MESAIDebug = { isSendKey: isSendKey, S: S, status: status, send: send, mock: mock };
 })();

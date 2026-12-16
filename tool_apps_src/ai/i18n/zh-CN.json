@@ -595,6 +595,7 @@
   "Fill in every box first.": "请先填好所有空格。",
   "Drag to make the list wider or narrower": "拖动以加宽或收窄列表",
   "Enter sends": "按 Enter 发送",
-  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "开启：Enter 发送，Shift+Enter 换行。关闭：Enter 换行。Ctrl+Enter 始终发送。"
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "开启：Enter 发送，Shift+Enter 换行。关闭：Enter 换行。Ctrl+Enter 始终发送。",
+  "Your question is in the box below: pick a model and press Send.": "您的问题已在下方的输入框中：请选择一个模型，然后点击“发送”。"
  }
 }

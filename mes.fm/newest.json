@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14",
+ "generated": "2026-12-15",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/bible",
+   "title": "Bible",
+   "icon": "/img/bible-logo.png",
+   "desc": "Search and read the Bible: verses by topic in your own words, six versions side by side, cross references, context, notes and plain-English AI help.",
+   "added": "2026-12-15",
+   "kind": "tool"
+  },
+  {
    "href": "/gps-camera",
    "title": "GPS Camera",
    "icon": "/img/gps-camera-logo.png",
@@ -186,17 +194,17 @@
    "desc": "A map of reported strikes both ways, each with its source, ships through the Strait of Hormuz each day, energy damage, oil prices, war costs, odds and news. In 13 languages.",
    "added": "2026-12-10",
    "kind": "tool"
-  },
-  {
-   "href": "/market-cap",
-   "title": "Market Cap",
-   "icon": "/img/market-cap-logo.png",
-   "desc": "The biggest companies, cryptocurrencies, gold and silver ranked live by market value: list, treemap, and an animated race of the leaders since 2010.",
-   "added": "2026-12-09",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/bible",
+   "title": "Bible",
+   "icon": "/img/bible-logo.png",
+   "desc": "Search and read the Bible: verses by topic in your own words, six versions side by side, cross references, context, notes and plain-English AI help.",
+   "added": "2026-12-15",
+   "kind": "tool"
+  },
   {
    "href": "/gps-camera",
    "title": "GPS Camera",
@@ -250,14 +258,6 @@
    "title": "Document Scanner",
    "icon": "/img/scan-logo.png",
    "desc": "Scan pages to PDF with your phone or webcam: finds the edges, flattens, removes shadows, black and white, searchable text. Nothing is uploaded.",
-   "added": "2026-12-12",
-   "kind": "tool"
-  },
-  {
-   "href": "/parallax",
-   "title": "3D Photo & Parallax",
-   "icon": "/img/parallax-logo.png",
-   "desc": "Fake 3D camera moves from flat pictures: AI splits a photo into depth layers, or use your own cut-outs as cards. Push in, slide, swing round, save an MP4.",
    "added": "2026-12-12",
    "kind": "tool"
   }

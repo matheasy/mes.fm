@@ -595,6 +595,7 @@
   "Fill in every box first.": "اول همهٔ خانه‌ها را پر کنید.",
   "Drag to make the list wider or narrower": "برای پهن‌تر یا باریک‌تر کردن فهرست بکشید",
   "Enter sends": "Enter ارسال می‌کند",
-  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "روشن: Enter ارسال می‌کند و Shift+Enter خط تازه می‌سازد. خاموش: Enter خط تازه می‌سازد. Ctrl+Enter همیشه ارسال می‌کند."
+  "On: Enter sends and Shift+Enter starts a new line. Off: Enter starts a new line. Ctrl+Enter always sends.": "روشن: Enter ارسال می‌کند و Shift+Enter خط تازه می‌سازد. خاموش: Enter خط تازه می‌سازد. Ctrl+Enter همیشه ارسال می‌کند.",
+  "Your question is in the box below: pick a model and press Send.": "سؤال شما در کادر زیر است: یک مدل انتخاب کنید و ارسال را بزنید."
  }
 }

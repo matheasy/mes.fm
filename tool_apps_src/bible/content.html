@@ -1,0 +1,131 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu bb" id="bb">
+		<form class="tu-card bb-ask" id="bb-form" autocomplete="off" role="search">
+			<label class="bb-asklab" for="bb-q">Search the Bible</label>
+			<div class="bb-askrow">
+				<input type="search" id="bb-q" class="tu-input tu-input--big" maxlength="200" spellcheck="true" data-mes-mic="enter" placeholder="John 3:16, love your enemies, verses about anxiety…" aria-describedby="bb-tryline">
+				<button type="submit" class="tu-btn tu-btn--primary bb-go" id="bb-go">Search</button>
+			</div>
+			<div class="bb-verrow">
+				<label for="bb-ver">Version</label>
+				<select id="bb-ver" class="tu-input bb-sel"></select>
+				<span class="bb-vernote" id="bb-vernote"></span>
+			</div>
+			<p class="bb-try" id="bb-tryline">Try: <button type="button" class="bb-ex">John 3:16</button> <button type="button" class="bb-ex">Psalm 23</button> <button type="button" class="bb-ex">love your enemies</button> <button type="button" class="bb-ex">verses about anxiety</button> <button type="button" class="bb-ex">"the Lord is my shepherd"</button> <button type="button" class="bb-ex">faith in the new testament</button></p>
+		</form>
+
+		<div class="tu-card bb-votd" id="bb-votd" hidden>
+			<div class="bb-votdhead"><span class="bb-votdlab">Verse of the day</span><a class="bb-votdref" id="bb-votdref" href="#"></a></div>
+			<blockquote class="bb-votdtext" id="bb-votdtext"></blockquote>
+		</div>
+
+		<div class="bb-tabs" role="tablist" aria-label="MES Bible">
+			<button type="button" role="tab" class="bb-tab" data-tab="read" id="bb-t-read" aria-controls="bb-p-read">&#128214;&#65038; Read</button>
+			<button type="button" role="tab" class="bb-tab" data-tab="search" id="bb-t-search" aria-controls="bb-p-search">&#128269;&#65038; Search</button>
+			<button type="button" role="tab" class="bb-tab" data-tab="topics" id="bb-t-topics" aria-controls="bb-p-topics">&#128278;&#65038; Topics</button>
+			<button type="button" role="tab" class="bb-tab" data-tab="ai" id="bb-t-ai" aria-controls="bb-p-ai">&#10024;&#65038; Ask AI</button>
+			<button type="button" role="tab" class="bb-tab" data-tab="saved" id="bb-t-saved" aria-controls="bb-p-saved">&#9733;&#65038; Saved <span class="bb-count" id="bb-savedn"></span></button>
+		</div>
+
+		<!-- READ -->
+		<section class="tu-card bb-panel bb-read" id="bb-p-read" role="tabpanel" aria-labelledby="bb-t-read">
+			<div class="bb-nav" id="bb-nav">
+				<button type="button" class="tu-btn bb-arrow" id="bb-prev" title="Previous chapter (←)" aria-label="Previous chapter">&#8249;</button>
+				<select id="bb-book" class="tu-input bb-sel" aria-label="Book"></select>
+				<select id="bb-ch" class="tu-input bb-sel bb-chsel" aria-label="Chapter"></select>
+				<button type="button" class="tu-btn bb-arrow" id="bb-next" title="Next chapter (→)" aria-label="Next chapter">&#8250;</button>
+				<span class="bb-navsp"></span>
+				<label class="bb-cmplab" for="bb-cmp">Side by side</label>
+				<select id="bb-cmp" class="tu-input bb-sel"><option value="">Off</option></select>
+			</div>
+			<div class="bb-tools" role="toolbar" aria-label="Reading tools">
+				<button type="button" class="bb-tb" id="bb-listen" aria-pressed="false" title="Read the chapter aloud"><span aria-hidden="true">&#9654;&#65038;</span> Listen</button>
+				<button type="button" class="bb-tb" id="bb-voicebtn" title="Voice and speed">Voice</button>
+				<button type="button" class="bb-tb" id="bb-lines" aria-pressed="false" title="One verse per line">&#8801; Verse per line</button>
+				<button type="button" class="bb-tb" id="bb-copych" title="Copy the whole chapter">&#128203;&#65038; Copy</button>
+				<button type="button" class="bb-tb" id="bb-print" data-web title="Print or save as PDF">&#128438;&#65038; Print / PDF</button>
+				<a class="bb-tb" id="bb-esvch" href="https://www.esv.org/" target="_blank" rel="noopener" title="Read this chapter in the ESV on esv.org">ESV.org &#8599;</a>
+				<span class="bb-tsz" id="bb-tsz"></span>
+			</div>
+			<div class="bb-voice" id="bb-voice" hidden>
+				<label for="bb-voicesel">Voice</label> <select id="bb-voicesel" class="tu-input bb-sel"></select>
+				<label for="bb-rate">Speed</label> <input type="range" id="bb-rate" min="0.6" max="1.6" step="0.05" value="1"> <span id="bb-ratev">1.00×</span>
+			</div>
+			<div class="bb-readgrid" id="bb-readgrid">
+				<article class="bb-text" id="bb-text" aria-live="polite"><p class="bb-loading">Loading the Bible…</p></article>
+				<aside class="bb-study" id="bb-study" hidden aria-label="Verse study"></aside>
+			</div>
+			<div class="bb-chnav"><button type="button" class="tu-btn" id="bb-prev2">&#8249; Previous chapter</button><button type="button" class="tu-btn" id="bb-next2">Next chapter &#8250;</button></div>
+			<p class="bb-tip">Tip: tap a verse to study it: every version, context, cross references, a plain-English explanation, highlight, note or share. Shift-click picks a range.</p>
+		</section>
+
+		<!-- SEARCH -->
+		<section class="tu-card bb-panel" id="bb-p-search" role="tabpanel" aria-labelledby="bb-t-search" hidden>
+			<div id="bb-res"><p class="bb-empty">Type words, a reference or a topic in the box above and press Search.</p></div>
+		</section>
+
+		<!-- TOPICS -->
+		<section class="tu-card bb-panel" id="bb-p-topics" role="tabpanel" aria-labelledby="bb-t-topics" hidden>
+			<div class="bb-topichead"><h2>Verses by topic</h2><input type="search" id="bb-tfind" class="tu-input" placeholder="Find a topic: fear, marriage, money…" aria-label="Find a topic"></div>
+			<div class="bb-topicgrid" id="bb-topicgrid"></div>
+		</section>
+
+		<!-- AI -->
+		<section class="tu-card bb-panel" id="bb-p-ai" role="tabpanel" aria-labelledby="bb-t-ai" hidden>
+			<h2>Ask AI about the Bible</h2>
+			<p class="bb-aiintro">Ask for verses on anything in your own words, or ask what a passage means. Every reference the AI gives is checked against the real Bible text and shown with its words, so made-up verses are easy to spot.</p>
+			<div class="bb-aimodes tu-chips" role="radiogroup" aria-label="What to ask">
+				<button type="button" class="tu-chip" data-aim="find" aria-pressed="true">Find verses about…</button>
+				<button type="button" class="tu-chip" data-aim="explain" aria-pressed="false">Explain a passage</button>
+				<button type="button" class="tu-chip" data-aim="ask" aria-pressed="false">Ask a question</button>
+			</div>
+			<textarea id="bb-aiq" class="tu-input bb-aiq" rows="3" data-mes-mic="fill" placeholder="Verses for someone starting a new job"></textarea>
+			<div class="bb-aieng">
+				<span class="bb-aienglab">Answer with:</span>
+				<label><input type="radio" name="bb-aieng" value="local"> On this device (free, private)</label>
+				<label><input type="radio" name="bb-aieng" value="mes"> MES AI (better answers: free daily messages or pay per message)</label>
+			</div>
+			<div class="bb-airow"><button type="button" class="tu-btn tu-btn--primary" id="bb-aigo">Ask</button><button type="button" class="tu-btn" id="bb-aistop" hidden>Stop</button><span class="bb-aistat" id="bb-aistat" role="status" aria-live="polite"></span></div>
+			<div class="bb-aiout" id="bb-aiout" hidden></div>
+			<div class="bb-aiverses" id="bb-aiverses"></div>
+		</section>
+
+		<!-- SAVED -->
+		<section class="tu-card bb-panel" id="bb-p-saved" role="tabpanel" aria-labelledby="bb-t-saved" hidden>
+			<h2>Your verses</h2>
+			<p class="bb-mini">Bookmarks, highlights and notes stay in this browser only. Use a backup file to move them to another device.</p>
+			<div class="bb-savedbar"><button type="button" class="tu-btn" id="bb-export">Download backup</button> <label class="tu-btn bb-filebtn">Restore backup<input type="file" id="bb-import" accept=".json,application/json" hidden></label> <button type="button" class="tu-btn" id="bb-copysaved">Copy all as text</button></div>
+			<div id="bb-savedlist"></div>
+		</section>
+
+		<div class="bb-toast" id="bb-toast" role="status" aria-live="polite" hidden></div>
+
+		<div class="tu-seo">
+			<h2>MES Bible: search, read and study the Bible</h2>
+			<p>A fast, free Bible reader and search engine. Look up a verse (John 3:16, 1 Cor 13:4-7, Psalm 23), search for words or an exact phrase, or ask in your own words, like <em>verses about anxiety</em> or <em>what does the Bible say about money</em>. Tap any verse to see it in every version, the verses around it, its cross references and a plain-English explanation.</p>
+			<h3>Which Bible versions are here?</h3>
+			<p>The full text of six public-domain translations is built in, so search works offline and nothing is sent anywhere: the <strong>King James Version</strong> (KJV), the <strong>Berean Standard Bible</strong> (BSB, modern and easy to read), the <strong>World English Bible</strong> (WEB), the <strong>American Standard Version</strong> (ASV), <strong>Young's Literal Translation</strong> (YLT) and the <strong>Darby Translation</strong>. In the KJV, words the translators added are shown in italics, as in printed copies.</p>
+			<h3>What about the ESV, NIV and other versions?</h3>
+			<p>Modern versions such as the ESV and NIV are copyrighted, so their text cannot be copied into a free site. Each verse has a link that opens it on <a href="https://www.esv.org/" rel="noopener" target="_blank">esv.org</a>, the ESV's own site, and on Bible Gateway for other versions.</p>
+			<h3>How do I find verses about a topic?</h3>
+			<p>Type it the way you would say it: <em>verses about forgiveness</em>, <em>I am feeling lonely</em>, <em>Bible verses for strength</em>. For over 70 common topics MES shows a hand-picked list of key passages first, then every verse that uses the topic's words. The <em>Topics</em> tab lists them all. For anything else, <em>Ask AI</em> suggests verses, and each suggestion is shown with its real text.</p>
+			<h3>Search tips</h3>
+			<dl>
+				<dt>Exact words in order</dt><dd>Put them in quotes: <em>"the Lord is my shepherd"</em>.</dd>
+				<dt>Leave a word out</dt><dd>Put a minus before it: <em>faith -works</em>.</dd>
+				<dt>Only part of the Bible</dt><dd>Add <em>in the New Testament</em>, <em>in the Old Testament</em>, <em>in the Gospels</em> or <em>in Psalms</em>, or click a book in the results chart.</dd>
+				<dt>Word forms</dt><dd>Search finds other forms of a word: <em>believe</em> also finds believeth, believed and believing.</dd>
+			</dl>
+			<h3>How does the AI help work?</h3>
+			<p>You can choose. <strong>On this device</strong> runs a small free AI model inside your browser (a one-time download of about 700 MB, needs a computer with WebGPU, such as Chrome, Edge or Brave); nothing you ask leaves your computer. <strong>MES AI</strong> uses stronger models on mes.fm/ai, with a few free messages a day or pay per message. AI can make mistakes: always read the verses themselves, which MES shows with every answer.</p>
+			<h3>Where do the cross references come from?</h3>
+			<p>From <a href="https://www.openbible.info/labs/cross-references/" rel="noopener" target="_blank">OpenBible.info</a> (CC BY licence), based on the Treasury of Scripture Knowledge and voted on by readers. The most useful ones are listed first.</p>
+			<h3>Can I listen to the Bible?</h3>
+			<p>Yes: <em>Listen</em> reads the chapter aloud with your device's voices and highlights each verse as it is read. Pick a voice and speed under <em>Voice</em>.</p>
+			<h3>Is anything saved or sent?</h3>
+			<p>Your bookmarks, highlights, notes and settings are kept in this browser only. The Bible texts are downloaded from mes.fm once and kept by your browser. Searches are done on your device.</p>
+			<h3>Can I link to a verse?</h3>
+			<p>Yes: <em>mes.fm/bible?r=John+3:16</em> opens a verse, <em>mes.fm/bible?q=verses+about+hope</em> runs a search, and <em>&amp;v=bsb</em> picks the version. <em>Share</em> on any verse copies such a link.</p>
+			<p class="bb-credits">Texts: KJV, ASV, YLT, Darby and WEB from <a href="https://ebible.org/" rel="noopener" target="_blank">eBible.org</a> (public domain; "World English Bible" is a trademark of eBible.org); BSB from <a href="https://bereanbible.com/" rel="noopener" target="_blank">BereanBible.com</a> (public domain). Cross references: <a href="https://www.openbible.info/" rel="noopener" target="_blank">OpenBible.info</a>, CC BY. Topic lists, verse of the day and this page: MES.</p>
+		</div>
+	</div>
