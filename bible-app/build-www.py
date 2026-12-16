@@ -27,7 +27,7 @@ EXT = "https://mes.fm"
 VERSION = "1.0"
 NAME = "MES Bible"
 ACCENT = "#7a3e12"
-IOS_ID = ""   # App Store Connect app id (MES Bible): fill in once the record exists
+IOS_ID = "6847975052"   # App Store Connect app id (MES Bible: Search & Study)
 
 
 def balanced(fragment: str) -> str:
