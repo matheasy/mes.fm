@@ -24,7 +24,8 @@ function defaults(pictures) {
 		fmt: "png",           /* png | jpg | webp for auto-save */
 		sound: true,
 		loginStart: false,
-		lastArea: null        /* {display, x, y, w, h} in display points, for "same area again" */
+		lastArea: null,       /* {display, x, y, w, h} in display points, for "same area again" */
+		dirBookmark: ""       /* Mac App Store build: security-scoped bookmark of a saveDir outside ~/Pictures */
 	};
 }
 function joinPath(a, b) { return a.replace(/[\\/]+$/, "") + (a.indexOf("\\") >= 0 && a.indexOf("/") < 0 ? "\\" : "/") + b; }

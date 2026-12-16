@@ -12,7 +12,8 @@
     "test": "node test/core-tests.js",
     "www": "python3 build-www.py",
     "dist:mac": "python3 build-www.py && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --arm64 --x64",
-    "dist:win": "python3 build-www.py && electron-builder --win --x64"
+    "dist:win": "python3 build-www.py && electron-builder --win --x64",
+    "dist:mas": "python3 build-www.py && electron-builder --mac mas --universal"
   },
   "build": {
     "appId": "fm.mes.screenshot",
@@ -70,6 +71,21 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "shortcutName": "MES Screenshot"
+    },
+    "mas": {
+      "type": "distribution",
+      "category": "public.app-category.productivity",
+      "entitlements": "build/entitlements.mas.plist",
+      "entitlementsInherit": "build/entitlements.mas.inherit.plist",
+      "provisioningProfile": "build/MES_Screenshot_Mac_App_Store.provisionprofile",
+      "hardenedRuntime": false,
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSScreenCaptureUsageDescription": "MES Screenshot takes pictures of your screen when you ask it to."
+      },
+      "artifactName": "MES-Screenshot-${version}-mas-${arch}.${ext}",
+      "identity": "Mathiew Estepho (BS5YQPDA5X)"
     }
   },
   "devDependencies": {

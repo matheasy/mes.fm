@@ -9,6 +9,7 @@ const fs = require("fs");
 const C = require("./core");
 
 const IS_MAC = process.platform === "darwin";
+const IS_MAS = !!process.mas;   /* Mac App Store build: sandboxed, so folders outside ~/Pictures need a security-scoped bookmark */
 const WWW = path.join(__dirname, "..", "www", "index.html");
 let win = null, tray = null, settingsWin = null, pickWin = null, quitting = false;
 let overlays = [], capturing = false;
@@ -179,6 +180,8 @@ function deliver(img, name, action, tool) {
 function imageBytes(img, fmt) { return fmt === "jpg" ? img.toJPEG(92) : img.toPNG(); }   /* webp is written by the page; auto-save of webp falls back to png */
 function writeImage(file, bytes, dir) {
 	dir = dir || S.saveDir; if (!dir) return null;
+	let stop = null;
+	if (IS_MAS && S.dirBookmark && dir === S.saveDir) { try { stop = app.startAccessingSecurityScopedResource(S.dirBookmark); } catch (e) {} }
 	try {
 		fs.mkdirSync(dir, { recursive: true });
 		let f = C.safeName(file.replace(/\.[^.]+$/, "")) + (file.match(/\.[^.]+$/) || [".png"])[0];
@@ -186,6 +189,7 @@ function writeImage(file, bytes, dir) {
 		f = C.uniqueName(f, fs.readdirSync(dir));
 		const full = path.join(dir, f); fs.writeFileSync(full, bytes); return { path: full, file: f, dir };
 	} catch (e) { note("Could not save", String(e.message || e)); return null; }
+	finally { if (typeof stop === "function") try { stop(); } catch (e) {} }
 }
 
 /* ---------- pins: a screenshot that stays on top of every window ---------- */
@@ -249,7 +253,12 @@ ipcMain.handle("set:put", (e, patch) => {
 ipcMain.handle("set:pause", (e, on) => { if (on) globalShortcut.unregisterAll(); else registerHotkeys(); return true; });
 ipcMain.handle("set:accel", (e, ev) => C.accelFromKey(ev));
 ipcMain.handle("set:label", (e, a) => C.accelLabel(a));
-ipcMain.handle("set:chooseDir", async () => { const r = await dialog.showOpenDialog(settingsWin || win, { properties: ["openDirectory", "createDirectory"], defaultPath: S.saveDir }); return r.canceled ? null : r.filePaths[0]; });
+ipcMain.handle("set:chooseDir", async () => {
+	const r = await dialog.showOpenDialog(settingsWin || win, { properties: ["openDirectory", "createDirectory"], defaultPath: S.saveDir, securityScopedBookmarks: IS_MAS });
+	if (r.canceled || !r.filePaths[0]) return null;
+	if (IS_MAS) { S.dirBookmark = (r.bookmarks && r.bookmarks[0]) || ""; saveSettings(); }
+	return r.filePaths[0];
+});
 
 /* ---------- shortcuts, tray, menu ---------- */
 let hotkeyFailed = [];
