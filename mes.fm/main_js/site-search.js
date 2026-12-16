@@ -354,7 +354,25 @@
             ul.insertBefore(n, at.nextSibling);
         });
     }
-    function menuExtras() { favMenu(); androidMenu(); appsMenu(); aiMenu(); }
+    /* "Desktop Apps" (/desktop-apps: MES Screenshot for Mac and Windows, 2026-12-15) right after the Mobile Apps item of every burger
+       menu; data-mapps keeps main.js from counting it for the active-tab highlight. */
+    MENU_ICON.desk = '<svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" focusable="false" style="vertical-align:-.15em"><rect x="2" y="3" width="20" height="13" rx="2" fill="none" stroke="#2563eb" stroke-width="2"/><path d="M8 21h8M12 16v5" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/></svg>';
+    function deskMenu() {
+        var seen = [];
+        Array.prototype.forEach.call(document.querySelectorAll("li.navbar__item > a.navbar__link"), function (a) {
+            var ul = a.closest("ul"); if (!ul || seen.indexOf(ul) >= 0) return; seen.push(ul);
+            if (ul.querySelector('a.navbar__link[href$="/desktop-apps"]')) return;
+            var mob = null; Array.prototype.forEach.call(ul.querySelectorAll("a.navbar__link"), function (x) { if (!mob && /(^|mes\.fm)\/mobile-apps(\.html)?\/?$/.test(x.getAttribute("href") || "")) mob = x.closest("li"); });
+            if (!mob || mob.parentNode !== ul) return;
+            var n = mob.cloneNode(true); n.className = "navbar__item"; n.setAttribute("data-mapps", "1");
+            var l = n.querySelector("a.navbar__link"); if (!l) return;
+            l.className = "navbar__link"; l.setAttribute("href", "/desktop-apps"); l.removeAttribute("aria-current"); l.removeAttribute("target"); l.removeAttribute("id");
+            l.innerHTML = MENU_ICON.desk + " "; l.appendChild(document.createTextNode("Desktop Apps"));
+            if (/^\/desktop-apps(\.html)?\/?$/.test(location.pathname)) { l.setAttribute("aria-current", "page"); l.classList.add("active-tab"); }
+            ul.insertBefore(n, mob.nextSibling);
+        });
+    }
+    function menuExtras() { favMenu(); androidMenu(); appsMenu(); deskMenu(); aiMenu(); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", menuExtras); else menuExtras();
 
     /* Page text size marker for the MES Text Size browser extension: on a page that has its own header A- / A+ (ids textSizeDown / textSizeUp,

@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 15 Dec 2026 06:25:50 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 16 Dec 2026 05:40:49 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Bible</title>
+    <link>https://mes.fm/bible</link>
+    <guid isPermaLink="true">https://mes.fm/bible</guid>
+    <pubDate>Wed, 16 Dec 2026 05:40:49 GMT</pubDate>
+    <category>Tools</category>
+    <description>Search and read the Bible: verses by topic in your own words, six versions side by side, cross references, context, notes and plain-English AI help.</description>
+    <media:thumbnail url="https://mes.fm/img/bible-logo.png"/>
+  </item>
   <item>
     <title>GPS Camera</title>
     <link>https://mes.fm/gps-camera</link>
@@ -722,15 +731,6 @@
     <category>Science</category>
     <description>In MESExperiments 36 I further demonstrate Faraday&#x27;s Paradox, this time using Ferrofluid and showing that a magnet rotating about its polar axis has no…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/241tbMDbKrMv2X45pwSoxK5eTU1zXxK8mwv4tdLV4GuQTHoNb6KumdG3be5cb575nUDsj.jpeg"/>
-  </item>
-  <item>
-    <title>🔬#MESExperiments 45: Rotating Cylinders in Water Behave Like Magnets</title>
-    <link>https://mes.fm/experiments-45-rotating-cylinders-water-magnets</link>
-    <guid isPermaLink="true">https://mes.fm/experiments-45-rotating-cylinders-water-magnets</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Science</category>
-    <description>In MESExperiments 45 I present physicist Ionel Dinu&#x27;s experiments demonstrating that rotating cylinders in water attract or repel each other just like…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23vhywmsT6Yq1GWzsqc6mvwLfxjrTELgFMi4tBW8MU8KJdCz3VvWEttwXxsjo32Ptiibf.jpeg"/>
   </item>
 </channel>
 </rss>

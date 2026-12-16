@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write mes.fm/all.html, mes.fm/games.html and mes.fm/simulators.html, and put the apps strip on the hub pages.
 
-  /all         every calculator, tool, game, simulator, mobile app and browser extension on one page
+  /all         every calculator, tool, game, simulator, mobile app, desktop app and browser extension on one page
                (chips: Calculators, Tools, Games, Simulators, Mobile Apps, Extensions; search box, List / Compact / Table views)
   /games       the "Games & Chance" (+ "Kids & Toddlers") cards of tools.html, grouped Board & arcade / Sports / Chance / Kids
   /simulators  the "Simulations" cards of tools.html + the *-simulator cards of calculators.html, grouped by subject
@@ -33,7 +33,7 @@ APPLY = "--apply" in sys.argv
 
 NAV_HTML = ('<!-- APPS-NAV --><nav class="mes-anav" data-cur="%s" aria-label="MES apps"><a href="/calculators">Calculators</a> '
             '<a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> '
-            '<a href="/mobile-apps">Mobile Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav>'
+            '<a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav>'
             '<script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->')
 NAV_RE = re.compile(r'<!-- APPS-NAV -->.*?<!-- /APPS-NAV -->', re.S)
 
@@ -118,6 +118,17 @@ def mobile_apps():
         href = store.group(1) if store else "/mobile-apps"
         slug = "app:" + re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
         items.append((slug, make_td(href, img.group(1), title + " (app)", clean(p.group(1)) if p else "", title + " app icon", ext=bool(store))))
+    return items
+
+
+def desktop_apps():
+    """cards of mes.fm/desktop-apps.html (build_desktop_apps.py): link to that page's card, not to a download"""
+    text = (SITE / "desktop-apps.html").read_text(encoding="utf-8")
+    items = []
+    for m in re.finditer(r'<div class="app-card dk-card" id="([^"]+)"[^>]*>\s*<img src="([^"]+)" alt="([^"]*)"[^>]*>.*?<h2>(.*?)</h2>\s*<p>(.*?)</p>', text, re.S):
+        aid, img, alt, h2, p = m.groups()
+        title = clean(re.sub(r"<span[^>]*>.*?</span>", "", h2, flags=re.S))
+        items.append(("desk:" + aid, make_td("/desktop-apps#" + aid, img, title + " (Mac & Windows)", clean(p), html.unescape(alt))))
     return items
 
 
@@ -207,7 +218,7 @@ def put_nav(text, cur):
 def main():
     calc = hub_sections("calculators.html")
     tool = hub_sections("tools.html")
-    apps, exts = mobile_apps(), extensions()
+    apps, exts, desks = mobile_apps(), extensions(), desktop_apps()
 
     games, sims, taken = {g[0]: [] for g in GAME_GROUPS}, {g[0]: [] for g in SIM_GROUPS}, set()
     for cid, _, tds in tool:
@@ -235,10 +246,11 @@ def main():
     all_secs += [("games", "Games &middot; %s" % h, by_title(games[k])) for k, h, _ in GAME_GROUPS]
     all_secs += [("sim", "Simulators &middot; %s" % h, by_title(sims[k])) for k, h, _ in SIM_GROUPS]
     all_secs += [("apps", "Mobile apps (iPhone &amp; Android)", [td for _, td in apps]),
+                 ("desk", "Desktop apps (Mac &amp; Windows)", [td for _, td in desks]),
                  ("ext", "Browser extensions (Chrome, Brave, Edge)", [td for _, td in exts])]
     count = lambda c: sum(len(t) for cc, _, t in all_secs if cc == c)
     all_chips = [(c, l, count(c)) for c, l in (("calc", "Calculators"), ("tools", "Tools"), ("games", "Games"), ("sim", "Simulators"),
-                                                ("apps", "Mobile Apps"), ("ext", "Extensions"))]
+                                                ("apps", "Mobile Apps"), ("desk", "Desktop Apps"), ("ext", "Extensions"))]
 
     game_secs = [(k, h, by_title(games[k])) for k, h, _ in GAME_GROUPS]
     sim_secs = [(k, h, by_title(sims[k])) for k, h, _ in SIM_GROUPS]
@@ -259,7 +271,7 @@ def main():
             changed += 1
             if APPLY:
                 p.write_text(new, encoding="utf-8")
-    for page, cur in (("calculators.html", "calculators"), ("tools.html", "tools"), ("mobile-apps.html", "apps")):
+    for page, cur in (("calculators.html", "calculators"), ("tools.html", "tools"), ("mobile-apps.html", "apps"), ("desktop-apps.html", "desktop")):
         p = SITE / page
         old = p.read_text(encoding="utf-8")
         new = put_nav(old, cur)

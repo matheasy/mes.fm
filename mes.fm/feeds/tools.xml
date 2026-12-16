@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 15 Dec 2026 06:25:50 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 16 Dec 2026 05:40:49 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Bible</title>
+    <link>https://mes.fm/bible</link>
+    <guid isPermaLink="true">https://mes.fm/bible</guid>
+    <pubDate>Wed, 16 Dec 2026 05:40:49 GMT</pubDate>
+    <category>Tools</category>
+    <description>Search and read the Bible: verses by topic in your own words, six versions side by side, cross references, context, notes and plain-English AI help.</description>
+    <media:thumbnail url="https://mes.fm/img/bible-logo.png"/>
+  </item>
   <item>
     <title>GPS Camera</title>
     <link>https://mes.fm/gps-camera</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Drive cars, trucks and a lunar rover in 3D on a test track, the Moon, Mars or Ceres: jumps, a loop, crashes, computer cars, loose objects and any gravity you like.</description>
     <media:thumbnail url="https://mes.fm/img/car-sandbox-logo.png"/>
-  </item>
-  <item>
-    <title>Chess</title>
-    <link>https://mes.fm/chess</link>
-    <guid isPermaLink="true">https://mes.fm/chess</guid>
-    <pubDate>Thu, 12 Nov 2026 18:39:10 GMT</pubDate>
-    <category>Tools</category>
-    <description>Play the computer, a friend, online or on Hive, in 2D or 3D venues, with Chess960, clocks and analysis.</description>
-    <media:thumbnail url="https://mes.fm/img/chess-logo.png"/>
   </item>
 </channel>
 </rss>

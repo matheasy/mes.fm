@@ -1,7 +1,7 @@
 /* MES apps navigation strip (2026-11-25).
    One row that ties the "what can I use" hub pages together, like stat-nav.js does for /stats, /ads, /seo:
-   Calculators · Tools · Games · Simulators · Mobile Apps · Extensions · All.
-   Used on /calculators, /tools, /games, /simulators, /mobile-apps, /browser and /all.
+   Calculators · Tools · Games · Simulators · Mobile Apps · Desktop Apps · Extensions · All.
+   Used on /calculators, /tools, /games, /simulators, /mobile-apps, /desktop-apps, /browser and /all.
 
    Markup (put it at the top of the page content, then load this script right after it, NOT deferred):
      <nav class="mes-anav" data-cur="tools" aria-label="MES apps"><a href="/calculators">Calculators</a> ... </nav>
@@ -16,6 +16,7 @@
 		games: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="18" cy="13.8" r=".6"/>',
 		simulators: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
 		apps: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+		desktop: '<rect x="2" y="3" width="20" height="13" rx="2"/><path d="M8 21h8M12 16v5"/>',
 		extensions: '<path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3z"/>',
 		all: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
 	};
@@ -25,6 +26,7 @@
 		["games", "/games", "Games"],
 		["simulators", "/simulators", "Simulators"],
 		["apps", "/mobile-apps", "Mobile Apps"],
+		["desktop", "/desktop-apps", "Desktop Apps"],
 		["extensions", "/browser", "Extensions"],
 		["all", "/all", "All apps"]
 	];

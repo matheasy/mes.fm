@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""
+build_desktop_apps.py -- writes mes.fm/desktop-apps.html (MES Desktop Apps: Mac and Windows apps), the desktop twin of
+/mobile-apps and /browser (2026-12-15). The page shell is a copy of mobile-apps.html with its app cards swapped for the
+cards made from APPS below, so the header, menus, footer and Comments stay the site's own.
+
+Downloads are short links on mes.fm (`/download/<app>-mac` ...) set in mes.fm/vercel.json, which point at the files of a
+GitHub release (github.com/matheasy/mes.fm/releases): the builds are ~120 MB each, too big for git / Vercel. A new
+version = new release + change the three destinations in vercel.json (+ `version` here and in <app>/desktop.json).
+
+To add a desktop app: add an APPS entry, run `python3 build_desktop_apps.py --apply`, then `build_all_apps.py --apply`
+(the /all page lists desktop apps), `build_sitemap.py`, `build_search_index.py`.
+Idempotent; dry-runs by default, --apply writes.
+"""
+import html
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SITE = ROOT / "mes.fm"
+APPLY = "--apply" in sys.argv
+
+APPS = [
+    dict(id="screenshot", name="MES Screenshot", color="#2563eb", icon="/screenshot/img/logo.png", web="/screenshot", version="1.0.0", new=True,
+         desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Option+A on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
+         mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/screenshot-v1.0.0"),
+]
+
+TITLE = "Desktop Apps"
+DOC_TITLE = "Desktop Apps for Mac and Windows | Math Easy Solutions"
+DESC = "Free desktop apps from Math Easy Solutions for Mac and Windows, starting with MES Screenshot: capture any part of the screen with a shortcut, mark it up in tabs, copy, save and pin."
+INTRO = ('Free apps for your Mac or Windows computer. They do what a web page can\'t, such as keyboard shortcuts that work in every app. '
+         'No account, no ads, nothing uploaded. Looking for phone apps? See <a href="/mobile-apps">Mobile Apps</a>.')
+
+HELP = """
+		<details class="dk-help" id="install-mac">
+			<summary>How to install on a Mac</summary>
+			<ol>
+				<li><b>Which Mac do I have?</b> Click the Apple menu  › <b>About This Mac</b>. If it says <b>Chip: Apple M1</b> (M2, M3, M4...) pick <b>Mac (Apple chip)</b>; if it says <b>Processor: Intel</b> pick <b>Mac (Intel)</b>.</li>
+				<li>Open the downloaded <b>.dmg</b> file and drag the app onto the <b>Applications</b> folder.</li>
+				<li>The first time, <b>right-click</b> the app in Applications and choose <b>Open</b>, then <b>Open</b> again. (Or: System Settings › Privacy &amp; Security › <b>Open Anyway</b>.) After that it opens normally.</li>
+				<li>On the first screenshot, macOS asks to allow <b>Screen &amp; System Audio Recording</b> for MES Screenshot: turn it on, then open the app again.</li>
+			</ol>
+		</details>
+		<details class="dk-help" id="install-windows">
+			<summary>How to install on Windows</summary>
+			<ol>
+				<li>Run the downloaded <b>Setup .exe</b>.</li>
+				<li>If a blue box says <b>Windows protected your PC</b>, click <b>More info</b>, then <b>Run anyway</b>. (It appears for new apps without a paid publisher certificate.)</li>
+				<li>Pick where to install it and finish. MES Screenshot then waits in the tray (bottom right, next to the clock): press <b>Ctrl+Alt+A</b> anywhere to take a screenshot.</li>
+			</ol>
+		</details>
+		<details class="dk-help" id="faq">
+			<summary>Questions</summary>
+			<dl>
+				<dt>Is it free?</dt><dd>Yes. No account, no ads, and your screenshots never leave your computer.</dd>
+				<dt>Why not the Mac App Store or Microsoft Store?</dt><dd>They are coming. Until then the apps are downloaded from here; the files are kept on GitHub, where MES keeps its code.</dd>
+				<dt>Can I use it without installing anything?</dt><dd>Yes: the same editor runs in your browser at <a href="/screenshot">mes.fm/screenshot</a>. The desktop app adds the shortcuts, the area picker, the folder and the pins.</dd>
+			</dl>
+		</details>"""
+
+CSS = """
+		<style>
+			#main-content .dk-card { display:flex; flex-wrap:wrap; align-items:flex-start; gap:1em 1.2em; border:0.125em solid var(--dk,#1479c7); border-radius:0.5em; padding:1em; margin:0 0 1.2em; }
+			#main-content .dk-card > img { width:6em; height:6em; border-radius:22%; flex:0 0 auto; }
+			#main-content .dk-card h2 { margin:0 0 0.2em; font-size:1.3em; }
+			#main-content .dk-card p { margin:0 0 0.8em; line-height:1.4; }
+			#main-content .dk-new { font-size:0.6em; font-weight:700; vertical-align:middle; padding:0.15em 0.5em; border-radius:999px; background:#1f9d55; color:#fff; }
+			#main-content .dk-dl { display:flex; flex-wrap:wrap; gap:0.5em; margin:0 0 0.6em; }
+			#main-content .dk-btn { display:inline-flex; align-items:center; gap:0.4em; text-decoration:none; padding:0.7em 1.2em; font-weight:700; color:#fff; background:#1479c7; border:0.125em solid #1479c7; border-radius:0.4em; }
+			#main-content .dk-btn:hover { background:#0f5ea3; border-color:#0f5ea3; }
+			#main-content .dk-btn.is-you { box-shadow:0 0 0 3px #f5b301; }
+			#main-content .dk-btn small { font-weight:400; opacity:0.9; color:inherit; }
+			#main-content .dk-btn--ghost { background:transparent; color:#1479c7; }
+			#main-content .dk-btn--ghost:hover { background:#e8f2fb; color:#0f5ea3; }
+			#main-content .dk-meta { font-size:0.85em; color:#555; margin:0; }
+			#main-content .dk-help { margin:0 0 0.8em; border:0.0625em solid #c9d6e3; border-radius:0.4em; padding:0 0.9em; }
+			#main-content .dk-help summary { cursor:pointer; padding:0.65em 0; font-weight:700; color:#0f4f85; }
+			#main-content .dk-help li, #main-content .dk-help dd { line-height:1.45; margin-bottom:0.45em; }
+			#main-content .dk-help dt { font-weight:700; margin-top:0.5em; }
+			body.dark-mode #main-content .dk-btn { background:#5aa9e6; border-color:#5aa9e6; color:#0f1113 !important; }
+			body.dark-mode #main-content .dk-btn small, body.dark-mode #main-content .dk-btn span { color:#0f1113 !important; }
+			body.dark-mode #main-content .dk-btn--ghost { background:transparent; color:#9fd0f5 !important; }
+			body.dark-mode #main-content .dk-btn--ghost span, body.dark-mode #main-content .dk-btn--ghost small { color:#9fd0f5 !important; }
+			body.dark-mode #main-content .dk-meta { color:#b8c2cc; }
+			body.dark-mode #main-content .dk-help { border-color:#3a4656; }
+			body.dark-mode #main-content .dk-help summary { color:#9fd0f5; }
+			body.dark-mode #main-content .dk-help, body.dark-mode #main-content .dk-help li, body.dark-mode #main-content .dk-help dd, body.dark-mode #main-content .dk-help dt, body.dark-mode #main-content .dk-help b { color:#e6edf3; }
+		</style>
+		<script>
+		/* mark the download that fits this computer (a guess: Windows, or a Mac; Apple-chip vs Intel can't always be told apart) */
+		(function(){var u=navigator.userAgent,k=/Windows/.test(u)?"win":/Macintosh|Mac OS X/.test(u)?"mac":"";if(!k)return;
+		function go(arm){var sel=k==="win"?'[data-os="win"]':arm===false?'[data-os="macIntel"]':'[data-os="mac"]';Array.prototype.forEach.call(document.querySelectorAll(".dk-btn"+sel),function(b){b.classList.add("is-you");b.title="This one fits your computer";});}
+		if(k==="mac"&&navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(["architecture"]).then(function(v){go(v.architecture!=="x86");},function(){go(null);});else go(null);})();
+		</script>"""
+
+
+def card(a):
+    e = html.escape
+    new = ' <span class="dk-new">New</span>' if a.get("new") else ""
+    btn = lambda os, href, label, sub: '<a class="dk-btn" data-os="%s" href="%s" rel="nofollow"><span>⬇ %s</span><small>%s</small></a>' % (os, e(href), label, sub)
+    return ('\t\t<div class="app-card dk-card" id="%s" style="--dk:%s">\n'
+            '\t\t\t<img src="%s" alt="%s icon" width="96" height="96" loading="lazy">\n'
+            '\t\t\t<div style="flex:1 1 16em;min-width:0;">\n'
+            '\t\t\t\t<h2>%s%s</h2>\n\t\t\t\t<p>%s</p>\n'
+            '\t\t\t\t<div class="dk-dl">%s%s%s<a class="dk-btn dk-btn--ghost" href="%s"><span>Use it in the browser</span></a></div>\n'
+            '\t\t\t\t<p class="dk-meta">Version %s · free · <a href="%s" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a></p>\n'
+            '\t\t\t</div>\n\t\t</div>\n') % (
+        e(a["id"]), e(a["color"]), e(a["icon"]), e(a["name"]), e(a["name"]), new, e(a["desc"]),
+        btn("mac", a["mac"], "Mac", "Apple chip") if a.get("mac") else "",
+        btn("macIntel", a["macIntel"], "Mac", "Intel") if a.get("macIntel") else "",
+        btn("win", a["win"], "Windows", "10 / 11") if a.get("win") else "",
+        e(a["web"]), e(a["version"]), e(a["release"]))
+
+
+def build():
+    src = (SITE / "mobile-apps.html").read_text(encoding="utf-8")
+    s = src
+    s = s.replace('href="https://mes.fm/mobile-apps"', 'href="https://mes.fm/desktop-apps"')
+    s = s.replace("<title>Mobile Apps | Math Easy Solutions</title>", "<title>%s</title>" % DOC_TITLE)
+    s = re.sub(r'(<meta property="og:url" content=")https://mes.fm/mobile-apps', r"\1https://mes.fm/desktop-apps", s)
+    s = re.sub(r'(og:title" content=")Mobile Apps', r"\1" + TITLE, s)
+    s = re.sub(r'(twitter:title" content=")Mobile Apps', r"\1" + TITLE, s)
+    s = re.sub(r'(twitter:image:alt" content=")Mobile Apps', r"\1" + TITLE, s)
+    s = re.sub(r'(<meta (?:property="og:description"|name="description"|name="twitter:description") content=")[^"]*', lambda m: m.group(1) + DESC, s)
+    s = re.sub(r'<h1 class="page-title">Mobile Apps</h1>\s*<p class="page-description">.*?</p>',
+               '<h1 class="page-title">%s</h1>                                        <p class="page-description">%s</p>' % (TITLE, INTRO), s, count=1, flags=re.S)
+    s = s.replace('data-cur="apps" aria-label="MES apps"', 'data-cur="desktop" aria-label="MES apps"', 1)
+    start = s.index('\t\t<div id="ma-apps"')
+    end = s.index('<script src="/main_js/android-testers.js" defer></script>', start) + len('<script src="/main_js/android-testers.js" defer></script>')
+    body = ('\t\t<div id="dk-apps">\n' + "".join(card(a) for a in APPS) + "\t\t</div>\n" + HELP + CSS)
+    s = s[:start] + body + s[end:]
+    s = s.replace("info_bar_tab:3", "info_bar_tab:99", 1)
+    s = s.replace('compact-nav-title" href="/mobile-apps" tabindex="-1">Mobile Apps</a>', 'compact-nav-title" href="/desktop-apps" tabindex="-1">Desktop Apps</a>', 1)
+    assert "android-testers" not in s.split("<!-- (Responsive) Rectangle Ad -->")[0].split('id="dk-apps"')[1], "tester note left in"
+    return s
+
+
+def main():
+    new = build()
+    p = SITE / "desktop-apps.html"
+    old = p.read_text(encoding="utf-8") if p.exists() else ""
+    print("desktop-apps.html: %d apps, %s" % (len(APPS), "unchanged" if old == new else "CHANGED"))
+    if old != new and APPLY:
+        p.write_text(new, encoding="utf-8")
+    if old != new and not APPLY:
+        print("(dry run -- pass --apply)")
+
+
+if __name__ == "__main__":
+    main()
