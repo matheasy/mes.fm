@@ -1471,7 +1471,28 @@
 		S.hist = W.touch(S.hist, cur, p.pos, p.dur); save(); if (S.tab === 'hist') renderListSoon();
 	}
 	window.addEventListener('pagehide', remember);
-	document.addEventListener('visibilitychange', function () { if (document.hidden) remember(); });
+	// coming back from another app / the home screen (phones): YouTube and some browsers start the video again at 1x
+	// while still saying 2x, so put the chosen speed back after every return
+	var visAt = 0, nudgeAt = 0;
+	function reapplySpeed() {
+		if (holdOn || !cur) return;
+		if (vid && Math.abs(vid.playbackRate - S.rate) > 0.001) { try { vid.defaultPlaybackRate = S.rate; vid.playbackRate = S.rate; } catch (e) {} }
+		if (vm) { try { vm.p.setPlaybackRate(W.vmSpeed(S.rate)).catch(function () {}); } catch (e) {} }
+		if (yt && yt.setPlaybackRate) {
+			var r = W.ytSpeed(S.rate);
+			if (Date.now() - nudgeAt < 5000) return syncSpeed();
+			ytSped = false; // the next "playing" nudges it again
+			try { if (yt.getPlayerState && yt.getPlayerState() === 1 && Math.abs(r - 1) > 0.001) { ytSped = true; nudgeAt = Date.now(); yt.setPlaybackRate(1); setTimeout(function () { try { if (!holdOn) yt.setPlaybackRate(W.ytSpeed(S.rate)); } catch (e) {} }, 60); } } catch (e) {}
+			if (ytFast()) ytPost({ mesvs: 'rate', r: S.rate });
+		}
+		syncSpeed();
+	}
+	document.addEventListener('visibilitychange', function () {
+		visAt = Date.now();
+		if (document.hidden) { remember(); if (yt) ytSped = false; return; }
+		[250, 1200, 3000].forEach(function (ms) { setTimeout(reapplySpeed, ms); });
+	});
+	window.addEventListener('pageshow', function (e) { if (e.persisted) { visAt = Date.now(); setTimeout(reapplySpeed, 250); } });
 
 	function play(it, opts) {
 		opts = opts || {};
@@ -1506,7 +1527,7 @@
 							if (e.data === 0) ended();
 							// YouTube accepts the speed before playing and reports it, but starts the video at 1x anyway (seen after reopening
 							// the page): once it really plays, nudge it to 1x and back so the speed sticks
-							if (e.data === 1 && !ytSped) { ytSped = true; var r = W.ytSpeed(S.rate), P = e.target; if (Math.abs(r - 1) > 0.001 && !holdOn) { try { P.setPlaybackRate(1); } catch (x) {} setTimeout(function () { if (g === gen && !holdOn) { try { P.setPlaybackRate(W.ytSpeed(S.rate)); } catch (x) {} if (ytFast()) ytPost({ mesvs: 'rate', r: S.rate }); syncSpeed(); } }, 60); } }
+							if (e.data === 1 && !ytSped) { ytSped = true; nudgeAt = Date.now(); var r = W.ytSpeed(S.rate), P = e.target; if (Math.abs(r - 1) > 0.001 && !holdOn) { try { P.setPlaybackRate(1); } catch (x) {} setTimeout(function () { if (g === gen && !holdOn) { try { P.setPlaybackRate(W.ytSpeed(S.rate)); } catch (x) {} if (ytFast()) ytPost({ mesvs: 'rate', r: S.rate }); syncSpeed(); } }, 60); } }
 						},
 						onApiChange: function () { if (g === gen && S.cc) ccPick(false); },
 						onError: function (e) { if (g === gen) failed(e && (e.data === 100 || e.data === 5) ? 'YouTube says this video is unavailable (removed or private).' : 'YouTube would not play this video here (the owner may have turned off playing on other sites).'); }
@@ -1527,11 +1548,11 @@
 				v.defaultPlaybackRate = S.rate; v.playbackRate = S.rate;
 				v.addEventListener('loadedmetadata', function () { if (start && start < (v.duration || 1e9) - 5) v.currentTime = start; v.defaultPlaybackRate = S.rate; v.playbackRate = S.rate; }, { once: true });
 				// a (re)load resets the speed to the default on some browsers / hls.js: set it again once it really plays
-				v.addEventListener('playing', function () { if (g === gen && !holdOn && Math.abs(v.playbackRate - S.rate) > 0.001) { v.defaultPlaybackRate = S.rate; v.playbackRate = S.rate; } }, { once: true });
+				v.addEventListener('playing', function () { if (g === gen && !holdOn && Math.abs(v.playbackRate - S.rate) > 0.001) { v.defaultPlaybackRate = S.rate; v.playbackRate = S.rate; } });
 				v.addEventListener('ended', function () { if (g === gen) ended(); });
 				v.addEventListener('loadeddata', function () { if (g === gen) { applyCC(true); paintCC(); paintCapOpt(); } });
 				v.addEventListener('webkitbeginfullscreen', function () { if (g === gen) applyCC(true); }); v.addEventListener('webkitendfullscreen', function () { if (g === gen) applyCC(true); });
-				v.addEventListener('ratechange', function () { if (g === gen && !holdOn && Math.abs(v.playbackRate - S.rate) > 0.001) { S.rate = v.playbackRate; save(); syncSpeed(); } });
+				v.addEventListener('ratechange', function () { if (g === gen && !holdOn && Math.abs(v.playbackRate - S.rate) > 0.001) { if (document.hidden || Date.now() - visAt < 4000) { setTimeout(reapplySpeed, 50); return; } S.rate = v.playbackRate; save(); syncSpeed(); } });
 				v.addEventListener('error', function () { if (g !== gen) return; if (mode === 'bitchute' || mode === 'xvid') bcFallback(g); else if (!hls && info.relay && v.src !== info.relay) { v.src = info.relay; var pr2 = v.play(); if (pr2 && pr2.catch) pr2.catch(function () {}); } else failed(mode === 'local' ? 'This browser can\'t play this kind of file (' + (String(cur.t).split('.').pop() || 'file').toUpperCase() + '). MP4, WebM, MP3 and M4A play everywhere.' : 'This browser could not play the video file.'); });
 				if (mode === 'local' && !cur.th) grabThumb(v, g);
 				if (mode === 'hls' && !(window.MESYA && MESYA.hlsNative ? MESYA.hlsNative(v) : v.canPlayType('application/vnd.apple.mpegurl'))) {
