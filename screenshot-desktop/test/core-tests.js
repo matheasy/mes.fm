@@ -1,0 +1,30 @@
+/* node test/core-tests.js : pure helpers of the MES Screenshot desktop app */
+"use strict";
+const C = require("../src/core.js");
+let n = 0, bad = 0;
+function ok(c, m) { n++; if (!c) { bad++; console.log("FAIL", m); } }
+const d = C.defaults("/Users/x/Pictures");
+ok(d.saveDir === "/Users/x/Pictures/MES Screenshots" && d.autoCopy && !d.autoSave && d.hotkeys.area === "CommandOrControl+Alt+A", "defaults");
+ok(C.joinPath("C:\\Users\\x\\Pictures", "MES Screenshots") === "C:\\Users\\x\\Pictures\\MES Screenshots", "windows path");
+let m = C.merge({ autoSave: true, fmt: "gif", hotkeys: { area: "F9", bogus: "X", screen: 5 }, junk: 1, lastArea: { x: 1, y: 2, w: 1, h: 9 } }, "/p");
+ok(m.autoSave === true && m.fmt === "png" && m.hotkeys.area === "F9" && m.hotkeys.screen === C.HOTKEYS.screen && !("bogus" in m.hotkeys) && !("junk" in m) && m.lastArea === null, "merge cleans");
+m = C.merge({ autoCopy: "yes", lastArea: { display: "1", x: 10, y: 10, w: 200, h: 100 } }, "/p"); ok(m.autoCopy === true && m.lastArea.w === 200, "merge types + area");
+ok(C.merge(null, "/p").sound === true, "merge null");
+ok(C.accelFromKey({ key: "a", code: "KeyA", ctrlKey: true, altKey: true }) === "CommandOrControl+Alt+A", "accel ctrl+alt+a");
+ok(C.accelFromKey({ key: "a", code: "KeyA" }) === "", "accel plain letter refused");
+ok(C.accelFromKey({ key: "A", code: "KeyA", shiftKey: true }) === "", "accel shift+letter refused");
+ok(C.accelFromKey({ key: "F8", code: "F8" }) === "F8" && C.accelFromKey({ key: "PrintScreen", code: "PrintScreen" }) === "PrintScreen", "accel F key / PrtSc alone");
+ok(C.accelFromKey({ key: "Shift", code: "ShiftLeft", shiftKey: true }) === "", "accel modifier only");
+ok(C.accelFromKey({ key: "5", code: "Digit5", metaKey: true, shiftKey: true }) === "CommandOrControl+Shift+5", "accel digit");
+ok(C.accelLabel("CommandOrControl+Alt+A", true) === "Cmd+Option+A" && C.accelLabel("CommandOrControl+Alt+A", false) === "Ctrl+Alt+A" && C.accelLabel("", true) === "none", "labels");
+ok(C.fileStamp(new Date(2026, 11, 5, 9, 3, 7)) === "Screenshot 2026-12-05 at 09.03.07", "fileStamp");
+ok(C.safeName('a/b:c*?"<>|d') === "a-b-c-d" && C.safeName("  ..  ") === "Screenshot", "safeName");
+ok(C.uniqueName("a.png", ["A.PNG", "a (2).png"]) === "a (3).png" && C.uniqueName("b.png", []) === "b.png" && C.uniqueName("c", ["c"]) === "c (2)", "uniqueName");
+let p = C.toPixels({ x: 10, y: 20, w: 100, h: 50 }, { w: 1440, h: 900 }, 2880, 1800); ok(p.x === 20 && p.y === 40 && p.width === 200 && p.height === 100, "toPixels retina");
+p = C.toPixels({ x: 1400, y: 880, w: 100, h: 50 }, { w: 1440, h: 900 }, 1440, 900); ok(p.x + p.width <= 1440 && p.y + p.height <= 900 && p.width >= 1, "toPixels clamps");
+let z = C.pinSize(2880, 1800, 2, 1440, 900); ok(z.w <= 1008 && Math.abs(z.w / z.h - 1.6) < 0.01, "pinSize fits 70%");
+z = C.pinSize(200, 100, 2, 1440, 900); ok(z.w === 100 && z.h === 60, "pinSize small keeps min");
+const ds = [{ id: 1, bounds: { x: 0, y: 0, width: 1440, height: 900 } }, { id: 2, bounds: { x: 1440, y: -200, width: 1920, height: 1080 } }];
+ok(C.displayAt(ds, 2000, 100).id === 2 && C.displayAt(ds, 5, 5).id === 1 && C.displayAt(ds, 99999, 0).id === 2, "displayAt");
+ok(C.mimeFor("jpg") === "image/jpeg" && C.mimeFor("x") === "image/png", "mime");
+console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);

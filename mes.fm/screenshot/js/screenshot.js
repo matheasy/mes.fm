@@ -224,7 +224,14 @@ var MESShot = (function () {
 	function isImageType(t) { return /^image\/(png|jpe?g|webp|gif|bmp|avif|svg\+xml|x-icon)$/i.test(t || ""); }
 	/* a capture's grab size: never above maxSide on its long side (browsers can hand 8K screens) */
 	function grabSize(w, h, maxSide) { var m = Math.max(w, h); if (!maxSide || m <= maxSide) return { w: w, h: h }; var k = maxSide / m; return { w: Math.round(w * k), h: Math.round(h * k) }; }
-	var api = { RATIOS: RATIOS, COLORS: COLORS, DELAYS: DELAYS, clamp: clamp, normRect: normRect, clampRect: clampRect, ratioOf: ratioOf, dragRect: dragRect, centerRatio: centerRatio, resizeRect: resizeRect, fitScale: fitScale, arrowGeom: arrowGeom, nextStep: nextStep, fileName: fileName, extFor: extFor, textBox: textBox, annBox: annBox, segDist: segDist, hit: hit, hitTop: hitTop, moved: moved, thin: thin, strokeFor: strokeFor, fontFor: fontFor, countdown: countdown, isImageType: isImageType, grabSize: grabSize };
+	/* tabs = ids of the open screenshots, in order. Pure so the page and the desktop app agree. */
+	function tabsClean(tabs, ids, max) { var seen = {}, out = []; (tabs || []).forEach(function (t) { if (ids.indexOf(t) >= 0 && !seen[t]) { seen[t] = 1; out.push(t); } }); return max && out.length > max ? out.slice(out.length - max) : out; }
+	function tabsOpen(tabs, id, after, max) { var t = (tabs || []).filter(function (x) { return x !== id; }), i = after != null ? t.indexOf(after) : -1; if (i >= 0) t.splice(i + 1, 0, id); else t.push(id); while (max && t.length > max) t.splice(t[0] === id ? 1 : 0, 1); return t; }
+	/* closing tab id: the new list and which tab to show next (right neighbour, else left, else null) */
+	function tabsClose(tabs, id, cur) { var i = tabs.indexOf(id), t = tabs.filter(function (x) { return x !== id; }); if (i < 0) return { tabs: t, next: cur }; return { tabs: t, next: cur !== id ? cur : t.length ? t[Math.min(i, t.length - 1)] : null }; }
+	function tabsMove(tabs, id, to) { var t = tabs.filter(function (x) { return x !== id; }); to = clamp(to, 0, t.length); t.splice(to, 0, id); return t; }
+	function tabsStep(tabs, cur, d) { if (!tabs.length) return null; var i = tabs.indexOf(cur); if (i < 0) return tabs[0]; return tabs[((i + d) % tabs.length + tabs.length) % tabs.length]; }
+	var api = { RATIOS: RATIOS, COLORS: COLORS, DELAYS: DELAYS, clamp: clamp, normRect: normRect, clampRect: clampRect, ratioOf: ratioOf, dragRect: dragRect, centerRatio: centerRatio, resizeRect: resizeRect, fitScale: fitScale, arrowGeom: arrowGeom, nextStep: nextStep, fileName: fileName, extFor: extFor, textBox: textBox, annBox: annBox, segDist: segDist, hit: hit, hitTop: hitTop, moved: moved, thin: thin, strokeFor: strokeFor, fontFor: fontFor, countdown: countdown, isImageType: isImageType, grabSize: grabSize, tabsClean: tabsClean, tabsOpen: tabsOpen, tabsClose: tabsClose, tabsMove: tabsMove, tabsStep: tabsStep };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	return api;
 })();
@@ -238,7 +245,7 @@ var MESShot = (function () {
 	var M = window.MESShot, I = window.MESImg, $ = function (id) { return document.getElementById(id); };
 	if (!M || !$("ss")) return;
 	var KEY = "mes-screenshot:v1";
-	var S = { delay: "0", cursor: false, keep: false, snd: true, store: true, tool: "arrow", color: "#e11d48", size: "m", fill: false, tbg: false, blur: "m", fmt: "image/png", ratio: "free" };
+	var S = { delay: "0", cursor: false, keep: false, snd: true, store: true, tool: "arrow", color: "#e11d48", size: "m", fill: false, tbg: false, blur: "m", fmt: "image/png", ratio: "free", tabs: [], cur: "" };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	function saveS() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 	var shots = [], cur = null, live = null, cdTimer = null, cdCancel = null;
@@ -247,16 +254,19 @@ var MESShot = (function () {
 	function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 	/* ---------- capture ---------- */
-	var canCap = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+	var D = window.MESDesktop || null; /* the MES Screenshot desktop app (Mac / Windows): native capture, save folder, pins */
+	var canCap = !!D || !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
 	if (!canCap) { $("ss-nocap").hidden = false; Array.prototype.forEach.call(document.querySelectorAll(".ss-bigb"), function (b) { b.disabled = true; }); }
 	function segInit(id, list, val, fn) { var el = $(id); el.innerHTML = list.map(function (d) { return '<button type="button" data-v="' + d[0] + '" aria-pressed="' + (d[0] === val) + '">' + d[1] + "</button>"; }).join(""); el.onclick = function (e) { var b = e.target.closest("button[data-v]"); if (!b) return; Array.prototype.forEach.call(el.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); fn(b.getAttribute("data-v")); }; }
-	function delayNote() { $("ss-delaynote").textContent = S.delay === "0" ? "Your browser asks which screen, window or tab to share; the picture is taken from it right away." : S.delay === "leave" ? "After you pick what to share, switch to that window: the picture is taken the moment you leave this page, so this page is not in it." : "After you pick what to share, you have " + S.delay + " seconds to open a menu or switch windows before the picture is taken."; }
-	segInit("ss-delay", M.DELAYS, S.delay, function (v) { S.delay = v; saveS(); delayNote(); });
+	function delayNote() { if (D) { $("ss-delaynote").textContent = S.delay === "0" ? "Tip: the shortcuts work in every app, even when this window is closed. Look for MES Screenshot in the menu bar / tray." : "After you press a button you have " + S.delay + " seconds to open a menu or switch windows."; return; } $("ss-delaynote").textContent = S.delay === "0" ? "Your browser asks which screen, window or tab to share; the picture is taken from it right away." : S.delay === "leave" ? "After you pick what to share, switch to that window: the picture is taken the moment you leave this page, so this page is not in it." : "After you pick what to share, you have " + S.delay + " seconds to open a menu or switch windows before the picture is taken."; }
+	if (D && S.delay === "leave") S.delay = "0";
+	segInit("ss-delay", D ? M.DELAYS.filter(function (d) { return d[0] !== "leave"; }) : M.DELAYS, S.delay, function (v) { S.delay = v; saveS(); delayNote(); });
 	delayNote();
 	[["ss-cursor", "cursor"], ["ss-keep", "keep"], ["ss-snd", "snd"]].forEach(function (p) { $(p[0]).checked = !!S[p[1]]; $(p[0]).onchange = function () { S[p[1]] = this.checked; saveS(); }; });
 	Array.prototype.forEach.call(document.querySelectorAll(".ss-bigb"), function (b) { b.onclick = function () { capture(b.getAttribute("data-surf")); }; });
 	function capture(surf) {
 		if (!canCap) return;
+		if (D) { D.capture(surf === "monitor" ? "screen" : surf === "window" ? "window" : "area", S.delay === "leave" ? 0 : +S.delay || 0); return; }
 		if (live) stopLive();
 		var cc = null; try { if (window.CaptureController) cc = new CaptureController(); } catch (e) {}
 		var o = { video: { displaySurface: surf, cursor: S.cursor ? "always" : "never", frameRate: { ideal: 30 } }, audio: false, selfBrowserSurface: "exclude", surfaceSwitching: "exclude", monitorTypeSurfaces: "include" };
@@ -363,7 +373,7 @@ var MESShot = (function () {
 	/* ---------- shots ---------- */
 	function addShot(img, name, open) {
 		var d = new Date(), s = { id: uid(), t: d.getTime(), name: name || M.fileName(d, "x").replace(/\.x$/, ""), img: img, anns: [], crop: null, hist: [], hi: -1, dirty: true };
-		pushHist(s); shots.unshift(s); renderStrip(); if (open) openShot(s, true); persist(s);
+		pushHist(s); try { makeThumb(s); } catch (e) {} shots.unshift(s); if (open) openShot(s, true, cur ? cur.id : null); else renderStrip(); persist(s); if (window.MESDesktop && MESDesktop.shotAdded) try { MESDesktop.shotAdded(s.id); } catch (e) {}
 		return s;
 	}
 	function snapOf(s) { return { anns: JSON.stringify(s.anns), crop: s.crop ? JSON.stringify(s.crop) : "", img: s.img }; }
@@ -379,7 +389,7 @@ var MESShot = (function () {
 		$("ss-strip").hidden = !shots.length; $("ss-count").textContent = shots.length ? "(" + shots.length + ")" : "";
 		var ul = $("ss-shots"); ul.innerHTML = "";
 		shots.forEach(function (s) {
-			var li = document.createElement("li"); li.className = "ss-shot" + (s === cur ? " is-cur" : "");
+			var li = document.createElement("li"); li.className = "ss-shot" + (s === cur ? " is-cur" : "") + (S.tabs.indexOf(s.id) >= 0 ? " is-open" : "");
 			var b = document.createElement("button"); b.type = "button"; b.className = "ss-shotb"; b.title = "Open " + s.name;
 			var im = document.createElement("img"); im.alt = ""; im.src = s.thumb || ""; b.appendChild(im);
 			var cap = document.createElement("span"); cap.textContent = s.name; b.appendChild(cap);
@@ -388,14 +398,63 @@ var MESShot = (function () {
 			x.onclick = function () { removeShot(s); };
 			li.appendChild(b); li.appendChild(x); ul.appendChild(li);
 		});
+		renderTabs();
+	}
+	/* ---------- tabs: the screenshots open in the editor (closing a tab keeps the screenshot in "Your screenshots") ---------- */
+	function byId(id) { for (var i = 0; i < shots.length; i++) if (shots[i].id === id) return shots[i]; return null; }
+	var tabDrag = null;
+	function renderTabs() {
+		var bar = $("ss-tabs"); if (!bar) return; bar.innerHTML = "";
+		S.tabs.forEach(function (id, ix) {
+			var s = byId(id); if (!s) return;
+			var w = document.createElement("div"); w.className = "ss-tabw" + (s === cur ? " is-cur" : ""); w.draggable = true; w.setAttribute("data-id", id);
+			var b = document.createElement("button"); b.type = "button"; b.className = "ss-tab"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", s === cur ? "true" : "false"); b.title = s.name + (ix < 9 ? " (" + (ix + 1) + ")" : "");
+			if (s.thumb) { var im = document.createElement("img"); im.alt = ""; im.src = s.thumb; b.appendChild(im); }
+			var nm = document.createElement("span"); nm.textContent = s.name; b.appendChild(nm);
+			b.onclick = function () { if (cur !== s) openShot(s); };
+			var x = document.createElement("button"); x.type = "button"; x.className = "ss-tabx"; x.textContent = "✕"; x.title = "Close this tab (the screenshot stays in Your screenshots)"; x.setAttribute("aria-label", "Close tab " + s.name);
+			x.onclick = function (e) { e.stopPropagation(); closeTab(s); };
+			w.addEventListener("auxclick", function (e) { if (e.button === 1) { e.preventDefault(); closeTab(s); } });
+			w.addEventListener("dragstart", function (e) { tabDrag = id; try { e.dataTransfer.setData("text/plain", s.name); e.dataTransfer.effectAllowed = "move"; } catch (er) {} });
+			w.addEventListener("dragover", function (e) { if (!tabDrag) return; e.preventDefault(); var r = w.getBoundingClientRect(); w.classList.toggle("is-dropl", e.clientX < r.left + r.width / 2); w.classList.toggle("is-dropr", e.clientX >= r.left + r.width / 2); });
+			w.addEventListener("dragleave", function () { w.classList.remove("is-dropl", "is-dropr"); });
+			w.addEventListener("drop", function (e) { if (!tabDrag) return; e.preventDefault(); e.stopPropagation(); var r = w.getBoundingClientRect(), after = e.clientX >= r.left + r.width / 2, rest = S.tabs.filter(function (t) { return t !== tabDrag; }), to = rest.indexOf(id) + (after ? 1 : 0); S.tabs = M.tabsMove(S.tabs, tabDrag, to); tabDrag = null; saveS(); renderTabs(); });
+			w.addEventListener("dragend", function () { tabDrag = null; Array.prototype.forEach.call(bar.querySelectorAll(".is-dropl,.is-dropr"), function (el) { el.classList.remove("is-dropl", "is-dropr"); }); });
+			w.appendChild(b); w.appendChild(x); bar.appendChild(w);
+		});
+		var add = document.createElement("button"); add.type = "button"; add.className = "ss-tabadd"; add.textContent = "＋"; add.title = "New screenshot"; add.setAttribute("aria-label", "New screenshot");
+		add.onclick = function (e) { e.stopPropagation(); newMenu(add); };
+		bar.appendChild(add);
+		var on = bar.querySelector(".is-cur"); if (on && on.scrollIntoView && bar.scrollWidth > bar.clientWidth) { var br = bar.getBoundingClientRect(), r = on.getBoundingClientRect(); if (r.left < br.left || r.right > br.right) bar.scrollLeft += r.left < br.left ? r.left - br.left - 20 : r.right - br.right + 20; }
+	}
+	function closeTab(s) {
+		var tc = M.tabsClose(S.tabs, s.id, cur && cur.id); S.tabs = tc.tabs; saveS();
+		if (cur === s) { cur = null; var nx = byId(tc.next); if (nx) openShot(nx); else { textCommit(); $("ss-ed").hidden = true; S.cur = ""; saveS(); renderStrip(); } } else renderStrip();
+	}
+	function stepTab(d) { var id = M.tabsStep(S.tabs, cur && cur.id, d), s = byId(id); if (s && s !== cur) openShot(s); }
+	/* the ＋ menu: what a new tab can come from (the desktop app adds its own items) */
+	function newMenu(anchor) {
+		var old = document.getElementById("ss-newm"); if (old) { old.remove(); return; }
+		var m = document.createElement("div"); m.id = "ss-newm"; m.className = "ss-newm"; m.setAttribute("role", "menu");
+		var items = [];
+		if (D) items = [["✂️ Drag over an area", function () { capture("browser"); }], ["🖥️ Whole screen", function () { capture("monitor"); }], ["🪟 Pick a window", function () { capture("window"); }]];
+		else if (canCap) items = [["🖥️ Whole screen", function () { capture("monitor"); }], ["🪟 A window", function () { capture("window"); }], ["🗂️ A browser tab", function () { capture("browser"); }]];
+		items = items.concat([["📂 Open a picture…", function () { $("ss-file").click(); }], ["📋 Paste (Ctrl+V)", function () { pasteNow(); }]]);
+		items.forEach(function (it) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = it[0]; b.onclick = function () { m.remove(); it[1](); }; m.appendChild(b); });
+		document.body.appendChild(m); var r = anchor.getBoundingClientRect(); m.style.left = Math.max(6, Math.min(innerWidth - m.offsetWidth - 6, r.left)) + "px"; m.style.top = (r.bottom + 4) + "px";
+		setTimeout(function () { document.addEventListener("click", function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("click", off); } }); }, 0);
+	}
+	function pasteNow() {
+		if (!navigator.clipboard || !navigator.clipboard.read) { toast("Press Ctrl+V (Cmd+V on a Mac) to paste"); return; }
+		navigator.clipboard.read().then(function (items) { var ps = []; items.forEach(function (it) { var tp = it.types.filter(function (t) { return /^image\//.test(t); })[0]; if (tp) ps.push(it.getType(tp)); }); if (!ps.length) { toast("No picture on the clipboard"); return; } Promise.all(ps).then(function (bs) { addFiles(bs.map(function (b, i) { try { return new File([b], "Pasted" + (i ? " " + (i + 1) : "") + ".png", { type: b.type }); } catch (e) { return b; } })); }); }, function () { toast("Press Ctrl+V (Cmd+V on a Mac) to paste"); });
 	}
 	function removeShot(s) {
-		var i = shots.indexOf(s); if (i < 0) return; shots.splice(i, 1); unpersist(s);
-		if (cur === s) { cur = null; if (shots.length) openShot(shots[Math.min(i, shots.length - 1)]); else $("ss-ed").hidden = true; }
+		var i = shots.indexOf(s); if (i < 0) return; var tc = M.tabsClose(S.tabs, s.id, cur && cur.id); shots.splice(i, 1); unpersist(s); S.tabs = tc.tabs; saveS();
+		if (cur === s) { cur = null; var nx = byId(tc.next); if (nx) openShot(nx); else { $("ss-ed").hidden = true; renderStrip(); } } else renderStrip();
 		renderStrip();
 		var u = document.createElement("span"); u.textContent = "Deleted " + s.name + " "; var ub = document.createElement("button"); ub.type = "button"; ub.className = "ss-tlink"; ub.textContent = "Undo"; ub.onclick = function () { shots.splice(Math.min(i, shots.length), 0, s); s.dirty = true; persist(s); renderStrip(); openShot(s); toast("Back again"); }; u.appendChild(ub); toast(u, 6000);
 	}
-	$("ss-clear").onclick = function () { if (!shots.length || !confirm("Delete all " + shots.length + " screenshots from this page?")) return; shots.forEach(unpersist); shots = []; cur = null; $("ss-ed").hidden = true; renderStrip(); };
+	$("ss-clear").onclick = function () { if (!shots.length || !confirm("Delete all " + shots.length + " screenshots from this page?")) return; shots.forEach(unpersist); shots = []; cur = null; S.tabs = []; saveS(); $("ss-ed").hidden = true; renderStrip(); };
 	$("ss-zip").onclick = function () {
 		if (!I || !I.zipStore) { toast("ZIP is not available"); return; }
 		var used = {}; Promise.all(shots.map(function (s) { return outBlob(s, S.fmt).then(function (b) { return b.arrayBuffer().then(function (ab) { var nm = I.uniqueName ? I.uniqueName(s.name + "." + M.extFor(S.fmt), used) : s.name + "." + M.extFor(S.fmt); used[nm] = 1; return { name: nm, data: new Uint8Array(ab), date: new Date(s.t) }; }); }); })).then(function (files) { var z = I.zipStore(files); dl(z instanceof Blob ? z : new Blob([z], { type: "application/zip" }), "screenshots.zip"); }, function (e) { toast("Could not make the ZIP: " + (e.message || e)); });
@@ -424,7 +483,7 @@ var MESShot = (function () {
 		return tx("readonly", function (st) { return st.getAll(); }).then(function (rows) {
 			rows = (rows || []).sort(function (a, b) { return b.t - a.t; }).slice(0, 60);
 			return rows.reduce(function (p, r) { return p.then(function () { return fromBlob(r.blob).then(function (c) { var s = { id: r.id, t: r.t, name: r.name, img: c, blob: r.blob, anns: r.anns || [], crop: r.crop || null, hist: [], hi: -1 }; pushHist(s); makeThumb(s); shots.push(s); }, function () {}); }); }, Promise.resolve());
-		}).then(function () { renderStrip(); if (shots.length && !cur) openShot(shots[0]); }).catch(function () {});
+		}).then(function () { S.tabs = M.tabsClean(S.tabs, shots.map(function (s) { return s.id; }), 30); var c = byId(S.cur) || byId(S.tabs[S.tabs.length - 1]) || shots[0]; if (c && !cur) openShot(c); else renderStrip(); }).catch(function () {});
 	}
 
 	/* ---------- editor ---------- */
@@ -472,7 +531,9 @@ var MESShot = (function () {
 	function setColor(c) { S.color = c; saveS(); var A = selAnn(); if (A && A.c != null) { A.c = c; keepSel(); } else optRow(); }
 	function restyle(A) { if (!cur) return; var W = cur.img.width, H = cur.img.height; if (A.t === "text") A.s = M.fontFor(S.size, W, H); else if (A.t === "step") A.r = Math.round(M.fontFor(S.size, W, H) * 0.75); else if (A.w != null) A.w = M.strokeFor(S.size, W, H) * (A.t === "hl" ? 4 : 1); keepSel(); }
 	function delSel() { if (!cur || sel < 0) return; cur.anns.splice(sel, 1); commit(); optRow(); }
-	function openShot(s, scroll) {
+	function openShot(s, scroll, after) {
+		if (S.tabs.indexOf(s.id) < 0) S.tabs = M.tabsOpen(S.tabs, s.id, after, 30);
+		S.cur = s.id; saveS();
 		textCommit(); cur = s; sel = -1; $("ss-ed").hidden = false; $("ss-name").value = s.name; renderStrip(); setTool(S.tool); rebuild(); layout(); updUndo(); sizeNote();
 		if (scroll) { var r = $("ss-ed").getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.top < 0) $("ss-ed").scrollIntoView({ behavior: "smooth", block: "start" }); }
 	}
@@ -640,11 +701,14 @@ var MESShot = (function () {
 	segInit("ss-fmt", [["image/png", "PNG"], ["image/jpeg", "JPG"], ["image/webp", "WebP"]], S.fmt, function (v) { S.fmt = v; saveS(); });
 	function doCopy() {
 		if (!cur) return; textCommit();
+		if (D && D.copyImage) { outBlob(cur, "image/png").then(function (b) { return b.arrayBuffer(); }).then(function (ab) { return D.copyImage(ab); }).then(function () { toast("✓ Copied: paste it anywhere"); }, function (e) { toast("Could not copy: " + (e.message || e)); }); return; }
 		if (!navigator.clipboard || !window.ClipboardItem) { toast("This browser can't copy pictures: use Download"); return; }
 		var p = outBlob(cur, "image/png");
 		navigator.clipboard.write([new ClipboardItem({ "image/png": p })]).then(function () { toast("✓ Copied: paste it anywhere with Ctrl+V"); }, function (e) { toast("Could not copy: " + (e.message || e)); });
 	}
-	function doSave() { if (!cur) return; textCommit(); var s = cur; outBlob(s, S.fmt).then(function (b) { dl(b, s.name + "." + M.extFor(S.fmt)); toast("⬇ Downloaded " + s.name + "." + M.extFor(S.fmt)); }, function (e) { toast(e.message || String(e)); }); }
+	function doSave(ask) {
+		if (cur && D && D.saveImage) { textCommit(); var s0 = cur, ext = M.extFor(S.fmt); outBlob(s0, S.fmt).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { return D.saveImage(s0.name + "." + ext, ab, { ask: !!ask }); }).then(function (r) { if (!r || !r.path) return; var u = document.createElement("span"); u.textContent = "✓ Saved " + r.file + " "; var ub = document.createElement("button"); ub.type = "button"; ub.className = "ss-tlink"; ub.textContent = "Show in folder"; ub.onclick = function () { D.reveal(r.path); }; u.appendChild(ub); toast(u, 5000); }, function (e) { toast("Could not save: " + (e.message || e)); }); return; }
+		if (!cur) return; textCommit(); var s = cur; outBlob(s, S.fmt).then(function (b) { dl(b, s.name + "." + M.extFor(S.fmt)); toast("⬇ Downloaded " + s.name + "." + M.extFor(S.fmt)); }, function (e) { toast(e.message || String(e)); }); }
 	$("ss-copy").onclick = doCopy; $("ss-save").onclick = doSave;
 	/* handoffSend wants the blob ready: open the tab inside the click, fill it when the picture is made */
 	function sendTo(page) {
@@ -668,8 +732,9 @@ var MESShot = (function () {
 		if (mod && k === "z" && !e.shiftKey) { e.preventDefault(); undo(); return; }
 		if (mod && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); redo(); return; }
 		if (mod && k === "c") { var sl = window.getSelection && String(window.getSelection()); if (!sl) { e.preventDefault(); doCopy(); } return; }
-		if (mod && k === "s") { e.preventDefault(); doSave(); return; }
+		if (mod && k === "s") { e.preventDefault(); doSave(e.shiftKey); return; }
 		if (mod || e.altKey) return;
+		if (k === "[" || k === "]") { e.preventDefault(); stepTab(k === "]" ? 1 : -1); return; }
 		if ((k === "delete" || k === "backspace") && sel >= 0) { e.preventDefault(); delSel(); return; }
 		if (k === "escape") { if (sel >= 0) { sel = -1; optRow(); draw(); } else if (S.tool === "crop") setTool("select"); return; }
 		if (sel >= 0 && /^arrow/.test(k)) { e.preventDefault(); var st = e.shiftKey ? 10 : 1, dx = k === "arrowleft" ? -st : k === "arrowright" ? st : 0, dy = k === "arrowup" ? -st : k === "arrowdown" ? st : 0; cur.anns[sel] = M.moved(cur.anns[sel], dx / view.s, dy / view.s); keepSel(); return; }
@@ -679,10 +744,27 @@ var MESShot = (function () {
 	/* Fill window / Full screen for the editor */
 	(function panelInit(n) { if (window.MESPanel) { MESPanel.add($("ss-ed"), { bar: $("ss-edtop"), title: "Screenshot", onChange: function () { setTimeout(layout, 30); } }); return; } if (n < 50) setTimeout(function () { panelInit(n + 1); }, 150); })(0);
 
+	$("ss-pin").onclick = function () { if (cur && D && D.pin) outBlob(cur, "image/png").then(function (b) { return b.arrayBuffer(); }).then(function (ab) { D.pin(ab, cur.name); }); };
+	/* desktop downloads (filled in desktop.json once the builds are uploaded) */
+	if (!D) fetch("/screenshot/desktop.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+		if (!j) return; var row = $("ss-dlrow"), list = [["mac", "⬇ Mac (Apple chip)"], ["macIntel", "⬇ Mac (Intel)"], ["win", "⬇ Windows"]].filter(function (x) { return j[x[0]]; });
+		if (!list.length) return; row.innerHTML = list.map(function (x) { return '<a class="tu-btn tu-btn--primary" href="' + String(j[x[0]]).replace(/"/g, "") + '" rel="nofollow">' + x[1] + "</a>"; }).join("") + (j.version ? '<span class="tu-note">Version ' + String(j.version).replace(/[<>&]/g, "") + "</span>" : "");
+	}).catch(function () {});
+	if (D) {
+		document.documentElement.classList.add("ss-desktop");
+		var bb = document.querySelector('.ss-bigb[data-surf="browser"]'); if (bb) { bb.querySelector("span").textContent = "✂️"; bb.querySelector("b").textContent = "Drag over an area"; var big = bb.parentNode; big.insertBefore(bb, big.firstChild); }
+		if (D.info) D.info().then(function (i) { [["browser", "area"], ["monitor", "screen"], ["window", "window"]].forEach(function (p) { var b = document.querySelector('.ss-bigb[data-surf="' + p[0] + '"] b'); if (b && i.labels[p[1]] && i.labels[p[1]] !== "none") b.insertAdjacentHTML("beforeend", '<small class="ss-hk">' + i.labels[p[1]] + "</small>"); }); });
+		if (D.onShot) D.onShot(function (ab, name, opts) { fromBlob(new Blob([ab], { type: "image/png" })).then(function (c) { var s = addShot(c, name || null, !(opts && opts.background)); if (S.snd && !(opts && opts.quiet)) shutter(); if (opts && opts.tool) setTool(opts.tool); }); });
+		if (D.onCommand) D.onCommand(function (c) { if (c === "close-tab") { if (cur) closeTab(cur); } else if (c === "next-tab") stepTab(1); else if (c === "prev-tab") stepTab(-1); else if (c === "copy") doCopy(); else if (c === "save") doSave(); else if (c === "save-as") doSave(true); else if (c === "undo") undo(); else if (c === "redo") redo(); else if (c === "pin") $("ss-pin").click(); else if (c === "noop" && cur) outBlob(cur, "image/png").then(function (b) { return b.arrayBuffer(); }).then(function (ab) { D.pin(ab, cur.name); }); });
+	}
 	setTool(S.tool);
 	loadStored().then(function () {
 		if (I && I.handoffReceive && /[?&]handoff=/.test(location.search)) I.handoffReceive().then(function (files) { addFiles(files); });
 		if (/[?&]take=(screen|window|tab)/.test(location.search)) toast("Press a button to choose what to capture");
 	});
+	/* for the MES Screenshot desktop app (and tests): add pictures, switch / close tabs, save / copy the current one */
+	window.MESScreenshot = { add: function (src, name) { var p = src instanceof Blob ? fromBlob(src) : typeof src === "string" ? fetch(src).then(function (r) { return r.blob(); }).then(fromBlob) : Promise.resolve(src); return p.then(function (c) { return addShot(c, name || null, true).id; }); },
+		current: function () { return cur ? cur.id : null; }, tabs: function () { return S.tabs.slice(); }, open: function (id) { var s = byId(id); if (s) openShot(s); }, close: function (id) { var s = id ? byId(id) : cur; if (s) closeTab(s); }, step: stepTab,
+		blob: function (fmt) { return cur ? outBlob(cur, fmt || S.fmt) : Promise.resolve(null); }, name: function () { return cur ? cur.name : ""; }, fmt: function () { return S.fmt; }, copy: function () { doCopy(); }, save: function () { doSave(); }, undo: function () { undo(); }, redo: function () { redo(); } };
 	window.MESScreenshotDebug = { refresh: function () { commit(cur); layout(); }, shots: function () { return shots; }, cur: function () { return cur; }, add: function (c, n) { return addShot(c, n, true); }, setTool: setTool, draw: draw, layout: layout, outCanvas: function () { return cur && outCanvas(cur); } };
 })();

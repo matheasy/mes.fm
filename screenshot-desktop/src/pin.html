@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Pinned screenshot</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;user-select:none;-webkit-user-select:none;font:12px -apple-system,"Segoe UI",sans-serif;}
+#im{position:fixed;inset:0;width:100%;height:100%;object-fit:fill;cursor:grab;border-radius:6px;box-shadow:0 0 0 1px rgba(37,99,235,.55);}
+#im:active{cursor:grabbing;}
+#t{position:fixed;top:6px;right:6px;display:flex;gap:3px;padding:3px;border-radius:9px;background:rgba(17,24,39,.85);opacity:0;transition:opacity .15s;}
+body:hover #t,#t:focus-within{opacity:1;}
+#t button{all:unset;cursor:pointer;color:#fff;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:13px;}
+#t button:hover{background:rgba(255,255,255,.2);}
+#z{position:fixed;left:6px;bottom:6px;color:#fff;background:rgba(17,24,39,.8);padding:2px 7px;border-radius:7px;opacity:0;transition:opacity .15s;pointer-events:none;}
+body:hover #z{opacity:1;}
+</style></head><body>
+<img id="im" alt="Pinned screenshot" draggable="false">
+<div id="t"><button id="ed" title="Open in the editor">✏️</button><button id="cp" title="Copy (Cmd/Ctrl+C)">📋</button><button id="op" title="See-through (O)">◐</button><button id="x" title="Close (Esc or double-click)">✕</button></div>
+<div id="z">Scroll to resize · double-click to close</div>
+<script>
+(function(){
+	var im=document.getElementById("im"),png=null,name="",op=1,drag=null;
+	PIN.onImage(function(d){png=d.png;name=d.name;im.src=URL.createObjectURL(new Blob([d.png],{type:"image/png"}));document.title="Pinned: "+d.name;});
+	im.addEventListener("pointerdown",function(e){if(e.button!==0)return;im.setPointerCapture(e.pointerId);drag={x:e.screenX,y:e.screenY};});
+	im.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.screenX-drag.x,dy=e.screenY-drag.y;if(dx||dy){PIN.move(dx,dy);drag={x:e.screenX,y:e.screenY};}});
+	im.addEventListener("pointerup",function(){drag=null;});
+	im.addEventListener("dblclick",function(){PIN.close();});
+	addEventListener("wheel",function(e){e.preventDefault();PIN.zoom(e.deltaY<0?1.08:1/1.08);},{passive:false});
+	document.getElementById("x").onclick=function(){PIN.close();};
+	document.getElementById("cp").onclick=function(){if(png)PIN.copy(png);};
+	document.getElementById("ed").onclick=function(){if(png)PIN.edit(png,name);};
+	document.getElementById("op").onclick=function(){op=op>0.9?0.6:op>0.5?0.35:1;PIN.opacity(op);};
+	addEventListener("keydown",function(e){var k=e.key;if(k==="Escape")PIN.close();else if((e.metaKey||e.ctrlKey)&&(k==="c"||k==="C")){if(png)PIN.copy(png);}else if(k==="o"||k==="O")document.getElementById("op").click();else if(k==="+"||k==="=")PIN.zoom(1.1);else if(k==="-")PIN.zoom(1/1.1);});
+})();
+</script></body></html>

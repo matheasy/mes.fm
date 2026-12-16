@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>MES Screenshot area</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:crosshair;user-select:none;-webkit-user-select:none;font:13px -apple-system,"Segoe UI",Roboto,sans-serif;}
+canvas{position:fixed;inset:0;}
+#tip{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:rgba(17,24,39,.88);color:#fff;padding:.55em 1em;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.4);}
+#tip kbd{font:inherit;font-weight:700;background:rgba(255,255,255,.16);border-radius:.3em;padding:0 .35em;}
+#bar{position:fixed;display:none;gap:4px;padding:5px;border-radius:12px;background:rgba(17,24,39,.94);box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:default;}
+#bar button{all:unset;cursor:pointer;color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;}
+#bar button:hover,#bar button:focus-visible{background:rgba(255,255,255,.16);}
+#bar button.p{background:#2563eb;}
+#bar button.p:hover{background:#1d4ed8;}
+#bar small{opacity:.6;font-weight:400;margin-left:.3em;}
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div id="tip">Drag over the part you want · <kbd>Space</kbd> whole screen · <kbd>L</kbd> same area as last time · <kbd>Esc</kbd> cancel</div>
+<div id="bar" role="toolbar" aria-label="What to do with it">
+	<button type="button" class="p" data-a="edit" title="Open it in the editor (Enter)">✏️ Edit<small>Enter</small></button>
+	<button type="button" data-a="edit" data-tool="arrow" title="Edit and start with an arrow (A)">➚ Arrow<small>A</small></button>
+	<button type="button" data-a="copy" title="Copy it (C)">📋 Copy<small>C</small></button>
+	<button type="button" data-a="save" title="Save it into your screenshots folder (S)">💾 Save<small>S</small></button>
+	<button type="button" data-a="pin" title="Keep it on top of every window (P)">📌 Pin<small>P</small></button>
+	<button type="button" data-a="cancel" title="Cancel (Esc)">✕</button>
+</div>
+<script>
+(function () {
+	"use strict";
+	var cv = document.getElementById("cv"), x = cv.getContext("2d"), bar = document.getElementById("bar"), tip = document.getElementById("tip");
+	var img = null, W = 0, H = 0, sel = null, drag = null, mouse = { x: -1, y: -1 }, last = null, dpr = 1, raf = 0;
+	function size() { dpr = window.devicePixelRatio || 1; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; paint(); }
+	OV.onImage(function (d) {
+		W = d.w; H = d.h; last = d.last;
+		var b = new Blob([d.png], { type: "image/png" }), u = URL.createObjectURL(b), im = new Image();
+		im.onload = function () { img = im; size(); }; im.src = u;
+		if (!last) tip.innerHTML = tip.innerHTML.replace(/ · <kbd>L<\/kbd>[^·]*/, "");
+	});
+	addEventListener("resize", size);
+	function norm(a, b) { return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) }; }
+	function clampSel(r) { r.x = Math.max(0, Math.min(r.x, innerWidth - 1)); r.y = Math.max(0, Math.min(r.y, innerHeight - 1)); r.w = Math.max(1, Math.min(r.w, innerWidth - r.x)); r.h = Math.max(1, Math.min(r.h, innerHeight - r.y)); return r; }
+	var HS = 7;
+	function handles(r) { var cx = r.x + r.w / 2, cy = r.y + r.h / 2; return { nw: [r.x, r.y], n: [cx, r.y], ne: [r.x + r.w, r.y], e: [r.x + r.w, cy], se: [r.x + r.w, r.y + r.h], s: [cx, r.y + r.h], sw: [r.x, r.y + r.h], w: [r.x, cy] }; }
+	function hitHandle(p) { if (!sel || drag) return null; var h = handles(sel); for (var k in h) if (Math.abs(p.x - h[k][0]) <= HS + 3 && Math.abs(p.y - h[k][1]) <= HS + 3) return k; if (p.x > sel.x && p.x < sel.x + sel.w && p.y > sel.y && p.y < sel.y + sel.h) return "move"; return null; }
+	function paint() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+	function draw() {
+		if (!img) return;
+		x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = true;
+		x.drawImage(img, 0, 0, innerWidth, innerHeight);
+		x.fillStyle = "rgba(0,0,0,0.42)";
+		var r = sel;
+		if (r && r.w > 0 && r.h > 0) {
+			x.beginPath(); x.rect(0, 0, innerWidth, innerHeight); x.rect(r.x, r.y, r.w, r.h); x.fill("evenodd");
+			x.strokeStyle = "#3b82f6"; x.lineWidth = 2; x.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+			if (!drag || drag.mode !== "new") { var h = handles(r); x.fillStyle = "#fff"; x.strokeStyle = "#2563eb"; x.lineWidth = 1.5; for (var k in h) { x.beginPath(); x.rect(h[k][0] - HS / 2 - 1, h[k][1] - HS / 2 - 1, HS + 2, HS + 2); x.fill(); x.stroke(); } }
+			var pw = Math.round(r.w * img.naturalWidth / innerWidth), ph = Math.round(r.h * img.naturalHeight / innerHeight), t = pw + " × " + ph;
+			x.font = "600 12px -apple-system, Segoe UI, sans-serif"; var tw = x.measureText(t).width + 14, ty = r.y > 28 ? r.y - 26 : r.y + 6, tx = Math.min(r.x, innerWidth - tw - 4);
+			x.fillStyle = "rgba(17,24,39,0.9)"; x.beginPath(); x.roundRect ? x.roundRect(tx, ty, tw, 20, 6) : x.rect(tx, ty, tw, 20); x.fill(); x.fillStyle = "#fff"; x.fillText(t, tx + 7, ty + 14);
+		} else x.fillRect(0, 0, innerWidth, innerHeight);
+		/* crosshair + loupe while choosing */
+		if (mouse.x >= 0 && (!sel || (drag && drag.mode !== "move"))) {
+			x.strokeStyle = "rgba(255,255,255,0.55)"; x.lineWidth = 1; x.setLineDash([4, 4]);
+			x.beginPath(); x.moveTo(0, mouse.y + 0.5); x.lineTo(innerWidth, mouse.y + 0.5); x.moveTo(mouse.x + 0.5, 0); x.lineTo(mouse.x + 0.5, innerHeight); x.stroke(); x.setLineDash([]);
+			loupe();
+		}
+	}
+	var pick = document.createElement("canvas"), pctx = null;
+	function loupe() {
+		var kx = img.naturalWidth / innerWidth, ky = img.naturalHeight / innerHeight, N = 15, Z = 8, S = N * Z, sx = Math.round(mouse.x * kx - N / 2), sy = Math.round(mouse.y * ky - N / 2);
+		var lx = mouse.x + 24, ly = mouse.y + 24; if (lx + S > innerWidth - 4) lx = mouse.x - S - 24; if (ly + S + 22 > innerHeight - 4) ly = mouse.y - S - 46;
+		x.save(); x.imageSmoothingEnabled = false; x.fillStyle = "#000"; x.fillRect(lx - 2, ly - 2, S + 4, S + 26);
+		x.drawImage(img, sx, sy, N, N, lx, ly, S, S);
+		x.strokeStyle = "rgba(59,130,246,0.95)"; x.lineWidth = 1; x.strokeRect(lx + (N >> 1) * Z + 0.5, ly + (N >> 1) * Z + 0.5, Z - 1, Z - 1);
+		if (!pctx) { pick.width = 1; pick.height = 1; pctx = pick.getContext("2d", { willReadFrequently: true }); }
+		pctx.clearRect(0, 0, 1, 1); pctx.drawImage(img, Math.round(mouse.x * kx), Math.round(mouse.y * ky), 1, 1, 0, 0, 1, 1);
+		var c = pctx.getImageData(0, 0, 1, 1).data, hex = "#" + [c[0], c[1], c[2]].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join("");
+		x.fillStyle = hex; x.fillRect(lx + 4, ly + S + 5, 14, 14); x.fillStyle = "#fff"; x.font = "11px ui-monospace, Menlo, Consolas, monospace"; x.fillText(hex.toUpperCase() + "  " + Math.round(mouse.x * kx) + "," + Math.round(mouse.y * ky), lx + 24, ly + S + 16);
+		x.restore();
+	}
+	function showBar() {
+		if (!sel || sel.w < 3 || sel.h < 3) { bar.style.display = "none"; return; }
+		bar.style.display = "flex"; var bw = bar.offsetWidth, bh = bar.offsetHeight, bx = Math.max(6, Math.min(sel.x + sel.w - bw, innerWidth - bw - 6)), by = sel.y + sel.h + 10;
+		if (by + bh > innerHeight - 6) by = sel.y - bh - 34; if (by < 6) by = Math.min(innerHeight - bh - 10, sel.y + sel.h - bh - 10);
+		bar.style.left = bx + "px"; bar.style.top = by + "px"; tip.style.display = "none";
+	}
+	function pt(e) { return { x: Math.max(0, Math.min(e.clientX, innerWidth)), y: Math.max(0, Math.min(e.clientY, innerHeight)) }; }
+	cv.addEventListener("pointerdown", function (e) {
+		if (e.button !== 0) { if (e.button === 2) done(null); return; }
+		var p = pt(e), h = hitHandle(p);
+		cv.setPointerCapture(e.pointerId);
+		if (h) drag = { mode: h, p0: p, r0: Object.assign({}, sel) };
+		else { drag = { mode: "new", p0: p }; sel = { x: p.x, y: p.y, w: 0, h: 0 }; }
+		bar.style.display = "none"; paint();
+	});
+	cv.addEventListener("pointermove", function (e) {
+		var p = pt(e); mouse = p; OV.pointer();
+		if (!drag) { var h = hitHandle(p); cv.style.cursor = !h ? "crosshair" : h === "move" ? "move" : ({ n: "ns", s: "ns", e: "ew", w: "ew", ne: "nesw", sw: "nesw", nw: "nwse", se: "nwse" })[h] + "-resize"; paint(); return; }
+		var dx = p.x - drag.p0.x, dy = p.y - drag.p0.y, r0 = drag.r0;
+		if (drag.mode === "new") { sel = norm(drag.p0, p); if (e.shiftKey) { var m = Math.max(sel.w, sel.h); sel.w = sel.h = m; if (p.x < drag.p0.x) sel.x = drag.p0.x - m; if (p.y < drag.p0.y) sel.y = drag.p0.y - m; } }
+		else if (drag.mode === "move") sel = { x: Math.max(0, Math.min(r0.x + dx, innerWidth - r0.w)), y: Math.max(0, Math.min(r0.y + dy, innerHeight - r0.h)), w: r0.w, h: r0.h };
+		else { var x0 = r0.x, y0 = r0.y, x1 = r0.x + r0.w, y1 = r0.y + r0.h, m2 = drag.mode; if (m2.indexOf("w") >= 0) x0 += dx; if (m2.indexOf("e") >= 0) x1 += dx; if (m2.indexOf("n") >= 0) y0 += dy; if (m2.indexOf("s") >= 0) y1 += dy; sel = clampSel(norm({ x: x0, y: y0 }, { x: x1, y: y1 })); }
+		paint();
+	});
+	cv.addEventListener("pointerup", function () {
+		if (!drag) return; var wasNew = drag.mode === "new"; drag = null;
+		if (wasNew && sel && (sel.w < 4 || sel.h < 4)) sel = null;   /* a click, not a drag */
+		paint(); showBar();
+	});
+	cv.addEventListener("dblclick", function () { if (sel) done("edit"); });
+	addEventListener("contextmenu", function (e) { e.preventDefault(); });
+	bar.addEventListener("click", function (e) { var b = e.target.closest("button[data-a]"); if (b) done(b.getAttribute("data-a"), b.getAttribute("data-tool")); });
+	function done(a, tool) {
+		if (!a || a === "cancel" || !sel) { OV.done({ cancel: true }); return; }
+		OV.done({ x: sel.x, y: sel.y, w: sel.w, h: sel.h, action: a, tool: tool || null });
+	}
+	addEventListener("keydown", function (e) {
+		var k = e.key, mod = e.metaKey || e.ctrlKey;
+		if (k === "Escape") { e.preventDefault(); if (drag) { drag = null; sel = null; paint(); bar.style.display = "none"; } else OV.done({ cancel: true }); return; }
+		if (k === " " && !sel) { e.preventDefault(); sel = { x: 0, y: 0, w: innerWidth, h: innerHeight }; paint(); showBar(); return; }
+		if ((k === "l" || k === "L") && last && !mod) { sel = clampSel({ x: last.x, y: last.y, w: last.w, h: last.h }); paint(); showBar(); return; }
+		if (!sel) return;
+		if (k === "Enter") { e.preventDefault(); done("edit"); return; }
+		if ((k === "c" || k === "C")) { e.preventDefault(); done("copy"); return; }
+		if ((k === "s" || k === "S")) { e.preventDefault(); done("save"); return; }
+		if ((k === "p" || k === "P") && !mod) { done("pin"); return; }
+		if ((k === "a" || k === "A") && !mod) { done("edit", "arrow"); return; }
+		if (/^Arrow/.test(k)) { e.preventDefault(); var st = e.shiftKey ? 10 : 1, dx = k === "ArrowLeft" ? -st : k === "ArrowRight" ? st : 0, dy = k === "ArrowUp" ? -st : k === "ArrowDown" ? st : 0; if (e.altKey) { sel.w = Math.max(4, sel.w + dx); sel.h = Math.max(4, sel.h + dy); } else { sel.x += dx; sel.y += dy; } clampSel(sel); paint(); showBar(); }
+	});
+})();
+</script>
+</body></html>

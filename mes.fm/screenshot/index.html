@@ -383,6 +383,31 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.ss-tlink {font:inherit;background:none;border:none;color:#93c5fd;text-decoration:underline;cursor:pointer;padding:0 0.2em;}
 	body.ss-dropping #ss .ss-take {outline:3px dashed var(--accent);outline-offset:4px;}
 	@media (max-width:600px) { #ss .ss-tool small {display:none;} #ss .ss-tool {min-width:2.6em;} #ss .ss-stage {height:var(--mes-gh, 62vh);} }
+	/* tabs */
+	#ss .ss-tabs {display:flex;align-items:flex-end;gap:0.25em;overflow-x:auto;margin:-0.2em 0 0.6em;padding:0 0 0.15em;border-bottom:2px solid var(--ss-line);scrollbar-width:thin;}
+	#ss .ss-tabw {position:relative;display:flex;align-items:center;flex:0 0 auto;max-width:15em;border:1px solid var(--ss-line);border-bottom:0;border-radius:0.6em 0.6em 0 0;background:var(--ss-chip);color:var(--ss-chipt);}
+	#ss .ss-tabw.is-cur {background:var(--ss-cur);border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent);}
+	#ss .ss-tabw.is-dropl {box-shadow:inset 3px 0 0 var(--accent);}
+	#ss .ss-tabw.is-dropr {box-shadow:inset -3px 0 0 var(--accent);}
+	#ss .ss-tab {display:flex;align-items:center;gap:0.4em;min-width:0;padding:0.45em 0.25em 0.45em 0.5em;border:0;background:none;color:inherit;font:inherit;font-size:0.9em;cursor:pointer;}
+	#ss .ss-tab img {width:2.4em;height:1.6em;object-fit:cover;border-radius:0.2em;flex:none;background:#888;}
+	#ss .ss-tab span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	#ss .ss-tabw.is-cur .ss-tab {font-weight:700;}
+	#ss .ss-tabx {flex:none;width:1.6em;height:1.6em;margin-right:0.25em;border-radius:50%;border:0;background:none;color:inherit;cursor:pointer;font-size:0.75em;opacity:0.65;}
+	#ss .ss-tabx:hover {opacity:1;background:#dc2626;color:#fff;}
+	#ss .ss-tabadd {flex:none;width:2.2em;height:2em;margin:0 0 0.15em 0.2em;border-radius:0.5em;border:1px dashed var(--ss-line);background:none;color:inherit;cursor:pointer;font-size:1.05em;}
+	#ss .ss-tabadd:hover {border-color:var(--accent);color:var(--accent);}
+	#ss .ss-shot.is-open .ss-shotb span::before {content:"● ";color:var(--accent);}
+	.ss-newm {position:fixed;z-index:2147483600;min-width:13em;padding:0.3em;border-radius:0.7em;background:#fff;color:#1f2937;border:1px solid #d6dbe3;box-shadow:0 8px 28px rgba(0,0,0,0.25);}
+	body.dark-mode .ss-newm {background:#232833;color:#e8ebf1;border-color:#3a4150;}
+	.ss-newm button {display:block;width:100%;text-align:left;padding:0.55em 0.7em;border:0;border-radius:0.45em;background:none;color:inherit;font:inherit;cursor:pointer;}
+	.ss-newm button:hover, .ss-newm button:focus {background:rgba(37,99,235,0.14);}
+	#ss .ss-donly {display:none;}
+	html.ss-desktop #ss .ss-donly {display:inline-flex;}
+	html.ss-desktop #ss .ss-webonly {display:none;}
+	#ss .ss-dlrow {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.6em 0;}
+	#ss .ss-bigb .ss-hk {display:block;font-size:0.7em;font-weight:600;opacity:0.8;margin-top:0.15em;}
+	#ss .ss-bigb b {display:flex;flex-direction:column;align-items:flex-start;}
 
 
 	@media print {
@@ -508,6 +533,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ss .ss-shotb img{background:repeating-conic-gradient(#3d3d3d 0 25%, #1a1a1a 0 50%) 0 0/12px 12px}
 	body.dark-mode #ss .ss-shotx:hover{border-color:#b01c1c}
 	body.dark-mode #ss .ss-txt{border:2px dashed #065cc6}
+	body.dark-mode #ss .ss-tab img{background:#525252}
+	body.dark-mode .ss-newm{background:#1a1a1a;color:#ced3da;border:1px solid #29313d}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -732,8 +759,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="ss-opts">
 				<div class="tu-field"><span class="tu-label" id="ss-dl-l">Take it</span>
 					<div class="tu-seg" id="ss-delay" role="group" aria-labelledby="ss-dl-l"></div></div>
-				<label class="ss-ck"><input type="checkbox" id="ss-cursor"> Show the mouse pointer</label>
-				<label class="ss-ck"><input type="checkbox" id="ss-keep"> Keep sharing for more shots</label>
+				<label class="ss-ck ss-webonly"><input type="checkbox" id="ss-cursor"> Show the mouse pointer</label>
+				<label class="ss-ck ss-webonly"><input type="checkbox" id="ss-keep"> Keep sharing for more shots</label>
 				<label class="ss-ck"><input type="checkbox" id="ss-snd" checked> Camera sound</label>
 			</div>
 			<p class="tu-note" id="ss-delaynote">Your browser asks which screen, window or tab to share; the picture is taken from it and the sharing stops at once.</p>
@@ -758,6 +785,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 
 		<div class="tu-card ss-ed" id="ss-ed" hidden>
+			<div class="ss-tabs" id="ss-tabs" role="tablist" aria-label="Open screenshots"></div>
 			<div class="ss-edtop" id="ss-edtop">
 				<div class="ss-tools" id="ss-tools" role="toolbar" aria-label="Tools"></div>
 				<span class="ss-undo"><button type="button" class="ss-ib" id="ss-u" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="ss-ib" id="ss-r" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button></span>
@@ -776,14 +804,22 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="ss-act">
 				<button type="button" class="tu-btn tu-btn--primary" id="ss-copy">📋 Copy</button>
 				<button type="button" class="tu-btn tu-btn--primary" id="ss-save">⬇ Download</button>
-				<button type="button" class="tu-btn" id="ss-photo">🖌 Edit in Photo Editor</button>
-				<button type="button" class="tu-btn" id="ss-draw">✏️ Open in Draw</button>
+				<button type="button" class="tu-btn ss-donly" id="ss-pin" title="Keep it on top of every window (Ctrl+P)">📌 Pin on screen</button>
+				<button type="button" class="tu-btn ss-webonly" id="ss-photo">🖌 Edit in Photo Editor</button>
+				<button type="button" class="tu-btn ss-webonly" id="ss-draw">✏️ Open in Draw</button>
 				<button type="button" class="tu-btn" id="ss-more">⟳ Turn, straighten, brighten…</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="ss-reset">Remove all marks</button>
 			</div>
 		</div>
 
-		<div class="tu-card ss-rel">
+		<div class="tu-card ss-app ss-webonly" id="ss-app">
+			<h2 class="ss-h">MES Screenshot for Mac and Windows</h2>
+			<p>The same editor as a desktop app, with what a web page can't do: a <b>keyboard shortcut that works in any app</b>, <b>drag over any part of the screen</b> (no "share your screen" box), a window picker, an icon in the menu bar / tray, <b>save every shot into a folder by itself</b>, and <b>pin a screenshot on top of every window</b>. Your screenshots open in tabs, so several stay ready at once.</p>
+			<div class="ss-dlrow" id="ss-dlrow"><span class="tu-note" id="ss-dlnote">Downloads are being prepared.</span></div>
+			<p class="tu-note">Free, no account, no ads, nothing uploaded. On a Mac, the first time you capture, macOS asks to allow <b>Screen Recording</b> for MES Screenshot (System Settings › Privacy &amp; Security).</p>
+		</div>
+
+		<div class="tu-card ss-rel ss-webonly">
 			<h2 class="ss-h">Need a video instead?</h2>
 			<div class="ss-relg">
 				<a class="ss-rc" href="/record"><img src="/img/screen-recorder-logo.png?v=1" alt="" width="44" height="44" loading="lazy"><span><b>MES Screen Recorder</b><small>Record your screen, a window or a tab with your camera and voice. Save MP4.</small></span></a>
@@ -811,7 +847,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>Can I take a screenshot of just part of the screen?</dt><dd>Take the whole screen or window, then use the crop tool. Drag a box, move it, pull its corners, or pick a ratio.</dd>
 				<dt>Does it work on a phone?</dt><dd>Phones and tablets don't let web pages capture the screen. Take the screenshot with your phone's own buttons, then open or paste it here to crop and mark it up.</dd>
 				<dt>What is the difference from the Screen Recorder?</dt><dd>This page makes still pictures. <a href="/record">MES Screen Recorder</a> records video of your screen, camera and voice, and can also take screenshots while it records.</dd>
-				<dt>Keyboard shortcuts?</dt><dd>V select, C crop, P pen, H highlighter, A arrow, L line, R box, O circle, T text, N numbered step, B blur, X pixelate. Ctrl+Z undo, Ctrl+Y redo, Delete removes the selected mark, Ctrl+C copies the picture, Ctrl+S downloads it, Ctrl+V pastes a new one.</dd>
+				<dt>Can I keep several screenshots open?</dt><dd>Yes. Each screenshot opens in its own tab above the editor, with its own marks and undo. Click a tab to switch, drag tabs to reorder, press <kbd>[</kbd> and <kbd>]</kbd> to go to the previous / next one, and close a tab with its ✕ (or a middle click): the screenshot stays in "Your screenshots" until you delete it.</dd>
+				<dt>Is there a desktop app?</dt><dd>Yes, MES Screenshot for Mac and Windows: a shortcut from any app (Ctrl+Alt+A / Cmd+Option+A drags over an area), whole screen, a window picker, a delay, an automatic save folder, copying to the clipboard by itself, and pinning a screenshot on top of other windows.</dd>
+				<dt>Keyboard shortcuts?</dt><dd>[ and ] switch tabs. V select, C crop, P pen, H highlighter, A arrow, L line, R box, O circle, T text, N numbered step, B blur, X pixelate. Ctrl+Z undo, Ctrl+Y redo, Delete removes the selected mark, Ctrl+C copies the picture, Ctrl+S downloads it, Ctrl+V pastes a new one.</dd>
 			</dl>
 		</div>
 	</div>
@@ -884,7 +922,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/screenshot/js/screenshot.js?v=1" defer></script>
+	<script src="/screenshot/js/screenshot.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

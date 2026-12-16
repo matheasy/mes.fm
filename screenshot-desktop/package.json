@@ -1,0 +1,79 @@
+{
+  "name": "mes-screenshot",
+  "productName": "MES Screenshot",
+  "version": "1.0.0",
+  "description": "MES Screenshot for Mac and Windows: capture any part of the screen with a shortcut, mark it up in tabs, save, copy and pin.",
+  "main": "src/main.js",
+  "author": "Math Easy Solutions",
+  "license": "UNLICENSED",
+  "homepage": "https://mes.fm/screenshot",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/core-tests.js",
+    "www": "python3 build-www.py",
+    "dist:mac": "python3 build-www.py && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --arm64 --x64",
+    "dist:win": "python3 build-www.py && electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "fm.mes.screenshot",
+    "productName": "MES Screenshot",
+    "copyright": "Math Easy Solutions",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "www/**",
+      "build/tray*.png",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg"
+        },
+        {
+          "target": "zip"
+        }
+      ],
+      "icon": "build/icon.png",
+      "hardenedRuntime": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "LSUIElement": false,
+        "NSScreenCaptureUsageDescription": "MES Screenshot takes pictures of your screen when you ask it to."
+      },
+      "identity": "-"
+    },
+    "dmg": {
+      "artifactName": "MES-Screenshot-${version}-mac-${arch}.dmg"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "artifactName": "MES-Screenshot-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "MES Screenshot"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

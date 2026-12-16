@@ -106,7 +106,14 @@ var MESShot = (function () {
 	function isImageType(t) { return /^image\/(png|jpe?g|webp|gif|bmp|avif|svg\+xml|x-icon)$/i.test(t || ""); }
 	/* a capture's grab size: never above maxSide on its long side (browsers can hand 8K screens) */
 	function grabSize(w, h, maxSide) { var m = Math.max(w, h); if (!maxSide || m <= maxSide) return { w: w, h: h }; var k = maxSide / m; return { w: Math.round(w * k), h: Math.round(h * k) }; }
-	var api = { RATIOS: RATIOS, COLORS: COLORS, DELAYS: DELAYS, clamp: clamp, normRect: normRect, clampRect: clampRect, ratioOf: ratioOf, dragRect: dragRect, centerRatio: centerRatio, resizeRect: resizeRect, fitScale: fitScale, arrowGeom: arrowGeom, nextStep: nextStep, fileName: fileName, extFor: extFor, textBox: textBox, annBox: annBox, segDist: segDist, hit: hit, hitTop: hitTop, moved: moved, thin: thin, strokeFor: strokeFor, fontFor: fontFor, countdown: countdown, isImageType: isImageType, grabSize: grabSize };
+	/* tabs = ids of the open screenshots, in order. Pure so the page and the desktop app agree. */
+	function tabsClean(tabs, ids, max) { var seen = {}, out = []; (tabs || []).forEach(function (t) { if (ids.indexOf(t) >= 0 && !seen[t]) { seen[t] = 1; out.push(t); } }); return max && out.length > max ? out.slice(out.length - max) : out; }
+	function tabsOpen(tabs, id, after, max) { var t = (tabs || []).filter(function (x) { return x !== id; }), i = after != null ? t.indexOf(after) : -1; if (i >= 0) t.splice(i + 1, 0, id); else t.push(id); while (max && t.length > max) t.splice(t[0] === id ? 1 : 0, 1); return t; }
+	/* closing tab id: the new list and which tab to show next (right neighbour, else left, else null) */
+	function tabsClose(tabs, id, cur) { var i = tabs.indexOf(id), t = tabs.filter(function (x) { return x !== id; }); if (i < 0) return { tabs: t, next: cur }; return { tabs: t, next: cur !== id ? cur : t.length ? t[Math.min(i, t.length - 1)] : null }; }
+	function tabsMove(tabs, id, to) { var t = tabs.filter(function (x) { return x !== id; }); to = clamp(to, 0, t.length); t.splice(to, 0, id); return t; }
+	function tabsStep(tabs, cur, d) { if (!tabs.length) return null; var i = tabs.indexOf(cur); if (i < 0) return tabs[0]; return tabs[((i + d) % tabs.length + tabs.length) % tabs.length]; }
+	var api = { RATIOS: RATIOS, COLORS: COLORS, DELAYS: DELAYS, clamp: clamp, normRect: normRect, clampRect: clampRect, ratioOf: ratioOf, dragRect: dragRect, centerRatio: centerRatio, resizeRect: resizeRect, fitScale: fitScale, arrowGeom: arrowGeom, nextStep: nextStep, fileName: fileName, extFor: extFor, textBox: textBox, annBox: annBox, segDist: segDist, hit: hit, hitTop: hitTop, moved: moved, thin: thin, strokeFor: strokeFor, fontFor: fontFor, countdown: countdown, isImageType: isImageType, grabSize: grabSize, tabsClean: tabsClean, tabsOpen: tabsOpen, tabsClose: tabsClose, tabsMove: tabsMove, tabsStep: tabsStep };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	return api;
 })();

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>MES Screenshot settings</title>
+<style>
+:root{color-scheme:light dark;--line:#d6dbe3;--sub:#4b5563;--card:#fff;--acc:#2563eb;}
+@media (prefers-color-scheme:dark){:root{--line:#3a4150;--sub:#b8bfca;--card:#232833;} body{background:#15181f!important;color:#e8ebf1!important}}
+body{margin:0;padding:18px 22px 30px;font:14px -apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f6fb;color:#1f2937;}
+h1{font-size:1.25em;margin:0 0 .8em;}
+h2{font-size:1em;margin:1.4em 0 .5em;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);}
+.row:first-child{border-top:0;}
+.row label{flex:1;}
+.key{min-width:12em;padding:.45em .7em;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:600;text-align:center;cursor:pointer;}
+.key.rec{border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.25);}
+.key.bad{border-color:#dc2626;color:#dc2626;}
+button.l{all:unset;cursor:pointer;color:var(--acc);font-weight:600;font-size:.9em;}
+.ck{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);}
+.ck:first-child{border-top:0;}
+.ck input{margin-top:3px;}
+small{color:var(--sub);display:block;}
+.dir{display:flex;gap:8px;align-items:center;}
+.dir code{flex:1;word-break:break-all;font-size:.88em;}
+.btn{padding:.45em .9em;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer;}
+select{font:inherit;padding:.3em .5em;border-radius:6px;}
+#warn{color:#dc2626;font-weight:600;}
+</style></head><body>
+<h1>Settings</h1>
+<h2>Keyboard shortcuts (work in every app)</h2>
+<div class="card" id="keys"></div>
+<p id="warn"></p>
+<small>Click a shortcut, then press the new keys. Backspace clears it. A shortcut needs Ctrl / Cmd or Alt / Option (or an F key).</small>
+<h2>After a screenshot</h2>
+<div class="card">
+	<label class="ck"><input type="checkbox" id="openEditor"><span>Open it in the editor<small>Off: it only goes to the clipboard / folder and into your screenshots list.</small></span></label>
+	<label class="ck"><input type="checkbox" id="autoCopy"><span>Copy it to the clipboard</span></label>
+	<label class="ck"><input type="checkbox" id="autoSave"><span>Save it into the folder<small>Every capture is written there at once, named by date and time.</small></span></label>
+	<label class="ck"><input type="checkbox" id="sound"><span>Camera sound</span></label>
+</div>
+<h2>Screenshots folder</h2>
+<div class="card">
+	<div class="dir"><code id="dir"></code><button class="btn" id="choose" type="button">Change…</button></div>
+	<div class="row"><label for="fmt">File type for saving by itself</label><select id="fmt"><option value="png">PNG</option><option value="jpg">JPG</option></select></div>
+</div>
+<h2>Start</h2>
+<div class="card"><label class="ck"><input type="checkbox" id="loginStart"><span>Start MES Screenshot when I log in<small>It waits in the menu bar / tray, so the shortcuts always work.</small></span></label></div>
+<script>
+(function(){
+	var st=null,names={},defs={},rec=null;
+	function $(i){return document.getElementById(i);}
+	function put(p){return SET.put(p).then(function(r){st=r.S;show(r.labels,r.failed);});}
+	function show(labels,failed){
+		var k=$("keys");k.innerHTML="";
+		Object.keys(names).forEach(function(h){
+			var row=document.createElement("div");row.className="row";
+			var l=document.createElement("label");l.textContent=names[h];
+			var b=document.createElement("button");b.type="button";b.className="key"+(failed&&failed.indexOf(h)>=0?" bad":"");b.textContent=labels[h]||"none";b.title=failed&&failed.indexOf(h)>=0?"Another app uses this one":"Click, then press the keys";
+			b.onclick=function(){if(rec)rec.classList.remove("rec");rec=b;b.dataset.h=h;b.classList.add("rec");b.textContent="Press the keys…";SET.pause(true);};
+			var r=document.createElement("button");r.type="button";r.className="l";r.textContent="Default";r.onclick=function(){var p={};p[h]=defs[h];put({hotkeys:p});};
+			row.appendChild(l);row.appendChild(b);row.appendChild(r);k.appendChild(row);
+		});
+		$("warn").textContent=failed&&failed.length?"A shortcut in red is used by another app: pick another one.":"";
+		["openEditor","autoCopy","autoSave","sound","loginStart"].forEach(function(n){$(n).checked=!!st[n];});
+		$("dir").textContent=st.saveDir;$("fmt").value=st.fmt==="jpg"?"jpg":"png";
+	}
+	addEventListener("keydown",function(e){
+		if(!rec)return;e.preventDefault();e.stopPropagation();
+		var h=rec.dataset.h,b=rec;
+		if(e.key==="Escape"){rec.classList.remove("rec");rec=null;SET.pause(false);SET.get().then(function(r){st=r.S;show(r.labels,r.failed);});return;}
+		if(e.key==="Backspace"||e.key==="Delete"){rec=null;var p={};p[h]="";put({hotkeys:p});return;}
+		SET.accel({key:e.key,code:e.code,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,shiftKey:e.shiftKey}).then(function(a){if(!a){b.textContent="Add Ctrl / Cmd or Alt…";return;}rec=null;var p={};p[h]=a;put({hotkeys:p});});
+	},true);
+	["openEditor","autoCopy","autoSave","sound","loginStart"].forEach(function(n){$(n).onchange=function(){var p={};p[n]=this.checked;put(p);};});
+	$("fmt").onchange=function(){put({fmt:this.value});};
+	$("choose").onclick=function(){SET.chooseDir().then(function(d){if(d)put({saveDir:d});});};
+	SET.get().then(function(r){st=r.S;names=r.names;defs=r.defaults;show(r.labels,r.failed);});
+})();
+</script></body></html>

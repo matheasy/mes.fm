@@ -10,8 +10,8 @@
 			<div class="ss-opts">
 				<div class="tu-field"><span class="tu-label" id="ss-dl-l">Take it</span>
 					<div class="tu-seg" id="ss-delay" role="group" aria-labelledby="ss-dl-l"></div></div>
-				<label class="ss-ck"><input type="checkbox" id="ss-cursor"> Show the mouse pointer</label>
-				<label class="ss-ck"><input type="checkbox" id="ss-keep"> Keep sharing for more shots</label>
+				<label class="ss-ck ss-webonly"><input type="checkbox" id="ss-cursor"> Show the mouse pointer</label>
+				<label class="ss-ck ss-webonly"><input type="checkbox" id="ss-keep"> Keep sharing for more shots</label>
 				<label class="ss-ck"><input type="checkbox" id="ss-snd" checked> Camera sound</label>
 			</div>
 			<p class="tu-note" id="ss-delaynote">Your browser asks which screen, window or tab to share; the picture is taken from it and the sharing stops at once.</p>
@@ -36,6 +36,7 @@
 		</div>
 
 		<div class="tu-card ss-ed" id="ss-ed" hidden>
+			<div class="ss-tabs" id="ss-tabs" role="tablist" aria-label="Open screenshots"></div>
 			<div class="ss-edtop" id="ss-edtop">
 				<div class="ss-tools" id="ss-tools" role="toolbar" aria-label="Tools"></div>
 				<span class="ss-undo"><button type="button" class="ss-ib" id="ss-u" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="ss-ib" id="ss-r" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button></span>
@@ -54,14 +55,22 @@
 			<div class="ss-act">
 				<button type="button" class="tu-btn tu-btn--primary" id="ss-copy">📋 Copy</button>
 				<button type="button" class="tu-btn tu-btn--primary" id="ss-save">⬇ Download</button>
-				<button type="button" class="tu-btn" id="ss-photo">🖌 Edit in Photo Editor</button>
-				<button type="button" class="tu-btn" id="ss-draw">✏️ Open in Draw</button>
+				<button type="button" class="tu-btn ss-donly" id="ss-pin" title="Keep it on top of every window (Ctrl+P)">📌 Pin on screen</button>
+				<button type="button" class="tu-btn ss-webonly" id="ss-photo">🖌 Edit in Photo Editor</button>
+				<button type="button" class="tu-btn ss-webonly" id="ss-draw">✏️ Open in Draw</button>
 				<button type="button" class="tu-btn" id="ss-more">⟳ Turn, straighten, brighten…</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="ss-reset">Remove all marks</button>
 			</div>
 		</div>
 
-		<div class="tu-card ss-rel">
+		<div class="tu-card ss-app ss-webonly" id="ss-app">
+			<h2 class="ss-h">MES Screenshot for Mac and Windows</h2>
+			<p>The same editor as a desktop app, with what a web page can't do: a <b>keyboard shortcut that works in any app</b>, <b>drag over any part of the screen</b> (no "share your screen" box), a window picker, an icon in the menu bar / tray, <b>save every shot into a folder by itself</b>, and <b>pin a screenshot on top of every window</b>. Your screenshots open in tabs, so several stay ready at once.</p>
+			<div class="ss-dlrow" id="ss-dlrow"><span class="tu-note" id="ss-dlnote">Downloads are being prepared.</span></div>
+			<p class="tu-note">Free, no account, no ads, nothing uploaded. On a Mac, the first time you capture, macOS asks to allow <b>Screen Recording</b> for MES Screenshot (System Settings › Privacy &amp; Security).</p>
+		</div>
+
+		<div class="tu-card ss-rel ss-webonly">
 			<h2 class="ss-h">Need a video instead?</h2>
 			<div class="ss-relg">
 				<a class="ss-rc" href="/record"><img src="/img/screen-recorder-logo.png?v=1" alt="" width="44" height="44" loading="lazy"><span><b>MES Screen Recorder</b><small>Record your screen, a window or a tab with your camera and voice. Save MP4.</small></span></a>
@@ -89,7 +98,9 @@
 				<dt>Can I take a screenshot of just part of the screen?</dt><dd>Take the whole screen or window, then use the crop tool. Drag a box, move it, pull its corners, or pick a ratio.</dd>
 				<dt>Does it work on a phone?</dt><dd>Phones and tablets don't let web pages capture the screen. Take the screenshot with your phone's own buttons, then open or paste it here to crop and mark it up.</dd>
 				<dt>What is the difference from the Screen Recorder?</dt><dd>This page makes still pictures. <a href="/record">MES Screen Recorder</a> records video of your screen, camera and voice, and can also take screenshots while it records.</dd>
-				<dt>Keyboard shortcuts?</dt><dd>V select, C crop, P pen, H highlighter, A arrow, L line, R box, O circle, T text, N numbered step, B blur, X pixelate. Ctrl+Z undo, Ctrl+Y redo, Delete removes the selected mark, Ctrl+C copies the picture, Ctrl+S downloads it, Ctrl+V pastes a new one.</dd>
+				<dt>Can I keep several screenshots open?</dt><dd>Yes. Each screenshot opens in its own tab above the editor, with its own marks and undo. Click a tab to switch, drag tabs to reorder, press <kbd>[</kbd> and <kbd>]</kbd> to go to the previous / next one, and close a tab with its ✕ (or a middle click): the screenshot stays in "Your screenshots" until you delete it.</dd>
+				<dt>Is there a desktop app?</dt><dd>Yes, MES Screenshot for Mac and Windows: a shortcut from any app (Ctrl+Alt+A / Cmd+Option+A drags over an area), whole screen, a window picker, a delay, an automatic save folder, copying to the clipboard by itself, and pinning a screenshot on top of other windows.</dd>
+				<dt>Keyboard shortcuts?</dt><dd>[ and ] switch tabs. V select, C crop, P pen, H highlighter, A arrow, L line, R box, O circle, T text, N numbered step, B blur, X pixelate. Ctrl+Z undo, Ctrl+Y redo, Delete removes the selected mark, Ctrl+C copies the picture, Ctrl+S downloads it, Ctrl+V pastes a new one.</dd>
 			</dl>
 		</div>
 	</div>
